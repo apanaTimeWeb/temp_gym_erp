@@ -1,17 +1,16 @@
 // RESPONSIBILITY: Renders the Login form submit control and its asynchronous loading state.
 'use client';
 
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 
 import type { AuthLoginSubmitButtonProps } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessLoginTypes';
 
 
 
 /**
- * Renders the primary Login action with documented loading and disabled behavior.
+ * Renders the primary Sign in button with warm orange-to-magenta gradient and async loading indicator.
  * @description Contains no authentication logic; state is supplied by the form hook.
  * @dependencies Lucide icons and semantic button tokens.
- * @edge-case Disabled state prevents duplicate submission while the mutation is pending or browser connectivity is unavailable.
  */
 export default function AuthLoginSubmitButton({ isSubmitting, isDisabled, label, submittingLabel }: AuthLoginSubmitButtonProps) {
   return (
@@ -20,12 +19,12 @@ export default function AuthLoginSubmitButton({ isSubmitting, isDisabled, label,
       data-testid="auth_login-form-submit"
       disabled={isDisabled}
       aria-busy={isSubmitting}
-      className="auth-primary-glow group flex h-12 min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold text-on-primary shadow-card motion-safe:transition-all motion-safe:duration-base ease-in-out hover:bg-primary-hover disabled:hover:bg-primary motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
+      className="auth-primary-glow flex h-11 min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isSubmitting ? (
-        <><Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin" /><span>{submittingLabel}</span></>
+        <><Loader2 size={17} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin" /><span>{submittingLabel}</span></>
       ) : (
-        <><span>{label}</span><ArrowRight size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:group-hover:translate-x-0.5" /></>
+        <span>{label}</span>
       )}
     </button>
   );

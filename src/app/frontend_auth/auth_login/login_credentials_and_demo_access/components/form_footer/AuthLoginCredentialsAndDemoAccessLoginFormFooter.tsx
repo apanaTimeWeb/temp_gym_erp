@@ -1,16 +1,22 @@
-// RESPONSIBILITY: Renders the static Login security footer copy without containing business behavior.
+// RESPONSIBILITY: Renders the static Login security footer copy with subtle padlock icon without containing business behavior.
 'use client';
+
+import { Lock } from 'lucide-react';
 
 import type { AuthLoginFormFooterProps } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessLoginTypes';
 
 
 
 /**
- * Renders the static Login security/footer message beneath the credential panel.
- * @description Presentation-only text; it does not own authentication state, navigation, or validation.
- * @dependencies AuthLoginFormFooterProps and the active Login translation supplied by the parent view.
- * @edge-case The component remains visible during validation failures because it is independent of mutation state.
+ * Renders the static Login security footer message beneath the credential form column.
+ * @description Presentation-only footer with subtle lock glyph matching the obsidian split canvas.
+ * @dependencies AuthLoginFormFooterProps, Lucide Lock icon, and the active Login translation.
  */
 export default function AuthLoginFormFooter({ label }: AuthLoginFormFooterProps) {
-  return <p className="text-center text-xs text-secondary">{label}</p>;
+  return (
+    <p className="flex items-center gap-2 pt-2 text-xs text-secondary dark:text-slate-400">
+      <Lock size={13} strokeWidth={1.9} aria-hidden="true" className="shrink-0 opacity-75" />
+      <span>{label}</span>
+    </p>
+  );
 }

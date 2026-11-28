@@ -1,150 +1,55 @@
-/* Token-aligned GymSmart Obsidian Aurora, Glass Login Modal & Jewel Role Accents */
+/* GymSmart Split Obsidian Canvas, Luminous Gradient CTA & Segmented Role Bar */
 .auth-aurora-canvas {
-  background-color: var(--bg-page);
+  background-color: #070811;
   background-image:
-    radial-gradient(ellipse 68% 48% at 15% 10%, rgba(255, 90, 31, 0.14), transparent 65%),
-    radial-gradient(ellipse 52% 45% at 88% 12%, rgba(236, 72, 153, 0.11), transparent 62%),
-    radial-gradient(ellipse 60% 48% at 72% 92%, rgba(139, 92, 246, 0.1), transparent 68%);
+    radial-gradient(ellipse 65% 55% at 18% 84%, rgba(255, 90, 31, 0.14), transparent 64%),
+    radial-gradient(ellipse 52% 48% at 38% 92%, rgba(139, 92, 246, 0.15), transparent 66%),
+    radial-gradient(ellipse 46% 42% at 94% 12%, rgba(168, 85, 247, 0.09), transparent 62%);
 }
 
 :not(.dark) .auth-aurora-canvas {
+  background-color: var(--bg-page);
   background-image:
-    radial-gradient(ellipse 68% 48% at 15% 10%, rgba(255, 90, 31, 0.08), transparent 65%),
-    radial-gradient(ellipse 52% 45% at 88% 12%, rgba(236, 72, 153, 0.06), transparent 62%),
-    radial-gradient(ellipse 60% 48% at 72% 92%, rgba(56, 189, 248, 0.07), transparent 68%);
-}
-
-.auth-hero-surface {
-  background-image:
-    radial-gradient(ellipse 80% 60% at 20% 25%, rgba(255, 90, 31, 0.15), transparent 68%),
-    radial-gradient(ellipse 65% 55% at 80% 80%, rgba(139, 92, 246, 0.12), transparent 68%);
-}
-
-:not(.dark) .auth-hero-surface {
-  background-image:
-    radial-gradient(ellipse 80% 60% at 20% 25%, rgba(255, 90, 31, 0.07), transparent 68%),
-    radial-gradient(ellipse 65% 55% at 80% 80%, rgba(139, 92, 246, 0.05), transparent 68%);
-}
-
-.auth-grid-overlay {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 45%, #000 35%, transparent 100%);
+    radial-gradient(ellipse 65% 55% at 18% 84%, rgba(255, 90, 31, 0.08), transparent 64%),
+    radial-gradient(ellipse 52% 48% at 38% 92%, rgba(139, 92, 246, 0.08), transparent 66%),
+    radial-gradient(ellipse 46% 42% at 94% 12%, rgba(236, 72, 153, 0.06), transparent 62%);
 }
 
 .auth-brand-text {
-  background-image: linear-gradient(90deg, #ff5a1f 0%, #ec4899 55%, #8b5cf6 100%);
+  background-image: linear-gradient(90deg, #ff5a1f 0%, #f43f5e 48%, #c06bff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.auth-accent-bar {
-  background: linear-gradient(90deg, #ff5a1f 0%, #ec4899 52%, #8b5cf6 100%);
-}
-
-/* Unified Login Modal Glass Surface */
-.auth-login-modal {
-  box-shadow:
-    0 24px 64px -16px rgba(0, 0, 0, 0.18),
-    0 0 0 1px rgba(15, 23, 42, 0.06);
-}
-
-.dark .auth-login-modal {
-  background: linear-gradient(165deg, rgba(20, 27, 46, 0.96) 0%, rgba(13, 19, 34, 0.98) 100%);
-  border-color: rgba(148, 163, 184, 0.22);
-  box-shadow:
-    0 30px 70px -18px rgba(0, 0, 0, 0.78),
-    0 0 42px -14px rgba(255, 90, 31, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
 .auth-primary-glow {
-  background-image: linear-gradient(135deg, #ff5a1f 0%, #ea580c 55%, #db2777 100%);
-  box-shadow: 0 12px 28px -6px rgba(255, 90, 31, 0.45);
+  background-image: linear-gradient(90deg, #ff5a1f 0%, #ff414d 54%, #e9398a 100%);
+  box-shadow: 0 10px 28px -8px rgba(255, 76, 54, 0.52);
 }
 
 .auth-primary-glow:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: 0 16px 34px -6px rgba(255, 90, 31, 0.6);
+  filter: brightness(1.07);
+  box-shadow: 0 14px 34px -8px rgba(255, 76, 54, 0.68);
 }
 
 .auth-logo-glow {
-  box-shadow: 0 8px 24px -4px rgba(255, 90, 31, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 20px -4px rgba(255, 90, 31, 0.36);
 }
 
-/* Jewel KPI Accents matching Homepage (0: Orange/Pink, 1: Sky/Cyan, 2: Emerald) */
-.auth-kpi-0 {
-  border-color: rgba(255, 90, 31, 0.35);
-}
-.auth-kpi-0 .auth-kpi-bar {
-  background: linear-gradient(90deg, #ff5a1f, #ec4899);
-}
-.auth-kpi-0 .auth-kpi-icon {
-  background: rgba(255, 90, 31, 0.16);
-  color: var(--primary);
+/* Segmented Demo Role Controls */
+.auth-demo-segment {
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
-.auth-kpi-1 {
-  border-color: rgba(56, 189, 248, 0.35);
-}
-.auth-kpi-1 .auth-kpi-bar {
-  background: linear-gradient(90deg, #38bdf8, #6366f1);
-}
-.auth-kpi-1 .auth-kpi-icon {
-  background: var(--info-bg);
-  color: var(--info-text);
+.auth-demo-segment-admin {
+  border-color: rgba(255, 107, 53, 0.65);
+  background: rgba(255, 90, 31, 0.11);
 }
 
-.auth-kpi-2 {
-  border-color: rgba(16, 185, 129, 0.35);
-}
-.auth-kpi-2 .auth-kpi-bar {
-  background: linear-gradient(90deg, #10b981, #14b8a6);
-}
-.auth-kpi-2 .auth-kpi-icon {
-  background: var(--success-bg);
-  color: var(--success-text);
+.auth-demo-segment:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
 }
 
-/* Jewel Role Buttons matching ERP portals */
-.auth-role-superadmin {
-  border-color: rgba(168, 85, 247, 0.35);
-  background: rgba(168, 85, 247, 0.1);
-  color: var(--purple-text);
-}
-.auth-role-superadmin:hover:not(:disabled) {
-  border-color: rgba(168, 85, 247, 0.72);
-  background: rgba(168, 85, 247, 0.2);
-}
-
-.auth-role-admin {
-  border-color: rgba(56, 189, 248, 0.35);
-  background: rgba(56, 189, 248, 0.1);
-  color: var(--info-text);
-}
-.auth-role-admin:hover:not(:disabled) {
-  border-color: rgba(56, 189, 248, 0.72);
-  background: rgba(56, 189, 248, 0.2);
-}
-
-.auth-role-manager {
-  border-color: rgba(16, 185, 129, 0.35);
-  background: rgba(16, 185, 129, 0.1);
-  color: var(--success-text);
-}
-.auth-role-manager:hover:not(:disabled) {
-  border-color: rgba(16, 185, 129, 0.72);
-  background: rgba(16, 185, 129, 0.2);
-}
-
-.auth-role-trainer {
-  border-color: rgba(255, 90, 31, 0.35);
-  background: rgba(255, 90, 31, 0.1);
-  color: var(--primary);
-}
-.auth-role-trainer:hover:not(:disabled) {
-  border-color: rgba(255, 90, 31, 0.72);
-  background: rgba(255, 90, 31, 0.2);
+:not(.dark) .auth-demo-segment:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.04);
 }

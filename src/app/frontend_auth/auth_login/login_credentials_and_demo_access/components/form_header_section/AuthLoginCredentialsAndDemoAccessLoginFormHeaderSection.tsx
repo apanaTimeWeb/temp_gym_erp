@@ -1,9 +1,7 @@
-// RESPONSIBILITY: Renders the Login form's navigational back link and identity heading without owning form state.
+// RESPONSIBILITY: Renders the Login form's optional back link and editorial welcome heading without owning form state.
 'use client';
 
 import { ChevronLeft } from 'lucide-react';
-
-import Image from 'next/image';
 
 import Link from 'next/link';
 
@@ -12,38 +10,35 @@ import type { AuthLoginFormHeaderSectionProps } from '@/app/frontend_auth/auth_l
 
 
 /**
- * Renders the Login form header and landing-page return action.
- * @description Keeps branding and route-link presentation separate from interactive authentication controls.
- * @dependencies next/image, next/link, and the landing-route prop supplied by AuthLoginForm.
- * @edge-case The back action always uses the module URL configuration passed by AuthLoginForm.
+ * Renders the clean editorial Login welcome heading (`YOUR WORKSPACE AWAITS`, `Welcome back.`).
+ * @description Keeps route-link fallback for isolated renders while desktop top-bar navigation lives in AuthLoginMain.
+ * @dependencies next/link and the landing-route prop supplied by AuthLoginForm.
  */
-export default function AuthLoginFormHeaderSection({ backToHomeLabel, backToHomeAriaLabel, landingRoute, brand, logoSource, title, subtitle }: AuthLoginFormHeaderSectionProps) {
+export default function AuthLoginFormHeaderSection({ backToHomeLabel, backToHomeAriaLabel, landingRoute, title, subtitle, eyebrow, showBackLink = true }: AuthLoginFormHeaderSectionProps) {
   return (
-    <div className="space-y-5">
-      {/* Top Modal Header Bar: Clean Back-to-Home Navigation & Mini Brand Crest */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-        <Link
-          href={landingRoute}
-          data-testid="auth_login-form-back_home"
-          className="group inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-page/70 px-3 py-1.5 text-xs font-semibold text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out hover:border-primary/50 hover:bg-primary-subtle hover:text-primary motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
-          aria-label={backToHomeAriaLabel}
-        >
-          <ChevronLeft size={15} strokeWidth={2.2} aria-hidden="true" className="text-secondary motion-safe:transition-colors motion-safe:duration-base ease-in-out group-hover:text-primary" />
-          <span>{backToHomeLabel}</span>
-        </Link>
-
-        <div className="flex items-center gap-2">
-          <div className="auth-logo-glow h-7 w-7 shrink-0 overflow-hidden rounded-lg bg-card">
-            <Image src={logoSource} alt={brand} width={28} height={28} sizes="28px" className="h-full w-full object-cover" priority />
-          </div>
-          <span className="text-xs font-extrabold tracking-tight text-text-primary">{brand}</span>
+    <div className="space-y-4">
+      {showBackLink && (
+        <div className="flex items-center">
+          <Link
+            href={landingRoute}
+            data-testid="auth_login-form-back_home"
+            className="group inline-flex min-h-8 items-center gap-1 text-xs font-medium text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label={backToHomeAriaLabel}
+          >
+            <ChevronLeft size={14} strokeWidth={2.2} aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5" />
+            <span>{backToHomeLabel}</span>
+          </Link>
         </div>
-      </div>
+      )}
 
-      {/* Modal Welcome Heading */}
-      <div className="space-y-1">
-        <h1 className="text-2xl font-extrabold tracking-tight text-text-primary sm:text-3xl">{title}</h1>
-        <p className="text-sm text-secondary">{subtitle}</p>
+      <div className="space-y-1.5">
+        {eyebrow && (
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-secondary dark:text-slate-400">
+            {eyebrow}
+          </p>
+        )}
+        <h1 className="text-3xl font-bold tracking-tight text-text-primary sm:text-[34px]">{title}</h1>
+        <p className="text-sm text-secondary dark:text-slate-400">{subtitle}</p>
       </div>
     </div>
   );

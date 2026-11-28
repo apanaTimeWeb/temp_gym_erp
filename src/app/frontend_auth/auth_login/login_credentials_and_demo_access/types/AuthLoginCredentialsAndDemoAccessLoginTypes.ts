@@ -51,6 +51,8 @@ export interface AuthLoginFormHeaderSectionProps {
   logoSource: string;
   title: string;
   subtitle: string;
+  eyebrow?: string;
+  showBackLink?: boolean;
 }
 
 export interface AuthLoginCredentialFieldsProps {
@@ -80,6 +82,7 @@ export interface AuthLoginDemoActionsProps {
   onDemoLogin: (role: AuthLoginDemoRole) => Promise<void>;
   quickDemosLabel: string;
   loadingLabel: string;
+  demoCaption?: string;
 }
 
 export interface AuthLoginFormFooterProps {

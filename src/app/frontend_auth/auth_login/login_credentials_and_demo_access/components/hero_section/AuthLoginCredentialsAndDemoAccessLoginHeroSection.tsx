@@ -1,7 +1,5 @@
-// RESPONSIBILITY: Composes the static desktop Login hero regions and owns only the hero container/background treatment.
+// RESPONSIBILITY: Composes the static desktop Login hero regions and owns only the open left-pane split container.
 'use client';
-
-import Image from 'next/image';
 
 import AuthLoginHeroBrand from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/hero_brand/AuthLoginCredentialsAndDemoAccessLoginHeroBrand';
 
@@ -9,25 +7,21 @@ import AuthLoginHeroContent from '@/app/frontend_auth/auth_login/login_credentia
 
 import AuthLoginHeroSecureStatus from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/hero_secure_status/AuthLoginCredentialsAndDemoAccessLoginHeroSecureStatus';
 
-import { AuthLoginConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessLoginConstants';
-
 
 
 /**
- * Renders the desktop-only Login hero shell and composes its three major visual regions.
- * @description Brand, central product story, and secure status are isolated child responsibilities; no authentication logic enters this component.
- * @dependencies next/image and Login hero child components.
- * @edge-case Hidden below the desktop breakpoint so mobile branding remains owned by AuthLoginMobileHeader.
+ * Renders the desktop-only Login hero column divided cleanly from the form pane by a hairline border.
+ * @description Brand eyebrow, product story/metrics, and security status stay cleanly isolated with zero authentication logic.
+ * @dependencies Login hero child components.
+ * @edge-case Hidden below the xl desktop breakpoint so mobile devices focus cleanly on the login column below the shared top bar.
  */
 export default function AuthLoginHeroSection() {
   return (
-    <section className="auth-hero-surface relative z-10 hidden min-h-[680px] w-[54%] overflow-hidden rounded-3xl border border-border/70 p-10 shadow-card backdrop-blur-sm xl:flex xl:flex-col xl:justify-between 2xl:p-12">
-      <div aria-hidden="true" className="auth-accent-bar pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-80" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 opacity-10 blur-[1px]" aria-hidden="true">
-        <Image src={AuthLoginConstants.ASSETS.HERO_IMAGE} alt="" fill sizes="320px" className="object-contain" />
+    <section className="relative z-10 hidden xl:flex xl:w-[53%] xl:flex-col xl:justify-between xl:border-r xl:border-border/70 dark:xl:border-white/[0.08] xl:px-12 xl:py-12 2xl:px-14 2xl:py-14">
+      <div className="space-y-4">
+        <AuthLoginHeroBrand />
+        <AuthLoginHeroContent />
       </div>
-      <AuthLoginHeroBrand />
-      <AuthLoginHeroContent />
       <AuthLoginHeroSecureStatus />
     </section>
   );

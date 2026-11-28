@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Renders the mobile-only Login brand header without authentication or navigation logic.
+// RESPONSIBILITY: Renders the top-bar brand crest for the Login split surface without authentication or navigation logic.
 'use client';
 
 import { useTranslations } from 'next-intl';
@@ -10,7 +10,7 @@ import { AuthLoginConstants } from '@/app/frontend_auth/auth_login/login_credent
 
 
 /**
- * Renders the mobile-only Login product header.
+ * Renders the unified top-bar GymSmart logo and wordmark.
  * @description Contains no authentication or navigation business logic.
  * @dependencies next/image, next-intl, AuthLoginConstants.
  */
@@ -19,17 +19,13 @@ export default function AuthLoginMobileHeader() {
   const brandText = t('BRAND');
 
   return (
-    <div className="absolute left-4 top-4 z-10 flex max-w-[calc(100%-5rem)] items-center gap-2.5 sm:left-6 sm:top-6 xl:hidden">
-      <div className="auth-logo-glow h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card shadow-card">
-        <Image src={AuthLoginConstants.ASSETS.LOGO} alt={brandText} width={40} height={40} sizes="40px" className="h-full w-full object-cover" priority />
+    <div className="flex items-center gap-2.5">
+      <div className="auth-logo-glow h-8 w-8 shrink-0 overflow-hidden rounded-lg bg-card">
+        <Image src={AuthLoginConstants.ASSETS.LOGO} alt={brandText} width={32} height={32} sizes="32px" className="h-full w-full object-cover" priority />
       </div>
-      <h2 className="truncate text-lg font-extrabold tracking-tight text-text-primary sm:text-xl">
-        {brandText === 'GymSmart' ? (
-          <>Gym<span className="auth-brand-text font-black">Smart</span></>
-        ) : (
-          brandText
-        )}
-      </h2>
+      <span className="text-base font-bold tracking-tight text-text-primary sm:text-[17px]">
+        {brandText}
+      </span>
     </div>
   );
 }
