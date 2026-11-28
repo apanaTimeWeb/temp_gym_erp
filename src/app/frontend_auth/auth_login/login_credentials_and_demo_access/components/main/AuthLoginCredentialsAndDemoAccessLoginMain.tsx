@@ -35,7 +35,7 @@ export default function AuthLoginMain() {
       </AuthLoginErrorBoundary>
 
       <AuthLoginErrorBoundary>
-        <div className="relative z-10 flex w-full items-center justify-center p-4 pt-20 sm:p-8 sm:pt-24 xl:w-2/5 xl:p-10 xl:pt-10">
+        <div className="relative z-10 flex w-full items-center justify-center p-4 pt-20 sm:p-8 sm:pt-24 xl:w-2/5 xl:px-10 xl:py-16">
           <AuthLoginMobileHeader />
           <AuthLoginForm />
         </div>
