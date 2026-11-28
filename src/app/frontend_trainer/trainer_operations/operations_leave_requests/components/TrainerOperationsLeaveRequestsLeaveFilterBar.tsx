@@ -14,8 +14,8 @@ export interface TrainerOperationsLeaveRequestsLeaveFilterBarProps {
   approvedCount: number;
   pendingCount: number;
   rejectedCount: number;
-  hasActiveFilters: boolean;
-  onClearFilters: () => void;
+  hasActiveFilters?: boolean;
+  onClearFilters?: () => void;
   onExportCsv?: () => void;
   onRefresh?: () => void;
   isRefreshing?: boolean;
@@ -32,8 +32,6 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
   approvedCount,
   pendingCount,
   rejectedCount,
-  hasActiveFilters,
-  onClearFilters,
   onExportCsv,
   onRefresh,
   isRefreshing = false,
@@ -126,17 +124,6 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
             </button>
           )}
         </div>
-
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={onClearFilters}
-            className="h-11 min-h-11 inline-flex items-center gap-1.5 text-sm text-rose-500 font-semibold px-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors cursor-pointer"
-          >
-            <X size={14} />
-            <span>{t('TEXT_CLEAR_FILTERS')}</span>
-          </button>
-        )}
 
         {onRefresh && (
           <button

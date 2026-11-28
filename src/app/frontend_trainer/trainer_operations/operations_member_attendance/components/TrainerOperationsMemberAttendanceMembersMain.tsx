@@ -46,7 +46,11 @@ export default function TrainerOperationsMemberAttendanceMembersMain() {
 
   return (
     <main data-testid="trainer-canonical-operations_member_attendance" className="min-h-full space-y-5 bg-page p-4 text-text-primary sm:p-6">
-      <h1 className="text-section-title font-bold text-text-primary">{t('TEXT_MEMBERS_TAB')}</h1>
+      <div className="relative overflow-hidden rounded-2xl border border-emerald-500/30 bg-card dark:bg-gradient-to-br dark:from-[#0C2722] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#10B981] via-[#38BDF8] to-transparent" />
+        <h1 className="text-page-title font-extrabold text-text-primary">{t('TEXT_MEMBERS_TAB')}</h1>
+        <p className="text-sm text-secondary mt-1">Monitor gym check-ins, track active floor presence, and record manual member attendance.</p>
+      </div>
       <TrainerAttendanceKPIs stats={model.stats} isPending={model.statsQuery.isPending}
         isError={model.statsQuery.isError} onRetry={() => void model.statsQuery.refetch()} />
       {showQuickMark && (

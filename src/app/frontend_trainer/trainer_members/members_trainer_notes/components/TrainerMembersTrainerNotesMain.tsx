@@ -303,12 +303,13 @@ export default function TrainerMembersTrainerNotesMain() {
   };
 
   return (
-    <section className="space-y-5 p-4 sm:p-6 text-text-primary max-w-5xl mx-auto w-full" aria-labelledby="trainer-notes-title">
+    <section className="space-y-5 p-4 sm:p-6 text-text-primary w-full" aria-labelledby="trainer-notes-title">
       {/* Header + Member Selector */}
-      <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 id="trainer-notes-title" className="text-page-title font-bold">{t('TEXT_TRAINER_NOTES')}</h1>
-          <p className="text-xs text-secondary mt-0.5">Select a member to view, edit, or record private coaching notes.</p>
+      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-card dark:bg-gradient-to-br dark:from-[#161C38] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card flex flex-wrap items-center justify-between gap-4">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#818CF8] via-[#38BDF8] to-transparent" />
+        <div className="relative">
+          <h1 id="trainer-notes-title" className="text-page-title font-extrabold text-text-primary">{t('TEXT_TRAINER_NOTES')}</h1>
+          <p className="text-sm text-secondary mt-1">Select a member to view, edit, or record private coaching notes and observations.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">

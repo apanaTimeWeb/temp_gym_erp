@@ -36,7 +36,6 @@ export default function TrainerOperationsMemberAttendanceMembersToolbar({
     const timer = setTimeout(() => model.filters.setSearch(search), 350);
     return () => clearTimeout(timer);
   }, [search, model.search, model.filters.setSearch]);
-  const hasFilter = Boolean(search.trim()) || model.filterDate !== 'ALL_TIME' || statusFilter !== 'ALL';
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-card flex flex-col xl:flex-row xl:items-center justify-between gap-3">
@@ -75,19 +74,6 @@ export default function TrainerOperationsMemberAttendanceMembersToolbar({
             <option value="IN_GYM">In Gym (Active)</option>
             <option value="CHECKED_OUT">Checked Out</option>
           </select>
-        )}
-        {hasFilter && (
-          <button
-            type="button"
-            onClick={() => {
-              setSearch('');
-              model.filters.setFilterDate('ALL_TIME');
-              onStatusFilterChange?.('ALL');
-            }}
-            className="h-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 text-sm font-semibold text-rose-500 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-          >
-            <X size={14} /> Clear All
-          </button>
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2.5 justify-end shrink-0">

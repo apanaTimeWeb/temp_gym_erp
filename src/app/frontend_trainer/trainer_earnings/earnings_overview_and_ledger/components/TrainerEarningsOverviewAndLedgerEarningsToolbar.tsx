@@ -31,16 +31,6 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
   isRefreshing = false,
 }: TrainerEarningsToolbarProps) {
   const t = useTranslations('TRAINER_EARNINGS');
-  const hasActiveFilters = Boolean(draftSearch.trim()) || statusFilter !== 'ALL' || typeFilter !== 'ALL' || Boolean(startDate) || Boolean(endDate);
-
-  const handleClearAll = () => {
-    setDraftSearch('');
-    updateUrlParam('search', null);
-    updateUrlParam('status', null);
-    updateUrlParam('type', null);
-    updateUrlParam('startDate', null);
-    updateUrlParam('endDate', null);
-  };
 
   return (
     <div className="p-4 rounded-2xl border border-border bg-card shadow-card flex flex-col xl:flex-row gap-3 items-start xl:items-center justify-between">
@@ -97,17 +87,6 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
             <option value="Bonus">Target Bonus</option>
             <option value="Session">PT Session</option>
           </select>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={handleClearAll}
-              className="h-11 min-h-11 inline-flex items-center gap-1.5 text-sm text-rose-500 font-semibold px-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-colors cursor-pointer"
-            >
-              <X size={14} aria-hidden="true" />
-              <span>Clear All</span>
-            </button>
-          )}
 
           {onRefresh && (
             <button

@@ -37,8 +37,6 @@ export default function TrainerMembersToolbar() {
     handleRefresh
   } = useTrainerMembersToolbar();
 
-  const hasActiveFilters = Boolean(localSearch.trim()) || statusFilter !== 'All' || progressStatusFilter !== 'All';
-
   const handleExportCsv = async () => {
     setExportingCsv(true);
     try {
@@ -115,21 +113,6 @@ export default function TrainerMembersToolbar() {
           options={TRAINER_MEMBERS_MEMBER_PROGRESS_OPTIONS.map((option) => ({ ...option, label: t(option.labelKey) }))}
           ariaLabel={t("TEXT_PROGRESS_STATUS")}
          testId="trainer-members-members-toolbar-progress-status-filter"/>
-        
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={() => {
-              setLocalSearch('');
-              setStatusFilter('All');
-              setProgressStatusFilter('All');
-            }}
-            className="h-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 text-sm font-semibold text-rose-500 dark:text-rose-300 rounded-xl border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-            data-testid="trainer-members-clear-all"
-          >
-            <X size={14} /> Clear All
-          </button>
-        )}
 
         <button
           type="button"

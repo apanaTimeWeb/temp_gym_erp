@@ -35,20 +35,13 @@ export default function TrainerCoachingExerciseManagementToolbar() {
     { value: 'difficulty', label: 'Sort: Difficulty' },
   ];
   const handleAdd = () => { setEditExerciseId(null); setShowExModal(true); };
-  const hasActiveFilters = Boolean(draft.trim()) || (category !== 'All' && category !== 'ALL' && category !== '');
-
-  const handleClearAll = () => {
-    setDraft('');
-    setSearch('');
-    setCategory('All');
-  };
 
   return (
-    <div className="p-4 border-b border-border bg-surface-highlight flex flex-wrap items-center justify-between gap-3">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 flex-wrap flex-1 min-w-0 w-full lg:w-auto">
         {/* Search Box Geometry */}
         <div className="relative w-full sm:min-w-[220px] sm:max-w-xs flex-1">
-          <Search size={16} aria-hidden="true" strokeWidth={2} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-sky-500 w-4 h-4" />
+          <Search size={16} aria-hidden="true" strokeWidth={2} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-sky-500 w-4 h-4" />
           <label htmlFor="trainer-coaching_exercise_management-search" className="sr-only">{t('TEXT_SEARCH')}</label>
           <input
             id="trainer-coaching_exercise_management-search"
@@ -56,7 +49,7 @@ export default function TrainerCoachingExerciseManagementToolbar() {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t('TEXT_SEARCH')}
-            className="w-full min-h-11 pl-9 pr-8 py-2 bg-input border border-border rounded-xl text-xs sm:text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full h-11 min-h-11 ps-10 pe-8 py-2 bg-input border border-border rounded-xl text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
           {draft && (
             <button
@@ -101,23 +94,11 @@ export default function TrainerCoachingExerciseManagementToolbar() {
             onClick={() => setSort(sortBy)}
             aria-label={sortDirection === 'asc' ? t('TEXT_ASCENDING') : t('TEXT_DESCENDING')}
             title={sortDirection === 'asc' ? 'Sorted Ascending' : 'Sorted Descending'}
-            className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-border bg-input hover:bg-surface-hover text-orange-500 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="h-11 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-border bg-input hover:bg-surface-hover text-orange-500 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {sortDirection === 'asc' ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
           </button>
         </div>
-
-        {/* Clear All Button */}
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={handleClearAll}
-            className="h-11 min-h-11 inline-flex items-center gap-1.5 text-sm text-rose-500 font-semibold px-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-colors cursor-pointer"
-          >
-            <X size={14} aria-hidden="true" />
-            {t('TEXT_CLEAR_ALL')}
-          </button>
-        )}
       </div>
 
       {/* Right-aligned Refresh & Primary Action CTA */}

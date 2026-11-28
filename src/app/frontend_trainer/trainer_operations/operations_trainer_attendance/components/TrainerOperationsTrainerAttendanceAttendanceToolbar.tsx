@@ -46,8 +46,6 @@ export default function TrainerAttendanceToolbar({
     setLocalSearch(search);
   }
 
-  const hasFilter = Boolean(localSearch.trim()) || filterDate !== 'ALL_TIME';
-
   return (
     <div className="border-b border-border flex flex-col sm:flex-row justify-between items-start sm:items-center flex-wrap">
       {/* Tabs */}
@@ -118,20 +116,6 @@ export default function TrainerAttendanceToolbar({
           ariaLabel={t("TEXT_FILTER_BY_DATE")}
           className="w-full sm:w-40"
          testId="trainer-attendance-attendance-toolbar-filter"/>
-
-        {hasFilter && (
-          <button
-            type="button"
-            onClick={() => {
-              setLocalSearch('');
-              setSearch('');
-              setFilterDate('ALL_TIME');
-            }}
-            className="h-11 min-h-11 inline-flex items-center gap-1.5 px-3.5 text-sm font-semibold text-rose-500 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-          >
-            <X size={14} /> Clear All
-          </button>
-        )}
 
         {/* Refresh */}
         <button type="button"

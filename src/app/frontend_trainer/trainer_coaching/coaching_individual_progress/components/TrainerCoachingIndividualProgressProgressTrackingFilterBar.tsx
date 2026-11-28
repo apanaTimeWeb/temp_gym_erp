@@ -29,8 +29,6 @@ export function TrainerCoachingIndividualProgressProgressTrackingFilterBar({
   onRefresh,
   isRefreshing = false,
 }: TrainerCoachingIndividualProgressProgressTrackingFilterBarProps) {
-  const hasActiveFilters = dateRangeFilter !== 'all' || bmiCategoryFilter !== 'all' || searchQuery.trim() !== '';
-
   return (
     <div className="p-4 border-b border-border bg-surface-highlight flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0 w-full">
@@ -92,21 +90,6 @@ export function TrainerCoachingIndividualProgressProgressTrackingFilterBar({
             <option value="body_fat">Has Body Fat % Logged</option>
           </select>
         </div>
-
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={() => {
-              setDateRangeFilter('all');
-              setBmiCategoryFilter('all');
-              setSearchQuery('');
-            }}
-            className="h-11 min-h-11 inline-flex items-center gap-1.5 px-3.5 text-sm font-semibold text-rose-500 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors cursor-pointer"
-          >
-            <X size={14} />
-            <span>Clear</span>
-          </button>
-        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 shrink-0">

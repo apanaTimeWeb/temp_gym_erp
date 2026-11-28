@@ -31,8 +31,8 @@ interface FilterToolbarProps {
   onToggleSortDirection?: () => void;
   memberOptions: Array<{ value: string; label: string }>;
   onScheduleClick: () => void;
-  onClearFilters: () => void;
-  hasActiveFilters: boolean;
+  onClearFilters?: () => void;
+  hasActiveFilters?: boolean;
   onExportCsv?: () => void;
   onRefresh?: () => void;
   isRefreshing?: boolean;
@@ -56,8 +56,6 @@ export function TrainerCoachingSessionsFilterToolbar({
   onToggleSortDirection,
   memberOptions,
   onScheduleClick,
-  onClearFilters,
-  hasActiveFilters,
   onExportCsv,
   onRefresh,
   isRefreshing = false,
@@ -169,17 +167,6 @@ export function TrainerCoachingSessionsFilterToolbar({
                 </button>
               )}
             </div>
-          )}
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={onClearFilters}
-              className="h-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 text-sm font-semibold text-rose-500 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors cursor-pointer"
-            >
-              <X size={14} />
-              <span>Clear</span>
-            </button>
           )}
         </div>
 

@@ -90,37 +90,44 @@ export default function TrainerLibraryMain() {
   return (
     <div className="min-h-full pb-10 bg-page text-text-primary">
       <div className="p-4 sm:p-6 space-y-5">
-        <TrainerLibraryTabs
-          search={search}
-          setSearch={setSearch}
-          filterGoal={filterGoal}
-          setFilterGoal={setFilterGoal}
-          sortBy={sortBy}
-          sortDirection={sortDirection}
-          onSortChange={setSort}
-          onRefresh={loadAll}
-          onCreate={openCreateDiet}
-        />
-        {feedbackMessage && (
-          <div role="status" className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-600 dark:text-emerald-300 flex items-center justify-between gap-2">
-            <span>{feedbackMessage}</span>
-            <button type="button" onClick={() => setFeedbackMessage(null)} aria-label="Dismiss message" className="p-1 rounded hover:bg-emerald-500/20 cursor-pointer">
-              <X size={14} />
-            </button>
-          </div>
-        )}
-        <div className="bg-card rounded-xl shadow-card border border-border overflow-hidden p-4 sm:p-5">
-          <TrainerLibraryDietGrid
-            dietPlans={dietPlans}
-            totalDietPlans={totalDietPlans}
-            currentPage={currentPage}
-            isPending={isPending}
-            isError={isError}
+        <div className="relative overflow-hidden rounded-2xl border border-emerald-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0C261F] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#10B981] via-[#34D399] to-transparent" />
+          <h1 className="text-page-title font-extrabold text-text-primary">{t("TEXT_DIET_PLANS")}</h1>
+          <p className="text-sm text-secondary mt-1">Create balanced nutrition protocols, macro targets, and meal plans for your trainees.</p>
+        </div>
+        <div className="space-y-4">
+          <TrainerLibraryTabs
             search={search}
-            onPageChange={setCurrentPage}
-            onViewDiet={openEditDiet}
-            onRetry={() => void loadAll()}
+            setSearch={setSearch}
+            filterGoal={filterGoal}
+            setFilterGoal={setFilterGoal}
+            sortBy={sortBy}
+            sortDirection={sortDirection}
+            onSortChange={setSort}
+            onRefresh={loadAll}
+            onCreate={openCreateDiet}
           />
+          {feedbackMessage && (
+            <div role="status" className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-600 dark:text-emerald-300 flex items-center justify-between gap-2">
+              <span>{feedbackMessage}</span>
+              <button type="button" onClick={() => setFeedbackMessage(null)} aria-label="Dismiss message" className="p-1 rounded hover:bg-emerald-500/20 cursor-pointer">
+                <X size={14} />
+              </button>
+            </div>
+          )}
+          <div className="bg-card rounded-2xl shadow-card border border-border overflow-hidden p-4 sm:p-5">
+            <TrainerLibraryDietGrid
+              dietPlans={dietPlans}
+              totalDietPlans={totalDietPlans}
+              currentPage={currentPage}
+              isPending={isPending}
+              isError={isError}
+              search={search}
+              onPageChange={setCurrentPage}
+              onViewDiet={openEditDiet}
+              onRetry={() => void loadAll()}
+            />
+          </div>
         </div>
       </div>
       <TrainerLibraryDietModal

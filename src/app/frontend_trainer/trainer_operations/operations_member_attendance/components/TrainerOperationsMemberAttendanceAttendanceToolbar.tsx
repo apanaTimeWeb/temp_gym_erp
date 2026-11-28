@@ -115,20 +115,6 @@ export default function TrainerAttendanceToolbar({
           className="w-full sm:w-36 "
           testId="trainer-attendance-attendance-toolbar-filter" />
 
-        {hasFilter && (
-          <button
-            type="button"
-            onClick={() => {
-              setLocalSearch('');
-              setSearch('');
-              setFilterDate('ALL_TIME');
-            }}
-            className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-500 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-          >
-            <X size={12} /> Clear All
-          </button>
-        )}
-
         {/* Refresh */}
         <button type="button"
           onClick={onRefresh}

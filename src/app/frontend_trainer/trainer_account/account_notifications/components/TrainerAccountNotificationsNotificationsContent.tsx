@@ -291,17 +291,6 @@ export default function TrainerNotificationsContent() {
                   Unread ({unreadCount})
                 </button>
               </div>
-
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="h-11 min-h-11 inline-flex items-center gap-1.5 px-3.5 rounded-xl border border-border bg-input hover:bg-surface-hover text-sm font-medium text-text-primary transition-colors cursor-pointer"
-                >
-                  <X size={14} aria-hidden="true" />
-                  Clear
-                </button>
-              )}
             </div>
           </div>
 
