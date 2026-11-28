@@ -11,4 +11,16 @@ import TrainerInfrastructureSkeletonBlock from '@/app/frontend_trainer/trainer_a
  * @dependencies Uses only documented profile module dependencies and approved global infrastructure/UI primitives.
  * @edge-case Does not expose fake business records while data is unavailable.
  */
-export default function TrainerProfileLoadingSkeleton() { return <div data-testid="trainer_profile-loading-skeleton" className="contents"> <div className="p-6 space-y-5"><TrainerInfrastructureSkeletonBlock className="h-24 rounded-xl" /><TrainerInfrastructureSkeletonBlock className="h-12 rounded-xl" /><TrainerInfrastructureSkeletonBlock className="h-80 rounded-xl" /></div> </div>; }
+export default function TrainerProfileLoadingSkeleton() {
+  return (
+    <div data-testid="trainer_profile-loading-skeleton" className="contents">
+      <div className="space-y-6">
+        <TrainerInfrastructureSkeletonBlock className="h-36 rounded-2xl" />
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <TrainerInfrastructureSkeletonBlock className="xl:col-span-4 h-72 rounded-2xl" />
+          <TrainerInfrastructureSkeletonBlock className="xl:col-span-8 h-96 rounded-2xl" />
+        </div>
+      </div>
+    </div>
+  );
+}

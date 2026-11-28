@@ -6,7 +6,16 @@ import type { TRAINER_PROFILE_SCREEN_VIEWS } from '@/app/frontend_trainer/traine
 
 export interface TrainerProfilePersonalViewProps {
   profileForm: UseFormReturn<TrainerProfileFormValues>;
-  user: Pick<TrainerProfileData, 'email'>;
+  user: Pick<TrainerProfileData, 'email'> &
+    Partial<TrainerProfileData> & {
+      bankDetails?: {
+        bankName?: string;
+        accountNumber?: string;
+        ifscCode?: string;
+        accountHolderName?: string;
+        upiId?: string;
+      };
+    };
   saveProfile: (values: TrainerProfileFormValues) => Promise<unknown>;
   saveProfilePending: boolean;
 }

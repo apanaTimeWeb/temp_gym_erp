@@ -11,4 +11,23 @@ import TrainerInfrastructureSkeletonBlock from '@/app/frontend_trainer/trainer_a
  * @dependencies Uses only documented notifications module dependencies and approved global infrastructure/UI primitives.
  * @edge-case Does not expose fake business records while data is unavailable.
  */
-export default function TrainerNotificationsLoadingSkeleton() { return <div data-testid="trainer_notifications-loading-skeleton" className="contents"> <div className="p-6 space-y-4"><TrainerInfrastructureSkeletonBlock className="h-14 rounded-xl" />{Array.from({ length: 5 }).map((_, i) => <TrainerInfrastructureSkeletonBlock key={`skeleton-row-${i}`} className="h-20 rounded-xl" />)}</div> </div>; }
+export default function TrainerNotificationsLoadingSkeleton() {
+  return (
+    <div data-testid="trainer_notifications-loading-skeleton" className="contents">
+      <div className="space-y-6">
+        <TrainerInfrastructureSkeletonBlock className="h-28 rounded-2xl" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <TrainerInfrastructureSkeletonBlock key={`skeleton-kpi-${i}`} className="h-24 rounded-2xl" />
+          ))}
+        </div>
+        <TrainerInfrastructureSkeletonBlock className="h-16 rounded-2xl" />
+        <div className="space-y-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <TrainerInfrastructureSkeletonBlock key={`skeleton-row-${i}`} className="h-20 rounded-2xl" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

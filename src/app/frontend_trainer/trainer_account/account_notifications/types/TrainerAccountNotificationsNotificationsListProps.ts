@@ -5,4 +5,6 @@ export interface TrainerNotificationsListProps {
   notifications: TrainerNotificationsTrainerNotificationItem[];
   onMarkAsRead: (id: string) => void;
   pendingNotificationId?: string | null;
+  hasActiveFilters?: boolean;
+  onClearFilters?: () => void;
 }

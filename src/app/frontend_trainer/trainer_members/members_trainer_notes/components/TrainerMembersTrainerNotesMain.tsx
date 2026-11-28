@@ -338,7 +338,7 @@ export default function TrainerMembersTrainerNotesMain() {
               id="trainer-notes-member-select"
               value={memberId}
               onChange={(e) => handleMemberChange(e.target.value)}
-              className="min-h-10 min-w-[230px] flex-1 sm:flex-initial rounded-xl border border-border bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] px-3 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="h-11 min-h-11 min-w-[230px] flex-1 sm:flex-initial rounded-xl border border-border bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] px-3.5 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               data-testid="trainer_notes-member-select"
             >
               {!memberId && <option value="">Select a member...</option>}
@@ -484,46 +484,46 @@ export default function TrainerMembersTrainerNotesMain() {
               </Link>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
               {(detail.data.trainerNotes ?? []).length > 0 && (
                 <>
                   <div className="relative">
-                    <Search size={14} className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-sky-500" aria-hidden="true" />
+                    <Search size={15} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-sky-500" aria-hidden="true" />
                     <input
                       type="search"
                       value={noteSearch}
                       onChange={(e) => { setNoteSearch(e.target.value); setNotesPage(1); }}
                       placeholder="Search notes..."
                       aria-label="Search trainer notes"
-                      className="min-h-9 w-48 rounded-lg border border-border bg-input ps-8 pe-7 py-1 text-xs text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      className="h-11 min-h-11 w-52 sm:w-56 rounded-xl border border-border bg-input ps-9 pe-8 py-2 text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     />
                     {noteSearch && (
                       <button
                         type="button"
                         onClick={() => { setNoteSearch(''); setNotesPage(1); }}
                         aria-label="Clear note search"
-                        className="absolute end-2 top-1/2 -translate-y-1/2 text-secondary hover:text-text-primary p-0.5 cursor-pointer"
+                        className="absolute end-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-text-primary p-1 cursor-pointer"
                       >
-                        <X size={12} />
+                        <X size={13} />
                       </button>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => { setNoteSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc')); setNotesPage(1); }}
-                    className="min-h-9 inline-flex items-center gap-1.5 rounded-lg border border-border bg-input px-3 py-1 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
+                    className="h-11 min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-border bg-input px-3.5 text-sm font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
                   >
-                    <ArrowUpDown size={13} className="text-orange-500" aria-hidden="true" />
+                    <ArrowUpDown size={15} className="text-orange-500" aria-hidden="true" />
                     <span>{noteSortOrder === 'desc' ? 'Newest first' : 'Oldest first'}</span>
                   </button>
                   {filteredSortedNotes.length > 0 && (
                     <button
                       type="button"
                       onClick={handleExportNotesCsv}
-                      className="min-h-9 inline-flex items-center gap-1.5 rounded-lg border border-teal-500/35 bg-teal-500/15 px-3 py-1 text-xs font-semibold text-teal-600 dark:text-teal-300 hover:bg-teal-500/25 cursor-pointer"
+                      className="h-11 min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-teal-500/35 bg-teal-500/15 px-4 text-sm font-semibold text-teal-600 dark:text-teal-300 hover:bg-teal-500/25 cursor-pointer"
                       data-testid="trainer_notes-export-csv"
                     >
-                      <Download size={13} aria-hidden="true" />
+                      <Download size={15} aria-hidden="true" />
                       <span>Export</span>
                     </button>
                   )}
@@ -535,10 +535,10 @@ export default function TrainerMembersTrainerNotesMain() {
                 disabled={detail.isFetching}
                 aria-label="Refresh notes"
                 title="Refresh notes"
-                className="min-h-9 inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-600 dark:text-sky-300 hover:bg-sky-500/25 disabled:opacity-60 cursor-pointer"
+                className="h-11 min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 px-4 text-sm font-semibold text-sky-600 dark:text-sky-300 hover:bg-sky-500/25 disabled:opacity-60 cursor-pointer"
                 data-testid="trainer_notes-refresh"
               >
-                <RefreshCw size={13} className={detail.isFetching ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
+                <RefreshCw size={15} className={detail.isFetching ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
                 <span>Refresh</span>
               </button>
             </div>

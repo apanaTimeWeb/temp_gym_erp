@@ -57,8 +57,8 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
       </div>
       <div className="hidden md:block max-h-[640px] overflow-y-auto overflow-x-hidden">
         <table className="w-full text-xs sm:text-sm text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
-            <tr className="border-b border-border bg-surface-highlight text-secondary uppercase text-[11px] font-bold tracking-wider">
+          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
+            <tr className="bg-slate-100 dark:bg-[#152038] text-secondary uppercase text-[11px] font-bold tracking-wider">
               <th className="p-3 whitespace-nowrap">
                 <button
                   type="button"

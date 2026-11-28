@@ -124,7 +124,7 @@ export default function TrainerMembersToolbar() {
               setStatusFilter('All');
               setProgressStatusFilter('All');
             }}
-            className="min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-500 dark:text-rose-300 rounded-xl border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="h-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3.5 text-sm font-semibold text-rose-500 dark:text-rose-300 rounded-xl border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer-members-clear-all"
           >
             <X size={14} /> Clear All

@@ -45,6 +45,7 @@ export default function TrainerEarningsMain() {
       <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-amber-500/20 blur-3xl" />
       <div className="relative min-w-0">
         <h1 className="text-page-title font-extrabold text-text-primary">{t("TEXT_EARNINGS")}</h1>
+        <p className="text-sm text-secondary mt-1">Track session commissions, target bonuses, tax deductions, and upcoming settlements.</p>
       </div>
       <div className="relative shrink-0">
         <TrainerEarningsDateFilterDropdown />
@@ -90,10 +91,8 @@ export default function TrainerEarningsMain() {
       <div className="p-4 sm:p-6 space-y-6">
         {pageHeader}
         <TrainerEarningsKPIs />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2"><TrainerEarningsHistory /></div>
-          <div className="lg:col-span-1"><TrainerEarningsPending /></div>
-        </div>
+        <TrainerEarningsPending />
+        <TrainerEarningsHistory />
       </div>
     </main>
   );

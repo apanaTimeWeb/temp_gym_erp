@@ -112,9 +112,9 @@ export default function TrainerCoachingExerciseManagementToolbar() {
           <button
             type="button"
             onClick={handleClearAll}
-            className="min-h-11 inline-flex items-center gap-1 text-xs text-rose-500 font-semibold px-3 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-colors cursor-pointer"
+            className="h-11 min-h-11 inline-flex items-center gap-1.5 text-sm text-rose-500 font-semibold px-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-colors cursor-pointer"
           >
-            <X size={13} aria-hidden="true" />
+            <X size={14} aria-hidden="true" />
             {t('TEXT_CLEAR_ALL')}
           </button>
         )}
@@ -127,7 +127,7 @@ export default function TrainerCoachingExerciseManagementToolbar() {
           onClick={() => void queryClient.invalidateQueries({ queryKey: TRAINER_WORKOUT_QUERY_KEYS.exercisesAll() })}
           aria-label={t('TEXT_REFRESH')}
           title={t('TEXT_REFRESH')}
-          className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="h-11 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <RefreshCw size={17} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -135,7 +135,7 @@ export default function TrainerCoachingExerciseManagementToolbar() {
           type="button"
           onClick={handleAdd}
           aria-label={`${t('TEXT_ADD')} ${t('TEXT_EXERCISE')}`}
-          className="flex-1 sm:flex-initial min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary text-xs sm:text-sm font-bold rounded-xl hover:bg-primary-hover shadow-sm shadow-orange-500/20 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          className="flex-1 sm:flex-initial h-11 min-h-11 inline-flex items-center justify-center gap-2 px-4 bg-primary text-on-primary text-sm font-bold rounded-xl hover:bg-primary-hover shadow-sm shadow-orange-500/20 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
           data-testid="trainer-coaching_exercise_management-add"
         >
           <Plus size={16} strokeWidth={2.5} aria-hidden="true" />

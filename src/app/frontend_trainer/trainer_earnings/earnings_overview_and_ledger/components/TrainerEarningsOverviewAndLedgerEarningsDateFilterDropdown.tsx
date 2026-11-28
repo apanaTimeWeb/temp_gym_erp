@@ -78,20 +78,20 @@ export default function TrainerEarningsDateFilterDropdown() {
 
   return (
     <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center ">
-      <div className="relative min-w-40 ">
-        <Calendar size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none " aria-hidden="true"  strokeWidth={2}/>
-        <label className="sr-only " htmlFor="trainer-earnings-range">{t("TEXT_EARNINGS_DATE_RANGE")}</label>
-        <select id="trainer-earnings-range" value={currentRange} onChange={handleRangeChange} className="w-full ps-9 pe-8 py-2 text-sm bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring appearance-none cursor-pointer" data-testid="trainer_earnings-earnings-main_date_range">
+      <div className="relative min-w-44">
+        <Calendar size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" aria-hidden="true" strokeWidth={2}/>
+        <label className="sr-only" htmlFor="trainer-earnings-range">{t("TEXT_EARNINGS_DATE_RANGE")}</label>
+        <select id="trainer-earnings-range" value={currentRange} onChange={handleRangeChange} className="h-11 min-h-11 w-full ps-9 pe-8 text-sm font-medium bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] border border-border rounded-xl text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring appearance-none cursor-pointer" data-testid="trainer_earnings-earnings-main_date_range">
           {TRAINER_EARNINGS_DATE_RANGE_OPTIONS.map((option) => <option key={option.value} value={option.value} data-testid={`trainer_earnings-date-filter_dropdown_option${option.value}`}>{t(option.labelKey)}</option>)}
         </select>
       </div>
       {currentRange === 'custom' && (
-        <div className="flex flex-wrap items-center gap-2 ">
-          <label className="sr-only " htmlFor="trainer-earnings-start-date">{t("TEXT_EARNINGS_START_DATE")}</label>
-          <input id="trainer-earnings-start-date" type="date" aria-invalid={Boolean(customRangeInvalid)} value={customStartDate} onChange={(event) => handleDateChange('startDate', event.target.value)} className="px-3 py-2 text-sm bg-input border border-border rounded-lg text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"  data-testid="trainer_earnings-earnings-main_start_date"/>
-          <span className="text-secondary text-sm font-medium " aria-hidden="true">{t("TEXT_TO")}</span>
-          <label className="sr-only " htmlFor="trainer-earnings-end-date">{t("TEXT_EARNINGS_END_DATE")}</label>
-          <input id="trainer-earnings-end-date" type="date" aria-invalid={Boolean(customRangeInvalid)} value={customEndDate} onChange={(event) => handleDateChange('endDate', event.target.value)} className="px-3 py-2 text-sm bg-input border border-border rounded-lg text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"  data-testid="trainer_earnings-earnings-main_end_date"/>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="sr-only" htmlFor="trainer-earnings-start-date">{t("TEXT_EARNINGS_START_DATE")}</label>
+          <input id="trainer-earnings-start-date" type="date" aria-invalid={Boolean(customRangeInvalid)} value={customStartDate} onChange={(event) => handleDateChange('startDate', event.target.value)} className="h-11 min-h-11 px-3 text-sm bg-input border border-border rounded-xl text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="trainer_earnings-earnings-main_start_date"/>
+          <span className="text-secondary text-sm font-medium" aria-hidden="true">{t("TEXT_TO")}</span>
+          <label className="sr-only" htmlFor="trainer-earnings-end-date">{t("TEXT_EARNINGS_END_DATE")}</label>
+          <input id="trainer-earnings-end-date" type="date" aria-invalid={Boolean(customRangeInvalid)} value={customEndDate} onChange={(event) => handleDateChange('endDate', event.target.value)} className="h-11 min-h-11 px-3 text-sm bg-input border border-border rounded-xl text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="trainer_earnings-earnings-main_end_date"/>
           {customRangeInvalid && <p role="alert" className="text-danger text-sm">{t("TEXT_INVALID_DATE_RANGE")}</p>}
         </div>
       )}

@@ -1,7 +1,7 @@
 "use client";
 // RESPONSIBILITY: Toolbar for Attendance — tabs, search, date filter, view-mode toggle, and action buttons.
 // DATA FLOW: props (from TrainerAttendanceMain) → URL state via useTrainerAttendanceFilters setters
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { RefreshCw, Search, Calendar as CalendarIcon, List, Plus, LogIn, LogOut, Loader2, X } from 'lucide-react';
 
@@ -39,8 +39,12 @@ export default function TrainerAttendanceToolbar({
 }: TrainerAttendanceToolbarProps) {
   const t = useTranslations('TRAINER_ATTENDANCE');
   const [localSearch, setLocalSearch] = useState(search);
+  const [prevSearch, setPrevSearch] = useState(search);
 
-  useEffect(() => { setLocalSearch(search); }, [search]);
+  if (prevSearch !== search) {
+    setPrevSearch(search);
+    setLocalSearch(search);
+  }
 
   const hasFilter = Boolean(localSearch.trim()) || filterDate !== 'ALL_TIME';
 
@@ -92,12 +96,12 @@ export default function TrainerAttendanceToolbar({
             value={localSearch}
             onChange={e => { const value = e.target.value; setLocalSearch(value); setSearch(value); }}
             placeholder={t('TEXT_SEARCH_PLACEHOLDER')}
-            className="ps-9 pe-8 py-2 border border-border bg-input text-text-primary rounded-lg text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-full motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_attendance-trainerattendancetoolbar-input_4"/>
+            className="h-11 min-h-11 ps-9 pe-8 py-2 border border-border bg-input text-text-primary rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-full motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_attendance-trainerattendancetoolbar-input_4"/>
           {localSearch && (
             <button
               type="button"
               onClick={() => { setLocalSearch(''); setSearch(''); }}
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-1 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
               aria-label="Clear search"
             >
               <X size={14} />
@@ -112,7 +116,7 @@ export default function TrainerAttendanceToolbar({
           onChange={(val: string | number) => setFilterDate(String(val))}
           placeholder={t("TEXT_FILTER_BY_DATE")}
           ariaLabel={t("TEXT_FILTER_BY_DATE")}
-          className="w-full sm:w-36 "
+          className="w-full sm:w-40"
          testId="trainer-attendance-attendance-toolbar-filter"/>
 
         {hasFilter && (
@@ -123,9 +127,9 @@ export default function TrainerAttendanceToolbar({
               setSearch('');
               setFilterDate('ALL_TIME');
             }}
-            className="min-h-9 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-rose-500 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="h-11 min-h-11 inline-flex items-center gap-1.5 px-3.5 text-sm font-semibold text-rose-500 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
-            <X size={12} /> Clear All
+            <X size={14} /> Clear All
           </button>
         )}
 

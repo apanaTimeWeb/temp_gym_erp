@@ -80,6 +80,8 @@ export function useTrainerAccountPersonalProfileDetails() {
         name: response.data.name,
         phone: response.data.phone,
         specialization: response.data.specialization,
+        bio: response.data.bio ?? '',
+        experienceYears: response.data.experienceYears ?? 0,
         bankName: response.data.bankName ?? updatedBankDetails?.bankName ?? '',
         accountNumber: response.data.accountNumber ?? updatedBankDetails?.accountNumber ?? '',
         ifscCode: response.data.ifscCode ?? updatedBankDetails?.ifscCode ?? '',

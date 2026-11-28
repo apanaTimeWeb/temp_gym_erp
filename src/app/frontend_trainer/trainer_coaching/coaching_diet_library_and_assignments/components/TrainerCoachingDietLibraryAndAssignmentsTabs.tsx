@@ -84,9 +84,9 @@ export default function TrainerLibraryTabs({
           <button
             type="button"
             onClick={() => { setSearch(''); setFilterGoal('All' as TrainerLibraryFilterGoal); }}
-            className="min-h-11 inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-rose-500 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors cursor-pointer"
+            className="h-11 min-h-11 inline-flex items-center gap-1.5 px-3.5 text-sm font-semibold text-rose-500 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 motion-safe:transition-colors cursor-pointer"
           >
-            <X size={13} aria-hidden="true" />
+            <X size={14} aria-hidden="true" />
             Clear All
           </button>
         )}

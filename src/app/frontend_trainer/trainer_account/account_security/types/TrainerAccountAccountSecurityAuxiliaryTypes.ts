@@ -13,6 +13,7 @@ export interface TrainerAccountSecuritySecurityViewProps {
   changePasswordPending: boolean;
   passwordVisibility: TrainerAccountSecurityPasswordVisibility;
   setPasswordVisibility: Dispatch<SetStateAction<TrainerAccountSecurityPasswordVisibility>>;
+  userEmail?: string;
 }
 
 export type TrainerAccountSecurityProfileTabId = typeof TRAINER_ACCOUNT_SECURITY_PROFILE_TABS[number]['id'];

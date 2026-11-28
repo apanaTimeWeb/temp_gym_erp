@@ -26,7 +26,6 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
   startDate,
   endDate,
   updateUrlParam,
-  handleDateChange,
   onExportCsv,
   onRefresh,
   isRefreshing = false,
@@ -44,7 +43,7 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
   };
 
   return (
-    <div className="p-4 border-b border-border bg-surface-highlight flex flex-col xl:flex-row gap-3 items-start xl:items-center justify-between">
+    <div className="p-4 rounded-2xl border border-border bg-card shadow-card flex flex-col xl:flex-row gap-3 items-start xl:items-center justify-between">
       <h2 className="text-section-title font-semibold text-text-primary">{t("TEXT_EARNINGS_LEDGER")}</h2>
       <div className="flex flex-col sm:flex-row gap-2.5 w-full xl:w-auto xl:items-center flex-wrap">
         <div className="relative w-full sm:w-64 sm:min-w-[200px]">
@@ -56,7 +55,7 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
             placeholder={t("TEXT_SEARCH_DESCRIPTIONS")}
             value={draftSearch}
             onChange={(event) => setDraftSearch(event.target.value)}
-            className="w-full min-h-10 pl-9 pr-8 py-2 bg-input border border-border rounded-xl text-xs sm:text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all"
+            className="w-full h-11 min-h-11 pl-9 pr-8 py-2 bg-input border border-border rounded-xl text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all"
             data-testid="trainer_earnings-earnings-history_search"
           />
           {draftSearch && (
@@ -64,7 +63,7 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
               type="button"
               onClick={() => { setDraftSearch(''); updateUrlParam('search', null); }}
               aria-label="Clear search"
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-1 rounded-md"
+              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-1 rounded-md cursor-pointer"
             >
               <X size={14} aria-hidden="true" />
             </button>
@@ -75,7 +74,7 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
             id="trainer-earnings-status-filter"
             value={statusFilter}
             onChange={(e) => updateUrlParam('status', e.target.value === 'ALL' ? null : e.target.value)}
-            className="min-h-10 px-3 bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] border border-border rounded-xl text-xs font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="h-11 min-h-11 px-3.5 bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] border border-border rounded-xl text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
             aria-label="Filter by Status"
             data-testid="trainer_earnings-filter-status"
           >
@@ -89,7 +88,7 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
             id="trainer-earnings-type-filter"
             value={typeFilter}
             onChange={(e) => updateUrlParam('type', e.target.value === 'ALL' ? null : e.target.value)}
-            className="min-h-10 px-3 bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] border border-border rounded-xl text-xs font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="h-11 min-h-11 px-3.5 bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] border border-border rounded-xl text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
             aria-label="Filter by Type"
             data-testid="trainer_earnings-filter-type"
           >
@@ -99,33 +98,14 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
             <option value="Session">PT Session</option>
           </select>
 
-          <label htmlFor="trainer-earnings-history-start-date" className="sr-only">{t("TEXT_START_DATE_FF99F5")}</label>
-          <input
-            id="trainer-earnings-history-start-date"
-            type="date"
-            value={startDate}
-            onChange={(event) => handleDateChange('startDate', event.target.value)}
-            className="min-h-10 px-2.5 bg-input border border-border rounded-xl text-xs sm:text-sm text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            data-testid="trainer_earnings-earnings-history_start_date"
-          />
-          <span className="text-secondary text-xs sm:text-sm" aria-hidden="true">{t("TEXT_TO")}</span>
-          <label htmlFor="trainer-earnings-history-end-date" className="sr-only">{t("TEXT_END_DATE_89D10C")}</label>
-          <input
-            id="trainer-earnings-history-end-date"
-            type="date"
-            value={endDate}
-            onChange={(event) => handleDateChange('endDate', event.target.value)}
-            className="min-h-10 px-2.5 bg-input border border-border rounded-xl text-xs sm:text-sm text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            data-testid="trainer_earnings-earnings-history_end_date"
-          />
-
           {hasActiveFilters && (
             <button
               type="button"
               onClick={handleClearAll}
-              className="text-xs text-rose-500 font-semibold px-3 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-colors"
+              className="h-11 min-h-11 inline-flex items-center gap-1.5 text-sm text-rose-500 font-semibold px-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-colors cursor-pointer"
             >
-              Clear All
+              <X size={14} aria-hidden="true" />
+              <span>Clear All</span>
             </button>
           )}
 
@@ -137,28 +117,28 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
               aria-label="Refresh earnings ledger"
               title="Refresh earnings ledger"
               data-testid="trainer_earnings-refresh-button"
-              className="min-h-10 min-w-10 inline-flex items-center justify-center px-3 py-1.5 border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 rounded-xl text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all cursor-pointer disabled:opacity-60"
+              className="h-11 min-h-11 min-w-11 inline-flex items-center justify-center px-3.5 border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all cursor-pointer disabled:opacity-60"
             >
-              <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
+              <RefreshCw size={16} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
             </button>
           )}
 
           <button
             type="button"
             onClick={onExportCsv}
-            className="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 rounded-xl text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all cursor-pointer"
+            className="h-11 min-h-11 inline-flex items-center gap-1.5 px-4 border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/20 text-teal-600 dark:text-teal-300 rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all cursor-pointer"
             data-testid="trainer_earnings-export-csv-button"
           >
-            <Download size={14} />
+            <Download size={16} />
             CSV
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 rounded-xl text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all cursor-pointer"
+            className="h-11 min-h-11 inline-flex items-center gap-1.5 px-4 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all cursor-pointer"
             data-testid="trainer_earnings-export-pdf-button"
           >
-            <Printer size={14} />
+            <Printer size={16} />
             Print
           </button>
         </div>

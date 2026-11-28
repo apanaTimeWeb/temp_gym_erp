@@ -26,7 +26,11 @@ export default function TrainerAttendanceMyAttendanceView({ model }: { model: Re
         </div>
       );
     }
-    return <TrainerAttendanceMyAttendanceCalendar records={model.myAttendanceRecords} />;
+    return (
+      <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+        <TrainerAttendanceMyAttendanceCalendar records={model.myAttendanceRecords} />
+      </div>
+    );
   }
 
   if (model.recordsQuery.isError) {

@@ -90,7 +90,7 @@ export default function TrainerCoachingWorkoutPlansToolbar() {
           <button
             type="button"
             onClick={handleClearAll}
-            className="min-h-11 inline-flex items-center gap-1.5 text-xs text-rose-500 font-semibold px-3 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-colors cursor-pointer"
+            className="h-11 min-h-11 inline-flex items-center gap-1.5 text-sm text-rose-500 font-semibold px-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 transition-colors cursor-pointer"
           >
             <X size={14} aria-hidden="true" />
             {t('TEXT_CLEAR_ALL')}

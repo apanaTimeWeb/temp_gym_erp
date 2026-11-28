@@ -56,13 +56,20 @@ import type { TrainerAttendanceTableProps } from '@/app/frontend_trainer/trainer
  * @dependencies Uses only documented attendance module dependencies and approved global infrastructure/UI primitives.
  * @edge-case Preserves documented loading, empty, error, accessibility, responsive, and recovery behavior without inventing business fallbacks.
  */
+const TABLE_COLUMNS = TRAINER_ATTENDANCE_TABLE_HEADERS.length;
+const TABLE_COLUMN_COUNT = TABLE_COLUMNS;
+/**
+ * @description Owns the attendance feature UI responsibility represented by SORT_FIELDS, keeping feature behavior, state, and data ownership inside the Trainer module.
+ * @dependencies Uses only documented attendance module dependencies and approved global infrastructure/UI primitives.
+ * @edge-case Preserves documented loading, empty, error, accessibility, responsive, and recovery behavior without inventing business fallbacks.
+ */
 const SORT_FIELDS: readonly TrainerAttendanceSortField[] = ['name', 'type', 'date', 'checkIn', 'checkOut', 'durationMinutes', 'checkInMethod'];
 /**
  * @description Owns the attendance feature UI responsibility represented by SKELETON_ROW_IDS, keeping feature behavior, state, and data ownership inside the Trainer module.
  * @dependencies Uses only documented attendance module dependencies and approved global infrastructure/UI primitives.
  * @edge-case Preserves documented loading, empty, error, accessibility, responsive, and recovery behavior without inventing business fallbacks.
  */
-const SKELETON_ROW_IDS = ['attendance-skeleton-1','attendance-skeleton-2','attendance-skeleton-3','attendance-skeleton-4','attendance-skeleton-5'] as const;
+const SKELETON_ROW_IDS = ['attendance-skeleton-1', 'attendance-skeleton-2', 'attendance-skeleton-3', 'attendance-skeleton-4', 'attendance-skeleton-5'] as const;
 
 function getPersonName(record: TrainerAttendanceTableProps['records'][number]) {
   return record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? (record.member?.name ?? null) : (record.staff?.name ?? null);
@@ -125,8 +132,8 @@ export default function TrainerAttendanceTable({ records, totalRecords, isPendin
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       <div className="hidden md:block max-h-[640px] overflow-y-auto overflow-x-hidden">
         <table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
-            <tr className="bg-surface-highlight border-b border-border" data-testid="trainer_attendance-TrainerAttendanceTable-row-1">
+          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
+            <tr className="bg-slate-100 dark:bg-[#152038]" data-testid="trainer_attendance-TrainerAttendanceTable-row-1">
               {compactIndices.map((idx) => (
                 <TrainerAttendanceSortableHeader
                   key={TRAINER_ATTENDANCE_TABLE_HEADERS[idx]!}
@@ -219,7 +226,7 @@ export default function TrainerAttendanceTable({ records, totalRecords, isPendin
           );
         })}
       </div>
-      <div className="border-t border-border mt-4 pt-4"><TrainerInfrastructurePagination currentPage={currentPage} totalPages={totalPages} totalItems={totalRecords} itemsPerPage={TRAINER_INFRASTRUCTURE_ITEMS_PER_PAGE} onPageChange={onPageChange}/></div>
+      <div className="border-t border-border mt-4 pt-4"><TrainerInfrastructurePagination currentPage={currentPage} totalPages={totalPages} totalItems={totalRecords} itemsPerPage={TRAINER_INFRASTRUCTURE_ITEMS_PER_PAGE} onPageChange={onPageChange} /></div>
       <TrainerOperationsTrainerAttendanceQuickViewModal
         record={quickViewRecord}
         onClose={() => setQuickViewRecord(null)}

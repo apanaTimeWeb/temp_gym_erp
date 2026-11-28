@@ -133,8 +133,8 @@ export default function TrainerProgressTrackingTable({
       <div className="hidden md:block">
         <div className="max-h-[640px] overflow-y-auto overflow-x-hidden">
           <table className="w-full text-sm border-collapse">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
-              <tr data-testid="trainer_progress_tracking-TrainerProgressTrackingTable-row-1">
+            <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
+              <tr className="bg-slate-100 dark:bg-[#152038]" data-testid="trainer_progress_tracking-TrainerProgressTrackingTable-row-1">
                 {compactColumns.map((column: { labelKey: string; field: string | null }) => (
                   <th
                     key={column.labelKey}

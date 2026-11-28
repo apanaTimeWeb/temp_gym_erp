@@ -197,8 +197,8 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
       {/* Desktop Table View */}
       <div className="hidden md:block max-h-[640px] overflow-y-auto overflow-x-hidden">
         <table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
-            <tr className="bg-surface-highlight border-b border-border" data-testid="trainer_schedule-TrainerScheduleLeaveRequests-row-1">
+          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
+            <tr className="bg-slate-100 dark:bg-[#152038]" data-testid="trainer_schedule-TrainerScheduleLeaveRequests-row-1">
               <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_ID')}</th>
               <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_LEAVE_TYPE_LABEL')}</th>
               <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
