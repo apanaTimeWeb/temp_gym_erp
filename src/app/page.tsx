@@ -473,7 +473,7 @@ export default function Home() {
                   className="sg-primary-cta inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-on-primary transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   <LogIn className="h-4 w-4" aria-hidden="true" />
-                  <span>ERP Login</span>
+                  <span>Login</span>
                 </Link>
               </div>
             </div>

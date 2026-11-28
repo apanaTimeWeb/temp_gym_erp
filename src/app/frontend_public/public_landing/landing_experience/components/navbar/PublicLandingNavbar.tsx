@@ -53,14 +53,8 @@ export default function PublicLandingNavbar() {
               </Link>
             ))}
             <span data-testid="public_landing-navbar-theme-toggle"><ThemeToggle /></span>
-            <Link href={PublicLandingUrlConfig.PAGES.SAAS_LOGIN} data-testid="public_landing-navbar-saas-login" className="rounded-xl border border-purple-500/35 bg-purple-bg px-3 py-1.5 text-xs font-bold text-purple-text motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:border-purple-400 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page sm:text-sm">
-              {t('footer.superadminLogin')}
-            </Link>
-            <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} data-testid="public_landing-navbar-erp-login" className="ms-1 rounded-xl border border-sky-500/35 bg-info-bg px-3 py-1.5 text-xs font-bold text-info-text motion-safe:transition-all motion-safe:duration-base hover:border-sky-400 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page sm:text-sm">
+            <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} data-testid="public_landing-navbar-erp-login" className="landing-hero-primary-cta ms-1 rounded-xl px-5 py-2 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
               {t('footer.erpPortal')}
-            </Link>
-            <Link href={PublicLandingUrlConfig.ANCHORS.BOOKING} data-testid="public_landing-navbar-join" className="landing-hero-primary-cta ms-1 rounded-xl px-4 py-2 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
-              {t('footer.joinNow')}
             </Link>
           </nav>
 
@@ -101,10 +95,7 @@ export default function PublicLandingNavbar() {
                 </Link>
               ))}
               <span data-testid="public_landing-mobile-theme-toggle"><ThemeToggle /></span>
-              <Link href={PublicLandingUrlConfig.PAGES.SAAS_LOGIN} onClick={handleCloseMenu} data-testid="public_landing-mobile-saas-login" className="flex min-h-11 items-center justify-center rounded-xl border border-border text-warning motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
-                {t('footer.superadminLogin')}
-              </Link>
-              <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} onClick={handleCloseMenu} data-testid="public_landing-mobile-erp-login" className="flex min-h-11 items-center justify-center rounded-xl border border-border text-secondary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+              <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} onClick={handleCloseMenu} data-testid="public_landing-mobile-erp-login" className="landing-hero-primary-cta flex min-h-11 items-center justify-center rounded-xl font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
                 {t('footer.erpPortal')}
               </Link>
             </nav>
