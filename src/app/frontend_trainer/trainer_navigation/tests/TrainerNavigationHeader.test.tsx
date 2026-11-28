@@ -102,15 +102,14 @@ describe('TrainerNavigationHeader', () => {
     expect(profileMenuBtn).toHaveAttribute('aria-expanded', 'true');
   });
 
-  it('supports branch switcher hover/click and omits search and shortcuts header buttons', () => {
+  it('renders a static assigned branch badge without a branch switcher and omits search and shortcuts header buttons', () => {
     render(<TrainerNavigationHeader title="Central Gym" branchName="Main Branch" isSidebarCollapsed={false} isMobileSidebarOpen={false} isMobileViewport={false} onToggleSidebar={vi.fn()} />);
 
-    const branchTrigger = screen.getByTestId('trainer-header-branch-trigger');
-    fireEvent.mouseEnter(branchTrigger);
-    expect(screen.getByTestId('trainer-header-branch-dropdown')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('option', { name: /Downtown Flagship/i }));
-    expect(screen.getByTestId('trainer-header-branch-trigger')).toHaveTextContent('Downtown Flagship');
+    const branchBadge = screen.getByTestId('trainer-header-branch-badge');
+    expect(branchBadge).toHaveTextContent('Main Branch');
+    expect(screen.queryByTestId('trainer-header-branch-trigger')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('trainer-header-branch-dropdown')).not.toBeInTheDocument();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
 
     expect(screen.queryByTestId('trainer_navigation-header-command_palette_trigger')).not.toBeInTheDocument();
     expect(screen.queryByTestId('trainer_navigation-header-shortcuts_trigger')).not.toBeInTheDocument();

@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 
-import { Bell, Building2, Check, ChevronDown, ChevronRight, LogOut, MapPin, Menu, ShieldCheck, User } from 'lucide-react';
+import { Bell, Building2, ChevronDown, ChevronRight, LogOut, Menu, ShieldCheck, User } from 'lucide-react';
 
 import { useTranslations } from 'next-intl';
 
@@ -92,31 +92,20 @@ const DEFAULT_TRAINER_HEADER_NOTIFICATIONS: TrainerHeaderNotificationItem[] = [
   },
 ];
 
-const DEFAULT_TRAINER_BRANCHES = [
-  { id: 'main', name: 'Main Branch', location: 'Andheri East · Floor 1–3', active: true },
-  { id: 'downtown', name: 'Downtown Flagship', location: 'Lower Parel · Studio A', active: false },
-  { id: 'westside', name: 'Westside Club', location: 'Bandra West · Strength Wing', active: false },
-  { id: 'north', name: 'North Campus', location: 'Powai · Functional Turf', active: false },
-] as const;
-
 export default function TrainerNavigationHeader({ title, subtitle, branchName, isSidebarCollapsed, isMobileSidebarOpen, isMobileViewport, onToggleSidebar }: TrainerNavigationHeaderProps) {
   const t = useTranslations('TRAINER_SHELL');
   const [showProfile, setShowProfile] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showBranches, setShowBranches] = useState(false);
-  const [selectedBranchOverride, setSelectedBranchOverride] = useState<string | null>(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [notifications, setNotifications] = useState<TrainerHeaderNotificationItem[]>(DEFAULT_TRAINER_HEADER_NOTIFICATIONS);
   const profileRef = useRef<HTMLDivElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
-  const branchRef = useRef<HTMLDivElement>(null);
   const profileMenuId = useId();
   const profileTriggerRef = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
   const [hour, setHour] = useState<number>(-1);
   const user = getUser();
-  const activeBranchLabel = selectedBranchOverride ?? branchName ?? '';
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   const handleMarkAllAsRead = () => {
@@ -160,27 +149,23 @@ export default function TrainerNavigationHeader({ title, subtitle, branchName, i
       if (notificationsRef.current && !notificationsRef.current.contains(target)) {
         setShowNotifications(false);
       }
-      if (branchRef.current && !branchRef.current.contains(target)) {
-        setShowBranches(false);
-      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   useEffect(() => {
-    if (!showNotifications && !showLogoutModal && !showBranches) return;
+    if (!showNotifications && !showLogoutModal) return;
     const handleModalOrNotifKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         setShowNotifications(false);
-        setShowBranches(false);
         setShowLogoutModal(false);
       }
     };
     document.addEventListener('keydown', handleModalOrNotifKeyDown);
     return () => document.removeEventListener('keydown', handleModalOrNotifKeyDown);
-  }, [showNotifications, showLogoutModal, showBranches]);
+  }, [showNotifications, showLogoutModal]);
 
 // Effect contract: restore persisted shell presentation and keep outside-click/keyboard listeners aligned with mounted state.
   useEffect(() => {
@@ -234,72 +219,13 @@ export default function TrainerNavigationHeader({ title, subtitle, branchName, i
               <Building2 size={13} strokeWidth={2.2} />
             </span>
             <TrainerNavigationTooltip content={title}><h1 className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">{title}</h1></TrainerNavigationTooltip>
-            {activeBranchLabel && (
-              <div
-                ref={branchRef}
-                className="relative hidden sm:inline-flex shrink-0"
-                onMouseEnter={() => {
-                  setShowBranches(true);
-                  setShowNotifications(false);
-                  setShowProfile(false);
-                }}
-                onMouseLeave={() => setShowBranches(false)}
+            {branchName && (
+              <span
+                data-testid="trainer-header-branch-badge"
+                className="hidden sm:inline-flex items-center rounded-md border border-cyan-400/35 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)]"
               >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowBranches((prev) => !prev);
-                    setShowNotifications(false);
-                    setShowProfile(false);
-                  }}
-                  aria-expanded={showBranches}
-                  aria-haspopup="listbox"
-                  data-testid="trainer-header-branch-trigger"
-                  className="inline-flex items-center gap-1 rounded-md border border-cyan-400/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)] transition-colors cursor-pointer"
-                >
-                  <span>{activeBranchLabel}</span>
-                  <ChevronDown size={10} className={`transition-transform ${showBranches ? 'rotate-180' : ''}`} aria-hidden="true" />
-                </button>
-                {showBranches && (
-                  <div className="pt-2 absolute start-0 top-full z-50">
-                    <div
-                      role="listbox"
-                      aria-label="Gym Branches"
-                      data-testid="trainer-header-branch-dropdown"
-                      className="w-64 rounded-2xl border border-cyan-500/35 bg-[#0E1526] shadow-[0_20px_48px_rgba(0,0,0,0.82)] overflow-hidden p-1.5 space-y-1 text-white"
-                    >
-                      <div className="px-2.5 py-1.5 border-b border-white/10">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Active Gym Branches</p>
-                      </div>
-                      {DEFAULT_TRAINER_BRANCHES.map((branch) => {
-                        const isSelected = activeBranchLabel === branch.name;
-                        return (
-                          <button
-                            key={branch.id}
-                            type="button"
-                            role="option"
-                            aria-selected={isSelected}
-                            onClick={() => {
-                              setSelectedBranchOverride(branch.name);
-                              setShowBranches(false);
-                            }}
-                            className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-start text-xs transition-colors cursor-pointer ${isSelected ? 'bg-cyan-500/20 text-white border border-cyan-400/40' : 'text-slate-300 hover:bg-white/[0.06] hover:text-white border border-transparent'}`}
-                          >
-                            <span className="flex items-start gap-2 min-w-0">
-                              <MapPin size={13} className={isSelected ? 'text-cyan-300 mt-0.5 shrink-0' : 'text-slate-400 mt-0.5 shrink-0'} aria-hidden="true" />
-                              <span className="min-w-0">
-                                <span className="block font-semibold truncate">{branch.name}</span>
-                                <span className="block text-[10px] text-slate-400 truncate">{branch.location}</span>
-                              </span>
-                            </span>
-                            {isSelected && <Check size={13} className="text-cyan-300 shrink-0" aria-hidden="true" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
+                {branchName}
+              </span>
             )}
           </div>
           {subtitle && <TrainerNavigationTooltip content={subtitle}><p className="hidden sm:block text-[11px] text-slate-300/80 mt-0.5 sm:ps-8 truncate">{subtitle}</p></TrainerNavigationTooltip>}
