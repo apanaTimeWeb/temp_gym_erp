@@ -63,16 +63,16 @@ function SuperadminHeaderTitle() {
 
   return (
     <div className="min-w-0 flex-1">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <span className="hidden sm:inline-flex items-center justify-center w-7 h-7 rounded-lg border border-orange-500/35 bg-orange-500/15 text-[#FF5A1F] shrink-0 shadow-[0_2px_10px_rgba(255,90,31,0.22)]" aria-hidden="true">
-          <Building2 size={15} strokeWidth={2.2} />
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-md border border-orange-500/35 bg-orange-500/15 text-[#FF5A1F] shrink-0 shadow-[0_2px_10px_rgba(255,90,31,0.22)]" aria-hidden="true">
+          <Building2 size={13} strokeWidth={2.2} />
         </span>
-        <h1 className="text-base sm:text-page-title font-bold text-white truncate">{t(titleKey)}</h1>
-        <span className="hidden sm:inline-flex items-center rounded-md border border-cyan-400/35 bg-cyan-500/15 px-2 py-0.5 text-[11px] font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)]">
+        <h1 className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">{t(titleKey)}</h1>
+        <span className="hidden sm:inline-flex items-center rounded-md border border-cyan-400/35 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)]">
           Platform HQ
         </span>
       </div>
-      <p className="hidden sm:block text-xs text-slate-300/80 mt-0.5 ps-9 truncate">{t(subtitleKey)}</p>
+      <p className="hidden sm:block text-[11px] text-slate-300/80 mt-0.5 sm:ps-8 truncate">{t(subtitleKey)}</p>
     </div>
   );
 }

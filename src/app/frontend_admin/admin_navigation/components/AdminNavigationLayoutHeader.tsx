@@ -39,17 +39,17 @@ export default function AdminNavigationLayoutHeader({
           <Menu size={18} strokeWidth={2} aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <span
-              className="hidden sm:inline-flex items-center justify-center w-7 h-7 rounded-lg border border-orange-500/35 bg-orange-500/15 text-[#FF5A1F] shrink-0 shadow-[0_2px_10px_rgba(255,90,31,0.22)]"
+              className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-md border border-orange-500/35 bg-orange-500/15 text-[#FF5A1F] shrink-0 shadow-[0_2px_10px_rgba(255,90,31,0.22)]"
               aria-hidden="true"
             >
-              <Building2 size={15} strokeWidth={2.2} />
+              <Building2 size={13} strokeWidth={2.2} />
             </span>
-            <h1 className="text-base sm:text-page-title font-bold text-white truncate">{titleText}</h1>
+            <h1 className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">{titleText}</h1>
           </div>
           {subtitleText && (
-            <p className="hidden sm:block text-xs text-slate-300/80 truncate mt-0.5 sm:ps-9">{subtitleText}</p>
+            <p className="hidden sm:block text-[11px] text-slate-300/80 truncate mt-0.5 sm:ps-8">{subtitleText}</p>
           )}
         </div>
       </div>
