@@ -31,7 +31,7 @@ export default function AuthLoginFormHeaderSection({ backToHomeLabel, backToHome
       </Link>
 
       <div className="flex flex-col items-center gap-2 text-center">
-        <div className="auth-primary-glow mb-1 h-16 w-16 overflow-hidden rounded-2xl border border-primary/30 bg-card shadow-card">
+        <div className="auth-logo-glow mb-1 h-16 w-16 overflow-hidden rounded-2xl bg-card shadow-card">
           <Image src={logoSource} alt={brand} width={64} height={64} sizes="64px" className="h-full w-full object-cover" priority />
         </div>
         <h1 className="text-page-title font-extrabold tracking-tight text-text-primary">{title}</h1>

@@ -13,8 +13,8 @@ export const AuthLoginMutationMode = {
 
 export const AuthLoginConstants = {
   ASSETS: {
-    LOGO: '/logo.png',
-    HERO_IMAGE: '/gym-hero.jpg',
+    LOGO: '/gym-brand-icon.svg',
+    HERO_IMAGE: '/gym-brand-icon.svg',
   },
   PASSWORD_MIN_LENGTH: AuthSessionConstants.PASSWORD_MIN_LENGTH,
   UNSAVED_CHANGES_WARNING: 'You have unsaved changes.',

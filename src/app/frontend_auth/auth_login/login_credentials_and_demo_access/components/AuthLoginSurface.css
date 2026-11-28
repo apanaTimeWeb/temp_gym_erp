@@ -1,29 +1,30 @@
-/* Semantic token-driven obsidian aurora backdrop, subtle architectural dot grid, and 2px accent bar for Login */
+/* Token-aligned GymSmart Obsidian Aurora, Jewel Role Accents & Gradient Styles for Login */
 .auth-aurora-canvas {
   background-color: var(--bg-page);
   background-image:
-    radial-gradient(ellipse 68% 45% at 12% 0%, rgba(255, 90, 31, 0.12), transparent 68%),
-    radial-gradient(ellipse 52% 40% at 90% 6%, rgba(56, 189, 248, 0.08), transparent 65%),
-    radial-gradient(ellipse 55% 42% at 50% 100%, rgba(99, 102, 241, 0.07), transparent 68%);
+    radial-gradient(ellipse 70% 45% at 10% -5%, rgba(255, 90, 31, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 42% at 92% 4%, rgba(236, 72, 153, 0.1), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 75% 95%, rgba(139, 92, 246, 0.09), transparent 68%);
 }
 
 :not(.dark) .auth-aurora-canvas {
   background-image:
-    radial-gradient(ellipse 68% 45% at 12% 0%, rgba(255, 90, 31, 0.07), transparent 68%),
-    radial-gradient(ellipse 52% 40% at 90% 6%, rgba(56, 189, 248, 0.05), transparent 65%);
+    radial-gradient(ellipse 70% 45% at 10% -5%, rgba(255, 90, 31, 0.08), transparent 65%),
+    radial-gradient(ellipse 55% 42% at 92% 4%, rgba(236, 72, 153, 0.06), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 75% 95%, rgba(56, 189, 248, 0.06), transparent 68%);
 }
 
 .auth-hero-surface {
   background-color: var(--bg-sidebar);
   background-image:
-    radial-gradient(ellipse 75% 55% at 18% 8%, rgba(255, 90, 31, 0.15), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 88% 88%, rgba(56, 189, 248, 0.1), transparent 65%);
+    radial-gradient(ellipse 75% 55% at 16% 10%, rgba(255, 90, 31, 0.16), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 82%, rgba(139, 92, 246, 0.13), transparent 65%);
 }
 
 :not(.dark) .auth-hero-surface {
   background-image:
-    radial-gradient(ellipse 75% 55% at 18% 8%, rgba(255, 90, 31, 0.08), transparent 65%),
-    radial-gradient(ellipse 55% 45% at 88% 88%, rgba(29, 78, 216, 0.05), transparent 65%);
+    radial-gradient(ellipse 75% 55% at 16% 10%, rgba(255, 90, 31, 0.08), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 82%, rgba(139, 92, 246, 0.06), transparent 65%);
 }
 
 .auth-grid-overlay {
@@ -33,10 +34,102 @@
   -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
 }
 
+.auth-brand-text {
+  background-image: linear-gradient(90deg, #ff5a1f 0%, #ec4899 55%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .auth-accent-bar {
-  background: linear-gradient(90deg, var(--primary), var(--info), var(--success));
+  background: linear-gradient(90deg, #ff5a1f 0%, #ec4899 52%, #8b5cf6 100%);
 }
 
 .auth-primary-glow {
-  box-shadow: 0 10px 28px -6px rgba(255, 90, 31, 0.42);
+  background-image: linear-gradient(135deg, #ff5a1f 0%, #ea580c 55%, #db2777 100%);
+  box-shadow: 0 10px 28px -6px rgba(255, 90, 31, 0.45);
+}
+
+.auth-primary-glow:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 32px -6px rgba(255, 90, 31, 0.58);
+}
+
+.auth-logo-glow {
+  box-shadow: 0 8px 24px -4px rgba(255, 90, 31, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* Jewel KPI Accents matching Homepage (0: Orange/Pink, 1: Sky/Cyan, 2: Emerald) */
+.auth-kpi-0 {
+  border-color: rgba(255, 90, 31, 0.35);
+}
+.auth-kpi-0 .auth-kpi-bar {
+  background: linear-gradient(90deg, #ff5a1f, #ec4899);
+}
+.auth-kpi-0 .auth-kpi-icon {
+  background: rgba(255, 90, 31, 0.16);
+  color: var(--primary);
+}
+
+.auth-kpi-1 {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+.auth-kpi-1 .auth-kpi-bar {
+  background: linear-gradient(90deg, #38bdf8, #6366f1);
+}
+.auth-kpi-1 .auth-kpi-icon {
+  background: var(--info-bg);
+  color: var(--info-text);
+}
+
+.auth-kpi-2 {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+.auth-kpi-2 .auth-kpi-bar {
+  background: linear-gradient(90deg, #10b981, #14b8a6);
+}
+.auth-kpi-2 .auth-kpi-icon {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+/* Jewel Role Buttons matching ERP portals */
+.auth-role-superadmin {
+  border-color: rgba(168, 85, 247, 0.35);
+  background: rgba(168, 85, 247, 0.08);
+  color: var(--purple-text);
+}
+.auth-role-superadmin:hover:not(:disabled) {
+  border-color: rgba(168, 85, 247, 0.7);
+  background: rgba(168, 85, 247, 0.18);
+}
+
+.auth-role-admin {
+  border-color: rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--info-text);
+}
+.auth-role-admin:hover:not(:disabled) {
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.auth-role-manager {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--success-text);
+}
+.auth-role-manager:hover:not(:disabled) {
+  border-color: rgba(16, 185, 129, 0.7);
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.auth-role-trainer {
+  border-color: rgba(255, 90, 31, 0.35);
+  background: rgba(255, 90, 31, 0.08);
+  color: var(--primary);
+}
+.auth-role-trainer:hover:not(:disabled) {
+  border-color: rgba(255, 90, 31, 0.7);
+  background: rgba(255, 90, 31, 0.18);
 }

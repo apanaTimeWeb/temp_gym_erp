@@ -1,29 +1,51 @@
-/* Shared obsidian aurora backdrop, subtle architectural dot grid, and 2px accent bar for Homepage */
+/* Unified Smart Gym 360 / GymSmart Design Surface for Homepage */
 .sg-home-canvas {
   background-color: var(--bg-page);
   background-image:
-    radial-gradient(ellipse 68% 45% at 12% 0%, rgba(255, 90, 31, 0.12), transparent 68%),
-    radial-gradient(ellipse 52% 40% at 90% 6%, rgba(56, 189, 248, 0.08), transparent 65%),
-    radial-gradient(ellipse 55% 42% at 50% 100%, rgba(99, 102, 241, 0.07), transparent 68%);
+    radial-gradient(ellipse 70% 45% at 10% -5%, rgba(255, 90, 31, 0.14), transparent 65%),
+    radial-gradient(ellipse 55% 42% at 92% 4%, rgba(236, 72, 153, 0.1), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 75% 95%, rgba(139, 92, 246, 0.09), transparent 68%);
 }
 
 :not(.dark) .sg-home-canvas {
   background-image:
-    radial-gradient(ellipse 68% 45% at 12% 0%, rgba(255, 90, 31, 0.07), transparent 68%),
-    radial-gradient(ellipse 52% 40% at 90% 6%, rgba(56, 189, 248, 0.05), transparent 65%);
+    radial-gradient(ellipse 70% 45% at 10% -5%, rgba(255, 90, 31, 0.08), transparent 65%),
+    radial-gradient(ellipse 55% 42% at 92% 4%, rgba(236, 72, 153, 0.06), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 75% 95%, rgba(56, 189, 248, 0.06), transparent 68%);
 }
 
 .sg-home-grid-overlay {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
   background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);
+}
+
+.sg-brand-gradient {
+  background-image: linear-gradient(135deg, #ff5a1f 0%, #ec4899 55%, #a78bfa 100%);
+}
+
+.sg-brand-text {
+  background-image: linear-gradient(90deg, #ff5a1f 0%, #ec4899 55%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .sg-accent-bar {
-  background: linear-gradient(90deg, var(--primary), var(--info), var(--success));
+  background: linear-gradient(90deg, #ff5a1f 0%, #ec4899 52%, #8b5cf6 100%);
 }
 
-.sg-primary-glow {
-  box-shadow: 0 10px 28px -6px rgba(255, 90, 31, 0.42);
+.sg-primary-cta {
+  background-image: linear-gradient(135deg, #ff5a1f 0%, #ea580c 55%, #db2777 100%);
+  box-shadow: 0 10px 28px -6px rgba(255, 90, 31, 0.45);
+}
+
+.sg-primary-cta:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 32px -6px rgba(255, 90, 31, 0.58);
+}
+
+.sg-logo-glow {
+  box-shadow: 0 8px 24px -4px rgba(255, 90, 31, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.16);
 }

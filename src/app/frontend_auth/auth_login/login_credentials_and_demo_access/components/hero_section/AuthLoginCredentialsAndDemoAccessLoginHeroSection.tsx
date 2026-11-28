@@ -23,8 +23,8 @@ export default function AuthLoginHeroSection() {
   return (
     <section className="auth-hero-surface relative z-10 hidden min-h-screen w-3/5 overflow-hidden border-r border-border p-10 xl:flex xl:flex-col xl:justify-between 2xl:p-12">
       <div aria-hidden="true" className="auth-grid-overlay pointer-events-none absolute inset-0" />
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <Image src={AuthLoginConstants.ASSETS.HERO_IMAGE} alt="" fill sizes="60vw" className="object-cover opacity-10" priority />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 opacity-10 blur-[1px]" aria-hidden="true">
+        <Image src={AuthLoginConstants.ASSETS.HERO_IMAGE} alt="" fill sizes="384px" className="object-contain" />
       </div>
       <AuthLoginHeroBrand />
       <AuthLoginHeroContent />
