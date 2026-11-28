@@ -23,23 +23,25 @@ import '../AuthLoginSurface.css';
  */
 export default function AuthLoginMain() {
   return (
-    <main className="auth-aurora-canvas relative flex min-h-screen overflow-x-clip bg-page font-sans text-text-primary">
+    <main className="auth-aurora-canvas relative flex min-h-screen items-center justify-center overflow-x-clip bg-page font-sans text-text-primary">
       <div aria-hidden="true" className="auth-grid-overlay pointer-events-none fixed inset-0 z-0" />
 
-      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+      <div className="absolute right-4 top-4 z-30 sm:right-6 sm:top-6">
         <ThemeToggle />
       </div>
 
-      <AuthLoginErrorBoundary>
-        <AuthLoginHeroSection />
-      </AuthLoginErrorBoundary>
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col xl:flex-row xl:items-center">
+        <AuthLoginErrorBoundary>
+          <AuthLoginHeroSection />
+        </AuthLoginErrorBoundary>
 
-      <AuthLoginErrorBoundary>
-        <div className="relative z-10 flex w-full items-center justify-center p-4 pt-20 sm:p-8 sm:pt-24 xl:w-2/5 xl:px-10 xl:py-16">
-          <AuthLoginMobileHeader />
-          <AuthLoginForm />
-        </div>
-      </AuthLoginErrorBoundary>
+        <AuthLoginErrorBoundary>
+          <div className="relative flex w-full flex-1 items-center justify-center px-4 pb-10 pt-20 sm:px-8 sm:pt-24 xl:w-[46%] xl:px-8 xl:py-12">
+            <AuthLoginMobileHeader />
+            <AuthLoginForm />
+          </div>
+        </AuthLoginErrorBoundary>
+      </div>
     </main>
   );
 }

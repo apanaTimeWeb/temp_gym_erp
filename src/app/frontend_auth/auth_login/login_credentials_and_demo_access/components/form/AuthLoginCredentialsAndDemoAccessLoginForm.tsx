@@ -35,27 +35,31 @@ export default function AuthLoginForm() {
   const { form } = state;
   const formError = form.formState.errors.root?.message;
   return (
-    <div className="flex w-full max-w-md flex-col gap-6">
-      <AuthLoginFormHeaderSection
-        backToHomeLabel={t('BACK_TO_HOME')}
-        backToHomeAriaLabel={t('BACK_TO_HOME_ARIA')}
-        landingRoute={AuthUrlConfig.PAGES.LANDING}
-        brand={t('BRAND')}
-        logoSource={AuthLoginConstants.ASSETS.LOGO}
-        title={t('FORM_TITLE')}
-        subtitle={t('FORM_SUBTITLE')}
-      />
+    <div className="flex w-full max-w-[460px] flex-col gap-4">
+      <div className="auth-login-modal relative overflow-hidden rounded-3xl border border-border bg-card/95 backdrop-blur-2xl">
+        <div aria-hidden="true" className="auth-accent-bar pointer-events-none absolute inset-x-0 top-0 h-[3px]" />
 
-      <div className="relative overflow-hidden space-y-5 rounded-2xl border border-border bg-card/95 p-5 shadow-card backdrop-blur-xl sm:p-8">
-        <div aria-hidden="true" className="auth-accent-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
-        <form data-testid="auth_login-form-root" aria-describedby={formError ? 'login-form-error' : undefined} onSubmit={form.handleSubmit(state.handleLoginSubmit)} className="space-y-5" noValidate>
-          {state.isOffline && <div data-testid="auth_login-form-offline" className="rounded-xl border border-warning/30 bg-warning-bg p-3 text-sm text-warning-text" role="status" aria-live="polite">{t('OFFLINE')}</div>}
-          <AuthLoginCredentialFields form={form} isSubmitting={state.isSubmitting} showPassword={state.showPassword} onTogglePassword={state.handleTogglePassword} />
-          <AuthLoginFormError message={formError} />
-          <div className="pt-1"><AuthLoginSubmitButton isSubmitting={state.isSubmitting} isDisabled={state.isSubmitting || state.isOffline} label={t('FORM_SUBMIT')} submittingLabel={t('FORM_SUBMITTING')} /></div>
-          <AuthLoginDemoActions isSubmitting={state.isSubmitting} isOffline={state.isOffline} isDemoLoginAvailable={state.isDemoLoginAvailable} pendingDemoRole={state.pendingDemoRole} onDemoLogin={(role) => state.handleDemoLogin(role)} quickDemosLabel={t('QUICK_DEMOS')} loadingLabel={t('DEMO_LOADING')} />
-        </form>
+        <div className="space-y-6 p-5 sm:p-8">
+          <AuthLoginFormHeaderSection
+            backToHomeLabel={t('BACK_TO_HOME')}
+            backToHomeAriaLabel={t('BACK_TO_HOME_ARIA')}
+            landingRoute={AuthUrlConfig.PAGES.LANDING}
+            brand={t('BRAND')}
+            logoSource={AuthLoginConstants.ASSETS.LOGO}
+            title={t('FORM_TITLE')}
+            subtitle={t('FORM_SUBTITLE')}
+          />
+
+          <form data-testid="auth_login-form-root" aria-describedby={formError ? 'login-form-error' : undefined} onSubmit={form.handleSubmit(state.handleLoginSubmit)} className="space-y-5" noValidate>
+            {state.isOffline && <div data-testid="auth_login-form-offline" className="rounded-xl border border-warning/30 bg-warning-bg p-3 text-sm text-warning-text" role="status" aria-live="polite">{t('OFFLINE')}</div>}
+            <AuthLoginCredentialFields form={form} isSubmitting={state.isSubmitting} showPassword={state.showPassword} onTogglePassword={state.handleTogglePassword} />
+            <AuthLoginFormError message={formError} />
+            <div className="pt-1"><AuthLoginSubmitButton isSubmitting={state.isSubmitting} isDisabled={state.isSubmitting || state.isOffline} label={t('FORM_SUBMIT')} submittingLabel={t('FORM_SUBMITTING')} /></div>
+            <AuthLoginDemoActions isSubmitting={state.isSubmitting} isOffline={state.isOffline} isDemoLoginAvailable={state.isDemoLoginAvailable} pendingDemoRole={state.pendingDemoRole} onDemoLogin={(role) => state.handleDemoLogin(role)} quickDemosLabel={t('QUICK_DEMOS')} loadingLabel={t('DEMO_LOADING')} />
+          </form>
+        </div>
       </div>
+
       <AuthLoginFormFooter label={t('FOOTER')} />
     </div>
   );

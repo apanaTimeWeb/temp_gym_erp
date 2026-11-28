@@ -26,13 +26,13 @@ export default function AuthLoginDemoActions({ isSubmitting, isOffline, isDemoLo
   const t = useTranslations('AUTH_LOGIN');
   if (!isDemoLoginAvailable) return null;
   return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-4 py-2">
+    <div className="space-y-3 border-t border-border pt-4">
+      <div className="flex items-center gap-3">
         <div className="h-0 flex-1 border-t border-border" />
-        <span className="text-xs font-semibold uppercase tracking-wide text-secondary">{quickDemosLabel}</span>
+        <span className="text-[11px] font-bold uppercase tracking-wider text-secondary">{quickDemosLabel}</span>
         <div className="h-0 flex-1 border-t border-border" />
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {AuthLoginConstants.DEMO_BUTTONS.map((demo) => {
           const meta = DEMO_ROLE_META[demo.role] || DEMO_ROLE_META.TRAINER!;
           const RoleIcon = meta.icon;

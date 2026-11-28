@@ -21,10 +21,10 @@ import { AuthLoginConstants } from '@/app/frontend_auth/auth_login/login_credent
  */
 export default function AuthLoginHeroSection() {
   return (
-    <section className="auth-hero-surface relative z-10 hidden min-h-screen w-3/5 overflow-hidden border-r border-border p-10 xl:flex xl:flex-col xl:justify-between 2xl:p-12">
-      <div aria-hidden="true" className="auth-grid-overlay pointer-events-none absolute inset-0" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 opacity-10 blur-[1px]" aria-hidden="true">
-        <Image src={AuthLoginConstants.ASSETS.HERO_IMAGE} alt="" fill sizes="384px" className="object-contain" />
+    <section className="auth-hero-surface relative z-10 hidden min-h-[680px] w-[54%] overflow-hidden rounded-3xl border border-border/70 p-10 shadow-card backdrop-blur-sm xl:flex xl:flex-col xl:justify-between 2xl:p-12">
+      <div aria-hidden="true" className="auth-accent-bar pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-80" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 opacity-10 blur-[1px]" aria-hidden="true">
+        <Image src={AuthLoginConstants.ASSETS.HERO_IMAGE} alt="" fill sizes="320px" className="object-contain" />
       </div>
       <AuthLoginHeroBrand />
       <AuthLoginHeroContent />
