@@ -9,7 +9,7 @@ import { PublicLandingUrlConfig } from '@/app/frontend_public/public_landing/lan
 import { LANDING_MOBILE_NAVIGATION_LINKS, LANDING_NAVIGATION_LINKS } from '@/app/frontend_public/public_landing/landing_experience/constants/PublicLandingNavigationConstants';
 import { usePublicLandingNavbar } from '@/app/frontend_public/public_landing/landing_experience/hooks/usePublicLandingNavbar';
 
-const PUBLIC_LANDING_NAVBAR_LINK_CLASS = 'whitespace-nowrap rounded-xl px-3 py-1.5 text-[13px] font-semibold text-text-primary/85 motion-safe:transition-all motion-safe:duration-base hover:bg-primary-subtle hover:text-primary dark:text-slate-200 dark:hover:bg-white/[0.08] dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page lg:px-3.5';
+const PUBLIC_LANDING_NAVBAR_LINK_CLASS = 'landing-nav-link whitespace-nowrap rounded-xl px-3 py-1.5 text-[13px] font-semibold motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page lg:px-3.5';
 
 /**
  * Presents the PublicLanding navigation surface and delegates drawer state to its hook.
@@ -28,8 +28,8 @@ export default function PublicLandingNavbar() {
 
   return (
     <>
-      <header className={`landing-print-header fixed inset-x-0 top-0 z-30 border-b border-border/80 bg-header/95 backdrop-blur-2xl motion-safe:transition-all motion-safe:duration-base dark:border-white/10 dark:bg-gradient-to-r dark:from-[#080D1A]/95 dark:via-[#0F172B]/95 dark:to-[#080D1A]/95 ${scrolled ? 'shadow-card' : ''}`}>
-        <div aria-hidden="true" className="landing-accent-bar pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] opacity-70" />
+      <header className={`landing-print-header landing-navbar-surface fixed inset-x-0 top-0 z-30 backdrop-blur-2xl motion-safe:transition-all motion-safe:duration-base ${scrolled ? 'shadow-card' : ''}`}>
+        <div aria-hidden="true" className="landing-accent-bar pointer-events-none absolute inset-x-0 top-0 h-[2.5px]" />
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href={PublicLandingUrlConfig.ANCHORS.HOME} data-testid="public_landing-navbar-brand" className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
             <div className="landing-logo-glow h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card">
@@ -47,7 +47,7 @@ export default function PublicLandingNavbar() {
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-1 rounded-2xl border border-border/80 bg-card/85 p-1.5 shadow-card backdrop-blur-md dark:border-white/10 dark:bg-[#0D1628]/90 md:flex" aria-label={t('shared.navigationMenu')}>
+          <nav className="landing-nav-pill-dock hidden items-center gap-1 rounded-2xl p-1.5 backdrop-blur-md md:flex" aria-label={t('shared.navigationMenu')}>
             {LANDING_NAVIGATION_LINKS.map(({ labelKey, href }) => (
               <Link key={labelKey} href={href} data-testid={`public_landing-navbar-${labelKey.split('.').pop() ?? 'item'}`} className={PUBLIC_LANDING_NAVBAR_LINK_CLASS}>
                 {t(labelKey)}
@@ -57,7 +57,7 @@ export default function PublicLandingNavbar() {
 
           <div className="hidden items-center gap-3 md:flex">
             <span data-testid="public_landing-navbar-theme-toggle"><ThemeToggle /></span>
-            <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} data-testid="public_landing-navbar-erp-login" className="landing-hero-primary-cta inline-flex min-h-10 items-center gap-2 rounded-xl px-5 py-2 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+            <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} data-testid="public_landing-navbar-erp-login" className="landing-hero-primary-cta inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/25 px-5 py-2 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
               <LogIn size={16} strokeWidth={2.2} aria-hidden="true" />
               <span>{t('footer.erpPortal')}</span>
             </Link>

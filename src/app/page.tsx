@@ -124,7 +124,8 @@ export default function Home() {
       <div aria-hidden="true" className="sg-home-grid-overlay pointer-events-none fixed inset-0 z-0" />
 
       {/* Top Sticky Command Header */}
-      <header className="sticky top-0 z-50 h-16 w-full border-b border-border bg-header-translucent backdrop-blur-xl">
+      <header className="sg-navbar-surface sticky top-0 z-50 h-[72px] w-full backdrop-blur-2xl">
+        <div aria-hidden="true" className="sg-accent-bar pointer-events-none absolute inset-x-0 top-0 h-[2.5px]" />
         <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
           <Link
             href="/"
