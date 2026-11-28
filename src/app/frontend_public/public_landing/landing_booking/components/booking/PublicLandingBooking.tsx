@@ -34,14 +34,15 @@ export default function PublicLandingBooking() {
   return (
     <>
     <PublicLandingUnsavedChangesDialog open={navigationGuard.isConfirmOpen} onStay={navigationGuard.stay} onLeave={navigationGuard.leave} />
-    <section id="booking" className="bg-page px-4 py-24">
+    <section id="booking" className="bg-page/60 px-4 py-20 sm:py-24">
       <div className="relative mx-auto max-w-xl">
-        <div className="mb-16 text-center">
-          <div className="mb-5 inline-block rounded-full border border-border bg-warning-bg px-4 py-2 text-xs font-bold uppercase tracking-widest text-warning">{t('booking.eyebrow')}</div>
-          <h2 className="mb-4 text-4xl font-black text-primary sm:text-5xl">{t('booking.title')} <span className="text-primary">{t('booking.titleHighlight')}</span></h2>
+        <div className="mb-12 text-center">
+          <div className="mb-5 inline-block rounded-full border border-orange-500/30 bg-primary-subtle px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary">{t('booking.eyebrow')}</div>
+          <h2 className="mb-4 text-3xl font-black text-text-primary sm:text-5xl">{t('booking.title')} <span className="landing-brand-text font-black">{t('booking.titleHighlight')}</span></h2>
           <p className="mx-auto max-w-xl text-secondary">{t('booking.description')}</p>
         </div>
-        <div className="relative overflow-hidden rounded-xl border border-border bg-card p-8 shadow-card md:p-12">
+        <div className="relative overflow-hidden rounded-2xl border border-orange-500/35 bg-card/95 p-6 shadow-card backdrop-blur-xl sm:p-8 md:p-10">
+          <div aria-hidden="true" className="landing-accent-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
           {!isOnline && !isSuccess ? <PublicLandingOfflineNotice /> : null}
           {isSuccess ? (
             <div className="flex flex-col items-center justify-center py-12 text-center motion-safe:transition-all motion-safe:duration-slow" data-testid="public_landing-booking-success-state">
@@ -103,7 +104,7 @@ export default function PublicLandingBooking() {
               </div>
 
               {errorMessage ? <div role="alert" data-testid="public_landing-booking-api-error" className="rounded-md border border-border bg-danger-bg px-4 py-3 text-sm text-danger"><p className="font-semibold">{t('booking.errorTitle')}</p><p className="mt-1">{errorMessage}</p><button type="button" onClick={retry} disabled={isSubmitting || !isOnline || !canRetry} data-testid="public_landing-booking-retry" className="mt-3 min-h-11 rounded-lg border border-border px-4 py-2 text-danger motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('booking.retry')}</button></div> : null}
-              <button type="submit" disabled={isSubmitting || !isOnline} aria-disabled={isSubmitting || !isOnline} data-testid="public_landing-booking-submit" className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-primary py-4 text-lg font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-primary-subtle disabled:text-primary disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+              <button type="submit" disabled={isSubmitting || !isOnline} aria-disabled={isSubmitting || !isOnline} data-testid="public_landing-booking-submit" className="landing-hero-primary-cta mt-4 flex min-h-12 w-full items-center justify-center rounded-xl py-4 text-lg font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
                 <span className="inline-flex min-w-44 items-center justify-center gap-2">{isSubmitting ? <><LoaderCircle size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" /><span>{t('booking.processing')}</span></> : <><span>{t('booking.submit')}</span><ArrowRight size={18} strokeWidth={2} aria-hidden="true" /></>}</span>
               </button>
             </form>

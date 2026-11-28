@@ -14,7 +14,50 @@
 
 .landing-hero-overlay { background: var(--landing-hero-overlay); }
 .landing-hero-bottom-fade { background: linear-gradient(to top, var(--bg-page), transparent); }
-.landing-hero-primary-cta { box-shadow: var(--landing-cta-shadow); }
+.landing-hero-primary-cta {
+  background-image: linear-gradient(135deg, #FF5A1F 0%, #EA580C 55%, #DB2777 100%);
+  box-shadow: 0 10px 28px -6px rgba(255, 90, 31, 0.45);
+}
+.landing-hero-primary-cta:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 14px 32px -6px rgba(255, 90, 31, 0.58);
+}
+
+.landing-aurora-canvas {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 70% 42% at 12% 2%, rgba(255, 90, 31, 0.11), transparent 65%),
+    radial-gradient(ellipse 55% 38% at 90% 10%, rgba(236, 72, 153, 0.08), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 50% 95%, rgba(56, 189, 248, 0.06), transparent 68%);
+}
+
+:not(.dark) .landing-aurora-canvas {
+  background-image:
+    radial-gradient(ellipse 70% 42% at 12% 2%, rgba(255, 90, 31, 0.06), transparent 65%),
+    radial-gradient(ellipse 55% 38% at 90% 10%, rgba(236, 72, 153, 0.04), transparent 62%);
+}
+
+.landing-grid-overlay {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, #000 35%, transparent 100%);
+}
+
+.landing-brand-text {
+  background-image: linear-gradient(90deg, #FF5A1F 0%, #EC4899 55%, #8B5CF6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.landing-accent-bar {
+  background: linear-gradient(90deg, #FF5A1F 0%, #EC4899 52%, #8B5CF6 100%);
+}
+
+.landing-logo-glow {
+  box-shadow: 0 8px 24px -4px rgba(255, 90, 31, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
 .landing-service-icon--primary, .landing-trainer-avatar--primary { background: var(--primary); color: var(--text-on-primary); }
 .landing-service-icon--danger, .landing-trainer-avatar--danger { background: var(--danger-bg); color: var(--danger-text); }
 .landing-service-icon--purple { background: var(--purple-bg); color: var(--purple-text); }

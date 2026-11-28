@@ -22,7 +22,7 @@ import PublicLandingFooter from '@/app/frontend_public/public_landing/landing_ex
 export default function PublicLandingMain({ booking, contact }: { booking: ReactNode; contact: ReactNode }) {
   return (
     <PublicLandingQueryProvider>
-      <div className="min-h-screen landing-module bg-page text-primary">
+      <div className="min-h-screen overflow-x-clip landing-module landing-aurora-canvas bg-page text-text-primary">
         <PublicLandingNavbar />
         <main>
           <PublicLandingHero />

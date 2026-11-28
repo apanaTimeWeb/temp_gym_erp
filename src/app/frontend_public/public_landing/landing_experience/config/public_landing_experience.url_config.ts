@@ -58,8 +58,8 @@ export const PublicLandingUrlConfig = {
     ADDRESS: process.env.NEXT_PUBLIC_LANDING_ADDRESS?.trim() || null,
   },
   ASSETS: {
-    LOGO: '/logo.png',
-    HERO: '/gym_hero.png',
+    LOGO: '/gym-brand-icon.svg',
+    HERO: '/gym-brand-icon.svg',
     GALLERY_CARDIO: '/gym_gallery_cardio.png',
     GALLERY_WEIGHTS: '/gym_gallery_weights.png',
     GALLERY_STUDIO: '/gym_gallery_studio.png',

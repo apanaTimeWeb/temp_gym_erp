@@ -29,22 +29,22 @@ export default function PublicLandingContact() {
   return (
     <>
     <PublicLandingUnsavedChangesDialog open={navigationGuard.isConfirmOpen} onStay={navigationGuard.stay} onLeave={navigationGuard.leave} />
-    <section id="contact" className="bg-page px-4 py-24">
+    <section id="contact" className="bg-page/60 px-4 py-20 sm:py-24">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-16 text-center">
-          <div className="mb-5 inline-block rounded-full border border-border bg-warning-bg px-4 py-2 text-xs font-bold uppercase tracking-widest text-warning">{t('contact.eyebrow')}</div>
-          <h2 className="mb-4 text-4xl font-black text-primary sm:text-5xl">{t('contact.title')} <span className="text-primary">{t('contact.titleHighlight')}</span></h2>
+        <div className="mb-14 text-center">
+          <div className="mb-5 inline-block rounded-full border border-sky-500/30 bg-info-bg px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-info-text">{t('contact.eyebrow')}</div>
+          <h2 className="mb-4 text-3xl font-black text-text-primary sm:text-5xl">{t('contact.title')} <span className="landing-brand-text font-black">{t('contact.titleHighlight')}</span></h2>
         </div>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div>
-            <h3 className="mb-6 text-2xl font-bold text-primary">{t('contact.introTitle')}</h3>
+            <h3 className="mb-6 text-2xl font-extrabold text-text-primary">{t('contact.introTitle')}</h3>
             <p className="mb-8 text-secondary">{t('contact.description')}</p>
             <div className="mb-8 space-y-6">
               {LANDING_CONTACT_DETAILS.map(({ icon: Icon, titleKey, text, href }) => (
                 <div key={titleKey} className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-warning-bg"><Icon className="text-warning" size={18} strokeWidth={2} aria-hidden="true" /></div>
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-orange-500/30 bg-primary-subtle"><Icon className="text-primary" size={18} strokeWidth={2} aria-hidden="true" /></div>
                   <div>
-                    <h4 className="text-lg font-bold text-primary">{t(titleKey)}</h4>
+                    <h4 className="text-lg font-extrabold text-text-primary">{t(titleKey)}</h4>
                     {href ? <a href={href} data-testid={`public_landing-contact-${titleKey.split('.').pop() ?? 'detail'}-link`} className="rounded text-secondary motion-safe:transition-all motion-safe:duration-base hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{text}</a> : <p className="text-secondary">{text ?? t('contact.details.unavailable')}</p>}
                   </div>
                 </div>
@@ -52,7 +52,8 @@ export default function PublicLandingContact() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-8 shadow-card md:p-10">
+          <div className="relative overflow-hidden rounded-2xl border border-sky-500/30 bg-card/95 p-6 shadow-card backdrop-blur-xl sm:p-8 md:p-10">
+            <div aria-hidden="true" className="landing-accent-bar pointer-events-none absolute inset-x-0 top-0 h-[2px]" />
             {!isOnline && !isSuccess ? <PublicLandingOfflineNotice /> : null}
             {isSuccess ? (
               <div className="flex flex-col items-center justify-center py-10 text-center motion-safe:transition-all motion-safe:duration-slow" data-testid="public_landing-contact-success-state">
@@ -89,7 +90,7 @@ export default function PublicLandingContact() {
                 </div>
 
                 {errorMessage ? <div role="alert" data-testid="public_landing-contact-api-error" className="rounded-xl border border-border bg-danger-bg px-4 py-3 text-sm text-danger"><p className="font-semibold">{t('contact.errorTitle')}</p><p className="mt-1">{errorMessage}</p><button type="button" onClick={retry} disabled={isSubmitting || !isOnline || !canRetry} data-testid="public_landing-contact-retry" className="mt-3 min-h-11 rounded-lg border border-border px-4 py-2 text-danger motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('contact.retry')}</button></div> : null}
-                <button type="submit" disabled={isSubmitting || !isOnline} aria-disabled={isSubmitting || !isOnline} data-testid="public_landing-contact-submit" className="flex min-h-12 w-full items-center justify-center rounded-xl bg-primary py-3.5 font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-primary-subtle disabled:text-primary disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"><span className="inline-flex min-w-40 items-center justify-center gap-2">{isSubmitting ? <><LoaderCircle size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />{t('contact.sending')}</> : t('contact.submit')}</span></button>
+                <button type="submit" disabled={isSubmitting || !isOnline} aria-disabled={isSubmitting || !isOnline} data-testid="public_landing-contact-submit" className="landing-hero-primary-cta flex min-h-12 w-full items-center justify-center rounded-xl py-3.5 font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"><span className="inline-flex min-w-40 items-center justify-center gap-2">{isSubmitting ? <><LoaderCircle size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />{t('contact.sending')}</> : t('contact.submit')}</span></button>
               </form>
             )}
           </div>

@@ -28,13 +28,21 @@ export default function PublicLandingNavbar() {
 
   return (
     <>
-      <header className={`landing-print-header fixed inset-x-0 top-0 z-20 border-b border-border bg-header-translucent backdrop-blur-md motion-safe:transition-all motion-safe:duration-base ${scrolled ? 'shadow-card' : ''}`}>
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-          <Link href={PublicLandingUrlConfig.ANCHORS.HOME} data-testid="public_landing-navbar-brand" className="flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
-            <Image src={PublicLandingUrlConfig.ASSETS.LOGO} alt={t('brand.name')} width={40} height={40} priority className="rounded-lg object-cover" />
-            <div>
-              <span className="text-lg font-bold tracking-tight text-primary">{t('brand.name')}</span>
-              <span className="-mt-1 block text-xs uppercase tracking-widest text-warning">{t('brand.tagline')}</span>
+      <header className={`landing-print-header fixed inset-x-0 top-0 z-20 border-b border-border bg-header-translucent backdrop-blur-xl motion-safe:transition-all motion-safe:duration-base ${scrolled ? 'shadow-card' : ''}`}>
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4">
+          <Link href={PublicLandingUrlConfig.ANCHORS.HOME} data-testid="public_landing-navbar-brand" className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+            <div className="landing-logo-glow h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-card">
+              <Image src={PublicLandingUrlConfig.ASSETS.LOGO} alt={t('brand.name')} width={40} height={40} priority className="h-full w-full object-cover" />
+            </div>
+            <div className="min-w-0">
+              <span className="block truncate text-lg font-extrabold tracking-tight text-text-primary">
+                {t('brand.name') === 'GymSmart' ? (
+                  <>Gym<span className="landing-brand-text font-black">Smart</span></>
+                ) : (
+                  t('brand.name')
+                )}
+              </span>
+              <span className="-mt-0.5 block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-primary">{t('brand.tagline')}</span>
             </div>
           </Link>
 
@@ -45,13 +53,13 @@ export default function PublicLandingNavbar() {
               </Link>
             ))}
             <span data-testid="public_landing-navbar-theme-toggle"><ThemeToggle /></span>
-            <Link href={PublicLandingUrlConfig.PAGES.SAAS_LOGIN} data-testid="public_landing-navbar-saas-login" className="rounded-lg border border-border px-3 py-1.5 text-sm font-medium text-warning motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+            <Link href={PublicLandingUrlConfig.PAGES.SAAS_LOGIN} data-testid="public_landing-navbar-saas-login" className="rounded-xl border border-purple-500/35 bg-purple-bg px-3 py-1.5 text-xs font-bold text-purple-text motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:border-purple-400 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page sm:text-sm">
               {t('footer.superadminLogin')}
             </Link>
-            <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} data-testid="public_landing-navbar-erp-login" className={`${PUBLIC_LANDING_NAVBAR_LINK_CLASS} ms-1`}>
+            <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} data-testid="public_landing-navbar-erp-login" className="ms-1 rounded-xl border border-sky-500/35 bg-info-bg px-3 py-1.5 text-xs font-bold text-info-text motion-safe:transition-all motion-safe:duration-base hover:border-sky-400 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page sm:text-sm">
               {t('footer.erpPortal')}
             </Link>
-            <Link href={PublicLandingUrlConfig.ANCHORS.BOOKING} data-testid="public_landing-navbar-join" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+            <Link href={PublicLandingUrlConfig.ANCHORS.BOOKING} data-testid="public_landing-navbar-join" className="landing-hero-primary-cta ms-1 rounded-xl px-4 py-2 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
               {t('footer.joinNow')}
             </Link>
           </nav>
