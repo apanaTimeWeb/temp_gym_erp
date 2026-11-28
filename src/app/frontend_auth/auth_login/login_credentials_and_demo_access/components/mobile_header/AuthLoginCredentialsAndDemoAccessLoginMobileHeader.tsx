@@ -18,11 +18,11 @@ export default function AuthLoginMobileHeader() {
   const t = useTranslations('AUTH_LOGIN');
 
   return (
-    <div className="absolute left-6 top-6 flex items-center gap-3 xl:hidden">
-      <div className="h-10 w-10 overflow-hidden rounded-md border border-border bg-card">
+    <div className="absolute left-4 top-4 z-10 flex max-w-[calc(100%-5rem)] items-center gap-2.5 sm:left-6 sm:top-6 xl:hidden">
+      <div className="auth-primary-glow h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-primary/30 bg-card shadow-card">
         <Image src={AuthLoginConstants.ASSETS.LOGO} alt={t('BRAND')} width={40} height={40} sizes="40px" className="h-full w-full object-cover" priority />
       </div>
-      <h2 className="text-xl font-bold text-primary">{t('BRAND')}</h2>
+      <h2 className="truncate text-lg font-extrabold tracking-tight text-text-primary sm:text-xl">{t('BRAND')}</h2>
     </div>
   );
 }

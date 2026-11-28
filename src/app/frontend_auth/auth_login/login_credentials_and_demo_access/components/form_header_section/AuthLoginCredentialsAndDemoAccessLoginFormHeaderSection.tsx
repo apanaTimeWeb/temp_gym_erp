@@ -19,11 +19,11 @@ import type { AuthLoginFormHeaderSectionProps } from '@/app/frontend_auth/auth_l
  */
 export default function AuthLoginFormHeaderSection({ backToHomeLabel, backToHomeAriaLabel, landingRoute, brand, logoSource, title, subtitle }: AuthLoginFormHeaderSectionProps) {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <Link
         href={landingRoute}
         data-testid="auth_login-form-back_home"
-        className="group inline-flex min-h-11 items-center gap-1.5 self-start rounded-md text-sm text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out hover:underline motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+        className="group inline-flex min-h-11 items-center gap-1.5 self-start rounded-xl border border-border bg-card/80 px-3.5 py-2 text-sm font-semibold text-secondary backdrop-blur-md motion-safe:transition-all motion-safe:duration-base ease-in-out hover:border-primary/50 hover:bg-surface-hover hover:text-primary motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         aria-label={backToHomeAriaLabel}
       >
         <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" className="text-secondary motion-safe:transition-colors motion-safe:duration-base ease-in-out group-hover:text-primary" />
@@ -31,10 +31,10 @@ export default function AuthLoginFormHeaderSection({ backToHomeLabel, backToHome
       </Link>
 
       <div className="flex flex-col items-center gap-2 text-center">
-        <div className="mb-1 h-16 w-16 overflow-hidden rounded-lg border border-border bg-card shadow-card">
+        <div className="auth-primary-glow mb-1 h-16 w-16 overflow-hidden rounded-2xl border border-primary/30 bg-card shadow-card">
           <Image src={logoSource} alt={brand} width={64} height={64} sizes="64px" className="h-full w-full object-cover" priority />
         </div>
-        <h1 className="text-page-title font-bold text-primary">{title}</h1>
+        <h1 className="text-page-title font-extrabold tracking-tight text-text-primary">{title}</h1>
         <p className="text-sm text-secondary">{subtitle}</p>
       </div>
     </div>

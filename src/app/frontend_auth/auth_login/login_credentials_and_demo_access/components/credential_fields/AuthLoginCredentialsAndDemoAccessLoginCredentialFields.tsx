@@ -25,7 +25,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
   return (
     <div className="space-y-5">
       <div className="space-y-1.5">
-        <label htmlFor="login-email" className="block text-sm font-bold text-secondary">{t('FORM_EMAIL_LABEL')} <span aria-hidden="true" className="text-danger">*</span></label>
+        <label htmlFor="login-email" className="block text-sm font-semibold text-text-primary">{t('FORM_EMAIL_LABEL')} <span aria-hidden="true" className="text-danger">*</span></label>
         <div className="relative">
           <Mail size={18} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary" />
           <input
@@ -39,18 +39,18 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             required
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? 'login-email-error' : undefined}
-            className="h-11 w-full rounded-md border border-border bg-input pl-11 pr-20 text-sm text-primary outline-none placeholder:text-disabled motion-safe:transition-all motion-safe:duration-base ease-in-out hover:border-focus focus-visible:border-focus disabled:hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 read-only:border-dashed read-only:cursor-default read-only:focus-visible:border-border read-only:focus-visible:ring-0"
+            className="h-11 w-full rounded-xl border border-border bg-input pl-11 pr-20 text-sm text-text-primary outline-none placeholder:text-disabled motion-safe:transition-all motion-safe:duration-base ease-in-out hover:border-focus focus-visible:border-focus disabled:hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 read-only:border-dashed read-only:cursor-default read-only:focus-visible:border-border read-only:focus-visible:ring-0"
             placeholder={t('FORM_EMAIL_PLACEHOLDER')}
           />
           {emailIsValid && (
             <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" data-testid="auth_login-form-email-success" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-success" />
           )}
         </div>
-        {errors.email && <p id="login-email-error" data-testid="auth_login-form-email-error" className="text-xs text-danger" role="alert">{errors.email.message}</p>}
+        {errors.email && <p id="login-email-error" data-testid="auth_login-form-email-error" className="text-xs text-danger-text" role="alert">{errors.email.message}</p>}
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="login-password" className="block text-sm font-bold text-secondary">{t('FORM_PASSWORD_LABEL')} <span aria-hidden="true" className="text-danger">*</span></label>
+        <label htmlFor="login-password" className="block text-sm font-semibold text-text-primary">{t('FORM_PASSWORD_LABEL')} <span aria-hidden="true" className="text-danger">*</span></label>
         <div className="relative">
           <Lock size={18} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary" />
           <input
@@ -64,7 +64,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             required
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? 'login-password-error' : undefined}
-            className="h-11 w-full rounded-md border border-border bg-input pl-11 pr-20 text-sm text-primary outline-none placeholder:text-disabled motion-safe:transition-all motion-safe:duration-base ease-in-out hover:border-focus focus-visible:border-focus disabled:hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 read-only:border-dashed read-only:cursor-default read-only:focus-visible:border-border read-only:focus-visible:ring-0"
+            className="h-11 w-full rounded-xl border border-border bg-input pl-11 pr-20 text-sm text-text-primary outline-none placeholder:text-disabled motion-safe:transition-all motion-safe:duration-base ease-in-out hover:border-focus focus-visible:border-focus disabled:hover:border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 read-only:border-dashed read-only:cursor-default read-only:focus-visible:border-border read-only:focus-visible:ring-0"
             placeholder={t('FORM_PASSWORD_PLACEHOLDER')}
           />
           {passwordIsValid && (
@@ -77,12 +77,12 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             aria-pressed={showPassword}
             disabled={isSubmitting || isReadOnly}
             onClick={onTogglePassword}
-            className="absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-md text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out hover:text-primary motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
+            className="absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-xl text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out hover:text-primary motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
           >
             {showPassword ? <EyeOff size={18} strokeWidth={2} aria-hidden="true" /> : <Eye size={18} strokeWidth={2} aria-hidden="true" />}
           </button>
         </div>
-        {errors.password && <p id="login-password-error" data-testid="auth_login-form-password-error" className="text-xs text-danger" role="alert">{errors.password.message}</p>}
+        {errors.password && <p id="login-password-error" data-testid="auth_login-form-password-error" className="text-xs text-danger-text" role="alert">{errors.password.message}</p>}
       </div>
     </div>
   );

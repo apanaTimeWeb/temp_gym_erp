@@ -14,7 +14,7 @@ import type { AuthLoginFormErrorProps } from '@/app/frontend_auth/auth_login/log
 export default function AuthLoginFormError({ message }: AuthLoginFormErrorProps) {
   if (!message) return null;
   return (
-    <div id="login-form-error" data-testid="auth_login-form-error" className="rounded-md border border-border bg-danger-bg p-3 text-sm text-danger" role="alert" aria-live="polite">
+    <div id="login-form-error" data-testid="auth_login-form-error" className="rounded-xl border border-danger/30 bg-danger-bg p-3 text-sm font-medium text-danger-text" role="alert" aria-live="polite">
       {message}
     </div>
   );

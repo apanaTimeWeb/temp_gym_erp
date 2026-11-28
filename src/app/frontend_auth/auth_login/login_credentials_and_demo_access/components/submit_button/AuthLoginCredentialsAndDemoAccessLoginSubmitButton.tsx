@@ -20,7 +20,7 @@ export default function AuthLoginSubmitButton({ isSubmitting, isDisabled, label,
       data-testid="auth_login-form-submit"
       disabled={isDisabled}
       aria-busy={isSubmitting}
-      className="group flex min-h-11 w-full items-center justify-center gap-2 sm:w-32 sm:self-end rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:duration-base ease-in-out hover:bg-primary-hover disabled:hover:bg-primary motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
+      className="auth-primary-glow group flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-card motion-safe:transition-all motion-safe:duration-base ease-in-out hover:bg-primary-hover disabled:hover:bg-primary motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isSubmitting ? (
         <><Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin" /><span>{submittingLabel}</span></>

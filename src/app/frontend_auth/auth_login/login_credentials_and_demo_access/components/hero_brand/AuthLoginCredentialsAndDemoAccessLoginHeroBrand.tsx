@@ -18,13 +18,13 @@ import { AuthLoginConstants } from '@/app/frontend_auth/auth_login/login_credent
 export default function AuthLoginHeroBrand() {
   const t = useTranslations('AUTH_LOGIN');
   return (
-    <div className="relative flex items-center gap-3">
-      <div className="h-11 w-11 overflow-hidden rounded-md border border-border bg-card shadow-card">
+    <div className="relative z-10 flex items-center gap-3.5">
+      <div className="auth-primary-glow h-11 w-11 overflow-hidden rounded-xl border border-primary/30 bg-card shadow-card">
         <Image src={AuthLoginConstants.ASSETS.LOGO} alt={t('BRAND')} width={44} height={44} sizes="44px" className="h-full w-full object-cover" priority />
       </div>
       <div>
-        <p className="text-xl font-bold leading-none text-primary">{t('BRAND')}</p>
-        <p className="mt-1 text-xs font-medium uppercase tracking-widest text-secondary">{t('BRAND_TAGLINE')}</p>
+        <p className="text-xl font-extrabold leading-none tracking-tight text-text-primary">{t('BRAND')}</p>
+        <p className="mt-1.5 text-xs font-semibold uppercase tracking-widest text-primary">{t('BRAND_TAGLINE')}</p>
       </div>
     </div>
   );

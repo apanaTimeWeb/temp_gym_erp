@@ -14,9 +14,9 @@ import { useTranslations } from 'next-intl';
 export default function AuthLoginHeroSecureStatus() {
   const t = useTranslations('AUTH_LOGIN');
   return (
-    <div data-testid="auth_login-hero_secure-status" className="relative inline-flex w-fit items-center gap-2 rounded-full border border-border bg-success-bg px-4 py-2">
+    <div data-testid="auth_login-hero_secure-status" className="relative z-10 inline-flex w-fit items-center gap-2 rounded-full border border-success/30 bg-success-bg px-4 py-2 backdrop-blur-md">
       <span aria-hidden="true" className="h-2 w-2 rounded-full bg-success text-on-success motion-safe:animate-pulse" />
-      <span className="text-xs font-semibold text-success">{t('SECURE_BADGE')}</span>
+      <span className="text-xs font-semibold text-success-text">{t('SECURE_BADGE')}</span>
     </div>
   );
 }

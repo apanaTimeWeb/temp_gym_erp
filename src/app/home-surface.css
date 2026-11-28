@@ -1,0 +1,29 @@
+/* Shared obsidian aurora backdrop, subtle architectural dot grid, and 2px accent bar for Homepage */
+.sg-home-canvas {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 68% 45% at 12% 0%, rgba(255, 90, 31, 0.12), transparent 68%),
+    radial-gradient(ellipse 52% 40% at 90% 6%, rgba(56, 189, 248, 0.08), transparent 65%),
+    radial-gradient(ellipse 55% 42% at 50% 100%, rgba(99, 102, 241, 0.07), transparent 68%);
+}
+
+:not(.dark) .sg-home-canvas {
+  background-image:
+    radial-gradient(ellipse 68% 45% at 12% 0%, rgba(255, 90, 31, 0.07), transparent 68%),
+    radial-gradient(ellipse 52% 40% at 90% 6%, rgba(56, 189, 248, 0.05), transparent 65%);
+}
+
+.sg-home-grid-overlay {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 25%, #000 35%, transparent 100%);
+}
+
+.sg-accent-bar {
+  background: linear-gradient(90deg, var(--primary), var(--info), var(--success));
+}
+
+.sg-primary-glow {
+  box-shadow: 0 10px 28px -6px rgba(255, 90, 31, 0.42);
+}

@@ -18,31 +18,35 @@ import { AuthLoginConstants } from '@/app/frontend_auth/auth_login/login_credent
 export default function AuthLoginHeroContent() {
   const t = useTranslations('AUTH_LOGIN');
   return (
-    <div className="relative space-y-8">
+    <div className="relative z-10 space-y-8">
       <div>
-        <h2 className="text-5xl font-bold leading-tight tracking-tight text-primary">{t('TITLE')}<br /><span className="text-primary">{t('SUBTITLE')}</span></h2>
-        <p className="mt-4 max-w-sm text-base leading-relaxed text-secondary">{t('HERO_DESCRIPTION')}</p>
+        <h2 className="text-4xl font-extrabold leading-[1.1] tracking-tight text-text-primary 2xl:text-5xl">
+          {t('TITLE')}<br />
+          <span className="text-primary">{t('SUBTITLE')}</span>
+        </h2>
+        <p className="mt-4 max-w-md text-base leading-relaxed text-secondary">{t('HERO_DESCRIPTION')}</p>
       </div>
 
-      <ul className="space-y-3">
+      <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {AuthLoginConstants.HERO_FEATURE_KEYS.map((featureKey) => (
-          <li key={featureKey} className="flex items-center gap-3">
+          <li key={featureKey} className="flex items-center gap-2.5 rounded-xl border border-border bg-card/80 px-3.5 py-2.5 backdrop-blur-md">
             <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" className="shrink-0 text-success" />
-            <span className="text-sm text-secondary">{t(featureKey)}</span>
+            <span className="text-sm font-medium text-text-primary">{t(featureKey)}</span>
           </li>
         ))}
       </ul>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-4">
         {AuthLoginConstants.HERO_STATS.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div key={stat.labelKey} className="rounded-lg border border-border bg-card p-4 shadow-card motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:hover:-translate-y-1">
-              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-subtle">
-              <Icon size={18} strokeWidth={2} aria-hidden="true" className="text-primary" />
-            </span>
-              <p className="mt-3 text-kpi font-bold leading-none text-primary">{stat.value}</p>
-              <p className="mt-2 text-xs font-medium uppercase tracking-wide text-secondary">{t(stat.labelKey)}</p>
+            <div key={stat.labelKey} className="relative overflow-hidden rounded-2xl border border-border bg-card/90 p-4 shadow-card backdrop-blur-md motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:hover:-translate-y-1 hover:border-primary/40">
+              <div aria-hidden="true" className="auth-accent-bar pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-85" />
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/25 bg-primary-subtle">
+                <Icon size={18} strokeWidth={2} aria-hidden="true" className="text-primary" />
+              </span>
+              <p className="mt-3 text-kpi font-extrabold tabular-nums leading-none text-text-primary">{stat.value}</p>
+              <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-secondary">{t(stat.labelKey)}</p>
             </div>
           );
         })}

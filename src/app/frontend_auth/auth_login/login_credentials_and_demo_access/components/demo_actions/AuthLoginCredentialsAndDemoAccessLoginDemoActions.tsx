@@ -36,7 +36,7 @@ export default function AuthLoginDemoActions({ isSubmitting, isOffline, isDemoLo
             disabled={isSubmitting || isOffline}
             aria-busy={pendingDemoRole === demo.role}
             onClick={() => { void onDemoLogin(demo.role); }}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-border bg-transparent px-3 py-2 text-sm font-semibold text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out hover:bg-primary-subtle disabled:hover:bg-transparent motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-page/80 px-3 py-2 text-sm font-semibold text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out hover:border-primary/50 hover:bg-primary-subtle hover:text-primary disabled:hover:bg-transparent motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
           >
             {pendingDemoRole === demo.role ? <><Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin" /><span>{loadingLabel}</span></> : t(demo.labelKey)}
           </button>

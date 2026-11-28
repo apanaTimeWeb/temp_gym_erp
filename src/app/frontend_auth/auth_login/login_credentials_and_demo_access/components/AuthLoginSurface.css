@@ -1,0 +1,42 @@
+/* Semantic token-driven obsidian aurora backdrop, subtle architectural dot grid, and 2px accent bar for Login */
+.auth-aurora-canvas {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 68% 45% at 12% 0%, rgba(255, 90, 31, 0.12), transparent 68%),
+    radial-gradient(ellipse 52% 40% at 90% 6%, rgba(56, 189, 248, 0.08), transparent 65%),
+    radial-gradient(ellipse 55% 42% at 50% 100%, rgba(99, 102, 241, 0.07), transparent 68%);
+}
+
+:not(.dark) .auth-aurora-canvas {
+  background-image:
+    radial-gradient(ellipse 68% 45% at 12% 0%, rgba(255, 90, 31, 0.07), transparent 68%),
+    radial-gradient(ellipse 52% 40% at 90% 6%, rgba(56, 189, 248, 0.05), transparent 65%);
+}
+
+.auth-hero-surface {
+  background-color: var(--bg-sidebar);
+  background-image:
+    radial-gradient(ellipse 75% 55% at 18% 8%, rgba(255, 90, 31, 0.15), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 88%, rgba(56, 189, 248, 0.1), transparent 65%);
+}
+
+:not(.dark) .auth-hero-surface {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 18% 8%, rgba(255, 90, 31, 0.08), transparent 65%),
+    radial-gradient(ellipse 55% 45% at 88% 88%, rgba(29, 78, 216, 0.05), transparent 65%);
+}
+
+.auth-grid-overlay {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
+}
+
+.auth-accent-bar {
+  background: linear-gradient(90deg, var(--primary), var(--info), var(--success));
+}
+
+.auth-primary-glow {
+  box-shadow: 0 10px 28px -6px rgba(255, 90, 31, 0.42);
+}

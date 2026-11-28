@@ -11,6 +11,8 @@ import AuthLoginHeroSection from '@/app/frontend_auth/auth_login/login_credentia
 
 import AuthLoginMobileHeader from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/mobile_header/AuthLoginCredentialsAndDemoAccessLoginMobileHeader';
 
+import '../AuthLoginSurface.css';
+
 
 
 /**
@@ -21,8 +23,10 @@ import AuthLoginMobileHeader from '@/app/frontend_auth/auth_login/login_credenti
  */
 export default function AuthLoginMain() {
   return (
-    <main className="relative flex min-h-screen bg-page font-sans">
-      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+    <main className="auth-aurora-canvas relative flex min-h-screen overflow-x-clip bg-page font-sans text-text-primary">
+      <div aria-hidden="true" className="auth-grid-overlay pointer-events-none fixed inset-0 z-0" />
+
+      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
         <ThemeToggle />
       </div>
 
@@ -31,7 +35,7 @@ export default function AuthLoginMain() {
       </AuthLoginErrorBoundary>
 
       <AuthLoginErrorBoundary>
-        <div className="relative flex w-full items-center justify-center bg-page p-6 pt-24 sm:p-12 xl:w-2/5 xl:pt-12">
+        <div className="relative z-10 flex w-full items-center justify-center p-4 pt-20 sm:p-8 sm:pt-24 xl:w-2/5 xl:p-10 xl:pt-10">
           <AuthLoginMobileHeader />
           <AuthLoginForm />
         </div>
