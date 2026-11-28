@@ -10,9 +10,8 @@ import { AuthLoginConstants } from '@/app/frontend_auth/auth_login/login_credent
 
 
 /**
- * Renders the hero section's warm-orange ambition eyebrow matching the split canvas layout, while retaining accessible logo/brand semantics.
+ * Renders the hero section's warm-orange eyebrow ("BUILT FOR AMBITION") while retaining accessible logo/brand semantics.
  * @description Presentation-only hero eyebrow with no authentication or navigation behavior.
- * @dependencies next-intl, next/image, and AuthLoginConstants.
  */
 export default function AuthLoginHeroBrand() {
   const t = useTranslations('AUTH_LOGIN');
@@ -23,7 +22,7 @@ export default function AuthLoginHeroBrand() {
         <Image src={AuthLoginConstants.ASSETS.LOGO} alt={brandText} width={32} height={32} sizes="32px" />
         <span>{brandText}</span>
       </div>
-      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF6B35]">{t('BRAND_TAGLINE')}</p>
+      <p className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#ff6a26]">{t('BRAND_TAGLINE')}</p>
     </div>
   );
 }

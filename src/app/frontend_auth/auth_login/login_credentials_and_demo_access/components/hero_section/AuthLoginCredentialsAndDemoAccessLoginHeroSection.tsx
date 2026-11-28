@@ -10,15 +10,13 @@ import AuthLoginHeroSecureStatus from '@/app/frontend_auth/auth_login/login_cred
 
 
 /**
- * Renders the desktop-only Login hero column divided cleanly from the form pane by a hairline border.
- * @description Brand eyebrow, product story/metrics, and security status stay cleanly isolated with zero authentication logic.
- * @dependencies Login hero child components.
- * @edge-case Hidden below the xl desktop breakpoint so mobile devices focus cleanly on the login column below the shared top bar.
+ * Renders the desktop-only 54% Login hero column.
+ * @description Brand eyebrow, product story/ribbon/metrics, and screen-reader security status stay isolated with zero authentication logic.
  */
 export default function AuthLoginHeroSection() {
   return (
-    <section className="relative z-10 hidden xl:flex xl:w-[52%] xl:flex-col xl:justify-center xl:border-r xl:border-border/70 dark:xl:border-white/[0.08] xl:px-12 xl:py-10 2xl:px-14">
-      <div className="space-y-4">
+    <section className="relative z-10 hidden xl:flex xl:w-[54%] xl:flex-col xl:justify-between xl:pr-10 xl:pt-2 2xl:pr-14">
+      <div className="flex flex-1 flex-col">
         <AuthLoginHeroBrand />
         <AuthLoginHeroContent />
       </div>

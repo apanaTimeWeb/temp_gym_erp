@@ -9,8 +9,7 @@ import type { AuthLoginSubmitButtonProps } from '@/app/frontend_auth/auth_login/
 
 /**
  * Renders the primary Sign in button with warm orange-to-magenta gradient and async loading indicator.
- * @description Contains no authentication logic; state is supplied by the form hook.
- * @dependencies Lucide icons and semantic button tokens.
+ * @description Matches exact proportions, bold centered white label, and crisp glow.
  */
 export default function AuthLoginSubmitButton({ isSubmitting, isDisabled, label, submittingLabel }: AuthLoginSubmitButtonProps) {
   return (
@@ -19,10 +18,10 @@ export default function AuthLoginSubmitButton({ isSubmitting, isDisabled, label,
       data-testid="auth_login-form-submit"
       disabled={isDisabled}
       aria-busy={isSubmitting}
-      className="auth-primary-glow flex h-11 min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
+      className="auth-primary-glow flex h-[52px] min-h-[52px] w-full items-center justify-center gap-2 rounded-[13px] px-5 text-[17px] font-bold text-white motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isSubmitting ? (
-        <><Loader2 size={17} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin" /><span>{submittingLabel}</span></>
+        <><Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin" /><span>{submittingLabel}</span></>
       ) : (
         <span>{label}</span>
       )}

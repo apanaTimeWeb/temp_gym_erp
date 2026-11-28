@@ -1,39 +1,61 @@
-/* GymSmart Split Obsidian Canvas, Luminous Gradient CTA & Segmented Role Bar */
+/* GymSmart Obsidian Split Canvas matched to reference specification */
 .auth-aurora-canvas {
-  background-color: #070811;
+  background-color: #090b12;
   background-image:
-    radial-gradient(ellipse 65% 55% at 18% 84%, rgba(255, 90, 31, 0.14), transparent 64%),
-    radial-gradient(ellipse 52% 48% at 38% 92%, rgba(139, 92, 246, 0.15), transparent 66%),
-    radial-gradient(ellipse 46% 42% at 94% 12%, rgba(168, 85, 247, 0.09), transparent 62%);
+    radial-gradient(ellipse 42% 40% at 0% 4%, rgba(155, 57, 37, 0.14), transparent 65%),
+    radial-gradient(ellipse 46% 44% at 100% 32%, rgba(120, 61, 148, 0.11), transparent 65%),
+    radial-gradient(ellipse 52% 48% at 28% 82%, rgba(255, 90, 31, 0.09), transparent 65%);
 }
 
 :not(.dark) .auth-aurora-canvas {
-  background-color: var(--bg-page);
+  background-color: #f8f9fc;
   background-image:
-    radial-gradient(ellipse 65% 55% at 18% 84%, rgba(255, 90, 31, 0.08), transparent 64%),
-    radial-gradient(ellipse 52% 48% at 38% 92%, rgba(139, 92, 246, 0.08), transparent 66%),
-    radial-gradient(ellipse 46% 42% at 94% 12%, rgba(236, 72, 153, 0.06), transparent 62%);
+    radial-gradient(ellipse 42% 40% at 0% 4%, rgba(255, 90, 31, 0.07), transparent 65%),
+    radial-gradient(ellipse 46% 44% at 100% 32%, rgba(139, 92, 246, 0.06), transparent 65%);
+}
+
+.auth-brand-mark {
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff681f, #ed368e 55%, #9453df);
+  border-radius: 11px;
+  clip-path: polygon(23% 0, 77% 0, 100% 23%, 100% 77%, 77% 100%, 23% 100%, 0 77%, 0 23%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
 }
 
 .auth-brand-text {
-  background-image: linear-gradient(90deg, #ff5a1f 0%, #f43f5e 48%, #c06bff 100%);
+  background-image: linear-gradient(105deg, #ff621d 0%, #f34358 35%, #dc389c 68%, #af5de3 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .auth-primary-glow {
-  background-image: linear-gradient(90deg, #ff5a1f 0%, #ff414d 54%, #e9398a 100%);
-  box-shadow: 0 10px 28px -8px rgba(255, 76, 54, 0.52);
+  background-image: linear-gradient(105deg, #ff5b12 0%, #f54d38 43%, #d92a87 100%);
+  box-shadow: 0 12px 32px -12px rgba(255, 87, 29, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .auth-primary-glow:hover:not(:disabled) {
-  filter: brightness(1.07);
-  box-shadow: 0 14px 34px -8px rgba(255, 76, 54, 0.68);
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 36px -12px rgba(255, 87, 29, 0.72);
 }
 
-.auth-logo-glow {
-  box-shadow: 0 6px 20px -4px rgba(255, 90, 31, 0.36);
+.auth-primary-glow:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.auth-ribbon-img {
+  opacity: 0.65;
+  filter: saturate(1.25) brightness(0.88);
+  mask-image: linear-gradient(to bottom, transparent 1%, #000 20%, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 1%, #000 20%, #000 82%, transparent);
+}
+
+:not(.dark) .auth-ribbon-img {
+  opacity: 0.85;
+  filter: saturate(1.1);
 }
 
 /* Segmented Demo Role Controls */
@@ -42,44 +64,47 @@
 }
 
 .auth-demo-segment-admin {
-  border-color: rgba(255, 107, 53, 0.65);
-  background: rgba(255, 90, 31, 0.11);
+  border-color: #ff651c;
+  background: linear-gradient(115deg, rgba(255, 90, 25, 0.16), rgba(229, 43, 122, 0.08));
+}
+
+:not(.dark) .auth-demo-segment-admin {
+  border-color: #d34414;
+  background: linear-gradient(115deg, rgba(255, 90, 25, 0.1), rgba(229, 43, 122, 0.04));
 }
 
 .auth-demo-segment:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(128, 128, 128, 0.08);
 }
 
-:not(.dark) .auth-demo-segment:hover:not(:disabled) {
-  background: rgba(15, 23, 42, 0.04);
-}
-
-/* Borderless crisp theme toggle in split header bar */
+/* Borderless crisp theme toggle in top header bar */
 .auth-top-theme-toggle button {
-  height: 2.25rem;
-  width: 2.25rem;
+  height: 2.35rem;
+  width: 2.35rem;
   border-color: transparent;
+  border-radius: 9999px;
   background: transparent;
   box-shadow: none;
-  color: #cbd5e1;
+  color: #a8b0bf;
 }
 
 .auth-top-theme-toggle button:hover {
   border-color: transparent;
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: #10151f;
+  color: #f5f5f7;
 }
 
 :not(.dark) .auth-top-theme-toggle button {
-  color: #475569;
+  color: #596273;
 }
 
 :not(.dark) .auth-top-theme-toggle button:hover {
-  background: rgba(15, 23, 42, 0.06);
-  color: #0f172a;
+  background: rgba(15, 23, 42, 0.07);
+  color: #161925;
 }
 
 .auth-top-theme-toggle button svg {
   color: currentColor;
+  height: 1.25rem;
+  width: 1.25rem;
 }
-

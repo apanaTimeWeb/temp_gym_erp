@@ -25,9 +25,7 @@ import { useAuthLoginForm } from '@/app/frontend_auth/auth_login/login_credentia
 
 /**
  * Renders the complete Login form surface using hook-owned state and module-local child views.
- * @description Open architectural column matching the split canvas layout; validation, mutation, idempotency, connectivity, and navigation remain hook-owned.
- * @dependencies useAuthLoginForm, Login child views, AuthLoginConstants, and AuthUrlConfig.
- * @edge-case Offline state disables all authentication actions without fabricating a local success state.
+ * @description Open architectural column matching the GymSmart split layout; validation, mutation, idempotency, connectivity, and navigation remain hook-owned.
  */
 export default function AuthLoginForm({ showHeaderBackLink = true }: { showHeaderBackLink?: boolean } = {}) {
   const t = useTranslations('AUTH_LOGIN');
@@ -35,39 +33,37 @@ export default function AuthLoginForm({ showHeaderBackLink = true }: { showHeade
   const { form } = state;
   const formError = form.formState.errors.root?.message;
   return (
-    <div className="flex w-full max-w-[420px] flex-col gap-6">
-      <div className="space-y-6">
-        <AuthLoginFormHeaderSection
-          backToHomeLabel={t('BACK_TO_HOME')}
-          backToHomeAriaLabel={t('BACK_TO_HOME_ARIA')}
-          landingRoute={AuthUrlConfig.PAGES.LANDING}
-          brand={t('BRAND')}
-          logoSource={AuthLoginConstants.ASSETS.LOGO}
-          eyebrow={t('FORM_EYEBROW')}
-          title={t('FORM_TITLE')}
-          subtitle={t('FORM_SUBTITLE')}
-          showBackLink={showHeaderBackLink}
-        />
+    <div className="flex w-full max-w-[490px] flex-col">
+      <AuthLoginFormHeaderSection
+        backToHomeLabel={t('BACK_TO_HOME')}
+        backToHomeAriaLabel={t('BACK_TO_HOME_ARIA')}
+        landingRoute={AuthUrlConfig.PAGES.LANDING}
+        brand={t('BRAND')}
+        logoSource={AuthLoginConstants.ASSETS.LOGO}
+        eyebrow={t('FORM_EYEBROW')}
+        title={t('FORM_TITLE')}
+        subtitle={t('FORM_SUBTITLE')}
+        showBackLink={showHeaderBackLink}
+      />
 
-        <form data-testid="auth_login-form-root" aria-describedby={formError ? 'login-form-error' : undefined} onSubmit={form.handleSubmit(state.handleLoginSubmit)} className="space-y-5" noValidate>
-          {state.isOffline && <div data-testid="auth_login-form-offline" className="rounded-xl border border-warning/30 bg-warning-bg p-3 text-sm text-warning-text" role="status" aria-live="polite">{t('OFFLINE')}</div>}
-          <AuthLoginCredentialFields form={form} isSubmitting={state.isSubmitting} showPassword={state.showPassword} onTogglePassword={state.handleTogglePassword} />
-          <AuthLoginFormError message={formError} />
-          <div className="pt-1">
-            <AuthLoginSubmitButton isSubmitting={state.isSubmitting} isDisabled={state.isSubmitting || state.isOffline} label={t('FORM_SUBMIT')} submittingLabel={t('FORM_SUBMITTING')} />
-          </div>
-          <AuthLoginDemoActions
-            isSubmitting={state.isSubmitting}
-            isOffline={state.isOffline}
-            isDemoLoginAvailable={state.isDemoLoginAvailable}
-            pendingDemoRole={state.pendingDemoRole}
-            onDemoLogin={(role) => state.handleDemoLogin(role)}
-            quickDemosLabel={t('QUICK_DEMOS')}
-            loadingLabel={t('DEMO_LOADING')}
-            demoCaption={t('DEMO_CAPTION')}
-          />
-        </form>
-      </div>
+      <form data-testid="auth_login-form-root" aria-describedby={formError ? 'login-form-error' : undefined} onSubmit={form.handleSubmit(state.handleLoginSubmit)} className="mt-6 space-y-5" noValidate>
+        {state.isOffline && <div data-testid="auth_login-form-offline" className="rounded-xl border border-warning/30 bg-warning-bg p-3 text-sm text-warning-text" role="status" aria-live="polite">{t('OFFLINE')}</div>}
+        <AuthLoginCredentialFields form={form} isSubmitting={state.isSubmitting} showPassword={state.showPassword} onTogglePassword={state.handleTogglePassword} />
+        <AuthLoginFormError message={formError} />
+        <div>
+          <AuthLoginSubmitButton isSubmitting={state.isSubmitting} isDisabled={state.isSubmitting || state.isOffline} label={t('FORM_SUBMIT')} submittingLabel={t('FORM_SUBMITTING')} />
+        </div>
+        <AuthLoginDemoActions
+          isSubmitting={state.isSubmitting}
+          isOffline={state.isOffline}
+          isDemoLoginAvailable={state.isDemoLoginAvailable}
+          pendingDemoRole={state.pendingDemoRole}
+          onDemoLogin={(role) => state.handleDemoLogin(role)}
+          quickDemosLabel={t('QUICK_DEMOS')}
+          loadingLabel={t('DEMO_LOADING')}
+          demoCaption={t('DEMO_CAPTION')}
+        />
+      </form>
 
       <AuthLoginFormFooter label={t('FOOTER')} />
     </div>

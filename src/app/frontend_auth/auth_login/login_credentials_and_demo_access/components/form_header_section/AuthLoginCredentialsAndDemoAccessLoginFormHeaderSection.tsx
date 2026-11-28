@@ -12,7 +12,6 @@ import type { AuthLoginFormHeaderSectionProps } from '@/app/frontend_auth/auth_l
 /**
  * Renders the clean editorial Login welcome heading (`YOUR WORKSPACE AWAITS`, `Welcome back.`).
  * @description Keeps route-link fallback for isolated renders while desktop top-bar navigation lives in AuthLoginMain.
- * @dependencies next/link and the landing-route prop supplied by AuthLoginForm.
  */
 export default function AuthLoginFormHeaderSection({ backToHomeLabel, backToHomeAriaLabel, landingRoute, title, subtitle, eyebrow, showBackLink = true }: AuthLoginFormHeaderSectionProps) {
   return (
@@ -31,14 +30,18 @@ export default function AuthLoginFormHeaderSection({ backToHomeLabel, backToHome
         </div>
       )}
 
-      <div className="space-y-1.5">
+      <div>
         {eyebrow && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-secondary dark:text-slate-400">
+          <p className="text-[12px] font-bold uppercase tracking-[0.09em] text-secondary dark:text-[#a8b0bf]">
             {eyebrow}
           </p>
         )}
-        <h1 className="text-3xl font-bold tracking-tight text-text-primary sm:text-[34px]">{title}</h1>
-        <p className="text-sm text-secondary dark:text-slate-400">{subtitle}</p>
+        <h1 className="mt-3 text-[34px] font-extrabold leading-[1.13] tracking-[-0.045em] text-text-primary dark:text-[#f5f5f7] sm:text-[40px] 2xl:text-[44px]">
+          {title}
+        </h1>
+        <p className="mt-1.5 text-[15px] text-secondary dark:text-[#a8b0bf] 2xl:text-[16px]">
+          {subtitle}
+        </p>
       </div>
     </div>
   );
