@@ -1,5 +1,7 @@
-// RESPONSIBILITY: Renders Login email/password fields and their validation affordances; it does not submit or navigate.
+// RESPONSIBILITY: Renders Login email/password fields, remember toggle, password help note, and validation affordances; does not submit or navigate.
 'use client';
+
+import { useState } from 'react';
 
 import { CheckCircle2, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 
@@ -11,13 +13,15 @@ import type { AuthLoginCredentialFieldsProps } from '@/app/frontend_auth/auth_lo
 
 /**
  * Renders the credential controls using React Hook Form bindings supplied by the parent form hook.
- * @description Sleek obsidian-compatible inputs with accessible labels, inline icons, validation feedback, and password visibility toggle.
+ * @description Matches the obsidian split login inputs with clean labels, remember-me checkbox, and inline password-help disclosure.
  * @dependencies React Hook Form field registration, Login translations, and semantic design tokens.
  */
 export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOnly = false, showPassword, onTogglePassword }: AuthLoginCredentialFieldsProps) {
   const t = useTranslations('AUTH_LOGIN');
   const { register } = form;
   const { errors, touchedFields } = form.formState;
+  const [rememberSession, setRememberSession] = useState(false);
+  const [showResetHelp, setShowResetHelp] = useState(false);
   const emailIsValid = Boolean(touchedFields.email && !errors.email && form.getValues('email'));
   const passwordIsValid = Boolean(touchedFields.password && !errors.password && form.getValues('password'));
 
@@ -87,6 +91,34 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
         </div>
         {errors.password && <p id="login-password-error" data-testid="auth_login-form-password-error" className="text-xs text-danger-text" role="alert">{errors.password.message}</p>}
       </div>
+
+      <div className="flex items-center justify-between pt-0.5">
+        <label htmlFor="login-remember" className="inline-flex cursor-pointer items-center gap-2 text-xs text-secondary dark:text-slate-300">
+          <input
+            id="login-remember"
+            type="checkbox"
+            checked={rememberSession}
+            onChange={(event) => setRememberSession(event.target.checked)}
+            disabled={isSubmitting || isReadOnly}
+            className="h-3.5 w-3.5 rounded border border-border bg-card accent-[#FF5A1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-white/25 dark:bg-[#10131D]"
+          />
+          <span>{t('REMEMBER_ME')}</span>
+        </label>
+
+        <button
+          type="button"
+          onClick={() => setShowResetHelp((prev) => !prev)}
+          className="text-xs font-medium text-[#FF6B35] transition-colors hover:text-[#FF875B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {t('FORGOT_PASSWORD')}
+        </button>
+      </div>
+
+      {showResetHelp && (
+        <p role="status" className="rounded-lg border border-border/80 bg-card/80 px-3 py-2 text-xs text-secondary dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300">
+          {t('FORGOT_PASSWORD_HELP')}
+        </p>
+      )}
     </div>
   );
 }

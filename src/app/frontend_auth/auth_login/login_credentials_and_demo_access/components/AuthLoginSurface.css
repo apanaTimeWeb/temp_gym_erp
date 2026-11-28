@@ -53,3 +53,33 @@
 :not(.dark) .auth-demo-segment:hover:not(:disabled) {
   background: rgba(15, 23, 42, 0.04);
 }
+
+/* Borderless crisp theme toggle in split header bar */
+.auth-top-theme-toggle button {
+  height: 2.25rem;
+  width: 2.25rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: #cbd5e1;
+}
+
+.auth-top-theme-toggle button:hover {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+:not(.dark) .auth-top-theme-toggle button {
+  color: #475569;
+}
+
+:not(.dark) .auth-top-theme-toggle button:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+}
+
+.auth-top-theme-toggle button svg {
+  color: currentColor;
+}
+

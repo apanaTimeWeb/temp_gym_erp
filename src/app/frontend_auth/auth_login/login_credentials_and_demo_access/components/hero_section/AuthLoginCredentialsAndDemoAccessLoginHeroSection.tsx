@@ -17,7 +17,7 @@ import AuthLoginHeroSecureStatus from '@/app/frontend_auth/auth_login/login_cred
  */
 export default function AuthLoginHeroSection() {
   return (
-    <section className="relative z-10 hidden xl:flex xl:w-[53%] xl:flex-col xl:justify-between xl:border-r xl:border-border/70 dark:xl:border-white/[0.08] xl:px-12 xl:py-12 2xl:px-14 2xl:py-14">
+    <section className="relative z-10 hidden xl:flex xl:w-[52%] xl:flex-col xl:justify-center xl:border-r xl:border-border/70 dark:xl:border-white/[0.08] xl:px-12 xl:py-10 2xl:px-14">
       <div className="space-y-4">
         <AuthLoginHeroBrand />
         <AuthLoginHeroContent />

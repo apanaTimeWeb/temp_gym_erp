@@ -32,22 +32,26 @@ export default function AuthLoginMain() {
 
   return (
     <main className="auth-aurora-canvas relative flex min-h-screen flex-col overflow-x-clip bg-page font-sans text-text-primary">
-      <header className="relative z-20 mx-auto flex w-full max-w-[1360px] items-center justify-between border-b border-border/70 px-5 py-4 dark:border-white/[0.08] sm:px-8 lg:px-12">
-        <AuthLoginMobileHeader />
+      <div className="relative z-20 w-full border-b border-border/70 dark:border-white/[0.08]">
+        <header className="mx-auto flex w-full max-w-[1360px] items-center justify-between px-5 py-3.5 sm:px-8 lg:px-12">
+          <AuthLoginMobileHeader />
 
-        <div className="flex items-center gap-4">
-          <Link
-            href={AuthUrlConfig.PAGES.LANDING}
-            data-testid="auth_login-form-back_home"
-            aria-label={t('BACK_TO_HOME_ARIA')}
-            className="text-xs font-medium text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-sm"
-          >
-            {t('BACK_TO_HOME')}
-          </Link>
-          <span aria-hidden="true" className="h-4 w-px bg-border/80 dark:bg-white/15" />
-          <ThemeToggle />
-        </div>
-      </header>
+          <div className="flex items-center gap-3.5">
+            <Link
+              href={AuthUrlConfig.PAGES.LANDING}
+              data-testid="auth_login-form-back_home"
+              aria-label={t('BACK_TO_HOME_ARIA')}
+              className="text-xs font-medium text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-slate-300 dark:hover:text-white sm:text-sm"
+            >
+              {t('BACK_TO_HOME')}
+            </Link>
+            <span aria-hidden="true" className="h-4 w-px bg-border/80 dark:bg-white/15" />
+            <div className="auth-top-theme-toggle">
+              <ThemeToggle />
+            </div>
+          </div>
+        </header>
+      </div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1360px] flex-1 flex-col xl:flex-row xl:items-stretch">
         <AuthLoginErrorBoundary>
@@ -55,7 +59,7 @@ export default function AuthLoginMain() {
         </AuthLoginErrorBoundary>
 
         <AuthLoginErrorBoundary>
-          <div className="flex w-full flex-1 items-center justify-center px-5 py-10 sm:px-10 xl:w-[47%] xl:px-16 2xl:px-20">
+          <div className="flex w-full flex-1 items-center justify-center px-5 py-10 sm:px-10 xl:w-[48%] xl:px-16 2xl:px-20">
             <AuthLoginForm showHeaderBackLink={false} />
           </div>
         </AuthLoginErrorBoundary>

@@ -12,18 +12,30 @@ const FEATURE_ICONS = [Users, Calendar, Coins, Mail] as const;
 
 
 /**
- * Renders the left-column product story, glowing wave motif, and bottom metrics strip.
- * @description Presentation-only story elements matching the clean obsidian split layout.
+ * Renders the left-column product story, glowing wave motif, and bottom metrics strip matching the obsidian split canvas.
+ * @description Presentation-only story elements.
  * @dependencies next-intl, Lucide icons, and AuthLoginConstants.
  */
 export default function AuthLoginHeroContent() {
   const t = useTranslations('AUTH_LOGIN');
+  const subtitle = t('SUBTITLE');
+  const spaceIdx = subtitle.indexOf(' ');
+  const firstWord = spaceIdx > 0 ? subtitle.slice(0, spaceIdx) : '';
+  const restWords = spaceIdx > 0 ? subtitle.slice(spaceIdx + 1) : subtitle;
+
   return (
-    <div className="relative z-10 flex flex-col justify-between space-y-8">
+    <div className="relative z-10 flex flex-col justify-between space-y-7">
       <div className="space-y-4">
-        <h2 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-text-primary xl:text-[50px] 2xl:text-[54px]">
+        <h2 className="text-[44px] font-extrabold leading-[1.03] tracking-tight text-text-primary xl:text-[50px] 2xl:text-[56px]">
           {t('TITLE')}
-          <span className="auth-brand-text mt-1 block font-extrabold">{t('SUBTITLE')}</span>
+          {firstWord ? (
+            <>
+              <span className="mt-1 block font-extrabold text-[#FF5A1F]">{firstWord}</span>
+              <span className="auth-brand-text block font-extrabold">{restWords}</span>
+            </>
+          ) : (
+            <span className="auth-brand-text mt-1 block font-extrabold">{subtitle}</span>
+          )}
         </h2>
         <p className="max-w-md text-[15px] leading-relaxed text-secondary dark:text-slate-400">{t('HERO_DESCRIPTION')}</p>
       </div>
@@ -32,43 +44,53 @@ export default function AuthLoginHeroContent() {
         {AuthLoginConstants.HERO_FEATURE_KEYS.map((featureKey, idx) => {
           const FeatureIcon = FEATURE_ICONS[idx % FEATURE_ICONS.length]!;
           return (
-            <li key={featureKey} className="flex items-center gap-3 text-[13.5px] font-medium text-text-primary/90">
-              <FeatureIcon size={17} strokeWidth={1.8} aria-hidden="true" className="shrink-0 text-secondary dark:text-slate-400" />
+            <li key={featureKey} className="flex items-center gap-3 text-[13.5px] font-medium text-text-primary/90 dark:text-slate-200">
+              <FeatureIcon size={17} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-secondary dark:text-slate-400" />
               <span>{t(featureKey)}</span>
             </li>
           );
         })}
       </ul>
 
-      {/* Translucent luminous wave ribbon matching reference visual */}
-      <div aria-hidden="true" className="pointer-events-none relative -mx-4 my-1 h-28 overflow-hidden opacity-90">
-        <svg viewBox="0 0 620 130" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-full" preserveAspectRatio="none">
+      {/* Translucent luminous 3D-feel wave ribbon matching reference artwork */}
+      <div aria-hidden="true" className="pointer-events-none relative -mx-12 h-32 overflow-hidden">
+        <svg viewBox="0 0 680 150" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-full w-full" preserveAspectRatio="none">
           <defs>
-            <linearGradient id="authWaveStroke" x1="0%" y1="60%" x2="100%" y2="30%">
-              <stop offset="0%" stopColor="#FF5A1F" stopOpacity="0.9" />
-              <stop offset="42%" stopColor="#F43F5E" stopOpacity="0.72" />
-              <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0.5" />
+            <linearGradient id="authWaveGlowEdge" x1="0%" y1="70%" x2="100%" y2="25%">
+              <stop offset="0%" stopColor="#FF7A2F" stopOpacity="0.95" />
+              <stop offset="32%" stopColor="#FF4F40" stopOpacity="0.85" />
+              <stop offset="68%" stopColor="#A855F7" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#6366F1" stopOpacity="0.1" />
             </linearGradient>
-            <linearGradient id="authWaveFill" x1="15%" y1="10%" x2="90%" y2="90%">
-              <stop offset="0%" stopColor="#FF5A1F" stopOpacity="0.18" />
-              <stop offset="50%" stopColor="#8B5CF6" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="#6366F1" stopOpacity="0.02" />
+            <linearGradient id="authWaveMeshMain" x1="10%" y1="15%" x2="88%" y2="85%">
+              <stop offset="0%" stopColor="#FF5A1F" stopOpacity="0.24" />
+              <stop offset="45%" stopColor="#7C3AED" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#1E1B4B" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="authWaveMeshSecond" x1="20%" y1="80%" x2="95%" y2="20%">
+              <stop offset="0%" stopColor="#FB7185" stopOpacity="0.16" />
+              <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#4338CA" stopOpacity="0.01" />
             </linearGradient>
           </defs>
           <path
-            d="M-20 96 C 110 112, 220 22, 340 42 C 445 60, 505 118, 640 88 L 640 130 L -20 130 Z"
-            fill="url(#authWaveFill)"
+            d="M-30 112 C 110 128, 250 18, 375 34 C 485 48, 565 112, 700 132 L 700 150 L -30 150 Z"
+            fill="url(#authWaveMeshMain)"
           />
           <path
-            d="M-20 96 C 115 112, 225 20, 345 40 C 452 58, 515 116, 640 88"
-            stroke="url(#authWaveStroke)"
-            strokeWidth="2"
+            d="M-30 122 C 130 96, 260 44, 410 66 C 530 84, 600 42, 700 105 L 700 150 L -30 150 Z"
+            fill="url(#authWaveMeshSecond)"
           />
           <path
-            d="M-20 112 C 130 92, 240 52, 375 72 C 480 88, 550 56, 640 105"
-            stroke="url(#authWaveStroke)"
-            strokeOpacity="0.35"
-            strokeWidth="1.25"
+            d="M-30 112 C 110 128, 250 18, 375 34 C 485 48, 565 112, 700 132"
+            stroke="url(#authWaveGlowEdge)"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M-30 122 C 130 96, 260 44, 410 66 C 530 84, 600 42, 700 105"
+            stroke="url(#authWaveGlowEdge)"
+            strokeOpacity="0.38"
+            strokeWidth="1.2"
           />
         </svg>
       </div>
