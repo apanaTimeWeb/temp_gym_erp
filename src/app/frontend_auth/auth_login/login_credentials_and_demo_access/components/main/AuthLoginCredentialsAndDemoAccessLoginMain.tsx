@@ -1,19 +1,21 @@
 // RESPONSIBILITY: Orchestrates the public Login visual composition via the exact GymSmartLogin UI component wired to ERP auth mutations.
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
 import { useRouter } from 'next/navigation';
 
-import GymSmartLogin from '@/components/gymsmart/GymSmartLogin';
+import GymSmartLogin, { type DemoCredentialsMap } from '@/components/gymsmart/GymSmartLogin';
 
 import type { DemoRole, LoginInput } from '@/components/gymsmart/auth';
 
 import AuthLoginErrorBoundary from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/error_boundary/AuthLoginCredentialsAndDemoAccessLoginErrorBoundary';
 
 import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
+
+import { AuthClientRuntimeConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessClientRuntimeConfig';
 
 import { AuthRoleConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessRoleConstants';
 
@@ -32,6 +34,34 @@ const DEMO_ROLE_MAP: Record<DemoRole, AuthLoginDemoRole> = {
   trainer: AuthRoleConstants.TRAINER,
 };
 
+const VALID_DEMO_ROLES: readonly DemoRole[] = ['superadmin', 'admin', 'manager', 'trainer'];
+
+const DEMO_CREDENTIALS: DemoCredentialsMap = {
+  superadmin: { email: 'superadmin@gymsmart.com', password: 'DemoPassword123!' },
+  admin: { email: 'admin@gymsmart.com', password: 'DemoPassword123!' },
+  manager: { email: 'manager@gymsmart.com', password: 'DemoPassword123!' },
+  trainer: { email: 'trainer@gymsmart.com', password: 'DemoPassword123!' },
+};
+
+function createIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+    const r = Math.floor(Math.random() * 16);
+    const v = ch === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 /**
  * Composes the Login view using the canonical GymSmartLogin presentation component connected to ERP Auth API mutations.
  * @description Uses the exact split obsidian design & asset structure while preserving same-origin session cookies and role redirects.
@@ -41,30 +71,43 @@ export default function AuthLoginMain() {
   const router = useRouter();
   const t = useTranslations('AUTH_LOGIN');
   const { mutateCredentials, mutateDemoRole } = useAuthLoginMutation();
+  const [initialRole, setInitialRole] = useState<DemoRole>('admin');
+  const isDemoEnabled = AuthClientRuntimeConfig.isLoginDemoEnabled();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const param = new URLSearchParams(window.location.search).get('role')?.toLowerCase() as DemoRole | undefined;
+    if (param && VALID_DEMO_ROLES.includes(param)) {
+      setInitialRole(param);
+    }
+  }, []);
+
+  const navigateToDashboard = useCallback((redirectTarget: string | null) => {
+    if (!redirectTarget) return;
+    if (typeof window !== 'undefined' && process.env.NODE_ENV !== 'test') {
+      window.location.assign(redirectTarget);
+      return;
+    }
+    router.replace(redirectTarget);
+  }, [router]);
 
   const handleSignIn = useCallback(async ({ email, password }: LoginInput): Promise<void> => {
     try {
-      const result = await mutateCredentials({ email, password }, crypto.randomUUID());
-      const redirectTarget = AuthRoleRedirectUtilities.getDashboardRoute(result.role);
-      if (redirectTarget) {
-        router.replace(redirectTarget);
-      }
+      const result = await mutateCredentials({ email, password }, createIdempotencyKey());
+      navigateToDashboard(AuthRoleRedirectUtilities.getDashboardRoute(result.role));
     } catch (error) {
       throw new Error(AuthLoginErrorMessageUtilities.getSafeMessage(error, t));
     }
-  }, [mutateCredentials, router, t]);
+  }, [mutateCredentials, navigateToDashboard, t]);
 
   const handleDemo = useCallback(async (role: DemoRole): Promise<void> => {
     try {
-      const result = await mutateDemoRole(DEMO_ROLE_MAP[role], crypto.randomUUID());
-      const redirectTarget = AuthRoleRedirectUtilities.getDashboardRoute(result.role);
-      if (redirectTarget) {
-        router.replace(redirectTarget);
-      }
+      const result = await mutateDemoRole(DEMO_ROLE_MAP[role], createIdempotencyKey());
+      navigateToDashboard(AuthRoleRedirectUtilities.getDashboardRoute(result.role));
     } catch (error) {
       throw new Error(AuthLoginErrorMessageUtilities.getSafeMessage(error, t));
     }
-  }, [mutateDemoRole, router, t]);
+  }, [mutateDemoRole, navigateToDashboard, t]);
 
   const handleResetPassword = useCallback(async (): Promise<void> => {
     throw new Error(t('FORGOT_PASSWORD_HELP'));
@@ -75,6 +118,8 @@ export default function AuthLoginMain() {
       <GymSmartLogin
         homeHref={AuthUrlConfig.PAGES.LANDING}
         ribbonSrc="/images/gymsmart-ribbon.png"
+        initialRole={initialRole}
+        demoCredentials={isDemoEnabled ? DEMO_CREDENTIALS : null}
         onSignIn={handleSignIn}
         onDemo={handleDemo}
         onResetPassword={handleResetPassword}

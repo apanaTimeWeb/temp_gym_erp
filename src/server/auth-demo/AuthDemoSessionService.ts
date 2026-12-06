@@ -71,6 +71,9 @@ function generateId(): string {
 export const AuthDemoSessionService = {
   findByCredentials(email: string, _password: string): AuthDemoUser | null {
     const normalized = email.trim().toLowerCase();
+    if (normalized === 'superadmin@gymsmart.com') {
+      return DEMO_USERS.SUPERADMIN;
+    }
     for (const user of Object.values(DEMO_USERS)) {
       if (user.email.toLowerCase() === normalized) {
         return user;

@@ -320,7 +320,7 @@ export default function Home() {
                       return (
                         <Link
                           key={item.role}
-                          href="/frontend_auth/auth_login/login_credentials_and_demo_access"
+                          href={`/frontend_auth/auth_login/login_credentials_and_demo_access?role=${item.role.toLowerCase()}`}
                           className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-all hover:brightness-110 ${item.chipClass}`}
                         >
                           <RoleIcon className="h-4 w-4 shrink-0" aria-hidden="true" />

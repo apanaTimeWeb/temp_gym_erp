@@ -60,8 +60,27 @@ function getSessionUser() {
   };
 }
 
+function generateUuidV4(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+    const r = Math.floor(Math.random() * 16);
+    const v = ch === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
-  const requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `req_${Date.now()}`;
+  const requestId = generateUuidV4();
   const envelope = {
     success: true as const,
     message,
@@ -182,14 +201,22 @@ export function handleMockApiRequest(endpoint: string, options: RequestInit = {}
         // Fallback
       }
 
+      const normalizedEmail = email.trim().toLowerCase();
       let role = 'TRAINER';
-      if (email.includes('superadmin')) role = 'SUPERADMIN';
-      else if (email.includes('admin')) role = 'ADMIN';
-      else if (email.includes('manager')) role = 'MANAGER';
+      if (normalizedEmail === 'demo_admin@gym.com' || normalizedEmail.includes('superadmin')) role = 'SUPERADMIN';
+      else if (normalizedEmail.includes('admin')) role = 'ADMIN';
+      else if (normalizedEmail.includes('manager')) role = 'MANAGER';
+
+      const roleNameMap: Record<string, string> = {
+        TRAINER: 'Michael Trainer',
+        SUPERADMIN: 'Super Admin',
+        ADMIN: 'Branch Admin',
+        MANAGER: 'Operations Manager',
+      };
 
       const user = {
         id: `usr_${role.toLowerCase()}_01`,
-        name: role === 'TRAINER' ? 'Michael Trainer' : 'Authorized User',
+        name: roleNameMap[role] || 'Authorized User',
         email,
         role,
         tenantId: 'gym_demo_01',

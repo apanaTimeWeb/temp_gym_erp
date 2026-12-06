@@ -5,10 +5,23 @@ import { Icon, type IconName } from "./Icons";
 import { launchDemo, resetPassword, signIn, type DemoRole, type LoginInput } from "./auth";
 import styles from "./GymSmartLogin.module.css";
 
+export type DemoCredentialsMap = Partial<Record<DemoRole, { email: string; password: string }>>;
+
+const DEFAULT_DEMO_CREDENTIALS: Record<DemoRole, { email: string; password: string }> = {
+  superadmin: { email: "superadmin@gymsmart.com", password: "DemoPassword123!" },
+  admin: { email: "admin@gymsmart.com", password: "DemoPassword123!" },
+  manager: { email: "manager@gymsmart.com", password: "DemoPassword123!" },
+  trainer: { email: "trainer@gymsmart.com", password: "DemoPassword123!" },
+};
+
 type Props = {
   homeHref?: string;
   /** Set a prefix here if your application uses a Next.js basePath. */
   ribbonSrc?: string;
+  /** Pre-selected demo role on mount (e.g. from ?role= query param). */
+  initialRole?: DemoRole;
+  /** Demo credentials used to auto-fill email/password when selecting a demo role; pass null to disable demo controls. */
+  demoCredentials?: DemoCredentialsMap | null;
   /** Client-side callbacks let you use your existing auth service instead of auth.ts. */
   onSignIn?: (input: LoginInput) => Promise<void>;
   onDemo?: (role: DemoRole) => Promise<void>;
@@ -44,17 +57,20 @@ function BrandMark() {
 export default function GymSmartLogin({
   homeHref = "/",
   ribbonSrc = "/images/gymsmart-ribbon.png",
+  initialRole = "admin",
+  demoCredentials = DEFAULT_DEMO_CREDENTIALS,
   onSignIn = signIn,
   onDemo = launchDemo,
   onResetPassword = resetPassword,
 }: Props) {
   const uid = useId();
+  const initialCreds = demoCredentials?.[initialRole];
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(initialCreds?.email ?? "");
+  const [password, setPassword] = useState(initialCreds?.password ?? "");
   const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<DemoRole>("admin");
+  const [selectedRole, setSelectedRole] = useState<DemoRole>(initialRole);
   const [pending, setPending] = useState<"login" | "demo" | null>(null);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState("");
@@ -101,8 +117,35 @@ export default function GymSmartLogin({
     finally { setPending(null); }
   }
 
+  function selectDemoRole(role: DemoRole) {
+    setSelectedRole(role);
+    const creds = demoCredentials?.[role];
+    if (creds) {
+      setEmail(creds.email);
+      setPassword(creds.password);
+    }
+    setErrors({});
+    setError("");
+    setNotice("");
+  }
+
+  useEffect(() => {
+    setSelectedRole(initialRole);
+    const creds = demoCredentials?.[initialRole];
+    if (creds) {
+      setEmail(creds.email);
+      setPassword(creds.password);
+    }
+  }, [initialRole, demoCredentials]);
+
   async function handleDemo() {
     if (pending) return;
+    const creds = demoCredentials?.[selectedRole];
+    if (creds) {
+      setEmail(creds.email);
+      setPassword(creds.password);
+    }
+    setErrors({});
     setError("");
     setNotice("");
     setPending("demo");
@@ -222,21 +265,23 @@ export default function GymSmartLogin({
                 {notice && <p className={styles.success}>{notice}</p>}
               </div>
 
-              <div className={styles.demo}>
-                <fieldset className={styles.roleFieldset} disabled={Boolean(pending)}>
-                  <legend>Explore a demo</legend>
-                  <div className={styles.roleGroup}>
-                    {roles.map(role => <label key={role.id} className={styles.role} data-role={role.id}>
-                      <input type="radio" name={`${uid}-demo-role`} value={role.id} checked={selectedRole === role.id} onChange={() => { setSelectedRole(role.id); setError(""); setNotice(""); }} />
-                      <span className={styles.roleSurface}><Icon name={role.icon} /><span>{role.name}</span></span>
-                    </label>)}
+              {demoCredentials !== null && (
+                <div className={styles.demo}>
+                  <fieldset className={styles.roleFieldset} disabled={Boolean(pending)}>
+                    <legend>Explore a demo</legend>
+                    <div className={styles.roleGroup}>
+                      {roles.map(role => <label key={role.id} className={styles.role} data-role={role.id}>
+                        <input type="radio" name={`${uid}-demo-role`} value={role.id} checked={selectedRole === role.id} onChange={() => selectDemoRole(role.id)} />
+                        <span className={styles.roleSurface}><Icon name={role.icon} /><span>{role.name}</span></span>
+                      </label>)}
+                    </div>
+                  </fieldset>
+                  <div className={styles.demoCaption}>
+                    <p>Explore GymSmart with a sample workspace.</p>
+                    <button type="button" className={styles.demoLaunch} onClick={handleDemo} disabled={Boolean(pending)}>{pending === "demo" ? "Opening demo…" : "Launch demo"}</button>
                   </div>
-                </fieldset>
-                <div className={styles.demoCaption}>
-                  <p>Explore GymSmart with a sample workspace.</p>
-                  <button type="button" className={styles.demoLaunch} onClick={handleDemo} disabled={Boolean(pending)}>{pending === "demo" ? "Opening demo…" : "Launch demo"}</button>
                 </div>
-              </div>
+              )}
               <p className={styles.security}><Icon name="lock" /><span>GymSmart ERP <span aria-hidden="true">·</span> Secure access</span></p>
             </div>
           </section>
