@@ -31,14 +31,14 @@ export function SuperadminGymsDirectoryTenantSubscriptionTab({
             <span className="text-xs font-semibold text-secondary uppercase">Current Plan</span>
             <div className="mt-1 flex items-center gap-2">
               <PlanBadge planIdOrName={tenant.planId} />
-              <span className="text-lg font-bold text-primary">
+              <span className="text-lg font-bold text-text-primary">
                 {currentPlan?.name || tenant.planId}
               </span>
             </div>
           </div>
           <div className="text-end">
             <span className="text-xs font-semibold text-secondary uppercase">Plan Price</span>
-            <p className="text-lg font-extrabold text-primary">
+            <p className="text-lg font-extrabold text-text-primary">
               {currentPlan ? `${formatCurrency(currentPlan.price)}/mo` : '—'}
             </p>
           </div>
@@ -79,7 +79,7 @@ export function SuperadminGymsDirectoryTenantSubscriptionTab({
           </div>
           <div>
             <span className="text-secondary text-xs block">Member Capacity</span>
-            <span className="text-xl font-bold text-primary tabular-nums">
+            <span className="text-xl font-bold text-text-primary tabular-nums">
               {tenant.memberCount}
               <span className="text-sm font-normal text-secondary">
                 {' '}

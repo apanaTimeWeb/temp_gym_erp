@@ -219,7 +219,7 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
             <div className="relative flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <span className="block text-secondary font-semibold text-xs uppercase tracking-wider truncate">{card.label}</span>
-                <div className="text-2xl sm:text-[26px] font-extrabold text-primary tabular-nums mt-2 truncate">{card.value}</div>
+                <div className="text-2xl sm:text-[26px] font-extrabold text-text-primary tabular-nums mt-2 truncate">{card.value}</div>
               </div>
               <div className={`p-2.5 rounded-xl border flex items-center justify-center shrink-0 shadow-sm ${accent.badge}`}>
                 <Icon className="w-[18px] h-[18px]" strokeWidth={2.2} />

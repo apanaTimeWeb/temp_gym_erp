@@ -38,7 +38,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
             <div className="flex min-w-0 items-center gap-2">
               <Webhook size={18} className="text-secondary"/>
               <Tooltip content={item.event}>
-                <span className="max-w-52 truncate font-medium text-primary">
+                <span className="max-w-52 truncate font-medium text-text-primary">
                   {item.event}
                 </span>
               </Tooltip>
@@ -84,7 +84,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
               <KeyRound size={18} className="text-primary"/>
               <div className="min-w-0">
                 <Tooltip content={item.label}>
-                  <p className="max-w-40 truncate font-medium text-primary">
+                  <p className="max-w-40 truncate font-medium text-text-primary">
                     {item.label}
                   </p>
                 </Tooltip>

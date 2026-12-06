@@ -22,12 +22,13 @@ export default function StaffDirectoryMain() {
   return (
     <ManagerStaffDirectoryProvider value={directory}>
       <section className="min-h-full space-y-5 p-4 sm:p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_HR_WORKSPACE')}</h1>
+        <div className="relative overflow-hidden rounded-2xl border border-indigo-500/35 bg-card dark:bg-gradient-to-br dark:from-[#161B36] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#6366F1] via-[#38BDF8] to-transparent" />
+          <h1 className="relative text-page-title font-extrabold text-text-primary">{t('COPY_HR_WORKSPACE')}</h1>
           <button
             type="button"
             onClick={directory.openAdd}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#FF5A1F] to-[#F97316] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110 shadow-[0_4px_14px_rgba(255,90,31,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer w-full sm:w-auto"
+            className="relative inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#FF5A1F] to-[#F97316] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110 shadow-[0_4px_14px_rgba(255,90,31,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer w-full sm:w-auto shrink-0"
             data-testid="manager_hr-staff-directory-add-staff"
           >
             {t('TEXT_HR_ADD_STAFF')}

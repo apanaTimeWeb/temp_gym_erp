@@ -36,7 +36,7 @@ export default function SuperadminAuditComplianceDashboardReadinessPanel({ data 
   <div className="flex gap-3">
     <FileCheck2 size={18} className="mt-0.5 text-info"/>
     <div>
-      <p className="font-medium text-primary">
+      <p className="font-medium text-text-primary">
         {t('ui.keep_compliance_records_auditable_c4f616be')}</p>
       <p className="mt-1 text-xs text-secondary">
         {t('ui.tax_configuration_and_registration_data_shou_3fbdbc7f')}</p>

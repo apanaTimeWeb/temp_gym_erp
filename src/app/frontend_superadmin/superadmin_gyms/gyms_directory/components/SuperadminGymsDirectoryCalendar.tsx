@@ -62,13 +62,13 @@ export default function SuperadminGymsDirectoryCalendar() {
     }
 
     if (isError) {
-        return <div role="alert" className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-danger-bg p-8 text-danger" data-testid="superadmin_gyms-calendar-error-state"><p>{t('ui.unable_to_load_renewal_calendar_42a1e2f8')}</p><button type="button" onClick={() => void refetch()} className="min-h-11 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('actions.retry')}</button></div>;
+        return <div role="alert" className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-danger-bg p-8 text-danger" data-testid="superadmin_gyms-calendar-error-state"><p>{t('ui.unable_to_load_renewal_calendar_42a1e2f8')}</p><button type="button" onClick={() => void refetch()} className="min-h-11 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('actions.retry')}</button></div>;
     }
     const days = Array.from({ length: daysInMonth }, (_, i) => i + 1);
     const blanks = Array.from({ length: startDay }, (_, i) => i);
     return (<div className="p-6 bg-card border border-border rounded-xl">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-primary">
+        <h2 className="text-xl font-bold text-text-primary">
           {monthName} {currentYear} {t('ui.trial_expirations')}</h2>
         <div className="flex items-center gap-4 text-sm text-secondary">
           <span className="flex items-center gap-2"><div aria-hidden="true" className="w-3 h-3 rounded-full bg-warning"></div> {t('ui.trial_ends_01354510')}</span>
@@ -86,14 +86,14 @@ export default function SuperadminGymsDirectoryCalendar() {
             const dayGyms = gymsByDate[day] || [];
             return (<div key={day} className="bg-card min-h-32 p-2 hover:bg-input motion-safe:transition-colors group border-t border-border">
               <div className="flex justify-between items-start mb-2">
-                <span className="text-sm font-medium text-primary">{day}</span>
+                <span className="text-sm font-medium text-text-primary">{day}</span>
                 {dayGyms.length > 0 && (<span className="text-xs bg-primary-subtle text-primary px-1.5 rounded-full font-medium">{dayGyms.length}</span>)}
               </div>
               <div className="space-y-1 overflow-y-auto max-h-20 scrollbar-thin">
                 {dayGyms.map(gym => (<button type="button" key={gym.id} onClick={() => handleRowClick(gym)} className="w-full truncate rounded border border-border bg-page p-1.5 text-start text-xs hover:border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors min-h-11 min-w-11" title={`${gym.name} (${gym.plan})`} data-testid="superadmin_gyms-superadmin-gyms-calendar-superadmin-gyms-calendar-button">
                     <div className="flex items-center gap-1.5">
                       <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${gym.trialEndsAt ? 'bg-warning text-on-warning' : 'bg-success text-on-success'}`}/>
-                      <span className="truncate text-primary font-medium">{gym.name}</span>
+                      <span className="truncate text-text-primary font-medium">{gym.name}</span>
                     </div>
                   </button>))}
               </div>

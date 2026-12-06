@@ -30,7 +30,8 @@ export default function AdminSecurityPermissionsManagementMatrix() {
   const byRole = new Map(roleDefaults.map((item) => [item.role, item.permissions]));
   if (roleDefaults.length === 0 || PERMISSION_FEATURES.length === 0) return <AdminPermissionsEmptyState />;
   return (
-    <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
+    <div className="relative bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] rounded-2xl border border-border dark:border-rose-500/30 shadow-card overflow-hidden">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#F43F5E] via-[#FF5A1F] to-transparent z-30" />
       <div className="px-5 py-4 border-b border-border bg-surface-highlight flex items-center gap-2">
         <ShieldCheck size={18} strokeWidth={2} className="text-primary" />
         <div><h2 className="text-base font-semibold text-text-primary">{t('permissions.admin_permissions_matrix.text_c2bcde8908')}</h2><p className="text-xs text-secondary mt-0.5">{t('permissions.admin_permissions_matrix.text_62d0417cb2')}</p></div>

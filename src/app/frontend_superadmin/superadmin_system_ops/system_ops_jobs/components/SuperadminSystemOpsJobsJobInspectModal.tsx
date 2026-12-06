@@ -26,14 +26,14 @@ export default function SuperadminSystemOpsJobsJobInspectModal({ job, onClose }:
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-overlay shrink-0">
           <div>
-            <h2 className="text-xl font-bold text-primary flex items-center gap-2">
+            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
               <Eye size={18} className="text-primary"/>
               
               {t('ui.inspect_job_f693aa6')} <span className="font-mono text-sm text-secondary ms-1">{job.id}</span>
             </h2>
             <p className="text-sm text-secondary mt-1">
               
-              {t('ui.queue_78d0b4b')} <span className="text-primary font-medium">{job.queueName}</span>  {t('ui.bull_task_d98c331')} {job.jobName}
+              {t('ui.queue_78d0b4b')} <span className="text-text-primary font-medium">{job.queueName}</span>  {t('ui.bull_task_d98c331')} {job.jobName}
             </p>
           </div>
           <button type="button" data-autofocus="true" onClick={onClose} aria-label={t('ui.close_inspect_modal_dbc7d72')} className="min-w-11 min-h-11 p-2 text-secondary hover:text-primary hover:bg-surface-hover rounded-full motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:active:scale-95" data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-job-inspect-modal-job-inspect-modal-close">
@@ -53,15 +53,15 @@ export default function SuperadminSystemOpsJobsJobInspectModal({ job, onClose }:
               </div>
               <div>
                 <p className="text-xs text-secondary mb-1">{t('ui.attempts_d7d5edb')}</p>
-                <p className="text-sm font-medium text-primary">{job.attempts}</p>
+                <p className="text-sm font-medium text-text-primary">{job.attempts}</p>
               </div>
               <div>
                 <p className="text-xs text-secondary mb-1">{t('ui.created_at_41f38d6')}</p>
-                <p className="text-xs text-primary">{formatDateTime(job.createdAt)}</p>
+                <p className="text-xs text-text-primary">{formatDateTime(job.createdAt)}</p>
               </div>
               <div>
                 <p className="text-xs text-secondary mb-1">{t('ui.duration_c05ec45')}</p>
-                <p className="text-sm text-primary font-mono">{formatDuration(job.durationMs)}</p>
+                <p className="text-sm text-text-primary font-mono">{formatDuration(job.durationMs)}</p>
               </div>
             </div>
           </div>
@@ -78,7 +78,7 @@ export default function SuperadminSystemOpsJobsJobInspectModal({ job, onClose }:
 
           {/* Payload */}
           <div>
-            <h3 className="text-xs font-semibold text-primary mb-3 uppercase tracking-wider">{t('ui.job_payload_da3554b')}</h3>
+            <h3 className="text-xs font-semibold text-text-primary mb-3 uppercase tracking-wider">{t('ui.job_payload_da3554b')}</h3>
             <div className="bg-sidebar border border-border p-4 rounded-lg overflow-x-auto">
               <pre className="text-xs font-mono text-primary">
                 {JSON.stringify(job.payload ?? { message: t('ui.no_payload_attached_bfb599f') }, null, 2)}

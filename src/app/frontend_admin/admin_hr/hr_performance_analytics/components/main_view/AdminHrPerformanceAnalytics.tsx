@@ -51,16 +51,19 @@ export default function AdminHrPerformanceAnalytics() {
   return (
     <div className="p-4 sm:p-6 space-y-6 w-full">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-text-primary tracking-tight flex items-center gap-2">
-            <Target className="text-primary" size={18} strokeWidth={2} />
+      <div className="relative overflow-hidden rounded-2xl border border-cyan-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#22D3EE] via-[#38BDF8] to-transparent" />
+        <div className="relative min-w-0">
+          <h1 className="text-page-title font-extrabold text-text-primary tracking-tight flex items-center gap-2.5">
+            <Target className="text-cyan-400 shrink-0" size={20} strokeWidth={2.2} />
             {t('hr.admin_hr_performance.text_9c59cd5cca')}</h1>
           <p className="text-sm text-secondary mt-1">
             {t('hr.admin_hr_performance.text_899f0f1253')}</p>
         </div>
 
-        <AdminHrPerformancePeriodSelector period={period} onPeriodChange={setPeriod} />
+        <div className="relative shrink-0">
+          <AdminHrPerformancePeriodSelector period={period} onPeriodChange={setPeriod} />
+        </div>
       </div>
 
       {isPending ? (

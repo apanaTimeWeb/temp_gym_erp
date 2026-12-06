@@ -36,11 +36,11 @@ export default function SuperadminSystemOpsBackupsTriggerModal({ isOpen, onClose
       <div className="flex min-h-0 flex-1 flex-col p-6">
         <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar pe-1">
           <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary-subtle text-primary" aria-hidden="true"><DatabaseBackup size={18} strokeWidth={2}/></div>
-          <h2 id="superadmin-backups-trigger-title" className="mb-2 text-lg font-bold text-primary">{t('ui.trigger_global_backup_6972865')}</h2>
+          <h2 id="superadmin-backups-trigger-title" className="mb-2 text-lg font-bold text-text-primary">{t('ui.trigger_global_backup_6972865')}</h2>
           <p className="mb-4 text-sm text-secondary">{t('ui.are_you_sure_you_want_to_trigger_a_manual_snapshot_f_de30b23')}</p>
         </div>
         <div className="shrink-0 flex justify-end gap-3 pt-4 border-t border-border mt-4">
-          <button  type="button" onClick={onClose} disabled={isTriggering} className="min-h-11 rounded-md border border-border px-4 py-2 font-medium text-primary hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:active:scale-95" data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-trigger-modal-backups-trigger-modal-cancel">{t('ui.cancel_5ded4db')}</button>
+          <button  type="button" onClick={onClose} disabled={isTriggering} className="min-h-11 rounded-md border border-border px-4 py-2 font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:active:scale-95" data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-trigger-modal-backups-trigger-modal-cancel">{t('ui.cancel_5ded4db')}</button>
           <button  type="button" onClick={() => void handleCreateBackup()} disabled={isTriggering} className="min-h-11 inline-flex min-w-36 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-trigger-modal-backups-trigger-modal-back">{isTriggering ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin"/>{t('ui.creating_fdc7299')}</> : t('ui.yes_start_backup_83dae91')}</button>
         </div>
       </div>

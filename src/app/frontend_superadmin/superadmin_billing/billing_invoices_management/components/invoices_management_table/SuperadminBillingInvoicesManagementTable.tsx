@@ -194,7 +194,7 @@ export default function SuperadminBillingInvoicesManagementTable({
       {/* In-Card Bottom-Pinned Pagination Bar */}
       <div className="border-t border-border px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-card">
         <p className="text-xs text-secondary" aria-live="polite">
-          Showing <span className="font-semibold text-primary">{new Intl.NumberFormat(locale).format(startRow)}</span>–<span className="font-semibold text-primary">{new Intl.NumberFormat(locale).format(endRow)}</span> of <span className="font-semibold text-primary">{new Intl.NumberFormat(locale).format(effectiveTotal)}</span> invoices
+          Showing <span className="font-semibold text-text-primary">{new Intl.NumberFormat(locale).format(startRow)}</span>–<span className="font-semibold text-text-primary">{new Intl.NumberFormat(locale).format(endRow)}</span> of <span className="font-semibold text-text-primary">{new Intl.NumberFormat(locale).format(effectiveTotal)}</span> invoices
         </p>
 
         <div className="flex flex-wrap items-center gap-3">

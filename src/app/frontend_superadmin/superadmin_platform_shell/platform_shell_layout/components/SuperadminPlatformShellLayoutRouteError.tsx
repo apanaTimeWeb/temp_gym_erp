@@ -17,7 +17,7 @@ export default function SuperadminPlatformShellLayoutRouteError({ reset }: Super
   return (
     <main className="flex min-h-96 items-center justify-center p-6" aria-labelledby="SuperadminPlatformShellLayoutStyles-route-error-title" data-testid="SuperadminPlatformShellLayoutStyles-superadmin-layout-route-error-layout-route-error-error">
       <section className="w-full max-w-lg space-y-4 rounded-xl border border-border bg-overlay p-7 shadow-dialog text-center" role="alert" data-testid="SuperadminPlatformShellLayoutStyles-superadmin-layout-route-error-SuperadminPlatformShellLayoutStyles-route-error-state">
-        <h1 id="SuperadminPlatformShellLayoutStyles-route-error-title" className="text-xl font-semibold text-primary">{t('ui.error_title')}</h1>
+        <h1 id="SuperadminPlatformShellLayoutStyles-route-error-title" className="text-xl font-semibold text-text-primary">{t('ui.error_title')}</h1>
         <p className="text-sm text-secondary">{t('ui.error_description')}</p>
         <button type="button" onClick={reset} className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="SuperadminPlatformShellLayoutStyles-superadmin-layout-route-error-SuperadminPlatformShellLayoutStyles-route-error-retry">{t('ui.retry')}</button>
       </section>

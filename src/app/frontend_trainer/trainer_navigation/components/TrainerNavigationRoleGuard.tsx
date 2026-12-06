@@ -26,7 +26,7 @@ export default function TrainerNavigationRoleGuard({ children }: TrainerNavigati
   const t = useTranslations('TRAINER_SHELL');
   const { can } = usePermissions();
   if (!can('trainer.view')) {
-    return <main className="min-h-screen flex items-center justify-center p-6"><div role="alert" className="max-w-md w-full bg-card border border-border rounded-2xl p-6 text-center" data-testid="trainer_navigation-infrastructure-role_guard_access_denied"><h1 className="text-page-title font-bold text-primary">{t("TEXT_ACCESS_DENIED")}</h1><p className="mt-2 text-sm text-secondary">{t("TEXT_YOUR_ACCOUNT_DOES_NOT_HAVE_PERMISSION_TO_0555D1E8")}</p></div></main>;
+    return <main className="min-h-screen flex items-center justify-center p-6"><div role="alert" className="max-w-md w-full bg-card border border-border rounded-2xl p-6 text-center" data-testid="trainer_navigation-infrastructure-role_guard_access_denied"><h1 className="text-page-title font-bold text-text-primary">{t("TEXT_ACCESS_DENIED")}</h1><p className="mt-2 text-sm text-secondary">{t("TEXT_YOUR_ACCOUNT_DOES_NOT_HAVE_PERMISSION_TO_0555D1E8")}</p></div></main>;
   }
   return <>{children}</>;
 }

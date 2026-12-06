@@ -91,14 +91,14 @@ export default function SuperadminBillingInvoicesManagementTableRow({ invoice: i
 
       {/* 2. Frozen Sticky Invoice ID Column */}
       <td className="sticky start-12 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 px-4 py-3.5 transition-colors font-mono text-sm">
-        <div className="flex items-center gap-1.5 font-mono text-sm font-semibold text-primary">
+        <div className="flex items-center gap-1.5 font-mono text-sm font-semibold text-text-primary">
           <span>{displaySuperadminInvoiceValue(inv.id)}</span>
           <CopyButton value={inv.id} label={`Copy invoice ID ${inv.id}`} />
         </div>
       </td>
 
       {/* 3. Gym Name */}
-      <td className="p-4 text-sm font-bold text-primary border-b border-border">
+      <td className="p-4 text-sm font-bold text-text-primary border-b border-border">
         <Link
           href={`/frontend_superadmin/superadmin_gyms/gyms_detail/${inv.tenantId}`}
           onClick={(e) => e.stopPropagation()}
@@ -137,7 +137,7 @@ export default function SuperadminBillingInvoicesManagementTableRow({ invoice: i
       <td className="p-4 text-sm text-secondary capitalize border-b border-border">{inv.invoiceType ? t(`ui.invoice_type_${String(inv.invoiceType).toLowerCase()}`) : '—'}</td>
 
       {/* 7. Amount */}
-      <td className="p-4 text-sm font-bold text-primary border-b border-border">{SuperadminBillingInvoicesFormatCurrency(inv.amount, inv.currency, locale)}</td>
+      <td className="p-4 text-sm font-bold text-text-primary border-b border-border">{SuperadminBillingInvoicesFormatCurrency(inv.amount, inv.currency, locale)}</td>
 
       {/* 8. Status */}
       <td className="p-4 border-b border-border">
@@ -158,7 +158,7 @@ export default function SuperadminBillingInvoicesManagementTableRow({ invoice: i
           <button type="button" title={t('ui.share_via_whatsapp_3c1a812c')} onClick={handleShareWhatsApp} className="text-secondary hover:text-success motion-safe:transition-colors p-1.5 bg-input hover:bg-success-bg rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-9 min-w-9 flex items-center justify-center cursor-pointer" aria-label={t('ui.share_invoice_whatsapp_aria', { id: inv.id })} data-testid="superadmin_billing_invoices-superadmin-invoices-table-row-share-via-whats-app">
             <MessageCircle size={16}/>
           </button>
-          <button type="button" onClick={handleDownload} disabled={isDownloading} className="text-xs font-semibold text-primary hover:bg-surface-hover border border-border px-2.5 py-1.5 rounded-md flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-9 cursor-pointer motion-safe:transition-colors" aria-label={t('ui.download_invoice_pdf_aria', { id: inv.id })} data-testid="superadmin_billing_invoices-superadmin-invoices-table-row-table-row-download-pdf">
+          <button type="button" onClick={handleDownload} disabled={isDownloading} className="text-xs font-semibold text-text-primary hover:bg-surface-hover border border-border px-2.5 py-1.5 rounded-md flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-9 cursor-pointer motion-safe:transition-colors" aria-label={t('ui.download_invoice_pdf_aria', { id: inv.id })} data-testid="superadmin_billing_invoices-superadmin-invoices-table-row-table-row-download-pdf">
             <Receipt size={16} strokeWidth={2}/> <span>{t('ui.download_pdf_26072986')}</span>
           </button>
         </div>

@@ -34,7 +34,7 @@ export function SuperadminAnalyticsReportsHealthPanel({ sortedHealthData }: Supe
   if (sortedHealthData.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card p-8 text-center" role="status">
-        <h2 className="font-semibold text-primary">{t('ui.no_report_data_title')}</h2>
+        <h2 className="font-semibold text-text-primary">{t('ui.no_report_data_title')}</h2>
         <p className="mt-2 text-sm text-secondary">{t('ui.no_report_data_description')}</p>
       </div>
     );
@@ -96,7 +96,7 @@ export function SuperadminAnalyticsReportsHealthPanel({ sortedHealthData }: Supe
             ) : (
               sortedHealthData.map((row) => (
                 <tr key={row.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                  <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-e border-border dark:border-white/10 px-4 py-3 font-medium text-primary transition-colors">{row.gymName}</td>
+                  <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-e border-border dark:border-white/10 px-4 py-3 font-medium text-text-primary transition-colors">{row.gymName}</td>
                   <td className="px-4 py-3 text-secondary text-xs">{row.plan}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export function SuperadminAnalyticsReportsHealthPanel({ sortedHealthData }: Supe
                           })()}
                         />
                       </div>
-                      <span className="text-primary font-medium text-xs">{formatNumber(row.score, locale)}</span>
+                      <span className="text-text-primary font-medium text-xs">{formatNumber(row.score, locale)}</span>
                     </div>
                   </td>
                   <td className="px-4 py-3">

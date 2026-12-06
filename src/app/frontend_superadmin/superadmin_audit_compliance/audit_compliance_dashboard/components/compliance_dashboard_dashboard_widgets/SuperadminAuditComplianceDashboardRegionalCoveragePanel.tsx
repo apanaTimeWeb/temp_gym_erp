@@ -24,7 +24,7 @@ export default function SuperadminAuditComplianceDashboardRegionalCoveragePanel(
         const total = region.registered + region.missing;
         const percent = total > 0 ? Math.round((region.registered / total) * 100) : 0;
         return <div key={region.region} className="rounded-lg border border-border p-4">
-          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2"><Landmark size={18} className="text-primary" aria-hidden="true"/><span className="font-medium text-primary">{region.region}</span></div><span className={`rounded-full px-2 py-1 text-xs font-semibold ${getSuperadminAuditComplianceStatusBadgeClasses(region.status)}`}>{statusLabel(region.status)}</span></div>
+          <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2"><Landmark size={18} className="text-text-primary" aria-hidden="true"/><span className="font-medium text-text-primary">{region.region}</span></div><span className={`rounded-full px-2 py-1 text-xs font-semibold ${getSuperadminAuditComplianceStatusBadgeClasses(region.status)}`}>{statusLabel(region.status)}</span></div>
           <div className="mt-3"><ProgressBar value={percent} label={t('ui.progress_registered_missing', { registered: formatComplianceNumber(region.registered, locale), missing: formatComplianceNumber(region.missing, locale) })} data-testid={`superadmin-compliance-regional-coverage-${region.region.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}/></div>
           <p className="mt-2 text-xs text-secondary">{t('ui.configured_tax_rate_01aa5937')} {formatCompliancePercentage(region.taxRate, locale)}{t('ui.text_0bcef9c4')}</p>
         </div>;

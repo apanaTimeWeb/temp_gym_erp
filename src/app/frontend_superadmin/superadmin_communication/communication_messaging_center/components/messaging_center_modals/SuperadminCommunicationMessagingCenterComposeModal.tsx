@@ -56,7 +56,7 @@ export function SuperadminCommunicationMessagingCenterComposeModal({ tenants, is
     <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-overlay-backdrop p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="superadmin-compose-title" data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-messaging-compose-modal-dialog" ref={dialogRef}>
       <div className="my-auto flex max-h-dialog-desktop w-full max-w-lg flex-col rounded-xl border border-border bg-overlay shadow-dialog">
         <div className="flex shrink-0 items-center justify-between p-6 border-b border-border">
-          <h2 id="superadmin-compose-title" className="text-lg font-bold text-primary">{t('ui.compose_message_2025ce6')}</h2>
+          <h2 id="superadmin-compose-title" className="text-lg font-bold text-text-primary">{t('ui.compose_message_2025ce6')}</h2>
           <button type="button" data-autofocus="true" onClick={() => { void requestClose(); }} disabled={isSubmitting} aria-label={t('ui.close_compose_modal_61a19cd')} className="min-w-11 min-h-11 rounded-lg p-1.5 text-secondary motion-safe:transition-colors hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 motion-safe:active:scale-95" data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-messaging-compose-modal-close">
             <X size={18} strokeWidth={2}/>
           </button>
@@ -94,13 +94,13 @@ export function SuperadminCommunicationMessagingCenterComposeModal({ tenants, is
 
             <div>
               <label htmlFor="superadmin-message-subject" className="mb-1 block text-xs font-medium uppercase tracking-wider text-secondary">{t('ui.subject_0a48a61')}</label>
-              <input id="superadmin-message-subject" type="text" autoComplete="off" maxLength={200} {...register('subject')} placeholder={t('ui.message_subject_25e3f5c')} className="min-h-11 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-primary focus:border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out"  data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-messaging-compose-modal-control"/>
+              <input id="superadmin-message-subject" type="text" autoComplete="off" maxLength={200} {...register('subject')} placeholder={t('ui.message_subject_25e3f5c')} className="min-h-11 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out"  data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-messaging-compose-modal-control"/>
               {errors.subject && <p role="alert" className="mt-1 text-xs text-danger" data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-compose-modal-alert-3">{errors.subject.message ? t(String(errors.subject.message)) : ''}</p>}
             </div>
 
             <div>
               <label htmlFor="superadmin-message-body" className="mb-1 block text-xs font-medium uppercase tracking-wider text-secondary">{t('ui.body_b56f9a8')}</label>
-              <textarea id="superadmin-message-body" rows={5} maxLength={5000} {...register('body')} placeholder={t('ui.write_your_tenant_level_message_f809ac6')} className="min-h-11 w-full resize-none rounded-lg border border-border bg-input px-3 py-2 text-sm text-primary focus:border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out"  data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-compose-modal-control-2"/>
+              <textarea id="superadmin-message-body" rows={5} maxLength={5000} {...register('body')} placeholder={t('ui.write_your_tenant_level_message_f809ac6')} className="min-h-11 w-full resize-none rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out"  data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-compose-modal-control-2"/>
               {errors.body && <p role="alert" className="mt-1 text-xs text-danger" data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-compose-modal-alert-4">{errors.body.message ? t(String(errors.body.message)) : ''}</p>}
             </div>
 

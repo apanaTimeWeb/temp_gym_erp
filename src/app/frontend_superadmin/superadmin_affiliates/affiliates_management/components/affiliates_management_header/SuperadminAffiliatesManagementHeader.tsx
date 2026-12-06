@@ -27,7 +27,7 @@ export default function SuperadminAffiliatesManagementHeader({
       <section className="relative overflow-hidden rounded-2xl border border-teal-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0C2722] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#2DD4BF] via-[#10B981] to-[#38BDF8]" />
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-primary flex items-center gap-2.5">
+          <h1 className="superadmin-page-title text-text-primary flex items-center gap-2.5">
             <span className="p-2 rounded-xl border border-teal-500/35 bg-teal-500/15 text-teal-500 dark:text-teal-300 shrink-0" aria-hidden="true">
               <Users size={18} strokeWidth={2.2} />
             </span>

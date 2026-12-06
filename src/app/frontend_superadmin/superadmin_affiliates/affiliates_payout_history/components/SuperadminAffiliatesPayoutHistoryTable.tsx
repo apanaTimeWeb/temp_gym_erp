@@ -137,7 +137,7 @@ export default function SuperadminAffiliatesPayoutHistoryTable({ payouts, isPend
                     <CopyButton value={payout.affiliateId} label={`Copy affiliate ID ${payout.affiliateId}`} />
                   </div>
                 </td>
-                <td className="border-b border-border p-4 font-medium text-primary" data-mobile-label={t('ui.mobile_amount')}>
+                <td className="border-b border-border p-4 font-medium text-text-primary" data-mobile-label={t('ui.mobile_amount')}>
                   {SuperadminAffiliatesFormatCurrency(payout.amount, payout.currency || 'INR', locale)}
                 </td>
                 <td className="border-b border-border p-4 text-sm text-secondary" data-mobile-label={t('ui.mobile_method')}>

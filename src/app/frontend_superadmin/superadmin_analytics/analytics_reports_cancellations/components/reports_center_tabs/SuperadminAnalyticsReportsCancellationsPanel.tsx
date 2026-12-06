@@ -39,7 +39,7 @@ export function SuperadminAnalyticsReportsCancellationsPanel({
   if (filteredCancellationsData.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-card p-8 text-center" role="status">
-        <h2 className="font-semibold text-primary">{t('ui.no_report_data_title')}</h2>
+        <h2 className="font-semibold text-text-primary">{t('ui.no_report_data_title')}</h2>
         <p className="mt-2 text-sm text-secondary">{t('ui.no_report_data_description')}</p>
       </div>
     );
@@ -76,17 +76,17 @@ export function SuperadminAnalyticsReportsCancellationsPanel({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="relative overflow-hidden bg-card dark:bg-gradient-to-br dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-rose-500/25 rounded-2xl p-5 sm:p-6 shadow-card">
           <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-500/80 via-primary/60 to-transparent" />
-          <h2 className="text-base font-semibold text-primary mb-6">{t('ui.reasons_for_leaving_b3adfab9')}</h2>
+          <h2 className="text-base font-semibold text-text-primary mb-6">{t('ui.reasons_for_leaving_b3adfab9')}</h2>
           <div className="h-64">
             <Chart options={cancellationsPieOptions} series={cancellationsPieSeries} type="donut" height="100%"/>
           </div>
         </div>
         <div className="relative overflow-hidden bg-card dark:bg-gradient-to-br dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-rose-500/25 rounded-2xl p-5 sm:p-6 shadow-card space-y-3">
           <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-500/80 via-primary/60 to-transparent" />
-          <h2 className="text-base font-semibold text-primary mb-2">{t('ui.lost_gyms_summary_d80c18f2')}</h2>
+          <h2 className="text-base font-semibold text-text-primary mb-2">{t('ui.lost_gyms_summary_d80c18f2')}</h2>
           <div className="flex justify-between text-sm">
             <span className="text-secondary">{t('ui.filtered_lost_gyms_20022ebf')}</span>
-            <span className="text-primary font-medium">{filteredCancellationsData.length}</span>
+            <span className="text-text-primary font-medium">{filteredCancellationsData.length}</span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-secondary">{t('ui.total_lost_monthly_income_9aacd4a7')}</span>
@@ -94,11 +94,11 @@ export function SuperadminAnalyticsReportsCancellationsPanel({
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-secondary">{t('ui.avg_days_active_before_leaving_e665cb48')}</span>
-            <span className="text-primary font-medium">{avgDaysActive} {t('ui.days_44fdec47')}</span>
+            <span className="text-text-primary font-medium">{avgDaysActive} {t('ui.days_44fdec47')}</span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-secondary">{t('ui.top_reason_for_leaving_9fc1014e')}</span>
-            <span className="text-primary font-medium">
+            <span className="text-text-primary font-medium">
               {cancellationsData.length
                 ? Object.entries(
                     cancellationsData.reduce<Record<string, number>>((acc, row) => {

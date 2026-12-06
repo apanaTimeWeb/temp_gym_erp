@@ -15,7 +15,7 @@ export default function SuperadminSupportTicketsManagementHeader({ search, setSe
       <section className="relative overflow-hidden rounded-2xl border border-rose-500/35 bg-card dark:bg-gradient-to-br dark:from-[#2B121B] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex items-center justify-between gap-4">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FB7185] via-[#F43F5E] to-[#FF5A1F]" />
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-primary">{t('ui.support_tickets_1dc2590')}</h1>
+          <h1 className="superadmin-page-title text-text-primary">{t('ui.support_tickets_1dc2590')}</h1>
           <p className="text-secondary text-sm mt-1">{t('ui.manage_incoming_issues_from_superadmin_gyms_03b8d95')}</p>
         </div>
       </section>

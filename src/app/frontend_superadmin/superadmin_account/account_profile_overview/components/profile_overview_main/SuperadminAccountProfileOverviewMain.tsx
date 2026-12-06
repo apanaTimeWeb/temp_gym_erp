@@ -40,7 +40,7 @@ export default function SuperadminAccountProfileOverviewMain() {
       <header className="relative overflow-hidden rounded-2xl border border-cyan-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#22D3EE] via-[#38BDF8] to-[#D946EF]" />
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-primary">{t('ui.my_profile_3615e58')}</h1>
+          <h1 className="superadmin-page-title text-text-primary">{t('ui.my_profile_3615e58')}</h1>
           <p className="mt-1 text-sm text-secondary">{t('ui.manage_your_personal_information_and_account_sec_fd8f0e8')}</p>
         </div>
         <Link

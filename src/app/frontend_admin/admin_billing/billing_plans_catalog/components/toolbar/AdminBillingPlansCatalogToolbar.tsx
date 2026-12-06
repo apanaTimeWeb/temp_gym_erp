@@ -24,7 +24,8 @@ export default function AdminBillingPlansCatalogToolbar({ logic }: AdminPlansToo
   const { localSearch, setLocalSearch } = useAdminPlansToolbarSearch(search, setSearch);
 
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-card">
+    <div className="relative overflow-hidden mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#141B2D] dark:to-[#0C1220] p-4 sm:p-5 shadow-card">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#F59E0B] via-[#FF5A1F] to-transparent" />
       <div className="flex flex-wrap items-center gap-4">
         <p className="hidden text-sm text-secondary sm:block">{t('plans.admin_plans_toolbar.text_61b770863d')}<span className="font-bold text-text-primary">{plans.length}</span></p>
         <div className="relative">

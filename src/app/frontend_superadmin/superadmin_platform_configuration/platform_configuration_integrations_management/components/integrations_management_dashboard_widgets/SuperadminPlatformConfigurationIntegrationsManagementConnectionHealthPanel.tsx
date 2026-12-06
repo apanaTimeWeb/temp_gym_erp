@@ -32,7 +32,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementCon
           <div className="flex items-center gap-3">
             <PlugZap size={18} className="text-primary"/>
             <div>
-              <p className="font-medium text-primary">
+              <p className="font-medium text-text-primary">
                 {item.name}
               </p>
               <p className="text-xs text-secondary">
@@ -50,7 +50,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementCon
             {t('ui.last_event_43959ef')}
           </span>
           <Tooltip content={superadminIntegrationsDisplayValue(item.lastEvent, '—')}>
-            <span className="max-w-52 truncate text-primary">
+            <span className="max-w-52 truncate text-text-primary">
               {superadminIntegrationsDisplayValue(item.lastEvent ? formatDateTime(item.lastEvent, locale) : null, '—')}
             </span>
           </Tooltip>
@@ -60,7 +60,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementCon
 
             {t('ui.failed_events_fde73e3')}
           </span>
-          <span className={item.failedEvents > 5 ? 'text-danger' : 'text-primary'}>
+          <span className={item.failedEvents > 5 ? 'text-danger' : 'text-text-primary'}>
             {formatNumber(item.failedEvents)}
           </span>
         </div>
@@ -69,7 +69,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementCon
 
             {t('ui.health_3782f68')}
           </span>
-          <span className="text-primary">
+          <span className="text-text-primary">
             {formatDecimal(item.health, 1)}
             {t('ui.text_0bcef9c4')}</span>
         </div>

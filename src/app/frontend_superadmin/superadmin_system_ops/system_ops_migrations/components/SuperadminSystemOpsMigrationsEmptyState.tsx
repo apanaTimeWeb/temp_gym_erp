@@ -15,7 +15,7 @@ export default function SuperadminSystemOpsMigrationsEmptyState() {
   const t = useTranslations('superadmin_system_ops_migrations');
     return (<div data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-empty-state-migrations-empty-state-empty" className="flex flex-col items-center justify-center py-12 px-6 text-center">
       <Database size={18} className="text-secondary mb-3" aria-hidden="true" data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-empty-state-migrations-empty-state-empty-2"/>
-      <p className="text-sm font-medium text-primary" data-testid="superadmin_system_ops-systemopsmigrationsemptystate-state">{t('ui.no_schema_rollouts_found_f7ef8f3')}</p>
+      <p className="text-sm font-medium text-text-primary" data-testid="superadmin_system_ops-systemopsmigrationsemptystate-state">{t('ui.no_schema_rollouts_found_f7ef8f3')}</p>
       <p className="mt-1 text-xs text-secondary">{t('ui.start_a_deployment_to_create_the_first_migration_his_af10f3b')}</p>
     </div>);
 }

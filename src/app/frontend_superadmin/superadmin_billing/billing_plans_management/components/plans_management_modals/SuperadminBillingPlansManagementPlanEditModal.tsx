@@ -129,7 +129,7 @@ export default function SuperadminBillingPlansManagementPlanEditModal() {
       <div className="relative bg-overlay dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-amber-500/35 rounded-2xl w-full max-w-2xl my-auto max-h-dialog-desktop overflow-hidden flex flex-col shadow-dialog">
         <div className="h-[2px] w-full bg-gradient-to-r from-amber-500/80 via-primary/60 to-transparent shrink-0" />
         <div className="flex shrink-0 items-center justify-between p-5 sm:p-6 border-b border-border dark:border-white/10">
-          <h2 id="superadmin-plans-edit-title" className="text-xl font-bold text-primary">{t('ui.edit_subscription_plan_396f9001')}</h2>
+          <h2 id="superadmin-plans-edit-title" className="text-xl font-bold text-text-primary">{t('ui.edit_subscription_plan_396f9001')}</h2>
           <button type="button" onClick={handleClose} disabled={isSubmitting} className="min-h-11 min-w-11 p-2 hover:bg-input rounded-full motion-safe:transition-colors text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" aria-label={t('ui.close_modal_a2071564')} data-testid="superadmin_billing_plans-superadmin-plans-plan-edit-modal-edit-modal-close-modal">
             <X size={18}/>
           </button>
@@ -139,7 +139,7 @@ export default function SuperadminBillingPlansManagementPlanEditModal() {
           {errors.root?.server?.message ? <p role="alert" className="rounded-md border border-danger bg-danger-bg p-3 text-sm text-danger">{String(errors.root.server.message)}</p> : null}
           <div className="space-y-2">
             <label htmlFor="plan-edit-name" className="block text-sm font-medium text-secondary">{t('ui.plan_name_b356b614')}<span className="text-danger">{t('ui.text_3389dae3')}</span></label>
-            <input id="plan-edit-name" data-dialog-initial-focus="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "plan-edit-name-error" : undefined} {...register('name')} placeholder={t('ui.e_g_pro_tier_cfb8cb80')} className="w-full bg-input border border-border rounded-xl px-4 py-3 text-primary focus:border-focus outline-none motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_billing_plans-superadmin-plans-plan-edit-modal-plan-edit-modal-input"/>
+            <input id="plan-edit-name" data-dialog-initial-focus="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "plan-edit-name-error" : undefined} {...register('name')} placeholder={t('ui.e_g_pro_tier_cfb8cb80')} className="w-full bg-input border border-border rounded-xl px-4 py-3 text-text-primary focus:border-focus outline-none motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_billing_plans-superadmin-plans-plan-edit-modal-plan-edit-modal-input"/>
             {errors.name && <p id="plan-edit-name-error" role="alert" className="text-danger text-xs">{validationMessage(errors.name.message)}</p>}
           </div>
 
@@ -155,7 +155,7 @@ export default function SuperadminBillingPlansManagementPlanEditModal() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <label htmlFor="plan-edit-currency" className="block text-sm font-medium text-secondary">{t('ui.currency')}</label>
-              <select id="plan-edit-currency" {...register('currency')} className="w-full bg-input border border-border rounded-xl px-4 py-3 text-primary focus:border-focus outline-none font-mono">
+              <select id="plan-edit-currency" {...register('currency')} className="w-full bg-input border border-border rounded-xl px-4 py-3 text-text-primary focus:border-focus outline-none font-mono">
                 <option value="INR">INR (₹)</option>
                 <option value="USD">USD ($)</option>
                 <option value="AED">AED</option>
@@ -165,7 +165,7 @@ export default function SuperadminBillingPlansManagementPlanEditModal() {
             </div>
             <div className="space-y-2">
               <label htmlFor="plan-edit-setupFee" className="block text-sm font-medium text-secondary">{t('ui.setup_fee')}</label>
-              <input id="plan-edit-setupFee" type="number" min="0" step="0.01" onKeyDown={(e) => { if (e.key === '-' || e.key === 'e' || e.key === '+') e.preventDefault(); }} {...register('setupFee', { valueAsNumber: true })} className="w-full bg-input border border-border rounded-xl px-4 py-3 text-primary focus:border-focus outline-none" />
+              <input id="plan-edit-setupFee" type="number" min="0" step="0.01" onKeyDown={(e) => { if (e.key === '-' || e.key === 'e' || e.key === '+') e.preventDefault(); }} {...register('setupFee', { valueAsNumber: true })} className="w-full bg-input border border-border rounded-xl px-4 py-3 text-text-primary focus:border-focus outline-none" />
               {errors.setupFee && <p role="alert" className="text-danger text-xs">{validationMessage(errors.setupFee.message)}</p>}
             </div>
           </div>
@@ -195,7 +195,7 @@ export default function SuperadminBillingPlansManagementPlanEditModal() {
                 <Plus size={18} strokeWidth={2}/> {t('ui.add_feature_7a5ba7b8')}</button>
             </div>
             {fields.map((field, index) => (<div key={field.id} className="flex flex-wrap items-center gap-2">
-                <input aria-label={t('ui.feature_number_label', { number: index + 1 })} aria-invalid={Boolean(errors.features?.[index]?.value)} aria-describedby={errors.features?.[index]?.value ? `plan-edit-feature-${index}-error` : undefined} {...register(`features.${index}.value`)} placeholder={t('ui.e_g_advanced_analytics_9e35df0c')} className="flex-1 bg-input border border-border rounded-xl px-4 py-2.5 text-primary focus:border-focus outline-none motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11" data-testid="superadmin_billing_plans-plan-edit-form-feature-value-input"/>
+                <input aria-label={t('ui.feature_number_label', { number: index + 1 })} aria-invalid={Boolean(errors.features?.[index]?.value)} aria-describedby={errors.features?.[index]?.value ? `plan-edit-feature-${index}-error` : undefined} {...register(`features.${index}.value`)} placeholder={t('ui.e_g_advanced_analytics_9e35df0c')} className="flex-1 bg-input border border-border rounded-xl px-4 py-2.5 text-text-primary focus:border-focus outline-none motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11" data-testid="superadmin_billing_plans-plan-edit-form-feature-value-input"/>
                 {errors.features?.[index]?.value && <p id={`plan-edit-feature-${index}-error`} role="alert" className="text-danger text-xs">{validationMessage(errors.features[index]?.value?.message)}</p>}
                 {fields.length > 1 && (<button type="button" onClick={() => remove(index)} className="p-2.5 text-secondary hover:text-danger hover:bg-danger-bg rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" aria-label={t('ui.remove_feature_423ab730')} data-testid="superadmin_billing_plans-superadmin-plans-plan-edit-modal-edit-modal-remove-feature">
                     <Trash2 size={18}/>

@@ -24,7 +24,7 @@ export default function SuperadminGymsDirectoryEmptyState() {
       <div className="bg-card p-4 rounded-full border border-border mb-3" data-testid="superadmin_gyms-gymsemptystate-state">
         <Ban size={18} className="opacity-50"/>
       </div>
-      <h3 className="text-base font-medium text-primary">{t('ui.no_gyms_found_ce3950ee')}</h3>
+      <h3 className="text-base font-medium text-text-primary">{t('ui.no_gyms_found_ce3950ee')}</h3>
       <p className="text-sm mt-1 max-w-sm text-center">{t('ui.we_couldn_apos_t_find_any_gyms_matching_your_515559aa')}</p>
     </div>);
 }

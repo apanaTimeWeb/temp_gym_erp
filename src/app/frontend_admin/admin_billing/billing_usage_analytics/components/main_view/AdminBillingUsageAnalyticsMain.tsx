@@ -46,7 +46,8 @@ export default function AdminBillingUsageAnalyticsMain() {
         ) : null}
 
         {/* Current Plan Banner */}
-        <div className="bg-card rounded-xl border border-border p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="relative overflow-hidden bg-card dark:bg-gradient-to-br dark:from-[#2B1513] dark:via-[#141B2D] dark:to-[#0C1220] rounded-2xl border border-orange-500/35 p-5 sm:p-6 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF5A1F] via-[#F59E0B] to-transparent" />
           <div className="flex items-center gap-4">
             <div className="p-3 bg-primary-subtle rounded-xl">
               <CreditCard size={18} className="text-primary" strokeWidth={2} />

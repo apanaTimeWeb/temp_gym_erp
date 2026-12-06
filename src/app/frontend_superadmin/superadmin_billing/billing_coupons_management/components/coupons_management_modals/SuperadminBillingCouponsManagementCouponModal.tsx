@@ -35,7 +35,7 @@ export const SuperadminBillingCouponsCouponModal: React.FC<SuperadminBillingCoup
       <div className="relative overflow-hidden bg-overlay dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-amber-500/35 rounded-2xl w-full max-w-md shadow-dialog my-auto max-h-dialog-desktop flex flex-col">
         <div className="h-[2px] w-full bg-gradient-to-r from-amber-500/80 via-primary/60 to-transparent shrink-0" />
         <div className="flex shrink-0 items-center justify-between px-6 sm:px-7 py-5 border-b border-border dark:border-white/10">
-          <h2 id="superadmin-coupons-create-title" className="text-lg font-bold text-primary">{t('ui.create_global_coupon_53ce473c')}</h2>
+          <h2 id="superadmin-coupons-create-title" className="text-lg font-bold text-text-primary">{t('ui.create_global_coupon_53ce473c')}</h2>
           <button type="button" aria-label={t('ui.close_create_coupon')} onClick={onClose} className="min-h-11 min-w-11 flex items-center justify-center rounded-md text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_coupons-superadmin-coupons-coupon-modal-superadmin-coupon-modal-button">
             <X size={18}/>
           </button>
@@ -84,14 +84,14 @@ export const SuperadminBillingCouponsCouponModal: React.FC<SuperadminBillingCoup
               
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="superadmin-coupon-create-expiry-date" className="text-sm font-bold text-secondary">{t('ui.expiry_date_5abc7a3a')}<span className="text-danger">{t('ui.text_3389dae3')}</span></label>
-                <input id="superadmin-coupon-create-expiry-date" aria-invalid={Boolean(form.formState.errors.expiryDate)} aria-describedby="superadmin-coupon-create-expiry-date-error" type="date" min={todayIsoDate} {...form.register('expiryDate')} className="w-full px-4 py-2.5 bg-input border border-border rounded-lg text-sm text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page focus:border-focus motion-safe:transition-colors min-h-11" data-testid="superadmin_coupons-superadmin-coupons-coupon-modal-superadmin-coupon-modal-date"/>
+                <input id="superadmin-coupon-create-expiry-date" aria-invalid={Boolean(form.formState.errors.expiryDate)} aria-describedby="superadmin-coupon-create-expiry-date-error" type="date" min={todayIsoDate} {...form.register('expiryDate')} className="w-full px-4 py-2.5 bg-input border border-border rounded-lg text-sm text-text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page focus:border-focus motion-safe:transition-colors min-h-11" data-testid="superadmin_coupons-superadmin-coupons-coupon-modal-superadmin-coupon-modal-date"/>
                 {form.formState.errors.expiryDate && <span id="superadmin-coupon-create-expiry-date-error" className="text-xs text-danger" role="alert">{form.formState.errors.expiryDate.message}</span>}
               </div>
             </div>
           </div>
 
           <div className="flex shrink-0 justify-end gap-3 p-5 border-t border-border">
-            <button type="button" onClick={onClose} className="px-5 py-2.5 bg-transparent border border-border hover:bg-surface-highlight text-primary font-medium rounded-lg motion-safe:transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" data-testid="superadmin_coupons-superadmin-coupons-coupon-modal-superadmin-coupon-modal-cancel">
+            <button type="button" onClick={onClose} className="px-5 py-2.5 bg-transparent border border-border hover:bg-surface-highlight text-text-primary font-medium rounded-lg motion-safe:transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" data-testid="superadmin_coupons-superadmin-coupons-coupon-modal-superadmin-coupon-modal-cancel">
               {t('ui.cancel_ea478870')}</button>
             <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="min-w-36 px-5 py-2.5 bg-primary hover:bg-primary-hover text-on-primary font-medium rounded-lg motion-safe:transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" data-testid="superadmin_coupons-superadmin-coupons-coupon-modal-coupon-modal-create-coupon">
               {isSubmitting ? t('ui.saving_coupon') : t('ui.create_coupon_90e43665')}</button>

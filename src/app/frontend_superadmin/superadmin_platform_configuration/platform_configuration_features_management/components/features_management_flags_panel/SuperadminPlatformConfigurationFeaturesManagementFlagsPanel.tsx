@@ -23,7 +23,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFlagsPa
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-card shadow-card" aria-labelledby="superadmin_platform_configuration_features-flags-title">
       <div className="flex flex-col gap-4 border-b border-border p-6 sm:flex-row sm:items-center sm:justify-between">
-        <h2 id="superadmin_platform_configuration_features-flags-title" className="flex items-center gap-2 text-lg font-bold text-primary">
+        <h2 id="superadmin_platform_configuration_features-flags-title" className="flex items-center gap-2 text-lg font-bold text-text-primary">
           <ToggleLeft size={18} strokeWidth={2} aria-hidden="true" />
           {t('ui.global_feature_flags_92beef0')}
         </h2>
@@ -62,7 +62,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFlagsPa
           {filteredFlags.map((flag) => (
             <article key={flag.id} className="flex flex-col gap-4 p-6 hover:bg-surface-hover motion-safe:transition-colors md:flex-row md:items-center md:justify-between">
               <div className="min-w-0">
-                <h3 className="mb-1 font-bold text-primary">{flag.name}</h3>
+                <h3 className="mb-1 font-bold text-text-primary">{flag.name}</h3>
                 <p className="text-sm text-secondary">{flag.description}</p>
 
                 {!flag.isGlobalEnabled ? (

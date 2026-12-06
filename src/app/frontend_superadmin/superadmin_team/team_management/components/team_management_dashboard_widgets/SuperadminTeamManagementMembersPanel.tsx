@@ -70,7 +70,7 @@ export default function SuperadminTeamManagementMembersPanel({ data }: Superadmi
                 <tr key={user.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
                   <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-e border-border dark:border-white/10 px-4 py-3 transition-colors">
                     <Tooltip content={user.name}>
-                      <div className="max-w-56 truncate font-medium text-primary">
+                      <div className="max-w-56 truncate font-medium text-text-primary">
                         {user.name}
                       </div>
                     </Tooltip>
@@ -80,7 +80,7 @@ export default function SuperadminTeamManagementMembersPanel({ data }: Superadmi
                       </div>
                     </Tooltip>
                   </td>
-                  <td className="px-4 py-3 text-primary">
+                  <td className="px-4 py-3 text-text-primary">
                     {user.role}
                   </td>
                   <td className="px-4 py-3 text-secondary">

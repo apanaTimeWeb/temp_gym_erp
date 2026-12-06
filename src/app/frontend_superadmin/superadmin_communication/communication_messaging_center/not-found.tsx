@@ -21,7 +21,7 @@ export default function MessagingNotFound() {
         <span className="text-3xl font-bold text-secondary">{t('ui.404_4f4adcbf')}</span>
       </div>
       <div>
-        <h2 className="text-lg font-semibold text-primary mb-1">{t('ui.message_not_found_a883ab8')}</h2>
+        <h2 className="text-lg font-semibold text-text-primary mb-1">{t('ui.message_not_found_a883ab8')}</h2>
         <p className="text-secondary text-sm max-w-sm">
           
           {t('ui.the_message_or_notification_you_are_looking_for__29e2904')}

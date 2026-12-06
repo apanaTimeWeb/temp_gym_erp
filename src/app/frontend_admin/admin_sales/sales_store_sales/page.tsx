@@ -12,7 +12,10 @@ export default function AdminSalesStoresalesPage() {
   const { search, setSearch, isCustomRangeBlocked } = useAdminSalesLogic();
   const { localSearch, setLocalSearch } = useAdminSalesToolbarSearch(search, setSearch);
   return <main className="min-h-full bg-page p-4 sm:p-6 text-text-primary space-y-5">
-    <h1 className="text-2xl font-bold">{t('sales.AdminSalesTabs.storeSales')}</h1>
+    <div className="relative overflow-hidden rounded-2xl border border-amber-500/35 bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#F59E0B] via-[#10B981] to-transparent" />
+      <h1 className="relative text-page-title font-extrabold text-text-primary">{t('sales.AdminSalesTabs.storeSales')}</h1>
+    </div>
     <section className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-border bg-card p-4" aria-label={t('sales.admin_sales_store_sales.accessibility.filters')}>
       <AdminSalesAnalyticsDateFilterDropdown />
       <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">

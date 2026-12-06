@@ -45,9 +45,9 @@ export function SuperadminGymsDirectoryTablePagination({
     <div className="p-3 px-4 border-t border-border bg-card shrink-0 flex items-center justify-between gap-4 flex-wrap text-xs text-secondary z-30">
       {/* Left: Showing X-Y of N */}
       <div>
-        Showing <span className="font-bold text-primary">{startRow}</span>-
-        <span className="font-bold text-primary">{endRow}</span> of{' '}
-        <span className="font-bold text-primary">{total}</span> gyms
+        Showing <span className="font-bold text-text-primary">{startRow}</span>-
+        <span className="font-bold text-text-primary">{endRow}</span> of{' '}
+        <span className="font-bold text-text-primary">{total}</span> gyms
       </div>
 
       {/* Center: Pagination controls */}

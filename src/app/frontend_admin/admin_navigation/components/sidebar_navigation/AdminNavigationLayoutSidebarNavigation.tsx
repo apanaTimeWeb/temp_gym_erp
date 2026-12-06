@@ -1,9 +1,10 @@
 "use client";
-// RESPONSIBILITY: Renders the Admin 8-group / 13-domain sidebar hierarchy with Trainer-matched jewel neon icon badges and accessible grouping.
+// RESPONSIBILITY: Renders the Admin 8-group / 13-domain sidebar hierarchy with Trainer-matched collapsible groups, jewel neon icon badges, and accessible grouping.
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ADMIN_NAV_GROUPS } from '@/app/frontend_admin/admin_navigation/config/admin_navigation_shell.url_config';
 import {
@@ -20,6 +21,7 @@ export default function AdminNavigationLayoutSidebarNavigation({
 }: AdminNavigationLayoutSidebarNavigationProps) {
   const t = useTranslations();
   const pathname = usePathname();
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const filteredNavGroups = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
     if (!normalizedQuery) return ADMIN_NAV_GROUPS;
@@ -51,7 +53,12 @@ export default function AdminNavigationLayoutSidebarNavigation({
         filteredNavGroups.map((group, groupIndex) => {
           const groupLabel = t(`admin_navigation.AdminNavigation.groups.${group.groupKey}`);
           const groupLabelId = `admin-navigation-sidebar-group-label-${group.groupKey}`;
+          const sectionId = `admin-domain-${group.groupKey}`;
           const groupColor = ADMIN_NAV_GROUP_COLORS[group.groupKey] ?? DEFAULT_ADMIN_NAV_COLOR;
+          const activeGroup = group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+          const searching = searchQuery.trim().length > 0;
+          const showChildren = !showLabel ? true : (searching || (expandedGroups[group.groupKey] ?? true));
+          const GroupIcon = group.items[0]?.icon;
 
           return (
             <div
@@ -62,17 +69,63 @@ export default function AdminNavigationLayoutSidebarNavigation({
               data-testid={`admin_navigation-admin-sidebar-group-${group.groupKey}`}
               className={groupIndex > 0 ? 'border-t border-border pt-3 border-white/[0.08]' : undefined}
             >
-              <p
-                id={groupLabelId}
-                data-testid={`admin_navigation-admin-sidebar-group-label-${group.groupKey}`}
-                style={showLabel ? { color: groupColor.iconColor } : undefined}
-                className={`text-[11px] font-bold mb-2 px-2 uppercase tracking-wider truncate ${
-                  showLabel ? 'block' : 'sr-only'
-                }`}
+              {showLabel ? (
+                <button
+                  type="button"
+                  aria-expanded={showChildren}
+                  aria-controls={sectionId}
+                  onClick={() => {
+                    setExpandedGroups((previous) => ({ ...previous, [group.groupKey]: !showChildren }));
+                  }}
+                  className={`flex w-full min-h-8 items-center justify-between gap-2 rounded-lg px-2 py-1 mb-1.5 text-start text-[11px] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors cursor-pointer ${
+                    activeGroup ? 'bg-white/[0.04]' : 'hover:bg-white/[0.05]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    {GroupIcon && (
+                      <span
+                        className="w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0"
+                        style={{
+                          color: groupColor.iconColor,
+                          backgroundColor: groupColor.bg,
+                          border: `1px solid ${groupColor.iconColor}40`,
+                          boxShadow: activeGroup ? groupColor.activeShadow : undefined,
+                        }}
+                        aria-hidden="true"
+                      >
+                        <GroupIcon size={12} strokeWidth={2.4} />
+                      </span>
+                    )}
+                    <span
+                      id={groupLabelId}
+                      data-testid={`admin_navigation-admin-sidebar-group-label-${group.groupKey}`}
+                      style={{ color: groupColor.iconColor }}
+                      className="block truncate"
+                    >
+                      {groupLabel}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    size={14}
+                    strokeWidth={2.2}
+                    aria-hidden="true"
+                    className={`shrink-0 text-slate-400 motion-safe:transition-transform ${showChildren ? 'rotate-180' : ''}`}
+                  />
+                </button>
+              ) : (
+                <p
+                  id={groupLabelId}
+                  data-testid={`admin_navigation-admin-sidebar-group-label-${group.groupKey}`}
+                  className="sr-only"
+                >
+                  {groupLabel}
+                </p>
+              )}
+              <div
+                id={sectionId}
+                hidden={!showChildren}
+                className={showLabel ? 'mt-1 space-y-1 ps-2 ms-1.5 border-s border-white/[0.08]' : 'space-y-1.5 flex flex-col items-center'}
               >
-                {groupLabel}
-              </p>
-              <div className={showLabel ? 'space-y-1' : 'space-y-1.5 flex flex-col items-center'}>
                 {group.items.map((item) => {
                   const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                   const Icon = item.icon;

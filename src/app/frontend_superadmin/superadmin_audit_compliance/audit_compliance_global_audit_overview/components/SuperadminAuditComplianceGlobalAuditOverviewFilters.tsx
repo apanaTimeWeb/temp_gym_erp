@@ -23,7 +23,7 @@ export default function SuperadminAuditComplianceGlobalAuditOverviewFilters(prop
   return <div className="flex flex-col items-stretch justify-between gap-4 border-b border-border bg-surface-hover p-4 sm:flex-row sm:items-center">
     <div className="relative w-full max-w-md">
       <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" aria-hidden="true"/>
-      <input aria-label={t('ui.search_audit_logs_abc6cb83')} type="search" placeholder={t('ui.search_by_action_actor_or_resource_0f20fc52')} className="min-h-11 w-full rounded-lg border border-border bg-input py-2 ps-9 pe-8 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" value={props.search} onChange={(event) => props.setSearch(event.target.value)} data-testid="superadmin-global-audit-search"/>
+      <input aria-label={t('ui.search_audit_logs_abc6cb83')} type="search" placeholder={t('ui.search_by_action_actor_or_resource_0f20fc52')} className="min-h-11 w-full rounded-lg border border-border bg-input py-2 ps-9 pe-8 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" value={props.search} onChange={(event) => props.setSearch(event.target.value)} data-testid="superadmin-global-audit-search"/>
       {props.search && (
         <button
           type="button"

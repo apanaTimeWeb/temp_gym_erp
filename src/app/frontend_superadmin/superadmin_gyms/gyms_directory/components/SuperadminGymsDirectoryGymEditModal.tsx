@@ -56,7 +56,7 @@ export default function SuperadminGymsDirectoryGymEditModal() {
         </button>
 
         <div className="shrink-0 mb-4 pe-8">
-          <h2 id="superadmin-gyms-edit-dialog-title" className="text-lg font-bold text-primary mb-1">{t('ui.edit_gym_details_13d512aa')}</h2>
+          <h2 id="superadmin-gyms-edit-dialog-title" className="text-lg font-bold text-text-primary mb-1">{t('ui.edit_gym_details_13d512aa')}</h2>
           <p className="text-sm text-secondary">{t('ui.update_the_information_for_527d24e4')}{selectedGym.name}{t('ui.text_5058f1af')}</p>
         </div>
 
@@ -65,32 +65,32 @@ export default function SuperadminGymsDirectoryGymEditModal() {
           {errors.root?.server?.message ? <p role="alert" className="rounded-md border border-danger bg-danger-bg p-3 text-sm text-danger">{String(errors.root.server.message)}</p> : null}
           <div>
             <label htmlFor="superadmin-gyms-edit-name" className="block text-sm font-bold text-secondary mb-1">{t('ui.gym_name_4ad76c40')}<span className="text-danger">{t('ui.text_3389dae3')}</span></label>
-            <input type="text" {...register('name')} id="superadmin-gyms-edit-name" data-dialog-initial-focus="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'superadmin-gyms-edit-name-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-text"/>
+            <input type="text" {...register('name')} id="superadmin-gyms-edit-name" data-dialog-initial-focus="true" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'superadmin-gyms-edit-name-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-text"/>
             {errors.name && <p id="superadmin-gyms-edit-name-error" role="alert" className="text-xs text-danger mt-1">{validationMessage(errors.name.message)}</p>}
           </div>
 
           <div>
             <label htmlFor="superadmin-gyms-edit-owner-name" className="block text-sm font-bold text-secondary mb-1">{t('ui.owner_name_b7dbf209')}<span className="text-danger">{t('ui.text_3389dae3')}</span></label>
-            <input type="text" {...register('ownerName')} id="superadmin-gyms-edit-owner-name" aria-invalid={Boolean(errors.ownerName)} aria-describedby={errors.ownerName ? 'superadmin-gyms-edit-owner-name-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-edit-modal-text-2"/>
+            <input type="text" {...register('ownerName')} id="superadmin-gyms-edit-owner-name" aria-invalid={Boolean(errors.ownerName)} aria-describedby={errors.ownerName ? 'superadmin-gyms-edit-owner-name-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-edit-modal-text-2"/>
             {errors.ownerName && <p id="superadmin-gyms-edit-owner-name-error" role="alert" className="text-xs text-danger mt-1">{validationMessage(errors.ownerName.message)}</p>}
           </div>
 
           <div>
             <label htmlFor="superadmin-gyms-edit-admin-email" className="block text-sm font-bold text-secondary mb-1">{t('ui.admin_email_214e3596')}<span className="text-danger">{t('ui.text_3389dae3')}</span></label>
-            <input type="email" {...register('adminEmail')} id="superadmin-gyms-edit-admin-email" aria-invalid={Boolean(errors.adminEmail)} aria-describedby={errors.adminEmail ? 'superadmin-gyms-edit-admin-email-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-email"/>
+            <input type="email" {...register('adminEmail')} id="superadmin-gyms-edit-admin-email" aria-invalid={Boolean(errors.adminEmail)} aria-describedby={errors.adminEmail ? 'superadmin-gyms-edit-admin-email-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-email"/>
             {errors.adminEmail && <p id="superadmin-gyms-edit-admin-email-error" role="alert" className="text-xs text-danger mt-1">{validationMessage(errors.adminEmail.message)}</p>}
           </div>
 
           <div>
             <label htmlFor="superadmin-gyms-edit-phone" className="block text-sm font-bold text-secondary mb-1">{t('ui.phone_number_1e4dbc7e')}<span className="text-danger">{t('ui.text_3389dae3')}</span></label>
-            <input type="text" {...register('phone')} id="superadmin-gyms-edit-phone" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'superadmin-gyms-edit-phone-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" placeholder={t('ui.1_555_0000_3686f4d1')} data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-edit-modal-text-3"/>
+            <input type="text" {...register('phone')} id="superadmin-gyms-edit-phone" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'superadmin-gyms-edit-phone-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" placeholder={t('ui.1_555_0000_3686f4d1')} data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-edit-modal-text-3"/>
             {errors.phone && <p id="superadmin-gyms-edit-phone-error" role="alert" className="text-xs text-danger mt-1">{validationMessage(errors.phone.message)}</p>}
           </div>
 
           <div>
             <label htmlFor="superadmin-gyms-edit-temporary-password" className="block text-sm font-bold text-secondary mb-1">{t('ui.reset_password_6072e83b')}<span className="font-normal">{t('ui.optional_d9e6f344')}</span></label>
             <div className="relative">
-              <input type={showPassword ? "text" : "password"} {...register('temporaryPassword')} id="superadmin-gyms-edit-temporary-password" aria-invalid={Boolean(errors.temporaryPassword)} aria-describedby={errors.temporaryPassword ? 'superadmin-gyms-edit-temporary-password-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors pe-10 min-h-11" placeholder={t('ui.leave_blank_to_keep_current_3d206d04')} data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-input"/>
+              <input type={showPassword ? "text" : "password"} {...register('temporaryPassword')} id="superadmin-gyms-edit-temporary-password" aria-invalid={Boolean(errors.temporaryPassword)} aria-describedby={errors.temporaryPassword ? 'superadmin-gyms-edit-temporary-password-error' : undefined} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-text-primary focus:border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors pe-10 min-h-11" placeholder={t('ui.leave_blank_to_keep_current_3d206d04')} data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-input"/>
               <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute end-3 top-1/2 -translate-y-1/2 min-h-11 min-w-11 text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" aria-label={t('ui.toggle_password_visibility_60e1b286')} data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-modal-toggle-password-visibility">
                 {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
               </button>
@@ -110,26 +110,26 @@ export default function SuperadminGymsDirectoryGymEditModal() {
             <div className="space-y-3">
               <div>
                 <label htmlFor="superadmin-gyms-edit-address" className="block text-xs font-semibold text-secondary mb-1">Facility Address</label>
-                <input type="text" {...register('address')} id="superadmin-gyms-edit-address" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-primary focus:border-focus focus:outline-none min-h-10" placeholder="Street Address" />
+                <input type="text" {...register('address')} id="superadmin-gyms-edit-address" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-text-primary focus:border-focus focus:outline-none min-h-10" placeholder="Street Address" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="superadmin-gyms-edit-city" className="block text-xs font-semibold text-secondary mb-1">City</label>
-                  <input type="text" {...register('city')} id="superadmin-gyms-edit-city" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-primary focus:border-focus focus:outline-none min-h-10" placeholder="City" />
+                  <input type="text" {...register('city')} id="superadmin-gyms-edit-city" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-text-primary focus:border-focus focus:outline-none min-h-10" placeholder="City" />
                 </div>
                 <div>
                   <label htmlFor="superadmin-gyms-edit-state" className="block text-xs font-semibold text-secondary mb-1">State</label>
-                  <input type="text" {...register('state')} id="superadmin-gyms-edit-state" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-primary focus:border-focus focus:outline-none min-h-10" placeholder="State" />
+                  <input type="text" {...register('state')} id="superadmin-gyms-edit-state" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-text-primary focus:border-focus focus:outline-none min-h-10" placeholder="State" />
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="superadmin-gyms-edit-postal" className="block text-xs font-semibold text-secondary mb-1">PIN / Postal Code</label>
-                  <input type="text" {...register('postalCode')} id="superadmin-gyms-edit-postal" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-primary focus:border-focus focus:outline-none min-h-10 font-mono" placeholder="400053" />
+                  <input type="text" {...register('postalCode')} id="superadmin-gyms-edit-postal" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-text-primary focus:border-focus focus:outline-none min-h-10 font-mono" placeholder="400053" />
                 </div>
                 <div>
                   <label htmlFor="superadmin-gyms-edit-gst" className="block text-xs font-semibold text-secondary mb-1">GSTIN / Tax ID</label>
-                  <input type="text" {...register('gstNumber')} id="superadmin-gyms-edit-gst" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-primary focus:border-focus focus:outline-none min-h-10 uppercase font-mono" placeholder="27ABCDE1234F1Z5" />
+                  <input type="text" {...register('gstNumber')} id="superadmin-gyms-edit-gst" className="w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-text-primary focus:border-focus focus:outline-none min-h-10 uppercase font-mono" placeholder="27ABCDE1234F1Z5" />
                 </div>
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function SuperadminGymsDirectoryGymEditModal() {
           </div>
 
           <div className="flex shrink-0 justify-end gap-3 pt-4 border-t border-border mt-4">
-            <button type="button" onClick={closeEditModal} className="min-h-11 px-5 py-2.5 rounded-lg text-sm font-medium text-primary border border-border hover:bg-page motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" disabled={isSubmitting} data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-cancel">
+            <button type="button" onClick={closeEditModal} className="min-h-11 px-5 py-2.5 rounded-lg text-sm font-medium text-text-primary border border-border hover:bg-page motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" disabled={isSubmitting} data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-cancel">
               {t('ui.cancel_ea478870')}</button>
             <button type="submit" className="min-h-11 px-5 py-2.5 rounded-lg text-sm font-medium text-on-primary bg-primary hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" disabled={isSubmitting} data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-submit">
               {isSubmitting ? t('ui.saving_8e4c1a2d') : t('ui.save_changes_4c7d9b1a')}

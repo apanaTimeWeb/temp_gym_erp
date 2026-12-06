@@ -21,7 +21,7 @@ export default function SuperadminDashboardOverviewRevenueChart({ data, metrics,
     <section className="relative overflow-hidden lg:col-span-2 min-w-0 rounded-2xl border border-border dark:border-white/10 bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF5A1F] via-[#EC4899] to-transparent" />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-bold text-primary">{title} {t('ui.growth_d5cd63b')}</h2>
+        <h2 className="text-base font-bold text-text-primary">{title} {t('ui.growth_d5cd63b')}</h2>
         {metrics.arrDeltaPercent !== undefined && (
           <span className={`rounded-full border border-border px-2.5 py-1 text-xs font-semibold ${metrics.arrDeltaPercent >= 0 ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger'}`}>
             {t('ui.arr_trend_7aa832e')} {metrics.arrDeltaPercent > 0 ? '+' : ''}{metrics.arrDeltaPercent}{t('ui.text_0bcef9c4')}

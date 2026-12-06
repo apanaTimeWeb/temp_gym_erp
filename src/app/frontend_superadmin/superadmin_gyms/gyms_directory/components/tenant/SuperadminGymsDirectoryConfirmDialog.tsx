@@ -119,7 +119,7 @@ function ConfirmDialogContent({
               </div>
             )}
             <div>
-              <h2 id="confirm-dialog-title" className="text-lg font-bold text-primary">
+              <h2 id="confirm-dialog-title" className="text-lg font-bold text-text-primary">
                 {title}
               </h2>
               <p className="text-sm text-secondary mt-0.5">{description}</p>
@@ -151,7 +151,7 @@ function ConfirmDialogContent({
                     <div className="flex items-center gap-2">
                       <span className="line-through text-disabled">{item.from}</span>
                       <span className="text-secondary font-bold">→</span>
-                      <span className="text-primary font-semibold">{item.to}</span>
+                      <span className="text-text-primary font-semibold">{item.to}</span>
                     </div>
                   </div>
                 ))}

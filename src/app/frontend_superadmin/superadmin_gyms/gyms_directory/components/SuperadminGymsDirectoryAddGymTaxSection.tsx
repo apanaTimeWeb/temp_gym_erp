@@ -37,7 +37,7 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
 }: SuperadminGymsDirectoryAddGymTaxSectionProps) {
   return (
     <div>
-      <h2 className="text-sm font-bold text-primary uppercase tracking-wider mb-4 border-b border-border pb-2">
+      <h2 className="text-sm font-bold text-text-primary uppercase tracking-wider mb-4 border-b border-border pb-2">
         Location & Tax Details
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

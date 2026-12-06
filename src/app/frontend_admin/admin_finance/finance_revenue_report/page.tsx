@@ -18,7 +18,10 @@ export default function AdminRevenueReportPage() {
   const { exportStatus, handleExport, isDateRangeValid } = useAdminFinanceRevenueReportLogic();
   const options = [{ value: 'all', label: t('reports.AdminAuditRepair.allGyms') }, ...(branches as AdminFinanceRevenueReportBranchReference[]).map((b) => ({ value: b.id, label: b.name }))];
   return <main className="min-h-full bg-page p-4 sm:p-6 text-text-primary space-y-5">
-    <h1 className="text-2xl font-bold">{t('reports.static.revenue')}</h1>
+    <div className="relative overflow-hidden rounded-2xl border border-amber-500/35 bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FACC15] via-[#10B981] to-transparent" />
+      <h1 className="relative text-page-title font-extrabold text-text-primary">{t('reports.static.revenue')}</h1>
+    </div>
     <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4" aria-label={t('reports.admin_finance_revenue_report.accessibility.filters')}>
       <div className="flex flex-wrap items-center gap-3"><div className="w-full sm:w-52"><AdminFinanceRevenueReportSearchableDropdown disabled={branchesPending || branchesError} options={options} value={selectedGymId} onChange={(value) => setSelectedGymId(String(value))} placeholder={t('reports.admin_reports_main.text_1ea6687cfe')} testId="admin-reports-scope-branch" /></div><AdminFinanceRevenueReportDateFilterDropdown /></div>
       <div className="flex flex-wrap gap-2 items-center">

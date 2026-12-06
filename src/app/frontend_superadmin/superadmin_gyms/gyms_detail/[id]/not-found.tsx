@@ -20,7 +20,7 @@ export default function GymNotFound() {
         <span className="text-2xl text-secondary">{t('ui.text_d1457b72')}</span>
       </div>
       <div className="space-y-1">
-        <h2 className="text-xl font-bold text-primary">{t('ui.gym_not_found_653cddd8')}</h2>
+        <h2 className="text-xl font-bold text-text-primary">{t('ui.gym_not_found_653cddd8')}</h2>
         <p className="text-secondary max-w-sm mx-auto">
           {t('ui.the_gym_you_are_looking_for_does_not_exist_o_d3211293')}</p>
       </div>

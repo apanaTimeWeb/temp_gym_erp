@@ -29,7 +29,7 @@ export default function ErrorBoundary({ error, reset }: {
       <div className="w-16 h-16 bg-danger-bg rounded-full flex items-center justify-center mb-4">
         <AlertTriangle size={18} className="text-danger"/>
       </div>
-      <h2 className="text-xl font-bold text-primary mb-2">{t('ui.failed_to_load_view_f0191174')}</h2>
+      <h2 className="text-xl font-bold text-text-primary mb-2">{t('ui.failed_to_load_view_f0191174')}</h2>
       <p className="text-secondary text-sm max-w-md text-center mb-6">
         {t('ui.an_unexpected_error_occurred_while_rendering_1a97607b')}</p>
       <button type="button" onClick={reset} className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-6 py-2.5 rounded-lg font-medium motion-safe:transition-colors shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" data-testid="superadmin_coupons-error-coupons-error-try-again">

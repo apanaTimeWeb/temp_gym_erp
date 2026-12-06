@@ -38,7 +38,7 @@ export default function SuperadminTeamManagementMain() {
         return (<div className="rounded-xl border border-border bg-danger-bg p-5" role="alert" data-testid="superadmin_team-main-error-state">
   <p className="font-semibold text-danger">
     {t('ui.platform_team_data_could_not_be_loaded_3e52e50b')}</p>
-  <button type="button" onClick={() => void refetch()} disabled={isFetching} className="mt-3 rounded-md border border-border px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 min-h-11 min-w-11" data-testid="superadmin_team-superadmin-team-main-superadmin-team-main-retry">
+  <button type="button" onClick={() => void refetch()} disabled={isFetching} className="mt-3 rounded-md border border-border px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 min-h-11 min-w-11" data-testid="superadmin_team-superadmin-team-main-superadmin-team-main-retry">
     {isFetching ? t('ui.refreshing_team_data') : t('ui.retry_6327b4e5')}</button>
         </div>);
     }

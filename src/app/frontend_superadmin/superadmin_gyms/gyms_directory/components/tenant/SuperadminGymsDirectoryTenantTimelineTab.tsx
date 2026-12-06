@@ -130,7 +130,7 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
               {/* Content box */}
               <div className="bg-page border border-border rounded-xl p-4 text-xs space-y-2 hover:border-border-focus motion-safe:transition-colors">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-primary uppercase tracking-wider text-[11px]">
+                  <span className="font-bold text-text-primary uppercase tracking-wider text-[11px]">
                     {evt.eventType.replace(/_/g, ' ')}
                   </span>
                   <span
@@ -146,12 +146,12 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
                   <div className="flex items-center gap-2 p-2 bg-card rounded-md font-mono text-xs">
                     <span className="text-secondary line-through">{evt.fromValue}</span>
                     <ArrowRight size={12} className="text-disabled shrink-0" />
-                    <span className="text-primary font-bold">{evt.toValue}</span>
+                    <span className="text-text-primary font-bold">{evt.toValue}</span>
                   </div>
                 )}
 
                 {evt.reason && (
-                  <p className="text-primary font-medium">
+                  <p className="text-text-primary font-medium">
                     <strong className="text-secondary font-semibold">Reason:</strong>{' '}
                     {evt.reason}
                   </p>

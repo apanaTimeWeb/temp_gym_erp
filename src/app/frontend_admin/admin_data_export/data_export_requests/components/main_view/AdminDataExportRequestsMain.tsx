@@ -97,9 +97,10 @@ export default function AdminDataExportRequestsMain() {
 
   return (
     <main data-testid="admin_data_export-admin_data_export-main-state" className="min-h-full p-4 sm:p-6 pb-10 space-y-6">
-      <header>
-        <h1 className="text-page-title font-bold text-text-primary">{t('text_title')}</h1>
-        <p className="mt-1 text-sm text-secondary">{t('text_description')}</p>
+      <header className="relative overflow-hidden rounded-2xl border border-lime-500/35 bg-card dark:bg-gradient-to-br dark:from-[#162714] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#84CC16] via-[#10B981] to-transparent" />
+        <h1 className="relative text-page-title font-extrabold text-text-primary">{t('text_title')}</h1>
+        <p className="relative mt-1 text-sm text-secondary">{t('text_description')}</p>
       </header>
 
       {/* NEW EXPORT INTERACTIVE FORM */}

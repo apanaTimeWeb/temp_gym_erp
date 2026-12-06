@@ -11,12 +11,13 @@ import type { ManagerPtAssignmentsToolbarProps } from '@/app/frontend_manager/ma
  */
 export default function ManagerPtAssignmentsToolbar({ title, subtitle, actionLabel, onAssign, onScheduleSession }: ManagerPtAssignmentsToolbarProps) {
   return (
-    <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-      <div>
+    <div className="relative overflow-hidden rounded-2xl border border-sky-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#06B6D4] to-transparent" />
+      <div className="relative min-w-0">
         <h1 className="text-page-title font-extrabold tracking-tight text-text-primary">{title}</h1>
         <p className="mt-1 text-sm text-text-secondary">{subtitle}</p>
       </div>
-      <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+      <div className="relative flex flex-wrap items-center gap-3 w-full sm:w-auto shrink-0">
         {onScheduleSession && (
           <button
             data-testid="manager_pt-button-schedule-session"

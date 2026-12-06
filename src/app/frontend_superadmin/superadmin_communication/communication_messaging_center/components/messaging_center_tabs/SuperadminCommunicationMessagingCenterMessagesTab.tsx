@@ -105,7 +105,7 @@ export function SuperadminCommunicationMessagingCenterMessagesTab({ search, setS
               ) : (
                 messages.map((message) => (
                   <tr key={message.id} className="motion-safe:transition-colors hover:bg-surface-hover group" data-testid={`superadmin_communication_messaging-messaging-messages-tab-item-message-id-2-${String(message.id)}`}>
-                    <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-e border-border dark:border-white/10 px-4 py-3 font-medium text-primary transition-colors" data-mobile-label={t('ui.mobile_tenant')}>{message.tenantName}</td>
+                    <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-e border-border dark:border-white/10 px-4 py-3 font-medium text-text-primary transition-colors" data-mobile-label={t('ui.mobile_tenant')}>{message.tenantName}</td>
                     <td className="px-4 py-3" data-mobile-label={t('ui.mobile_channel')}>
                       <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${CHANNEL_STYLES[message.channel]}`}>
                         {message.channel === SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES.EMAIL && <Mail size={18} aria-hidden="true"/>}

@@ -30,7 +30,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
 }: SuperadminGymsDirectoryAddGymSubscriptionSectionProps) {
   return (
     <div>
-      <h2 className="text-sm font-bold text-primary uppercase tracking-wider mb-4 border-b border-border pb-2">
+      <h2 className="text-sm font-bold text-text-primary uppercase tracking-wider mb-4 border-b border-border pb-2">
         Subscription & Plan Configuration
       </h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -60,7 +60,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
           </select>
           {selectedPlan && (
             <p className="text-xs text-secondary mt-1">
-              Selected plan capacity: <strong className="text-primary">{selectedPlan.memberLimit} members</strong>
+              Selected plan capacity: <strong className="text-text-primary">{selectedPlan.memberLimit} members</strong>
             </p>
           )}
           {touched.planId && errors.planId && (
@@ -116,7 +116,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
                 disabled={isProvisioning || provisioningDone}
                 className="text-primary focus:ring-primary"
               />
-              <span className="text-sm text-primary">Trial Account</span>
+              <span className="text-sm text-text-primary">Trial Account</span>
             </label>
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
@@ -128,7 +128,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
                 disabled={isProvisioning || provisioningDone}
                 className="text-primary focus:ring-primary"
               />
-              <span className="text-sm text-primary">Paid Subscription</span>
+              <span className="text-sm text-text-primary">Paid Subscription</span>
             </label>
           </div>
         </div>

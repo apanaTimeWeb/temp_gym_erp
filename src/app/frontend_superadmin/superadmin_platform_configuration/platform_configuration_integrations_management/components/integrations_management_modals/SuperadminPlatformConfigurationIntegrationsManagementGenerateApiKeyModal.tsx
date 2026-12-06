@@ -61,7 +61,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementGen
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-primary-subtle p-2 text-primary"><KeyRound size={18} aria-hidden="true"/></div>
             <div>
-              <h2 id="superadmin-generate-api-key-title" className="text-xl font-bold text-primary">{t('ui.generate_api_key_8f42c1c')}</h2>
+              <h2 id="superadmin-generate-api-key-title" className="text-xl font-bold text-text-primary">{t('ui.generate_api_key_8f42c1c')}</h2>
               <p className="text-sm text-secondary">{t('ui.issue_developer_access_for_a_tenant_4006108')}</p>
             </div>
           </div>
@@ -90,7 +90,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementGen
               {(() => { if (errors.root?.server?.message) { return (<p role="alert" className="rounded-lg border border-danger bg-danger-bg p-3 text-sm text-danger">{String(errors.root.server.message)}</p>); } if (mutation.error) { return (<p role="alert" className="rounded-lg border border-danger bg-danger-bg p-3 text-sm text-danger">{t('ui.action_failed_retry')}</p>); } return (null); })()}
               <div>
                 <label htmlFor="superadmin-api-key-label" className="mb-1 block text-sm font-medium text-secondary">{t('ui.key_label_dd9cb71')}</label>
-                <input id="superadmin-api-key-label" type="text" autoComplete="off" placeholder={t('ui.e_g_zapier_integration_42858ed')} {...register('label')} className="min-h-11 w-full rounded-lg border border-border bg-input px-4 py-2.5 text-sm text-primary focus:border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors" aria-invalid={errors.label ? 'true' : 'false'} aria-describedby={errors.label ? 'superadmin-api-key-label-error' : undefined}  data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-modal-control-2-1"/>
+                <input id="superadmin-api-key-label" type="text" autoComplete="off" placeholder={t('ui.e_g_zapier_integration_42858ed')} {...register('label')} className="min-h-11 w-full rounded-lg border border-border bg-input px-4 py-2.5 text-sm text-text-primary focus:border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors" aria-invalid={errors.label ? 'true' : 'false'} aria-describedby={errors.label ? 'superadmin-api-key-label-error' : undefined}  data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-modal-control-2-1"/>
                 {errors.label && <p id="superadmin-api-key-label-error" className="mt-1 text-xs text-danger">{t(errors.label.message === 'validation.label_min_length' ? 'ui.validation_label_min' : 'ui.validation_invalid')}</p>}
               </div>
 
@@ -110,12 +110,12 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementGen
               <fieldset aria-invalid={errors.scopes ? 'true' : 'false'} aria-describedby={errors.scopes ? 'superadmin-api-key-scopes-error' : undefined}>
                 <legend className="mb-2 text-sm font-medium text-secondary">{t('ui.api_scopes_fa86913')}</legend>
                 <div className="flex flex-wrap gap-4">
-                  <label className="flex min-h-11 items-center gap-2 text-sm text-primary">
+                  <label className="flex min-h-11 items-center gap-2 text-sm text-text-primary">
                     <input type="checkbox" value="READ" {...register('scopes')} className="rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-primary min-h-11 min-w-11 motion-safe:transition-all motion-safe:duration-base ease-in-out"  data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-key-modal-export-1"/>
 
                     {t('ui.read_data_export_e5c2db3')}
                   </label>
-                  <label className="flex min-h-11 items-center gap-2 text-sm text-primary">
+                  <label className="flex min-h-11 items-center gap-2 text-sm text-text-primary">
                     <input type="checkbox" value="WRITE" {...register('scopes')} className="rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-primary min-h-11 min-w-11 motion-safe:transition-all motion-safe:duration-base ease-in-out"  data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-modal-control-4-1"/>
 
                     {t('ui.write_mutations_6da4a03')}
@@ -130,7 +130,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementGen
             </div>
 
             <div className="flex shrink-0 justify-end gap-3 border-t border-border bg-sidebar px-6 py-5">
-              <button  type="button" onClick={() => void requestClose()} disabled={mutation.isPending} className="min-h-11 rounded-lg border border-border bg-transparent px-5 py-2.5 text-sm font-medium text-primary motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-key-modal-cancel-1">{t('ui.cancel_a272158')}</button>
+              <button  type="button" onClick={() => void requestClose()} disabled={mutation.isPending} className="min-h-11 rounded-lg border border-border bg-transparent px-5 py-2.5 text-sm font-medium text-text-primary motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-key-modal-cancel-1">{t('ui.cancel_a272158')}</button>
               <button type="submit" disabled={mutation.isPending} className="flex min-h-11 min-w-36 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-generate-api-key-modal-key-modal-action4-1">
                 {mutation.isPending && <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true"/>}
                 {mutation.isPending ? t('ui.generating') : t('ui.generate_key_8f55191')}

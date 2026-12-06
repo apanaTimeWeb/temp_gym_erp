@@ -59,7 +59,7 @@ export default function SuperadminCommunicationBroadcastsCampaignsBroadcastQueue
             return (
               <div key={recipient.id} className={`p-4 rounded-lg border flex items-center justify-between motion-safe:transition-all motion-safe:duration-base ${(() => { if (isProcessing) { return ('border-focus bg-primary-subtle'); } if (isDone) { return ('border-border bg-success-bg'); } if (isFailed) { return ('border-border bg-danger-bg'); } return ('border-border bg-input'); })()}`}>
                 <div className="min-w-0">
-                  <p className="truncate font-bold text-primary text-sm">{recipient.name}</p>
+                  <p className="truncate font-bold text-text-primary text-sm">{recipient.name}</p>
                   <p className="truncate text-xs text-secondary mt-0.5 font-mono">{maskSensitiveData(recipient.phone, 'phone')}</p>
                   {isFailed ? <p className="mt-1 text-xs text-danger" role="alert" data-testid="superadmin_communication_broadcasts-broadcast-queue-error">{lastError || t('ui.action_failed_retry')}</p> : null}
                 </div>
@@ -68,7 +68,7 @@ export default function SuperadminCommunicationBroadcastsCampaignsBroadcastQueue
                     <Phone size={18} strokeWidth={2}/>
                     <span className="text-xs font-bold">{t('ui.wa_4306a046')}</span>
                   </div>
-                  <div className={`flex flex-col items-center gap-1 ${isDone || isProcessing ? 'text-primary' : 'text-disabled'}`} aria-label={t('ui.in_app_notification_channel_d29e6979')}>
+                  <div className={`flex flex-col items-center gap-1 ${isDone || isProcessing ? 'text-text-primary' : 'text-disabled'}`} aria-label={t('ui.in_app_notification_channel_d29e6979')}>
                     <Bell size={18} strokeWidth={2}/>
                     <span className="text-xs font-bold">{t('ui.app_0bdbb2c3')}</span>
                   </div>

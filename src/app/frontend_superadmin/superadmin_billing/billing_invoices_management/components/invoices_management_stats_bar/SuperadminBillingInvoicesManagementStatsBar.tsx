@@ -57,7 +57,7 @@ export default function SuperadminBillingInvoicesManagementStatsBar({ totalsByCu
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-secondary truncate">{label}</p>
-                <p className="mt-1.5 break-words text-lg sm:text-xl font-extrabold text-primary tabular-nums">{value}</p>
+                <p className="mt-1.5 break-words text-lg sm:text-xl font-extrabold text-text-primary tabular-nums">{value}</p>
               </div>
             </div>
           );

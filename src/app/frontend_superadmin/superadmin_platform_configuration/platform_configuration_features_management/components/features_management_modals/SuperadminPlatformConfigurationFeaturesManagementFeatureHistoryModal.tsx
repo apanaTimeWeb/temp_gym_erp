@@ -28,7 +28,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
       <div className="flex h-full w-full max-w-md flex-col border-s border-border bg-overlay shadow-dialog motion-safe:animate-in motion-safe:slide-in-from-right-full motion-safe:duration-slow" role="dialog" aria-modal="true" aria-labelledby="superadmin-feature-history-title" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-history-modal-feature-history-modal-dialog" ref={dialogRef}>
         <div className="shrink-0 flex items-center justify-between border-b border-border p-6">
           <div>
-            <h2 id="superadmin-feature-history-title" className="text-xl font-bold text-primary">{t('ui.change_history_7d04950')}</h2>
+            <h2 id="superadmin-feature-history-title" className="text-xl font-bold text-text-primary">{t('ui.change_history_7d04950')}</h2>
             <Tooltip content={flag.name}><p className="mt-1 max-w-md truncate text-sm text-secondary">{flag.name}</p></Tooltip>
           </div>
           <button type="button" data-autofocus="true" onClick={onClose} aria-label={t('ui.close_history_7534a40')} className="min-h-11 min-w-11 rounded-lg p-2 text-secondary hover:bg-surface-hover hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-history-modal-feature-history-modal-close">
@@ -41,7 +41,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
                 <div key={log.id} className="relative flex items-start gap-4">
                   <div className="z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-4 border-border bg-floating text-secondary shadow-card"><Clock size={18} strokeWidth={2} aria-hidden="true"/></div>
                   <div className="min-w-0 flex-1 rounded-lg border border-border bg-card p-4 shadow-card">
-                    <div className="mb-1 flex items-center justify-between gap-2"><div className="text-sm font-bold text-primary">{log.user}</div><time className="shrink-0 text-xs font-medium text-secondary">{formatDate(log.timestamp)}</time></div>
+                    <div className="mb-1 flex items-center justify-between gap-2"><div className="text-sm font-bold text-text-primary">{log.user}</div><time className="shrink-0 text-xs font-medium text-secondary">{formatDate(log.timestamp)}</time></div>
                     <div className="text-sm text-secondary">{log.action}</div>
                   </div>
                 </div>

@@ -46,7 +46,7 @@ export default function SuperadminDashboardOverviewMain() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-primary mb-2">{t('ui.failed_to_load_dashboard_ba720cf')}</h3>
+          <h3 className="text-lg font-semibold text-text-primary mb-2">{t('ui.failed_to_load_dashboard_ba720cf')}</h3>
           <p className="text-secondary text-center max-w-md">
             {t('ui.we_couldn_t_fetch_the_latest_dashboard_metrics_p_ee11511')}
           </p>

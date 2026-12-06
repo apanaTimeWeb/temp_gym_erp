@@ -56,7 +56,7 @@ export default function SuperadminAccountProfileOverviewPersonalForm({ profile, 
         try { await onSave(values); }
         catch (error: unknown) { applySuperadminAccountProfileOverviewFormApiErrors(error, setError, ['name', 'phone', 'timezone', 'language']); }
     };
-    const inputClass = 'min-h-11 w-full px-4 py-2.5 bg-input border border-border rounded-lg text-sm text-primary focus:outline-none focus:border-focus focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out';
+    const inputClass = 'min-h-11 w-full px-4 py-2.5 bg-input border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-focus focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out';
     return (<form onSubmit={handleSubmit(handleSave)} className="space-y-5" data-testid="superadmin_account_profile-superadmin-profile-personal-form-superadminprofilepersonalform-form-submit-1">
       {errors.root?.server?.message ? <p role="alert" className="rounded-md border border-danger bg-danger-bg p-3 text-sm text-danger">{String(errors.root.server.message)}</p> : null}
       <div>

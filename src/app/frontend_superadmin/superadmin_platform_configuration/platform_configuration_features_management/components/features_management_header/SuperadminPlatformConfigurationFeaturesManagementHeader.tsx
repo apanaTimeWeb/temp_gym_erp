@@ -17,7 +17,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementHeader(
     <header className="relative overflow-hidden rounded-2xl border border-orange-500/35 bg-card dark:bg-gradient-to-br dark:from-[#291514] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FB923C] via-[#FF5A1F] to-[#38BDF8]" />
       <div className="min-w-0">
-        <h1 className="superadmin-page-title text-primary">{t('ui.product_management_75a497f')}</h1>
+        <h1 className="superadmin-page-title text-text-primary">{t('ui.product_management_75a497f')}</h1>
         <p className="mt-1 text-sm text-secondary">{t('ui.control_feature_rollout_and_publish_release_note_13d44bd')}</p>
       </div>
       <nav className="flex w-full max-w-xl gap-1.5 overflow-x-auto hide-scrollbar rounded-2xl border border-border dark:border-white/10 bg-input/70 dark:bg-[#0E1526]/90 p-1.5 lg:w-auto shrink-0" aria-label={t('ui.product_management_75a497f')}>

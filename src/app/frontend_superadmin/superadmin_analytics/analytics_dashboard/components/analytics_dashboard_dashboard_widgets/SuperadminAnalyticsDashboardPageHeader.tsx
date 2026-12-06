@@ -13,7 +13,7 @@ export function SuperadminAnalyticsDashboardPageHeader() {
       <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-sky-500/20 blur-3xl" />
       <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <h1 className="superadmin-page-title text-primary">{t('ui.revenue_analytics_763da6e')}</h1>
+          <h1 className="superadmin-page-title text-text-primary">{t('ui.revenue_analytics_763da6e')}</h1>
           <p className="text-sm text-secondary">{t('ui.global_saas_metrics_and_financial_intelligence_34f7b50')}</p>
         </div>
         <div className="w-full lg:w-auto shrink-0">

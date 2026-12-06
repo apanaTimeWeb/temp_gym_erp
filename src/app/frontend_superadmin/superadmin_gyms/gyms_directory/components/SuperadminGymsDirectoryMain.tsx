@@ -19,7 +19,7 @@ export default function SuperadminGymsDirectoryMain() {
       <div className="relative overflow-hidden rounded-2xl border border-emerald-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0C2722] dark:via-[#12192B] dark:to-[#0C1322] p-4 sm:p-5 shadow-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 shrink-0">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#10B981] via-[#38BDF8] to-[#FF5A1F]" />
         <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-extrabold text-primary">Gyms &amp; Tenants</h1>
+          <h1 className="text-lg sm:text-xl font-extrabold text-text-primary">Gyms &amp; Tenants</h1>
           <p className="text-secondary text-xs sm:text-sm font-normal mt-0.5">
             Manage your SaaS clients, subscriptions, access controls, and provisioning.
           </p>

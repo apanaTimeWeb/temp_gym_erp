@@ -19,14 +19,14 @@ export default function SuperadminAccountProfileOverviewDataExportCard({ onReque
     <section className="bg-card border border-border rounded-xl shadow-card p-6 space-y-5" aria-labelledby="superadmin_account_profile-data-export-title" data-testid="superadmin_account_profile-superadmin-profile-data-export-card-superadmin_account_profile-data-export-card">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 id="superadmin_account_profile-data-export-title" className="superadmin-section-title text-primary">{t('ui.data_export_and_offboarding')}</h2>
+          <h2 id="superadmin_account_profile-data-export-title" className="superadmin-section-title text-text-primary">{t('ui.data_export_and_offboarding')}</h2>
           <p className="mt-1 text-sm text-secondary max-w-2xl">{t('ui.data_export_description')}</p>
         </div>
         <DownloadCloud size={18} className="shrink-0 text-primary" aria-hidden="true" />
       </div>
 
       <div className="rounded-lg border border-border bg-surface-highlight p-4">
-        <p className="text-sm text-primary font-medium">{t('ui.export_format_expectation')}</p>
+        <p className="text-sm text-text-primary font-medium">{t('ui.export_format_expectation')}</p>
         <p className="mt-1 text-xs text-secondary">{t('ui.export_background_processing')}</p>
       </div>
 

@@ -43,9 +43,10 @@ import TrainerOperationsTrainerAttendanceDateFilterDropdown from './TrainerOpera
   return (
    <main className="min-h-full space-y-5 p-4 sm:p-6">
     {/* Header + Primary Self Check-In/Out + Date Range */}
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-card dark:bg-gradient-to-br dark:from-[#161B36] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+     <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#6366F1] via-[#38BDF8] to-transparent" />
      <div>
-       <h1 className="text-section-title font-bold text-text-primary">{t('TEXT_MY_ATTENDANCE_TAB')}</h1>
+       <h1 className="text-page-title font-extrabold text-text-primary">{t('TEXT_MY_ATTENDANCE_TAB')}</h1>
        <p className="text-sm text-secondary mt-1">{t('TEXT_TRAINER_MONTHLY_BIOMETRIC_ATTENDANCE_LOG_B8F726BF')}</p>
      </div>
      <div className="flex flex-wrap items-center gap-2.5">

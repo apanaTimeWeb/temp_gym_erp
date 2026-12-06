@@ -90,12 +90,12 @@ function TenantEditModalContent({
               <div className="flex items-center gap-1.5 text-base sm:text-lg font-bold">
                 <span className="text-secondary">Gyms & Tenants</span>
                 <ChevronRight size={16} className="text-disabled shrink-0" aria-hidden="true" />
-                <h2 id="edit-gym-modal-title" className="text-primary font-bold inline">
+                <h2 id="edit-gym-modal-title" className="text-text-primary font-bold inline">
                   Edit Gym Details
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-secondary mt-0.5 font-normal">
-                Update the configuration for <span className="font-semibold text-primary">{tenant.gymName}</span>.
+                Update the configuration for <span className="font-semibold text-text-primary">{tenant.gymName}</span>.
               </p>
             </div>
             <button

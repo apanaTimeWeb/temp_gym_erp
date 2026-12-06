@@ -11,7 +11,7 @@ export default function SuperadminSystemOpsCacheManagementMain() {
     <section className="space-y-5">
       <header className="relative overflow-hidden rounded-2xl border border-blue-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#38BDF8] to-[#10B981]" />
-        <h1 className="superadmin-page-title text-primary">{vm.t('ui.redis_cache_telemetry')}</h1>
+        <h1 className="superadmin-page-title text-text-primary">{vm.t('ui.redis_cache_telemetry')}</h1>
       </header>
       <RedisTelemetry isPending={vm.isPendingRedis} isError={vm.isErrorRedis} telemetry={vm.redisTelemetry} onRetry={() => void vm.refetchRedis()} />
       <RedisControls isFlushingGlobal={vm.isFlushingGlobal} onFlushAll={vm.handleFlushAll} onOpenTenantFlush={vm.openFlushModal} />

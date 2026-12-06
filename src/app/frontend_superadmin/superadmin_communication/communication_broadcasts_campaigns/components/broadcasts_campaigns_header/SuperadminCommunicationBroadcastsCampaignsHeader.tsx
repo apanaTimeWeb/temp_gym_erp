@@ -13,7 +13,7 @@ export default function SuperadminCommunicationBroadcastsCampaignsHeader({ searc
     <section className="relative overflow-hidden rounded-2xl border border-cyan-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#06B6D4] via-[#38BDF8] to-[#FF5A1F]" />
       <div className="min-w-0">
-        <h1 className="superadmin-page-title text-primary flex items-center gap-2.5">
+        <h1 className="superadmin-page-title text-text-primary flex items-center gap-2.5">
           <span className="p-2 rounded-xl border border-cyan-500/35 bg-cyan-500/15 text-cyan-500 dark:text-cyan-300 shrink-0" aria-hidden="true">
             <Megaphone size={18} strokeWidth={2.2} />
           </span>

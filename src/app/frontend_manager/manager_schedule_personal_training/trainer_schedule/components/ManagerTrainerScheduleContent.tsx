@@ -53,7 +53,10 @@ export function ManagerTrainerScheduleContent() {
       
 
       <div className="p-4 sm:p-6 space-y-5">
-        <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_TRAINER_SCHEDULE_1')}</h1>
+        <div className="relative overflow-hidden rounded-2xl border border-cyan-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#06B6D4] via-[#38BDF8] to-transparent" />
+          <h1 className="relative text-page-title font-extrabold text-text-primary">{t('COPY_TRAINER_SCHEDULE_1')}</h1>
+        </div>
         <ManagerTrainerScheduleKPIs />
 
         {/* Toolbar */}

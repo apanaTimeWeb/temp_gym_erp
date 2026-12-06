@@ -22,8 +22,9 @@ export default function AdminCommunicationNotificationsCenterClient() {
   const unreadCount = notifications.filter(n => n.unread).length;
 
   return (
-    <div className="bg-card border border-border rounded-xl shadow-card overflow-hidden">
-      <div className="flex items-center justify-between p-4 border-b border-border bg-header">
+    <div className="relative overflow-hidden bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-amber-500/30 rounded-2xl shadow-card">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#F59E0B] to-[#10B981]" />
+      <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-card/80 dark:bg-[#0E1526]/90">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-text-primary">{t('notifications.admin_notifications_client.text_215ed57ea0')}</span>
           {unreadCount > 0 && (

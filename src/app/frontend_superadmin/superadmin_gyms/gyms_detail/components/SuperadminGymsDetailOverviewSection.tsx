@@ -46,14 +46,14 @@ export default function SuperadminGymsDetailOverviewSection({ gym, locale }: Sup
             </div>
             <div className="min-w-0">
               <p className="text-xs uppercase tracking-wider text-secondary">{label}</p>
-              <p className="truncate text-2xl font-bold text-primary">{value}</p>
+              <p className="truncate text-2xl font-bold text-text-primary">{value}</p>
             </div>
           </div>
         ))}
       </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-4 rounded-xl border border-border bg-card p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-primary">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
             <User size={18} strokeWidth={2} aria-hidden="true"/> {t('ui.owner_amp_contact_c9baefc0')}
           </h2>
           <div className="space-y-3 text-sm">
@@ -92,7 +92,7 @@ export default function SuperadminGymsDetailOverviewSection({ gym, locale }: Sup
           </div>
         </div>
         <div className="space-y-4 rounded-xl border border-border bg-card p-6">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-primary">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
             <MapPin size={18} strokeWidth={2} aria-hidden="true"/> {t('ui.location_amp_legal_1e6f050f')}
           </h2>
           <div className="space-y-3 text-sm">

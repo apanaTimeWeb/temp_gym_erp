@@ -16,6 +16,6 @@ import type { SuperadminGymsGymDetailRowProps } from '@/app/frontend_superadmin/
 
 /** @description Renders a labeled read-only gym detail row. @dependencies Receives already-formatted label/value presentation props. @edge-case Applies emphasis styling only when explicitly requested by the parent detail section. */
 export default function SuperadminGymsDetailRow({ label, value, emphasis = false, emphasisWarning = false }: SuperadminGymsGymDetailRowProps) {
-  return <div className="flex items-start justify-between gap-4"><span className="shrink-0 text-secondary">{label}</span><span className={`min-w-0 truncate text-end font-medium ${(() => { if (emphasisWarning) { return ('text-warning'); } if (emphasis) { return ('text-danger'); } return ('text-primary'); })()}`}>{displayValue(value)}</span></div>;
+  return <div className="flex items-start justify-between gap-4"><span className="shrink-0 text-secondary">{label}</span><span className={`min-w-0 truncate text-end font-medium ${(() => { if (emphasisWarning) { return ('text-warning'); } if (emphasis) { return ('text-danger'); } return ('text-text-primary'); })()}`}>{displayValue(value)}</span></div>;
 }
 

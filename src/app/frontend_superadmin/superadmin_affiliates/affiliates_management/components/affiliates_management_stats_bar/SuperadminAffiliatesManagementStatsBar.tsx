@@ -17,7 +17,7 @@ export default function SuperadminAffiliatesManagementStatsBar({ totalAffiliates
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#22D3EE] to-transparent" />
         <div className="min-w-0">
           <span className="block text-xs font-semibold text-secondary uppercase tracking-wider truncate">{t('ui.total_affiliates_d21460f')}</span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-primary tabular-nums mt-1.5">{totalAffiliates}</div>
+          <div className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums mt-1.5">{totalAffiliates}</div>
         </div>
         <div className="w-10 h-10 rounded-xl bg-info-bg border border-sky-500/35 flex items-center justify-center shrink-0">
           <Users size={18} className="text-info" />
@@ -27,7 +27,7 @@ export default function SuperadminAffiliatesManagementStatsBar({ totalAffiliates
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#10B981] via-[#34D399] to-transparent" />
         <div className="min-w-0">
           <span className="block text-xs font-semibold text-secondary uppercase tracking-wider truncate">{t('ui.current_page_commission_earned')}</span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-primary tabular-nums mt-1.5">
+          <div className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums mt-1.5">
             {SuperadminAffiliatesFormatCurrency(totalCommission, currency, locale)}
           </div>
         </div>

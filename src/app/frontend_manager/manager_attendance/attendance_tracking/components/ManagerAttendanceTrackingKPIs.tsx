@@ -28,21 +28,59 @@ export default function ManagerAttendanceTrackingKPIs() {
   };
 
   const kpis = [
-    { label: getKpiTitle('total'), value: todayStats.totalCheckIns, icon: CalendarCheck, color: 'text-warning-text', bg: 'bg-warning-bg' },
-    { label: getKpiTitle('member'), value: todayStats.memberCheckIns, icon: Users, color: 'text-info-text', bg: 'bg-info-bg' },
-    { label: getKpiTitle('staff'), value: todayStats.staffCheckIns, icon: UserCog, color: 'text-success-text', bg: 'bg-success-bg' },
+    {
+      label: getKpiTitle('total'),
+      value: todayStats.totalCheckIns,
+      icon: CalendarCheck,
+      color: 'text-warning-text',
+      bg: 'bg-warning-bg',
+      border: 'border-amber-500/40 hover:border-amber-400/75',
+      surface: 'bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#151B2C] dark:to-[#0C1220]',
+      topBar: 'from-[#F59E0B] via-[#FACC15] to-transparent',
+      glow: 'bg-amber-400',
+      stroke: '#FBBF24',
+    },
+    {
+      label: getKpiTitle('member'),
+      value: todayStats.memberCheckIns,
+      icon: Users,
+      color: 'text-info-text',
+      bg: 'bg-info-bg',
+      border: 'border-sky-500/40 hover:border-sky-400/75',
+      surface: 'bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#131D2E] dark:to-[#0C1220]',
+      topBar: 'from-[#38BDF8] via-[#22D3EE] to-transparent',
+      glow: 'bg-sky-400',
+      stroke: '#38BDF8',
+    },
+    {
+      label: getKpiTitle('staff'),
+      value: todayStats.staffCheckIns,
+      icon: UserCog,
+      color: 'text-success-text',
+      bg: 'bg-success-bg',
+      border: 'border-emerald-500/40 hover:border-emerald-400/75',
+      surface: 'bg-card dark:bg-gradient-to-br dark:from-[#0C2722] dark:via-[#121E2D] dark:to-[#0C1220]',
+      topBar: 'from-[#10B981] via-[#34D399] to-transparent',
+      glow: 'bg-emerald-400',
+      stroke: '#34D399',
+    },
   ];
 
  return (
  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
  {kpis.map((s) => (
- <div key={s.label} className="bg-card rounded-xl p-4 shadow-card border border-border flex items-center gap-3 motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:hover:-translate-y-1">
- <div className={`w-10 h-10 rounded-xl ${s.bg} flex items-center justify-center`}>
- <s.icon size={18} className={s.color} />
+ <div key={s.label} className={`relative overflow-hidden rounded-2xl p-5 shadow-card border flex items-start justify-between gap-3 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 ${s.surface} ${s.border}`}>
+ <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${s.topBar}`} />
+ <span aria-hidden="true" className={`pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full blur-2xl opacity-20 ${s.glow}`} />
+ <svg aria-hidden="true" viewBox="0 0 150 45" className="pointer-events-none absolute bottom-0 right-0 h-12 w-28 opacity-20">
+   <path d="M0 38 Q25 32 45 26 T90 18 T130 12 T150 6" fill="none" stroke={s.stroke} strokeWidth="2.5" strokeLinecap="round" />
+ </svg>
+ <div className="relative min-w-0 flex-1">
+ <p className="text-xs text-text-secondary font-semibold uppercase tracking-wider truncate">{s.label}</p>
+ <p className="text-kpi font-extrabold text-text-primary tabular-nums mt-1.5">{s.value}</p>
  </div>
- <div>
- <p className="text-xs text-text-secondary font-medium">{s.label}</p>
- <p className="text-xl font-bold text-text-primary">{s.value}</p>
+ <div className={`relative w-10 h-10 rounded-xl border border-white/10 ${s.bg} flex items-center justify-center shrink-0 shadow-sm`}>
+ <s.icon size={18} className={s.color} />
  </div>
  </div>
  ))}

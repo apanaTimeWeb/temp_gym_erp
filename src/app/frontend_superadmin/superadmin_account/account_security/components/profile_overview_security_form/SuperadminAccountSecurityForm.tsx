@@ -53,11 +53,11 @@ export default function SuperadminAccountSecurityForm({ profile, isSavingPasswor
             setTwoFactorError(true);
         }
     }
-    const inputClass = 'min-h-11 w-full px-4 py-2.5 bg-input border border-border rounded-lg text-sm text-primary focus:outline-none focus:border-focus focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out';
+    const inputClass = 'min-h-11 w-full px-4 py-2.5 bg-input border border-border rounded-lg text-sm text-text-primary focus:outline-none focus:border-focus focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out';
     return (<div className="space-y-8">
       {/* Change Password */}
       <div>
-        <h3 className="text-base font-semibold text-primary mb-4">{t('ui.change_password_a006714')}</h3>
+        <h3 className="text-base font-semibold text-text-primary mb-4">{t('ui.change_password_a006714')}</h3>
         <form onSubmit={handleSubmit(handlePasswordSubmit)} className="space-y-4" data-testid="superadmin_account_profile-superadmin-profile-security-form-superadmin_account_profile-superadminprofilesecurityform-form-submit">
           {[
             { id: 'currentPassword', label: t('ui.current_password_6c0a4d8'), show: showCurrent, toggle: () => setShowCurrent((v) => !v) },
@@ -92,7 +92,7 @@ export default function SuperadminAccountSecurityForm({ profile, isSavingPasswor
       <div className="border-t border-border pt-6">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h3 className="text-base font-semibold text-primary">{t('ui.two_factor_authentication_24fffe8')}</h3>
+            <h3 className="text-base font-semibold text-text-primary">{t('ui.two_factor_authentication_24fffe8')}</h3>
             <p className="text-sm text-secondary mt-0.5">
               {profile.twoFactorEnabled
             ? t('ui.your_account_is_protected_with_2fa_e77aa35')

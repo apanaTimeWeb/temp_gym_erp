@@ -16,12 +16,13 @@ export default function AdminProfileOverviewSummaryCard({ profile, displayInitia
   const t = useTranslations();
   return (
     <>
-      <header>
-        <h1 className="text-page-title font-bold text-text-primary">{t('profile.admin_profile_main.text_9ba8d391c5')}</h1>
-        <p className="mt-1 text-sm text-secondary">{t('profile.admin_profile_main.text_28dfd9f67e')}</p>
+      <header className="relative overflow-hidden rounded-2xl border border-cyan-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#22D3EE] via-[#38BDF8] to-[#10B981]" />
+        <h1 className="relative text-page-title font-extrabold text-text-primary">{t('profile.admin_profile_main.text_9ba8d391c5')}</h1>
+        <p className="relative mt-1 text-sm text-secondary">{t('profile.admin_profile_main.text_28dfd9f67e')}</p>
       </header>
-      <section className="flex items-center gap-5 rounded-xl border border-border bg-primary-subtle p-6 shadow-card" aria-label={t('profile.admin_profile_main.text_9ba8d391c5')}>
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold text-on-primary">{displayInitial}</div>
+      <section className="flex items-center gap-5 rounded-2xl border border-border dark:border-cyan-500/25 bg-card dark:bg-gradient-to-br dark:from-[#121B2F] dark:to-[#0C1220] p-6 shadow-card" aria-label={t('profile.admin_profile_main.text_9ba8d391c5')}>
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF5A1F] via-[#EC4899] to-[#8B5CF6] text-2xl font-bold text-white shadow-[0_4px_16px_rgba(255,90,31,0.35)]">{displayInitial}</div>
         <div className="min-w-0">
           <p className="truncate text-lg font-bold text-text-primary">{displayValue(profile?.name)}</p>
           <p className="truncate text-sm text-secondary">{displayValue(profile?.email)}</p>

@@ -16,7 +16,7 @@ export default function SuperadminSystemOpsJobsHeader({ selectedCount, isRetryin
       <section className="relative overflow-hidden rounded-2xl border border-blue-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#38BDF8] to-[#10B981]" />
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-primary">{t('ui.background_jobs_d2258b3')}</h1>
+          <h1 className="superadmin-page-title text-text-primary">{t('ui.background_jobs_d2258b3')}</h1>
           <p className="text-secondary mt-1 text-sm">{t('ui.monitor_async_queues_inspect_payloads_and_manage_tas_bb2b26c')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -56,7 +56,7 @@ export default function SuperadminSystemOpsJobsHeader({ selectedCount, isRetryin
 
         {selectedCount > 0 && (
           <div className="flex flex-wrap items-center gap-2.5 motion-safe:animate-in motion-safe:slide-in-from-right-4">
-            <span className="text-xs font-semibold text-primary">{selectedCount} {t('ui.selected_890b976')}</span>
+            <span className="text-xs font-semibold text-text-primary">{selectedCount} {t('ui.selected_890b976')}</span>
             <button type="button" onClick={onBulkRetry} className="min-h-10 flex items-center gap-1.5 bg-primary text-on-primary px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer" data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-header-jobs-header-retry-2">
               <RefreshCw size={15} strokeWidth={2} /> {t('ui.retry_177c206')}
             </button>

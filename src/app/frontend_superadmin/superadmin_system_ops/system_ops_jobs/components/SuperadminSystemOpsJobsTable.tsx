@@ -83,9 +83,9 @@ export default function SuperadminSystemOpsJobsTable({ jobs, allJobsFiltered, se
                     <CopyButton value={job.id} label={`Copy job ID ${job.id}`} />
                   </div>
                 </td>
-                <td className="border-b border-border p-4 text-sm font-medium text-primary" data-mobile-label={t('ui.mobile_queue')}>{(['billing', 'email', 'webhook', 'database', 'export', 'maintenance'] as string[]).includes(job.queueName) ? t(`ui.queue_${job.queueName}`) : job.queueName}</td>
+                <td className="border-b border-border p-4 text-sm font-medium text-text-primary" data-mobile-label={t('ui.mobile_queue')}>{(['billing', 'email', 'webhook', 'database', 'export', 'maintenance'] as string[]).includes(job.queueName) ? t(`ui.queue_${job.queueName}`) : job.queueName}</td>
                 <td className="border-b border-border p-4 text-sm max-w-sm" data-mobile-label={t('ui.mobile_task_error')}>
-                  <Tooltip content={job.jobName}><div className="font-medium text-primary truncate">{job.jobName}</div></Tooltip>
+                  <Tooltip content={job.jobName}><div className="font-medium text-text-primary truncate">{job.jobName}</div></Tooltip>
                   {job.error && (<Tooltip content={job.error}><div className="text-xs text-danger truncate mt-1">{job.error}</div></Tooltip>)}
                 </td>
                 <td className="border-b border-border p-4" data-mobile-label={t('ui.mobile_status')}>
@@ -99,7 +99,7 @@ export default function SuperadminSystemOpsJobsTable({ jobs, allJobsFiltered, se
                 <td className="border-b border-border p-4 text-xs text-secondary whitespace-nowrap" data-mobile-label={t('ui.mobile_timing')}>
                   <div>{t('ui.created_a7e5415')} {formatDateTime(job.createdAt)}</div>
                   {job.finishedAt && <div>{t('ui.finished_04c8a88')} {formatDateTime(job.finishedAt)}</div>}
-                  <div className="font-mono mt-1 text-primary">{t('ui.duration_973f43d')} {formatDuration(job.durationMs)}</div>
+                  <div className="font-mono mt-1 text-text-primary">{t('ui.duration_973f43d')} {formatDuration(job.durationMs)}</div>
                 </td>
                 <td className="border-b border-border p-4 text-end" onClick={(e) => e.stopPropagation()} data-testid={`superadmin_system_ops_jobs-superadminjobstable-click-action-2-${index}`} data-mobile-label={t('ui.mobile_actions')}>
                   <div className="flex items-center justify-end gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity">

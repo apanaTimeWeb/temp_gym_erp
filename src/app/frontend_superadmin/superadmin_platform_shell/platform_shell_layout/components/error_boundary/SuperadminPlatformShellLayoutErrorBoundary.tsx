@@ -25,7 +25,7 @@ class SuperadminPlatformShellLayoutErrorBoundaryInner extends Component<Superadm
     const compact = this.props.variant === 'inline';
     return (
       <section className={compact ? 'rounded-xl border border-border bg-card p-6 text-center' : 'min-h-64 rounded-xl border border-border bg-card p-8 text-center'} role="alert" data-testid={this.props.testId ?? 'SuperadminPlatformShellLayoutStyles-superadmin-layout-error-boundary-SuperadminPlatformShellLayoutStyles-error-boundary-state'}>
-        <h2 className="text-base font-semibold text-primary" data-testid="SuperadminPlatformShellLayoutStyles-superadmin-layout-error-boundary-layout-error-boundary-error">{this.props.title}</h2>
+        <h2 className="text-base font-semibold text-text-primary" data-testid="SuperadminPlatformShellLayoutStyles-superadmin-layout-error-boundary-layout-error-boundary-error">{this.props.title}</h2>
         <button
           type="button"
           onClick={this.handleRetry}

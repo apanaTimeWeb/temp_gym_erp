@@ -17,7 +17,7 @@ export default function SuperadminSystemOpsBackupsEmptyState() {
       <div className="w-16 h-16 rounded-full bg-card border border-border flex items-center justify-center mb-4" data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-empty-state-backups-empty-state-empty">
         <DatabaseBackup size={18} className="text-secondary opacity-50" data-testid="superadmin_system_ops-systemopsbackupsemptystate-state"/>
       </div>
-      <h3 className="text-base font-semibold text-primary">{t('ui.no_backups_found_d0980c3')}</h3>
+      <h3 className="text-base font-semibold text-text-primary">{t('ui.no_backups_found_d0980c3')}</h3>
       <p className="text-sm text-secondary mt-1 max-w-xs">{t('ui.there_are_no_backups_available_for_this_instance_yet_e35d90b')}</p>
     </div>);
 }

@@ -31,7 +31,7 @@ export default function SuperadminCommunicationNotificationsMain() {
       <header className="relative overflow-hidden rounded-2xl border border-sky-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-wrap items-center justify-between gap-4">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#06B6D4] to-[#FF5A1F]" />
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-primary">{t('ui.notifications')}</h1>
+          <h1 className="superadmin-page-title text-text-primary">{t('ui.notifications')}</h1>
           <p className="text-sm text-secondary mt-1">{t('ui.notifications')}</p>
         </div>
         {data.unreadCount > 0 && (

@@ -65,7 +65,7 @@ export function SuperadminAnalyticsDashboardKpiGrid({ cards }: SuperadminAnalyti
             <div className="relative flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <span className="block text-xs font-semibold uppercase tracking-wider text-secondary truncate">{card.label}</span>
-                <p className="mt-2 text-2xl sm:text-[26px] font-extrabold text-primary tabular-nums truncate">{card.value}</p>
+                <p className="mt-2 text-2xl sm:text-[26px] font-extrabold text-text-primary tabular-nums truncate">{card.value}</p>
               </div>
               <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 ${card.iconBgClass}`} aria-hidden="true">
                 <Icon size={17} className={card.iconColorClass} strokeWidth={2.2} />

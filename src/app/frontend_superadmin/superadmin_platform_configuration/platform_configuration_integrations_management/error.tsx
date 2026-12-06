@@ -16,7 +16,7 @@ export default function Error({ reset }: SuperadminPlatformConfigurationIntegrat
   const t = useTranslations('superadmin_platform_configuration_integrations');
     return (<div className="flex min-h-80 items-center justify-center" data-testid="superadmin_platform_configuration_integrations-error-superadmin-integrations-error-error">
       <div className="max-w-md rounded-xl border border-border bg-card p-8 text-center">
-        <h1 className="text-lg font-semibold text-primary">{t('ui.this_superadmin_page_needs_another_try_27b0a20')}</h1>
+        <h1 className="text-lg font-semibold text-text-primary">{t('ui.this_superadmin_page_needs_another_try_27b0a20')}</h1>
         <p className="mt-2 text-sm text-secondary">{t('ui.the_platform_could_not_load_this_section_safely_f44cc21')}</p>
         <button type="button" onClick={reset} className="min-h-11 mt-5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_integrations-error-integrations-error-try-again">
 

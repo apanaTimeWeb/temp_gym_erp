@@ -17,7 +17,7 @@ export default function SuperadminBillingInvoicesManagementHeader({ onLogPayment
     <section className="relative overflow-hidden rounded-2xl border border-amber-500/35 bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#F59E0B] via-[#FACC15] to-[#FF5A1F]" />
       <div className="min-w-0">
-        <h1 className="superadmin-page-title text-primary">{t('ui.saas_revenue_amp_invoices_658922fe')}</h1>
+        <h1 className="superadmin-page-title text-text-primary">{t('ui.saas_revenue_amp_invoices_658922fe')}</h1>
         <p className="mt-1 text-sm text-secondary">{t('ui.track_actual_payments_from_gym_owners_via_st_74241b46')}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2.5 shrink-0">

@@ -23,7 +23,7 @@ export default function SuperadminSystemOpsJobsEmptyState({ isFiltered }: Supera
           <div className="w-12 h-12 rounded-full bg-floating flex items-center justify-center mb-4">
             <Activity size={18} className="text-secondary"/>
           </div>
-          <h3 className="text-sm font-semibold text-primary mb-1">
+          <h3 className="text-sm font-semibold text-text-primary mb-1">
             {isFiltered ? t('ui.no_jobs_found_a1e3309') : t('ui.no_jobs_available_ad0e724')}
           </h3>
           <p className="text-sm text-secondary max-w-sm">

@@ -42,7 +42,7 @@ export default function SuperadminSystemOpsMigrationsMain() {
   if (vm.isError) {
     return (<div className="rounded-xl border border-border bg-card p-8 text-center">
       <AlertTriangle size={18} className="mx-auto mb-3 text-danger" aria-hidden="true" />
-      <p className="font-semibold text-primary">{vm.t('ui.schema_rollout_history_could_not_be_loaded_dea6d68')}</p>
+      <p className="font-semibold text-text-primary">{vm.t('ui.schema_rollout_history_could_not_be_loaded_dea6d68')}</p>
       <button type="button" onClick={() => void vm.refetch()} className="min-h-11 mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95" data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-main-superadmin_system_ops_migrations-migrations-main-retry">{vm.t('ui.retry_72295fa')}</button>
     </div>);
   }
@@ -51,13 +51,13 @@ export default function SuperadminSystemOpsMigrationsMain() {
     <section className="relative overflow-hidden rounded-2xl border border-blue-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#38BDF8] to-[#10B981]" />
       <div className="min-w-0">
-        <h1 className="superadmin-page-title text-primary">{vm.t('ui.schema_rollouts_af7888a')}</h1>
+        <h1 className="superadmin-page-title text-text-primary">{vm.t('ui.schema_rollouts_af7888a')}</h1>
         <p className="text-secondary text-sm mt-1">{vm.t('ui.manage_and_track_database_schema_migrations_across_a_e149a61')}</p>
       </div>
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start shrink-0">
         <div>
           <label htmlFor="superadmin-migration-version" className="sr-only">{vm.t('ui.target_schema_version_8f3ab78')}</label>
-          <input id="superadmin-migration-version" type="text" value={vm.versionInput} onChange={(event) => vm.setVersionInput(event.target.value)} placeholder={vm.t('ui.e_g_v1_6_0_b356f2d')} aria-invalid={Boolean(vm.validationMessage)} aria-describedby={vm.validationMessage ? 'superadmin-migration-version-error' : undefined} className="min-h-10 w-full sm:w-44 px-3 py-2 bg-input border border-border rounded-xl text-sm text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all" data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-main-superadmin_system_ops_migrations-migrations-main-version" />
+          <input id="superadmin-migration-version" type="text" value={vm.versionInput} onChange={(event) => vm.setVersionInput(event.target.value)} placeholder={vm.t('ui.e_g_v1_6_0_b356f2d')} aria-invalid={Boolean(vm.validationMessage)} aria-describedby={vm.validationMessage ? 'superadmin-migration-version-error' : undefined} className="min-h-10 w-full sm:w-44 px-3 py-2 bg-input border border-border rounded-xl text-sm text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all" data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-main-superadmin_system_ops_migrations-migrations-main-version" />
           {vm.validationMessage ? <p id="superadmin-migration-version-error" className="mt-1 text-xs text-danger" role="alert" data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-main-superadmin_system_ops_migrations-migrations-main-validation">{vm.validationMessage}</p> : null}
         </div>
         <button type="button" onClick={() => void vm.handleRollout()} disabled={vm.isDeploying} className="min-h-10 flex items-center justify-center gap-2 bg-gradient-to-r from-[#FF5A1F] to-[#F97316] hover:brightness-110 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-[0_4px_14px_rgba(255,90,31,0.3)] disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:active:scale-95 cursor-pointer" data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-main-migrations-main-action-1">
@@ -85,12 +85,12 @@ export default function SuperadminSystemOpsMigrationsMain() {
               <tr key={migration.id} tabIndex={0} className="hover:bg-surface-hover group motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary focus-visible:ring-inset" data-testid={`superadmin_system_ops_migrations-system-ops-migrations-main-item-migration-id-3-${String(migration.id)}`}>
                 <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 px-6 py-4 transition-colors" data-mobile-label={vm.t('ui.version')}>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-bold text-primary">{migration.version}</span>
+                    <span className="font-mono font-bold text-text-primary">{migration.version}</span>
                     <CopyButton value={migration.version} label={`Copy version ${migration.version}`} />
                   </div>
                 </td>
                 <td className="border-b border-border px-6 py-4" data-mobile-label={vm.t('ui.description')}>
-                  <p className="text-sm text-primary">{migration.description}</p>
+                  <p className="text-sm text-text-primary">{migration.description}</p>
                   {migration.errorLog ? <p className="text-xs text-danger mt-1 flex items-center gap-1"><AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />{vm.t('ui.migration_failed_safe_summary')}</p> : null}
                 </td>
                 <td className="border-b border-border px-6 py-4 text-sm text-secondary" data-mobile-label={vm.t('ui.target')}>{migration.targetTenants?.trim() || '—'}</td>

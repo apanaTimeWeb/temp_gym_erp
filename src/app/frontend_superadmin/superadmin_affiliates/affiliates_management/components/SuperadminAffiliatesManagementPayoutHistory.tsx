@@ -85,10 +85,10 @@ export default function SuperadminAffiliatesManagementPayoutHistory({ payouts, i
                 <tr key={payout.id} className="motion-safe:transition-colors hover:bg-surface-hover group" data-testid={`superadmin_affiliates-affiliates-payout-history-item-payout-id-2-${String(payout.id)}`}>
                   <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-e border-border dark:border-white/10 p-4 text-sm text-secondary transition-colors" data-mobile-label={t('ui.mobile_date')}>{formatDate(payout.paidAt, locale)}</td>
                 <td className="p-4" data-mobile-label={t('ui.mobile_affiliate')}>
-                  <span className="font-medium text-primary">{payout.affiliateName}</span>
+                  <span className="font-medium text-text-primary">{payout.affiliateName}</span>
                   <span className="block text-xs text-disabled">{payout.affiliateId}</span>
                 </td>
-                <td className="p-4 font-medium text-primary" data-mobile-label={t('ui.mobile_amount')}>{SuperadminAffiliatesFormatCurrency(payout.amount, payout.currency || 'INR', locale)}</td>
+                <td className="p-4 font-medium text-text-primary" data-mobile-label={t('ui.mobile_amount')}>{SuperadminAffiliatesFormatCurrency(payout.amount, payout.currency || 'INR', locale)}</td>
                 <td className="p-4 text-sm text-secondary" data-mobile-label={t('ui.mobile_method')}>{payout.method === 'BANK_TRANSFER' ? t('ui.bank_transfer_898f097') : t('ui.paypal')}</td>
                 <td className="p-4 text-xs font-mono text-secondary" data-mobile-label={t('ui.mobile_ref_id')}>{payout.referenceId}</td>
                 <td className="p-4" data-mobile-label={t('ui.mobile_status')}>

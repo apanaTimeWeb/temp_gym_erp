@@ -17,7 +17,7 @@ export default function SuperadminBillingCouponsManagementHeader({ searchQuery, 
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#F59E0B] via-[#FACC15] to-[#FF5A1F]" />
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-primary flex items-center gap-2.5">
+          <h1 className="superadmin-page-title text-text-primary flex items-center gap-2.5">
             <span className="p-2 rounded-xl border border-amber-500/35 bg-amber-500/15 text-amber-500 dark:text-amber-300 shrink-0" aria-hidden="true">
               <Tag size={18} strokeWidth={2.2} />
             </span>

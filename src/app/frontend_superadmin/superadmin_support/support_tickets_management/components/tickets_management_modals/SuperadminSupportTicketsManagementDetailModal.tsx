@@ -34,7 +34,7 @@ export default function SuperadminSupportTicketsManagementDetailModal({ ticketId
         <div className="h-[2px] w-full bg-gradient-to-r from-[#06B6D4] via-[#38BDF8] to-[#FF5A1F] shrink-0" />
         <header className="shrink-0 flex items-start justify-between gap-4 border-b border-border dark:border-white/10 p-5 sm:p-6 bg-card dark:bg-white/[0.02]">
           <div>
-            <h2 id="superadmin-ticket-detail-title" className="text-lg font-bold text-primary">
+            <h2 id="superadmin-ticket-detail-title" className="text-lg font-bold text-text-primary">
               {t('ui.ticket_details')} · {ticketId}
             </h2>
             {ticket && typeof ticket === 'object' && 'subject' in ticket ? (
@@ -78,7 +78,7 @@ export default function SuperadminSupportTicketsManagementDetailModal({ ticketId
               <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <dt className="text-xs font-semibold uppercase text-secondary">{t('ui.tenant')}</dt>
-                  <dd className="mt-1 text-sm font-medium text-primary">
+                  <dd className="mt-1 text-sm font-medium text-text-primary">
                     {ticket.tenantId ? (
                       <Link
                         href={`/frontend_superadmin/superadmin_gyms/gyms_detail/${encodeURIComponent(ticket.tenantId)}`}
@@ -94,32 +94,32 @@ export default function SuperadminSupportTicketsManagementDetailModal({ ticketId
                 </div>
                 <div>
                   <dt className="text-xs font-semibold uppercase text-secondary">{t('ui.status')}</dt>
-                  <dd className="mt-1 text-sm text-primary">
+                  <dd className="mt-1 text-sm text-text-primary">
                     {ticket.status ? t(`ui.status_${String(ticket.status).toLowerCase()}`) : '—'}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs font-semibold uppercase text-secondary">{t('ui.priority')}</dt>
-                  <dd className="mt-1 text-sm text-primary">
+                  <dd className="mt-1 text-sm text-text-primary">
                     {ticket.priority ? t(`ui.priority_${String(ticket.priority).toLowerCase()}`) : '—'}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs font-semibold uppercase text-secondary">{t('ui.assigned_to')}</dt>
-                  <dd className="mt-1 text-sm text-primary">{ticket.assignedTo || t('ui.unassigned')}</dd>
+                  <dd className="mt-1 text-sm text-text-primary">{ticket.assignedTo || t('ui.unassigned')}</dd>
                 </div>
               </dl>
               <div>
-                <h3 className="text-sm font-semibold text-primary">{t('ui.description')}</h3>
+                <h3 className="text-sm font-semibold text-text-primary">{t('ui.description')}</h3>
                 <p className="mt-2 whitespace-pre-wrap text-sm text-secondary">{ticket.description || t('ui.no_description')}</p>
               </div>
               {ticket.messages?.length ? (
                 <div>
-                  <h3 className="text-sm font-semibold text-primary">{t('ui.conversation')}</h3>
+                  <h3 className="text-sm font-semibold text-text-primary">{t('ui.conversation')}</h3>
                   <ol className="mt-2 max-h-48 space-y-3 overflow-y-auto">
                     {ticket.messages.map((message) => (
                       <li key={message.id} className="rounded-lg border border-border bg-page p-3">
-                        <p className="text-xs font-semibold text-primary">{message.senderName}</p>
+                        <p className="text-xs font-semibold text-text-primary">{message.senderName}</p>
                         <p className="mt-1 whitespace-pre-wrap text-sm text-secondary">{message.content}</p>
                       </li>
                     ))}

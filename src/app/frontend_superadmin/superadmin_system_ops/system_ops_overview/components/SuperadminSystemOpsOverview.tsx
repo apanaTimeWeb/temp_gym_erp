@@ -36,7 +36,7 @@ export default function SuperadminSystemOpsOverview() {
     <section className="space-y-5" aria-labelledby="superadmin_system_ops-title" data-testid="superadmin_system_ops-superadmin-system-ops-main-page-ready">
       <div className="relative overflow-hidden rounded-2xl border border-blue-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#38BDF8] to-[#10B981]" />
-        <h1 id="superadmin_system_ops-title" className="superadmin-page-title text-primary">{t('ui.system_operations_dashboard_fde07da')}</h1>
+        <h1 id="superadmin_system_ops-title" className="superadmin-page-title text-text-primary">{t('ui.system_operations_dashboard_fde07da')}</h1>
         <p className="text-secondary text-sm mt-1">{t('ui.review_operational_summaries_and_open_the_owning_0c02797')}</p>
       </div>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -56,16 +56,16 @@ export default function SuperadminSystemOpsOverview() {
                   <div className={`rounded-xl p-3 border border-white/10 ${typeof toneClass === 'function' ? toneClass(summary) : toneClass} motion-safe:transition-transform motion-safe:duration-base motion-safe:group-hover:scale-105`}>
                     <Icon size={18} aria-hidden={true} />
                   </div>
-                  <h2 className="text-base font-bold text-primary">{t(titleKey)}</h2>
+                  <h2 className="text-base font-bold text-text-primary">{t(titleKey)}</h2>
                 </div>
                 <p className="flex-1 text-sm text-secondary leading-relaxed">{t(descriptionKey)}</p>
                 <div className="flex items-center justify-between gap-2 border-t border-border dark:border-white/10 pt-4">
                   <Tooltip content={t(labelKey, labelValues)}>
-                    <span className="block max-w-full truncate rounded-lg bg-surface-highlight px-2.5 py-1 text-xs font-semibold text-primary">
+                    <span className="block max-w-full truncate rounded-lg bg-surface-highlight px-2.5 py-1 text-xs font-semibold text-text-primary">
                       {t(labelKey, labelValues)}
                     </span>
                   </Tooltip>
-                  <span className="text-xs font-semibold text-primary shrink-0">{t('ui.open_2c1e525')} →</span>
+                  <span className="text-xs font-semibold text-text-primary shrink-0">{t('ui.open_2c1e525')} →</span>
                 </div>
               </div>
             </Link>

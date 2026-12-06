@@ -22,7 +22,7 @@ export default function SuperadminCommunicationBroadcastsNotFound() {
         <span className="text-lg font-bold text-secondary">404</span>
       </div>
       <div>
-        <h2 className="text-lg font-semibold text-primary">{t('ui.page_not_found_title')}</h2>
+        <h2 className="text-lg font-semibold text-text-primary">{t('ui.page_not_found_title')}</h2>
         <p className="mt-1 max-w-md text-sm text-secondary">{t('ui.page_not_found_message')}</p>
       </div>
       <Link href={SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_ROUTES.MAIN} data-testid="superadmin_communication_broadcasts-not-found-back" className="min-h-11 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition-all motion-safe:duration-base hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('ui.back_to_module')}</Link>

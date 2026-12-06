@@ -124,7 +124,7 @@ export default function TrainerNavigationConfirmModal({
             <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${iconClass} `} aria-hidden="true">
               <AlertTriangle size={18} strokeWidth={2} />
             </div>
-            <TrainerNavigationTooltip content={title}><h2 id={titleId} className="text-section-title font-bold text-primary truncate ">{title}</h2></TrainerNavigationTooltip>
+            <TrainerNavigationTooltip content={title}><h2 id={titleId} className="text-section-title font-bold text-text-primary truncate ">{title}</h2></TrainerNavigationTooltip>
           </div>
           <button
             type="button"

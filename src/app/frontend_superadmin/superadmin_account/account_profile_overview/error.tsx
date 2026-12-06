@@ -27,7 +27,7 @@ export default function ErrorBoundary({ error, reset }: SuperadminAccountProfile
       <div className="w-16 h-16 bg-danger-bg rounded-full flex items-center justify-center mb-4">
         <AlertTriangle size={18} className="text-danger"/>
       </div>
-      <h2 className="text-xl font-bold text-primary mb-2">{t('ui.failed_to_load_view_4dcd10b')}</h2>
+      <h2 className="text-xl font-bold text-text-primary mb-2">{t('ui.failed_to_load_view_4dcd10b')}</h2>
       <p className="text-secondary text-sm max-w-md text-center mb-6">
         
         {t('ui.an_unexpected_error_occurred_while_rendering_thi_699ec80')}

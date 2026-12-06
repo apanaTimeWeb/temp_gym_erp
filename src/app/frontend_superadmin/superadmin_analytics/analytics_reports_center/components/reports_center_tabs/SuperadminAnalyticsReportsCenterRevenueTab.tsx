@@ -28,7 +28,7 @@ export function SuperadminAnalyticsReportsCenterRevenueTab({ revenueData, curren
   const locale = useLocale();
   const { theme } = useSuperadminAnalyticsReportsCenterTheme();
 
-  if (revenueData.length === 0) return <div className="rounded-xl border border-border bg-card p-8 text-center" role="status"><h2 className="font-semibold text-primary">{t('ui.no_report_data_title')}</h2><p className="mt-2 text-sm text-secondary">{t('ui.no_report_data_description')}</p></div>;
+  if (revenueData.length === 0) return <div className="rounded-xl border border-border bg-card p-8 text-center" role="status"><h2 className="font-semibold text-text-primary">{t('ui.no_report_data_title')}</h2><p className="mt-2 text-sm text-secondary">{t('ui.no_report_data_description')}</p></div>;
 
   const revenueChartOptions = {
     chart: { type: 'area' as const, toolbar: { show: false }, background: 'transparent' },
@@ -71,7 +71,7 @@ export function SuperadminAnalyticsReportsCenterRevenueTab({ revenueData, curren
     <div className="space-y-6">
       <div className="relative overflow-hidden bg-card dark:bg-gradient-to-br dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-emerald-500/25 rounded-2xl p-5 sm:p-6 shadow-card">
         <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-500/80 via-primary/60 to-transparent" />
-        <h2 className="text-base font-semibold text-primary mb-6">{t('ui.monthly_income_vs_lost_income_66e9d339')}</h2>
+        <h2 className="text-base font-semibold text-text-primary mb-6">{t('ui.monthly_income_vs_lost_income_66e9d339')}</h2>
         <div className="h-72">
           <Chart options={revenueChartOptions} series={revenueChartSeries} type="area" height="100%"/>
         </div>
@@ -105,11 +105,11 @@ export function SuperadminAnalyticsReportsCenterRevenueTab({ revenueData, curren
               ) : (
                 revenueData.map((row) => (
                   <tr key={row.month} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                    <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-e border-border dark:border-white/10 px-4 py-3 font-medium text-primary transition-colors">{row.month}</td>
-                    <td className="px-4 py-3 text-primary">{SuperadminAnalyticsReportsFormatCurrency(row.mrr, currency, locale)}</td>
+                    <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-e border-border dark:border-white/10 px-4 py-3 font-medium text-text-primary transition-colors">{row.month}</td>
+                    <td className="px-4 py-3 text-text-primary">{SuperadminAnalyticsReportsFormatCurrency(row.mrr, currency, locale)}</td>
                     <td className="px-4 py-3 text-success">{t('ui.text_26b17225')}{SuperadminAnalyticsReportsFormatCurrency(row.newRevenue, currency, locale)}</td>
                     <td className="px-4 py-3 text-danger">{t('ui.text_336d5ebc')}{SuperadminAnalyticsReportsFormatCurrency(row.cancelledRevenue, currency, locale)}</td>
-                    <td className="px-4 py-3 font-semibold text-primary">{SuperadminAnalyticsReportsFormatCurrency(row.netRevenue, currency, locale)}</td>
+                    <td className="px-4 py-3 font-semibold text-text-primary">{SuperadminAnalyticsReportsFormatCurrency(row.netRevenue, currency, locale)}</td>
                     <td className="px-4 py-3 text-secondary">{row.tenantCount}</td>
                   </tr>
                 ))

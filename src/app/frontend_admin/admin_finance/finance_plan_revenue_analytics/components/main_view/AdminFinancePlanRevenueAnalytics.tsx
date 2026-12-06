@@ -50,16 +50,19 @@ export default function AdminFinancePlanRevenueAnalytics() {
   return (
     <div className="p-4 sm:p-6 space-y-6 w-full">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-text-primary tracking-tight flex items-center gap-2">
-            <IndianRupee className="text-primary" size={18} strokeWidth={2} />
+      <div className="relative overflow-hidden rounded-2xl border border-amber-500/35 bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FACC15] via-[#FF5A1F] to-transparent" />
+        <div className="relative min-w-0">
+          <h1 className="text-page-title font-extrabold text-text-primary tracking-tight flex items-center gap-2.5">
+            <IndianRupee className="text-amber-400 shrink-0" size={20} strokeWidth={2.2} />
             {t('plans.admin_plans_revenue.text_fbb4303165')}</h1>
           <p className="text-sm text-secondary mt-1">
             {t('plans.admin_plans_revenue.text_47e0d7476a')}</p>
         </div>
 
-        <AdminPlansRevenuePeriodSelector period={period} onPeriodChange={setPeriod} />
+        <div className="relative shrink-0">
+          <AdminPlansRevenuePeriodSelector period={period} onPeriodChange={setPeriod} />
+        </div>
       </div>
 
       {isPending ? (

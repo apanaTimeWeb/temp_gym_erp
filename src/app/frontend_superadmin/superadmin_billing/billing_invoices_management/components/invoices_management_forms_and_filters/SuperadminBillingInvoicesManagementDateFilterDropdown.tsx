@@ -76,9 +76,9 @@ export function SuperadminBillingInvoicesManagementDateFilterDropdown() {
       </div>
 
       {value === 'custom' && (<div className="flex items-center gap-2 bg-input border border-border rounded-lg shadow-card px-3 py-2 shrink-0">
-          <input aria-label={t('ui.start_date')} type="date" value={currentStartDate} onChange={(e) => handleCustomDateChange('start', e.target.value)} className="bg-transparent text-sm text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_billing_invoices-superadmin-invoices-date-filter-dropdown-date-filter-dropdown-date"/>
+          <input aria-label={t('ui.start_date')} type="date" value={currentStartDate} onChange={(e) => handleCustomDateChange('start', e.target.value)} className="bg-transparent text-sm text-text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_billing_invoices-superadmin-invoices-date-filter-dropdown-date-filter-dropdown-date"/>
           <span className="text-secondary text-sm font-medium">{t('ui.to_01b6e203')}</span>
-          <input aria-label={t('ui.end_date')} type="date" value={currentEndDate} onChange={(e) => handleCustomDateChange('end', e.target.value)} className="bg-transparent text-sm text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_billing_invoices-superadmin-invoices-date-filter-dropdown-filter-dropdown-date-2"/>
+          <input aria-label={t('ui.end_date')} type="date" value={currentEndDate} onChange={(e) => handleCustomDateChange('end', e.target.value)} className="bg-transparent text-sm text-text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_billing_invoices-superadmin-invoices-date-filter-dropdown-filter-dropdown-date-2"/>
         </div>)}
     </div>);
 }

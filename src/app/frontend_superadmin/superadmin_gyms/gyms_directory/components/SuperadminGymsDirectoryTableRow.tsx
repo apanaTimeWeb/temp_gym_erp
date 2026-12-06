@@ -85,7 +85,7 @@ export function SuperadminGymsDirectoryTableRow({
             : ''
         }`}
       >
-        <p className="font-bold text-primary truncate" title={gymDisplayName}>
+        <p className="font-bold text-text-primary truncate" title={gymDisplayName}>
           {gymDisplayName}
         </p>
         <div className="flex items-center justify-center gap-1.5 mt-0.5 text-xs text-disabled">
@@ -101,7 +101,7 @@ export function SuperadminGymsDirectoryTableRow({
       {/* 2. Owner (width 210px) */}
       {isColVisible('owner') && (
         <td className="p-3.5 border-b border-border w-[210px] min-w-[200px] hidden md:table-cell">
-          <p className="text-primary font-medium truncate" title={ownerDisplayName}>
+          <p className="text-text-primary font-medium truncate" title={ownerDisplayName}>
             {ownerDisplayName}
           </p>
           <p className="text-xs text-disabled truncate mt-0.5" title={maskedEmailVal}>
@@ -134,7 +134,7 @@ export function SuperadminGymsDirectoryTableRow({
       {/* 5. Members (Right-aligned, width 110px) */}
       {isColVisible('members') && (
         <td className="p-3.5 border-b border-border text-end w-[110px] min-w-[105px] font-mono tabular-nums hidden md:table-cell">
-          <span className="font-semibold text-primary">{gym.memberCount ?? 0}</span>
+          <span className="font-semibold text-text-primary">{gym.memberCount ?? 0}</span>
           <span className="text-disabled text-xs"> / {planObj?.memberLimit ?? '∞'}</span>
         </td>
       )}

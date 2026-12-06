@@ -22,7 +22,7 @@ export default function ErrorBoundary({ reset }: SuperadminSystemOpsJobsNextErro
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-danger-bg" aria-hidden="true" data-testid="superadmin_system_ops_jobs-error-ops-jobs-error-error">
         <AlertTriangle size={18} className="text-danger" />
       </div>
-      <h2 className="text-xl font-bold text-primary">{t('ui.route_error_title')}</h2>
+      <h2 className="text-xl font-bold text-text-primary">{t('ui.route_error_title')}</h2>
       <p className="max-w-md text-sm text-secondary">{t('ui.route_error_description')}</p>
       <div className="flex flex-wrap items-center justify-center gap-3">
         <button type="button" onClick={reset} data-testid="superadmin_system_ops_jobs-error-superadmin_system_ops_jobs-error-retry" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors">

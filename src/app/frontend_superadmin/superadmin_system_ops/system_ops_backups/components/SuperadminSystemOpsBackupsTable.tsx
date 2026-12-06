@@ -157,8 +157,8 @@ export default function SuperadminSystemOpsBackupsTable({
                       <CopyButton value={backup.id} label={`Copy backup ID ${backup.id}`} />
                     </div>
                   </td>
-                  <td className="border-b border-border p-4 text-sm font-medium text-primary" data-mobile-label={t('ui.mobile_gym')}>{backup.tenantName}</td>
-                  <td className="border-b border-border p-4 text-sm font-mono text-primary" data-mobile-label={t('ui.mobile_database_name')}>{backup.databaseName}</td>
+                  <td className="border-b border-border p-4 text-sm font-medium text-text-primary" data-mobile-label={t('ui.mobile_gym')}>{backup.tenantName}</td>
+                  <td className="border-b border-border p-4 text-sm font-mono text-text-primary" data-mobile-label={t('ui.mobile_database_name')}>{backup.databaseName}</td>
                   <td className="border-b border-border p-4 text-sm text-secondary font-mono" data-mobile-label={t('ui.mobile_size_mb')}>{formatNumber(Math.round(backup.sizeMB * 10) / 10)}</td>
                   <td className="border-b border-border p-4" data-mobile-label={t('ui.mobile_status')}>
                     <span data-testid={`superadmin_system_ops_backups-status-${backup.id}`} className={`px-2.5 py-1 rounded-md text-xs font-bold ${SUPERADMIN_BACKUPS_STATUS_COLORS[backup.status as keyof typeof SUPERADMIN_BACKUPS_STATUS_COLORS]}`}>

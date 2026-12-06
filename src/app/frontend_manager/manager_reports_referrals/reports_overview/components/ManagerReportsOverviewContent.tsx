@@ -34,8 +34,9 @@ export function ManagerReportsOverviewContent() {
   return (
     <div className="min-h-full pb-10">
       <div className="p-4 sm:p-6 space-y-5">
-        <div>
-          <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_REPORTS_ANALYTICS')}</h1>
+        <div className="relative overflow-hidden rounded-2xl border border-teal-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0C2722] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#2DD4BF] via-[#38BDF8] to-transparent" />
+          <h1 className="relative text-page-title font-extrabold text-text-primary">{t('COPY_REPORTS_ANALYTICS')}</h1>
         </div>
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div className="flex gap-1.5 bg-card dark:bg-[#0E1526] border border-border dark:border-white/15 rounded-2xl p-1.5 w-full lg:w-auto max-w-full overflow-x-auto shadow-card" role="tablist" aria-label={t('COPY_REPORTS_ANALYTICS')}>

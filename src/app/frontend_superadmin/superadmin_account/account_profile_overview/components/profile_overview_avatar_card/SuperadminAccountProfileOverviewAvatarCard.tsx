@@ -66,7 +66,7 @@ export default function SuperadminAccountProfileOverviewAvatarCard({ profile }: 
             className="h-full w-full object-cover"
           />
         ) : (
-          <span className="superadmin-page-title text-primary">{initials}</span>
+          <span className="superadmin-page-title text-text-primary">{initials}</span>
         )}
         <label
           className="absolute inset-0 flex flex-col items-center justify-center bg-overlay-backdrop opacity-0 group-hover:opacity-100 motion-safe:transition-opacity cursor-pointer text-on-danger"
@@ -97,17 +97,17 @@ export default function SuperadminAccountProfileOverviewAvatarCard({ profile }: 
       </label>
 
       <div>
-        <h2 className="text-lg font-bold text-primary">{profile.name}</h2>
+        <h2 className="text-lg font-bold text-text-primary">{profile.name}</h2>
         <p className="text-sm text-secondary">{profile.email}</p>
       </div>
       <div className="flex items-center gap-2 px-3 py-1.5 bg-primary-subtle rounded-full">
         <ShieldCheck size={18} className="text-primary" strokeWidth={2}/>
-        <span className="text-xs font-semibold text-primary">{t('ui.superadmin_5da4ea4')}</span>
+        <span className="text-xs font-semibold text-text-primary">{t('ui.superadmin_5da4ea4')}</span>
       </div>
       <div className="w-full border-t border-border pt-4 space-y-2 text-sm">
         <div className="flex justify-between">
           <span className="text-secondary">{t('ui.last_login_920ecc3')}</span>
-          <span className="text-primary">{lastLogin}</span>
+          <span className="text-text-primary">{lastLogin}</span>
         </div>
         <div className="flex justify-between">
           <span className="text-secondary">{t('ui.2fa_02afb25')}</span>
@@ -117,7 +117,7 @@ export default function SuperadminAccountProfileOverviewAvatarCard({ profile }: 
         </div>
         <div className="flex justify-between">
           <span className="text-secondary">{t('ui.member_since_5311e63')}</span>
-          <span className="text-primary">
+          <span className="text-text-primary">
             {formatDate(profile.createdAt)}
           </span>
         </div>

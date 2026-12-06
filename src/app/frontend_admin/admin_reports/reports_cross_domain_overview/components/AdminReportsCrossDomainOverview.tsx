@@ -35,28 +35,29 @@ export default function AdminReportsCrossDomainOverview() {
 
   return (
     <div className="w-full space-y-6 p-4 sm:p-6" data-testid="admin-reports-cross-domain-overview">
-      <header className="space-y-2">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <header className="relative overflow-hidden rounded-2xl border border-purple-500/35 bg-card dark:bg-gradient-to-br dark:from-[#211334] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card space-y-2">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#A855F7] via-[#38BDF8] to-[#FF5A1F]" />
+        <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="rounded-xl border border-border bg-surface-highlight p-2 text-text-primary">
-              <FileBarChart size={24} aria-hidden="true" />
+            <span className="rounded-xl border border-purple-500/35 bg-purple-500/15 p-2.5 text-purple-400 shrink-0">
+              <FileBarChart size={22} aria-hidden="true" />
             </span>
             <div>
-              <h1 className="text-2xl font-bold text-text-primary">{t('admin_navigation.AdminNavigation.reportsCatalog.title')}</h1>
-              <p className="text-xs text-secondary mt-0.5">Comprehensive multi-domain business intelligence, visual graph analytics and performance audits</p>
+              <h1 className="text-page-title font-extrabold text-text-primary">{t('admin_navigation.AdminNavigation.reportsCatalog.title')}</h1>
+              <p className="text-xs sm:text-sm text-secondary mt-0.5">Comprehensive multi-domain business intelligence, visual graph analytics and performance audits</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Link
               href="/frontend_admin/admin_gyms/gyms_comparison"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card/80 px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
             >
               <BarChart3 size={15} />
               <span>Gym Comparison Benchmarks</span>
             </Link>
             <Link
               href="/frontend_admin/admin_data_export"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-sm"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5A1F] to-[#F97316] px-3.5 py-2 text-xs font-semibold text-white hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-[0_4px_14px_rgba(255,90,31,0.3)]"
             >
               <Download size={15} />
               <span>Export Raw Data</span>

@@ -32,7 +32,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementMai
     
     {t('ui.integrations_data_could_not_be_loaded_4722b09')}
   </p>
-  <button  type="button" onClick={() => refetch()} className="min-h-11 mt-3 rounded-md border border-border px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-integrations-integrations-client-retry">
+  <button  type="button" onClick={() => refetch()} className="min-h-11 mt-3 rounded-md border border-border px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-integrations-integrations-client-retry">
     
     {t('ui.retry_7edc170')}
   </button>

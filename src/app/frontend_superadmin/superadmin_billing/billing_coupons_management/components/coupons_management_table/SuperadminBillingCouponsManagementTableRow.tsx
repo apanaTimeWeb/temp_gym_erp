@@ -73,7 +73,7 @@ export default function SuperadminBillingCouponsManagementTableRow({ coupon, onT
           data-testid={`superadmin_coupons-select-row-${cpn.id}`}
         />
       </td>
-      <td className="sticky start-12 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-b border-e border-border dark:border-white/10 px-6 py-4 whitespace-nowrap text-sm font-bold text-primary tracking-wide transition-colors">
+      <td className="sticky start-12 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-b border-e border-border dark:border-white/10 px-6 py-4 whitespace-nowrap text-sm font-bold text-text-primary tracking-wide transition-colors">
         <div className="flex items-center gap-2">
           <span>{cpn.code}</span>
           <CopyButton value={cpn.code} label={`Copy coupon code ${cpn.code}`} />

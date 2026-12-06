@@ -207,7 +207,7 @@ export default function SuperadminBillingCouponsManagementTable({
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <label htmlFor="superadmin-coupons-page-size" className="text-xs font-medium text-secondary">{t('ui.rows_per_page')}</label>
-          <select id="superadmin-coupons-page-size" value={currentPageSize} onChange={(event) => changePageSize(Number(event.target.value))} className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_coupons-table-page-size-select">
+          <select id="superadmin-coupons-page-size" value={currentPageSize} onChange={(event) => changePageSize(Number(event.target.value))} className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_coupons-table-page-size-select">
             {SUPERADMIN_BILLING_COUPONS_TABLE_PAGE_SIZE_OPTIONS.map((size) => <option key={size} value={size}>{size}</option>)}
           </select>
           <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={changePage} data-testid="superadmin_coupons-superadmin-coupons-table-superadmin-coupons-table-pagination"/>

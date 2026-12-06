@@ -13,7 +13,7 @@ export default function SuperadminSystemOpsInfrastructureHeader({ statusFilter, 
     <header className="relative overflow-hidden rounded-2xl border border-blue-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#38BDF8] to-[#10B981]" />
       <div className="min-w-0">
-        <h1 className="superadmin-page-title text-primary">{t('ui.server_infrastructure_e8ce2ff')}</h1>
+        <h1 className="superadmin-page-title text-text-primary">{t('ui.server_infrastructure_e8ce2ff')}</h1>
         <p className="mt-1 text-sm text-secondary">{t('ui.real_time_health_metrics_of_your_docker_kubernetes_c_c7cb1b3')}</p>
       </div>
       <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center shrink-0">

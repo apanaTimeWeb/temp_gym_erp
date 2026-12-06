@@ -20,7 +20,7 @@ export default function ReportsNotFound() {
         <span className="text-3xl font-bold text-secondary">{t('ui.404_4f4adcbf')}</span>
       </div>
       <div>
-        <h2 className="text-lg font-semibold text-primary mb-1">{t('ui.report_not_found_1d333377')}</h2>
+        <h2 className="text-lg font-semibold text-text-primary mb-1">{t('ui.report_not_found_1d333377')}</h2>
         <p className="text-secondary text-sm max-w-sm">
           {t('ui.the_report_you_are_looking_for_does_not_exis_45ea51ee')}</p>
       </div>

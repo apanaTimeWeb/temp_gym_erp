@@ -190,7 +190,7 @@ export default function SuperadminSupportTicketsManagementTable({
                       />
                     </td>
                     <td className="sticky start-12 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 px-4 py-3.5 transition-colors font-mono text-sm" data-mobile-label={t('ui.mobile_ticket_id')}>
-                      <span className="flex items-center gap-1.5 font-mono text-sm font-semibold text-primary">
+                      <span className="flex items-center gap-1.5 font-mono text-sm font-semibold text-text-primary">
                         <span>{ticket.id}</span>
                         <CopyButton value={ticket.id} label={`Copy ticket ID ${ticket.id}`} data-testid={`superadmin_support_tickets-tickets-table-copy-id-${ticket.id}`} />
                       </span>
@@ -209,7 +209,7 @@ export default function SuperadminSupportTicketsManagementTable({
                         {ticket.tenantName} <ExternalLink size={18} />
                       </button>
                     </td>
-                    <td className="border-b border-border p-4 text-sm text-primary font-medium" data-mobile-label={t('ui.mobile_subject')}>{ticket.subject}</td>
+                    <td className="border-b border-border p-4 text-sm text-text-primary font-medium" data-mobile-label={t('ui.mobile_subject')}>{ticket.subject}</td>
                     <td className="border-b border-border p-4 text-sm" data-mobile-label={t('ui.mobile_priority')}>
                       <span className={`px-2.5 py-1 rounded-md text-xs font-bold border ${PriorityColors[ticket.priority]}`}>
                         {t(`ui.priority_${ticket.priority.toLowerCase()}`)}

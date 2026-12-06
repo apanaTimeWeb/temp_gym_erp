@@ -26,9 +26,10 @@ export default function AdminCommunicationWhatsAppCampaignsManagementMain() {
 
   return (
     <div className="space-y-6 bg-page">
-      <header className="flex flex-col gap-2">
-        <h1 className="flex items-center gap-2 text-xl font-bold text-text-primary"><Rocket size={18} aria-hidden="true"  strokeWidth={2}/>{t('campaigns.admin_campaigns_main.text_b03d458e96')}</h1>
-        <p className="text-sm text-secondary">{t('campaigns.admin_campaigns_main.text_0b4a5a9636')}</p>
+      <header className="relative overflow-hidden rounded-2xl border border-pink-500/35 bg-card dark:bg-gradient-to-br dark:from-[#291326] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card flex flex-col gap-1.5">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#EC4899] via-[#A855F7] to-transparent" />
+        <h1 className="relative flex items-center gap-2.5 text-page-title font-extrabold text-text-primary"><Rocket size={20} className="text-pink-400 shrink-0" aria-hidden="true" strokeWidth={2.2}/>{t('campaigns.admin_campaigns_main.text_b03d458e96')}</h1>
+        <p className="relative text-sm text-secondary">{t('campaigns.admin_campaigns_main.text_0b4a5a9636')}</p>
       </header>
 
       {logic.audiencesStatus === 'pending' ? <AdminCampaignsSectionState message={t('campaigns.admin_campaigns_main.auto_1591648946')} loading /> : logic.audiencesStatus === 'error' ? <AdminCampaignsSectionState message={t('campaigns.admin_campaigns_main.auto_4ba6c29865')} retry={() => void logic.refetchAudiences()} /> : logic.audiences.length === 0 ? <AdminCampaignsSectionState message={t('campaigns.admin_campaigns_main.auto_noAudiences')} /> : (

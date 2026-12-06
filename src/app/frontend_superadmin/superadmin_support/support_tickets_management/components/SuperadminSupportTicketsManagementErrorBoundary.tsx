@@ -30,7 +30,7 @@ class SuperadminSupportTicketsManagementErrorBoundaryInner extends Component<Loc
     const compact = this.props.variant === 'inline';
     return (
       <section className={compact ? 'rounded-xl border border-border bg-card p-6 text-center' : 'min-h-64 rounded-xl border border-border bg-card p-8 text-center'} role="alert" data-testid={this.props.testId ?? 'SuperadminSupportTicketsManagement-error-boundary-SuperadminPlatformShellLayoutStyles-error-boundary-state'}>
-        <h2 className="text-base font-semibold text-primary" data-testid="SuperadminSupportTicketsManagementErrorBoundary-error-message">{this.props.title}</h2>
+        <h2 className="text-base font-semibold text-text-primary" data-testid="SuperadminSupportTicketsManagementErrorBoundary-error-message">{this.props.title}</h2>
         <button
           type="button"
           onClick={this.handleRetry}

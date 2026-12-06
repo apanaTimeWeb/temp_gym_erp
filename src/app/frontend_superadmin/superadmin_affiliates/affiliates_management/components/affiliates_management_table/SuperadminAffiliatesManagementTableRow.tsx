@@ -44,7 +44,7 @@ export default function SuperadminAffiliatesManagementTableRow({ affiliate: aff,
       </td>
       <td className="sticky start-12 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-b border-e border-border dark:border-white/10 px-6 py-4 whitespace-nowrap transition-colors" data-mobile-label={t('ui.mobile_field_1')}>
         <div className="flex flex-col">
-          <Tooltip content={aff.name}><span className="text-sm font-medium text-primary truncate">{aff.name}</span></Tooltip>
+          <Tooltip content={aff.name}><span className="text-sm font-medium text-text-primary truncate">{aff.name}</span></Tooltip>
           <Tooltip content={superadminAffiliatesMaskEmail(aff.email)}><span className="text-xs text-secondary truncate">{superadminAffiliatesMaskEmail(aff.email)}</span></Tooltip>
         </div>
       </td>
@@ -54,10 +54,10 @@ export default function SuperadminAffiliatesManagementTableRow({ affiliate: aff,
           <CopyButton value={aff.referralCode} label={`Copy referral code ${aff.referralCode}`} />
         </div>
       </td>
-      <td className="border-b border-border px-6 py-4 whitespace-nowrap text-sm font-semibold text-primary" data-mobile-label={t('ui.mobile_field_3')}>
+      <td className="border-b border-border px-6 py-4 whitespace-nowrap text-sm font-semibold text-text-primary" data-mobile-label={t('ui.mobile_field_3')}>
         {aff.referralCount ?? aff.totalReferred}  {t('ui.superadmin_gyms_f12fa9a')}
       </td>
-      <td className="border-b border-border px-6 py-4 whitespace-nowrap text-sm font-medium text-primary" data-mobile-label={t('ui.mobile_field_4')}>
+      <td className="border-b border-border px-6 py-4 whitespace-nowrap text-sm font-medium text-text-primary" data-mobile-label={t('ui.mobile_field_4')}>
         {aff.conversionRate !== undefined ? t('ui.conversion_rate_percent', { value: aff.conversionRate }) : t('ui.not_available_dash')}
       </td>
       <td className="border-b border-border px-6 py-4 whitespace-nowrap text-sm text-success font-medium" data-mobile-label={t('ui.mobile_field_5')}>

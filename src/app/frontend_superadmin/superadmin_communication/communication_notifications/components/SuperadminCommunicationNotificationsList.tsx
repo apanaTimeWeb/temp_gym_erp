@@ -25,7 +25,7 @@ export function SuperadminCommunicationNotificationsList({ notifications, handle
           <div className="mt-0.5">{notification.type === SUPERADMIN_COMMUNICATION_NOTIFICATIONS_TYPE_CODES.INFO ? <Info size={18} className="shrink-0 text-info" strokeWidth={2} aria-hidden="true"/> : <AlertTriangle size={18} className={`h-5 shrink-0 ${notification.type === SUPERADMIN_COMMUNICATION_NOTIFICATIONS_TYPE_CODES.WARNING ? 'text-warning' : 'text-danger'}`} strokeWidth={2} aria-hidden="true"/>}</div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <p className={`text-sm font-semibold ${notification.read ? 'text-secondary' : 'text-primary'}`}>{notification.title}</p>
+              <p className={`text-sm font-semibold ${notification.read ? 'text-secondary' : 'text-text-primary'}`}>{notification.title}</p>
               {!notification.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary text-on-primary" aria-label={t('ui.unread_6df89c2')} />}
             </div>
             <p className="mt-0.5 text-xs text-secondary">{notification.body}</p>

@@ -25,8 +25,9 @@ export function ManagerInquiriesPipelineContent() {
     <div className="min-h-full pb-10">
       
       <div className="p-4 sm:p-6 space-y-5">
-        <div>
-          <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_INQUIRIES')}</h1>
+        <div className="relative overflow-hidden rounded-2xl border border-sky-500/30 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#22D3EE] to-transparent" />
+          <h1 className="relative text-page-title font-extrabold text-text-primary">{t('COPY_INQUIRIES')}</h1>
         </div>
         <ManagerInquiriesPipelineKPIs />
         <div className="space-y-4">

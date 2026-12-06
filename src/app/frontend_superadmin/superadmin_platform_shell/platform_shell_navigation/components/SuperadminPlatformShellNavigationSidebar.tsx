@@ -360,6 +360,19 @@ export default function SuperadminPlatformShellNavigationSidebar({
             })
           )}
         </nav>
+
+        <div className="shrink-0 border-t border-white/[0.08] bg-white/[0.02] px-3 py-2.5 flex items-center justify-between gap-2">
+          {showLabel ? (
+            <div className="flex items-center gap-2 min-w-0 text-[11px] text-slate-400">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)] shrink-0" aria-hidden="true" />
+              <span className="font-medium text-slate-300 truncate">Superadmin Workspace</span>
+            </div>
+          ) : (
+            <div className="w-full flex justify-center" title="Superadmin Workspace">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" aria-hidden="true" />
+            </div>
+          )}
+        </div>
       </aside>
     </>
   );

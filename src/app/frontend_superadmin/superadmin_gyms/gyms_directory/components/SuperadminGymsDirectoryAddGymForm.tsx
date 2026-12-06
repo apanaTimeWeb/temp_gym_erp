@@ -51,7 +51,7 @@ export default function SuperadminGymsDirectoryAddGymForm() {
                 Gyms & Tenants
               </Link>
               <ChevronRight size={18} className="text-disabled shrink-0" aria-hidden="true" />
-              <h1 className="text-primary font-bold inline">Provision New Gym</h1>
+              <h1 className="text-text-primary font-bold inline">Provision New Gym</h1>
             </div>
             <p className="text-secondary text-xs sm:text-sm mt-0.5 font-normal">
               This will spin up a completely isolated database and seed security credentials for the new

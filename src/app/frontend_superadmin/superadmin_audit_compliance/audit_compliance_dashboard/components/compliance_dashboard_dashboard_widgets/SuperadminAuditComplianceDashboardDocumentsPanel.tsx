@@ -57,7 +57,7 @@ export default function SuperadminAuditComplianceDashboardDocumentsPanel({ data 
                 return (
                   <Fragment key={key}>
                     <tr className="border-b border-border dark:border-white/5 motion-safe:transition-colors hover:bg-surface-hover group">
-                      <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-e border-border dark:border-white/10 px-4 py-3 text-primary transition-colors">
+                      <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-e border-border dark:border-white/10 px-4 py-3 text-text-primary transition-colors">
                         <Tooltip content={document.tenant}>
                           <button
                             type="button"
@@ -84,15 +84,15 @@ export default function SuperadminAuditComplianceDashboardDocumentsPanel({ data 
                           <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                             <div>
                               <dt className="text-xs text-secondary">{t('ui.document_09453598')}</dt>
-                              <dd className="font-medium text-primary">{document.document}</dd>
+                              <dd className="font-medium text-text-primary">{document.document}</dd>
                             </div>
                             <div>
                               <dt className="text-xs text-secondary">{t('ui.status_ec53a8c4')}</dt>
-                              <dd className="font-medium text-primary">{documentStatusLabel(document.status)}</dd>
+                              <dd className="font-medium text-text-primary">{documentStatusLabel(document.status)}</dd>
                             </div>
                             <div>
                               <dt className="text-xs text-secondary">{t('ui.expiry_ad7a5dcc')}</dt>
-                              <dd className="font-medium text-primary">{formatComplianceDate(document.expires, locale)}</dd>
+                              <dd className="font-medium text-text-primary">{formatComplianceDate(document.expires, locale)}</dd>
                             </div>
                           </dl>
                         </td>

@@ -54,7 +54,7 @@ export default function SuperadminSystemOpsInfrastructureUptimeChart() {
   if (points.length === 0) {
     return (
       <section className="rounded-xl border border-border bg-card p-6 shadow-card" aria-labelledby="superadmin-uptime-title" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-uptime-chart-superadmin_system_ops_infrastructure-uptime-empty">
-        <h2 id="superadmin-uptime-title" className="text-base font-semibold text-primary">{t('ui.historical_uptime_24h_1f009d6')}</h2>
+        <h2 id="superadmin-uptime-title" className="text-base font-semibold text-text-primary">{t('ui.historical_uptime_24h_1f009d6')}</h2>
         <p className="mt-2 text-sm text-secondary">{t('ui.no_uptime_history_available_054ab5f')}</p>
       </section>
     );
@@ -100,7 +100,7 @@ export default function SuperadminSystemOpsInfrastructureUptimeChart() {
   return (
     <section className="rounded-xl border border-border bg-card p-6 shadow-card" aria-labelledby="superadmin-uptime-title" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-uptime-chart-superadmin_system_ops_infrastructure-uptime-chart">
       <div className="mb-4">
-        <h2 id="superadmin-uptime-title" className="text-lg font-semibold text-primary">{t('ui.historical_uptime_24h_1f009d6')}</h2>
+        <h2 id="superadmin-uptime-title" className="text-lg font-semibold text-text-primary">{t('ui.historical_uptime_24h_1f009d6')}</h2>
       </div>
       <div className="h-56 w-full md:h-72" role="img" aria-label={t('ui.historical_uptime_24h_1f009d6')} data-testid="superadmin_system_ops_infrastructure-uptime-chart">
         <Chart options={options} series={series} type="line" height="100%" width="100%" />

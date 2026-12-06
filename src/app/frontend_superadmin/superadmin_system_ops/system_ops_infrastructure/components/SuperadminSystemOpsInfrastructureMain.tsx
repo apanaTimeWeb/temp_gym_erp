@@ -53,7 +53,7 @@ export default function SuperadminSystemOpsInfrastructureMain() {
     return (
       <div className="flex h-96 flex-col items-center justify-center gap-4 text-danger" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-superadmin_system_ops_infrastructure-infrastructure-error">
         <p className="font-medium">{vm.t('ui.unable_to_load_infrastructure')}</p>
-        <button type="button" onClick={() => void vm.refetchNodes()} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 font-medium text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-superadmin_system_ops_infrastructure-infrastructure-retry">{vm.t('ui.retry')}</button>
+        <button type="button" onClick={() => void vm.refetchNodes()} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-superadmin_system_ops_infrastructure-infrastructure-retry">{vm.t('ui.retry')}</button>
       </div>
     );
   }

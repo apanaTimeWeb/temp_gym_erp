@@ -41,7 +41,7 @@ export default function SuperadminAffiliatesManagementMain() {
           <p>{t('ui.affiliates_could_not_be_loaded_6ac4dd1')}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <button type="button" onClick={retryAffiliates} className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('actions.retry')}</button>
-            <button type="button" onClick={() => router.push(SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES.DESTINATION_1)} className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('ui.payout_history_625c04c')}</button>
+            <button type="button" onClick={() => router.push(SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES.DESTINATION_1)} className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('ui.payout_history_625c04c')}</button>
           </div>
         </div>;
     return (<div className="flex flex-col gap-6 w-full" data-testid="superadmin_affiliates-superadmin-affiliates-main-page-ready">

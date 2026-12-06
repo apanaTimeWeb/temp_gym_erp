@@ -51,7 +51,7 @@ export default function SuperadminGymsDetailMain({ gymId }: SuperadminGymsGymDet
       <div className="relative overflow-hidden rounded-2xl border border-emerald-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0C2722] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#10B981] via-[#38BDF8] to-[#FF5A1F]" />
         <div className="min-w-0">
-          <h1 id="superadmin-gym-detail-title" className="truncate superadmin-page-title text-primary" title={gym.gymName}>{displayValue(gym.gymName)}</h1>
+          <h1 id="superadmin-gym-detail-title" className="truncate superadmin-page-title text-text-primary" title={gym.gymName}>{displayValue(gym.gymName)}</h1>
           <p className="mt-1 text-sm text-secondary">{t('ui.gym_id_338c46b9')}{displayValue(gym.gymId)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 shrink-0">

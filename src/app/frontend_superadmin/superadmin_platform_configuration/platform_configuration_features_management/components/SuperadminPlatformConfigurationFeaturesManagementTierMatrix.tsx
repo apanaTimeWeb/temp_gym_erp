@@ -31,7 +31,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementTierMat
     <section className="relative overflow-hidden rounded-2xl border border-border dark:border-emerald-500/25 bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] shadow-card" aria-labelledby="superadmin-feature-tier-matrix-title">
       <div className="h-[2px] w-full bg-gradient-to-r from-emerald-500/80 via-primary/60 to-transparent" />
       <div className="border-b border-border dark:border-white/10 p-5 sm:p-6">
-        <h2 id="superadmin-feature-tier-matrix-title" className="flex items-center gap-2 text-lg font-bold text-primary">
+        <h2 id="superadmin-feature-tier-matrix-title" className="flex items-center gap-2 text-lg font-bold text-text-primary">
           <Layers size={18} className="text-primary" aria-hidden="true"/> {t('ui.global_feature_tiering_5afd810')}
         </h2>
         <p className="mt-1 text-sm text-secondary">{t('ui.read_only_view_of_the_documented_feature_availab_dd0a5bb')}</p>
@@ -49,7 +49,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementTierMat
           <tbody className="divide-y divide-border dark:divide-white/5">
             {SUPERADMIN_FEATURE_DEFINITIONS.map((feature) => (
                 <tr key={feature.id} className="motion-safe:transition-colors hover:bg-surface-hover group" data-testid={`superadmin_platform_configuration_features-features-tier-matrix-item-feature-id-2-${String(feature.id)}`}>
-                  <th scope="row" className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-e border-border dark:border-white/10 p-4 text-start text-sm font-medium text-primary transition-colors">{t(feature.labelKey)}</th>
+                  <th scope="row" className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-e border-border dark:border-white/10 p-4 text-start text-sm font-medium text-text-primary transition-colors">{t(feature.labelKey)}</th>
                   {SUPERADMIN_FEATURE_TIER_DEFINITIONS.map((tier) => {
                     const enabled = SUPERADMIN_FEATURE_TIER_MATRIX[feature.id][tier.id];
                     return (

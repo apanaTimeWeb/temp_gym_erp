@@ -50,16 +50,16 @@ export default function SuperadminAuditComplianceGlobalAuditOverviewTable({ logs
                 <SuperadminAuditComplianceGlobalAuditOverviewSeverityBadge severity={log.severity} />
               </td>
               <td className="border-b border-border px-6 py-4">
-                <p className="text-sm font-bold text-primary">{log.action}</p>
+                <p className="text-sm font-bold text-text-primary">{log.action}</p>
                 <div className="flex items-center gap-1.5 mt-1">
-                  <span className="font-mono text-xs text-primary">{log.resource}</span>
+                  <span className="font-mono text-xs text-text-primary">{log.resource}</span>
                   <CopyButton value={log.resource} label={`Copy resource ${log.resource}`} />
                 </div>
                 <p className="mt-1 text-sm text-secondary">{log.details}</p>
               </td>
               <td className="border-b border-border whitespace-nowrap px-6 py-4">
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium text-primary">{log.actor}</p>
+                  <p className="text-sm font-medium text-text-primary">{log.actor}</p>
                   {log.actorType ? (
                     <span className="rounded bg-input px-1.5 py-0.5 text-xs font-bold tracking-wider text-secondary">
                       {t(`ui.actor_type_${log.actorType.toLowerCase()}`)}

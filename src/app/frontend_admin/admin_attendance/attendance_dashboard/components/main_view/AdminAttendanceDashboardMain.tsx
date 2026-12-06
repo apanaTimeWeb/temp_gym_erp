@@ -43,16 +43,17 @@ export default function AdminAttendanceDashboardMain() {
 
       <div className="p-4 sm:p-6 space-y-5">
         {/* Top Header & Global Period Control */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl font-bold text-text-primary">
+        <div className="relative overflow-hidden rounded-2xl border border-blue-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E1E36] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#3B82F6] via-[#38BDF8] to-transparent" />
+          <div className="relative min-w-0">
+            <h1 className="text-page-title font-extrabold text-text-primary">
               {t('attendance.admin_attendance_main.text_28a8490d8e') || 'Attendance Overview'}
             </h1>
-            <p className="text-xs text-secondary mt-0.5">
+            <p className="text-sm text-secondary mt-1">
               Real-time gym attendance monitoring and analytics
             </p>
           </div>
-          <div className="w-full sm:w-56">
+          <div className="relative w-full sm:w-56 shrink-0">
             <AdminNavigationLayoutSearchableDropdown
               options={DATE_RANGE_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey) }))}
               value={dateRange}

@@ -26,7 +26,7 @@ export function SuperadminGymsDirectoryEmptyState({
       <div className="w-14 h-14 rounded-full bg-surface-hover flex items-center justify-center text-secondary mb-4 border border-border">
         <SearchX size={28} className="text-disabled" aria-hidden="true" />
       </div>
-      <h3 className="text-base font-semibold text-primary mb-1">{title}</h3>
+      <h3 className="text-base font-semibold text-text-primary mb-1">{title}</h3>
       <p className="text-sm text-secondary max-w-sm mb-6">{description}</p>
       {onClearFilters && (
         <button

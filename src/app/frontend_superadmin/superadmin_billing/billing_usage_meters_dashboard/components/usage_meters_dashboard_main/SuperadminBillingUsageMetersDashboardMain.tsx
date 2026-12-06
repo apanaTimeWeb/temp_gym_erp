@@ -55,7 +55,7 @@ export default function SuperadminBillingUsageMetersDashboardMain() {
       <section className="relative overflow-hidden rounded-2xl border border-amber-500/35 bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#F59E0B] via-[#FACC15] to-[#FF5A1F]" />
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-primary">{t('ui.usage_meters_83ceafa1')}</h1>
+          <h1 className="superadmin-page-title text-text-primary">{t('ui.usage_meters_83ceafa1')}</h1>
           <p className="text-secondary text-sm mt-1">{t('ui.monitor_gym_resource_consumption_and_billing_c0c9399b')}</p>
         </div>
         
@@ -65,9 +65,9 @@ export default function SuperadminBillingUsageMetersDashboardMain() {
           </div>
 
           {dateRange === 'custom' && (<div className="flex flex-col gap-1"><div className="flex flex-wrap items-center gap-2">
-              <label className="sr-only" htmlFor="superadmin-usage-meters-date-from">{t('ui.from_date')}</label><input id="superadmin-usage-meters-date-from" type="date" aria-invalid={hasInvalidCustomRange || undefined} aria-describedby={hasInvalidCustomRange ? "superadmin-usage-meters-date-range-error" : undefined} value={customFrom} onChange={(e) => setParam('from', e.target.value)} className="bg-input border border-border rounded-xl px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-10" data-testid="superadmin_billing_usage_meters-superadmin-usage-meters-main-usage-meters-main-date"/>
+              <label className="sr-only" htmlFor="superadmin-usage-meters-date-from">{t('ui.from_date')}</label><input id="superadmin-usage-meters-date-from" type="date" aria-invalid={hasInvalidCustomRange || undefined} aria-describedby={hasInvalidCustomRange ? "superadmin-usage-meters-date-range-error" : undefined} value={customFrom} onChange={(e) => setParam('from', e.target.value)} className="bg-input border border-border rounded-xl px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-10" data-testid="superadmin_billing_usage_meters-superadmin-usage-meters-main-usage-meters-main-date"/>
               <label className="sr-only" htmlFor="superadmin-usage-meters-date-to">{t('ui.to_date')}</label><span className="text-secondary" aria-hidden="true">{t('ui.to_01b6e203')}</span>
-              <input id="superadmin-usage-meters-date-to" type="date" aria-invalid={hasInvalidCustomRange || undefined} aria-describedby={hasInvalidCustomRange ? "superadmin-usage-meters-date-range-error" : undefined} value={customTo} onChange={(e) => setParam('to', e.target.value)} className="bg-input border border-border rounded-xl px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-10" data-testid="superadmin_billing_usage_meters-superadmin-usage-meters-main-meters-main-date-2"/>
+              <input id="superadmin-usage-meters-date-to" type="date" aria-invalid={hasInvalidCustomRange || undefined} aria-describedby={hasInvalidCustomRange ? "superadmin-usage-meters-date-range-error" : undefined} value={customTo} onChange={(e) => setParam('to', e.target.value)} className="bg-input border border-border rounded-xl px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-10" data-testid="superadmin_billing_usage_meters-superadmin-usage-meters-main-meters-main-date-2"/>
             </div>{hasInvalidCustomRange ? <p className="text-xs text-danger" role="alert" id="superadmin-usage-meters-date-range-error" data-testid="superadmin_billing_usage_meters-invalid-date-range">{t('ui.invalid_date_range')}</p> : null}</div>)}
         </div>
       </section>
@@ -79,7 +79,7 @@ export default function SuperadminBillingUsageMetersDashboardMain() {
             const totalStorage = dbGb + mediaGb;
             return (<div key={meter.id} className="relative overflow-hidden bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-white/10 rounded-2xl p-6 shadow-card hover:border-amber-500/40 motion-safe:transition-all motion-safe:duration-base">
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#F59E0B] via-[#38BDF8] to-[#10B981]" />
-            <h3 className="text-lg font-bold text-primary mb-4 truncate" title={displayValue(meter.tenantName)}>
+            <h3 className="text-lg font-bold text-text-primary mb-4 truncate" title={displayValue(meter.tenantName)}>
               <Link
                 href={`/frontend_superadmin/superadmin_gyms/gyms_detail/${meter.tenantId}`}
                 className="hover:underline hover:text-primary-hover transition-colors"
@@ -95,7 +95,7 @@ export default function SuperadminBillingUsageMetersDashboardMain() {
                 <div className="flex justify-between text-sm mb-1.5">
                   <span className="flex items-center gap-1.5 text-secondary font-medium">
                     <MessageSquare size={18}/> {t('ui.total_sms_sent_1742d971')}</span>
-                  <span className="text-primary font-semibold">{formatNumber(meter.smsSent, locale)}</span>
+                  <span className="text-text-primary font-semibold">{formatNumber(meter.smsSent, locale)}</span>
                 </div>
                 <div className="h-2 w-full bg-input rounded-full overflow-hidden">
                   <SuperadminBillingUsageMetersProgressBar value={meter.smsSent} limit={meter.smsLimit} fillClassName={getProgressColor(meter.smsSent, meter.smsLimit)}/>
@@ -104,18 +104,18 @@ export default function SuperadminBillingUsageMetersDashboardMain() {
               </div>
 
               {/* WhatsApp message meter */}
-              {meter.whatsappMessagesSent !== undefined && <div><div className="mb-1.5 flex justify-between text-sm"><span className="flex items-center gap-1.5 text-secondary font-medium"><Send size={18} /> {t('ui.whatsapp_messages')}</span><span className="font-semibold text-primary">{formatNumber(meter.whatsappMessagesSent, locale)}</span></div><SuperadminBillingUsageMetersProgressBar value={meter.whatsappMessagesSent} limit={meter.whatsappLimit ?? 1} fillClassName={getProgressColor(meter.whatsappMessagesSent, meter.whatsappLimit ?? 1)} /><p className="mt-1.5 text-xs text-secondary">{t('ui.limit_9917a4b3')}{formatNumber(meter.whatsappLimit ?? 0, locale)}</p></div>}
+              {meter.whatsappMessagesSent !== undefined && <div><div className="mb-1.5 flex justify-between text-sm"><span className="flex items-center gap-1.5 text-secondary font-medium"><Send size={18} /> {t('ui.whatsapp_messages')}</span><span className="font-semibold text-text-primary">{formatNumber(meter.whatsappMessagesSent, locale)}</span></div><SuperadminBillingUsageMetersProgressBar value={meter.whatsappMessagesSent} limit={meter.whatsappLimit ?? 1} fillClassName={getProgressColor(meter.whatsappMessagesSent, meter.whatsappLimit ?? 1)} /><p className="mt-1.5 text-xs text-secondary">{t('ui.limit_9917a4b3')}{formatNumber(meter.whatsappLimit ?? 0, locale)}</p></div>}
               {/* Email meter */}
-              {meter.emailsSent !== undefined && <div><div className="mb-1.5 flex justify-between text-sm"><span className="flex items-center gap-1.5 text-secondary font-medium"><Mail size={18} /> {t('ui.emails_sent')}</span><span className="font-semibold text-primary">{formatNumber(meter.emailsSent, locale)}</span></div><SuperadminBillingUsageMetersProgressBar value={meter.emailsSent} limit={meter.emailLimit ?? 1} fillClassName={getProgressColor(meter.emailsSent, meter.emailLimit ?? 1)} /><p className="mt-1.5 text-xs text-secondary">{t('ui.limit_9917a4b3')}{formatNumber(meter.emailLimit ?? 0, locale)}</p></div>}
+              {meter.emailsSent !== undefined && <div><div className="mb-1.5 flex justify-between text-sm"><span className="flex items-center gap-1.5 text-secondary font-medium"><Mail size={18} /> {t('ui.emails_sent')}</span><span className="font-semibold text-text-primary">{formatNumber(meter.emailsSent, locale)}</span></div><SuperadminBillingUsageMetersProgressBar value={meter.emailsSent} limit={meter.emailLimit ?? 1} fillClassName={getProgressColor(meter.emailsSent, meter.emailLimit ?? 1)} /><p className="mt-1.5 text-xs text-secondary">{t('ui.limit_9917a4b3')}{formatNumber(meter.emailLimit ?? 0, locale)}</p></div>}
               {/* API-call meter: the limit is optional in the contract. */}
-              {meter.apiCallsCount !== undefined && <div><div className="mb-1.5 flex justify-between text-sm"><span className="flex items-center gap-1.5 text-secondary font-medium"><Code2 size={18} /> {t('ui.api_calls')}</span><span className="font-semibold text-primary">{formatNumber(meter.apiCallsCount, locale)}</span></div>{meter.apiCallsLimit !== undefined ? <><SuperadminBillingUsageMetersProgressBar value={meter.apiCallsCount} limit={meter.apiCallsLimit} fillClassName={getProgressColor(meter.apiCallsCount, meter.apiCallsLimit)} /><p className="mt-1.5 text-xs text-secondary">{t('ui.limit_9917a4b3')}{formatNumber(meter.apiCallsLimit, locale)}</p></> : null}</div>}
+              {meter.apiCallsCount !== undefined && <div><div className="mb-1.5 flex justify-between text-sm"><span className="flex items-center gap-1.5 text-secondary font-medium"><Code2 size={18} /> {t('ui.api_calls')}</span><span className="font-semibold text-text-primary">{formatNumber(meter.apiCallsCount, locale)}</span></div>{meter.apiCallsLimit !== undefined ? <><SuperadminBillingUsageMetersProgressBar value={meter.apiCallsCount} limit={meter.apiCallsLimit} fillClassName={getProgressColor(meter.apiCallsCount, meter.apiCallsLimit)} /><p className="mt-1.5 text-xs text-secondary">{t('ui.limit_9917a4b3')}{formatNumber(meter.apiCallsLimit, locale)}</p></> : null}</div>}
 
               {/* Storage Meter */}
               <div>
                 <div className="flex justify-between text-sm mb-1.5">
                   <span className="flex items-center gap-1.5 text-secondary font-medium">
                     <HardDrive size={18}/> {t('ui.total_storage_gb_d4a44fab')}</span>
-                  <span className="text-primary font-semibold">{formatNumber(totalStorage, locale)} {t('ui.gb_79cba118')}</span>
+                  <span className="text-text-primary font-semibold">{formatNumber(totalStorage, locale)} {t('ui.gb_79cba118')}</span>
                 </div>
                 <div className="h-2 w-full bg-input rounded-full overflow-hidden flex">
                   <SuperadminBillingUsageMetersProgressBar value={dbGb} limit={meter.storageLimitGb} fillClassName="fill-primary" title={`${t('ui.database_storage')}: ${formatNumber(dbGb, locale)} GB`}/>
@@ -140,7 +140,7 @@ export default function SuperadminBillingUsageMetersDashboardMain() {
                   <div className="flex justify-between text-sm mb-1.5">
                     <span className="flex items-center gap-1.5 text-secondary font-medium">
                       <Users size={18}/> {t('ui.members_ef53538a')}</span>
-                    <span className="text-primary font-semibold">
+                    <span className="text-text-primary font-semibold">
                       {formatNumber((meter.activeMembers ?? 0), locale)} <span className="text-xs text-secondary font-normal">{t('ui.active_4d3d769b')}</span> {t('ui.text_6666cd76')}{formatNumber((meter.totalMembers ?? meter.activeMembers ?? 0), locale)} <span className="text-xs text-secondary font-normal">{t('ui.total_96b01412')}</span>
                     </span>
                   </div>
@@ -155,7 +155,7 @@ export default function SuperadminBillingUsageMetersDashboardMain() {
                   <div className="flex justify-between text-sm mb-1.5">
                     <span className="flex items-center gap-1.5 text-secondary font-medium">
                       <Users size={18}/> {t('ui.staff_8f7f9363')}</span>
-                    <span className="text-primary font-semibold">{formatNumber((meter.staffCount ?? 0), locale)}</span>
+                    <span className="text-text-primary font-semibold">{formatNumber((meter.staffCount ?? 0), locale)}</span>
                   </div>
                   <div className="h-2 w-full bg-input rounded-full overflow-hidden">
                     <SuperadminBillingUsageMetersProgressBar value={meter.staffCount ?? 0} limit={meter.staffLimit ?? 1} fillClassName={getProgressColor(meter.staffCount ?? 0, meter.staffLimit ?? 1)}/>
@@ -167,7 +167,7 @@ export default function SuperadminBillingUsageMetersDashboardMain() {
 
             <div className="mt-5 pt-4 border-t border-border flex justify-between items-center text-xs text-secondary">
               <span>{t('ui.billing_cycle_ends_949b51af')}</span>
-              <span className="font-semibold text-primary">{formatBillingDate(meter.billingCycleEnd)}</span>
+              <span className="font-semibold text-text-primary">{formatBillingDate(meter.billingCycleEnd)}</span>
             </div>
           </div>);
         })}

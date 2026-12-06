@@ -41,7 +41,7 @@ export default function SuperadminGymsDirectoryGymDeleteModal() {
           <div className="bg-danger-bg p-2 rounded-full">
             <AlertTriangle size={18} className="text-danger"/>
           </div>
-          <h2 id="superadmin-gyms-delete-dialog-title" className="text-lg font-bold text-primary">{t('ui.delete_gym_326630c6')}</h2>
+          <h2 id="superadmin-gyms-delete-dialog-title" className="text-lg font-bold text-text-primary">{t('ui.delete_gym_326630c6')}</h2>
         </div>
         
         <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar mb-6">
@@ -50,13 +50,13 @@ export default function SuperadminGymsDirectoryGymDeleteModal() {
 
           <div className="bg-danger-bg border border-border rounded-lg p-4">
             <label className="block text-sm font-bold text-secondary mb-2">
-              {t('ui.please_type_1aeee9f4')}<span className="text-primary font-mono select-none">{t('ui.delete_32f68a60')}</span> {t('ui.to_confirm_c55cced3')}</label>
-            <input id="superadmin-gyms-delete-confirm" aria-label={t('ui.type_delete_013033d8')} type="text" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-primary focus:border-border focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" placeholder={t('ui.type_delete_013033d8')} disabled={isDeleting} data-testid="superadmin_gyms-superadmin-gyms-gym-delete-modal-gym-delete-modal-text"/>
+              {t('ui.please_type_1aeee9f4')}<span className="text-text-primary font-mono select-none">{t('ui.delete_32f68a60')}</span> {t('ui.to_confirm_c55cced3')}</label>
+            <input id="superadmin-gyms-delete-confirm" aria-label={t('ui.type_delete_013033d8')} type="text" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-text-primary focus:border-border focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" placeholder={t('ui.type_delete_013033d8')} disabled={isDeleting} data-testid="superadmin_gyms-superadmin-gyms-gym-delete-modal-gym-delete-modal-text"/>
           </div>
         </div>
 
         <div className="flex shrink-0 justify-end gap-3 pt-4 border-t border-border">
-          <button type="button" onClick={closeDeleteModal} className="px-5 py-2.5 rounded-lg text-sm font-medium text-primary border border-border hover:bg-page motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" disabled={isDeleting} data-testid="superadmin_gyms-superadmin-gyms-gym-delete-modal-gym-delete-modal-cancel">
+          <button type="button" onClick={closeDeleteModal} className="px-5 py-2.5 rounded-lg text-sm font-medium text-text-primary border border-border hover:bg-page motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" disabled={isDeleting} data-testid="superadmin_gyms-superadmin-gyms-gym-delete-modal-gym-delete-modal-cancel">
             {t('ui.cancel_ea478870')}</button>
           <button type="button" onClick={handleConfirmDelete} className="px-5 py-2.5 rounded-lg text-sm font-medium text-on-danger bg-danger hover:bg-danger-bg motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" disabled={!isDeleteEnabled} data-testid="superadmin_gyms-gym-delete-modal-confirm-delete">
             {isDeleting ? t('ui.deleting_2b7e1c4d') : t('ui.confirm_delete_9a1d5c7e')}

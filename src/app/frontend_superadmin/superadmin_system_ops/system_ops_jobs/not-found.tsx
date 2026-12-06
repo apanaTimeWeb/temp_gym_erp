@@ -22,7 +22,7 @@ export default function NotFound() {
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-floating" aria-hidden="true" data-testid="superadmin_system_ops_jobs-not-found-not-found-not-found">
         <SearchX size={18} className="text-secondary" />
       </div>
-      <h2 className="text-xl font-bold text-primary">{t('ui.not_found_title')}</h2>
+      <h2 className="text-xl font-bold text-text-primary">{t('ui.not_found_title')}</h2>
       <p className="max-w-md text-sm text-secondary">{t('ui.not_found_description')}</p>
       <Link href={SUPERADMIN_SYSTEM_OPS_JOBS_ROUTES.CANONICAL_LEAF} data-testid="superadmin_system_ops_jobs-not-found-superadmin_system_ops_jobs-not-found-back" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors">{t('ui.back_to_module')}</Link>
     </div>

@@ -39,7 +39,7 @@ export function SuperadminGymsDirectoryAddGymConsole({
     <div className="bg-page border border-border rounded-xl p-6 shadow-card space-y-4 sticky top-6">
       <div className="flex items-center gap-2 pb-3 border-b border-border">
         <Database size={20} className="text-primary" />
-        <h2 className="text-base font-bold text-primary">Provisioning Console</h2>
+        <h2 className="text-base font-bold text-text-primary">Provisioning Console</h2>
       </div>
 
       {/* Stepper Progress */}

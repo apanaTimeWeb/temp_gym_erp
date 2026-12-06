@@ -23,26 +23,26 @@ export function SuperadminGymsDirectoryTenantOverviewTab({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
             <span className="text-secondary text-xs block">Gym Name</span>
-            <span className="font-semibold text-primary">{tenant.gymName}</span>
+            <span className="font-semibold text-text-primary">{tenant.gymName}</span>
           </div>
           <div>
             <span className="text-secondary text-xs block">Facility Code</span>
-            <span className="font-mono font-semibold text-primary">{tenant.code}</span>
+            <span className="font-mono font-semibold text-text-primary">{tenant.code}</span>
           </div>
           <div>
             <span className="text-secondary text-xs block">Location</span>
-            <span className="text-primary">
+            <span className="text-text-primary">
               {tenant.city ? `${tenant.city}, ${tenant.state || 'India'}` : 'Not provided'}
             </span>
           </div>
           <div>
             <span className="text-secondary text-xs block">GST Number</span>
-            <span className="font-mono text-primary">{tenant.gstNumber || 'Unregistered'}</span>
+            <span className="font-mono text-text-primary">{tenant.gstNumber || 'Unregistered'}</span>
           </div>
           {tenant.aadharNumber && (
             <div>
               <span className="text-secondary text-xs block">Aadhaar (UIDAI)</span>
-              <span className="font-mono text-primary">•••• •••• {tenant.aadharNumber.slice(-4)}</span>
+              <span className="font-mono text-text-primary">•••• •••• {tenant.aadharNumber.slice(-4)}</span>
             </div>
           )}
         </div>
@@ -57,21 +57,21 @@ export function SuperadminGymsDirectoryTenantOverviewTab({
             <User size={16} className="text-secondary" />
             <div>
               <span className="text-xs text-secondary block">Owner / Signatory</span>
-              <span className="font-medium text-primary">{tenant.ownerName}</span>
+              <span className="font-medium text-text-primary">{tenant.ownerName}</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <Mail size={16} className="text-secondary" />
             <div>
               <span className="text-xs text-secondary block">Official Email</span>
-              <span className="font-medium text-primary">{tenant.ownerEmail}</span>
+              <span className="font-medium text-text-primary">{tenant.ownerEmail}</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <Phone size={16} className="text-secondary" />
             <div>
               <span className="text-xs text-secondary block">Contact Number</span>
-              <span className="font-medium text-primary">{tenant.phone}</span>
+              <span className="font-medium text-text-primary">{tenant.phone}</span>
             </div>
           </div>
         </div>
@@ -84,13 +84,13 @@ export function SuperadminGymsDirectoryTenantOverviewTab({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
             <span className="text-secondary text-xs block">Member Enrolled / Limit</span>
-            <span className="font-bold text-primary">
+            <span className="font-bold text-text-primary">
               {tenant.memberCount} / {currentPlan?.memberLimit || '—'}
             </span>
           </div>
           <div>
             <span className="text-secondary text-xs block">Onboarding Date</span>
-            <span className="text-primary" title={formatIstFullDateTime(tenant.createdAt)}>
+            <span className="text-text-primary" title={formatIstFullDateTime(tenant.createdAt)}>
               {formatIstDate(tenant.createdAt)}
             </span>
           </div>
@@ -105,7 +105,7 @@ export function SuperadminGymsDirectoryTenantOverviewTab({
           </div>
           <div>
             <span className="text-secondary text-xs block">Changed By</span>
-            <span className="text-primary">{tenant.lastStatusChangedBy}</span>
+            <span className="text-text-primary">{tenant.lastStatusChangedBy}</span>
           </div>
         </div>
       </div>

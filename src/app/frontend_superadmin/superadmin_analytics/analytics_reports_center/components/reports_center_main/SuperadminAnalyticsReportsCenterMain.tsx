@@ -49,7 +49,7 @@ export default function SuperadminAnalyticsReportsCenterMain() {
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#22D3EE] to-[#FF5A1F]" />
         <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <h1 className="superadmin-page-title text-primary">{t('ui.reports_amp_exports_63fb7a20')}</h1>
+            <h1 className="superadmin-page-title text-text-primary">{t('ui.reports_amp_exports_63fb7a20')}</h1>
             <p className="mt-1 text-sm text-secondary">{t('ui.revenue_reports_tenant_cancellations_analysi_5769b3de')}</p>
           </div>
           <div className="shrink-0">

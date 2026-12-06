@@ -15,7 +15,7 @@ export function SuperadminAccountSecurityMain() {
     <section className="space-y-5">
       <header className="relative overflow-hidden rounded-2xl border border-cyan-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0E2438] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#22D3EE] via-[#10B981] to-[#D946EF]" />
-        <h1 className="superadmin-page-title text-primary">{t('ui.security')}</h1>
+        <h1 className="superadmin-page-title text-text-primary">{t('ui.security')}</h1>
         <Link
           href={SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_ROUTES_URL_CONTRACT.SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_ROUTES.DESTINATION_1}
           className="inline-flex min-h-10 items-center rounded-xl border border-border dark:border-white/15 bg-card/80 px-4 text-xs sm:text-sm font-semibold text-primary hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-primary shrink-0"

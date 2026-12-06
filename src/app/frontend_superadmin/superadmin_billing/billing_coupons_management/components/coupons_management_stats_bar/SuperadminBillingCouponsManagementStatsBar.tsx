@@ -32,7 +32,7 @@ export default function SuperadminBillingCouponsManagementStatsBar({ activeCoupo
             <Ticket size={17} className="text-sky-500 dark:text-sky-400" />
           </div>
         </div>
-        <div className="text-2xl sm:text-3xl font-extrabold text-primary tabular-nums">{totalCoupons}</div>
+        <div className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{totalCoupons}</div>
       </button>
 
       <button
@@ -49,7 +49,7 @@ export default function SuperadminBillingCouponsManagementStatsBar({ activeCoupo
             <CheckCircle2 size={17} className="text-primary" />
           </div>
         </div>
-        <div className="text-2xl sm:text-3xl font-extrabold text-primary tabular-nums">{activeCoupons}</div>
+        <div className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{activeCoupons}</div>
       </button>
 
       <button
@@ -66,7 +66,7 @@ export default function SuperadminBillingCouponsManagementStatsBar({ activeCoupo
             <Tag size={17} className="text-success" />
           </div>
         </div>
-        <div className="text-2xl sm:text-3xl font-extrabold text-primary tabular-nums">{formatNumber(totalRedeemed, formatterLocale)}</div>
+        <div className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{formatNumber(totalRedeemed, formatterLocale)}</div>
       </button>
     </div>
   );

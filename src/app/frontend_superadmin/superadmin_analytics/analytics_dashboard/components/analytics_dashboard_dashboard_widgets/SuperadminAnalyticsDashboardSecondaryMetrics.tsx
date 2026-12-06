@@ -34,7 +34,7 @@ export function SuperadminAnalyticsDashboardSecondaryMetrics({ metrics }: Supera
               </div>
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">{label}</span>
             </div>
-            <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-primary tabular-nums">{metric.value}</p>
+            <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{metric.value}</p>
             <p className="mt-2 pt-2.5 border-t border-border/60 dark:border-white/10 text-xs font-medium text-secondary">
               {metric.helperValue ? `${t(metric.helperKey)} ${metric.helperValue}${t('ui.x_cedfd68')}` : t(metric.helperKey)}
             </p>
