@@ -1,0 +1,23 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('GymSmart ERP homepage', () => {
+  test('shows a single sign-in action and a distinct gym website link', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(1);
+    await expect(page.getByTestId('home-nav-login')).toHaveAttribute('href', '/frontend_auth/auth_login/login_credentials_and_demo_access');
+    await expect(page.getByTestId('home-nav-public-landing')).toHaveAttribute('href', '/frontend_public/public_landing');
+    await expect(page.getByText(/1-click demo|system online & secure|99\.9%|500\+|2L\+/i)).toHaveCount(0);
+    await page.getByRole('link', { name: 'Explore the platform' }).click();
+    await expect(page).toHaveURL(/#platform$/);
+  });
+
+  test('fits narrow and desktop screens and keeps login reachable', async ({ page }) => {
+    await page.goto('/');
+    for (const width of [320, 375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(page.getByTestId('home-nav-login')).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  });
+});

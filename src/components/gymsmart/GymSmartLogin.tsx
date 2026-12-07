@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { Icon } from "./Icons";
+import Image from "next/image";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { signIn, type LoginInput } from "./auth";
 import styles from "./GymSmartLogin.module.css";
 
@@ -13,22 +15,12 @@ type Props = {
 
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-function BrandMark() {
-  return <span className={styles.brandMark} aria-hidden="true">
-    <svg viewBox="0 0 48 48" fill="none">
-      <path d="M16 6h16l10 10v16L32 42H16L6 32V16L16 6Z" stroke="currentColor" strokeWidth="2.8" />
-      <path d="M12 19v10m5-14v18m14-18v18m5-14v10M17 24h4l3-7 4 14 3-7" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  </span>;
-}
-
 export default function GymSmartLogin({
   homeHref = "/",
   ribbonSrc = "/images/gymsmart-ribbon.png",
   onSignIn = signIn,
 }: Props) {
   const uid = useId();
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -38,19 +30,6 @@ export default function GymSmartLogin({
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const submitting = useRef(false);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("gymsmart-theme");
-      if (saved === "light" || saved === "dark") setTheme(saved);
-    } catch { /* Optional preference. */ }
-  }, []);
-
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    try { localStorage.setItem("gymsmart-theme", next); } catch { /* Optional preference. */ }
-  }
 
   async function handleSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,23 +53,21 @@ export default function GymSmartLogin({
   }
 
   return (
-    <div className={styles.page} data-theme={theme}>
+    <div className={styles.page}>
       <a className={styles.skipLink} href={`#${uid}-signin`}>Skip to sign in</a>
       <div className={styles.shell}>
         <header className={styles.header}>
           <a href={homeHref} className={styles.brand} aria-label="GymSmart home">
-            <BrandMark /><span>GymSmart</span>
+            <Image src="/gym-brand-icon.svg" alt="" width={40} height={40} /><span>GymSmart</span>
           </a>
-          <button type="button" className={styles.themeButton} onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-          </button>
+          <ThemeToggle />
         </header>
 
         <main className={styles.main}>
           <section className={styles.story} data-testid="auth_login-hero" aria-labelledby={`${uid}-headline`}>
             <div className={styles.storyCopy}>
-              <h2 className={styles.headline} id={`${uid}-headline`}>Gym management,<span className={styles.gradientText}>simplified.</span></h2>
-              <p className={styles.description}>Manage members, attendance, billing and your team in one workspace.</p>
+              <h2 className={styles.headline} id={`${uid}-headline`}>Your gym.<span className={styles.gradientText}>One workspace.</span></h2>
+              <p className={styles.description}>Manage your daily operations, member relationships and team responsibilities.</p>
             </div>
             <div className={styles.ribbon} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -102,7 +79,7 @@ export default function GymSmartLogin({
             <div className={styles.authInner}>
               <div className={styles.authHeading}>
                 <h1 id={`${uid}-welcome`}>Sign in</h1>
-                <p>Access your GymSmart workspace.</p>
+                <p>Enter your account credentials to continue.</p>
               </div>
               <form data-testid="auth_login-form-root" className={styles.form} onSubmit={handleSignIn} noValidate aria-busy={pending}>
                 <div className={styles.field}>
@@ -127,7 +104,7 @@ export default function GymSmartLogin({
               <div className={styles.feedback} aria-live="polite" aria-atomic="true">
                 {error && <p className={styles.error} role="alert">{error}</p>}
               </div>
-              <p className={styles.security}>Need help signing in? Contact your gym administrator.</p>
+              <p className={styles.security}>Unable to sign in? Contact your account administrator.</p>
             </div>
           </section>
         </main>

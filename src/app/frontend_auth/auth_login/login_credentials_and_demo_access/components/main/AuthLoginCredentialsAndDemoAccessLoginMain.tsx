@@ -13,7 +13,6 @@ import type { LoginInput } from '@/components/gymsmart/auth';
 
 import AuthLoginErrorBoundary from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/error_boundary/AuthLoginCredentialsAndDemoAccessLoginErrorBoundary';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 
 
@@ -46,7 +45,7 @@ function createIdempotencyKey(): string {
 /**
  * Composes the Login view using the canonical GymSmartLogin presentation component connected to ERP Auth API mutations.
  * @description Uses the exact split obsidian design & asset structure while preserving same-origin session cookies and role redirects.
- * @dependencies GymSmartLogin, useAuthLoginMutation, AuthUrlConfig, AuthRoleRedirectUtilities.
+ * @dependencies GymSmartLogin, useAuthLoginMutation, AuthRoleRedirectUtilities.
  */
 export default function AuthLoginMain() {
   const router = useRouter();
@@ -74,7 +73,7 @@ export default function AuthLoginMain() {
   return (
     <AuthLoginErrorBoundary>
       <GymSmartLogin
-        homeHref={AuthUrlConfig.PAGES.LANDING}
+        homeHref="/"
         ribbonSrc="/images/gymsmart-ribbon.png"
         onSignIn={handleSignIn}
       />
