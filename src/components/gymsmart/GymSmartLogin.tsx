@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Icon, type IconName } from "./Icons";
 import { launchDemo, resetPassword, signIn, type DemoRole, type LoginInput } from "./auth";
+import { AuthSessionConstants } from "@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessSessionConstants";
 import styles from "./GymSmartLogin.module.css";
 
 export type DemoCredentialsMap = Partial<Record<DemoRole, { email: string; password: string }>>;
@@ -51,7 +52,7 @@ export default function GymSmartLogin({
   homeHref = "/",
   ribbonSrc = "/images/gymsmart-ribbon.png",
   initialRole = "admin",
-  demoCredentials = DEFAULT_DEMO_CREDENTIALS,
+  demoCredentials = null,
   onSignIn = signIn,
   onDemo = launchDemo,
   onResetPassword = resetPassword,
@@ -64,6 +65,7 @@ export default function GymSmartLogin({
   const [showPassword, setShowPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<DemoRole>(initialRole);
   const [pending, setPending] = useState<"login" | "demo" | null>(null);
+  const [offline, setOffline] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -77,18 +79,32 @@ export default function GymSmartLogin({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const forgotRef = useRef<HTMLButtonElement>(null);
 
+  useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
+
   async function handleSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !navigator.onLine) return;
     const nextErrors: typeof errors = {};
-    if (!isEmail(email.trim())) nextErrors.email = "Enter a valid email address.";
+    if (!email.trim()) nextErrors.email = "Enter your email address.";
+    else if (!isEmail(email.trim())) nextErrors.email = "Enter a valid email address.";
     if (!password) nextErrors.password = "Enter your password.";
+    else if (password.length < AuthSessionConstants.PASSWORD_MIN_LENGTH) nextErrors.password = `Password must be at least ${AuthSessionConstants.PASSWORD_MIN_LENGTH} characters.`;
     setErrors(nextErrors);
     setError("");
     setNotice("");
     if (nextErrors.email) { emailRef.current?.focus(); return; }
     if (nextErrors.password) { passwordRef.current?.focus(); return; }
     setPending("login");
+    setShowPassword(false);
     try {
       await onSignIn({ email: email.trim(), password, remember });
       setNotice("Signed in successfully — redirecting to your workspace…");
@@ -175,7 +191,7 @@ export default function GymSmartLogin({
       <div className={styles.shell}>
         <header className={styles.header}>
           <a href={homeHref} className={styles.brand} aria-label="GymSmart home">
-            <Image src="/gym-brand-icon.svg" alt="" width={40} height={40} /><span>GymSmart</span>
+            <Image src="/gym-brand-icon.svg" alt="" width={40} height={40} /><span>GymSmart <small>360 ERP</small></span>
           </a>
           <nav className={styles.headerActions} aria-label="Page navigation">
             <a href={homeHref} className={styles.homeLink}>Back to home</a>
@@ -185,79 +201,48 @@ export default function GymSmartLogin({
         </header>
 
         <main className={styles.main}>
-          <section className={styles.story} aria-labelledby={`${uid}-headline`}>
-            <div className={styles.storyCopy}>
-              <p className={styles.eyebrow}>Built for ambition</p>
-              <h1 className={styles.headline} id={`${uid}-headline`}>
-                <span>Run your gym.</span>
-                <span className={styles.gradientText}>Not<br />spreadsheets.</span>
-              </h1>
-              <p className={styles.description}>One workspace for your members, your team,<br className={styles.desktopBreak} /> and your next chapter.</p>
-              <ul className={styles.features}>
-                {features.map(feature => <li key={feature.label}><Icon name={feature.icon} /><span>{feature.label}</span></li>)}
-              </ul>
-            </div>
-
-            <div className={styles.ribbon} aria-hidden="true">
-              {/* Decorative only: keep the full UI as accessible HTML, not a screenshot. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ribbonSrc} width="2172" height="724" alt="" draggable="false" />
-            </div>
-
-            <dl className={styles.metrics} aria-label="GymSmart at a glance">
-              <div><dt>Gyms managed</dt><dd>500+</dd></div>
-              <div><dt>Active members</dt><dd>2L+</dd></div>
-              <div><dt>Uptime SLA</dt><dd>99.9%</dd></div>
-            </dl>
-          </section>
-
           <section className={styles.auth} id={`${uid}-signin`} aria-labelledby={`${uid}-welcome`} tabIndex={-1}>
             <div className={styles.authInner}>
               <div className={styles.authHeading}>
-                <p className={styles.authEyebrow}>Your workspace awaits</p>
-                <h2 id={`${uid}-welcome`}>Welcome back.</h2>
-                <p>Sign in to your GymSmart account</p>
+                <h1 id={`${uid}-welcome`}>Sign in</h1>
+                <p>Use your assigned GymSmart account.</p>
               </div>
 
-              <form className={styles.form} onSubmit={handleSignIn} noValidate aria-busy={pending === "login"}>
+              <form data-testid="auth_login-form-root" className={styles.form} onSubmit={handleSignIn} noValidate aria-busy={pending === "login"}>
                 <div className={styles.field}>
                   <label htmlFor={`${uid}-email`}>Email address</label>
                   <div className={styles.inputWrap} data-invalid={Boolean(errors.email)}>
                     <Icon name="mail" />
-                    <input ref={emailRef} id={`${uid}-email`} name="email" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} placeholder="you@yourgym.com" required value={email} onChange={event => { setEmail(event.target.value); setErrors(current => ({ ...current, email: undefined })); setError(""); }} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? `${uid}-email-error` : undefined} />
+                    <input ref={emailRef} data-testid="auth_login-form-email" id={`${uid}-email`} name="email" type="email" autoComplete="username" inputMode="email" autoCapitalize="none" spellCheck={false} placeholder="you@yourgym.com" required disabled={Boolean(pending)} value={email} onChange={event => { setEmail(event.target.value); setErrors(current => ({ ...current, email: undefined })); setError(""); }} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? `${uid}-email-error` : undefined} />
                   </div>
-                  {errors.email && <p id={`${uid}-email-error`} className={styles.fieldError}>{errors.email}</p>}
+                  {errors.email && <p data-testid="auth_login-form-email-error" id={`${uid}-email-error`} className={styles.fieldError} role="alert">{errors.email}</p>}
                 </div>
                 <div className={styles.field}>
                   <label htmlFor={`${uid}-password`}>Password</label>
                   <div className={styles.inputWrap} data-invalid={Boolean(errors.password)}>
                     <Icon name="lock" />
-                    <input ref={passwordRef} id={`${uid}-password`} name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="••••••••" required value={password} onChange={event => { setPassword(event.target.value); setErrors(current => ({ ...current, password: undefined })); setError(""); }} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? `${uid}-password-error` : undefined} />
-                    <button className={styles.passwordToggle} type="button" onClick={() => setShowPassword(current => !current)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}><Icon name={showPassword ? "eye-off" : "eye"} /></button>
+                    <input ref={passwordRef} data-testid="auth_login-form-password" id={`${uid}-password`} name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="••••••••" required disabled={Boolean(pending)} value={password} onChange={event => { setPassword(event.target.value); setErrors(current => ({ ...current, password: undefined })); setError(""); }} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? `${uid}-password-error` : undefined} />
+                    <button data-testid="auth_login-form-password-toggle" className={styles.passwordToggle} type="button" disabled={Boolean(pending)} onClick={() => setShowPassword(current => !current)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}><Icon name={showPassword ? "eye-off" : "eye"} /></button>
                   </div>
-                  {errors.password && <p id={`${uid}-password-error`} className={styles.fieldError}>{errors.password}</p>}
+                  {errors.password && <p data-testid="auth_login-form-password-error" id={`${uid}-password-error`} className={styles.fieldError} role="alert">{errors.password}</p>}
                 </div>
-                <div className={styles.formOptions}>
-                  <label className={styles.remember}><input name="remember" type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} /><span>Remember me</span></label>
-                  <button ref={forgotRef} type="button" className={styles.textButton} onClick={openReset} disabled={Boolean(pending)}>Forgot password?</button>
+                {offline && <p className={styles.connectionError} role="status">You are offline. Reconnect to sign in.</p>}
+                <div className={styles.feedback} aria-live="polite" aria-atomic="true">
+                  {error && (
+                    <p className={styles.error} role="alert">
+                      <span className={styles.feedbackIcon} aria-hidden="true">!</span>
+                      <span>{error}</span>
+                    </p>
+                  )}
+                  {notice && (
+                    <p className={styles.success} role="status">
+                      <span className={styles.successSpinner} aria-hidden="true" />
+                      <span>{notice}</span>
+                    </p>
+                  )}
                 </div>
-                <button className={styles.submit} type="submit" disabled={Boolean(pending)}>{pending === "login" && <span className={styles.spinner} aria-hidden="true" />}{pending === "login" ? "Signing in…" : "Sign in"}</button>
+                <button data-testid="auth_login-form-submit" className={styles.submit} type="submit" disabled={Boolean(pending) || offline}>{pending === "login" && <span className={styles.spinner} aria-hidden="true" />}{pending === "login" ? "Signing in…" : "Sign in"}</button>
               </form>
-
-              <div className={styles.feedback} aria-live="polite" aria-atomic="true">
-                {error && (
-                  <p className={styles.error} role="alert">
-                    <span className={styles.feedbackIcon} aria-hidden="true">!</span>
-                    <span>{error}</span>
-                  </p>
-                )}
-                {notice && (
-                  <p className={styles.success} role="status">
-                    <span className={styles.successSpinner} aria-hidden="true" />
-                    <span>{notice}</span>
-                  </p>
-                )}
-              </div>
 
               {demoCredentials !== null && (
                 <div className={styles.demo}>
@@ -293,7 +278,27 @@ export default function GymSmartLogin({
                   </div>
                 </div>
               )}
-              <p className={styles.security}><Icon name="lock" /><span>GymSmart ERP <span aria-hidden="true">·</span> Secure access</span></p>
+              <p className={styles.security}>Need access or help with your password? Contact your account administrator.</p>
+            </div>
+          </section>
+
+          <section className={styles.story} data-testid="auth_login-hero" aria-labelledby={`${uid}-headline`}>
+            <div className={styles.storyCopy}>
+              <p className={styles.eyebrow}>Built for ambition</p>
+              <h2 className={styles.headline} id={`${uid}-headline`}>
+                <span>Your gym.</span>
+                <span className={styles.gradientText}>One workspace.</span>
+              </h2>
+              <p className={styles.description}>A dedicated workspace for your gym operations.</p>
+              <ul className={styles.features}>
+                {features.map(feature => <li key={feature.label}><Icon name={feature.icon} /><span>{feature.label}</span></li>)}
+              </ul>
+            </div>
+
+            <div className={styles.ribbon} aria-hidden="true">
+              {/* Decorative only: keep the full UI as accessible HTML, not a screenshot. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={ribbonSrc} width="2172" height="724" alt="" draggable="false" />
             </div>
           </section>
         </main>

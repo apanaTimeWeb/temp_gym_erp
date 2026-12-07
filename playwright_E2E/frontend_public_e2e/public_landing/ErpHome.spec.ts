@@ -8,6 +8,7 @@ test.describe('GymSmart ERP homepage', () => {
     await expect(page.getByTestId('home-nav-login')).toHaveAttribute('href', '/frontend_auth/auth_login/login_credentials_and_demo_access');
     await expect(page.getByTestId('home-nav-public-landing')).toHaveAttribute('href', '/frontend_public/public_landing');
     await expect(page.getByText(/1-click demo|system online & secure|99\.9%|500\+|2L\+/i)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Explore the platform' })).toHaveCount(1);
     await page.getByRole('link', { name: 'Explore the platform' }).click();
     await expect(page).toHaveURL(/#platform$/);
   });

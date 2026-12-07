@@ -190,54 +190,8 @@ export function handleMockApiRequest(endpoint: string, options: RequestInit = {}
   }
 
   if (urlPath === '/frontend_auth/auth/session' || urlPath === '/auth/session') {
-    if (method === 'POST') {
-      let email = 'trainer@smartgym360.com';
-      try {
-        if (options.body && typeof options.body === 'string') {
-          const parsed = JSON.parse(options.body);
-          if (parsed.email) email = parsed.email;
-        }
-      } catch {
-        // Fallback
-      }
-
-      const normalizedEmail = email.trim().toLowerCase();
-      let role = 'TRAINER';
-      if (normalizedEmail === 'demo_admin@gym.com' || normalizedEmail.includes('superadmin')) role = 'SUPERADMIN';
-      else if (normalizedEmail.includes('admin')) role = 'ADMIN';
-      else if (normalizedEmail.includes('manager')) role = 'MANAGER';
-
-      const roleNameMap: Record<string, string> = {
-        TRAINER: 'Michael Trainer',
-        SUPERADMIN: 'Super Admin',
-        ADMIN: 'Branch Admin',
-        MANAGER: 'Operations Manager',
-      };
-
-      const user = {
-        id: `usr_${role.toLowerCase()}_01`,
-        name: roleNameMap[role] || 'Authorized User',
-        email,
-        role,
-        tenantId: 'gym_demo_01',
-      };
-
-      const token = `token_${role.toLowerCase()}_${Date.now()}`;
-      if (typeof document !== 'undefined') {
-        document.cookie = `gymsmart_token=${token}; path=/; max-age=86400`;
-        document.cookie = `gymsmart_user=${encodeURIComponent(JSON.stringify(user))}; path=/; max-age=86400`;
-      }
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem('gymsmart_token', token);
-          localStorage.setItem('gymsmart_user', JSON.stringify(user));
-        } catch {
-          // Storage fallback
-        }
-      }
-
-      return buildMockSuccess(user, 'Login successful');
-    }
+    // Credential authentication must always reach the server. Never mint browser-side sessions.
+    if (method === 'POST') return null;
 
     // GET session check: prioritize active stored user
     const user = getSessionUser();

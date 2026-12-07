@@ -11,17 +11,23 @@ import AuthLoginLoadingHeroSkeleton from '@/app/frontend_auth/auth_login/login_c
 
 /**
  * Renders the complete Login loading state from isolated visual-region skeletons.
- * @description Keeps each major skeleton region independently repairable while preserving the production 60/40 page geometry.
+ * @description Keeps each major skeleton region independently repairable while preserving the production 54/46 page geometry.
  * @dependencies AuthLoginLoadingHeroSkeleton and AuthLoginLoadingFormSkeleton.
- * @edge-case The root container remains full-height on mobile and switches to the two-column desktop composition at `xl` (1280px+).
+ * @edge-case The root container remains full-height on mobile and switches to the two-column desktop composition at 821px.
  */
 export default function AuthLoginLoadingSkeleton() {
   const t = useTranslations('AUTH_LOGIN');
 
   return (
-    <div data-testid="auth_login-loading-root" className="min-h-screen bg-page xl:flex" role="status" aria-label={t('LOADING_SCREEN')}>
-      <AuthLoginLoadingHeroSkeleton />
-      <AuthLoginLoadingFormSkeleton />
+    <div data-testid="auth_login-loading-root" className="mx-auto min-h-screen max-w-[1320px] bg-page px-4 sm:px-7" role="status" aria-label={t('LOADING_SCREEN')}>
+      <div aria-hidden="true" className="flex h-[76px] items-center justify-between border-b border-border">
+        <div className="h-10 w-36 rounded-lg bg-skeleton-highlight motion-safe:animate-pulse" />
+        <div className="h-11 w-11 rounded-lg bg-skeleton-highlight motion-safe:animate-pulse" />
+      </div>
+      <div className="grid min-h-[calc(100svh-76px)] min-[821px]:grid-cols-[54%_46%]">
+        <AuthLoginLoadingHeroSkeleton />
+        <AuthLoginLoadingFormSkeleton />
+      </div>
     </div>
   );
 }

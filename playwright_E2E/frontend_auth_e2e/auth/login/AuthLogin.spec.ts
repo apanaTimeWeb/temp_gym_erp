@@ -20,6 +20,30 @@ test.describe('Auth Login', () => {
     await expect(page.getByTestId('auth_login-form-password-error')).toBeVisible();
   });
 
+  test('shows one credential login without demo or unsupported actions', async ({ page }) => {
+    await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
+    await expect(page.getByTestId('auth_login-form-email')).toHaveValue('');
+    await expect(page.getByTestId('auth_login-form-password')).toHaveValue('');
+    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'GymSmart home' })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /launch demo|forgot password/i })).toHaveCount(0);
+    await expect(page.getByRole('checkbox', { name: /remember me/i })).toHaveCount(0);
+    await expect(page.getByText('Quick demo access')).toHaveCount(0);
+  });
+
+  test('blocks short passwords and handles offline sign-in', async ({ page, context }) => {
+    await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
+    await page.getByTestId('auth_login-form-email').fill('member@example.org');
+    await page.getByTestId('auth_login-form-password').fill('123');
+    await page.getByTestId('auth_login-form-submit').click();
+    await expect(page.getByTestId('auth_login-form-password-error')).toContainText('at least 6');
+    await context.setOffline(true);
+    await expect(page.getByText('You are offline. Reconnect to sign in.')).toBeVisible();
+    await expect(page.getByTestId('auth_login-form-submit')).toBeDisabled();
+    await context.setOffline(false);
+    await expect(page.getByTestId('auth_login-form-submit')).toBeEnabled();
+  });
+
   test('toggles password visibility without submitting the form', async ({ page }) => {
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
     const password = page.getByTestId('auth_login-form-password');
