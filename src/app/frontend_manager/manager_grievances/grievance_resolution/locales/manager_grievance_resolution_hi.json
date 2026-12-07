@@ -1,5 +1,6 @@
 {
   "MANAGER_GRIEVANCE_RESOLUTION": {
+    "COPY_GRIEVANCES": "शिकायतें",
     "COPY_GRIEVANCES_COULD_NOT_BE_LOADED": "Grievances could not be loaded",
     "COPY_RETRY_MANAGER_GRIEVANCE_RESOLUTION_SCREEN": "Please retry the Manager grievance screen.",
     "COPY_TRY_AGAIN": "फिर से प्रयास करें",

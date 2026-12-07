@@ -1,5 +1,6 @@
 {
   "MANAGER_MAINTENANCE_REQUESTS": {
+    "COPY_MAINTENANCE": "Maintenance",
     "COPY_MAINTENANCE_COULD_NOT_BE_LOADED": "Maintenance could not be loaded",
     "COPY_RETRY_MANAGER_MAINTENANCE_REQUESTS_SCREEN": "Please retry the Manager maintenance screen.",
     "COPY_TRY_AGAIN": "Try Again",

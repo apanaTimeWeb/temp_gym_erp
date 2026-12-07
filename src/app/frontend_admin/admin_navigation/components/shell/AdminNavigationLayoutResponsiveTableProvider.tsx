@@ -53,21 +53,35 @@ export default function AdminNavigationLayoutResponsiveTableProvider() {
   // EFFECT: Annotates mounted tables after route changes so responsive semantics remain available without owning feature data.
   useEffect(() => {
     if (styles.responsiveTableScope) document.documentElement.classList.add(styles.responsiveTableScope);
-    
+
     let timerId: ReturnType<typeof setTimeout> | null = null;
+    const runAnnotation = () => {
+      timerId = null;
+      annotateTables();
+    };
     const scheduleAnnotation = () => {
       if (typeof window === 'undefined') return;
       if (timerId !== null) clearTimeout(timerId);
-      timerId = setTimeout(() => {
-        annotateTables();
-        timerId = null;
-      }, 50);
+      // Defer past initial SSR hydration so generated data-label attributes never race React hydration.
+      timerId = setTimeout(runAnnotation, 250);
     };
 
-    scheduleAnnotation();
+    const startObserver = () => {
+      scheduleAnnotation();
+      observer.observe(document.body, { childList: true, subtree: true });
+    };
+
     const observer = new MutationObserver(() => scheduleAnnotation());
-    observer.observe(document.body, { childList: true, subtree: true });
+    const onLoad = () => startObserver();
+
+    if (document.readyState === 'complete') {
+      startObserver();
+    } else {
+      window.addEventListener('load', onLoad, { once: true });
+    }
+
     return () => {
+      window.removeEventListener('load', onLoad);
       if (timerId !== null) clearTimeout(timerId);
       observer.disconnect();
       if (styles.responsiveTableScope) document.documentElement.classList.remove(styles.responsiveTableScope);

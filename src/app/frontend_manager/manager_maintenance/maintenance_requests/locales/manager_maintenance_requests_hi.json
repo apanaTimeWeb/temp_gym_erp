@@ -1,5 +1,6 @@
 {
   "MANAGER_MAINTENANCE_REQUESTS": {
+    "COPY_MAINTENANCE": "रखरखाव",
     "COPY_MAINTENANCE_COULD_NOT_BE_LOADED": "रखरखाव संबंधी जानकारी लोड नहीं हो सकी",
     "COPY_RETRY_MANAGER_MAINTENANCE_REQUESTS_SCREEN": "कृपया रखरखाव स्क्रीन पर फिर से प्रयास करें।",
     "COPY_TRY_AGAIN": "फिर से प्रयास करें",
