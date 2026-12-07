@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Resolves the Login route server session boundary and delegates interactive rendering to the Auth/Login client feature.
+import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 
 import { redirect } from 'next/navigation';
@@ -19,6 +20,11 @@ import { AuthSessionServerUtilities } from '@/app/frontend_auth/auth_login/login
  * @dependencies Next.js cookies/redirect primitives and Auth session/redirect utilities.
  * @edge-case Unknown or unverified roles remain on Login rather than being redirected to an invented route.
  */
+export const metadata: Metadata = {
+  title: 'Sign in | GymSmart 360 ERP',
+  description: 'Sign in to your assigned GymSmart workspace.',
+};
+
 export default async function LoginPage() {
   const cookieStore = await cookies();
   const token = cookieStore.get(AuthSessionConstants.COOKIES.ACCESS_TOKEN)?.value;

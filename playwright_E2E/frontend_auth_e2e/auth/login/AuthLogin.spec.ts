@@ -60,6 +60,15 @@ test.describe('Auth Login', () => {
     }
   });
 
+  test('presents focused account sign-in copy without promotional claims', async ({ page }) => {
+    await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
+    await expect(page).toHaveTitle('Sign in | GymSmart 360 ERP');
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+    await expect(page.getByText('Enter your account email and password.')).toBeVisible();
+    await expect(page.getByText('Need help accessing your account? Contact your administrator.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCount(1);
+  });
+
   test('toggles password visibility without submitting the form', async ({ page }) => {
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
     const password = page.getByTestId('auth_login-form-password');

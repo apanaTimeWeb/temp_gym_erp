@@ -4,6 +4,11 @@ test.describe('GymSmart ERP homepage', () => {
   test('shows a single sign-in action and a distinct gym website link', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page).toHaveTitle('GymSmart 360 ERP | Gym Management Platform');
+    await expect(page.getByRole('heading', { name: 'Gym management features' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Role-based workspaces' })).toBeVisible();
+    await expect(page.getByText('Gym branches, staff records, payroll and access permissions.')).toBeVisible();
+    await expect(page.getByText('Workout plans, diet assignments, coaching sessions and member progress.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(1);
     await expect(page.getByTestId('home-nav-login')).toHaveAttribute('href', '/frontend_auth/auth_login/login_credentials_and_demo_access');
     await expect(page.getByTestId('home-nav-public-landing')).toHaveAttribute('href', '/frontend_public/public_landing');

@@ -84,7 +84,7 @@ export default function GymSmartLogin({
             <div className={styles.authInner}>
               <div className={styles.authHeading}>
                 <h1 id={`${uid}-welcome`}>Sign in</h1>
-                <p>Use your assigned GymSmart account.</p>
+                <p>Enter your account email and password.</p>
               </div>
               <form data-testid="auth_login-form-root" className={styles.form} onSubmit={handleSignIn} noValidate aria-busy={pending}>
                 <div className={styles.field}>
@@ -110,13 +110,13 @@ export default function GymSmartLogin({
                 </div>
                 <button data-testid="auth_login-form-submit" className={styles.submit} type="submit" disabled={pending || offline}>{pending && <span className={styles.spinner} aria-hidden="true" />}{pending ? "Signing in…" : "Sign in"}</button>
               </form>
-              <p className={styles.security}>Need help signing in? Contact your account administrator.</p>
+              <p className={styles.security}>Need help accessing your account? Contact your administrator.</p>
             </div>
           </section>
           <section className={styles.story} data-testid="auth_login-hero" aria-labelledby={`${uid}-headline`}>
             <div className={styles.storyCopy}>
-              <h2 className={styles.headline} id={`${uid}-headline`}>Your gym.<span className={styles.gradientText}>One workspace.</span></h2>
-              <p className={styles.description}>A dedicated workspace for your gym operations.</p>
+              <h2 className={styles.headline} id={`${uid}-headline`}>Gym operations.<span className={styles.gradientText}>One workspace.</span></h2>
+              <p className={styles.description}>For gym owners, operations teams, trainers and platform staff.</p>
             </div>
             <div className={styles.ribbon} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
