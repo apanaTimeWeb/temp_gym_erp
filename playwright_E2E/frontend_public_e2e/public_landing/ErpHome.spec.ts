@@ -6,7 +6,13 @@ test.describe('GymSmart ERP homepage', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     await expect(page).toHaveTitle('GymSmart 360 ERP | Gym Management Platform');
     await expect(page.getByRole('heading', { name: 'Gym management features' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Role-based workspaces' })).toBeVisible();
+    const workspaces = page.locator('#workspaces');
+    await expect(workspaces.getByRole('heading', { name: 'Role-based workspaces' })).toBeVisible();
+    await expect(workspaces.locator('article')).toHaveCount(4);
+    await expect(workspaces.getByRole('link')).toHaveCount(0);
+    await expect(workspaces.getByRole('button')).toHaveCount(0);
+    await expect(page.locator('#platform article')).toHaveCount(6);
+    await expect(page.locator('main img')).toHaveCount(0);
     await expect(page.getByText('Gym branches, staff records, payroll and access permissions.')).toBeVisible();
     await expect(page.getByText('Workout plans, diet assignments, coaching sessions and member progress.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(1);
@@ -34,6 +40,7 @@ test.describe('GymSmart ERP homepage', () => {
     for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(page.getByTestId('home-nav-login')).toBeVisible();
+      await expect(page.locator('#workspaces')).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });
