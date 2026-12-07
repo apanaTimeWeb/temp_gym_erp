@@ -35,11 +35,11 @@ const features: { icon: IconName; label: string }[] = [
   { icon: "mail", label: "WhatsApp & email" },
 ];
 
-const roles: { id: DemoRole; name: string; icon: IconName }[] = [
-  { id: "superadmin", name: "Superadmin", icon: "crown" },
-  { id: "admin", name: "Admin", icon: "building" },
-  { id: "manager", name: "Manager", icon: "briefcase" },
-  { id: "trainer", name: "Trainer", icon: "dumbbell" },
+const roles: { id: DemoRole; name: string; tag: string; icon: IconName }[] = [
+  { id: "superadmin", name: "Superadmin", tag: "Platform", icon: "crown" },
+  { id: "admin", name: "Admin", tag: "Owner", icon: "building" },
+  { id: "manager", name: "Manager", tag: "Operations", icon: "briefcase" },
+  { id: "trainer", name: "Trainer", tag: "Coaching", icon: "dumbbell" },
 ];
 
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -112,9 +112,12 @@ export default function GymSmartLogin({
     setPending("login");
     try {
       await onSignIn({ email: email.trim(), password, remember });
-      setNotice("Signed in successfully.");
-    } catch (problem) { setError(messageFrom(problem)); }
-    finally { setPending(null); }
+      setNotice("Signed in successfully — redirecting to your workspace…");
+      window.setTimeout(() => setPending(null), 8000);
+    } catch (problem) {
+      setError(messageFrom(problem));
+      setPending(null);
+    }
   }
 
   function selectDemoRole(role: DemoRole) {
@@ -149,11 +152,15 @@ export default function GymSmartLogin({
     setError("");
     setNotice("");
     setPending("demo");
+    const roleLabel = roles.find(r => r.id === selectedRole)?.name ?? selectedRole;
     try {
       await onDemo(selectedRole);
-      setNotice("Your demo workspace is ready.");
-    } catch (problem) { setError(messageFrom(problem)); }
-    finally { setPending(null); }
+      setNotice(`${roleLabel} demo ready — opening workspace…`);
+      window.setTimeout(() => setPending(null), 8000);
+    } catch (problem) {
+      setError(messageFrom(problem));
+      setPending(null);
+    }
   }
 
   function openReset() {
@@ -261,24 +268,51 @@ export default function GymSmartLogin({
               </form>
 
               <div className={styles.feedback} aria-live="polite" aria-atomic="true">
-                {error && <p className={styles.error}>{error}</p>}
-                {notice && <p className={styles.success}>{notice}</p>}
+                {error && (
+                  <p className={styles.error} role="alert">
+                    <span className={styles.feedbackIcon} aria-hidden="true">!</span>
+                    <span>{error}</span>
+                  </p>
+                )}
+                {notice && (
+                  <p className={styles.success} role="status">
+                    <span className={styles.successSpinner} aria-hidden="true" />
+                    <span>{notice}</span>
+                  </p>
+                )}
               </div>
 
               {demoCredentials !== null && (
                 <div className={styles.demo}>
                   <fieldset className={styles.roleFieldset} disabled={Boolean(pending)}>
-                    <legend>Explore a demo</legend>
+                    <div className={styles.demoHeader}>
+                      <legend>Quick demo access</legend>
+                      <span className={styles.demoBadge}>Auto-fills credentials</span>
+                    </div>
                     <div className={styles.roleGroup}>
                       {roles.map(role => <label key={role.id} className={styles.role} data-role={role.id}>
                         <input type="radio" name={`${uid}-demo-role`} value={role.id} checked={selectedRole === role.id} onChange={() => selectDemoRole(role.id)} />
-                        <span className={styles.roleSurface}><Icon name={role.icon} /><span>{role.name}</span></span>
+                        <span className={styles.roleSurface}>
+                          <span className={styles.roleIconWrap}><Icon name={role.icon} /></span>
+                          <span className={styles.roleText}>
+                            <span className={styles.roleName}>{role.name}</span>
+                            <span className={styles.roleTag}>{role.tag}</span>
+                          </span>
+                        </span>
                       </label>)}
                     </div>
                   </fieldset>
-                  <div className={styles.demoCaption}>
-                    <p>Explore GymSmart with a sample workspace.</p>
-                    <button type="button" className={styles.demoLaunch} onClick={handleDemo} disabled={Boolean(pending)}>{pending === "demo" ? "Opening demo…" : "Launch demo"}</button>
+                  <div className={styles.demoActionBar}>
+                    <div className={styles.demoSelectedInfo}>
+                      <span className={styles.demoDot} data-role={selectedRole} aria-hidden="true" />
+                      <p>
+                        <strong>{roles.find(r => r.id === selectedRole)?.name}</strong> workspace selected
+                      </p>
+                    </div>
+                    <button type="button" className={styles.demoLaunch} onClick={handleDemo} disabled={Boolean(pending)}>
+                      {pending === "demo" && <span className={styles.demoSpinner} aria-hidden="true" />}
+                      <span>{pending === "demo" ? "Opening demo…" : "Launch demo →"}</span>
+                    </button>
                   </div>
                 </div>
               )}
