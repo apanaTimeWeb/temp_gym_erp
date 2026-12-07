@@ -12,6 +12,11 @@
 /* ── 1. LIGHT MODE ────────────────────────────────────────── */
 :root {
   /* Core Surface */
+  color-scheme: light;
+  --entry-accent-text: #A83A12;
+  --entry-action-text: #111827;
+  --entry-control-border: #71717A;
+  --entry-focus: #A83A12;
   --primary: #FF5A1F;
   --primary-hover: #EA580C;
   --primary-subtle: rgba(255, 90, 31, 0.14);
@@ -102,6 +107,10 @@
 
 /* ── 2. DARK MODE (Ultra-Premium Deep Obsidian + Electric Orange Default) ── */
 .dark {
+  color-scheme: dark;
+  --entry-accent-text: #FF9A70;
+  --entry-control-border: #64748B;
+  --entry-focus: #FF9A70;
   --primary: #FF5A1F;
   --primary-hover: #FF6E38;
   --primary-subtle: rgba(255, 90, 31, 0.18);

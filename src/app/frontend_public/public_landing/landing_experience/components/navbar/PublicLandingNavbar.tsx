@@ -57,7 +57,7 @@ export default function PublicLandingNavbar() {
 
           <div className="hidden items-center gap-3 md:flex">
             <span data-testid="public_landing-navbar-theme-toggle"><ThemeToggle /></span>
-            <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} data-testid="public_landing-navbar-erp-login" className="landing-hero-primary-cta inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/25 px-5 py-2 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+            <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} data-testid="public_landing-navbar-erp-login" className="landing-hero-primary-cta inline-flex min-h-11 items-center gap-2 rounded-lg border border-transparent px-5 py-2 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
               <LogIn size={16} strokeWidth={2.2} aria-hidden="true" />
               <span>{t('footer.erpPortal')}</span>
             </Link>
@@ -86,7 +86,7 @@ export default function PublicLandingNavbar() {
           onMouseDown={(event) => { if (event.target === event.currentTarget) handleCloseMenu(); }}
           onTouchStart={(event) => { if (event.target === event.currentTarget) handleCloseMenu(); }}
         >
-          <div id="landing-mobile-navigation" ref={menuPanelRef} role="dialog" aria-modal="true" aria-label={t('navigation.menuLabel')} onKeyDown={handleMenuKeyDown} onMouseDown={(event) => event.stopPropagation()} onTouchStart={(event) => event.stopPropagation()} className="absolute end-0 top-0 z-30 h-full w-screen max-w-md overflow-y-auto border-s border-border bg-card/98 p-6 shadow-dialog backdrop-blur-2xl dark:border-white/10 dark:bg-[#0B1220]/98">
+          <div id="landing-mobile-navigation" ref={menuPanelRef} role="dialog" aria-modal="true" aria-label={t('navigation.menuLabel')} onKeyDown={handleMenuKeyDown} onMouseDown={(event) => event.stopPropagation()} onTouchStart={(event) => event.stopPropagation()} className="absolute end-0 top-0 z-30 h-full w-screen max-w-md overflow-y-auto border-s border-border bg-card/98 p-6 shadow-dialog backdrop-blur-2xl ">
             <div className="mb-6 flex items-center justify-between border-b border-border pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="landing-logo-glow h-9 w-9 overflow-hidden rounded-xl bg-card">

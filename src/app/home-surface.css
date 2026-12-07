@@ -1,9 +1,8 @@
 /* GymSmart ERP landing: semantic theme tokens, compact controls, responsive hierarchy. */
-.sg-home { --sg-accent-ink:#a83a12; display:flex; flex-direction:column; min-height:100vh; min-height:100svh; background:var(--bg-page); color:var(--text-primary); }
-.dark .sg-home { --sg-accent-ink:#ff9a70; }
+.sg-home { --sg-accent-ink:var(--entry-accent-text); display:flex; flex-direction:column; min-height:100vh; min-height:100svh; background:var(--bg-page); color:var(--text-primary); }
 .sg-home *, .sg-home *::before,.sg-home *::after { box-sizing:border-box; }
 .sg-home a { text-decoration:none; }
-.sg-home a:focus-visible,.sg-home button:focus-visible { outline:2px solid var(--focus-ring); outline-offset:4px; }
+.sg-home a:focus-visible,.sg-home button:focus-visible { outline:2px solid var(--entry-focus); outline-offset:4px; }
 .sg-container { width:min(1200px,calc(100% - 48px)); margin-inline:auto; }
 .sg-home > main { flex:1 0 auto; min-width:0; }
 .sg-home main:focus { outline:none; }
@@ -16,14 +15,15 @@
 .sg-brand small { display:block; color:var(--text-secondary); font-size:10px; letter-spacing:.12em; font-weight:650; }
 .sg-nav,.sg-header-actions,.sg-hero-actions { display:flex; align-items:center; gap:20px; }
 .sg-nav a,.sg-text-link { display:inline-flex; align-items:center; min-height:44px; color:var(--text-secondary); font-size:14px; font-weight:600; }
-.sg-nav a:hover,.sg-text-link:hover { color:var(--text-primary); }
+.sg-nav a:hover,.sg-text-link:hover { color:var(--entry-accent-text); }
 .sg-header-actions { flex-shrink:0; gap:12px; }
-.sg-header-actions button { min-width:44px; min-height:44px; background:var(--bg-card); border-color:var(--border); box-shadow:none; color:var(--text-primary); }
+.sg-header-actions button { min-width:44px; min-height:44px; background:var(--bg-card); border-color:var(--entry-control-border); box-shadow:none; color:var(--text-primary); }
 .sg-header-actions button svg { color:currentColor; }
+.sg-header-actions button:hover { background:var(--surface-hover); }
 .sg-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:9px 16px; border-radius:8px; font-size:14px; font-weight:650; white-space:nowrap; transition:background .18s,border-color .18s; }
-.sg-primary { background:var(--primary); color:#111827; }
+.sg-primary { background:var(--primary); color:var(--entry-action-text); }
 .sg-primary:hover { background:var(--primary-hover); }
-.sg-secondary { border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary); }
+.sg-secondary { border:1px solid var(--entry-control-border); background:var(--bg-card); color:var(--text-primary); }
 .sg-secondary:hover { background:var(--surface-hover); border-color:var(--border-focus); }
 .sg-text-link { gap:8px; }
 .sg-hero { position:relative; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); align-items:center; gap:clamp(24px,4vw,48px); margin-block:24px 0; padding:clamp(24px,4vw,48px); border:1px solid var(--border); border-radius:20px; background:radial-gradient(ellipse at 0% 0%,var(--primary-subtle),transparent 55%),var(--bg-card); }
