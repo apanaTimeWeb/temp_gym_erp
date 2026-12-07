@@ -21,6 +21,17 @@ import { SUPERADMIN_PLATFORM_SHELL_NAVIGATION_ROUTES } from '@/app/frontend_supe
 
 import type { SuperadminPlatformShellLayoutSidebarProps } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/types/superadmin_platform_shell_navigation.types';
 
+const DOMAIN_SEARCH_SUBPAGE_KEYS: Readonly<Record<string, readonly string[]>> = {
+  '/frontend_superadmin/superadmin_analytics': ['navigation.items.reports', 'navigation.items.reports_cancellations', 'navigation.items.reports_health'],
+  '/frontend_superadmin/superadmin_billing': ['navigation.items.plans', 'navigation.items.invoices', 'navigation.items.coupons', 'navigation.items.usage_meters'],
+  '/frontend_superadmin/superadmin_affiliates': ['navigation.items.payout_history'],
+  '/frontend_superadmin/superadmin_communication': ['navigation.items.broadcasts', 'navigation.items.messaging', 'navigation.items.notifications'],
+  '/frontend_superadmin/superadmin_audit_compliance': ['navigation.items.compliance', 'navigation.items.global_audit'],
+  '/frontend_superadmin/superadmin_platform_configuration': ['navigation.items.features', 'navigation.items.release_notes', 'navigation.items.integrations', 'navigation.items.settings', 'navigation.items.white_labeling'],
+  '/frontend_superadmin/superadmin_system_ops': ['navigation.items.system_ops_overview', 'navigation.items.cache_management', 'navigation.items.infrastructure', 'navigation.items.backups', 'navigation.items.jobs', 'navigation.items.migrations'],
+  '/frontend_superadmin/superadmin_account': ['navigation.items.profile', 'navigation.items.security'],
+};
+
 /** @description Renders the Superadmin role navigation shell and its responsive collapsed/mobile drawer states matching Trainer UI. @dependencies Consumes role-owned navigation configuration and approved UI primitives. @edge-case Keeps navigation keyboard accessible in both expanded and collapsed modes. */
 export default function SuperadminPlatformShellNavigationSidebar({
   isCollapsed,
@@ -113,7 +124,12 @@ export default function SuperadminPlatformShellNavigationSidebar({
     return SUPERADMIN_NAV_GROUPS
       .map((group) => ({
         ...group,
-        items: group.items.filter((item) => t(item.labelKey).toLowerCase().includes(normalized)),
+        items: group.items.filter((item) => {
+          const primaryMatch = t(item.labelKey).toLowerCase().includes(normalized);
+          if (primaryMatch) return true;
+          const subKeys = DOMAIN_SEARCH_SUBPAGE_KEYS[item.href] ?? [];
+          return subKeys.some((subKey) => t(subKey).toLowerCase().includes(normalized));
+        }),
       }))
       .filter((group) => group.items.length > 0);
   }, [searchQuery, t]);
@@ -209,7 +225,7 @@ export default function SuperadminPlatformShellNavigationSidebar({
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  aria-label="Clear menu search"
+                  aria-label={t('ui.clear_menu_search')}
                   className="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
                 >
                   <X size={14} aria-hidden="true" />
@@ -365,10 +381,10 @@ export default function SuperadminPlatformShellNavigationSidebar({
           {showLabel ? (
             <div className="flex items-center gap-2 min-w-0 text-[11px] text-slate-400">
               <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)] shrink-0" aria-hidden="true" />
-              <span className="font-medium text-slate-300 truncate">Superadmin Workspace</span>
+              <span className="font-medium text-slate-300 truncate">{t('ui.superadmin_workspace_status')}</span>
             </div>
           ) : (
-            <div className="w-full flex justify-center" title="Superadmin Workspace">
+            <div className="w-full flex justify-center" title={t('ui.superadmin_workspace_status')}>
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" aria-hidden="true" />
             </div>
           )}

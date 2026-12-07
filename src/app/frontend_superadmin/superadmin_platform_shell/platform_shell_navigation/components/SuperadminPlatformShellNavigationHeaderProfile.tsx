@@ -39,14 +39,14 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
 
   const greeting =
     hour < 0
-      ? 'Welcome'
+      ? t('ui.greeting_welcome')
       : hour < 12
-        ? 'Good Morning'
+        ? t('ui.greeting_morning')
         : hour < 17
-          ? 'Good Afternoon'
+          ? t('ui.greeting_afternoon')
           : hour < 21
-            ? 'Good Evening'
-            : 'Good Night';
+            ? t('ui.greeting_evening')
+            : t('ui.greeting_night');
 
   const displayUserName = mounted ? (user?.name ?? t('ui.superadmin_fallback_title')) : t('ui.superadmin_fallback_title');
   const displayUserEmail = mounted ? (user?.email ?? '') : '';
@@ -151,14 +151,14 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
 
             <div className="px-2 py-1 space-y-1 text-xs border-b border-white/10 pb-2">
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">Role:</span>
+                <span className="text-slate-400">{t('ui.role_label')}</span>
                 <span className="font-semibold text-amber-300">{displayUserRole}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">Status:</span>
+                <span className="text-slate-400">{t('ui.status_label')}</span>
                 <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-emerald-500/35 bg-emerald-500/15 text-emerald-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" aria-hidden="true" />
-                  Online
+                  {t('ui.status_online')}
                 </span>
               </div>
             </div>
@@ -181,7 +181,7 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
                 onClick={() => setShowProfile(false)}
               >
                 <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
-                <span>Security</span>
+                <span>{t('ui.security_menu_item')}</span>
               </Link>
             </div>
 
@@ -226,7 +226,7 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
                 {t('ui.log_out_4394c8d8')}
               </h2>
               <p id="superadmin-logout-desc" className="text-slate-400 text-sm mt-1 text-center">
-                Are you sure you want to end your current superadmin session?
+                {t('ui.logout_confirm_prompt')}
               </p>
             </div>
 
@@ -249,7 +249,7 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
                 onClick={() => setShowLogoutModal(false)}
                 className="min-h-10 border border-white/15 rounded-xl px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
               >
-                Cancel
+                {t('ui.cancel_action')}
               </button>
               <button
                 type="button"

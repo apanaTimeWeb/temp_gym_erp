@@ -69,7 +69,7 @@ function SuperadminHeaderTitle() {
         </span>
         <h1 className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">{t(titleKey)}</h1>
         <span className="hidden sm:inline-flex items-center rounded-md border border-cyan-400/35 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)]">
-          Platform HQ
+          {t('ui.platform_hq_badge')}
         </span>
       </div>
       <p className="hidden sm:block text-[11px] text-slate-300/80 mt-0.5 sm:ps-8 truncate">{t(subtitleKey)}</p>
@@ -154,7 +154,7 @@ export default function SuperadminPlatformShellNavigationHeader({
         >
           <Link
             href={notificationsHref}
-            aria-label="Open notifications"
+            aria-label={t('ui.open_notifications')}
             aria-expanded={showNotifications}
             aria-haspopup="true"
             onClick={(event) => {
@@ -175,19 +175,19 @@ export default function SuperadminPlatformShellNavigationHeader({
             <div className="pt-2 absolute end-0 top-full z-50">
               <div
                 role="region"
-                aria-label="Notifications Dropdown"
+                aria-label={t('ui.notifications_dropdown')}
                 className="w-80 sm:w-88 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-sky-500/35 bg-[#0E1526]/98 backdrop-blur-2xl shadow-[0_20px_48px_rgba(0,0,0,0.82)] overflow-hidden text-white"
               >
                 <div className="flex items-center justify-between px-4 py-3 border-b border-sky-500/20 bg-sky-950/35">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs uppercase tracking-wider text-white">Notifications</span>
+                    <span className="font-bold text-xs uppercase tracking-wider text-white">{t('ui.notifications_heading')}</span>
                     {unreadCount > 0 ? (
                       <span className="rounded-full bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
-                        {unreadCount} New
+                        {t('ui.notifications_new_count', { count: unreadCount })}
                       </span>
                     ) : (
                       <span className="rounded-full bg-slate-800 border border-slate-700 px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                        All caught up
+                        {t('ui.notifications_all_caught_up')}
                       </span>
                     )}
                   </div>
@@ -197,7 +197,7 @@ export default function SuperadminPlatformShellNavigationHeader({
                       onClick={() => setNotifications((prev) => prev.map((item) => ({ ...item, read: true })))}
                       className="text-[11px] font-semibold text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
                     >
-                      Mark all read
+                      {t('ui.notifications_mark_all_read')}
                     </button>
                   )}
                 </div>
@@ -239,7 +239,7 @@ export default function SuperadminPlatformShellNavigationHeader({
                     onClick={() => setShowNotifications(false)}
                     className="flex items-center justify-center gap-1.5 w-full py-2 text-xs font-semibold text-sky-300 hover:text-white hover:bg-sky-500/20 rounded-xl transition-all"
                   >
-                    <span>View All Notifications</span>
+                    <span>{t('ui.notifications_view_all')}</span>
                     <ChevronRight size={13} aria-hidden="true" />
                   </Link>
                 </div>
