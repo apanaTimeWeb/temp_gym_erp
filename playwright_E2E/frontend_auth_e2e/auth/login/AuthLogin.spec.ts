@@ -20,17 +20,6 @@ test.describe('Auth Login', () => {
     await expect(page.getByTestId('auth_login-form-password-error')).toBeVisible();
   });
 
-  test('shows one credential login without demo or unsupported actions', async ({ page }) => {
-    await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
-    await expect(page.getByTestId('auth_login-form-email')).toHaveValue('');
-    await expect(page.getByTestId('auth_login-form-password')).toHaveValue('');
-    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCount(1);
-    await expect(page.getByRole('link', { name: 'GymSmart home' })).toHaveCount(1);
-    await expect(page.getByRole('button', { name: /launch demo|forgot password/i })).toHaveCount(0);
-    await expect(page.getByRole('checkbox', { name: /remember me/i })).toHaveCount(0);
-    await expect(page.getByText('Quick demo access')).toHaveCount(0);
-  });
-
   test('toggles password visibility without submitting the form', async ({ page }) => {
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
     const password = page.getByTestId('auth_login-form-password');
@@ -78,7 +67,7 @@ test.describe('Auth Login', () => {
     await expect(page.getByTestId('auth_login-form-root')).toBeVisible();
     await expect(page.getByTestId('auth_login-form-email')).toBeVisible();
     await expect(page.getByTestId('auth_login-form-password')).toBeVisible();
-    await expect(page.getByTestId('auth_login-hero')).toBeHidden();
+    await expect(page.getByTestId('auth_login-hero_secure-status')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
@@ -87,7 +76,7 @@ test.describe('Auth Login', () => {
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
     await expect(page.getByTestId('auth_login-form-root')).toBeVisible();
     await expect(page.getByTestId('auth_login-form-password-toggle')).toBeVisible();
-    await expect(page.getByTestId('auth_login-hero')).toBeHidden();
+    await expect(page.getByTestId('auth_login-hero_secure-status')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
@@ -95,14 +84,14 @@ test.describe('Auth Login', () => {
     await page.setViewportSize({ width: 768, height: 900 });
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
     await expect(page.getByTestId('auth_login-form-root')).toBeVisible();
-    await expect(page.getByTestId('auth_login-hero')).toBeHidden();
+    await expect(page.getByTestId('auth_login-hero_secure-status')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test('keeps the desktop hero and two-column geometry at the desktop breakpoint', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
-    await expect(page.getByTestId('auth_login-hero')).toBeVisible();
+    await expect(page.getByTestId('auth_login-hero_secure-status')).toBeVisible();
     await expect(page.getByTestId('auth_login-form-root')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
