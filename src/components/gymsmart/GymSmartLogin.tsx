@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Icon, type IconName } from "./Icons";
 import { launchDemo, resetPassword, signIn, type DemoRole, type LoginInput } from "./auth";
 import styles from "./GymSmartLogin.module.css";
@@ -45,15 +47,6 @@ const roles: { id: DemoRole; name: string; tag: string; icon: IconName }[] = [
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const messageFrom = (error: unknown) => error instanceof Error ? error.message : "Something went wrong. Please try again.";
 
-function BrandMark() {
-  return <span className={styles.brandMark} aria-hidden="true">
-    <svg viewBox="0 0 48 48" fill="none">
-      <path d="M16 6h16l10 10v16L32 42H16L6 32V16L16 6Z" stroke="currentColor" strokeWidth="2.8" />
-      <path d="M12 19v10m5-14v18m14-18v18m5-14v10M17 24h4l3-7 4 14 3-7" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  </span>;
-}
-
 export default function GymSmartLogin({
   homeHref = "/",
   ribbonSrc = "/images/gymsmart-ribbon.png",
@@ -65,7 +58,6 @@ export default function GymSmartLogin({
 }: Props) {
   const uid = useId();
   const initialCreds = demoCredentials?.[initialRole];
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [email, setEmail] = useState(initialCreds?.email ?? "");
   const [password, setPassword] = useState(initialCreds?.password ?? "");
   const [remember, setRemember] = useState(false);
@@ -84,19 +76,6 @@ export default function GymSmartLogin({
   const resetEmailRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const forgotRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("gymsmart-theme");
-      if (saved === "light" || saved === "dark") setTheme(saved);
-    } catch { /* The page also works when storage is disabled. */ }
-  }, []);
-
-  function toggleTheme() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    try { localStorage.setItem("gymsmart-theme", next); } catch { /* Optional preference. */ }
-  }
 
   async function handleSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -191,19 +170,17 @@ export default function GymSmartLogin({
   }
 
   return (
-    <div className={styles.page} data-theme={theme}>
+    <div className={styles.page}>
       <a className={styles.skipLink} href={`#${uid}-signin`}>Skip to sign in</a>
       <div className={styles.shell}>
         <header className={styles.header}>
           <a href={homeHref} className={styles.brand} aria-label="GymSmart home">
-            <BrandMark /><span>GymSmart</span>
+            <Image src="/gym-brand-icon.svg" alt="" width={40} height={40} /><span>GymSmart</span>
           </a>
           <nav className={styles.headerActions} aria-label="Page navigation">
             <a href={homeHref} className={styles.homeLink}>Back to home</a>
             <span className={styles.headerDivider} aria-hidden="true" />
-            <button type="button" className={styles.themeButton} onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
-              <Icon name={theme === "dark" ? "sun" : "moon"} />
-            </button>
+            <ThemeToggle />
           </nav>
         </header>
 

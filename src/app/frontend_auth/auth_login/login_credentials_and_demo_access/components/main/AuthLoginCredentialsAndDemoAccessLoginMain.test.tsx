@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest';
 
 import AuthLoginMain from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/main/AuthLoginCredentialsAndDemoAccessLoginMain';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 import type { ReactNode } from 'react';
 
@@ -35,10 +34,10 @@ vi.mock('@/components/gymsmart/GymSmartLogin', () => ({
 
 
 describe('AuthLoginMain', () => {
-  it('renders GymSmartLogin wired with the landing route and ribbon asset within the error boundary', () => {
+  it('renders GymSmartLogin wired with the ERP home route and ribbon asset within the error boundary', () => {
     render(<AuthLoginMain />);
     const el = screen.getByTestId('auth_login-gymsmart-login');
-    expect(el).toHaveAttribute('data-home', AuthUrlConfig.PAGES.LANDING);
+    expect(el).toHaveAttribute('data-home', '/');
     expect(el).toHaveAttribute('data-ribbon', '/images/gymsmart-ribbon.png');
   });
 });
