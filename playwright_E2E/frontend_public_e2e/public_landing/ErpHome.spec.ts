@@ -13,6 +13,17 @@ test.describe('GymSmart ERP homepage', () => {
     await expect(page).toHaveURL(/#platform$/);
   });
 
+  test('keeps desktop headings and primary action compact', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const heading = page.getByRole('heading', { level: 1 });
+    const action = page.getByTestId('home-nav-login');
+    expect(await heading.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(48);
+    const bounds = await action.boundingBox();
+    expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    expect(bounds!.height).toBeLessThanOrEqual(48);
+  });
+
   test('fits narrow and desktop screens and keeps login reachable', async ({ page }) => {
     await page.goto('/');
     for (const width of [320, 375, 768, 1024, 1440]) {

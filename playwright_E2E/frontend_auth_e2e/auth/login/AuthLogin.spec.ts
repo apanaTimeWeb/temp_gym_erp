@@ -44,6 +44,22 @@ test.describe('Auth Login', () => {
     await expect(page.getByTestId('auth_login-form-submit')).toBeEnabled();
   });
 
+  test('keeps credential controls and heading compact across viewports', async ({ page }) => {
+    await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const form = page.getByTestId('auth_login-form-root');
+      const bounds = await form.boundingBox();
+      expect(bounds!.width).toBeLessThanOrEqual(384);
+      for (const id of ['auth_login-form-email', 'auth_login-form-password', 'auth_login-form-submit']) {
+        const control = await page.getByTestId(id).boundingBox();
+        expect(control!.height).toBeGreaterThanOrEqual(44);
+        expect(control!.height).toBeLessThanOrEqual(48);
+      }
+      expect(await page.getByRole('heading', { level: 1 }).evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(28);
+    }
+  });
+
   test('toggles password visibility without submitting the form', async ({ page }) => {
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
     const password = page.getByTestId('auth_login-form-password');

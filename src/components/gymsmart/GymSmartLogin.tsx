@@ -74,7 +74,7 @@ export default function GymSmartLogin({
       <div className={styles.shell}>
         <header className={styles.header}>
           <a href={homeHref} className={styles.brand} aria-label="GymSmart home">
-            <Image src="/gym-brand-icon.svg" alt="" width={40} height={40} /><span>GymSmart <small>360 ERP</small></span>
+            <Image src="/gym-brand-icon.svg" alt="" width={36} height={36} /><span>GymSmart <small>360 ERP</small></span>
           </a>
           <ThemeToggle />
         </header>
@@ -110,7 +110,7 @@ export default function GymSmartLogin({
                 </div>
                 <button data-testid="auth_login-form-submit" className={styles.submit} type="submit" disabled={pending || offline}>{pending && <span className={styles.spinner} aria-hidden="true" />}{pending ? "Signing in…" : "Sign in"}</button>
               </form>
-              <p className={styles.security}>Need access or help with your password? Contact your account administrator.</p>
+              <p className={styles.security}>Need help signing in? Contact your account administrator.</p>
             </div>
           </section>
           <section className={styles.story} data-testid="auth_login-hero" aria-labelledby={`${uid}-headline`}>

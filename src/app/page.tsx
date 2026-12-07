@@ -30,7 +30,7 @@ export default function Home() {
       <header className="sg-header">
         <div className="sg-container sg-header-inner">
           <div className="sg-brand">
-            <Image src="/gym-brand-icon.svg" alt="" width={40} height={40} priority />
+            <Image src="/gym-brand-icon.svg" alt="" width={36} height={36} priority />
             <span>GymSmart <small>360 ERP</small></span>
           </div>
           <nav className="sg-nav" aria-label="Main navigation">
@@ -47,7 +47,7 @@ export default function Home() {
           <div className="sg-hero-copy">
             <p className="sg-kicker">GYM MANAGEMENT PLATFORM</p>
             <h1 id="home-title">Run your gym.<br /><span>Grow your business.</span></h1>
-            <p className="sg-lead">Manage memberships, attendance, billing and staff in one workspace built for fitness businesses.</p>
+            <p className="sg-lead">Manage memberships, attendance, billing and staff in one workspace.</p>
             <div className="sg-hero-actions">
               <a href="#platform" className="sg-button sg-secondary">Explore the platform <ArrowRight size={17} aria-hidden="true" /></a>
               <Link href={GYM_WEBSITE} data-testid="home-nav-public-landing" className="sg-text-link">Visit gym website <ArrowRight size={15} aria-hidden="true" /></Link>
@@ -55,19 +55,19 @@ export default function Home() {
           </div>
           <div className="sg-showcase" aria-hidden="true">
             <Image src="/images/gymsmart-ribbon.png" alt="" width={2172} height={724} sizes="(max-width: 900px) 90vw, 44vw" className="sg-art" />
-            <Image src="/gym-brand-icon.svg" alt="" width={112} height={112} className="sg-art-mark" />
+            <Image src="/gym-brand-icon.svg" alt="" width={80} height={80} className="sg-art-mark" />
           </div>
         </section>
         <section id="platform" className="sg-section" aria-labelledby="platform-title">
           <div className="sg-section-heading">
             <p className="sg-kicker">THE PLATFORM</p>
             <h2 id="platform-title">Built for the way gyms work.</h2>
-            <p>From the front desk to financial oversight, keep daily operations organized.</p>
+            <p>Keep daily operations organized, from check-ins to payments.</p>
           </div>
           <div className="sg-feature-grid">
             {capabilities.map(({ icon: Icon, title, description }) => (
               <article className="sg-feature" key={title}>
-                <span className="sg-icon"><Icon size={23} strokeWidth={1.8} aria-hidden="true" /></span>
+                <span className="sg-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
                 <h3>{title}</h3><p>{description}</p>
               </article>
             ))}
