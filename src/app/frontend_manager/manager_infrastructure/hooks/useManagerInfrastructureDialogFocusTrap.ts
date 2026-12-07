@@ -3,6 +3,9 @@
 
 import { useEffect, useRef } from 'react';
 
+const openDialogs: HTMLElement[] = [];
+let originalBodyOverflow = '';
+
 import type { ManagerInfrastructureDialogFocusTrapOptions } from '@/app/frontend_manager/manager_infrastructure/types/ManagerInfrastructureDialogFocusTrapTypes';
 
 /**
@@ -23,10 +26,17 @@ export function useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen, onC
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
 
+    if (openDialogs.length === 0) {
+      originalBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    openDialogs.push(dialog);
+    const isTopDialog = () => openDialogs[openDialogs.length - 1] === dialog;
     restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const focusableSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const originalTabIndex = dialog.getAttribute('tabindex');
     const focusFirstElement = (): void => {
+      if (!isTopDialog()) return;
       if (document.activeElement && dialog.contains(document.activeElement) && document.activeElement !== dialog) {
         return;
       }
@@ -38,11 +48,13 @@ export function useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen, onC
       }
     };
     const handleFocusIn = (event: FocusEvent): void => {
-      if (event.target instanceof Node && !dialog.contains(event.target)) focusFirstElement();
+      if (isTopDialog() && event.target instanceof Node && !dialog.contains(event.target)) focusFirstElement();
     };
     const handleKeyDown = (event: KeyboardEvent): void => {
+      if (!isTopDialog()) return;
       if (event.key === 'Escape') {
         event.preventDefault();
+        event.stopPropagation();
         onCloseRef.current();
         return;
       }
@@ -67,12 +79,16 @@ export function useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen, onC
     document.addEventListener('focusin', handleFocusIn, true);
     const focusTimer = window.setTimeout(focusFirstElement, 0);
     return () => {
+      const wasTop = isTopDialog();
+      const index = openDialogs.lastIndexOf(dialog);
+      if (index >= 0) openDialogs.splice(index, 1);
+      if (openDialogs.length === 0) document.body.style.overflow = originalBodyOverflow;
       window.clearTimeout(focusTimer);
       dialog.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('focusin', handleFocusIn, true);
       if (originalTabIndex === null) dialog.removeAttribute('tabindex');
       else dialog.setAttribute('tabindex', originalTabIndex);
-      if (restoreFocusRef.current?.isConnected) restoreFocusRef.current.focus();
+      if (wasTop && restoreFocusRef.current?.isConnected) restoreFocusRef.current.focus();
     };
   }, [dialogRef, isOpen]);
 }

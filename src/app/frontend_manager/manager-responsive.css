@@ -12,10 +12,11 @@
 .manager-responsive-root .manager-stat-value { font-size:clamp(1.125rem,1.6vw,1.625rem); line-height:1.25; overflow-wrap:anywhere; }
 .manager-responsive-root [data-manager-responsive-table] { overscroll-behavior-x:contain; }
 .manager-responsive-root .manager-content [role="dialog"]:not(.fixed):not([id="manager-sidebar"]),
-.manager-responsive-root [data-manager-responsive-dialog] { max-width:100%; max-height:calc(100dvh - 24px); min-width:0; overscroll-behavior:contain; }
+.manager-responsive-root [data-manager-responsive-dialog] { max-height:calc(100dvh - 32px); min-width:0; overscroll-behavior:contain; }
 .manager-responsive-root .manager-content [role="dialog"] :where(.overflow-y-auto,form.overflow-y-auto) { min-height:0; overscroll-behavior:contain; }
 .manager-logout-panel { max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; }
 @media(max-width:767px) {
+  .manager-responsive-root .manager-content [role="dialog"]:not(.fixed) { max-width:100%; max-height:calc(100dvh - 24px); }
   .manager-responsive-root .manager-header-dropdown { position:fixed; inset-inline:8px; top:var(--layout-header-height); width:auto; }
   .manager-responsive-root .manager-header-dropdown > div { width:100%; max-width:100%; }
   .manager-responsive-root .manager-content [role="dialog"]:not(.fixed) :where(.px-8,.px-6,.p-6,.p-8) { padding-inline:12px; }
@@ -28,3 +29,6 @@
   .manager-logout-panel { padding:16px; }
 }
 @media(max-height:500px) { .manager-responsive-root .manager-header-dropdown > div { max-height:calc(100dvh - 72px); } }
+
+.manager-responsive-root .manager-confirm-panel { max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; }
+.manager-responsive-root .manager-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:16px; }

@@ -47,7 +47,7 @@ export default function ManagerDashboardOverviewKPIs() {
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="manager-kpi-grid">
         <ManagerStatCard
           title={t("COPY_MEMBER")}
           value={ManagerDashboardOverviewFormatKpi(s.activeMembers)}
@@ -118,7 +118,7 @@ export default function ManagerDashboardOverviewKPIs() {
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
+      <div className="manager-kpi-grid mt-6">
         <ManagerStatCard
           title={t("COPY_NEW_REGISTRATIONS")}
           value={ManagerDashboardOverviewFormatKpi(s.newMembersThisMonth)}

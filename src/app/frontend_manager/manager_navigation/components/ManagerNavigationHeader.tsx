@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 
 import {
   Bell,
@@ -107,6 +108,8 @@ export default function ManagerNavigationHeader({
   const [notifications, setNotifications] = useState<ManagerHeaderNotificationItem[]>(DEFAULT_MANAGER_HEADER_NOTIFICATIONS);
   const [hour, setHour] = useState<number>(-1);
 
+  const logoutDialogRef = useRef<HTMLDivElement>(null);
+  useManagerInfrastructureDialogFocusTrap({ dialogRef: logoutDialogRef, isOpen: showLogoutModal, onClose: () => setShowLogoutModal(false) });
   const router = useRouter();
   const profileRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
@@ -537,10 +540,6 @@ export default function ManagerNavigationHeader({
 
       {showLogoutModal && typeof document !== 'undefined' && createPortal(
         <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="manager-logout-title"
-          aria-describedby="manager-logout-desc"
           className="manager-logout-overlay fixed inset-0 z-[99999] flex items-center justify-center p-4 overflow-y-auto"
         >
           <div
@@ -548,7 +547,7 @@ export default function ManagerNavigationHeader({
             onClick={() => setShowLogoutModal(false)}
             aria-hidden="true"
           />
-          <div className="manager-logout-panel relative z-10 my-auto w-full max-w-sm rounded-2xl border border-rose-500/35 bg-[#0E1526]/98 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.85)] focus:outline-none">
+          <div ref={logoutDialogRef} role="dialog" aria-modal="true" aria-labelledby="manager-logout-title" aria-describedby="manager-logout-desc" className="manager-logout-panel relative z-10 my-auto w-full max-w-sm rounded-2xl border border-rose-500/35 bg-[#0E1526]/98 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.85)] focus:outline-none">
             <div className="flex flex-col items-center text-center">
               <div className="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-400 flex items-center justify-center mb-3 shadow-[0_4px_16px_rgba(244,63,94,0.25)]">
                 <LogOut size={22} strokeWidth={2.2} aria-hidden="true" />

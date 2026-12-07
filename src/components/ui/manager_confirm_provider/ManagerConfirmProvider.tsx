@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect, useId } from 'react';
+import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 import type { ManagerConfirmOptions, ManagerConfirmContextValue } from '@/components/ui/manager_confirm_modal/ManagerConfirmModalTypes';
 
 export const ManagerConfirmContext = createContext<ManagerConfirmContextValue | undefined>(undefined);
@@ -22,6 +23,9 @@ export function useManagerConfirm(): ManagerConfirmContextValue {
 export function ManagerConfirmProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = useState<ManagerConfirmOptions | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const messageId = useId();
   const resolverRef = useRef<((value: boolean) => void) | null>(null);
 
   const settle = useCallback((result: boolean) => {
@@ -31,6 +35,8 @@ export function ManagerConfirmProvider({ children }: { children: React.ReactNode
     setOptions(null);
     setIsOpen(false);
   }, []);
+
+  useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen, onClose: () => settle(false) });
 
   const confirm = useCallback((nextOptions: ManagerConfirmOptions) => {
     return new Promise<boolean>((resolve) => {
@@ -49,23 +55,23 @@ export function ManagerConfirmProvider({ children }: { children: React.ReactNode
     <ManagerConfirmContext.Provider value={{ confirm }}>
       {children}
       {isOpen && options && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-primary">{options.title}</h3>
-            <p className="mt-2 text-sm text-secondary">{options.message}</p>
-            <div className="mt-6 flex justify-end gap-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId} className="manager-confirm-panel my-auto w-full max-w-md rounded-xl border border-border bg-card p-4 sm:p-6 shadow-dialog">
+            <h3 id={titleId} className="text-lg font-bold text-text-primary">{options.title}</h3>
+            <p id={messageId} className="mt-2 text-sm text-secondary break-words">{options.message}</p>
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
               <button
                 type="button"
                 onClick={() => settle(false)}
-                className="min-h-10 rounded-lg border border-border bg-input px-4 text-sm font-medium text-primary hover:bg-surface-hover"
+                className="min-h-11 rounded-lg border border-border bg-input px-4 text-sm font-medium text-text-primary hover:bg-surface-hover"
               >
                 {options.cancelText || 'Cancel'}
               </button>
               <button
                 type="button"
                 onClick={() => settle(true)}
-                className={`min-h-10 rounded-lg px-4 text-sm font-medium text-white ${
-                  options.type === 'danger' ? 'bg-danger hover:bg-danger/90' : 'bg-primary hover:bg-primary-hover'
+                className={`min-h-11 rounded-lg px-4 text-sm font-medium ${
+                  options.type === 'danger' ? 'bg-danger text-on-danger hover:bg-danger/90' : 'bg-primary text-[#111827] hover:bg-primary-hover'
                 }`}
               >
                 {options.confirmText || 'Confirm'}
