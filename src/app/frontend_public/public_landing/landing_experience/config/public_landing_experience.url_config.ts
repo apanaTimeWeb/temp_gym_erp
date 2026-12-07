@@ -59,7 +59,7 @@ export const PublicLandingUrlConfig = {
   },
   ASSETS: {
     LOGO: '/gym-brand-icon.svg',
-    HERO: '/gym-brand-icon.svg',
+    HERO: '/gym_hero.png',
     GALLERY_CARDIO: '/gym_gallery_cardio.png',
     GALLERY_WEIGHTS: '/gym_gallery_weights.png',
     GALLERY_STUDIO: '/gym_gallery_studio.png',

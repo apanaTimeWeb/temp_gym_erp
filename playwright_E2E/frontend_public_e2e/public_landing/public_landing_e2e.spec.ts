@@ -10,6 +10,17 @@ function dateInputDaysFromToday(daysAhead: number): string {
 }
 
 test.describe('PublicLanding major flows', () => {
+  test('member-facing hero contains facility imagery and two purposeful actions', async ({ page }) => {
+    await page.goto('/frontend_public/public_landing');
+    const hero = page.locator('#home');
+    await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(hero.locator('img')).toHaveCount(1);
+    await expect(hero.locator('img')).toHaveAttribute('src', /gym_hero/);
+    await expect(hero.getByRole('link')).toHaveCount(2);
+    await expect(page.getByTestId('public_landing-hero-start-journey')).toHaveAttribute('href', '#plans');
+    await expect(page.getByTestId('public_landing-hero-book-trial')).toHaveAttribute('href', '#booking');
+  });
+
   test('public navigation and BMI flow reach visible end states', async ({ page }) => {
     await page.goto('/frontend_public/public_landing');
     await page.getByRole('link', { name: 'Plans', exact: true }).click();

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, ChartNoAxesCombined, CreditCard, Dumbbell, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Building2, CalendarCheck, ChartNoAxesCombined, CreditCard, Dumbbell, Settings2, ShieldCheck, Users, ClipboardList } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import "./home-surface.css";
 
@@ -23,10 +23,10 @@ const capabilities = [
 ];
 
 const workspaces = [
-  { name: "Superadmin", detail: "Gym accounts, platform billing, configuration and support." },
-  { name: "Admin", detail: "Branch oversight, reporting, finance and staff." },
-  { name: "Manager", detail: "Member services, sales, scheduling and daily operations." },
-  { name: "Trainer", detail: "Training sessions, workout and diet plans, and member progress." },
+  { icon: Settings2, name: "Superadmin", detail: "Gym accounts, platform billing, configuration and support." },
+  { icon: Building2, name: "Admin", detail: "Branch oversight, reporting, finance and staff." },
+  { icon: ClipboardList, name: "Manager", detail: "Member services, sales, scheduling and daily operations." },
+  { icon: Dumbbell, name: "Trainer", detail: "Training sessions, workout and diet plans, and member progress." },
 ];
 
 export default function Home() {
@@ -52,8 +52,8 @@ export default function Home() {
         <section className="sg-hero" aria-labelledby="home-title">
           <div className="sg-hero-copy">
             <p className="sg-kicker">GYM MANAGEMENT ERP</p>
-            <h1 id="home-title">Manage gym operations.<br /><span>Across your branches.</span></h1>
-            <p className="sg-lead">Manage memberships, sales, finance, attendance and coaching for single and multi-branch gyms.</p>
+            <h1 id="home-title">Run your gym business.<br /><span>Connect every branch.</span></h1>
+            <p className="sg-lead">Manage memberships, sales, finance, attendance and coaching in one platform for single and multi-branch gyms.</p>
             <div className="sg-hero-actions">
               <a href="#platform" className="sg-button sg-secondary">Explore the platform <ArrowRight size={16} aria-hidden="true" /></a>
               <Link href={GYM_WEBSITE} data-testid="home-nav-public-landing" className="sg-text-link">Visit gym website <ArrowRight size={15} aria-hidden="true" /></Link>
@@ -62,11 +62,14 @@ export default function Home() {
           <section id="workspaces" className="sg-workspace-panel" aria-labelledby="workspaces-title">
             <div className="sg-workspace-heading">
               <h2 id="workspaces-title">Role-based workspaces</h2>
-              <p>Sign in with your assigned account.</p>
+              <p>Your account determines your workspace.</p>
             </div>
             <div className="sg-role-list">
-              {workspaces.map(({ name, detail }) => (
-                <article key={name}><h3>{name}</h3><p>{detail}</p></article>
+              {workspaces.map(({ icon: RoleIcon, name, detail }) => (
+                <article key={name}>
+                  <span className="sg-role-icon"><RoleIcon size={17} strokeWidth={1.8} aria-hidden="true" /></span>
+                  <div><h3>{name}</h3><p>{detail}</p></div>
+                </article>
               ))}
             </div>
           </section>
@@ -74,12 +77,13 @@ export default function Home() {
         <section id="platform" className="sg-section" aria-labelledby="platform-title">
           <div className="sg-section-heading">
             <h2 id="platform-title">Gym management features</h2>
+            <p>Tools for the front desk, business office and training floor.</p>
           </div>
           <div className="sg-feature-grid">
             {capabilities.map(({ icon: Icon, title, description }) => (
               <article className="sg-feature" key={title}>
                 <span className="sg-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
-                <h3>{title}</h3><p>{description}</p>
+                <div><h3>{title}</h3><p>{description}</p></div>
               </article>
             ))}
           </div>

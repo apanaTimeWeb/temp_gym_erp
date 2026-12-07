@@ -27,13 +27,13 @@ export default function PublicLandingMain({ booking, contact }: { booking: React
         <main>
           <PublicLandingHero />
           <PublicLandingAbout />
-          <PublicLandingBmiCalc />
+          <PublicLandingServices />
           <PublicLandingPlans />
           <PublicLandingTrainers />
-          <PublicLandingServices />
           <PublicLandingSchedule />
           <PublicLandingGallery />
           {booking}
+          <PublicLandingBmiCalc />
           <PublicLandingTransformations />
           <PublicLandingTestimonials />
           {contact}

@@ -14,14 +14,8 @@
 
 .landing-hero-overlay { background: var(--landing-hero-overlay); }
 .landing-hero-bottom-fade { background: linear-gradient(to top, var(--bg-page), transparent); }
-.landing-hero-primary-cta {
-  background-image: linear-gradient(135deg, #FF5A1F 0%, #EA580C 55%, #DB2777 100%);
-  box-shadow: 0 10px 28px -6px rgba(255, 90, 31, 0.45);
-}
-.landing-hero-primary-cta:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: 0 14px 32px -6px rgba(255, 90, 31, 0.58);
-}
+.landing-hero-primary-cta { background:var(--primary); box-shadow:none; color:#111827; }
+.landing-hero-primary-cta:hover:not(:disabled) { background:var(--primary-hover); }
 
 .landing-aurora-canvas {
   background-color: var(--bg-page);
@@ -44,65 +38,22 @@
   -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, #000 35%, transparent 100%);
 }
 
-.landing-brand-text {
-  background-image: linear-gradient(90deg, #FF5A1F 0%, #EC4899 55%, #8B5CF6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.landing-brand-text { color:#a83a12; }
+.dark .landing-brand-text { color:#ff9a70; }
 
-.landing-accent-bar {
-  background: linear-gradient(90deg, #FF5A1F 0%, #EC4899 52%, #8B5CF6 100%);
-}
+.landing-accent-bar { background:var(--primary); }
 
 .landing-logo-glow {
   box-shadow: 0 8px 24px -4px rgba(255, 90, 31, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
-/* Vibrant Frosted Obsidian Glass Navbar & Pill Dock */
-.landing-navbar-surface {
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 247, 242, 0.94) 50%, rgba(245, 243, 255, 0.94) 100%);
-  border-bottom: 1px solid rgba(255, 90, 31, 0.18);
-  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14);
-}
+/* Restrained navigation surface. */
+.landing-navbar-surface { background:var(--bg-header-translucent); border-bottom:1px solid var(--border); }
 
-.dark .landing-navbar-surface {
-  background: linear-gradient(90deg, rgba(24, 18, 44, 0.92) 0%, rgba(18, 30, 60, 0.94) 50%, rgba(30, 18, 46, 0.92) 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 14px 36px -12px rgba(255, 90, 31, 0.24), 0 4px 20px rgba(0, 0, 0, 0.55);
-}
+.landing-nav-pill-dock { background:transparent; border:0; box-shadow:none; }
 
-.landing-nav-pill-dock {
-  background: rgba(15, 23, 42, 0.05);
-  border: 1px solid rgba(15, 23, 42, 0.1);
-}
-
-.dark .landing-nav-pill-dock {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.landing-nav-link {
-  color: #334155;
-  border: 1px solid transparent;
-}
-
-.landing-nav-link:hover {
-  color: #FF5A1F;
-  background: rgba(255, 90, 31, 0.1);
-  border-color: rgba(255, 90, 31, 0.25);
-}
-
-.dark .landing-nav-link {
-  color: #E2E8F0;
-}
-
-.dark .landing-nav-link:hover {
-  color: #FFFFFF;
-  background: linear-gradient(135deg, rgba(255, 90, 31, 0.22) 0%, rgba(236, 72, 153, 0.18) 100%);
-  border-color: rgba(255, 90, 31, 0.42);
-}
+.landing-nav-link { color:var(--text-secondary); border:1px solid transparent; }
+.landing-nav-link:hover { color:var(--text-primary); background:var(--surface-hover); }
 .landing-service-icon--primary, .landing-trainer-avatar--primary { background: var(--primary); color: var(--text-on-primary); }
 .landing-service-icon--danger, .landing-trainer-avatar--danger { background: var(--danger-bg); color: var(--danger-text); }
 .landing-service-icon--purple { background: var(--purple-bg); color: var(--purple-text); }
@@ -140,3 +91,25 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Member-facing hero; existing repository image, no invented metrics. */
+.landing-member-hero { padding:104px 24px 36px; background:var(--bg-page); }
+.landing-member-hero-inner { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(28px,5vw,64px); max-width:1200px; margin-inline:auto; }
+.landing-member-hero-copy { min-width:0; padding-block:20px; }
+.landing-member-kicker { color:#a83a12; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin:0 0 14px; }
+.dark .landing-member-kicker { color:#ff9a70; }
+.landing-member-hero h1 { font-size:clamp(2rem,4vw,3rem); font-weight:760; line-height:1.12; letter-spacing:-.04em; margin:0 0 18px; overflow-wrap:anywhere; }
+.landing-member-hero h1 span { color:#a83a12; }
+.dark .landing-member-hero h1 span { color:#ff9a70; }
+.landing-member-description { color:var(--text-secondary); font-size:16px; line-height:1.65; max-width:520px; margin:0 0 24px; }
+.landing-member-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.landing-member-primary,.landing-member-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:10px 18px; border-radius:8px; font-size:14px; font-weight:650; text-decoration:none; }
+.landing-member-primary { background:var(--primary); color:#111827; }
+.landing-member-primary:hover { background:var(--primary-hover); }
+.landing-member-secondary { border:1px solid var(--border); color:var(--text-primary); background:var(--bg-card); }
+.landing-member-secondary:hover { background:var(--surface-hover); }
+.landing-member-actions a:focus-visible { outline:2px solid var(--focus-ring); outline-offset:4px; }
+.landing-member-visual { position:relative; min-width:0; aspect-ratio:4/3; max-height:420px; overflow:hidden; border-radius:18px; background:var(--bg-card); border:1px solid var(--border); }
+.landing-module main > section:not(#home) { scroll-margin-top:88px; }
+@media(max-width:900px) { .landing-member-hero-inner { grid-template-columns:1fr; gap:24px; } .landing-member-visual { aspect-ratio:16/9; max-height:360px; } .landing-member-hero-copy { padding:0; } }
+@media(max-width:600px) { .landing-member-hero { padding:96px 16px 24px; } .landing-member-hero-inner { gap:20px; } .landing-member-visual { border-radius:12px; } .landing-member-description { font-size:15px; } }

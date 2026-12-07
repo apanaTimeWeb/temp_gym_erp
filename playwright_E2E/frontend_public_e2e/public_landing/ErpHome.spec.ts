@@ -13,6 +13,8 @@ test.describe('GymSmart ERP homepage', () => {
     await expect(workspaces.getByRole('button')).toHaveCount(0);
     await expect(page.locator('#platform article')).toHaveCount(6);
     await expect(page.locator('main img')).toHaveCount(0);
+    await expect(workspaces.locator('.sg-role-icon')).toHaveCount(4);
+    await expect(page.locator('#platform .sg-icon')).toHaveCount(6);
     await expect(page.getByText('Gym branches, staff records, payroll and access permissions.')).toBeVisible();
     await expect(page.getByText('Workout plans, diet assignments, coaching sessions and member progress.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(1);
