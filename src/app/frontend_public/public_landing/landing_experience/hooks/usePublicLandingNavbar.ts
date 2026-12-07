@@ -30,6 +30,13 @@ export function usePublicLandingNavbar(): PublicLandingNavbarController {
     setMenuOpen(false);
   }, []);
 
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
+
   const handleToggleMenu = useCallback(() => {
     setMenuOpen((current) => !current);
   }, []);

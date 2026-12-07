@@ -10,8 +10,6 @@ import PublicLandingTrainers from '@/app/frontend_public/public_landing/landing_
 import PublicLandingServices from '@/app/frontend_public/public_landing/landing_experience/components/services/PublicLandingServices';
 import PublicLandingSchedule from '@/app/frontend_public/public_landing/landing_experience/components/schedule/PublicLandingSchedule';
 import PublicLandingGallery from '@/app/frontend_public/public_landing/landing_experience/components/gallery/PublicLandingGallery';
-import PublicLandingTransformations from '@/app/frontend_public/public_landing/landing_experience/components/transformations/PublicLandingTransformations';
-import PublicLandingTestimonials from '@/app/frontend_public/public_landing/landing_experience/components/testimonials/PublicLandingTestimonials';
 import PublicLandingFooter from '@/app/frontend_public/public_landing/landing_experience/components/footer/PublicLandingFooter';
 
 /**
@@ -34,8 +32,6 @@ export default function PublicLandingMain({ booking, contact }: { booking: React
           <PublicLandingGallery />
           {booking}
           <PublicLandingBmiCalc />
-          <PublicLandingTransformations />
-          <PublicLandingTestimonials />
           {contact}
         </main>
         <PublicLandingFooter />

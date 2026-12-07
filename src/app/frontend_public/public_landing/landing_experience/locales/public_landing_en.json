@@ -5,7 +5,7 @@
       "tagline": "Fitness ERP",
       "welcome": "Welcome to GymSmart",
       "socialLinks": "GymSmart social links",
-      "footerDescription": "Empowering individuals to reach their peak physical and mental potential through world-class facilities and expert guidance.",
+      "footerDescription": "Explore GymSmart training programs, membership options and fitness services.",
       "copyright": "© {year} GymSmart. All rights reserved."
     },
     "navigation": {
@@ -25,8 +25,8 @@
     "hero": {
       "transformBody": "Transform Your Body,",
       "buildConfidence": "Build Your Confidence",
-      "description": "Join our premium fitness center with expert trainers, personalized workout plans, diet guidance, and modern equipment. Your fitness journey starts today.",
-      "startJourney": "Start Journey",
+      "description": "Explore training programs, workout plans, nutrition guidance and membership options to find the right fit for your goals.",
+      "startJourney": "Explore memberships",
       "bookTrial": "Book Trial",
       "contactUs": "Contact Us",
       "stats": {
@@ -44,10 +44,10 @@
     },
     "about": {
       "eyebrow": "About GymSmart",
-      "title": "Building Stronger",
-      "titleHighlight": "Communities since 2010",
+      "title": "Fitness with",
+      "titleHighlight": "a clear purpose",
       "missionTitle": "Our Mission & Vision",
-      "mission": "To inspire and empower our community to lead healthier, happier lives through premium fitness facilities, expert guidance, and a supportive environment.",
+      "mission": "Explore training programs, membership options and coaching services. Choose the support that fits your fitness goals.",
       "stats": {
         "members": "Happy Members",
         "trainers": "Expert Trainers",

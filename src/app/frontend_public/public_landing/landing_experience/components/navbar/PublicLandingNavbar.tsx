@@ -47,7 +47,7 @@ export default function PublicLandingNavbar() {
             </div>
           </Link>
 
-          <nav className="landing-nav-pill-dock hidden items-center gap-1 rounded-2xl p-1.5 backdrop-blur-md md:flex" aria-label={t('shared.navigationMenu')}>
+          <nav className="landing-nav-pill-dock hidden items-center gap-1 rounded-2xl p-1.5 backdrop-blur-md xl:flex" aria-label={t('shared.navigationMenu')}>
             {LANDING_NAVIGATION_LINKS.map(({ labelKey, href }) => (
               <Link key={labelKey} href={href} data-testid={`public_landing-navbar-${labelKey.split('.').pop() ?? 'item'}`} className={PUBLIC_LANDING_NAVBAR_LINK_CLASS}>
                 {t(labelKey)}
@@ -55,7 +55,7 @@ export default function PublicLandingNavbar() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-3 xl:flex">
             <span data-testid="public_landing-navbar-theme-toggle"><ThemeToggle /></span>
             <Link href={PublicLandingUrlConfig.PAGES.ERP_LOGIN} data-testid="public_landing-navbar-erp-login" className="landing-hero-primary-cta inline-flex min-h-11 items-center gap-2 rounded-lg border border-transparent px-5 py-2 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
               <LogIn size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -72,7 +72,7 @@ export default function PublicLandingNavbar() {
             aria-haspopup="dialog"
             aria-controls="landing-mobile-navigation"
             data-testid="public_landing-navbar-menu-toggle"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-orange-500/35 bg-primary-subtle/50 text-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page md:hidden"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-orange-500/35 bg-primary-subtle/50 text-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page xl:hidden"
           >
             {menuOpen ? <X size={18} strokeWidth={2} aria-hidden="true" /> : <Menu size={18} strokeWidth={2} aria-hidden="true" />}
           </button>
@@ -81,7 +81,7 @@ export default function PublicLandingNavbar() {
 
       {menuOpen ? (
         <div
-          className="landing-mobile-menu-backdrop fixed inset-0 z-30 md:hidden"
+          className="landing-mobile-menu-backdrop fixed inset-0 z-30 xl:hidden"
           data-testid="public_landing-navbar-mobile-drawer"
           onMouseDown={(event) => { if (event.target === event.currentTarget) handleCloseMenu(); }}
           onTouchStart={(event) => { if (event.target === event.currentTarget) handleCloseMenu(); }}
