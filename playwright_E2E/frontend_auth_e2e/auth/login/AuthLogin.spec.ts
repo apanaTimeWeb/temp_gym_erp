@@ -116,7 +116,7 @@ test.describe('Auth Login', () => {
     await expect(page.getByTestId('auth_login-form-root')).toBeVisible();
     await expect(page.getByTestId('auth_login-form-email')).toBeVisible();
     await expect(page.getByTestId('auth_login-form-password')).toBeVisible();
-    await expect(page.getByTestId('auth_login-hero_secure-status')).toBeHidden();
+    await expect(page.getByTestId('auth_login-hero')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
@@ -125,7 +125,7 @@ test.describe('Auth Login', () => {
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
     await expect(page.getByTestId('auth_login-form-root')).toBeVisible();
     await expect(page.getByTestId('auth_login-form-password-toggle')).toBeVisible();
-    await expect(page.getByTestId('auth_login-hero_secure-status')).toBeHidden();
+    await expect(page.getByTestId('auth_login-hero')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
@@ -133,14 +133,14 @@ test.describe('Auth Login', () => {
     await page.setViewportSize({ width: 768, height: 900 });
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
     await expect(page.getByTestId('auth_login-form-root')).toBeVisible();
-    await expect(page.getByTestId('auth_login-hero_secure-status')).toBeHidden();
+    await expect(page.getByTestId('auth_login-hero')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test('keeps the desktop hero and two-column geometry at the desktop breakpoint', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
-    await expect(page.getByTestId('auth_login-hero_secure-status')).toBeVisible();
+    await expect(page.getByTestId('auth_login-hero')).toBeVisible();
     await expect(page.getByTestId('auth_login-form-root')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
