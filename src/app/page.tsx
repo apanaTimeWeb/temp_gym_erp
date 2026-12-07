@@ -8,12 +8,12 @@ const LOGIN = "/frontend_auth/auth_login/login_credentials_and_demo_access";
 const GYM_WEBSITE = "/frontend_public/public_landing";
 
 const capabilities = [
-  { icon: Users, title: "Memberships", description: "Manage member profiles, plans and renewals throughout the membership lifecycle." },
+  { icon: Users, title: "Memberships", description: "Manage member profiles, memberships and renewals from one place." },
   { icon: CalendarCheck, title: "Attendance & scheduling", description: "Organize check-ins, class schedules and day-to-day gym activities." },
-  { icon: CreditCard, title: "Billing & finance", description: "Bring payments, invoices and financial records into a single workflow." },
+  { icon: CreditCard, title: "Billing & finance", description: "Track invoices, payments and financial records." },
   { icon: Dumbbell, title: "Personal training", description: "Coordinate trainer schedules, personal training sessions and member programs." },
   { icon: ChartNoAxesCombined, title: "Business reporting", description: "Review operational activity and financial performance to guide your decisions." },
-  { icon: ShieldCheck, title: "Team & access", description: "Give each team member a workspace suited to their responsibilities." },
+  { icon: ShieldCheck, title: "Team & access", description: "Organize staff responsibilities and role-based access." },
 ];
 
 const workspaces = [
@@ -34,7 +34,6 @@ export default function Home() {
             <span>GymSmart <small>360 ERP</small></span>
           </div>
           <nav className="sg-nav" aria-label="Main navigation">
-            <a href="#platform">Platform</a>
             <a href="#workspaces">Workspaces</a>
           </nav>
           <div className="sg-header-actions">
@@ -43,39 +42,27 @@ export default function Home() {
           </div>
         </div>
       </header>
-      <main id="main-content" className="sg-container">
+      <main id="main-content" tabIndex={-1} className="sg-container">
         <section className="sg-hero" aria-labelledby="home-title">
           <div className="sg-hero-copy">
             <p className="sg-kicker">GYM MANAGEMENT PLATFORM</p>
             <h1 id="home-title">Run your gym.<br /><span>Grow your business.</span></h1>
-            <p className="sg-lead">One connected workspace for memberships, attendance, billing and your team. Spend less time coordinating operations and more time building your fitness business.</p>
+            <p className="sg-lead">Manage memberships, attendance, billing and staff in one workspace built for fitness businesses.</p>
             <div className="sg-hero-actions">
               <a href="#platform" className="sg-button sg-secondary">Explore the platform <ArrowRight size={17} aria-hidden="true" /></a>
               <Link href={GYM_WEBSITE} data-testid="home-nav-public-landing" className="sg-text-link">Visit gym website <ArrowRight size={15} aria-hidden="true" /></Link>
             </div>
           </div>
-          <div className="sg-showcase">
-            <div className="sg-showcase-heading">
-              <Image src="/gym-brand-icon.svg" alt="" width={44} height={44} />
-              <div><p>GymSmart 360</p><span>Operations workspace</span></div>
-            </div>
-            <div className="sg-showcase-body">
-              <p className="sg-kicker">YOUR BUSINESS, CONNECTED</p>
-              <h2>Everything in its place.</h2>
-              <div className="sg-showcase-grid">
-                {capabilities.slice(0, 4).map(({ icon: Icon, title }) => (
-                  <div key={title} className="sg-showcase-item"><Icon size={22} aria-hidden="true" /><span>{title}</span></div>
-                ))}
-              </div>
-              <p className="sg-showcase-note">Platform capabilities overview</p>
-            </div>
+          <div className="sg-showcase" aria-hidden="true">
+            <Image src="/images/gymsmart-ribbon.png" alt="" width={2172} height={724} sizes="(max-width: 900px) 90vw, 44vw" className="sg-art" />
+            <Image src="/gym-brand-icon.svg" alt="" width={112} height={112} className="sg-art-mark" />
           </div>
         </section>
         <section id="platform" className="sg-section" aria-labelledby="platform-title">
           <div className="sg-section-heading">
             <p className="sg-kicker">THE PLATFORM</p>
             <h2 id="platform-title">Built for the way gyms work.</h2>
-            <p>Organize the essential functions of your fitness business in one place.</p>
+            <p>From the front desk to financial oversight, keep daily operations organized.</p>
           </div>
           <div className="sg-feature-grid">
             {capabilities.map(({ icon: Icon, title, description }) => (
@@ -90,7 +77,7 @@ export default function Home() {
           <div className="sg-section-heading">
             <p className="sg-kicker">YOUR TEAM</p>
             <h2 id="workspaces-title">One platform. Distinct responsibilities.</h2>
-            <p>Sign in with your assigned account to access your role-specific workspace.</p>
+            <p>Your assigned account determines which workspace you can access.</p>
           </div>
           <div className="sg-role-list">
             {workspaces.map(({ name, detail }) => (
@@ -102,7 +89,7 @@ export default function Home() {
       <footer className="sg-footer">
         <div className="sg-container sg-footer-inner">
           <span>GymSmart 360 ERP</span>
-          <span>Gym management, connected.</span>
+          <span>Gym management software</span>
         </div>
       </footer>
     </div>
