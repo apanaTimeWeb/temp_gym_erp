@@ -37,10 +37,32 @@ test.describe('GymSmart ERP homepage', () => {
 
   test('fits narrow and desktop screens and keeps login reachable', async ({ page }) => {
     await page.goto('/');
-    for (const width of [320, 375, 768, 1024, 1440]) {
+    for (const width of [320, 360, 375, 480, 600, 601, 768, 900, 901, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(page.getByTestId('home-nav-login')).toBeVisible();
       await expect(page.locator('#workspaces')).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const columns = await page.locator('.sg-feature-grid').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      expect(columns).toBe(width <= 600 ? 1 : width <= 900 ? 2 : 3);
+      const roleColumns = await page.locator('.sg-role-list').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      expect(roleColumns).toBe(width <= 480 ? 1 : 2);
+      const links = page.locator('header a:visible, main a:visible');
+      for (const link of await links.all()) {
+        const box = await link.boundingBox();
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
+      }
+    }
+  });
+  test('keeps the footer at or below the viewport bottom and survives both themes', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1200 });
+    await page.goto('/');
+    const footer = await page.locator('footer').boundingBox();
+    expect(footer!.y + footer!.height).toBeGreaterThanOrEqual(1199);
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.getByRole('button', { name: 'Toggle theme' }).click();
+      await expect(page.getByTestId('home-nav-login')).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });

@@ -46,17 +46,35 @@ test.describe('Auth Login', () => {
 
   test('keeps credential controls and heading compact across viewports', async ({ page }) => {
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
-    for (const width of [320, 768, 1440]) {
+    for (const width of [320, 375, 480, 600, 768, 820, 821, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       const form = page.getByTestId('auth_login-form-root');
       const bounds = await form.boundingBox();
       expect(bounds!.width).toBeLessThanOrEqual(384);
+      if (width <= 820) expect(bounds!.width).toBeGreaterThanOrEqual(Math.min(384, width - 32) - 1);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      if (width <= 820) await expect(page.getByTestId('auth_login-hero')).toBeHidden();
+      else await expect(page.getByTestId('auth_login-hero')).toBeVisible();
       for (const id of ['auth_login-form-email', 'auth_login-form-password', 'auth_login-form-submit']) {
         const control = await page.getByTestId(id).boundingBox();
         expect(control!.height).toBeGreaterThanOrEqual(44);
         expect(control!.height).toBeLessThanOrEqual(48);
+        expect(control!.x).toBeGreaterThanOrEqual(0);
+        expect(control!.x + control!.width).toBeLessThanOrEqual(width + 1);
       }
       expect(await page.getByRole('heading', { level: 1 }).evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(28);
+    }
+  });
+
+  test('keeps sign-in accessible in short landscape view and both themes', async ({ page }) => {
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
+    for (let theme = 0; theme < 2; theme += 1) {
+      await page.getByRole('button', { name: 'Toggle theme' }).click();
+      const submit = page.getByTestId('auth_login-form-submit');
+      await submit.scrollIntoViewIfNeeded();
+      await expect(submit).toBeInViewport();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
   });
 

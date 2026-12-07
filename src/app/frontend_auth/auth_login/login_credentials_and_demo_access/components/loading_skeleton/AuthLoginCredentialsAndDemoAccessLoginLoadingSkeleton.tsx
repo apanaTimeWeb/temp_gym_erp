@@ -19,7 +19,7 @@ export default function AuthLoginLoadingSkeleton() {
   const t = useTranslations('AUTH_LOGIN');
 
   return (
-    <div data-testid="auth_login-loading-root" className="mx-auto min-h-screen max-w-[1200px] bg-page px-4 sm:px-7" role="status" aria-label={t('LOADING_SCREEN')}>
+    <div data-testid="auth_login-loading-root" className="mx-auto min-h-screen w-[calc(100%-32px)] max-w-[1200px] bg-page min-[821px]:w-[calc(100%-48px)]" role="status" aria-label={t('LOADING_SCREEN')}>
       <div aria-hidden="true" className="flex h-[64px] items-center justify-between border-b border-border">
         <div className="h-10 w-36 rounded-lg bg-skeleton-highlight motion-safe:animate-pulse" />
         <div className="h-11 w-11 rounded-lg bg-skeleton-highlight motion-safe:animate-pulse" />
