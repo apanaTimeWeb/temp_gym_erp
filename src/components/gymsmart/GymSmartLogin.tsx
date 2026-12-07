@@ -191,7 +191,7 @@ export default function GymSmartLogin({
       <div className={styles.shell}>
         <header className={styles.header}>
           <a href={homeHref} className={styles.brand} aria-label="GymSmart home">
-            <Image src="/gym-brand-icon.svg" alt="" width={40} height={40} /><span>GymSmart <small>360 ERP</small></span>
+            <Image src="/gym-brand-icon.svg" alt="" width={36} height={36} /><span>GymSmart <small>360 ERP</small></span>
           </a>
           <nav className={styles.headerActions} aria-label="Page navigation">
             <a href={homeHref} className={styles.homeLink}>Back to home</a>
@@ -205,7 +205,7 @@ export default function GymSmartLogin({
             <div className={styles.authInner}>
               <div className={styles.authHeading}>
                 <h1 id={`${uid}-welcome`}>Sign in</h1>
-                <p>Use your assigned GymSmart account.</p>
+                <p>Enter your account email and password.</p>
               </div>
 
               <form data-testid="auth_login-form-root" className={styles.form} onSubmit={handleSignIn} noValidate aria-busy={pending === "login"}>
@@ -243,7 +243,6 @@ export default function GymSmartLogin({
                 </div>
                 <button data-testid="auth_login-form-submit" className={styles.submit} type="submit" disabled={Boolean(pending) || offline}>{pending === "login" && <span className={styles.spinner} aria-hidden="true" />}{pending === "login" ? "Signing in…" : "Sign in"}</button>
               </form>
-
               {demoCredentials !== null && (
                 <div className={styles.demo}>
                   <fieldset className={styles.roleFieldset} disabled={Boolean(pending)}>
@@ -278,18 +277,14 @@ export default function GymSmartLogin({
                   </div>
                 </div>
               )}
-              <p className={styles.security}>Need access or help with your password? Contact your account administrator.</p>
+              <p className={styles.security}>Need help accessing your account? Contact your administrator.</p>
             </div>
           </section>
 
           <section className={styles.story} data-testid="auth_login-hero" aria-labelledby={`${uid}-headline`}>
             <div className={styles.storyCopy}>
-              <p className={styles.eyebrow}>Built for ambition</p>
-              <h2 className={styles.headline} id={`${uid}-headline`}>
-                <span>Your gym.</span>
-                <span className={styles.gradientText}>One workspace.</span>
-              </h2>
-              <p className={styles.description}>A dedicated workspace for your gym operations.</p>
+              <h2 className={styles.headline} id={`${uid}-headline`}>Gym operations.<span className={styles.gradientText}>One workspace.</span></h2>
+              <p className={styles.description}>For gym owners, operations teams, trainers and platform staff.</p>
               <ul className={styles.features}>
                 {features.map(feature => <li key={feature.label}><Icon name={feature.icon} /><span>{feature.label}</span></li>)}
               </ul>

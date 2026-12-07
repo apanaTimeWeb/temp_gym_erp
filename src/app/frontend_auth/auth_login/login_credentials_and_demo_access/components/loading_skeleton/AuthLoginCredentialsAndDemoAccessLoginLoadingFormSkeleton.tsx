@@ -8,16 +8,16 @@
 export default function AuthLoginLoadingFormSkeleton() {
   return (
     <div data-testid="auth_login-loading_form-skeleton" className="flex items-center justify-center p-4 sm:p-8">
-      <div className="w-full max-w-[440px] space-y-5" aria-hidden="true">
-        <div className="h-10 w-32 rounded bg-skeleton-highlight motion-safe:animate-pulse" />
+      <div className="w-full max-w-[384px] space-y-3" aria-hidden="true">
+        <div className="h-7 w-28 rounded bg-skeleton-highlight motion-safe:animate-pulse" />
         <div className="h-4 w-56 max-w-full rounded bg-skeleton-highlight motion-safe:animate-pulse" />
         {[0, 1].map((field) => (
           <div key={field} className="space-y-2">
             <div className="h-4 w-24 rounded bg-skeleton-highlight motion-safe:animate-pulse" />
-            <div className="h-12 rounded-lg bg-skeleton-highlight motion-safe:animate-pulse" />
+            <div className="h-11 rounded-lg bg-skeleton-highlight motion-safe:animate-pulse" />
           </div>
         ))}
-        <div className="h-12 rounded-lg bg-skeleton-highlight motion-safe:animate-pulse" />
+        <div className="h-11 rounded-lg bg-skeleton-highlight motion-safe:animate-pulse" />
         <div className="h-4 w-64 max-w-full rounded bg-skeleton-highlight motion-safe:animate-pulse" />
       </div>
     </div>

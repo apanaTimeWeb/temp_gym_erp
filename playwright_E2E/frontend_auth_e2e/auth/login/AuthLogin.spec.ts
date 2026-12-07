@@ -44,6 +44,31 @@ test.describe('Auth Login', () => {
     await expect(page.getByTestId('auth_login-form-submit')).toBeEnabled();
   });
 
+  test('keeps credential controls and heading compact across viewports', async ({ page }) => {
+    await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const form = page.getByTestId('auth_login-form-root');
+      const bounds = await form.boundingBox();
+      expect(bounds!.width).toBeLessThanOrEqual(384);
+      for (const id of ['auth_login-form-email', 'auth_login-form-password', 'auth_login-form-submit']) {
+        const control = await page.getByTestId(id).boundingBox();
+        expect(control!.height).toBeGreaterThanOrEqual(44);
+        expect(control!.height).toBeLessThanOrEqual(48);
+      }
+      expect(await page.getByRole('heading', { level: 1 }).evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(28);
+    }
+  });
+
+  test('presents focused account sign-in copy without promotional claims', async ({ page }) => {
+    await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
+    await expect(page).toHaveTitle('Sign in | GymSmart 360 ERP');
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+    await expect(page.getByText('Enter your account email and password.')).toBeVisible();
+    await expect(page.getByText('Need help accessing your account? Contact your administrator.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toHaveCount(1);
+  });
+
   test('toggles password visibility without submitting the form', async ({ page }) => {
     await page.goto(AuthLoginE2eRouteConstants.PAGES.LOGIN);
     const password = page.getByTestId('auth_login-form-password');

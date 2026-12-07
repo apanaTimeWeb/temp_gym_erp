@@ -4,6 +4,11 @@ test.describe('GymSmart ERP homepage', () => {
   test('shows a single sign-in action and a distinct gym website link', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page).toHaveTitle('GymSmart 360 ERP | Gym Management Platform');
+    await expect(page.getByRole('heading', { name: 'Gym management features' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Role-based workspaces' })).toBeVisible();
+    await expect(page.getByText('Gym branches, staff records, payroll and access permissions.')).toBeVisible();
+    await expect(page.getByText('Workout plans, diet assignments, coaching sessions and member progress.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(1);
     await expect(page.getByTestId('home-nav-login')).toHaveAttribute('href', '/frontend_auth/auth_login/login_credentials_and_demo_access');
     await expect(page.getByTestId('home-nav-public-landing')).toHaveAttribute('href', '/frontend_public/public_landing');
@@ -11,6 +16,17 @@ test.describe('GymSmart ERP homepage', () => {
     await expect(page.getByRole('link', { name: 'Explore the platform' })).toHaveCount(1);
     await page.getByRole('link', { name: 'Explore the platform' }).click();
     await expect(page).toHaveURL(/#platform$/);
+  });
+
+  test('keeps desktop headings and primary action compact', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const heading = page.getByRole('heading', { level: 1 });
+    const action = page.getByTestId('home-nav-login');
+    expect(await heading.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(48);
+    const bounds = await action.boundingBox();
+    expect(bounds!.height).toBeGreaterThanOrEqual(44);
+    expect(bounds!.height).toBeLessThanOrEqual(48);
   });
 
   test('fits narrow and desktop screens and keeps login reachable', async ({ page }) => {

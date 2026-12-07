@@ -7,11 +7,11 @@
  */
 export default function AuthLoginLoadingHeroSkeleton() {
   return (
-    <div data-testid="auth_login-loading_hero-skeleton" className="hidden flex-col gap-4 border-r border-border p-8 min-[821px]:flex" aria-hidden="true">
-      <div className="h-12 w-64 max-w-full rounded bg-skeleton-highlight motion-safe:animate-pulse" />
-      <div className="h-12 w-52 max-w-full rounded bg-skeleton-highlight motion-safe:animate-pulse" />
+    <div data-testid="auth_login-loading_hero-skeleton" className="hidden flex-col gap-3 p-8 min-[821px]:flex" aria-hidden="true">
+      <div className="h-9 w-64 max-w-full rounded bg-skeleton-highlight motion-safe:animate-pulse" />
+      <div className="h-9 w-52 max-w-full rounded bg-skeleton-highlight motion-safe:animate-pulse" />
       <div className="h-4 w-80 max-w-full rounded bg-skeleton-highlight motion-safe:animate-pulse" />
-      <div className="my-10 min-h-40 flex-1 rounded-2xl bg-skeleton-base motion-safe:animate-pulse" />
+      <div className="mt-4 h-36 rounded-2xl bg-skeleton-base motion-safe:animate-pulse" />
     </div>
   );
 }
