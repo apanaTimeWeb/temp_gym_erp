@@ -65,7 +65,7 @@ export default function ManagerInfrastructureResponsiveTable({ labels, children,
       };
       const hasExistingPadding = typeof cellProps.className === 'string' && /\b(px-|p-)/.test(cellProps.className);
       const defaultDesktopPadding = hasExistingPadding ? '' : 'md:px-4 md:py-3.5';
-      const mobileCellClass = !isCardStack ? '' : `${cardStackCellClass} max-md:flex max-md:items-start max-md:justify-between max-md:gap-4 max-md:border-b max-md:border-border max-md:px-3 max-md:py-2 max-md:text-right max-md:last:border-b-0 md:table-cell md:align-middle md:border-0 ${defaultDesktopPadding} md:text-left`.trim();
+      const mobileCellClass = !isCardStack ? '' : `${cardStackCellClass} max-md:flex max-md:items-start max-md:justify-between max-md:gap-2 max-md:border-b max-md:border-border max-md:px-3 max-md:py-2 max-md:text-right max-md:last:border-b-0 md:table-cell md:align-middle md:border-0 ${defaultDesktopPadding} md:text-left`.trim();
       const originalChildren = cellProps.children as ReactNode;
       const isFinalCell = currentCellIndex === finalCellIndex;
       const actionChildren = isFinalCell ? <ManagerInfrastructureTableContextMenu label={rowActionLabel} testId={rowActionTestId}>{originalChildren}</ManagerInfrastructureTableContextMenu> : originalChildren;
@@ -107,7 +107,7 @@ export default function ManagerInfrastructureResponsiveTable({ labels, children,
   });
 
   return (
-    <div className={`relative w-full overflow-x-auto ${className}`.trim()} data-manager-responsive-table="true" data-density={density} data-mobile-pattern={mobilePattern}>
+    <div className={`relative w-full min-w-0 max-w-full overflow-x-auto ${className}`.trim()} data-manager-responsive-table="true" data-density={density} data-mobile-pattern={mobilePattern}>
       {cloneElement(table, {
         className: appendClass((table.props as Record<string, unknown>).className, isCardStack ? `${cardStackTableClass} w-full md:table` : `${horizontalScrollTableClass} md:min-w-full`),
         style: { ...((table.props as Record<string, unknown>).style as CSSProperties | undefined), fontSize: 'var(--manager-table-font-size)' },

@@ -1,0 +1,30 @@
+/* Manager route only: viewport containment, scrollable overlays, readable KPI values. */
+.manager-responsive-root { min-width:0; }
+.manager-responsive-root .manager-content { min-width:0; max-width:100%; }
+.manager-responsive-root .manager-content :where(.grid,.flex) > :where(div,section,article,form) { min-width:0; }
+.manager-responsive-root .manager-content :where(input,select,textarea) { max-width:100%; }
+.manager-responsive-root .manager-content :where(button,a) { overflow-wrap:anywhere; }
+.manager-responsive-root .manager-sidebar nav { min-height:0; overscroll-behavior:contain; }
+.manager-responsive-root .manager-sidebar nav { scrollbar-width:thin !important; }
+.manager-responsive-root .manager-sidebar nav::-webkit-scrollbar { display:block !important; width:4px !important; height:4px !important; }
+.manager-responsive-root .manager-sidebar nav::-webkit-scrollbar-thumb { background:rgba(148,163,184,.4); border-radius:4px; }
+.manager-responsive-root .manager-header-dropdown > div { max-height:calc(100dvh - 80px); overflow-y:auto; overscroll-behavior:contain; }
+.manager-responsive-root .manager-stat-value { font-size:clamp(1.125rem,1.6vw,1.625rem); line-height:1.25; overflow-wrap:anywhere; }
+.manager-responsive-root [data-manager-responsive-table] { overscroll-behavior-x:contain; }
+.manager-responsive-root .manager-content [role="dialog"]:not(.fixed):not([id="manager-sidebar"]),
+.manager-responsive-root [data-manager-responsive-dialog] { max-width:100%; max-height:calc(100dvh - 24px); min-width:0; overscroll-behavior:contain; }
+.manager-responsive-root .manager-content [role="dialog"] :where(.overflow-y-auto,form.overflow-y-auto) { min-height:0; overscroll-behavior:contain; }
+.manager-logout-panel { max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain; }
+@media(max-width:767px) {
+  .manager-responsive-root .manager-header-dropdown { position:fixed; inset-inline:8px; top:var(--layout-header-height); width:auto; }
+  .manager-responsive-root .manager-header-dropdown > div { width:100%; max-width:100%; }
+  .manager-responsive-root .manager-content [role="dialog"]:not(.fixed) :where(.px-8,.px-6,.p-6,.p-8) { padding-inline:12px; }
+  .manager-responsive-root .manager-content [role="dialog"] :where(.sticky.bottom-0,.shrink-0.border-t) { flex-wrap:wrap; }
+  .manager-responsive-root .manager-content [role="dialog"] :where(.sticky.bottom-0,.shrink-0.border-t) > button { min-width:0; min-height:44px; white-space:normal; }
+  .manager-responsive-root .manager-content [role="dialog"] button[aria-label*="Close" i] { min-width:44px; min-height:44px; flex-shrink:0; }
+  .manager-responsive-root .manager-content [role="dialog"] :where(input,select,textarea) { font-size:16px; }
+  .manager-responsive-root .manager-content [data-manager-responsive-table] .cardStackCell { overflow-wrap:anywhere; }
+  .manager-responsive-root .manager-content [data-manager-responsive-table] .cardStackCell > * { min-width:0; }
+  .manager-logout-panel { padding:16px; }
+}
+@media(max-height:500px) { .manager-responsive-root .manager-header-dropdown > div { max-height:calc(100dvh - 72px); } }

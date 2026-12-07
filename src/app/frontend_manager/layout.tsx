@@ -1,4 +1,5 @@
 // RESPONSIBILITY: Renders the frontend_manager route boundary (MANAGERLayout) and delegates feature behavior to module-owned components/hooks; it does not own transport logic.
+import "./manager-responsive.css";
 import { Inter } from 'next/font/google';
 import { Toaster } from 'sonner';
 
@@ -23,7 +24,7 @@ export const metadata = {
 /** @description Composes the Manager shell, approved providers, and the zero-business route progress indicator. */
 export default function MANAGERLayout({ children }: ManagerRoleLayoutProps) {
   return (
-    <div className={managerInter.className}>
+    <div className={`${managerInter.className} manager-responsive-root`}>
       <ManagerNavigationRouteProgress />
       <ManagerInfrastructureQueryProvider>
         <ManagerConfirmProvider>

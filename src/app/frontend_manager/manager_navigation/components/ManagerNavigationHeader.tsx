@@ -193,7 +193,7 @@ export default function ManagerNavigationHeader({
           aria-label={t('COPY_TOGGLE_SIDEBAR')}
           aria-controls="manager-sidebar"
           aria-expanded={isMobileViewport ? isMobileSidebarOpen : !isSidebarCollapsed}
-          className="md:hidden min-w-10 min-h-10 shrink-0 inline-flex items-center justify-center text-orange-400 bg-orange-500/15 hover:bg-orange-500/25 rounded-xl border border-orange-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 cursor-pointer"
+          className="md:hidden min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center text-orange-400 bg-orange-500/15 hover:bg-orange-500/25 rounded-xl border border-orange-500/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 cursor-pointer"
           onClick={handleToggleSidebar}
           type="button"
         >
@@ -233,7 +233,7 @@ export default function ManagerNavigationHeader({
                   <ChevronDown size={10} className={`transition-transform ${showBranches ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
                 {showBranches && (
-                  <div className="pt-2 absolute start-0 top-full z-50">
+                  <div className="manager-header-dropdown pt-2 absolute start-0 top-full z-50">
                     <div
                       role="listbox"
                       aria-label={ManagerEnvConfig.gymName}
@@ -301,7 +301,7 @@ export default function ManagerNavigationHeader({
           aria-label={t('COPY_OPEN_QR_SCANNER_KIOSK_MODE')}
           title={t('COPY_SCANNER')}
           type="button"
-          className="h-10 min-w-10 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-300/60 hover:text-white motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="h-11 min-w-11 px-2.5 inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-300/60 hover:text-white motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           <QrCode size={17} strokeWidth={2} aria-hidden="true" />
           <span className="hidden xl:inline text-xs font-semibold">{t('COPY_SCANNER')}</span>
@@ -347,7 +347,7 @@ export default function ManagerNavigationHeader({
                 setShowProfile(false);
               }
             }}
-            className="relative h-10 w-10 inline-flex items-center justify-center rounded-xl border border-sky-400/35 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 hover:border-sky-400/60 hover:text-white motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-[0_2px_10px_rgba(56,189,248,0.18)]"
+            className="relative h-11 w-11 inline-flex items-center justify-center rounded-xl border border-sky-400/35 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 hover:border-sky-400/60 hover:text-white motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-[0_2px_10px_rgba(56,189,248,0.18)]"
           >
             <Bell size={18} strokeWidth={2} aria-hidden="true" />
             {unreadCount > 0 && (
@@ -356,7 +356,7 @@ export default function ManagerNavigationHeader({
           </Link>
 
           {showNotifications && (
-            <div className="pt-2 absolute end-0 top-full z-50">
+            <div className="manager-header-dropdown pt-2 absolute end-0 top-full z-50">
               <div
                 role="region"
                 aria-label="Notifications Dropdown"
@@ -456,7 +456,7 @@ export default function ManagerNavigationHeader({
             aria-controls={profileMenuId}
             aria-label={t('COPY_TOGGLE_PROFILE_MENU')}
             type="button"
-            className="flex items-center gap-2 px-2 sm:px-2.5 py-1.5 rounded-xl border border-orange-500/35 bg-white/[0.06] hover:bg-orange-500/15 hover:border-orange-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base cursor-pointer"
+            className="min-h-11 flex items-center gap-2 px-2 sm:px-2.5 py-1.5 rounded-xl border border-orange-500/35 bg-white/[0.06] hover:bg-orange-500/15 hover:border-orange-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base cursor-pointer"
           >
             <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#FF5A1F] via-[#EC4899] to-[#8B5CF6] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-[0_3px_12px_rgba(255,90,31,0.45)]" aria-hidden="true">
               {mounted ? (user?.name?.charAt(0)?.toUpperCase() || 'M') : 'M'}
@@ -469,7 +469,7 @@ export default function ManagerNavigationHeader({
           </button>
 
           {showProfile && (
-            <div className="pt-2 absolute end-0 top-full z-50">
+            <div className="manager-header-dropdown pt-2 absolute end-0 top-full z-50">
               <div
                 id={profileMenuId}
                 role="menu"
@@ -541,14 +541,14 @@ export default function ManagerNavigationHeader({
           aria-modal="true"
           aria-labelledby="manager-logout-title"
           aria-describedby="manager-logout-desc"
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-4"
+          className="manager-logout-overlay fixed inset-0 z-[99999] flex items-center justify-center p-4 overflow-y-auto"
         >
           <div
             className="fixed inset-0 bg-black/70 backdrop-blur-md transition-opacity"
             onClick={() => setShowLogoutModal(false)}
             aria-hidden="true"
           />
-          <div className="relative z-10 w-full max-w-sm rounded-2xl border border-rose-500/35 bg-[#0E1526]/98 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.85)] focus:outline-none">
+          <div className="manager-logout-panel relative z-10 my-auto w-full max-w-sm rounded-2xl border border-rose-500/35 bg-[#0E1526]/98 p-6 text-white shadow-[0_24px_64px_rgba(0,0,0,0.85)] focus:outline-none">
             <div className="flex flex-col items-center text-center">
               <div className="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-400 flex items-center justify-center mb-3 shadow-[0_4px_16px_rgba(244,63,94,0.25)]">
                 <LogOut size={22} strokeWidth={2.2} aria-hidden="true" />
@@ -572,11 +572,11 @@ export default function ManagerNavigationHeader({
               </span>
             </div>
 
-            <div className="mt-4 flex items-center justify-end gap-2.5">
+            <div className="mt-4 flex flex-wrap items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowLogoutModal(false)}
-                className="min-h-10 border border-white/15 rounded-xl px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                className="min-h-11 border border-white/15 rounded-xl px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
               >
                 {t('TEXT_CANCEL')}
               </button>
@@ -586,7 +586,7 @@ export default function ManagerNavigationHeader({
                   setShowLogoutModal(false);
                   logout();
                 }}
-                className="min-h-10 bg-rose-600 text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-rose-500 transition-colors cursor-pointer flex items-center gap-1.5 shadow-[0_4px_14px_rgba(225,29,72,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                className="min-h-11 bg-rose-600 text-white rounded-xl px-4 py-2 text-sm font-semibold hover:bg-rose-500 transition-colors cursor-pointer flex items-center gap-1.5 shadow-[0_4px_14px_rgba(225,29,72,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
               >
                 <LogOut size={14} strokeWidth={2} aria-hidden="true" />
                 <span>{t('COPY_LOG_OUT')}</span>

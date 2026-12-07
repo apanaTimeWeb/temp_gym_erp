@@ -118,7 +118,7 @@ export default function ManagerNavigationLayout({ children }: ManagerNavigationL
           <main
             id="manager-main-content"
             tabIndex={-1}
-            className={`min-h-screen min-w-0 overflow-x-hidden pt-16 manager-shell-scrollbar overflow-y-auto motion-safe:transition-all motion-safe:duration-base motion-reduce:transition-none ${isCollapsed ? 'manager-shell-content-offset-collapsed' : 'manager-shell-content-offset'}`}
+            className={`min-h-screen min-w-0 pt-16 manager-content motion-safe:transition-all motion-safe:duration-base motion-reduce:transition-none ${isCollapsed ? 'manager-shell-content-offset-collapsed' : 'manager-shell-content-offset'}`}
           >
             {children}
           </main>

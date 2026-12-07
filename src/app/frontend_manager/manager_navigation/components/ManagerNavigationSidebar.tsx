@@ -70,6 +70,7 @@ export default function ManagerNavigationSidebar({
   // Mobile drawer: trap focus, close on Escape, lock page scrolling, and restore focus to the trigger.
   useEffect(() => {
     if (!isMobileOpen) return undefined;
+    previousMobileFocusRef.current ??= document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex="0"]';
@@ -93,8 +94,9 @@ export default function ManagerNavigationSidebar({
     return () => {
       document.body.style.overflow = originalOverflow;
       document.removeEventListener('keydown', handleKeyDown);
-      window.requestAnimationFrame(() => previousMobileFocusRef.current?.focus());
+      const trigger = previousMobileFocusRef.current;
       previousMobileFocusRef.current = null;
+      window.requestAnimationFrame(() => { if (trigger?.isConnected) trigger.focus(); });
     };
   }, [isMobileOpen, setIsMobileOpen]);
 
@@ -147,6 +149,7 @@ export default function ManagerNavigationSidebar({
           type="button"
           aria-label="Close navigation menu"
           data-testid="manager_navigation-layout-backdrop-mobile-sidebar"
+          tabIndex={-1}
           className="manager-mobile-backdrop manager-mobile-backdrop-safe-area focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
           onClick={() => setIsMobileOpen(false)}
         />
@@ -169,7 +172,7 @@ export default function ManagerNavigationSidebar({
             onClick={isMobileOpen ? () => setIsMobileOpen(false) : () => setIsCollapsed(!isCollapsed)}
             aria-label={isMobileOpen ? 'Close navigation menu' : t('COPY_TOGGLE_SIDEBAR')}
             data-testid={isMobileOpen ? 'manager-sidebar-close' : 'manager_navigation-sidebar-toggle'}
-            className="min-w-9 min-h-9 w-9 h-9 inline-flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-orange-500/20 border border-white/10 hover:border-orange-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 motion-safe:transition-all cursor-pointer"
+            className="min-w-11 min-h-11 w-11 h-11 inline-flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-orange-500/20 border border-white/10 hover:border-orange-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 motion-safe:transition-all cursor-pointer"
           >
             {isMobileOpen ? <X size={18} strokeWidth={2} aria-hidden="true" /> : <Menu size={18} strokeWidth={2} aria-hidden="true" />}
           </button>

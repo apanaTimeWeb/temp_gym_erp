@@ -89,18 +89,15 @@ export default function ManagerStatCard({
   const accent = resolveAccent(iconColor);
   const card = (
     <div
-      className={`relative overflow-hidden h-full min-w-0 rounded-2xl p-5 shadow-card border flex flex-col justify-between ${accent.surface} ${accent.border} ${accent.shadow} motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 ${href ? 'cursor-pointer' : ''} ${className}`}
+      className={`manager-stat-card relative overflow-hidden h-full min-w-0 rounded-2xl p-4 sm:p-5 shadow-card border flex flex-col justify-between ${accent.surface} ${accent.border} ${accent.shadow} motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 ${href ? 'cursor-pointer' : ''} ${className}`}
       data-testid={testId || dataTestIdProp}
     >
       <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${accent.topBar}`} />
       <span aria-hidden="true" className={`pointer-events-none absolute -right-6 -bottom-6 h-24 w-24 rounded-full blur-2xl opacity-20 ${accent.glow}`} />
-      <svg aria-hidden="true" viewBox="0 0 150 45" className="pointer-events-none absolute bottom-0 right-0 h-14 w-32 opacity-25">
-        <path d="M0 38 Q25 32 45 26 T90 18 T130 12 T150 6" fill="none" stroke={accent.stroke} strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold uppercase tracking-wider text-secondary">{title}</p>
-          <p className="mt-2 truncate text-kpi font-extrabold tracking-tight text-text-primary tabular-nums">{value}</p>
+          <p className="break-words text-xs font-semibold text-secondary">{title}</p>
+          <p className="manager-stat-value mt-2 break-words font-bold tracking-tight text-text-primary tabular-nums">{value}</p>
         </div>
         {Icon && (
           <div className={`p-2.5 rounded-xl border flex items-center justify-center shrink-0 shadow-sm ${iconBg ?? ''} ${accent.badge}`}>
@@ -109,7 +106,7 @@ export default function ManagerStatCard({
         )}
       </div>
       {(subtitle || change) && (
-        <div className="relative mt-3 pt-2.5 border-t border-border/70 flex items-center gap-2 text-xs font-medium">
+        <div className="relative mt-3 pt-2.5 border-t border-border/70 flex flex-wrap items-center gap-2 text-xs font-medium">
           {change && (
             <span
               className={`font-semibold ${
@@ -123,7 +120,7 @@ export default function ManagerStatCard({
               {changeType === 'up' ? '↑ ' : changeType === 'down' ? '↓ ' : ''}{change}
             </span>
           )}
-          {subtitle && <span className="truncate text-secondary">{subtitle}</span>}
+          {subtitle && <span className="break-words text-secondary">{subtitle}</span>}
         </div>
       )}
     </div>
