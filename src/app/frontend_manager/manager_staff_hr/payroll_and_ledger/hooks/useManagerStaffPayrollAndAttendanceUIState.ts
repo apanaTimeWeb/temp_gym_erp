@@ -1,6 +1,6 @@
 // DATA FLOW: Owning module inputs → this hook state/derived result → consuming module-owned components.
 'use client';
-import { useState, useCallback } from 'react';
+import { createContext, createElement, useState, useCallback, useContext, useMemo, type ReactNode } from 'react';
 
 import type { ManagerToastType } from '@/components/ui/manager_toast/ManagerToastTypes';
 
@@ -21,7 +21,32 @@ import type { Staff } from '@/app/frontend_manager/manager_staff_hr/payroll_and_
  * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
-export function useManagerStaffPayrollAndAttendanceUIState() {
+export type ManagerPayrollAndLedgerUIContextValue = {
+  showModal: boolean;
+  setShowModal: (value: boolean) => void;
+  showPayrollModal: boolean;
+  setShowPayrollModal: (value: boolean) => void;
+  paymentModal: { payrollId: string; staffName: string; pendingAmount: number } | null;
+  setPaymentModal: (value: { payrollId: string; staffName: string; pendingAmount: number } | null) => void;
+  editId: string | null;
+  setEditId: (value: string | null) => void;
+  editData: Partial<Staff> | null;
+  setEditData: (value: Partial<Staff> | null) => void;
+  viewProfileData: Staff | null;
+  setViewProfileData: (value: Staff | null) => void;
+  toast: { message: string; type: ManagerToastType } | null;
+  showToast: (msg: string, t: ManagerToastType) => void;
+  hideToast: () => void;
+  openAdd: () => void;
+  openEdit: (s: Staff) => void;
+  openAddPayroll: () => void;
+  saving: boolean;
+  setSaving: (value: boolean) => void;
+};
+
+const ManagerPayrollAndLedgerUIContext = createContext<ManagerPayrollAndLedgerUIContextValue | null>(null);
+
+function useLocalPayrollAndLedgerUIState(): ManagerPayrollAndLedgerUIContextValue {
   const [showModal, setShowModal] = useState(false);
   const [showPayrollModal, setShowPayrollModal] = useState(false);
   const [paymentModal, setPaymentModal] = useState<{ payrollId: string; staffName: string; pendingAmount: number; } | null>(null);
@@ -65,7 +90,7 @@ export function useManagerStaffPayrollAndAttendanceUIState() {
     setShowPayrollModal(true);
   }, []);
 
-  return {
+  return useMemo(() => ({
     showModal, setShowModal,
     showPayrollModal, setShowPayrollModal,
     paymentModal, setPaymentModal,
@@ -75,5 +100,19 @@ export function useManagerStaffPayrollAndAttendanceUIState() {
     toast, showToast, hideToast,
     openAdd, openEdit, openAddPayroll,
     saving, setSaving
-  };
+  }), [
+    showModal, showPayrollModal, paymentModal, editId, editData, viewProfileData,
+    toast, showToast, hideToast, openAdd, openEdit, openAddPayroll, saving
+  ]);
+}
+
+export function ManagerPayrollAndLedgerUIProvider({ children }: { children: ReactNode }) {
+  const value = useLocalPayrollAndLedgerUIState();
+  return createElement(ManagerPayrollAndLedgerUIContext.Provider, { value }, children);
+}
+
+export function useManagerStaffPayrollAndAttendanceUIState(): ManagerPayrollAndLedgerUIContextValue {
+  const local = useLocalPayrollAndLedgerUIState();
+  const shared = useContext(ManagerPayrollAndLedgerUIContext);
+  return shared ?? local;
 }

@@ -133,6 +133,19 @@
     "NAV_REPORTS_OVERVIEW": "Business Reports",
     "NAV_BUSINESS_SETTINGS": "Business Settings",
     "NAV_PROFILE_SECURITY": "Profile & Security",
-    "NAV_DOMAIN_HELP_SUPPORT": "Help & Support"
+    "NAV_DOMAIN_HELP_SUPPORT": "Help & Support",
+    "GREETING_WELCOME": "Welcome",
+    "GREETING_MORNING": "Good Morning",
+    "GREETING_AFTERNOON": "Good Afternoon",
+    "GREETING_EVENING": "Good Evening",
+    "GREETING_NIGHT": "Good Night",
+    "TEXT_ALL_CAUGHT_UP": "All caught up",
+    "TEXT_MARK_ALL_READ": "Mark all read",
+    "TEXT_VIEW_ALL_NOTIFICATIONS": "View All Notifications",
+    "TEXT_NEW_COUNT": "{count} New",
+    "TEXT_LOGOUT_CONFIRM_DESC": "Are you sure you want to end your current manager session?",
+    "TEXT_ROLE_LABEL": "Role:",
+    "TEXT_STATUS_LABEL": "Status:",
+    "TEXT_STATUS_ONLINE": "Online"
   }
 }

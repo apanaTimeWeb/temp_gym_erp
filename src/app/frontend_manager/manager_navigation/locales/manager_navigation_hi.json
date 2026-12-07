@@ -133,6 +133,19 @@
     "NAV_REPORTS_OVERVIEW": "व्यावसायिक रिपोर्ट",
     "NAV_BUSINESS_SETTINGS": "व्यवसाय सेटिंग्स",
     "NAV_PROFILE_SECURITY": "प्रोफ़ाइल और सुरक्षा",
-    "NAV_DOMAIN_HELP_SUPPORT": "सहायता और समर्थन"
+    "NAV_DOMAIN_HELP_SUPPORT": "सहायता और समर्थन",
+    "GREETING_WELCOME": "स्वागत है",
+    "GREETING_MORNING": "सुप्रभात",
+    "GREETING_AFTERNOON": "नमस्कार",
+    "GREETING_EVENING": "शुभ संध्या",
+    "GREETING_NIGHT": "शुभ रात्रि",
+    "TEXT_ALL_CAUGHT_UP": "सभी पढ़े जा चुके हैं",
+    "TEXT_MARK_ALL_READ": "सभी पढ़ा हुआ मानें",
+    "TEXT_VIEW_ALL_NOTIFICATIONS": "सभी सूचनाएँ देखें",
+    "TEXT_NEW_COUNT": "{count} नई",
+    "TEXT_LOGOUT_CONFIRM_DESC": "क्या आप वाकई अपना वर्तमान मैनेजर सत्र समाप्त करना चाहते हैं?",
+    "TEXT_ROLE_LABEL": "भूमिका:",
+    "TEXT_STATUS_LABEL": "स्थिति:",
+    "TEXT_STATUS_ONLINE": "ऑनलाइन"
   }
 }

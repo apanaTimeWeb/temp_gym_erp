@@ -87,6 +87,8 @@
     "COPY_STATUS_PENDING": "Pending",
     "COPY_STATUS_EXPIRED": "Expired",
     "COPY_CUSTOM_RANGE": "Custom range",
-    "COPY_SHOW_THIS_MONTH": "Show this month"
+    "COPY_SHOW_THIS_MONTH": "Show this month",
+    "TEXT_BRANCH_OPERATIONS_HUB": "Branch Operations & Executive Hub",
+    "TEXT_DASHBOARD_OVERVIEW_SUBTITLE": "Monitor branch revenue, member growth, attendance, and operational KPIs in real time."
   }
 }

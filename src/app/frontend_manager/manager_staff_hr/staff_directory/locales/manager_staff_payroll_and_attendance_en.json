@@ -228,6 +228,10 @@
     "COPY_N": "N/A",
     "COPY_ACTIVE_STAFF": "Active Staff",
     "COPY_INACTIVE": "Inactive",
-    "COPY_ALL": "All"
+    "COPY_ALL": "All",
+    "TEXT_STAFF_ATTENDANCE_HEADING": "Staff Attendance",
+    "TEXT_PAYROLL_AND_LEDGER_HEADING": "Payroll and Staff Ledger",
+    "TEXT_PAYROLL_TAB": "Payroll",
+    "TEXT_PAYROLL_LEDGER_VIEWS_LABEL": "Payroll and ledger views"
   }
 }

@@ -59,10 +59,10 @@ export default function ManagerDashboardOverviewMain() {
             <div className="space-y-1.5 min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/40 bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-600 dark:text-orange-300 shadow-[0_2px_10px_rgba(255,90,31,0.16)]">
                 <span className="h-2 w-2 rounded-full bg-orange-500 motion-safe:animate-pulse" aria-hidden="true" />
-                Branch Operations &amp; Executive Hub
+                {t('TEXT_BRANCH_OPERATIONS_HUB')}
               </span>
               <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_DASHBOARD')}</h1>
-              <p className="text-sm text-secondary">Monitor branch revenue, member growth, attendance, and operational KPIs in real time.</p>
+              <p className="text-sm text-secondary">{t('TEXT_DASHBOARD_OVERVIEW_SUBTITLE')}</p>
             </div>
             <div className="w-full lg:w-auto shrink-0">
               <ManagerDashboardOverviewDateFilterDropdown data-testid="manager_dashboard-managerdashboardmain-dashboard-date-filter-dropdown-1" />

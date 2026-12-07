@@ -79,6 +79,8 @@ const DEFAULT_MANAGER_HEADER_NOTIFICATIONS: ManagerHeaderNotificationItem[] = [
   },
 ];
 
+const MANAGER_BRANCH_STORAGE_KEY = 'gymsmart_manager_branch';
+
 const DEFAULT_MANAGER_BRANCHES = [
   { id: 'main', name: 'Main Branch', location: 'Andheri East · Floor 1–3' },
   { id: 'downtown', name: 'Downtown Flagship', location: 'Lower Parel · Studio A' },
@@ -125,19 +127,38 @@ export default function ManagerNavigationHeader({
     const timer = window.setTimeout(() => {
       setHour(new Date().getHours());
     }, 0);
+    try {
+      const savedBranch = window.sessionStorage.getItem(MANAGER_BRANCH_STORAGE_KEY);
+      if (savedBranch && DEFAULT_MANAGER_BRANCHES.some((b) => b.name === savedBranch)) {
+        setSelectedBranchOverride(savedBranch);
+      }
+    } catch {
+      // Ignore storage access restrictions.
+    }
     return () => window.clearTimeout(timer);
   }, []);
 
+  const handleBranchSelect = (nextBranchName: string) => {
+    setSelectedBranchOverride(nextBranchName);
+    setShowBranches(false);
+    try {
+      window.sessionStorage.setItem(MANAGER_BRANCH_STORAGE_KEY, nextBranchName);
+    } catch {
+      // Ignore storage access restrictions.
+    }
+    window.dispatchEvent(new CustomEvent('manager-branch-change', { detail: { branch: nextBranchName } }));
+  };
+
   const greeting =
     hour < 0
-      ? 'Welcome'
+      ? t('GREETING_WELCOME')
       : hour < 12
-        ? 'Good Morning'
+        ? t('GREETING_MORNING')
         : hour < 17
-          ? 'Good Afternoon'
+          ? t('GREETING_AFTERNOON')
           : hour < 21
-            ? 'Good Evening'
-            : 'Good Night';
+            ? t('GREETING_EVENING')
+            : t('GREETING_NIGHT');
 
   const displayUserName = mounted ? (user?.name || t('TEXT_MANAGER_DEFAULT_NAME')) : t('TEXT_MANAGER_DEFAULT_NAME');
   const displayUserEmail = mounted ? (user?.email || '') : '';
@@ -253,10 +274,7 @@ export default function ManagerNavigationHeader({
                             type="button"
                             role="option"
                             aria-selected={isSelected}
-                            onClick={() => {
-                              setSelectedBranchOverride(branch.name);
-                              setShowBranches(false);
-                            }}
+                            onClick={() => handleBranchSelect(branch.name)}
                             className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-start text-xs transition-colors cursor-pointer ${isSelected ? 'bg-cyan-500/20 text-white border border-cyan-400/40' : 'text-slate-300 hover:bg-white/[0.06] hover:text-white border border-transparent'}`}
                           >
                             <span className="flex items-start gap-2 min-w-0">
@@ -367,14 +385,14 @@ export default function ManagerNavigationHeader({
               >
                 <div className="flex items-center justify-between px-4 py-3 border-b border-sky-500/20 bg-sky-950/35">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs uppercase tracking-wider text-white">Notifications</span>
+                    <span className="font-bold text-xs uppercase tracking-wider text-white">{t('NAV_NOTIFICATIONS')}</span>
                     {unreadCount > 0 ? (
                       <span className="rounded-full bg-sky-500/20 border border-sky-400/40 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
-                        {unreadCount} New
+                        {t('TEXT_NEW_COUNT', { count: unreadCount })}
                       </span>
                     ) : (
                       <span className="rounded-full bg-slate-800 border border-slate-700 px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                        All caught up
+                        {t('TEXT_ALL_CAUGHT_UP')}
                       </span>
                     )}
                   </div>
@@ -384,7 +402,7 @@ export default function ManagerNavigationHeader({
                       onClick={() => setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))}
                       className="text-[11px] font-semibold text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
                     >
-                      Mark all read
+                      {t('TEXT_MARK_ALL_READ')}
                     </button>
                   )}
                 </div>
@@ -429,7 +447,7 @@ export default function ManagerNavigationHeader({
                     onClick={() => setShowNotifications(false)}
                     className="flex items-center justify-center gap-1.5 w-full py-2 text-xs font-semibold text-sky-300 hover:text-white hover:bg-sky-500/20 rounded-xl transition-all"
                   >
-                    <span>View All Notifications</span>
+                    <span>{t('TEXT_VIEW_ALL_NOTIFICATIONS')}</span>
                     <ChevronRight size={13} aria-hidden="true" />
                   </Link>
                 </div>
@@ -490,14 +508,14 @@ export default function ManagerNavigationHeader({
                 </div>
                 <div className="px-2 py-1 space-y-1 text-xs border-b border-white/10 pb-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Role:</span>
+                    <span className="text-slate-400">{t('TEXT_ROLE_LABEL')}</span>
                     <span className="font-semibold text-amber-300">{displayUserRole}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Status:</span>
+                    <span className="text-slate-400">{t('TEXT_STATUS_LABEL')}</span>
                     <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-emerald-500/35 bg-emerald-500/15 text-emerald-300">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" aria-hidden="true" />
-                      Online
+                      {t('TEXT_STATUS_ONLINE')}
                     </span>
                   </div>
                 </div>
@@ -554,7 +572,7 @@ export default function ManagerNavigationHeader({
               </div>
               <h2 id="manager-logout-title" className="text-white text-lg font-bold text-center">{t('COPY_LOG_OUT')}</h2>
               <p id="manager-logout-desc" className="text-slate-400 text-sm mt-1 text-center">
-                Are you sure you want to end your current manager session?
+                {t('TEXT_LOGOUT_CONFIRM_DESC')}
               </p>
             </div>
 

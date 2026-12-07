@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
-import { Building, Clock, Globe, Loader2, Save, ShieldCheck, Users, HardDrive, CheckCircle2, Award, Zap } from 'lucide-react';
+import { Building, Clock, Globe, Loader2, Save, ShieldCheck, Users, HardDrive, CheckCircle2, Award, Zap, Sliders, MessageSquare } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Controller } from 'react-hook-form';
 
@@ -11,7 +11,12 @@ import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdo
 
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 
-import { MANAGER_BUSINESS_SETTINGS_LANGUAGE_OPTIONS, MANAGER_BUSINESS_SETTINGS_TABS, MANAGER_BUSINESS_SETTINGS_TIMEZONE_OPTIONS } from '@/app/frontend_manager/manager_dashboard/business_settings/constants/manager_business_settings.constants';
+import {
+  MANAGER_BUSINESS_SETTINGS_LANGUAGE_OPTIONS,
+  MANAGER_BUSINESS_SETTINGS_NOTIFICATION_CHANNEL_VALUES,
+  MANAGER_BUSINESS_SETTINGS_TABS,
+  MANAGER_BUSINESS_SETTINGS_TIMEZONE_OPTIONS,
+} from '@/app/frontend_manager/manager_dashboard/business_settings/constants/manager_business_settings.constants';
 import { MANAGER_BUSINESS_SETTINGS_GYM_FIELD_LABEL_KEYS, MANAGER_BUSINESS_SETTINGS_GYM_FIELD_LABELS } from '@/app/frontend_manager/manager_dashboard/business_settings/constants/ManagerBusinessSettingsFieldLabels';
 import { resolveManagerBusinessSettingsView } from '@/app/frontend_manager/manager_dashboard/business_settings/utils/ManagerBusinessSettingsResolveView';
 import { useManagerBusinessSettingsForm } from '@/app/frontend_manager/manager_dashboard/business_settings/hooks/useManagerBusinessSettingsForm';
@@ -49,11 +54,11 @@ export default function ManagerBusinessSettingsMain() {
       </div>
 
       <div className="flex items-center gap-3 rounded-xl border border-info bg-info-bg p-4 text-sm text-text-primary shadow-sm">
-        <ShieldCheck className="h-5 w-5 text-info-text shrink-0" />
+        <ShieldCheck className="h-5 w-5 text-info-text shrink-0" aria-hidden="true" />
         <div>
-          <span className="font-semibold text-info-text">Organization Configuration — View-Only Mode (Managed by Admin)</span>
+          <span className="font-semibold text-info-text">{t('TEXT_BRANCH_CONFIG_NOTICE_TITLE')}</span>
           <p className="text-xs text-text-secondary mt-0.5">
-            Master gym profile, operating hours, and subscription license quotas are managed centrally by your Gym Administrator. Branch managers have read-only access to review operational guidelines.
+            {t('TEXT_BRANCH_CONFIG_NOTICE_DESC')}
           </p>
         </div>
       </div>
@@ -67,6 +72,210 @@ export default function ManagerBusinessSettingsMain() {
         {activeTab === 'gym_profile' && <section data-testid="manager_settings-managersettingsmain-tabpanel-2" id="manager-settings-panel-gym_profile"role="tabpanel" aria-labelledby="manager-settings-tab-gym_profile" className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6"><div className="flex items-center gap-2 border-b border-border pb-3"><Building size={18} strokeWidth={2} className="text-primary" aria-hidden="true" /><h2 className="text-base font-semibold text-text-primary">{t("COPY_GYM_PROFILE")}</h2></div><div className="grid grid-cols-1 gap-5 sm:grid-cols-2">{(Object.keys(MANAGER_BUSINESS_SETTINGS_GYM_FIELD_LABELS) as Array<keyof typeof MANAGER_BUSINESS_SETTINGS_GYM_FIELD_LABELS>).map((fieldName, mapIndex) => { const id = `gym-${String(fieldName)}`; const fieldError = errors.gymProfile?.[fieldName]?.message; return <div key={fieldName}><label htmlFor={id} className="mb-1.5 block text-sm font-medium text-text-secondary">{t(MANAGER_BUSINESS_SETTINGS_GYM_FIELD_LABEL_KEYS[fieldName])}</label><input data-testid={`manager_settings-settings-managersettingsmain-input-${String(fieldName)}`} id={id} {...register(`gymProfile.${fieldName}`)} aria-invalid={Boolean(fieldError)} aria-describedby={fieldError ? `${id}-error` : undefined} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />{fieldError && <p data-testid={`manager_settings-settings-settingsmain-alert-region-andamp-language-${mapIndex}`} id={`${id}-error`} role="alert" className="mt-1 text-xs text-danger-text">{String(fieldError)}</p>}</div>; })}</div></section>}
 
         {activeTab === 'operating_hours' && <section data-testid="manager_settings-managersettingsmain-tabpanel-3" id="manager-settings-panel-operating_hours"role="tabpanel" aria-labelledby="manager-settings-tab-operating_hours" className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6"><div className="flex items-center gap-2 border-b border-border pb-3"><Clock size={18} strokeWidth={2} className="text-primary" aria-hidden="true"/><h2 className="text-base font-semibold text-text-primary">{t("COPY_OPERATING_HOURS")}</h2></div>{(settings?.operatingHours ?? []).map((item, index) => <div key={item.day} className="flex flex-col gap-3 rounded-xl border border-border bg-input p-3 sm:flex-row sm:items-center"><Controller name={`operatingHours.${index}.isOpen`} control={control} render={({ field }) => <label className="flex min-h-11 items-center gap-2 sm:w-32"><input data-testid={`manager_settings-settings-managersettingsmain-input-${item.day}-is-open`} type="checkbox" checked={field.value} onChange={field.onChange} className="h-4 w-4 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-focus-ring" />{item.day}</label>} /><label className="flex flex-1 items-center gap-2 text-xs text-text-secondary">{t("COPY_OPEN")}<input data-testid={`manager_settings-settings-managersettingsmain-input-${item.day}-open-time`} aria-label={t("TEXT_OPENING_TIME_FOR_DAY", { value: item.day })} type="time" {...register(`operatingHours.${index}.openTime`)} className="min-h-11 flex-1 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" /></label><span className="text-text-secondary sm:pt-2">{t("COPY_TEXT")}</span><label className="flex flex-1 items-center gap-2 text-xs text-text-secondary">{t("COPY_CLOSE")}<input data-testid={`manager_settings-settings-managersettingsmain-input-${item.day}-close-time`} aria-label={t("TEXT_CLOSING_TIME_FOR_DAY", { value: item.day })} type="time" {...register(`operatingHours.${index}.closeTime`)} className="min-h-11 flex-1 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" /></label></div>)}</section>}
+
+        {activeTab === 'membership_settings' && (
+          <section
+            data-testid="manager_settings-managersettingsmain-tabpanel-membership"
+            id="manager-settings-panel-membership_settings"
+            role="tabpanel"
+            aria-labelledby="manager-settings-tab-membership_settings"
+            className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6"
+          >
+            <div className="flex items-center gap-2 border-b border-border pb-3">
+              <Sliders size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-text-primary">{t('TEXT_MEMBERSHIP_RULES_TITLE')}</h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="membership-grace-period" className="mb-1.5 block text-sm font-medium text-text-secondary">
+                  {t('TEXT_GRACE_PERIOD_DAYS')}
+                </label>
+                <input
+                  id="membership-grace-period"
+                  type="number"
+                  min={0}
+                  {...register('membershipSettings.gracePeriodDays', { valueAsNumber: true })}
+                  className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  data-testid="manager_settings-input-grace-period-days"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="membership-auto-suspend-days" className="mb-1.5 block text-sm font-medium text-text-secondary">
+                  {t('TEXT_AUTO_SUSPEND_AFTER_DAYS')}
+                </label>
+                <input
+                  id="membership-auto-suspend-days"
+                  type="number"
+                  min={0}
+                  {...register('membershipSettings.autoSuspendAfterDays', { valueAsNumber: true })}
+                  className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  data-testid="manager_settings-input-auto-suspend-after-days"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="membership-max-freeze-days" className="mb-1.5 block text-sm font-medium text-text-secondary">
+                  {t('TEXT_MAX_FREEZE_DAYS')}
+                </label>
+                <input
+                  id="membership-max-freeze-days"
+                  type="number"
+                  min={0}
+                  {...register('membershipSettings.maxFreezeDaysPerYear', { valueAsNumber: true })}
+                  className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  data-testid="manager_settings-input-max-freeze-days"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="membership-reminder-days" className="mb-1.5 block text-sm font-medium text-text-secondary">
+                  {t('TEXT_REMINDER_DAYS_BEFORE')}
+                </label>
+                <input
+                  id="membership-reminder-days"
+                  type="number"
+                  min={0}
+                  {...register('membershipSettings.reminderDaysBefore', { valueAsNumber: true })}
+                  className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  data-testid="manager_settings-input-reminder-days-before"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Controller
+                name="membershipSettings.autoSuspendOnExpiry"
+                control={control}
+                render={({ field }) => (
+                  <label className="flex min-h-11 items-center justify-between gap-4 rounded-xl border border-border bg-input p-3 cursor-pointer">
+                    <span className="text-sm font-medium text-text-primary">{t('TEXT_AUTO_SUSPEND_ON_EXPIRY')}</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(field.value)}
+                      onChange={field.onChange}
+                      className="h-4 w-4 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      data-testid="manager_settings-input-auto-suspend-on-expiry"
+                    />
+                  </label>
+                )}
+              />
+              <Controller
+                name="membershipSettings.allowFreeze"
+                control={control}
+                render={({ field }) => (
+                  <label className="flex min-h-11 items-center justify-between gap-4 rounded-xl border border-border bg-input p-3 cursor-pointer">
+                    <span className="text-sm font-medium text-text-primary">{t('TEXT_ALLOW_FREEZE')}</span>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(field.value)}
+                      onChange={field.onChange}
+                      className="h-4 w-4 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      data-testid="manager_settings-input-allow-freeze"
+                    />
+                  </label>
+                )}
+              />
+            </div>
+          </section>
+        )}
+
+        {activeTab === 'notification_templates' && (
+          <section
+            data-testid="manager_settings-managersettingsmain-tabpanel-templates"
+            id="manager-settings-panel-notification_templates"
+            role="tabpanel"
+            aria-labelledby="manager-settings-tab-notification_templates"
+            className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-6"
+          >
+            <div className="flex items-center gap-2 border-b border-border pb-3">
+              <MessageSquare size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+              <h2 className="text-base font-semibold text-text-primary">{t('TEXT_NOTIFICATION_TEMPLATES_TITLE')}</h2>
+            </div>
+
+            <div className="space-y-4">
+              {(settings?.notificationTemplates ?? []).map((tpl, index) => (
+                <div key={tpl.id} className="space-y-3 rounded-xl border border-border bg-input p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-sm font-semibold capitalize text-text-primary">
+                      {tpl.type.replaceAll('_', ' ')}
+                    </span>
+                    <div className="flex items-center gap-4">
+                      <label className="flex items-center gap-2 text-xs text-text-secondary">
+                        <span>{t('TEXT_TEMPLATE_CHANNEL')}</span>
+                        <select
+                          {...register(`notificationTemplates.${index}.channel`)}
+                          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                          data-testid={`manager_settings-template-channel-${index}`}
+                        >
+                          {MANAGER_BUSINESS_SETTINGS_NOTIFICATION_CHANNEL_VALUES.map((channel) => (
+                            <option key={channel} value={channel}>
+                              {channel}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <Controller
+                        name={`notificationTemplates.${index}.isActive`}
+                        control={control}
+                        render={({ field }) => (
+                          <label className="flex items-center gap-2 text-xs font-medium text-text-primary cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(field.value)}
+                              onChange={field.onChange}
+                              className="h-4 w-4 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
+                              data-testid={`manager_settings-template-active-${index}`}
+                            />
+                            <span>{t('TEXT_TEMPLATE_ACTIVE')}</span>
+                          </label>
+                        )}
+                      />
+                    </div>
+                  </div>
+
+                  {tpl.subject !== undefined && (
+                    <div>
+                      <label htmlFor={`template-subject-${index}`} className="mb-1 block text-xs font-medium text-text-secondary">
+                        {t('TEXT_TEMPLATE_SUBJECT')}
+                      </label>
+                      <input
+                        id={`template-subject-${index}`}
+                        {...register(`notificationTemplates.${index}.subject`)}
+                        className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      />
+                    </div>
+                  )}
+
+                  <div>
+                    <label htmlFor={`template-body-${index}`} className="mb-1 block text-xs font-medium text-text-secondary">
+                      {t('TEXT_TEMPLATE_BODY')}
+                    </label>
+                    <textarea
+                      id={`template-body-${index}`}
+                      rows={3}
+                      {...register(`notificationTemplates.${index}.body`)}
+                      className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      data-testid={`manager_settings-template-body-${index}`}
+                    />
+                  </div>
+
+                  {tpl.variables.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-text-secondary">
+                      <span>{t('TEXT_TEMPLATE_VARIABLES')}:</span>
+                      {tpl.variables.map((v) => (
+                        <code key={v} className="rounded bg-card px-1.5 py-0.5 border border-border text-text-primary">
+                          {v}
+                        </code>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {activeTab === 'subscription' && (
           <section
@@ -191,17 +400,19 @@ export default function ManagerBusinessSettingsMain() {
 
 
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 border-t border-border">
-          <p className="text-xs text-text-secondary">
-            Master settings are synchronized with Gym Administrator. Branch preferences and profile details are saved directly.
-          </p>
-          <div className="flex items-center gap-2">
-            <button data-testid="manager_settings-manager-settings-main-button-submit" type="submit" disabled={isSubmitting} className="flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out hover:brightness-110">
-              {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true"/> : <Save size={18} strokeWidth={2} aria-hidden="true"/>}
-              {isSubmitting ? t("TEXT_SAVING") : t("TEXT_SAVE_SETTINGS")}
-            </button>
+        {activeTab !== 'subscription' && (
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 border-t border-border">
+            <p className="text-xs text-text-secondary">
+              {t('TEXT_BRANCH_CONFIG_NOTICE_DESC')}
+            </p>
+            <div className="flex items-center gap-2">
+              <button data-testid="manager_settings-manager-settings-main-button-submit" type="submit" disabled={isSubmitting} className="flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out hover:brightness-110">
+                {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true"/> : <Save size={18} strokeWidth={2} aria-hidden="true"/>}
+                {isSubmitting ? t("TEXT_SAVING") : t("TEXT_SAVE_SETTINGS")}
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </form>
     </div>
   );

@@ -3,7 +3,7 @@
 
 import { useRef } from 'react';
 
-import { Banknote, RefreshCw, Printer } from 'lucide-react';
+import { Banknote, Plus, RefreshCw, Printer } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 
 import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
@@ -31,7 +31,7 @@ export default function ManagerPayrollAndLedgerPayrollTable() {
 
   const { confirm } = useConfirm();
   const generatePayrollKeyRef = useRef<string | null>(null);
-  const { search, setSearch, payrollMonth, setPayrollMonth, payrolls, totalPayrolls, setPaymentModal, currentPage, setCurrentPage, isPending, isError, error, loadAll, staff, bulkGeneratePayroll } = useManagerStaffPayrollAndAttendanceLogic();
+  const { search, setSearch, payrollMonth, setPayrollMonth, payrolls, totalPayrolls, setPaymentModal, openAddPayroll, currentPage, setCurrentPage, isPending, isError, error, loadAll, staff, bulkGeneratePayroll } = useManagerStaffPayrollAndAttendanceLogic();
 
   const totalPages = Math.max(1, Math.ceil(totalPayrolls / MANAGER_ITEMS_PER_PAGE));
   const currentData = payrolls;
@@ -111,8 +111,13 @@ export default function ManagerPayrollAndLedgerPayrollTable() {
             <input id="manager-payroll-month" type="month" value={payrollMonth} onChange={(event) => setPayrollMonth(event.target.value)} className="min-h-11 w-full rounded-lg border border-border bg-input px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
           </div>
         </div>
-        <button data-testid="manager_hr-manager-hr-payroll-table-button-close" onClick={() => { void handleGeneratePayroll(); }} className="min-h-11 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium bg-primary text-on-primary rounded-lg motion-safe:transition-all hover:bg-primary-hover motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110" aria-label={t("COPY_GENERATE_PAYROLL_CURRENT_MONTH")} type="button">
-          <RefreshCw size={18} strokeWidth={2}/>{t("COPY_GENERATE_PAYROLL_2")}</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button data-testid="manager_hr-manager-hr-payroll-table-button-add-payroll" onClick={openAddPayroll} className="min-h-11 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium border border-border bg-card text-text-primary rounded-lg hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none" type="button">
+            <Plus size={16} strokeWidth={2} aria-hidden="true" />{t("COPY_ADD_PAYROLL")}
+          </button>
+          <button data-testid="manager_hr-manager-hr-payroll-table-button-close" onClick={() => { void handleGeneratePayroll(); }} className="min-h-11 flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium bg-primary text-on-primary rounded-lg motion-safe:transition-all hover:bg-primary-hover motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110" aria-label={t("COPY_GENERATE_PAYROLL_CURRENT_MONTH")} type="button">
+            <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_GENERATE_PAYROLL_2")}</button>
+        </div>
       </div>
       <div className="relative rounded-2xl border border-border dark:border-amber-500/30 bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] shadow-card overflow-hidden">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FACC15] via-[#FF5A1F] to-[#10B981] z-30" />

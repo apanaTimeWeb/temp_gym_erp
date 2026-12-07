@@ -57,5 +57,9 @@ describe('Manager Settings user-visible behavior', () => {
     expect(await screen.findByDisplayValue('Smart Gym')).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: /Operating Hours/i }));
     expect(screen.getByRole('tabpanel')).toHaveTextContent(/Operating Hours|Monday/i);
+    await user.click(screen.getByRole('tab', { name: /Membership Rules/i }));
+    expect(await screen.findByTestId('manager_settings-input-grace-period-days')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Notification Templates/i }));
+    expect(await screen.findByTestId('manager_settings-template-body-0')).toBeInTheDocument();
   });
 });

@@ -87,6 +87,8 @@
     "COPY_STATUS_PENDING": "लंबित",
     "COPY_STATUS_EXPIRED": "समाप्त",
     "COPY_CUSTOM_RANGE": "कस्टम अवधि",
-    "COPY_SHOW_THIS_MONTH": "इस महीने का डेटा दिखाएँ"
+    "COPY_SHOW_THIS_MONTH": "इस महीने का डेटा दिखाएँ",
+    "TEXT_BRANCH_OPERATIONS_HUB": "शाखा संचालन और कार्यकारी केंद्र",
+    "TEXT_DASHBOARD_OVERVIEW_SUBTITLE": "शाखा राजस्व, सदस्य वृद्धि, उपस्थिति और संचालन KPIs को रीयल-टाइम में ट्रैक करें।"
   }
 }

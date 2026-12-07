@@ -228,6 +228,10 @@
     "COPY_N": "उपलब्ध नहीं",
     "COPY_ACTIVE_STAFF": "सक्रिय स्टाफ",
     "COPY_INACTIVE": "निष्क्रिय",
-    "COPY_ALL": "सभी"
+    "COPY_ALL": "सभी",
+    "TEXT_STAFF_ATTENDANCE_HEADING": "स्टाफ उपस्थिति",
+    "TEXT_PAYROLL_AND_LEDGER_HEADING": "पेरोल और स्टाफ लेजर",
+    "TEXT_PAYROLL_TAB": "पेरोल",
+    "TEXT_PAYROLL_LEDGER_VIEWS_LABEL": "पेरोल और लेजर दृश्य"
   }
 }
