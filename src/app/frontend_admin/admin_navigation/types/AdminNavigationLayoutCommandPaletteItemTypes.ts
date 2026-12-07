@@ -6,5 +6,6 @@
 export interface AdminCommandPaletteItem {
   groupKey: string;
   labelKey: string;
+  labelTranslationKey?: string;
   href: string;
 }

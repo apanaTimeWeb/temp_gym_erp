@@ -1,12 +1,12 @@
 "use client";
 
 import { Building2, CheckCircle2, AlertTriangle } from 'lucide-react';
-import type { Branch } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryTypes';
+import type { ComparisonBranch, ComparisonMetricFilter } from '@/app/frontend_admin/admin_gyms/gyms_comparison/types/AdminGymsComparisonTypes';
 import { CopyButton } from '@/components/ui/CopyButton';
 
 export interface AdminGymsComparisonTableProps {
-  branches: Branch[];
-  metricFilter: 'all' | 'financial' | 'operations';
+  branches: ComparisonBranch[];
+  metricFilter: ComparisonMetricFilter;
   formatCurrency: (val: number) => string;
 }
 

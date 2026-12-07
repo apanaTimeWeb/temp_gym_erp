@@ -200,6 +200,8 @@
       "route_admin_audit_logs_subtitle": "Review administrative activity and audit history.",
       "route_admin_gym_health_alerts_title": "Gym Health Alerts",
       "route_admin_gym_health_alerts_subtitle": "Review operational health alerts across gyms.",
+      "route_admin_gyms_comparison_title": "Gyms Comparison",
+      "route_admin_gyms_comparison_subtitle": "Compare revenue, expenses, members, and capacity across gym branches.",
       "route_admin_data_export_title": "Data Export",
       "route_admin_data_export_subtitle": "Export approved administrative data.",
       "route_admin_announcements_title": "Announcements",

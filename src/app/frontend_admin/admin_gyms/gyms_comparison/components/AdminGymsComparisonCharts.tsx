@@ -1,10 +1,10 @@
 "use client";
 
 import { BarChart3 } from 'lucide-react';
-import type { Branch } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryTypes';
+import type { ComparisonBranch } from '@/app/frontend_admin/admin_gyms/gyms_comparison/types/AdminGymsComparisonTypes';
 
 export interface AdminGymsComparisonChartsProps {
-  branches: Branch[];
+  branches: ComparisonBranch[];
   maxRevenue: number;
   maxMembers: number;
   formatCurrency: (val: number) => string;

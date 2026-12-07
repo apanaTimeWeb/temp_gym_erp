@@ -50,6 +50,7 @@ import adminFinanceStaffDuesEn from '@/app/frontend_admin/admin_finance/finance_
 import adminFinanceStaffLedgerEn from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/locales/admin_finance_staff_ledger_management_en.json';
 import adminFinanceSummaryEn from '@/app/frontend_admin/admin_finance/finance_summary/locales/admin_finance_summary_en.json';
 import adminGymsBranchesEn from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/locales/admin_gyms_branches_directory_en.json';
+import adminGymsComparisonEn from '@/app/frontend_admin/admin_gyms/gyms_comparison/locales/en.json';
 import adminGymsHealthAlertsEn from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/locales/admin_gyms_health_alerts_monitoring_en.json';
 import adminHrPerformanceEn from '@/app/frontend_admin/admin_hr/hr_performance_analytics/locales/admin_hr_performance_analytics_en.json';
 import adminHrStaffEn from '@/app/frontend_admin/admin_hr/hr_staff_management/locales/admin_hr_staff_management_en.json';
@@ -217,6 +218,7 @@ const allSources: Record<string, any>[] = [
   adminFinanceStaffLedgerEn,
   adminFinanceSummaryEn,
   adminGymsBranchesEn,
+  adminGymsComparisonEn,
   adminGymsHealthAlertsEn,
   adminHrPerformanceEn,
   adminHrStaffEn,

@@ -24,6 +24,7 @@ import { getAdminFinancePayrollReportFixture } from '@/app/frontend_admin/admin_
 import { MOCK_ADMIN_STAFF_EXPANDED, MOCK_ADMIN_PAYROLLS_EXPANDED, MOCK_ADMIN_LEDGER } from '@/app/frontend_admin/admin_finance/finance_payroll_management/mocks/fixtures/AdminFinancePayrollManagementMockFixtures';
 import { MOCK_ADMIN_STAFF_PERFORMANCE } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/mocks/fixtures/AdminHrPerformanceAnalyticsMockFixtures';
 import { MOCK_BRANCHES } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/mocks/fixtures/AdminGymsBranchesDirectoryMockFixtures';
+import { MOCK_COMPARISON_BRANCHES } from '@/app/frontend_admin/admin_gyms/gyms_comparison/mocks/fixtures/AdminGymsComparisonMockFixtures';
 import { MOCK_GYM_HEALTH_ALERTS, MOCK_GYM_HEALTH_KPI } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/mocks/fixtures/AdminGymsHealthAlertsMonitoringMockFixtures';
 import { MOCK_ADMIN_PLANS } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/mocks/fixtures/AdminBillingPlansCatalogMockFixtures';
 import { MOCK_COUPONS_EXPANDED, MOCK_COUPONS_KPI } from '@/app/frontend_admin/admin_billing/billing_coupons_management/mocks/fixtures/AdminBillingCouponsManagementMockFixtures';
@@ -790,6 +791,9 @@ export function handleAdminMockApiRequest(
   // 10. Gyms & Branches
   if (urlPath === '/admin/gyms/branches' || urlPath === '/admin/gyms/branches_directory') {
     return buildMockSuccess(MOCK_BRANCHES);
+  }
+  if (urlPath === '/admin/gyms/comparison') {
+    return buildMockSuccess(MOCK_COMPARISON_BRANCHES);
   }
   if (urlPath === '/admin/gym-health-alerts/summary') {
     return buildMockSuccess(MOCK_GYM_HEALTH_KPI);

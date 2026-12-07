@@ -35,6 +35,7 @@ const ADMIN_ROUTE_HEADERS: ReadonlyArray<{ prefix: string; config: AdminRouteHea
   { prefix: '/frontend_admin/admin_hr/hr_staff_management', config: { titleKey: 'route_admin_hr_title', subtitleKey: 'route_admin_hr_subtitle' } },
   { prefix: '/frontend_admin/admin_hr/hr_performance_analytics', config: { titleKey: 'route_admin_hr_performance_title', subtitleKey: 'route_admin_hr_performance_subtitle' } },
   { prefix: '/frontend_admin/admin_gyms/gyms_branches_directory', config: { titleKey: 'route_admin_branches_title', subtitleKey: 'route_admin_branches_subtitle' } },
+  { prefix: '/frontend_admin/admin_gyms/gyms_comparison', config: { titleKey: 'route_admin_gyms_comparison_title', subtitleKey: 'route_admin_gyms_comparison_subtitle' } },
   { prefix: '/frontend_admin/admin_communication/communication_notices_and_announcements', config: { titleKey: 'route_admin_announcements_title', subtitleKey: 'route_admin_announcements_subtitle' } },
   { prefix: '/frontend_admin/admin_communication/communication_whatsapp_campaigns', config: { titleKey: 'route_admin_campaigns_title', subtitleKey: 'route_admin_campaigns_subtitle' } },
   { prefix: '/frontend_admin/admin_communication/communication_notifications_center', config: { titleKey: 'route_admin_notifications_title', subtitleKey: 'route_admin_notifications_subtitle' } },

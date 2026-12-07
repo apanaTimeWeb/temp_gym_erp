@@ -4,9 +4,9 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { AdminGymsComparisonTable } from '../components/AdminGymsComparisonTable';
-import type { Branch } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryTypes';
+import type { ComparisonBranch } from '../types/AdminGymsComparisonTypes';
 
-const mockBranches: Branch[] = [
+const mockBranches: ComparisonBranch[] = [
   {
     id: 'b1',
     name: 'Andheri East Gym',

@@ -5,7 +5,7 @@
 import { useState, useMemo } from 'react';
 import { useLocale } from 'next-intl';
 import { Building2, BarChart3, Download, Printer, Search, X } from 'lucide-react';
-import { MOCK_BRANCHES } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/mocks/fixtures/AdminGymsBranchesDirectoryMockFixtures';
+import { MOCK_COMPARISON_BRANCHES } from '@/app/frontend_admin/admin_gyms/gyms_comparison/mocks/fixtures/AdminGymsComparisonMockFixtures';
 import { AdminGymsComparisonKpis } from './components/AdminGymsComparisonKpis';
 import { AdminGymsComparisonCharts } from './components/AdminGymsComparisonCharts';
 import { AdminGymsComparisonTable } from './components/AdminGymsComparisonTable';
@@ -19,11 +19,11 @@ export default function GymsComparisonPage() {
 
   const filteredBranchesList = useMemo(() => {
     const q = branchSearch.trim().toLowerCase();
-    if (!q) return MOCK_BRANCHES;
-    return MOCK_BRANCHES.filter(b => b.name.toLowerCase().includes(q) || b.location.toLowerCase().includes(q));
+    if (!q) return MOCK_COMPARISON_BRANCHES;
+    return MOCK_COMPARISON_BRANCHES.filter(b => b.name.toLowerCase().includes(q) || b.location.toLowerCase().includes(q));
   }, [branchSearch]);
 
-  const branches = MOCK_BRANCHES.filter((b) => selectedBranches.includes(b.id));
+  const branches = MOCK_COMPARISON_BRANCHES.filter((b) => selectedBranches.includes(b.id));
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat(locale, { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val);
@@ -39,8 +39,8 @@ export default function GymsComparisonPage() {
     }
   };
 
-  const maxRevenue = Math.max(...MOCK_BRANCHES.map(b => b.revenue));
-  const maxMembers = Math.max(...MOCK_BRANCHES.map(b => b.studentsCount));
+  const maxRevenue = Math.max(...MOCK_COMPARISON_BRANCHES.map(b => b.revenue));
+  const maxMembers = Math.max(...MOCK_COMPARISON_BRANCHES.map(b => b.studentsCount));
 
   const handleExportCsv = () => {
     const headers = ['Metric', ...branches.map(b => b.name)];

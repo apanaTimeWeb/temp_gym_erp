@@ -63,4 +63,9 @@ describe('Admin route-header canonical leaf mapping', () => {
   it('falls back safely for unmapped paths', () => {
     expect(AdminNavigationLayoutRouteHeaderConfig('/admin/not-mapped')).toEqual({ titleKey: 'route_default_title', subtitleKey: 'route_default_subtitle' });
   });
+  it('maps gym comparison benchmark route to its localized header keys', () => {
+    expect(AdminNavigationLayoutRouteHeaderConfig('/frontend_admin/admin_gyms/gyms_comparison')).toEqual({
+      titleKey: 'route_admin_gyms_comparison_title', subtitleKey: 'route_admin_gyms_comparison_subtitle',
+    });
+  });
 });
