@@ -1,8 +1,6 @@
 // RESPONSIBILITY: Renders/orchestrates SuperadminSystemOpsBackupsTable within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 
-import { useState, useCallback } from 'react';
-
 import { Download, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -15,7 +13,7 @@ import { formatNumber, formatDateTime } from '@/app/frontend_superadmin/superadm
 import type { SuperadminBackupsTableProps } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/types/superadmin_system_ops_backups_table.types';
 import type { BackupRecord } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/types/superadmin_system_ops_backups.types';
 
-const TABLE_COLUMN_COUNT = 8;
+const TABLE_COLUMN_COUNT = 7;
 /**
  * @description Renders the Backups Table component and its associated UI logic.
  * @dependencies Consumes feature-local state/data through its declared props and hooks; it does not own unrelated business state.
@@ -38,85 +36,16 @@ export default function SuperadminSystemOpsBackupsTable({
   filteredLength,
   handleDownload,
   handleRestoreClick,
-  selectedBackupIds,
-  onToggleSelectBackup,
-  onToggleSelectAllBackups,
 }: SuperadminBackupsTableProps) {
   const t = useTranslations('superadmin_system_ops_backups');
 
-  const [internalSelectedIds, setInternalSelectedIds] = useState<Set<string>>(new Set());
-  const selectedIds = selectedBackupIds ?? internalSelectedIds;
-
-  const handleToggleSelect = useCallback((id: string) => {
-    if (onToggleSelectBackup) {
-      onToggleSelectBackup(id);
-      return;
-    }
-    setInternalSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, [onToggleSelectBackup]);
-
-  const isAllSelected = paginatedBackups.length > 0 && paginatedBackups.every((b) => selectedIds.has(b.id));
-  const isIndeterminate = paginatedBackups.some((b) => selectedIds.has(b.id)) && !isAllSelected;
-
-  const handleToggleSelectAll = useCallback(() => {
-    if (onToggleSelectAllBackups) {
-      onToggleSelectAllBackups();
-      return;
-    }
-    setInternalSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (isAllSelected) {
-        paginatedBackups.forEach((b) => next.delete(b.id));
-      } else {
-        paginatedBackups.forEach((b) => next.add(b.id));
-      }
-      return next;
-    });
-  }, [onToggleSelectAllBackups, isAllSelected, paginatedBackups]);
-
-  const handleClearSelection = useCallback(() => {
-    setInternalSelectedIds(new Set());
-  }, []);
-
   return (
     <div className="flex flex-col flex-1">
-      {selectedIds.size > 0 && (
-        <div className="p-3 bg-primary-subtle border-b border-border flex flex-wrap items-center justify-between gap-3 motion-safe:animate-fadeIn">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary text-on-primary">
-              {selectedIds.size} {t('ui.selected') ?? 'Selected'}
-            </span>
-            <button
-              type="button"
-              onClick={handleClearSelection}
-              className="text-xs text-secondary hover:text-primary font-medium underline"
-            >
-              {t('ui.clear_selection') ?? 'Clear selection'}
-            </button>
-          </div>
-        </div>
-      )}
       <div className="overflow-x-auto flex-1">
         <table className={`w-full text-start border-collapse min-w-full ${MOBILE_CARD_TABLE_CLASSES}`}>
           <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
             <tr className="border-b border-border dark:border-white/10 text-sm" data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-table-backups-table-action-1">
-              <th className="sticky start-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 w-12 px-4 py-3.5 text-center">
-                <input
-                  type="checkbox"
-                  aria-label={t('ui.select_all_backups') ?? 'Select all backups'}
-                  checked={isAllSelected}
-                  ref={(el) => { if (el) el.indeterminate = isIndeterminate; }}
-                  onChange={handleToggleSelectAll}
-                  className="h-4 w-4 rounded border-border text-primary accent-primary cursor-pointer focus:ring-2 focus:ring-primary"
-                  data-testid="superadmin_system_ops_backups-table-select-all"
-                />
-              </th>
-              <th className="sticky start-12 z-20 bg-slate-100 dark:bg-[#152038] border-b border-e border-border dark:border-white/10 px-4 py-3.5 font-bold text-secondary dark:text-slate-300 text-[11px] uppercase tracking-wider text-start">
+              <th className="sticky start-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-e border-border dark:border-white/10 px-4 py-3.5 font-bold text-secondary dark:text-slate-300 text-[11px] uppercase tracking-wider text-start">
                 {t('ui.backup_id_f321e1e')}
               </th>
               <th className="border-b border-border dark:border-white/10 px-4 py-3.5 font-bold text-secondary dark:text-slate-300 text-[11px] uppercase tracking-wider text-start">{t('ui.gym_7af44a9')}</th>
@@ -129,29 +58,14 @@ export default function SuperadminSystemOpsBackupsTable({
           </thead>
           <tbody className="divide-y divide-border">
             {paginatedBackups.map((backup: BackupRecord, index) => {
-              const isSelected = selectedIds.has(backup.id);
               return (
                 <tr
                   key={backup.id}
                   tabIndex={0}
-                  className={`hover:bg-surface-hover motion-safe:transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${isSelected ? 'bg-primary-subtle border-s-4 border-s-primary' : ''}`}
+                  className="hover:bg-surface-hover motion-safe:transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
                   data-testid={`superadmin_system_ops_backups-system-ops-backups-table-item-backup-id-2-${String(backup.id)}`}
                 >
-                  <td className="sticky start-0 z-10 w-12 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-border dark:border-white/10 px-4 py-3 text-center transition-colors">
-                    <input
-                      type="checkbox"
-                      aria-label={`Select backup ${backup.id}`}
-                      checked={isSelected}
-                      onChange={(e) => {
-                        e.stopPropagation();
-                        handleToggleSelect(backup.id);
-                      }}
-                      onClick={(e) => e.stopPropagation()}
-                      className="h-4 w-4 rounded border-border text-primary accent-primary cursor-pointer focus:ring-2 focus:ring-primary"
-                      data-testid={`superadmin_system_ops_backups-select-row-${backup.id}`}
-                    />
-                  </td>
-                  <td className="sticky start-12 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 px-4 py-3.5 text-xs font-mono text-secondary transition-colors" data-mobile-label={t('ui.mobile_backup_id')}>
+                  <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 px-4 py-3.5 text-xs font-mono text-secondary transition-colors" data-mobile-label={t('ui.mobile_backup_id')}>
                     <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
                       <span>{backup.id}</span>
                       <CopyButton value={backup.id} label={`Copy backup ID ${backup.id}`} />

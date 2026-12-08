@@ -21,7 +21,7 @@ import type { Coupon } from '@/app/frontend_superadmin/superadmin_billing/billin
 import type { MouseEvent } from 'react';
 
 /** @description Renders one coupon row with navigation-safe inline actions. @dependencies Receives one feature-owned coupon record and mutation callbacks. @edge-case Edit/delete/toggle actions stop row propagation so row navigation is not triggered accidentally. */
-export default function SuperadminBillingCouponsManagementTableRow({ coupon, onToggleStatus, onEdit, onDelete, onRestore, isSelected = false, onToggleSelect }: SuperadminBillingCouponsTableRowProps) {
+export default function SuperadminBillingCouponsManagementTableRow({ coupon, onToggleStatus, onEdit, onDelete, onRestore }: SuperadminBillingCouponsTableRowProps) {
   const t = useTranslations('superadmin_coupons');
   const locale = useLocale();
 
@@ -57,23 +57,9 @@ export default function SuperadminBillingCouponsManagementTableRow({ coupon, onT
         });
         window.open(SUPERADMIN_BILLING_COUPONS_MANAGEMENT_EXTERNAL.WHATSAPP_SHARE(waText), '_blank', 'noopener,noreferrer');
     };
-    return (<tr tabIndex={0} aria-label={t('ui.edit_coupon_aria', { code: cpn.code })} className={`hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${cpn.isDeleted ? 'opacity-50 grayscale' : ''} ${isSelected ? 'bg-primary-subtle' : ''}`} onClick={() => { if (!cpn.isDeleted)
+    return (<tr tabIndex={0} aria-label={t('ui.edit_coupon_aria', { code: cpn.code })} className={`hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${cpn.isDeleted ? 'opacity-50 grayscale' : ''}`} onClick={() => { if (!cpn.isDeleted)
         onEdit(cpn); }} onKeyDown={(event) => { if (event.target !== event.currentTarget) return; if (!cpn.isDeleted && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onEdit(cpn); } }} data-testid={`superadmin_coupons-table-row-${cpn.id}`}>
-      <td className="sticky start-0 z-10 w-12 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-b border-border dark:border-white/10 px-4 py-3 text-center transition-colors">
-        <input
-          type="checkbox"
-          aria-label={`Select coupon ${cpn.code}`}
-          checked={isSelected}
-          onChange={(e) => {
-            e.stopPropagation();
-            onToggleSelect?.(cpn.id);
-          }}
-          onClick={(e) => e.stopPropagation()}
-          className="h-4 w-4 rounded border-border text-primary accent-primary cursor-pointer focus:ring-2 focus:ring-primary"
-          data-testid={`superadmin_coupons-select-row-${cpn.id}`}
-        />
-      </td>
-      <td className="sticky start-12 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-b border-e border-border dark:border-white/10 px-6 py-4 whitespace-nowrap text-sm font-bold text-text-primary tracking-wide transition-colors">
+      <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-b border-e border-border dark:border-white/10 px-6 py-4 whitespace-nowrap text-sm font-bold text-text-primary tracking-wide transition-colors">
         <div className="flex items-center gap-2">
           <span>{cpn.code}</span>
           <CopyButton value={cpn.code} label={`Copy coupon code ${cpn.code}`} />

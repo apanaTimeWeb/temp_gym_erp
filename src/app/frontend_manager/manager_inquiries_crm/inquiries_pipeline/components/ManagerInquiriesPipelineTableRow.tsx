@@ -14,8 +14,8 @@ import { ManagerInquiriesPipelineDisplayValue, ManagerInquiriesPipelineFormatDat
 import type { Inquiry, ManagerInquiriesPipelineViewModel } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/types/manager_inquiries_pipeline.types';
 import { useManagerInquiriesPipelineUiStore } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/state/useManagerInquiriesPipelineUiStore';
 
-type Props = { inq: Inquiry; mapIndex: number; selected: boolean } & Pick<ManagerInquiriesPipelineViewModel, 'openEdit' | 'openMsg' | 'deleteInquiry' | 'updateStatus' | 'toggleSelectOne'>;
-export default function ManagerInquiriesPipelineTableRow({ inq, mapIndex, selected, openEdit, openMsg, deleteInquiry, updateStatus, toggleSelectOne }: Props) {
+type Props = { inq: Inquiry; mapIndex: number } & Pick<ManagerInquiriesPipelineViewModel, 'openEdit' | 'openMsg' | 'deleteInquiry' | 'updateStatus'>;
+export default function ManagerInquiriesPipelineTableRow({ inq, mapIndex, openEdit, openMsg, deleteInquiry, updateStatus }: Props) {
   const t = useTranslations('MANAGER_INQUIRIES_PIPELINE');
   const { confirm } = useConfirm();
   const setConvertLead = useManagerInquiriesPipelineUiStore((state) => state.setConvertLead);
@@ -38,15 +38,8 @@ export default function ManagerInquiriesPipelineTableRow({ inq, mapIndex, select
       }}
       data-testid={`manager_inquiries-inquiries-managerinquiriestable-row-${inq.id}`}
       key={inq.id}
-      className={[rowCardClass, selected ? 'bg-surface-highlight' : 'hover:bg-surface-hover', 'transition-colors group cursor-pointer'].filter(Boolean).join(' ')}
+      className={[rowCardClass, 'hover:bg-surface-hover', 'transition-colors group cursor-pointer'].filter(Boolean).join(' ')}
     >
-      <td className={`px-5 py-3.5 w-12 sticky start-0 z-10 bg-card border-e border-border ${cellBaseClass}`} data-label="" data-testid={`manager_inquiries-managerinquiriestable-cell-select-${mapIndex}`} onClick={(e) => e.stopPropagation()}>
-        <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "w-4 h-4 rounded border-border text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_inquiries-inquiries-managerinquiriestable-input-toggleselectone-${mapIndex}`}
-          type="checkbox"
-          checked={selected}
-          onChange={() => toggleSelectOne(inq.id)}
-          aria-label={t("TEXT_SELECT_INQUIRY", { value: inq.name })}/>
-      </td>
       <td className={`px-5 py-3.5 ${cellBaseClass}`} data-label={t(INQUIRIES_TABLE_HEADER_KEYS[0])} data-mobile-primary="true"><span className="sr-only md:hidden">{t(INQUIRIES_TABLE_HEADER_KEYS[0])}</span>
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm bg-warning text-on-warning shrink-0" data-testid="manager_inquiries-managerinquiriestable-status-badge-1">

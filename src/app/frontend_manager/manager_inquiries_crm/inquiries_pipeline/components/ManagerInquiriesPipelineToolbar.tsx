@@ -1,15 +1,12 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 'use client';
-import { useState } from 'react';
 
 import { RefreshCw, Plus, MessageCircle, Mail } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
 
-import { useManagerInfrastructureDebouncedValueCommit } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDebouncedValueCommit';
-
-import { MANAGER_INQUIRIES_PIPELINE_STATUS_VALUES, MANAGER_INQUIRY_CONVERTED_STATUS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline.constants';
+import { MANAGER_INQUIRIES_PIPELINE_STATUS_VALUES } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline.constants';
 import { INQUIRIES_STATUS_LABEL_KEYS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline_shared.constants';
 import { useManagerInquiriesPipelineLogic } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/hooks/useManagerInquiriesPipelineLogic';
 
@@ -18,31 +15,9 @@ import { useManagerInquiriesPipelineLogic } from '@/app/frontend_manager/manager
 export default function ManagerInquiriesPipelineToolbar() {
   const t = useTranslations('MANAGER_INQUIRIES_PIPELINE');
 
-  const { search, setSearch, statusFilter, setStatusFilter, dateFilter, setDateFilter, startDate, endDate, setStartDate, setEndDate, openAdd, selectedIds, clearSelection, openBulkMsg, setCurrentPage, refresh } = useManagerInquiriesPipelineLogic();
+  const { inquiries, search, setSearch, statusFilter, setStatusFilter, dateFilter, setDateFilter, startDate, endDate, setStartDate, setEndDate, openAdd, openBulkMsg, refresh } = useManagerInquiriesPipelineLogic();
 
-  if (selectedIds.length > 0) {
-    return (
-      <div className="bg-primary-subtle border border-border-focus rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between motion-safe:transition-all motion-safe:duration-200 ease-in-out">
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="font-semibold text-text-primary">
-            {selectedIds.length} {selectedIds.length === 1 ? t('TEXT_INQUIRY_SINGULAR') : t('TEXT_INQUIRY_PLURAL')}{t("COPY_SELECTED")}</span>
-          <button data-testid="manager_inquiries-manager-inquiries-toolbar-selection" onClick={clearSelection} className="text-sm font-medium text-text-secondary hover:text-primary motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110" type="button">{t("COPY_CLEAR_SELECTION")}</button>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-2">
-          <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center gap-2 min-h-11 min-h-11 min-h-11 px-4 py-2.5 text-sm font-semibold text-on-success rounded-xl bg-success motion-safe:transition-all hover:bg-primary-hover motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_inquiries-manager-inquiries-toolbar-button-action-1"
-            onClick={() => openBulkMsg('whatsapp')}
-            
-           type="button">
-            <MessageCircle size={18} strokeWidth={2}/>{t("COPY_BULK_WHATSAPP")}</button>
-          <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center gap-2 min-h-11 min-h-11 min-h-11 px-4 py-2.5 text-sm font-semibold text-on-info rounded-xl bg-info motion-safe:transition-all hover:bg-primary-hover motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_inquiries-manager-inquiries-toolbar-button-action-2"
-            onClick={() => openBulkMsg('email')}
-            
-           type="button">
-            <Mail size={18} strokeWidth={2}/>{t("COPY_BULK_EMAIL")}</button>
-        </div>
-      </div>
-    );
-  }
+  const hasLeads = inquiries.length > 0;
 
   return (
     <div className="relative z-30 bg-card dark:bg-gradient-to-r dark:from-[#0E1C30] dark:via-[#131C30] dark:to-[#101726] rounded-2xl shadow-card border border-border dark:border-sky-500/30 p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
@@ -108,6 +83,31 @@ export default function ManagerInquiriesPipelineToolbar() {
           aria-label={t("COPY_REFRESH_INQUIRIES")}
          type="button">
           <RefreshCw size={17} strokeWidth={2.2} />
+        </button>
+        <button
+          data-testid="manager_inquiries-manager-inquiries-toolbar-button-action-1"
+          onClick={() => openBulkMsg('whatsapp')}
+          disabled={!hasLeads}
+          className="min-h-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-success rounded-xl bg-success hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
+          type="button"
+        >
+          <MessageCircle size={17} strokeWidth={2} />
+          <span>{t("COPY_BULK_WHATSAPP")}</span>
+          {hasLeads && (
+            <span className="px-1.5 py-0.5 text-xs font-bold rounded-full bg-black/15">
+              {inquiries.length}
+            </span>
+          )}
+        </button>
+        <button
+          data-testid="manager_inquiries-manager-inquiries-toolbar-button-action-2"
+          onClick={() => openBulkMsg('email')}
+          disabled={!hasLeads}
+          className="min-h-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-info rounded-xl bg-info hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
+          type="button"
+        >
+          <Mail size={17} strokeWidth={2} />
+          <span>{t("COPY_BULK_EMAIL")}</span>
         </button>
         <button data-testid="manager_inquiries-manager-inquiries-toolbar-add"
           onClick={openAdd}

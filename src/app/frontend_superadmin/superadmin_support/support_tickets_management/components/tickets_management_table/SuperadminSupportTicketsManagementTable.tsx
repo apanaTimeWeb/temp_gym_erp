@@ -1,8 +1,6 @@
 // RESPONSIBILITY: Renders/orchestrates SuperadminSupportTicketsTable within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 
-import { useState, useCallback } from 'react';
-
 import { ExternalLink, AlertOctagon, Eye, MessageSquare, UserCheck, CheckCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -18,7 +16,7 @@ import { getSuperadminSupportTicketsSlaRemainingMs } from '@/app/frontend_supera
 import type { SuperadminSupportTicketsTableProps } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/types/superadmin_support_tickets_management_table.types';
 import type { SupportTicket } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/types/superadmin_support_tickets_management.types';
 
-const TABLE_COLUMN_COUNT = 9;
+const TABLE_COLUMN_COUNT = 8;
 
 // RESPONSIBILITY: Renders and composes SuperadminSupportTicketsTable for the owning feature module; business logic and API transport remain in module-owned hooks/services.
 
@@ -45,51 +43,9 @@ export default function SuperadminSupportTicketsManagementTable({
   onInspect,
   onClose,
   onAssign,
-  selectedTicketIds,
-  onToggleSelectTicket,
-  onToggleSelectAllTickets,
 }: SuperadminSupportTicketsTableProps) {
   const t = useTranslations('superadmin_support_tickets');
   const router = useRouter();
-
-  const [internalSelectedIds, setInternalSelectedIds] = useState<Set<string>>(new Set());
-  const selectedIds = selectedTicketIds ?? internalSelectedIds;
-
-  const handleToggleSelectTicket = useCallback((id: string) => {
-    if (onToggleSelectTicket) {
-      onToggleSelectTicket(id);
-      return;
-    }
-    setInternalSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, [onToggleSelectTicket]);
-
-  const isAllSelected = tickets.length > 0 && tickets.every((ticket) => selectedIds.has(ticket.id));
-  const isIndeterminate = tickets.some((ticket) => selectedIds.has(ticket.id)) && !isAllSelected;
-
-  const handleToggleSelectAll = useCallback(() => {
-    if (onToggleSelectAllTickets) {
-      onToggleSelectAllTickets();
-      return;
-    }
-    setInternalSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (isAllSelected) {
-        tickets.forEach((t) => next.delete(t.id));
-      } else {
-        tickets.forEach((t) => next.add(t.id));
-      }
-      return next;
-    });
-  }, [onToggleSelectAllTickets, isAllSelected, tickets]);
-
-  const handleClearSelection = useCallback(() => {
-    setInternalSelectedIds(new Set());
-  }, []);
 
   const getSlaStatus = (ticket: SupportTicket) => {
     if (!ticket.slaDeadline)
@@ -105,38 +61,11 @@ export default function SuperadminSupportTicketsManagementTable({
 
   return (
     <div className="flex flex-col flex-1">
-      {selectedIds.size > 0 && (
-        <div className="p-3 bg-primary-subtle border-b border-border flex flex-wrap items-center justify-between gap-3 motion-safe:animate-fadeIn">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary text-on-primary">
-              {selectedIds.size} {t('ui.selected') ?? 'Selected'}
-            </span>
-            <button
-              type="button"
-              onClick={handleClearSelection}
-              className="text-xs text-secondary hover:text-primary font-medium underline"
-            >
-              {t('ui.clear_selection') ?? 'Clear selection'}
-            </button>
-          </div>
-        </div>
-      )}
       <div className="overflow-x-auto flex-1">
         <table className={`w-full text-start border-collapse min-w-max ${MOBILE_CARD_TABLE_CLASSES}`}>
           <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
             <tr className="border-b border-border dark:border-white/10 text-sm" data-testid="superadmin_support_tickets-superadmin-tickets-table-tickets-table-action-1">
-              <th className="sticky start-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 w-12 px-4 py-3.5 text-center">
-                <input
-                  type="checkbox"
-                  aria-label={t('ui.select_all_tickets') ?? 'Select all tickets'}
-                  checked={isAllSelected}
-                  ref={(el) => { if (el) el.indeterminate = isIndeterminate; }}
-                  onChange={handleToggleSelectAll}
-                  className="h-4 w-4 rounded border-border text-primary accent-primary cursor-pointer focus:ring-2 focus:ring-primary"
-                  data-testid="superadmin_support_tickets-table-select-all"
-                />
-              </th>
-              <th className="sticky start-12 z-20 bg-slate-100 dark:bg-[#152038] border-b border-e border-border dark:border-white/10 px-4 py-3.5 text-start font-bold text-[11px] uppercase tracking-wider text-secondary dark:text-slate-300">
+              <th className="sticky start-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-e border-border dark:border-white/10 px-4 py-3.5 text-start font-bold text-[11px] uppercase tracking-wider text-secondary dark:text-slate-300">
                 {t('ui.ticket_id_bfe2ba9')}
               </th>
               <th className="px-4 py-3.5 font-bold text-secondary dark:text-slate-300 text-start text-[11px] uppercase tracking-wider">{t('ui.gym_4f5e8a8')}</th>
@@ -158,14 +87,13 @@ export default function SuperadminSupportTicketsManagementTable({
             ) : (
               tickets.map((ticket, index) => {
                 const sla = getSlaStatus(ticket);
-                const isSelected = selectedIds.has(ticket.id);
                 return (
                   <tr
                     key={ticket.id}
                     tabIndex={0}
                     aria-label={t('ui.a11y_open_ticket', { id: ticket.id })}
                     data-testid={`superadmin_support_tickets-table-${ticket.id}-open`}
-                    className={`hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary motion-safe:transition-colors cursor-pointer group ${isSelected ? 'bg-primary-subtle border-s-4 border-s-primary' : ''}`}
+                    className="hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary motion-safe:transition-colors cursor-pointer group"
                     onClick={() => onInspect(ticket.id)}
                     onKeyDown={(event) => {
                       if (event.target !== event.currentTarget) return;
@@ -175,21 +103,7 @@ export default function SuperadminSupportTicketsManagementTable({
                       }
                     }}
                   >
-                    <td className="sticky start-0 z-10 w-12 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-border dark:border-white/10 px-4 py-3 text-center transition-colors">
-                      <input
-                        type="checkbox"
-                        aria-label={`Select ticket ${ticket.id}`}
-                        checked={isSelected}
-                        onChange={(e) => {
-                          e.stopPropagation();
-                          handleToggleSelectTicket(ticket.id);
-                        }}
-                        onClick={(e) => e.stopPropagation()}
-                        className="h-4 w-4 rounded border-border text-primary accent-primary cursor-pointer focus:ring-2 focus:ring-primary"
-                        data-testid={`superadmin_support_tickets-select-row-${ticket.id}`}
-                      />
-                    </td>
-                    <td className="sticky start-12 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 px-4 py-3.5 transition-colors font-mono text-sm" data-mobile-label={t('ui.mobile_ticket_id')}>
+                    <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 px-4 py-3.5 transition-colors font-mono text-sm" data-mobile-label={t('ui.mobile_ticket_id')}>
                       <span className="flex items-center gap-1.5 font-mono text-sm font-semibold text-text-primary">
                         <span>{ticket.id}</span>
                         <CopyButton value={ticket.id} label={`Copy ticket ID ${ticket.id}`} data-testid={`superadmin_support_tickets-tickets-table-copy-id-${ticket.id}`} />

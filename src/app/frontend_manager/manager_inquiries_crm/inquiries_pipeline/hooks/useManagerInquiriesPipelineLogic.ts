@@ -66,7 +66,13 @@ export function useManagerInquiriesPipelineLogic(): ManagerInquiriesPipelineView
   const deleteInquiry = useCallback(async (id: string) => { const idempotencyKey = deleteKeyByIdRef.current.get(id) ?? ManagerInfrastructureIdempotency(); deleteKeyByIdRef.current.set(id, idempotencyKey); await removeInquiry({ id, idempotencyKey }); deleteKeyByIdRef.current.delete(id); }, [removeInquiry]);
   const updateStatus = useCallback(async (id: string, status: string) => { updateInquiry({ id, data: { status: status as InquiryFormValues["status"] }, idempotencyKey: ManagerInfrastructureIdempotency() }); }, [updateInquiry]);
   const openMsg = useCallback((inq: Inquiry, type: ManagerInquiriesPipelineMessageType) => { ui.setMsgModal({ open: true, type, recipient: { name: inq.name, phone: inq.phone, email: inq.email || "" }, message: generateDefaultMessage({ greeting: t('TEXT_DEFAULT_MESSAGE_GREETING', { name: inq.name }), details: t('TEXT_DEFAULT_MESSAGE_RECEIVED', { interest: inq.interest }), signoff: t('TEXT_DEFAULT_MESSAGE_SIGNOFF') }) }); }, [t, ui]);
-  const openBulkMsg = useCallback((type: ManagerInquiriesPipelineMessageType) => { const recipients = inquiries.filter((inq) => ui.selectedIds.includes(inq.id)).map((inq) => ({ name: inq.name, phone: inq.phone, email: inq.email || "" })); ui.setBulkMsgModal({ open: true, type, recipients }); }, [inquiries, ui]);
+  const openBulkMsg = useCallback((type: ManagerInquiriesPipelineMessageType) => {
+    const targetInquiries = ui.selectedIds.length > 0
+      ? inquiries.filter((inq) => ui.selectedIds.includes(inq.id))
+      : inquiries;
+    const recipients = targetInquiries.map((inq) => ({ name: inq.name, phone: inq.phone, email: inq.email || "" }));
+    ui.setBulkMsgModal({ open: true, type, recipients });
+  }, [inquiries, ui]);
   const toggleSelectAll = useCallback((selectAll: boolean) => ui.setSelectedIds(selectAll ? inquiries.map((inq) => inq.id) : []), [inquiries, ui]);
   const toggleSelectOne = useCallback((id: string) => ui.setSelectedIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]), [ui]);
   const openConvert = useCallback((inq: Inquiry) => ui.setConvertLead(inq), [ui]);

@@ -27,7 +27,7 @@ const STATUS_COLORS: Record<SaaSInvoice['status'], string> = {
 };
 
 /** @description Renders a single invoice table row and its permitted row actions. @dependencies Receives a feature-owned invoice record and action callbacks. @edge-case Nullable paid-at and payment fields render safely without breaking row semantics. */
-export default function SuperadminBillingInvoicesManagementTableRow({ invoice: inv, isSelected = false, onToggleSelect }: SuperadminBillingInvoicesTableRowProps) {
+export default function SuperadminBillingInvoicesManagementTableRow({ invoice: inv }: SuperadminBillingInvoicesTableRowProps) {
   const t = useTranslations('superadmin_billing_invoices');
     const locale = useLocale();
 
@@ -68,29 +68,11 @@ export default function SuperadminBillingInvoicesManagementTableRow({ invoice: i
     };
     return (<tr
       tabIndex={0}
-      className={`hover:bg-card focus-visible:bg-card motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${isSelected ? 'bg-primary-subtle border-l-4 border-l-primary' : ''}`}
+      className="hover:bg-card focus-visible:bg-card motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
       data-testid={`superadmin_billing_invoices-table-row-${inv.id}`}
     >
-      {/* 1. Multi-Select Checkbox Column */}
-      <td
-        className="w-12 px-4 py-3 text-center sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover border-b border-border dark:border-white/10 transition-colors"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <input
-          type="checkbox"
-          aria-label={`Select invoice ${inv.id}`}
-          checked={isSelected}
-          onChange={(e) => {
-            e.stopPropagation();
-            onToggleSelect?.(inv.id);
-          }}
-          onClick={(e) => e.stopPropagation()}
-          className="h-4 w-4 rounded border-border text-primary accent-primary cursor-pointer focus:ring-2 focus:ring-primary"
-        />
-      </td>
-
-      {/* 2. Frozen Sticky Invoice ID Column */}
-      <td className="sticky start-12 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 px-4 py-3.5 transition-colors font-mono text-sm">
+      {/* 1. Frozen Sticky Invoice ID Column */}
+      <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 px-4 py-3.5 transition-colors font-mono text-sm">
         <div className="flex items-center gap-1.5 font-mono text-sm font-semibold text-text-primary">
           <span>{displaySuperadminInvoiceValue(inv.id)}</span>
           <CopyButton value={inv.id} label={`Copy invoice ID ${inv.id}`} />

@@ -4,9 +4,9 @@ import type { SuperadminSystemOpsJobsBackgroundJob } from '@/app/frontend_supera
 export interface SuperadminSystemOpsJobsTableProps {
     jobs: SuperadminSystemOpsJobsBackgroundJob[];
     allJobsFiltered: boolean;
-    selectedJobIds: Set<string>;
-    toggleSelection: (id: string) => void;
-    toggleAll: (ids: string[]) => void;
+    selectedJobIds?: Set<string>;
+    toggleSelection?: (id: string) => void;
+    toggleAll?: (ids: string[]) => void;
     onInspect: (job: SuperadminSystemOpsJobsBackgroundJob) => void;
     onRetry: (id: string) => void;
     onCancel: (id: string) => void;

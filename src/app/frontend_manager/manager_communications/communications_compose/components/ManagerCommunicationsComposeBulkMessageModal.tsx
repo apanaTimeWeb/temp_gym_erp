@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders ManagerCommunicationsCampaignsBulkMessageModal's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
 'use client';
 import { useCallback, useRef } from 'react';
-import { X, Send, MessageCircle, Mail, CheckCircle, Phone, AtSign, Users } from 'lucide-react';
+import { X, Send, MessageCircle, Mail, CheckCircle, Phone, AtSign, Users, Sparkles, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
@@ -49,6 +49,25 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
     return baseMsg.replace(/{name}/gi, name);
   };
 
+  const getRecipientKey = (rec: { phone?: string; email?: string; name: string }) =>
+    `${rec.phone ?? ''}-${rec.email ?? ''}-${rec.name}`;
+
+  const hasValidContact = (rec: { phone?: string; email?: string }) =>
+    type === 'whatsapp' ? Boolean(rec.phone?.replace(/\D/g, '')) : Boolean(rec.email?.trim());
+
+  const validRecipients = recipients.filter(hasValidContact);
+  const missingCount = recipients.length - validRecipients.length;
+  const sentCount = validRecipients.filter((rec) => openedRecipientKeys.has(getRecipientKey(rec))).length;
+  const progressPercent = validRecipients.length > 0 ? Math.round((sentCount / validRecipients.length) * 100) : 0;
+  const nextPendingIndex = recipients.findIndex((rec) => hasValidContact(rec) && !openedRecipientKeys.has(getRecipientKey(rec)));
+  const previewName = validRecipients[0]?.name || recipients[0]?.name || 'Member';
+
+  const WHATSAPP_PRESETS = [
+    { label: 'Renewal Nudge', text: 'Hi {name}, your gym membership renewal is coming up soon. Renew this week to keep your streak going!' },
+    { label: 'Offer Broadcast', text: 'Hi {name}, special member offer at our gym this week! Message us back to claim your discount.' },
+    { label: 'Check-In', text: 'Hi {name}, we missed seeing you at the gym! Let us know when you plan your next workout.' },
+  ];
+
   const handleSendWhatsApp = (index: number) => {
     const recipient = recipients[index];
     if (!recipient) return;
@@ -67,12 +86,12 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
       openedWindow.opener = null;
     }
 
-    const recipientKey = `${recipient.phone ?? ''}-${recipient.email ?? ''}-${recipient.name}`;
+    const recipientKey = getRecipientKey(recipient);
     setOpenedRecipientKeys(prev => new Set(prev).add(recipientKey));
   };
 
 
-  const allWhatsAppSent = type === 'whatsapp' && openedRecipientKeys.size === recipients.length && recipients.length > 0;
+  const allWhatsAppSent = type === 'whatsapp' && validRecipients.length > 0 && sentCount === validRecipients.length;
 
   const handleDone = () => { setOpenedRecipientKeys(new Set()); setMessage(defaultMessage); setSubject(initialSubject); onClose(); };
 
@@ -117,6 +136,39 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
           )}
 
           <div className={`px-6 pb-2 shrink-0 ${type === 'whatsapp' ? 'pt-5' : 'pt-2'}`}>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="px-2.5 py-0.5 rounded-full bg-success-bg text-success-text font-semibold">
+                  Ready: {validRecipients.length}
+                </span>
+                {missingCount > 0 && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-warning-bg text-warning-text font-semibold">
+                    Missing {type === 'whatsapp' ? 'phone' : 'email'}: {missingCount}
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setMessage((prev) => `${prev}${prev && !prev.endsWith(' ') ? ' ' : ''}{name}`)}
+                className="text-xs font-semibold px-2.5 py-1 rounded-lg border border-border bg-input hover:bg-surface-hover text-primary cursor-pointer"
+              >
+                + {'{name}'}
+              </button>
+            </div>
+            {type === 'whatsapp' && (
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {WHATSAPP_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setMessage(preset.text)}
+                    className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-input border border-border hover:border-primary text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
+                  >
+                    <Sparkles size={12} /> {preset.label}
+                  </button>
+                ))}
+              </div>
+            )}
             <label htmlFor="manager-managercommunicationsbulkmessagemodal-field-2" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">{t("COPY_MESSAGE_CONTENT")}</label>
             <textarea id="manager-managercommunicationsbulkmessagemodal-field-2" className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "w-full px-3 py-2.5 text-sm bg-input border border-border rounded-xl focus-visible:outline-none focus-visible:border-primary text-text-primary resize-none"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_communications-manager-communications-bulk-message-modal-textarea-message-input"
               rows={4}
@@ -125,24 +177,50 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
               
               placeholder={t("TEXT_TYPE_MESSAGE", { value: label })}
             />
+            {message.trim() && (
+              <div className="mt-2 px-3 py-2 rounded-lg bg-input border border-border text-xs text-text-secondary">
+                <span className="font-semibold text-text-primary">Preview ({previewName}): </span>
+                <span>{personalizeMessage(message, previewName)}</span>
+              </div>
+            )}
           </div>
 
           <div className="px-6 pb-2 pt-2 flex-1 flex flex-col min-h-0">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <label className="block text-xs font-semibold text-text-secondary uppercase tracking-wider">{t("COPY_RECIPIENTS_QUEUE")}</label>
               {type === 'whatsapp' && (
-                <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-input border border-border text-text-secondary">
-                  {openedRecipientKeys.size} / {recipients.length}{t("COPY_OPENED_2")}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-input border border-border text-text-secondary">
+                    {sentCount} / {validRecipients.length}{t("COPY_OPENED_2")}
+                  </span>
+                  {nextPendingIndex >= 0 && (
+                    <button
+                      type="button"
+                      disabled={!message.trim()}
+                      onClick={() => handleSendWhatsApp(nextPendingIndex)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-social-whatsapp text-text-primary text-xs font-semibold hover:brightness-110 disabled:opacity-50 cursor-pointer"
+                    >
+                      Send Next <ArrowRight size={13} />
+                    </button>
+                  )}
+                </div>
               )}
             </div>
+            {type === 'whatsapp' && validRecipients.length > 0 && (
+              <div className="w-full h-1.5 rounded-full bg-input overflow-hidden mb-2">
+                <div
+                  className="h-full bg-success transition-all duration-300"
+                  style={{ width: `${progressPercent}%` }}
+                />
+              </div>
+            )}
 
             <div className="flex-1 overflow-y-auto bg-input rounded-xl border border-border p-2 space-y-1.5">
               {recipients.map((rec, idx) => {
-                const recipientKey = `${rec.phone ?? ''}-${rec.email ?? ''}-${rec.name}`;
+                const recipientKey = getRecipientKey(rec);
                 const isSent = openedRecipientKeys.has(recipientKey);
-                const hasContactInfo = type === 'whatsapp' ? !!rec.phone : !!rec.email;
-                // Stable composite key: phone+email uniquely identifies a recipient in this list
-                const stableKey = `${rec.phone ?? ''}-${rec.email ?? ''}-${rec.name}`;
+                const hasContactInfo = hasValidContact(rec);
+                const stableKey = `${recipientKey}-${idx}`;
 
                 return (
                   <div key={stableKey} className="flex items-center justify-between p-2.5 bg-overlay rounded-lg border border-border">
@@ -154,28 +232,32 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
                         <p className="text-sm font-semibold text-text-primary truncate">{rec.name}</p>
                         <div className="flex items-center gap-1 mt-0.5 text-xs text-text-secondary">
                           {type === 'whatsapp' ? <Phone size={18} strokeWidth={2}/> : <AtSign size={18} strokeWidth={2}/>}
-                          <span className="truncate">{type === 'whatsapp' ? rec.phone : rec.email}</span>
+                          <span className="truncate">{(type === 'whatsapp' ? rec.phone : rec.email) || 'Not provided'}</span>
                         </div>
                       </div>
                     </div>
 
                     {type === 'whatsapp' && (
-                      <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`shrink-0 min-h-11 px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 motion-safe:transition-all ${
-                          isSent
-                            ? 'bg-success-bg text-success-text border border-success'
-                            : 'bg-social-whatsapp text-text-primary disabled:opacity-50'
-                        } motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110`)].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_communications-communications-managercommunicationsbulkmessagemodal-button-secondary-${idx}`}
-                        onClick={() => handleSendWhatsApp(idx)}
-                        disabled={!hasContactInfo || !message.trim()}
-                        
-                        
-                       type="button">
-                        {isSent ? (
-                          <><CheckCircle size={18} strokeWidth={2}/>{t("COPY_OPENED_1")}</>
-                        ) : (
-                          <><Send size={18} strokeWidth={2}/>{t("COPY_SEND")}</>
-                        )}
-                      </button>
+                      hasContactInfo ? (
+                        <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`shrink-0 min-h-11 px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 motion-safe:transition-all ${
+                            isSent
+                              ? 'bg-success-bg text-success-text border border-success'
+                              : 'bg-social-whatsapp text-text-primary disabled:opacity-50'
+                          } motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110`)].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_communications-communications-managercommunicationsbulkmessagemodal-button-secondary-${idx}`}
+                          onClick={() => handleSendWhatsApp(idx)}
+                          disabled={!message.trim()}
+                          type="button">
+                          {isSent ? (
+                            <><CheckCircle size={18} strokeWidth={2}/>{t("COPY_OPENED_1")}</>
+                          ) : (
+                            <><Send size={18} strokeWidth={2}/>{t("COPY_SEND")}</>
+                          )}
+                        </button>
+                      ) : (
+                        <span className="text-xs px-2.5 py-1 rounded-lg bg-warning-bg text-warning-text font-medium shrink-0">
+                          No phone
+                        </span>
+                      )
                     )}
                   </div>
                 );

@@ -14,7 +14,7 @@ import ManagerInquiriesPipelineTableRow from '@/app/frontend_manager/manager_inq
 import ManagerInquiriesPipelineEmptyState from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/components/ManagerInquiriesPipelineEmptyState';
 import { useManagerInquiriesPipelineLogic } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/hooks/useManagerInquiriesPipelineLogic';
 
-const TABLE_COLUMN_COUNT = 7;
+const TABLE_COLUMN_COUNT = 6;
 
 /** @description Renders the ManagerInquiriesPipelineTable component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (8 documented module/import dependencies).. @edge-case Preserves error state. */
 export default function ManagerInquiriesPipelineTable() {
@@ -22,11 +22,7 @@ export default function ManagerInquiriesPipelineTable() {
 
   const {
     inquiries, isPending, isError, errorMessage, search, statusFilter, currentPage, setCurrentPage,
-    openEdit, openMsg, deleteInquiry, updateStatus, totalInquiries,
-    selectedIds, toggleSelectAll, toggleSelectOne } = useManagerInquiriesPipelineLogic();
-
-  const allSelected = inquiries.length > 0 && selectedIds.length === inquiries.length;
-  const isSelected = (id: string) => selectedIds?.includes(id);
+    openEdit, openMsg, deleteInquiry, updateStatus, totalInquiries } = useManagerInquiriesPipelineLogic();
 
   const totalPages = Math.ceil(totalInquiries / MANAGER_ITEMS_PER_PAGE);
 
@@ -36,11 +32,10 @@ export default function ManagerInquiriesPipelineTable() {
     return (
       <div className="bg-card rounded-2xl shadow-card border border-border overflow-hidden flex flex-col min-h-96">
         <div className="max-h-[640px] overflow-auto">
-          <ManagerInfrastructureResponsiveTable labels={['', ...INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => t(labelKey))]}>
+          <ManagerInfrastructureResponsiveTable labels={INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => t(labelKey))}>
             <table className="w-full text-left border-collapse">
               <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
                 <tr>
-                  <th className="px-5 py-3 w-12 sticky start-0 z-30 bg-surface-highlight border-e border-border" />
                   {INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => (
                     <th key={labelKey} className="text-left text-xs font-semibold text-text-secondary uppercase tracking-wider px-5 py-3 whitespace-nowrap">
                       {t(labelKey)}
@@ -51,7 +46,6 @@ export default function ManagerInquiriesPipelineTable() {
               <tbody className="divide-y divide-border">
                 {MANAGER_SKELETON_ROWS.map((key) => (
                   <tr key={key} className="motion-safe:animate-pulse">
-                    <td className="px-5 py-4 sticky start-0 z-10 bg-card border-e border-border"><div className="h-4 bg-input rounded w-4"></div></td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full bg-input"></div>
@@ -86,17 +80,10 @@ export default function ManagerInquiriesPipelineTable() {
     <div className="relative bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] rounded-2xl shadow-card border border-border dark:border-sky-500/30 overflow-hidden flex flex-col">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#6366F1] to-[#FF5A1F] z-30" />
       <div className="max-h-[640px] overflow-auto">
-        <ManagerInfrastructureResponsiveTable labels={['', ...INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => t(labelKey))]}>
+        <ManagerInfrastructureResponsiveTable labels={INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => t(labelKey))}>
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
               <tr>
-                <th className="px-5 py-3 w-12 text-left sticky start-0 z-30 bg-surface-highlight border-e border-border">
-                  <input className="w-4 h-4 rounded border-border text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" data-testid="manager_inquiries-inquiries-table-input-checkbox-toggle"
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={(e) => toggleSelectAll(e.target.checked)}
-                    aria-label={t("TEXT_SELECT_ALL_INQUIRIES")}/>
-                </th>
                 {INQUIRIES_TABLE_HEADER_KEYS.map((labelKey) => (
                   <th key={labelKey} className="text-left text-xs font-semibold text-text-secondary uppercase tracking-wider px-5 py-3 whitespace-nowrap">
                     {t(labelKey)}
@@ -110,12 +97,10 @@ export default function ManagerInquiriesPipelineTable() {
                   key={inq.id}
                   inq={inq}
                   mapIndex={mapIndex}
-                  selected={Boolean(isSelected(inq.id))}
                   openEdit={openEdit}
                   openMsg={openMsg}
                   deleteInquiry={deleteInquiry}
                   updateStatus={updateStatus}
-                  toggleSelectOne={toggleSelectOne}
                 />
               ))}
               {inquiries.length === 0 && !isPending && !isError && (

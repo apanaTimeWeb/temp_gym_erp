@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Renders/orchestrates SuperadminSystemOpsJobsHeader within its owning Superadmin feature module; no direct backend implementation.
 'use client';
-import { RefreshCw, Filter, Trash2 } from 'lucide-react';
+import { RefreshCw, Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { SearchableDropdown } from '@/components/ui/SearchableDropdown';
@@ -9,7 +9,7 @@ import { SUPERADMIN_JOBS_QUEUE_FILTER_OPTIONS, SUPERADMIN_JOBS_STATUS_FILTER_OPT
 
 import type { SuperadminSystemOpsJobsHeaderProps } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/types/superadmin_system_ops_jobs_header.types';
 
-export default function SuperadminSystemOpsJobsHeader({ selectedCount, isRetrying, statusFilter, setStatusFilter, queueFilter, setQueueFilter, onClearCompleted, onRetryAll, onBulkRetry, onBulkDelete, onFilterChange }: SuperadminSystemOpsJobsHeaderProps) {
+export default function SuperadminSystemOpsJobsHeader({ isRetrying, statusFilter, setStatusFilter, queueFilter, setQueueFilter, onClearCompleted, onRetryAll, onFilterChange }: SuperadminSystemOpsJobsHeaderProps) {
   const t = useTranslations('superadmin_system_ops_jobs');
   return (
     <div className="space-y-5">
@@ -53,18 +53,6 @@ export default function SuperadminSystemOpsJobsHeader({ selectedCount, isRetryin
             <SearchableDropdown data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-header-superadmin_system_ops_jobs-header-SearchableDropdown-54" value={queueFilter} onChange={(val) => { const option = SUPERADMIN_JOBS_QUEUE_FILTER_OPTIONS.find((item) => item.value === String(val)); if (option) setQueueFilter(option.value); onFilterChange(); }} options={SUPERADMIN_JOBS_QUEUE_FILTER_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))} className="bg-transparent border-transparent text-sm" />
           </div>
         </div>
-
-        {selectedCount > 0 && (
-          <div className="flex flex-wrap items-center gap-2.5 motion-safe:animate-in motion-safe:slide-in-from-right-4">
-            <span className="text-xs font-semibold text-text-primary">{selectedCount} {t('ui.selected_890b976')}</span>
-            <button type="button" onClick={onBulkRetry} className="min-h-10 flex items-center gap-1.5 bg-primary text-on-primary px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer" data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-header-jobs-header-retry-2">
-              <RefreshCw size={15} strokeWidth={2} /> {t('ui.retry_177c206')}
-            </button>
-            <button type="button" onClick={onBulkDelete} className="min-h-10 flex items-center gap-1.5 bg-danger text-on-danger px-3 py-1.5 rounded-xl text-xs font-semibold hover:brightness-110 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer" data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-header-superadmin_system_ops_jobs-jobs-header-delete">
-              <Trash2 size={15} strokeWidth={2} /> {t('ui.delete_7a2cb12')}
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );

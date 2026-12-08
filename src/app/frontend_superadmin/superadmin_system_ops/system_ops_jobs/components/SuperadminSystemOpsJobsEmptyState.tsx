@@ -8,7 +8,7 @@ import type { SuperadminSystemOpsJobsEmptyStateProps } from '@/app/frontend_supe
 
 
 
-const TABLE_COLUMN_COUNT = 7;
+const TABLE_COLUMN_COUNT = 6;
 
 /**
  * @description Renders the empty state for the jobs table.

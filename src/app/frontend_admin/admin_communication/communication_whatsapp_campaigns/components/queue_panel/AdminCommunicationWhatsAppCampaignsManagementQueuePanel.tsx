@@ -52,25 +52,58 @@ export default function AdminCommunicationWhatsAppCampaignsManagementQueuePanel(
     });
   };
 
+  const sentCount = queue.filter((item) => item.status === CAMPAIGN_QUEUE_STATUS_VALUES.SENT).length;
+  const queuedCount = queue.filter((item) => item.status === CAMPAIGN_QUEUE_STATUS_VALUES.QUEUED).length;
+  const openedCount = queue.filter((item) => item.status === CAMPAIGN_QUEUE_STATUS_VALUES.OPENED).length;
+  const progressPercent = queue.length > 0 ? Math.round(((sentCount + openedCount) / queue.length) * 100) : 0;
+  const nextQueuedIndex = queue.findIndex((item) => item.status === CAMPAIGN_QUEUE_STATUS_VALUES.QUEUED);
+
   return (
     <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="campaign-queue-heading">
       <div className="mb-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 id="campaign-queue-heading" className="text-sm font-semibold text-text-primary">{t('campaigns.admin_campaigns_queue_panel.text_f076d0104b')}</h2>
-          <p className="mt-1 text-xs text-secondary">{queue.filter((item) => item.status === CAMPAIGN_QUEUE_STATUS_VALUES.SENT).length} / {queue.length} {t('campaigns.admin_campaigns_queue_panel.text_27e7700fda')}</p>
+          <p className="mt-1 text-xs text-secondary">{sentCount} / {queue.length} {t('campaigns.admin_campaigns_queue_panel.text_27e7700fda')}</p>
         </div>
         {queue.length > 0 && (
-          <button
-            type="button"
-            onClick={handleOpenAll}
-            disabled={queue.every((item) => item.status !== CAMPAIGN_QUEUE_STATUS_VALUES.QUEUED)}
-            className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary motion-safe:transition-colors motion-safe:duration-base hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
-           data-testid="admin_campaigns-admin_campaigns-queue-panel-click">
-            <Play size={18} aria-hidden="true"  strokeWidth={2}/>
-            {t('campaigns.admin_campaigns_queue_panel.auto_openAllChats')}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {nextQueuedIndex >= 0 && (
+              <button
+                type="button"
+                onClick={() => handleOpen(nextQueuedIndex)}
+                className="flex items-center justify-center gap-2 rounded-lg border border-border bg-input px-4 py-2.5 text-sm font-semibold text-text-primary hover:bg-surface-hover min-h-11 motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                data-testid="admin_campaigns-open-next-chat"
+              >
+                <ExternalLink size={16} aria-hidden="true" strokeWidth={2} />
+                Open Next Chat
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleOpenAll}
+              disabled={queuedCount === 0}
+              className="flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary motion-safe:transition-colors motion-safe:duration-base hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+             data-testid="admin_campaigns-admin_campaigns-queue-panel-click">
+              <Play size={18} aria-hidden="true"  strokeWidth={2}/>
+              {t('campaigns.admin_campaigns_queue_panel.auto_openAllChats')}
+            </button>
+          </div>
         )}
       </div>
+      {queue.length > 0 && (
+        <div className="mb-3 space-y-2">
+          <div className="w-full h-1.5 rounded-full bg-input overflow-hidden">
+            <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progressPercent}%` }} />
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-secondary">
+            <span>Queued: {queuedCount}</span>
+            <span>·</span>
+            <span>Opened: {openedCount}</span>
+            <span>·</span>
+            <span>Sent: {sentCount}</span>
+          </div>
+        </div>
+      )}
       <p className="mb-3 text-xs text-secondary">{t('campaigns.admin_campaigns_queue_panel.sendBehaviorNotice')}</p>
       <div className="max-h-96 space-y-2 overflow-y-auto pr-2">
         {queue.length === 0 ? (
