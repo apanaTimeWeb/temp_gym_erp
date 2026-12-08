@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Owns the Manager sidebar's 15 domain rows and secondary leaf destinations. Store stays routable under Sales & Billing but outside the sidebar; profile/settings/notifications remain header-owned.
-import { LayoutDashboard, Users, CalendarCheck, Tags, Wrench, Frown, FileBarChart, Receipt, UserCog, CalendarClock, Dumbbell, Megaphone, Mail, History, Repeat, UserRoundX, ClipboardList, Settings, ShieldCheck, ClipboardCheck, BookOpen, Utensils, Gift, UserCheck, LifeBuoy, ShoppingCart, Package, Snowflake, Clock, AlertCircle, CheckCircle } from 'lucide-react';
+import { LayoutDashboard, Users, Tags, Wrench, Frown, FileBarChart, Receipt, UserCog, CalendarClock, Dumbbell, Megaphone, Mail, History, Repeat, UserRoundX, ClipboardList, Settings, ShieldCheck, ClipboardCheck, BookOpen, Utensils, Gift, UserCheck, LifeBuoy, ShoppingCart, Package, Snowflake, Clock, AlertCircle, CheckCircle } from 'lucide-react';
 import type { ManagerNavGroup } from '@/app/frontend_manager/manager_navigation/types/ManagerNavigationConfigTypes';
 import { MANAGER_BUSINESS_SETTINGS_ROUTES } from '@/app/frontend_manager/manager_dashboard/business_settings/config/manager_business_settings.url_config';
 import { MANAGER_PROFILE_AND_SECURITY_ROUTES } from '@/app/frontend_manager/manager_dashboard/profile_and_security/config/manager_profile_and_security.url_config';
@@ -38,7 +38,6 @@ export const MANAGER_NAV_GROUPS: ManagerNavGroup[] = [
     domainHref: '/frontend_manager/manager_attendance',
     collapsible: true,
     items: [
-      { href: MANAGER_ATTENDANCE_TRACKING_ROUTES.PATHS.LEAF, labelKey: 'NAV_ATTENDANCE_OVERVIEW', icon: CalendarCheck },
       { href: `${MANAGER_ATTENDANCE_TRACKING_ROUTES.PATHS.LEAF}?tab=Member+Attendance`, labelKey: 'NAV_MEMBER_ATTENDANCE', icon: Users },
       { href: `${MANAGER_ATTENDANCE_TRACKING_ROUTES.PATHS.LEAF}?tab=Trainer+Attendance`, labelKey: 'NAV_TRAINER_ATTENDANCE', icon: UserCheck },
       { href: `${MANAGER_ATTENDANCE_TRACKING_ROUTES.PATHS.LEAF}?tab=Staff+Attendance`, labelKey: 'NAV_STAFF_ATTENDANCE', icon: Clock },
