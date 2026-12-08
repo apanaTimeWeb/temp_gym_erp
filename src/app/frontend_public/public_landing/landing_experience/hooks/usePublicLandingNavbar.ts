@@ -31,6 +31,7 @@ export function usePublicLandingNavbar(): PublicLandingNavbarController {
   }, []);
 
   useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
     const desktop = window.matchMedia('(min-width: 1280px)');
     const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false); };
     desktop.addEventListener('change', closeOnDesktop);

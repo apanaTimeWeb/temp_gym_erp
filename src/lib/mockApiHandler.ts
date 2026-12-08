@@ -81,16 +81,19 @@ function generateUuidV4(): string {
 
 function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
   const requestId = generateUuidV4();
-  const envelope = {
+  const payload = {
     success: true as const,
     message,
     data,
-    meta,
+    ...(meta !== undefined ? { meta } : {}),
     requestId,
+  };
+  const envelope = {
+    ...payload,
     status: 200,
     ok: true,
-    json: async () => envelope,
-    text: async () => JSON.stringify(envelope),
+    json: async () => payload,
+    text: async () => JSON.stringify(payload),
   };
   return envelope as unknown as ApiResponse<T>;
 }
@@ -116,6 +119,14 @@ export function handleMockApiRequest(endpoint: string, options: RequestInit = {}
   }
   if (urlPath === '/auth/exit-ghost-login' || urlPath.endsWith('/auth/exit-ghost-login')) {
     return buildMockSuccess(null, 'Ghost login session cleared');
+  }
+
+  // PUBLIC LANDING ENDPOINTS
+  if (urlPath === '/landing/bookings' && method === 'POST') {
+    return buildMockSuccess(null, 'Booking submitted successfully. Our team will contact you shortly.');
+  }
+  if (urlPath === '/landing/contact' && method === 'POST') {
+    return buildMockSuccess(null, 'Message sent successfully. We will get back to you shortly.');
   }
 
   // MANAGER ENDPOINTS

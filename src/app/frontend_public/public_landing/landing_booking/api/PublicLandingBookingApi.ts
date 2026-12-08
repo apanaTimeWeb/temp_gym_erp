@@ -66,7 +66,10 @@ export async function createPublicLandingBooking(values: PublicLandingBookingFor
       body: JSON.stringify(payload),
       headers: { 'Idempotency-Key': idempotencyKey },
     });
-    return resolvePublicLandingFailure(parsePublicLandingApiResponse(response));
+    const rawEnvelope = response && typeof (response as { json?: () => Promise<unknown> }).json === 'function'
+      ? await (response as { json: () => Promise<unknown> }).json()
+      : response;
+    return resolvePublicLandingFailure(parsePublicLandingApiResponse(rawEnvelope));
   } catch (error: unknown) {
     if (error instanceof PublicLandingApiRequestError) throw error;
     throw new PublicLandingApiRequestError('', { errorCode: LANDING_API_ERROR_CODES.BOOKING_REQUEST_FAILED });
