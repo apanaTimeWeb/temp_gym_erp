@@ -1,8 +1,6 @@
 // RESPONSIBILITY: Owns the Manager sidebar's 15 domain rows and secondary leaf destinations. Store stays routable under Sales & Billing but outside the sidebar; profile/settings/notifications remain header-owned.
-import { LayoutDashboard, Users, Tags, Wrench, Frown, FileBarChart, Receipt, UserCog, CalendarClock, Dumbbell, Megaphone, Mail, History, Repeat, UserRoundX, ClipboardList, Settings, ShieldCheck, ClipboardCheck, BookOpen, Utensils, Gift, UserCheck, LifeBuoy, ShoppingCart, Package, Snowflake, Clock, AlertCircle, CheckCircle } from 'lucide-react';
+import { LayoutDashboard, Users, Tags, Wrench, Frown, FileBarChart, Receipt, UserCog, CalendarClock, Dumbbell, Megaphone, Mail, History, Repeat, UserRoundX, ClipboardList, ClipboardCheck, BookOpen, Utensils, Gift, UserCheck, LifeBuoy, ShoppingCart, Package, Snowflake, Clock, AlertCircle, CheckCircle } from 'lucide-react';
 import type { ManagerNavGroup } from '@/app/frontend_manager/manager_navigation/types/ManagerNavigationConfigTypes';
-import { MANAGER_BUSINESS_SETTINGS_ROUTES } from '@/app/frontend_manager/manager_dashboard/business_settings/config/manager_business_settings.url_config';
-import { MANAGER_PROFILE_AND_SECURITY_ROUTES } from '@/app/frontend_manager/manager_dashboard/profile_and_security/config/manager_profile_and_security.url_config';
 import { MANAGER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
 import { MANAGER_INQUIRIES_PIPELINE_ROUTES } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/config/manager_inquiries_pipeline.url_config';
 import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
@@ -30,7 +28,7 @@ import { MANAGER_REPORTS_OVERVIEW_ROUTES } from '@/app/frontend_manager/manager_
 import { MANAGER_SUPPORT_TICKETS_ROUTES } from '@/app/frontend_manager/manager_help_support/support_tickets/config/manager_support_tickets.url_config';
 
 export const MANAGER_NAV_GROUPS: ManagerNavGroup[] = [
-  { groupKey: 'NAV_DOMAIN_DASHBOARD', domainHref: '/frontend_manager/manager_dashboard', collapsible: true, items: [{ href: MANAGER_DASHBOARD_OVERVIEW_ROUTES.PATHS.LEAF, labelKey: 'NAV_DOMAIN_DASHBOARD', icon: LayoutDashboard }, { href: MANAGER_BUSINESS_SETTINGS_ROUTES.PATHS.LEAF, labelKey: 'NAV_BUSINESS_SETTINGS', icon: Settings }, { href: MANAGER_PROFILE_AND_SECURITY_ROUTES.PATHS.LEAF, labelKey: 'NAV_PROFILE_SECURITY', icon: ShieldCheck }] },
+  { groupKey: 'NAV_DOMAIN_DASHBOARD', domainHref: '/frontend_manager/manager_dashboard', collapsible: false, items: [{ href: MANAGER_DASHBOARD_OVERVIEW_ROUTES.PATHS.LEAF, labelKey: 'NAV_DOMAIN_DASHBOARD', icon: LayoutDashboard }] },
   { groupKey: 'NAV_DOMAIN_INQUIRIES_CRM', domainHref: '/frontend_manager/manager_inquiries_crm', collapsible: false, items: [{ href: MANAGER_INQUIRIES_PIPELINE_ROUTES.PATHS.LEAF, labelKey: 'NAV_DOMAIN_INQUIRIES_CRM', icon: Users }] },
   { groupKey: 'NAV_DOMAIN_MEMBERS', domainHref: '/frontend_manager/manager_members', collapsible: false, items: [{ href: MANAGER_MEMBERS_DIRECTORY_ROUTES.PATHS.LEAF, labelKey: 'NAV_DOMAIN_MEMBERS', icon: Users }] },
   {

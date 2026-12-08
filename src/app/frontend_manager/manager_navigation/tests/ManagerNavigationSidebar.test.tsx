@@ -28,11 +28,11 @@ vi.mock('@/lib/api', () => ({ getUser: () => ({ name: 'Manager', role: 'Manager'
 vi.mock('@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureMounted', () => ({ useManagerInfrastructureMounted: () => true }));
 
 describe('ManagerNavigationSidebar uses the approved 15-domain structure', () => {
-  it('defines 15 top-level domain rows and exposes 36 leaf destinations with 10 expandable domains', () => {
+  it('defines 15 top-level domain rows and exposes 34 leaf destinations with 9 expandable domains', () => {
     expect(MANAGER_NAV_GROUPS).toHaveLength(15);
-    expect(MANAGER_NAV_GROUPS.flatMap((group) => group.items)).toHaveLength(36);
-    expect(MANAGER_NAV_GROUPS.filter((group) => group.collapsible)).toHaveLength(10);
-    expect(new Set(MANAGER_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href))).size).toBe(36);
+    expect(MANAGER_NAV_GROUPS.flatMap((group) => group.items)).toHaveLength(34);
+    expect(MANAGER_NAV_GROUPS.filter((group) => group.collapsible)).toHaveLength(9);
+    expect(new Set(MANAGER_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href))).size).toBe(34);
     expect(MANAGER_NAV_GROUPS.map((group) => group.groupKey)).toEqual([
       'NAV_DOMAIN_DASHBOARD', 'NAV_DOMAIN_INQUIRIES_CRM', 'NAV_DOMAIN_MEMBERS', 'NAV_DOMAIN_ATTENDANCE',
       'NAV_DOMAIN_MEMBERSHIP_PLANS', 'NAV_DOMAIN_SALES_BILLING', 'NAV_DOMAIN_FINANCE_EXPENSES',
@@ -66,7 +66,7 @@ describe('ManagerNavigationSidebar uses the approved 15-domain structure', () =>
     rerender(<ManagerNavigationSidebar {...props} />);
     expect(screen.getByRole('navigation')).toBe(nav);
     expect(nav.scrollTop).toBe(180);
-    expect(screen.getByRole('button', { name: 'Dashboard navigation submenu' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/frontend_manager/manager_dashboard/dashboard_overview');
     expect(screen.getByRole('link', { name: 'Members' })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -83,7 +83,7 @@ describe('ManagerNavigationSidebar uses the approved 15-domain structure', () =>
     mockPathname.value = '/frontend_manager/manager_dashboard/dashboard_overview';
     render(<ManagerNavigationSidebar isCollapsed={false} setIsCollapsed={vi.fn()} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'COPY_SEARCH_MANAGER_NAVIGATION' }), { target: { value: 'Communications' } });
-    expect(screen.getByRole('link', { name: 'Communications' })).toHaveAttribute('href', '/frontend_manager/manager_communications/communications_compose');
+    expect(screen.getByRole('button', { name: 'Communications navigation submenu' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link', { name: 'Compose' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'History' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Automations' })).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('ManagerNavigationSidebar uses the approved 15-domain structure', () =>
     mockPathname.value = '/frontend_manager/manager_dashboard/dashboard_overview';
     render(<ManagerNavigationSidebar isCollapsed={false} setIsCollapsed={vi.fn()} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'COPY_SEARCH_MANAGER_NAVIGATION' }), { target: { value: 'manager_communications' } });
-    expect(screen.getByRole('link', { name: 'Communications' })).toHaveAttribute('href', '/frontend_manager/manager_communications/communications_compose');
+    expect(screen.getByRole('button', { name: 'Communications navigation submenu' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link', { name: 'Compose' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Churn Recovery' })).toBeInTheDocument();
   });

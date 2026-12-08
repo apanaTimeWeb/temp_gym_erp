@@ -117,17 +117,16 @@ export default function ManagerNavigationSidebarNavigation({
             className={groupIndex > 0 ? (showLabel ? 'pt-2.5 border-t border-white/[0.07] space-y-1.5' : 'pt-2 border-t border-white/10 space-y-1.5') : 'space-y-1.5'}
           >
             {showLabel && (
-              <div className={`flex min-h-8 w-full items-center rounded-lg px-1 py-0.5 motion-safe:transition-colors ${activeGroup ? 'bg-white/[0.05]' : 'hover:bg-white/[0.05]'}`}>
-                <Link
-                  href={(group.items[0]?.href ?? group.domainHref ?? '/frontend_manager/manager_dashboard').split('?')[0]}
-                  scroll={false}
-                  title={group.translatedGroup}
-                  aria-label={group.translatedGroup}
-                  aria-current={activeGroup ? 'page' : undefined}
-                  data-testid={`manager_navigation-sidebar-domain-${group.groupKey.toLowerCase()}`}
-                  onClick={onNavigate}
-                  className="flex min-w-0 flex-1 items-center gap-2 rounded-l-lg px-1.5 py-1 text-[11px] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                >
+              <button
+                type="button"
+                aria-label={`${group.translatedGroup} navigation submenu`}
+                aria-expanded={expanded}
+                aria-controls={`manager-nav-group-${group.groupKey}`}
+                data-testid={`manager_navigation-sidebar-group-${group.groupKey.toLowerCase()}`}
+                onClick={() => onToggleGroup(group.groupKey, activeGroup)}
+                className={`flex min-h-8 w-full items-center justify-between gap-2 rounded-lg px-2 py-1 text-start text-[11px] font-bold uppercase tracking-wider motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${activeGroup ? 'bg-white/[0.05]' : 'hover:bg-white/[0.05]'}`}
+              >
+                <span className="flex min-w-0 flex-1 items-center gap-2">
                   {GroupIcon && (
                     <span
                       className="w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0"
@@ -143,19 +142,9 @@ export default function ManagerNavigationSidebarNavigation({
                     </span>
                   )}
                   <span className="min-w-0 flex-1 truncate" style={{ color: groupColor.iconColor }}>{group.translatedGroup}</span>
-                </Link>
-                <button
-                  type="button"
-                  aria-label={`${group.translatedGroup} navigation submenu`}
-                  aria-expanded={expanded}
-                  aria-controls={`manager-nav-group-${group.groupKey}`}
-                  data-testid={`manager_navigation-sidebar-group-${group.groupKey.toLowerCase()}`}
-                  onClick={() => onToggleGroup(group.groupKey, activeGroup)}
-                  className="shrink-0 rounded-r-lg p-1.5 text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                >
-                  <ChevronDown aria-hidden="true" size={14} strokeWidth={2.2} className={`motion-safe:transition-transform ${expanded ? 'rotate-180' : ''}`} />
-                </button>
-              </div>
+                </span>
+                <ChevronDown aria-hidden="true" size={14} strokeWidth={2.2} className={`shrink-0 text-slate-400 motion-safe:transition-transform ${expanded ? 'rotate-180' : ''}`} />
+              </button>
             )}
 
             <div
