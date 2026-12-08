@@ -12,6 +12,7 @@ type Props = {
   homeHref?: string;
   ribbonSrc?: string;
   onSignIn?: (input: LoginInput) => Promise<void>;
+  onDemoLogin?: (role: DemoRole) => Promise<void>;
 };
 
 // These public variables are exclusively for disposable accounts on an isolated local test backend.
@@ -29,6 +30,7 @@ export default function GymSmartLogin({
   homeHref = "/",
   ribbonSrc = "/images/gymsmart-ribbon.png",
   onSignIn = signIn,
+  onDemoLogin,
 }: Props) {
   const uid = useId();
   const [email, setEmail] = useState("");
@@ -66,6 +68,27 @@ export default function GymSmartLogin({
     setErrors({});
     setError("");
     setSelectedRole(role);
+  }
+
+  async function handleQuickAccess(role: DemoRole) {
+    if (submitting.current || !navigator.onLine) return;
+    setErrors({});
+    setError("");
+    setSelectedRole(role);
+    if (onDemoLogin) {
+      submitting.current = true;
+      setPending(true);
+      setShowPassword(false);
+      try {
+        await onDemoLogin(role);
+      } catch (problem) {
+        setError(problem instanceof Error ? problem.message : "Something went wrong. Please try again.");
+        submitting.current = false;
+        setPending(false);
+      }
+      return;
+    }
+    fillQuickAccess(role);
   }
 
   async function handleSignIn(event: FormEvent<HTMLFormElement>) {
@@ -140,7 +163,7 @@ export default function GymSmartLogin({
                       {quickAccessRoles.map(account => (
                         <button key={account.role} type="button" className={styles.quickAccessButton}
                           data-testid={`auth_login-autofill-${account.role}`} aria-pressed={selectedRole === account.role}
-                          disabled={pending} onClick={() => fillQuickAccess(account.role)}>
+                          disabled={pending || offline} onClick={() => { void handleQuickAccess(account.role); }}>
                           {account.label}
                         </button>
                       ))}

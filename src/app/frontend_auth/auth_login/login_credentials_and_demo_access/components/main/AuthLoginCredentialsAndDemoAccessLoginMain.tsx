@@ -9,7 +9,9 @@ import { useRouter } from 'next/navigation';
 
 import GymSmartLogin from '@/components/gymsmart/GymSmartLogin';
 
-import type { LoginInput } from '@/components/gymsmart/auth';
+import type { DemoRole, LoginInput } from '@/components/gymsmart/auth';
+
+import type { AuthRole } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessContracts';
 
 import AuthLoginErrorBoundary from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/error_boundary/AuthLoginCredentialsAndDemoAccessLoginErrorBoundary';
 
@@ -50,7 +52,7 @@ function createIdempotencyKey(): string {
 export default function AuthLoginMain() {
   const router = useRouter();
   const t = useTranslations('AUTH_LOGIN');
-  const { mutateCredentials } = useAuthLoginMutation();
+  const { mutateCredentials, mutateDemoRole } = useAuthLoginMutation();
 
   const navigateToDashboard = useCallback((redirectTarget: string | null) => {
     if (!redirectTarget) throw new Error(t('ERRORS.UNAVAILABLE'));
@@ -70,12 +72,23 @@ export default function AuthLoginMain() {
     }
   }, [mutateCredentials, navigateToDashboard, t]);
 
+  const handleDemoLogin = useCallback(async (role: DemoRole): Promise<void> => {
+    try {
+      const authRole = role.toUpperCase() as AuthRole;
+      const result = await mutateDemoRole(authRole, createIdempotencyKey());
+      navigateToDashboard(AuthRoleRedirectUtilities.getDashboardRoute(result.role));
+    } catch (error) {
+      throw new Error(AuthLoginErrorMessageUtilities.getSafeMessage(error, t));
+    }
+  }, [mutateDemoRole, navigateToDashboard, t]);
+
   return (
     <AuthLoginErrorBoundary>
       <GymSmartLogin
         homeHref="/"
         ribbonSrc="/images/gymsmart-ribbon.png"
         onSignIn={handleSignIn}
+        onDemoLogin={handleDemoLogin}
       />
     </AuthLoginErrorBoundary>
   );
