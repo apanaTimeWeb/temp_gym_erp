@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Owns the Manager sidebar's 15 domain rows and secondary leaf destinations. Store stays routable under Sales & Billing but outside the sidebar; profile/settings/notifications remain header-owned.
-import { LayoutDashboard, Users, Tags, Wrench, Frown, FileBarChart, Receipt, UserCog, CalendarClock, Dumbbell, Megaphone, Mail, History, Repeat, UserRoundX, ClipboardList, ClipboardCheck, BookOpen, Utensils, Gift, UserCheck, LifeBuoy, ShoppingCart, Package, Snowflake, Clock, AlertCircle, CheckCircle } from 'lucide-react';
+import { LayoutDashboard, Users, Tags, Wrench, Frown, FileBarChart, Receipt, UserCog, CalendarClock, Dumbbell, Mail, History, Repeat, UserRoundX, ClipboardList, ClipboardCheck, BookOpen, Utensils, Gift, UserCheck, LifeBuoy, ShoppingCart, Package, Snowflake, Clock, AlertCircle, CheckCircle } from 'lucide-react';
 import type { ManagerNavGroup } from '@/app/frontend_manager/manager_navigation/types/ManagerNavigationConfigTypes';
 import { MANAGER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
 import { MANAGER_INQUIRIES_PIPELINE_ROUTES } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/config/manager_inquiries_pipeline.url_config';

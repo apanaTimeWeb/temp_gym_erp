@@ -25,9 +25,6 @@ function AdminBillingSubscriptionsOverviewPageContent() {
     {status === 'pending' && <p role="status" className="rounded-lg border border-border bg-card p-4">{t('subscriptions.AdminSubscriptionsError.loadingSubscription')}</p>}
     {status === 'error' && <div role="alert" className="rounded-lg border border-danger bg-danger-bg p-4 text-danger"><p>{t('subscriptions.AdminSubscriptionsError.subscriptionLoadFailed')}</p><button type="button" onClick={()=>void retrySubscription()} className="mt-2 min-h-11 rounded-lg border border-danger px-3">{t('subscriptions.AdminSubscriptionsError.retry')}</button></div>}
     <AdminSubscriptionsManagementKPIs />
-    <section className="space-y-5" aria-label={t('subscriptions.admin_subscriptions_main.ariaOverviewWorkflow')}>
-
-    </section>
   </main>;
 }
 

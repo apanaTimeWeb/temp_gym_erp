@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Verifies the Admin sidebar renders the approved accessible 13-domain hierarchy.
+// RESPONSIBILITY: Verifies the Admin sidebar renders the approved accessible 12-domain hierarchy.
 import React from 'react';
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -47,7 +47,7 @@ const expectedGroups = [
   { key: 'communication', label: 'Communication', hrefs: ['/frontend_admin/admin_communication'] },
   { key: 'accessControl', label: 'Security & Access', hrefs: ['/frontend_admin/admin_security'] },
   { key: 'insights', label: 'Reports & Insights', hrefs: ['/frontend_admin/admin_reports'] },
-  { key: 'system', label: 'System', hrefs: ['/frontend_admin/admin_data_export', '/frontend_admin/admin_settings'] },
+  { key: 'system', label: 'System', hrefs: ['/frontend_admin/admin_data_export'] },
 ];
 
 describe('Admin domain-first sidebar visual and accessible grouping', () => {
@@ -65,8 +65,8 @@ describe('Admin domain-first sidebar visual and accessible grouping', () => {
       if (index > 0) expect(group.className).toContain('border-t border-border pt-3');
     });
     const allHrefs = groups.flatMap((group) => within(group).getAllByRole('link').map((link) => link.getAttribute('href')));
-    expect(allHrefs).toHaveLength(13);
-    expect(new Set(allHrefs).size).toBe(13);
+    expect(allHrefs).toHaveLength(12);
+    expect(new Set(allHrefs).size).toBe(12);
   });
   it('keeps the target Billing item active on a canonical Billing leaf route', () => {
     routeState.pathname = '/frontend_admin/admin_billing/billing_coupons_management';

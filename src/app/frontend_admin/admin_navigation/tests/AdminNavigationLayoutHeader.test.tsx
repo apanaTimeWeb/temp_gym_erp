@@ -9,7 +9,6 @@ import AdminNavigationLayoutHeader from '@/app/frontend_admin/admin_navigation/c
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/admin/members' }));
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => <button type="button" className="min-h-11 min-w-11">Theme</button> }));
-vi.mock('@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutDensityToggle', () => ({ default: () => <button type="button">Density</button> }));
 vi.mock('@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutHeaderProfile', () => ({ default: () => <button type="button" className="min-h-11 min-w-11">Profile</button> }));
 
 describe('AdminNavigationLayoutHeader responsive geometry contract', () => {
@@ -20,6 +19,8 @@ describe('AdminNavigationLayoutHeader responsive geometry contract', () => {
     expect(header.className).toContain('backdrop-blur-md');
     expect(screen.getByTestId('header-context').parentElement?.className).toContain('hidden md:block');
     expect(screen.getByRole('button', { name: 'admin_navigation.AdminNavigationLayoutKeyboardShortcuts.showHelp' }).className).toContain('hidden sm:inline-flex');
+    expect(screen.getByText('Owner HQ')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
     expect(header.querySelector('button[aria-label="admin_navigation.AdminNavigationLayoutHeader.text_8b9b1bbd66"]')?.className).toContain('min-w-11');
   });
 });

@@ -80,7 +80,7 @@ export default function AdminDashboardOverviewMain() {
               </p>
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto shrink-0">
-              <div className="w-full sm:w-64">
+              <div className="w-full sm:w-64 md:hidden">
                 <AdminNavigationLayoutSearchableDropdown
                   options={branchOptions}
                   value={selectedBranchId}

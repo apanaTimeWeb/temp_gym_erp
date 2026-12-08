@@ -5,13 +5,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { Bell, Building2, ChevronRight, CircleHelp, Menu, Search } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import AdminNavigationLayoutDensityToggle from '@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutDensityToggle';
 import type { AdminNavigationLayoutProps } from '@/app/frontend_admin/admin_navigation/types/AdminNavigationLayoutPropsTypes';
 import AdminNavigationLayoutHeaderProfile from '@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutHeaderProfile';
-import { AdminNavigationLayoutRouteHeaderConfig } from '@/app/frontend_admin/admin_navigation/utils/AdminNavigationLayoutRouteHeaderConfig';
 import { AdminNavigationLayoutUrlConfig } from '@/app/frontend_admin/admin_navigation/config/admin_navigation_shell.url_config';
 
 interface AdminHeaderNotificationItem {
@@ -63,10 +60,6 @@ export default function AdminNavigationLayoutHeader({
   isSidebarCollapsed = false,
 }: Pick<AdminNavigationLayoutProps, 'headerContextSlot'> & { isSidebarCollapsed?: boolean }) {
   const t = useTranslations();
-  const pathname = usePathname();
-  const { titleKey, subtitleKey } = AdminNavigationLayoutRouteHeaderConfig(pathname);
-  const titleText = t(`admin_navigation.AdminRouteHeaders.${titleKey}`);
-  const subtitleText = t(`admin_navigation.AdminRouteHeaders.${subtitleKey}`);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<AdminHeaderNotificationItem[]>(DEFAULT_ADMIN_HEADER_NOTIFICATIONS);
   const notificationsRef = useRef<HTMLDivElement>(null);
@@ -114,14 +107,11 @@ export default function AdminNavigationLayoutHeader({
             >
               <Building2 size={13} strokeWidth={2.2} />
             </span>
-            <h1 className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">{titleText}</h1>
+            <span className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">GymSmart</span>
             <span className="hidden sm:inline-flex items-center rounded-md border border-cyan-400/35 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)]">
               Owner HQ
             </span>
           </div>
-          {subtitleText && (
-            <p className="hidden sm:block text-[11px] text-slate-300/80 truncate mt-0.5 sm:ps-8">{subtitleText}</p>
-          )}
         </div>
       </div>
       <div className="flex min-w-0 shrink-0 items-center gap-1.5 sm:gap-2.5">
@@ -244,7 +234,6 @@ export default function AdminNavigationLayoutHeader({
           )}
         </div>
 
-        <div className="hidden sm:block"><AdminNavigationLayoutDensityToggle /></div>
         <button
           type="button"
           onClick={() => window.dispatchEvent(new Event('open-admin-shortcut-help'))}

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Canonical Admin primary business-domain routes and target grouping.
-// DATA FLOW: Role shell -> one of 13 domain roots -> canonical domain default -> autonomous leaf; API contracts remain in leaf URL configs.
-import { LayoutDashboard, Users, CalendarCheck, ShoppingCart, CreditCard, IndianRupee, Building2, MessageSquare, ShieldCheck, FileBarChart, Download, Settings } from 'lucide-react';
+// DATA FLOW: Role shell -> one of 12 domain roots -> canonical domain default -> autonomous leaf; API contracts remain in leaf URL configs.
+import { LayoutDashboard, Users, CalendarCheck, ShoppingCart, CreditCard, IndianRupee, Building2, MessageSquare, ShieldCheck, FileBarChart, Download } from 'lucide-react';
 
-/** The 13 target business-domain roots. Profile and navigation shell are not primary destinations. */
+/** The 12 target business-domain roots. Profile, Settings, and navigation shell live outside primary sidebar domains. */
 export const ADMIN_DOMAIN_ROOT_ROUTES = {
   dashboard: '/frontend_admin/admin_dashboard',
   members: '/frontend_admin/admin_members',
@@ -16,7 +16,6 @@ export const ADMIN_DOMAIN_ROOT_ROUTES = {
   security: '/frontend_admin/admin_security',
   reports: '/frontend_admin/admin_reports',
   dataExport: '/frontend_admin/admin_data_export',
-  settings: '/frontend_admin/admin_settings',
 } as const;
 
 /** Domain roots alone are primary destinations; autonomous leaves are secondary navigation. Former frontend aliases are intentionally unsupported. */
@@ -38,7 +37,6 @@ export const ADMIN_NAV_GROUPS = [
   { groupKey: 'insights', items: [{ href: ADMIN_DOMAIN_ROOT_ROUTES.reports, labelKey: 'reports', icon: FileBarChart }] },
   { groupKey: 'system', items: [
     { href: ADMIN_DOMAIN_ROOT_ROUTES.dataExport, labelKey: 'dataExport', icon: Download },
-    { href: ADMIN_DOMAIN_ROOT_ROUTES.settings, labelKey: 'settings', icon: Settings },
   ] },
 ] as const;
 

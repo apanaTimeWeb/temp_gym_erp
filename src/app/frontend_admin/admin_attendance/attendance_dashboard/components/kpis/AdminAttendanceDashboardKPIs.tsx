@@ -3,7 +3,6 @@
 // DATA FLOW: feature data/state and user input → AdminAttendanceDashboardKPIs → accessible UI/events routed to owning hooks (admin_attendance/attendance_dashboard/components/kpis/AdminAttendanceDashboardKPIs.tsx)
 
 import { useTranslations, useLocale } from 'next-intl';
-import Link from 'next/link';
 import { formatNumber } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardFormatters';
 
 import { CalendarCheck, UserCheck, Clock, TrendingUp } from 'lucide-react';
@@ -100,7 +99,6 @@ export default function AdminAttendanceDashboardKPIs() {
       iconBg: 'bg-info-bg',
       iconColor: 'text-info',
       active: false,
-      href: '/frontend_admin/admin_attendance/attendance_reports',
     },
   ];
 
@@ -163,11 +161,11 @@ export default function AdminAttendanceDashboardKPIs() {
             <p className={`relative text-xs mt-3 pt-2.5 border-t border-border/70 font-medium truncate ${c.subColor}`}>{c.sub}</p>
           </div>
         );
-        if (c.href) {
+        if (!c.onClick) {
           return (
-            <Link key={c.id} href={c.href} className="block h-full no-underline rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <div key={c.id} className="block h-full">
               {inner}
-            </Link>
+            </div>
           );
         }
         return (

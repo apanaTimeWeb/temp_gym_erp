@@ -62,7 +62,7 @@ export default function AdminDashboardOverviewKPIs() {
         icon={DollarSign}
         iconBg="bg-primary-subtle"
         iconColor="text-text-primary"
-        href="/frontend_admin/admin_finance/finance_revenue_report"
+        href="/frontend_admin/admin_finance/finance_summary"
        testId="admin_dashboard-admindashboardkpis-kpi-3"/>
       <AdminNavigationLayoutStatCard
         title={t('dashboard.admin_dashboard_kpis.auto_netProfit', { suffix })}
@@ -72,7 +72,7 @@ export default function AdminDashboardOverviewKPIs() {
         icon={TrendingUp}
         iconBg="bg-success-bg"
         iconColor="text-success"
-        href="/frontend_admin/admin_finance/finance_profit_and_loss_report"
+        href="/frontend_admin/admin_finance/finance_branch_profit_and_loss"
        testId="admin_dashboard-admindashboardkpis-kpi-4"/>
       <AdminNavigationLayoutStatCard
         title={t('dashboard.admin_dashboard_kpis.auto_activeMembers', { suffix })}
