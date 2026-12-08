@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { Menu, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -35,6 +35,16 @@ export default function ManagerNavigationSidebar({
   const mounted = useManagerInfrastructureMounted();
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  // Remember auto-expanded groups instead of collapsing them on the next route.
+  useLayoutEffect(() => {
+    const active = MANAGER_NAV_GROUPS.find(group => group.collapsible && group.items.some(item => {
+      const path = item.href.split('?')[0];
+      return pathname === path || pathname.startsWith(`${path}/`);
+    }));
+    if (active) setExpandedGroups(current => current[active.groupKey] === undefined
+      ? { ...current, [active.groupKey]: true }
+      : current);
+  }, [pathname]);
   const previousMobileFocusRef = useRef<HTMLElement | null>(null);
   const asideRef = useRef<HTMLElement | null>(null);
   const prevPathnameRef = useRef(pathname);
@@ -96,7 +106,7 @@ export default function ManagerNavigationSidebar({
       document.removeEventListener('keydown', handleKeyDown);
       const trigger = previousMobileFocusRef.current;
       previousMobileFocusRef.current = null;
-      window.requestAnimationFrame(() => { if (trigger?.isConnected) trigger.focus(); });
+      window.requestAnimationFrame(() => { if (trigger?.isConnected) trigger.focus({ preventScroll: true }); });
     };
   }, [isMobileOpen, setIsMobileOpen]);
 
@@ -180,6 +190,7 @@ export default function ManagerNavigationSidebar({
           {showFull && (
             <Link
               href={MANAGER_DEFAULT_HOME}
+              scroll={false}
               onClick={() => { if (typeof window !== 'undefined' && window.innerWidth < 768) setIsMobileOpen(false); }}
               className="flex items-center gap-2.5 min-w-0 flex-1 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-lg"
             >

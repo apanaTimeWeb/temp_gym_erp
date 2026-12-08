@@ -38,7 +38,7 @@ export default function ManagerNavigationSidebarNavigation({
   return (
     <nav
       aria-label={t('COPY_MANAGER_NAVIGATION')}
-      className={`flex-1 overflow-y-auto py-3.5 ${showLabel ? 'px-2.5 space-y-3' : 'px-1.5 space-y-2.5'} manager-shell-scrollbar`}
+      className={`min-h-0 flex-1 overflow-y-auto overscroll-contain manager-sidebar-nav-scroll py-3.5 ${showLabel ? 'px-2.5 space-y-3' : 'px-1.5 space-y-2.5'} manager-shell-scrollbar`}
     >
       {groups.length === 0 ? (
         <div className="text-center py-4 text-sm text-slate-400" role="status">{t('COPY_NO_MATCHES_FOUND')}</div>
@@ -68,7 +68,8 @@ export default function ManagerNavigationSidebarNavigation({
             >
               <Link
                 data-testid={`manager_navigation-sidebar-link-${item.labelKey.toLowerCase()}`}
-                href={group.domainHref ?? item.href}
+                href={item.href}
+                scroll={false}
                 title={item.translatedLabel}
                 aria-label={item.translatedLabel}
                 aria-current={active ? 'page' : undefined}
@@ -118,7 +119,8 @@ export default function ManagerNavigationSidebarNavigation({
             {showLabel && (
               <div className={`flex min-h-8 w-full items-center rounded-lg px-1 py-0.5 motion-safe:transition-colors ${activeGroup ? 'bg-white/[0.05]' : 'hover:bg-white/[0.05]'}`}>
                 <Link
-                  href={group.domainHref ?? group.items[0]?.href ?? '/frontend_manager/manager_dashboard'}
+                  href={(group.items[0]?.href ?? group.domainHref ?? '/frontend_manager/manager_dashboard').split('?')[0]}
+                  scroll={false}
                   title={group.translatedGroup}
                   aria-label={group.translatedGroup}
                   aria-current={activeGroup ? 'page' : undefined}
@@ -174,6 +176,7 @@ export default function ManagerNavigationSidebarNavigation({
                     key={item.href}
                     data-testid={`manager_navigation-sidebar-link-${item.labelKey.toLowerCase()}`}
                     href={item.href}
+                    scroll={false}
                     title={item.translatedLabel}
                     aria-label={item.translatedLabel}
                     aria-current={active ? 'page' : undefined}

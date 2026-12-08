@@ -2,7 +2,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
@@ -25,6 +25,12 @@ export default function ManagerNavigationLayout({ children }: ManagerNavigationL
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [isCommandPaletteRequested, setIsCommandPaletteRequested] = useState(false);
   const pathname = usePathname();
+  const contentRef = useRef<HTMLElement>(null);
+
+  // Only the content pane resets on a new module. Sidebar DOM and scroll remain mounted.
+  useLayoutEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [pathname]);
   const t = useTranslations('MANAGER_SHELL');
 
   useEffect(() => {
@@ -84,7 +90,7 @@ export default function ManagerNavigationLayout({ children }: ManagerNavigationL
 
   return (
     <ManagerInfrastructurePermissionGate capability="manager.access">
-      <div className="min-h-screen bg-page text-text-primary trainer-aurora-canvas">
+      <div className="manager-persistent-shell bg-page text-text-primary trainer-aurora-canvas">
         <a
           href="#manager-main-content"
           className="sr-only focus:not-sr-only focus:inline-flex focus:fixed focus:start-3 focus:top-3 focus:z-skip-link focus:min-h-11 focus:items-center focus:rounded-md focus:bg-primary focus:px-4 focus:font-semibold focus:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-page"
@@ -116,9 +122,10 @@ export default function ManagerNavigationLayout({ children }: ManagerNavigationL
         />
         <ManagerInfrastructureNavigationDestinationsProvider destinations={MANAGER_NAVIGATION_DESTINATIONS}>
           <main
+            ref={contentRef}
             id="manager-main-content"
             tabIndex={-1}
-            className={`min-h-screen min-w-0 pt-16 manager-content motion-safe:transition-all motion-safe:duration-base motion-reduce:transition-none ${isCollapsed ? 'manager-shell-content-offset-collapsed' : 'manager-shell-content-offset'}`}
+            className={`min-w-0 manager-content manager-content-scroll motion-safe:transition-[margin-left] motion-safe:duration-base motion-reduce:transition-none ${isCollapsed ? 'manager-shell-content-offset-collapsed' : 'manager-shell-content-offset'} ${isMobileOpen ? 'manager-content-drawer-open' : ''}`}
           >
             {children}
           </main>

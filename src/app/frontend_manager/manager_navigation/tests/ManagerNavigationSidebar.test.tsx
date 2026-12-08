@@ -22,7 +22,7 @@ const translations: Record<string, string> = {
 };
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => translations[key] ?? key }));
 vi.mock('next/navigation', () => ({ usePathname: () => mockPathname.value }));
-vi.mock('next/link', () => ({ default: ({ href, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => <a href={href} {...props}>{children}</a> }));
+vi.mock('next/link', () => ({ default: ({ href, children, scroll, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; scroll?: boolean }) => <a href={href} data-next-scroll={String(scroll)} {...props}>{children}</a> }));
 vi.mock('next/image', () => ({ default: (props: ImgHTMLAttributes<HTMLImageElement>) => <img {...props} /> }));
 vi.mock('@/lib/api', () => ({ getUser: () => ({ name: 'Manager', role: 'Manager' }) }));
 vi.mock('@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureMounted', () => ({ useManagerInfrastructureMounted: () => true }));
@@ -52,6 +52,24 @@ describe('ManagerNavigationSidebar uses the approved 15-domain structure', () =>
     expect(financeGroup).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('keeps the same sidebar scrollport and expanded groups during route navigation', () => {
+    mockPathname.value = '/frontend_manager/manager_dashboard/dashboard_overview';
+    const props = { isCollapsed: false, setIsCollapsed: vi.fn() };
+    const { rerender } = render(<ManagerNavigationSidebar {...props} />);
+    const nav = screen.getByRole('navigation');
+    nav.scrollTop = 180;
+    const members = screen.getByRole('link', { name: 'Members' });
+    expect(members).toHaveAttribute('href', '/frontend_manager/manager_members/members_directory');
+    expect(members).toHaveAttribute('data-next-scroll', 'false');
+    fireEvent.click(members);
+    mockPathname.value = '/frontend_manager/manager_members/members_directory';
+    rerender(<ManagerNavigationSidebar {...props} />);
+    expect(screen.getByRole('navigation')).toBe(nav);
+    expect(nav.scrollTop).toBe(180);
+    expect(screen.getByRole('button', { name: 'Dashboard navigation submenu' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name: 'Members' })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('filters sibling destinations by translated child labels', () => {
     mockPathname.value = '/frontend_manager/manager_dashboard/dashboard_overview';
     render(<ManagerNavigationSidebar isCollapsed={false} setIsCollapsed={vi.fn()} />);
@@ -65,7 +83,7 @@ describe('ManagerNavigationSidebar uses the approved 15-domain structure', () =>
     mockPathname.value = '/frontend_manager/manager_dashboard/dashboard_overview';
     render(<ManagerNavigationSidebar isCollapsed={false} setIsCollapsed={vi.fn()} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'COPY_SEARCH_MANAGER_NAVIGATION' }), { target: { value: 'Communications' } });
-    expect(screen.getByRole('link', { name: 'Communications' })).toHaveAttribute('href', '/frontend_manager/manager_communications');
+    expect(screen.getByRole('link', { name: 'Communications' })).toHaveAttribute('href', '/frontend_manager/manager_communications/communications_compose');
     expect(screen.getByRole('link', { name: 'Compose' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'History' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Automations' })).toBeInTheDocument();
@@ -76,7 +94,7 @@ describe('ManagerNavigationSidebar uses the approved 15-domain structure', () =>
     mockPathname.value = '/frontend_manager/manager_dashboard/dashboard_overview';
     render(<ManagerNavigationSidebar isCollapsed={false} setIsCollapsed={vi.fn()} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'COPY_SEARCH_MANAGER_NAVIGATION' }), { target: { value: 'manager_communications' } });
-    expect(screen.getByRole('link', { name: 'Communications' })).toHaveAttribute('href', '/frontend_manager/manager_communications');
+    expect(screen.getByRole('link', { name: 'Communications' })).toHaveAttribute('href', '/frontend_manager/manager_communications/communications_compose');
     expect(screen.getByRole('link', { name: 'Compose' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Churn Recovery' })).toBeInTheDocument();
   });

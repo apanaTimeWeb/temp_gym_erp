@@ -61,3 +61,26 @@
     margin-left: 0;
   }
 }
+
+/* Persistent viewport shell: the header and sidebar never share the content scrollport. */
+.manager-persistent-shell {
+  display: flow-root;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.manager-persistent-shell .manager-content-scroll {
+  margin-top: var(--layout-header-height);
+  height: calc(100% - var(--layout-header-height));
+  overflow-y: auto;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.manager-sidebar-nav-scroll {
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+@media (max-width: 767px) {
+  .manager-persistent-shell .manager-content-drawer-open { overflow: hidden; }
+}
