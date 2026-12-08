@@ -16,7 +16,7 @@ export default function ManagerMembersDirectoryProfilePayments() {
   const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
   const locale = useLocale();
 
-  const { handlePrint, handleSharePaymentWhatsApp, setShowRenewModal, setShowPaymentModal, selectedMember } = useManagerMembersDirectoryLogic();
+  const { handlePrint, handleSharePaymentWhatsApp, setShowPaymentModal, selectedMember } = useManagerMembersDirectoryLogic();
   const { data: payments = [] } = useFetchPayments(selectedMember?.id ?? null);
 
   const safePayments = payments || [];
@@ -48,7 +48,6 @@ export default function ManagerMembersDirectoryProfilePayments() {
   </div>
   <div className="flex flex-wrap justify-end mb-4 gap-3">
     <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "px-4 py-2 border border-primary text-primary rounded-lg text-sm font-semibold hover:bg-primary-subtle motion-safe:transition-all shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-payments-button-add-payment" onClick={() => setShowPaymentModal(true)}  type="button">{t("COPY_RECORD_PAYMENT_3")}</button>
-    <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover motion-safe:transition-all shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-payments-button-renew" onClick={() => setShowRenewModal(true)}  type="button">{t("COPY_RENEW_MEMBERSHIP")}</button>
   </div>
   <div className="space-y-3">
   {sortedPayments.length === 0 && (

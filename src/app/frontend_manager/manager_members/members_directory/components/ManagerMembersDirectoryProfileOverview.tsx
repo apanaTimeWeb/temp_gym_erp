@@ -2,7 +2,7 @@
 'use client';
 import { useState } from 'react';
 
-import { MessageCircle, Mail, Snowflake, Stethoscope, Ban, UserCheck, Phone, ShieldAlert } from 'lucide-react';
+import { Snowflake, Stethoscope, Ban, UserCheck, Phone, ShieldAlert } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
@@ -21,7 +21,7 @@ export default function ManagerMembersDirectoryProfileOverview() {
   const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
   const locale = useLocale();
 
-  const { selectedMember, openMsg, freezeMember, toggleSuspend, assignTrainer } = useManagerMembersDirectoryLogic();
+  const { selectedMember, freezeMember, toggleSuspend, assignTrainer } = useManagerMembersDirectoryLogic();
   const { data: trainersData } = useFetchTrainers();
   const trainers = (trainersData || []) as Array<{ id: string; name: string; role?: string }>;
   const [isAssigningTrainer, setIsAssigningTrainer] = useState(false);
@@ -106,15 +106,6 @@ export default function ManagerMembersDirectoryProfileOverview() {
         <div>
           <h3 className="text-sm font-semibold text-text-primary mb-4 uppercase tracking-wider opacity-80">{t("COPY_QUICK_ACTIONS")}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
-            <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-success rounded-xl motion-safe:transition-all motion-safe:hover:-translate-y-0.5 hover:shadow-card bg-success motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-overview-button-message" 
-              onClick={() => openMsg(selectedMember, 'whatsapp')} 
-               
-             type="button">
-              <MessageCircle size={18} strokeWidth={2}/>{t("COPY_WHATSAPP_3")}</button>
-            <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-info rounded-xl motion-safe:transition-all motion-safe:hover:-translate-y-0.5 hover:shadow-card bg-info motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-overview-button-email" 
-              onClick={() => openMsg(selectedMember, 'email')}
-             type="button">
-              <Mail size={18} strokeWidth={2}/>{t("COPY_EMAIL_3")}</button>
             {selectedMember.phone ? (
               <a
                 href={`tel:${selectedMember.phone.replace(/[^0-9+]/g, '')}`}

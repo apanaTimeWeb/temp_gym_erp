@@ -98,14 +98,6 @@ export default function TrainerOperationsMemberAttendanceQuickMark({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onOpenModal}
-          className="self-start sm:self-auto h-11 min-h-11 inline-flex items-center justify-center gap-2 px-4 text-sm font-semibold rounded-xl border border-border bg-input text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-        >
-          <Clock size={15} strokeWidth={2} aria-hidden="true" />
-          <span>Full Form with Custom Time</span>
-        </button>
       </div>
 
       <div className="relative">

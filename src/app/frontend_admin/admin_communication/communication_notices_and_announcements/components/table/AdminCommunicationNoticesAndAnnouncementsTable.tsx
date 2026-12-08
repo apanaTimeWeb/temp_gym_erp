@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import { formatDate } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsFormatters';
 import { formatNumber } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsFormatters';
 
-import { Search, Plus, Pin, PinOff, Edit2, Trash2, Eye, Megaphone, RotateCcw, ArrowUpDown, Shield } from 'lucide-react';
+import { Search, Pin, PinOff, Edit2, Trash2, Eye, Megaphone, RotateCcw, ArrowUpDown, Shield } from 'lucide-react';
 import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/components/AdminCommunicationNoticesAndAnnouncementsPagination';
 import AdminNavigationLayoutTableSkeleton from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/components/AdminCommunicationNoticesAndAnnouncementsTableSkeleton';
 import { useAdminAnnouncementsLogic } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsLogic';
@@ -48,7 +48,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
   const t = useTranslations();
 
   const {
-    paginated, status, retryAnnouncements, openCreate, openEdit,
+    paginated, status, retryAnnouncements, openEdit,
     deleteAnnouncement, togglePin,
     currentPage, setCurrentPage, totalPages, totalItems,
   } = useAdminAnnouncementsLogic();
@@ -110,11 +110,6 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
               aria-label={t('announcements.admin_announcements_table.text_26b646aa94')}
              data-testid="admin_announcements-admin_announcements-table-control"/>
           </div>
-          <button type="button"
-            onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 border border-border bg-card hover:bg-surface-hover text-text-primary rounded-xl text-sm font-semibold motion-safe:transition-colors shrink-0 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
-           data-testid="admin_announcements-admin_announcements-table-click">
-            <Plus size={18}  strokeWidth={2}/> {t('announcements.admin_announcements_table.text_30642945b5')}</button>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
           <select
