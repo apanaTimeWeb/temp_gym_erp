@@ -29,7 +29,6 @@ const routes = [
   "/frontend_manager/manager_schedule_personal_training/pt_assignments",
   "/frontend_manager/manager_schedule_personal_training/trainer_schedule",
   "/frontend_manager/manager_staff_hr/payroll_and_ledger",
-  "/frontend_manager/manager_staff_hr/staff_attendance",
   "/frontend_manager/manager_staff_hr/staff_directory",
   "/frontend_manager/manager_workout_diet_library/assigned_workout_plans",
   "/frontend_manager/manager_workout_diet_library/exercise_library",

@@ -105,7 +105,6 @@ import managerPtAssignmentsEn from '@/app/frontend_manager/manager_schedule_pers
 import managerTrainerScheduleEn from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/locales/manager_trainer_schedule_en.json';
 import managerStaffHrNavEn from '@/app/frontend_manager/manager_staff_hr/locales/manager_staff_hr_navigation_en.json';
 import managerStaffPayrollEn from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/locales/manager_staff_payroll_and_attendance_en.json';
-import managerStaffAttendanceEn from '@/app/frontend_manager/manager_staff_hr/staff_attendance/locales/manager_staff_payroll_and_attendance_en.json';
 import managerStaffDirectoryEn from '@/app/frontend_manager/manager_staff_hr/staff_directory/locales/manager_staff_payroll_and_attendance_en.json';
 import managerAssignedWorkoutsEn from '@/app/frontend_manager/manager_workout_diet_library/assigned_workout_plans/locales/manager_workout_plans_en.json';
 import managerExerciseLibraryEn from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/locales/manager_workout_plans_en.json';
@@ -272,7 +271,6 @@ const allSources: Record<string, any>[] = [
   managerTrainerScheduleEn,
   managerStaffHrNavEn,
   managerStaffPayrollEn,
-  managerStaffAttendanceEn,
   managerStaffDirectoryEn,
   managerAssignedWorkoutsEn,
   managerExerciseLibraryEn,

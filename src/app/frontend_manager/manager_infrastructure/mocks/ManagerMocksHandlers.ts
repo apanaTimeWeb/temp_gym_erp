@@ -25,7 +25,6 @@ import { managerCommunicationsHandlers as managerCommunicationsAutomationsHandle
 import { managerCommunicationsHandlers as managerCommunicationsChurnRecoveryHandlers } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/mocks/handlers/ManagerCommunicationsChurnRecoveryMockHandlers';
 import { managerCommunicationsHandlers as managerCommunicationsHistoryHandlers } from '@/app/frontend_manager/manager_communications/communications_history/mocks/handlers/ManagerCommunicationsHistoryMockHandlers';
 import { managerStoreHandlers as managerStoreOrderManagementHandlers } from '@/app/frontend_manager/manager_sales_billing/store_order_management/mocks/handlers/ManagerStoreOrderManagementMockHandlers';
-import { managerHrHandlers as managerStaffAttendanceHandlers } from '@/app/frontend_manager/manager_staff_hr/staff_attendance/mocks/handlers/ManagerStaffAttendanceMockHandlers';
 import { managerWorkoutHandlers as managerAssignedWorkoutPlansHandlers } from '@/app/frontend_manager/manager_workout_diet_library/assigned_workout_plans/mocks/handlers/ManagerAssignedWorkoutPlansMockHandlers';
 import { managerHrHandlers as managerPayrollAndLedgerHandlers } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/mocks/handlers/ManagerPayrollAndLedgerMockHandlers';
 import { managerStoreHandlers as managerPointOfSaleHandlers } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/mocks/handlers/ManagerStorePointOfSaleMockHandlers';
@@ -46,7 +45,6 @@ export const managerHandlers = [
   ...managerStoreOrderManagementHandlers,
   ...managerHrHandlers,
   ...managerPayrollAndLedgerHandlers,
-  ...managerStaffAttendanceHandlers,
   ...managerWorkoutHandlers,
   ...managerExerciseLibraryHandlers,
   ...managerAssignedWorkoutPlansHandlers,

@@ -20,7 +20,6 @@ const MANAGER_LEAF_ROUTES: readonly string[] = [
   '/frontend_manager/manager_maintenance/maintenance_requests',
   '/frontend_manager/manager_grievances/grievance_resolution',
   '/frontend_manager/manager_staff_hr/staff_directory',
-  '/frontend_manager/manager_staff_hr/staff_attendance',
   '/frontend_manager/manager_staff_hr/payroll_and_ledger',
   '/frontend_manager/manager_schedule_personal_training/trainer_schedule',
   '/frontend_manager/manager_schedule_personal_training/pt_assignments',

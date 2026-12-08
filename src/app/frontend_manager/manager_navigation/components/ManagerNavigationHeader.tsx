@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Renders ManagerNavigationHeader matching the Trainer obsidian glass header, branch switcher, notifications dropdown, profile menu, and centered logout modal.
+// RESPONSIBILITY: Renders ManagerNavigationHeader matching the Trainer obsidian glass header, fixed gym & branch badge, notifications dropdown, profile menu, and centered logout modal.
 'use client';
 
 import Link from 'next/link';
@@ -10,17 +10,14 @@ import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/
 import {
   Bell,
   Building2,
-  Check,
   ChevronDown,
   ChevronRight,
   Command,
   LogOut,
-  MapPin,
   Menu,
   QrCode,
   Search,
   Settings,
-  SlidersHorizontal,
   User,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -30,7 +27,6 @@ import { getUser, logout } from '@/lib/api';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import { useManagerInfrastructureMounted } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureMounted';
-import { useManagerInfrastructureDataDensity } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDataDensity';
 
 import { MANAGER_HEADER_NAVIGATION } from '@/app/frontend_manager/manager_navigation/constants/ManagerNavigationHeaderNavigationConfig';
 import type { ManagerNavigationHeaderProps } from '@/app/frontend_manager/manager_navigation/types/ManagerNavigationLayoutTypes';
@@ -79,15 +75,6 @@ const DEFAULT_MANAGER_HEADER_NOTIFICATIONS: ManagerHeaderNotificationItem[] = [
   },
 ];
 
-const MANAGER_BRANCH_STORAGE_KEY = 'gymsmart_manager_branch';
-
-const DEFAULT_MANAGER_BRANCHES = [
-  { id: 'main', name: 'Main Branch', location: 'Andheri East · Floor 1–3' },
-  { id: 'downtown', name: 'Downtown Flagship', location: 'Lower Parel · Studio A' },
-  { id: 'westside', name: 'Westside Club', location: 'Bandra West · Strength Wing' },
-  { id: 'north', name: 'North Campus', location: 'Powai · Functional Turf' },
-] as const;
-
 export default function ManagerNavigationHeader({
   branchName,
   isSidebarCollapsed = false,
@@ -97,13 +84,9 @@ export default function ManagerNavigationHeader({
   onOpenCommandPalette,
 }: ManagerNavigationHeaderProps) {
   const t = useTranslations('MANAGER_SHELL');
-  const densityT = useTranslations('MANAGER_INFRASTRUCTURE');
-  const { density, toggleDensity } = useManagerInfrastructureDataDensity();
 
   const [showProfile, setShowProfile] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showBranches, setShowBranches] = useState(false);
-  const [selectedBranchOverride, setSelectedBranchOverride] = useState<string | null>(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [notifications, setNotifications] = useState<ManagerHeaderNotificationItem[]>(DEFAULT_MANAGER_HEADER_NOTIFICATIONS);
   const [hour, setHour] = useState<number>(-1);
@@ -113,39 +96,19 @@ export default function ManagerNavigationHeader({
   const router = useRouter();
   const profileRef = useRef<HTMLDivElement>(null);
   const notificationsRef = useRef<HTMLDivElement>(null);
-  const branchRef = useRef<HTMLDivElement>(null);
   const profileMenuId = useId();
   const mounted = useManagerInfrastructureMounted();
   const user = getUser();
 
-  const activeBranchLabel = selectedBranchOverride ?? branchName ?? 'Main Branch';
+  const activeBranchLabel = branchName ?? 'Main Branch';
   const unreadCount = notifications.filter((item) => !item.read).length;
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setHour(new Date().getHours());
     }, 0);
-    try {
-      const savedBranch = window.sessionStorage.getItem(MANAGER_BRANCH_STORAGE_KEY);
-      if (savedBranch && DEFAULT_MANAGER_BRANCHES.some((b) => b.name === savedBranch)) {
-        setSelectedBranchOverride(savedBranch);
-      }
-    } catch {
-      // Ignore storage access restrictions.
-    }
     return () => window.clearTimeout(timer);
   }, []);
-
-  const handleBranchSelect = (nextBranchName: string) => {
-    setSelectedBranchOverride(nextBranchName);
-    setShowBranches(false);
-    try {
-      window.sessionStorage.setItem(MANAGER_BRANCH_STORAGE_KEY, nextBranchName);
-    } catch {
-      // Ignore storage access restrictions.
-    }
-    window.dispatchEvent(new CustomEvent('manager-branch-change', { detail: { branch: nextBranchName } }));
-  };
 
   const greeting =
     hour < 0
@@ -171,7 +134,6 @@ export default function ManagerNavigationHeader({
           profileRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
         }
         setShowNotifications(false);
-        setShowBranches(false);
         setShowLogoutModal(false);
         return;
       }
@@ -188,7 +150,6 @@ export default function ManagerNavigationHeader({
       const target = event.target as Node;
       if (profileRef.current && !profileRef.current.contains(target)) setShowProfile(false);
       if (notificationsRef.current && !notificationsRef.current.contains(target)) setShowNotifications(false);
-      if (branchRef.current && !branchRef.current.contains(target)) setShowBranches(false);
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => {
@@ -227,68 +188,16 @@ export default function ManagerNavigationHeader({
             <span className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-md border border-orange-500/35 bg-orange-500/15 text-[#FF5A1F] shrink-0 shadow-[0_2px_10px_rgba(255,90,31,0.22)]" aria-hidden="true">
               <Building2 size={13} strokeWidth={2.2} />
             </span>
+            <span className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">
+              {ManagerEnvConfig.gymName}
+            </span>
             {activeBranchLabel && (
-              <div
-                ref={branchRef}
-                className="relative inline-flex shrink-0"
-                onMouseEnter={() => {
-                  setShowBranches(true);
-                  setShowNotifications(false);
-                  setShowProfile(false);
-                }}
-                onMouseLeave={() => setShowBranches(false)}
+              <span
+                data-testid="manager-header-branch-badge"
+                className="inline-flex items-center rounded-md border border-cyan-400/35 bg-cyan-500/15 px-2.5 py-0.5 text-xs font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)]"
               >
-                <button
-                  type="button"
-                  data-testid="manager_navigation-header-branch-trigger"
-                  onClick={() => {
-                    setShowBranches((prev) => !prev);
-                    setShowNotifications(false);
-                    setShowProfile(false);
-                  }}
-                  aria-expanded={showBranches}
-                  aria-haspopup="listbox"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2.5 py-1 text-xs sm:text-sm font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)] transition-colors cursor-pointer"
-                >
-                  <span>{activeBranchLabel}</span>
-                  <ChevronDown size={13} className={`transition-transform ${showBranches ? 'rotate-180' : ''}`} aria-hidden="true" />
-                </button>
-                {showBranches && (
-                  <div className="manager-header-dropdown pt-2 absolute start-0 top-full z-50">
-                    <div
-                      role="listbox"
-                      aria-label={ManagerEnvConfig.gymName}
-                      className="w-64 rounded-2xl border border-cyan-500/35 bg-[#0E1526]/98 backdrop-blur-2xl shadow-[0_20px_48px_rgba(0,0,0,0.82)] overflow-hidden p-1.5 space-y-1 text-white"
-                    >
-                      <div className="px-2.5 py-1.5 border-b border-white/10">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">{ManagerEnvConfig.gymName} · Branches</p>
-                      </div>
-                      {DEFAULT_MANAGER_BRANCHES.map((branch) => {
-                        const isSelected = activeBranchLabel === branch.name;
-                        return (
-                          <button
-                            key={branch.id}
-                            type="button"
-                            role="option"
-                            aria-selected={isSelected}
-                            onClick={() => handleBranchSelect(branch.name)}
-                            className={`w-full flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-start text-xs transition-colors cursor-pointer ${isSelected ? 'bg-cyan-500/20 text-white border border-cyan-400/40' : 'text-slate-300 hover:bg-white/[0.06] hover:text-white border border-transparent'}`}
-                          >
-                            <span className="flex items-start gap-2 min-w-0">
-                              <MapPin size={13} className={isSelected ? 'text-cyan-300 mt-0.5 shrink-0' : 'text-slate-400 mt-0.5 shrink-0'} aria-hidden="true" />
-                              <span className="min-w-0">
-                                <span className="block font-semibold truncate">{branch.name}</span>
-                                <span className="block text-[10px] text-slate-400 truncate">{branch.location}</span>
-                              </span>
-                            </span>
-                            {isSelected && <Check size={13} className="text-cyan-300 shrink-0" aria-hidden="true" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
+                {activeBranchLabel}
+              </span>
             )}
           </div>
         </div>
@@ -326,20 +235,6 @@ export default function ManagerNavigationHeader({
 
         {/* Theme Toggle */}
         <ThemeToggle />
-
-        {/* Data Density */}
-        <button
-          type="button"
-          data-testid="manager_navigation-header-button-data-density"
-          aria-label={densityT('COPY_TOGGLE_DATA_DENSITY')}
-          aria-pressed={density === 'compact'}
-          title={densityT(density === 'compact' ? 'COPY_DENSITY_COMPACT' : 'COPY_DENSITY_COMFORTABLE')}
-          onClick={toggleDensity}
-          className="hidden sm:inline-flex h-10 items-center gap-1.5 rounded-xl border border-purple-400/35 bg-purple-500/15 hover:bg-purple-500/25 px-2.5 text-xs font-semibold text-purple-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring transition-all cursor-pointer"
-        >
-          <SlidersHorizontal size={14} aria-hidden="true" />
-          <span className="hidden xl:inline">{densityT(density === 'compact' ? 'COPY_DENSITY_COMPACT' : 'COPY_DENSITY_COMFORTABLE')}</span>
-        </button>
 
         {/* Notifications */}
         <div

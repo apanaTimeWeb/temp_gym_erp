@@ -30,7 +30,6 @@ import { resetManagerStoreOrderManagementMockState } from '@/app/frontend_manage
 import { resetManagerStorePointOfSaleMockState } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/mocks/handlers/ManagerStorePointOfSaleMockHandlers';
 import { resetManagerStoreProductsCatalogMockState } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/mocks/handlers/ManagerStoreProductsCatalogMockHandlers';
 import { resetManagerPayrollAndLedgerMockState } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/mocks/handlers/ManagerPayrollAndLedgerMockHandlers';
-import { resetManagerStaffAttendanceMockState } from '@/app/frontend_manager/manager_staff_hr/staff_attendance/mocks/handlers/ManagerStaffAttendanceMockHandlers';
 import { resetManagerStaffDirectoryMockState } from '@/app/frontend_manager/manager_staff_hr/staff_directory/mocks/handlers/ManagerStaffDirectoryMockHandlers';
 import { resetManagerAssignedWorkoutPlansMockState } from '@/app/frontend_manager/manager_workout_diet_library/assigned_workout_plans/mocks/handlers/ManagerAssignedWorkoutPlansMockHandlers';
 import { resetManagerExerciseLibraryMockState } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/mocks/handlers/ManagerExerciseLibraryMockHandlers';
@@ -52,7 +51,6 @@ beforeEach(() => {
   resetManagerStorePointOfSaleMockState();
   resetManagerStoreProductsCatalogMockState();
   resetManagerPayrollAndLedgerMockState();
-  resetManagerStaffAttendanceMockState();
   resetManagerStaffDirectoryMockState();
   resetManagerAssignedWorkoutPlansMockState();
   resetManagerExerciseLibraryMockState();

@@ -42,6 +42,19 @@ export const ADMIN_NAV_GROUPS = [
   ] },
 ] as const;
 
+export const ADMIN_REPORT_ROUTE_PREFIXES = [
+  '/frontend_admin/admin_attendance/attendance_reports',
+  '/frontend_admin/admin_sales/sales_membership_report',
+  '/frontend_admin/admin_sales/sales_membership_growth_report',
+  '/frontend_admin/admin_finance/finance_profit_and_loss_report',
+  '/frontend_admin/admin_finance/finance_revenue_report',
+  '/frontend_admin/admin_finance/finance_payroll_report',
+] as const;
+
+export function isAdminReportPathname(pathname: string): boolean {
+  return ADMIN_REPORT_ROUTE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
 /** Canonical profile and shell destinations mirror verified owning-leaf URL configs. */
 export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;
 export const ADMIN_DASHBOARD_ROUTE = ADMIN_DASHBOARD_URL;

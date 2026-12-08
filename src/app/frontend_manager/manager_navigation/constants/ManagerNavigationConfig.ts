@@ -13,7 +13,6 @@ import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_ROUTES } from '@/app/frontend_mana
 import { MANAGER_EXPENSE_REGISTER_AND_REPORTING_ROUTES } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/config/manager_expense_register_and_reporting.url_config';
 import { MANAGER_MAINTENANCE_REQUESTS_ROUTES } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/config/manager_maintenance_requests.url_config';
 import { MANAGER_GRIEVANCE_RESOLUTION_ROUTES } from '@/app/frontend_manager/manager_grievances/grievance_resolution/config/manager_grievance_resolution.url_config';
-import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_ROUTES as STAFF_ATTENDANCE_ROUTES } from '@/app/frontend_manager/manager_staff_hr/staff_attendance/config/manager_staff_hr_staff_attendance.url_config';
 import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_ROUTES as STAFF_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_staff_hr/staff_directory/config/manager_staff_hr_staff_directory.url_config';
 import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_ROUTES as PAYROLL_ROUTES } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/config/manager_staff_hr_payroll_and_ledger.url_config';
 import { MANAGER_PT_ASSIGNMENTS_ROUTES } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/config/manager_pt_assignments.url_config';
@@ -76,7 +75,6 @@ export const MANAGER_NAV_GROUPS: ManagerNavGroup[] = [
   { groupKey: 'NAV_DOMAIN_GRIEVANCES', domainHref: '/frontend_manager/manager_grievances', collapsible: false, items: [{ href: MANAGER_GRIEVANCE_RESOLUTION_ROUTES.PATHS.LEAF, labelKey: 'NAV_DOMAIN_GRIEVANCES', icon: Frown }] },
   { groupKey: 'NAV_DOMAIN_STAFF_HR', domainHref: '/frontend_manager/manager_staff_hr', collapsible: true, items: [
     { href: STAFF_DIRECTORY_ROUTES.PATHS.LEAF, labelKey: 'NAV_STAFF_DIRECTORY', icon: UserCog },
-    { href: STAFF_ATTENDANCE_ROUTES.PATHS.LEAF, labelKey: 'NAV_STAFF_ATTENDANCE', icon: UserCheck },
     { href: PAYROLL_ROUTES.PATHS.LEAF, labelKey: 'NAV_PAYROLL_LEDGER', icon: Receipt },
   ] },
   { groupKey: 'NAV_DOMAIN_SCHEDULE_PT', domainHref: '/frontend_manager/manager_schedule_personal_training', collapsible: true, items: [{ href: MANAGER_TRAINER_SCHEDULE_ROUTES.PATHS.LEAF, labelKey: 'NAV_TRAINER_SCHEDULE', icon: CalendarClock }, { href: MANAGER_PT_ASSIGNMENTS_ROUTES.PATHS.LEAF, labelKey: 'NAV_PT_ASSIGNMENTS', icon: ClipboardCheck }] },

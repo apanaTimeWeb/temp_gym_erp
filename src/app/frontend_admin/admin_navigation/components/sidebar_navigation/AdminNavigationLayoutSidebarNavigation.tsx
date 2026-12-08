@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { ADMIN_NAV_GROUPS } from '@/app/frontend_admin/admin_navigation/config/admin_navigation_shell.url_config';
+import { ADMIN_DOMAIN_ROOT_ROUTES, ADMIN_NAV_GROUPS, isAdminReportPathname } from '@/app/frontend_admin/admin_navigation/config/admin_navigation_shell.url_config';
 import {
   ADMIN_NAV_GROUP_COLORS,
   ADMIN_NAV_ITEM_COLORS,
@@ -40,6 +40,13 @@ export default function AdminNavigationLayoutSidebarNavigation({
 
   const showLabel = !isCollapsed || isMobileOpen;
 
+  const onReportRoute = isAdminReportPathname(pathname);
+  const isItemActive = (itemHref: string) => (
+    onReportRoute
+      ? itemHref === ADMIN_DOMAIN_ROOT_ROUTES.reports
+      : pathname === itemHref || pathname.startsWith(`${itemHref}/`)
+  );
+
   return (
     <nav
       className={`flex-1 overflow-y-auto py-3.5 ${showLabel ? 'px-2.5 space-y-3.5' : 'px-1.5 space-y-2.5'} trainer-shell-scrollbar`}
@@ -55,7 +62,7 @@ export default function AdminNavigationLayoutSidebarNavigation({
           const groupLabelId = `admin-navigation-sidebar-group-label-${group.groupKey}`;
           const sectionId = `admin-domain-${group.groupKey}`;
           const groupColor = ADMIN_NAV_GROUP_COLORS[group.groupKey] ?? DEFAULT_ADMIN_NAV_COLOR;
-          const activeGroup = group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+          const activeGroup = group.items.some((item) => isItemActive(item.href));
           const searching = searchQuery.trim().length > 0;
           const showChildren = !showLabel ? true : (searching || (expandedGroups[group.groupKey] ?? true));
           const GroupIcon = group.items[0]?.icon;
@@ -127,7 +134,7 @@ export default function AdminNavigationLayoutSidebarNavigation({
                 className={showLabel ? 'mt-1 space-y-1 ps-2 ms-1.5 border-s border-white/[0.08]' : 'space-y-1.5 flex flex-col items-center'}
               >
                 {group.items.map((item) => {
-                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  const active = isItemActive(item.href);
                   const Icon = item.icon;
                   const label = t(`admin_navigation.AdminNavigation.items.${item.labelKey}`);
                   const itemColor = ADMIN_NAV_ITEM_COLORS[item.labelKey] ?? groupColor;

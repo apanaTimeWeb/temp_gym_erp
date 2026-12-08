@@ -103,4 +103,19 @@ describe('Admin domain-first sidebar visual and accessible grouping', () => {
     expect(groups[0]).toHaveAttribute('aria-label', 'Billing & Finance');
     expect(within(groups[0]).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/frontend_admin/admin_finance']);
   });
+  it.each([
+    '/frontend_admin/admin_attendance/attendance_reports',
+    '/frontend_admin/admin_sales/sales_membership_report',
+    '/frontend_admin/admin_sales/sales_membership_growth_report',
+    '/frontend_admin/admin_finance/finance_profit_and_loss_report',
+    '/frontend_admin/admin_finance/finance_revenue_report',
+    '/frontend_admin/admin_finance/finance_payroll_report',
+  ])('keeps only Reports active in the Admin sidebar when viewing %s', (reportRoute) => {
+    routeState.pathname = reportRoute;
+    render(<AdminNavigationLayoutSidebarNavigation isCollapsed={false} isMobileOpen={false} searchQuery="" />);
+    expect(screen.getByRole('link', { name: 'Reports' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Attendance' })).not.toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Sales' })).not.toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Finance' })).not.toHaveAttribute('aria-current', 'page');
+  });
 });
