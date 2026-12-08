@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 import { MANAGER_MEMBERSHIP_LIFECYCLE_API } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/config/manager_membership_lifecycle.url_config';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { useRouter } from 'next/navigation';
 import { http, HttpResponse } from 'msw';
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 
@@ -25,10 +26,21 @@ describe('Manager Plans user-visible behavior', () => {
     expect(await screen.findByText('Membership / Plans')).toBeInTheDocument();
   });
   it('renders API-backed renewal data from the membership overview endpoint', async () => {
-    const { default: userEvent } = await import('@testing-library/user-event');
-    const user = userEvent.setup();
-    render(<ManagerMocksTestProviders><ManagerMembershipLifecycleMain /></ManagerMocksTestProviders>);
-    await user.click(await screen.findByRole('button', { name: 'Membership Renew' }));
+    function RouteDrivenPlans() {
+      const router = useRouter();
+      return (
+        <>
+          <button type="button" onClick={() => router.replace('/frontend_manager/manager_membership_plans/membership_lifecycle?view=MEMBERSHIP_RENEW')}>
+            Navigate Renew
+          </button>
+          <ManagerMembershipLifecycleMain />
+        </>
+      );
+    }
+    render(<ManagerMocksTestProviders><RouteDrivenPlans /></ManagerMocksTestProviders>);
+    act(() => {
+      screen.getByRole('button', { name: 'Navigate Renew' }).click();
+    });
     expect(await screen.findByText('Priya Singh')).toBeInTheDocument();
   });
 
@@ -43,7 +55,6 @@ it('renders the plans empty state from an MSW response', async () => {
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.BASE), () => HttpResponse.json({ success: true, message: 'Empty result', data: { plans: [], total: 0 } }))
     );
     render(<ManagerMocksTestProviders><ManagerMembershipLifecycleMain /></ManagerMocksTestProviders>);
-    expect(await screen.findByRole('button', { name: 'View Plans' })).toBeInTheDocument();
     expect(await screen.findByText('No plans available')).toBeInTheDocument();
   });
 

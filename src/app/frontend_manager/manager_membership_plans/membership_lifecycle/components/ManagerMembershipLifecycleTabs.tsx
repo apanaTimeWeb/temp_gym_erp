@@ -12,7 +12,6 @@ import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/man
 
 import ManagerMembershipLifecycleGrid from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/components/ManagerMembershipLifecycleGrid';
 import ManagerMembershipLifecycleToolbar from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/components/ManagerMembershipLifecycleToolbar';
-import { MANAGER_MEMBERSHIP_LIFECYCLE_TAB_IDS, MANAGER_MEMBERSHIP_LIFECYCLE_TAB_LABEL_KEYS } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/constants/manager_membership_lifecycle_tab.constants';
 import { useManagerMembershipLifecycleMembershipForms } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMembershipForms';
 import { ManagerMembershipLifecycleMaskSensitiveData } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleFormatters';
 
@@ -26,15 +25,10 @@ import { ManagerMembershipLifecycleMaskSensitiveData } from '@/app/frontend_mana
 export default function ManagerMembershipLifecycleTabs() {
   const t = useTranslations('MANAGER_MEMBERSHIP_LIFECYCLE');
 
-  const { plans, activeTab, handleTabChange, overview, isPending, isError, error, activateForm, renewForm, freezeForm, memberOptions, planOptions, freezeMemberOptions, formatExpiry, submitActivate, submitRenew, submitFreeze, activateMutation, renewMutation, freezeMutation } = useManagerMembershipLifecycleMembershipForms();
+  const { plans, activeTab, overview, isPending, isError, error, activateForm, renewForm, freezeForm, memberOptions, planOptions, freezeMemberOptions, formatExpiry, submitActivate, submitRenew, submitFreeze, activateMutation, renewMutation, freezeMutation } = useManagerMembershipLifecycleMembershipForms();
 
   return (
     <>
-      <div role="tablist" aria-label={t("TAB_VIEW_PLANS")} onKeyDown={(event) => { const index = (MANAGER_MEMBERSHIP_LIFECYCLE_TAB_IDS as readonly string[]).indexOf(activeTab); const next = event.key === "ArrowRight" ? (index + 1) % MANAGER_MEMBERSHIP_LIFECYCLE_TAB_IDS.length : event.key === "ArrowLeft" ? (index - 1 + MANAGER_MEMBERSHIP_LIFECYCLE_TAB_IDS.length) % MANAGER_MEMBERSHIP_LIFECYCLE_TAB_IDS.length : event.key === "Home" ? 0 : event.key === "End" ? MANAGER_MEMBERSHIP_LIFECYCLE_TAB_IDS.length - 1 : -1; if (next >= 0) { event.preventDefault(); const nextTab = MANAGER_MEMBERSHIP_LIFECYCLE_TAB_IDS[next]; if (nextTab) { handleTabChange(nextTab as any); event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus(); } } }} className="flex w-full sm:w-fit overflow-x-auto gap-1.5 mb-4 bg-card dark:bg-[#0E1526] border border-border dark:border-white/15 p-1.5 rounded-2xl shadow-card">
-        {MANAGER_MEMBERSHIP_LIFECYCLE_TAB_IDS.map((tab, __testIdIndex0) => (
-          <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`min-h-11 whitespace-nowrap px-4 py-2 text-sm font-semibold rounded-xl motion-safe:transition-all ${activeTab === tab ? 'bg-primary text-on-primary shadow-sm shadow-orange-500/25' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'} motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer`)].filter((value) => Boolean(value)).join(' ') } tabIndex={activeTab === tab ? 0 : -1} aria-selected={activeTab === tab} aria-controls={`manager-membership-tabpanel-${tab}`} id={`manager-membership-tab-${tab}`} data-testid={`manager_plans-plans-managerplanstabs-button-activate-new-membership-${__testIdIndex0}`} key={tab} type="button" onClick={() => handleTabChange(tab)} >{t(MANAGER_MEMBERSHIP_LIFECYCLE_TAB_LABEL_KEYS[tab])}</button>
-        ))}
-      </div>
 
       {activeTab === 'MEMBERSHIP_ACTIVATE' && (
         <form id="manager-membership-tabpanel-MEMBERSHIP_ACTIVATE" role="tabpanel" aria-labelledby="manager-membership-tab-MEMBERSHIP_ACTIVATE" data-testid="manager_plans-managerplanstabs-form-1" onSubmit={submitActivate} className="bg-card border border-border rounded-xl p-6">

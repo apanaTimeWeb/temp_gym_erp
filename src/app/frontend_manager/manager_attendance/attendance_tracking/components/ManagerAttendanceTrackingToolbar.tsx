@@ -10,7 +10,6 @@ import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdo
 import { useManagerInfrastructureDebouncedValueCommit } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingLocalDebouncedValueCommit';
 
 import { MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking.constants';
-import { ATTENDANCE_TABS } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking_shared.constants';
 import { useManagerAttendanceTrackingLogic } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingLogic';
 
 
@@ -30,23 +29,10 @@ export default function ManagerAttendanceTrackingToolbar() {
 
   useManagerInfrastructureDebouncedValueCommit(localSearch, search, setSearch, 300);
 
+  const isDailyReport = tab === 'Daily Attendance Report';
+
  return (
  <div className="border-b border-border flex flex-col">
- <div className="flex w-full overflow-x-auto border-b border-border bg-card px-2 no-scrollbar">
- {ATTENDANCE_TABS.map((t, mapIndex) => (
- <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`whitespace-nowrap px-5 py-3.5 text-sm font-medium motion-safe:transition-all border-b-2 ${
- tab === t 
- ? 'text-primary bg-primary-subtle border-primary font-semibold' 
- : 'border-transparent text-text-secondary hover:text-primary'
- } motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110`)].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_attendance-attendance-managerattendancetoolbar-button-primary-${mapIndex}`} 
- key={t} 
- onClick={() => setTab(t)}
- 
-  type="button">
- {t}
- </button>
- ))}
- </div>
   <div className="p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between w-full">
     <div className="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center flex-1 min-w-0">
     <div className="relative w-full sm:w-auto sm:min-w-[220px]">
@@ -95,6 +81,15 @@ export default function ManagerAttendanceTrackingToolbar() {
     </div>
 
     <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto xl:ml-auto">
+ <button
+   data-testid="manager_attendance-attendance-toolbar-daily-report"
+   type="button"
+   onClick={() => setTab(isDailyReport ? 'Member Attendance' : 'Daily Attendance Report')}
+   aria-pressed={isDailyReport}
+   className={`min-h-11 flex justify-center items-center gap-2 px-3.5 py-2 text-sm border rounded-xl font-semibold motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isDailyReport ? 'border-primary bg-primary-subtle text-primary' : 'border-border bg-input text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
+ >
+   Daily Attendance Report
+ </button>
  <button data-testid="manager_attendance-attendance-toolbar-load-all" 
  type="button"
  aria-label={t("COPY_REFRESH_ATTENDANCE")}
