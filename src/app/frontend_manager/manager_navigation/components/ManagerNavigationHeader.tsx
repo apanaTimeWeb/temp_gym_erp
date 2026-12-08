@@ -89,8 +89,6 @@ const DEFAULT_MANAGER_BRANCHES = [
 ] as const;
 
 export default function ManagerNavigationHeader({
-  title,
-  subtitle,
   branchName,
   isSidebarCollapsed = false,
   isMobileSidebarOpen = false,
@@ -229,12 +227,10 @@ export default function ManagerNavigationHeader({
             <span className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-md border border-orange-500/35 bg-orange-500/15 text-[#FF5A1F] shrink-0 shadow-[0_2px_10px_rgba(255,90,31,0.22)]" aria-hidden="true">
               <Building2 size={13} strokeWidth={2.2} />
             </span>
-            <h1 className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">{title}</h1>
-
             {activeBranchLabel && (
               <div
                 ref={branchRef}
-                className="relative hidden lg:inline-flex shrink-0"
+                className="relative inline-flex shrink-0"
                 onMouseEnter={() => {
                   setShowBranches(true);
                   setShowNotifications(false);
@@ -244,6 +240,7 @@ export default function ManagerNavigationHeader({
               >
                 <button
                   type="button"
+                  data-testid="manager_navigation-header-branch-trigger"
                   onClick={() => {
                     setShowBranches((prev) => !prev);
                     setShowNotifications(false);
@@ -251,10 +248,10 @@ export default function ManagerNavigationHeader({
                   }}
                   aria-expanded={showBranches}
                   aria-haspopup="listbox"
-                  className="inline-flex items-center gap-1 rounded-md border border-cyan-400/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-500/15 hover:bg-cyan-500/25 px-2.5 py-1 text-xs sm:text-sm font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)] transition-colors cursor-pointer"
                 >
                   <span>{activeBranchLabel}</span>
-                  <ChevronDown size={10} className={`transition-transform ${showBranches ? 'rotate-180' : ''}`} aria-hidden="true" />
+                  <ChevronDown size={13} className={`transition-transform ${showBranches ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
                 {showBranches && (
                   <div className="manager-header-dropdown pt-2 absolute start-0 top-full z-50">
@@ -294,7 +291,6 @@ export default function ManagerNavigationHeader({
               </div>
             )}
           </div>
-          {subtitle && <p className="hidden sm:block text-[11px] text-slate-300/80 mt-0.5 sm:ps-8 truncate">{subtitle}</p>}
         </div>
       </div>
 

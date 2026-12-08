@@ -8,7 +8,7 @@ export interface ManagerNavigationSidebarProps {
 }
 
 export interface ManagerNavigationHeaderProps {
-  title: string;
+  title?: string;
   subtitle?: string;
   branchName?: string;
   isSidebarCollapsed?: boolean;
