@@ -4,7 +4,6 @@ import { SUPERADMIN_NAV_GROUPS } from '@/app/frontend_superadmin/superadmin_plat
 import { SUPERADMIN_SAAS_BILLING_NAVIGATION_ITEMS } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/constants/superadmin_platform_shell_navigation_saa_s_billing.constants';
 
 const EXPECTED_PRIMARY_DOMAINS = [
-  'superadmin_account',
   'superadmin_affiliates',
   'superadmin_analytics',
   'superadmin_audit_compliance',
@@ -34,9 +33,10 @@ describe('Superadmin primary navigation domain ownership', () => {
       return match?.[1] ?? '';
     });
 
-    expect(items).toHaveLength(12);
+    expect(items).toHaveLength(11);
     expect(new Set(routeDomains).size).toBe(routeDomains.length);
     expect([...routeDomains].sort()).toEqual([...EXPECTED_PRIMARY_DOMAINS].sort());
+    expect(routeDomains).not.toContain('superadmin_account');
     expect(items.some(({ href }) => href.includes('/billing_plans_management'))).toBe(false);
     expect(items.some(({ href }) => href.includes('/communication_messaging_center'))).toBe(false);
     expect(items.some(({ href }) => href.includes('/platform_configuration_features_management'))).toBe(false);

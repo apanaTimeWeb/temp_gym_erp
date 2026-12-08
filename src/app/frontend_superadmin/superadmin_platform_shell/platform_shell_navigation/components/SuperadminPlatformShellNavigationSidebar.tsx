@@ -29,7 +29,6 @@ const DOMAIN_SEARCH_SUBPAGE_KEYS: Readonly<Record<string, readonly string[]>> = 
   '/frontend_superadmin/superadmin_audit_compliance': ['navigation.items.compliance', 'navigation.items.global_audit'],
   '/frontend_superadmin/superadmin_platform_configuration': ['navigation.items.features', 'navigation.items.release_notes', 'navigation.items.integrations', 'navigation.items.settings', 'navigation.items.white_labeling'],
   '/frontend_superadmin/superadmin_system_ops': ['navigation.items.system_ops_overview', 'navigation.items.cache_management', 'navigation.items.infrastructure', 'navigation.items.backups', 'navigation.items.jobs', 'navigation.items.migrations'],
-  '/frontend_superadmin/superadmin_account': ['navigation.items.profile', 'navigation.items.security'],
 };
 
 /** @description Renders the Superadmin role navigation shell and its responsive collapsed/mobile drawer states matching Trainer UI. @dependencies Consumes role-owned navigation configuration and approved UI primitives. @edge-case Keeps navigation keyboard accessible in both expanded and collapsed modes. */

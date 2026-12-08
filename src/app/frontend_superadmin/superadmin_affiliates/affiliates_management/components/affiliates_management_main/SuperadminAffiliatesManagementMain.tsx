@@ -3,7 +3,6 @@
 import { useEffect } from 'react';
 
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import SuperadminAffiliatesEmptyState from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/components/affiliates_management_empty_state/SuperadminAffiliatesManagementEmptyState';
@@ -48,12 +47,6 @@ export default function SuperadminAffiliatesManagementMain() {
       <SuperadminAffiliatesHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} onAddClick={() => setIsModalOpen(true)} startDate={startDate ?? ''} onStartDateChange={(value) => setStartDate(value)} endDate={endDate ?? ''} onEndDateChange={(value) => setEndDate(value)}/>
 
       <SuperadminAffiliatesStatsBar totalAffiliates={totalAffiliates} totalCommission={totalCommission} currency={affiliates[0]?.currency || 'INR'}/>
-
-      <div className="flex items-center justify-between">
-        <Link href={SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES.DESTINATION_1} className="inline-flex min-h-10 items-center rounded-xl border border-border bg-card px-4 text-xs font-semibold text-primary hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors">
-          {t('ui.payout_history_625c04c')}
-        </Link>
-      </div>
 
       <SuperadminAffiliatesManagementErrorBoundary variant="inline">
         <SuperadminAffiliatesTable

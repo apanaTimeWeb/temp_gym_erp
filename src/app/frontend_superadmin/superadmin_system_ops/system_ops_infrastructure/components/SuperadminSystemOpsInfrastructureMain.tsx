@@ -1,15 +1,10 @@
 // RESPONSIBILITY: Renders and orchestrates SuperadminSystemOpsInfrastructureMain for the owning Superadmin feature module; presentation stays free of direct API calls.
 'use client';
-import Link from 'next/link';
 
 import { SuperadminSystemOpsInfrastructureErrorBoundary } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/components/SuperadminSystemOpsInfrastructureErrorBoundary';
-import SuperadminSystemOpsInfrastructureFlushTenantModal from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/components/SuperadminSystemOpsInfrastructureFlushTenantModal';
 import SuperadminSystemOpsInfrastructureHeader from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/components/SuperadminSystemOpsInfrastructureHeader';
-import SuperadminSystemOpsInfrastructureRedisControls from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/components/SuperadminSystemOpsInfrastructureRedisControls';
-import SuperadminSystemOpsInfrastructureRedisTelemetrySection from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/components/SuperadminSystemOpsInfrastructureRedisTelemetrySection';
 import SuperadminSystemOpsInfrastructureResourceMetrics from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/components/SuperadminSystemOpsInfrastructureResourceMetrics';
 import SuperadminSystemOpsInfrastructureUptimeChart from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/components/SuperadminSystemOpsInfrastructureUptimeChart';
-import { SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_ROUTES } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/config/superadmin_system_ops_infrastructure.url_config';
 import { useSuperadminSystemOpsInfrastructureMainViewModel } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/hooks/useSuperadminSystemOpsInfrastructureMainViewModel';
 
 
@@ -61,7 +56,6 @@ export default function SuperadminSystemOpsInfrastructureMain() {
   return (
     <div className="space-y-6" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-page">
       <SuperadminSystemOpsInfrastructureHeader statusFilter={vm.statusFilter} options={vm.statusOptions} isRefreshing={vm.isFetchingNodes || vm.isFetchingRedis} onStatusFilterChange={vm.setStatusFilter} onRefresh={() => { void vm.refetchNodes(); void vm.refetchRedis(); }} />
-      <Link href={SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_ROUTES.CACHE} className="inline-flex min-h-11 items-center underline text-primary focus-visible:ring-2 focus-visible:ring-primary">{vm.t('ui.redis_cache_telemetry')}</Link>
       <SuperadminSystemOpsInfrastructureResourceMetrics withCpuCount={vm.metrics.withCpuCount} withMemCount={vm.metrics.withMemCount} withDiskCount={vm.metrics.withDiskCount} avgCpu={vm.metrics.avgCpu} avgMem={vm.metrics.avgMem} avgDisk={vm.metrics.avgDisk} />
       <SuperadminSystemOpsInfrastructureErrorBoundary variant="inline"><SuperadminSystemOpsInfrastructureUptimeChart /></SuperadminSystemOpsInfrastructureErrorBoundary>
     </div>

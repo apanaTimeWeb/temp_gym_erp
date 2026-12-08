@@ -6,13 +6,11 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Bell, Building2, ChevronRight, Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 import { SuperadminPlatformShellNavigationHeaderProfile } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationHeaderProfile';
 import { SUPERADMIN_PLATFORM_SHELL_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/config/superadmin_platform_shell_navigation.url_config';
-import { getSuperadminRouteHeaderConfig } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/constants/superadmin_platform_shell_navigation_route_header_config.constants';
 
 import type { SuperadminPlatformShellLayoutHeaderProps } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/types/superadmin_platform_shell_navigation.types';
 
@@ -58,8 +56,6 @@ const DEFAULT_SUPERADMIN_HEADER_NOTIFICATIONS: SuperadminHeaderNotificationItem[
 
 function SuperadminHeaderTitle() {
   const t = useTranslations('SuperadminPlatformShellLayoutStyles');
-  const pathname = usePathname();
-  const { titleKey, subtitleKey } = getSuperadminRouteHeaderConfig(pathname);
 
   return (
     <div className="min-w-0 flex-1">
@@ -67,12 +63,11 @@ function SuperadminHeaderTitle() {
         <span className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-md border border-orange-500/35 bg-orange-500/15 text-[#FF5A1F] shrink-0 shadow-[0_2px_10px_rgba(255,90,31,0.22)]" aria-hidden="true">
           <Building2 size={13} strokeWidth={2.2} />
         </span>
-        <h1 className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">{t(titleKey)}</h1>
+        <span className="text-sm sm:text-[15px] font-semibold tracking-tight text-white truncate">{t('ui.gymsmart_8e4d6efe')}</span>
         <span className="hidden sm:inline-flex items-center rounded-md border border-cyan-400/35 bg-cyan-500/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-300 shrink-0 shadow-[0_2px_8px_rgba(34,211,238,0.16)]">
           {t('ui.platform_hq_badge')}
         </span>
       </div>
-      <p className="hidden sm:block text-[11px] text-slate-300/80 mt-0.5 sm:ps-8 truncate">{t(subtitleKey)}</p>
     </div>
   );
 }

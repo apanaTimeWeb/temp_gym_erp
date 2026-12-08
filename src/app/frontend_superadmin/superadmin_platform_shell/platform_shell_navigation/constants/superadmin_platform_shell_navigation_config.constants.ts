@@ -1,4 +1,4 @@
-import { BarChart2, Building2, Briefcase, Cpu, CreditCard, Home, LayoutDashboard, Mail, MessageSquare, Settings, Shield, Ticket, User, UserCheck, Users, Wrench } from 'lucide-react';
+import { BarChart2, Building2, Briefcase, Cpu, CreditCard, Home, LayoutDashboard, Mail, MessageSquare, Settings, Shield, Ticket, Users, Wrench } from 'lucide-react';
 
 import { SUPERADMIN_PLATFORM_SHELL_NAVIGATION_ROUTES as SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES_URL_CONTRACT } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/config/superadmin_platform_shell_navigation.url_config';
 
@@ -51,13 +51,6 @@ export const SUPERADMIN_NAV_GROUPS: readonly SuperadminPlatformShellNavigationGr
       { labelKey: 'navigation.items.audit_compliance', href: SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES_URL_CONTRACT.SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES.AUDIT_COMPLIANCE, icon: Shield },
       { labelKey: 'navigation.items.platform_configuration', href: SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES_URL_CONTRACT.SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES.PLATFORM_CONFIGURATION, icon: Settings },
       { labelKey: 'navigation.items.system_ops', href: SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES_URL_CONTRACT.SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES.SYSTEM_OPS, icon: Wrench },
-    ],
-  },
-  {
-    labelKey: 'navigation.groups.account',
-    icon: UserCheck,
-    items: [
-      { labelKey: 'navigation.items.account', href: SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES_URL_CONTRACT.SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES.ACCOUNT, icon: User },
     ],
   },
 ];
