@@ -4,35 +4,43 @@
  * Structure: :root (light) → .dark (dark) → @theme inline (Tailwind mapping)
  * ─────────────────────────────────────────────────────────── */
 
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* ── 1. LIGHT MODE (default) ──────────────────────────────── */
+@source "../**/*.{ts,tsx,js,jsx}";
+
+/* ── 1. LIGHT MODE ────────────────────────────────────────── */
 :root {
   /* Core Surface */
-  --primary: #EAB308;
-  --primary-hover: #CA8A04;
-  --primary-subtle: #FEF9C3;
-  --bg-page: #F4F4F5;
+  color-scheme: light;
+  --entry-accent-text: #A83A12;
+  --entry-action-text: #111827;
+  --entry-control-border: #71717A;
+  --entry-focus: #A83A12;
+  --primary: #FF5A1F;
+  --primary-hover: #EA580C;
+  --primary-subtle: rgba(255, 90, 31, 0.14);
+  --bg-page: #F4F6FA;
   --bg-card: #FFFFFF;
-  --bg-sidebar: #FAFAFA;
+  --bg-sidebar: #F8FAFC;
   --bg-header: #FFFFFF;
-  --bg-header-translucent: rgba(255, 255, 255, 0.8);
+  --bg-header-translucent: rgba(255, 255, 255, 0.88);
   --bg-input: #FFFFFF;
   --bg-floating: #FFFFFF;
-  --bg-overlay: #FAFAFA;
-  --bg-popover: #F4F4F5;
-  --surface-hover: rgba(234, 179, 8, 0.08);
-  --surface-highlight: rgba(234, 179, 8, 0.05);
+  --bg-overlay: #F8FAFC;
+  --bg-popover: #FFFFFF;
+  --surface-hover: rgba(255, 90, 31, 0.08);
+  --surface-highlight: rgba(255, 90, 31, 0.05);
   --surface-zebra: #FAFAFA;
   --overlay-backdrop: rgba(0, 0, 0, 0.6);
-  --focus-ring: #A16207;
+  --focus-ring: #FF5A1F;
   --border: #E4E4E7;
-  --border-focus: #A16207;
+  --border-focus: #FF5A1F;
   /* Text */
-  --text-primary: #000000;
+  --text-primary: #111111;
   --text-secondary: #52525B;
   --text-disabled: #A1A1AA;
-  --text-on-primary: #111111;
+  --text-on-primary: #FFFFFF;
   --text-on-danger: #FFFFFF;
   --text-on-warning: #111111;
   --text-on-success: #FFFFFF;
@@ -65,7 +73,7 @@
   --pay-bank-text: #0369A1;
   --pay-bank-bg: #E0F2FE;
   /* Chart */
-  --chart-primary: #EAB308;
+  --chart-primary: #FF5A1F;
   --chart-success: #16A34A;
   --chart-danger: #DC2626;
   --chart-warning: #F59E0B;
@@ -97,59 +105,65 @@
   --drawer-width: 480px;
 }
 
-/* ── 2. DARK MODE (Smart Gym 360 Default) ─────────────────── */
+/* ── 2. DARK MODE (Ultra-Premium Deep Obsidian + Electric Orange Default) ── */
 .dark {
-  --primary: #FACC15;
-  --primary-hover: #EAB308;
-  --primary-subtle: rgba(250, 204, 21, 0.15);
-  --bg-page: #050505;
-  --bg-card: #111111;
-  --bg-sidebar: #050505;
-  --bg-header: #111111;
-  --bg-header-translucent: rgba(17, 17, 17, 0.8);
-  --bg-input: #1A1A1A;
-  --bg-floating: #1A1A1A;
-  --bg-overlay: #242424;
-  --bg-popover: #2E2E2E;
-  --surface-hover: rgba(250, 204, 21, 0.08);
-  --surface-highlight: rgba(250, 204, 21, 0.05);
-  --surface-zebra: #141414;
-  --focus-ring: #FACC15;
-  --border: #27272A;
-  --border-focus: #FACC15;
-  --text-primary: #FFFFFF;
-  --text-secondary: #A1A1AA;
-  --text-disabled: #52525B;
-  --text-on-primary: #111111;
-  --skeleton-base: #111111;
-  --skeleton-highlight: #1A1A1A;
-  --success: #15803D;
-  --success-text: #4ADE80;
-  --success-bg: #064E3B;
+  color-scheme: dark;
+  --entry-accent-text: #FF9A70;
+  --entry-control-border: #64748B;
+  --entry-focus: #FF9A70;
+  --primary: #FF5A1F;
+  --primary-hover: #FF6E38;
+  --primary-subtle: rgba(255, 90, 31, 0.18);
+  --bg-page: #070B14;
+  --bg-card: #101726;
+  --bg-sidebar: #080C15;
+  --bg-header: #0C121F;
+  --bg-header-translucent: rgba(9, 13, 22, 0.88);
+  --bg-input: #0D1422;
+  --bg-floating: #162034;
+  --bg-overlay: #101726;
+  --bg-popover: #141E30;
+  --surface-hover: rgba(255, 90, 31, 0.12);
+  --surface-highlight: rgba(255, 90, 31, 0.08);
+  --surface-zebra: #0E1523;
+  --focus-ring: #FF5A1F;
+  --border: rgba(148, 163, 184, 0.18);
+  --border-focus: #FF5A1F;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-disabled: #64748B;
+  --text-on-primary: #FFFFFF;
+  --skeleton-base: #101726;
+  --skeleton-highlight: #1E293B;
+  --success: #10B981;
+  --success-text: #34D399;
+  --success-bg: rgba(16, 185, 129, 0.16);
+  --warning: #F59E0B;
   --warning-text: #FBBF24;
-  --warning-bg: #451A03;
-  --danger: #B91C1C;
-  --danger-text: #F87171;
-  --danger-bg: #450A0A;
-  --info-text: #60A5FA;
-  --info-bg: #172554;
-  --purple-text: #D8B4FE;
-  --purple-bg: #3B0764;
+  --warning-bg: rgba(245, 158, 11, 0.16);
+  --danger: #F43F5E;
+  --danger-text: #FB7185;
+  --danger-bg: rgba(244, 63, 94, 0.16);
+  --info: #38BDF8;
+  --info-text: #38BDF8;
+  --info-bg: rgba(56, 189, 248, 0.16);
+  --purple-text: #C084FC;
+  --purple-bg: rgba(168, 85, 247, 0.16);
   --pay-cash-text: #5EEAD4;
-  --pay-cash-bg: #134E4A;
+  --pay-cash-bg: rgba(20, 184, 166, 0.16);
   --pay-upi-text: #67E8F9;
-  --pay-upi-bg: #164E63;
+  --pay-upi-bg: rgba(6, 182, 212, 0.16);
   --pay-card-text: #CBD5E1;
-  --pay-card-bg: #1E293B;
+  --pay-card-bg: rgba(148, 163, 184, 0.16);
   --pay-bank-text: #7DD3FC;
-  --pay-bank-bg: #0C4A6E;
-  --chart-primary: #FACC15;
-  --chart-grid: rgba(255, 255, 255, 0.05);
-  --chart-tooltip-bg: #111111;
-  --shadow-card: 0 1px 3px rgba(0,0,0,0.4);
-  --shadow-popover: 0 4px 16px rgba(0,0,0,0.5);
-  --shadow-dialog: 0 20px 60px rgba(0,0,0,0.6);
-  --shadow-toast: 0 8px 24px rgba(0,0,0,0.5);
+  --pay-bank-bg: rgba(56, 189, 248, 0.16);
+  --chart-primary: #FF5A1F;
+  --chart-grid: rgba(148, 163, 184, 0.14);
+  --chart-tooltip-bg: #101726;
+  --shadow-card: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.6);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.7);
+  --shadow-toast: 0 10px 30px rgba(0, 0, 0, 0.55);
 }
 
 /* ── 3. TAILWIND TOKEN MAPPING (@theme inline) ─────────────── */
@@ -166,6 +180,7 @@
   --color-input: var(--bg-input);
   --color-floating: var(--bg-floating);
   --color-overlay: var(--bg-overlay);
+  --color-overlay-backdrop: var(--overlay-backdrop);
   --color-popover: var(--bg-popover);
   --color-surface-hover: var(--surface-hover);
   --color-surface-highlight: var(--surface-highlight);
@@ -173,6 +188,8 @@
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-disabled: var(--text-disabled);
+  --color-secondary: var(--text-secondary);
+  --color-disabled: var(--text-disabled);
   --color-on-primary: var(--text-on-primary);
   --color-on-danger: var(--text-on-danger);
   --color-on-warning: var(--text-on-warning);
@@ -238,8 +255,201 @@
   }
 }
 
-/* ── 5. PREMIUM SCROLLBAR ──────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background-color: var(--border); border-radius: var(--radius-full); }
-::-webkit-scrollbar-thumb:hover { background-color: var(--text-disabled); }
+/* ── 4b. SEMANTIC DIALOG, TYPOGRAPHY & ACCESSIBILITY UTILITIES ─────────── */
+@utility text-page-title {
+  font-size: clamp(1.375rem, 1.8vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+@utility text-section-title {
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+@utility text-kpi {
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.dark .trainer-aurora-canvas,
+.dark .superadmin-aurora-canvas {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 65% 42% at 15% 0%, rgba(255, 90, 31, 0.09), transparent 70%),
+    radial-gradient(ellipse 50% 38% at 88% 8%, rgba(56, 189, 248, 0.07), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(168, 85, 247, 0.06), transparent 70%);
+}
+@utility max-h-dialog-desktop {
+  max-height: min(calc(100dvh - 2rem), 85vh);
+}
+
+@utility max-h-dialog-mobile {
+  max-height: min(calc(100dvh - 1.5rem), 90vh);
+}
+
+@utility z-skip-link {
+  z-index: 100;
+}
+
+/* ── 5. GLOBALLY HIDE SCROLLBARS (PRESERVING SCROLLABILITY) ── */
+*, *::before, *::after {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ── 5b. GLOBAL SELECT DROPDOWN ARROW & PADDING ────────────── */
+/* Fixes arrow sticking to right border across all dropdowns    */
+select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px 14px;
+  padding-right: 32px !important;
+}
+
+.dark select:not([multiple]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FF5A1F' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.dark input[type="date"],
+.dark input[type="time"],
+.dark input[type="datetime-local"],
+.dark select {
+  color-scheme: dark;
+}
+
+/* ── 6. RESPONSIVE TABLE UTILITIES (Card Stack & Horizontal Scroll) ────────── */
+.cardStackTable {
+  display: block;
+  width: 100%;
+  font-size: var(--manager-table-font-size, 0.875rem);
+}
+
+.visuallyHiddenHeader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cardStackBody,
+.cardStackFooter {
+  display: block;
+}
+
+.cardStackRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: var(--manager-table-row-height, 48px);
+}
+
+.cardStackCell {
+  display: flex;
+  grid-column: 1 / -1;
+  min-height: var(--manager-table-row-height, 48px);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cardStackCell::before {
+  content: attr(data-label);
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.cardStackCell[data-mobile-primary] {
+  grid-column: 1;
+}
+
+.cardStackCell[data-mobile-primary]::before,
+.cardStackCell[data-mobile-status]::before,
+.cardStackCell[data-mobile-actions]::before {
+  content: none;
+}
+
+.cardStackCell[data-mobile-status] {
+  grid-column: 2;
+  justify-content: flex-end;
+}
+
+.cardStackCell[data-mobile-actions] {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.horizontalScrollTable {
+  width: 100%;
+  min-width: max-content;
+  font-size: var(--manager-table-font-size, 0.875rem);
+}
+
+@media (min-width: 768px) {
+  .cardStackTable {
+    display: table !important;
+  }
+
+  .visuallyHiddenHeader {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    padding: initial !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    clip: auto !important;
+    white-space: normal !important;
+    border: 0 !important;
+    display: table-header-group !important;
+  }
+
+  .cardStackBody {
+    display: table-row-group !important;
+  }
+
+  .cardStackFooter {
+    display: table-footer-group !important;
+  }
+
+  .cardStackRow {
+    display: table-row !important;
+    min-height: 0 !important;
+  }
+
+  .cardStackCell {
+    display: table-cell !important;
+    min-height: var(--manager-table-row-height, 48px) !important;
+    grid-column: auto !important;
+    vertical-align: middle !important;
+  }
+
+  .cardStackCell::before {
+    content: none !important;
+  }
+}
+
+/* ── 7. THERMAL RECEIPT PRINT UTILITIES ────────────────────── */
+.thermalReceipt { width: 80mm; max-width: 80mm; font-size: 12px; box-sizing: border-box; }
+.thermalDividerBottom { border-bottom-width: 1.5px; }
+.thermalDividerTopBottom { border-top-width: 1.5px; border-bottom-width: 1.5px; }
+.thermalDividerBottomOnly { border-bottom-width: 1.5px; }
+.thermalDividerTop { border-top-width: 1.5px; }
+.thermalSmallText { font-size: 10px; }

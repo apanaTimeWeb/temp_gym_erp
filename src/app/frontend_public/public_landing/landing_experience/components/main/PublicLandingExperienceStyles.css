@@ -1,0 +1,126 @@
+/*
+ * RESPONSIBILITY: PublicLanding-only visual adaptations consuming the global Smart Gym 360 semantic token contract.
+ * Justified local tokens: native social-brand colors and landing hero image overlays.
+ */
+
+.landing-module {
+  --text-on-primary: var(--entry-action-text);
+  --focus-ring: var(--entry-focus);
+  --landing-hero-overlay: linear-gradient(135deg, color-mix(in srgb, var(--bg-page) 88%, transparent), color-mix(in srgb, var(--bg-page) 62%, transparent), color-mix(in srgb, var(--bg-page) 92%, var(--primary) 8%));
+  --landing-cta-shadow: 0 0 40px color-mix(in srgb, var(--primary) 32%, transparent);
+  --landing-brand-facebook: #1877F2;
+  --landing-brand-instagram: #E4405F;
+  --landing-brand-x: #000000;
+  --landing-brand-youtube: #FF0000;
+}
+
+.landing-hero-overlay { background: var(--landing-hero-overlay); }
+.landing-hero-bottom-fade { background: linear-gradient(to top, var(--bg-page), transparent); }
+.landing-hero-primary-cta { background:var(--primary); box-shadow:none; color:var(--entry-action-text); }
+.landing-hero-primary-cta:hover:not(:disabled) { background:var(--primary-hover); }
+
+.landing-aurora-canvas {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 70% 42% at 12% 2%, rgba(255, 90, 31, 0.11), transparent 65%),
+    radial-gradient(ellipse 55% 38% at 90% 10%, rgba(236, 72, 153, 0.08), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 50% 95%, rgba(56, 189, 248, 0.06), transparent 68%);
+}
+
+:not(.dark) .landing-aurora-canvas {
+  background-image:
+    radial-gradient(ellipse 70% 42% at 12% 2%, rgba(255, 90, 31, 0.06), transparent 65%),
+    radial-gradient(ellipse 55% 38% at 90% 10%, rgba(236, 72, 153, 0.04), transparent 62%);
+}
+
+.landing-grid-overlay {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 30%, #000 35%, transparent 100%);
+}
+
+.landing-brand-text { color:var(--entry-accent-text); }
+
+.landing-accent-bar { background:var(--primary); }
+
+.landing-logo-glow {
+  box-shadow: 0 8px 24px -4px rgba(255, 90, 31, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* Restrained navigation surface. */
+.landing-navbar-surface { background:var(--bg-header-translucent); border-bottom:1px solid var(--border); }
+
+.landing-nav-pill-dock { background:transparent; border:0; box-shadow:none; }
+
+.landing-nav-link { color:var(--text-secondary); border:1px solid transparent; }
+.landing-nav-link:hover { color:var(--text-primary); background:var(--surface-hover); }
+.landing-service-icon--primary, .landing-trainer-avatar--primary { background: var(--primary); color: var(--entry-action-text); }
+.landing-service-icon--danger, .landing-trainer-avatar--danger { background: var(--danger-bg); color: var(--danger-text); }
+.landing-service-icon--purple { background: var(--purple-bg); color: var(--purple-text); }
+.landing-service-icon--success, .landing-trainer-avatar--success { background: var(--success-bg); color: var(--success-text); }
+.landing-service-icon--warning { background: var(--warning-bg); color: var(--warning-text); }
+.landing-service-icon--info, .landing-trainer-avatar--info { background: var(--info-bg); color: var(--info-text); }
+.bmi-result--underweight { color: var(--info-text); }
+.bmi-result--normal { color: var(--success-text); }
+.bmi-result--overweight { color: var(--warning-text); }
+.bmi-result--obese { color: var(--danger-text); }
+.landing-social-facebook { color: var(--landing-brand-facebook); }
+.landing-social-instagram { color: var(--landing-brand-instagram); }
+.landing-social-x { color: var(--landing-brand-x); background: var(--primary); }
+.landing-social-youtube { color: var(--landing-brand-youtube); }
+.landing-mobile-menu-backdrop { background: var(--overlay-backdrop); }
+
+.landing-module ::-webkit-scrollbar { width: 6px; height: 6px; }
+.landing-module ::-webkit-scrollbar-track { background: transparent; }
+.landing-module ::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius-full); }
+
+@media print {
+  .landing-print-header { display: none !important; }
+  .landing-print-footer { break-inside: avoid; }
+  .landing-mobile-menu-backdrop, #landing-mobile-navigation { display: none !important; }
+  .landing-module { background: #FFFFFF !important; color: #000000 !important; }
+  .landing-module, .landing-module * { color: #000000 !important; box-shadow: none !important; }
+  .landing-module * { background-color: #FFFFFF !important; border-color: #000000 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-module *, .landing-module *::before, .landing-module *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Member-facing hero; existing repository image, no invented metrics. */
+.landing-member-hero { padding:104px 24px 36px; background:var(--bg-page); }
+.landing-member-hero-inner { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(28px,5vw,64px); max-width:1200px; margin-inline:auto; }
+.landing-member-hero-copy { min-width:0; padding-block:20px; }
+.landing-member-kicker { color:var(--entry-accent-text); font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin:0 0 14px; }
+.landing-member-hero h1 { font-size:clamp(2rem,4vw,3rem); font-weight:760; line-height:1.12; letter-spacing:-.04em; margin:0 0 18px; overflow-wrap:anywhere; }
+.landing-member-hero h1 span { color:var(--entry-accent-text); }
+.landing-member-description { color:var(--text-secondary); font-size:16px; line-height:1.65; max-width:520px; margin:0 0 24px; }
+.landing-member-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.landing-member-primary,.landing-member-secondary { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:10px 18px; border-radius:8px; font-size:14px; font-weight:650; text-decoration:none; }
+.landing-member-primary { background:var(--primary); color:var(--entry-action-text); }
+.landing-member-primary:hover { background:var(--primary-hover); }
+.landing-member-secondary { border:1px solid var(--entry-control-border); color:var(--text-primary); background:var(--bg-card); }
+.landing-member-secondary:hover { background:var(--surface-hover); }
+.landing-member-actions a:focus-visible { outline:2px solid var(--entry-focus); outline-offset:4px; }
+.landing-member-visual { position:relative; min-width:0; aspect-ratio:4/3; max-height:420px; overflow:hidden; border-radius:18px; background:var(--bg-card); border:1px solid var(--border); }
+.landing-module main > section:not(#home) { scroll-margin-top:88px; }
+@media(max-width:900px) { .landing-member-hero-inner { grid-template-columns:1fr; gap:24px; } .landing-member-visual { aspect-ratio:16/9; max-height:360px; } .landing-member-hero-copy { padding:0; } }
+@media(max-width:600px) { .landing-member-hero { padding:96px 16px 24px; } .landing-member-hero-inner { gap:20px; } .landing-member-visual { border-radius:12px; } .landing-member-description { font-size:15px; } }
+
+/* Scope accessible foregrounds to public entry surfaces, without recoloring authenticated dashboards. */
+.landing-module .text-primary,
+.landing-module .hover\:text-primary:hover { color:var(--entry-accent-text); }
+.landing-module .text-danger { color:var(--danger-text); }
+.landing-module .bg-primary.text-on-primary,
+.landing-module .text-on-primary.landing-hero-primary-cta { color:var(--entry-action-text); }
+.landing-module input.bg-input,.landing-module textarea.bg-input,.landing-module select.bg-input { border-color:var(--entry-control-border); }
+.landing-module [data-testid$="theme-toggle"] button { min-width:44px; min-height:44px; color:var(--text-primary); background:var(--bg-card); border-color:var(--entry-control-border); box-shadow:none; }
+.landing-module [data-testid$="theme-toggle"] button svg { color:currentColor; }
+.landing-module [data-testid$="theme-toggle"] button:hover { background:var(--surface-hover); }
+.landing-module a:focus-visible,.landing-module button:focus-visible { outline:2px solid var(--entry-focus); outline-offset:3px; }

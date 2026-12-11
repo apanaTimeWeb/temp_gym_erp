@@ -1,0 +1,29 @@
+"use client";
+// Route entry for the independently navigable Sales Memberships capability.
+import { useTranslations } from 'next-intl';
+import { Download, Search } from 'lucide-react';
+import AdminSalesAnalyticsAllMemberships from '@/app/frontend_admin/admin_sales/sales_memberships/components/all_memberships/AdminSalesMembershipsAllMemberships';
+import { AdminSalesAnalyticsDateFilterDropdown } from '@/app/frontend_admin/admin_sales/sales_memberships/components/date_filter/AdminSalesMembershipsDateFilterDropdown';
+import { useAdminSalesLogic } from '@/app/frontend_admin/admin_sales/sales_memberships/hooks/useAdminSalesMembershipsLogic';
+import { useAdminSalesToolbarSearch } from '@/app/frontend_admin/admin_sales/sales_memberships/hooks/useAdminSalesMembershipsToolbarSearch';
+
+export default function AdminSalesMembershipsPage() {
+  const t = useTranslations();
+  const { search, setSearch, isCustomRangeBlocked } = useAdminSalesLogic();
+  const { localSearch, setLocalSearch } = useAdminSalesToolbarSearch(search, setSearch);
+  return <main className="min-h-full bg-page p-4 sm:p-6 text-text-primary space-y-5">
+    <div className="relative overflow-hidden rounded-2xl border border-orange-500/35 bg-card dark:bg-gradient-to-br dark:from-[#2B1513] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF5A1F] via-[#FB923C] to-transparent" />
+      <h1 className="relative text-page-title font-extrabold text-text-primary">{t('sales.AdminSalesTabs.allMemberships')}</h1>
+    </div>
+    <section className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-border bg-card p-4" aria-label={t('sales.admin_sales_all_memberships.accessibility.filters')}>
+      <AdminSalesAnalyticsDateFilterDropdown />
+      <div className="flex flex-wrap gap-2 items-center w-full sm:w-auto">
+        <label htmlFor="admin-sales-capability-search" className="sr-only">{t('sales.admin_sales_toolbar.searchMembers')}</label>
+        <div className="relative w-full sm:w-auto"><span className="absolute inset-y-0 left-3 flex items-center"><Search size={18} aria-hidden="true" className="text-secondary" /></span><input id="admin-sales-capability-search" type="search" value={localSearch} onChange={(event)=>setLocalSearch(event.target.value)} placeholder={t('sales.admin_sales_toolbar.text_6d7a30a931')} className="w-full sm:w-64 min-h-11 rounded-lg border border-border bg-input pl-9 pr-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" /></div>
+        
+      </div>
+    </section>
+    {isCustomRangeBlocked ? <p role="alert" className="rounded-lg border border-border bg-warning-bg p-4 text-warning">{t('sales.admin_sales_date_filter.customRangeBlocked')}</p> : <section aria-label={t('sales.admin_sales_all_memberships.accessibility.data')}><AdminSalesAnalyticsAllMemberships /></section>}
+  </main>;
+}

@@ -1,0 +1,30 @@
+// RESPONSIBILITY: Renders the Login form submit control and its asynchronous loading state.
+'use client';
+
+import { Loader2 } from 'lucide-react';
+
+import type { AuthLoginSubmitButtonProps } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessLoginTypes';
+
+
+
+/**
+ * Renders the primary Sign in button with warm orange-to-magenta gradient and async loading indicator.
+ * @description Matches exact proportions, bold centered white label, and crisp glow.
+ */
+export default function AuthLoginSubmitButton({ isSubmitting, isDisabled, label, submittingLabel }: AuthLoginSubmitButtonProps) {
+  return (
+    <button
+      type="submit"
+      data-testid="auth_login-form-submit"
+      disabled={isDisabled}
+      aria-busy={isSubmitting}
+      className="auth-primary-glow flex h-[52px] min-h-[52px] w-full items-center justify-center gap-2 rounded-[13px] px-5 text-[17px] font-bold text-white motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {isSubmitting ? (
+        <><Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin" /><span>{submittingLabel}</span></>
+      ) : (
+        <span>{label}</span>
+      )}
+    </button>
+  );
+}

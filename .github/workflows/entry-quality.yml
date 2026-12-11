@@ -1,0 +1,35 @@
+name: Entry Page Quality
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  entry-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Production build
+        run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Entry page browser checks
+        run: npx playwright test --config=playwright.entry.config.ts
+        env:
+          ENTRY_PRODUCTION_BUILD: '1'
+      - name: Upload browser report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: entry-quality-report
+          path: |
+            entry-quality-report/
+            test-results/
+          if-no-files-found: warn

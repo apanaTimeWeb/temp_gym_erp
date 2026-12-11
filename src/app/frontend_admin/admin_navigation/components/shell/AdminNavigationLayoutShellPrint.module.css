@@ -1,0 +1,24 @@
+@media screen {
+  .adminShellRoot { min-height: 100vh; }
+}
+
+@media print {
+  body {
+    background: Canvas !important;
+    color: CanvasText !important;
+  }
+  .adminShellRoot [data-admin-shell-header],
+  .adminShellRoot [data-admin-shell-sidebar],
+  .adminShellRoot [data-admin-shell-toasts],
+  .adminShellRoot [data-admin-shell-command-palette] {
+    display: none !important;
+  }
+  .adminShellRoot [data-admin-shell-main] {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .adminShellRoot * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+}
