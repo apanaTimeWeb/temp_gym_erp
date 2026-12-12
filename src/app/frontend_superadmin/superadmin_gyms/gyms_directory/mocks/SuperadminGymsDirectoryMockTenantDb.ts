@@ -1,6 +1,6 @@
-import { PLANS_MASTER } from '../constants/SuperadminGymsDirectoryPlans';
-import { INITIAL_SEEDED_TENANTS, INITIAL_SEEDED_EVENTS } from './SuperadminGymsDirectorySeedTenants';
-import { getMrr } from '../utils/SuperadminGymsDirectoryTenantUtils';
+import { PLANS_MASTER } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/SuperadminGymsDirectoryPlans';
+import { INITIAL_SEEDED_TENANTS, INITIAL_SEEDED_EVENTS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/mocks/SuperadminGymsDirectorySeedTenants';
+import { getMrr } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
 import type {
   Tenant,
   TenantEvent,
@@ -10,7 +10,7 @@ import type {
   CreateTenantInput,
   UpdateTenantInput,
   ProvisioningStepProgress,
-} from '../types/SuperadminGymsDirectoryTenantTypes';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 // In-memory data stores
 let tenantsStore: Tenant[] = [...INITIAL_SEEDED_TENANTS];

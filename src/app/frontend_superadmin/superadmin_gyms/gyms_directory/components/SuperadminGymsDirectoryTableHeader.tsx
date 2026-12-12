@@ -1,6 +1,9 @@
 'use client';
 
+// RESPONSIBILITY: Renders the sticky, sortable gyms table header with semantic tokens and i18n labels.
+
 import React from 'react';
+import { useTranslations } from 'next-intl';
 
 export interface SuperadminGymsDirectoryTableHeaderProps {
   effectiveSortBy: string;
@@ -12,6 +15,14 @@ export interface SuperadminGymsDirectoryTableHeaderProps {
   scrolledRight: boolean;
 }
 
+const STICKY_HEADER_CLASS = 'sticky-header-cell z-20 p-3.5 border-b border-border whitespace-nowrap hidden md:table-cell';
+const SORT_BUTTON_CLASS = 'inline-flex items-center gap-1.5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded cursor-pointer min-h-11';
+
+/**
+ * @description Sortable header row for the gyms table.
+ * @dependencies Reads only header props and next-intl labels.
+ * @edge-case Exposes aria-sort for every sortable column and keeps sticky scroll shadows.
+ */
 export function SuperadminGymsDirectoryTableHeader({
   effectiveSortBy,
   effectiveSortOrder,
@@ -21,161 +32,87 @@ export function SuperadminGymsDirectoryTableHeader({
   scrolledLeft,
   scrolledRight,
 }: SuperadminGymsDirectoryTableHeaderProps) {
+  const t = useTranslations('superadmin_gyms');
+  const sortState = (column: string, keys: string[]): 'ascending' | 'descending' | 'none' => {
+    if (!keys.includes(effectiveSortBy)) return 'none';
+    return effectiveSortOrder === 'asc' ? 'ascending' : 'descending';
+  };
+
   return (
-    <thead
-      className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.12)] text-[11px] font-bold uppercase tracking-wider text-secondary dark:text-slate-300"
-    >
+    <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border shadow-card text-xs font-bold uppercase tracking-wider text-secondary">
       <tr>
         <th
           scope="col"
-          aria-sort={
-            effectiveSortBy === 'gymName' || effectiveSortBy === 'name'
-              ? effectiveSortOrder === 'asc'
-                ? 'ascending'
-                : 'descending'
-              : 'none'
-          }
-          className={`sticky-header-corner-left z-30 p-3 sm:p-3.5 text-center w-44 sm:w-[240px] md:w-[260px] min-w-[168px] sm:min-w-[240px] max-w-[270px] border-b border-e border-border dark:border-white/10 bg-slate-100 dark:bg-[#152038] transition-shadow whitespace-nowrap ${
-            scrolledLeft
-              ? 'shadow-[4px_0_12px_-2px_rgba(0,0,0,0.18)] dark:shadow-[4px_0_12px_-2px_rgba(0,0,0,0.5)]'
-              : ''
+          aria-sort={sortState('gymName', ['gymName', 'name'])}
+          className={`sticky-header-corner-left z-30 p-3 sm:p-3.5 text-center w-44 sm:w-60 md:w-64 min-w-40 sm:min-w-60 max-w-64 border-b border-e border-border transition-shadow whitespace-nowrap ${
+            scrolledLeft ? 'shadow-card' : ''
           }`}
         >
-          <button
-            type="button"
-            onClick={() => handleSort('gymName')}
-            aria-label="Sort gyms by name"
-            className="inline-flex items-center justify-center gap-1.5 mx-auto hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded cursor-pointer"
-          >
-            <span>Gym Name</span>
+          <button type="button" onClick={() => handleSort('gymName')} aria-label={t('ui.sort_by_name_aria')} className={SORT_BUTTON_CLASS}>
+            <span>{t('ui.column_gym_name')}</span>
             {renderSortIndicator('gymName')}
           </button>
         </th>
+
         {isColVisible('owner') && (
-          <th
-            scope="col"
-            aria-sort={
-              effectiveSortBy === 'ownerName' || effectiveSortBy === 'owner'
-                ? effectiveSortOrder === 'asc'
-                  ? 'ascending'
-                  : 'descending'
-                : 'none'
-            }
-            className="sticky-header-cell z-20 p-3.5 text-start w-[210px] min-w-[200px] border-b border-border whitespace-nowrap hidden md:table-cell"
-          >
-            <button
-              type="button"
-              onClick={() => handleSort('ownerName')}
-              aria-label="Sort gyms by owner name"
-              className="inline-flex items-center gap-1.5 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded cursor-pointer"
-            >
-              <span>Owner</span>
+          <th scope="col" aria-sort={sortState('ownerName', ['ownerName', 'owner'])} className={`${STICKY_HEADER_CLASS} text-start w-52 min-w-48`}>
+            <button type="button" onClick={() => handleSort('ownerName')} aria-label={t('ui.sort_by_owner_aria')} className={SORT_BUTTON_CLASS}>
+              <span>{t('ui.column_owner')}</span>
               {renderSortIndicator('ownerName')}
             </button>
           </th>
         )}
-        {isColVisible('plan') && (
-          <th scope="col" className="sticky-header-cell z-20 p-3.5 text-start w-[110px] min-w-[110px] border-b border-border whitespace-nowrap hidden md:table-cell">
-            Plan
-          </th>
-        )}
-        {isColVisible('status') && (
-          <th scope="col" className="sticky-header-cell z-20 p-3.5 text-start w-[130px] min-w-[125px] border-b border-border whitespace-nowrap">
-            Status
-          </th>
-        )}
+        {isColVisible('plan') && <th scope="col" className={`${STICKY_HEADER_CLASS} text-start w-28 min-w-28`}>{t('ui.column_plan')}</th>}
+        {isColVisible('status') && <th scope="col" className={`${STICKY_HEADER_CLASS} text-start w-32 min-w-32`}>{t('ui.column_status')}</th>}
         {isColVisible('members') && (
-          <th
-            scope="col"
-            aria-sort={effectiveSortBy === 'memberCount' ? (effectiveSortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
-            className="sticky-header-cell z-20 p-3.5 text-end w-[110px] min-w-[105px] border-b border-border whitespace-nowrap hidden md:table-cell"
-          >
-            <button
-              type="button"
-              onClick={() => handleSort('memberCount')}
-              aria-label="Sort gyms by member count"
-              className="inline-flex items-center justify-end gap-1.5 ms-auto hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded cursor-pointer"
-            >
-              <span>Members</span>
+          <th scope="col" aria-sort={sortState('memberCount', ['memberCount'])} className={`${STICKY_HEADER_CLASS} text-end w-28 min-w-28`}>
+            <button type="button" onClick={() => handleSort('memberCount')} aria-label={t('ui.sort_member_count_aria')} className={`${SORT_BUTTON_CLASS} justify-end ms-auto`}>
+              <span>{t('ui.members_ef53538a')}</span>
               {renderSortIndicator('memberCount')}
             </button>
           </th>
         )}
         {isColVisible('mrr') && (
-          <th
-            scope="col"
-            aria-sort={effectiveSortBy === 'monthlyRevenue' ? (effectiveSortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
-            className="sticky-header-cell z-20 p-3.5 text-end w-[120px] min-w-[115px] border-b border-border whitespace-nowrap hidden md:table-cell"
-          >
-            <button
-              type="button"
-              onClick={() => handleSort('monthlyRevenue')}
-              aria-label="Sort gyms by monthly revenue"
-              className="inline-flex items-center justify-end gap-1.5 ms-auto hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded cursor-pointer"
-            >
-              <span>MRR</span>
+          <th scope="col" aria-sort={sortState('monthlyRevenue', ['monthlyRevenue'])} className={`${STICKY_HEADER_CLASS} text-end w-32 min-w-32`}>
+            <button type="button" onClick={() => handleSort('monthlyRevenue')} aria-label={t('ui.sort_monthly_revenue_aria')} className={`${SORT_BUTTON_CLASS} justify-end ms-auto`}>
+              <span>{t('ui.mrr_35432afe')}</span>
               {renderSortIndicator('monthlyRevenue')}
             </button>
           </th>
         )}
         {isColVisible('expiry') && (
-          <th
-            scope="col"
-            aria-sort={effectiveSortBy === 'planExpiresAt' ? (effectiveSortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
-            className="sticky-header-cell z-20 p-3.5 text-start w-[180px] min-w-[175px] border-b border-border whitespace-nowrap hidden md:table-cell"
-          >
-            <button
-              type="button"
-              onClick={() => handleSort('planExpiresAt')}
-              aria-label="Sort gyms by expiry date"
-              className="inline-flex items-center gap-1.5 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded cursor-pointer"
-            >
-              <span>Expiry Date</span>
+          <th scope="col" aria-sort={sortState('planExpiresAt', ['planExpiresAt'])} className={`${STICKY_HEADER_CLASS} text-start w-44 min-w-44`}>
+            <button type="button" onClick={() => handleSort('planExpiresAt')} aria-label={t('ui.sort_by_expiry_aria')} className={SORT_BUTTON_CLASS}>
+              <span>{t('ui.column_expiry_date')}</span>
               {renderSortIndicator('planExpiresAt')}
             </button>
           </th>
         )}
         {isColVisible('planActivatedAt') && (
-          <th scope="col" className="sticky-header-cell z-20 p-3.5 text-start w-[150px] min-w-[150px] border-b border-border whitespace-nowrap hidden md:table-cell">
-            Activated On
-          </th>
+          <th scope="col" className={`${STICKY_HEADER_CLASS} text-start w-36 min-w-36`}>{t('ui.column_plan_activated_at')}</th>
         )}
         {isColVisible('lastStatusChange') && (
-          <th
-            scope="col"
-            aria-sort={effectiveSortBy === 'lastActiveAt' ? (effectiveSortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
-            className="sticky-header-cell z-20 p-3.5 text-start w-[190px] min-w-[190px] border-b border-border whitespace-nowrap hidden md:table-cell"
-          >
-            <button
-              type="button"
-              onClick={() => handleSort('lastActiveAt')}
-              aria-label="Sort gyms by last active date"
-              className="inline-flex items-center gap-1.5 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded cursor-pointer"
-            >
-              <span>Last Active</span>
+          <th scope="col" aria-sort={sortState('lastActiveAt', ['lastActiveAt'])} className={`${STICKY_HEADER_CLASS} text-start w-48 min-w-48`}>
+            <button type="button" onClick={() => handleSort('lastActiveAt')} aria-label={t('ui.sort_last_active_time_aria')} className={SORT_BUTTON_CLASS}>
+              <span>{t('ui.last_active_b32a44ea')}</span>
               {renderSortIndicator('lastActiveAt')}
             </button>
           </th>
         )}
         {isColVisible('separateSubscription') && (
-          <th scope="col" className="sticky-header-cell z-20 p-3.5 text-start w-[130px] min-w-[130px] border-b border-border whitespace-nowrap hidden md:table-cell">
-            Subscription
-          </th>
+          <th scope="col" className={`${STICKY_HEADER_CLASS} text-start w-32 min-w-32`}>{t('ui.column_subscription')}</th>
         )}
         {isColVisible('separateAccess') && (
-          <th scope="col" className="sticky-header-cell z-20 p-3.5 text-start w-[120px] min-w-[120px] border-b border-border whitespace-nowrap hidden md:table-cell">
-            Access
-          </th>
+          <th scope="col" className={`${STICKY_HEADER_CLASS} text-start w-28 min-w-28`}>{t('ui.column_access')}</th>
         )}
+
         <th
           scope="col"
-          className={`sticky-header-corner-right z-30 p-3.5 text-center w-[140px] min-w-[140px] max-w-[140px] border-b border-s border-border transition-shadow whitespace-nowrap ${
-            scrolledRight
-              ? 'shadow-[-4px_0_12px_-2px_rgba(0,0,0,0.18)] dark:shadow-[-4px_0_12px_-2px_rgba(0,0,0,0.5)]'
-              : ''
+          className={`sticky-header-corner-right z-30 p-3.5 text-center w-36 min-w-36 max-w-36 border-b border-s border-border transition-shadow whitespace-nowrap ${
+            scrolledRight ? 'shadow-card' : ''
           }`}
         >
-          Actions
+          {t('ui.actions_06df3300')}
         </th>
       </tr>
     </thead>

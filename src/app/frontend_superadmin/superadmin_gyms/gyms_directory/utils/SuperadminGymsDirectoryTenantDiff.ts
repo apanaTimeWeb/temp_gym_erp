@@ -1,11 +1,11 @@
-import { formatIstDate } from './SuperadminGymsDirectoryTenantUtils';
+import { formatIstDate } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
 import {
   validateGymName,
   validateEmail,
   validateIndianPhone,
   validatePassword,
-} from './SuperadminGymsDirectoryValidators';
-import type { Tenant, Plan, UpdateTenantInput } from '../types/SuperadminGymsDirectoryTenantTypes';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
+import type { Tenant, Plan, UpdateTenantInput } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface TenantEditFormValues {
   gymName: string;

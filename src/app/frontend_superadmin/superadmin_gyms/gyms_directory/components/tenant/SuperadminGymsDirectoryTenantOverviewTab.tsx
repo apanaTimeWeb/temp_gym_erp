@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { User, Mail, Phone } from 'lucide-react';
-import { formatIstDate, formatIstFullDateTime, maskEmail } from '../../utils/SuperadminGymsDirectoryTenantUtils';
-import type { Tenant, Plan } from '../../types/SuperadminGymsDirectoryTenantTypes';
+import { formatIstDate, formatIstFullDateTime, maskEmail } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
+import type { Tenant, Plan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryTenantOverviewTabProps {
   tenant: Tenant;
@@ -16,7 +16,7 @@ export function SuperadminGymsDirectoryTenantOverviewTab({
 }: SuperadminGymsDirectoryTenantOverviewTabProps) {
   return (
     <div className="space-y-6 motion-safe:animate-fade-in">
-      <div className="bg-page dark:bg-[#0E1525] border border-border dark:border-white/10 rounded-xl p-4 space-y-3">
+      <div className="bg-page border border-border rounded-xl p-4 space-y-3">
         <h3 className="text-xs font-bold text-disabled uppercase tracking-wider">
           Basic Facility Details
         </h3>
@@ -77,7 +77,7 @@ export function SuperadminGymsDirectoryTenantOverviewTab({
         </div>
       </div>
 
-      <div className="bg-page dark:bg-[#0E1525] border border-border dark:border-white/10 rounded-xl p-4 space-y-3">
+      <div className="bg-page border border-border rounded-xl p-4 space-y-3">
         <h3 className="text-xs font-bold text-disabled uppercase tracking-wider">
           Capacity & Timestamps
         </h3>

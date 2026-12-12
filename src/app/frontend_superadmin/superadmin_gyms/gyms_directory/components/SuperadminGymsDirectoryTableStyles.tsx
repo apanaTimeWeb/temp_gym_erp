@@ -1,24 +1,23 @@
 'use client';
 
+// RESPONSIBILITY: Provides sticky table CSS that reads semantic theme tokens only.
+
 import React from 'react';
 
+/**
+ * @description Sticky row/header styles built from the global semantic token set.
+ * @dependencies Reads only tokens declared in globals.css, so light and dark stay in sync.
+ * @edge-case Falls back to surface tokens when a dedicated table token is absent.
+ */
 export function SuperadminGymsDirectoryTableStyles() {
   return (
     <style>{`
       .gym-table-container {
-        --table-bg-normal: var(--color-card, var(--bg-card, #ffffff));
-        --table-bg-hover: rgba(255, 90, 31, 0.06);
-        --table-header-bg: #f1f5f9;
-        --table-header-text: #475569;
-        --table-header-border: #e4e4e7;
-      }
-      :root.dark .gym-table-container,
-      .dark .gym-table-container {
-        --table-bg-normal: #0E1525;
-        --table-bg-hover: rgba(255, 255, 255, 0.05);
-        --table-header-bg: #152038;
-        --table-header-text: #cbd5e1;
-        --table-header-border: rgba(255, 255, 255, 0.1);
+        --table-bg-normal: var(--color-card, var(--bg-card));
+        --table-bg-hover: var(--color-surface-hover, var(--surface-hover));
+        --table-header-bg: var(--color-surface-highlight, var(--surface-highlight));
+        --table-header-text: var(--color-text-secondary, var(--text-secondary));
+        --table-header-border: var(--color-border, var(--border));
       }
       .gym-row {
         --current-row-bg: var(--table-bg-normal);

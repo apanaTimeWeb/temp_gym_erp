@@ -1,5 +1,5 @@
-import { validateGymName, validateEmail, validateIndianPhone, validateAadhaar, validatePassword } from './SuperadminGymsDirectoryValidators';
-import type { CreateTenantInput } from '../types/SuperadminGymsDirectoryTenantTypes';
+import { validateGymName, validateEmail, validateIndianPhone, validateAadhaar, validatePassword } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
+import type { CreateTenantInput } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface AddGymFormStateValues {
   gymName: string;

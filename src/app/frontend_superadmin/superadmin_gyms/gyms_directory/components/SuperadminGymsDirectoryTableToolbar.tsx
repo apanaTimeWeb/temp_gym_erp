@@ -1,8 +1,12 @@
 'use client';
 
+// RESPONSIBILITY: Renders search, filters, column visibility and CSV export for the gyms table.
+
 import React from 'react';
 import { Search, SlidersHorizontal, Download } from 'lucide-react';
-import type { Plan } from '../types/SuperadminGymsDirectoryTenantTypes';
+import { useTranslations } from 'next-intl';
+
+import type { Plan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryTableToolbarProps {
   searchInput: string;
@@ -17,10 +21,18 @@ export interface SuperadminGymsDirectoryTableToolbarProps {
   columnDropdownRef: React.RefObject<HTMLDivElement | null>;
   visibleColumns: Record<string, boolean>;
   toggleColumn: (columnKey: string) => void;
-  toggleableColumns: Array<{ key: string; label: string }>;
+  toggleableColumns: Array<{ key: string; labelKey: string }>;
   handleExportCsv: () => void;
 }
 
+const FILTER_CONTROL_CLASS =
+  'min-h-11 w-full sm:w-auto ps-3.5 pe-8 py-1.5 border border-border rounded-lg text-xs sm:text-sm bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer';
+
+/**
+ * @description Toolbar for the gyms table with accessible labels and token-based styling.
+ * @dependencies Consumes only props from the owning table component and next-intl labels.
+ * @edge-case Keeps filter state controlled and export action live.
+ */
 export function SuperadminGymsDirectoryTableToolbar({
   searchInput,
   handleSearchChange,
@@ -37,13 +49,15 @@ export function SuperadminGymsDirectoryTableToolbar({
   toggleableColumns,
   handleExportCsv,
 }: SuperadminGymsDirectoryTableToolbarProps) {
+  const t = useTranslations('superadmin_gyms');
+
   return (
-    <div className="p-3.5 border-b border-border dark:border-white/10 flex items-center justify-between gap-3 flex-wrap shrink-0 bg-card dark:bg-white/[0.02]">
+    <div className="p-3.5 border-b border-border flex items-center justify-between gap-3 flex-wrap shrink-0 bg-card">
       <div className="flex items-center gap-2.5 flex-1 w-full sm:w-auto min-w-0 max-w-2xl flex-wrap">
-        {/* Search with debounce */}
-        <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
+        <div className="relative w-full sm:flex-1 sm:min-w-48">
           <Search
-            size={16}
+            size={18}
+            strokeWidth={2}
             className="absolute start-3 top-1/2 -translate-y-1/2 text-disabled"
             aria-hidden="true"
           />
@@ -51,77 +65,72 @@ export function SuperadminGymsDirectoryTableToolbar({
             type="text"
             value={searchInput}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search gyms by name, owner, code, email, phone..."
-            aria-label="Search gyms"
-            className="h-9.5 min-h-9.5 w-full bg-input dark:bg-[#0F172A]/80 border border-border dark:border-white/10 text-primary rounded-lg ps-9 pe-3.5 py-1.5 text-xs sm:text-sm placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            placeholder={t('ui.search_gyms_placeholder')}
+            aria-label={t('ui.search_gyms_a5d3597f')}
+            className="min-h-11 w-full bg-input border border-border text-text-primary rounded-lg ps-9 pe-3.5 py-1.5 text-xs sm:text-sm placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           />
         </div>
 
-        {/* Status Dropdown */}
         <select
-          aria-label="Filter by Status"
+          aria-label={t('ui.filter_by_status_aria')}
           value={statusParam}
           onChange={(e) => handleStatusChange(e.target.value)}
-          className="h-9.5 min-h-9.5 w-full sm:w-auto ps-3.5 pe-8.5 py-1.5 border border-border dark:border-white/10 rounded-lg text-xs sm:text-sm bg-input dark:bg-[#0F172A] dark:[color-scheme:dark] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          className={FILTER_CONTROL_CLASS}
         >
-          <option value="All">All Statuses</option>
-          <option value="ACTIVE">Active</option>
-          <option value="INACTIVE">Inactive</option>
-          <option value="TRIAL">Trial</option>
-          <option value="EXPIRED">Expired</option>
-          <option value="CANCELLED">Cancelled</option>
+          <option value="All">{t('ui.gym_status_all')}</option>
+          <option value="ACTIVE">{t('ui.status_active')}</option>
+          <option value="INACTIVE">{t('ui.suspended_8bf90683')}</option>
+          <option value="TRIAL">{t('ui.status_trial')}</option>
+          <option value="EXPIRED">{t('ui.status_expired')}</option>
+          <option value="CANCELLED">{t('ui.status_cancelled')}</option>
         </select>
 
-        {/* Plan Dropdown */}
         <select
-          aria-label="Filter by Plan"
+          aria-label={t('ui.filter_by_plan_aria')}
           value={planParam}
           onChange={(e) => handlePlanChange(e.target.value)}
-          className="h-9.5 min-h-9.5 w-full sm:w-auto ps-3.5 pe-8.5 py-1.5 border border-border dark:border-white/10 rounded-lg text-xs sm:text-sm bg-input dark:bg-[#0F172A] dark:[color-scheme:dark] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          className={FILTER_CONTROL_CLASS}
         >
-          <option value="All">All Plans</option>
-          {plansMaster.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
+          <option value="All">{t('ui.gym_plan_all')}</option>
+          {plansMaster.map((plan) => (
+            <option key={plan.id} value={plan.id}>
+              {plan.name}
             </option>
           ))}
         </select>
       </div>
 
-      {/* Toolbar Right: Column Visibility + Export CSV */}
       <div className="flex items-center gap-2">
-        {/* Column Visibility Toggle */}
         <div className="relative" ref={columnDropdownRef}>
           <button
             type="button"
             onClick={() => setIsColumnDropdownOpen((prev) => !prev)}
-            aria-label="Toggle column visibility"
-            className="h-9.5 min-h-9.5 px-3 py-1.5 border border-border rounded-lg text-xs sm:text-sm text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center gap-1.5 cursor-pointer"
+            aria-label={t('ui.columns_toggle_aria')}
+            aria-expanded={isColumnDropdownOpen}
+            className="min-h-11 px-3 py-1.5 border border-border rounded-lg text-xs sm:text-sm text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <SlidersHorizontal size={15} />
-            <span>Columns</span>
+            <SlidersHorizontal size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{t('ui.columns')}</span>
           </button>
 
           {isColumnDropdownOpen && (
-            <div
-              className="absolute end-0 top-full mt-1.5 w-60 bg-card border border-border rounded-xl shadow-2xl p-2 z-50 space-y-1"
-            >
-              <p className="text-xs font-semibold text-disabled px-2 py-1 uppercase tracking-wider">
-                Show / Hide Columns
+            <div className="absolute end-0 top-full mt-1.5 w-60 bg-popover border border-border rounded-xl shadow-dialog p-2 z-40 space-y-1">
+              <p className="text-xs font-semibold text-secondary px-2 py-1 uppercase tracking-wider">
+                {t('ui.show_hide_columns')}
               </p>
               <div className="max-h-64 overflow-y-auto space-y-0.5">
                 {toggleableColumns.map((col) => (
                   <label
                     key={col.key}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary cursor-pointer select-none"
+                    className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary cursor-pointer select-none min-h-11"
                   >
                     <input
                       type="checkbox"
                       checked={visibleColumns[col.key]}
                       onChange={() => toggleColumn(col.key)}
-                      className="rounded border-border text-primary focus:ring-primary cursor-pointer"
+                      className="rounded border-border text-primary focus-visible:ring-primary cursor-pointer"
                     />
-                    <span>{col.label}</span>
+                    <span>{t(col.labelKey)}</span>
                   </label>
                 ))}
               </div>
@@ -129,15 +138,14 @@ export function SuperadminGymsDirectoryTableToolbar({
           )}
         </div>
 
-        {/* Export CSV */}
         <button
           type="button"
           onClick={handleExportCsv}
-          aria-label="Export Gyms CSV"
-          className="flex h-9.5 min-h-9.5 items-center gap-1.5 px-3.5 py-1.5 border border-border rounded-lg text-xs sm:text-sm font-medium text-primary bg-input hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          aria-label={t('ui.export_gyms_as_csv_cd1490d9')}
+          className="flex min-h-11 items-center gap-1.5 px-3.5 py-1.5 border border-border rounded-lg text-xs sm:text-sm font-medium text-text-primary bg-input hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
         >
-          <Download size={15} />
-          <span>Export CSV</span>
+          <Download size={18} strokeWidth={2} aria-hidden="true" />
+          <span>{t('ui.export_csv')}</span>
         </button>
       </div>
     </div>

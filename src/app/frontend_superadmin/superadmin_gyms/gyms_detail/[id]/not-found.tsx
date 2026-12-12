@@ -24,7 +24,7 @@ export default function GymNotFound() {
         <p className="text-secondary max-w-sm mx-auto">
           {t('ui.the_gym_you_are_looking_for_does_not_exist_o_d3211293')}</p>
       </div>
-      <Link href={SUPERADMIN_GYMS_MANAGEMENT_ROUTES.VIEW('list')} className="mt-4 px-5 py-2.5 bg-primary text-on-primary font-medium rounded-lg hover:bg-primary-subtle motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11" data-testid="superadmin_gyms-not-found-back-to-gyms-directory">
+      <Link href={SUPERADMIN_GYMS_MANAGEMENT_ROUTES.VIEW('list')} className="mt-4 px-5 py-2.5 bg-primary text-on-primary font-medium rounded-lg hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11" data-testid="superadmin_gyms-not-found-back-to-gyms-directory">
         {t('ui.back_to_gyms_directory_39d3c97f')}</Link>
     </div>);
 }

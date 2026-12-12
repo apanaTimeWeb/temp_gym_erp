@@ -62,7 +62,7 @@ export function SuperadminAnalyticsDashboardDateFilterDropdown() {
     }, [router, searchParams, pathname]);
     return (<div className="flex items-center gap-2 flex-wrap">
       <div className="w-48 bg-floating border border-border rounded-lg shadow-card shrink-0">
-        <SearchableDropdown data-testid="superadmin_analytics-superadmin-analytics-date-filter-dropdown-filter-dropdown-SearchableDropdown-59" options={SUPERADMIN_ANALYTICS_DATE_FILTER_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))} value={value} onChange={(val) => handlePresetChange(String(val))} className="bg-transparent border-transparent"/>
+        <SearchableDropdown aria-label={t('ui.date_range_filter')} data-testid="superadmin_analytics-superadmin-analytics-date-filter-dropdown-filter-dropdown-SearchableDropdown-59" options={SUPERADMIN_ANALYTICS_DATE_FILTER_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))} value={value} onChange={(val) => handlePresetChange(String(val))} className="bg-transparent border-transparent"/>
       </div>
 
       {value === 'custom' && (<div className="flex flex-col gap-2">

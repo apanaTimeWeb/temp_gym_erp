@@ -4,13 +4,13 @@ import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronRight, Loader2, Save } from 'lucide-react';
-import { usePlans } from '../services/SuperadminGymsDirectoryTenantService';
+import { usePlans } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
 import { SUPERADMIN_GYMS_DIRECTORY_ROUTES as SUPERADMIN_GYMS_MANAGEMENT_ROUTES } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/config/superadmin_gyms_directory.url_config';
-import { useSuperadminGymsDirectoryProvisionForm } from '../hooks/useSuperadminGymsDirectoryProvisionForm';
-import { SuperadminGymsDirectoryAddGymCoreSection } from './SuperadminGymsDirectoryAddGymCoreSection';
-import { SuperadminGymsDirectoryAddGymSubscriptionSection } from './SuperadminGymsDirectoryAddGymSubscriptionSection';
-import { SuperadminGymsDirectoryAddGymTaxSection } from './SuperadminGymsDirectoryAddGymTaxSection';
-import { SuperadminGymsDirectoryAddGymConsole } from './SuperadminGymsDirectoryAddGymConsole';
+import { useSuperadminGymsDirectoryProvisionForm } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryProvisionForm';
+import { SuperadminGymsDirectoryAddGymCoreSection } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryAddGymCoreSection';
+import { SuperadminGymsDirectoryAddGymSubscriptionSection } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryAddGymSubscriptionSection';
+import { SuperadminGymsDirectoryAddGymTaxSection } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryAddGymTaxSection';
+import { SuperadminGymsDirectoryAddGymConsole } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryAddGymConsole';
 
 export default function SuperadminGymsDirectoryAddGymForm() {
   const router = useRouter();
@@ -29,14 +29,10 @@ export default function SuperadminGymsDirectoryAddGymForm() {
         input:-webkit-autofill:hover,
         input:-webkit-autofill:focus,
         input:-webkit-autofill:active {
-          -webkit-box-shadow: 0 0 0 1000px #171717 inset !important;
-          -webkit-text-fill-color: #facc15 !important;
+          -webkit-box-shadow: 0 0 0 1000px var(--color-input, var(--bg-input)) inset !important;
+          -webkit-text-fill-color: var(--color-text-primary, var(--text-primary)) !important;
           transition: background-color 5000s ease-in-out 0s;
-          caret-color: #facc15 !important;
-        }
-        ::placeholder {
-          color: #737373 !important;
-          opacity: 1;
+          caret-color: var(--color-text-primary, var(--text-primary)) !important;
         }
       `}</style>
       {/* Header Bar */}

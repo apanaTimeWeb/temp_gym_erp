@@ -1,4 +1,4 @@
-import type { Plan } from '../types/SuperadminGymsDirectoryTenantTypes';
+import type { Plan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 /**
  * Canonical Plans Master

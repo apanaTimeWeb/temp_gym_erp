@@ -1,73 +1,164 @@
-import { mockTenantDb } from '../mocks/SuperadminGymsDirectoryMockTenantDb';
+// RESPONSIBILITY: Live data service for the Gyms directory. Every call goes through gymsApi/apiFetch.
+// DATA FLOW: tenantService → gymsApi → apiFetch → backend. No mock database is reachable here.
+
+import { gymsApi } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/api/superadmin_gyms_directory.api';
+
+import type { ApiResponse, ApiSuccess } from '@/lib/api';
+import {
+  toDirectoryPlan,
+  toDirectoryTenant,
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantAdapter';
+
+import type { Tenant as ContractTenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/superadmin_gyms_directory.types';
+
 import type {
-  Tenant,
-  TenantEvent,
-  Plan,
+  CreateTenantInput,
   ListParams,
   ListResponse,
-  CreateTenantInput,
-  UpdateTenantInput,
+  Plan,
   ProvisioningStepProgress,
-} from '../types/SuperadminGymsDirectoryTenantTypes';
+  Tenant,
+  TenantEvent,
+  UpdateTenantInput,
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
-/**
- * Service Layer for Tenants / Gyms
- * Backed by mock server; designed to be easily swapped with real HTTP fetch calls.
- */
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 20;
+
+/** Builds the query string the backend list endpoint expects from directory list params. */
+function toListQuery(params?: ListParams): Record<string, string> {
+  const query: Record<string, string> = {
+    page: String(params?.page ?? DEFAULT_PAGE),
+    limit: String(params?.limit ?? DEFAULT_LIMIT),
+    sortBy: params?.sortBy ?? 'createdAt',
+    order: params?.sortOrder ?? 'desc',
+  };
+  if (params?.search) query.search = params.search;
+  if (params?.status && params.status !== 'All') query.status = params.status;
+  if (params?.planId && params.planId !== 'All') query.plan = params.planId;
+  return query;
+}
+
+function assertSuccess<T>(response: ApiResponse<T>): asserts response is ApiSuccess<T> {
+  if (!response.success) throw new Error(response.message || 'The request failed. Please retry.');
+}
+
+function newIdempotencyKey(): string {
+  return crypto.randomUUID();
+}
+
+function toProvisionBody(payload: CreateTenantInput): Record<string, unknown> {
+  return { ...payload };
+}
+
+function toUpdateBody(payload: UpdateTenantInput): Partial<ContractTenant> {
+  const body: Partial<ContractTenant> = {};
+  if (payload.gymName !== undefined) body.name = payload.gymName;
+  if (payload.ownerName !== undefined) body.ownerName = payload.ownerName;
+  if (payload.adminEmail !== undefined) body.adminEmail = payload.adminEmail;
+  if (payload.phone !== undefined) body.phone = payload.phone;
+  if (payload.planId !== undefined) body.plan = payload.planId;
+  if (payload.city !== undefined) body.city = payload.city;
+  if (payload.state !== undefined) body.state = payload.state;
+  if (payload.address !== undefined) body.address = payload.address;
+  if (payload.postalCode !== undefined) body.postalCode = payload.postalCode;
+  if (payload.gstNumber !== undefined) body.gstNumber = payload.gstNumber;
+  return body;
+}
+
 export const tenantService = {
-  listTenants: (params?: ListParams): Promise<ListResponse<Tenant>> => {
-    return mockTenantDb.listTenants(params);
+  listTenants: async (params?: ListParams): Promise<ListResponse<Tenant>> => {
+    const response = await gymsApi.fetchGyms(toListQuery(params));
+    assertSuccess(response);
+    const data = (response.data ?? []).map(toDirectoryTenant);
+    const total = response.meta?.total ?? data.length;
+    const page = response.meta?.page ?? params?.page ?? DEFAULT_PAGE;
+    const limit = response.meta?.limit ?? params?.limit ?? DEFAULT_LIMIT;
+    const totalPages = response.meta?.totalPages ?? Math.max(Math.ceil(total / limit), 1);
+    return { data, total, page, limit, totalPages };
   },
 
-  getTenant: (id: string): Promise<Tenant> => {
-    return mockTenantDb.getTenant(id);
+  getTenant: async (id: string): Promise<Tenant> => {
+    const response = await gymsApi.fetchGymById(id);
+    assertSuccess(response);
+    if (!response.data) throw new Error('Gym not found.');
+    return toDirectoryTenant(response.data);
   },
 
-  createTenant: (
+  createTenant: async (
     payload: CreateTenantInput,
     onProgress?: (step: ProvisioningStepProgress) => void
   ): Promise<Tenant> => {
-    return mockTenantDb.createTenant(payload, onProgress);
+    onProgress?.({
+      stepIndex: 0,
+      totalSteps: 1,
+      stepKey: 'database',
+      label: 'Database',
+      status: 'running',
+      message: 'Sending provisioning request...',
+    });
+    const response = await gymsApi.provisionGym(toProvisionBody(payload), newIdempotencyKey());
+    assertSuccess(response);
+    if (!response.data) throw new Error('Provisioning returned no tenant.');
+    onProgress?.({
+      stepIndex: 0,
+      totalSteps: 1,
+      stepKey: 'database',
+      label: 'Database',
+      status: 'success',
+      message: 'Tenant database provisioned.',
+    });
+    return toDirectoryTenant(response.data);
   },
 
-  updateTenant: (id: string, payload: UpdateTenantInput): Promise<Tenant> => {
-    return mockTenantDb.updateTenant(id, payload);
+  updateTenant: async (id: string, payload: UpdateTenantInput): Promise<Tenant> => {
+    const response = await gymsApi.updateGym(id, toUpdateBody(payload), newIdempotencyKey());
+    assertSuccess(response);
+    if (!response.data) throw new Error('Gym not found.');
+    return toDirectoryTenant(response.data);
   },
 
-  changeAccessStatus: (
+  changeAccessStatus: async (
     id: string,
     accessStatus: 'ACTIVE' | 'INACTIVE',
-    reason: string,
-    note?: string
+    _reason: string,
+    _note?: string
   ): Promise<Tenant> => {
-    return mockTenantDb.changeAccessStatus(id, accessStatus, reason, note);
+    const response = await gymsApi.updateGymStatus(
+      id,
+      accessStatus === 'ACTIVE' ? 'ACTIVE' : 'SUSPENDED',
+      newIdempotencyKey()
+    );
+    assertSuccess(response);
+    if (!response.data) throw new Error('Gym not found.');
+    return toDirectoryTenant(response.data);
   },
 
-  getEvents: (tenantId: string, eventType?: string): Promise<TenantEvent[]> => {
-    return mockTenantDb.getEvents(tenantId, eventType);
+  deleteTenant: async (id: string, _reason: string, _note?: string): Promise<{ success: boolean }> => {
+    const response = await gymsApi.deleteGym(id, newIdempotencyKey());
+    assertSuccess(response);
+    return { success: true };
   },
 
-  deleteTenant: (id: string, reason: string, note?: string): Promise<{ success: boolean }> => {
-    return mockTenantDb.deleteTenant(id, reason, note);
+  getPlans: async (): Promise<Plan[]> => {
+    const response = await gymsApi.fetchSubscriptionPlans();
+    assertSuccess(response);
+    return (response.data ?? []).map(toDirectoryPlan);
   },
 
-  checkEmailExists: (email: string): Promise<boolean> => {
-    return mockTenantDb.checkEmailExists(email);
+  /**
+   * @description The backend has no tenant event endpoint yet, so this call fails loudly.
+   * @invariant Never returns invented audit data.
+   */
+  getEvents: async (_tenantId: string, _eventType?: string): Promise<TenantEvent[]> => {
+    throw new Error('Tenant history is not available from the backend yet.');
   },
 
-  getPlans: (): Promise<Plan[]> => {
-    return mockTenantDb.getPlans();
+  /**
+   * @description The backend has no email-exists endpoint yet, so this call fails loudly.
+   * @invariant Never invents a duplicate-email answer.
+   */
+  checkEmailExists: async (_email: string): Promise<boolean> => {
+    throw new Error('Email availability check is not available from the backend yet.');
   },
 };
-
-export {
-  useSafeQueryClient,
-  TENANT_QUERY_KEYS,
-  useTenants,
-  useTenant,
-  useTenantEvents,
-  usePlans,
-  useChangeAccessStatus,
-  useUpdateTenant,
-  useDeleteTenant,
-} from '../hooks/useSuperadminGymsDirectoryTenantQueries';

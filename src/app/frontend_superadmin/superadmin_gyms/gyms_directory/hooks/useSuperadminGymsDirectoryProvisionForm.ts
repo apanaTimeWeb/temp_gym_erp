@@ -3,10 +3,10 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
-import { tenantService } from '../services/SuperadminGymsDirectoryTenantService';
-import { validateEmail, validatePassword, generateStrongPassword } from '../utils/SuperadminGymsDirectoryValidators';
-import { computeAddGymExpiryDate, validateAddGymField, buildCreateTenantPayload } from '../utils/SuperadminGymsDirectoryAddGymValidation';
-import { INITIAL_PROVISION_STEPS } from '../components/SuperadminGymsDirectoryAddGymConsole';
+import { tenantService } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/services/SuperadminGymsDirectoryTenantService';
+import { validateEmail, validatePassword, generateStrongPassword } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
+import { computeAddGymExpiryDate, validateAddGymField, buildCreateTenantPayload } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryAddGymValidation';
+import { INITIAL_PROVISION_STEPS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryAddGymConsole';
 
 export function useSuperadminGymsDirectoryProvisionForm() {
   const [gymName, setGymName] = useState(''), [tenantSlug, setTenantSlug] = useState(''), [ownerName, setOwnerName] = useState('');

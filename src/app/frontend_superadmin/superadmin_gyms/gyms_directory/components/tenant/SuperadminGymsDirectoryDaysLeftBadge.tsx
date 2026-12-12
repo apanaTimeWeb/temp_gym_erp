@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { AlertCircle, Clock, Calendar } from 'lucide-react';
-import { getDaysLeft } from '../../utils/SuperadminGymsDirectoryTenantUtils';
+import { getDaysLeft } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
 
 export interface SuperadminGymsDirectoryDaysLeftBadgeProps {
   expiryDateStr?: string | null;

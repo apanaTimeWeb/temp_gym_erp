@@ -1,18 +1,18 @@
-// RESPONSIBILITY: Renders the page component.
+// RESPONSIBILITY: Renders the analytics_dashboard route entry and its route-level suspense fallback.
 import { Suspense } from 'react';
 
-import SuperadminAnalyticsMain from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/analytics_dashboard_main/SuperadminAnalyticsDashboardMain';
-import SuperadminPlatformShellLayoutPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/SuperadminAnalyticsDashboardPageSuspenseSkeleton';
-
-
+import SuperadminAnalyticsDashboardMain from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/analytics_dashboard_main/SuperadminAnalyticsDashboardMain';
+import SuperadminAnalyticsDashboardPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/SuperadminAnalyticsDashboardPageSuspenseSkeleton';
 
 /**
- * @description Renders the page component.
- * @dependencies Consumes the owning feature contract and approved global zero-business UI/infrastructure only.
- * @edge-case Preserves documented loading, empty, error, retry, keyboard, responsive, and repeated-action behavior where applicable.
+ * @description Renders the analytics_dashboard page inside the module suspense boundary.
+ * @dependencies Uses only the feature Main component and the feature-owned route loading skeleton.
+ * @edge-case Keeps the route usable while client-side query hooks hydrate.
  */
-export default function AnalyticsPage() {
-    return (<Suspense fallback={<SuperadminPlatformShellLayoutPageSuspenseSkeleton />}>
-      <SuperadminAnalyticsMain />
-    </Suspense>);
+export default function SuperadminAnalyticsDashboardPage() {
+  return (
+    <Suspense fallback={<SuperadminAnalyticsDashboardPageSuspenseSkeleton />}>
+      <SuperadminAnalyticsDashboardMain />
+    </Suspense>
+  );
 }

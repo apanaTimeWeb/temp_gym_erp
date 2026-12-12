@@ -2,14 +2,14 @@
 
 import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
-import { useUpdateTenant } from '../services/SuperadminGymsDirectoryTenantService';
+import { useUpdateTenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
 import {
   computeTenantChanges,
   buildSensitiveComparison,
   validateTenantEditField,
   checkTenantEditFormValid,
-} from '../utils/SuperadminGymsDirectoryTenantDiff';
-import type { Tenant, Plan, UpdateTenantInput } from '../types/SuperadminGymsDirectoryTenantTypes';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantDiff';
+import type { Tenant, Plan, UpdateTenantInput } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface UseSuperadminGymsDirectoryTenantEditFormProps {
   tenant: Tenant;

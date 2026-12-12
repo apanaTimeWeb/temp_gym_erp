@@ -48,9 +48,9 @@ export async function apiFetch<T = unknown>(
   endpoint: string,
   options: ApiFetchOptions = {}
 ): Promise<ApiResponse<T>> {
-  // If a mock response is available for this endpoint (dev/demo environment), return it.
-  // In test environment (Vitest), allow MSW to intercept real fetch requests.
-  if (process.env.NODE_ENV !== 'test') {
+  // RULE: production must never serve mock data. The development fixture layer is enabled
+  // only under an explicit development runtime; test runs already bypass it so MSW can intercept.
+  if (process.env.NODE_ENV === 'development') {
     const mock = handleMockApiRequest(endpoint, options);
     if (mock) {
       if (options.dataSchema && typeof options.dataSchema.safeParse === 'function' && 'data' in mock && mock.data !== null && mock.data !== undefined) {

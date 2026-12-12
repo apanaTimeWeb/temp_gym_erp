@@ -23,6 +23,7 @@ export const SUPERADMIN_GYMS_DIRECTORY_ROUTES = {
     return SUPERADMIN_GYMS_PHYSICAL_ROUTES.DIRECTORY_LEAF;
   },
   BILLING_PLANS: '/frontend_superadmin/superadmin_billing/billing_plans_management',
+  BILLING_INVOICES: '/frontend_superadmin/superadmin_billing/billing_invoices_management',
   ADMIN_DASHBOARD: '/frontend_admin/admin_dashboard/dashboard_overview',
 } as const),
 

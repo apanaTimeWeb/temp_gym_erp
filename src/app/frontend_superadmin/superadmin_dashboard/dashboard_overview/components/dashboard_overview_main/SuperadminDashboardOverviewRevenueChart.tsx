@@ -18,8 +18,7 @@ export default function SuperadminDashboardOverviewRevenueChart({ data, metrics,
   const series = [{ name: title, data: data.map((item) => Math.round(item.mrr * multiplier)) }];
 
   return (
-    <section className="relative overflow-hidden lg:col-span-2 min-w-0 rounded-2xl border border-border dark:border-white/10 bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF5A1F] via-[#EC4899] to-transparent" />
+    <section className="relative overflow-hidden lg:col-span-2 min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-bold text-text-primary">{title} {t('ui.growth_d5cd63b')}</h2>
         {metrics.arrDeltaPercent !== undefined && (

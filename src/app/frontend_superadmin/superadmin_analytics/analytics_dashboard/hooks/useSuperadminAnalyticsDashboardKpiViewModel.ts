@@ -44,6 +44,7 @@ export function useSuperadminAnalyticsDashboardKpiViewModel(metrics: RevenueMetr
 
   return [
     {
+      key: 'mrr',
       label: `${t('ui.monthly_income')} ${dateSuffix}`.trim(),
       value: formatMoney(metrics.mrr),
       delta: metricDelta(metrics.mrrDeltaPercent, 'ui.from_last_month'),
@@ -53,6 +54,7 @@ export function useSuperadminAnalyticsDashboardKpiViewModel(metrics: RevenueMetr
       iconColorClass: 'text-success',
     },
     {
+      key: 'arr',
       label: `${t('ui.arr')} ${dateSuffix}`.trim(),
       value: formatMoney(metrics.arr),
       delta: metricDelta(metrics.arrDeltaPercent, 'ui.from_last_year'),
@@ -62,6 +64,7 @@ export function useSuperadminAnalyticsDashboardKpiViewModel(metrics: RevenueMetr
       iconColorClass: 'text-primary',
     },
     {
+      key: 'cancellation',
       label: `${t('ui.members_lost_percent')} ${dateSuffix}`.trim(),
       value: `${metrics.cancellationRate}%`,
       delta: metrics.cancellationDeltaPercent === undefined
@@ -74,6 +77,7 @@ export function useSuperadminAnalyticsDashboardKpiViewModel(metrics: RevenueMetr
       iconColorClass: 'text-danger',
     },
     {
+      key: 'gyms',
       label: `${t('ui.active_gyms')} ${dateSuffix}`.trim(),
       value: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(metrics.activeTenants),
       icon: Users,
@@ -81,6 +85,7 @@ export function useSuperadminAnalyticsDashboardKpiViewModel(metrics: RevenueMetr
       iconColorClass: 'text-warning',
     },
     {
+      key: 'arpu',
       label: `${t('ui.avg_income_per_gym')} ${dateSuffix}`.trim(),
       value: formatMoney(metrics.arpu),
       delta: t('ui.avg_revenue_per_gym'),

@@ -20,6 +20,8 @@ export const SUPERADMIN_ANALYTICS_KPI_ICON_TEXT_CLASSES = [
   'text-warning',
 ] as const;
 
+export const SUPERADMIN_ANALYTICS_KPI_KEYS = ['mrr', 'arr', 'cancellation', 'gyms', 'arpu'] as const;
+
 export const SUPERADMIN_ANALYTICS_SECONDARY_METRIC_KEYS = ['ltv', 'cac'] as const;
 export const SUPERADMIN_ANALYTICS_SECONDARY_METRIC_TONES = ['success', 'warning'] as const;
 export const SUPERADMIN_ANALYTICS_SECONDARY_METRIC_ICONS = ['activity', 'currency'] as const;

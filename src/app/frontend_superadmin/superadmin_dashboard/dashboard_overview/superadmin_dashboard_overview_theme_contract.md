@@ -25,7 +25,7 @@
 - `text-disabled` → `--text-disabled` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `text-on-primary` → `--text-on-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `text-primary` → `--text-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-purple` → `--purple-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `text-purple-text` → `--purple-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `text-secondary` → `--text-secondary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `text-success` → `--success-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `text-warning` → `--warning-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
@@ -41,6 +41,7 @@
 - Forms must expose field errors and pending/disabled state; dialogs must have correct role, modal semantics, focus containment/restoration, Escape/close behavior, and unsaved-change protection where applicable.
 
 ## Forbidden visual patterns
+- No decorative hero gradients or accent-color gradient strips in this authenticated ERP leaf; cards use `bg-card` with `border-border` and `shadow-card`.
 - No inline `style={{...}}` for business UI, raw hex/RGB colors, arbitrary CSS-variable utilities, or duplicate local theme palettes.
 - Never use semantic background opacity modifiers such as `bg-success/10` or `bg-primary/20`; use explicit `*-bg` or `*-subtle` tokens.
 - When using a solid semantic background (`bg-primary`, `bg-danger`, `bg-success`, `bg-warning`, or `bg-info`), pair it with the corresponding `text-on-*` utility.

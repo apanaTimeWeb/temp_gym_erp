@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { findPlan } from '../../constants/SuperadminGymsDirectoryPlans';
+import { findPlan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/SuperadminGymsDirectoryPlans';
 
 export interface SuperadminGymsDirectoryPlanBadgeProps {
   planIdOrName?: string;

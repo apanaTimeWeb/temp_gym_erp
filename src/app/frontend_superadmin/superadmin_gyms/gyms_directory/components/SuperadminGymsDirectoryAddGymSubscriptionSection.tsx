@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
-import { formatCurrency } from '../utils/SuperadminGymsDirectoryTenantUtils';
-import type { Plan } from '../types/SuperadminGymsDirectoryTenantTypes';
+import { formatCurrency } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
+import type { Plan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryAddGymSubscriptionSectionProps {
   planId: string; setPlanId: (val: string) => void; planSelectRef: React.RefObject<HTMLSelectElement | null>;

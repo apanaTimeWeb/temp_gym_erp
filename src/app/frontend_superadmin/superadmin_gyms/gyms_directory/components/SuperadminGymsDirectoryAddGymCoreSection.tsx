@@ -2,9 +2,9 @@
 
 import React from 'react';
 import { Eye, EyeOff, Sparkles, Copy, Check, AlertCircle } from 'lucide-react';
-import { formatAadhaar } from '../utils/SuperadminGymsDirectoryValidators';
-import { SuperadminGymsDirectoryPasswordStrengthBar } from './SuperadminGymsDirectoryPasswordStrengthBar';
-import type { PasswordValidationResult } from '../utils/SuperadminGymsDirectoryValidators';
+import { formatAadhaar } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
+import { SuperadminGymsDirectoryPasswordStrengthBar } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryPasswordStrengthBar';
+import type { PasswordValidationResult } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
 
 export interface SuperadminGymsDirectoryAddGymCoreSectionProps {
   gymName: string; setGymName: (val: string) => void; gymNameInputRef: React.RefObject<HTMLInputElement | null>;

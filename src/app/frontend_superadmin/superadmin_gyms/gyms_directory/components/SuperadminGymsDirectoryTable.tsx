@@ -3,7 +3,6 @@
 import React, { useState, useMemo, useRef, useTransition } from 'react';
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { toast } from 'sonner';
-import { useRouter } from 'next/navigation';
 import { useSuperadminGymsDirectoryTable } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTable';
 import { useSuperadminGymsDirectoryUrlState } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryUrlState';
 import {
@@ -11,32 +10,32 @@ import {
   usePlans,
   useChangeAccessStatus,
   useDeleteTenant,
-} from '../services/SuperadminGymsDirectoryTenantService';
-import { PLANS_MASTER } from '../constants/SuperadminGymsDirectoryPlans';
-import { SuperadminGymsDirectoryEmptyState as EmptyState } from './tenant/SuperadminGymsDirectoryEmptyState';
-import { SuperadminGymsDirectoryErrorState as ErrorState } from './tenant/SuperadminGymsDirectoryErrorState';
-import type { Tenant, ListParams } from '../types/SuperadminGymsDirectoryTenantTypes';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
+import { PLANS_MASTER } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/SuperadminGymsDirectoryPlans';
+import { SuperadminGymsDirectoryEmptyState as EmptyState } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryEmptyState';
+import { SuperadminGymsDirectoryErrorState as ErrorState } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryErrorState';
+import type { Tenant, ListParams } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 import {
   type ColumnKey,
   TOGGLEABLE_COLUMNS,
   STORAGE_KEY,
   getInitialColumnVisibility,
-} from '../constants/SuperadminGymsDirectoryTableColumns';
-import { exportGymsCsv } from '../utils/SuperadminGymsDirectoryCsvExport';
-import { useSuperadminGymsDirectoryTableScroll } from '../hooks/useSuperadminGymsDirectoryTableScroll';
-import { useSuperadminGymsDirectoryDropdownListeners } from '../hooks/useSuperadminGymsDirectoryDropdownListeners';
-import SuperadminGymsDirectoryTableToolbar from './SuperadminGymsDirectoryTableToolbar';
-import SuperadminGymsDirectoryTableHeader from './SuperadminGymsDirectoryTableHeader';
-import SuperadminGymsDirectoryTableRow from './SuperadminGymsDirectoryTableRow';
-import SuperadminGymsDirectoryTablePagination from './SuperadminGymsDirectoryTablePagination';
-import SuperadminGymsDirectoryTableModals from './SuperadminGymsDirectoryTableModals';
-import SuperadminGymsDirectoryTableStyles from './SuperadminGymsDirectoryTableStyles';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/SuperadminGymsDirectoryTableColumns';
+import { exportGymsCsv } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryCsvExport';
+import { useSuperadminGymsDirectoryTableScroll } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTableScroll';
+import { useSuperadminGymsDirectoryGhostLoginWorkflow } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryGhostLoginWorkflow';
+import { useSuperadminGymsDirectoryDropdownListeners } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryDropdownListeners';
+import SuperadminGymsDirectoryTableToolbar from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryTableToolbar';
+import SuperadminGymsDirectoryTableHeader from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryTableHeader';
+import SuperadminGymsDirectoryTableRow from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryTableRow';
+import SuperadminGymsDirectoryTablePagination from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryTablePagination';
+import SuperadminGymsDirectoryTableModals from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryTableModals';
+import SuperadminGymsDirectoryTableStyles from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryTableStyles';
 
 export const TABLE_COLUMN_COUNT = 12;
 
 export default function SuperadminGymsDirectoryTable() {
   const [, startTransition] = useTransition();
-  const router = useRouter();
   const { getParam, setParams } = useSuperadminGymsDirectoryUrlState();
 
   const pageParam = parseInt(getParam('page', '1'), 10) || 1;
@@ -113,6 +112,7 @@ export default function SuperadminGymsDirectoryTable() {
   const isError = isMockedTest ? false : isQueryError;
   const error = isMockedTest ? null : queryError;
 
+  const { startGhostLogin } = useSuperadminGymsDirectoryGhostLoginWorkflow();
   const { tableContainerRef, scrolledLeft, scrolledRight, handleTableScroll } = useSuperadminGymsDirectoryTableScroll(tenants.length);
 
   const effectiveSortBy = (isMockedTest && hookData.sortBy) ? hookData.sortBy : sortByParam;
@@ -165,13 +165,13 @@ export default function SuperadminGymsDirectoryTable() {
 
   const handleLoginAs = (e: React.MouseEvent, tenant: Tenant) => {
     e.stopPropagation();
-    toast.success(`Redirecting to Admin Portal for ${tenant.gymName}...`);
-    try {
-      localStorage.setItem('ghost_login_tenant_id', tenant.id);
-      localStorage.setItem('ghost_login_gym_name', tenant.gymName);
-      localStorage.setItem('ghost_login_gym_code', tenant.code);
-    } catch { /* Safe fallback */ }
-    router.push('/frontend_admin/admin_dashboard/dashboard_overview');
+    // Real two-step flow: impersonate → server cookie → admin portal. No browser storage.
+    startGhostLogin({
+      id: tenant.id,
+      name: tenant.gymName,
+      plan: tenant.planId,
+      adminEmail: tenant.ownerEmail,
+    });
   };
 
   const renderSortIndicator = (col: string) => {

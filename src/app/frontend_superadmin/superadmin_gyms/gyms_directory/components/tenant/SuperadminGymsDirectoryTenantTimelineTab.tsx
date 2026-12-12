@@ -12,11 +12,11 @@ import {
   Trash2,
   Calendar,
 } from 'lucide-react';
-import { useTenantEvents } from '../../services/SuperadminGymsDirectoryTenantService';
-import { ErrorState } from './SuperadminGymsDirectoryErrorState';
-import { EmptyState } from './SuperadminGymsDirectoryEmptyState';
-import { formatIstFullDateTime } from '../../utils/SuperadminGymsDirectoryTenantUtils';
-import type { TenantEvent } from '../../types/SuperadminGymsDirectoryTenantTypes';
+import { useTenantEvents } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
+import { ErrorState } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryErrorState';
+import { EmptyState } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryEmptyState';
+import { formatIstFullDateTime } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
+import type { TenantEvent } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryTenantTimelineTabProps {
   tenantId: string;
@@ -85,10 +85,10 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
         <div className="space-y-4 py-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="flex gap-4">
-              <div className="w-6 h-6 rounded-full bg-skeleton-base animate-pulse shrink-0" />
+              <div className="w-6 h-6 rounded-full bg-skeleton-base motion-safe:animate-pulse shrink-0" />
               <div className="flex-1 space-y-2">
-                <div className="h-4 bg-skeleton-base rounded w-1/3 animate-pulse" />
-                <div className="h-3 bg-skeleton-base rounded w-2/3 animate-pulse" />
+                <div className="h-4 bg-skeleton-base rounded w-1/3 motion-safe:animate-pulse" />
+                <div className="h-3 bg-skeleton-base rounded w-2/3 motion-safe:animate-pulse" />
               </div>
             </div>
           ))}
@@ -130,11 +130,11 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
               {/* Content box */}
               <div className="bg-page border border-border rounded-xl p-4 text-xs space-y-2 hover:border-border-focus motion-safe:transition-colors">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-text-primary uppercase tracking-wider text-[11px]">
+                  <span className="font-bold text-text-primary uppercase tracking-wider text-xs">
                     {evt.eventType.replace(/_/g, ' ')}
                   </span>
                   <span
-                    className="text-disabled font-mono text-[11px]"
+                    className="text-disabled font-mono text-xs"
                     title={formatIstFullDateTime(evt.createdAt)}
                   >
                     {formatIstFullDateTime(evt.createdAt)}
@@ -159,7 +159,7 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
 
                 {evt.note && <p className="text-secondary italic">{evt.note}</p>}
 
-                <div className="pt-2 border-t border-border flex items-center justify-between text-disabled text-[11px]">
+                <div className="pt-2 border-t border-border flex items-center justify-between text-disabled text-xs">
                   <span>Actor: {evt.actorName}</span>
                   <span className="font-mono">ID: {evt.id.slice(0, 10)}</span>
                 </div>

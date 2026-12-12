@@ -2,11 +2,11 @@
 
 import React, { useRef, useEffect } from 'react';
 import { X, ChevronRight, Loader2 } from 'lucide-react';
-import { usePlans } from '../../services/SuperadminGymsDirectoryTenantService';
-import { ConfirmDialog } from './SuperadminGymsDirectoryConfirmDialog';
-import { useSuperadminGymsDirectoryTenantEditForm } from '../../hooks/useSuperadminGymsDirectoryTenantEditForm';
-import { SuperadminGymsDirectoryTenantEditFormFields } from './SuperadminGymsDirectoryTenantEditFormFields';
-import type { Tenant } from '../../types/SuperadminGymsDirectoryTenantTypes';
+import { usePlans } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
+import { ConfirmDialog } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryConfirmDialog';
+import { useSuperadminGymsDirectoryTenantEditForm } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantEditForm';
+import { SuperadminGymsDirectoryTenantEditFormFields } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantEditFormFields';
+import type { Tenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryTenantEditModalProps {
   isOpen: boolean;

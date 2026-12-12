@@ -2,9 +2,9 @@
 
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
-import { SuperadminGymsDirectoryTenantEditLocationFields } from './SuperadminGymsDirectoryTenantEditLocationFields';
-import { SuperadminGymsDirectoryTenantEditPasswordFields } from './SuperadminGymsDirectoryTenantEditPasswordFields';
-import type { Plan } from '../../types/SuperadminGymsDirectoryTenantTypes';
+import { SuperadminGymsDirectoryTenantEditLocationFields } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantEditLocationFields';
+import { SuperadminGymsDirectoryTenantEditPasswordFields } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantEditPasswordFields';
+import type { Plan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryTenantEditFormFieldsProps {
   gymName: string;

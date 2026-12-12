@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import type { Tenant } from '../types/SuperadminGymsDirectoryTenantTypes';
-import { SuperadminGymsDirectoryConfirmDialog as ConfirmDialog } from './tenant/SuperadminGymsDirectoryConfirmDialog';
-import { SuperadminGymsDirectoryTenantHistoryDrawer as TenantHistoryDrawer } from './tenant/SuperadminGymsDirectoryTenantHistoryDrawer';
-import { SuperadminGymsDirectoryTenantEditModal as TenantEditModal } from './tenant/SuperadminGymsDirectoryTenantEditModal';
+import type { Tenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
+import { SuperadminGymsDirectoryConfirmDialog as ConfirmDialog } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryConfirmDialog';
+import { SuperadminGymsDirectoryTenantHistoryDrawer as TenantHistoryDrawer } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantHistoryDrawer';
+import { SuperadminGymsDirectoryTenantEditModal as TenantEditModal } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantEditModal';
 
 export interface SuperadminGymsDirectoryTableModalsProps {
   selectedTenantForDrawer: Tenant | null;

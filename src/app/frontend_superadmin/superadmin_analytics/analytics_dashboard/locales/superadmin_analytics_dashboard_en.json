@@ -152,6 +152,7 @@
       "analytics_custom_range_invalid": "Enter valid start and end dates for the custom range. The end date cannot be earlier than the start date.",
       "analytics_chart_empty_state": "No chart data is available for this period. Choose another date range.",
       "route_loading": "Loading page",
+      "date_range_filter": "Date range",
       "boundary_title": "Unable to load this section",
       "boundary_retry": "Try again"
     }

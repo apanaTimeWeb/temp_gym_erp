@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getMrr, getDaysLeft, formatIstDate, formatCurrency, maskEmail } from '../utils/SuperadminGymsDirectoryTenantUtils';
+import { getMrr, getDaysLeft, formatIstDate, formatCurrency, maskEmail } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
 import {
   validateVerhoeff,
   generateVerhoeffChecksum,
@@ -8,9 +8,9 @@ import {
   validateIndianPhone,
   validatePassword,
   generateStrongPassword,
-} from '../utils/SuperadminGymsDirectoryValidators';
-import { PLANS_MASTER } from '../constants/SuperadminGymsDirectoryPlans';
-import type { Tenant } from '../types/SuperadminGymsDirectoryTenantTypes';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
+import { PLANS_MASTER } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/SuperadminGymsDirectoryPlans';
+import type { Tenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 describe('Tenant MRR Calculation (getMrr)', () => {
   const baseTenant: Tenant = {

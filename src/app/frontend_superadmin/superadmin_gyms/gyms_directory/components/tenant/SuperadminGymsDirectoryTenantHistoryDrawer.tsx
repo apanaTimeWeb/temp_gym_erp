@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { X, History, Building2, CreditCard } from 'lucide-react';
-import { usePlans } from '../../services/SuperadminGymsDirectoryTenantService';
+import { usePlans } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
 import CopyButton from '@/components/ui/CopyButton';
-import { getMrr, maskEmail } from '../../utils/SuperadminGymsDirectoryTenantUtils';
-import { SuperadminGymsDirectoryTenantOverviewTab } from './SuperadminGymsDirectoryTenantOverviewTab';
-import { SuperadminGymsDirectoryTenantSubscriptionTab } from './SuperadminGymsDirectoryTenantSubscriptionTab';
-import { SuperadminGymsDirectoryTenantTimelineTab } from './SuperadminGymsDirectoryTenantTimelineTab';
-import type { Tenant } from '../../types/SuperadminGymsDirectoryTenantTypes';
+import { getMrr, maskEmail } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
+import { SuperadminGymsDirectoryTenantOverviewTab } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantOverviewTab';
+import { SuperadminGymsDirectoryTenantSubscriptionTab } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantSubscriptionTab';
+import { SuperadminGymsDirectoryTenantTimelineTab } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryTenantTimelineTab';
+import type { Tenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryTenantHistoryDrawerProps {
   isOpen: boolean;

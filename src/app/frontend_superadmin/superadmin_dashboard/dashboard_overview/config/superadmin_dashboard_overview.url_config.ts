@@ -7,9 +7,11 @@
 export const SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES = {
           MAIN: "/frontend_superadmin/superadmin_dashboard/dashboard_overview",
           GYMS: "/frontend_superadmin/superadmin_gyms",
+          GYMS_DIRECTORY: "/frontend_superadmin/superadmin_gyms/gyms_directory",
           GYM_DETAIL: (id: string) => `/frontend_superadmin/superadmin_gyms/gyms_detail/${encodeURIComponent(id)}`,
+          BILLING_INVOICES: "/frontend_superadmin/superadmin_billing/billing_invoices_management",
+          ANALYTICS_DASHBOARD: "/frontend_superadmin/superadmin_analytics/analytics_dashboard",
+          ANALYTICS_REPORTS_HEALTH: "/frontend_superadmin/superadmin_analytics/analytics_reports_health",
       } as const;
 
 export const SUPERADMIN_DASHBOARD_OVERVIEW_API = { BASE: '/superadmin/dashboard', METRICS: '/superadmin/dashboard/metrics' } as const;
-
-

@@ -57,7 +57,7 @@ export function SuperadminGymsDirectoryAddGymConsole({
                 <XCircle size={18} className="text-danger" />
               )}
               {s.status === 'pending' && (
-                <div className="w-4 h-4 rounded-full border border-disabled flex items-center justify-center text-[10px] text-disabled">
+                <div className="w-4 h-4 rounded-full border border-disabled flex items-center justify-center text-xs text-disabled">
                   {index + 1}
                 </div>
               )}
@@ -82,7 +82,7 @@ export function SuperadminGymsDirectoryAddGymConsole({
       </div>
 
       {/* Terminal Logs Output */}
-      <div className="bg-card rounded-lg p-3 font-mono text-[11px] text-secondary h-48 overflow-y-auto space-y-1 border border-border">
+      <div className="bg-card rounded-lg p-3 font-mono text-xs text-secondary h-48 overflow-y-auto space-y-1 border border-border">
         {consoleLogs.length === 0 ? (
           <p className="text-disabled italic">Awaiting submit...</p>
         ) : (

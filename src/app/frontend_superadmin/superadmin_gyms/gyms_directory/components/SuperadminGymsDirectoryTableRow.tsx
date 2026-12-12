@@ -2,19 +2,19 @@
 
 import React from 'react';
 import CopyButton from '@/components/ui/CopyButton';
-import { SuperadminGymsDirectoryStatusBadge as StatusBadge } from './tenant/SuperadminGymsDirectoryStatusBadge';
-import { SuperadminGymsDirectoryPlanBadge as PlanBadge } from './tenant/SuperadminGymsDirectoryPlanBadge';
-import { SuperadminGymsDirectoryDaysLeftBadge as DaysLeftBadge } from './tenant/SuperadminGymsDirectoryDaysLeftBadge';
+import { SuperadminGymsDirectoryStatusBadge as StatusBadge } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryStatusBadge';
+import { SuperadminGymsDirectoryPlanBadge as PlanBadge } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryPlanBadge';
+import { SuperadminGymsDirectoryDaysLeftBadge as DaysLeftBadge } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryDaysLeftBadge';
 import {
   getMrr,
   formatIstDate,
   formatIstFullDateTime,
   formatCurrency,
   maskEmail,
-} from '../utils/SuperadminGymsDirectoryTenantUtils';
-import { PLANS_MASTER, findPlan } from '../constants/SuperadminGymsDirectoryPlans';
-import { SuperadminGymsDirectoryTableRowActions } from './SuperadminGymsDirectoryTableRowActions';
-import type { Tenant } from '../types/SuperadminGymsDirectoryTenantTypes';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
+import { PLANS_MASTER, findPlan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/SuperadminGymsDirectoryPlans';
+import { SuperadminGymsDirectoryTableRowActions } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryTableRowActions';
+import type { Tenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryTableRowProps {
   gym: Tenant;
@@ -79,10 +79,8 @@ export function SuperadminGymsDirectoryTableRow({
     >
       {/* 1. Gym Name (Sticky Start, responsive width, Center-aligned) */}
       <td
-        className={`sticky-left-cell z-10 p-3 sm:p-3.5 text-center border-b border-e border-border dark:border-white/10 w-44 sm:w-[240px] md:w-[260px] min-w-[168px] sm:min-w-[240px] max-w-[270px] bg-card dark:bg-[#0E1525] transition-shadow ${
-          scrolledLeft
-            ? 'shadow-[4px_0_12px_-2px_rgba(0,0,0,0.18)] dark:shadow-[4px_0_12px_-2px_rgba(0,0,0,0.5)]'
-            : ''
+        className={`sticky-left-cell z-10 p-3 sm:p-3.5 text-center border-b border-e border-border w-44 sm:w-60 md:w-64 min-w-40 sm:min-w-60 max-w-64 bg-card transition-shadow ${
+          scrolledLeft ? 'shadow-card' : ''
         }`}
       >
         <p className="font-bold text-text-primary truncate" title={gymDisplayName}>
@@ -176,8 +174,8 @@ export function SuperadminGymsDirectoryTableRow({
           <span title={formatIstFullDateTime(gym.lastStatusChangedAt)}>
             {formatIstDate(gym.lastStatusChangedAt)}
           </span>
-          <span className="text-disabled block text-[11px] truncate max-w-[160px]">
-            by {gym.lastStatusChangedBy}
+          <span className="text-disabled block text-xs truncate max-w-40">
+            {gym.lastStatusChangedBy}
           </span>
         </td>
       )}

@@ -1,6 +1,5 @@
-// RESPONSIBILITY: Renders/orchestrates error within its owning Superadmin feature module; no direct backend implementation.
+// RESPONSIBILITY: Renders the analytics_dashboard route-segment error fallback and provides the documented recovery path.
 'use client';
-// RESPONSIBILITY: Renders the superadmin_analytics route-segment error fallback and provides the documented recovery path.
 import { useEffect } from 'react';
 
 import { AlertTriangle, RefreshCcw } from 'lucide-react';
@@ -17,7 +16,7 @@ import type { SuperadminAnalyticsDashboardNextErrorProps } from '@/app/frontend_
  * @dependencies Uses the existing module logger and approved semantic design tokens; no feature business data is owned here.
  * @edge-case Avoids exposing raw error internals while keeping retry and recovery available after render failures.
  */
-export default function ErrorBoundary({ error, reset }: SuperadminAnalyticsDashboardNextErrorProps) {
+export default function SuperadminAnalyticsDashboardError({ error, reset }: SuperadminAnalyticsDashboardNextErrorProps) {
   const t = useTranslations('superadmin_analytics');
 // EFFECT INTENT: synchronizes this client-side side effect with the dependency list; changes to captured values intentionally re-run it.
     useEffect(() => {

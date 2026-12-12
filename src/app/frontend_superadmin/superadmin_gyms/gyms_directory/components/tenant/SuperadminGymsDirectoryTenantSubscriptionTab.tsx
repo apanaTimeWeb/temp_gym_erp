@@ -1,15 +1,15 @@
 'use client';
 
 import React from 'react';
-import { StatusBadge } from './SuperadminGymsDirectoryStatusBadge';
-import { PlanBadge } from './SuperadminGymsDirectoryPlanBadge';
-import { DaysLeftBadge } from './SuperadminGymsDirectoryDaysLeftBadge';
+import { StatusBadge } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryStatusBadge';
+import { PlanBadge } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryPlanBadge';
+import { DaysLeftBadge } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryDaysLeftBadge';
 import {
   formatIstDate,
   formatIstFullDateTime,
   formatCurrency,
-} from '../../utils/SuperadminGymsDirectoryTenantUtils';
-import type { Tenant, Plan } from '../../types/SuperadminGymsDirectoryTenantTypes';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
+import type { Tenant, Plan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryTenantSubscriptionTabProps {
   tenant: Tenant;
@@ -44,7 +44,7 @@ export function SuperadminGymsDirectoryTenantSubscriptionTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-border dark:border-white/10 text-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-border text-sm">
           <div>
             <span className="text-secondary text-xs block">Subscription State</span>
             <div className="mt-1">
@@ -61,7 +61,7 @@ export function SuperadminGymsDirectoryTenantSubscriptionTab({
       </div>
 
       {/* MRR & Financial Summary */}
-      <div className="bg-page dark:bg-[#0E1525] border border-border dark:border-white/10 rounded-xl p-5 space-y-4">
+      <div className="bg-page border border-border rounded-xl p-5 space-y-4">
         <h3 className="text-xs font-bold text-disabled uppercase tracking-wider">
           Revenue & Renewal Metrics
         </h3>
@@ -69,7 +69,7 @@ export function SuperadminGymsDirectoryTenantSubscriptionTab({
           <div>
             <span className="text-secondary text-xs block">Recognized MRR</span>
             <span className="text-xl font-bold text-success tabular-nums">{formatCurrency(mrr)}</span>
-            <p className="text-[11px] text-disabled mt-0.5">
+            <p className="text-xs text-disabled mt-0.5">
               {tenant.accessStatus === 'INACTIVE'
                 ? 'Zeroed (Access is Inactive)'
                 : ['TRIAL', 'EXPIRED', 'CANCELLED'].includes(tenant.subscriptionState)
@@ -89,7 +89,7 @@ export function SuperadminGymsDirectoryTenantSubscriptionTab({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-border dark:border-white/10 text-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-border text-sm">
           <div>
             <span className="text-secondary text-xs block">Activated On</span>
             <span

@@ -1,7 +1,7 @@
-import { PLANS_MASTER, findPlan } from '../constants/SuperadminGymsDirectoryPlans';
-import type { Tenant, Plan } from '../types/SuperadminGymsDirectoryTenantTypes';
+import { PLANS_MASTER, findPlan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/SuperadminGymsDirectoryPlans';
+import type { Tenant, Plan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
-export * from './SuperadminGymsDirectoryDateUtils';
+export * from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryDateUtils';
 
 /**
  * Calculates Monthly Recurring Revenue (MRR) for a tenant.

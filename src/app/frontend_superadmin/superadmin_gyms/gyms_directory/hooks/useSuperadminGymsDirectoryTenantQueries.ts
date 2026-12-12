@@ -1,11 +1,11 @@
 'use client';
 
 import { QueryClient, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { tenantService } from '../services/SuperadminGymsDirectoryTenantService';
+import { tenantService } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/services/SuperadminGymsDirectoryTenantService';
 import type {
   ListParams,
   UpdateTenantInput,
-} from '../types/SuperadminGymsDirectoryTenantTypes';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 const fallbackQueryClient = new QueryClient({
   defaultOptions: { queries: { retry: false } },

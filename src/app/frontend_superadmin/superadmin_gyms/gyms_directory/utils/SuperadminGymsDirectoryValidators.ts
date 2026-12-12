@@ -1,7 +1,7 @@
-import type { ValidationResult } from './SuperadminGymsDirectoryVerhoeffValidators';
+import type { ValidationResult } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryVerhoeffValidators';
 
-export * from './SuperadminGymsDirectoryVerhoeffValidators';
-export * from './SuperadminGymsDirectoryPasswordValidators';
+export * from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryVerhoeffValidators';
+export * from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryPasswordValidators';
 
 /**
  * Validates Indian Phone Number:

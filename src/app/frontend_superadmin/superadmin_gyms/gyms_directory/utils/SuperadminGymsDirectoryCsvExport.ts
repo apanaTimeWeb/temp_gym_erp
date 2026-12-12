@@ -1,6 +1,6 @@
 import { toast } from 'sonner';
-import type { Tenant, Plan } from '../types/SuperadminGymsDirectoryTenantTypes';
-import { getMrr } from './SuperadminGymsDirectoryTenantUtils';
+import type { Tenant, Plan } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
+import { getMrr } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantUtils';
 
 export function exportGymsCsv(tenants: Tenant[], plansMaster: Plan[]): void {
   if (!tenants || tenants.length === 0) {

@@ -67,26 +67,26 @@ export default function SuperadminGymsDetailOverviewSection({ gym, locale }: Sup
               <>
                 <a
                   href={`tel:${gym.phone.replace(/[^0-9+]/g, '')}`}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-input border border-border text-primary hover:bg-surface-hover transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-input border border-border text-primary hover:bg-surface-hover motion-safe:transition-colors"
                 >
-                  <Phone size={13} /> Call
+                  <Phone size={18} strokeWidth={2} aria-hidden="true" /> {t('ui.call_action')}
                 </a>
                 <a
                   href={`https://wa.me/${gym.phone.replace(/[^0-9]/g, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success-bg text-success border border-success hover:underline transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success-bg text-success border border-success hover:underline motion-safe:transition-colors"
                 >
-                  <MessageCircle size={13} /> WhatsApp
+                  <MessageCircle size={18} strokeWidth={2} aria-hidden="true" /> {t('ui.whatsapp_action')}
                 </a>
               </>
             ) : null}
             {gym.adminEmail ? (
               <a
                 href={`mailto:${gym.adminEmail}`}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-subtle text-primary border border-primary hover:underline transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-subtle text-primary border border-primary hover:underline motion-safe:transition-colors"
               >
-                <Mail size={13} /> Email
+                <Mail size={18} strokeWidth={2} aria-hidden="true" /> {t('ui.email_action')}
               </a>
             ) : null}
           </div>
@@ -96,10 +96,10 @@ export default function SuperadminGymsDetailOverviewSection({ gym, locale }: Sup
             <MapPin size={18} strokeWidth={2} aria-hidden="true"/> {t('ui.location_amp_legal_1e6f050f')}
           </h2>
           <div className="space-y-3 text-sm">
-            {gym.address ? <SuperadminGymsGymDetailRow label="Address" value={gym.address}/> : null}
+            {gym.address ? <SuperadminGymsGymDetailRow label={t('ui.address_label')} value={gym.address}/> : null}
             <SuperadminGymsGymDetailRow label={t('ui.city_57d056ed')} value={gym.city}/>
             <SuperadminGymsGymDetailRow label={t('ui.state_46a2a41c')} value={gym.state}/>
-            {gym.postalCode ? <SuperadminGymsGymDetailRow label="PIN Code" value={gym.postalCode}/> : null}
+            {gym.postalCode ? <SuperadminGymsGymDetailRow label={t('ui.pin_code_label')} value={gym.postalCode}/> : null}
             <SuperadminGymsGymDetailRow label={t('ui.country_59716c97')} value={gym.country}/>
             <SuperadminGymsGymDetailRow label={t('ui.gstin_8d85d689')} value={gym.gstin} emphasis={!gym.gstin}/>
             {gym.status === SUPERADMIN_GYM_STATUS_CODES.TRIAL && gym.trialEndsAt ? (

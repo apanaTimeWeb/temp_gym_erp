@@ -49,8 +49,7 @@ export default function SuperadminGymsDirectoryGymEditModal() {
     if (!isEditModalOpen || !selectedGym)
         return null;
     return (<div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-overlay-backdrop backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="superadmin-gyms-edit-dialog-title" data-testid="superadmin_gyms-gym-edit-modal-dialog">
-      <div className="relative overflow-hidden my-auto flex max-h-dialog-desktop w-full max-w-lg flex-col rounded-2xl border border-border dark:border-primary/35 bg-overlay dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] p-6 sm:p-7 shadow-dialog">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-primary via-[#FF8A00] to-transparent" />
+      <div className="relative overflow-hidden my-auto flex max-h-dialog-desktop w-full max-w-lg flex-col rounded-2xl border border-border bg-overlay p-6 sm:p-7 shadow-dialog">
         <button type="button" onClick={closeEditModal} aria-label={t('ui.close_dialog')} className="absolute top-5 end-5 min-h-11 min-w-11 text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_gyms-superadmin-gyms-gym-edit-modal-gym-edit-modal-button">
           <X size={18}/>
         </button>

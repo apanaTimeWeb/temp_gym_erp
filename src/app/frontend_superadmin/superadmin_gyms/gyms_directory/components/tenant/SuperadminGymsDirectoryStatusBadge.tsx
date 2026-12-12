@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   ShieldAlert,
 } from 'lucide-react';
-import type { TenantAccessStatus, TenantSubscriptionState } from '../../types/SuperadminGymsDirectoryTenantTypes';
+import type { TenantAccessStatus, TenantSubscriptionState } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface SuperadminGymsDirectoryStatusBadgeProps {
   type: 'access' | 'subscription';

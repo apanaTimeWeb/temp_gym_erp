@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Renders and orchestrates SuperadminGymsGymDetailView for the owning Superadmin feature module; presentation stays free of direct API calls.
+// RESPONSIBILITY: Renders and orchestrates the gym detail view with semantic theme tokens only.
 'use client';
 import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -15,6 +15,11 @@ import { useSuperadminGymsDetailMain } from '@/app/frontend_superadmin/superadmi
 
 import type { SuperadminGymsGymDetailViewProps } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/types/superadmin_gyms_detail_main.types';
 
+/**
+ * @description Main detail view: error state, header, tab bar and the active section.
+ * @dependencies Uses the owning detail hook and module constants only.
+ * @edge-case Keeps the pending skeleton, retry action and tab selection behavior.
+ */
 export default function SuperadminGymsDetailMain({ gymId }: SuperadminGymsGymDetailViewProps) {
   const t = useTranslations('superadmin_gyms');
   const vm = useSuperadminGymsDetailMain(gymId);
@@ -26,7 +31,7 @@ export default function SuperadminGymsDetailMain({ gymId }: SuperadminGymsGymDet
         <button
           type="button"
           onClick={() => void vm.query.refetch()}
-          className="min-h-11 rounded-xl border border-border px-4 py-2 text-sm text-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+          className="min-h-11 rounded-xl border border-border px-4 py-2 text-sm text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
           data-testid="superadmin_gyms-superadmin-gyms-gym-detail-main-gym-detail-main-retry"
         >
           {t('ui.retry_6327b4e5')}
@@ -41,15 +46,14 @@ export default function SuperadminGymsDetailMain({ gymId }: SuperadminGymsGymDet
       <button
         type="button"
         onClick={vm.goBackToGyms}
-        className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border dark:border-white/10 bg-card px-3.5 py-2 text-sm font-medium text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-sm font-medium text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
         data-testid="superadmin_gyms-superadmin-gyms-gym-detail-main-main-back-to-gyms"
       >
-        <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
+        <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
         <span>{t('ui.back_to_gyms_014ddcb9')}</span>
       </button>
 
-      <div className="relative overflow-hidden rounded-2xl border border-emerald-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0C2722] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#10B981] via-[#38BDF8] to-[#FF5A1F]" />
+      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="min-w-0">
           <h1 id="superadmin-gym-detail-title" className="truncate superadmin-page-title text-text-primary" title={gym.gymName}>{displayValue(gym.gymName)}</h1>
           <p className="mt-1 text-sm text-secondary">{t('ui.gym_id_338c46b9')}{displayValue(gym.gymId)}</p>
@@ -59,7 +63,7 @@ export default function SuperadminGymsDetailMain({ gymId }: SuperadminGymsGymDet
             type="button"
             onClick={() => void vm.handleGhostLogin()}
             disabled={vm.isStartingGhostLogin}
-            className="min-h-10 rounded-xl border border-orange-500/35 bg-orange-500/15 hover:bg-orange-500/25 px-4 py-2 text-sm font-semibold text-orange-600 dark:text-orange-300 motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             data-testid="superadmin_gyms-superadmin-gyms-gym-detail-main-gym-detail-main-button"
           >
             {vm.isStartingGhostLogin ? t('ui.opening_admin_2d3f7a1b') : t('ui.ghost_login_impersonate_7c1e9d2a')}
@@ -70,7 +74,7 @@ export default function SuperadminGymsDetailMain({ gymId }: SuperadminGymsGymDet
         </div>
       </div>
 
-      <nav className="flex w-full items-center gap-1.5 overflow-x-auto hide-scrollbar rounded-2xl border border-border dark:border-white/10 bg-card/80 dark:bg-[#0E1526]/85 p-1.5" aria-label={t('ui.gym_detail_sections_d2cf0fdc')}>
+      <nav className="flex w-full items-center gap-1.5 overflow-x-auto hide-scrollbar rounded-2xl border border-border bg-card p-1.5" aria-label={t('ui.gym_detail_sections_d2cf0fdc')}>
         {SUPERADMIN_GYM_DETAIL_MAIN_TABS.map((tab) => {
           const active = vm.activeTab === tab.id;
           return (
@@ -79,10 +83,10 @@ export default function SuperadminGymsDetailMain({ gymId }: SuperadminGymsGymDet
               type="button"
               onClick={() => vm.setActiveTab(tab.id)}
               aria-current={active ? 'page' : undefined}
-              className={`min-h-10 whitespace-nowrap rounded-xl border px-4 py-2 text-xs sm:text-sm font-medium motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
+              className={`min-h-11 whitespace-nowrap rounded-xl border px-4 py-2 text-xs sm:text-sm font-medium motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
                 active
-                  ? 'border-orange-500/40 bg-gradient-to-r from-[#FF5A1F]/20 to-[#F97316]/10 text-primary dark:text-orange-300 font-semibold shadow-[0_2px_10px_rgba(255,90,31,0.16)]'
-                  : 'border-transparent text-secondary hover:bg-surface-hover dark:hover:bg-white/[0.06] hover:text-primary'
+                  ? 'border-primary bg-primary-subtle text-primary font-semibold'
+                  : 'border-transparent text-secondary hover:bg-surface-hover hover:text-primary'
               }`}
               data-testid="superadmin_gyms-gym-detail-tab"
             >

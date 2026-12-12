@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { PasswordValidationResult } from '../utils/SuperadminGymsDirectoryValidators';
+import type { PasswordValidationResult } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
 
 export interface SuperadminGymsDirectoryPasswordStrengthBarProps {
   passwordResult: PasswordValidationResult;
@@ -21,7 +21,7 @@ export function SuperadminGymsDirectoryPasswordStrengthBar({
 
   return (
     <div className="mt-2 space-y-1">
-      <div className="flex items-center justify-between text-[11px]">
+      <div className="flex items-center justify-between text-xs">
         <span className="text-secondary">Password Strength:</span>
         <span className={`font-bold ${strengthColor}`}>{passwordResult.strength}</span>
       </div>
