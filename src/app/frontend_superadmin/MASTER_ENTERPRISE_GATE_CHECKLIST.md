@@ -1,0 +1,346 @@
+# MASTER ENTERPRISE FRONTEND AUDIT & REPAIR — additional eight-gate evidence checklist
+
+Scope: Batch 01 / SH01; branch frontend_superadmin_fixes. Input source repair d44ff5839a894bea399d7cebc6d902650c13b0e6. User's December 13 2026 master rules supplement the original architecture and UX sources; original precedence, applicable backend V1, execution V2.11, and approved scope remain controlling. No silent waiver, no replacement of MASTER_RULE_REGISTRY.md or 14 existing freeze gates. This is an atomic-obligation operational index, not completed compliance. For every later batch duplicate applicable rows by leaf/file/interaction and attach exact paths/lines, verification method, commit, defect, repair, test output, and disposition. Split any further compound obligations into independently testable rows; do not claim full semantic coverage from this index alone. Use N/A only with documented evidence. No scope expansion without approval. 
+
+Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = observed violation at cited input; SOURCE_REPAIRED = code changed with source evidence, runtime still pending; BLOCKED_BY_SUPPLIED_SCOPE / CONTRACT_MISSING / DEFERRED_TO_HOST_RUNTIME per canonical rules. Only check [x] after appropriate evidence for the whole row. Check marks below are deliberately blank: no full rule-level pass is asserted. Original uploaded 5251 + 1430 lines retrieved; full clause-by-clause applicability still open. Repository instruction copies and workflow paths discovered; equivalence and complete semantic review not certified.
+
+## Gate 1: Live backend / API integrity
+
+| Check | ID | Requirement | Status / evidence |
+|---|---|---|---|
+| [ ] | G1.001 | All production queries use real backend via apiFetch<T> | NOT_VERIFIED |
+| [ ] | G1.002 | All production mutations use real backend via apiFetch<T> | NOT_VERIFIED |
+| [ ] | G1.003 | No hardcoded fake data in API/hooks/components/state | VERIFIED_FAIL: SuperadminPlatformShellNavigationHeader.tsx DEFAULT_SUPERADMIN_HEADER_NOTIFICATIONS (baseline 1d9cb6f); P0; separate B03 scope |
+| [ ] | G1.004 | No fabricated fallback identity or data | SOURCE_REPAIRED for HeaderProfile only (d44ff58); remaining consumers NOT_VERIFIED |
+| [ ] | G1.005 | No API error or success:false silently returning fake data | NOT_VERIFIED |
+| [ ] | G1.006 | Demo flag production default false | NOT_VERIFIED |
+| [ ] | G1.007 | No dead/unused mock code in production bundles | NOT_VERIFIED |
+| [ ] | G1.008 | Canonical per-submodule URL config file path | NOT_VERIFIED |
+| [ ] | G1.009 | URL config exports only ROUTES and API as const | NOT_VERIFIED |
+| [ ] | G1.010 | No hardcoded API route strings in feature source | NOT_VERIFIED |
+| [ ] | G1.011 | No hardcoded frontend role routes in components/hooks/API/not-found | NOT_VERIFIED |
+| [ ] | G1.012 | Discriminated ApiResponse success/failure envelope | NOT_VERIFIED |
+| [ ] | G1.013 | requestId/statusCode/errorCode/validationErrors fields | NOT_VERIFIED |
+| [ ] | G1.014 | Zod runtime validation at boundaries | NOT_VERIFIED |
+| [ ] | G1.015 | Generated OpenAPI contracts isolated from domain/UI models | NOT_VERIFIED |
+| [ ] | G1.016 | No feature raw fetch/axios | NOT_VERIFIED |
+| [ ] | G1.017 | Use StatusCodes for HTTP numbers | NOT_VERIFIED |
+| [ ] | G1.018 | fetchEntities and fetchEntityById naming | NOT_VERIFIED |
+| [ ] | G1.019 | create/update/delete entity naming | NOT_VERIFIED |
+| [ ] | G1.020 | exportEntityReport naming | NOT_VERIFIED |
+| [ ] | G1.021 | Page -> Main -> Hooks -> API/Store | NOT_VERIFIED |
+| [ ] | G1.022 | Components never directly invoke API | VERIFIED_FAIL: Header.tsx mark-all-read local state only; contract and B03 scope pending |
+| [ ] | G1.023 | All visible buttons perform real actions | NOT_VERIFIED |
+| [ ] | G1.024 | Filters/sort/pagination query actual backend | NOT_VERIFIED |
+| [ ] | G1.025 | Exports and modal interactions functional | NOT_VERIFIED |
+| [ ] | G1.026 | No no-op or console-only handlers | NOT_VERIFIED |
+| [ ] | G1.027 | No feature eviction; complete unfinished behavior | NOT_VERIFIED |
+| [ ] | G1.028 | All POST/PUT/PATCH/DELETE functions accept idempotencyKey | NOT_VERIFIED |
+| [ ] | G1.029 | Idempotency-Key UUIDv4 header | NOT_VERIFIED |
+| [ ] | G1.030 | Key generated once per confirmed intent using useRef | NOT_VERIFIED |
+| [ ] | G1.031 | Retry reuses key; new intent gets new key | NOT_VERIFIED |
+| [ ] | G1.032 | Destructive/financial/permission mutation no permanent optimistic retention | NOT_VERIFIED |
+| [ ] | G1.033 | Authoritative res.data reconciliation | NOT_VERIFIED |
+| [ ] | G1.034 | invalidateQueries after mutation | NOT_VERIFIED |
+
+## Gate 2: Structure / isolation / portability
+
+| Check | ID | Requirement | Status / evidence |
+|---|---|---|---|
+| [ ] | G2.001 | Four-tier src/app/frontend_role/role_domain/domain_capability hierarchy | NOT_VERIFIED |
+| [ ] | G2.002 | All folders snake_case | NOT_VERIFIED |
+| [ ] | G2.003 | No PascalCase or camelCase directories | NOT_VERIFIED |
+| [ ] | G2.004 | No Next route groups | NOT_VERIFIED |
+| [ ] | G2.005 | No duplicate or parallel route trees | NOT_VERIFIED |
+| [ ] | G2.006 | Domain depth exactly one capability level | NOT_VERIFIED |
+| [ ] | G2.007 | Modal/drawer/step source inside components | NOT_VERIFIED |
+| [ ] | G2.008 | No conjoined-twin *_and_* domains | NOT_VERIFIED |
+| [ ] | G2.009 | No buzzword/junk-drawer domains (*_operations, *_management, *_general, *_facilities, *_resources, *_engagement, *_insights, *_workspace, *_portal, *_hub, *_misc, *_data) | NOT_VERIFIED |
+| [ ] | G2.010 | No action nano-module add/edit leaves | NOT_VERIFIED |
+| [ ] | G2.011 | Create/edit owned by parent capability | NOT_VERIFIED |
+| [ ] | G2.012 | Goldilocks target 5–20 executable files; <3 forbidden; >25 split/promote after qualification | NOT_VERIFIED |
+| [ ] | G2.013 | Clear self-evident Title Case sidebar labels | NOT_VERIFIED |
+| [ ] | G2.014 | Domain root limited to layout/page/docs/capability folders | NOT_VERIFIED |
+| [ ] | G2.015 | No domain-root loose components/hooks/api/utils | NOT_VERIFIED |
+| [ ] | G2.016 | Capability root limited to route files, URL config, host stub and doc trio (owned source directories per canonical architecture) | NOT_VERIFIED |
+| [ ] | G2.017 | No cross-submodule business imports | NOT_VERIFIED |
+| [ ] | G2.018 | No cross-role business imports | NOT_VERIFIED |
+| [ ] | G2.019 | Cross-links only URLs/query parameters | NOT_VERIFIED |
+| [ ] | G2.020 | No shared/common/role_components business buckets | NOT_VERIFIED |
+| [ ] | G2.021 | Global UI primitives zero-business; business formatters/badges module-local | NOT_VERIFIED |
+| [ ] | G2.022 | Navigation imports ROUTES only, not API/hooks/stores | NOT_VERIFIED |
+| [ ] | G2.023 | No barrel/facade/public_api exports | NOT_VERIFIED |
+| [ ] | G2.024 | Only absolute @/ handwritten imports including tests | NOT_VERIFIED |
+| [ ] | G2.025 | Features doc all 22 canonical sections | NOT_VERIFIED |
+| [ ] | G2.026 | Features section 20 Run/Test Harness | NOT_VERIFIED |
+| [ ] | G2.027 | Features section 21 Portability | NOT_VERIFIED |
+| [ ] | G2.028 | Features document actual endpoints, server RBAC, PII data table; no TBD/filler | NOT_VERIFIED |
+| [ ] | G2.029 | Forbidden doc accurate | NOT_VERIFIED |
+| [ ] | G2.030 | Theme contract doc accurate | NOT_VERIFIED |
+| [ ] | G2.031 | Host-stubs.d.ts present | NOT_VERIFIED |
+| [ ] | G2.032 | At most seven approved external host infrastructure contracts | NOT_VERIFIED |
+
+## Gate 3: Naming / size / quality / packages
+
+| Check | ID | Requirement | Status / evidence |
+|---|---|---|---|
+| [ ] | G3.001 | Component [Role][Submodule][Name].tsx naming and PascalCase | NOT_VERIFIED |
+| [ ] | G3.002 | Component suffix naming and one primary component per file | NOT_VERIFIED |
+| [ ] | G3.003 | No anti-double-prefix names | NOT_VERIFIED |
+| [ ] | G3.004 | Hook use[Role][Submodule][Name].ts naming | NOT_VERIFIED |
+| [ ] | G3.005 | Store use[Role][Submodule]Store.ts naming | NOT_VERIFIED |
+| [ ] | G3.006 | API/types/schemas/constants/query_keys canonical dotted naming | NOT_VERIFIED |
+| [ ] | G3.007 | No generic filenames or disallowed abbreviations | NOT_VERIFIED |
+| [ ] | G3.008 | Linux case-sensitive import resolution | NOT_VERIFIED |
+| [ ] | G3.009 | React component <=300 lines | NOT_VERIFIED |
+| [ ] | G3.010 | Split >3 visual sections | NOT_VERIFIED |
+| [ ] | G3.011 | Custom hook <=150 lines | NOT_VERIFIED |
+| [ ] | G3.012 | Utility/formatter <=120 lines | NOT_VERIFIED |
+| [ ] | G3.013 | Zustand store <=180 lines | NOT_VERIFIED |
+| [ ] | G3.014 | Zod schema/type <=200 lines | NOT_VERIFIED |
+| [ ] | G3.015 | API file <=200 lines | NOT_VERIFIED |
+| [ ] | G3.016 | No any or as any | NOT_VERIFIED |
+| [ ] | G3.017 | No @ts-ignore/@ts-nocheck | NOT_VERIFIED |
+| [ ] | G3.018 | Type-only imports and verbatimModuleSyntax | NOT_VERIFIED |
+| [ ] | G3.019 | strictNullChecks enabled | NOT_VERIFIED |
+| [ ] | G3.020 | noUncheckedIndexedAccess enabled | NOT_VERIFIED |
+| [ ] | G3.021 | No inline string-union props; named types | NOT_VERIFIED |
+| [ ] | G3.022 | Static UI enums/options in constants | NOT_VERIFIED |
+| [ ] | G3.023 | No server entities in constants | NOT_VERIFIED |
+| [ ] | G3.024 | No magic strings/numbers in logic | NOT_VERIFIED |
+| [ ] | G3.025 | No console.log/error/warn; use logger | NOT_VERIFIED |
+| [ ] | G3.026 | No component prop spreading except HTML primitives | NOT_VERIFIED |
+| [ ] | G3.027 | No index keys for dynamic lists | NOT_VERIFIED |
+| [ ] | G3.028 | on* callbacks / handle* event handlers | NOT_VERIFIED |
+| [ ] | G3.029 | No 3+ nested JSX ternaries; early return | NOT_VERIFIED |
+| [ ] | G3.030 | Strict ESLint import order | NOT_VERIFIED |
+| [ ] | G3.031 | Component RESPONSIBILITY header | NOT_VERIFIED |
+| [ ] | G3.032 | Hook/store DATA FLOW header | NOT_VERIFIED |
+| [ ] | G3.033 | Complex units have JSDoc | NOT_VERIFIED |
+| [ ] | G3.034 | useEffect dependency audit comments | NOT_VERIFIED |
+| [ ] | G3.035 | npm manager and lockfile | NOT_VERIFIED |
+| [ ] | G3.036 | Approved stack and versions: Next.js, Tailwind v4, TanStack Query v5, Zustand v5, RHF v7 + Zod | NOT_VERIFIED |
+| [ ] | G3.037 | Approved libraries: lucide-react, sonner, react-apexcharts, date-fns, next-intl, next-themes, http-status-codes, @tanstack/react-virtual | NOT_VERIFIED |
+| [ ] | G3.038 | Vitest + RTL, Playwright | NOT_VERIFIED |
+| [ ] | G3.039 | Forbidden packages: recharts/chart.js/moment/dayjs/formik/yup/joi/redux/jotai/axios/ky/react-hot-toast/i18next | NOT_VERIFIED |
+
+## Gate 4: State / Next boundaries / forms
+
+| Check | ID | Requirement | Status / evidence |
+|---|---|---|---|
+| [ ] | G4.001 | TanStack Query v5 isPending for mutations | NOT_VERIFIED |
+| [ ] | G4.002 | gcTime and placeholderData:keepPreviousData patterns | NOT_VERIFIED |
+| [ ] | G4.003 | No v4 mutation isLoading or useQuery callbacks | NOT_VERIFIED |
+| [ ] | G4.004 | Query key factory canonical location/name | NOT_VERIFIED |
+| [ ] | G4.005 | QueryTenantScope tenant/branch/user scoped | NOT_VERIFIED |
+| [ ] | G4.006 | Resource identifiers distinguish entity caches | NOT_VERIFIED |
+| [ ] | G4.007 | Zustand transient UI only; no API data in Zustand/Context | NOT_VERIFIED |
+| [ ] | G4.008 | Single primary store preferred; derived single owner; acyclic state | NOT_VERIFIED |
+| [ ] | G4.009 | List filters/search/page URL sync | NOT_VERIFIED |
+| [ ] | G4.010 | URL params explicitly passed to API | NOT_VERIFIED |
+| [ ] | G4.011 | Logout queryClient.clear and store reset | NOT_VERIFIED |
+| [ ] | G4.012 | 401 expiry queryClient.clear and store reset | NOT_VERIFIED |
+| [ ] | G4.013 | Tenant/branch switch queryClient.clear and store reset | NOT_VERIFIED |
+| [ ] | G4.014 | page/layout server by default | NOT_VERIFIED |
+| [ ] | G4.015 | use client only interactive boundaries | NOT_VERIFIED |
+| [ ] | G4.016 | loading.tsx layout skeleton | NOT_VERIFIED |
+| [ ] | G4.017 | error.tsx retry/reset and nontechnical error | NOT_VERIFIED |
+| [ ] | G4.018 | Section Error Boundaries | NOT_VERIFIED |
+| [ ] | G4.019 | not-found.tsx branded and route config | NOT_VERIFIED |
+| [ ] | G4.020 | Top progress bar nextjs-toploader | NOT_VERIFIED |
+| [ ] | G4.021 | Forms >2 inputs use RHF v7 + Zod resolver | NOT_VERIFIED |
+| [ ] | G4.022 | isSubmitting disables submit | NOT_VERIFIED |
+| [ ] | G4.023 | Server 400 validationErrors map inline | NOT_VERIFIED |
+| [ ] | G4.024 | aria-invalid/aria-describedby | NOT_VERIFIED |
+| [ ] | G4.025 | setError root form errors | NOT_VERIFIED |
+| [ ] | G4.026 | Password Eye toggle | NOT_VERIFIED |
+| [ ] | G4.027 | Numeric min/max/step + Zod | NOT_VERIFIED |
+| [ ] | G4.028 | File MIME/extension/size validation | NOT_VERIFIED |
+| [ ] | G4.029 | File upload progress | NOT_VERIFIED |
+| [ ] | G4.030 | 3+ field forms/wizards/modals unsaved changes guard | NOT_VERIFIED |
+| [ ] | G4.031 | beforeunload and in-app interception | NOT_VERIFIED |
+| [ ] | G4.032 | No window.alert or window.confirm | NOT_VERIFIED |
+| [ ] | G4.033 | Destructive/financial useConfirm modal | NOT_VERIFIED |
+| [ ] | G4.034 | Irreversible Type-to-Confirm | NOT_VERIFIED |
+| [ ] | G4.035 | Complex financial Confirmation Drawer | NOT_VERIFIED |
+
+## Gate 5: Security / privacy / realtime
+
+| Check | ID | Requirement | Status / evidence |
+|---|---|---|---|
+| [ ] | G5.001 | usePermissions UI only, never server authorization proof | Source hook denies all grants absent contract; legitimate access and backend enforcement NOT_VERIFIED |
+| [ ] | G5.002 | Server RBAC documented | NOT_VERIFIED |
+| [ ] | G5.003 | 401/403 safely handled | NOT_VERIFIED |
+| [ ] | G5.004 | Role-masked optional fields handled | NOT_VERIFIED |
+| [ ] | G5.005 | Central credentials include | NOT_VERIFIED |
+| [ ] | G5.006 | Central X-CSRF-Token | NOT_VERIFIED |
+| [ ] | G5.007 | Central Accept-Language | NOT_VERIFIED |
+| [ ] | G5.008 | Central x-tenant-id and explicit global opt-out | NOT_VERIFIED |
+| [ ] | G5.009 | Single-flight 401 refresh | NOT_VERIFIED |
+| [ ] | G5.010 | No feature router.push login | NOT_VERIFIED |
+| [ ] | G5.011 | No private secrets in NEXT_PUBLIC or client bundle | NOT_VERIFIED |
+| [ ] | G5.012 | process.env only centralized Zod env config | NOT_VERIFIED |
+| [ ] | G5.013 | No direct component localStorage/sessionStorage/document.cookie | NOT_VERIFIED |
+| [ ] | G5.014 | No persisted business entities in localStorage | NOT_VERIFIED |
+| [ ] | G5.015 | Versioned UI preferences useLocalStorage only | NOT_VERIFIED |
+| [ ] | G5.016 | List phone/email/IDs masked by maskSensitiveData | NOT_VERIFIED |
+| [ ] | G5.017 | No PII or finance telemetry/analytics | NOT_VERIFIED |
+| [ ] | G5.018 | No copying OTP/password/token/full Aadhaar/card/bank numbers | NOT_VERIFIED |
+| [ ] | G5.019 | productionBrowserSourceMaps false | NOT_VERIFIED |
+| [ ] | G5.020 | CSP | NOT_VERIFIED |
+| [ ] | G5.021 | X-Frame-Options DENY | NOT_VERIFIED |
+| [ ] | G5.022 | X-Content-Type-Options nosniff | NOT_VERIFIED |
+| [ ] | G5.023 | Referrer-Policy | NOT_VERIFIED |
+| [ ] | G5.024 | CODEOWNERS auth/api/permissions/payments | NOT_VERIFIED |
+| [ ] | G5.025 | npm audit --audit-level=high | NOT_VERIFIED |
+| [ ] | G5.026 | Secret scan | NOT_VERIFIED |
+| [ ] | G5.027 | Realtime through @/lib/socket and useSocketEvent | NOT_VERIFIED |
+| [ ] | G5.028 | WebSocket transport only | NOT_VERIFIED |
+| [ ] | G5.029 | Unmount cleanup | NOT_VERIFIED |
+| [ ] | G5.030 | Hybrid REST recovery | NOT_VERIFIED |
+| [ ] | G5.031 | No new WebSocket or io in UI | NOT_VERIFIED |
+| [ ] | G5.032 | Feature flags useFeatureFlag, not NEXT_PUBLIC in JSX | NOT_VERIFIED |
+| [ ] | G5.033 | Full data export Superadmin/top-level Admin only | NOT_VERIFIED |
+| [ ] | G5.034 | 202 async export + ZIP/CSV notice | NOT_VERIFIED |
+| [ ] | G5.035 | WebSocket/poll completion, no sync stream spinner | NOT_VERIFIED |
+
+## Gate 6: Feedback / formatting / tables / performance
+
+| Check | ID | Requirement | Status / evidence |
+|---|---|---|---|
+| [ ] | G6.001 | Domain errors plain-text res.message; no dangerouslySetInnerHTML | NOT_VERIFIED |
+| [ ] | G6.002 | Network/timeout/JS i18n errors fallback; no raw stack/message | NOT_VERIFIED |
+| [ ] | G6.003 | Stable id for every toast | NOT_VERIFIED |
+| [ ] | G6.004 | Async button Loader2 with reduced motion | NOT_VERIFIED |
+| [ ] | G6.005 | Disabled/min-width/visible async label stability | NOT_VERIFIED |
+| [ ] | G6.006 | displayValue for all nullable or empty fields; preserve 0/false | SOURCE_REPAIRED for profile fields only, existing global utility output also needs canonical dash check; whole scope NOT_VERIFIED |
+| [ ] | G6.007 | UTC ISO 8601 API boundary | NOT_VERIFIED |
+| [ ] | G6.008 | date-fns localized display; no raw new Date in JSX | NOT_VERIFIED |
+| [ ] | G6.009 | Module-local currency formatter minorUnits/currency/locale | NOT_VERIFIED |
+| [ ] | G6.010 | Intl.NumberFormat Indian grouping and INR KPI L/Cr | NOT_VERIFIED |
+| [ ] | G6.011 | Percent one decimal and negative danger-text | NOT_VERIFIED |
+| [ ] | G6.012 | No raw toFixed or hardcoded currency glyphs in JSX | NOT_VERIFIED |
+| [ ] | G6.013 | Header/cell/colSpan match | NOT_VERIFIED |
+| [ ] | G6.014 | Column widths ID/name/badge/date/amount/action and right-aligned amount | NOT_VERIFIED |
+| [ ] | G6.015 | Sort icons ArrowUpDown/Up/Down | NOT_VERIFIED |
+| [ ] | G6.016 | Clickable rows keyboard Enter/Space + cursor | NOT_VERIFIED |
+| [ ] | G6.017 | Nested actions stopPropagation | NOT_VERIFIED |
+| [ ] | G6.018 | Mobile row actions always visible | NOT_VERIFIED |
+| [ ] | G6.019 | Filter dropdown auto-close | NOT_VERIFIED |
+| [ ] | G6.020 | Multi-medium proof uses radio controls | NOT_VERIFIED |
+| [ ] | G6.021 | >20 or async options searchable combobox | NOT_VERIFIED |
+| [ ] | G6.022 | Filterable KPI active ring/filter/reset | NOT_VERIFIED |
+| [ ] | G6.023 | Dedicated EmptyState component | NOT_VERIFIED |
+| [ ] | G6.024 | Search/filter debounce >=300ms | NOT_VERIFIED |
+| [ ] | G6.025 | Server pagination/sort/filter large datasets | NOT_VERIFIED |
+| [ ] | G6.026 | Virtualize >50 unpaginated rows | NOT_VERIFIED |
+| [ ] | G6.027 | next/image no raw img | NOT_VERIFIED |
+| [ ] | G6.028 | next/font/google Inter and lazy localized fonts | NOT_VERIFIED |
+| [ ] | G6.029 | next/dynamic heavy charts/editors/PDF | NOT_VERIFIED |
+| [ ] | G6.030 | No blind memo/useMemo/useCallback | NOT_VERIFIED |
+| [ ] | G6.031 | Skeleton min-width/min-height | NOT_VERIFIED |
+| [ ] | G6.032 | CLS <0.1 | NOT_VERIFIED |
+| [ ] | G6.033 | Route JS <200KB gzip | NOT_VERIFIED |
+| [ ] | G6.034 | First load <500KB | NOT_VERIFIED |
+| [ ] | G6.035 | LCP <2.5s | NOT_VERIFIED |
+| [ ] | G6.036 | INP <200ms | NOT_VERIFIED |
+
+## Gate 7: Design / motion / accessibility / responsiveness
+
+| Check | ID | Requirement | Status / evidence |
+|---|---|---|---|
+| [ ] | G7.001 | Preserve approved existing palette | NOT_VERIFIED |
+| [ ] | G7.002 | No JSX hardcoded hex/rgb | Observed source concern in Header/Profile; B03/shared theme scope pending; no runtime pass |
+| [ ] | G7.003 | No arbitrary CSS var brackets / arbitrary text sizes/durations | Observed source concern in Header/Profile; B03/shared theme scope pending; no runtime pass |
+| [ ] | G7.004 | No opacity modifiers for semantic status colors | Observed source concern in Header/Profile; B03/shared theme scope pending; no runtime pass |
+| [ ] | G7.005 | No inline style object | NOT_VERIFIED |
+| [ ] | G7.006 | globals.css root/dark/theme inline symmetry | NOT_VERIFIED |
+| [ ] | G7.007 | Semantic fill paired text-on tokens | NOT_VERIFIED |
+| [ ] | G7.008 | text-text-primary vs text-primary-text vs text-primary correct | NOT_VERIFIED |
+| [ ] | G7.009 | border-border-input vs border-border correct | NOT_VERIFIED |
+| [ ] | G7.010 | Payment/social/chart tokens | NOT_VERIFIED |
+| [ ] | G7.011 | Z-index scale z10/20/30/40/50 and overlay/dialog/popover tokens | NOT_VERIFIED |
+| [ ] | G7.012 | No ERP hero gradients | Observed source concern in Header/Profile; B03/shared theme scope pending; no runtime pass |
+| [ ] | G7.013 | Lucide uniform size18 stroke2 | NOT_VERIFIED |
+| [ ] | G7.014 | ApexCharts only | NOT_VERIFIED |
+| [ ] | G7.015 | All animation/transition/motion transform motion-safe | NOT_VERIFIED |
+| [ ] | G7.016 | Token motion durations | NOT_VERIFIED |
+| [ ] | G7.017 | Global prefers-reduced-motion rule | NOT_VERIFIED |
+| [ ] | G7.018 | Print CSS / PrintableWrapper hide chrome black on white | NOT_VERIFIED |
+| [ ] | G7.019 | Persistent alert banners | NOT_VERIFIED |
+| [ ] | G7.020 | Compact32 / comfortable48 density toggle | NOT_VERIFIED |
+| [ ] | G7.021 | Keyboard shortcuts Ctrl+K/Esc/Ctrl+S/? with touch alternatives | NOT_VERIFIED |
+| [ ] | G7.022 | Context menu mirrored in ellipsis | NOT_VERIFIED |
+| [ ] | G7.023 | Disabled vs readonly styling | NOT_VERIFIED |
+| [ ] | G7.024 | Critical content not lost to truncation | NOT_VERIFIED |
+| [ ] | G7.025 | Text contrast >=4.5:1 | NOT_VERIFIED |
+| [ ] | G7.026 | UI/border contrast >=3:1 | NOT_VERIFIED |
+| [ ] | G7.027 | Focus-visible ring | Observed source concern in Header/Profile; B03/shared theme scope pending; no runtime pass |
+| [ ] | G7.028 | Focus not obscured | NOT_VERIFIED |
+| [ ] | G7.029 | Touch targets >=44x44 project target | NOT_VERIFIED |
+| [ ] | G7.030 | Dialog/drawer focus trap | NOT_VERIFIED |
+| [ ] | G7.031 | Escape close and focus restoration | NOT_VERIFIED |
+| [ ] | G7.032 | Icon controls aria-label | NOT_VERIFIED |
+| [ ] | G7.033 | aria-live polite or role alert | NOT_VERIFIED |
+| [ ] | G7.034 | Status not color-only | NOT_VERIFIED |
+| [ ] | G7.035 | axe-core clean | NOT_VERIFIED |
+| [ ] | G7.036 | 320px viewport browser check | NOT_VERIFIED |
+| [ ] | G7.037 | 375px viewport browser check | NOT_VERIFIED |
+| [ ] | G7.038 | 425px viewport browser check | NOT_VERIFIED |
+| [ ] | G7.039 | 768px viewport browser check | NOT_VERIFIED |
+| [ ] | G7.040 | 1024px viewport browser check | NOT_VERIFIED |
+| [ ] | G7.041 | 1440px viewport browser check | NOT_VERIFIED |
+| [ ] | G7.042 | 1920px viewport browser check | NOT_VERIFIED |
+| [ ] | G7.043 | 200% zoom | NOT_VERIFIED |
+| [ ] | G7.044 | 2x text expansion | NOT_VERIFIED |
+| [ ] | G7.045 | No window horizontal overflow | NOT_VERIFIED |
+| [ ] | G7.046 | Responsive wrapping filter/action bars | NOT_VERIFIED |
+| [ ] | G7.047 | <768px card-stack or sticky-column table per matrix | NOT_VERIFIED |
+| [ ] | G7.048 | Mobile sidebar scroll-lock and focus trap | NOT_VERIFIED |
+
+## Gate 8: Localization / test / CI
+
+| Check | ID | Requirement | Status / evidence |
+|---|---|---|---|
+| [ ] | G8.001 | Co-located en locale JSON | NOT_VERIFIED |
+| [ ] | G8.002 | Co-located active hi locale JSON | NOT_VERIFIED |
+| [ ] | G8.003 | Unique role_submodule namespace | NOT_VERIFIED |
+| [ ] | G8.004 | i18n:merge collision-free | NOT_VERIFIED |
+| [ ] | G8.005 | No hardcoded user-facing English JSX except plain backend message | NOT_VERIFIED |
+| [ ] | G8.006 | Locale-aware dates/numbers/plurals | NOT_VERIFIED |
+| [ ] | G8.007 | RTL logical CSS ms/ps etc | NOT_VERIFIED |
+| [ ] | G8.008 | Co-located Vitest + RTL behavioral tests | NOT_VERIFIED |
+| [ ] | G8.009 | Loading / empty / error behavior | NOT_VERIFIED |
+| [ ] | G8.010 | Filter/sort/pagination behavior | NOT_VERIFIED |
+| [ ] | G8.011 | Validation and submission behavior | NOT_VERIFIED |
+| [ ] | G8.012 | No vacuous true assertions | NOT_VERIFIED |
+| [ ] | G8.013 | Accessible selectors before test IDs | NOT_VERIFIED |
+| [ ] | G8.014 | Canonical test ID pattern | NOT_VERIFIED |
+| [ ] | G8.015 | Mirrored playwright_E2E/frontend_role_e2e/role_domain/domain_capability | NOT_VERIFIED |
+| [ ] | G8.016 | Live login/session flow | NOT_VERIFIED |
+| [ ] | G8.017 | Live 401/403 RBAC flow | NOT_VERIFIED |
+| [ ] | G8.018 | Live CRUD flow | NOT_VERIFIED |
+| [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
+| [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
+| [ ] | G8.021 | Export E2E | NOT_VERIFIED |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | NOT_VERIFIED |
+| [ ] | G8.023 | ESLint boundaries | NOT_VERIFIED |
+| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | NOT_VERIFIED |
+| [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
+| [ ] | G8.026 | npm run i18n:merge | NOT_VERIFIED |
+| [ ] | G8.027 | npm run build | NOT_VERIFIED |
+| [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
+| [ ] | G8.029 | npm audit --audit-level=high | NOT_VERIFIED |
+| [ ] | G8.030 | Gitleaks secret scan | NOT_VERIFIED |
+
+## Cross-document gate and test evidence
+
+- Existing registry: MASTER_RULE_REGISTRY.md, 507 source-span entries, not 507 verified passes. Keep exact original line ranges and underlying canonical rule IDs.
+- Existing tracker: MASTER_BATCH_TRACKER.md, B01 still IN_PROGRESS; B02–B37 unchanged.
+- Original architecture and design Definitions of Done and all 14 delivery gates: NOT_VERIFIED for closure. Applicable backend contract obligations and V2.11 execution requirements not certified.
+- Source repair: HeaderProfile uses displayValue for missing identity fields and unknown presence; corresponding identity regression authored; NOT_EXECUTED. Shared hook still fails closed and no authoritative capability grant is available.
+- P0 notification mock + local-only interaction logged; not repaired outside SH01. Do not replace with fake empty success; obtain verified contract and implement in approved owning scope.
+- Runtime: local git clone failed DNS; no full checkout, dependencies, live backend or browser verification. Typecheck, lint, build, tests, security scans and responsive evidence DEFERRED_TO_HOST_RUNTIME. Do not report PASS. No final ZIP or formal batch/RBG closure.
+- User's 44px project touch target is stricter than WCAG 2.2 AA minimum criterion 2.5.8; retain stricter target. Resolve conflicting normative rules using precedence, not silent exceptions.
+
+Total additional indexed checklist rows: 289; original 507 span index remains separate; overlap is intentional, not a unique rule count.
