@@ -106,6 +106,7 @@
     "COPY_CUSTOMER": "ग्राहक",
     "COPY_POS_ERROR_TITLE": "पॉइंट ऑफ़ सेल लोड नहीं हो सका",
     "COPY_POS_ERROR_RETRY": "फिर से प्रयास करें",
-    "COPY_RETRY": "पुनः प्रयास करें"
+    "COPY_RETRY": "पुनः प्रयास करें",
+    "COPY_POINT_OF_SALE_DESCRIPTION": "पॉइंट ऑफ़ सेल से बिक्री और भुगतान प्रबंधित करें।"
   }
 }
