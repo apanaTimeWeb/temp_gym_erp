@@ -1,7 +1,7 @@
 # Superadmin master batch tracker — Batch 01 checkpoint
 
 Approved branch: `frontend_superadmin_fixes` only. Frozen input commit: `10d608232f81d755e6d4f36716f11ee4588d2c12`.
-Original governing documents: WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md (5251 physical newline count, SHA-256 2a586f4655ed68451157254d9c5bfde7350d79e35a27522acb645de578b0469a); WEB_FRONTEND_UI_UX_DESIGN.md (1430 physical newline count, SHA-256 5d74427848daa9c27d6412c18d633e3cc14d53d5f0f5d786d4f8c3326ef4b758). Use the user-supplied originals; equivalence with repository copies not verified. Full semantic rule review and individual rule registry remain pending. User-approved exception: preserve actual electric-orange palette, enforce accessibility and semantic tokens; shared host changes require separate authorization.
+Original governing documents: WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md (5251 physical newline count, SHA-256 2a586f4655ed68451157254d9c5bfde7350d79e35a27522acb645de578b0469a); WEB_FRONTEND_UI_UX_DESIGN.md (1430 physical newline count, SHA-256 5d74427848daa9c27d6412c18d633e3cc14d53d5f0f5d786d4f8c3326ef4b758). Use the user-supplied originals; equivalence with repository copies not verified. Canonical source index is committed in MASTER_RULE_REGISTRY.md; full semantic rule review and scope-specific compliance remain pending. User-approved exception: preserve actual electric-orange palette, enforce accessibility and semantic tokens; shared host changes require separate authorization.
 
 | Batch | Module | Submodule | Baseline files | Business source count | Status |
 |---|---|---|---:|---:|---|
@@ -78,8 +78,47 @@ Baseline root: 2191 blobs including 2127 submodule blobs; 13 domain directories,
 | Host auth, permissions, API envelopes, cache isolation | NOT_VERIFIED — do not infer backend enforcement |
 | Typecheck, lint, build, E2E, runtime, WCAG browser test | NOT_VERIFIED / DEFERRED_TO_HOST_RUNTIME; do not mark PASS |
 | 14 freeze gates and both Definitions of Done | NOT_VERIFIED — not release-ready |
-| Entire rule registry and remaining individual numbered, lettered, extended rules | pending; exact source text is authoritative |
+| Canonical registry (numbered, lettered, extended, gates and checklists) | source spans indexed; individual semantic compliance pending |
 
 ## Verification commands and continuation
 
 From a trusted full checkout of the authorized branch with installed locked dependencies: npm ci; npm run typecheck; npm run lint (inspect existing script failure if any); npm test; npm run build; run the existing Superadmin role-layout Playwright spec with verified host E2E configuration and authenticated state. Verify final redirect, 404 recovery, keyboard focus, contrast, light/dark mode, translations and responsive layout. Do not use a test skip as a pass. Confirm appropriate Next.js version-specific installed docs. Obtain explicit approval before changing any shared host files. Continue B01 with full canonical rule registry and host-boundary evidence; then B02 platform_shell_layout only. No ZIP or final certification produced by this checkpoint.
+
+## Batch 01 — checkpoint 02 recovery and evidence reconciliation
+
+Continuation input: `8bc67cb4de5d150a57c3b5fc268ae7a7111179b2`. Previous failed operation recovered with smaller fast-forward commits. Registry committed in `f5812bd22a098ae6207869982bbd4db70d1a421a`; branch read-back returned all 507 rows (328 architecture / 179 design), 84 main rules and 14 gate rows. The two original uploaded documents were reopened, 5251 + 1430 lines indexed with contiguous spans. Registry index complete; per-clause semantic applicability, repairs and verification remain open. Both Definitions of Done and extended/lettered sections are indexed. Repository copies' equivalence is NOT_VERIFIED. Recovery source and test commit: `94c317f5b7fdaf42a9ea70186ce39d4edef3bfb5`.
+
+| ID | Evidence at 8bc67cb or later | Disposition |
+|---|---|---|
+| B01-F13 | src/lib/api.ts:41–45, 53–63, 172–184: explicit any schema contract and safeParse failures ignored; invalid data can be returned as success | P0 contract/type risk; BLOCKED_BY_SUPPLIED_SCOPE. Shared transport must fail closed according to verified host envelope; regression tests required. |
+| B01-F14 | src/lib/api.ts:105–138, 141–171: successful non-JSON and raw JSON accepted/coerced into success; canonical envelope/request identity not proven | P0 contract risk; BLOCKED_BY_SUPPLIED_SCOPE. Verify actual API contract before changing shared adapter. |
+| B01-F15 | src/lib/api.ts:211–266: getUser() reads browser storage and returns route-derived demo identities including Superadmin when no user exists, with no environment guard in this function | P0 identity risk; BLOCKED_BY_SUPPLIED_SCOPE. No claim of server auth bypass; verify session contract and remove unauthorized fallback with separately approved shared scope. |
+| B01-F16 | src/lib/api.ts:269–281 logout clears cookies/storage and performs navigation; src/providers/QueryProvider.tsx:10–28 creates local QueryClient with no teardown hook visible in this provider | Explicit cache-clear evidence missing; P0 cache isolation risk, NOT_VERIFIED across complete host lifecycle. BLOCKED_BY_SUPPLIED_SCOPE for shared repair. |
+| B01-F17 | src/lib/api.ts:83–102, 143–159: no single-flight refresh or explicit CSRF/credentials logic in this function; external enforcement unknown | NOT_VERIFIED host/session contract, BLOCKED_BY_SUPPLIED_SCOPE for shared repair. No invented CSRF endpoints or auth protocol. |
+| B01-F18 | src/providers/IntlProvider.tsx:5–10: fixed en locale and central messages import; full locale assembly not inspected | P1 localization host gap candidate; NOT_VERIFIED for actual feature-local ownership/fallback; shared provider changes out of scope. |
+| B01-F19 | role not-found.tsx recovery link lacked explicit minimum width; long translations can stress narrow width | Source repair committed: min-w-11 and break-words; browser verification pending. |
+| B01-F20 | role recovery behavior not previously covered by authored E2E | Regression authored and committed: unmatched fixture route, accessible link name, minimum 44x44 target, focus, Enter activation and final dashboard URL. Test not run; actual role boundary behavior NOT_VERIFIED. |
+
+### Physical file ledger — checkpoint 02
+
+| File | Change | Verification |
+|---|---|---|
+| MASTER_RULE_REGISTRY.md | New source-span index | Read-back verified 507 entries, no missing primary rule IDs at generation |
+| not-found.tsx | 44px minimum width and responsive text wrapping | Source committed; browser pending |
+| playwright_E2E/frontend_superadmin_e2e/superadmin_layout/superadmin_platform_shell_layout_e2e.spec.ts | One new role recovery E2E scenario; prior tests preserved | Authored, not executed |
+| MASTER_BATCH_TRACKER.md | Reconciliation of findings and commit references | Tracker updated |
+| INTEGRATION_GUIDE.md | Checkpoint-specific verification instructions | Updated |
+
+### Canonical rules verification sweep — checkpoint 02
+
+| Requirement | Disposition |
+|---|---|
+| Source registry all indexed spans | VERIFIED as index only; 507 entries |
+| UI/UX Section 13 touch target, content resilience and keyboard navigation | Local source repair; test authored; actual computed size/focus NOT_VERIFIED |
+| Theme palette exception | Existing globals.css not modified by these scoped commits; no shared rebranding |
+| Shared host security and canonical envelope | F13–F17 remain open, no waiver or fabricated host contract |
+| All delivery freeze gates / both Definitions of Done | NOT_VERIFIED; P0 concerns open; no formal RBG or Batch 01 closure |
+
+Static contrast recalculation from existing CSS values: white/orange 3.118:1; white/dark hover orange 2.785:1; orange/light page 2.882:1; neutral text/card pairs 18.883:1 light and 17.117:1 dark. Static calculation only, no rendered-browser proof. These calculations supersede earlier approximate ratios.
+
+All previous unresolved findings remain open. No shared host or feature submodule edits authorized here. Run typecheck/lint/build/Vitest and authenticated Playwright with verified host configuration; no skipped test counts as pass. If unmatched role routing resolves the global fallback, the new regression must fail and the routing defect must be reconciled. Batch 01 remains IN_PROGRESS, not release-ready; Batch 02 remains PLANNED. No final ZIP or formal RBG closure.
