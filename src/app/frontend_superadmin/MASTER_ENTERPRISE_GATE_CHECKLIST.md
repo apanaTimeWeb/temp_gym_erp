@@ -19,9 +19,9 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G1.009 | URL config exports only ROUTES and API as const | NOT_VERIFIED |
 | [ ] | G1.010 | No hardcoded API route strings in feature source | NOT_VERIFIED |
 | [ ] | G1.011 | No hardcoded frontend role routes in components/hooks/API/not-found | NOT_VERIFIED |
-| [ ] | G1.012 | Discriminated ApiResponse success/failure envelope | PARTIAL — host discriminated envelope retained; B02 local schema aligned to existing host success/failure/metadata contract; fresh static CI pending |
+| [ ] | G1.012 | Discriminated ApiResponse success/failure envelope | PARTIAL — B02 discriminated host envelope schema compiled in CI 49145075386; canonical response regression authored, not run |
 | [ ] | G1.013 | requestId/statusCode/errorCode/validationErrors fields | SOURCE_REPAIRED — api.ts validates requestId and failure status/error/validation fields; runtime pending |
-| [ ] | G1.014 | Zod runtime validation at boundaries | PARTIAL — B02 typed forwarding to canonical transport and Zod response/environment validation; legacy host input gaps remain |
+| [ ] | G1.014 | Zod runtime validation at boundaries | PARTIAL_B02 — schema and typed forwarding compile; actual backend contract/runtime deferred; legacy shared fixture validation open |
 | [ ] | G1.015 | Generated OpenAPI contracts isolated from domain/UI models | NOT_VERIFIED |
 | [ ] | G1.016 | No feature raw fetch/axios | NOT_VERIFIED |
 | [ ] | G1.017 | Use StatusCodes for HTTP numbers | NOT_VERIFIED |
@@ -157,7 +157,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G4.027 | Numeric min/max/step + Zod | NOT_VERIFIED |
 | [ ] | G4.028 | File MIME/extension/size validation | NOT_VERIFIED |
 | [ ] | G4.029 | File upload progress | NOT_VERIFIED |
-| [ ] | G4.030 | 3+ field forms/wizards/modals unsaved changes guard | PARTIAL_B02 — guard duplicate prompts and stale/rejected confirmations repaired; arbitrary router/popstate and per-form coverage not certified |
+| [ ] | G4.030 | 3+ field forms/wizards/modals unsaved changes guard | PARTIAL_B02 — duplicate/stale confirmation guards implemented; direct router.push/popstate direction coverage and host ConfirmProvider fail-open fallback remain open |
 | [ ] | G4.031 | beforeunload and in-app interception | NOT_VERIFIED |
 | [ ] | G4.032 | No window.alert or window.confirm | NOT_VERIFIED |
 | [ ] | G4.033 | Destructive/financial useConfirm modal | NOT_VERIFIED |
@@ -194,8 +194,8 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G5.024 | CODEOWNERS auth/api/permissions/payments | NOT_VERIFIED |
 | [ ] | G5.025 | npm audit --audit-level=high | NOT_VERIFIED |
 | [ ] | G5.026 | Secret scan | NOT_VERIFIED |
-| [ ] | G5.027 | Realtime through @/lib/socket and useSocketEvent | BLOCKED_BY_MISSING_CONTRACT — B02 already owns configured direct Socket.IO provider; shared transport consolidation requires verified host authority, no invented events/connection |
-| [ ] | G5.028 | WebSocket transport only | SOURCE_B02 — existing websocket-only transport preserved; actual connection and backend authorization deferred |
+| [ ] | G5.027 | Realtime through @/lib/socket and useSocketEvent | BLOCKED_BY_MISSING_CONTRACT — B02 existing direct Socket.IO transport remains; added host session invalidation disconnect; central authorization/event contract missing |
+| [ ] | G5.028 | WebSocket transport only | SOURCE_B02 — websocket-only configured transport retained; session invalidation stops connection and delivery; actual connection not executed |
 | [ ] | G5.029 | Unmount cleanup | NOT_VERIFIED |
 | [ ] | G5.030 | Hybrid REST recovery | NOT_VERIFIED |
 | [ ] | G5.031 | No new WebSocket or io in UI | NOT_VERIFIED |
@@ -275,11 +275,11 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G7.024 | Critical content not lost to truncation | NOT_VERIFIED |
 | [ ] | G7.025 | Text contrast >=4.5:1 | NOT_VERIFIED |
 | [ ] | G7.026 | UI/border contrast >=3:1 | NOT_VERIFIED |
-| [ ] | G7.027 | Focus-visible ring | SOURCE_B02 — route-error/error-boundary/not-found recovery focus rings use canonical token; other feature controls pending |
+| [ ] | G7.027 | Focus-visible ring | SOURCE_B02 — semantic focus controls compiled and layout lint clean at 1ea7e99; physical focus deferred |
 | [ ] | G7.028 | Focus not obscured | NOT_VERIFIED |
 | [ ] | G7.029 | Touch targets >=44x44 project target | SOURCE_B02 — layout recovery controls min-h-11/min-w-11/max-w-full; physical verification deferred |
-| [ ] | G7.030 | Dialog/drawer focus trap | SOURCE_B02 — dialog focus fallback and candidate filtering repaired; nested modal ownership/browser behavior unverified |
-| [ ] | G7.031 | Escape close and focus restoration | SOURCE_B02 — conditional Escape close, cancelled deferred focus and connected trigger restoration; test authored, not executed |
+| [ ] | G7.030 | Dialog/drawer focus trap | SOURCE_B02 — topmost owner focus and scroll lock stack added; nested-dialog regression authored; host confirmation overlay is separate scope |
+| [ ] | G7.031 | Escape close and focus restoration | SOURCE_B02 — topmost Escape and connected focus restoration; authored regressions not executed |
 | [ ] | G7.032 | Icon controls aria-label | NOT_VERIFIED |
 | [ ] | G7.033 | aria-live polite or role alert | NOT_VERIFIED |
 | [ ] | G7.034 | Status not color-only | NOT_VERIFIED |
@@ -323,14 +323,14 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
 | [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
 | [ ] | G8.021 | Export E2E | NOT_VERIFIED |
-| [ ] | G8.022 | npx tsc --noEmit zero errors | STATIC_PASS_ORDINARY_AT_59ba371 — actual CI 49142278783 ordinary tsc PASS; additional required flags FAIL 200 owner/E2E errors, zero shared/Auth source errors |
-| [ ] | G8.023 | ESLint boundaries | FAIL_GLOBAL_AT_59ba371 — ESLint 366 errors/843 warnings; all errors feature-owned; boundaries audit incomplete |
-| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_SHARED_AT_59ba371 — zero shared/Auth/role-entry lint errors; 366 feature-owner errors retained |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | STATIC_PASS_ORDINARY_AT_1ea7e99 — actual CI 49145075386 ordinary tsc passed; additional flags 200 global errors, zero B02 diagnostics |
+| [ ] | G8.023 | ESLint boundaries | FAIL_GLOBAL_AT_1ea7e99 — 365 errors/843 warnings, zero B02 lint errors/warnings; boundaries audit incomplete |
+| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_B02_AT_1ea7e99 — zero owner ESLint errors/warnings; global 365 feature-owner errors retained |
 | [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
-| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_59ba371 — EN and HI static checks passed |
+| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_1ea7e99 — EN and HI static checks passed |
 | [ ] | G8.027 | npm run build | CI 49098254301 compiled then failed typecheck; rerun after type repairs pending |
 | [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
-| [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_59ba371 — committed-lock audit 0 vulnerabilities and resolver PASS |
+| [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_1ea7e99 — audit 0 vulnerabilities, resolver passed |
 | [ ] | G8.030 | Gitleaks secret scan | NOT_VERIFIED |
 
 ## Cross-document gate and test evidence
@@ -608,3 +608,21 @@ User explicitly authorized starting B02 after B01 was marked BLOCKED. This chang
 | B02-F16 | G8 behavioral evidence | Empty dialog focus and restore test authored; existing tests preserved | DEFERRED_TO_HOST_RUNTIME |
 
 No new route, API endpoint, business record, permission or event contract invented. Existing route constants and visible controls retained. Scope exclusively B02 source and tracking documents, no B03 source changes. Neutral recovery button styling intentionally replaces low-contrast primary fill while retaining electric-orange palette elsewhere; not a global rebrand. Actual source repairs not yet verified by new CI. Existing local theme/CSS, top-loader mount, route alias, standalone harness, nested dialog behavior, history direction, host-stub synchronization and full owner rules remain open for subsequent bounded verification. B01 blockers preserved; no release or formal closure claimed.
+
+### B02 — consolidated static repair checkpoint / input 1ea7e99
+
+Actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49145075386 completed. Fast-static job 151178737538: ordinary TypeScript PASS, required additional flags FAIL 200 global diagnostics (zero in layout owner), ESLint FAIL 365 errors/843 warnings (zero errors AND warnings in layout owner, prior SocketProvider error resolved), EN 142 registered sources zero collision events, 8 locale owner migration guards zero, locked install and npm audit PASS 0 vulnerabilities. Hindi 151178737154 and resolver 151178737453 PASS. Browser/runtime/behavior jobs skipped. Global gates retained; B01 BLOCKED unchanged. No B03 implementation.
+
+New source commit d99057f: topmost dialog stack controls key/focus events and body scroll lock until last owner closes; hidden/disabled focus filtering retained, out-of-order cleanup does not unlock remaining dialog, connected previous trigger restored only when appropriate. Existing role websocket connection now disconnects on the actual verified host subscribeSessionInvalidated event, rejects subsequent event dispatch, and avoids stale connected state; a fresh authenticated shell mount is required for reconnection. No backend connection/auth/event contract invented. Subscriber stale cleanup guarded. Host root/ThemeToggle use dark class, so provider now observes that single authority rather than stale data-theme. Duplicate ambient API declaration removed within leaf; actual session-event signature added; standalone test harness mounts the real ConfirmProvider. Commit 321ff94: nested-dialog and canonical-response regression source authored, not executed.
+
+| Finding | Rule/gate | Disposition |
+|---|---|---|
+| B02-F01 | G8.024 | VERIFIED_REPAIRED at 1ea7e99, zero owner lint diagnostics |
+| B02-F17 | G7.030/031 | Nested dialog ownership and scroll-lock cleanup SOURCE_REPAIRED |
+| B02-F18 | G5 session/Rule 21 | Existing socket disconnects on host invalidation SOURCE_REPAIRED |
+| B02-F19 | G7 theme | Single host dark-class authority SOURCE_REPAIRED |
+| B02-F20 | G2 portability | Duplicate owner ambient declaration removed, session contract and test harness updated SOURCE_REPAIRED |
+| B02-F21 | G8 behavior | Nested dialog and envelope regressions AUTHORED_NOT_RUN |
+| B02-F22 | Rule 79/G4.030 | Actual host ConfirmProvider useConfirm returns true if no provider. Current role layout mounts it, but standalone/other callers require separately authorized shared fail-closed repair. BLOCKED_BY_SUPPLIED_SCOPE |
+
+Genuine remaining B02 issues: existing history.forward assumes a Back traversal, cannot establish complete safe Back/Forward or arbitrary programmatic navigation coverage without a verified navigation integration contract and caller migration; no speculative history patch. Existing direct socket vs mandatory centralized adapter remains CONTRACT_MISSING. Current topmost stack only covers this hook's own dialogs, not every shared host overlay. New source static CI pending. Complete 507-clause semantic reconciliation and physical non-truncated tree review not claimed; relevant exact architecture excerpts re-opened, previous design excerpts applied. Legacy docs and existing host stub compatibility across other owners remain incomplete. Static-only runtime evidence deferred by user direction; no runtime pass or formal closure claimed.

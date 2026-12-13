@@ -15,3 +15,8 @@
 ## Isolation Contract
 
 Owning leaf: `frontend_superadmin/superadmin_platform_shell/platform_shell_layout/`. Internal code stays inside this leaf's canonical folders. Its domain parent may contain only approved route shell/redirect entries, the domain documentation trio, and sibling leaf directories. The leaf root may contain only Next.js route-entry files, its URL config under `config/`, and its feature documentation trio.
+
+### B02 lifecycle restrictions
+- Do not reconnect or dispatch realtime events after host session invalidation until a fresh authenticated shell mount.
+- Only the topmost dialog registered with the layout hook may own keyboard/focus trapping; do not release body scroll lock while another registered dialog remains.
+- Do not treat the existence of an unsaved-change hook as proof of complete router/history interception or assume missing confirmation provider means consent.

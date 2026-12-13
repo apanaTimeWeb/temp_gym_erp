@@ -49,7 +49,7 @@ Canonical route entries now live beside their owning feature under `frontend_sup
 
 ## 4. API Contract & UI Data Requirements
 
-The leaf contains `api/superadmin_platform_shell_layout_api_fetch.api.ts`, a generic wrapper around host `apiFetch` that forwards the supplied URL/options and defaults `Accept-Language` from the browser document when absent. It does not declare business endpoint paths or response entity fields.
+The leaf contains `api/superadmin_platform_shell_layout_api_fetch.api.ts`, a generic wrapper around host `apiFetch` that forwards typed URL/options to the canonical host transport, which owns the default Accept-Language header. It does not declare business endpoint paths or response entity fields.
 
 No business endpoint, payload field, response field, or HTTP method may be introduced on the basis of this leaf alone. Host-provided transport behavior remains subject to the actual `@/lib/api` contract.
 
@@ -157,7 +157,7 @@ No new architecture exception is introduced by RBG-1. The existing role-shell tr
 
 ## 20. Standalone Run, Mock & Test Harness
 
-The role archive does not provide the host package manifest needed to assert an executable standalone command. V2.11 requires a leaf-owned `tests/harness/bootstrap.ts` and harness component; these are not present in this RBG-1 checkpoint and are assigned to RBG-2. Existing test filenames are inventoried in Section 16. Do not report a passing isolated run until the harness is authored and the runner is executed.
+The role archive does not provide the host package manifest needed to assert an executable standalone command. V2.11 requires a leaf-owned `tests/harness/bootstrap.ts` and harness component; these are physically present in the current repository, with a zero-business MSW server and provider harness. The historical RBG-1 absence is superseded. Existing test filenames are inventoried in Section 16. Do not report a passing isolated run until the harness is authored and the runner is executed.
 
 
 ### v18 isolated validation
@@ -215,3 +215,66 @@ User explicitly authorized starting B02 after B01 was marked BLOCKED. This chang
 | B02-F16 | G8 behavioral evidence | Empty dialog focus and restore test authored; existing tests preserved | DEFERRED_TO_HOST_RUNTIME |
 
 No new route, API endpoint, business record, permission or event contract invented. Existing route constants and visible controls retained. Scope exclusively B02 source and tracking documents, no B03 source changes. Neutral recovery button styling intentionally replaces low-contrast primary fill while retaining electric-orange palette elsewhere; not a global rebrand. Actual source repairs not yet verified by new CI. Existing local theme/CSS, top-loader mount, route alias, standalone harness, nested dialog behavior, history direction, host-stub synchronization and full owner rules remain open for subsequent bounded verification. B01 blockers preserved; no release or formal closure claimed.
+
+### B02 — consolidated static repair checkpoint / input 1ea7e99
+
+Actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49145075386 completed. Fast-static job 151178737538: ordinary TypeScript PASS, required additional flags FAIL 200 global diagnostics (zero in layout owner), ESLint FAIL 365 errors/843 warnings (zero errors AND warnings in layout owner, prior SocketProvider error resolved), EN 142 registered sources zero collision events, 8 locale owner migration guards zero, locked install and npm audit PASS 0 vulnerabilities. Hindi 151178737154 and resolver 151178737453 PASS. Browser/runtime/behavior jobs skipped. Global gates retained; B01 BLOCKED unchanged. No B03 implementation.
+
+New source commit d99057f: topmost dialog stack controls key/focus events and body scroll lock until last owner closes; hidden/disabled focus filtering retained, out-of-order cleanup does not unlock remaining dialog, connected previous trigger restored only when appropriate. Existing role websocket connection now disconnects on the actual verified host subscribeSessionInvalidated event, rejects subsequent event dispatch, and avoids stale connected state; a fresh authenticated shell mount is required for reconnection. No backend connection/auth/event contract invented. Subscriber stale cleanup guarded. Host root/ThemeToggle use dark class, so provider now observes that single authority rather than stale data-theme. Duplicate ambient API declaration removed within leaf; actual session-event signature added; standalone test harness mounts the real ConfirmProvider. Commit 321ff94: nested-dialog and canonical-response regression source authored, not executed.
+
+| Finding | Rule/gate | Disposition |
+|---|---|---|
+| B02-F01 | G8.024 | VERIFIED_REPAIRED at 1ea7e99, zero owner lint diagnostics |
+| B02-F17 | G7.030/031 | Nested dialog ownership and scroll-lock cleanup SOURCE_REPAIRED |
+| B02-F18 | G5 session/Rule 21 | Existing socket disconnects on host invalidation SOURCE_REPAIRED |
+| B02-F19 | G7 theme | Single host dark-class authority SOURCE_REPAIRED |
+| B02-F20 | G2 portability | Duplicate owner ambient declaration removed, session contract and test harness updated SOURCE_REPAIRED |
+| B02-F21 | G8 behavior | Nested dialog and envelope regressions AUTHORED_NOT_RUN |
+| B02-F22 | Rule 79/G4.030 | Actual host ConfirmProvider useConfirm returns true if no provider. Current role layout mounts it, but standalone/other callers require separately authorized shared fail-closed repair. BLOCKED_BY_SUPPLIED_SCOPE |
+
+Genuine remaining B02 issues: existing history.forward assumes a Back traversal, cannot establish complete safe Back/Forward or arbitrary programmatic navigation coverage without a verified navigation integration contract and caller migration; no speculative history patch. Existing direct socket vs mandatory centralized adapter remains CONTRACT_MISSING. Current topmost stack only covers this hook's own dialogs, not every shared host overlay. New source static CI pending. Complete 507-clause semantic reconciliation and physical non-truncated tree review not claimed; relevant exact architecture excerpts re-opened, previous design excerpts applied. Legacy docs and existing host stub compatibility across other owners remain incomplete. Static-only runtime evidence deferred by user direction; no runtime pass or formal closure claimed.
+
+#### B02 individual scoped checklist (static evidence, not runtime certification)
+
+| Item | Status / evidence |
+|---|---|
+| 1. Owner depth | SOURCE_PRESENT; canonical role/domain/leaf path |
+| 2. No business child routes | SOURCE_INVENTORY; no page entry in indexed owner paths |
+| 3. Documentation trio | SOURCE_PRESENT; all three retained |
+| 4. URL config | SOURCE_PRESENT; existing route constant preserved |
+| 5. Route reachability | NOT_VERIFIED; legacy /superadmin alias host-dependent |
+| 6. No business endpoint invented | N/A — shell only |
+| 7. No production business fixture introduced | SOURCE_REVIEWED — shell-only bootstrap |
+| 8. API transport | SOURCE_REPAIRED; typed delegation |
+| 9. Canonical response | SOURCE_REPAIRED; schema, authored test |
+| 10. API locale | HOST_DELEGATED; prior central source repair |
+| 11. Query keys | N/A — no leaf-owned business queries |
+| 12. Mutations | N/A — no leaf-owned business mutations |
+| 13. Entity forms | N/A — shell provides guard only |
+| 14. Dirty state guard | PARTIAL — beforeunload/anchors; history/programmatic gap |
+| 15. Permission authority | CONTRACT_MISSING — inherited host |
+| 16. PII storage | SOURCE_REVIEWED — no new session storage |
+| 17. Realtime lifecycle | SOURCE_REPAIRED; session invalidation |
+| 18. Central socket | CONTRACT_MISSING |
+| 19. Error copy | SOURCE_REVIEWED — localized, no raw exception |
+| 20. Retry callback | SOURCE_PRESENT; actual behavior deferred |
+| 21. Theme authority | SOURCE_REPAIRED — root class |
+| 22. Hydration snapshot | SOURCE_REPAIRED — useSyncExternalStore |
+| 23. Focus candidate filtering | SOURCE_REPAIRED |
+| 24. Nested focus ownership | SOURCE_REPAIRED |
+| 25. Scroll lock restoration | SOURCE_REPAIRED |
+| 26. Escape handling | SOURCE_REPAIRED |
+| 27. Trigger restoration | SOURCE_REPAIRED |
+| 28. Focus ring tokens | SOURCE_REPAIRED |
+| 29. Recovery touch targets | SOURCE_REPAIRED; measured checks deferred |
+| 30. Responsive skeleton | SOURCE_REPAIRED |
+| 31. Modal viewport height | SOURCE_REPAIRED |
+| 32. Reduced motion | PARTIAL — existing motion-safe classes; top-loader integration unverified |
+| 33. EN/HI parity | STATIC_PASS input CI 49145075386 |
+| 34. TypeScript | STATIC_PASS ordinary/zero owner strict findings at input |
+| 35. ESLint | STATIC_PASS zero owner errors/warnings at input |
+| 36. Dependency scan | STATIC_PASS 0 vulnerabilities at input |
+| 37. Harness | SOURCE_PRESENT; ConfirmProvider composed; not executed |
+| 38. Regression cases | AUTHORED_NOT_RUN |
+| 39. Full owner portability | NOT_VERIFIED |
+| 40. Global release gates | FAIL/DEFERRED; not waived |

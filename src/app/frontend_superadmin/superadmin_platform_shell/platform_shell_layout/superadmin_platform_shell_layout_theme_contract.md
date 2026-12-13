@@ -36,3 +36,6 @@
 ## Verification boundary
 - The utility list above is a static scan of authored, non-test TSX and is not proof that the host `globals.css` defines/mappings are correct.
 - Host `globals.css`/Tailwind token mapping and visual browser behavior remain `NOT_VERIFIED` without the host stylesheet and runtime.
+
+### B02 source update
+The host document dark class is the single observed theme authority. Recovery controls use semantic text and focus-ring tokens, min-h-11/min-w-11 and wrapping; the skeleton width is bounded, modal scroll height includes a dvh enhancement, and the date-input border uses the global border token without raw color fallback. Nested layout-hook dialogs share scroll-lock ownership; unrelated host overlays are not certified by this hook. Prior token inventory is historical, not a complete current utility scan. Physical contrast, focus and responsive rendering remain deferred.

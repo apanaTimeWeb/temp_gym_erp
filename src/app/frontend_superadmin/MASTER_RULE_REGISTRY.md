@@ -94,7 +94,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L1728 | 1728–1754 | section | NO FAKE INTERACTION RULE | NOT_VERIFIED |
 | ARCH-L1755 | 1755–1758 | main-rule | Rule 7 — Interface & Type Isolation (The Prop Blueprint) | NOT_VERIFIED |
 | ARCH-L1759 | 1759–1766 | section | SCHEMA ORGANIZATION (NO BARREL FILES) | NOT_VERIFIED |
-| ARCH-L1767 | 1767–1795 | section | TypeScript Strictness and Runtime Contract Validation | BLOCKED_BY_SUPPLIED_SCOPE — ordinary tsc PASS; all 81 shared/Auth strict diagnostics cleared, 200 remaining owner/E2E errors; root flag migration open |
+| ARCH-L1767 | 1767–1795 | section | TypeScript Strictness and Runtime Contract Validation | PARTIAL — ordinary tsc passed and B02 no extra strict diagnostics in 49145075386; 200 global errors and root migration remain |
 | ARCH-L1796 | 1796–1798 | main-rule | Rule 8 — Strict Server vs. Client Component Boundaries (Next.js Specific) | NOT_VERIFIED |
 | ARCH-L1799 | 1799–1807 | section | Route Ownership Rule | NOT_VERIFIED |
 | ARCH-L1808 | 1808–1827 | section | Server Data vs Client Data Rule | NOT_VERIFIED |
@@ -149,7 +149,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L3207 | 3207–3209 | main-rule | Rule 18 — Enterprise Accessibility (a11y) | NOT_VERIFIED |
 | ARCH-L3210 | 3210–3215 | main-rule | Rule 19 — Interactive Data Tables (Clickable Rows & Explicit Interaction Models) | NOT_VERIFIED |
 | ARCH-L3216 | 3216–3228 | main-rule | Rule 20 — Searchable Dropdowns for Large Datasets & Selection Controls | NOT_VERIFIED |
-| ARCH-L3229 | 3229–3231 | main-rule | Rule 21 — Real-Time Communication (In-House WebSocket Architecture) | BLOCKED_BY_MISSING_CONTRACT — existing B02 provider lifecycle hardened; host central socket contract and actual connection unverified; no new transport authority |
+| ARCH-L3229 | 3229–3231 | main-rule | Rule 21 — Real-Time Communication (In-House WebSocket Architecture) | BLOCKED_BY_MISSING_CONTRACT — B02 direct socket lifecycle hardened, disconnect on actual host session invalidation; centralized transport/authorization contract remains absent |
 | ARCH-L3232 | 3232–3239 | main-rule | Rule 22 — Tenant Context, Cookie/CSRF Transport & Cache Reset Integrity (Multi-Tenancy) | NOT_VERIFIED |
 | ARCH-L3240 | 3240–3242 | main-rule | Rule 23 — Password Visibility Toggle | NOT_VERIFIED |
 | ARCH-L3243 | 3243–3245 | main-rule | Rule 24 — Date & Time Standardization (Timezone Safety) | NOT_VERIFIED |
@@ -189,7 +189,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L3440 | 3440–3456 | main-rule | Rule 58 — No Direct Browser Storage Access in Components | NOT_VERIFIED |
 | ARCH-L3457 | 3457–3502 | main-rule | Rule 59 — Standardized `ApiResponse<T>` Generic (Discriminated Union Contract) | NOT_VERIFIED |
 | ARCH-L3503 | 3503–3507 | main-rule | Rule 60 — Centralized Auth Interception, Single-Flight Refresh & Cache Teardown (No Direct `router.push('/login')`) | NOT_VERIFIED |
-| ARCH-L3508 | 3508–3549 | main-rule | Rule 61 — Enforced Tooling Gates (Mechanical Blocking) | FAIL_GLOBAL_AT_59ba371 — ordinary tsc PASS, combined strict flags FAIL 200 errors, global lint FAIL 366 errors/843 warnings; no gates disabled |
+| ARCH-L3508 | 3508–3549 | main-rule | Rule 61 — Enforced Tooling Gates (Mechanical Blocking) | FAIL_GLOBAL_AT_1ea7e99 — ordinary tsc PASS, additional strict FAIL 200, global lint FAIL 365/843; zero B02 lint/strict diagnostics |
 | ARCH-L3550 | 3550–3593 | section | FINAL FEATURE PORTABILITY ACCEPTANCE TEST | NOT_VERIFIED |
 | ARCH-L3594 | 3594–3632 | section | FINAL ARCHITECTURAL PRINCIPLE | NOT_VERIFIED |
 | ARCH-L3633 | 3633–3660 | section | Required CI Quality Gates | NOT_VERIFIED |
@@ -204,8 +204,8 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L3731 | 3731–3734 | main-rule | Rule 70 — Interactive KPI Cards as Filters | NOT_VERIFIED |
 | ARCH-L3735 | 3735–3737 | main-rule | Rule 71 — Double Verification for Critical Actions (Destructive/Financial) | NOT_VERIFIED |
 | ARCH-L3738 | 3738–3747 | main-rule | Rule 72 — Strict API Client Function Naming Convention (The Verb Contract) | NOT_VERIFIED |
-| ARCH-L3748 | 3748–3753 | main-rule | Rule 73 — `import type` Mandate for Type-Only Imports | PARTIAL — shared type imports verified at B01 input; B02 owner constants imported type-only; global migration remains open |
-| ARCH-L3754 | 3754–3772 | main-rule | Rule 74 — Security Scanning in Frontend CI/CD Tooling Gates (Extending Rule 61) | STATIC_EVIDENCE — actual committed-lock audit 0 vulnerabilities; other security and release requirements not certified |
+| ARCH-L3748 | 3748–3753 | main-rule | Rule 73 — `import type` Mandate for Type-Only Imports | PARTIAL — B02 strict type-import diagnostics zero at 1ea7e99; root migration open |
+| ARCH-L3754 | 3754–3772 | main-rule | Rule 74 — Security Scanning in Frontend CI/CD Tooling Gates (Extending Rule 61) | STATIC_EVIDENCE — audit 0 vulnerabilities at 1ea7e99, other security gates remain |
 | ARCH-L3773 | 3773–3835 | main-rule | Rule 75 — Module-Owned MSW / Mock Architecture | PARTIAL — guarded shared fixture access and selected canonical failure responses; legacy fixture payload validation and owner migration remain |
 | ARCH-L3836 | 3836–3871 | named-rule | 75A. Global MSW Bootstrap Exception | NOT_VERIFIED |
 | ARCH-L3872 | 3872–3899 | named-rule | 75B. No Feature-Specific Mock Outside the Owning Module | NOT_VERIFIED |
@@ -232,7 +232,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L4296 | 4296–4306 | main-rule | Rule 76 — `CODEOWNERS` Human Review Gate for Security-Critical Frontend Code | NOT_VERIFIED |
 | ARCH-L4307 | 4307–4339 | main-rule | Rule 77 — CI/CD Merge Policy and Branch Protection | NOT_VERIFIED |
 | ARCH-L4340 | 4340–4349 | main-rule | Rule 78 — The "En-Dash" Rule for Empty Data (Visual Integrity) | NOT_VERIFIED |
-| ARCH-L4350 | 4350–4362 | main-rule | Rule 79 — Unsaved Changes Guard (Data Loss Prevention) | PARTIAL_B02 — duplicate and stale confirmation handling improved; existing browser history/router coverage requires further design evidence |
+| ARCH-L4350 | 4350–4362 | main-rule | Rule 79 — Unsaved Changes Guard (Data Loss Prevention) | PARTIAL_B02 — duplicate and stale prompt source repairs compile; history direction and all caller coverage unverified; shared provider fail-open dependency |
 | ARCH-L4363 | 4363–4374 | main-rule | Rule 80 — Currency & Number Formatting Standardization | NOT_VERIFIED |
 | ARCH-L4375 | 4375–4383 | main-rule | Rule 81 — Button Loading Width Stability (No Layout Shifts) | NOT_VERIFIED |
 | ARCH-L4384 | 4384–4399 | main-rule | Rule 82 — Toast Deduplication (No Stacking Identical Notifications) | NOT_VERIFIED |
@@ -311,7 +311,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L5219 | 5219–5219 | checklist | **PII & Financial Masking (Rule 43):** Phone numbers, national IDs, and account numbers masked in list views via `maskSensitiveData()`. Excluded from error telemetry and analytics. — *STOP if raw PII in list.* | NOT_VERIFIED |
 | ARCH-L5220 | 5220–5220 | checklist | **Destructive Action Double Verification (Rule 71):** Delete, terminate, suspend, or financial triggers require confirmation modal (`useConfirm`). Single-click execution forbidden. — *STOP if single-click delete exists.* | NOT_VERIFIED |
 | ARCH-L5221 | 5221–5221 | checklist | **Source Maps Disabled in Production (Rule 74 Gate 4):** `productionBrowserSourceMaps: false` configured. — *STOP if source maps public.* | NOT_VERIFIED |
-| ARCH-L5222 | 5222–5223 | checklist | **Unsaved Changes Guard (Rule 79):** `useUnsavedChangesGuard` active on all complex forms and multi-step wizards. Intercepts both `beforeunload` and router navigation. — *STOP if route change loses form data.* | PARTIAL_B02 — beforeunload and link/popstate handlers preserved; no claim of all programmatic navigation protection |
+| ARCH-L5222 | 5222–5223 | checklist | **Unsaved Changes Guard (Rule 79):** `useUnsavedChangesGuard` active on all complex forms and multi-step wizards. Intercepts both `beforeunload` and router navigation. — *STOP if route change loses form data.* | PARTIAL_B02 — guard source available; universal in-app navigation protection not established |
 | ARCH-L5224 | 5224–5224 | section | 4. Error Handling & Feedback Gate | NOT_VERIFIED |
 | ARCH-L5225 | 5225–5225 | checklist | **Layered Error Policy (Rule 14):** Backend domain errors display `res.message`. Network/timeout failures use localized fallback strings. — *STOP if raw JS stack trace shown.* | NOT_VERIFIED |
 | ARCH-L5226 | 5226–5226 | checklist | **No `dangerouslySetInnerHTML` on Error Content:** Raw HTML injection on backend error strings strictly forbidden. — *STOP if XSS vector exists.* | NOT_VERIFIED |
@@ -757,3 +757,21 @@ User explicitly authorized starting B02 after B01 was marked BLOCKED. This chang
 | B02-F16 | G8 behavioral evidence | Empty dialog focus and restore test authored; existing tests preserved | DEFERRED_TO_HOST_RUNTIME |
 
 No new route, API endpoint, business record, permission or event contract invented. Existing route constants and visible controls retained. Scope exclusively B02 source and tracking documents, no B03 source changes. Neutral recovery button styling intentionally replaces low-contrast primary fill while retaining electric-orange palette elsewhere; not a global rebrand. Actual source repairs not yet verified by new CI. Existing local theme/CSS, top-loader mount, route alias, standalone harness, nested dialog behavior, history direction, host-stub synchronization and full owner rules remain open for subsequent bounded verification. B01 blockers preserved; no release or formal closure claimed.
+
+### B02 — consolidated static repair checkpoint / input 1ea7e99
+
+Actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49145075386 completed. Fast-static job 151178737538: ordinary TypeScript PASS, required additional flags FAIL 200 global diagnostics (zero in layout owner), ESLint FAIL 365 errors/843 warnings (zero errors AND warnings in layout owner, prior SocketProvider error resolved), EN 142 registered sources zero collision events, 8 locale owner migration guards zero, locked install and npm audit PASS 0 vulnerabilities. Hindi 151178737154 and resolver 151178737453 PASS. Browser/runtime/behavior jobs skipped. Global gates retained; B01 BLOCKED unchanged. No B03 implementation.
+
+New source commit d99057f: topmost dialog stack controls key/focus events and body scroll lock until last owner closes; hidden/disabled focus filtering retained, out-of-order cleanup does not unlock remaining dialog, connected previous trigger restored only when appropriate. Existing role websocket connection now disconnects on the actual verified host subscribeSessionInvalidated event, rejects subsequent event dispatch, and avoids stale connected state; a fresh authenticated shell mount is required for reconnection. No backend connection/auth/event contract invented. Subscriber stale cleanup guarded. Host root/ThemeToggle use dark class, so provider now observes that single authority rather than stale data-theme. Duplicate ambient API declaration removed within leaf; actual session-event signature added; standalone test harness mounts the real ConfirmProvider. Commit 321ff94: nested-dialog and canonical-response regression source authored, not executed.
+
+| Finding | Rule/gate | Disposition |
+|---|---|---|
+| B02-F01 | G8.024 | VERIFIED_REPAIRED at 1ea7e99, zero owner lint diagnostics |
+| B02-F17 | G7.030/031 | Nested dialog ownership and scroll-lock cleanup SOURCE_REPAIRED |
+| B02-F18 | G5 session/Rule 21 | Existing socket disconnects on host invalidation SOURCE_REPAIRED |
+| B02-F19 | G7 theme | Single host dark-class authority SOURCE_REPAIRED |
+| B02-F20 | G2 portability | Duplicate owner ambient declaration removed, session contract and test harness updated SOURCE_REPAIRED |
+| B02-F21 | G8 behavior | Nested dialog and envelope regressions AUTHORED_NOT_RUN |
+| B02-F22 | Rule 79/G4.030 | Actual host ConfirmProvider useConfirm returns true if no provider. Current role layout mounts it, but standalone/other callers require separately authorized shared fail-closed repair. BLOCKED_BY_SUPPLIED_SCOPE |
+
+Genuine remaining B02 issues: existing history.forward assumes a Back traversal, cannot establish complete safe Back/Forward or arbitrary programmatic navigation coverage without a verified navigation integration contract and caller migration; no speculative history patch. Existing direct socket vs mandatory centralized adapter remains CONTRACT_MISSING. Current topmost stack only covers this hook's own dialogs, not every shared host overlay. New source static CI pending. Complete 507-clause semantic reconciliation and physical non-truncated tree review not claimed; relevant exact architecture excerpts re-opened, previous design excerpts applied. Legacy docs and existing host stub compatibility across other owners remain incomplete. Static-only runtime evidence deferred by user direction; no runtime pass or formal closure claimed.
