@@ -1,0 +1,44 @@
+name: B01 Enterprise Frontend Verification
+on:
+  push:
+    branches: [frontend_superadmin_fixes]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Locked dependency install
+        id: install
+        run: npm ci
+      - name: Verify installed Next documentation exists
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: test -d node_modules/next/dist/docs
+      - name: TypeScript
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+      - name: Shared host regression tests
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npx vitest run src/lib/shared_transport.contract.test.ts src/lib/shared_session.contract.test.ts src/lib/sharedIdentityPermissions.contract.test.ts src/test/vitest_axe.contract.test.ts
+      - name: ESLint
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run lint
+      - name: Locale registry collision check
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run i18n:merge
+      - name: Full unit and component tests
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm test
+      - name: Production build
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run build
+      - name: Dependency security audit
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm audit --audit-level=high
