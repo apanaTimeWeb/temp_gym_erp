@@ -32,7 +32,7 @@ describe('Manager Expenses user-visible behavior', () => {
   });
 it('renders the expenses empty state from an MSW response', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE), () => HttpResponse.json({ success: true, message: 'Empty result', data: { expenses: [], total: 0, page: 1, limit: 10 } }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Empty result', data: { expenses: [], total: 0, page: 1, limit: 10 } }))
     );
     render(<ManagerMocksTestProviders><ManagerExpenseRegisterAndReportingMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText('No expenses found')).toBeInTheDocument();
@@ -40,7 +40,7 @@ it('renders the expenses empty state from an MSW response', async () => {
 
   it('renders the expenses error state from an MSW failure', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE), () => HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     render(<ManagerMocksTestProviders><ManagerExpenseRegisterAndReportingMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText(/Simulated failure|Unable to load expenses|Failed to load expenses/i)).toBeInTheDocument();

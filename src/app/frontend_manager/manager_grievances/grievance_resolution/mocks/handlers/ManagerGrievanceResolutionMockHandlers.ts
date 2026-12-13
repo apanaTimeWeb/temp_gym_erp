@@ -28,7 +28,7 @@ export function resetManagerGrievanceResolutionMockState(): void {
 export const managerGrievanceMockHandlers = [
   http.get(MANAGER_GRIEVANCE_RESOLUTION_API.BASE, async () => {
     return HttpResponse.json({
-      success: true,
+      success: true, requestId: crypto.randomUUID(),
       message: 'Success',
       data: tickets,
       meta: { total: tickets.length, page: 1, limit: 50, totalPages: 1, hasNextPage: false, hasPrevPage: false },
@@ -46,7 +46,7 @@ export const managerGrievanceMockHandlers = [
       loggedAt: new Date().toISOString(),
     };
     tickets = [newTicket, ...tickets];
-    return HttpResponse.json({ success: true, message: 'Grievance created', data: newTicket });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Grievance created', data: newTicket });
   }),
 
   http.post(`${MANAGER_GRIEVANCE_RESOLUTION_API.BASE}/:id/resolve`, async ({ params, request }) => {
@@ -54,11 +54,11 @@ export const managerGrievanceMockHandlers = [
     const body = z.object({ resolutionNote: z.string().min(1) }).parse(await request.json());
     const ticketIndex = tickets.findIndex((ticket) => ticket.id === id);
     if (ticketIndex === -1) {
-      return HttpResponse.json({ success: false, message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
     }
     const current = tickets[ticketIndex];
     if (!current) {
-      return HttpResponse.json({ success: false, message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
     }
     const updatedTicket: GrievanceTicket = {
       ...current,
@@ -67,6 +67,6 @@ export const managerGrievanceMockHandlers = [
       resolutionNote: body.resolutionNote,
     };
     tickets[ticketIndex] = updatedTicket;
-    return HttpResponse.json({ success: true, message: 'Grievance resolved', data: updatedTicket });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Grievance resolved', data: updatedTicket });
   }),
 ];
