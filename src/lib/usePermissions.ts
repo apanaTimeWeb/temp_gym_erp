@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 
-import { getVerifiedSessionUser } from '@/lib/api';
+import { getVerifiedSessionUser } from '@/lib/session_identity';
 import { subscribeSessionInvalidated } from '@/lib/session_events';
 
-import type { UserProfile } from '@/lib/api';
+import type { UserProfile } from '@/lib/session_identity';
 
 export type UserSessionData = UserProfile;
 

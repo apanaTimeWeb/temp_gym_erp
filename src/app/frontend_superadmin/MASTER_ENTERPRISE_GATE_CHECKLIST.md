@@ -283,7 +283,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G7.032 | Icon controls aria-label | NOT_VERIFIED |
 | [ ] | G7.033 | aria-live polite or role alert | NOT_VERIFIED |
 | [ ] | G7.034 | Status not color-only | NOT_VERIFIED |
-| [ ] | G7.035 | axe-core clean | SOURCE_REPAIRED — real axe-core adapter and positive-control authored; actual execution/browser pending |
+| [ ] | G7.035 | axe-core clean | CI run 49098254301: shared axe positive-control test PASS; browser WCAG checks still NOT VERIFIED |
 | [ ] | G7.036 | 320px viewport browser check | NOT_VERIFIED |
 | [ ] | G7.037 | 375px viewport browser check | NOT_VERIFIED |
 | [ ] | G7.038 | 425px viewport browser check | NOT_VERIFIED |
@@ -309,7 +309,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.005 | No hardcoded user-facing English JSX except plain backend message | NOT_VERIFIED |
 | [ ] | G8.006 | Locale-aware dates/numbers/plurals | NOT_VERIFIED |
 | [ ] | G8.007 | RTL logical CSS ms/ps etc | NOT_VERIFIED |
-| [ ] | G8.008 | Co-located Vitest + RTL behavioral tests | NOT_VERIFIED |
+| [ ] | G8.008 | Co-located Vitest + RTL behavioral tests | CI run 49098254301: 29 shared-host tests PASS; full suite 4594 passed / 89 failed; whole rule NOT VERIFIED |
 | [ ] | G8.009 | Loading / empty / error behavior | NOT_VERIFIED |
 | [ ] | G8.010 | Filter/sort/pagination behavior | NOT_VERIFIED |
 | [ ] | G8.011 | Validation and submission behavior | NOT_VERIFIED |
@@ -323,11 +323,11 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
 | [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
 | [ ] | G8.021 | Export E2E | NOT_VERIFIED |
-| [ ] | G8.022 | npx tsc --noEmit zero errors | DEFERRED_TO_HOST_RUNTIME — full tsc not executed |
-| [ ] | G8.023 | ESLint boundaries | PARTIAL — eslint command corrected; boundaries enforcement and actual run pending |
-| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | NOT_VERIFIED |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | CI run 49098254301 FAIL — 5 errors; targeted source repairs in this checkpoint; rerun required |
+| [ ] | G8.023 | ESLint boundaries | CI run 49098254301 FAIL — 523 errors / 857 warnings total; boundary gate still open |
+| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | CI run 49098254301 FAIL — global lint findings; shared test i18n any repaired; rerun required |
 | [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
-| [ ] | G8.026 | npm run i18n:merge | SOURCE_REPAIRED — script present, execution pending |
+| [ ] | G8.026 | npm run i18n:merge | CI run 49098254301 FAIL — 41 conflicting locale leaves across 142 sources; no collision suppression |
 | [ ] | G8.027 | npm run build | DEFERRED_TO_HOST_RUNTIME — build not executed |
 | [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
 | [ ] | G8.029 | npm audit --audit-level=high | NOT_VERIFIED |
