@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { io } from 'socket.io-client';
+import { logger } from '@/lib/logger';
 
 import { SuperadminPlatformShellLayoutEnvironmentConfig } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_layout/config/superadmin_platform_shell_layout_environment_config';
 
@@ -29,11 +30,11 @@ export function SuperadminPlatformShellLayoutSocketProvider({ children }: Supera
   // EFFECT DEPENDENCIES: Empty array intentionally binds the transport lifecycle to this provider mount.
   useEffect(() => {
     if (!SuperadminPlatformShellLayoutEnvironmentConfig.websocketUrl) {
-      setConnected(false);
       return undefined;
     }
 
     const socket = io(SuperadminPlatformShellLayoutEnvironmentConfig.websocketUrl, {
+      autoConnect: false,
       transports: ['websocket'],
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -45,19 +46,23 @@ export function SuperadminPlatformShellLayoutSocketProvider({ children }: Supera
     const handleConnect = () => setConnected(true);
     const handleDisconnect = () => setConnected(false);
     const handleAnyEvent = (event: string, payload: unknown) => {
-      handlers.current.get(event)?.forEach((handler) => handler(payload));
+      handlers.current.get(event)?.forEach((handler) => {
+        try { handler(payload); } catch { logger.error('Superadmin realtime subscriber failed'); }
+      });
     };
 
     socket.on('connect', handleConnect);
     socket.on('disconnect', handleDisconnect);
+    socket.on('connect_error', handleDisconnect);
     socket.onAny(handleAnyEvent);
+    socket.connect();
 
     return () => {
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
+      socket.off('connect_error', handleDisconnect);
       socket.offAny(handleAnyEvent);
       socket.disconnect();
-      setConnected(false);
     };
   }, []);
 

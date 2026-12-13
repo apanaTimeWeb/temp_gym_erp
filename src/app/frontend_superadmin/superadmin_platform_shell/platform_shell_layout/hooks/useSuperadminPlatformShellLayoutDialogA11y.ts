@@ -32,23 +32,32 @@ useEffect(() => {
   useEffect(() => {
     if (!open) return;
 
-    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const dialog = dialogRef.current;
     if (!dialog) return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const originalTabIndex = dialog.getAttribute('tabindex');
+    if (originalTabIndex === null) dialog.tabIndex = -1;
 
     const getFocusable = (): HTMLElement[] => Array.from(dialog.querySelectorAll<HTMLElement>(
       'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    )).filter((element) => !element.hasAttribute('aria-hidden'));
+    )).filter((element) => {
+      if (element.tabIndex < 0 || element.matches(':disabled') || element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+      const style = window.getComputedStyle(element);
+      return style.display !== 'none' && style.visibility !== 'hidden';
+    });
 
     const focusInitial = () => {
-      const target = dialog.querySelector<HTMLElement>('[data-autofocus="true"]') ?? getFocusable()[0];
-      target?.focus();
+      const controls = getFocusable();
+      const target = controls.find((element) => element.dataset.autofocus === 'true') ?? controls[0] ?? dialog;
+      target.focus();
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        event.preventDefault();
-        onCloseRef.current?.();
+        if (onCloseRef.current) {
+          event.preventDefault();
+          onCloseRef.current();
+        }
         return;
       }
 
@@ -56,13 +65,17 @@ useEffect(() => {
       const focusable = getFocusable();
       if (focusable.length === 0) {
         event.preventDefault();
+        dialog.focus();
         return;
       }
 
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       const active = document.activeElement;
-      if (event.shiftKey && active === first) {
+      if (!dialog.contains(active) || active === dialog) {
+        event.preventDefault();
+        (event.shiftKey ? last : first)?.focus();
+      } else if (event.shiftKey && active === first) {
         event.preventDefault();
         last?.focus();
       } else if (!event.shiftKey && active === last) {
@@ -72,20 +85,22 @@ useEffect(() => {
     };
 
     const handleFocusIn = (event: FocusEvent) => {
-      if (!dialog.contains(event.target as Node)) focusInitial();
+      if (!(event.target instanceof Node) || !dialog.contains(event.target)) focusInitial();
     };
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('focusin', handleFocusIn);
-    window.requestAnimationFrame(focusInitial);
+    const frame = window.requestAnimationFrame(focusInitial);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('focusin', handleFocusIn);
-      previousFocusRef.current?.focus();
+      window.cancelAnimationFrame(frame);
+      if (originalTabIndex === null) dialog.removeAttribute('tabindex');
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
       previousFocusRef.current = null;
     };
   }, [open]);

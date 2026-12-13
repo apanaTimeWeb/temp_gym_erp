@@ -11,13 +11,16 @@
 import { z } from 'zod';
 
 const SuperadminEnvironmentSchema = z.object({
-  NEXT_PUBLIC_SUPERADMIN_WS_URL: z.string().url().optional(),
+  NEXT_PUBLIC_SUPERADMIN_WS_URL: z.string().url().refine((value) => {
+    const url = new URL(value);
+    return ['https:', 'http:', 'wss:', 'ws:'].includes(url.protocol) && !url.username && !url.password && !url.hash;
+  }).optional(),
 });
 
-const parsedSuperadminEnvironment = SuperadminEnvironmentSchema.parse({
-  NEXT_PUBLIC_SUPERADMIN_WS_URL: process.env.NEXT_PUBLIC_SUPERADMIN_WS_URL,
+const parsedSuperadminEnvironment = SuperadminEnvironmentSchema.safeParse({
+  NEXT_PUBLIC_SUPERADMIN_WS_URL: process.env.NEXT_PUBLIC_SUPERADMIN_WS_URL || undefined,
 });
 
 export const SuperadminPlatformShellLayoutEnvironmentConfig = {
-  websocketUrl: parsedSuperadminEnvironment.NEXT_PUBLIC_SUPERADMIN_WS_URL,
+  websocketUrl: parsedSuperadminEnvironment.success ? parsedSuperadminEnvironment.data.NEXT_PUBLIC_SUPERADMIN_WS_URL : undefined,
 };

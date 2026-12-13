@@ -27,6 +27,7 @@ export function useSuperadminPlatformShellLayoutUnsavedChangesGuard(
   const router = useRouter();
   const acceptedHrefRef = useRef<string | null>(null);
   const popStateInFlightRef = useRef(false);
+  const confirmationInFlightRef = useRef(false);
 
 // EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
   useEffect(() => {
@@ -36,6 +37,8 @@ export function useSuperadminPlatformShellLayoutUnsavedChangesGuard(
 // EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
   useEffect(() => {
     if (!isDirty) return;
+    let disposed = false;
+    acceptedHrefRef.current = window.location.href;
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -60,26 +63,31 @@ export function useSuperadminPlatformShellLayoutUnsavedChangesGuard(
       if (url.origin !== window.location.origin || url.href === window.location.href) return;
       event.preventDefault();
       event.stopPropagation();
+      if (confirmationInFlightRef.current || popStateInFlightRef.current) return;
+      confirmationInFlightRef.current = true;
       void confirmNavigation().then((approved) => {
-        if (!approved) return;
+        if (!approved || disposed) return;
         const destination = `${url.pathname}${url.search}${url.hash}`;
         acceptedHrefRef.current = url.href;
         router.push(destination);
+      }).catch(() => { /* Failed confirmation must never navigate. */ }).finally(() => {
+        confirmationInFlightRef.current = false;
       });
     };
 
     const handlePopState = () => {
-      if (popStateInFlightRef.current) return;
+      if (popStateInFlightRef.current || confirmationInFlightRef.current) return;
       popStateInFlightRef.current = true;
       const targetHref = window.location.href;
       const currentHref = acceptedHrefRef.current;
       window.history.forward();
       void confirmNavigation().then((approved) => {
+        if (disposed) return;
         if (!approved) { if (currentHref) acceptedHrefRef.current = currentHref; return; }
         const targetUrl = new URL(targetHref, window.location.origin);
         acceptedHrefRef.current = targetHref;
         router.push(`${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`);
-      }).finally(() => {
+      }).catch(() => { /* Failed confirmation must never navigate. */ }).finally(() => {
         popStateInFlightRef.current = false;
       });
     };
@@ -89,6 +97,7 @@ export function useSuperadminPlatformShellLayoutUnsavedChangesGuard(
     window.addEventListener('popstate', handlePopState);
 
     return () => {
+      disposed = true;
       window.removeEventListener('beforeunload', handleBeforeUnload);
       document.removeEventListener('click', handleAnchorClick, true);
       window.removeEventListener('popstate', handlePopState);
