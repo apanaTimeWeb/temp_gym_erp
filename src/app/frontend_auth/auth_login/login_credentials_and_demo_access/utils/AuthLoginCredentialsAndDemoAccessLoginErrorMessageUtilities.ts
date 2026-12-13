@@ -39,9 +39,9 @@ export const AuthLoginErrorMessageUtilities = {
         }
         return AuthErrorConstants.MESSAGE.INVALID_CREDENTIALS;
       }
-      if (error.errorCode && SAFE_MESSAGES_BY_CODE[error.errorCode]) {
-        return SAFE_MESSAGES_BY_CODE[error.errorCode];
-      }
+      const safeMessage = error.errorCode && Object.hasOwn(SAFE_MESSAGES_BY_CODE, error.errorCode)
+        ? SAFE_MESSAGES_BY_CODE[error.errorCode] : undefined;
+      if (safeMessage) return safeMessage;
       if (error.message && Object.values(SAFE_MESSAGES_BY_CODE).includes(error.message)) {
         return error.message;
       }
