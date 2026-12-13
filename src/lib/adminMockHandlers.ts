@@ -712,8 +712,9 @@ export function handleAdminMockApiRequest(
       let body: Partial<(typeof currentAdminStaff)[number]> = {};
       try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
       const idx = currentAdminStaff.findIndex((s) => s.id === staffId);
-      if (idx !== -1) {
-        currentAdminStaff[idx] = { ...currentAdminStaff[idx], ...body };
+      const existing = currentAdminStaff[idx];
+      if (existing) {
+        currentAdminStaff[idx] = { ...existing, ...body };
         return buildMockSuccess(currentAdminStaff[idx], 'Staff updated successfully');
       }
       return buildMockSuccess(currentAdminStaff[0], 'Staff updated');
@@ -835,8 +836,9 @@ export function handleAdminMockApiRequest(
     let body: Partial<(typeof currentAdminPlans)[number]> = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
     const idx = currentAdminPlans.findIndex((p) => p.id === body.id);
-    if (idx !== -1) {
-      currentAdminPlans[idx] = { ...currentAdminPlans[idx], ...body };
+    const existing = currentAdminPlans[idx];
+    if (existing) {
+      currentAdminPlans[idx] = { ...existing, ...body };
       return buildMockSuccess(currentAdminPlans[idx], 'Plan updated successfully');
     }
     return buildMockSuccess(currentAdminPlans[0], 'Plan updated');

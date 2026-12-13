@@ -175,7 +175,7 @@ export function handleSuperadminMockApiRequest(
           phone: body.phone || '9999999999',
           status: SUPERADMIN_GYM_STATUS_CODES.ACTIVE,
           plan: body.plan || 'Starter',
-          createdAt: new Date().toISOString().split('T')[0],
+          createdAt: new Date().toISOString().slice(0, 10),
           memberCount: 0,
           monthlyRevenue: 0,
           currency: 'INR',
@@ -256,7 +256,7 @@ export function handleSuperadminMockApiRequest(
         phone: body.phone || '9876543210',
         status: SUPERADMIN_GYM_STATUS_CODES.ACTIVE,
         plan: body.plan || 'Starter',
-        createdAt: new Date().toISOString().split('T')[0],
+        createdAt: new Date().toISOString().slice(0, 10),
         memberCount: 0,
         monthlyRevenue: 0,
         currency: 'INR',
@@ -467,7 +467,7 @@ export function handleSuperadminMockApiRequest(
           currency: body.currency || 'INR',
           status: 'PAID' as const,
           issuedAt: new Date().toISOString(),
-          dueDate: new Date().toISOString().split('T')[0],
+          dueDate: new Date().toISOString().slice(0, 10),
           paidAt: new Date().toISOString(),
           paymentMethod: 'CASH / MANUAL',
           invoiceType: 'ONE_TIME' as const,
@@ -504,7 +504,7 @@ export function handleSuperadminMockApiRequest(
       return buildMockSuccess(redemptions, 'Redemption history retrieved');
     }
     const matchCouponId = urlPath.match(/\/coupons\/([^/?#]+)/);
-    if (matchCouponId) {
+    if (matchCouponId?.[1]) {
       const couponId = decodeURIComponent(matchCouponId[1]);
       const couponIndex = currentCoupons.findIndex(c => c.id === couponId);
       const coupon = currentCoupons[couponIndex] || currentCoupons[0];
@@ -597,7 +597,7 @@ export function handleSuperadminMockApiRequest(
       }
     }
     const matchPlanId = urlPath.match(/\/plans\/([^/?#]+)/);
-    if (matchPlanId) {
+    if (matchPlanId?.[1]) {
       const planId = decodeURIComponent(matchPlanId[1]);
       const planIndex = currentPlans.findIndex(p => p.id === planId);
       const plan = currentPlans[planIndex] || currentPlans[0];
@@ -633,7 +633,7 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.startsWith('/superadmin/affiliates')) {
     const matchAffiliateId = urlPath.match(/\/affiliates\/([^/?#]+)/);
-    if (matchAffiliateId) {
+    if (matchAffiliateId?.[1]) {
       const affiliateId = decodeURIComponent(matchAffiliateId[1]);
       const affiliateIndex = currentAffiliates.findIndex(a => a.id === affiliateId);
       const affiliate = currentAffiliates[affiliateIndex] || currentAffiliates[0];
@@ -682,7 +682,7 @@ export function handleSuperadminMockApiRequest(
           bankDetails: body.bankDetails || 'Bank Details',
           currency: 'INR',
           status: 'ACTIVE' as const,
-          joinedAt: new Date().toISOString().split('T')[0],
+          joinedAt: new Date().toISOString().slice(0, 10),
           referralCount: 0,
           conversionRate: 0,
         };
@@ -727,7 +727,7 @@ export function handleSuperadminMockApiRequest(
       }, 'Delivered');
     }
     const matchBcId = urlPath.match(/\/broadcasts\/([^/?#]+)/);
-    if (matchBcId) {
+    if (matchBcId?.[1]) {
       const bcId = decodeURIComponent(matchBcId[1]);
       if (bcId !== 'recipient-count') {
         const bcIndex = currentBroadcasts.findIndex(b => b.id === bcId);
@@ -1057,7 +1057,7 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.startsWith('/superadmin/features/flags')) {
     const matchFlagId = urlPath.match(/\/flags\/([^/?#]+)/);
-    if (matchFlagId) {
+    if (matchFlagId?.[1]) {
       const flagId = decodeURIComponent(matchFlagId[1]);
       const flagIndex = currentFeatureFlags.findIndex(f => f.id === flagId);
       if (method === 'PATCH') {
@@ -1095,7 +1095,7 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.startsWith('/superadmin/features/notes')) {
     const matchNoteId = urlPath.match(/\/notes\/([^/?#]+)/);
-    if (matchNoteId) {
+    if (matchNoteId?.[1]) {
       const noteId = decodeURIComponent(matchNoteId[1]);
       const noteIndex = currentReleaseNotes.findIndex(n => n.id === noteId);
       if (method === 'PATCH') {
@@ -1120,7 +1120,7 @@ export function handleSuperadminMockApiRequest(
           id: `note_${Date.now()}`,
           version: body.version || 'v2.0.0',
           title: body.title || 'New Release',
-          date: new Date().toISOString().split('T')[0],
+          date: new Date().toISOString().slice(0, 10),
           content: body.content || '',
           isPublished: body.isPublished ?? false,
         };

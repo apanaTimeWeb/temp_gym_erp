@@ -1,5 +1,5 @@
 // Relative host import avoids isolated feature ambient module declarations.
-import type { ApiResponse, ApiSuccess } from './api';
+import type { ApiResponse, ApiSuccess, ApiFailure } from './api';
 
 type Pagination = NonNullable<ApiSuccess<unknown>['meta']>;
 type MockPaginationInput = Omit<Pagination, 'hasNextPage' | 'hasPrevPage'> & Partial<Pick<Pagination, 'hasNextPage' | 'hasPrevPage'>>;
@@ -28,4 +28,13 @@ export function buildMockSuccess<T>(data: T, message = 'Success', pagination?: M
     ...(meta === undefined ? {} : { meta }),
   };
   return { ...payload, status: 200, ok: true, json: async () => payload, text: async () => JSON.stringify(payload) };
+}
+
+/** Failure envelope for development fixtures; never return an unrelated record as success. */
+export function buildMockFailure(message: string, statusCode: 400 | 404): ApiResponse<never> {
+  const payload: ApiFailure = {
+    success: false, message, data: null, requestId: mockRequestId(), statusCode,
+    errorCode: statusCode === 404 ? 'NOT_FOUND' : 'INVALID_REQUEST',
+  };
+  return { ...payload, status: statusCode, ok: false, json: async () => payload, text: async () => JSON.stringify(payload) };
 }

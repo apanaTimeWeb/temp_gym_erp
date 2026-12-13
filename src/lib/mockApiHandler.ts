@@ -9,10 +9,12 @@ export function handleMockApiRequest(endpoint: string, options: RequestInit = {}
   // Defence in depth: the production API path cannot dispatch local fixtures.
   if (process.env.NODE_ENV !== 'development' && process.env.NODE_ENV !== 'test') return null;
   const method = (options.method || 'GET').toUpperCase();
-  const urlPath = endpoint.split('?')[0];
+  const separator = endpoint.indexOf('?');
+  const urlPath = separator < 0 ? endpoint : endpoint.slice(0, separator);
+  if (!urlPath) return null;
   // Authentication and session issuance always belong to the mounted server routes.
   if (/(?:^|\/)auth(?:\/|$)/i.test(urlPath)) return null;
-  const queryStr = endpoint.includes('?') ? endpoint.split('?')[1] : '';
+  const queryStr = separator < 0 ? '' : endpoint.slice(separator + 1);
   const searchParams = new URLSearchParams(queryStr);
 
   // SUPERADMIN ENDPOINTS

@@ -2,7 +2,7 @@ import type { ApiResponse } from '@/lib/api';
 import { TRAINER_MEMBERS_MEMBER_PROGRESS_STATUS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileConstants';
 import { TRAINER_SESSIONS_SESSION_STATUS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/TrainerCoachingSessionsConstants';
 import { TRAINER_SCHEDULE_STATUS } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/utils/TrainerOperationsWeeklyAvailabilityScheduleConstants';
-import { buildMockSuccess } from '@/lib/mock_response';
+import { buildMockSuccess, buildMockFailure } from '@/lib/mock_response';
 
 // Trainer Mock Fixture Imports
 import { TRAINER_DASHBOARD_MOCK_DASHBOARD_STATS } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/mocks/TrainerDashboardOverviewMockData';
@@ -364,6 +364,7 @@ export function handleTrainerMockApiRequest(
   if (trainerPath.startsWith('trainer_progress_tracking/') || trainerPath.startsWith('progress-tracking/')) {
     const parts = trainerPath.split('/');
     const memberId = parts[1];
+    if (!memberId) return buildMockFailure('Member ID required', 400);
     const sub = parts[2];
     const entryId = parts[3];
 
@@ -377,7 +378,7 @@ export function handleTrainerMockApiRequest(
           const newEntry = {
             id: `prog_${Date.now()}`,
             memberId,
-            date: body.date || new Date().toISOString().split('T')[0],
+            date: body.date || new Date().toISOString().slice(0, 10),
             weightKg: weight,
             heightCm: height,
             bmi,
@@ -575,7 +576,8 @@ export function handleTrainerMockApiRequest(
     const memberId = parts[1];
     const sub = parts[2];
 
-    const member = currentMembers.find((m) => m.id === memberId) || currentMembers[0];
+    const member = currentMembers.find((m) => m.id === memberId);
+    if (!member) return buildMockFailure('Member not found', 404);
 
     if (sub === 'diet' && method === 'PATCH') {
       try {
@@ -614,7 +616,7 @@ export function handleTrainerMockApiRequest(
           const newNote = {
             id: `note_${Date.now()}`,
             text: body.text || 'Trainer observation',
-            date: new Date().toISOString().split('T')[0],
+            date: new Date().toISOString().slice(0, 10),
           };
           member.trainerNotes.unshift(newNote);
           return buildMockSuccess(member, 'Trainer note added');
@@ -698,7 +700,8 @@ export function handleTrainerMockApiRequest(
 
   if (trainerPath.startsWith('trainer_workout/workouts/')) {
     const id = trainerPath.split('/')[2];
-    const workout = currentWorkouts.find((w) => w.id === id) || currentWorkouts[0];
+    const workout = currentWorkouts.find((w) => w.id === id);
+    if (!workout) return buildMockFailure('Workout not found', 404);
     if (method === 'PATCH') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
@@ -763,7 +766,8 @@ export function handleTrainerMockApiRequest(
 
   if (trainerPath.startsWith('trainer_workout/exercises/')) {
     const id = trainerPath.split('/')[2];
-    const exercise = currentExercises.find((e) => e.id === id) || currentExercises[0];
+    const exercise = currentExercises.find((e) => e.id === id);
+    if (!exercise) return buildMockFailure('Exercise not found', 404);
     if (method === 'PATCH') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
@@ -817,7 +821,7 @@ export function handleTrainerMockApiRequest(
           title: body.type === 'PT' ? `PT - ${member?.name || 'Rahul Sharma'}` : (body.title || 'Group Session'),
           type: body.type || 'PT',
           time: body.time || '10:00 AM',
-          sessionDate: body.date || new Date().toISOString().split('T')[0],
+          sessionDate: body.date || new Date().toISOString().slice(0, 10),
           duration: body.duration || '60 min',
           status: TRAINER_SESSIONS_SESSION_STATUS.UPCOMING,
           attendees: 1,
@@ -903,7 +907,7 @@ export function handleTrainerMockApiRequest(
         const amount = Number(body.amount) || 1000000;
         const advanceEntry = {
           id: `ADV-${Date.now()}`,
-          date: new Date().toISOString().split('T')[0],
+          date: new Date().toISOString().slice(0, 10),
           type: 'Commission' as const,
           description: body.reason ? `Advance Commission: ${body.reason}` : 'Salary & Commission Advance',
           amount: amount,
@@ -1048,7 +1052,7 @@ export function handleTrainerMockApiRequest(
         const matchedMember = allMembers.find((m) => m.id === memberId) || { id: memberId || 'm1', name: 'Member', phone: '' };
 
         const now = new Date();
-        const dateStr = body.date || now.toISOString().split('T')[0];
+        const dateStr = body.date || now.toISOString().slice(0, 10);
         const checkInTime = body.checkIn
           ? (body.checkIn.includes('T') ? body.checkIn : `${dateStr}T${body.checkIn}:00Z`)
           : now.toISOString();
@@ -1113,11 +1117,11 @@ export function handleTrainerMockApiRequest(
       filtered = filtered.filter((r) => r.type === type);
     }
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = new Date().toISOString().slice(0, 10);
     if (filterDate === 'TODAY') {
       filtered = filtered.filter((r) => r.date === todayStr);
     } else if (filterDate === 'YESTERDAY') {
-      const yest = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+      const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
       filtered = filtered.filter((r) => r.date === yest);
     } else if (filterDate === 'THIS_MONTH' || range === 'this_month') {
       const monthPrefix = todayStr.substring(0, 7);
@@ -1131,7 +1135,7 @@ export function handleTrainerMockApiRequest(
       const yearPrefix = todayStr.substring(0, 4);
       filtered = filtered.filter((r) => r.date && r.date.startsWith(yearPrefix));
     } else if (filterDate === 'LAST_7_DAYS') {
-      const cutoff = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
+      const cutoff = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
       filtered = filtered.filter((r) => r.date && r.date >= cutoff);
     } else if (startDate || endDate) {
       filtered = filtered.filter((r) => (!startDate || r.date >= startDate) && (!endDate || r.date <= endDate));

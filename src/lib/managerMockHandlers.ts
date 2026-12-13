@@ -1,5 +1,5 @@
 import type { ApiResponse } from '@/lib/api';
-import { buildMockSuccess } from '@/lib/mock_response';
+import { buildMockSuccess, buildMockFailure } from '@/lib/mock_response';
 
 // Manager Mock Fixture Imports
 import { MOCK_DASHBOARD_STATS } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/mocks/ManagerDashboardOverviewMockData';
@@ -182,7 +182,8 @@ export function handleManagerMockApiRequest(
         try {
           const [inH, inM] = rec.checkIn.split(':').map(Number);
           const [outH, outM] = checkOutTime.split(':').map(Number);
-          if (!isNaN(inH) && !isNaN(outH)) {
+          if (inH !== undefined && inM !== undefined && outH !== undefined && outM !== undefined &&
+              [inH, inM, outH, outM].every(Number.isFinite)) {
             durationMinutes = Math.max(1, (outH * 60 + outM) - (inH * 60 + inM));
           }
         } catch {}
@@ -227,7 +228,7 @@ export function handleManagerMockApiRequest(
           memberId: body.memberId ? Number(body.memberId) || undefined : undefined,
           staffId: body.staffId ? Number(body.staffId) || undefined : undefined,
           date: dateStr,
-          checkIn: typeof checkInTime === 'string' && checkInTime.includes('T') ? checkInTime.split('T')[1].slice(0, 5) : String(checkInTime),
+          checkIn: typeof checkInTime === 'string' && checkInTime.includes('T') ? checkInTime.slice(checkInTime.indexOf('T') + 1, checkInTime.indexOf('T') + 6) : String(checkInTime),
           checkOut: body.checkOut || undefined,
           type: (body.type || 'MEMBER').toUpperCase() as 'MEMBER' | 'STAFF',
           status: (body.status || 'PRESENT').toUpperCase(),
@@ -932,8 +933,9 @@ export function handleManagerMockApiRequest(
     return buildMockSuccess({ assignments: currentPtAssignments, total: currentPtAssignments.length, page, limit }, 'PT Assignments loaded');
   }
   if (path.startsWith('pt/assignments/') && path.endsWith('/complete-session')) {
-    const id = path.split('/')[1];
-    const match = currentPtAssignments.find((a) => a.id === id) || currentPtAssignments[0];
+    const id = path.split('/')[2];
+    const match = currentPtAssignments.find((a) => a.id === id);
+    if (!match) return buildMockFailure('PT assignment not found', 404);
     const updated = { ...match, completedSessions: Math.min(match.completedSessions + 1, match.totalSessions) };
     currentPtAssignments = currentPtAssignments.map((a) => (a.id === id ? updated : a));
     return buildMockSuccess(updated, 'Session marked complete');
@@ -942,7 +944,8 @@ export function handleManagerMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const trainer = MOCK_TRAINERS.find((t) => t.trainerId === body.trainerId) || MOCK_TRAINERS[0];
+        const trainer = MOCK_TRAINERS.find((t) => t.trainerId === body.trainerId);
+        if (!trainer) return buildMockFailure('Trainer not found', 404);
         const newShift = {
           id: `sh-${Date.now()}`,
           trainerId: body.trainerId || trainer.trainerId,
@@ -956,7 +959,7 @@ export function handleManagerMockApiRequest(
         };
         return buildMockSuccess(newShift, 'Shift created');
       } catch {
-        return buildMockSuccess(MOCK_TRAINERS[0].shifts[0], 'Shift created');
+        return buildMockFailure('Invalid shift request', 400);
       }
     }
     return buildMockSuccess(MOCK_TRAINERS[0]?.shifts ?? [], 'Shifts loaded');
@@ -968,7 +971,8 @@ export function handleManagerMockApiRequest(
     }
     try {
       const body = options.body ? JSON.parse(options.body as string) : {};
-      const trainer = MOCK_TRAINERS.find((t) => t.trainerId === body.trainerId) || MOCK_TRAINERS[0];
+      const trainer = MOCK_TRAINERS.find((t) => t.trainerId === body.trainerId);
+        if (!trainer) return buildMockFailure('Trainer not found', 404);
       const updated = {
         id,
         trainerId: body.trainerId || trainer.trainerId,
@@ -982,7 +986,7 @@ export function handleManagerMockApiRequest(
       };
       return buildMockSuccess(updated, 'Shift updated');
     } catch {
-      return buildMockSuccess({ ...MOCK_TRAINERS[0].shifts[0], id }, 'Shift updated');
+      return buildMockFailure('Invalid shift request', 400);
     }
   }
   if (path === 'schedule') {
@@ -1387,7 +1391,8 @@ export function handleManagerMockApiRequest(
   }
   if (path.startsWith('referrals/') && path.endsWith('/claim')) {
     const id = path.split('/')[1];
-    const found = currentReferrals.find((r) => r.id === id) || currentReferrals[0];
+    const found = currentReferrals.find((r) => r.id === id);
+    if (!found) return buildMockFailure('Referral not found', 404);
     const updated = { ...found, rewardStatus: 'CLAIMED' as const };
     currentReferrals = currentReferrals.map((r) => (r.id === id ? updated : r));
     return buildMockSuccess(updated, 'Reward claimed');

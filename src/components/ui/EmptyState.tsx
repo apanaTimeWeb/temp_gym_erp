@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { LucideIcon, Inbox } from 'lucide-react';
+import { type LucideIcon, Inbox } from 'lucide-react';
 
 export interface EmptyStateProps {
   title?: string;
