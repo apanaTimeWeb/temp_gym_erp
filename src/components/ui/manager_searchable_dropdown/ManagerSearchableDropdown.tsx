@@ -1,6 +1,6 @@
 'use client';
 
-import { SearchableDropdown } from '@/components/ui/SearchableDropdown';
+import { SearchableDropdown } from '../SearchableDropdown';
 import { dropdownCopy } from '@/i18n/shared_dropdown_messages';
 
 export interface ManagerSearchableDropdownOption {

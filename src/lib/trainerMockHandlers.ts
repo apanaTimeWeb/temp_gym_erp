@@ -1,4 +1,7 @@
 import type { ApiResponse } from '@/lib/api';
+import { TRAINER_MEMBERS_MEMBER_PROGRESS_STATUS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileConstants';
+import { TRAINER_SESSIONS_SESSION_STATUS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/TrainerCoachingSessionsConstants';
+import { TRAINER_SCHEDULE_STATUS } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/utils/TrainerOperationsWeeklyAvailabilityScheduleConstants';
 import { buildMockSuccess } from '@/lib/mock_response';
 
 // Trainer Mock Fixture Imports
@@ -61,12 +64,12 @@ function sortRecords<T extends object>(
 }
 
 // In-memory mutable states
-const currentMembers = JSON.parse(JSON.stringify(TRAINER_MEMBERS_MOCK_MEMBERS));
-let currentWorkouts = JSON.parse(JSON.stringify(TRAINER_WORKOUT_MOCK_WORKOUTS));
-let currentExercises = JSON.parse(JSON.stringify(TRAINER_WORKOUT_MOCK_EXERCISES));
-const currentDietPlans = JSON.parse(JSON.stringify(TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS));
+const currentMembers: typeof TRAINER_MEMBERS_MOCK_MEMBERS = structuredClone(TRAINER_MEMBERS_MOCK_MEMBERS);
+let currentWorkouts: ((typeof TRAINER_WORKOUT_MOCK_WORKOUTS)[number] & { category?: string })[] = structuredClone(TRAINER_WORKOUT_MOCK_WORKOUTS);
+let currentExercises: ((typeof TRAINER_WORKOUT_MOCK_EXERCISES)[number] & { primaryMuscle?: string; secondaryMuscles?: string[]; thumbnailUrl?: string })[] = structuredClone(TRAINER_WORKOUT_MOCK_EXERCISES);
+const currentDietPlans: typeof TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS = structuredClone(TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS);
 const currentAssignedMembers = JSON.parse(JSON.stringify(TRAINER_LIBRARY_MOCK_LIBRARY_ASSIGNED_MEMBERS));
-let currentSessions = JSON.parse(JSON.stringify(TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS));
+let currentSessions: ((typeof TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS)[number] & { date?: string; sessionType?: string })[] = structuredClone(TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS);
 let currentBookingRequests = [
   {
     id: 'req-1',
@@ -141,9 +144,9 @@ function generateTrainerMockAttendance() {
 
 const currentAttendance = generateTrainerMockAttendance();
 let currentAvailability = JSON.parse(JSON.stringify(TRAINER_SCHEDULE_MOCK_AVAILABILITY));
-let currentLeaves = JSON.parse(JSON.stringify(TRAINER_SCHEDULE_MOCK_LEAVES));
-const currentProgressMembers = JSON.parse(JSON.stringify(TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_MEMBERS));
-let currentProgressEntries = JSON.parse(JSON.stringify(TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_ENTRIES));
+let currentLeaves: typeof TRAINER_SCHEDULE_MOCK_LEAVES = structuredClone(TRAINER_SCHEDULE_MOCK_LEAVES);
+const currentProgressMembers: typeof TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_MEMBERS = structuredClone(TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_MEMBERS);
+let currentProgressEntries: typeof TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_ENTRIES = structuredClone(TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_ENTRIES);
 const currentTrainerProfile = JSON.parse(JSON.stringify(TRAINER_PROFILE_MOCK_TRAINER_PROFILE));
 const currentNotifications: typeof TRAINER_NOTIFICATIONS_MOCK_TRAINER_NOTIFICATIONS = JSON.parse(JSON.stringify(TRAINER_NOTIFICATIONS_MOCK_TRAINER_NOTIFICATIONS));
 
@@ -264,6 +267,7 @@ export function handleTrainerMockApiRequest(
         const newPlan = {
           id: `diet_${Date.now()}`,
           name: body.name || 'New Custom Diet Plan',
+          isActive: body.isActive ?? true,
           goal: body.goal || 'Weight Loss',
           calories: body.calories || 2200,
           protein: body.protein || 150,
@@ -287,10 +291,10 @@ export function handleTrainerMockApiRequest(
     const goal = searchParams.get('goal') || '';
     let filtered = currentDietPlans;
     if (search) {
-      filtered = filtered.filter((d: any) => d.name.toLowerCase().includes(search) || d.description?.toLowerCase().includes(search));
+      filtered = filtered.filter((d) => d.name.toLowerCase().includes(search) || d.description?.toLowerCase().includes(search));
     }
     if (goal && goal !== 'ALL' && goal !== 'All' && goal !== 'All Goals') {
-      filtered = filtered.filter((d: any) => d.goal?.toLowerCase() === goal.toLowerCase());
+      filtered = filtered.filter((d) => d.goal?.toLowerCase() === goal.toLowerCase());
     }
 
     const page = Math.max(1, Number(searchParams.get('page') || '1'));
@@ -318,7 +322,7 @@ export function handleTrainerMockApiRequest(
     if (isDeletionRequest) {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const plan = currentDietPlans.find((p: any) => p.id === planId);
+        const plan = currentDietPlans.find((p) => p.id === planId);
         if (plan) {
           plan.deletionRequested = true;
           plan.deletionReason = body.reason || 'Trainer requested deletion approval';
@@ -333,7 +337,7 @@ export function handleTrainerMockApiRequest(
     if (method === 'PATCH' || method === 'PUT') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const idx = currentDietPlans.findIndex((p: any) => p.id === planId);
+        const idx = currentDietPlans.findIndex((p) => p.id === planId);
         if (idx >= 0) {
           currentDietPlans[idx] = { ...currentDietPlans[idx], ...body, id: planId };
           return buildMockSuccess(currentDietPlans[idx], 'Diet plan updated successfully');
@@ -394,7 +398,7 @@ export function handleTrainerMockApiRequest(
 
       if (entryId) {
         if (method === 'PATCH') {
-          const entry = currentProgressEntries.find((e: any) => e.id === entryId);
+          const entry = currentProgressEntries.find((e) => e.id === entryId);
           if (entry) {
             try {
               const body = options.body ? JSON.parse(options.body as string) : {};
@@ -407,15 +411,15 @@ export function handleTrainerMockApiRequest(
           return buildMockSuccess(entry || currentProgressEntries[0], 'Progress entry updated');
         }
         if (method === 'DELETE') {
-          currentProgressEntries = currentProgressEntries.filter((e: any) => e.id !== entryId);
+          currentProgressEntries = currentProgressEntries.filter((e) => e.id !== entryId);
           return buildMockSuccess(null, 'Progress entry deleted');
         }
-        const entry = currentProgressEntries.find((e: any) => e.id === entryId) || currentProgressEntries[0];
+        const entry = currentProgressEntries.find((e) => e.id === entryId) || currentProgressEntries[0];
         return buildMockSuccess(entry, 'Progress entry detail retrieved');
       }
 
       // Member entries list
-      let memberEntries = currentProgressEntries.filter((e: any) => e.memberId === memberId);
+      let memberEntries = currentProgressEntries.filter((e) => e.memberId === memberId);
       if (memberEntries.length === 0) {
         // Fallback default entries for unpopulated members
         memberEntries = [
@@ -472,8 +476,8 @@ export function handleTrainerMockApiRequest(
     }
 
     if (sub === 'summary') {
-      const member = currentProgressMembers.find((m: any) => m.id === memberId) || { id: memberId, name: 'Member' };
-      const memberEntries = currentProgressEntries.filter((e: any) => e.memberId === memberId);
+      const member = currentProgressMembers.find((m) => m.id === memberId) || { id: memberId, name: 'Member' };
+      const memberEntries = currentProgressEntries.filter((e) => e.memberId === memberId);
       const latest = memberEntries[memberEntries.length - 1] || null;
       const first = memberEntries[0] || null;
       const weightChange = latest && first ? Math.round((latest.weightKg - first.weightKg) * 10) / 10 : 0;
@@ -498,8 +502,8 @@ export function handleTrainerMockApiRequest(
 
   // 4. MEMBERS DIRECTORY, PROFILE & NOTES
   if (trainerPath === 'trainer_members/broadcast' || trainerPath === 'members/broadcast') {
-    const ptCount = currentMembers.filter((m: any) => Boolean(m.isPT)).length;
-    const attentionCount = currentMembers.filter((m: any) => m.progressStatus === 'NEEDS_ATTENTION').length;
+    const ptCount = currentMembers.filter((m) => Boolean(m.isPT)).length;
+    const attentionCount = currentMembers.filter((m) => m.progressStatus === TRAINER_MEMBERS_MEMBER_PROGRESS_STATUS.NEEDS_ATTENTION).length;
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
@@ -535,17 +539,17 @@ export function handleTrainerMockApiRequest(
     let filtered = currentMembers;
 
     if (search) {
-      filtered = filtered.filter((m: any) =>
+      filtered = filtered.filter((m) =>
         (m.name && m.name.toLowerCase().includes(search)) ||
         (m.email && m.email.toLowerCase().includes(search)) ||
         (m.phone && m.phone.includes(search))
       );
     }
     if (status && status.toUpperCase() !== 'ALL') {
-      filtered = filtered.filter((m: any) => m.status?.toUpperCase() === status.toUpperCase());
+      filtered = filtered.filter((m) => m.status?.toUpperCase() === status.toUpperCase());
     }
     if (progressStatus && progressStatus.toUpperCase() !== 'ALL') {
-      filtered = filtered.filter((m: any) => m.progressStatus?.toUpperCase() === progressStatus.toUpperCase());
+      filtered = filtered.filter((m) => m.progressStatus?.toUpperCase() === progressStatus.toUpperCase());
     }
 
     const sorted = sortRecords(filtered, sortBy, sortDirection);
@@ -571,7 +575,7 @@ export function handleTrainerMockApiRequest(
     const memberId = parts[1];
     const sub = parts[2];
 
-    const member = currentMembers.find((m: any) => m.id === memberId) || currentMembers[0];
+    const member = currentMembers.find((m) => m.id === memberId) || currentMembers[0];
 
     if (sub === 'diet' && method === 'PATCH') {
       try {
@@ -595,13 +599,13 @@ export function handleTrainerMockApiRequest(
       if (noteId && method === 'PATCH') {
         try {
           const body = options.body ? JSON.parse(options.body as string) : {};
-          const note = member.trainerNotes.find((n: any) => n.id === noteId);
+          const note = member.trainerNotes.find((n) => n.id === noteId);
           if (note && body.text) note.text = body.text;
         } catch { }
         return buildMockSuccess(member, 'Trainer note updated');
       }
       if (noteId && method === 'DELETE') {
-        member.trainerNotes = member.trainerNotes.filter((n: any) => n.id !== noteId);
+        member.trainerNotes = member.trainerNotes.filter((n) => n.id !== noteId);
         return buildMockSuccess(member, 'Trainer note deleted');
       }
       if (method === 'POST') {
@@ -652,6 +656,8 @@ export function handleTrainerMockApiRequest(
           duration: body.duration || '45 mins',
           focus: body.focus || 'Full Body',
           days: body.days || 3,
+          exercises: Array.isArray(body.workoutExercises) ? body.workoutExercises.length : Number(body.exercises) || 0,
+          tags: Array.isArray(body.tags) ? body.tags : typeof body.tags === 'string' ? body.tags.split(',').map((tag: string) => tag.trim()).filter(Boolean) : [],
           instructions: body.instructions || 'Follow warm-up routine first',
           workoutExercises: body.workoutExercises || [],
         };
@@ -667,10 +673,10 @@ export function handleTrainerMockApiRequest(
     const sortBy = searchParams.get('sortBy');
     const sortDirection = searchParams.get('sortDirection');
     let filtered = currentWorkouts;
-    if (search) filtered = filtered.filter((w: any) => w.name.toLowerCase().includes(search) || w.focus?.toLowerCase().includes(search));
+    if (search) filtered = filtered.filter((w) => w.name.toLowerCase().includes(search) || w.focus?.toLowerCase().includes(search));
     if (category && category.toUpperCase() !== 'ALL') {
       filtered = filtered.filter(
-        (w: any) =>
+        (w) =>
           w.category?.toLowerCase() === category.toLowerCase() ||
           w.level?.toLowerCase() === category.toLowerCase() ||
           w.focus?.toLowerCase() === category.toLowerCase()
@@ -692,7 +698,7 @@ export function handleTrainerMockApiRequest(
 
   if (trainerPath.startsWith('trainer_workout/workouts/')) {
     const id = trainerPath.split('/')[2];
-    const workout = currentWorkouts.find((w: any) => w.id === id) || currentWorkouts[0];
+    const workout = currentWorkouts.find((w) => w.id === id) || currentWorkouts[0];
     if (method === 'PATCH') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
@@ -701,7 +707,7 @@ export function handleTrainerMockApiRequest(
       return buildMockSuccess(workout, 'Workout updated');
     }
     if (method === 'DELETE') {
-      currentWorkouts = currentWorkouts.filter((w: any) => w.id !== id);
+      currentWorkouts = currentWorkouts.filter((w) => w.id !== id);
       return buildMockSuccess(null, 'Workout deleted');
     }
     return buildMockSuccess(workout, 'Workout detail retrieved');
@@ -739,8 +745,8 @@ export function handleTrainerMockApiRequest(
     const sortBy = searchParams.get('sortBy');
     const sortDirection = searchParams.get('sortDirection');
     let filtered = currentExercises;
-    if (search) filtered = filtered.filter((e: any) => e.name.toLowerCase().includes(search) || e.primaryMuscle?.toLowerCase().includes(search) || (Array.isArray(e.muscleGroup) && e.muscleGroup.some((m: string) => m.toLowerCase().includes(search))));
-    if (category && category !== 'ALL' && category !== 'All') filtered = filtered.filter((e: any) => e.category?.toLowerCase() === category.toLowerCase());
+    if (search) filtered = filtered.filter((e) => e.name.toLowerCase().includes(search) || e.primaryMuscle?.toLowerCase().includes(search) || (Array.isArray(e.muscleGroup) && e.muscleGroup.some((m: string) => m.toLowerCase().includes(search))));
+    if (category && category !== 'ALL' && category !== 'All') filtered = filtered.filter((e) => e.category?.toLowerCase() === category.toLowerCase());
 
     const sorted = sortRecords(filtered, sortBy, sortDirection);
     const page = Math.max(1, Number(searchParams.get('page') || '1'));
@@ -757,7 +763,7 @@ export function handleTrainerMockApiRequest(
 
   if (trainerPath.startsWith('trainer_workout/exercises/')) {
     const id = trainerPath.split('/')[2];
-    const exercise = currentExercises.find((e: any) => e.id === id) || currentExercises[0];
+    const exercise = currentExercises.find((e) => e.id === id) || currentExercises[0];
     if (method === 'PATCH') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
@@ -771,7 +777,7 @@ export function handleTrainerMockApiRequest(
       return buildMockSuccess(exercise, 'Exercise updated');
     }
     if (method === 'DELETE') {
-      currentExercises = currentExercises.filter((e: any) => e.id !== id);
+      currentExercises = currentExercises.filter((e) => e.id !== id);
       return buildMockSuccess(null, 'Exercise deleted');
     }
     return buildMockSuccess(exercise, 'Exercise detail retrieved');
@@ -813,7 +819,7 @@ export function handleTrainerMockApiRequest(
           time: body.time || '10:00 AM',
           sessionDate: body.date || new Date().toISOString().split('T')[0],
           duration: body.duration || '60 min',
-          status: 'Upcoming',
+          status: TRAINER_SESSIONS_SESSION_STATUS.UPCOMING,
           attendees: 1,
           maxAttendees: body.type === 'PT' ? 1 : 15,
           member: member?.name || 'Rahul Sharma',
@@ -831,15 +837,15 @@ export function handleTrainerMockApiRequest(
 
     const date = searchParams.get('date');
     const filter = searchParams.get('filter');
-    let filtered = currentSessions.map((s: any) => ({
+    let filtered = currentSessions.map((s) => ({
       ...s,
       sessionDate: date || s.sessionDate,
     }));
     if (date) {
-      filtered = filtered.filter((s: any) => s.sessionDate === date || s.date === date);
+      filtered = filtered.filter((s) => s.sessionDate === date || s.date === date);
     }
     if (filter && filter.toUpperCase() !== 'ALL') {
-      filtered = filtered.filter((s: any) => s.type === filter || s.sessionType === filter || s.status === filter);
+      filtered = filtered.filter((s) => s.type === filter || s.sessionType === filter || s.status === filter);
     }
 
     return buildMockSuccess(filtered, 'Sessions retrieved successfully');
@@ -849,10 +855,10 @@ export function handleTrainerMockApiRequest(
     const parts = trainerPath.split('/');
     const id = parts[1];
     const sub = parts[2];
-    const session = currentSessions.find((s: any) => s.id === id) || currentSessions[0];
+    const session = currentSessions.find((s) => s.id === id) || currentSessions[0];
 
     if (method === 'DELETE') {
-      currentSessions = currentSessions.filter((s: any) => s.id !== id);
+      currentSessions = currentSessions.filter((s) => s.id !== id);
       return buildMockSuccess(null, 'Session cancelled successfully');
     }
 
@@ -861,15 +867,15 @@ export function handleTrainerMockApiRequest(
         const body = options.body ? JSON.parse(options.body as string) : null;
         if (session) {
           if (body && Array.isArray(body.memberIds) && body.memberIds.length > 0) {
-            session.status = 'Completed';
+            session.status = TRAINER_SESSIONS_SESSION_STATUS.COMPLETED;
             session.attendees = body.memberIds.length;
           } else {
-            session.status = 'No Show';
+            session.status = TRAINER_SESSIONS_SESSION_STATUS.NO_SHOW;
             session.attendees = 0;
           }
         }
       } catch {
-        if (session) session.status = 'Completed';
+        if (session) session.status = TRAINER_SESSIONS_SESSION_STATUS.COMPLETED;
       }
       return buildMockSuccess(null, 'Attendance marked successfully');
     }
@@ -1036,10 +1042,10 @@ export function handleTrainerMockApiRequest(
         const isStaff = Boolean(body.isSelfCheckIn || body.staffId || body.type === 'STAFF');
         const memberId = String(body.memberId || '');
         const allMembers = [
-          ...currentMembers.map((m: any) => ({ id: String(m.id), name: m.name, phone: m.phone || '' })),
+          ...currentMembers.map((m) => ({ id: String(m.id), name: m.name, phone: m.phone || '' })),
           ...TRAINER_ATTENDANCE_MOCK_MEMBERS.map((m) => ({ id: String(m.id), name: m.name, phone: m.phone || '' })),
         ];
-        const matchedMember = allMembers.find((m: { id: string; name: string; phone: string }) => m.id === memberId) || { id: memberId || 'm1', name: 'Member', phone: '' };
+        const matchedMember = allMembers.find((m) => m.id === memberId) || { id: memberId || 'm1', name: 'Member', phone: '' };
 
         const now = new Date();
         const dateStr = body.date || now.toISOString().split('T')[0];
@@ -1185,7 +1191,7 @@ export function handleTrainerMockApiRequest(
 
   if (trainerPath === 'trainer_attendance/members-basic' || trainerPath === 'attendance/members-basic') {
     const allMembers = [
-      ...currentMembers.map((m: any) => ({
+      ...currentMembers.map((m) => ({
         id: String(m.id),
         name: m.name,
         phone: m.phone || '',
@@ -1250,7 +1256,7 @@ export function handleTrainerMockApiRequest(
           endDate: body.endDate || '2026-11-22',
           reason: body.reason || 'Personal leave',
           leaveType: body.leaveType || 'Casual Leave',
-          status: 'PENDING',
+          status: TRAINER_SCHEDULE_STATUS.PENDING,
           createdAt: new Date().toISOString(),
         };
         currentLeaves.unshift(newLeave);
@@ -1266,7 +1272,7 @@ export function handleTrainerMockApiRequest(
     const segments = trainerPath.split('/');
     const leaveId = segments[segments.length - 1];
     if (method === 'DELETE') {
-      currentLeaves = currentLeaves.filter((l: any) => l.id !== leaveId);
+      currentLeaves = currentLeaves.filter((l) => l.id !== leaveId);
       return buildMockSuccess({ id: leaveId }, 'Leave request withdrawn successfully');
     }
   }

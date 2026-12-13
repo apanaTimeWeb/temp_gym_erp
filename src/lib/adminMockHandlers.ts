@@ -191,9 +191,9 @@ export function handleAdminMockApiRequest(
   }
   if (urlPath === '/admin/blacklist') {
     if (method === 'POST') {
-      let body: any = {};
+      let body: Partial<(typeof currentAdminBlacklist)[number]> = {};
       try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
-      const newEntry = {
+      const newEntry: (typeof currentAdminBlacklist)[number] = {
         id: `bl_${Date.now()}`,
         memberId: body.memberId || `M-${Date.now()}`,
         memberName: body.memberName || 'New Member',
@@ -207,7 +207,7 @@ export function handleAdminMockApiRequest(
         assignedGymNames: body.assignedGymNames || ['All Gyms'],
         isActive: true,
       };
-      currentAdminBlacklist.unshift(newEntry as any);
+      currentAdminBlacklist.unshift(newEntry);
       return buildMockSuccess(newEntry, 'Member added to blacklist');
     }
 
@@ -668,7 +668,7 @@ export function handleAdminMockApiRequest(
     }
     if (urlPath === '/admin/hr/staff') {
       if (method === 'POST') {
-        let body: any = {};
+        let body: Partial<Staff> = {};
         try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
         const newStaff: Staff = {
           id: `staff_${Date.now()}`,
@@ -709,7 +709,7 @@ export function handleAdminMockApiRequest(
 
     const staffId = urlPath.replace('/admin/hr/staff/', '');
     if (method === 'PATCH') {
-      let body: any = {};
+      let body: Partial<(typeof currentAdminStaff)[number]> = {};
       try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
       const idx = currentAdminStaff.findIndex((s) => s.id === staffId);
       if (idx !== -1) {
@@ -811,9 +811,9 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(found);
   }
   if (urlPath === '/admin/plans/createPlan') {
-    let body: any = {};
+    let body: Partial<(typeof currentAdminPlans)[number]> = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
-    const newPlan: any = {
+    const newPlan: (typeof currentAdminPlans)[number] = {
       id: `p_${Date.now()}`,
       name: body.name || 'New Membership Plan',
       tier: body.tier || 'Silver',
@@ -832,7 +832,7 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(newPlan, 'Plan created successfully');
   }
   if (urlPath === '/admin/plans/updatePlan') {
-    let body: any = {};
+    let body: Partial<(typeof currentAdminPlans)[number]> = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
     const idx = currentAdminPlans.findIndex((p) => p.id === body.id);
     if (idx !== -1) {
