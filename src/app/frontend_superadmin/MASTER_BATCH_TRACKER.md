@@ -6,7 +6,7 @@ Original governing documents: WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1
 | Batch | Module | Submodule | Baseline files | Business source count | Status |
 |---|---|---|---:|---:|---|
 | B01 | Role foundation | Baseline / role entry | — | — | BLOCKED — identified shared compiler/lint repairs verified; mandatory owner/contract/reconciliation gates open |
-| B02 | superadmin_platform_shell | platform_shell_layout | 30 | 14 | PLANNED |
+| B02 | superadmin_platform_shell | platform_shell_layout | 30 | 14 | IN_PROGRESS — authorized static source repair, fresh CI pending |
 | B03 | superadmin_platform_shell | platform_shell_navigation | 28 | 15 | PLANNED |
 | B04 | superadmin_dashboard | dashboard_overview | 62 | 29 | PLANNED |
 | B05 | superadmin_account | account_profile_overview | 67 | 32 | PLANNED |
@@ -578,3 +578,28 @@ Completed actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49
 | Total | 200 | 366 | Global gate FAIL |
 
 Status: B01 BLOCKED, not falsely closed. Identified bounded shared diagnostic repairs VERIFIED at 59ba371. No new source edits in this reconciliation because no actual residual shared diagnostics were found. Root strict flags remain absent, mandatory whole-repository gates remain failing. Feature-specific migration is outside approved B01 scope. Missing authoritative effective permissions, socket connection/auth/event and CSRF/tenant/refresh contracts cannot be fabricated. Legacy dev fixture input validation/physical owner boundaries and full 507-rule semantic reconciliation are incomplete; not a certified static pass. The 200 diagnostics include three public E2E SOURCE type errors (no browser execution). Other feature batches are not started. Runtime remains deferred by user direction. Separate a blocked work disposition from formal closure; no gate waiver. Latest source commit e9d45d3 remains under fresh static CI; only documentary evidence updated here. Resume only to reconcile actual new shared diagnostics or supplied contracts/approved cross-owner migration, not speculative source rewrites.
+
+### B02 — platform_shell_layout / first static execution checkpoint
+
+User explicitly authorized starting B02 after B01 was marked BLOCKED. This changes sequencing only, not the mandatory global gates or B01 contract gaps. B03–B37 remain PLANNED. Input 70b67ab; source commits 24c99f1 and 4064445. Actual completed pre-B02 source CI 49142697179 (e9d45d3), job 151171062555: ordinary tsc PASS, additional strict flags FAIL 200 (none in B02 or shared sources), full ESLint FAIL 366 errors/843 warnings (one B02 error in SocketProvider line 32, react-hooks/set-state-in-effect), EN/HI parity/collision and dependency audit PASS, 0 vulnerabilities. No runtime jobs executed. Source inspection used 30 indexed owner paths and fetched relevant source/contracts/test files; this is not a fresh non-truncated physical tree audit or complete 507-rule semantic review. Original architecture Rule 79 and relevant design/architecture excerpts consulted; no full end-to-end reread claimed.
+
+| Finding | Governing rule/gate | Actual source action | Disposition |
+|---|---|---|---|
+| B02-F01 | G8.024, React lifecycle | Removed synchronous socket state update from effect and unmount | SOURCE_REPAIRED; fresh lint pending |
+| B02-F02 | G7.030/031 | Filter disabled, negative-tabindex, hidden/inert/aria-hidden focus candidates | SOURCE_REPAIRED |
+| B02-F03 | G7.030 | Focus dialog itself when no tabbable control; trap Tab outside or on dialog | SOURCE_REPAIRED; regression authored |
+| B02-F04 | G7.031 | Cancel RAF on cleanup, restore connected trigger, Escape only if dismissible | SOURCE_REPAIRED |
+| B02-F05 | Rule 79/G4.030 | Single in-flight anchor confirmation, prevent late or rejected promise navigation | SOURCE_REPAIRED |
+| B02-F06 | Rule 79 | Existing popstate forward assumption and arbitrary router.push cannot establish complete data-loss guard | OPEN; no history-stack contract invented |
+| B02-F07 | G4 client boundary | Theme useSyncExternalStore with stable server snapshot | SOURCE_REPAIRED |
+| B02-F08 | G5.012 | Optional invalid websocket URL no longer crashes provider; scheme and embedded credentials rejected | SOURCE_REPAIRED |
+| B02-F09 | Rule 21/G5.028 | Existing Socket.IO listeners registered before connect, connect_error handled and handlers isolated | SOURCE_REPAIRED |
+| B02-F10 | Rule 21/G5.027 | Separate preexisting direct role socket versus required centralized adapter; authority/auth/event contract not established | CONTRACT_MISSING; no transport invented |
+| B02-F11 | G1.012/014, Rule 31 | Remove loose transport cast and duplicate language handling; match local discriminated response schema to actual host envelope | SOURCE_REPAIRED |
+| B02-F12 | Rule 73/G3.018 | Convert role constants import to type-only | SOURCE_REPAIRED |
+| B02-F13 | G7.027/029/Rule 64 | 404/error/retry controls use semantic neutral accessible tokens, 44px minimum and wrapping | SOURCE_REPAIRED |
+| B02-F14 | Rule 26/G6.031 | Bound skeleton width and mobile padding; preserve busy status | SOURCE_REPAIRED |
+| B02-F15 | G7 tokens/responsive | Remove raw border fallback and add dynamic viewport modal max-height fallback | SOURCE_REPAIRED |
+| B02-F16 | G8 behavioral evidence | Empty dialog focus and restore test authored; existing tests preserved | DEFERRED_TO_HOST_RUNTIME |
+
+No new route, API endpoint, business record, permission or event contract invented. Existing route constants and visible controls retained. Scope exclusively B02 source and tracking documents, no B03 source changes. Neutral recovery button styling intentionally replaces low-contrast primary fill while retaining electric-orange palette elsewhere; not a global rebrand. Actual source repairs not yet verified by new CI. Existing local theme/CSS, top-loader mount, route alias, standalone harness, nested dialog behavior, history direction, host-stub synchronization and full owner rules remain open for subsequent bounded verification. B01 blockers preserved; no release or formal closure claimed.
