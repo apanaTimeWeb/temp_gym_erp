@@ -64,7 +64,7 @@ describe('Manager Members user-visible behavior', () => {
 
   it('renders the module empty state from an MSW empty response', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Empty result', data: { members : [], total: 0 } }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Empty result', data: { members: [], total: 0, page: 1, limit: 10 } }))
     );
     render(<ManagerMocksTestProviders><ManagerMembersDirectoryMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText('No members yet')).toBeInTheDocument();

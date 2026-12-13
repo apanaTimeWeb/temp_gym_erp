@@ -353,3 +353,7 @@ Total additional indexed checklist rows: 289; original 507 span index remains se
 ### SH07 shared locale assembly evidence (input 4166190)
 
 Extended Rule 18 / Gate 8 namespace merge and Gate 3 no explicit any: source repaired in src/i18n/messages.ts, src/i18n/merge_locale_sources.ts and scripts/check_locale_merge.mjs. Original feature dictionaries retained; no mutation/aliasing of imported dictionaries intended. Regression tests authored, full registry typecheck/build and actual collision count pending. Existing collisions not waived; no gate row marked fully passed. Active Hindi and namespace ownership remain open.
+
+### SH02 / SH08 destination policy and behavioral fixture evidence (input ed1494f)
+
+Gate 1 transport/security: source repair in src/lib/api_endpoint_policy.ts and src/lib/api.ts rejects unknown destinations before forwarding request headers, with allowlist derived from current proxy and configured backend. Gate 5 security remains partial: actual backend/CSRF/tenant contracts, raw transport and deployment integration unverified. Gate 8: policy and transport regression cases authored; owning Manager members/POS test fixtures repaired; previous CI evidence recorded in tracker. No whole-row PASS, no release waiver.

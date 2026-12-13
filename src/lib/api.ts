@@ -40,6 +40,7 @@ import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod';
 
 import { env } from '@/config/env';
+import { resolveApiEndpoint } from '@/lib/api_endpoint_policy';
 import { notifySessionInvalidated, notifyLogoutFailed } from '@/lib/session_events';
 
 export type ValidationErrorItem = NonNullable<ApiFailure['validationErrors']>[number];
@@ -119,6 +120,9 @@ export async function apiFetch<T = unknown>(endpoint: string, options: ApiFetchO
   const requestId = requestIdentifier();
   try {
     const { dataSchema, responseSchema, schema, ...init } = options;
+    const browserOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const destination = resolveApiEndpoint(endpoint, browserOrigin, env.NEXT_PUBLIC_API_URL);
+    if (!destination) return failure('INVALID_API_ENDPOINT', StatusCodes.BAD_REQUEST, requestId);
     // Only explicit local development fixtures. No authentication mock interception.
     if (process.env.NODE_ENV === 'development' && env.NEXT_PUBLIC_API_DEMO_MODE === 'true' &&
         !/(?:^|\/)auth(?:\/|$)/i.test(endpoint)) {
@@ -129,12 +133,8 @@ export async function apiFetch<T = unknown>(endpoint: string, options: ApiFetchO
     const headers = new Headers(init.headers);
     if (!headers.has('Accept')) headers.set('Accept', 'application/json');
     if (!headers.has('Content-Type') && typeof init.body === 'string') headers.set('Content-Type', 'application/json');
-    const resolvedUrl = endpoint.startsWith('http') ? endpoint :
-      typeof window !== 'undefined' && window.location.origin !== 'null'
-        ? new URL(endpoint, window.location.origin).toString()
-        : new URL(endpoint, env.NEXT_PUBLIC_API_URL).toString();
-    const sameOrigin = typeof window !== 'undefined' && new URL(resolvedUrl).origin === window.location.origin;
-    const response = await fetch(resolvedUrl, {
+    const sameOrigin = destination.origin === browserOrigin;
+    const response = await fetch(destination.href, {
       ...init, headers, credentials: init.credentials ?? (sameOrigin ? 'include' : 'same-origin'),
       redirect: 'error',
     });

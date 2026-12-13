@@ -26,7 +26,7 @@ jobs:
         run: npm run typecheck
       - name: Shared host regression tests
         if: ${{ always() && steps.install.outcome == 'success' }}
-        run: npx vitest run src/lib/shared_transport.contract.test.ts src/lib/shared_session.contract.test.ts src/lib/sharedIdentityPermissions.contract.test.ts src/test/vitest_axe.contract.test.ts
+        run: npx vitest run src/lib/api_endpoint_policy.test.ts src/lib/shared_transport.contract.test.ts src/lib/shared_session.contract.test.ts src/lib/sharedIdentityPermissions.contract.test.ts src/test/vitest_axe.contract.test.ts
       - name: ESLint
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run lint

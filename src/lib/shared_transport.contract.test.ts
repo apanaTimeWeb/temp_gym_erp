@@ -44,6 +44,13 @@ describe('canonical shared transport', () => {
       expect(callback).toHaveBeenCalledOnce();
     } finally { unsubscribe(); }
   });
+  it.each(['https://unapproved.invalid/api', '//unapproved.invalid/api', 'https://user:secret@unapproved.invalid/api', 'data:text/plain,private', '/test#fragment'])(
+    'rejects unsafe or unapproved destinations before fetching: %s', async endpoint => {
+      const result = await apiFetch(endpoint, { headers: { Authorization: 'Bearer test-only' } });
+      expect(result).toMatchObject({ success: false, errorCode: 'INVALID_API_ENDPOINT', data: null });
+      expect(mockFetch).not.toHaveBeenCalled();
+    },
+  );
   it('does not expose raw network exception details', async () => {
     mockFetch.mockRejectedValue(new Error('private diagnostic'));
     expect(await apiFetch('/test')).toMatchObject({ success: false, errorCode: 'NETWORK_ERROR', message: 'Network request failed.' });
