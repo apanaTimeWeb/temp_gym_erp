@@ -70,7 +70,7 @@ export function handleAdminMockApiRequest(
   ) {
     const branchId = searchParams.get('branchId') || undefined;
     const rawRange = searchParams.get('range') || 'this_month';
-    const fixture = getAdminDashboardFixture(branchId === 'all' ? undefined : branchId, rawRange as any);
+    const fixture = getAdminDashboardFixture(branchId === 'all' ? undefined : branchId, rawRange as Parameters<typeof getAdminDashboardFixture>[1]);
     return buildMockSuccess(fixture, 'Dashboard data loaded');
   }
 
@@ -482,7 +482,7 @@ export function handleAdminMockApiRequest(
 
   // 7. Finance PnL, Plan Revenue, Payouts, Summary
   if (urlPath === '/frontend_admin/admin_finance_performance/admin_finance/admin_finance_pnl') {
-    const period = (searchParams.get('period') || 'THIS_MONTH') as any;
+    const period = (searchParams.get('period') || 'THIS_MONTH') as Parameters<typeof getAdminFinancePnlFixtureByPeriod>[0];
     const sortKey = searchParams.get('sortKey') || 'netProfit';
     const sortDir = searchParams.get('sortDir') || 'desc';
     const rows = getAdminFinancePnlFixtureByPeriod(period);

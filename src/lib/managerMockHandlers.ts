@@ -173,7 +173,7 @@ export function handleManagerMockApiRequest(
   }
   if (path.startsWith('attendance/checkout/') || (path.startsWith('attendance/') && path.endsWith('/checkout'))) {
     const id = path.includes('/checkout/') ? path.split('/')[2] : path.split('/')[1];
-    const rec = currentAttendanceRecords.find((r => String(r.id) === String(id) || String(r.memberId) === String(id) || String(r.staffId) === String(id));
+    const rec = currentAttendanceRecords.find((r) => String(r.id) === String(id) || String(r.memberId) === String(id) || String(r.staffId) === String(id));
     if (rec) {
       const now = new Date();
       const checkOutTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -193,7 +193,7 @@ export function handleManagerMockApiRequest(
         checkOutTime,
         durationMinutes,
       };
-      currentAttendanceRecords = currentAttendanceRecords.map((r => (String(r.id) === String(rec.id) ? updatedRec : r));
+      currentAttendanceRecords = currentAttendanceRecords.map((r) => (String(r.id) === String(rec.id) ? updatedRec : r));
       return buildMockSuccess(updatedRec, 'Checkout recorded');
     }
     return buildMockSuccess(currentAttendanceRecords[0], 'Checkout recorded');

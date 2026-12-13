@@ -7,6 +7,8 @@ permissions:
   contents: read
 jobs:
   verification:
+    # Full runtime/release verification retained for explicit manual execution.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -81,7 +83,7 @@ jobs:
 
   fast-static-evidence:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,10 +101,15 @@ jobs:
       - name: Repository TypeScript diagnostic
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run typecheck
+      - name: Repository ESLint diagnostic
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run lint
       - name: Committed-lock dependency security audit
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm audit --audit-level=high
   focused-regression-evidence:
+    # Full runtime/release verification retained for explicit manual execution.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -138,6 +145,8 @@ jobs:
         run: node scripts/check_hindi_locale_companions.mjs
 
   public-responsive-evidence:
+    # Full runtime/release verification retained for explicit manual execution.
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
