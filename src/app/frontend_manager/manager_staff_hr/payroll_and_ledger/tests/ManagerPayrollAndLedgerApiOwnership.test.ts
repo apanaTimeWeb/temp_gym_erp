@@ -38,7 +38,7 @@ function expectSuccessEnvelope(body: Record<string, unknown>) {
   expect(body.success).toBe(true);
   expect(body).toHaveProperty('message');
   expect(body).toHaveProperty('data');
-  expect(typeof body.requestId).toBe('string');
+  expect(body.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   expect(String(body.requestId).length).toBeGreaterThan(0);
 }
 
@@ -47,7 +47,7 @@ function expectFailureEnvelope(body: Record<string, unknown>, status: number) {
   expect(body.data).toBeNull();
   expect(typeof body.errorCode).toBe('string');
   expect(body.statusCode).toBe(status);
-  expect(typeof body.requestId).toBe('string');
+  expect(body.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
 }
 
 describe('payroll_and_ledger API ownership and executable mock contract', () => {

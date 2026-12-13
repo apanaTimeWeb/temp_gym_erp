@@ -27,7 +27,6 @@ let mockAttendance: ManagerPayrollAttendanceFixture[] = [...MOCK_STAFF_ATTENDANC
 let mockStaffIdCounter = 1000;
 let mockPayrollIdCounter = 1000;
 let mockLedgerIdCounter = 1000;
-let requestIdCounter = 1;
 
 interface StoredIdempotentResponse {
   fingerprint: string;
@@ -37,7 +36,7 @@ interface StoredIdempotentResponse {
 const idempotencyResponses = new Map<string, StoredIdempotentResponse>();
 
 function nextRequestId(): string {
-  return `manager-payroll-mock-${requestIdCounter++}`;
+  return crypto.randomUUID();
 }
 
 /** Matches the leaf host stub's ApiResponse<T> success contract exactly. */
@@ -153,7 +152,6 @@ export function resetManagerPayrollAndLedgerMockState(): void {
   mockStaffIdCounter = 1000;
   mockPayrollIdCounter = 1000;
   mockLedgerIdCounter = 1000;
-  requestIdCounter = 1;
   idempotencyResponses.clear();
   resetManagerPayrollAndLedgerMockScenario();
 }

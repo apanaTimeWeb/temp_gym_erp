@@ -26,15 +26,15 @@ export function resetManagerPtAssignmentsMockState(): void {
 
 export const managerPtHandlers = [
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.KPIS), () => {
-    return HttpResponse.json({ success: true, message: 'KPIs fetched', data: MOCK_PT_KPIS });
+    return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'KPIs fetched', data: MOCK_PT_KPIS });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.WORKLOAD), () => {
-    return HttpResponse.json({ success: true, message: 'Workload fetched', data: MOCK_PT_WORKLOAD });
+    return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Workload fetched', data: MOCK_PT_WORKLOAD });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.PACKAGES), () => {
-    return HttpResponse.json({ success: true, message: 'Packages fetched', data: MOCK_PT_PACKAGES });
+    return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Packages fetched', data: MOCK_PT_PACKAGES });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.ASSIGNMENTS), ({ request }) => {
@@ -44,7 +44,7 @@ export const managerPtHandlers = [
     const limit = Math.max(Number(url.searchParams.get('limit') || '10'), 1);
     const filtered = mockAssignments.filter((assignment) => !search || `${assignment.memberName} ${assignment.trainerName} ${assignment.packageName}`.toLowerCase().includes(search));
     const start = (page - 1) * limit;
-    return HttpResponse.json({ success: true, message: 'Assignments fetched', data: { assignments: filtered.slice(start, start + limit), total: filtered.length, page, limit } });
+    return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Assignments fetched', data: { assignments: filtered.slice(start, start + limit), total: filtered.length, page, limit } });
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.ASSIGNMENTS), async ({ request }) => {
@@ -66,12 +66,12 @@ export const managerPtHandlers = [
       amountPaid: 0,
       totalAmount: 0 };
     mockAssignments = [newAssignment, ...mockAssignments];
-    return HttpResponse.json({ success: true, message: 'Trainer assigned successfully!', data: newAssignment });
+    return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Trainer assigned successfully!', data: newAssignment });
   }),
 
   http.patch(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.COMPLETE_SESSION(':id')), ({ params }) => {
     const idx = mockAssignments.findIndex(a => a.id === params.id);
-    if (idx === -1) return HttpResponse.json({ success: false, message: 'Not found' }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (idx === -1) return HttpResponse.json({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
     const assignment = mockAssignments[idx];
     if (assignment) {
       mockAssignments[idx] = { 
@@ -79,6 +79,6 @@ export const managerPtHandlers = [
         completedSessions: Math.min(assignment.completedSessions + 1, assignment.totalSessions) 
       } as PtAssignment;
     }
-    return HttpResponse.json({ success: true, message: 'Session marked as complete.', data: mockAssignments[idx] });
+    return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Session marked as complete.', data: mockAssignments[idx] });
   }),
 ];

@@ -32,7 +32,7 @@ describe('Manager PT user-visible behavior', () => {
   });
   it('renders the PT package empty state from an MSW response', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.PACKAGES), () => HttpResponse.json({ success: true, message: 'Empty result', data: [] }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.PACKAGES), () => HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Empty result', data: [] }))
     );
     render(<ManagerMocksTestProviders><ManagerPTMain /></ManagerMocksTestProviders>);
     const { default: userEvent } = await import('@testing-library/user-event');
@@ -43,7 +43,7 @@ describe('Manager PT user-visible behavior', () => {
 
   it('renders the PT error state from an MSW failure', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.KPIS), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.KPIS), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     render(<ManagerMocksTestProviders><ManagerPTMain /></ManagerMocksTestProviders>);
     expect(await screen.findByRole('alert')).toHaveTextContent(/Simulated failure/i);

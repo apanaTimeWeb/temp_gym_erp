@@ -12,11 +12,10 @@ import type { CreateShiftDto, TrainerScheduleSummary, TrainerShift } from '@/app
 
 let mockTrainers = structuredClone(MOCK_TRAINERS);
 let mockShiftIdCounter = 1000;
-let requestIdCounter = 1;
 const idempotencyResponses = new Map<string, { signature: string; body: unknown }>();
 const scenarioAttempts = new Map<string, number>();
 
-function nextRequestId(): string { return `manager-schedule-mock-${requestIdCounter++}`; }
+function nextRequestId(): string { return crypto.randomUUID(); }
 function success<T>(message: string, data: T) { return { success: true as const, message, data, requestId: nextRequestId() }; }
 function failure(message: string, errorCode: string, statusCode: number) { return { success: false as const, message, data: null, errorCode, statusCode, requestId: nextRequestId() }; }
 
@@ -68,7 +67,6 @@ function recomputeTrainerSummary(trainer: TrainerScheduleSummary): void {
  */
 export function resetManagerTrainerScheduleMockState(): void {
   mockShiftIdCounter = 1000;
-  requestIdCounter = 1;
   mockTrainers = structuredClone(MOCK_TRAINERS);
   idempotencyResponses.clear();
   scenarioAttempts.clear();
