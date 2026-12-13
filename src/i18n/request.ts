@@ -1,11 +1,5 @@
 import { getRequestConfig } from 'next-intl/server';
-import { appMessages } from '@/i18n/messages';
+import { appLocale } from '@/i18n/locale';
+import { activeMessages } from '@/i18n/active_messages';
 
-export default getRequestConfig(async () => {
-  const locale = 'en';
-
-  return {
-    locale,
-    messages: appMessages,
-  };
-});
+export default getRequestConfig(async () => ({ locale: appLocale, messages: activeMessages }));

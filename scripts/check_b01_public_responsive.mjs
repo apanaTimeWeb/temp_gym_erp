@@ -1,6 +1,8 @@
 // Public login only. Never bypass auth or inject demo identities.
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
+const locale = process.env.NEXT_PUBLIC_APP_LOCALE || 'en';
+assert(['en', 'hi'].includes(locale));
 const browser = await chromium.launch({ headless: true });
 try {
   for (const width of [320, 768, 1280]) {
@@ -10,6 +12,8 @@ try {
       assert(response?.ok(), 'Login route failed at ' + width);
       const submit = page.getByTestId('auth_login-form-submit');
       await submit.waitFor({ state: 'visible' });
+      assert.equal(await page.locator('html').getAttribute('lang'), locale);
+      assert.equal((await submit.innerText()).trim(), locale === 'hi' ? 'साइन इन करें' : 'Sign in');
       const metrics = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
       const bounds = await submit.boundingBox();
       assert(metrics.content <= metrics.viewport + 1, 'Horizontal page overflow at ' + width + ': ' + JSON.stringify(metrics));

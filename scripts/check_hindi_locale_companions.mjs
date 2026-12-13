@@ -11,6 +11,7 @@ function leaves(value, prefix = [], result = new Set()) {
   return result;
 }
 const registered = registeredLocalePaths(readFileSync('src/i18n/messages.ts', 'utf8'));
+const hindiRegistry = registeredLocalePaths(readFileSync('src/i18n/messages-hi.ts', 'utf8'));
 const hindiSources = [];
 let missing = 0, parity = 0;
 for (const en of registered) {
@@ -33,4 +34,7 @@ for (const en of registered) {
 const conflicts = auditLocaleSources(hindiSources);
 for (const item of conflicts) console.error('Hindi collision ' + item.key + ': ' + item.first + ' vs ' + item.next);
 console.log('Hindi companions ' + hindiSources.length + '/' + registered.length + '; missing ' + missing + '; parity defects ' + parity + '; collisions ' + conflicts.length);
-if (missing || parity || conflicts.length) process.exitCode = 1;
+const expectedRegistry = registered.map(en => en.endsWith('_en.json') ? en.slice(0, -8) + '_hi.json' : en.endsWith('/en.json') ? en.slice(0, -7) + 'hi.json' : en);
+const registryMatches = JSON.stringify(hindiRegistry) === JSON.stringify(expectedRegistry);
+if (!registryMatches) console.error('Hindi runtime registry order differs from audited EN companion mapping.');
+if (missing || parity || conflicts.length || !registryMatches) process.exitCode = 1;
