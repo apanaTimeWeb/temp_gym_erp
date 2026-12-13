@@ -122,3 +122,21 @@ Continuation input: `8bc67cb4de5d150a57c3b5fc268ae7a7111179b2`. Previous failed 
 Static contrast recalculation from existing CSS values: white/orange 3.118:1; white/dark hover orange 2.785:1; orange/light page 2.882:1; neutral text/card pairs 18.883:1 light and 17.117:1 dark. Static calculation only, no rendered-browser proof. These calculations supersede earlier approximate ratios.
 
 All previous unresolved findings remain open. No shared host or feature submodule edits authorized here. Run typecheck/lint/build/Vitest and authenticated Playwright with verified host configuration; no skipped test counts as pass. If unmatched role routing resolves the global fallback, the new regression must fail and the routing defect must be reconciled. Batch 01 remains IN_PROGRESS, not release-ready; Batch 02 remains PLANNED. No final ZIP or formal RBG closure.
+
+## Batch 01 checkpoint 03 — role boundary and bounded shared-host plan
+
+Continuation input: 823addafca5aacf0f4da93c1413aa8e358c3505d. Source repair commit: c1b4c17c2528563236ce394396ac1d6440eb051c. Original attachment SHA-256 and physical line counts reverified locally. 507-entry registry remains the canonical source-span index, not compliance certification. See [RE_AUDIT_CHECKLIST_RESULT.md](./RE_AUDIT_CHECKLIST_RESULT.md) for scoped semantic evidence and all 14 gate dispositions; see [SHARED_HOST_REPAIR_AUTHORIZATION_PLAN.md](./SHARED_HOST_REPAIR_AUTHORIZATION_PLAN.md) for eight proposed packages, none authorized or executed. All previous unresolved findings retained.
+
+| ID | Evidence | Disposition |
+|---|---|---|
+| B01-F21 | src/lib/usePermissions.ts can() returns true by role/cookie/default without verified capability; browser storage used | P0 UX authorization contract NON_COMPLIANT; actual backend auth NOT_VERIFIED; shared scope required |
+| B01-F22 | src/lib/api-raw.ts passes options to fetch with cache no-store, redirect manual; credentialed/CSRF policy not guaranteed by adapter itself | NOT_VERIFIED against actual raw-download/session contracts; no assumed wire protocol; SH02 |
+| B01-F23 | src/lib/socket.ts SocketStub returned from getSocket(), no production socket.io connection created | Rule 21 production transport NON_COMPLIANT; SH04 pending verified URL/auth/events |
+| B01-F24 | src/test/vitest-axe.ts returns { violations: [] } unconditionally; vitest.config.ts aliases vitest-axe to this adapter | Accessibility automation NON_COMPLIANT; no prior results count as evidence; SH05 |
+| B01-F25 | .github/workflows/entry-quality.yml auto push trigger only development; playwright.entry.config.ts matches EntryQuality.spec.ts; next.config.ts lacks explicit productionBrowserSourceMaps false and security header config | Rule 74 shared CI/source policy open; deployment enforcement NOT_VERIFIED; SH06 |
+| B01-F26 | src/i18n/request.ts fixed locale en; verified English and Hindi shell-local v3 recovery keys; messages.ts imports English shell locale | Locale assembly partly verified; active locale switching NOT_VERIFIED; SH07 |
+| B01-F27 | No role catch-all at input; nested nonexistent route recovery regression had no explicit route path to role boundary | Added route-only [...unmatched]/page.tsx calling existing Next notFound; source committed, precedence/browser NOT_VERIFIED |
+| B01-F28 | No dedicated Superadmin Playwright config; entry config does not select foundation spec | Added playwright.batch01.config.ts requiring real host/session state, selecting only role-entry/recovery tests; extended nested missing-route test; not executed |
+| B01-F29 | Non-truncated frozen tree exact path scan: 35/35 doc trios/configs/stubs; no index.ts or route-group dirs; 19 leaves exceed 25 business-source-file heuristic | Physical path evidence only; qualification/lifecycle/content audit deferred to individual batches, no forced split |
+
+Physical source repair ledger: role catch-all route added; Superadmin-only foundation Playwright config added; existing E2E spec extended, all existing tests retained. No shared host files, palette, or feature leaf source modified. Scope and code commit verified by GitHub comparison. Documentation reconciliation adds two role-root evidence files and updates this tracker and guide. No formal RBG closed, no ZIP released. Batch 01 IN_PROGRESS; B02–B37 unchanged. Runtime/build/test/CI evidence absent; no fake pass.
