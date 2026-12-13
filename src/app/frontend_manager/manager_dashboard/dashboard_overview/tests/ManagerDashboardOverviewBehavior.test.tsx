@@ -37,7 +37,7 @@ describe('Manager Dashboard user-visible behavior', () => {
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), () => HttpResponse.json({
         success: true,
         message: 'Empty dashboard collections',
-        data: { ...MOCK_DASHBOARD_STATS, recentMembers: [], totalRecentMembers: 0, recentPayments: [], pendingPaymentsList: [], expiringMemberships: [], memberGrowth: [], revenueChart: [], membersByPlan: [] }, requestId: 'mock-dashboard-stats' }))
+        data: { ...MOCK_DASHBOARD_STATS, recentMembers: [], totalRecentMembers: 0, recentPayments: [], pendingPaymentsList: [], expiringMemberships: [], memberGrowth: [], revenueChart: [], membersByPlan: [] }, requestId: crypto.randomUUID() }))
     );
     const { container } = render(<main><ManagerMocksTestProviders><ManagerDashboardOverviewMain /></ManagerMocksTestProviders></main>);
     expect((await screen.findAllByText('No members yet. Add your first member!')).length).toBeGreaterThan(0);
@@ -46,7 +46,7 @@ describe('Manager Dashboard user-visible behavior', () => {
 
   it('renders the dashboard error state from an MSW failure', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: 'mock-dashboard-stats' }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     const { container } = render(<main><ManagerMocksTestProviders><ManagerDashboardOverviewMain /></ManagerMocksTestProviders></main>);
     expect(await screen.findByRole('alert')).toBeInTheDocument();

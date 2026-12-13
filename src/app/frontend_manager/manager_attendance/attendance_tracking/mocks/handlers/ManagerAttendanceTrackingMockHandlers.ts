@@ -53,13 +53,13 @@ export const managerAttendanceHandlers = [
     const paginated = filtered.slice(start, start + limit);
 
     return HttpResponse.json({
-      success: true,
+      success: true, requestId: crypto.randomUUID(),
       message: 'Fetched attendance records',
       data: { attendances: paginated, total: filtered.length, page, limit } });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.STATS), () => {
-    return HttpResponse.json({ success: true, message: 'Fetched stats', data: MOCK_ATTENDANCE_STATS });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Fetched stats', data: MOCK_ATTENDANCE_STATS });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.HISTORY), ({ request }) => {
@@ -68,7 +68,7 @@ export const managerAttendanceHandlers = [
     const type = url.searchParams.get('type');
     const month = url.searchParams.get('month') || '';
     const filtered = mockRecords.filter(r => r.type === type && (!month || r.date.slice(0, 7) === month) && (type === 'MEMBER' ? String(r.memberId) === userId : String(r.staffId) === userId));
-    return HttpResponse.json({ success: true, message: 'Fetched history', data: filtered });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Fetched history', data: filtered });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.MEMBERS), ({ request }) => {
@@ -76,16 +76,16 @@ export const managerAttendanceHandlers = [
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
     const statusFilter = (url.searchParams.get('status') || '').trim().toUpperCase();
     const demoMember = (() => { if (search === 'demo-active') return MANAGER_ATTENDANCE_TRACKING_MEMBER_SNAPSHOTS.find((member) => member.status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ACTIVE); return (() => { if (search === 'demo-expired') return MANAGER_ATTENDANCE_TRACKING_MEMBER_SNAPSHOTS.find((member) => member.status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.EXPIRED); return undefined; })(); })();
-    if (demoMember) return HttpResponse.json({ success: true, message: 'Fetched attendance members', data: { members: [demoMember] } });
+    if (demoMember) return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Fetched attendance members', data: { members: [demoMember] } });
     const members = MANAGER_ATTENDANCE_TRACKING_MEMBER_SNAPSHOTS.filter((member) => {
       const matchesSearch = !search || member.id.toLowerCase().includes(search) || member.name.toLowerCase().includes(search) || member.phone.includes(search);
       const matchesStatus = !statusFilter || member.status === statusFilter;
       return matchesSearch && matchesStatus;
     });
     if (search && members.length === 0) {
-      return HttpResponse.json({ success: false, message: 'Member not found', data: null, error: 'NOT_FOUND', errorCode: 'ATTENDANCE.MEMBER.NOT_FOUND' }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, message: 'Member not found', data: null, error: 'NOT_FOUND', errorCode: 'ATTENDANCE.MEMBER.NOT_FOUND' }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
     }
-    return HttpResponse.json({ success: true, message: 'Fetched attendance members', data: { members } });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Fetched attendance members', data: { members } });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.STAFF), ({ request }) => {
@@ -94,14 +94,14 @@ export const managerAttendanceHandlers = [
     const staff = MANAGER_ATTENDANCE_TRACKING_STAFF_SNAPSHOTS.filter((member) =>
       !search || member.id.toLowerCase().includes(search) || member.name.toLowerCase().includes(search) || member.role.toLowerCase().includes(search),
     );
-    return HttpResponse.json({ success: true, message: 'Fetched attendance staff', data: { staff } });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Fetched attendance staff', data: { staff } });
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.BASE), async ({ request }) => {
     const body = await request.json() as { memberId?: string; staffId?: string; date: string; checkIn?: string; type: 'MEMBER' | 'STAFF'; status?: 'PRESENT' | 'LEAVE' | 'ABSENT' };
     const duplicate = mockRecords.some((record) => record.date === body.date && (body.type === 'MEMBER' ? String(record.memberId) === String(body.memberId) : String(record.staffId) === String(body.staffId)));
     if (duplicate) {
-      return HttpResponse.json({ success: false, message: 'Attendance already marked for this date', data: null, error: 'CONFLICT', errorCode: 'ATTENDANCE.RECORD.DUPLICATE' }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, message: 'Attendance already marked for this date', data: null, error: 'CONFLICT', errorCode: 'ATTENDANCE.RECORD.DUPLICATE' }, { status: MANAGER_HTTP_STATUS.CONFLICT });
     }
     const newRecord: Attendance = {
       id: `att-${mockAttendanceIdCounter++}`,
@@ -112,6 +112,6 @@ export const managerAttendanceHandlers = [
       type: body.type as 'MEMBER' | 'STAFF',
       status: body.status ?? MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT };
     mockRecords = [newRecord, ...mockRecords];
-    return HttpResponse.json({ success: true, message: 'Attendance marked', data: newRecord });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Attendance marked', data: newRecord });
   }),
 ];

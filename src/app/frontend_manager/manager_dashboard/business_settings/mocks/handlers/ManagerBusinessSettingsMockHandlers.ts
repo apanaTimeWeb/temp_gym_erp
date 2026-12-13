@@ -22,11 +22,11 @@ export function resetManagerBusinessSettingsMockState(): void {
 }
 
 export const managerSettingsHandlers = [
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_BUSINESS_SETTINGS_API.BASE), () => HttpResponse.json({ success: true, message: 'Settings fetched', data: settingsDb })),
+  http.get(ManagerInfrastructureMockApiUrl(MANAGER_BUSINESS_SETTINGS_API.BASE), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Settings fetched', data: settingsDb })),
   http.patch(ManagerInfrastructureMockApiUrl(MANAGER_BUSINESS_SETTINGS_API.BASE), async ({ request }) => {
     const raw: unknown = await request.json();
     const parsed = managerAllSettingsSchema.partial().parse(raw);
     settingsDb = managerAllSettingsSchema.parse({ ...settingsDb, ...parsed });
-    return HttpResponse.json({ success: true, message: 'Settings updated successfully', data: settingsDb });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Settings updated successfully', data: settingsDb });
   }),
 ];

@@ -27,7 +27,7 @@ export const managerDashboardHandlers = [
       success: true,
       message: 'Stats fetched successfully',
       data: { ...MOCK_DASHBOARD_STATS, recentMembers: filtered.slice(start, start + limit), totalRecentMembers: filtered.length },
-      requestId: 'mock-dashboard-stats'
+      requestId: crypto.randomUUID()
     });
   })
 ];
