@@ -361,3 +361,11 @@ Gate 1 transport/security: source repair in src/lib/api_endpoint_policy.ts and s
 ### SH06 security dependency candidate
 
 Gate 3 dependency allowlist/lock integrity and Gate 8 security audit: actual committed dependency graph remains vulnerable per run 49100465489. Read-only resolver candidate job added; it emits a reviewable lock diff and post-resolution audit evidence without modifying the branch. No dependency audit PASS claimed. Isolated API destination checks at b65d63a: 13/13 executed; integrated Vitest and all gate-wide evidence pending.
+
+### SH05/SH06/SH08 focused evidence (input d56a84e)
+
+- G7.035: observed real axe violations at 4166190 (aria-allowed-role, aria-required-children, heading-order). Source-repaired four explicitly authorized Manager Dashboard markup files; retained real axe and added structural assertions; actual post-repair axe/browser verification pending. No global WCAG PASS.
+- G8 regression / Architecture Rule 75D: attendance fixture status aligns with actual Zod enum, lateMinutes retained; all records schema test authored. Payroll modal test selects owner handlers on shared URL. No assertions skipped; latest completed full suite 4675/4683, 8 failures.
+- G8.024: three shared lint warnings source-repaired; global 519 errors/854 warnings at previous completed run; rerun required.
+- Dependency security: d56a84e lock-only audit verified via CI artifact 16671264923 (zero-length candidate diff and 0 total vulnerabilities); locked install and repository tsc/shared regression PASS. Full build/test and committed-lock main audit pending. No release-wide check marked complete.
+- G8.003/G8.004/G8.026 remain open: 41 prior conflicting locale leaves, no silent suppression, active Hindi unverified.

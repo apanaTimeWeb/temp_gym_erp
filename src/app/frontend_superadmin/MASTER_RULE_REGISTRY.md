@@ -522,3 +522,13 @@ Physical lines: 1430. Source spans are contiguous and include all subordinate ob
 | UX-L1424 | 1424–1424 | checklist | Heavy components use `next/dynamic` (code-split) | NOT_VERIFIED |
 | UX-L1425 | 1425–1425 | checklist | Search/filter inputs debounced ≥ 300ms | NOT_VERIFIED |
 | UX-L1426 | 1426–1430 | checklist | Virtualization via `@tanstack/react-virtual` enabled for all tables, lists, or grids rendering > 50 items | NOT_VERIFIED |
+
+### B01 rule evidence supplement (input d56a84e)
+
+| Rule ID | Evidence / disposition |
+|---|---|
+| ARCH-L3934 / ARCH-L5213 / UX-L1406 | SOURCE_REPAIRED for attendance owner fixture status and payroll modal test handler selection; complete UI field coverage and new tests NOT_VERIFIED |
+| UX-L0846 / UX-L1365 | SOURCE_REPAIRED for exact CI list/heading violations in Manager Dashboard; axe regression assertions retained; complete WCAG and responsive browser verification NOT_VERIFIED |
+| ARCH-L4458 / ARCH-L5243 / UX-L1307 | NOT_VERIFIED, outstanding locale ownership collisions and active Hindi; no changes to feature translations in this checkpoint |
+
+No parent rule or batch promoted to PASS from partial evidence.

@@ -17,7 +17,6 @@ export function maskSensitiveData(value: string | null | undefined, kind?: strin
   return `${digits.slice(0, 2)}****${digits.slice(-4)}`;
 }
 
-export default {
-  maskSensitiveData,
-};
+const formatters = { maskSensitiveData };
+export default formatters;
 

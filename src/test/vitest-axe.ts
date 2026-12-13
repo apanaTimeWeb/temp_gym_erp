@@ -6,4 +6,5 @@ export function axe(container: ElementContext = document, options?: RunOptions) 
   return axeCore.run(container, options ?? {});
 }
 
-export default { axe };
+const accessibilityTest = { axe };
+export default accessibilityTest;

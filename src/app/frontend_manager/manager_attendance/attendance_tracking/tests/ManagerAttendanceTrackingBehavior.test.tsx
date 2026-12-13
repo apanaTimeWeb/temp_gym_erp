@@ -18,7 +18,16 @@ beforeAll(() => managerMswServer.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => managerMswServer.resetHandlers());
 afterAll(() => managerMswServer.close());
 
+import { MOCK_ATTENDANCE_RECORDS } from '@/app/frontend_manager/manager_attendance/attendance_tracking/mocks/fixtures/ManagerAttendanceTrackingMockData';
+import { attendanceSchema } from '@/app/frontend_manager/manager_attendance/attendance_tracking/schemas/manager_attendance_tracking.schemas';
+
 describe('Manager Attendance user-visible behavior', () => {
+  it('validates every attendance fixture against the API schema and retains lateness data', () => {
+    const records = attendanceSchema.array().parse(MOCK_ATTENDANCE_RECORDS);
+    expect(records).toHaveLength(MOCK_ATTENDANCE_RECORDS.length);
+    expect(records.filter(record => (record.lateMinutes ?? 0) > 0)).toHaveLength(2);
+    expect(records.some(record => record.status === 'ABSENT')).toBe(true);
+  });
   it('renders the real feature UI against module MSW handlers', async () => {
     render(<ManagerMocksTestProviders><ManagerAttendanceTrackingMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText('Attendance')).toBeInTheDocument();

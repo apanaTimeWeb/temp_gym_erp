@@ -18,7 +18,7 @@ export default function ManagerDashboardOverviewEmptyState({ title, message, act
   return (
     <section className="flex min-w-0 min-h-72 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card p-5 text-center" aria-labelledby={titleId} data-testid="manager-dashboard-chart-empty-state">
       <BarChart3 size={24} aria-hidden="true" className="text-text-secondary" />
-      <h3 id={titleId} className="text-base font-semibold text-text-primary">{title}</h3>
+      <h2 id={titleId} className="text-base font-semibold text-text-primary">{title}</h2>
       <p className="max-w-prose text-sm text-text-secondary">{message}</p>
       <button type="button" onClick={onAction} className="min-h-11 rounded-lg px-4 py-2 text-sm font-medium text-on-primary bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-200" data-testid="manager_dashboard-dashboard-overview-empty-state-button-action">
         {actionLabel}

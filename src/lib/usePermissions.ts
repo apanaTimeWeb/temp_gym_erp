@@ -14,7 +14,7 @@ export type UserSessionData = UserProfile;
  * Permissions remain fail-closed: the source-verified AuthUser schema does
  * not expose grants. Never infer capabilities from roles or profile fields.
  */
-function denyUnverifiedPermission(_permission: string): boolean {
+function denyUnverifiedPermission(): boolean {
   return false;
 }
 
