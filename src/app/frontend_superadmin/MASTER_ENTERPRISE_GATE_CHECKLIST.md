@@ -13,15 +13,15 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G1.003 | No hardcoded fake data in API/hooks/components/state | VERIFIED_FAIL: SuperadminPlatformShellNavigationHeader.tsx DEFAULT_SUPERADMIN_HEADER_NOTIFICATIONS (baseline 1d9cb6f); P0; separate B03 scope |
 | [ ] | G1.004 | No fabricated fallback identity or data | SOURCE_REPAIRED for HeaderProfile only (d44ff58); remaining consumers NOT_VERIFIED |
 | [ ] | G1.005 | No API error or success:false silently returning fake data | NOT_VERIFIED |
-| [ ] | G1.006 | Demo flag production default false | NOT_VERIFIED |
-| [ ] | G1.007 | No dead/unused mock code in production bundles | NOT_VERIFIED |
+| [ ] | G1.006 | Demo flag production default false | SOURCE_REPAIRED — env.ts default false; api.ts development-only opt-in (c35c556); production build/runtime pending |
+| [ ] | G1.007 | No dead/unused mock code in production bundles | SOURCE_REPAIRED for central api.ts static fixture import; verify production JS bundles and other imports; NOT_VERIFIED |
 | [ ] | G1.008 | Canonical per-submodule URL config file path | NOT_VERIFIED |
 | [ ] | G1.009 | URL config exports only ROUTES and API as const | NOT_VERIFIED |
 | [ ] | G1.010 | No hardcoded API route strings in feature source | NOT_VERIFIED |
 | [ ] | G1.011 | No hardcoded frontend role routes in components/hooks/API/not-found | NOT_VERIFIED |
-| [ ] | G1.012 | Discriminated ApiResponse success/failure envelope | NOT_VERIFIED |
-| [ ] | G1.013 | requestId/statusCode/errorCode/validationErrors fields | NOT_VERIFIED |
-| [ ] | G1.014 | Zod runtime validation at boundaries | NOT_VERIFIED |
+| [ ] | G1.012 | Discriminated ApiResponse success/failure envelope | SOURCE_REPAIRED — api.ts discriminated Zod envelope; caller compatibility/runtime pending |
+| [ ] | G1.013 | requestId/statusCode/errorCode/validationErrors fields | SOURCE_REPAIRED — api.ts validates requestId and failure status/error/validation fields; runtime pending |
+| [ ] | G1.014 | Zod runtime validation at boundaries | SOURCE_REPAIRED for shared envelope and supplied schemas; all callers and OpenAPI evidence pending |
 | [ ] | G1.015 | Generated OpenAPI contracts isolated from domain/UI models | NOT_VERIFIED |
 | [ ] | G1.016 | No feature raw fetch/axios | NOT_VERIFIED |
 | [ ] | G1.017 | Use StatusCodes for HTTP numbers | NOT_VERIFIED |
@@ -138,8 +138,8 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G4.008 | Single primary store preferred; derived single owner; acyclic state | NOT_VERIFIED |
 | [ ] | G4.009 | List filters/search/page URL sync | NOT_VERIFIED |
 | [ ] | G4.010 | URL params explicitly passed to API | NOT_VERIFIED |
-| [ ] | G4.011 | Logout queryClient.clear and store reset | NOT_VERIFIED |
-| [ ] | G4.012 | 401 expiry queryClient.clear and store reset | NOT_VERIFIED |
+| [ ] | G4.011 | Logout queryClient.clear and store reset | SOURCE_REPAIRED — actual server logout, cache cancel/clear and retry; feature-store reset and live revocation unverified |
+| [ ] | G4.012 | 401 expiry queryClient.clear and store reset | SOURCE_REPAIRED — same-origin apiFetch 401 signals QueryProvider; store reset and refresh contract still open |
 | [ ] | G4.013 | Tenant/branch switch queryClient.clear and store reset | NOT_VERIFIED |
 | [ ] | G4.014 | page/layout server by default | NOT_VERIFIED |
 | [ ] | G4.015 | use client only interactive boundaries | NOT_VERIFIED |
@@ -168,7 +168,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 
 | Check | ID | Requirement | Status / evidence |
 |---|---|---|---|
-| [ ] | G5.001 | usePermissions UI only, never server authorization proof | Source hook denies all grants absent contract; legitimate access and backend enforcement NOT_VERIFIED |
+| [ ] | G5.001 | usePermissions UI only, never server authorization proof | Fail-closed usePermissions; effective backend permission grants CONTRACT_MISSING; legitimate UI access unverified |
 | [ ] | G5.002 | Server RBAC documented | NOT_VERIFIED |
 | [ ] | G5.003 | 401/403 safely handled | NOT_VERIFIED |
 | [ ] | G5.004 | Role-masked optional fields handled | NOT_VERIFIED |
@@ -186,16 +186,16 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G5.016 | List phone/email/IDs masked by maskSensitiveData | NOT_VERIFIED |
 | [ ] | G5.017 | No PII or finance telemetry/analytics | NOT_VERIFIED |
 | [ ] | G5.018 | No copying OTP/password/token/full Aadhaar/card/bank numbers | NOT_VERIFIED |
-| [ ] | G5.019 | productionBrowserSourceMaps false | NOT_VERIFIED |
-| [ ] | G5.020 | CSP | NOT_VERIFIED |
-| [ ] | G5.021 | X-Frame-Options DENY | NOT_VERIFIED |
-| [ ] | G5.022 | X-Content-Type-Options nosniff | NOT_VERIFIED |
-| [ ] | G5.023 | Referrer-Policy | NOT_VERIFIED |
+| [ ] | G5.019 | productionBrowserSourceMaps false | SOURCE_REPAIRED — next.config.ts productionBrowserSourceMaps false; build inspection pending |
+| [ ] | G5.020 | CSP | PARTIAL — next.config.ts frame-ancestors/base-uri policy only; full script/connect CSP inventory missing |
+| [ ] | G5.021 | X-Frame-Options DENY | SOURCE_REPAIRED — DENY configured; physical headers pending |
+| [ ] | G5.022 | X-Content-Type-Options nosniff | SOURCE_REPAIRED — nosniff configured; physical headers pending |
+| [ ] | G5.023 | Referrer-Policy | SOURCE_REPAIRED — strict-origin-when-cross-origin configured; physical headers pending |
 | [ ] | G5.024 | CODEOWNERS auth/api/permissions/payments | NOT_VERIFIED |
 | [ ] | G5.025 | npm audit --audit-level=high | NOT_VERIFIED |
 | [ ] | G5.026 | Secret scan | NOT_VERIFIED |
 | [ ] | G5.027 | Realtime through @/lib/socket and useSocketEvent | NOT_VERIFIED |
-| [ ] | G5.028 | WebSocket transport only | NOT_VERIFIED |
+| [ ] | G5.028 | WebSocket transport only | Shared socket refuses fake production emit/connect; actual shared backend realtime contract missing |
 | [ ] | G5.029 | Unmount cleanup | NOT_VERIFIED |
 | [ ] | G5.030 | Hybrid REST recovery | NOT_VERIFIED |
 | [ ] | G5.031 | No new WebSocket or io in UI | NOT_VERIFIED |
@@ -213,7 +213,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G6.003 | Stable id for every toast | NOT_VERIFIED |
 | [ ] | G6.004 | Async button Loader2 with reduced motion | NOT_VERIFIED |
 | [ ] | G6.005 | Disabled/min-width/visible async label stability | NOT_VERIFIED |
-| [ ] | G6.006 | displayValue for all nullable or empty fields; preserve 0/false | SOURCE_REPAIRED for profile fields only, existing global utility output also needs canonical dash check; whole scope NOT_VERIFIED |
+| [ ] | G6.006 | displayValue for all nullable or empty fields; preserve 0/false | SOURCE_REPAIRED — host display_value.ts blank/whitespace/null fallback, zero/false preserved; other consumers pending |
 | [ ] | G6.007 | UTC ISO 8601 API boundary | NOT_VERIFIED |
 | [ ] | G6.008 | date-fns localized display; no raw new Date in JSX | NOT_VERIFIED |
 | [ ] | G6.009 | Module-local currency formatter minorUnits/currency/locale | NOT_VERIFIED |
@@ -264,7 +264,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G7.013 | Lucide uniform size18 stroke2 | NOT_VERIFIED |
 | [ ] | G7.014 | ApexCharts only | NOT_VERIFIED |
 | [ ] | G7.015 | All animation/transition/motion transform motion-safe | NOT_VERIFIED |
-| [ ] | G7.016 | Token motion durations | NOT_VERIFIED |
+| [ ] | G7.016 | Token motion durations | SOURCE_REPAIRED — global duration utilities; feature use and browser pending |
 | [ ] | G7.017 | Global prefers-reduced-motion rule | NOT_VERIFIED |
 | [ ] | G7.018 | Print CSS / PrintableWrapper hide chrome black on white | NOT_VERIFIED |
 | [ ] | G7.019 | Persistent alert banners | NOT_VERIFIED |
@@ -275,7 +275,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G7.024 | Critical content not lost to truncation | NOT_VERIFIED |
 | [ ] | G7.025 | Text contrast >=4.5:1 | NOT_VERIFIED |
 | [ ] | G7.026 | UI/border contrast >=3:1 | NOT_VERIFIED |
-| [ ] | G7.027 | Focus-visible ring | Observed source concern in Header/Profile; B03/shared theme scope pending; no runtime pass |
+| [ ] | G7.027 | Focus-visible ring | PARTIAL — accessible focus token and source retry banner; all feature controls pending |
 | [ ] | G7.028 | Focus not obscured | NOT_VERIFIED |
 | [ ] | G7.029 | Touch targets >=44x44 project target | NOT_VERIFIED |
 | [ ] | G7.030 | Dialog/drawer focus trap | NOT_VERIFIED |
@@ -283,7 +283,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G7.032 | Icon controls aria-label | NOT_VERIFIED |
 | [ ] | G7.033 | aria-live polite or role alert | NOT_VERIFIED |
 | [ ] | G7.034 | Status not color-only | NOT_VERIFIED |
-| [ ] | G7.035 | axe-core clean | NOT_VERIFIED |
+| [ ] | G7.035 | axe-core clean | SOURCE_REPAIRED — real axe-core adapter and positive-control authored; actual execution/browser pending |
 | [ ] | G7.036 | 320px viewport browser check | NOT_VERIFIED |
 | [ ] | G7.037 | 375px viewport browser check | NOT_VERIFIED |
 | [ ] | G7.038 | 425px viewport browser check | NOT_VERIFIED |
@@ -305,7 +305,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.001 | Co-located en locale JSON | NOT_VERIFIED |
 | [ ] | G8.002 | Co-located active hi locale JSON | NOT_VERIFIED |
 | [ ] | G8.003 | Unique role_submodule namespace | NOT_VERIFIED |
-| [ ] | G8.004 | i18n:merge collision-free | NOT_VERIFIED |
+| [ ] | G8.004 | i18n:merge collision-free | SOURCE_REPAIRED — npm i18n:merge checks active registered JSON leaf conflicts; actual run and Hindi namespace ownership pending |
 | [ ] | G8.005 | No hardcoded user-facing English JSX except plain backend message | NOT_VERIFIED |
 | [ ] | G8.006 | Locale-aware dates/numbers/plurals | NOT_VERIFIED |
 | [ ] | G8.007 | RTL logical CSS ms/ps etc | NOT_VERIFIED |
@@ -323,12 +323,12 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
 | [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
 | [ ] | G8.021 | Export E2E | NOT_VERIFIED |
-| [ ] | G8.022 | npx tsc --noEmit zero errors | NOT_VERIFIED |
-| [ ] | G8.023 | ESLint boundaries | NOT_VERIFIED |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | DEFERRED_TO_HOST_RUNTIME — full tsc not executed |
+| [ ] | G8.023 | ESLint boundaries | PARTIAL — eslint command corrected; boundaries enforcement and actual run pending |
 | [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | NOT_VERIFIED |
 | [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
-| [ ] | G8.026 | npm run i18n:merge | NOT_VERIFIED |
-| [ ] | G8.027 | npm run build | NOT_VERIFIED |
+| [ ] | G8.026 | npm run i18n:merge | SOURCE_REPAIRED — script present, execution pending |
+| [ ] | G8.027 | npm run build | DEFERRED_TO_HOST_RUNTIME — build not executed |
 | [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
 | [ ] | G8.029 | npm audit --audit-level=high | NOT_VERIFIED |
 | [ ] | G8.030 | Gitleaks secret scan | NOT_VERIFIED |
@@ -344,3 +344,8 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 - User's 44px project touch target is stricter than WCAG 2.2 AA minimum criterion 2.5.8; retain stricter target. Resolve conflicting normative rules using precedence, not silent exceptions.
 
 Total additional indexed checklist rows: 289; original 507 span index remains separate; overlap is intentional, not a unique rule count.
+
+
+### B01 consolidated reconciliation (a97d8e7)
+
+23 checklist rows updated with partial source evidence; no checked complete rows. Both source commits c35c556 and a97d8e7 are on the same approved branch. Every remaining original ARCH/UX/8-gate obligation requires actual individual evidence; 796 combined index rows are not unique or verified rules. Runtime checks cannot be marked passed until actual commands run. No backend endpoint, server-issued permission or shared WebSocket connection invented.
