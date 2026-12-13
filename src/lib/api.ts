@@ -40,7 +40,7 @@ import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod';
 
 import { env } from '@/config/env';
-import { notifySessionInvalidated } from '@/lib/session_events';
+import { notifySessionInvalidated, notifyLogoutFailed } from '@/lib/session_events';
 
 export type ValidationErrorItem = NonNullable<ApiFailure['validationErrors']>[number];
 
@@ -98,7 +98,7 @@ function parseResponse<T>(payload: unknown, status: number, ok: boolean, options
     if (body.statusCode !== status || (body.validationErrors && status !== StatusCodes.BAD_REQUEST)) {
       return failure('INVALID_API_ENVELOPE', status, requestId);
     }
-    return withResponse(body, status);
+    return withResponse<T>(body, status);
   }
   let data: unknown = body.data;
   if (options.responseSchema) {
@@ -111,7 +111,7 @@ function parseResponse<T>(payload: unknown, status: number, ok: boolean, options
     if (!result.success) return failure('INVALID_API_DATA_SCHEMA', StatusCodes.BAD_GATEWAY, body.requestId);
     data = result.data;
   }
-  return withResponse({ ...body, data: data as T }, status);
+  return withResponse<T>({ ...body, data: data as T }, status);
 }
 
 /** Validate the canonical envelope before data reaches business callers. Raw downloads use apiFetchRaw. */
@@ -219,18 +219,31 @@ export async function getVerifiedSessionUser(signal?: AbortSignal): Promise<User
   }
 }
 
-export function logout(): void {
-  if (typeof document !== "undefined") {
-    notifySessionInvalidated();
-    document.cookie = "gymsmart_token=; path=/; max-age=0";
-    document.cookie = "gymsmart_user=; path=/; max-age=0";
-    document.cookie = "gymsmart_refresh_token=; path=/; max-age=0";
-    try {
-      localStorage.removeItem("gymsmart_user");
-      localStorage.removeItem("gymsmart_token");
-    } catch {
-      // Ignore storage error
+// Existing Auth owner declares POST /frontend_auth/auth/logout and clears HttpOnly cookies.
+// Keep the key across failed retries; successful termination resets the current intent.
+const LOGOUT_PATH = '/frontend_auth/auth/logout';
+const LOGIN_PATH = '/frontend_auth/auth_login/login_credentials_and_demo_access';
+let logoutIntentKey: string | undefined;
+let logoutInFlight: Promise<void> | undefined;
+
+export function logout(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if (logoutInFlight) return logoutInFlight;
+  logoutIntentKey ??= requestIdentifier();
+  notifySessionInvalidated();
+  const key = logoutIntentKey;
+  logoutInFlight = (async () => {
+    const response = await apiFetch<null>(LOGOUT_PATH, {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'Idempotency-Key': key },
+    });
+    if (!response.success || response.data !== null) {
+      notifyLogoutFailed();
+      return;
     }
-    window.location.href = "/frontend_auth/auth_login/login_credentials_and_demo_access";
-  }
+    logoutIntentKey = undefined;
+    notifySessionInvalidated();
+    window.location.assign(LOGIN_PATH);
+  })().finally(() => { logoutInFlight = undefined; });
+  return logoutInFlight;
 }

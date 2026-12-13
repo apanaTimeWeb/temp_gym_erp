@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "i18n:merge": "node scripts/check_locale_merge.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.2",

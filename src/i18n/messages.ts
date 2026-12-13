@@ -315,7 +315,9 @@ const allSources: Record<string, any>[] = [
   superadminTeamManagementEn,
 ];
 
-export const appMessages: Record<string, any> = {};
+export const appMessages: Record<string, any> = {
+  host_session: { logout_failed: 'Sign-out could not be confirmed. Please retry.', retry: 'Retry' },
+};
 
 for (const src of allSources) {
   deepMerge(appMessages, src);
