@@ -352,3 +352,15 @@ Source evidence: actual CI run 49102241741, 39 registry-order collision events; 
 | src/app/frontend_manager/manager_workout_diet_library/workout_plan_management/locales/manager_workout_plans_en.json | MANAGER_WORKOUT_PLANS.COPY_QUOT_1 | "&quot;." | "\"." |
 | src/app/frontend_superadmin/superadmin_gyms/gyms_detail/locales/superadmin_gyms_detail_en.json | superadmin_gyms.ui.update_the_information_for_527d24e4 | "Update the information for" | "Update the information for " |
 | src/app/frontend_superadmin/superadmin_gyms/gyms_detail/locales/superadmin_gyms_detail_en.json | superadmin_gyms.ui.optional_d9e6f344 | "(Optional)" | " (Optional)" |
+
+### B01 owner-specific export notice migration (input 05c60cf)
+
+Resolved two historical Admin report collision events by moving the export-contract-blocked string for attendance, payroll, revenue and profit/loss report owners to their own admin_<submodule>.exportContractBlocked leaf in both EN and HI. Actual existing callers (five source paths) and revenue mutation test updated; original translations preserved exactly, no change to export capability/guards/transport, no export enabled. Sales growth retains original CSV-specific key. Scope limited to direct shared localization dependency; namespace isolation across other keys and current full registry audit pending. Default-branch code search used only to locate paths; each edited file re-read at exact branch SHA. No B02 work. 
+- src/app/frontend_admin/admin_attendance/attendance_reports/locales/admin_attendance_reports_en.json: preserved en value in admin_attendance_reports.exportContractBlocked
+- src/app/frontend_admin/admin_attendance/attendance_reports/locales/admin_attendance_reports_hi.json: preserved hi value in admin_attendance_reports.exportContractBlocked
+- src/app/frontend_admin/admin_finance/finance_payroll_report/locales/admin_finance_payroll_report_en.json: preserved en value in admin_finance_payroll_report.exportContractBlocked
+- src/app/frontend_admin/admin_finance/finance_payroll_report/locales/admin_finance_payroll_report_hi.json: preserved hi value in admin_finance_payroll_report.exportContractBlocked
+- src/app/frontend_admin/admin_finance/finance_revenue_report/locales/admin_finance_revenue_report_en.json: preserved en value in admin_finance_revenue_report.exportContractBlocked
+- src/app/frontend_admin/admin_finance/finance_revenue_report/locales/admin_finance_revenue_report_hi.json: preserved hi value in admin_finance_revenue_report.exportContractBlocked
+- src/app/frontend_admin/admin_finance/finance_profit_and_loss_report/locales/admin_finance_profit_and_loss_report_en.json: preserved en value in admin_finance_profit_and_loss_report.exportContractBlocked
+- src/app/frontend_admin/admin_finance/finance_profit_and_loss_report/locales/admin_finance_profit_and_loss_report_hi.json: preserved hi value in admin_finance_profit_and_loss_report.exportContractBlocked

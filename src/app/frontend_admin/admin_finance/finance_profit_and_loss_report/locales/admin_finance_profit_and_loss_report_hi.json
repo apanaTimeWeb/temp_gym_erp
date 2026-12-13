@@ -39,7 +39,6 @@
       "exportRangeRequired": "एक्सपोर्ट करने से पहले मान्य तिथि सीमा चुनें।",
       "loadingSection": "यह रिपोर्ट अनुभाग लोड हो रहा है…",
       "kpiLoadError": "रिपोर्ट के KPI लोड नहीं हो सके।",
-      "exportContractBlocked": "जब तक होस्ट API अनुबंध बाइनरी प्रतिक्रिया के सुरक्षित प्रबंधन को परिभाषित नहीं करता, PDF और CSV निर्यात उपलब्ध नहीं हैं।",
       "chooseDateRange": "तिथि सीमा चुनें",
       "selectEndDate": "समाप्ति तिथि चुनें",
       "calendarDialogLabel": "कस्टम तिथि सीमा चुनें",
@@ -172,5 +171,8 @@
   },
   "admin_finance_revenue_report": {
     "auto_sortBy": "{header} के अनुसार क्रमबद्ध करें"
+  },
+  "admin_finance_profit_and_loss_report": {
+    "exportContractBlocked": "जब तक होस्ट API अनुबंध बाइनरी प्रतिक्रिया के सुरक्षित प्रबंधन को परिभाषित नहीं करता, PDF और CSV निर्यात उपलब्ध नहीं हैं।"
   }
 }

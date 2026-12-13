@@ -39,7 +39,6 @@
       "exportRangeRequired": "एक्सपोर्ट करने से पहले मान्य तिथि सीमा चुनें।",
       "loadingSection": "यह रिपोर्ट अनुभाग लोड हो रहा है…",
       "kpiLoadError": "रिपोर्ट के KPI लोड नहीं हो सके।",
-      "exportContractBlocked": "जब तक होस्ट API अनुबंध सुरक्षित बाइनरी प्रतिक्रिया संभालने का तरीका निर्धारित नहीं करता, PDF और CSV निर्यात उपलब्ध नहीं हैं।",
       "filterSectionLabel": "रिपोर्ट फ़िल्टर",
       "dataSectionLabel": "उपस्थिति रिपोर्ट डेटा",
       "chooseDateRange": "तिथि सीमा चुनें",
@@ -170,5 +169,8 @@
   },
   "admin_finance_revenue_report": {
     "auto_sortBy": "{header} के अनुसार क्रमबद्ध करें"
+  },
+  "admin_attendance_reports": {
+    "exportContractBlocked": "जब तक होस्ट API अनुबंध सुरक्षित बाइनरी प्रतिक्रिया संभालने का तरीका निर्धारित नहीं करता, PDF और CSV निर्यात उपलब्ध नहीं हैं।"
   }
 }
