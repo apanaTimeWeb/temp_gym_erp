@@ -1,4 +1,5 @@
 import type { ApiResponse } from '@/lib/api';
+import { buildMockSuccess } from '@/lib/mock_response';
 
 // Dashboard
 import { MOCK_SUPERADMIN_DASHBOARD_DATA } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/mocks/fixtures/SuperadminDashboardOverviewMockFixtures';
@@ -69,40 +70,26 @@ import { mockWhiteLabelDomains } from '@/app/frontend_superadmin/superadmin_plat
 // Account Profile & Security
 import { MOCK_SUPERADMIN_ACCOUNT_PROFILE } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/mocks/fixtures/SuperadminAccountProfileOverviewMockFixtures';
 
-function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
-  const requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `req_${Date.now()}`;
-  const envelope = {
-    success: true as const,
-    message,
-    data,
-    meta,
-    requestId,
-    status: 200,
-    ok: true,
-    json: async () => envelope,
-    text: async () => JSON.stringify(envelope),
-  };
-  return envelope as unknown as ApiResponse<T>;
-}
+
 
 // In-memory mutable states
 let currentGyms = [...MOCK_GYMS];
-let currentInvoices = [...MOCK_SUPERADMIN_BILLING_INVOICES];
+const currentInvoices = [...MOCK_SUPERADMIN_BILLING_INVOICES];
 let currentCoupons = [...MOCK_SUPERADMIN_BILLING_COUPONS];
 let currentPlans = [...INITIAL_PLANS];
 let currentAffiliates = [...MOCK_SUPERADMIN_AFFILIATES];
-let currentTickets = [...MOCK_TICKETS];
+const currentTickets = [...MOCK_TICKETS];
 let currentFeatureFlags = [...SUPERADMIN_FEATURE_FLAGS];
 let currentReleaseNotes = [...SUPERADMIN_RELEASE_NOTES];
 let currentSettings = [...MOCK_PLATFORM_SETTINGS];
-let currentDomains = [...mockWhiteLabelDomains];
-let currentProfile = { ...MOCK_SUPERADMIN_ACCOUNT_PROFILE };
-let currentTeam = JSON.parse(JSON.stringify(SUPERADMIN_TEAM_MOCK_FIXTURE));
+const currentDomains = [...mockWhiteLabelDomains];
+const currentProfile = { ...MOCK_SUPERADMIN_ACCOUNT_PROFILE };
+const currentTeam = JSON.parse(JSON.stringify(SUPERADMIN_TEAM_MOCK_FIXTURE));
 let currentBroadcasts = [...MOCK_SUPERADMIN_COMMUNICATION_BROADCASTS];
-let currentNotifications = [...MOCK_SUPERADMIN_NOTIFICATIONS];
-let currentBackups = [...MOCK_SUPERADMIN_BACKUPS];
+const currentNotifications = [...MOCK_SUPERADMIN_NOTIFICATIONS];
+const currentBackups = [...MOCK_SUPERADMIN_BACKUPS];
 let currentJobs = [...MOCK_BACKGROUND_JOBS];
-let currentMigrations = [...MOCK_MIGRATIONS];
+const currentMigrations = [...MOCK_MIGRATIONS];
 let currentBackupSchedule = { cronExpression: '0 2 * * *', retentionDays: 30, updatedAt: '2026-09-18T02:00:00Z' };
 
 export function handleSuperadminMockApiRequest(
@@ -110,11 +97,11 @@ export function handleSuperadminMockApiRequest(
   method: string,
   searchParams: URLSearchParams,
   options: RequestInit = {}
-): ApiResponse<any> | null {
+): ApiResponse<unknown> | null {
   // 1. DASHBOARD OVERVIEW
   if (urlPath === '/superadmin/dashboard' || urlPath === '/superadmin/dashboard/metrics') {
     const range = searchParams.get('range');
-    let data = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_DASHBOARD_DATA));
+    const data = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_DASHBOARD_DATA));
 
     if (range === 'last_month') {
       data.metrics.monthlyRecurringRevenue = 22500000;
@@ -203,7 +190,7 @@ export function handleSuperadminMockApiRequest(
     const search = searchParams.get('search') || '';
     const status = searchParams.get('status') || searchParams.get('statusFilter') || '';
     const plan = searchParams.get('plan') || searchParams.get('planFilter') || '';
-    let filtered = currentGyms;
+    const filtered = currentGyms;
 
     if (search) {
       const q = search.toLowerCase();
@@ -374,7 +361,7 @@ export function handleSuperadminMockApiRequest(
   // 3. ANALYTICS & REPORTS
   if (urlPath === '/superadmin/analytics') {
     const range = searchParams.get('timeRange') || searchParams.get('range');
-    let data = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_ANALYTICS));
+    const data = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_ANALYTICS));
     if (range === 'last_month') {
       data.metrics = {
         ...data.metrics,
@@ -429,7 +416,7 @@ export function handleSuperadminMockApiRequest(
   if (urlPath === '/superadmin/reports/cancellations') {
     const search = searchParams.get('search')?.toLowerCase() || '';
     const plan = searchParams.get('plan') || '';
-    let filtered = [...MOCK_SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS];
+    const filtered = [...MOCK_SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS];
     if (search) filtered = filtered.filter(c => c.gymName.toLowerCase().includes(search));
     if (plan && plan !== 'ALL') filtered = filtered.filter(c => c.plan.toUpperCase() === plan.toUpperCase());
     return buildMockSuccess(filtered, 'Cancellations data retrieved');
@@ -437,7 +424,7 @@ export function handleSuperadminMockApiRequest(
   if (urlPath === '/superadmin/reports/health') {
     const search = searchParams.get('search')?.toLowerCase() || '';
     const plan = searchParams.get('plan') || '';
-    let filtered = [...MOCK_SUPERADMIN_ANALYTICS_REPORTS_HEALTH];
+    const filtered = [...MOCK_SUPERADMIN_ANALYTICS_REPORTS_HEALTH];
     if (search) filtered = filtered.filter(h => h.gymName.toLowerCase().includes(search));
     if (plan && plan !== 'ALL') filtered = filtered.filter(h => h.plan.toUpperCase() === plan.toUpperCase());
     return buildMockSuccess(filtered, 'Health data retrieved');
@@ -814,7 +801,7 @@ export function handleSuperadminMockApiRequest(
     const page = Math.max(Number(searchParams.get('page')) || 1, 1);
     const limit = Math.max(Number(searchParams.get('limit')) || 20, 1);
 
-    let rows = MOCK_SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT.filter((log) => {
+    const rows = MOCK_SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT.filter((log) => {
       const values = [log.action, log.actor, log.resource, log.details, log.tenantName || ''];
       return (
         (!search || values.some((val) => val.toLowerCase().includes(search))) &&

@@ -1,4 +1,5 @@
 import type { ApiResponse } from '@/lib/api';
+import { buildMockSuccess } from '@/lib/mock_response';
 import type { Staff } from '@/app/frontend_admin/admin_hr/hr_staff_management/types/AdminHrStaffManagementTypes';
 
 // Admin Fixture Imports
@@ -39,32 +40,18 @@ import { MOCK_ADMIN_PERMISSIONS, MOCK_ADMIN_PERMISSION_OVERRIDES } from '@/app/f
 import { MOCK_ADMIN_SETTINGS } from '@/app/frontend_admin/admin_settings/settings_management/mocks/fixtures/AdminSettingsManagementMockFixtures';
 import { MOCK_ADMIN_PROFILE } from '@/app/frontend_admin/admin_profile/profile_overview/mocks/fixtures/AdminProfileOverviewMockFixtures';
 
-function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
-  const requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `req_${Date.now()}`;
-  const envelope = {
-    success: true as const,
-    message,
-    data,
-    meta,
-    requestId,
-    status: 200,
-    ok: true,
-    json: async () => envelope,
-    text: async () => JSON.stringify(envelope),
-  };
-  return envelope as unknown as ApiResponse<T>;
-}
+
 
 // In-memory mutable states for Admin
 let currentAdminBlacklist = [...MOCK_BLACKLIST_EXPANDED];
-let currentSubscriptionState = structuredClone(MOCK_CURRENT_SUBSCRIPTION);
-let currentPaymentMethodsState = structuredClone(MOCK_PAYMENT_METHODS);
+const currentSubscriptionState = structuredClone(MOCK_CURRENT_SUBSCRIPTION);
+const currentPaymentMethodsState = structuredClone(MOCK_PAYMENT_METHODS);
 let currentAdminStaff = structuredClone(MOCK_ADMIN_STAFF_EXPANDED);
-let currentAdminPayrolls = structuredClone(MOCK_ADMIN_PAYROLLS_EXPANDED);
-let currentAdminLedger = structuredClone(MOCK_ADMIN_LEDGER);
-let currentAdminPermissionOverrides = structuredClone(MOCK_ADMIN_PERMISSION_OVERRIDES);
-let currentAdminNotifications = [...MOCK_ADMIN_NOTIFICATIONS];
-let currentAdminPendingPayments = [...MOCK_ADMIN_PENDING_PAYMENTS];
+const currentAdminPayrolls = structuredClone(MOCK_ADMIN_PAYROLLS_EXPANDED);
+const currentAdminLedger = structuredClone(MOCK_ADMIN_LEDGER);
+const currentAdminPermissionOverrides = structuredClone(MOCK_ADMIN_PERMISSION_OVERRIDES);
+const currentAdminNotifications = [...MOCK_ADMIN_NOTIFICATIONS];
+const currentAdminPendingPayments = [...MOCK_ADMIN_PENDING_PAYMENTS];
 let currentAdminPlans = structuredClone(MOCK_ADMIN_PLANS);
 let currentAdminProfile = structuredClone(MOCK_ADMIN_PROFILE);
 let currentAdminSettings = structuredClone(MOCK_ADMIN_SETTINGS);
@@ -74,7 +61,7 @@ export function handleAdminMockApiRequest(
   method: string,
   searchParams: URLSearchParams,
   options?: RequestInit
-): ApiResponse<any> | null {
+): ApiResponse<unknown> | null {
   // 1. Dashboard
   if (
     urlPath === '/admin/dashboard' ||
@@ -108,7 +95,7 @@ export function handleAdminMockApiRequest(
     const expiryFrom = searchParams.get('expiryFrom');
     const expiryTo = searchParams.get('expiryTo');
 
-    let filtered = [...MOCK_ADMIN_MEMBERS_EXPANDED];
+    const filtered = [...MOCK_ADMIN_MEMBERS_EXPANDED];
     if (search) {
       filtered = filtered.filter(m =>
         m.name.toLowerCase().includes(search) ||
@@ -229,7 +216,7 @@ export function handleAdminMockApiRequest(
     const page = parseInt(searchParams.get('page') || '1', 10) || 1;
     const limit = parseInt(searchParams.get('limit') || '10', 10) || 10;
 
-    let filtered = currentAdminBlacklist.filter(e => {
+    const filtered = currentAdminBlacklist.filter(e => {
       const matchSearch = !search || e.memberName.toLowerCase().includes(search) || e.memberPhone.includes(search);
       const matchScope = scope === 'all' || e.scope === scope;
       return matchSearch && matchScope;
@@ -306,7 +293,7 @@ export function handleAdminMockApiRequest(
     const branchId = searchParams.get('branchId') || 'all';
     const status = (searchParams.get('status') || 'all').toLowerCase();
 
-    let filtered = [...MOCK_ADMIN_ATTENDANCE_RECORDS_EXPANDED];
+    const filtered = [...MOCK_ADMIN_ATTENDANCE_RECORDS_EXPANDED];
     if (search) {
       filtered = filtered.filter(r => r.memberName.toLowerCase().includes(search) || r.memberPhone.includes(search));
     }
@@ -402,7 +389,7 @@ export function handleAdminMockApiRequest(
     const page = parseInt(searchParams.get('page') || '1', 10) || 1;
     const limit = parseInt(searchParams.get('limit') || '10', 10) || 10;
 
-    let filtered = currentAdminPendingPayments.filter(p =>
+    const filtered = currentAdminPendingPayments.filter(p =>
       !search || p.name.toLowerCase().includes(search) || p.phone.includes(search) || p.email.toLowerCase().includes(search)
     );
 

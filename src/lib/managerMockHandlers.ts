@@ -1,4 +1,5 @@
 import type { ApiResponse } from '@/lib/api';
+import { buildMockSuccess } from '@/lib/mock_response';
 
 // Manager Mock Fixture Imports
 import { MOCK_DASHBOARD_STATS } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/mocks/ManagerDashboardOverviewMockData';
@@ -30,21 +31,7 @@ import { MOCK_GRIEVANCE_TICKETS } from '@/app/frontend_manager/manager_grievance
 import { MOCK_MAINTENANCE_TICKETS } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/mocks/fixtures/ManagerMaintenanceRequestsMockFixtures';
 import { MOCK_SUPPORT_TICKETS, MOCK_SUPPORT_KPIS } from '@/app/frontend_manager/manager_help_support/support_tickets/mocks/fixtures/ManagerSupportTicketsMockData';
 
-function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
-  const requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `req_${Date.now()}`;
-  const envelope = {
-    success: true as const,
-    message,
-    data,
-    meta,
-    requestId,
-    status: 200,
-    ok: true,
-    json: async () => envelope,
-    text: async () => JSON.stringify(envelope),
-  };
-  return envelope as unknown as ApiResponse<T>;
-}
+
 
 // In-memory mutable states
 const hrData = createManagerPayrollAndLedgerFixtureSet(15, MOCK_PAYROLL_AND_LEDGER_MONTH);
@@ -73,7 +60,7 @@ export function handleManagerMockApiRequest(
   method: string,
   searchParams: URLSearchParams,
   options: RequestInit = {}
-): ApiResponse<any> | null {
+): ApiResponse<unknown> | null {
   // Normalize manager prefix: "/api/v1/manager/..." or "/manager/..."
   let path = urlPath;
   if (path.startsWith('/api/v1/manager/')) {

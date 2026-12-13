@@ -369,3 +369,7 @@ Gate 3 dependency allowlist/lock integrity and Gate 8 security audit: actual com
 - G8.024: three shared lint warnings source-repaired; global 519 errors/854 warnings at previous completed run; rerun required.
 - Dependency security: d56a84e lock-only audit verified via CI artifact 16671264923 (zero-length candidate diff and 0 total vulnerabilities); locked install and repository tsc/shared regression PASS. Full build/test and committed-lock main audit pending. No release-wide check marked complete.
 - G8.003/G8.004/G8.026 remain open: 41 prior conflicting locale leaves, no silent suppression, active Hindi unverified.
+
+### B01 consolidated shared development-envelope and runner repair
+
+G1/Rule 14 & 31: shared dev-only mock response builders now produce typed canonical pagination metadata and UUID request IDs; actual live API untouched. G3: CI-evidenced prefer-const repairs and ten any-typed helper/return declarations removed. G8: node:test suite assigned to correct runner while remaining mandatory under npm test and i18n:merge; no skipped test. New regression cases not yet executed. Global lint, locale namespace ownership, live auth/tenant contract and browser gates remain open.

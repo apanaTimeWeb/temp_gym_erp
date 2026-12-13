@@ -1,4 +1,5 @@
 import type { ApiResponse } from '@/lib/api';
+import { buildMockSuccess } from '@/lib/mock_response';
 
 // Trainer Mock Fixture Imports
 import { TRAINER_DASHBOARD_MOCK_DASHBOARD_STATS } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/mocks/TrainerDashboardOverviewMockData';
@@ -35,21 +36,7 @@ import {
 import { TRAINER_PROFILE_MOCK_TRAINER_PROFILE } from '@/app/frontend_trainer/trainer_account/account_personal_profile/mocks/fixtures/TrainerAccountPersonalProfileProfileMockData';
 import { TRAINER_NOTIFICATIONS_MOCK_TRAINER_NOTIFICATIONS } from '@/app/frontend_trainer/trainer_account/account_notifications/mocks/fixtures/TrainerAccountNotificationsNotificationsMockData';
 
-function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
-  const requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `req_${Date.now()}`;
-  const envelope = {
-    success: true as const,
-    message,
-    data,
-    meta,
-    requestId,
-    status: 200,
-    ok: true,
-    json: async () => envelope,
-    text: async () => JSON.stringify(envelope),
-  };
-  return envelope as unknown as ApiResponse<T>;
-}
+
 
 function sortRecords<T extends Record<string, any>>(
   items: T[],
@@ -165,7 +152,7 @@ export function handleTrainerMockApiRequest(
   method: string,
   searchParams: URLSearchParams,
   options: RequestInit = {}
-): ApiResponse<any> | null {
+): ApiResponse<unknown> | null {
   let trainerPath = '';
   if (urlPath.startsWith('/trainer/')) {
     trainerPath = urlPath.slice('/trainer/'.length);

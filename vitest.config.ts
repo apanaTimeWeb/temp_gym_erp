@@ -6,7 +6,8 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: [path.resolve(__dirname, './src/test/setup.ts')],
-    exclude: ['node_modules', 'playwright_E2E/**', '.next/**'],
+    // This exact suite uses node:test and is executed by npm test and npm run i18n:merge.
+    exclude: ['node_modules', 'playwright_E2E/**', '.next/**', 'scripts/check_locale_merge.test.mjs'],
   },
   resolve: {
     alias: {

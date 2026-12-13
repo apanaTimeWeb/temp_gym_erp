@@ -1,4 +1,5 @@
 import type { ApiResponse } from '@/lib/api';
+import { buildMockSuccess } from '@/lib/mock_response';
 import { handleAdminMockApiRequest } from '@/lib/adminMockHandlers';
 import { handleManagerMockApiRequest } from '@/lib/managerMockHandlers';
 import { handleSuperadminMockApiRequest } from '@/lib/superadminMockHandlers';
@@ -60,45 +61,11 @@ function getSessionUser() {
   };
 }
 
-function generateUuidV4(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-    const bytes = new Uint8Array(16);
-    crypto.getRandomValues(bytes);
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-  }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
-    const r = Math.floor(Math.random() * 16);
-    const v = ch === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-}
 
-function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
-  const requestId = generateUuidV4();
-  const payload = {
-    success: true as const,
-    message,
-    data,
-    ...(meta !== undefined ? { meta } : {}),
-    requestId,
-  };
-  const envelope = {
-    ...payload,
-    status: 200,
-    ok: true,
-    json: async () => payload,
-    text: async () => JSON.stringify(payload),
-  };
-  return envelope as unknown as ApiResponse<T>;
-}
 
-export function handleMockApiRequest(endpoint: string, options: RequestInit = {}): ApiResponse<any> | null {
+
+
+export function handleMockApiRequest(endpoint: string, options: RequestInit = {}): ApiResponse<unknown> | null {
   const method = (options.method || 'GET').toUpperCase();
   const urlPath = endpoint.split('?')[0];
   const queryStr = endpoint.includes('?') ? endpoint.split('?')[1] : '';
@@ -164,7 +131,7 @@ export function handleMockApiRequest(endpoint: string, options: RequestInit = {}
     }
 
     const validRoles = ['SUPERADMIN', 'ADMIN', 'MANAGER', 'TRAINER'] as const;
-    const finalRole = validRoles.includes(role as any) ? role : 'TRAINER';
+    const finalRole = validRoles.some(validRole => validRole === role) ? role : 'TRAINER';
 
     const roleNameMap: Record<string, string> = {
       TRAINER: 'Michael Trainer',
