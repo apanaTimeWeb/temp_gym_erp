@@ -21,22 +21,22 @@ export function useAdminSubscriptionsMutations() {
   const upgradeMutation = useMutation({
     mutationFn: ({ planId, idempotencyKey }: { planId: string; idempotencyKey: string }) => AdminSubscriptionsApi.upgradePlan(planId, idempotencyKey),
     onSuccess: (response, variables) => { clearIntentKey(`upgrade-plan:${variables.planId}`); adminToast.success(response.message, 'admin-success-22dbbbf6'); store.setShowUpgradeConfirm(null); void queryClient.invalidateQueries({ queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('subscription') }); void queryClient.invalidateQueries({ queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('kpis') }); void queryClient.invalidateQueries({ queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('plans') }); },
-    onError: () => adminToast.error(t('subscriptions.AdminRepair.requestFailed'), 'admin-error-adfbfcf78b'),
+    onError: () => adminToast.error(t('admin_billing_subscription_plans.requestFailed'), 'admin-error-adfbfcf78b'),
   });
   const autoRenewMutation = useMutation({
     mutationFn: ({ idempotencyKey }: { intentId: string; idempotencyKey: string }) => AdminSubscriptionsApi.toggleAutoRenew(idempotencyKey),
     onSuccess: (response, variables) => { clearIntentKey(variables.intentId); adminToast.success(response.message, 'admin-success-8bbeec64'); void queryClient.invalidateQueries({ queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('subscription') }); },
-    onError: () => adminToast.error(t('subscriptions.AdminRepair.requestFailed'), 'admin-error-1067ba6b06'),
+    onError: () => adminToast.error(t('admin_billing_subscription_plans.requestFailed'), 'admin-error-1067ba6b06'),
   });
   const setDefaultPMMutation = useMutation({
     mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => AdminSubscriptionsApi.setDefaultPaymentMethod(id, idempotencyKey),
     onSuccess: (response, variables) => { clearIntentKey(`set-default-payment-method:${variables.id}`); adminToast.success(response.message, 'admin-success-235b8623c8'); void queryClient.invalidateQueries({ queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('payment-methods') }); },
-    onError: () => adminToast.error(t('subscriptions.AdminRepair.requestFailed'), 'admin-error-638550b7de'),
+    onError: () => adminToast.error(t('admin_billing_subscription_plans.requestFailed'), 'admin-error-638550b7de'),
   });
   const removePMMutation = useMutation({
     mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => AdminSubscriptionsApi.removePaymentMethod(id, idempotencyKey),
     onSuccess: (response, variables) => { clearIntentKey(`remove-payment-method:${variables.id}`); adminToast.success(response.message, 'admin-success-83e444b113'); void queryClient.invalidateQueries({ queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('payment-methods') }); },
-    onError: () => adminToast.error(t('subscriptions.AdminRepair.requestFailed'), 'admin-error-3b8d91063d'),
+    onError: () => adminToast.error(t('admin_billing_subscription_plans.requestFailed'), 'admin-error-3b8d91063d'),
   });
   return { upgradeMutation, autoRenewMutation, setDefaultPMMutation, removePMMutation, getIntentKey, clearIntentKey };
 }

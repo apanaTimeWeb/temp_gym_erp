@@ -1,8 +1,5 @@
 {
   "subscriptions": {
-    "AdminRepair": {
-      "requestFailed": "बिलिंग परिवर्तन पूरा नहीं हो सका। कृपया फिर से प्रयास करें।"
-    },
     "AdminSubscriptionsError": {
       "text_6d251ad405": "सदस्यता डेटा लोड नहीं हो सका",
       "text_cef2fe093b": "फिर से प्रयास करें",
@@ -114,7 +111,8 @@
   "admin_finance_subscription_invoices": {
     "auto_download": "डाउनलोड {invoice}"
   },
-  "AdminAuditRepair": {
-    "financialAmountHidden": "सूची में प्रति-चालान राशि छिपाई गई है। चालान या अधिकृत विवरण खोलें।"
+  "admin_billing_subscription_payment_methods": {
+    "financialAmountHidden": "सूची में प्रति-चालान राशि छिपाई गई है। चालान या अधिकृत विवरण खोलें।",
+    "requestFailed": "बिलिंग परिवर्तन पूरा नहीं हो सका। कृपया फिर से प्रयास करें।"
   }
 }

@@ -112,9 +112,7 @@
     "auto_vsMonthlyBilling": "vs monthly billing"
   },
   "admin_billing_subscription_invoices": {
-    "auto_download": "Download {invoice}"
-  },
-  "AdminAuditRepair": {
+    "auto_download": "Download {invoice}",
     "financialAmountHidden": "Per-record amount hidden in list view. Open the invoice or authorized detail to view it."
   }
 }
