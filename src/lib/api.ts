@@ -208,62 +208,15 @@ export interface UserProfile {
   permissions?: string[];
 }
 
+/**
+ * Legacy synchronous identity accessor. The verified Auth contract issues
+ * HttpOnly cookies and requires a server-validated session response.
+ * No synchronous verified identity source is registered in this host yet.
+ * Fail closed rather than reading browser-controlled profiles or deriving
+ * a privileged identity from the current URL. Do not grant permissions here.
+ */
 export function getUser(): UserProfile | null {
-  if (typeof window === "undefined") {
-    return {
-      id: "trainer_demo_user",
-      name: "Michael Trainer",
-      email: "trainer@smartgym360.com",
-      role: "trainer",
-    };
-  }
-
-  try {
-    const match = document.cookie.match(/gymsmart_user=([^;]+)/);
-    if (match) {
-      return JSON.parse(decodeURIComponent(match[1]));
-    }
-    const local = localStorage.getItem("gymsmart_user");
-    if (local) {
-      return JSON.parse(local);
-    }
-  } catch {
-    // Ignore parse error
-  }
-
-  if (window.location.pathname.startsWith("/frontend_superadmin")) {
-    return {
-      id: "superadmin_demo_user",
-      name: "Alex Superadmin",
-      email: "superadmin@smartgym360.com",
-      role: "superadmin",
-    };
-  }
-
-  if (window.location.pathname.startsWith("/frontend_admin")) {
-    return {
-      id: "admin_demo_user",
-      name: "Sarah Admin",
-      email: "admin@smartgym360.com",
-      role: "admin",
-    };
-  }
-
-  if (window.location.pathname.startsWith("/frontend_manager")) {
-    return {
-      id: "manager_demo_user",
-      name: "David Manager",
-      email: "manager@smartgym360.com",
-      role: "manager",
-    };
-  }
-
-  return {
-    id: "trainer_demo_user",
-    name: "Michael Trainer",
-    email: "trainer@smartgym360.com",
-    role: "trainer",
-  };
+  return null;
 }
 
 export function logout(): void {
