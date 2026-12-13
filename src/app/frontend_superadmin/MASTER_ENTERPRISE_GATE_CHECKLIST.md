@@ -99,11 +99,11 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G3.013 | Zustand store <=180 lines | NOT_VERIFIED |
 | [ ] | G3.014 | Zod schema/type <=200 lines | NOT_VERIFIED |
 | [ ] | G3.015 | API file <=200 lines | NOT_VERIFIED |
-| [ ] | G3.016 | No any or as any | STATIC_PASS_SHARED_AT_38419ac — zero shared lint errors, global feature lint 366 errors |
+| [ ] | G3.016 | No any or as any | STATIC_PASS_SHARED_AT_59ba371 — zero shared/Auth/role-entry lint errors; repository-wide feature lint 366 errors |
 | [ ] | G3.017 | No @ts-ignore/@ts-nocheck | NOT_VERIFIED |
-| [ ] | G3.018 | Type-only imports and verbatimModuleSyntax | PARTIAL — strict diagnostic found 7 type-only import errors globally; 2 shared Lucide imports repaired; remaining 5 feature-owned; root verbatimModuleSyntax absent |
-| [ ] | G3.019 | strictNullChecks enabled | STATIC_PASS_AT_38419ac — ordinary strict TypeScript passed; strictNullChecks inherited |
-| [ ] | G3.020 | noUncheckedIndexedAccess enabled | FAIL_STRICT_AT_38419ac — root noUncheckedIndexedAccess absent; combined strict diagnostic 281 errors; 78 shared plus 3 Auth source diagnostics addressed; fresh CI pending |
+| [ ] | G3.018 | Type-only imports and verbatimModuleSyntax | BLOCKED_BY_SUPPLIED_SCOPE — shared type-only imports verified clean in combined strict diagnostic; remaining feature-owner imports and root verbatimModuleSyntax migration open |
+| [ ] | G3.019 | strictNullChecks enabled | STATIC_PASS_AT_59ba371 — ordinary strict TypeScript passed; strictNullChecks inherited |
+| [ ] | G3.020 | noUncheckedIndexedAccess enabled | BLOCKED_BY_SUPPLIED_SCOPE — combined strict diagnostic 200 remaining errors, zero shared/Auth source diagnostics; root noUncheckedIndexedAccess migration requires remaining owner repairs |
 | [ ] | G3.021 | No inline string-union props; named types | NOT_VERIFIED |
 | [ ] | G3.022 | Static UI enums/options in constants | PARTIAL — existing owner status registries used for trainer progress/session/leave and Superadmin tenant/coupon/backup/migration states; global audit open |
 | [ ] | G3.023 | No server entities in constants | NOT_VERIFIED |
@@ -305,7 +305,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.001 | Co-located en locale JSON | NOT_VERIFIED |
 | [ ] | G8.002 | Co-located active hi locale JSON | NOT_VERIFIED |
 | [ ] | G8.003 | Unique role_submodule namespace | PARTIAL — registered EN/HI checks pass; shared theme control bilingual; full owner namespace and ICU review open |
-| [ ] | G8.004 | i18n:merge collision-free | STATIC_PASS_AT_38419ac — 142 EN sources zero collisions; HI diagnostic passed |
+| [ ] | G8.004 | i18n:merge collision-free | STATIC_PASS_AT_59ba371 — EN 142 registered sources zero collisions; separate HI companion diagnostic passed |
 | [ ] | G8.005 | No hardcoded user-facing English JSX except plain backend message | NOT_VERIFIED |
 | [ ] | G8.006 | Locale-aware dates/numbers/plurals | NOT_VERIFIED |
 | [ ] | G8.007 | RTL logical CSS ms/ps etc | NOT_VERIFIED |
@@ -323,14 +323,14 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
 | [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
 | [ ] | G8.021 | Export E2E | NOT_VERIFIED |
-| [ ] | G8.022 | npx tsc --noEmit zero errors | STATIC_PASS_ORDINARY_AT_59ba371 — actual run 49142278783 ordinary typecheck succeeded; strict flag step failed, log not available while lint running |
-| [ ] | G8.023 | ESLint boundaries | FAIL_GLOBAL_AT_38419ac — ESLint 366 errors/843 warnings, shared errors zero; boundaries audit incomplete |
-| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_SHARED_AT_38419ac — zero shared errors; newer full lint step still running |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | STATIC_PASS_ORDINARY_AT_59ba371 — actual CI 49142278783 ordinary tsc PASS; additional required flags FAIL 200 owner/E2E errors, zero shared/Auth source errors |
+| [ ] | G8.023 | ESLint boundaries | FAIL_GLOBAL_AT_59ba371 — ESLint 366 errors/843 warnings; all errors feature-owned; boundaries audit incomplete |
+| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_SHARED_AT_59ba371 — zero shared/Auth/role-entry lint errors; 366 feature-owner errors retained |
 | [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
-| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_59ba371 — actual EN and HI diagnostics passed |
+| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_59ba371 — EN and HI static checks passed |
 | [ ] | G8.027 | npm run build | CI 49098254301 compiled then failed typecheck; rerun after type repairs pending |
 | [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
-| [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_38419ac — locked dependency audit 0 vulnerabilities, resolver passed |
+| [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_59ba371 — committed-lock audit 0 vulnerabilities and resolver PASS |
 | [ ] | G8.030 | Gitleaks secret scan | NOT_VERIFIED |
 
 ## Cross-document gate and test evidence
@@ -468,3 +468,118 @@ b4ec5ec source repairs: apiFetch sets default Accept-Language from active deploy
 | Runtime release | user requests static-only, no behavioral or browser execution | DEFERRED_TO_HOST_RUNTIME; not a static closure prerequisite, not a release pass |
 
 B01 remains IN_PROGRESS; B02–B37 PLANNED. A successful ordinary compiler cannot waive strict compiler, lint, authority contract or rule requirements. Do not repeat already verified milestones or start unrelated feature work. Next action is to read completed actual CI diagnostics and repair only residual shared-source issues; contract-dependent gaps require supplied authority, not repeated speculative rewrites.
+
+### B01 — final bounded diagnostic disposition / input e9d45d3
+
+Completed actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49142278783 at 59ba371: fast-static job 151169743299 ordinary tsc PASS (0), combined required flags diagnostic FAIL 200 (previous 281; precisely all 78 shared + 3 Auth input findings cleared, no residual shared/Auth source errors), full ESLint FAIL 366 errors/843 warnings (zero shared/Auth/role-entry errors), EN 142 registered sources zero collisions, 8 EN/HI owner migration guards zero violations, npm ci PASS, npm audit 0 vulnerabilities. Hindi job 151169742886 and resolver 151169743253 PASS. Runtime jobs skipped. No remaining compiler/lint diagnostics in authorized shared source from this completed run. Do not generate speculative patches or repeat already verified repairs. Exact remaining error ownership recorded below from actual complete log, not estimates. Latest e9d45d3 CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49142697179 fast-static job 151171062555 at retrieval: Set up job: success; Run actions/checkout@v4: success; Run actions/setup-node@v4: success; Full locale gate (no dependency install required): success; Locked dependency install: success; Repository TypeScript diagnostic: success; Required strict compiler flags migration diagnostic: in_progress; Repository ESLint diagnostic: pending; Committed-lock dependency security audit: pending; Post Run actions/setup-node@v4: pending; Post Run actions/checkout@v4: pending. Hindi/resolver passed; runtime jobs skipped. Latest source changes therefore not fully reverified unless the actual newer completed job establishes that.
+
+| Owner | Strict TS errors | ESLint errors | Disposition |
+|---|---:|---:|---|
+| frontend_admin/admin_attendance/attendance_dashboard | 8 | 6 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_attendance/attendance_reports | 0 | 10 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_billing/billing_coupons_management | 0 | 6 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_billing/billing_plans_catalog | 0 | 6 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_billing/billing_subscription_invoices | 1 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_billing/billing_subscription_payment_methods | 2 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_billing/billing_subscription_plans | 3 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_billing/billing_subscriptions_overview | 4 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_billing/billing_usage_analytics | 2 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_communication/communication_notices_and_announcements | 2 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_communication/communication_notifications_center | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_communication/communication_whatsapp_campaigns | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_dashboard/dashboard_overview | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_data_export/data_export_requests | 3 | 0 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_expenses | 8 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_payments | 8 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_payouts_management | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_payroll_management | 3 | 5 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_payroll_report | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_plan_revenue_analytics | 0 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_profit_and_loss_report | 0 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_revenue_report | 0 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_salary_advance_management | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_staff_dues_management | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_staff_ledger_management | 0 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_finance/finance_summary | 8 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_gyms/gyms_branches_directory | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_gyms/gyms_comparison | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_gyms/gyms_health_alerts_monitoring | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_hr/hr_performance_analytics | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_hr/hr_staff_management | 2 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_members/members_blacklist_management | 2 | 6 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_members/members_directory | 0 | 7 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_navigation/components | 0 | 7 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_navigation/hooks | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_profile/profile_overview | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_sales/sales_membership_growth_report | 0 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_sales/sales_membership_report | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_sales/sales_memberships | 1 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_sales/sales_overview | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_sales/sales_pending_payments | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_sales/sales_store_sales | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_security/security_audit_logs_explorer | 0 | 5 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_security/security_permissions_management | 2 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_admin/admin_settings/settings_management | 2 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_attendance/attendance_tracking | 0 | 5 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_communications/communications_automations | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_communications/communications_churn_recovery | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_communications/communications_compose | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_dashboard/business_settings | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_dashboard/profile_and_security | 2 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_finance_expenses/expense_register_and_reporting | 5 | 7 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_finance_expenses/finance_payments_and_summary | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_grievances/grievance_resolution | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_inquiries_crm/inquiries_pipeline | 0 | 6 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_members/members_directory | 0 | 9 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_membership_plans/membership_lifecycle | 0 | 7 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_navigation/components | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_reports_referrals/referrals_rewards | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_schedule_personal_training/trainer_schedule | 4 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_staff_hr/payroll_and_ledger | 1 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_staff_hr/staff_directory | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_workout_diet_library/exercise_library | 1 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_workout_diet_library/library_diet_plans | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_manager/manager_workout_diet_library/workout_plan_management | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_public/public_landing/landing_booking | 3 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_public/public_landing/landing_contact | 3 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_public/public_landing/landing_experience | 3 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_account/account_profile_overview | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_billing/billing_invoices_management | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_billing/billing_plans_management | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_billing/billing_usage_meters_dashboard | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns | 0 | 7 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_communication/communication_messaging_center | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_dashboard/dashboard_overview | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_gyms/gyms_directory | 51 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_platform_shell/platform_shell_layout | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_support/support_tickets_management | 0 | 31 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_system_ops/system_ops_backups | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_system_ops/system_ops_cache_management | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_system_ops/system_ops_infrastructure | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_system_ops/system_ops_jobs | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_system_ops/system_ops_migrations | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_superadmin/superadmin_team/team_management | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_account/account_notifications | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_account/account_personal_profile | 0 | 5 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_account/account_security | 0 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments | 0 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_coaching/coaching_exercise_management | 0 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_coaching/coaching_individual_progress | 4 | 5 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_coaching/coaching_progress_comparison | 3 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_coaching/coaching_sessions | 13 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_coaching/coaching_workout_plans | 0 | 6 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_dashboard/dashboard_overview | 3 | 9 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_earnings/earnings_overview_and_ledger | 10 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_members/members_directory_and_profile | 6 | 6 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_members/members_trainer_notes | 2 | 3 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_navigation/components | 0 | 2 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_navigation/hooks | 0 | 1 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_operations/operations_leave_requests | 3 | 6 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_operations/operations_member_attendance | 6 | 17 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_operations/operations_trainer_attendance | 10 | 4 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| frontend_trainer/trainer_operations/operations_weekly_availability | 3 | 6 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| public E2E source | 3 | 0 | BLOCKED_BY_SUPPLIED_SCOPE — owning feature / public E2E source |
+| Total | 200 | 366 | Global gate FAIL |
+
+Status: B01 BLOCKED, not falsely closed. Identified bounded shared diagnostic repairs VERIFIED at 59ba371. No new source edits in this reconciliation because no actual residual shared diagnostics were found. Root strict flags remain absent, mandatory whole-repository gates remain failing. Feature-specific migration is outside approved B01 scope. Missing authoritative effective permissions, socket connection/auth/event and CSRF/tenant/refresh contracts cannot be fabricated. Legacy dev fixture input validation/physical owner boundaries and full 507-rule semantic reconciliation are incomplete; not a certified static pass. The 200 diagnostics include three public E2E SOURCE type errors (no browser execution). Other feature batches are not started. Runtime remains deferred by user direction. Separate a blocked work disposition from formal closure; no gate waiver. Latest source commit e9d45d3 remains under fresh static CI; only documentary evidence updated here. Resume only to reconcile actual new shared diagnostics or supplied contracts/approved cross-owner migration, not speculative source rewrites.
