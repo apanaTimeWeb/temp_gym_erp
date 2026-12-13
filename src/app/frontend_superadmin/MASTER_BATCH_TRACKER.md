@@ -140,3 +140,43 @@ Continuation input: 823addafca5aacf0f4da93c1413aa8e358c3505d. Source repair comm
 | B01-F29 | Non-truncated frozen tree exact path scan: 35/35 doc trios/configs/stubs; no index.ts or route-group dirs; 19 leaves exceed 25 business-source-file heuristic | Physical path evidence only; qualification/lifecycle/content audit deferred to individual batches, no forced split |
 
 Physical source repair ledger: role catch-all route added; Superadmin-only foundation Playwright config added; existing E2E spec extended, all existing tests retained. No shared host files, palette, or feature leaf source modified. Scope and code commit verified by GitHub comparison. Documentation reconciliation adds two role-root evidence files and updates this tracker and guide. No formal RBG closed, no ZIP released. Batch 01 IN_PROGRESS; B02–B37 unchanged. Runtime/build/test/CI evidence absent; no fake pass.
+
+## Batch 01 checkpoint 04 — SH01 bounded security hardening
+
+
+## SH01 — authorized fail-closed checkpoint (not complete)
+
+User approved SH01 only; shared source allowlist src/lib/api.ts and src/lib/usePermissions.ts, plus scoped contract tests. Input 7bf4b61aac18d40e0db420577e3fcd9911acc951; source commit 384a8f9dbb429cf01273c80d9bc1b35ad6308374. No SH02 or Batch 02 work.
+
+### Verified session discovery
+
+- Actual mounted route src/app/frontend_auth/auth/session/route.ts exports POST only. Frozen non-truncated tree contains only that auth route.ts; no GET token route, no mounted demo_login route, and no inspected middleware/proxy route registration.
+- Auth login handler validates credential/demo sessions and issues HttpOnly access, refresh and user cookies in AuthLoginCredentialsAndDemoAccessServerResponsesAndCookies.ts. Client document.cookie/localStorage cannot be the authoritative session source.
+- Auth session-status config declares PROXY_API.TOKEN = /frontend_auth/auth/token; AuthSessionStatusRefreshAndRestoreTokenRouteHandler.ts implements GET with server-side resolveUser from the access-token cookie. The server resolver calls the existing backend /auth/me contract or explicitly gated development demo registry and returns null on failure. No actual token route file present; no live backend contract verification.
+- AuthSessionStatusRefreshAndRestoreSchema.ts AuthUserSchema contains id, name, email, enumerated role (SUPERADMIN, ADMIN, MANAGER, TRAINER), optional tenantId. It does not contain permissions. Zod projection cannot be assumed to preserve arbitrary additional backend fields. No verified permission matrix or wildcard grant semantics established.
+- Read-only consumer examples: SuperadminPlatformShellNavigationHeaderProfile.tsx reads synchronous getUser(), ManagerInfrastructurePermissionGate.tsx hides the workspace when can(capability) is false. Therefore compatibility and legitimate-feature usability are NOT_VERIFIED; fail-closed changes can deny legitimate authenticated users and replace personalized names with existing fallback UI. This is a security checkpoint, not release-ready. No other role business source modified.
+
+### Physical repair and verification
+
+| File | Evidence |
+|---|---|
+| src/lib/api.ts | getUser() now returns null rather than SSR/route-derived demo identities or browser-controlled user data. API transport and logout left unchanged (SH02/SH03 not started). |
+| src/lib/usePermissions.ts | Removed client cookies/storage, role-based allowance, wildcard grants and unconditional true; preserves return API shape, denies all absent verified capability evidence. |
+| src/lib/sharedIdentityPermissions.contract.test.ts | Seven authored Vitest cases (four parameterized role paths, forged profile/wildcard, malformed data, SSR absence). Test suite NOT_EXECUTED. No invented positive grant test. |
+
+Local isolated verification: copied exact read-back identity excerpt and usePermissions.ts; FNV-1a text fingerprints 36c8c802 and 9622f7eb matched GitHub source. Adapted only import alias to local excerpt. Global tsc --strict --noEmit and compilation succeeded for these isolated excerpts; Node assertions passed five smoke scenarios (four role paths with throwing storage/cookie accessors, SSR absence), asserting null identity and false grants. This is NOT repository tsc, Vitest, browser, integration or server-authorization verification. Dependencies not installed; actual session status, expiry, allowed capability and legitimate demo flows remain CONTRACT_MISSING / NOT_VERIFIED.
+
+### Next authorization boundary
+
+Need explicit SH01 extension for registering the existing GET session-status handler at its already documented proxy path, and verifying actual backend capability claims or a documented server-issued role-to-capability contract before schema/consumer changes. Candidate paths for discovery/approval only: src/app/frontend_auth/auth/token/route.ts (new route registration), existing session-status schema and handler/resolver, shared api.ts/usePermissions.ts and exact scoped tests. Existing demo route registration and registry compatibility require evidence and separate scope review; do not create fake tokens. Synchronous getUser callers need an approved reactive session integration; do not add speculative state/cookies or touch other-role business files. No grant may be restored without authoritative evidence, and no backend authorization claim is established. Keep SH01 IN_PROGRESS and Batch 01 IN_PROGRESS until verified. SH02–SH08 remain unapproved. No formal RBG closure.
+
+
+| ID | Evidence | Disposition |
+|---|---|---|
+| B01-F15 | Fabricated demo identities and browser-controlled profile reads removed from getUser in 384a8f9dbb429cf01273c80d9bc1b35ad6308374 | SOURCE_REPAIRED for unsafe fallback; legitimate identity restoration CONTRACT_MISSING; open |
+| B01-F21 | Unconditional grants removed from usePermissions in 384a8f9dbb429cf01273c80d9bc1b35ad6308374 | SOURCE_REPAIRED for fail-open behavior; authoritative capability claims CONTRACT_MISSING; open |
+| B01-F30 | Session-status GET handler and documented TOKEN route exist but mounted route missing from frozen tree | CONTRACT_MISSING at integration boundary; candidate scope extension pending |
+| B01-F31 | AuthUserSchema excludes permissions and no verified role-to-capability contract established | CONTRACT_MISSING; positive grants must not be invented |
+| B01-F32 | Synchronous getUser and permission-gated UI consumers cannot regain authorized identity/controls from current contract | Feature preservation NOT_VERIFIED; genuine session/demo regression open; release blocked |
+
+29 previously tracked IDs plus 3 new findings = 32 distinct IDs. F15/F21 rows above supersede earlier repair status only; the full identity/permission restoration remains open. Physical source repairs committed within SH01 allowlist; existing palette untouched; no feature leaf modifications. B01 remains IN_PROGRESS; B02–B37 unchanged.

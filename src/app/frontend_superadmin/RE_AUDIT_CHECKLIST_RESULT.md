@@ -52,3 +52,7 @@ Run on a trusted checkout of the authorized branch with repository dependencies 
 `npx playwright test --config=playwright_E2E/frontend_superadmin_e2e/playwright.batch01.config.ts`
 
 Also run npm ci, npm run typecheck, npm run lint (current script compatibility pending), npm test, npm run build and real accessibility checks. Do not treat a skipped test as a pass. Check 404 on single and multi-segment URLs, valid dynamic leaf routing and real browser 404 behavior (streaming may affect HTTP status; verify host expectations), 320px/200% zoom, focus visibility, contrast in both modes and long localized strings. Installed Next docs and dependencies not available in this execution; no typecheck/build/runtime result fabricated. No final release or RBG closure.
+
+## Checkpoint 04 — SH01 scoped semantic reconciliation
+
+Rule 25 (architecture lines 3246–3273): unsafe frontend permission default removed; missing authoritative capability evidence means all grants denied. Rule 58 (3440–3456): identity/permission helpers no longer read client storage/cookies; other logout/storage and host contracts remain open. UX security/permissions checklist (1388 onward): UX checks remain non-authoritative; BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND. Gates 1, 2, 12 and 14 remain open/partial; no positive feature-preservation or server auth pass. See SHARED_HOST_REPAIR_AUTHORIZATION_PLAN.md SH01 execution status for contract discovery, local excerpt smoke verification, remaining scope and impact. No full repository runtime verification. No release claim.
