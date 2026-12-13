@@ -7,7 +7,7 @@ const options = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta'].map(label
 describe('shared searchable dropdown', () => {
   it('clears search on outside dismissal and on Escape, restoring trigger focus on Escape', () => {
     render(<SearchableDropdown options={options} onChange={vi.fn()} aria-label="Choose" />);
-    const trigger = screen.getByRole('button', { name: 'Choose' });
+    const trigger = screen.getByRole('combobox', { name: 'Choose' });
     fireEvent.click(trigger);
     const input = screen.getByRole('textbox');
     expect(input).toHaveFocus();
@@ -26,7 +26,7 @@ describe('shared searchable dropdown', () => {
   it('exposes selectable native buttons and preserves disabled options', () => {
     const onChange = vi.fn();
     render(<SearchableDropdown options={options} onChange={onChange} aria-label="Choose" />);
-    const trigger = screen.getByRole('button', { name: 'Choose' });
+    const trigger = screen.getByRole('combobox', { name: 'Choose' });
     fireEvent.click(trigger);
     const disabled = screen.getByRole('option', { name: 'Gamma' });
     expect(disabled).toBeDisabled();
