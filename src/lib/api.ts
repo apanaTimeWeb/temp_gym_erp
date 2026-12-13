@@ -219,6 +219,54 @@ export function getUser(): UserProfile | null {
   return null;
 }
 
+/**
+ * Same-origin host session infrastructure endpoint, source-verified against
+ * AuthUrlConfig.PROXY_API.TOKEN and its GET handler. No business endpoint
+ * ownership, browser credential reads, or generic apiFetch mock fallback.
+ */
+const SESSION_STATUS_PATH = '/frontend_auth/auth/token' as const;
+const SESSION_ROLES = ['SUPERADMIN', 'ADMIN', 'MANAGER', 'TRAINER'] as const;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Project only documented identity fields; the source schema has no grants. */
+function parseSessionIdentity(payload: unknown): UserProfile | null {
+  if (!isRecord(payload) || payload.success !== true ||
+      typeof payload.message !== 'string' || typeof payload.requestId !== 'string' ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.requestId) ||
+      !isRecord(payload.data) || payload.data.authenticated !== true ||
+      !isRecord(payload.data.user)) return null;
+  const { id, name, email, role, tenantId } = payload.data.user;
+  if (typeof id !== 'string' || !id.trim() ||
+      typeof name !== 'string' || !name.trim() ||
+      typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      typeof role !== 'string' || !SESSION_ROLES.some(value => value === role) ||
+      (tenantId !== undefined && (typeof tenantId !== 'string' || !tenantId.trim()))) return null;
+  return { id, name, email, role, ...(typeof tenantId === 'string' ? { tenantId } : {}) };
+}
+
+/** Fetch a fresh sanitized identity; never store session data in browser storage. */
+export async function getVerifiedSessionUser(signal?: AbortSignal): Promise<UserProfile | null> {
+  if (typeof window === 'undefined' || signal?.aborted) return null;
+  try {
+    const response = await fetch(SESSION_STATUS_PATH, {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      redirect: 'error',
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return null;
+    const payload: unknown = await response.json();
+    return signal?.aborted ? null : parseSessionIdentity(payload);
+  } catch {
+    return null;
+  }
+}
+
 export function logout(): void {
   if (typeof document !== "undefined") {
     document.cookie = "gymsmart_token=; path=/; max-age=0";

@@ -126,16 +126,8 @@ export const AuthDemoSessionService = {
   },
 
   resolveUserByAccessToken(token: string): AuthDemoUser | null {
-    const record = sessionsByAccessToken.get(token);
-    if (record) return record.user;
-    if (token.startsWith('mock_access_') || token.startsWith('token_demo_')) {
-      const lower = token.toLowerCase();
-      if (lower.includes('superadmin')) return DEMO_USERS.SUPERADMIN;
-      if (lower.includes('manager')) return DEMO_USERS.MANAGER;
-      if (lower.includes('admin')) return DEMO_USERS.ADMIN;
-      if (lower.includes('trainer')) return DEMO_USERS.TRAINER;
-    }
-    return null;
+    // Only an actually issued session may resolve; token spelling grants no identity.
+    return sessionsByAccessToken.get(token)?.user ?? null;
   },
 
   isRefreshIdempotencyConflict(key: string, token: string): boolean {
