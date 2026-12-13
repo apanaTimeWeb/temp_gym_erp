@@ -486,9 +486,9 @@ export function handleAdminMockApiRequest(
     const sortKey = searchParams.get('sortKey') || 'netProfit';
     const sortDir = searchParams.get('sortDir') || 'desc';
     const rows = getAdminFinancePnlFixtureByPeriod(period);
-    const sorted = [...rows].sort((a: any, b: any) => {
-      const av = a[sortKey];
-      const bv = b[sortKey];
+    const sorted = [...rows].sort((a, b) => {
+      const av = Object.hasOwn(a, sortKey) ? a[sortKey as keyof typeof a] : undefined;
+      const bv = Object.hasOwn(b, sortKey) ? b[sortKey as keyof typeof b] : undefined;
       const res = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv));
       return sortDir === 'asc' ? res : -res;
     });
@@ -505,9 +505,9 @@ export function handleAdminMockApiRequest(
       !search || `${p.planName} ${p.tier}`.toLowerCase().includes(search)
     );
 
-    const sorted = [...filtered].sort((a: any, b: any) => {
-      const av = a[sortKey];
-      const bv = b[sortKey];
+    const sorted = [...filtered].sort((a, b) => {
+      const av = Object.hasOwn(a, sortKey) ? a[sortKey as keyof typeof a] : undefined;
+      const bv = Object.hasOwn(b, sortKey) ? b[sortKey as keyof typeof b] : undefined;
       const res = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv));
       return sortDir === 'asc' ? res : -res;
     });

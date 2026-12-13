@@ -38,7 +38,7 @@ import { TRAINER_NOTIFICATIONS_MOCK_TRAINER_NOTIFICATIONS } from '@/app/frontend
 
 
 
-function sortRecords<T extends Record<string, any>>(
+function sortRecords<T extends Record<string, unknown>>(
   items: T[],
   sortBy: string | null,
   sortDirection: string | null,
@@ -805,7 +805,7 @@ export function handleTrainerMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const member = TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS.find((m: any) => m.id === body.memberId) || TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS[0];
+        const member = TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS.find((m => m.id === body.memberId) || TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS[0];
         const newSession = {
           id: `s_${Date.now()}`,
           title: body.type === 'PT' ? `PT - ${member?.name || 'Rahul Sharma'}` : (body.title || 'Group Session'),
@@ -1037,7 +1037,7 @@ export function handleTrainerMockApiRequest(
         const memberId = String(body.memberId || '');
         const allMembers = [
           ...currentMembers.map((m: any) => ({ id: String(m.id), name: m.name, phone: m.phone || '' })),
-          ...TRAINER_ATTENDANCE_MOCK_MEMBERS.map((m: any) => ({ id: String(m.id), name: m.name, phone: m.phone || '' })),
+          ...TRAINER_ATTENDANCE_MOCK_MEMBERS.map((m => ({ id: String(m.id), name: m.name, phone: m.phone || '' })),
         ];
         const matchedMember = allMembers.find((m: any) => m.id === memberId) || { id: memberId || 'm1', name: 'Member', phone: '' };
 
@@ -1190,7 +1190,7 @@ export function handleTrainerMockApiRequest(
         name: m.name,
         phone: m.phone || '',
       })),
-      ...TRAINER_ATTENDANCE_MOCK_MEMBERS.map((m: any) => ({
+      ...TRAINER_ATTENDANCE_MOCK_MEMBERS.map((m => ({
         id: String(m.id),
         name: m.name,
         phone: m.phone || '',

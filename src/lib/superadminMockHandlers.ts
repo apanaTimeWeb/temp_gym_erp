@@ -777,14 +777,14 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.startsWith('/superadmin/messaging/notifications')) {
     if (urlPath.includes('/read-all') && method === 'PATCH') {
-      currentNotifications.forEach((n: any) => { n.read = true; });
+      currentNotifications.forEach((n => { n.read = true; });
       return buildMockSuccess(currentNotifications, 'All notifications marked as read');
     }
     const matchId = urlPath.match(/\/notifications\/([^/]+)\/read/);
     if (matchId && method === 'PATCH') {
       const nId = matchId[1];
-      const notif = currentNotifications.find((n: any) => n.id === nId);
-      if (notif) (notif as any).read = true;
+      const notif = currentNotifications.find((n => n.id === nId);
+      if (notif) notif.read = true;
       return buildMockSuccess(notif || currentNotifications, 'Notification marked as read');
     }
     return buildMockSuccess(currentNotifications, 'Notifications retrieved');
@@ -945,13 +945,13 @@ export function handleSuperadminMockApiRequest(
     return buildMockSuccess(SUPERADMIN_JOBS_QUEUE_HEALTH_MOCK_FIXTURE, 'Queue health retrieved');
   }
   if (urlPath === '/superadmin/system-ops/jobs/retry-all') {
-    const failedCount = currentJobs.filter((j: any) => j.status === 'FAILED').length;
-    currentJobs = currentJobs.map((j: any) => j.status === 'FAILED' ? { ...j, status: 'PENDING', attempts: (j.attempts || 0) + 1 } : j);
+    const failedCount = currentJobs.filter((j => j.status === 'FAILED').length;
+    currentJobs = currentJobs.map((j => j.status === 'FAILED' ? { ...j, status: 'PENDING', attempts: (j.attempts || 0) + 1 } : j);
     return buildMockSuccess({ queuedCount: failedCount || 1 }, 'All failed jobs queued for retry');
   }
   if (urlPath === '/superadmin/system-ops/jobs/clear-completed') {
-    const completedCount = currentJobs.filter((j: any) => j.status === 'COMPLETED').length;
-    currentJobs = currentJobs.filter((j: any) => j.status !== 'COMPLETED');
+    const completedCount = currentJobs.filter((j => j.status === 'COMPLETED').length;
+    currentJobs = currentJobs.filter((j => j.status !== 'COMPLETED');
     return buildMockSuccess({ affectedCount: completedCount, count: completedCount }, 'Completed jobs cleared');
   }
   if (urlPath === '/superadmin/system-ops/jobs/bulk-retry') {
@@ -978,17 +978,17 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.endsWith('/retry') && urlPath.startsWith('/superadmin/system-ops/jobs/')) {
     const jobId = urlPath.split('/')[4];
-    const job = currentJobs.find((j: any) => j.id === jobId) || currentJobs[0];
-    return buildMockSuccess({ ...job, status: 'PENDING', attempts: ((job as any)?.attempts || 0) + 1 }, 'Job queued for retry');
+    const job = currentJobs.find((j => j.id === jobId) || currentJobs[0];
+    return buildMockSuccess({ ...job, status: 'PENDING', attempts: (job?.attempts || 0) + 1 }, 'Job queued for retry');
   }
   if (urlPath.endsWith('/cancel') && urlPath.startsWith('/superadmin/system-ops/jobs/')) {
     const jobId = urlPath.split('/')[4];
-    const job = currentJobs.find((j: any) => j.id === jobId) || currentJobs[0];
+    const job = currentJobs.find((j => j.id === jobId) || currentJobs[0];
     return buildMockSuccess({ ...job, status: 'CANCELLED' }, 'Job cancelled');
   }
   if (urlPath.startsWith('/superadmin/system-ops/jobs') && method === 'DELETE') {
     const jobId = urlPath.split('/')[4];
-    currentJobs = currentJobs.filter((j: any) => j.id !== jobId);
+    currentJobs = currentJobs.filter((j => j.id !== jobId);
     return buildMockSuccess(null, 'Job deleted');
   }
   if (urlPath.startsWith('/superadmin/system-ops/jobs')) {
@@ -1032,7 +1032,7 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.includes('/history')) {
     const flagId = urlPath.split('/')[4] || 'f1';
-    const history = (SUPERADMIN_FEATURE_HISTORY as Record<string, any>)[flagId] || (SUPERADMIN_FEATURE_HISTORY as Record<string, any>)['f1'] || [];
+    const history = (SUPERADMIN_FEATURE_HISTORY as Record<string, (typeof SUPERADMIN_FEATURE_HISTORY)[keyof typeof SUPERADMIN_FEATURE_HISTORY]>)[flagId] || (SUPERADMIN_FEATURE_HISTORY as Record<string, (typeof SUPERADMIN_FEATURE_HISTORY)[keyof typeof SUPERADMIN_FEATURE_HISTORY]>)['f1'] || [];
     return buildMockSuccess(history, 'Feature flag history retrieved');
   }
   if (urlPath.endsWith('/toggle')) {
