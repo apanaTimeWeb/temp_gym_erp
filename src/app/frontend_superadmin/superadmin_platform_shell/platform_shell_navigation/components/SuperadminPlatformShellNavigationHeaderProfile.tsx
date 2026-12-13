@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { logout } from '@/lib/api';
+import { displayValue } from '@/lib/display_value';
 import { usePermissions } from '@/lib/usePermissions';
 
 import { SUPERADMIN_PLATFORM_SHELL_NAVIGATION_ROUTES as SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES_URL_CONTRACT } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/config/superadmin_platform_shell_navigation.url_config';
@@ -49,9 +50,12 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
             ? t('ui.greeting_evening')
             : t('ui.greeting_night');
 
-  const displayUserName = mounted ? (user?.name ?? t('ui.superadmin_fallback_title')) : t('ui.superadmin_fallback_title');
-  const displayUserEmail = mounted ? (user?.email ?? '') : '';
-  const displayUserRole = mounted && user?.role ? user.role : t('ui.superadmin_role');
+  const displayUserName = displayValue(mounted ? user?.name : undefined);
+  const displayUserEmail = displayValue(mounted ? user?.email : undefined);
+  const displayUserRole = displayValue(mounted ? user?.role : undefined);
+  // Identity is not presence evidence; no verified presence contract is available.
+  const displayUserStatus = displayValue(undefined);
+  const displayUserInitial = displayValue(mounted ? user?.name?.charAt(0)?.toUpperCase() : undefined);
 
   useEffect(() => {
     if (!showProfile) return;
@@ -123,7 +127,7 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
         data-testid="SuperadminPlatformShellLayoutStyles-superadmin-header-profile-header-profile-profile-menu"
       >
         <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#FF5A1F] via-[#EC4899] to-[#8B5CF6] text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-[0_3px_12px_rgba(255,90,31,0.45)]" aria-hidden="true">
-          {mounted ? (user?.name?.charAt(0)?.toUpperCase() ?? 'A') : 'A'}
+          {displayUserInitial}
         </span>
         <span className="hidden sm:flex flex-col items-start min-w-0 text-start">
           <span className="text-[11px] leading-none text-amber-300 font-medium">{greeting}</span>
@@ -142,11 +146,11 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
           >
             <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-gradient-to-r from-[#FF5A1F]/20 via-purple-500/10 to-transparent border border-orange-500/25">
               <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-[#FF5A1F] via-[#EC4899] to-[#8B5CF6] text-white flex items-center justify-center text-sm font-bold shrink-0 shadow-[0_3px_12px_rgba(255,90,31,0.45)]" aria-hidden="true">
-                {displayUserName.charAt(0).toUpperCase()}
+                {displayUserInitial}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-bold text-white truncate">{displayUserName}</p>
-                <p className="text-[11px] text-slate-300 truncate">{displayUserEmail || displayUserRole}</p>
+                <p className="text-[11px] text-slate-300 truncate">{displayUserEmail}</p>
               </div>
             </div>
 
@@ -157,9 +161,8 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">{t('ui.status_label')}</span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border border-emerald-500/35 bg-emerald-500/15 text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" aria-hidden="true" />
-                  {t('ui.status_online')}
+                <span className="font-semibold text-text-secondary">
+                  {displayUserStatus}
                 </span>
               </div>
             </div>
@@ -233,11 +236,11 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
 
             <div className="my-4 rounded-xl bg-white/[0.04] border border-white/10 p-3 flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#FF5A1F] via-[#EC4899] to-[#8B5CF6] text-white flex items-center justify-center text-sm font-bold shrink-0" aria-hidden="true">
-                {displayUserName.charAt(0).toUpperCase()}
+                {displayUserInitial}
               </div>
               <div className="text-left flex-1 min-w-0">
                 <p className="text-xs font-semibold text-white truncate">{displayUserName}</p>
-                <p className="text-[11px] text-slate-400 truncate">{displayUserEmail || displayUserRole}</p>
+                <p className="text-[11px] text-slate-400 truncate">{displayUserEmail}</p>
               </div>
               <span className="text-[10px] font-bold uppercase text-amber-300 bg-amber-500/15 border border-amber-400/30 rounded px-1.5 py-0.5 shrink-0">
                 {displayUserRole}

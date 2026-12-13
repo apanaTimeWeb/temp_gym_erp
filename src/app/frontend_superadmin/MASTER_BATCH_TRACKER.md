@@ -243,3 +243,13 @@ Input 49d57bc07531b95ecd66aa0a90f966c1954bb8ba; source commit a3ba36d5517cc623a2
 | B01-F36 | SOURCE_REPAIRED — expired, revoked and superseded credential pairs no longer returned via idempotent fixture replay; isolated checks passed |
 
 36 distinct findings, not 36 closed defects. B01 remains IN_PROGRESS. No formal RBG closure.
+
+
+## SH01 — truthful profile identity and presence checkpoint
+
+Input: 1d9cb6fcc2449827c83f900dde5f82ccad86825e. Scope: existing SH01 profile identity consumer and its regression test; no new business module, SH02 or B02 work. User master eight-gate supplement requires evidence per atomic obligation; see MASTER_ENTERPRISE_GATE_CHECKLIST.md when added. Original uploaded ARCH and UX source ranges reopened; 507-entry prior registry remains the canonical source-span index, not proof of compliance.
+
+- Profile component: previously substituted localized Superadmin name/role, a fabricated initial, and unconditional online indicator even when no session identity existed. Uses existing displayValue for nullable fields and unknown status; verified session role remains display-only. No presence or permission contract invented. Existing logout, profile and security navigation retained; logout server invalidation remains unresolved.
+- Added regression exercising absent identity, arrival of verified identity, absence of fabricated presence, and loss of identity. Test authored, NOT_EXECUTED. Full repository verification DEFERRED_TO_HOST_RUNTIME (container cannot clone GitHub; no checkout/installed dependencies/live browser or backend available).
+- Adjacent read-only header discovery: DEFAULT_SUPERADMIN_HEADER_NOTIFICATIONS is an unconditional fabricated dataset and mark-all-read is local-only. Gate 1 P0 failure; separate B03 notification contract/repair required; not changed under SH01. Header hardcoded color and 40px control patterns are recorded for later scope; no blanket responsive PASS.
+- SH01 remains IN_PROGRESS; authoritative capability grants and live authenticated flows remain CONTRACT_MISSING/NOT_VERIFIED. No formal RBG closure. No other role source changed.
