@@ -14,7 +14,7 @@ const registered = registeredLocalePaths(readFileSync('src/i18n/messages.ts', 'u
 const hindiSources = [];
 let missing = 0, parity = 0;
 for (const en of registered) {
-  const hi = en.replace(/(?:_en|\\/en)\\.json$/, match => match.replace('en', 'hi'));
+  const hi = en.endsWith('_en.json') ? en.slice(0, -8) + '_hi.json' : en.endsWith('/en.json') ? en.slice(0, -7) + 'hi.json' : en;
   if (hi === en || !existsSync(resolve('src', hi.slice(2)))) {
     console.error('Missing Hindi companion for ' + en);
     missing++;
