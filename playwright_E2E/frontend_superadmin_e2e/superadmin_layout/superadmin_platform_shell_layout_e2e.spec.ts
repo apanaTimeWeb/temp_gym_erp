@@ -18,6 +18,25 @@ test.describe('Superadmin role layout interactions', () => {
     await expect(page).toHaveURL(/\/frontend_superadmin\/superadmin_dashboard\/dashboard_overview\/?(?:[?#].*)?$/);
   });
 
+  test('unmatched role route provides a keyboard-accessible dashboard recovery link', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    // Intentionally nonexistent fixture route, not a new application route contract.
+    await page.goto('/frontend_superadmin/__batch01_missing_route__');
+    const recovery = page.getByTestId('frontend-superadmin-not-found-back');
+    await expect(page.getByTestId('frontend-superadmin-not-found-state')).toBeVisible();
+    await expect(recovery).toBeVisible();
+    await expect(recovery).toHaveAttribute('href', dashboardRoute);
+    await expect(recovery).toHaveAccessibleName(/\S/);
+    const bounds = await recovery.boundingBox();
+    if (!bounds) throw new Error('Recovery link has no visible bounding box');
+    expect(bounds.width).toBeGreaterThanOrEqual(44);
+    expect(bounds.height).toBeGreaterThanOrEqual(44);
+    await recovery.focus();
+    await expect(recovery).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/frontend_superadmin\/superadmin_dashboard\/dashboard_overview\/?(?:[?#].*)?$/);
+  });
+
   test('mobile drawer overlays the backdrop and closes when backdrop is activated', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(dashboardRoute);
