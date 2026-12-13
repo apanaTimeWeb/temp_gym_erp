@@ -43,6 +43,7 @@ export function SearchableDropdown<T extends string | number = string>({
   const [search, setSearch] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const listboxId = useId();
 
   const selectedOption = options.find((opt) => opt.value === value);
@@ -55,6 +56,7 @@ export function SearchableDropdown<T extends string | number = string>({
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
+        setSearch('');
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -64,8 +66,6 @@ export function SearchableDropdown<T extends string | number = string>({
   useEffect(() => {
     if (isOpen && searchInputRef.current) {
       searchInputRef.current.focus();
-    } else if (!isOpen) {
-      setSearch('');
     }
   }, [isOpen]);
 
@@ -73,26 +73,43 @@ export function SearchableDropdown<T extends string | number = string>({
     if (opt.disabled) return;
     onChange(opt.value);
     setIsOpen(false);
+    setSearch('');
+    triggerRef.current?.focus();
   };
 
   return (
     <div
       ref={containerRef}
-      className={`relative inline-block w-full min-w-36 text-start ${className}`}
+      className={`relative inline-block w-full min-w-0 text-start ${className}`}
       data-testid={testId}
       {...rest}
+      onKeyDown={(event) => {
+        rest.onKeyDown?.(event);
+        if (!event.defaultPrevented && event.key === 'Escape' && isOpen) {
+          event.preventDefault();
+          event.stopPropagation();
+          setIsOpen(false);
+          setSearch('');
+          triggerRef.current?.focus();
+        }
+      }}
     >
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled}
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={() => {
+          if (isOpen) setSearch('');
+          setIsOpen(!isOpen);
+        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-controls={isOpen ? listboxId : undefined}
         aria-label={ariaLabel || (selectedOption ? selectedOption.label : placeholder)}
         aria-labelledby={ariaLabelledBy}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
-        className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-border bg-input px-3 py-2 text-sm text-primary motion-safe:transition-colors hover:border-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50`}
+        className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-border bg-input px-3 py-2 text-sm text-primary motion-safe:transition-colors hover:border-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50`}
       >
         <span className={`truncate ${selectedOption ? 'text-primary font-medium' : 'text-secondary'}`}>
           {selectedOption ? selectedOption.label : placeholder}
@@ -109,7 +126,7 @@ export function SearchableDropdown<T extends string | number = string>({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel || (selectedOption ? selectedOption.label : placeholder)}
-          className="absolute start-0 top-full z-50 mt-1 max-h-60 w-full min-w-44 overflow-hidden rounded-xl border border-border bg-card shadow-lg motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95"
+          className="absolute start-0 top-full z-50 mt-1 max-h-60 w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-lg motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95"
         >
           {options.length > 5 && (
             <div className="border-b border-border p-2">
@@ -121,7 +138,8 @@ export function SearchableDropdown<T extends string | number = string>({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search..."
-                  className="w-full rounded-md border border-border bg-input py-1.5 pe-3 ps-8 text-xs text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+                  aria-label="Search..."
+                  className="w-full rounded-md border border-border bg-input min-h-11 py-1.5 pe-3 ps-8 text-xs text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
                 />
               </div>
             </div>
@@ -134,18 +152,20 @@ export function SearchableDropdown<T extends string | number = string>({
               filteredOptions.map((opt) => {
                 const isSelected = opt.value === value;
                 return (
-                  <div
+                  <button
                     key={String(opt.value)}
+                    type="button"
                     role="option"
+                    disabled={opt.disabled}
                     aria-selected={isSelected}
                     onClick={() => handleSelect(opt)}
-                    className={`flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs motion-safe:transition-colors ${
+                    className={`flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-xs focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus-ring motion-safe:transition-colors ${
                       opt.disabled ? 'cursor-not-allowed opacity-50' : 'hover:bg-surface-hover'
                     } ${isSelected ? 'bg-primary-subtle font-semibold text-primary' : 'text-primary'}`}
                   >
-                    <span className="truncate">{opt.label}</span>
+                    <span className="min-w-0 break-words">{opt.label}</span>
                     {isSelected && <Check size={14} className="shrink-0 text-primary" aria-hidden="true" />}
-                  </div>
+                  </button>
                 );
               })
             )}
