@@ -389,3 +389,9 @@ CI run 49105299676: fast-static-evidence job 151052429268 locked install PASS, f
 ### SH02 / G1 and G5 raw transport evidence
 
 SOURCE_REPAIRED: raw server adapter destination allowlist derived from exact existing source-declared Auth callers, preserves raw status/redirect/no-store contract. Six cases authored; current CI pending. Live backend and effective authorization/tenant scope still NOT_VERIFIED. No parent gate marked complete.
+
+### SH01/SH02/SH08 verified evidence and dev auth boundary
+
+- G8.004/G8.026 registered EN leaf audit: verified PASS at 6616c19, 142 sources/0 collision events; EN/HI migrated-owner guard 0 violations. G8.003 full unique namespace and active Hindi still NOT_VERIFIED.
+- Dependency audit and repository TypeScript: executed PASS at 6616c19, zero vulnerabilities. Focused shared/behavior tests 65/65 PASS at b1c9fd5 (raw origin tests included); full suite and build latest commit pending.
+- G1/G5: removed legacy browser auth session minting from shared dev dispatcher, retain real server route and reject unknown fixture false success. New mounted-server and bypass regressions authored; latest actual results pending. Effective permissions/tenant contract remains missing; no authorization pass inferred.

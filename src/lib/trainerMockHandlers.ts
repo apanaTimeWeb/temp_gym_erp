@@ -1321,5 +1321,6 @@ export function handleTrainerMockApiRequest(
     return buildMockSuccess({ email: true, push: true, sms: false }, 'Preferences updated');
   }
 
-  return buildMockSuccess({}, 'Resource processed');
+  // Unimplemented fixture paths are not successful business operations.
+  return null;
 }

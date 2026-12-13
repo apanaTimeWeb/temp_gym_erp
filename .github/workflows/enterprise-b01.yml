@@ -116,7 +116,7 @@ jobs:
       - run: npm ci
       - name: Recently repaired behavioral and shared tests
         run: |
-          npx vitest run src/lib/api_raw.contract.test.ts src/lib/mock_response.test.ts src/lib/api_endpoint_policy.test.ts src/lib/shared_transport.contract.test.ts src/i18n/merge_locale_sources.test.ts \
+          npx vitest run src/lib/mockApiHandler.auth.test.ts src/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/main/AuthLoginCredentialsAndDemoAccessDemoButtons.test.tsx src/lib/api_raw.contract.test.ts src/lib/mock_response.test.ts src/lib/api_endpoint_policy.test.ts src/lib/shared_transport.contract.test.ts src/i18n/merge_locale_sources.test.ts \
             src/app/frontend_manager/manager_attendance/attendance_tracking/tests/ManagerAttendanceTrackingBehavior.test.tsx \
             src/app/frontend_manager/manager_dashboard/dashboard_overview/tests/ManagerDashboardOverviewBehavior.test.tsx \
             src/app/frontend_manager/manager_staff_hr/payroll_and_ledger/tests/ManagerPayrollAndLedgerModalBehavior.test.tsx \

@@ -1524,6 +1524,6 @@ export function handleManagerMockApiRequest(
     return buildMockSuccess({ success: true }, 'Password changed');
   }
 
-  // Generic fallback for any other /api/v1/manager/* route
-  return buildMockSuccess({}, 'Manager resource processed');
+  // Unimplemented fixture paths are not successful business operations.
+  return null;
 }
