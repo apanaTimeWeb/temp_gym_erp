@@ -532,3 +532,7 @@ Physical lines: 1430. Source spans are contiguous and include all subordinate ob
 | ARCH-L4458 / ARCH-L5243 / UX-L1307 | NOT_VERIFIED, outstanding locale ownership collisions and active Hindi; no changes to feature translations in this checkpoint |
 
 No parent rule or batch promoted to PASS from partial evidence.
+
+### B01 locale formatting evidence (input c9b86ff)
+
+Extended Rule 18 / ARCH-L4458 / UX-L1307 / G8.003–004 and G8.026: 27 prior registry-order conflict events source-repaired through exact formatting-equivalent dictionary edits, evidence in MASTER_BATCH_TRACKER.md. 12 historical semantic events require owner-specific consumer migration; unique namespace, Hindi parity and actual full-registry verification remain NOT_VERIFIED. No whole-rule pass.

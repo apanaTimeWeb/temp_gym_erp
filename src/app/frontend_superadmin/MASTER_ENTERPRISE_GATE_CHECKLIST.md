@@ -373,3 +373,7 @@ Gate 3 dependency allowlist/lock integrity and Gate 8 security audit: actual com
 ### B01 consolidated shared development-envelope and runner repair
 
 G1/Rule 14 & 31: shared dev-only mock response builders now produce typed canonical pagination metadata and UUID request IDs; actual live API untouched. G3: CI-evidenced prefer-const repairs and ten any-typed helper/return declarations removed. G8: node:test suite assigned to correct runner while remaining mandatory under npm test and i18n:merge; no skipped test. New regression cases not yet executed. Global lint, locale namespace ownership, live auth/tenant contract and browser gates remain open.
+
+### B01 locale formatting evidence (input c9b86ff)
+
+Extended Rule 18 / ARCH-L4458 / UX-L1307 / G8.003–004 and G8.026: 27 prior registry-order conflict events source-repaired through exact formatting-equivalent dictionary edits, evidence in MASTER_BATCH_TRACKER.md. 12 historical semantic events require owner-specific consumer migration; unique namespace, Hindi parity and actual full-registry verification remain NOT_VERIFIED. No whole-rule pass.
