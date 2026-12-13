@@ -655,8 +655,6 @@ export function handleManagerMockApiRequest(
     return buildMockSuccess({ staff: staffList, total: staffList.length }, 'Staff list loaded');
   }
   if (path.startsWith('hr/staff/') && path.endsWith('/attendance')) {
-    const parts = path.split('/');
-    const staffId = parts[2];
     const month = searchParams.get('month') || searchParams.get('attendanceMonth') || new Date().toISOString().slice(0, 7);
     const records = Array.from({ length: 28 }, (_, i) => ({
       date: `${month}-${String(i + 1).padStart(2, '0')}`,

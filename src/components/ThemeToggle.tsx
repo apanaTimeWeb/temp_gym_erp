@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Sun, Moon } from 'lucide-react';
+import { themeToggleCopy } from '@/i18n/shared_theme_toggle_messages';
 
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
@@ -15,7 +16,7 @@ export function ThemeToggle() {
       } else if (savedTheme === 'light') {
         root.classList.remove('dark');
       }
-    } catch (_) {}
+    } catch { /* Storage can be unavailable; the document theme remains usable. */ }
 
     const syncTheme = () => {
       setIsDark(root.classList.contains('dark'));
@@ -35,13 +36,13 @@ export function ThemeToggle() {
       root.classList.add('dark');
       try {
         localStorage.setItem('theme', 'dark');
-      } catch (_) {}
+      } catch { /* Storage can be unavailable; the document theme remains usable. */ }
       setIsDark(true);
     } else {
       root.classList.remove('dark');
       try {
         localStorage.setItem('theme', 'light');
-      } catch (_) {}
+      } catch { /* Storage can be unavailable; the document theme remains usable. */ }
       setIsDark(false);
     }
   };
@@ -50,12 +51,12 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label="Toggle theme"
+      aria-label={themeToggleCopy.toggle}
       aria-pressed={isDark}
-      title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-500/15 text-amber-300 transition-all hover:bg-amber-500/25 hover:border-amber-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-[0_2px_10px_rgba(251,191,36,0.18)]"
+      title={isDark ? themeToggleCopy.light : themeToggleCopy.dark}
+      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary-text hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
     >
-      {isDark ? <Sun aria-hidden="true" className="h-4 w-4 text-amber-300" /> : <Moon aria-hidden="true" className="h-4 w-4 text-amber-300" />}
+      {isDark ? <Sun aria-hidden="true" size={18} strokeWidth={2} /> : <Moon aria-hidden="true" size={18} strokeWidth={2} />}
     </button>
   );
 }

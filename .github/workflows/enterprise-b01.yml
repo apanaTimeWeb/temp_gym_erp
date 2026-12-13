@@ -101,6 +101,9 @@ jobs:
       - name: Repository TypeScript diagnostic
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run typecheck
+      - name: Required strict compiler flags migration diagnostic
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run typecheck -- --noUncheckedIndexedAccess --verbatimModuleSyntax --incremental false
       - name: Repository ESLint diagnostic
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm run lint

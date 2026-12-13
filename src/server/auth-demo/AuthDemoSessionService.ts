@@ -88,14 +88,20 @@ function replayIsLive(credentials: AuthDemoCredentials): boolean {
 }
 
 function generateId(): string {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  // A session identifier must never fall back to time or Math.random.
+  return crypto.randomUUID();
+}
+
+// Defence in depth: even a direct caller cannot issue or resolve demo credentials in production.
+function demoServiceAllowed(): boolean {
+  return process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
 }
 
 export const AuthDemoSessionService = {
   findByCredentials(email: string, _password: string): AuthDemoUser | null {
+    if (!demoServiceAllowed()) return null;
+    // The existing demo credential lookup is email-only. Real credentials are backend-owned.
+    void _password;
     const normalized = email.trim().toLowerCase();
     if (normalized === 'superadmin@gymsmart.com') {
       return DEMO_USERS.SUPERADMIN;
@@ -109,6 +115,7 @@ export const AuthDemoSessionService = {
   },
 
   findByRole(role: AuthDemoUser['role']): { readonly user: AuthDemoUser; readonly password: string } {
+    if (!demoServiceAllowed()) throw new Error('Demo session service unavailable');
     const user = DEMO_USERS[role] || DEMO_USERS.ADMIN;
     return {
       user,
@@ -117,6 +124,7 @@ export const AuthDemoSessionService = {
   },
 
   issueSession(user: AuthDemoUser): AuthDemoCredentials {
+    if (!demoServiceAllowed()) throw new Error('Demo session service unavailable');
     const accessToken = `mock_access_${generateId()}`;
     const refreshToken = `mock_refresh_${generateId()}`;
     const creds: AuthDemoCredentials = {
@@ -138,6 +146,7 @@ export const AuthDemoSessionService = {
     key: string,
     fingerprint: string
   ): AuthDemoCredentials | null {
+    if (!demoServiceAllowed()) return null;
     const existing = intentMap.get(key);
     if (existing) {
       if (existing.fingerprint !== fingerprint) {
@@ -153,6 +162,7 @@ export const AuthDemoSessionService = {
   },
 
   resolveUserByAccessToken(token: string): AuthDemoUser | null {
+    if (!demoServiceAllowed()) return null;
     // Only an actually issued session may resolve; token spelling grants no identity.
     const record = sessionsByAccessToken.get(token);
     if (!record) return null;
@@ -166,6 +176,7 @@ export const AuthDemoSessionService = {
   },
 
   isRefreshIdempotencyConflict(key: string, token: string): boolean {
+    if (!demoServiceAllowed()) return true;
     const existing = intentMap.get(key);
     if (!existing) return false;
     return existing.fingerprint !== token;
@@ -175,6 +186,7 @@ export const AuthDemoSessionService = {
     token: string,
     key?: string
   ): { accessToken: string; refreshToken: string } | null {
+    if (!demoServiceAllowed()) return null;
     if (key) {
       const existing = intentMap.get(key);
       if (existing) {
