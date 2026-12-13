@@ -1,0 +1,524 @@
+# Master canonical source registry — Superadmin
+
+Batch 01; authorized branch frontend_superadmin_fixes. Source basis: two user-uploaded originals re-opened through file retrieval, not the repository copies. Complete contiguous line-span index: 507 entries, 6681 source lines, 84 primary architecture rules, 14 delivery gates. This is an index, NOT a full semantic compliance audit or proof of applicability. All statuses remain NOT_VERIFIED until reconciled with scope-specific file/line evidence. First canonical section prevails; apply source precedence order. Preserve approved Electric Orange project palette without waiving accessibility. Reopen exact clause bodies, including unlabelled subclauses, before audit. Use VERIFIED, DERIVED, CONTRACT_MISSING, NOT_VERIFIED, BLOCKED_BY_SUPPLIED_SCOPE, SOURCE_CONFLICT and CONTRACT_CONFLICT according to the originals. No fabricated passes or N/A. Both Definitions of Done are indexed. Repository source equivalence is not yet verified.
+
+## ARCH — WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md
+
+Physical lines: 5251. Source spans are contiguous and include all subordinate obligations, templates, repeated rules and examples. Open the exact original source for each span before determining applicability or compliance.
+
+| Registry ID | Source lines | Kind | Source heading / label | Baseline status |
+|---|---:|---|---|---|
+| ARCH-L0001 | 1–2 | section | Enterprise-Grade, AI-Friendly Web Frontend Architecture Guidelines | NOT_VERIFIED |
+| ARCH-L0003 | 3–18 | section | Master Cross-Document Precedence Order | NOT_VERIFIED |
+| ARCH-L0019 | 19–110 | section | Canonical Rule Reference Policy | NOT_VERIFIED |
+| ARCH-L0111 | 111–114 | section | RULE ENFORCEMENT & SEVERITY MODEL | NOT_VERIFIED |
+| ARCH-L0115 | 115–118 | section | P0 — Merge Blocker (Architecture Failure) | NOT_VERIFIED |
+| ARCH-L0119 | 119–122 | section | P1 — Required Before Release | NOT_VERIFIED |
+| ARCH-L0123 | 123–126 | section | P2 — Maintainability & Polish | NOT_VERIFIED |
+| ARCH-L0127 | 127–130 | section | Honest Reporting Directive | NOT_VERIFIED |
+| ARCH-L0131 | 131–142 | section | Exception Rule | NOT_VERIFIED |
+| ARCH-L0143 | 143–174 | section | CRITICAL FRONTEND STRUCTURE GATE (NON-NEGOTIABLE) | NOT_VERIFIED |
+| ARCH-L0175 | 175–201 | section | PLATFORM APPLICABILITY MATRIX | NOT_VERIFIED |
+| ARCH-L0202 | 202–213 | section | Cross-Platform Backend Interaction Boundary & Separation of Concerns Scope Note | NOT_VERIFIED |
+| ARCH-L0214 | 214–251 | section | TECHNOLOGY BASELINE (Mandatory — Not Illustrative) | NOT_VERIFIED |
+| ARCH-L0252 | 252–257 | main-rule | Rule 1 — Micro-Modularization, Canonical Sub-folders & File Size Ceilings (Crucial) | NOT_VERIFIED |
+| ARCH-L0258 | 258–271 | section | Extended File Size Ceilings (Hard Ceilings — Zero Exceptions) | NOT_VERIFIED |
+| ARCH-L0272 | 272–276 | section | Child Component Size Rule | NOT_VERIFIED |
+| ARCH-L0277 | 277–285 | section | File Ceiling Splitting Procedure (Mandatory) | NOT_VERIFIED |
+| ARCH-L0286 | 286–316 | named-rule | 1A. Complete Module Self-Containment Contract | NOT_VERIFIED |
+| ARCH-L0317 | 317–367 | section | Application Infrastructure Boundary | NOT_VERIFIED |
+| ARCH-L0368 | 368–380 | section | The "Shared Folder" Trap & Strict WET Invariant | NOT_VERIFIED |
+| ARCH-L0381 | 381–388 | section | The Feature ZIP Guarantee (Self-Sufficiency Invariant) | NOT_VERIFIED |
+| ARCH-L0389 | 389–397 | section | Zero Hidden Dependency Principle & Host Contract | NOT_VERIFIED |
+| ARCH-L0398 | 398–544 | section | Mandatory Ambient Host Stubs (`contracts/host-stubs.d.ts`) | NOT_VERIFIED |
+| ARCH-L0545 | 545–552 | section | Feature Dependency Budget (Maximum 7 Core Infrastructure Contracts) | NOT_VERIFIED |
+| ARCH-L0553 | 553–556 | section | The Copy-Paste Test & Feature Removal Test (Deletion Safety) | NOT_VERIFIED |
+| ARCH-L0557 | 557–561 | main-rule | Rule 2 — The Feature Removal Test (Deletion Safety): | NOT_VERIFIED |
+| ARCH-L0562 | 562–571 | section | Universal Day-1 Sub-Module Architecture (Zero Exceptions, Zero Refactoring) | NOT_VERIFIED |
+| ARCH-L0572 | 572–603 | section | The Universal 4-Tier Hierarchy: | NOT_VERIFIED |
+| ARCH-L0604 | 604–614 | section | Concrete Proof Across ALL Domains (No Exceptions): | NOT_VERIFIED |
+| ARCH-L0615 | 615–617 | section | Why the Universal Day-1 Rule Kills 100% of AI Hallucinations: | NOT_VERIFIED |
+| ARCH-L0618 | 618–619 | main-rule | Rule 3 — Predictable AI ZIP Guarantee: | NOT_VERIFIED |
+| ARCH-L0620 | 620–630 | section | ⛔ The Forbidden Root Code Monolith (Zero Root Code In Domain Folder): | NOT_VERIFIED |
+| ARCH-L0631 | 631–642 | section | Meaningful Domain-Prefixed Submodule Naming Standard & The Clarity-Over-Brevity Law: | NOT_VERIFIED |
+| ARCH-L0643 | 643–767 | section | Sub-Module Isolation Firewall (Zero Cross-Sub-Module Imports & Sub-Module ZIP Guarantee) | NOT_VERIFIED |
+| ARCH-L0768 | 768–780 | named-rule | 1B. HIERARCHICAL MODULE BOUNDARY — FEATURE MODULE IS THE AI REPAIR UNIT | NOT_VERIFIED |
+| ARCH-L0781 | 781–812 | named-rule | 1C. FRONTEND NAMESPACE PREFIXING (MANDATORY) | NOT_VERIFIED |
+| ARCH-L0813 | 813–816 | named-rule | 1E. ANTI-DOUBLE-PREFIXING RULE (CRITICAL) | NOT_VERIFIED |
+| ARCH-L0817 | 817–845 | named-rule | 1E.1 AI REPAIR BOUNDARY & GRANULAR HAND-OFF (MANDATORY) | NOT_VERIFIED |
+| ARCH-L0846 | 846–863 | named-rule | 1C.1 SIDEBAR NAVIGATION 1-TO-1 FEATURE MODULE MAPPING & ISOLATED REPAIR HAND-OFF (MANDATORY) | NOT_VERIFIED |
+| ARCH-L0864 | 864–884 | section | Deterministic 3-Question AI Domain Grouping Decision Tree | NOT_VERIFIED |
+| ARCH-L0885 | 885–946 | section | Sub-View Routing Decision Matrix | NOT_VERIFIED |
+| ARCH-L0947 | 947–950 | section | CANONICAL ERP DOMAIN TAXONOMY & ANTI-HALLUCINATION GROUPING INVARIANT (NON-NEGOTIABLE) | NOT_VERIFIED |
+| ARCH-L0951 | 951–979 | section | 1. The Universal Single-Domain Purity Law & Bounded Context Integrity (1-Domain = 1-Bounded-Context Mandate): | NOT_VERIFIED |
+| ARCH-L0980 | 980–1013 | section | 2. The Anti-Junk-Drawer, Anti-Buzzword Law & Code-First Forensic Inspection Invariant: | NOT_VERIFIED |
+| ARCH-L1014 | 1014–1019 | section | 3. Canonical ERP Domain Taxonomy (Extensible Baseline Matrix): | NOT_VERIFIED |
+| ARCH-L1020 | 1020–1054 | section | 4. The Domain Promotion Law (When a Dense Capability Promotes to a Primary Sidebar Domain): | NOT_VERIFIED |
+| ARCH-L1055 | 1055–1063 | section | 4. The Aggregate Root Boundary Test (Dispute Resolution): | NOT_VERIFIED |
+| ARCH-L1064 | 1064–1072 | named-rule | Rule 0A.2 — Universal Day-1 Sub-Module Architecture & Domain Root Quarantine | NOT_VERIFIED |
+| ARCH-L1073 | 1073–1077 | named-rule | Rule 0A.3 — Autonomous AI Repair Hand-Off & The Sub-Module ZIP Guarantee | NOT_VERIFIED |
+| ARCH-L1078 | 1078–1084 | named-rule | Rule 0A.4 — Navigation Shell Isolation | NOT_VERIFIED |
+| ARCH-L1085 | 1085–1140 | named-rule | 1D. CANONICAL FILESYSTEM AND NEXT.JS ROUTING RULE — MANDATORY | NOT_VERIFIED |
+| ARCH-L1141 | 1141–1153 | section | Next.js Framework Folder Exceptions & Strict Prohibition of Route Groups | NOT_VERIFIED |
+| ARCH-L1154 | 1154–1159 | section | STRICT PROHIBITION OF NEXT.JS ROUTE GROUPS `(group_name)` | NOT_VERIFIED |
+| ARCH-L1160 | 1160–1167 | section | NEXT.JS ROUTING | NOT_VERIFIED |
+| ARCH-L1168 | 1168–1178 | section | SINGLE SOURCE OF TRUTH | NOT_VERIFIED |
+| ARCH-L1179 | 1179–1196 | section | DUPLICATE FEATURE STRUCTURE CHECK | NOT_VERIFIED |
+| ARCH-L1197 | 1197–1235 | section | Sub-Module Self-Containment Requirement (The Sub-Module ZIP Guarantee) | NOT_VERIFIED |
+| ARCH-L1236 | 1236–1264 | section | Mandatory vs Conditionally Required Artifacts (GAP-FIX) | NOT_VERIFIED |
+| ARCH-L1265 | 1265–1350 | section | NO ROLE-WIDE BUSINESS BUCKETS | NOT_VERIFIED |
+| ARCH-L1351 | 1351–1417 | section | AI PORTABILITY CONTRACT | NOT_VERIFIED |
+| ARCH-L1418 | 1418–1436 | section | PORTABILITY TO OTHER PROJECTS | NOT_VERIFIED |
+| ARCH-L1437 | 1437–1470 | section | DUPLICATION IS ALLOWED AND PREFERRED WHEN IT IMPROVES ISOLATION | NOT_VERIFIED |
+| ARCH-L1471 | 1471–1491 | section | FEATURE-LOCAL SINGLE SOURCE OF TRUTH | NOT_VERIFIED |
+| ARCH-L1492 | 1492–1527 | section | Canonical Definition | NOT_VERIFIED |
+| ARCH-L1528 | 1528–1544 | section | Canonical File Naming Matrix | NOT_VERIFIED |
+| ARCH-L1545 | 1545–1551 | section | Locale File Naming Convention (GAP-1 Fix) | NOT_VERIFIED |
+| ARCH-L1552 | 1552–1580 | section | URL Config Contract (GAP-2 Fix) | NOT_VERIFIED |
+| ARCH-L1581 | 1581–1583 | section | `[role]_[submodule]_features.md` Content Specification (MANDATORY — GAP-4 Fix) | NOT_VERIFIED |
+| ARCH-L1584 | 1584–1592 | section | Sub-Module & Sub-Folder Naming Contract | NOT_VERIFIED |
+| ARCH-L1593 | 1593–1608 | section | No Magic / Ambiguous File Names Rule | NOT_VERIFIED |
+| ARCH-L1609 | 1609–1612 | named-rule | Rule 3B — Backend-Ready Centralized Data (Single Source of Truth) | NOT_VERIFIED |
+| ARCH-L1613 | 1613–1615 | section | Constants Organization (No Barrel Files) | NOT_VERIFIED |
+| ARCH-L1616 | 1616–1619 | section | Enum Registry Rule | NOT_VERIFIED |
+| ARCH-L1620 | 1620–1648 | named-rule | 3B.1 Static UI Configuration vs Server/API Data | NOT_VERIFIED |
+| ARCH-L1649 | 1649–1653 | main-rule | Rule 4 — Theme Independence & Portability Contract (No Inline Colors & No Opacity Modifiers) | NOT_VERIFIED |
+| ARCH-L1654 | 1654–1685 | named-rule | 4A. Module Portability Contract | NOT_VERIFIED |
+| ARCH-L1686 | 1686–1692 | main-rule | Rule 5 — Smart & Isolated State Management (The Canonical Decision Boundary) | NOT_VERIFIED |
+| ARCH-L1693 | 1693–1697 | section | One Store Rule | NOT_VERIFIED |
+| ARCH-L1698 | 1698–1702 | section | Derived Data Ownership Rule | NOT_VERIFIED |
+| ARCH-L1703 | 1703–1710 | section | Circular Dependency Rule | NOT_VERIFIED |
+| ARCH-L1711 | 1711–1716 | main-rule | Rule 6 — Separation of Logic and UI (Custom Hooks for Extreme Isolation) | NOT_VERIFIED |
+| ARCH-L1717 | 1717–1722 | section | Main Component Ownership Rule | NOT_VERIFIED |
+| ARCH-L1723 | 1723–1727 | section | Dependency Direction Rule | NOT_VERIFIED |
+| ARCH-L1728 | 1728–1754 | section | NO FAKE INTERACTION RULE | NOT_VERIFIED |
+| ARCH-L1755 | 1755–1758 | main-rule | Rule 7 — Interface & Type Isolation (The Prop Blueprint) | NOT_VERIFIED |
+| ARCH-L1759 | 1759–1766 | section | SCHEMA ORGANIZATION (NO BARREL FILES) | NOT_VERIFIED |
+| ARCH-L1767 | 1767–1795 | section | TypeScript Strictness and Runtime Contract Validation | NOT_VERIFIED |
+| ARCH-L1796 | 1796–1798 | main-rule | Rule 8 — Strict Server vs. Client Component Boundaries (Next.js Specific) | NOT_VERIFIED |
+| ARCH-L1799 | 1799–1807 | section | Route Ownership Rule | NOT_VERIFIED |
+| ARCH-L1808 | 1808–1827 | section | Server Data vs Client Data Rule | NOT_VERIFIED |
+| ARCH-L1828 | 1828–1846 | section | Query Key Registry Rule | NOT_VERIFIED |
+| ARCH-L1847 | 1847–1872 | section | RESOURCE IDENTITY PRESERVATION RULE | NOT_VERIFIED |
+| ARCH-L1873 | 1873–1876 | section | Mutation Hook Rule | NOT_VERIFIED |
+| ARCH-L1877 | 1877–1882 | main-rule | Rule 9 — Leverage Next.js Native Features & Typed Error Boundaries | NOT_VERIFIED |
+| ARCH-L1883 | 1883–1914 | section | Granular Error Boundary and Error Reporting Rules | NOT_VERIFIED |
+| ARCH-L1915 | 1915–1919 | main-rule | Rule 10 — Absolute Imports Only (No Relative Paths) | NOT_VERIFIED |
+| ARCH-L1920 | 1920–1927 | section | Generated Code Exception to Absolute Imports | NOT_VERIFIED |
+| ARCH-L1928 | 1928–1931 | main-rule | Rule 11 — Centralized URL Configuration (No Hardcoded URLs) | NOT_VERIFIED |
+| ARCH-L1932 | 1932–1969 | section | CANONICAL `config/[role]_[submodule].url_config.ts` TEMPLATE (GAP-18 Fix) | NOT_VERIFIED |
+| ARCH-L1970 | 1970–1991 | section | Module URL Config Import Boundary & Allowed Exports | NOT_VERIFIED |
+| ARCH-L1992 | 1992–2001 | section | STRICT SUB-FOLDER PLACEMENT RULE (NO ROOT FACADES) | NOT_VERIFIED |
+| ARCH-L2002 | 2002–2009 | section | NO API FACADES (NO BARREL FILES) | NOT_VERIFIED |
+| ARCH-L2010 | 2010–2013 | main-rule | Rule 12 — No Hardcoded HTTP Status Codes | NOT_VERIFIED |
+| ARCH-L2014 | 2014–2050 | section | AI Context Isolation Contract | NOT_VERIFIED |
+| ARCH-L2051 | 2051–2075 | section | AI TASK COMPLETION REPORT | NOT_VERIFIED |
+| ARCH-L2076 | 2076–2108 | section | APPROVED APPLICATION INFRASTRUCTURE ALLOWLIST | NOT_VERIFIED |
+| ARCH-L2109 | 2109–2153 | section | FEATURE-TO-FEATURE BUSINESS DEPENDENCY FIREWALL | NOT_VERIFIED |
+| ARCH-L2154 | 2154–2169 | section | Allowed External Dependencies | NOT_VERIFIED |
+| ARCH-L2170 | 2170–2188 | section | LOCAL OWNERSHIP OVER CROSS-FEATURE REUSE | NOT_VERIFIED |
+| ARCH-L2189 | 2189–2192 | section | AI Change Scope Integrity Gate | NOT_VERIFIED |
+| ARCH-L2193 | 2193–2237 | section | HARD FEATURE WRITE BOUNDARY | NOT_VERIFIED |
+| ARCH-L2238 | 2238–2261 | section | CHANGE SCOPE FAILURE CONDITION | NOT_VERIFIED |
+| ARCH-L2262 | 2262–2264 | main-rule | Rule 13 — Update AI-Context Documentation (The Feature Map) | NOT_VERIFIED |
+| ARCH-L2265 | 2265–2269 | section | Source Code as Last Resort Mandate | NOT_VERIFIED |
+| ARCH-L2270 | 2270–2315 | section | The Documentation Quality Standard | NOT_VERIFIED |
+| ARCH-L2316 | 2316–2668 | section | Mandatory `[role]_[submodule]_features.md` Template with Content Requirements | NOT_VERIFIED |
+| ARCH-L2669 | 2669–2678 | section | Autonomous Sub-Module Documentation Trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`) | NOT_VERIFIED |
+| ARCH-L2679 | 2679–2700 | section | Documentation Freshness Rule | NOT_VERIFIED |
+| ARCH-L2701 | 2701–2744 | main-rule | Rule 14 — Layered Error & Feedback Message Policy (Replaces blanket backend-message rule): | NOT_VERIFIED |
+| ARCH-L2745 | 2745–2751 | main-rule | Rule 15 — Performance & Optimization Architecture | NOT_VERIFIED |
+| ARCH-L2752 | 2752–2765 | section | Additional Performance Requirements | NOT_VERIFIED |
+| ARCH-L2766 | 2766–2787 | section | Performance Budgets (Measurable & Enforceable) | NOT_VERIFIED |
+| ARCH-L2788 | 2788–2803 | named-rule | Rule 15A — Mandatory Testing Architecture | NOT_VERIFIED |
+| ARCH-L2804 | 2804–2818 | section | E2E WET/DRY Boundary | NOT_VERIFIED |
+| ARCH-L2819 | 2819–2864 | section | Controlled Framework-Neutral Test-Support Layer (Exception to WET Rule) | NOT_VERIFIED |
+| ARCH-L2865 | 2865–2905 | section | AI Test Integrity Gate | NOT_VERIFIED |
+| ARCH-L2906 | 2906–2911 | named-rule | Rule 15B — Form Management, Validation, and Submission Architecture | NOT_VERIFIED |
+| ARCH-L2912 | 2912–2983 | section | React Hook Form Canonical Import Pattern (GAP-17 Fix) | NOT_VERIFIED |
+| ARCH-L2984 | 2984–2987 | section | CLIENT STATE vs SERVER STATE — CANONICAL DEFINITIONS | NOT_VERIFIED |
+| ARCH-L2988 | 2988–3005 | section | Server State | NOT_VERIFIED |
+| ARCH-L3006 | 3006–3021 | section | Client State | NOT_VERIFIED |
+| ARCH-L3022 | 3022–3032 | section | The Mixing Trap — FORBIDDEN Patterns | NOT_VERIFIED |
+| ARCH-L3033 | 3033–3125 | named-rule | Rule 15C — State Management Decision Matrix | NOT_VERIFIED |
+| ARCH-L3126 | 3126–3146 | named-rule | Rule 15D — Environment Variable and Runtime Configuration Management | NOT_VERIFIED |
+| ARCH-L3147 | 3147–3162 | named-rule | Rule 15E — Frontend Observability and Diagnostics | NOT_VERIFIED |
+| ARCH-L3163 | 3163–3200 | named-rule | Rule 15F — Core Production Edge-Case Safety Invariants (P0 Directives) | NOT_VERIFIED |
+| ARCH-L3201 | 3201–3203 | main-rule | Rule 16 — Robust Form Handling & Validation | NOT_VERIFIED |
+| ARCH-L3204 | 3204–3206 | main-rule | Rule 17 — Centralized API Error Interception | NOT_VERIFIED |
+| ARCH-L3207 | 3207–3209 | main-rule | Rule 18 — Enterprise Accessibility (a11y) | NOT_VERIFIED |
+| ARCH-L3210 | 3210–3215 | main-rule | Rule 19 — Interactive Data Tables (Clickable Rows & Explicit Interaction Models) | NOT_VERIFIED |
+| ARCH-L3216 | 3216–3228 | main-rule | Rule 20 — Searchable Dropdowns for Large Datasets & Selection Controls | NOT_VERIFIED |
+| ARCH-L3229 | 3229–3231 | main-rule | Rule 21 — Real-Time Communication (In-House WebSocket Architecture) | NOT_VERIFIED |
+| ARCH-L3232 | 3232–3239 | main-rule | Rule 22 — Tenant Context, Cookie/CSRF Transport & Cache Reset Integrity (Multi-Tenancy) | NOT_VERIFIED |
+| ARCH-L3240 | 3240–3242 | main-rule | Rule 23 — Password Visibility Toggle | NOT_VERIFIED |
+| ARCH-L3243 | 3243–3245 | main-rule | Rule 24 — Date & Time Standardization (Timezone Safety) | NOT_VERIFIED |
+| ARCH-L3246 | 3246–3273 | main-rule | Rule 25 — Role-Based UI Hiding (RBAC) — Frontend Checks are UX Controls Only: | NOT_VERIFIED |
+| ARCH-L3274 | 3274–3276 | main-rule | Rule 26 — Skeleton Loaders over Generic Spinners | NOT_VERIFIED |
+| ARCH-L3277 | 3277–3280 | main-rule | Rule 27 — Strict TypeScript (No `any` Rule) | NOT_VERIFIED |
+| ARCH-L3281 | 3281–3283 | main-rule | Rule 28 — Icon-Driven Action Columns | NOT_VERIFIED |
+| ARCH-L3284 | 3284–3286 | main-rule | Rule 29 — Multi-Medium Sending Selection (Radio Buttons) | NOT_VERIFIED |
+| ARCH-L3287 | 3287–3289 | main-rule | Rule 30 — Mandatory Table Controls (Pagination, Sorting, & Filtering) | NOT_VERIFIED |
+| ARCH-L3290 | 3290–3293 | main-rule | Rule 31 — Modularized API Clients (No Centralized API Blob) | NOT_VERIFIED |
+| ARCH-L3294 | 3294–3301 | main-rule | Rule 32 — The "No Barrel File" Rule — No Barrel Files or Re-export Facades: | NOT_VERIFIED |
+| ARCH-L3302 | 3302–3304 | main-rule | Rule 33 — Framework-Specific Media Optimization | NOT_VERIFIED |
+| ARCH-L3305 | 3305–3308 | main-rule | Rule 34 — Environment Variable Segregation & Security | NOT_VERIFIED |
+| ARCH-L3309 | 3309–3312 | main-rule | Rule 35 — Strict Prohibition of Magic Strings & Numbers | NOT_VERIFIED |
+| ARCH-L3313 | 3313–3315 | main-rule | Rule 36 — No Arbitrary Tailwind Values (Strict Design System) | NOT_VERIFIED |
+| ARCH-L3316 | 3316–3340 | main-rule | Rule 37 — JSDoc for Non-Obvious Logic (Targeted, Not Exhaustive): | NOT_VERIFIED |
+| ARCH-L3341 | 3341–3345 | main-rule | Rule 38 — Strict Component Responsibility Contract | NOT_VERIFIED |
+| ARCH-L3346 | 3346–3350 | main-rule | Rule 39 — Explicit Data Flow Direction Comments | NOT_VERIFIED |
+| ARCH-L3351 | 3351–3367 | main-rule | Rule 40 — Forbidden Patterns File (`[role]_[submodule]_forbidden.md`) | NOT_VERIFIED |
+| ARCH-L3368 | 3368–3370 | main-rule | Rule 41 — URL as State for Shareable Views | NOT_VERIFIED |
+| ARCH-L3371 | 3371–3373 | main-rule | Rule 42 — Network State Enum (No Boolean `isLoading` Flags) | NOT_VERIFIED |
+| ARCH-L3374 | 3374–3397 | main-rule | Rule 43 — Sensitive Data Classification & Masking Policy: | NOT_VERIFIED |
+| ARCH-L3398 | 3398–3400 | main-rule | Rule 44 — No `console.log` in Production | NOT_VERIFIED |
+| ARCH-L3401 | 3401–3403 | main-rule | Rule 45 — Co-located Test Files | NOT_VERIFIED |
+| ARCH-L3404 | 3404–3406 | main-rule | Rule 46 — Unsaved Changes Warning | NOT_VERIFIED |
+| ARCH-L3407 | 3407–3409 | main-rule | Rule 47 — Copy-to-Clipboard on Permitted Identifiers | NOT_VERIFIED |
+| ARCH-L3410 | 3410–3412 | main-rule | Rule 48 — Consistent Empty State per Entity | NOT_VERIFIED |
+| ARCH-L3413 | 3413–3415 | main-rule | Rule 49 — Strict Import Order Convention | NOT_VERIFIED |
+| ARCH-L3416 | 3416–3418 | main-rule | Rule 50 — Prop Spreading is Forbidden (`...props` ban) | NOT_VERIFIED |
+| ARCH-L3419 | 3419–3421 | main-rule | Rule 51 — Conditional Rendering Pattern (No Inline Ternary Hell) | NOT_VERIFIED |
+| ARCH-L3422 | 3422–3424 | main-rule | Rule 52 — Event Handler Naming Convention | NOT_VERIFIED |
+| ARCH-L3425 | 3425–3427 | main-rule | Rule 53 — `useEffect` Dependency Array Audit Comment | NOT_VERIFIED |
+| ARCH-L3428 | 3428–3430 | main-rule | Rule 54 — Global Shared Components Strict Scope | NOT_VERIFIED |
+| ARCH-L3431 | 3431–3433 | main-rule | Rule 55 — `key` Prop Rules for Lists | NOT_VERIFIED |
+| ARCH-L3434 | 3434–3436 | main-rule | Rule 56 — `next/font` for Font Loading | NOT_VERIFIED |
+| ARCH-L3437 | 3437–3439 | main-rule | Rule 57 — Strict `tsconfig.json` Enforcement | NOT_VERIFIED |
+| ARCH-L3440 | 3440–3456 | main-rule | Rule 58 — No Direct Browser Storage Access in Components | NOT_VERIFIED |
+| ARCH-L3457 | 3457–3502 | main-rule | Rule 59 — Standardized `ApiResponse<T>` Generic (Discriminated Union Contract) | NOT_VERIFIED |
+| ARCH-L3503 | 3503–3507 | main-rule | Rule 60 — Centralized Auth Interception, Single-Flight Refresh & Cache Teardown (No Direct `router.push('/login')`) | NOT_VERIFIED |
+| ARCH-L3508 | 3508–3549 | main-rule | Rule 61 — Enforced Tooling Gates (Mechanical Blocking) | NOT_VERIFIED |
+| ARCH-L3550 | 3550–3593 | section | FINAL FEATURE PORTABILITY ACCEPTANCE TEST | NOT_VERIFIED |
+| ARCH-L3594 | 3594–3632 | section | FINAL ARCHITECTURAL PRINCIPLE | NOT_VERIFIED |
+| ARCH-L3633 | 3633–3660 | section | Required CI Quality Gates | NOT_VERIFIED |
+| ARCH-L3661 | 3661–3674 | main-rule | Rule 62 — Dependency-Addition Guardrail | NOT_VERIFIED |
+| ARCH-L3675 | 3675–3707 | main-rule | Rule 63 — Zero Cross-Module Imports & Controlled Infrastructure Dependencies | NOT_VERIFIED |
+| ARCH-L3708 | 3708–3715 | main-rule | Rule 64 — Strict Mobile-First Enforcement (Tailwind is not magic) | NOT_VERIFIED |
+| ARCH-L3716 | 3716–3718 | main-rule | Rule 65 — Hardened Numeric Inputs (Prevent Negative/Invalid Inputs) | NOT_VERIFIED |
+| ARCH-L3719 | 3719–3721 | main-rule | Rule 66 — Optimistic UI Reconciliation with Authoritative Server Response (No Undefined Rows) | NOT_VERIFIED |
+| ARCH-L3722 | 3722–3724 | main-rule | Rule 67 — Explicit API Parameter Propagation (Filters & Pagination) | NOT_VERIFIED |
+| ARCH-L3725 | 3725–3727 | main-rule | Rule 68 — Table Header & Column Alignment Integrity | NOT_VERIFIED |
+| ARCH-L3728 | 3728–3730 | main-rule | Rule 69 — Social Brand Color Tokens (No Undefined Variables) | NOT_VERIFIED |
+| ARCH-L3731 | 3731–3734 | main-rule | Rule 70 — Interactive KPI Cards as Filters | NOT_VERIFIED |
+| ARCH-L3735 | 3735–3737 | main-rule | Rule 71 — Double Verification for Critical Actions (Destructive/Financial) | NOT_VERIFIED |
+| ARCH-L3738 | 3738–3747 | main-rule | Rule 72 — Strict API Client Function Naming Convention (The Verb Contract) | NOT_VERIFIED |
+| ARCH-L3748 | 3748–3753 | main-rule | Rule 73 — `import type` Mandate for Type-Only Imports | NOT_VERIFIED |
+| ARCH-L3754 | 3754–3772 | main-rule | Rule 74 — Security Scanning in Frontend CI/CD Tooling Gates (Extending Rule 61) | NOT_VERIFIED |
+| ARCH-L3773 | 3773–3835 | main-rule | Rule 75 — Module-Owned MSW / Mock Architecture | NOT_VERIFIED |
+| ARCH-L3836 | 3836–3871 | named-rule | 75A. Global MSW Bootstrap Exception | NOT_VERIFIED |
+| ARCH-L3872 | 3872–3899 | named-rule | 75B. No Feature-Specific Mock Outside the Owning Module | NOT_VERIFIED |
+| ARCH-L3900 | 3900–3933 | named-rule | 75C. Global Infrastructure vs Module-Owned Logic | NOT_VERIFIED |
+| ARCH-L3934 | 3934–3955 | named-rule | Rule 75D — Complete MSW UI Contract & Fixture Coverage — No Missing UI Data | NOT_VERIFIED |
+| ARCH-L3956 | 3956–3982 | section | UI-to-API Data Contract Requirement | NOT_VERIFIED |
+| ARCH-L3983 | 3983–3995 | section | Required Data Coverage Matrix | NOT_VERIFIED |
+| ARCH-L3996 | 3996–4018 | section | Fixture Completeness Rules | NOT_VERIFIED |
+| ARCH-L4019 | 4019–4028 | section | Table Completeness Rule | NOT_VERIFIED |
+| ARCH-L4029 | 4029–4039 | section | KPI and Chart Completeness Rule | NOT_VERIFIED |
+| ARCH-L4040 | 4040–4053 | section | Filter / Search / Pagination Rule | NOT_VERIFIED |
+| ARCH-L4054 | 4054–4070 | section | Dropdown / Relationship Rule | NOT_VERIFIED |
+| ARCH-L4071 | 4071–4079 | section | No "Minimal Mock" Rule | NOT_VERIFIED |
+| ARCH-L4080 | 4080–4099 | section | No Component-Level Mock Fallback | NOT_VERIFIED |
+| ARCH-L4100 | 4100–4150 | section | Byte-for-Byte Mock & Real API Envelope Symmetry | NOT_VERIFIED |
+| ARCH-L4151 | 4151–4191 | section | Mock Scenarios Registry (`[role]_[submodule].scenarios.ts`) | NOT_VERIFIED |
+| ARCH-L4192 | 4192–4200 | section | Standalone Module Harness / Bootstrap (`bootstrap.ts` / `[Role][Submodule]Harness.tsx`) | NOT_VERIFIED |
+| ARCH-L4201 | 4201–4214 | section | Dataset Scale & Stress Testing Fixtures (10, 100, 500+ Records) | NOT_VERIFIED |
+| ARCH-L4215 | 4215–4226 | section | Fixture Source-of-Truth Rule | NOT_VERIFIED |
+| ARCH-L4227 | 4227–4234 | section | Backend Transition Rule | NOT_VERIFIED |
+| ARCH-L4235 | 4235–4261 | section | API Contract Compatibility Gate | NOT_VERIFIED |
+| ARCH-L4262 | 4262–4280 | section | AI Verification Requirement | NOT_VERIFIED |
+| ARCH-L4281 | 4281–4295 | section | Completion Standard | NOT_VERIFIED |
+| ARCH-L4296 | 4296–4306 | main-rule | Rule 76 — `CODEOWNERS` Human Review Gate for Security-Critical Frontend Code | NOT_VERIFIED |
+| ARCH-L4307 | 4307–4339 | main-rule | Rule 77 — CI/CD Merge Policy and Branch Protection | NOT_VERIFIED |
+| ARCH-L4340 | 4340–4349 | main-rule | Rule 78 — The "En-Dash" Rule for Empty Data (Visual Integrity) | NOT_VERIFIED |
+| ARCH-L4350 | 4350–4362 | main-rule | Rule 79 — Unsaved Changes Guard (Data Loss Prevention) | NOT_VERIFIED |
+| ARCH-L4363 | 4363–4374 | main-rule | Rule 80 — Currency & Number Formatting Standardization | NOT_VERIFIED |
+| ARCH-L4375 | 4375–4383 | main-rule | Rule 81 — Button Loading Width Stability (No Layout Shifts) | NOT_VERIFIED |
+| ARCH-L4384 | 4384–4399 | main-rule | Rule 82 — Toast Deduplication (No Stacking Identical Notifications) | NOT_VERIFIED |
+| ARCH-L4400 | 4400–4412 | main-rule | Rule 83 — Idempotency-Key Lifecycle & Retry Behavior | NOT_VERIFIED |
+| ARCH-L4413 | 4413–4422 | main-rule | Rule 84 — Strict Case Sensitivity for File Names and Imports (Linux/CI Compatibility) | NOT_VERIFIED |
+| ARCH-L4423 | 4423–4445 | named-rule | Extended Rule 14 — Idempotency for API Mutations | NOT_VERIFIED |
+| ARCH-L4446 | 4446–4449 | named-rule | Extended Rule 15 — WebSocket Centralization | NOT_VERIFIED |
+| ARCH-L4450 | 4450–4453 | named-rule | Extended Rule 16 — Role-Based Field Masking & Optional Types | NOT_VERIFIED |
+| ARCH-L4454 | 4454–4457 | named-rule | Extended Rule 17 — Strict Cache Invalidation & Session/Tenant Purge Strategy | NOT_VERIFIED |
+| ARCH-L4458 | 4458–4459 | named-rule | Extended Rule 18 — Internationalization (i18n) & Localization | NOT_VERIFIED |
+| ARCH-L4460 | 4460–4465 | section | Strategy: Module-Co-located Locales + AI-Generated Translations (Zero External Cost) | NOT_VERIFIED |
+| ARCH-L4466 | 4466–4471 | section | Stack | NOT_VERIFIED |
+| ARCH-L4472 | 4472–4495 | section | Sub-Module-Level File Structure | NOT_VERIFIED |
+| ARCH-L4496 | 4496–4511 | section | `locales/[role]_[submodule]_en.json` (Source of Truth per Sub-Module) | NOT_VERIFIED |
+| ARCH-L4512 | 4512–4533 | section | AI Agent Translation Rule | NOT_VERIFIED |
+| ARCH-L4534 | 4534–4551 | section | Using Translations in Components | NOT_VERIFIED |
+| ARCH-L4552 | 4552–4603 | section | `scripts/merge-locales.ts` (Build-Time Merge Script) | NOT_VERIFIED |
+| ARCH-L4604 | 4604–4627 | section | API Client: `Accept-Language` Header | NOT_VERIFIED |
+| ARCH-L4628 | 4628–4634 | section | Developer Workflow | NOT_VERIFIED |
+| ARCH-L4635 | 4635–4642 | section | Currently Active Languages | NOT_VERIFIED |
+| ARCH-L4643 | 4643–4665 | section | Planned Languages | NOT_VERIFIED |
+| ARCH-L4666 | 4666–4670 | named-rule | Extended Rule 19 — Centralized Feature Flags | NOT_VERIFIED |
+| ARCH-L4671 | 4671–4672 | named-rule | Extended Rule 20 — Multi-Currency Monetary Amounts | NOT_VERIFIED |
+| ARCH-L4673 | 4673–4675 | section | Monetary Formatting Rule | NOT_VERIFIED |
+| ARCH-L4676 | 4676–4711 | section | Canonical Formatting Utility | NOT_VERIFIED |
+| ARCH-L4712 | 4712–4730 | section | Rules | NOT_VERIFIED |
+| ARCH-L4731 | 4731–4732 | named-rule | Extended Rule 21 — Tenant Data Export & Offboarding UX | NOT_VERIFIED |
+| ARCH-L4733 | 4733–4735 | section | Async Export Rule | NOT_VERIFIED |
+| ARCH-L4736 | 4736–4739 | section | UI Placement | NOT_VERIFIED |
+| ARCH-L4740 | 4740–4751 | section | Interaction Flow | NOT_VERIFIED |
+| ARCH-L4752 | 4752–4753 | section | Notification & WebSocket Recovery Rule | NOT_VERIFIED |
+| ARCH-L4754 | 4754–4756 | section | The Problem | NOT_VERIFIED |
+| ARCH-L4757 | 4757–4765 | section | Hybrid Notification Recovery Rule | NOT_VERIFIED |
+| ARCH-L4766 | 4766–4773 | section | No Duplicate Responsibility Rule | NOT_VERIFIED |
+| ARCH-L4774 | 4774–4780 | section | Entry Point Discovery Rule | NOT_VERIFIED |
+| ARCH-L4781 | 4781–4782 | section | AI Introspection & Agentic Compatibility Rules | NOT_VERIFIED |
+| ARCH-L4783 | 4783–4794 | named-rule | Extended Rule 22 — AI-Testable UI (Accessible Selectors First, data-testid for Ambiguous Cases) | NOT_VERIFIED |
+| ARCH-L4795 | 4795–4802 | named-rule | Extended Rule 23 — Component-Level AI Docstrings (JSDoc) | NOT_VERIFIED |
+| ARCH-L4803 | 4803–4825 | section | APPROVED FRONTEND NPM PACKAGE REGISTRY (GAP-21 Fix) | NOT_VERIFIED |
+| ARCH-L4826 | 4826–4845 | section | Approved Test & Tooling Infrastructure Registry (Scoped to `tests/`, `mocks/`, and `playwright_E2E/`) | NOT_VERIFIED |
+| ARCH-L4846 | 4846–5164 | section | CANONICAL `globals.css` STRUCTURE TEMPLATE (GAP-24 Fix) | NOT_VERIFIED |
+| ARCH-L5165 | 5165–5173 | section | FRONTEND DELIVERY FREEZE GATE (GAP-20 Fix) | NOT_VERIFIED |
+| ARCH-L5174 | 5174–5174 | gate | Delivery Gate 1 — No Critical Findings Open | NOT_VERIFIED |
+| ARCH-L5175 | 5175–5175 | gate | Delivery Gate 2 — No Major Architecture Violations | NOT_VERIFIED |
+| ARCH-L5176 | 5176–5176 | gate | Delivery Gate 3 — CSS Token Mapping Verified | NOT_VERIFIED |
+| ARCH-L5177 | 5177–5177 | gate | Delivery Gate 4 — Zero Hardcoded Colors | NOT_VERIFIED |
+| ARCH-L5178 | 5178–5178 | gate | Delivery Gate 5 — Zero Forbidden Opacity Modifiers | NOT_VERIFIED |
+| ARCH-L5179 | 5179–5179 | gate | Delivery Gate 6 — Centralized URL Config Present | NOT_VERIFIED |
+| ARCH-L5180 | 5180–5180 | gate | Delivery Gate 7 — Feature Map Non-Generic | NOT_VERIFIED |
+| ARCH-L5181 | 5181–5181 | gate | Delivery Gate 8 — TanStack Query v5 Compliance | NOT_VERIFIED |
+| ARCH-L5182 | 5182–5182 | gate | Delivery Gate 9 — React Hook Form v7 Compliance | NOT_VERIFIED |
+| ARCH-L5183 | 5183–5183 | gate | Delivery Gate 10 — Zero Barrel Files | NOT_VERIFIED |
+| ARCH-L5184 | 5184–5184 | gate | Delivery Gate 11 — Scope Integrity Verified | NOT_VERIFIED |
+| ARCH-L5185 | 5185–5185 | gate | Delivery Gate 12 — Multi-Tenancy & Cache Isolation | NOT_VERIFIED |
+| ARCH-L5186 | 5186–5186 | gate | Delivery Gate 13 — Complete Async States | NOT_VERIFIED |
+| ARCH-L5187 | 5187–5193 | gate | Delivery Gate 14 — Consolidated Integration Guide & Re-Audit Included | NOT_VERIFIED |
+| ARCH-L5194 | 5194–5198 | section | DEFINITION OF DONE — Web Architecture Release Checklist | NOT_VERIFIED |
+| ARCH-L5199 | 5199–5199 | section | 1. Architecture & Isolation Gate | NOT_VERIFIED |
+| ARCH-L5200 | 5200–5200 | checklist | **AI Portability:** Autonomous sub-module folder alone provides complete context for understanding, mocking, testing, and repairing the feature. — *STOP if sibling business files are required.* | NOT_VERIFIED |
+| ARCH-L5201 | 5201–5201 | checklist | **Zero Cross-Module Business Imports:** Zero imports from sibling feature modules or sibling sub-modules. (Verified by ESLint boundaries). — *STOP if `import ... from '../sibling'` found.* | NOT_VERIFIED |
+| ARCH-L5202 | 5202–5202 | checklist | **No Role-Wide Business Buckets:** No generic `superadmin_components/`, `admin_hooks/`, etc., containing feature business logic. — *STOP if unowned bucket exists.* | NOT_VERIFIED |
+| ARCH-L5203 | 5203–5203 | checklist | **Root Quarantine Compliant:** Pure Domain Container root (`{role}_{domain}/`) contains ONLY `layout.tsx` (tab bar), `page.tsx` (sub-module redirect), master domain doc trio, and child sub-module directories. Autonomous Sub-Module root (`{domain}_{capability}/`) contains ONLY routing entry files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`), `config/[role]_[submodule].url_config.ts`, `contracts/host-stubs.d.ts`, and the sub-module documentation trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`). All other business source lives inside canonical category subfolders (`components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `mocks/`, `tests/`) with `[Role][Submodule][Name]` prefixing where applicable. Zero other loose business files at root. — *STOP if any unapproved code file is at root.* | NOT_VERIFIED |
+| ARCH-L5204 | 5204–5204 | checklist | **Feature Map Freshness:** `[role]_[submodule]_features.md` contains all 22 canonical sections, real endpoints, data requirements table, component tree, permissions, and Section 20 Standalone Harness without placeholder text. — *STOP if generic or outdated.* | NOT_VERIFIED |
+| ARCH-L5205 | 5205–5205 | checklist | **Forbidden Patterns Enforced:** `[role]_[submodule]_forbidden.md` present and specific to this sub-module. — *STOP if missing.* | NOT_VERIFIED |
+| ARCH-L5206 | 5206–5206 | checklist | **Theme Contract Verified:** `[role]_[submodule]_theme_contract.md` lists all consumed design tokens. — *STOP if missing.* | NOT_VERIFIED |
+| ARCH-L5207 | 5207–5208 | checklist | **URL Centralization Verified:** `config/[role]_[submodule].url_config.ts` present and consumed by all API and navigation call sites. — *STOP if raw URL in JSX/hooks.* | NOT_VERIFIED |
+| ARCH-L5209 | 5209–5209 | section | 2. State & Data Contract Gate | NOT_VERIFIED |
+| ARCH-L5210 | 5210–5210 | checklist | **Server State via TanStack Query v5:** Uses `isPending`, namespaced query keys (Rule 8), no deprecated v4 APIs. — *STOP if `isLoading` on mutation.* | NOT_VERIFIED |
+| ARCH-L5211 | 5211–5211 | checklist | **Client UI State via Module Zustand Store:** Module-scoped Zustand store for shared client UI state; zero API response data stored in Zustand as primary source. — *STOP if cache duplicated in store.* | NOT_VERIFIED |
+| ARCH-L5212 | 5212–5212 | checklist | **Optimistic Mutation Reconciliation:** All mutations invalidate queries or reconcile Query cache with authoritative `res.data`. — *STOP if optimistic data retained permanently.* | NOT_VERIFIED |
+| ARCH-L5213 | 5213–5213 | checklist | **MSW Fixture Completeness (Rule 75D):** MSW fixtures and handlers cover every UI field, table column, KPI, chart series, and filter. — *STOP if minimal mock causes empty table columns.* | NOT_VERIFIED |
+| ARCH-L5214 | 5214–5215 | checklist | **En-Dash Nullable Display (Rule 78):** All nullable/optional fields rendered via `displayValue()`. Zero blank table cells. — *STOP if raw null renders blank.* | NOT_VERIFIED |
+| ARCH-L5216 | 5216–5216 | section | 3. Security & Safety Gate | NOT_VERIFIED |
+| ARCH-L5217 | 5217–5217 | checklist | **Server-Side Authorization & Tenant Cache Isolation (Rules 8, 22, 25, 58):** Frontend permission checks control UI visibility only; auth uses HTTP-only cookies (`credentials: 'include'` + CSRF) where cookie auth applies; query keys include `tenantScope`; and logout / tenant switch triggers `queryClient.clear()`. — *STOP if security relies on button hiding or cross-tenant cache leaks.* | NOT_VERIFIED |
+| ARCH-L5218 | 5218–5218 | checklist | **Zero Secret Leaks (Rule 34):** No tokens, passwords, database credentials, or secret keys in `NEXT_PUBLIC_*` or client code. — *STOP if secret committed.* | NOT_VERIFIED |
+| ARCH-L5219 | 5219–5219 | checklist | **PII & Financial Masking (Rule 43):** Phone numbers, national IDs, and account numbers masked in list views via `maskSensitiveData()`. Excluded from error telemetry and analytics. — *STOP if raw PII in list.* | NOT_VERIFIED |
+| ARCH-L5220 | 5220–5220 | checklist | **Destructive Action Double Verification (Rule 71):** Delete, terminate, suspend, or financial triggers require confirmation modal (`useConfirm`). Single-click execution forbidden. — *STOP if single-click delete exists.* | NOT_VERIFIED |
+| ARCH-L5221 | 5221–5221 | checklist | **Source Maps Disabled in Production (Rule 74 Gate 4):** `productionBrowserSourceMaps: false` configured. — *STOP if source maps public.* | NOT_VERIFIED |
+| ARCH-L5222 | 5222–5223 | checklist | **Unsaved Changes Guard (Rule 79):** `useUnsavedChangesGuard` active on all complex forms and multi-step wizards. Intercepts both `beforeunload` and router navigation. — *STOP if route change loses form data.* | NOT_VERIFIED |
+| ARCH-L5224 | 5224–5224 | section | 4. Error Handling & Feedback Gate | NOT_VERIFIED |
+| ARCH-L5225 | 5225–5225 | checklist | **Layered Error Policy (Rule 14):** Backend domain errors display `res.message`. Network/timeout failures use localized fallback strings. — *STOP if raw JS stack trace shown.* | NOT_VERIFIED |
+| ARCH-L5226 | 5226–5226 | checklist | **No `dangerouslySetInnerHTML` on Error Content:** Raw HTML injection on backend error strings strictly forbidden. — *STOP if XSS vector exists.* | NOT_VERIFIED |
+| ARCH-L5227 | 5227–5227 | checklist | **Section Error Boundaries (Rule 9):** Error boundary wraps every independently fetched UI section. Section failure does not crash the page. — *STOP if unhandled section crash.* | NOT_VERIFIED |
+| ARCH-L5228 | 5228–5229 | checklist | **Toast Deduplication (Rule 82):** Stable `id` passed to all emitted toasts via `@/lib/toast`. Identical error notifications do not stack. — *STOP if duplicate toasts flood screen.* | NOT_VERIFIED |
+| ARCH-L5230 | 5230–5230 | section | 5. Testing & Verification Gate | NOT_VERIFIED |
+| ARCH-L5231 | 5231–5231 | checklist | **Interaction Testing (Behavioral Proof):** Unit/component tests verify real user actions (click -> submit -> visible state update). Button existence checks alone are REJECTED. — *STOP if tests are superficial.* | NOT_VERIFIED |
+| ARCH-L5232 | 5232–5232 | checklist | **Coverage Standards:** Custom hooks tested at ≥80% branch coverage; utilities tested at ≥90% branch coverage. — *STOP if coverage below threshold.* | NOT_VERIFIED |
+| ARCH-L5233 | 5233–5233 | checklist | **Isolated Playwright E2E:** Critical flows covered in mirrored `playwright_E2E/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/` directory (classified as `DEFERRED_TO_HOST_RUNTIME` during standalone/browser-less AI ZIP evaluation; sub-module `tests/` and `tests/harness/` provide 100% self-sufficient offline verification). — *STOP if E2E missing for critical CRUD.* | NOT_VERIFIED |
+| ARCH-L5234 | 5234–5235 | checklist | **Zero Fake Test Assertions:** Zero `expect(true).toBe(true)` or tautological assertions. — *STOP if fake test found.* | NOT_VERIFIED |
+| ARCH-L5236 | 5236–5236 | section | 6. Performance & UX Gate | NOT_VERIFIED |
+| ARCH-L5237 | 5237–5237 | checklist | **Bundle Budget:** Route JS bundle < 200 KB gzipped. Heavy components code-split via `next/dynamic`. — *STOP if bundle exceeds budget.* | NOT_VERIFIED |
+| ARCH-L5238 | 5238–5238 | checklist | **Button Loading Stability (Rule 81):** Buttons maintain exact width during loading states. No layout shift on spinner activation. — *STOP if button shrinks on submit.* | NOT_VERIFIED |
+| ARCH-L5239 | 5239–5239 | checklist | **Image Optimization (Rule 33):** All images use `next/image` with explicit dimensions. Zero unapproved `<img>` tags. — *STOP if raw img used.* | NOT_VERIFIED |
+| ARCH-L5240 | 5240–5241 | checklist | **Search & Filter Debounce:** Search inputs debounced ≥300ms before triggering API/query calls. — *STOP if API flooded on every keystroke.* | NOT_VERIFIED |
+| ARCH-L5242 | 5242–5242 | section | 7. Localization Gate | NOT_VERIFIED |
+| ARCH-L5243 | 5243–5243 | checklist | **Zero Hardcoded Strings in JSX (Extended Rule 18):** All user-facing text uses `t('KEY')` via `next-intl`. — *STOP if hardcoded English string in JSX.* | NOT_VERIFIED |
+| ARCH-L5244 | 5244–5244 | checklist | **Module-Co-located Locales:** `locales/[role]_[submodule]_en.json` and all active language files generated inside autonomous sub-module `locales/` folder. — *STOP if centralized messages folder used.* | NOT_VERIFIED |
+| ARCH-L5245 | 5245–5245 | checklist | **Locale-Aware Currency & Numbers (Extended Rule 20):** Currency formatted via sub-module-local `[role][Submodule]FormatCurrency()`. Minor units correctly divided by subunit divisor. — *STOP if raw minor units rendered.* | NOT_VERIFIED |
+| ARCH-L5246 | 5246–5247 | checklist | **Container Translation Expansion:** UI containers accommodate translated text up to 2× English length without truncation or overflow. — *STOP if layout breaks on long text.* | NOT_VERIFIED |
+| ARCH-L5248 | 5248–5248 | section | 8. Observability & CI Gate | NOT_VERIFIED |
+| ARCH-L5249 | 5249–5249 | checklist | **Centralized Logger (Rule 44):** Zero `console.log` in committed code. All diagnostics use `src/lib/logger.ts`. — *STOP if console.log committed.* | NOT_VERIFIED |
+| ARCH-L5250 | 5250–5250 | checklist | **Tooling Gates Active (Rule 61):** ESLint boundaries, `@typescript-eslint/no-explicit-any`, Prettier, and `tsc --noEmit` passing. — *STOP if lint or type check fails.* | NOT_VERIFIED |
+| ARCH-L5251 | 5251–5251 | checklist | **Case Sensitivity Verified (Rule 84):** All file names and import paths verified for exact case matching (Linux/CI safety). — *STOP if case mismatch exists.* | NOT_VERIFIED |
+
+## UX — WEB_FRONTEND_UI_UX_DESIGN.md
+
+Physical lines: 1430. Source spans are contiguous and include all subordinate obligations, templates, repeated rules and examples. Open the exact original source for each span before determining applicability or compliance.
+
+| Registry ID | Source lines | Kind | Source heading / label | Baseline status |
+|---|---:|---|---|---|
+| UX-L0001 | 1–2 | section | 🎨 SMART GYM 360 — GLOBAL DESIGN SYSTEM | NOT_VERIFIED |
+| UX-L0003 | 3–18 | section | Master Cross-Document Precedence Order | NOT_VERIFIED |
+| UX-L0019 | 19–28 | section | Canonical Rule Reference Policy | NOT_VERIFIED |
+| UX-L0029 | 29–65 | section | PLATFORM APPLICABILITY MATRIX | NOT_VERIFIED |
+| UX-L0066 | 66–70 | section | Specific Restrictions (The ERP Context) | NOT_VERIFIED |
+| UX-L0071 | 71–83 | section | Semantic Token Naming Rules (Tailwind v4 `@theme inline` Exact Symmetry) | NOT_VERIFIED |
+| UX-L0084 | 84–85 | section | DESIGN SYSTEM OWNERSHIP BOUNDARY | NOT_VERIFIED |
+| UX-L0086 | 86–93 | section | GLOBAL DESIGN SYSTEM owns: | NOT_VERIFIED |
+| UX-L0094 | 94–97 | section | ROLE CONTAINER owns: | NOT_VERIFIED |
+| UX-L0098 | 98–102 | section | FEATURE MODULE owns: | NOT_VERIFIED |
+| UX-L0103 | 103–106 | section | SUB-MODULE THEME CONTRACT owns: | NOT_VERIFIED |
+| UX-L0107 | 107–122 | section | GLOBAL DESIGN MUST NOT own: | NOT_VERIFIED |
+| UX-L0123 | 123–131 | section | 1. COLOR PALETTE | NOT_VERIFIED |
+| UX-L0132 | 132–166 | section | Core Surface Tokens (The "Luxury Premium Gold" Theme) | NOT_VERIFIED |
+| UX-L0167 | 167–189 | section | Status Tokens (Separated Text & Background) | NOT_VERIFIED |
+| UX-L0190 | 190–201 | section | Payment Mode Tokens | NOT_VERIFIED |
+| UX-L0202 | 202–209 | section | Social Integration Brand Tokens (Rule 69) | NOT_VERIFIED |
+| UX-L0210 | 210–223 | section | Chart Semantic Tokens (GAP-10 Fix — Values Now Defined) | NOT_VERIFIED |
+| UX-L0224 | 224–234 | section | Semantic Shadows (GAP-11 Fix — Values Now Defined) | NOT_VERIFIED |
+| UX-L0235 | 235–245 | section | Border Radius Scale | NOT_VERIFIED |
+| UX-L0246 | 246–257 | named-rule | 1A. THEME IMPLEMENTATION ARCHITECTURE (Centrally Changeable) | NOT_VERIFIED |
+| UX-L0258 | 258–304 | section | Token Canonical Source & CI Validation | NOT_VERIFIED |
+| UX-L0305 | 305–378 | section | Exact Semantic Token Mapping | NOT_VERIFIED |
+| UX-L0379 | 379–395 | section | 1.b LAYOUT & GEOMETRY TOKENS | NOT_VERIFIED |
+| UX-L0396 | 396–409 | section | 1.c TYPOGRAPHY TOKENS | NOT_VERIFIED |
+| UX-L0410 | 410–430 | section | 2. TYPOGRAPHY | NOT_VERIFIED |
+| UX-L0431 | 431–458 | section | 3. APP SHELL LAYOUT | NOT_VERIFIED |
+| UX-L0459 | 459–466 | section | 3a. Canonical Domain Navigation Architecture (Zero Flat Submodule Dumping — No Arbitrary Count Locks) | NOT_VERIFIED |
+| UX-L0467 | 467–488 | section | Canonical Baseline Domain Matrix by Role (Illustrative & Extensible): | NOT_VERIFIED |
+| UX-L0489 | 489–492 | section | 3b. Sub-Navigation Hierarchy: Two Approved Patterns | NOT_VERIFIED |
+| UX-L0493 | 493–501 | section | Pattern A: The Canonical Top Tab Bar (Recommended Linear / Stripe Standard) | NOT_VERIFIED |
+| UX-L0502 | 502–511 | section | Pattern B: The Collapsible Sidebar Accordion | NOT_VERIFIED |
+| UX-L0512 | 512–521 | section | 3c. Sidebar Visual Token Contract & States | NOT_VERIFIED |
+| UX-L0522 | 522–529 | section | Collapsed Icon-Only Mode (`60px` Width): | NOT_VERIFIED |
+| UX-L0530 | 530–547 | section | 4. STATUS BADGE RULES (Universal — Apply to ALL pages) | NOT_VERIFIED |
+| UX-L0548 | 548–549 | section | 5. REUSABLE COMPONENT PATTERNS | NOT_VERIFIED |
+| UX-L0550 | 550–555 | section | 5a. KPI / Stat Card | NOT_VERIFIED |
+| UX-L0556 | 556–563 | section | 5b. Data Table | NOT_VERIFIED |
+| UX-L0564 | 564–571 | section | Table Accessibility and Interaction Rules | NOT_VERIFIED |
+| UX-L0572 | 572–583 | section | Responsive Table Decision Matrix | NOT_VERIFIED |
+| UX-L0584 | 584–591 | section | 5c. Form Layout | NOT_VERIFIED |
+| UX-L0592 | 592–611 | section | Form Interaction States | NOT_VERIFIED |
+| UX-L0612 | 612–618 | section | 5d. Modal / Dialog | NOT_VERIFIED |
+| UX-L0619 | 619–626 | section | 5e. Visual Grid / Matrix | NOT_VERIFIED |
+| UX-L0627 | 627–632 | section | 5f. Kanban Board | NOT_VERIFIED |
+| UX-L0633 | 633–638 | section | 5g. Wizard / Stepper | NOT_VERIFIED |
+| UX-L0639 | 639–642 | section | 5h. Timeline (for follow-ups, history logs) | NOT_VERIFIED |
+| UX-L0643 | 643–649 | section | 5i. Command Palette (Ctrl+K) | NOT_VERIFIED |
+| UX-L0650 | 650–654 | section | 5j. Confirmation Drawer (Not just Modal) | NOT_VERIFIED |
+| UX-L0655 | 655–664 | section | 5k. Inline Editable Cell Pattern | NOT_VERIFIED |
+| UX-L0665 | 665–666 | section | 6. FEEDBACK & STATE PATTERNS | NOT_VERIFIED |
+| UX-L0667 | 667–673 | section | Toast Notifications | NOT_VERIFIED |
+| UX-L0674 | 674–678 | section | Loading State | NOT_VERIFIED |
+| UX-L0679 | 679–685 | section | Empty State | NOT_VERIFIED |
+| UX-L0686 | 686–690 | section | Form Validation | NOT_VERIFIED |
+| UX-L0691 | 691–695 | section | Confirmation Dialogs | NOT_VERIFIED |
+| UX-L0696 | 696–707 | section | 7. BUTTON HIERARCHY RULES | NOT_VERIFIED |
+| UX-L0708 | 708–720 | section | Button Placement Rules | NOT_VERIFIED |
+| UX-L0721 | 721–728 | section | 8. RESPONSIVE BEHAVIOR | NOT_VERIFIED |
+| UX-L0729 | 729–739 | section | Fluid Layout Requirements (Between Breakpoints) | NOT_VERIFIED |
+| UX-L0740 | 740–759 | section | Responsive Testing Requirements (The 7 Canonical Resolutions) | NOT_VERIFIED |
+| UX-L0760 | 760–771 | section | Mobile Sidebar / Drawer Requirements | NOT_VERIFIED |
+| UX-L0772 | 772–775 | section | 9. ICON DICTIONARY & STYLING (Elite SaaS Standard) | NOT_VERIFIED |
+| UX-L0776 | 776–786 | section | 9a. Icon Styling Rules | NOT_VERIFIED |
+| UX-L0787 | 787–801 | section | 10. CHART STYLE GUIDE | NOT_VERIFIED |
+| UX-L0802 | 802–814 | section | 11. THEMING & DARK/LIGHT MODE | NOT_VERIFIED |
+| UX-L0815 | 815–841 | section | 12. PREMIUM UI & MICRO-INTERACTIONS (The WOW Factor) | NOT_VERIFIED |
+| UX-L0842 | 842–845 | section | 13. ENTERPRISE UX SAFEGUARDS & ACCESSIBILITY | NOT_VERIFIED |
+| UX-L0846 | 846–920 | section | WCAG 2.2 AA — Mandatory Compliance Standard | NOT_VERIFIED |
+| UX-L0921 | 921–936 | named-rule | 13A. ACCESSIBILITY AUTOMATION GATE | NOT_VERIFIED |
+| UX-L0937 | 937–942 | section | 14. PRINT & EXPORT STYLES | NOT_VERIFIED |
+| UX-L0943 | 943–949 | section | 15. GLOBAL KEYBOARD SHORTCUT MAP | NOT_VERIFIED |
+| UX-L0950 | 950–955 | section | 16. NOTIFICATION & ALERT BANNER PATTERNS | NOT_VERIFIED |
+| UX-L0956 | 956–961 | section | 17. DATA DENSITY MODES | NOT_VERIFIED |
+| UX-L0962 | 962–969 | section | 18. RIGHT-CLICK CONTEXT MENU PATTERN | NOT_VERIFIED |
+| UX-L0970 | 970–978 | section | 19. TOOLTIP DESIGN SPECIFICATION | NOT_VERIFIED |
+| UX-L0979 | 979–983 | section | 20. FORM FIELD DISABLED & READ-ONLY STATES | NOT_VERIFIED |
+| UX-L0984 | 984–990 | section | 21. NUMBER & CURRENCY FORMATTING RULES | NOT_VERIFIED |
+| UX-L0991 | 991–998 | section | 22. TABLE COLUMN WIDTH STRATEGY | NOT_VERIFIED |
+| UX-L0999 | 999–1007 | section | 23. RESPONSIVE AND MOBILE INTERACTION POLICY | NOT_VERIFIED |
+| UX-L1008 | 1008–1032 | section | 24. ASYNC UI STATE SYSTEM | NOT_VERIFIED |
+| UX-L1033 | 1033–1039 | section | 25. DRAG & DROP INTERACTION PATTERN | NOT_VERIFIED |
+| UX-L1040 | 1040–1043 | section | 26. LOADING BUTTON STATE | NOT_VERIFIED |
+| UX-L1044 | 1044–1048 | section | 27. MOBILE CARD-STACK TABLE PATTERN | NOT_VERIFIED |
+| UX-L1049 | 1049–1060 | section | 28. GLOBAL LOADING, EMPTY, & ERROR STATES | NOT_VERIFIED |
+| UX-L1061 | 1061–1063 | section | 29. MOTION ACCESSIBILITY — `prefers-reduced-motion` Compliance (WCAG 2.2 Mandatory) | NOT_VERIFIED |
+| UX-L1064 | 1064–1079 | section | The Rule | NOT_VERIFIED |
+| UX-L1080 | 1080–1092 | section | Global CSS Implementation | NOT_VERIFIED |
+| UX-L1093 | 1093–1101 | section | Motion Token Scale | NOT_VERIFIED |
+| UX-L1102 | 1102–1111 | section | What Must Be Motion-Safe Guarded | NOT_VERIFIED |
+| UX-L1112 | 1112–1114 | section | 30. DARK MODE SURFACE ELEVATION SCALE (Depth Without Shadows) | NOT_VERIFIED |
+| UX-L1115 | 1115–1117 | section | The Problem | NOT_VERIFIED |
+| UX-L1118 | 1118–1128 | section | The Solution — Elevation Layer Scale | NOT_VERIFIED |
+| UX-L1129 | 1129–1136 | section | Implementation Rules | NOT_VERIFIED |
+| UX-L1137 | 1137–1148 | section | Updated Z-Index Scale (Cross-Referenced with Section 12) | NOT_VERIFIED |
+| UX-L1149 | 1149–1187 | section | 31. MODULE THEME PORTABILITY CONTRACT | NOT_VERIFIED |
+| UX-L1188 | 1188–1191 | section | 32. LOCALIZATION & CONTENT DESIGN CONSTRAINTS | NOT_VERIFIED |
+| UX-L1192 | 1192–1196 | section | String Externalization Rule | NOT_VERIFIED |
+| UX-L1197 | 1197–1210 | section | Layout Design for Long Translated Strings | NOT_VERIFIED |
+| UX-L1211 | 1211–1216 | section | Locale-Aware Formatting | NOT_VERIFIED |
+| UX-L1217 | 1217–1219 | section | Right-to-Left Readiness | NOT_VERIFIED |
+| UX-L1220 | 1220–1224 | section | Localization File Location | NOT_VERIFIED |
+| UX-L1225 | 1225–1235 | section | MOTION TOKEN SPECIFICATION (GAP-7 Fix — Values Now Defined) | NOT_VERIFIED |
+| UX-L1236 | 1236–1251 | section | Motion Token Usage Pattern | NOT_VERIFIED |
+| UX-L1252 | 1252–1267 | section | SKELETON ANIMATION PATTERN (GAP-7 Supplement) | NOT_VERIFIED |
+| UX-L1268 | 1268–1276 | section | PURPLE TOKEN SPECIFICATION (GAP-8 Fix — Values Now Defined) | NOT_VERIFIED |
+| UX-L1277 | 1277–1292 | section | Tailwind Classes | NOT_VERIFIED |
+| UX-L1293 | 1293–1296 | section | LOCALE/I18N FILE NAMING RULES (GAP-5 Fix) | NOT_VERIFIED |
+| UX-L1297 | 1297–1306 | section | Locale File Location | NOT_VERIFIED |
+| UX-L1307 | 1307–1335 | section | Feature Translation Key Naming (Sub-Module Isolation Aligned with Extended Rule 18) | NOT_VERIFIED |
+| UX-L1336 | 1336–1343 | section | Rules | NOT_VERIFIED |
+| UX-L1344 | 1344–1347 | section | DEFINITION OF DONE — Web UI/UX Release Checklist | NOT_VERIFIED |
+| UX-L1348 | 1348–1348 | section | Functional Completeness | NOT_VERIFIED |
+| UX-L1349 | 1349–1349 | checklist | All documented user flows work end-to-end (no placeholder `onClick` handlers) | NOT_VERIFIED |
+| UX-L1350 | 1350–1350 | checklist | All form validations work client-side and display server errors correctly | NOT_VERIFIED |
+| UX-L1351 | 1351–1351 | checklist | All mutations show correct success/error feedback via toast | NOT_VERIFIED |
+| UX-L1352 | 1352–1352 | checklist | All state-changing mutations (`POST`, `PUT`, `PATCH`, `DELETE`) attach canonical `Idempotency-Key: UUIDv4` header (matching Architecture Rule 15F.1 & Rule 83) | NOT_VERIFIED |
+| UX-L1353 | 1353–1353 | checklist | All toasts specify deterministic `id` (via `@/lib/toast` / `sonner`) to prevent duplicate toast cascades on rapid clicks | NOT_VERIFIED |
+| UX-L1354 | 1354–1355 | checklist | All API-driven data renders from real MSW fixture or backend response | NOT_VERIFIED |
+| UX-L1356 | 1356–1356 | section | State Coverage (Section 24 — Async UI State System) | NOT_VERIFIED |
+| UX-L1357 | 1357–1357 | checklist | **Loading state:** Layout-matching skeleton implemented (not a generic spinner) | NOT_VERIFIED |
+| UX-L1358 | 1358–1358 | checklist | **Loading stabilization:** Skeleton containers reserve explicit minimum dimensions matching final content (using standard Tailwind spacing classes first or documented CLS < 0.1 dimension exceptions per Architecture Rule 15F.4 & Rule 36) to guarantee Cumulative Layout Shift (CLS) < 0.1 | NOT_VERIFIED |
+| UX-L1359 | 1359–1359 | checklist | **Empty state:** Dedicated `[Role][Submodule]EmptyState.tsx` with icon, message, and contextual CTA | NOT_VERIFIED |
+| UX-L1360 | 1360–1360 | checklist | **Error state:** Non-technical error message + Retry button | NOT_VERIFIED |
+| UX-L1361 | 1361–1361 | checklist | **Permission-denied state:** Clear restriction message + next-step guidance | NOT_VERIFIED |
+| UX-L1362 | 1362–1362 | checklist | **Offline state:** Non-blocking indicator (if feature declares offline support) | NOT_VERIFIED |
+| UX-L1363 | 1363–1364 | checklist | **Partial-data state:** UI handles nullable fields gracefully via `displayValue()` — renders en-dash (`—`), zero empty `<td></td>` or blank cards | NOT_VERIFIED |
+| UX-L1365 | 1365–1365 | section | Accessibility (WCAG 2.2 AA — Section 13) | NOT_VERIFIED |
+| UX-L1366 | 1366–1366 | checklist | All interactive elements keyboard-accessible (Tab navigation verified) | NOT_VERIFIED |
+| UX-L1367 | 1367–1367 | checklist | All icon-only buttons have `aria-label` | NOT_VERIFIED |
+| UX-L1368 | 1368–1368 | checklist | All form inputs have programmatic `<label>` association | NOT_VERIFIED |
+| UX-L1369 | 1369–1369 | checklist | All error messages connected via `aria-describedby` | NOT_VERIFIED |
+| UX-L1370 | 1370–1370 | checklist | Focus restored to trigger after modal/drawer close | NOT_VERIFIED |
+| UX-L1371 | 1371–1371 | checklist | All animations guarded with `motion-safe:` prefix | NOT_VERIFIED |
+| UX-L1372 | 1372–1372 | checklist | Color is never the sole state differentiator (text/icon pairing exists) | NOT_VERIFIED |
+| UX-L1373 | 1373–1374 | checklist | Layout verified at 200% browser zoom — no horizontal scroll or overlap | NOT_VERIFIED |
+| UX-L1375 | 1375–1375 | section | Responsive & Device Testing (Section 8) | NOT_VERIFIED |
+| UX-L1376 | 1376–1376 | checklist | Tested at 320px — no horizontal overflow | NOT_VERIFIED |
+| UX-L1377 | 1377–1377 | checklist | Tested at 768px (tablet) — sidebar collapses, tables scroll | NOT_VERIFIED |
+| UX-L1378 | 1378–1378 | checklist | Tested at 1280px+ (desktop) — full layout correct | NOT_VERIFIED |
+| UX-L1379 | 1379–1379 | checklist | Long translated strings (simulate 2× text length) don't break layouts | NOT_VERIFIED |
+| UX-L1380 | 1380–1381 | checklist | All flex containers use `flex-wrap` or `flex-col sm:flex-row` for small screens | NOT_VERIFIED |
+| UX-L1382 | 1382–1382 | section | Design System Compliance | NOT_VERIFIED |
+| UX-L1383 | 1383–1383 | checklist | No hardcoded hex, RGB, or raw Tailwind colors in JSX | NOT_VERIFIED |
+| UX-L1384 | 1384–1384 | checklist | No opacity modifiers on semantic backgrounds (`bg-success/10` forbidden) | NOT_VERIFIED |
+| UX-L1385 | 1385–1385 | checklist | All semantic backgrounds paired with correct text-on-* token | NOT_VERIFIED |
+| UX-L1386 | 1386–1386 | checklist | Z-index scale respected (Section 12) | NOT_VERIFIED |
+| UX-L1387 | 1387–1388 | checklist | `motion-safe:` prefix on all transitions and animations (Section 29) | NOT_VERIFIED |
+| UX-L1389 | 1389–1389 | section | Security & Permissions | NOT_VERIFIED |
+| UX-L1390 | 1390–1390 | checklist | Frontend permission checks control UI visibility only (not authorization enforcement) | NOT_VERIFIED |
+| UX-L1391 | 1391–1393 | checklist | Server-side authorization requirements are documented for every protected operation. | NOT_VERIFIED |
+| UX-L1394 | 1394–1394 | checklist | Sensitive data masked in list views via `maskSensitiveData()` (Rule 43) | NOT_VERIFIED |
+| UX-L1395 | 1395–1395 | checklist | No tokens, secrets, or PII in error logs or analytics | NOT_VERIFIED |
+| UX-L1396 | 1396–1396 | checklist | Zero private secrets in frontend code; only `NEXT_PUBLIC_*` public variables permitted | NOT_VERIFIED |
+| UX-L1397 | 1397–1398 | checklist | Business entity persistence banned in `localStorage` / `sessionStorage` (only non-sensitive UI preferences like theme mode and sidebar collapsed state permitted) | NOT_VERIFIED |
+| UX-L1399 | 1399–1399 | section | Localization (Section 32) | NOT_VERIFIED |
+| UX-L1400 | 1400–1400 | checklist | No hardcoded English strings in JSX (all via `t('key')`) | NOT_VERIFIED |
+| UX-L1401 | 1401–1401 | checklist | Button/label/header containers accommodate 2× text length without overflow | NOT_VERIFIED |
+| UX-L1402 | 1402–1403 | checklist | Dates/numbers/currency use locale-aware formatters | NOT_VERIFIED |
+| UX-L1404 | 1404–1404 | section | API Integration | NOT_VERIFIED |
+| UX-L1405 | 1405–1405 | checklist | All displayed fields have a documented API source in `[role]_[submodule]_features.md` | NOT_VERIFIED |
+| UX-L1406 | 1406–1406 | checklist | MSW fixture covers all rendered UI fields (Rule 75D) | NOT_VERIFIED |
+| UX-L1407 | 1407–1408 | checklist | No component-level hardcoded business fallback data | NOT_VERIFIED |
+| UX-L1409 | 1409–1409 | section | Tests | NOT_VERIFIED |
+| UX-L1410 | 1410–1410 | checklist | Unit/component tests cover loading, empty, error, and success states | NOT_VERIFIED |
+| UX-L1411 | 1411–1411 | checklist | Regression test exists for any fixed bug | NOT_VERIFIED |
+| UX-L1412 | 1412–1413 | checklist | E2E test covers critical user flows (login, CRUD, destructive actions) | NOT_VERIFIED |
+| UX-L1414 | 1414–1414 | section | Documentation & Observability | NOT_VERIFIED |
+| UX-L1415 | 1415–1415 | checklist | `[role]_[submodule]_features.md` updated if user flows, API, permissions, or state changed (with all 22 canonical sections, Section 20 Standalone Harness, Section 21 Portability Guide) | NOT_VERIFIED |
+| UX-L1416 | 1416–1416 | checklist | `[role]_[submodule]_theme_contract.md` lists all consumed tokens | NOT_VERIFIED |
+| UX-L1417 | 1417–1417 | checklist | `[role]_[submodule]_forbidden.md` present with zero cross-submodule import guarantees | NOT_VERIFIED |
+| UX-L1418 | 1418–1418 | checklist | Error monitoring wired for critical flows (Rule 15E) | NOT_VERIFIED |
+| UX-L1419 | 1419–1420 | checklist | Web vitals within budget: LCP < 2.5s, CLS < 0.1, INP < 200ms | NOT_VERIFIED |
+| UX-L1421 | 1421–1421 | section | Performance | NOT_VERIFIED |
+| UX-L1422 | 1422–1422 | checklist | Route JS bundle < 200KB (gzipped) for new routes | NOT_VERIFIED |
+| UX-L1423 | 1423–1423 | checklist | Images use `next/image` with explicit dimensions | NOT_VERIFIED |
+| UX-L1424 | 1424–1424 | checklist | Heavy components use `next/dynamic` (code-split) | NOT_VERIFIED |
+| UX-L1425 | 1425–1425 | checklist | Search/filter inputs debounced ≥ 300ms | NOT_VERIFIED |
+| UX-L1426 | 1426–1430 | checklist | Virtualization via `@tanstack/react-virtual` enabled for all tables, lists, or grids rendering > 50 items | NOT_VERIFIED |
