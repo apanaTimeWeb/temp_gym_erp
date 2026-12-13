@@ -1,0 +1,85 @@
+# Superadmin master batch tracker — Batch 01 checkpoint
+
+Approved branch: `frontend_superadmin_fixes` only. Frozen input commit: `10d608232f81d755e6d4f36716f11ee4588d2c12`.
+Original governing documents: WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md (5251 physical newline count, SHA-256 2a586f4655ed68451157254d9c5bfde7350d79e35a27522acb645de578b0469a); WEB_FRONTEND_UI_UX_DESIGN.md (1430 physical newline count, SHA-256 5d74427848daa9c27d6412c18d633e3cc14d53d5f0f5d786d4f8c3326ef4b758). Use the user-supplied originals; equivalence with repository copies not verified. Full semantic rule review and individual rule registry remain pending. User-approved exception: preserve actual electric-orange palette, enforce accessibility and semantic tokens; shared host changes require separate authorization.
+
+| Batch | Module | Submodule | Baseline files | Business source count | Status |
+|---|---|---|---:|---:|---|
+| B01 | Role foundation | Baseline / role entry | — | — | IN_PROGRESS — checkpoint, not closed |
+| B02 | superadmin_platform_shell | platform_shell_layout | 30 | 14 | PLANNED |
+| B03 | superadmin_platform_shell | platform_shell_navigation | 28 | 15 | PLANNED |
+| B04 | superadmin_dashboard | dashboard_overview | 62 | 29 | PLANNED |
+| B05 | superadmin_account | account_profile_overview | 67 | 32 | PLANNED |
+| B06 | superadmin_account | account_security | 35 | 16 | PLANNED |
+| B07 | superadmin_team | team_management | 51 | 20 | PLANNED |
+| B08 | superadmin_gyms | gyms_directory | 155 | 99 | PLANNED |
+| B09 | superadmin_gyms | gyms_detail | 60 | 32 | PLANNED |
+| B10 | superadmin_billing | billing_plans_management | 65 | 30 | PLANNED |
+| B11 | superadmin_billing | billing_invoices_management | 90 | 45 | PLANNED |
+| B12 | superadmin_billing | billing_coupons_management | 87 | 46 | PLANNED |
+| B13 | superadmin_billing | billing_usage_meters_dashboard | 48 | 15 | PLANNED |
+| B14 | superadmin_affiliates | affiliates_management | 77 | 41 | PLANNED |
+| B15 | superadmin_affiliates | affiliates_payout_history | 32 | 14 | PLANNED |
+| B16 | superadmin_analytics | analytics_dashboard | 74 | 36 | PLANNED |
+| B17 | superadmin_analytics | analytics_reports_center | 70 | 35 | PLANNED |
+| B18 | superadmin_analytics | analytics_reports_cancellations | 30 | 13 | PLANNED |
+| B19 | superadmin_analytics | analytics_reports_health | 30 | 13 | PLANNED |
+| B20 | superadmin_communication | communication_notifications | 38 | 16 | PLANNED |
+| B21 | superadmin_communication | communication_messaging_center | 78 | 37 | PLANNED |
+| B22 | superadmin_communication | communication_broadcasts_campaigns | 88 | 46 | PLANNED |
+| B23 | superadmin_support | support_tickets_management | 73 | 33 | PLANNED |
+| B24 | superadmin_audit_compliance | audit_compliance_dashboard | 45 | 18 | PLANNED |
+| B25 | superadmin_audit_compliance | audit_compliance_global_audit_overview | 47 | 19 | PLANNED |
+| B26 | superadmin_platform_configuration | platform_configuration_settings_general | 48 | 15 | PLANNED |
+| B27 | superadmin_platform_configuration | platform_configuration_features_management | 88 | 45 | PLANNED |
+| B28 | superadmin_platform_configuration | platform_configuration_integrations_management | 61 | 28 | PLANNED |
+| B29 | superadmin_platform_configuration | platform_configuration_white_labeling_settings | 52 | 22 | PLANNED |
+| B30 | superadmin_platform_configuration | platform_configuration_release_notes | 33 | 16 | PLANNED |
+| B31 | superadmin_system_ops | system_ops_overview | 47 | 19 | PLANNED |
+| B32 | superadmin_system_ops | system_ops_infrastructure | 91 | 51 | PLANNED |
+| B33 | superadmin_system_ops | system_ops_cache_management | 57 | 37 | PLANNED |
+| B34 | superadmin_system_ops | system_ops_jobs | 65 | 36 | PLANNED |
+| B35 | superadmin_system_ops | system_ops_backups | 76 | 39 | PLANNED |
+| B36 | superadmin_system_ops | system_ops_migrations | 49 | 19 | PLANNED |
+| B37 | Consolidated re-audit | All completed scopes | — | — | PLANNED |
+
+Counts are from the non-truncated frozen Git tree; business count uses components/hooks/api/state/types/schemas/constants/utils JS/TS files excluding test/spec. Structural qualification, content and lifecycle not inferred from counts. One owning submodule at a time. RBG ceiling 25 findings / 18 affected files; floor 8 findings / 4 files; no fabricated findings to meet floor. This checkpoint is not a formally closed RBG. No new submodule before B01 is properly addressed.
+
+## RBG closure ledger — foundation checkpoint
+
+| ID | Evidence / scope | Disposition |
+|---|---|---|
+| B01-F01 | role page.tsx hardcoded dashboard URL; navigation config DASHBOARD matches | source repair applied; execution not verified |
+| B01-F02 | role not-found.tsx uses text-secondary alias rather than text-text-secondary | source repair applied |
+| B01-F03 | role not-found.tsx white small CTA text on primary #FF5A1F gives 3.12:1; dark hover #FF6E38 gives 2.79:1 | existing neutral card/text tokens used; browser verification pending |
+| B01-F04 | role not-found.tsx focus ring used ring-primary; orange vs light page 2.88:1 | canonical ring-focus-ring plus explicit high-contrast outline; browser verification pending |
+| B01-F05 | role not-found.tsx duration-base not mapped in inspected globals.css | unnecessary transition removed; browser verification pending |
+| B01-F06 | package.json zod ^4.6.7 and date-fns ^4.4.0 differ from specified v3 baseline; resolver compatibility and installed graph not verified | BLOCKED_BY_SUPPLIED_SCOPE — shared host dependency changes not authorized |
+| B01-F07 | tsconfig.json lacks noUncheckedIndexedAccess and verbatimModuleSyntax; strict enabled | BLOCKED_BY_SUPPLIED_SCOPE — shared host config |
+| B01-F08 | package.json lint script next lint, eslint.config.mjs lacks boundaries configuration; lint execution not verified | BLOCKED_BY_SUPPLIED_SCOPE — shared host tooling |
+| B01-F09 | globals.css missing canonical primary-text and border-input mappings; chart dark override coverage incomplete | BLOCKED_BY_SUPPLIED_SCOPE — shared CSS; no rebranding |
+| B01-F10 | existing integration guide references isolated-validation and HOST_VERIFICATION_REQUIRED.md absent from frozen tree | document repository-specific verification below; original guide retained as historical context |
+| B01-F11 | AGENTS.md calls for installed Next.js docs before new framework work; not supplied through repository connector | NOT_VERIFIED — no new framework APIs introduced |
+| B01-F12 | 35 existing submodules; file counts alone cannot establish 5-gate qualification | future batches; no arbitrary splits |
+
+## Autonomous submodule physical file ledger
+
+Baseline root: 2191 blobs including 2127 submodule blobs; 13 domain directories, 35 existing submodule directories, 35 URL config paths, 35 host-stub paths, 48 theme-contract paths (13 domain + 35 submodule). Presence only; contents not certified. Table above is the physical count ledger. Role root layout.tsx read, no change; page.tsx and not-found.tsx changed; existing role-layout E2E spec extended with redirect regression. INTEGRATION_GUIDE.md updated; this tracker added. All other source files intentionally untouched. No runtime executed.
+
+## Canonical rules verification sweep (partial, not full registry)
+
+| Rule / gate | Status |
+|---|---|
+| Role prefix; existing domain container naming | VERIFIED — path evidence only |
+| Root quarantine of business directories | initial domain root listing conforms; individual submodule root/content audit NOT_VERIFIED |
+| Rule 11 URL centralization, role index | source repaired, redirect regression authored, host test not run |
+| Theme semantic class naming, focus and text contrast | targeted 404 source repair; shared token drift remains open |
+| Zero feature eviction | role index destination and 404 recovery link/test IDs preserved by patch; no full feature audit |
+| Host auth, permissions, API envelopes, cache isolation | NOT_VERIFIED — do not infer backend enforcement |
+| Typecheck, lint, build, E2E, runtime, WCAG browser test | NOT_VERIFIED / DEFERRED_TO_HOST_RUNTIME; do not mark PASS |
+| 14 freeze gates and both Definitions of Done | NOT_VERIFIED — not release-ready |
+| Entire rule registry and remaining individual numbered, lettered, extended rules | pending; exact source text is authoritative |
+
+## Verification commands and continuation
+
+From a trusted full checkout of the authorized branch with installed locked dependencies: npm ci; npm run typecheck; npm run lint (inspect existing script failure if any); npm test; npm run build; run the existing Superadmin role-layout Playwright spec with verified host E2E configuration and authenticated state. Verify final redirect, 404 recovery, keyboard focus, contrast, light/dark mode, translations and responsive layout. Do not use a test skip as a pass. Confirm appropriate Next.js version-specific installed docs. Obtain explicit approval before changing any shared host files. Continue B01 with full canonical rule registry and host-boundary evidence; then B02 platform_shell_layout only. No ZIP or final certification produced by this checkpoint.

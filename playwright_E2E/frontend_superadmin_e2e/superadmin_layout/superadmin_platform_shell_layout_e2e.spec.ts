@@ -13,6 +13,11 @@ test.describe('Superadmin role layout interactions', () => {
     test.skip(!hostAuthConfigured, 'Requires the integrated host URL and either an authenticated storage state or configured real auth setup.');
   });
 
+  test('role entry redirects to the canonical dashboard overview', async ({ page }) => {
+    await page.goto('/frontend_superadmin');
+    await expect(page).toHaveURL(/\/frontend_superadmin\/superadmin_dashboard\/dashboard_overview\/?(?:[?#].*)?$/);
+  });
+
   test('mobile drawer overlays the backdrop and closes when backdrop is activated', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(dashboardRoute);
