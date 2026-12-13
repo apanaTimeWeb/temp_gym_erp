@@ -385,3 +385,7 @@ Two final historical registry-order conflict events addressed by preserving invo
 ### B01 executed consolidated evidence (input 15f93c1)
 
 CI run 49105299676: fast-static-evidence job 151052429268 locked install PASS, full repository TypeScript PASS (relative host import resolved previous typecheck failure), committed-lock npm audit PASS / zero vulnerabilities. Node locale regression tests PASS, eight scoped owners EN/HI migration guard PASS with zero violations. Actual 142-source audit found two newly exposed formatting collisions in communications_history after 39 previous events were source-repaired; no gate waived. Focused-regression-evidence job 151052429100 PASS 59/59 tests across 10 files, including all six prior behavioral failures and new helper/locale tests. Fixed both history duplicate values to literal quotation punctuation after checking exact corresponding strings across all four communications dictionaries. Latest full locale audit must confirm zero; latest full regression, ESLint/build, real authorization/tenant/socket/CSRF and browser gates remain open. G8.003 root uniqueness and active Hindi NOT_VERIFIED even if leaf audit passes. B01 IN_PROGRESS; no B02.
+
+### SH02 / G1 and G5 raw transport evidence
+
+SOURCE_REPAIRED: raw server adapter destination allowlist derived from exact existing source-declared Auth callers, preserves raw status/redirect/no-store contract. Six cases authored; current CI pending. Live backend and effective authorization/tenant scope still NOT_VERIFIED. No parent gate marked complete.
