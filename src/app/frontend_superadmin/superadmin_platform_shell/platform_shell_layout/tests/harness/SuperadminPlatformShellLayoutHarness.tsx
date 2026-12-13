@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
+import { ConfirmProvider } from '@/components/ui/Feedback/ConfirmProvider';
 
 import enMessages from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_layout/locales/superadmin_platform_shell_layout_en.json';
 
@@ -23,7 +24,7 @@ export default function SuperadminPlatformShellLayoutHarness({ children, queryCl
 
   return (
     <NextIntlClientProvider locale="en" messages={enMessages}>
-      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      <QueryClientProvider client={client}><ConfirmProvider>{children}</ConfirmProvider></QueryClientProvider>
     </NextIntlClientProvider>
   );
 }

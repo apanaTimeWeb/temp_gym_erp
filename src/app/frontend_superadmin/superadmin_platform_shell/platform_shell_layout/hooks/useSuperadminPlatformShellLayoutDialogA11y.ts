@@ -2,6 +2,14 @@
 import { useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 
+// Zero-business dialog lifecycle; only the topmost mounted dialog owns focus.
+const activeDialogs: HTMLDivElement[] = [];
+let initialBodyOverflow: string | undefined;
+
+function isTopDialog(dialog: HTMLDivElement): boolean {
+  return activeDialogs.at(-1) === dialog;
+}
+
 /**
  * Keeps an open Superadmin dialog keyboard-safe and restores focus when it closes.
  * @description Traps Tab focus inside the dialog, closes dismissible dialogs with Escape, and locks page scrolling.
@@ -36,6 +44,9 @@ useEffect(() => {
     if (!dialog) return;
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const originalTabIndex = dialog.getAttribute('tabindex');
+    if (activeDialogs.length === 0) initialBodyOverflow = document.body.style.overflow;
+    activeDialogs.push(dialog);
+    document.body.style.overflow = 'hidden';
     if (originalTabIndex === null) dialog.tabIndex = -1;
 
     const getFocusable = (): HTMLElement[] => Array.from(dialog.querySelectorAll<HTMLElement>(
@@ -47,12 +58,14 @@ useEffect(() => {
     });
 
     const focusInitial = () => {
+      if (!isTopDialog(dialog) || !dialog.isConnected) return;
       const controls = getFocusable();
       const target = controls.find((element) => element.dataset.autofocus === 'true') ?? controls[0] ?? dialog;
       target.focus();
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (!isTopDialog(dialog) || event.defaultPrevented) return;
       if (event.key === 'Escape') {
         if (onCloseRef.current) {
           event.preventDefault();
@@ -85,22 +98,30 @@ useEffect(() => {
     };
 
     const handleFocusIn = (event: FocusEvent) => {
-      if (!(event.target instanceof Node) || !dialog.contains(event.target)) focusInitial();
+      if (isTopDialog(dialog) && (!(event.target instanceof Node) || !dialog.contains(event.target))) focusInitial();
     };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('focusin', handleFocusIn);
     const frame = window.requestAnimationFrame(focusInitial);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      const wasTop = isTopDialog(dialog);
+      const index = activeDialogs.lastIndexOf(dialog);
+      if (index >= 0) activeDialogs.splice(index, 1);
+      if (activeDialogs.length === 0) {
+        document.body.style.overflow = initialBodyOverflow ?? '';
+        initialBodyOverflow = undefined;
+      }
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('focusin', handleFocusIn);
       window.cancelAnimationFrame(frame);
       if (originalTabIndex === null) dialog.removeAttribute('tabindex');
-      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+      const remainingDialog = activeDialogs.at(-1);
+      if (wasTop) {
+        const previous = previousFocusRef.current;
+        if (previous?.isConnected && (!remainingDialog || remainingDialog.contains(previous))) previous.focus();
+        else if (remainingDialog?.isConnected) remainingDialog.focus();
+      }
       previousFocusRef.current = null;
     };
   }, [open]);

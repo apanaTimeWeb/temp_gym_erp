@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { io } from 'socket.io-client';
 import { logger } from '@/lib/logger';
+import { subscribeSessionInvalidated } from '@/lib/session_events';
 
 import { SuperadminPlatformShellLayoutEnvironmentConfig } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_layout/config/superadmin_platform_shell_layout_environment_config';
 
@@ -43,9 +44,13 @@ export function SuperadminPlatformShellLayoutSocketProvider({ children }: Supera
       timeout: 10000,
     });
 
-    const handleConnect = () => setConnected(true);
+    let invalidated = false;
+    const handleConnect = () => {
+      if (!invalidated) setConnected(true);
+    };
     const handleDisconnect = () => setConnected(false);
     const handleAnyEvent = (event: string, payload: unknown) => {
+      if (invalidated) return;
       handlers.current.get(event)?.forEach((handler) => {
         try { handler(payload); } catch { logger.error('Superadmin realtime subscriber failed'); }
       });
@@ -55,9 +60,18 @@ export function SuperadminPlatformShellLayoutSocketProvider({ children }: Supera
     socket.on('disconnect', handleDisconnect);
     socket.on('connect_error', handleDisconnect);
     socket.onAny(handleAnyEvent);
+    // The host invalidates the session before logout/after a 401. Do not reconnect
+    // with stale authority; a fresh authenticated shell mount owns a new connection.
+    const unsubscribeSession = subscribeSessionInvalidated(() => {
+      invalidated = true;
+      socket.disconnect();
+      setConnected(false);
+    });
     socket.connect();
 
     return () => {
+      invalidated = true;
+      unsubscribeSession();
       socket.off('connect', handleConnect);
       socket.off('disconnect', handleDisconnect);
       socket.off('connect_error', handleDisconnect);
@@ -72,7 +86,7 @@ export function SuperadminPlatformShellLayoutSocketProvider({ children }: Supera
     handlers.current.set(event, current);
     return () => {
       current.delete(handler);
-      if (current.size === 0) handlers.current.delete(event);
+      if (current.size === 0 && handlers.current.get(event) === current) handlers.current.delete(event);
     };
   }, []);
 

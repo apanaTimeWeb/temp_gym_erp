@@ -11,13 +11,13 @@ const SuperadminThemeContext = createContext<SuperadminThemeContextValue>({ them
 
 function readTheme(): SuperadminTheme {
   if (typeof document === 'undefined') return 'light';
-  const raw = document.documentElement.dataset.theme ?? (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-  return raw === 'dark' ? 'dark' : 'light';
+  // The actual host root and ThemeToggle both use the dark class as authority.
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
 function subscribeTheme(notify: () => void): () => void {
   const observer = new MutationObserver(notify);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   return () => observer.disconnect();
 }
 
