@@ -357,3 +357,7 @@ Extended Rule 18 / Gate 8 namespace merge and Gate 3 no explicit any: source rep
 ### SH02 / SH08 destination policy and behavioral fixture evidence (input ed1494f)
 
 Gate 1 transport/security: source repair in src/lib/api_endpoint_policy.ts and src/lib/api.ts rejects unknown destinations before forwarding request headers, with allowlist derived from current proxy and configured backend. Gate 5 security remains partial: actual backend/CSRF/tenant contracts, raw transport and deployment integration unverified. Gate 8: policy and transport regression cases authored; owning Manager members/POS test fixtures repaired; previous CI evidence recorded in tracker. No whole-row PASS, no release waiver.
+
+### SH06 security dependency candidate
+
+Gate 3 dependency allowlist/lock integrity and Gate 8 security audit: actual committed dependency graph remains vulnerable per run 49100465489. Read-only resolver candidate job added; it emits a reviewable lock diff and post-resolution audit evidence without modifying the branch. No dependency audit PASS claimed. Isolated API destination checks at b65d63a: 13/13 executed; integrated Vitest and all gate-wide evidence pending.

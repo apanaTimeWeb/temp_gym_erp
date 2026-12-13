@@ -42,3 +42,39 @@ jobs:
       - name: Dependency security audit
         if: ${{ always() && steps.install.outcome == 'success' }}
         run: npm audit --audit-level=high
+
+  dependency-remediation-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve a dependency-only remediation candidate
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/b01-audit"
+          npm audit fix --package-lock-only --ignore-scripts --no-force > "$RUNNER_TEMP/b01-audit/resolver.log" 2>&1
+          resolver_status=$?
+          printf '%s\n' "$resolver_status" > "$RUNNER_TEMP/b01-audit/resolver-exit-code.txt"
+          git diff --binary -- package.json package-lock.json > "$RUNNER_TEMP/b01-audit/dependency.patch"
+          npm audit --package-lock-only --audit-level=high --json > "$RUNNER_TEMP/b01-audit/candidate-audit.json"
+          audit_status=$?
+          printf '%s\n' "$audit_status" > "$RUNNER_TEMP/b01-audit/audit-exit-code.txt"
+          git diff --stat -- package.json package-lock.json
+          printf 'Resolver exit: %s; candidate audit exit: %s\n' "$resolver_status" "$audit_status"
+          if [ "$resolver_status" -ne 0 ] || [ "$audit_status" -ne 0 ]; then
+            exit 1
+          fi
+      - name: Upload candidate patch and verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b01-dependency-remediation-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/b01-audit/
+          retention-days: 7
+          if-no-files-found: error
