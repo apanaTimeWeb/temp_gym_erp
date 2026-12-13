@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
+import { appLocale } from '@/i18n/locale';
 import { subscribeSessionInvalidated } from '@/lib/session_events';
 
 const requestId = '12345678-1234-4234-8234-123456789abc';
@@ -22,6 +23,13 @@ describe('canonical shared transport', () => {
   it.each([{}, { data: [] }, { success: true, message: 'OK', requestId }])('rejects noncanonical success %j', async payload => {
     mockFetch.mockResolvedValue(json(payload));
     expect(await apiFetch('/test')).toMatchObject({ success: false, errorCode: 'INVALID_API_ENVELOPE', data: null });
+  });
+  it('attaches the active deployment locale and preserves explicit language headers', async () => {
+    mockFetch.mockResolvedValue(json(envelope(null)));
+    await apiFetch('/test');
+    expect(new Headers(mockFetch.mock.calls[0]?.[1]?.headers).get('Accept-Language')).toBe(appLocale);
+    await apiFetch('/test', { headers: { 'Accept-Language': 'hi' } });
+    expect(new Headers(mockFetch.mock.calls[1]?.[1]?.headers).get('Accept-Language')).toBe('hi');
   });
   it('rejects schema mismatches instead of returning unvalidated data', async () => {
     mockFetch.mockResolvedValue(json(envelope({ name: 123 })));

@@ -40,6 +40,7 @@ import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod';
 
 import { env } from '@/config/env';
+import { appLocale } from '@/i18n/locale';
 import { resolveApiEndpoint } from '@/lib/api_endpoint_policy';
 import { notifySessionInvalidated, notifyLogoutFailed } from '@/lib/session_events';
 
@@ -132,6 +133,7 @@ export async function apiFetch<T = unknown>(endpoint: string, options: ApiFetchO
     }
     const headers = new Headers(init.headers);
     if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    if (!headers.has('Accept-Language')) headers.set('Accept-Language', appLocale);
     if (!headers.has('Content-Type') && typeof init.body === 'string') headers.set('Content-Type', 'application/json');
     const sameOrigin = destination.origin === browserOrigin;
     const response = await fetch(destination.href, {
