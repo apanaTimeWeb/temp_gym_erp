@@ -12,7 +12,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G1.002 | All production mutations use real backend via apiFetch<T> | NOT_VERIFIED |
 | [ ] | G1.003 | No hardcoded fake data in API/hooks/components/state | VERIFIED_FAIL: SuperadminPlatformShellNavigationHeader.tsx DEFAULT_SUPERADMIN_HEADER_NOTIFICATIONS (baseline 1d9cb6f); P0; separate B03 scope |
 | [ ] | G1.004 | No fabricated fallback identity or data | PARTIAL — source demo service rejects unknown roles; no fallback Admin; production issuance guarded; other consumers pending |
-| [ ] | G1.005 | No API error or success:false silently returning fake data | NOT_VERIFIED |
+| [ ] | G1.005 | No API error or success:false silently returning fake data | PARTIAL — explicit mock failure envelopes for selected missing records/invalid shift requests; other legacy dev mutation branches and production caller review open |
 | [ ] | G1.006 | Demo flag production default false | STATIC_SOURCE — env demo default false, api.ts dev-only explicit opt-in; direct dispatcher/session production guards added in 1a6e891/3d73bb3; no production bundle/runtime certification |
 | [ ] | G1.007 | No dead/unused mock code in production bundles | SOURCE_REPAIRED for central api.ts static fixture import; verify production JS bundles and other imports; NOT_VERIFIED |
 | [ ] | G1.008 | Canonical per-submodule URL config file path | NOT_VERIFIED |
@@ -21,7 +21,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G1.011 | No hardcoded frontend role routes in components/hooks/API/not-found | NOT_VERIFIED |
 | [ ] | G1.012 | Discriminated ApiResponse success/failure envelope | SOURCE_REPAIRED — api.ts discriminated Zod envelope; caller compatibility/runtime pending |
 | [ ] | G1.013 | requestId/statusCode/errorCode/validationErrors fields | SOURCE_REPAIRED — api.ts validates requestId and failure status/error/validation fields; runtime pending |
-| [ ] | G1.014 | Zod runtime validation at boundaries | SOURCE_REPAIRED for shared envelope and supplied schemas; all callers and OpenAPI evidence pending |
+| [ ] | G1.014 | Zod runtime validation at boundaries | PARTIAL — shared indexed access guards strengthened; unchecked JSON.parse legacy fixture input not fully validated |
 | [ ] | G1.015 | Generated OpenAPI contracts isolated from domain/UI models | NOT_VERIFIED |
 | [ ] | G1.016 | No feature raw fetch/axios | NOT_VERIFIED |
 | [ ] | G1.017 | Use StatusCodes for HTTP numbers | NOT_VERIFIED |
@@ -99,11 +99,11 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G3.013 | Zustand store <=180 lines | NOT_VERIFIED |
 | [ ] | G3.014 | Zod schema/type <=200 lines | NOT_VERIFIED |
 | [ ] | G3.015 | API file <=200 lines | NOT_VERIFIED |
-| [ ] | G3.016 | No any or as any | STATIC_PASS_SHARED_AT_55368e8 — all 56 shared explicit-any diagnostics eliminated in run 49120459572; feature-owner lint remains 366 errors across all rules |
+| [ ] | G3.016 | No any or as any | STATIC_PASS_SHARED_AT_38419ac — zero shared lint errors, global feature lint 366 errors |
 | [ ] | G3.017 | No @ts-ignore/@ts-nocheck | NOT_VERIFIED |
-| [ ] | G3.018 | Type-only imports and verbatimModuleSyntax | PARTIAL — required verbatimModuleSyntax not enabled in root; added explicit strict compiler diagnostic, migration pending |
-| [ ] | G3.019 | strictNullChecks enabled | STATIC_CONFIG — root strict:true implies strictNullChecks; ordinary compiler rerun pending |
-| [ ] | G3.020 | noUncheckedIndexedAccess enabled | VERIFIED_FAIL_CONFIG — noUncheckedIndexedAccess absent in root; explicit diagnostic added for both missing flags, migration pending |
+| [ ] | G3.018 | Type-only imports and verbatimModuleSyntax | PARTIAL — strict diagnostic found 7 type-only import errors globally; 2 shared Lucide imports repaired; remaining 5 feature-owned; root verbatimModuleSyntax absent |
+| [ ] | G3.019 | strictNullChecks enabled | STATIC_PASS_AT_38419ac — ordinary strict TypeScript passed; strictNullChecks inherited |
+| [ ] | G3.020 | noUncheckedIndexedAccess enabled | FAIL_STRICT_AT_38419ac — root noUncheckedIndexedAccess absent; combined strict diagnostic 281 errors; 78 shared plus 3 Auth source diagnostics addressed; fresh CI pending |
 | [ ] | G3.021 | No inline string-union props; named types | NOT_VERIFIED |
 | [ ] | G3.022 | Static UI enums/options in constants | PARTIAL — existing owner status registries used for trainer progress/session/leave and Superadmin tenant/coupon/backup/migration states; global audit open |
 | [ ] | G3.023 | No server entities in constants | NOT_VERIFIED |
@@ -305,7 +305,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.001 | Co-located en locale JSON | NOT_VERIFIED |
 | [ ] | G8.002 | Co-located active hi locale JSON | NOT_VERIFIED |
 | [ ] | G8.003 | Unique role_submodule namespace | PARTIAL — registered EN/HI checks pass; shared theme control bilingual; full owner namespace and ICU review open |
-| [ ] | G8.004 | i18n:merge collision-free | STATIC_PASS_AT_55368e8 — 142 EN registered sources zero collisions, separate HI companion pass |
+| [ ] | G8.004 | i18n:merge collision-free | STATIC_PASS_AT_38419ac — 142 EN sources zero collisions; HI diagnostic passed |
 | [ ] | G8.005 | No hardcoded user-facing English JSX except plain backend message | NOT_VERIFIED |
 | [ ] | G8.006 | Locale-aware dates/numbers/plurals | NOT_VERIFIED |
 | [ ] | G8.007 | RTL logical CSS ms/ps etc | NOT_VERIFIED |
@@ -323,14 +323,14 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
 | [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
 | [ ] | G8.021 | Export E2E | NOT_VERIFIED |
-| [ ] | G8.022 | npx tsc --noEmit zero errors | FAIL_AT_55368e8 — single chart TS2769; contextual ApexOptions source repair in 1a6e891; fresh ordinary/strict flags diagnostics pending |
-| [ ] | G8.023 | ESLint boundaries | FAIL_GLOBAL_AT_55368e8 — 366 errors/848 warnings; no errors in shared or role-entry files; boundaries gate remains incomplete |
-| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_SHARED_AT_55368e8 — 0 shared errors; global 366 errors remain; no rule suppression |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | STATIC_PASS_ORDINARY_AT_38419ac — tsc succeeded; separate stricter flags diagnostic FAIL 281 errors; repairs committed, fresh CI required |
+| [ ] | G8.023 | ESLint boundaries | FAIL_GLOBAL_AT_38419ac — ESLint 366 errors/843 warnings, shared errors zero; boundaries audit incomplete |
+| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_SHARED_AT_38419ac — zero shared errors, global 366 feature-owner errors |
 | [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
-| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_55368e8 — EN and HI diagnostics succeeded |
+| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_38419ac — EN/HI static checks passed |
 | [ ] | G8.027 | npm run build | CI 49098254301 compiled then failed typecheck; rerun after type repairs pending |
 | [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
-| [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_55368e8 — npm audit 0 vulnerabilities; resolver passed |
+| [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_38419ac — locked dependency audit 0 vulnerabilities, resolver passed |
 | [ ] | G8.030 | Gitleaks secret scan | NOT_VERIFIED |
 
 ## Cross-document gate and test evidence
@@ -439,3 +439,9 @@ Actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49120459572:
 1a6e891 source repairs: contextual ApexOptions type on the sole failing Manager chart call, no change to chart layout/data; direct consequence of approved shared chart typing repair, not activation of Manager business scope. ThemeToggle uses semantic color/focus/hover tokens, 44px minimum targets, 18px icons, reduced-motion transition and EN/HI labels; storage failures retain document theme, unused catch bindings removed. Removed unused Manager attendance fixture variable, unchanged fixture logic. Demo session cryptographic UUID generation no Math.random fallback; production/unrecognized environment denied at direct credential lookup/issuance/refresh/identity methods. 3d73bb3: reject unrecognized demo role rather than substituting Admin; direct mock dispatcher rejects environments other than development/test; source production-isolation regression added (not executed). Existing dev email-only credential lookup retained intentionally; not a real authentication contract, security certification not claimed. Real backend and auth cookie paths unchanged. Logout hard navigation warning intentionally retained pending security-safe navigation design; full reload currently clears role-local state after server-confirmed logout. Existing full lint/typecheck gates unchanged.
 
 Strict compiler migration diagnostic added to fast-static workflow with --noUncheckedIndexedAccess --verbatimModuleSyntax --incremental false, separately from ordinary tsc. Root flags remain absent: enabling across all owners without fixing actual diagnostics would be misleading and exceeds bounded B01 work. No compiler suppression or weakened gate. Original architecture strictness excerpts reopened; complete 507-clause review not achieved. Updated 15 individual enterprise gate rows and 7 canonical registry rows with actual evidence. B01 shared lint repair VERIFIED at input, static closure still IN_PROGRESS because fresh ordinary compiler and strict migration diagnostics pending, shared owner boundaries/legacy input validation and rule reconciliation incomplete. B02–B37 remain PLANNED; no runtime certification or execution.
+
+### B01 — ordinary TypeScript verified; strict migration input 38419ac
+
+Actual completed CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49137860782, fast-static job 151155680192: ordinary npm run typecheck PASS (0 errors), previous chart TS2769 resolved; npm ci PASS; 142 EN registered dictionaries zero collisions; 8 EN/HI owner migration guards zero violations; npm audit 0 vulnerabilities. Hindi job 151155680662 PASS; resolver 151155680397 PASS. ESLint FAIL global 366 errors/843 warnings, shared errors ZERO. Runtime/full behavioral/browser jobs 151155681743/151155681835/151155681900 SKIPPED by user direction.
+
+New strict compiler diagnostic (--noUncheckedIndexedAccess --verbatimModuleSyntax --incremental false) FAIL with 281 errors. Actual parsed ownership: 78 shared source errors, 3 public E2E source errors, Admin 61, Auth 3, Manager 13, Public 9, Superadmin feature 51, Trainer 63. No B01 Superadmin root diagnostics. Error codes: TS18048 187, TS2322 27, TS2345 28, TS2532 16, TS2769 14, TS1484 7, TS2538 2. Shared diagnostics: mock dispatcher 21, Trainer fixtures 20, Manager fixtures 19, Superadmin fixtures 11, formatters 3, Admin fixtures 2, EmptyState/MetricCard 2. All 78 shared and 3 Auth diagnostics addressed at source in 3dbe472/f0707f0 (fresh compiler must confirm). Shared guards avoid spreading undefined records, parse query path safely, narrow regex captures, use ISO date slices, validate time components and masked email parts, import icon types only. Selected development fixtures now return a canonical failure rather than unrelated-record success; PT assignment path segment corrected to match existing endpoint pattern, Trainer member/workout/exercise and Manager referral/shift missing targets fail explicitly. These changes are source-only and may alter dev fixture error behavior intentionally; no live endpoint contract changed. Auth login removes Math.random request identity fallback, retains cryptographic generation, narrows own-property error-code mapping. Legacy JSON.parse mutation payload validation remains incomplete; no runtime execution or broad production assurance claimed. Three public E2E diagnostics and 197 remaining feature-owned diagnostics remain assigned to owners, not claimed repaired. Root strict flags not yet enabled because migration remains incomplete. No later batch implementation initiated. Full 507-clause semantic review still incomplete; relevant original architecture rule excerpts re-opened, both full governing documents not reread end-to-end in this turn. Updated 12 enterprise checklist and 7 canonical registry rows. B01 static IN_PROGRESS pending actual fresh CI and remaining bounded reconciliation; ordinary compiler milestone verified; release runtime certification deferred.
