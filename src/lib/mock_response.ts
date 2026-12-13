@@ -1,4 +1,5 @@
-import type { ApiResponse, ApiSuccess } from '@/lib/api';
+// Relative host import avoids isolated feature ambient module declarations.
+import type { ApiResponse, ApiSuccess } from './api';
 
 type Pagination = NonNullable<ApiSuccess<unknown>['meta']>;
 type MockPaginationInput = Omit<Pagination, 'hasNextPage' | 'hasPrevPage'> & Partial<Pick<Pagination, 'hasNextPage' | 'hasPrevPage'>>;

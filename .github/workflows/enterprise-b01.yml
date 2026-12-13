@@ -78,3 +78,48 @@ jobs:
           path: ${{ runner.temp }}/b01-audit/
           retention-days: 7
           if-no-files-found: error
+
+  fast-static-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Full locale gate (no dependency install required)
+        run: npm run i18n:merge
+      - name: Locked dependency install
+        if: always()
+        id: install
+        run: npm ci
+      - name: Repository TypeScript diagnostic
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm run typecheck
+      - name: Committed-lock dependency security audit
+        if: ${{ always() && steps.install.outcome == 'success' }}
+        run: npm audit --audit-level=high
+  focused-regression-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Recently repaired behavioral and shared tests
+        run: |
+          npx vitest run src/lib/mock_response.test.ts src/lib/api_endpoint_policy.test.ts src/lib/shared_transport.contract.test.ts src/i18n/merge_locale_sources.test.ts \
+            src/app/frontend_manager/manager_attendance/attendance_tracking/tests/ManagerAttendanceTrackingBehavior.test.tsx \
+            src/app/frontend_manager/manager_dashboard/dashboard_overview/tests/ManagerDashboardOverviewBehavior.test.tsx \
+            src/app/frontend_manager/manager_staff_hr/payroll_and_ledger/tests/ManagerPayrollAndLedgerModalBehavior.test.tsx \
+            src/app/frontend_manager/manager_sales_billing/store_point_of_sale/tests/ManagerStorePointOfSaleInlineBehavior.test.tsx \
+            src/app/frontend_manager/manager_members/members_directory/tests/ManagerMembersDirectoryBehavior.test.tsx \
+            src/app/frontend_admin/admin_finance/finance_revenue_report/tests/hooks/useAdminFinanceRevenueReportMutations.test.tsx
