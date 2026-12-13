@@ -9,7 +9,8 @@ import { ChevronDown, LogOut, ShieldCheck, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
-import { getUser, logout } from '@/lib/api';
+import { logout } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { SUPERADMIN_PLATFORM_SHELL_NAVIGATION_ROUTES as SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES_URL_CONTRACT } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/config/superadmin_platform_shell_navigation.url_config';
 
@@ -27,7 +28,7 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
   const profileRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = 'superadmin-profile-menu';
-  const user = getUser();
+  const { user } = usePermissions();
 
   useEffect(() => {
     const timer = window.setTimeout(() => {

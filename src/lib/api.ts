@@ -211,9 +211,9 @@ export interface UserProfile {
 /**
  * Legacy synchronous identity accessor. The verified Auth contract issues
  * HttpOnly cookies and requires a server-validated session response.
- * No synchronous verified identity source is registered in this host yet.
- * Fail closed rather than reading browser-controlled profiles or deriving
- * a privileged identity from the current URL. Do not grant permissions here.
+ * The status endpoint is asynchronous; this compatibility accessor cannot
+ * resolve it synchronously. Migrate display consumers to usePermissions()
+ * or getVerifiedSessionUser(). Never infer identity or permissions from URLs.
  */
 export function getUser(): UserProfile | null {
   return null;

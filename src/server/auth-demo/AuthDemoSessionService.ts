@@ -52,6 +52,8 @@ interface SessionRecord {
   accessToken: string;
   refreshToken: string;
   user: AuthDemoUser;
+  accessExpiresAt: number;
+  refreshExpiresAt: number;
   idempotencyKey?: string;
   fingerprint?: string;
 }
@@ -60,6 +62,30 @@ interface SessionRecord {
 const sessionsByAccessToken = new Map<string, SessionRecord>();
 const sessionsByRefreshToken = new Map<string, SessionRecord>();
 const intentMap = new Map<string, { fingerprint: string; credentials: AuthDemoCredentials }>();
+
+// Mirror the existing AuthSessionConstants.MAX_AGE_SECONDS contract.
+// Keep the fixture independent of feature-owned constants.
+const ACCESS_TTL_MS = 15 * 60 * 1000;
+const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function sessionExpiry(now: number) {
+  return { accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: now + REFRESH_TTL_MS };
+}
+
+function removeRecord(record: SessionRecord): void {
+  sessionsByAccessToken.delete(record.accessToken);
+  sessionsByRefreshToken.delete(record.refreshToken);
+}
+
+/** An idempotent replay must never resurrect expired, rotated or revoked credentials. */
+function replayIsLive(credentials: AuthDemoCredentials): boolean {
+  const record = sessionsByAccessToken.get(credentials.accessToken);
+  return Boolean(record &&
+    record.refreshToken === credentials.refreshToken &&
+    sessionsByRefreshToken.get(record.refreshToken) === record &&
+    Date.now() < record.accessExpiresAt &&
+    Date.now() < record.refreshExpiresAt);
+}
 
 function generateId(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -100,6 +126,7 @@ export const AuthDemoSessionService = {
     };
     const record: SessionRecord = {
       ...creds,
+      ...sessionExpiry(Date.now()),
     };
     sessionsByAccessToken.set(accessToken, record);
     sessionsByRefreshToken.set(refreshToken, record);
@@ -117,7 +144,7 @@ export const AuthDemoSessionService = {
         // Idempotency conflict: same key with different intent/payload
         return null;
       }
-      return existing.credentials;
+      return replayIsLive(existing.credentials) ? existing.credentials : null;
     }
 
     const creds = this.issueSession(user);
@@ -127,7 +154,15 @@ export const AuthDemoSessionService = {
 
   resolveUserByAccessToken(token: string): AuthDemoUser | null {
     // Only an actually issued session may resolve; token spelling grants no identity.
-    return sessionsByAccessToken.get(token)?.user ?? null;
+    const record = sessionsByAccessToken.get(token);
+    if (!record) return null;
+    const now = Date.now();
+    if (now >= record.refreshExpiresAt) {
+      removeRecord(record);
+      return null;
+    }
+    // Keep refresh credentials alive until their own expiry.
+    return now < record.accessExpiresAt ? record.user : null;
   },
 
   isRefreshIdempotencyConflict(key: string, token: string): boolean {
@@ -146,6 +181,7 @@ export const AuthDemoSessionService = {
         if (existing.fingerprint !== token) {
           return null;
         }
+        if (!replayIsLive(existing.credentials)) return null;
         return {
           accessToken: existing.credentials.accessToken,
           refreshToken: existing.credentials.refreshToken,
@@ -156,9 +192,14 @@ export const AuthDemoSessionService = {
     const record = sessionsByRefreshToken.get(token);
     if (!record) return null;
 
-    // Invalidate old tokens
-    sessionsByAccessToken.delete(record.accessToken);
-    sessionsByRefreshToken.delete(record.refreshToken);
+    const now = Date.now();
+    if (now >= record.refreshExpiresAt) {
+      removeRecord(record);
+      return null;
+    }
+
+    // Invalidate the prior pair before rotating, preserving existing sliding renewal.
+    removeRecord(record);
 
     const newAccessToken = `mock_access_${generateId()}`;
     const newRefreshToken = `mock_refresh_${generateId()}`;
@@ -167,6 +208,7 @@ export const AuthDemoSessionService = {
       accessToken: newAccessToken,
       refreshToken: newRefreshToken,
       user: record.user,
+      ...sessionExpiry(now),
       idempotencyKey: key,
     };
 
