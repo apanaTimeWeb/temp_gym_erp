@@ -37,8 +37,8 @@ describe('PublicLandingContact', () => {
       attempts += 1;
       const key = request.headers.get('Idempotency-Key');
       if (key) seenKeys.push(key);
-      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Messaging service is temporarily unavailable. Please try again.', data: null, errorCode: 'CONTACT_SERVICE_UNAVAILABLE' });
-      return HttpResponse.json({ success: true, message: 'Message sent successfully. We will get back to you shortly.', data: null });
+      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Messaging service is temporarily unavailable. Please try again.', data: null, errorCode: 'CONTACT_SERVICE_UNAVAILABLE', requestId: crypto.randomUUID(), statusCode: 503 }, { status: 503 });
+      return HttpResponse.json({ success: true, message: 'Message sent successfully. We will get back to you shortly.', data: null, requestId: crypto.randomUUID() });
     }));
     renderContact();
     fireEvent.change(screen.getByLabelText(/Your Name/i), { target: { value: 'Member One' } });

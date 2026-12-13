@@ -40,8 +40,8 @@ describe('PublicLandingBooking', () => {
       attempts += 1;
       const key = request.headers.get('Idempotency-Key');
       if (key) seenKeys.push(key);
-      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Booking service is temporarily unavailable. Please try again.', data: null, errorCode: 'BOOKING_SERVICE_UNAVAILABLE' });
-      return HttpResponse.json({ success: true, message: 'Booking submitted successfully. Our team will contact you shortly.', data: null });
+      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Booking service is temporarily unavailable. Please try again.', data: null, errorCode: 'BOOKING_SERVICE_UNAVAILABLE', requestId: crypto.randomUUID(), statusCode: 503 }, { status: 503 });
+      return HttpResponse.json({ success: true, message: 'Booking submitted successfully. Our team will contact you shortly.', data: null, requestId: crypto.randomUUID() });
     }));
     renderBooking();
     fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Member One' } });
@@ -66,8 +66,8 @@ describe('PublicLandingBooking', () => {
       seenKeys.push(request.headers.get('Idempotency-Key') ?? '');
       const body = await request.json() as { email: string };
       seenEmails.push(body.email);
-      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Booking service is temporarily unavailable. Please try again.', data: null, errorCode: 'BOOKING_SERVICE_UNAVAILABLE' }, { status: 503 });
-      return HttpResponse.json({ success: true, message: 'Booking submitted successfully. Our team will contact you shortly.', data: null });
+      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Booking service is temporarily unavailable. Please try again.', data: null, errorCode: 'BOOKING_SERVICE_UNAVAILABLE', requestId: crypto.randomUUID(), statusCode: 503 }, { status: 503 });
+      return HttpResponse.json({ success: true, message: 'Booking submitted successfully. Our team will contact you shortly.', data: null, requestId: crypto.randomUUID() });
     }));
     renderBooking();
     fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Member One' } });
