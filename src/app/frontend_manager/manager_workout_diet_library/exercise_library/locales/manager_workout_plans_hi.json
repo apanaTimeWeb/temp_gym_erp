@@ -7,8 +7,6 @@
     "COPY_WORKOUT_PROGRAMS": "workout programs ·",
     "COPY_EXERCISES_2": "exercises",
     "COPY_CLOSE_EXERCISE_FORM": "बंद करें exercise form",
-    "COPY_EXERCISE_NAME": "व्यायाम",
-    "COPY_PRIMARY_MUSCLE": "मुख्य मांसपेशी",
     "COPY_E_G_CHEST_QUADRICEPS": "e.g. Chest, Quadriceps",
     "COPY_EQUIPMENT": "Equipment",
     "COPY_DIFFICULTY_2": "Difficulty",
@@ -78,5 +76,9 @@
     "COPY_FILTER_DIFFICULTY": "कठिनाई के अनुसार फ़िल्टर करें",
     "COPY_EXERCISE_HEADER": "व्यायाम",
     "COPY_PRIMARY_MUSCLE_HEADER": "मुख्य मांसपेशी"
+  },
+  "manager_exercise_library": {
+    "COPY_EXERCISE_NAME": "व्यायाम",
+    "COPY_PRIMARY_MUSCLE": "मुख्य मांसपेशी"
   }
 }
