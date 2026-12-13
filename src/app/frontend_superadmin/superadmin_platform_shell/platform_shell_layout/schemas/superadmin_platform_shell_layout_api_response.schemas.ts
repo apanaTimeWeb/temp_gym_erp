@@ -1,14 +1,31 @@
 import { z } from 'zod';
 
-/**
- * @description Builds the canonical Superadmin API envelope schema around a feature data schema.
- * @dependencies Uses Zod only; the transport layer supplies the parsed envelope to feature code.
- * @edge-case Supports nullable mutation payloads while preserving the required success/message envelope.
- */
-export function SuperadminPlatformShellLayoutApiResponseSchema<T extends z.ZodTypeAny>(dataSchema: T) {
-  return z.object({
-    success: z.boolean(),
-    message: z.string(),
-    data: dataSchema,
-  }).passthrough();
+/** Matches the existing canonical host response envelope without declaring business endpoints. */
+export function SuperadminPlatformShellLayoutApiResponseSchema<T extends z.ZodType>(dataSchema: T) {
+  return z.discriminatedUnion('success', [
+    z.object({
+      success: z.literal(true),
+      message: z.string(),
+      requestId: z.string().uuid(),
+      data: dataSchema,
+      meta: z.object({
+        total: z.number().int().nonnegative(),
+        page: z.number().int().positive(),
+        limit: z.number().int().positive(),
+        totalPages: z.number().int().nonnegative(),
+        hasNextPage: z.boolean(),
+        hasPrevPage: z.boolean(),
+      }).optional(),
+    }).passthrough(),
+    z.object({
+      success: z.literal(false),
+      message: z.string(),
+      requestId: z.string().uuid(),
+      data: z.null(),
+      errorCode: z.string(),
+      error: z.string().optional(),
+      statusCode: z.number().int().min(400).max(599),
+      validationErrors: z.array(z.object({ field: z.string(), message: z.string() })).optional(),
+    }).passthrough(),
+  ]);
 }

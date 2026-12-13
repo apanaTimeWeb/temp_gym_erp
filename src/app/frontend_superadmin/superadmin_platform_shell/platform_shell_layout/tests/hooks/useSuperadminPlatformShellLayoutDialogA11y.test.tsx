@@ -32,6 +32,24 @@ describe('useSuperadminPlatformShellLayoutDialogA11y', () => {
     expect(trigger).toHaveFocus();
   });
 
+  it('keeps focus on an empty dialog and cancels deferred focus on close', async () => {
+    function EmptyHarness({ open }: { open: boolean }) {
+      const ref = useSuperadminPlatformShellLayoutDialogA11y(open);
+      return createElement('div', null,
+        createElement('button', { 'data-testid': 'empty-trigger' }, 'Trigger'),
+        open ? createElement('div', { ref, role: 'dialog', 'aria-modal': 'true' }) : null);
+    }
+    const view = render(createElement(EmptyHarness, { open: false }));
+    const trigger = screen.getByTestId('empty-trigger');
+    trigger.focus();
+    view.rerender(createElement(EmptyHarness, { open: true }));
+    await waitFor(() => expect(screen.getByRole('dialog')).toHaveFocus());
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    view.rerender(createElement(EmptyHarness, { open: false }));
+    expect(trigger).toHaveFocus();
+  });
+
   it('calls onClose on Escape', () => {
     const onClose = vi.fn();
     render(createElement(Harness, { open: true, onClose }));

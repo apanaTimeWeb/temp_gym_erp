@@ -3,18 +3,13 @@ import { apiFetch } from '@/lib/api';
 import type { ApiResponse } from '@/lib/api';
 
 /**
- * @description Central Superadmin API transport adapter; every role API facade routes through this function.
- * @dependencies Wraps the application's canonical apiFetch transport and forwards Zod response-data contracts.
- * @edge-case Adds a current browser locale header when a DOM language is available without overriding explicit caller headers.
+ * @description Delegates the role transport to the canonical host API client.
+ * @dependencies The host owns request headers, endpoint safety and envelope validation.
+ * @edge-case Explicit caller headers and data/response schemas are forwarded unchanged.
  */
-export async function SuperadminPlatformShellLayoutApiFetch<T>(url: string, options: Record<string, unknown> = {}): Promise<ApiResponse<T>> {
-  const headers = new Headers((options.headers as HeadersInit | undefined) ?? undefined);
-  if (!headers.has('Accept-Language')) {
-    const locale = typeof document !== 'undefined'
-      ? (document.documentElement.lang || 'en')
-      : 'en';
-    headers.set('Accept-Language', locale);
-  }
-
-  return apiFetch<T>(url, { ...options, headers } as Parameters<typeof apiFetch>[1]);
+export async function SuperadminPlatformShellLayoutApiFetch<T>(
+  url: string,
+  options: Parameters<typeof apiFetch>[1] = {},
+): Promise<ApiResponse<T>> {
+  return apiFetch<T>(url, options);
 }

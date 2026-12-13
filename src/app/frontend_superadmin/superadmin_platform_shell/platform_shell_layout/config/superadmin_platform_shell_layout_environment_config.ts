@@ -12,8 +12,10 @@ import { z } from 'zod';
 
 const SuperadminEnvironmentSchema = z.object({
   NEXT_PUBLIC_SUPERADMIN_WS_URL: z.string().url().refine((value) => {
-    const url = new URL(value);
-    return ['https:', 'http:', 'wss:', 'ws:'].includes(url.protocol) && !url.username && !url.password && !url.hash;
+    try {
+      const url = new URL(value);
+      return ['https:', 'http:', 'wss:', 'ws:'].includes(url.protocol) && !url.username && !url.password && !url.hash;
+    } catch { return false; }
   }).optional(),
 });
 
