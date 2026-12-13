@@ -116,7 +116,8 @@ export const AuthDemoSessionService = {
 
   findByRole(role: AuthDemoUser['role']): { readonly user: AuthDemoUser; readonly password: string } {
     if (!demoServiceAllowed()) throw new Error('Demo session service unavailable');
-    const user = DEMO_USERS[role] || DEMO_USERS.ADMIN;
+    if (!Object.hasOwn(DEMO_USERS, role)) throw new Error('Unknown demo role');
+    const user = DEMO_USERS[role];
     return {
       user,
       password: 'DemoPassword123!',

@@ -6,6 +6,8 @@ import { handleSuperadminMockApiRequest } from '@/lib/superadminMockHandlers';
 import { handleTrainerMockApiRequest } from '@/lib/trainerMockHandlers';
 
 export function handleMockApiRequest(endpoint: string, options: RequestInit = {}): ApiResponse<unknown> | null {
+  // Defence in depth: the production API path cannot dispatch local fixtures.
+  if (process.env.NODE_ENV !== 'development' && process.env.NODE_ENV !== 'test') return null;
   const method = (options.method || 'GET').toUpperCase();
   const urlPath = endpoint.split('?')[0];
   // Authentication and session issuance always belong to the mounted server routes.
