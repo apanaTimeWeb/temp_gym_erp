@@ -323,14 +323,14 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
 | [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
 | [ ] | G8.021 | Export E2E | NOT_VERIFIED |
-| [ ] | G8.022 | npx tsc --noEmit zero errors | CI run 49098254301 FAIL — 5 errors; targeted source repairs in this checkpoint; rerun required |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | CI run 49098254301 failed; tsc passed on e9a56c3 and c32a41f; latest source rerun pending |
 | [ ] | G8.023 | ESLint boundaries | CI run 49098254301 FAIL — 523 errors / 857 warnings total; boundary gate still open |
 | [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | CI run 49098254301 FAIL — global lint findings; shared test i18n any repaired; rerun required |
 | [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
 | [ ] | G8.026 | npm run i18n:merge | CI run 49098254301 FAIL — 41 conflicting locale leaves across 142 sources; no collision suppression |
-| [ ] | G8.027 | npm run build | DEFERRED_TO_HOST_RUNTIME — build not executed |
+| [ ] | G8.027 | npm run build | CI 49098254301 compiled then failed typecheck; rerun after type repairs pending |
 | [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
-| [ ] | G8.029 | npm audit --audit-level=high | NOT_VERIFIED |
+| [ ] | G8.029 | npm audit --audit-level=high | CI 49098254301 FAIL — 1 critical, 2 high, 7 moderate; resolver-backed repair pending |
 | [ ] | G8.030 | Gitleaks secret scan | NOT_VERIFIED |
 
 ## Cross-document gate and test evidence

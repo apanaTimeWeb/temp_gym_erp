@@ -28,7 +28,7 @@ describe('Manager Sales user-visible behavior', () => {
     const response = await ManagerSalesOverviewApi.fetchMembershipReport({ page: '1', limit: '2' });
     expect(response.success).toBe(true);
     if (!response.success) return;
-    expect(response.requestId).toMatch(/^manager-sales-overview-mock-/);
+    expect(response.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     expect(response.data.report).toHaveLength(2);
     expect(response.data.total).toBe(4);
     expect(response.data.page).toBe(1);
@@ -63,13 +63,13 @@ describe('Manager Sales user-visible behavior', () => {
     expect(response.success).toBe(false);
     if (!response.success) {
       expect(response.statusCode).toBe(statusCode);
-      expect(response.requestId).toMatch(/^manager-sales-overview-mock-/);
+      expect(response.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     }
   });
 
   it('renders the membership-report empty state from a valid empty API response', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_SALES_OVERVIEW_API.MEMBERSHIP_REPORT), () => HttpResponse.json({ success: true, message: 'Empty result', data: { report: [], totals: { activeCount: 0, revenue: 0, totalReceivable: 0, totalReceived: 0, remaining: 0, refunds: 0 }, total: 0, page: 1, limit: 10 }, requestId: 'sales-test-empty' }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_SALES_OVERVIEW_API.MEMBERSHIP_REPORT), () => HttpResponse.json({ success: true, message: 'Empty result', data: { report: [], totals: { activeCount: 0, revenue: 0, totalReceivable: 0, totalReceived: 0, remaining: 0, refunds: 0 }, total: 0, page: 1, limit: 10 }, requestId: crypto.randomUUID() }))
     );
     const { default: userEvent } = await import('@testing-library/user-event');
     const user = userEvent.setup();
@@ -80,7 +80,7 @@ describe('Manager Sales user-visible behavior', () => {
 
   it('announces a membership-report API failure and exposes a retry action', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_SALES_OVERVIEW_API.MEMBERSHIP_REPORT), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: 'sales-test-failure' }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_SALES_OVERVIEW_API.MEMBERSHIP_REPORT), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     const { default: userEvent } = await import('@testing-library/user-event');
     const user = userEvent.setup();

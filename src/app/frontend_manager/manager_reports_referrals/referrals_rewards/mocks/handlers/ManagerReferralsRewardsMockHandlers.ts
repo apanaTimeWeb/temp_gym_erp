@@ -34,7 +34,7 @@ export const managerReferralsHandlers = [
     return HttpResponse.json({
       success: true,
       message: 'KPIs fetched',
-      data: { ...MOCK_REFERRALS_KPIS, totalReferrals: mockReferrals.length, totalConverted: mockReferrals.filter((item) => item.status === 'JOINED').length, pendingRewards: mockReferrals.filter((item) => item.rewardStatus === 'PENDING').length, claimedRewards: mockReferrals.filter((item) => item.rewardStatus === 'CLAIMED').length, totalRewardsPaidOut: mockReferrals.filter((item) => item.rewardStatus === 'CLAIMED').reduce((sum, item) => sum + item.rewardAmount, 0) }, requestId: 'mock-referrals-kpis'
+      data: { ...MOCK_REFERRALS_KPIS, totalReferrals: mockReferrals.length, totalConverted: mockReferrals.filter((item) => item.status === 'JOINED').length, pendingRewards: mockReferrals.filter((item) => item.rewardStatus === 'PENDING').length, claimedRewards: mockReferrals.filter((item) => item.rewardStatus === 'CLAIMED').length, totalRewardsPaidOut: mockReferrals.filter((item) => item.rewardStatus === 'CLAIMED').reduce((sum, item) => sum + item.rewardAmount, 0) }, requestId: crypto.randomUUID()
     });
   }),
 
@@ -54,17 +54,18 @@ export const managerReferralsHandlers = [
       success: true,
       message: 'Referrals fetched',
       data: filtered.slice(start, start + limit),
-      meta: { page, limit, total: filtered.length, totalPages: Math.max(1, Math.ceil(filtered.length / limit)) }
+      requestId: crypto.randomUUID(),
+      meta: { page, limit, total: filtered.length, totalPages: Math.max(1, Math.ceil(filtered.length / limit)), hasNextPage: page < Math.max(1, Math.ceil(filtered.length / limit)), hasPrevPage: page > 1 }
     });
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_REFERRALS_REWARDS_API.BASE), async ({ request }) => {
     const dto = await request.json() as CreateReferralDto;
     const key = request.headers.get('Idempotency-Key');
-    if (!key) return HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: 400, requestId: 'mock-referral-key-required' }, { status: 400 });
+    if (!key) return HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: 400, requestId: crypto.randomUUID() }, { status: 400 });
     const fingerprint = JSON.stringify(dto);
     const previous = createKeys.get(key);
-    if (previous) return previous.fingerprint === fingerprint ? HttpResponse.json({ success: true, message: 'Referral already created', data: previous.response, requestId: `mock-referral-replay-${previous.response.id}` }) : HttpResponse.json({ success: false, message: 'Idempotency key payload conflict', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: 409, requestId: 'mock-referral-conflict' }, { status: 409 });
+    if (previous) return previous.fingerprint === fingerprint ? HttpResponse.json({ success: true, message: 'Referral already created', data: previous.response, requestId: crypto.randomUUID() }) : HttpResponse.json({ success: false, message: 'Idempotency key payload conflict', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: 409, requestId: crypto.randomUUID() }, { status: 409 });
     const newRef: ManagerReferral = {
       id: `ref-${mockReferralIdCounter++}`,
       referrerName: dto.referrerName,
@@ -78,27 +79,27 @@ export const managerReferralsHandlers = [
       rewardType: 'CASH' };
     mockReferrals = [newRef, ...mockReferrals];
     createKeys.set(key, { fingerprint, response: newRef });
-    return HttpResponse.json({ success: true, message: 'Referral logged successfully!', data: newRef, requestId: `mock-referral-created-${newRef.id}` });
+    return HttpResponse.json({ success: true, message: 'Referral logged successfully!', data: newRef, requestId: crypto.randomUUID() });
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_REFERRALS_REWARDS_API.CLAIM(':id')), ({ params, request }) => {
     const { id } = params;
     const idx = mockReferrals.findIndex(r => r.id === id);
     const key = request.headers.get('Idempotency-Key');
-    if (!key) return HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: 400, requestId: 'mock-claim-key-required' }, { status: 400 });
+    if (!key) return HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: 400, requestId: crypto.randomUUID() }, { status: 400 });
     const claimScope = `${String(id)}:${key}`;
-    if (claimedKeys.has(claimScope)) return HttpResponse.json({ success: true, message: 'Reward already claimed', data: idx >= 0 ? mockReferrals[idx] : null, requestId: `mock-claim-replay-${String(id)}` });
+    if (claimedKeys.has(claimScope)) return HttpResponse.json({ success: true, message: 'Reward already claimed', data: idx >= 0 ? mockReferrals[idx] : null, requestId: crypto.randomUUID() });
     if (idx === -1) {
-      return HttpResponse.json({ success: false, message: 'Referral not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: 'mock-referral-not-found' }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+      return HttpResponse.json({ success: false, message: 'Referral not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
     }
     
-    if (mockReferrals[idx]!.status !== 'JOINED' || mockReferrals[idx]!.rewardStatus !== 'PENDING') return HttpResponse.json({ success: false, message: 'Referral is not eligible for reward claim', data: null, errorCode: 'REWARD_NOT_ELIGIBLE', statusCode: 409, requestId: 'mock-claim-ineligible' }, { status: 409 });
+    if (mockReferrals[idx]!.status !== 'JOINED' || mockReferrals[idx]!.rewardStatus !== 'PENDING') return HttpResponse.json({ success: false, message: 'Referral is not eligible for reward claim', data: null, errorCode: 'REWARD_NOT_ELIGIBLE', statusCode: 409, requestId: crypto.randomUUID() }, { status: 409 });
     claimedKeys.add(claimScope);
     mockReferrals[idx] = { ...mockReferrals[idx]!, rewardStatus: MANAGER_REFERRAL_REWARD_STATUS_CLAIMED } as ManagerReferral;
     return HttpResponse.json({
       success: true,
       message: 'Reward claimed successfully!',
-      data: mockReferrals[idx], requestId: `mock-reward-claimed-${String(id)}`
+      data: mockReferrals[idx], requestId: crypto.randomUUID()
     });
   })
 ];
