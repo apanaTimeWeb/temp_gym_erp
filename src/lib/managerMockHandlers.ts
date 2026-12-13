@@ -222,7 +222,7 @@ export function handleManagerMockApiRequest(
         const memberObj = body.member || (body.memberId ? { name: MANAGER_ATTENDANCE_TRACKING_MEMBER_SNAPSHOTS.find((m) => String(m.id) === String(body.memberId))?.name || 'Rahul Sharma' } : undefined);
         const staffObj = body.staff || (body.staffId ? { name: MANAGER_ATTENDANCE_TRACKING_STAFF_SNAPSHOTS.find((s) => String(s.id) === String(body.staffId))?.name || 'Amit Kumar' } : undefined);
 
-        const newRecord = {
+        const newRecord: (typeof currentAttendanceRecords)[number] = {
           id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           memberId: body.memberId ? Number(body.memberId) || undefined : undefined,
           staffId: body.staffId ? Number(body.staffId) || undefined : undefined,
@@ -235,7 +235,7 @@ export function handleManagerMockApiRequest(
           staff: staffObj,
           checkInMethod: body.checkInMethod || 'Manual',
         };
-        currentAttendanceRecords = [newRecord as any, ...currentAttendanceRecords];
+        currentAttendanceRecords = [newRecord, ...currentAttendanceRecords];
         return buildMockSuccess(newRecord, 'Attendance marked successfully');
       } catch {
         return buildMockSuccess(currentAttendanceRecords[0], 'Attendance marked');

@@ -86,7 +86,7 @@ let currentBookingRequests = [
   },
 ];
 function generateTrainerMockAttendance() {
-  const base = JSON.parse(JSON.stringify(TRAINER_ATTENDANCE_MOCK_RECORDS));
+  const base: typeof TRAINER_ATTENDANCE_MOCK_RECORDS = JSON.parse(JSON.stringify(TRAINER_ATTENDANCE_MOCK_RECORDS));
   const now = new Date();
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth();
@@ -145,7 +145,7 @@ let currentLeaves = JSON.parse(JSON.stringify(TRAINER_SCHEDULE_MOCK_LEAVES));
 const currentProgressMembers = JSON.parse(JSON.stringify(TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_MEMBERS));
 let currentProgressEntries = JSON.parse(JSON.stringify(TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_ENTRIES));
 const currentTrainerProfile = JSON.parse(JSON.stringify(TRAINER_PROFILE_MOCK_TRAINER_PROFILE));
-const currentNotifications = JSON.parse(JSON.stringify(TRAINER_NOTIFICATIONS_MOCK_TRAINER_NOTIFICATIONS));
+const currentNotifications: typeof TRAINER_NOTIFICATIONS_MOCK_TRAINER_NOTIFICATIONS = JSON.parse(JSON.stringify(TRAINER_NOTIFICATIONS_MOCK_TRAINER_NOTIFICATIONS));
 
 export function handleTrainerMockApiRequest(
   urlPath: string,
@@ -1039,7 +1039,7 @@ export function handleTrainerMockApiRequest(
           ...currentMembers.map((m: any) => ({ id: String(m.id), name: m.name, phone: m.phone || '' })),
           ...TRAINER_ATTENDANCE_MOCK_MEMBERS.map((m) => ({ id: String(m.id), name: m.name, phone: m.phone || '' })),
         ];
-        const matchedMember = allMembers.find((m: any) => m.id === memberId) || { id: memberId || 'm1', name: 'Member', phone: '' };
+        const matchedMember = allMembers.find((m: { id: string; name: string; phone: string }) => m.id === memberId) || { id: memberId || 'm1', name: 'Member', phone: '' };
 
         const now = new Date();
         const dateStr = body.date || now.toISOString().split('T')[0];
@@ -1104,35 +1104,35 @@ export function handleTrainerMockApiRequest(
     let filtered = [...currentAttendance];
 
     if (type) {
-      filtered = filtered.filter((r: any) => r.type === type);
+      filtered = filtered.filter((r) => r.type === type);
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
     if (filterDate === 'TODAY') {
-      filtered = filtered.filter((r: any) => r.date === todayStr);
+      filtered = filtered.filter((r) => r.date === todayStr);
     } else if (filterDate === 'YESTERDAY') {
       const yest = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-      filtered = filtered.filter((r: any) => r.date === yest);
+      filtered = filtered.filter((r) => r.date === yest);
     } else if (filterDate === 'THIS_MONTH' || range === 'this_month') {
       const monthPrefix = todayStr.substring(0, 7);
-      filtered = filtered.filter((r: any) => r.date && r.date.startsWith(monthPrefix));
+      filtered = filtered.filter((r) => r.date && r.date.startsWith(monthPrefix));
     } else if (filterDate === 'LAST_MONTH' || range === 'last_month') {
       const d = new Date();
       d.setMonth(d.getMonth() - 1);
       const lastMonthPrefix = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      filtered = filtered.filter((r: any) => r.date && r.date.startsWith(lastMonthPrefix));
+      filtered = filtered.filter((r) => r.date && r.date.startsWith(lastMonthPrefix));
     } else if (filterDate === 'THIS_YEAR' || range === 'this_year') {
       const yearPrefix = todayStr.substring(0, 4);
-      filtered = filtered.filter((r: any) => r.date && r.date.startsWith(yearPrefix));
+      filtered = filtered.filter((r) => r.date && r.date.startsWith(yearPrefix));
     } else if (filterDate === 'LAST_7_DAYS') {
       const cutoff = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
-      filtered = filtered.filter((r: any) => r.date && r.date >= cutoff);
+      filtered = filtered.filter((r) => r.date && r.date >= cutoff);
     } else if (startDate || endDate) {
-      filtered = filtered.filter((r: any) => (!startDate || r.date >= startDate) && (!endDate || r.date <= endDate));
+      filtered = filtered.filter((r) => (!startDate || r.date >= startDate) && (!endDate || r.date <= endDate));
     }
 
     if (search) {
-      filtered = filtered.filter((r: any) => {
+      filtered = filtered.filter((r) => {
         const name = (r.type === 'MEMBER' ? r.member?.name : r.staff?.name) || '';
         const phone = (r.type === 'MEMBER' ? r.member?.phone : '') || '';
         const id = r.id || '';
@@ -1143,7 +1143,7 @@ export function handleTrainerMockApiRequest(
     const sortBy = searchParams.get('sortBy');
     const sortDirection = searchParams.get('sortDirection');
     const sorted = sortRecords(filtered, sortBy, sortDirection, {
-      name: (r: any) => (r.type === 'MEMBER' ? r.member?.name : r.staff?.name) || '',
+      name: (r) => (r.type === 'MEMBER' ? r.member?.name : r.staff?.name) || '',
     });
 
     const total = sorted.length;
@@ -1206,8 +1206,8 @@ export function handleTrainerMockApiRequest(
 
   if (trainerPath.startsWith('trainer_attendance/checkout/') || trainerPath.startsWith('attendance/checkout/')) {
     const id = trainerPath.split('/')[2];
-    const rec = currentAttendance.find((r: any) => (r.id === id || r.memberId === id || r.staffId === id || (id && id.includes('trainer') && r.staffId)) && !r.checkOut)
-      || currentAttendance.find((r: any) => r.id === id || r.memberId === id || r.staffId === id);
+    const rec = currentAttendance.find((r) => (r.id === id || r.memberId === id || r.staffId === id || (id && id.includes('trainer') && r.staffId)) && !r.checkOut)
+      || currentAttendance.find((r) => r.id === id || r.memberId === id || r.staffId === id);
     if (rec) {
       rec.checkOut = new Date().toISOString();
       if (rec.checkIn) {
@@ -1291,18 +1291,18 @@ export function handleTrainerMockApiRequest(
     const page = Math.max(1, Number(searchParams.get('page') || '1'));
     const limit = Math.max(1, Number(searchParams.get('limit') || '20'));
     const filter = (searchParams.get('filter') || '').toLowerCase();
-    const list = filter === 'unread' ? currentNotifications.filter((n: any) => !n.isRead) : currentNotifications;
+    const list = filter === 'unread' ? currentNotifications.filter((n) => n.unread) : currentNotifications;
     const total = list.length;
     const paginated = list.slice((page - 1) * limit, page * limit);
     return buildMockSuccess({
       notifications: paginated,
       total,
-      unreadCount: currentNotifications.filter((n: any) => !n.isRead).length,
+      unreadCount: currentNotifications.filter((n) => n.unread).length,
     }, 'Notifications retrieved');
   }
 
   if (trainerPath === 'trainer_notifications/read-all' || trainerPath === 'notifications/read-all') {
-    currentNotifications.forEach((n: any) => { n.isRead = true; });
+    currentNotifications.forEach((n) => { n.unread = false; });
     return buildMockSuccess(null, 'All notifications marked as read');
   }
 
@@ -1312,8 +1312,8 @@ export function handleTrainerMockApiRequest(
   ) {
     const parts = trainerPath.split('/');
     const id = parts[1];
-    const n = currentNotifications.find((item: any) => item.id === id);
-    if (n) n.isRead = true;
+    const n = currentNotifications.find((item) => item.id === id);
+    if (n) n.unread = false;
     return buildMockSuccess(null, 'Notification marked as read');
   }
 

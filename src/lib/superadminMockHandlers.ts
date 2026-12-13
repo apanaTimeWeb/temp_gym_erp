@@ -1,4 +1,5 @@
 import type { ApiResponse } from '@/lib/api';
+import { SUPERADMIN_JOBS_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/constants/superadmin_system_ops_jobs.constants';
 import { buildMockSuccess } from '@/lib/mock_response';
 
 // Dashboard
@@ -286,7 +287,7 @@ export function handleSuperadminMockApiRequest(
             return row;
           }),
         };
-        return buildMockSuccess(updatedFixture as any, 'Bulk action applied successfully');
+        return buildMockSuccess(updatedFixture, 'Bulk action applied successfully');
       } catch {
         return buildMockSuccess(SUPERADMIN_GYMS_BUSINESS_CONTROLS_MOCK_FIXTURE, 'Bulk action applied');
       }
@@ -945,13 +946,13 @@ export function handleSuperadminMockApiRequest(
     return buildMockSuccess(SUPERADMIN_JOBS_QUEUE_HEALTH_MOCK_FIXTURE, 'Queue health retrieved');
   }
   if (urlPath === '/superadmin/system-ops/jobs/retry-all') {
-    const failedCount = currentJobs.filter((j) => j.status === 'FAILED').length;
-    currentJobs = currentJobs.map((j) => j.status === 'FAILED' ? { ...j, status: 'PENDING', attempts: (j.attempts || 0) + 1 } : j);
+    const failedCount = currentJobs.filter((j) => j.status === SUPERADMIN_JOBS_STATUS_CODES.FAILED).length;
+    currentJobs = currentJobs.map((j) => j.status === SUPERADMIN_JOBS_STATUS_CODES.FAILED ? { ...j, status: SUPERADMIN_JOBS_STATUS_CODES.DELAYED, attempts: (j.attempts || 0) + 1 } : j);
     return buildMockSuccess({ queuedCount: failedCount || 1 }, 'All failed jobs queued for retry');
   }
   if (urlPath === '/superadmin/system-ops/jobs/clear-completed') {
-    const completedCount = currentJobs.filter((j) => j.status === 'COMPLETED').length;
-    currentJobs = currentJobs.filter((j) => j.status !== 'COMPLETED');
+    const completedCount = currentJobs.filter((j) => j.status === SUPERADMIN_JOBS_STATUS_CODES.COMPLETED).length;
+    currentJobs = currentJobs.filter((j) => j.status !== SUPERADMIN_JOBS_STATUS_CODES.COMPLETED);
     return buildMockSuccess({ affectedCount: completedCount, count: completedCount }, 'Completed jobs cleared');
   }
   if (urlPath === '/superadmin/system-ops/jobs/bulk-retry') {
@@ -979,12 +980,12 @@ export function handleSuperadminMockApiRequest(
   if (urlPath.endsWith('/retry') && urlPath.startsWith('/superadmin/system-ops/jobs/')) {
     const jobId = urlPath.split('/')[4];
     const job = currentJobs.find((j) => j.id === jobId) || currentJobs[0];
-    return buildMockSuccess({ ...job, status: 'PENDING', attempts: (job?.attempts || 0) + 1 }, 'Job queued for retry');
+    return buildMockSuccess({ ...job, status: SUPERADMIN_JOBS_STATUS_CODES.DELAYED, attempts: (job?.attempts || 0) + 1 }, 'Job queued for retry');
   }
   if (urlPath.endsWith('/cancel') && urlPath.startsWith('/superadmin/system-ops/jobs/')) {
     const jobId = urlPath.split('/')[4];
     const job = currentJobs.find((j) => j.id === jobId) || currentJobs[0];
-    return buildMockSuccess({ ...job, status: 'CANCELLED' }, 'Job cancelled');
+    return buildMockSuccess({ ...job, status: SUPERADMIN_JOBS_STATUS_CODES.CANCELLED }, 'Job cancelled');
   }
   if (urlPath.startsWith('/superadmin/system-ops/jobs') && method === 'DELETE') {
     const jobId = urlPath.split('/')[4];

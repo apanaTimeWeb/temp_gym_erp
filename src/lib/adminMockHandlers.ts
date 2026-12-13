@@ -656,9 +656,9 @@ export function handleAdminMockApiRequest(
       return buildMockSuccess(currentAdminLedger);
     }
     if (urlPath === '/admin/hr/staff/bulk-deactivate') {
-      let body: any = {};
+      let body: { ids?: unknown } = {};
       try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
-      const ids: string[] = Array.isArray(body.ids) ? body.ids : [];
+      const ids = Array.isArray(body.ids) ? body.ids.filter((id): id is string => typeof id === 'string') : [];
       currentAdminStaff.forEach((s) => {
         if (ids.includes(s.id)) {
           s.isActive = false;
@@ -842,7 +842,7 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(currentAdminPlans[0], 'Plan updated');
   }
   if (urlPath === '/admin/plans/deletePlan') {
-    let body: any = {};
+    let body: { id?: string } = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
     const id = body.id || searchParams.get('id');
     currentAdminPlans = currentAdminPlans.filter((p) => p.id !== id);
@@ -952,7 +952,7 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(currentAdminSettings);
   }
   if (urlPath === '/admin/settings/updateSettings') {
-    let body: any = {};
+    let body: Partial<typeof currentAdminSettings> = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
     currentAdminSettings = {
       ...currentAdminSettings,
@@ -961,17 +961,17 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(currentAdminSettings, 'Settings saved successfully');
   }
   if (urlPath === '/admin/settings/2fa/status') {
-    return buildMockSuccess({ enabled: (currentAdminSettings as any).general?.twoFactorAuth ?? false });
+    return buildMockSuccess({ enabled: currentAdminSettings.general?.twoFactorAuth ?? false });
   }
   if (urlPath === '/admin/settings/2fa/enable' || urlPath === '/admin/settings/2fa/verify') {
-    if ((currentAdminSettings as any).general) {
-      (currentAdminSettings as any).general.twoFactorAuth = true;
+    if (currentAdminSettings.general) {
+      currentAdminSettings.general.twoFactorAuth = true;
     }
     return buildMockSuccess({ enabled: true }, '2FA enabled successfully');
   }
   if (urlPath === '/admin/settings/2fa/disable') {
-    if ((currentAdminSettings as any).general) {
-      (currentAdminSettings as any).general.twoFactorAuth = false;
+    if (currentAdminSettings.general) {
+      currentAdminSettings.general.twoFactorAuth = false;
     }
     return buildMockSuccess({ enabled: false }, '2FA disabled successfully');
   }
@@ -983,7 +983,7 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(currentAdminProfile);
   }
   if (urlPath === '/admin/adminProfile/updateProfile') {
-    let body: any = {};
+    let body: Partial<typeof currentAdminProfile> = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
     currentAdminProfile = {
       ...currentAdminProfile,
