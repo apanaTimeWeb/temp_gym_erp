@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { subscribeSessionInvalidated } from "@/lib/session_events";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 interface QueryProviderProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export function QueryProvider({ children }: QueryProviderProps) {
@@ -20,6 +22,12 @@ export function QueryProvider({ children }: QueryProviderProps) {
         },
       })
   );
+
+  // A host 401 or logout invalidates cached data before further reads.
+  useEffect(() => subscribeSessionInvalidated(() => {
+    void queryClient.cancelQueries();
+    queryClient.clear();
+  }), [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

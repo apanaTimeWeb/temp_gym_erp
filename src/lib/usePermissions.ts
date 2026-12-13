@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { getVerifiedSessionUser } from '@/lib/api';
+import { subscribeSessionInvalidated } from '@/lib/session_events';
 
 import type { UserProfile } from '@/lib/api';
 
@@ -45,11 +46,16 @@ export function usePermissions(): {
       }
     }
 
+    const unsubscribe = subscribeSessionInvalidated(() => {
+      active?.abort();
+      setUser(null);
+    });
     refreshIdentity();
     window.addEventListener('focus', refreshIdentity);
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       disposed = true;
+      unsubscribe();
       active?.abort();
       window.removeEventListener('focus', refreshIdentity);
       document.removeEventListener('visibilitychange', onVisibilityChange);

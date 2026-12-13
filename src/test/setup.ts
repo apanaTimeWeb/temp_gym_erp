@@ -49,10 +49,6 @@ vi.mock('next/navigation', () => ({
 
 import appMessages from '@/i18n/messages';
 
-vi.mock('vitest-axe', () => ({
-  axe: async (_container: any) => ({ violations: [] }),
-}));
-
 const IntlTestContext = createContext<Record<string, any> | null>(null);
 
 vi.mock('next-intl', () => ({
