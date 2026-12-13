@@ -116,10 +116,50 @@ jobs:
       - run: npm ci
       - name: Recently repaired behavioral and shared tests
         run: |
-          npx vitest run src/lib/mockApiHandler.auth.test.ts src/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/main/AuthLoginCredentialsAndDemoAccessDemoButtons.test.tsx src/lib/api_raw.contract.test.ts src/lib/mock_response.test.ts src/lib/api_endpoint_policy.test.ts src/lib/shared_transport.contract.test.ts src/i18n/merge_locale_sources.test.ts \
+          npx vitest run src/components/ui/SearchableDropdown.b01.test.tsx src/lib/mockApiHandler.auth.test.ts src/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/main/AuthLoginCredentialsAndDemoAccessDemoButtons.test.tsx src/lib/api_raw.contract.test.ts src/lib/mock_response.test.ts src/lib/api_endpoint_policy.test.ts src/lib/shared_transport.contract.test.ts src/i18n/merge_locale_sources.test.ts \
             src/app/frontend_manager/manager_attendance/attendance_tracking/tests/ManagerAttendanceTrackingBehavior.test.tsx \
             src/app/frontend_manager/manager_dashboard/dashboard_overview/tests/ManagerDashboardOverviewBehavior.test.tsx \
             src/app/frontend_manager/manager_staff_hr/payroll_and_ledger/tests/ManagerPayrollAndLedgerModalBehavior.test.tsx \
             src/app/frontend_manager/manager_sales_billing/store_point_of_sale/tests/ManagerStorePointOfSaleInlineBehavior.test.tsx \
             src/app/frontend_manager/manager_members/members_directory/tests/ManagerMembersDirectoryBehavior.test.tsx \
             src/app/frontend_admin/admin_finance/finance_revenue_report/tests/hooks/useAdminFinanceRevenueReportMutations.test.tsx
+
+  hindi-dictionary-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Hindi companion parity and collision diagnostics
+        run: node scripts/check_hindi_locale_companions.mjs
+
+  public-responsive-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Public login responsive smoke (no authenticated session)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run start -- --hostname 127.0.0.1 > "$RUNNER_TEMP/b01-public-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat "$RUNNER_TEMP/b01-public-server.log"' EXIT
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3000/frontend_auth/auth_login/login_credentials_and_demo_access >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/check_b01_public_responsive.mjs
