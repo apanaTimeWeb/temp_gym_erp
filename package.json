@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "i18n:merge": "node scripts/check_locale_merge.mjs"
+    "i18n:merge": "node --test scripts/check_locale_merge.test.mjs && node scripts/check_locale_merge.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.2",

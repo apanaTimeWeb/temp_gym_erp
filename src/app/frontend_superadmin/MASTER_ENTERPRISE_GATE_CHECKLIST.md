@@ -349,3 +349,7 @@ Total additional indexed checklist rows: 289; original 507 span index remains se
 ### B01 consolidated reconciliation (a97d8e7)
 
 23 checklist rows updated with partial source evidence; no checked complete rows. Both source commits c35c556 and a97d8e7 are on the same approved branch. Every remaining original ARCH/UX/8-gate obligation requires actual individual evidence; 796 combined index rows are not unique or verified rules. Runtime checks cannot be marked passed until actual commands run. No backend endpoint, server-issued permission or shared WebSocket connection invented.
+
+### SH07 shared locale assembly evidence (input 4166190)
+
+Extended Rule 18 / Gate 8 namespace merge and Gate 3 no explicit any: source repaired in src/i18n/messages.ts, src/i18n/merge_locale_sources.ts and scripts/check_locale_merge.mjs. Original feature dictionaries retained; no mutation/aliasing of imported dictionaries intended. Regression tests authored, full registry typecheck/build and actual collision count pending. Existing collisions not waived; no gate row marked fully passed. Active Hindi and namespace ownership remain open.
