@@ -80,7 +80,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L1593 | 1593–1608 | section | No Magic / Ambiguous File Names Rule | NOT_VERIFIED |
 | ARCH-L1609 | 1609–1612 | named-rule | Rule 3B — Backend-Ready Centralized Data (Single Source of Truth) | NOT_VERIFIED |
 | ARCH-L1613 | 1613–1615 | section | Constants Organization (No Barrel Files) | NOT_VERIFIED |
-| ARCH-L1616 | 1616–1619 | section | Enum Registry Rule | NOT_VERIFIED |
+| ARCH-L1616 | 1616–1619 | section | Enum Registry Rule | PARTIAL — canonical owner statuses reused in 8a1185b; global scan open |
 | ARCH-L1620 | 1620–1648 | named-rule | 3B.1 Static UI Configuration vs Server/API Data | NOT_VERIFIED |
 | ARCH-L1649 | 1649–1653 | main-rule | Rule 4 — Theme Independence & Portability Contract (No Inline Colors & No Opacity Modifiers) | NOT_VERIFIED |
 | ARCH-L1654 | 1654–1685 | named-rule | 4A. Module Portability Contract | NOT_VERIFIED |
@@ -94,7 +94,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L1728 | 1728–1754 | section | NO FAKE INTERACTION RULE | NOT_VERIFIED |
 | ARCH-L1755 | 1755–1758 | main-rule | Rule 7 — Interface & Type Isolation (The Prop Blueprint) | NOT_VERIFIED |
 | ARCH-L1759 | 1759–1766 | section | SCHEMA ORGANIZATION (NO BARREL FILES) | NOT_VERIFIED |
-| ARCH-L1767 | 1767–1795 | section | TypeScript Strictness and Runtime Contract Validation | NOT_VERIFIED |
+| ARCH-L1767 | 1767–1795 | section | TypeScript Strictness and Runtime Contract Validation | PARTIAL — 56 shared explicit-any source repairs; unvalidated legacy development JSON parse and strict tsconfig migration open |
 | ARCH-L1796 | 1796–1798 | main-rule | Rule 8 — Strict Server vs. Client Component Boundaries (Next.js Specific) | NOT_VERIFIED |
 | ARCH-L1799 | 1799–1807 | section | Route Ownership Rule | NOT_VERIFIED |
 | ARCH-L1808 | 1808–1827 | section | Server Data vs Client Data Rule | NOT_VERIFIED |
@@ -155,7 +155,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L3243 | 3243–3245 | main-rule | Rule 24 — Date & Time Standardization (Timezone Safety) | NOT_VERIFIED |
 | ARCH-L3246 | 3246–3273 | main-rule | Rule 25 — Role-Based UI Hiding (RBAC) — Frontend Checks are UX Controls Only: | NOT_VERIFIED |
 | ARCH-L3274 | 3274–3276 | main-rule | Rule 26 — Skeleton Loaders over Generic Spinners | NOT_VERIFIED |
-| ARCH-L3277 | 3277–3280 | main-rule | Rule 27 — Strict TypeScript (No `any` Rule) | NOT_VERIFIED |
+| ARCH-L3277 | 3277–3280 | main-rule | Rule 27 — Strict TypeScript (No `any` Rule) | SOURCE_REPAIRED — 56 input shared explicit-any occurrences removed; fresh compiler/lint and global owner repairs open |
 | ARCH-L3281 | 3281–3283 | main-rule | Rule 28 — Icon-Driven Action Columns | NOT_VERIFIED |
 | ARCH-L3284 | 3284–3286 | main-rule | Rule 29 — Multi-Medium Sending Selection (Radio Buttons) | NOT_VERIFIED |
 | ARCH-L3287 | 3287–3289 | main-rule | Rule 30 — Mandatory Table Controls (Pagination, Sorting, & Filtering) | NOT_VERIFIED |
@@ -189,7 +189,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L3440 | 3440–3456 | main-rule | Rule 58 — No Direct Browser Storage Access in Components | NOT_VERIFIED |
 | ARCH-L3457 | 3457–3502 | main-rule | Rule 59 — Standardized `ApiResponse<T>` Generic (Discriminated Union Contract) | NOT_VERIFIED |
 | ARCH-L3503 | 3503–3507 | main-rule | Rule 60 — Centralized Auth Interception, Single-Flight Refresh & Cache Teardown (No Direct `router.push('/login')`) | NOT_VERIFIED |
-| ARCH-L3508 | 3508–3549 | main-rule | Rule 61 — Enforced Tooling Gates (Mechanical Blocking) | NOT_VERIFIED |
+| ARCH-L3508 | 3508–3549 | main-rule | Rule 61 — Enforced Tooling Gates (Mechanical Blocking) | FAIL_AT_3050a73 — TypeScript 1 error, ESLint 422 errors/849 warnings; fresh static CI pending, runtime deferred |
 | ARCH-L3550 | 3550–3593 | section | FINAL FEATURE PORTABILITY ACCEPTANCE TEST | NOT_VERIFIED |
 | ARCH-L3594 | 3594–3632 | section | FINAL ARCHITECTURAL PRINCIPLE | NOT_VERIFIED |
 | ARCH-L3633 | 3633–3660 | section | Required CI Quality Gates | NOT_VERIFIED |
@@ -204,13 +204,13 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L3731 | 3731–3734 | main-rule | Rule 70 — Interactive KPI Cards as Filters | NOT_VERIFIED |
 | ARCH-L3735 | 3735–3737 | main-rule | Rule 71 — Double Verification for Critical Actions (Destructive/Financial) | NOT_VERIFIED |
 | ARCH-L3738 | 3738–3747 | main-rule | Rule 72 — Strict API Client Function Naming Convention (The Verb Contract) | NOT_VERIFIED |
-| ARCH-L3748 | 3748–3753 | main-rule | Rule 73 — `import type` Mandate for Type-Only Imports | NOT_VERIFIED |
-| ARCH-L3754 | 3754–3772 | main-rule | Rule 74 — Security Scanning in Frontend CI/CD Tooling Gates (Extending Rule 61) | NOT_VERIFIED |
-| ARCH-L3773 | 3773–3835 | main-rule | Rule 75 — Module-Owned MSW / Mock Architecture | NOT_VERIFIED |
+| ARCH-L3748 | 3748–3753 | main-rule | Rule 73 — `import type` Mandate for Type-Only Imports | PARTIAL — chart declaration uses type imports; global verbatimModuleSyntax migration pending |
+| ARCH-L3754 | 3754–3772 | main-rule | Rule 74 — Security Scanning in Frontend CI/CD Tooling Gates (Extending Rule 61) | STATIC_EVIDENCE — run 49118003854 audit 0 vulnerabilities; other security gates not certified |
+| ARCH-L3773 | 3773–3835 | main-rule | Rule 75 — Module-Owned MSW / Mock Architecture | PARTIAL — shared fixtures use owner types and dev-only transport guard; physical owner migration and JSON validation remain open |
 | ARCH-L3836 | 3836–3871 | named-rule | 75A. Global MSW Bootstrap Exception | NOT_VERIFIED |
 | ARCH-L3872 | 3872–3899 | named-rule | 75B. No Feature-Specific Mock Outside the Owning Module | NOT_VERIFIED |
 | ARCH-L3900 | 3900–3933 | named-rule | 75C. Global Infrastructure vs Module-Owned Logic | NOT_VERIFIED |
-| ARCH-L3934 | 3934–3955 | named-rule | Rule 75D — Complete MSW UI Contract & Fixture Coverage — No Missing UI Data | NOT_VERIFIED |
+| ARCH-L3934 | 3934–3955 | named-rule | Rule 75D — Complete MSW UI Contract & Fixture Coverage — No Missing UI Data | PARTIAL — required fixture fields restored in diet/workout/backup; full fixture/UI coverage unverified |
 | ARCH-L3956 | 3956–3982 | section | UI-to-API Data Contract Requirement | NOT_VERIFIED |
 | ARCH-L3983 | 3983–3995 | section | Required Data Coverage Matrix | NOT_VERIFIED |
 | ARCH-L3996 | 3996–4018 | section | Fixture Completeness Rules | NOT_VERIFIED |
@@ -334,7 +334,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L5246 | 5246–5247 | checklist | **Container Translation Expansion:** UI containers accommodate translated text up to 2× English length without truncation or overflow. — *STOP if layout breaks on long text.* | NOT_VERIFIED |
 | ARCH-L5248 | 5248–5248 | section | 8. Observability & CI Gate | NOT_VERIFIED |
 | ARCH-L5249 | 5249–5249 | checklist | **Centralized Logger (Rule 44):** Zero `console.log` in committed code. All diagnostics use `src/lib/logger.ts`. — *STOP if console.log committed.* | NOT_VERIFIED |
-| ARCH-L5250 | 5250–5250 | checklist | **Tooling Gates Active (Rule 61):** ESLint boundaries, `@typescript-eslint/no-explicit-any`, Prettier, and `tsc --noEmit` passing. — *STOP if lint or type check fails.* | NOT_VERIFIED |
+| ARCH-L5250 | 5250–5250 | checklist | **Tooling Gates Active (Rule 61):** ESLint boundaries, `@typescript-eslint/no-explicit-any`, Prettier, and `tsc --noEmit` passing. — *STOP if lint or type check fails.* | FAIL_AT_3050a73 — full tsc and ESLint failure; no gate suppression; source repair pending fresh CI |
 | ARCH-L5251 | 5251–5251 | checklist | **Case Sensitivity Verified (Rule 84):** All file names and import paths verified for exact case matching (Linux/CI safety). — *STOP if case mismatch exists.* | NOT_VERIFIED |
 
 ## UX — WEB_FRONTEND_UI_UX_DESIGN.md
@@ -572,3 +572,11 @@ User explicitly directs static fixes only; do not execute browser/runtime or ful
 Actual completed run https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49113290261: fast-static 151077769795 EN 142 sources/zero collisions, 8 owner migration guards/zero violations, locked npm ci PASS, committed npm audit PASS/0 vulnerabilities; tsc FAIL with ONE TS2322 (superadmin shared jobs retry-all used unsupported PENDING status); ESLint FAIL 450 errors/851 warnings repository-wide (previous 478 errors). Hindi 151077769786 PASS; dependency-remediation-candidate 151077769595 PASS; runtime verification 151077770673, focused regression 151077770708, browser 151077771197 SKIPPED as explicitly directed. No runtime was executed. Historical tests unchanged; no new runtime evidence claimed.
 
 Source c8f55a4: repair sole retrieved tsc defect via existing canonical jobs status DELAYED (queued retry; existing schema has ACTIVE/COMPLETED/FAILED/CANCELLED/DELAYED only), both retry paths use canonical constants; no schema expansion or backend contract invention. Remove 28 explicit any occurrences from shared development fixtures using known types, typed attendance fixture copy and callback inference, known notification unread contract (fix isRead mismatch), typed Admin partial inputs and settings, manager typed attendance record. Remaining legacy mutation shape and third-party chart declaration typing open; JSON boundary validation incomplete. Source d6f7253: shared dropdown semantics, accessible combobox invalid state, listbox separated from search textbox and empty status, native keyboard option activation, Arrow/Home/End navigation and Escape focus return, focus-out dismissal, 44px minimum targets, accessible theme tokens, z-40 and EN/HI shared zero-business strings. Manager shared wrapper now delegates to generic control preserving public props and trigger ID; regression query updated for intentional semantic role change. Full caller compatibility and WCAG not verified (runtime deferred). G3.016 and G8.022/023/024 source repaired partially, fresh CI required. G7.027/029/031/036/039 and G8.003/004/026 partial source/static evidence, no full gate PASS. Existing governing architecture and UX source excerpts re-opened (enum registry, module fixture ownership, semantic tokens, keyboard, 44px, z-40); not full per-rule review in this execution. B01 static IN_PROGRESS; B02–B37 untouched. Global lint failures in later feature owners do not authorize starting those batches. Production certification deferred, not waived.
+
+### B01 — consolidated static-only input 3050a73
+
+Actual completed CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49118003854: job 151092619305 EN registry 142 sources/0 collisions, 8 owner migration guards/0 violations, npm ci PASS, npm audit PASS/0 vulnerabilities; TypeScript FAIL only TS2769 ManagerSearchableDropdown triggerId missing from isolated ambient alias declaration. Prior Superadmin retry-status TS2322 no longer present. ESLint FAIL 422 errors/849 warnings (450/851 prior). Breakdown: 7 Admin shared fixture errors, 12 Superadmin shared fixture errors, 34 Trainer shared fixture errors, 3 chart declaration errors = 56 shared explicit-any errors; 366 other repository errors, not automatically authorized feature work. Manager shared handler no remaining lint errors in input diagnostic. Hindi job 151092619660 PASS; resolver 151092619594 PASS. Runtime/full regression/browser jobs 151092620657/151092620806/151092620925 SKIPPED per user static-only authorization.
+
+8a1185b: removed all 53 identified explicit-any occurrences in three shared fixture handlers, based on real owner types/fixtures/schemas; typed Trainer collections via structuredClone, repaired diet isActive and workout exercises/tags fixture fields, reused canonical trainer progress/session/leave statuses; typed Admin request partials and records; typed Superadmin constructors, restored actual BackupRecord fields (tenantName, timestamp, sizeMB and SUCCESS status, retaining existing compatibility fields), aligned migration duration/status and coupon state. Existing development mock transport guard remains exact NODE_ENV==='development' AND explicit demo flag and excludes auth. Legacy JSON.parse shapes are still not fully validated: annotations do not constitute runtime validation or prove no mock leakage in unrelated leaves. Manager dropdown relative host import intentionally bypasses verified isolated feature host-stubs.d.ts ambient alias collision; same existing pattern used by mock_response.ts. No isolated declarations or feature implementation changed. de98134: eliminated 3 remaining explicit-any occurrences in shared chart declaration using installed ApexCharts domain types, removed unrestricted index signature. Potential new owner chart typing errors must be evaluated against actual compiler; fresh verification required. All 56 input shared explicit-any diagnostics have source repairs, not verified pass. No production backend contract invented. No lint rule suppressed. No runtime/test execution.
+
+Static inspection: role entry still redirects via existing route constant; role 404 uses semantic text/focus/touch classes; root tsconfig strict:true, but noUncheckedIndexedAccess and verbatimModuleSyntax absent (cross-owner migration remains open). Relevant original architecture excerpts (Rule 27 and type strictness, module-owned MSW and API boundaries) re-opened; individual row dispositions updated in enterprise checklist and rule registry without promoting unverified full compliance. Full 507-clause semantic reconciliation remains incomplete, noUncheckedIndexedAccess/verbatimModuleSyntax migration and global lint/fixture owner boundaries remain open. B01 static IN_PROGRESS pending fresh actual tsc/lint and scoped reconciliation. B02–B37 untouched. Production certification deferred.

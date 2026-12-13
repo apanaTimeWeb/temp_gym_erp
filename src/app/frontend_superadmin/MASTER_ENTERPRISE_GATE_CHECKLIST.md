@@ -99,13 +99,13 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G3.013 | Zustand store <=180 lines | NOT_VERIFIED |
 | [ ] | G3.014 | Zod schema/type <=200 lines | NOT_VERIFIED |
 | [ ] | G3.015 | API file <=200 lines | NOT_VERIFIED |
-| [ ] | G3.016 | No any or as any | NOT_VERIFIED |
+| [ ] | G3.016 | No any or as any | SOURCE_REPAIRED — all 56 explicit-any diagnostics in shared lib/type declaration at 3050a73 addressed by 8a1185b/de98134; fresh lint pending, global feature-owner errors open |
 | [ ] | G3.017 | No @ts-ignore/@ts-nocheck | NOT_VERIFIED |
-| [ ] | G3.018 | Type-only imports and verbatimModuleSyntax | NOT_VERIFIED |
-| [ ] | G3.019 | strictNullChecks enabled | NOT_VERIFIED |
-| [ ] | G3.020 | noUncheckedIndexedAccess enabled | NOT_VERIFIED |
+| [ ] | G3.018 | Type-only imports and verbatimModuleSyntax | PARTIAL — chart imports are type-only; verbatimModuleSyntax absent from root tsconfig, cross-owner migration open |
+| [ ] | G3.019 | strictNullChecks enabled | STATIC_CONFIG — strict:true implies strictNullChecks (root tsconfig); compiler diagnostics remain open |
+| [ ] | G3.020 | noUncheckedIndexedAccess enabled | VERIFIED_FAIL — noUncheckedIndexedAccess absent in root tsconfig; repository-wide migration not certified |
 | [ ] | G3.021 | No inline string-union props; named types | NOT_VERIFIED |
-| [ ] | G3.022 | Static UI enums/options in constants | NOT_VERIFIED |
+| [ ] | G3.022 | Static UI enums/options in constants | PARTIAL — existing owner status registries used for trainer progress/session/leave and Superadmin tenant/coupon/backup/migration states; global audit open |
 | [ ] | G3.023 | No server entities in constants | NOT_VERIFIED |
 | [ ] | G3.024 | No magic strings/numbers in logic | NOT_VERIFIED |
 | [ ] | G3.025 | No console.log/error/warn; use logger | NOT_VERIFIED |
@@ -275,11 +275,11 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G7.024 | Critical content not lost to truncation | NOT_VERIFIED |
 | [ ] | G7.025 | Text contrast >=4.5:1 | NOT_VERIFIED |
 | [ ] | G7.026 | UI/border contrast >=3:1 | NOT_VERIFIED |
-| [ ] | G7.027 | Focus-visible ring | PARTIAL — accessible focus token and source retry banner; all feature controls pending |
+| [ ] | G7.027 | Focus-visible ring | PARTIAL — shared dropdown focus token and role 404 source inspected; runtime checks deferred |
 | [ ] | G7.028 | Focus not obscured | NOT_VERIFIED |
-| [ ] | G7.029 | Touch targets >=44x44 project target | NOT_VERIFIED |
+| [ ] | G7.029 | Touch targets >=44x44 project target | PARTIAL — source min-h-11/min-w-11 where applicable; complete measured WCAG verification deferred |
 | [ ] | G7.030 | Dialog/drawer focus trap | NOT_VERIFIED |
-| [ ] | G7.031 | Escape close and focus restoration | NOT_VERIFIED |
+| [ ] | G7.031 | Escape close and focus restoration | PARTIAL — source Escape/focus restoration retained in shared dropdown; manual/browser checks deferred |
 | [ ] | G7.032 | Icon controls aria-label | NOT_VERIFIED |
 | [ ] | G7.033 | aria-live polite or role alert | NOT_VERIFIED |
 | [ ] | G7.034 | Status not color-only | NOT_VERIFIED |
@@ -304,8 +304,8 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 |---|---|---|---|
 | [ ] | G8.001 | Co-located en locale JSON | NOT_VERIFIED |
 | [ ] | G8.002 | Co-located active hi locale JSON | NOT_VERIFIED |
-| [ ] | G8.003 | Unique role_submodule namespace | NOT_VERIFIED |
-| [ ] | G8.004 | i18n:merge collision-free | SOURCE_REPAIRED — npm i18n:merge checks active registered JSON leaf conflicts; actual run and Hindi namespace ownership pending |
+| [ ] | G8.003 | Unique role_submodule namespace | PARTIAL — EN/HI dictionaries pass collision and parity diagnostics; complete owner namespace isolation not certified |
+| [ ] | G8.004 | i18n:merge collision-free | STATIC_PASS_AT_3050a73 — run 49118003854 EN 142 sources/0 collisions, HI companion audit passed; semantic/namespace verification separate |
 | [ ] | G8.005 | No hardcoded user-facing English JSX except plain backend message | NOT_VERIFIED |
 | [ ] | G8.006 | Locale-aware dates/numbers/plurals | NOT_VERIFIED |
 | [ ] | G8.007 | RTL logical CSS ms/ps etc | NOT_VERIFIED |
@@ -323,14 +323,14 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
 | [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
 | [ ] | G8.021 | Export E2E | NOT_VERIFIED |
-| [ ] | G8.022 | npx tsc --noEmit zero errors | CI run 49098254301 failed; tsc passed on e9a56c3 and c32a41f; latest source rerun pending |
-| [ ] | G8.023 | ESLint boundaries | CI run 49098254301 FAIL — 523 errors / 857 warnings total; boundary gate still open |
-| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | CI run 49098254301 FAIL — global lint findings; shared test i18n any repaired; rerun required |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | FAIL_AT_3050a73 — one TS2769 from ambient dropdown stub; relative host import repaired in 8a1185b; fresh tsc pending |
+| [ ] | G8.023 | ESLint boundaries | FAIL_AT_3050a73 — full ESLint 422 errors/849 warnings, boundary audit incomplete; no rules disabled |
+| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | FAIL_AT_3050a73 — 56 shared explicit-any errors addressed in source; global 366 remaining input errors outside those shared files; fresh lint required |
 | [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
-| [ ] | G8.026 | npm run i18n:merge | CI run 49098254301 FAIL — 41 conflicting locale leaves across 142 sources; no collision suppression |
+| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_3050a73 — actual EN merge and separate HI dictionary diagnostic succeeded |
 | [ ] | G8.027 | npm run build | CI 49098254301 compiled then failed typecheck; rerun after type repairs pending |
 | [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
-| [ ] | G8.029 | npm audit --audit-level=high | CI 49098254301 FAIL — 1 critical, 2 high, 7 moderate; resolver-backed repair pending |
+| [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_3050a73 — npm audit found 0 vulnerabilities; dependency resolver job passed |
 | [ ] | G8.030 | Gitleaks secret scan | NOT_VERIFIED |
 
 ## Cross-document gate and test evidence
@@ -423,3 +423,11 @@ User explicitly directs static fixes only; do not execute browser/runtime or ful
 Actual completed run https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49113290261: fast-static 151077769795 EN 142 sources/zero collisions, 8 owner migration guards/zero violations, locked npm ci PASS, committed npm audit PASS/0 vulnerabilities; tsc FAIL with ONE TS2322 (superadmin shared jobs retry-all used unsupported PENDING status); ESLint FAIL 450 errors/851 warnings repository-wide (previous 478 errors). Hindi 151077769786 PASS; dependency-remediation-candidate 151077769595 PASS; runtime verification 151077770673, focused regression 151077770708, browser 151077771197 SKIPPED as explicitly directed. No runtime was executed. Historical tests unchanged; no new runtime evidence claimed.
 
 Source c8f55a4: repair sole retrieved tsc defect via existing canonical jobs status DELAYED (queued retry; existing schema has ACTIVE/COMPLETED/FAILED/CANCELLED/DELAYED only), both retry paths use canonical constants; no schema expansion or backend contract invention. Remove 28 explicit any occurrences from shared development fixtures using known types, typed attendance fixture copy and callback inference, known notification unread contract (fix isRead mismatch), typed Admin partial inputs and settings, manager typed attendance record. Remaining legacy mutation shape and third-party chart declaration typing open; JSON boundary validation incomplete. Source d6f7253: shared dropdown semantics, accessible combobox invalid state, listbox separated from search textbox and empty status, native keyboard option activation, Arrow/Home/End navigation and Escape focus return, focus-out dismissal, 44px minimum targets, accessible theme tokens, z-40 and EN/HI shared zero-business strings. Manager shared wrapper now delegates to generic control preserving public props and trigger ID; regression query updated for intentional semantic role change. Full caller compatibility and WCAG not verified (runtime deferred). G3.016 and G8.022/023/024 source repaired partially, fresh CI required. G7.027/029/031/036/039 and G8.003/004/026 partial source/static evidence, no full gate PASS. Existing governing architecture and UX source excerpts re-opened (enum registry, module fixture ownership, semantic tokens, keyboard, 44px, z-40); not full per-rule review in this execution. B01 static IN_PROGRESS; B02–B37 untouched. Global lint failures in later feature owners do not authorize starting those batches. Production certification deferred, not waived.
+
+### B01 — consolidated static-only input 3050a73
+
+Actual completed CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49118003854: job 151092619305 EN registry 142 sources/0 collisions, 8 owner migration guards/0 violations, npm ci PASS, npm audit PASS/0 vulnerabilities; TypeScript FAIL only TS2769 ManagerSearchableDropdown triggerId missing from isolated ambient alias declaration. Prior Superadmin retry-status TS2322 no longer present. ESLint FAIL 422 errors/849 warnings (450/851 prior). Breakdown: 7 Admin shared fixture errors, 12 Superadmin shared fixture errors, 34 Trainer shared fixture errors, 3 chart declaration errors = 56 shared explicit-any errors; 366 other repository errors, not automatically authorized feature work. Manager shared handler no remaining lint errors in input diagnostic. Hindi job 151092619660 PASS; resolver 151092619594 PASS. Runtime/full regression/browser jobs 151092620657/151092620806/151092620925 SKIPPED per user static-only authorization.
+
+8a1185b: removed all 53 identified explicit-any occurrences in three shared fixture handlers, based on real owner types/fixtures/schemas; typed Trainer collections via structuredClone, repaired diet isActive and workout exercises/tags fixture fields, reused canonical trainer progress/session/leave statuses; typed Admin request partials and records; typed Superadmin constructors, restored actual BackupRecord fields (tenantName, timestamp, sizeMB and SUCCESS status, retaining existing compatibility fields), aligned migration duration/status and coupon state. Existing development mock transport guard remains exact NODE_ENV==='development' AND explicit demo flag and excludes auth. Legacy JSON.parse shapes are still not fully validated: annotations do not constitute runtime validation or prove no mock leakage in unrelated leaves. Manager dropdown relative host import intentionally bypasses verified isolated feature host-stubs.d.ts ambient alias collision; same existing pattern used by mock_response.ts. No isolated declarations or feature implementation changed. de98134: eliminated 3 remaining explicit-any occurrences in shared chart declaration using installed ApexCharts domain types, removed unrestricted index signature. Potential new owner chart typing errors must be evaluated against actual compiler; fresh verification required. All 56 input shared explicit-any diagnostics have source repairs, not verified pass. No production backend contract invented. No lint rule suppressed. No runtime/test execution.
+
+Static inspection: role entry still redirects via existing route constant; role 404 uses semantic text/focus/touch classes; root tsconfig strict:true, but noUncheckedIndexedAccess and verbatimModuleSyntax absent (cross-owner migration remains open). Relevant original architecture excerpts (Rule 27 and type strictness, module-owned MSW and API boundaries) re-opened; individual row dispositions updated in enterprise checklist and rule registry without promoting unverified full compliance. Full 507-clause semantic reconciliation remains incomplete, noUncheckedIndexedAccess/verbatimModuleSyntax migration and global lint/fixture owner boundaries remain open. B01 static IN_PROGRESS pending fresh actual tsc/lint and scoped reconciliation. B02–B37 untouched. Production certification deferred.
