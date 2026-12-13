@@ -95,7 +95,7 @@ export function handleAdminMockApiRequest(
     const expiryFrom = searchParams.get('expiryFrom');
     const expiryTo = searchParams.get('expiryTo');
 
-    const filtered = [...MOCK_ADMIN_MEMBERS_EXPANDED];
+    let filtered = [...MOCK_ADMIN_MEMBERS_EXPANDED];
     if (search) {
       filtered = filtered.filter(m =>
         m.name.toLowerCase().includes(search) ||
@@ -293,7 +293,7 @@ export function handleAdminMockApiRequest(
     const branchId = searchParams.get('branchId') || 'all';
     const status = (searchParams.get('status') || 'all').toLowerCase();
 
-    const filtered = [...MOCK_ADMIN_ATTENDANCE_RECORDS_EXPANDED];
+    let filtered = [...MOCK_ADMIN_ATTENDANCE_RECORDS_EXPANDED];
     if (search) {
       filtered = filtered.filter(r => r.memberName.toLowerCase().includes(search) || r.memberPhone.includes(search));
     }
@@ -501,7 +501,7 @@ export function handleAdminMockApiRequest(
     const sortKey = searchParams.get('sortKey') || 'totalRevenue';
     const sortDir = searchParams.get('sortDir') || 'desc';
 
-    let filtered = MOCK_ADMIN_PLAN_REVENUE.filter(p =>
+    const filtered = MOCK_ADMIN_PLAN_REVENUE.filter(p =>
       !search || `${p.planName} ${p.tier}`.toLowerCase().includes(search)
     );
 
@@ -646,7 +646,7 @@ export function handleAdminMockApiRequest(
   }
   if (urlPath === '/frontend_admin/admin_staff_franchise/admin_hr/admin_hr_performance') {
     const search = (searchParams.get('search') || '').toLowerCase();
-    let filtered = MOCK_ADMIN_STAFF_PERFORMANCE.filter(s =>
+    const filtered = MOCK_ADMIN_STAFF_PERFORMANCE.filter(s =>
       !search || `${s.name} ${s.role} ${s.branchName}`.toLowerCase().includes(search)
     );
     return buildMockSuccess(filtered);

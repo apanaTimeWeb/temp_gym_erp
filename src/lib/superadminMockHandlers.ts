@@ -190,7 +190,7 @@ export function handleSuperadminMockApiRequest(
     const search = searchParams.get('search') || '';
     const status = searchParams.get('status') || searchParams.get('statusFilter') || '';
     const plan = searchParams.get('plan') || searchParams.get('planFilter') || '';
-    const filtered = currentGyms;
+    let filtered = currentGyms;
 
     if (search) {
       const q = search.toLowerCase();
@@ -416,7 +416,7 @@ export function handleSuperadminMockApiRequest(
   if (urlPath === '/superadmin/reports/cancellations') {
     const search = searchParams.get('search')?.toLowerCase() || '';
     const plan = searchParams.get('plan') || '';
-    const filtered = [...MOCK_SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS];
+    let filtered = [...MOCK_SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS];
     if (search) filtered = filtered.filter(c => c.gymName.toLowerCase().includes(search));
     if (plan && plan !== 'ALL') filtered = filtered.filter(c => c.plan.toUpperCase() === plan.toUpperCase());
     return buildMockSuccess(filtered, 'Cancellations data retrieved');
@@ -424,7 +424,7 @@ export function handleSuperadminMockApiRequest(
   if (urlPath === '/superadmin/reports/health') {
     const search = searchParams.get('search')?.toLowerCase() || '';
     const plan = searchParams.get('plan') || '';
-    const filtered = [...MOCK_SUPERADMIN_ANALYTICS_REPORTS_HEALTH];
+    let filtered = [...MOCK_SUPERADMIN_ANALYTICS_REPORTS_HEALTH];
     if (search) filtered = filtered.filter(h => h.gymName.toLowerCase().includes(search));
     if (plan && plan !== 'ALL') filtered = filtered.filter(h => h.plan.toUpperCase() === plan.toUpperCase());
     return buildMockSuccess(filtered, 'Health data retrieved');
@@ -554,7 +554,7 @@ export function handleSuperadminMockApiRequest(
     }
     const search = searchParams.get('search')?.toLowerCase() || '';
     const status = searchParams.get('status') || '';
-    let filtered = currentCoupons.filter((c) => {
+    const filtered = currentCoupons.filter((c) => {
       const matchSearch = !search || c.code.toLowerCase().includes(search);
       const matchStatus = !status || status === 'ALL' || c.status === status;
       return matchSearch && matchStatus;
@@ -689,7 +689,7 @@ export function handleSuperadminMockApiRequest(
     }
     const search = searchParams.get('search')?.toLowerCase() || '';
     const status = searchParams.get('status') || '';
-    let filtered = currentAffiliates.filter((a) => {
+    const filtered = currentAffiliates.filter((a) => {
       const matchSearch = !search || a.name.toLowerCase().includes(search) || a.referralCode.toLowerCase().includes(search);
       const matchStatus = !status || status === 'ALL' || a.status === status;
       return matchSearch && matchStatus;
@@ -864,7 +864,7 @@ export function handleSuperadminMockApiRequest(
     const search = searchParams.get('search')?.toLowerCase() || '';
     const priority = searchParams.get('priority') || '';
     const status = searchParams.get('status') || '';
-    let filtered = currentTickets.filter((t) => {
+    const filtered = currentTickets.filter((t) => {
       const matchSearch =
         !search ||
         t.subject.toLowerCase().includes(search) ||
