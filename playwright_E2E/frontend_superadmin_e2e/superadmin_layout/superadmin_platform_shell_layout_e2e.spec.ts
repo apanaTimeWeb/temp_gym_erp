@@ -21,12 +21,13 @@ test.describe('Superadmin role layout interactions', () => {
   test('unmatched role route provides a keyboard-accessible dashboard recovery link', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     // Intentionally nonexistent fixture route, not a new application route contract.
-    await page.goto('/frontend_superadmin/__batch01_missing_route__');
+    await page.goto('/frontend_superadmin/__batch01_missing_route__/nested');
     const recovery = page.getByTestId('frontend-superadmin-not-found-back');
     await expect(page.getByTestId('frontend-superadmin-not-found-state')).toBeVisible();
     await expect(recovery).toBeVisible();
     await expect(recovery).toHaveAttribute('href', dashboardRoute);
     await expect(recovery).toHaveAccessibleName(/\S/);
+    await expect(page.getByTestId('frontend-superadmin-not-found-state')).toHaveCSS('text-align', 'center');
     const bounds = await recovery.boundingBox();
     if (!bounds) throw new Error('Recovery link has no visible bounding box');
     expect(bounds.width).toBeGreaterThanOrEqual(44);
