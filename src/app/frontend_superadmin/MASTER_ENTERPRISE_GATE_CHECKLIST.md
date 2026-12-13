@@ -168,15 +168,15 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 
 | Check | ID | Requirement | Status / evidence |
 |---|---|---|---|
-| [ ] | G5.001 | usePermissions UI only, never server authorization proof | Fail-closed usePermissions; effective backend permission grants CONTRACT_MISSING; legitimate UI access unverified |
+| [ ] | G5.001 | usePermissions UI only, never server authorization proof | BLOCKED_BY_MISSING_CONTRACT — verified source usePermissions denies unverified grants; no authoritative current-user capabilities supplied; legitimate access not certified |
 | [ ] | G5.002 | Server RBAC documented | NOT_VERIFIED |
 | [ ] | G5.003 | 401/403 safely handled | NOT_VERIFIED |
 | [ ] | G5.004 | Role-masked optional fields handled | NOT_VERIFIED |
 | [ ] | G5.005 | Central credentials include | NOT_VERIFIED |
-| [ ] | G5.006 | Central X-CSRF-Token | NOT_VERIFIED |
-| [ ] | G5.007 | Central Accept-Language | NOT_VERIFIED |
-| [ ] | G5.008 | Central x-tenant-id and explicit global opt-out | NOT_VERIFIED |
-| [ ] | G5.009 | Single-flight 401 refresh | NOT_VERIFIED |
+| [ ] | G5.006 | Central X-CSRF-Token | NOT_VERIFIED — CSRF token name/issuance/rotation contract not supplied; no invented header value |
+| [ ] | G5.007 | Central Accept-Language | SOURCE_REPAIRED — central apiFetch defaults Accept-Language to active EN/HI deployment locale and preserves explicit caller header; authored regression not executed |
+| [ ] | G5.008 | Central x-tenant-id and explicit global opt-out | NOT_VERIFIED — tenant scope header contract and authorized global opt-out not supplied |
+| [ ] | G5.009 | Single-flight 401 refresh | NOT_VERIFIED — server refresh/CSRF rotation semantics require verified host contract |
 | [ ] | G5.010 | No feature router.push login | NOT_VERIFIED |
 | [ ] | G5.011 | No private secrets in NEXT_PUBLIC or client bundle | NOT_VERIFIED |
 | [ ] | G5.012 | process.env only centralized Zod env config | NOT_VERIFIED |
@@ -275,9 +275,9 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G7.024 | Critical content not lost to truncation | NOT_VERIFIED |
 | [ ] | G7.025 | Text contrast >=4.5:1 | NOT_VERIFIED |
 | [ ] | G7.026 | UI/border contrast >=3:1 | NOT_VERIFIED |
-| [ ] | G7.027 | Focus-visible ring | SOURCE_REPAIRED — shared ThemeToggle uses focus-ring/offset semantic tokens; dropdown and role 404 source evidence; runtime deferred |
+| [ ] | G7.027 | Focus-visible ring | SOURCE_REPAIRED — shared EmptyState/MetricCard focus-ring and offsets, prior ThemeToggle/Dropdown/404; runtime deferred |
 | [ ] | G7.028 | Focus not obscured | NOT_VERIFIED |
-| [ ] | G7.029 | Touch targets >=44x44 project target | SOURCE_REPAIRED — shared ThemeToggle min-h-11/min-w-11, existing dropdown/404 targets; physical measurements deferred |
+| [ ] | G7.029 | Touch targets >=44x44 project target | SOURCE_REPAIRED — shared EmptyState action min-h-11/min-w-11; complete measured target audit deferred |
 | [ ] | G7.030 | Dialog/drawer focus trap | NOT_VERIFIED |
 | [ ] | G7.031 | Escape close and focus restoration | PARTIAL — source Escape/focus restoration retained in shared dropdown; manual/browser checks deferred |
 | [ ] | G7.032 | Icon controls aria-label | NOT_VERIFIED |
@@ -323,11 +323,11 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
 | [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
 | [ ] | G8.021 | Export E2E | NOT_VERIFIED |
-| [ ] | G8.022 | npx tsc --noEmit zero errors | STATIC_PASS_ORDINARY_AT_38419ac — tsc succeeded; separate stricter flags diagnostic FAIL 281 errors; repairs committed, fresh CI required |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | STATIC_PASS_ORDINARY_AT_59ba371 — actual run 49142278783 ordinary typecheck succeeded; strict flag step failed, log not available while lint running |
 | [ ] | G8.023 | ESLint boundaries | FAIL_GLOBAL_AT_38419ac — ESLint 366 errors/843 warnings, shared errors zero; boundaries audit incomplete |
-| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_SHARED_AT_38419ac — zero shared errors, global 366 feature-owner errors |
+| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_SHARED_AT_38419ac — zero shared errors; newer full lint step still running |
 | [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
-| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_38419ac — EN/HI static checks passed |
+| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_59ba371 — actual EN and HI diagnostics passed |
 | [ ] | G8.027 | npm run build | CI 49098254301 compiled then failed typecheck; rerun after type repairs pending |
 | [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
 | [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_38419ac — locked dependency audit 0 vulnerabilities, resolver passed |
@@ -445,3 +445,26 @@ Strict compiler migration diagnostic added to fast-static workflow with --noUnch
 Actual completed CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49137860782, fast-static job 151155680192: ordinary npm run typecheck PASS (0 errors), previous chart TS2769 resolved; npm ci PASS; 142 EN registered dictionaries zero collisions; 8 EN/HI owner migration guards zero violations; npm audit 0 vulnerabilities. Hindi job 151155680662 PASS; resolver 151155680397 PASS. ESLint FAIL global 366 errors/843 warnings, shared errors ZERO. Runtime/full behavioral/browser jobs 151155681743/151155681835/151155681900 SKIPPED by user direction.
 
 New strict compiler diagnostic (--noUncheckedIndexedAccess --verbatimModuleSyntax --incremental false) FAIL with 281 errors. Actual parsed ownership: 78 shared source errors, 3 public E2E source errors, Admin 61, Auth 3, Manager 13, Public 9, Superadmin feature 51, Trainer 63. No B01 Superadmin root diagnostics. Error codes: TS18048 187, TS2322 27, TS2345 28, TS2532 16, TS2769 14, TS1484 7, TS2538 2. Shared diagnostics: mock dispatcher 21, Trainer fixtures 20, Manager fixtures 19, Superadmin fixtures 11, formatters 3, Admin fixtures 2, EmptyState/MetricCard 2. All 78 shared and 3 Auth diagnostics addressed at source in 3dbe472/f0707f0 (fresh compiler must confirm). Shared guards avoid spreading undefined records, parse query path safely, narrow regex captures, use ISO date slices, validate time components and masked email parts, import icon types only. Selected development fixtures now return a canonical failure rather than unrelated-record success; PT assignment path segment corrected to match existing endpoint pattern, Trainer member/workout/exercise and Manager referral/shift missing targets fail explicitly. These changes are source-only and may alter dev fixture error behavior intentionally; no live endpoint contract changed. Auth login removes Math.random request identity fallback, retains cryptographic generation, narrows own-property error-code mapping. Legacy JSON.parse mutation payload validation remains incomplete; no runtime execution or broad production assurance claimed. Three public E2E diagnostics and 197 remaining feature-owned diagnostics remain assigned to owners, not claimed repaired. Root strict flags not yet enabled because migration remains incomplete. No later batch implementation initiated. Full 507-clause semantic review still incomplete; relevant original architecture rule excerpts re-opened, both full governing documents not reread end-to-end in this turn. Updated 12 enterprise checklist and 7 canonical registry rows. B01 static IN_PROGRESS pending actual fresh CI and remaining bounded reconciliation; ordinary compiler milestone verified; release runtime certification deferred.
+
+### B01 — bounded static disposition, input 59ba371
+
+Actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49142278783 at retrieval: ordinary tsc PASS, EN gate PASS, locked install PASS, Hindi job 151169742886 PASS, dependency resolver 151169743253 PASS. Fast-static job 151169743299 still running: combined strict compiler step completed FAILURE, ESLint in progress, audit pending. Job log endpoint returned 404 BlobNotFound while job running, so exact residual strict diagnostics and confirmation of all 81 source repairs are NOT_VERIFIED. All three runtime/browser/behavior jobs skipped. Historical evidence at 38419ac remains 281 strict errors, 366 lint errors/843 warnings and 0 shared lint errors; no extrapolated new counts.
+
+b4ec5ec source repairs: apiFetch sets default Accept-Language from active deployment locale without overwriting explicit caller values (architecture section lines 4604–4627); regression authored only. EmptyState default EN/HI copy, text/focus semantic tokens, 44px minimum action target and readable wrapping; MetricCard readable title/value/subtitle, semantic focus ring and removal of nested interactive role when href and callback coexist, preserving click callback on native link. Existing palette/decorative KPI colors retained; full token redesign not claimed. No runtime verification or release certification. Relevant original architecture and design excerpts reopened (Accept-Language, typography, touch targets, content overflow); full 507-clause semantic review not complete.
+
+#### Bounded closure decision / genuine unresolved dependencies
+
+| Area | Evidence | Disposition |
+|---|---|---|
+| Ordinary compiler | Actual 59ba371 CI PASS | VERIFIED at input |
+| Shared lint | Actual 38419ac 0 shared errors | VERIFIED historical; fresh lint pending |
+| Strict flags | Root flags absent; strict diagnostic failure at 59ba371, unavailable log | OPEN; cannot verify 81 repairs without actual diagnostics |
+| Feature-owner defects | 197 feature-owned plus 3 public E2E strict diagnostics at prior input, 366 global lint errors | BLOCKED_BY_SUPPLIED_SCOPE for B01; assign to actual feature owners, no false global pass |
+| Effective permissions | src/lib/usePermissions.ts always denies unverified grants; AuthUser does not supply grants | CONTRACT_MISSING; cannot restore positive authorization without authoritative backend contract |
+| Realtime | src/lib/socket.ts production stub unavailable; no verified connection/auth/event schema | CONTRACT_MISSING; cannot fabricate live transport |
+| CSRF/tenant/refresh | no verified host issuance, tenant override, refresh contract | NOT_VERIFIED / CONTRACT_MISSING; no invented wire contract |
+| Shared legacy fixture input | selected indexed guards and canonical errors; remaining JSON.parse payload shape validation | PARTIAL; owner schema migration still needed |
+| Full governing rule reconciliation | 507-row index, scoped evidence recorded, not all clauses reviewed | OPEN |
+| Runtime release | user requests static-only, no behavioral or browser execution | DEFERRED_TO_HOST_RUNTIME; not a static closure prerequisite, not a release pass |
+
+B01 remains IN_PROGRESS; B02–B37 PLANNED. A successful ordinary compiler cannot waive strict compiler, lint, authority contract or rule requirements. Do not repeat already verified milestones or start unrelated feature work. Next action is to read completed actual CI diagnostics and repair only residual shared-source issues; contract-dependent gaps require supplied authority, not repeated speculative rewrites.

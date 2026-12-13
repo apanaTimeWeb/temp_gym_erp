@@ -94,7 +94,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L1728 | 1728–1754 | section | NO FAKE INTERACTION RULE | NOT_VERIFIED |
 | ARCH-L1755 | 1755–1758 | main-rule | Rule 7 — Interface & Type Isolation (The Prop Blueprint) | NOT_VERIFIED |
 | ARCH-L1759 | 1759–1766 | section | SCHEMA ORGANIZATION (NO BARREL FILES) | NOT_VERIFIED |
-| ARCH-L1767 | 1767–1795 | section | TypeScript Strictness and Runtime Contract Validation | PARTIAL — ordinary strict tsc passed at 38419ac; additional required flags diagnostic 281 errors, 78 shared and 3 Auth addressed in source; root migration remains open |
+| ARCH-L1767 | 1767–1795 | section | TypeScript Strictness and Runtime Contract Validation | PARTIAL — ordinary tsc PASS at 59ba371; combined strict flags step FAIL, logs unavailable at retrieval; root strict migration open |
 | ARCH-L1796 | 1796–1798 | main-rule | Rule 8 — Strict Server vs. Client Component Boundaries (Next.js Specific) | NOT_VERIFIED |
 | ARCH-L1799 | 1799–1807 | section | Route Ownership Rule | NOT_VERIFIED |
 | ARCH-L1808 | 1808–1827 | section | Server Data vs Client Data Rule | NOT_VERIFIED |
@@ -149,7 +149,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L3207 | 3207–3209 | main-rule | Rule 18 — Enterprise Accessibility (a11y) | NOT_VERIFIED |
 | ARCH-L3210 | 3210–3215 | main-rule | Rule 19 — Interactive Data Tables (Clickable Rows & Explicit Interaction Models) | NOT_VERIFIED |
 | ARCH-L3216 | 3216–3228 | main-rule | Rule 20 — Searchable Dropdowns for Large Datasets & Selection Controls | NOT_VERIFIED |
-| ARCH-L3229 | 3229–3231 | main-rule | Rule 21 — Real-Time Communication (In-House WebSocket Architecture) | NOT_VERIFIED |
+| ARCH-L3229 | 3229–3231 | main-rule | Rule 21 — Real-Time Communication (In-House WebSocket Architecture) | BLOCKED_BY_MISSING_CONTRACT — current socket stub cannot establish production connection; verified URL/auth/event contract absent |
 | ARCH-L3232 | 3232–3239 | main-rule | Rule 22 — Tenant Context, Cookie/CSRF Transport & Cache Reset Integrity (Multi-Tenancy) | NOT_VERIFIED |
 | ARCH-L3240 | 3240–3242 | main-rule | Rule 23 — Password Visibility Toggle | NOT_VERIFIED |
 | ARCH-L3243 | 3243–3245 | main-rule | Rule 24 — Date & Time Standardization (Timezone Safety) | NOT_VERIFIED |
@@ -189,7 +189,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L3440 | 3440–3456 | main-rule | Rule 58 — No Direct Browser Storage Access in Components | NOT_VERIFIED |
 | ARCH-L3457 | 3457–3502 | main-rule | Rule 59 — Standardized `ApiResponse<T>` Generic (Discriminated Union Contract) | NOT_VERIFIED |
 | ARCH-L3503 | 3503–3507 | main-rule | Rule 60 — Centralized Auth Interception, Single-Flight Refresh & Cache Teardown (No Direct `router.push('/login')`) | NOT_VERIFIED |
-| ARCH-L3508 | 3508–3549 | main-rule | Rule 61 — Enforced Tooling Gates (Mechanical Blocking) | FAIL_GLOBAL_AT_38419ac — ordinary tsc passed, additional strict flags diagnostic 281 errors, ESLint 366 errors/843 warnings; no gates disabled |
+| ARCH-L3508 | 3508–3549 | main-rule | Rule 61 — Enforced Tooling Gates (Mechanical Blocking) | PARTIAL — actual 49142278783 ordinary tsc passed, strict diagnostic failed, full lint running; no gate weakened |
 | ARCH-L3550 | 3550–3593 | section | FINAL FEATURE PORTABILITY ACCEPTANCE TEST | NOT_VERIFIED |
 | ARCH-L3594 | 3594–3632 | section | FINAL ARCHITECTURAL PRINCIPLE | NOT_VERIFIED |
 | ARCH-L3633 | 3633–3660 | section | Required CI Quality Gates | NOT_VERIFIED |
@@ -250,7 +250,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L4512 | 4512–4533 | section | AI Agent Translation Rule | NOT_VERIFIED |
 | ARCH-L4534 | 4534–4551 | section | Using Translations in Components | NOT_VERIFIED |
 | ARCH-L4552 | 4552–4603 | section | `scripts/merge-locales.ts` (Build-Time Merge Script) | NOT_VERIFIED |
-| ARCH-L4604 | 4604–4627 | section | API Client: `Accept-Language` Header | NOT_VERIFIED |
+| ARCH-L4604 | 4604–4627 | section | API Client: `Accept-Language` Header | SOURCE_REPAIRED — apiFetch default Accept-Language follows active deployment locale, explicit overrides retained; regression authored, not run |
 | ARCH-L4628 | 4628–4634 | section | Developer Workflow | NOT_VERIFIED |
 | ARCH-L4635 | 4635–4642 | section | Currently Active Languages | NOT_VERIFIED |
 | ARCH-L4643 | 4643–4665 | section | Planned Languages | NOT_VERIFIED |
@@ -334,7 +334,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L5246 | 5246–5247 | checklist | **Container Translation Expansion:** UI containers accommodate translated text up to 2× English length without truncation or overflow. — *STOP if layout breaks on long text.* | NOT_VERIFIED |
 | ARCH-L5248 | 5248–5248 | section | 8. Observability & CI Gate | NOT_VERIFIED |
 | ARCH-L5249 | 5249–5249 | checklist | **Centralized Logger (Rule 44):** Zero `console.log` in committed code. All diagnostics use `src/lib/logger.ts`. — *STOP if console.log committed.* | NOT_VERIFIED |
-| ARCH-L5250 | 5250–5250 | checklist | **Tooling Gates Active (Rule 61):** ESLint boundaries, `@typescript-eslint/no-explicit-any`, Prettier, and `tsc --noEmit` passing. — *STOP if lint or type check fails.* | FAIL_GLOBAL_AT_38419ac — ordinary tsc passes; stricter flags and global lint fail; full gates retained |
+| ARCH-L5250 | 5250–5250 | checklist | **Tooling Gates Active (Rule 61):** ESLint boundaries, `@typescript-eslint/no-explicit-any`, Prettier, and `tsc --noEmit` passing. — *STOP if lint or type check fails.* | PARTIAL — ordinary tsc and locale checks pass at input; strict flags/global lint incomplete; production release not certified |
 | ARCH-L5251 | 5251–5251 | checklist | **Case Sensitivity Verified (Rule 84):** All file names and import paths verified for exact case matching (Linux/CI safety). — *STOP if case mismatch exists.* | NOT_VERIFIED |
 
 ## UX — WEB_FRONTEND_UI_UX_DESIGN.md
@@ -594,3 +594,26 @@ Strict compiler migration diagnostic added to fast-static workflow with --noUnch
 Actual completed CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49137860782, fast-static job 151155680192: ordinary npm run typecheck PASS (0 errors), previous chart TS2769 resolved; npm ci PASS; 142 EN registered dictionaries zero collisions; 8 EN/HI owner migration guards zero violations; npm audit 0 vulnerabilities. Hindi job 151155680662 PASS; resolver 151155680397 PASS. ESLint FAIL global 366 errors/843 warnings, shared errors ZERO. Runtime/full behavioral/browser jobs 151155681743/151155681835/151155681900 SKIPPED by user direction.
 
 New strict compiler diagnostic (--noUncheckedIndexedAccess --verbatimModuleSyntax --incremental false) FAIL with 281 errors. Actual parsed ownership: 78 shared source errors, 3 public E2E source errors, Admin 61, Auth 3, Manager 13, Public 9, Superadmin feature 51, Trainer 63. No B01 Superadmin root diagnostics. Error codes: TS18048 187, TS2322 27, TS2345 28, TS2532 16, TS2769 14, TS1484 7, TS2538 2. Shared diagnostics: mock dispatcher 21, Trainer fixtures 20, Manager fixtures 19, Superadmin fixtures 11, formatters 3, Admin fixtures 2, EmptyState/MetricCard 2. All 78 shared and 3 Auth diagnostics addressed at source in 3dbe472/f0707f0 (fresh compiler must confirm). Shared guards avoid spreading undefined records, parse query path safely, narrow regex captures, use ISO date slices, validate time components and masked email parts, import icon types only. Selected development fixtures now return a canonical failure rather than unrelated-record success; PT assignment path segment corrected to match existing endpoint pattern, Trainer member/workout/exercise and Manager referral/shift missing targets fail explicitly. These changes are source-only and may alter dev fixture error behavior intentionally; no live endpoint contract changed. Auth login removes Math.random request identity fallback, retains cryptographic generation, narrows own-property error-code mapping. Legacy JSON.parse mutation payload validation remains incomplete; no runtime execution or broad production assurance claimed. Three public E2E diagnostics and 197 remaining feature-owned diagnostics remain assigned to owners, not claimed repaired. Root strict flags not yet enabled because migration remains incomplete. No later batch implementation initiated. Full 507-clause semantic review still incomplete; relevant original architecture rule excerpts re-opened, both full governing documents not reread end-to-end in this turn. Updated 12 enterprise checklist and 7 canonical registry rows. B01 static IN_PROGRESS pending actual fresh CI and remaining bounded reconciliation; ordinary compiler milestone verified; release runtime certification deferred.
+
+### B01 — bounded static disposition, input 59ba371
+
+Actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49142278783 at retrieval: ordinary tsc PASS, EN gate PASS, locked install PASS, Hindi job 151169742886 PASS, dependency resolver 151169743253 PASS. Fast-static job 151169743299 still running: combined strict compiler step completed FAILURE, ESLint in progress, audit pending. Job log endpoint returned 404 BlobNotFound while job running, so exact residual strict diagnostics and confirmation of all 81 source repairs are NOT_VERIFIED. All three runtime/browser/behavior jobs skipped. Historical evidence at 38419ac remains 281 strict errors, 366 lint errors/843 warnings and 0 shared lint errors; no extrapolated new counts.
+
+b4ec5ec source repairs: apiFetch sets default Accept-Language from active deployment locale without overwriting explicit caller values (architecture section lines 4604–4627); regression authored only. EmptyState default EN/HI copy, text/focus semantic tokens, 44px minimum action target and readable wrapping; MetricCard readable title/value/subtitle, semantic focus ring and removal of nested interactive role when href and callback coexist, preserving click callback on native link. Existing palette/decorative KPI colors retained; full token redesign not claimed. No runtime verification or release certification. Relevant original architecture and design excerpts reopened (Accept-Language, typography, touch targets, content overflow); full 507-clause semantic review not complete.
+
+#### Bounded closure decision / genuine unresolved dependencies
+
+| Area | Evidence | Disposition |
+|---|---|---|
+| Ordinary compiler | Actual 59ba371 CI PASS | VERIFIED at input |
+| Shared lint | Actual 38419ac 0 shared errors | VERIFIED historical; fresh lint pending |
+| Strict flags | Root flags absent; strict diagnostic failure at 59ba371, unavailable log | OPEN; cannot verify 81 repairs without actual diagnostics |
+| Feature-owner defects | 197 feature-owned plus 3 public E2E strict diagnostics at prior input, 366 global lint errors | BLOCKED_BY_SUPPLIED_SCOPE for B01; assign to actual feature owners, no false global pass |
+| Effective permissions | src/lib/usePermissions.ts always denies unverified grants; AuthUser does not supply grants | CONTRACT_MISSING; cannot restore positive authorization without authoritative backend contract |
+| Realtime | src/lib/socket.ts production stub unavailable; no verified connection/auth/event schema | CONTRACT_MISSING; cannot fabricate live transport |
+| CSRF/tenant/refresh | no verified host issuance, tenant override, refresh contract | NOT_VERIFIED / CONTRACT_MISSING; no invented wire contract |
+| Shared legacy fixture input | selected indexed guards and canonical errors; remaining JSON.parse payload shape validation | PARTIAL; owner schema migration still needed |
+| Full governing rule reconciliation | 507-row index, scoped evidence recorded, not all clauses reviewed | OPEN |
+| Runtime release | user requests static-only, no behavioral or browser execution | DEFERRED_TO_HOST_RUNTIME; not a static closure prerequisite, not a release pass |
+
+B01 remains IN_PROGRESS; B02–B37 PLANNED. A successful ordinary compiler cannot waive strict compiler, lint, authority contract or rule requirements. Do not repeat already verified milestones or start unrelated feature work. Next action is to read completed actual CI diagnostics and repair only residual shared-source issues; contract-dependent gaps require supplied authority, not repeated speculative rewrites.
