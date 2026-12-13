@@ -27,7 +27,7 @@ export function resetManagerMaintenanceRequestsMockState(): void {
 export const managerMaintenanceMockHandlers = [
   http.get(MANAGER_MAINTENANCE_REQUESTS_API.BASE, async () => {
     return HttpResponse.json({
-      success: true,
+      success: true, requestId: crypto.randomUUID(),
       message: 'Success',
       data: tickets,
       meta: { total: tickets.length, page: 1, limit: 50, totalPages: 1, hasNextPage: false, hasPrevPage: false },
@@ -47,21 +47,21 @@ export const managerMaintenanceMockHandlers = [
       reportedAt: new Date().toISOString(),
     };
     tickets = [newTicket, ...tickets];
-    return HttpResponse.json({ success: true, message: 'Ticket created', data: newTicket });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Ticket created', data: newTicket });
   }),
 
   http.post(MANAGER_MAINTENANCE_REQUESTS_API.RESOLVE(':id'), async ({ params }) => {
     const id = String(params.id);
     const ticketIndex = tickets.findIndex((ticket) => ticket.id === id);
     if (ticketIndex === -1) {
-      return HttpResponse.json({ success: false, message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
     }
     const current = tickets[ticketIndex];
     if (!current) {
-      return HttpResponse.json({ success: false, message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
     }
     const updatedTicket: MaintenanceTicket = { ...current, status: MANAGER_MAINTENANCE_REQUESTS_STATUS_VALUES.RESOLVED, resolvedAt: new Date().toISOString() };
     tickets[ticketIndex] = updatedTicket;
-    return HttpResponse.json({ success: true, message: 'Ticket resolved', data: updatedTicket });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Ticket resolved', data: updatedTicket });
   }),
 ];
