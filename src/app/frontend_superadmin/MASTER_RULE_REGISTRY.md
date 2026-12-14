@@ -94,7 +94,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L1728 | 1728–1754 | section | NO FAKE INTERACTION RULE | NOT_VERIFIED |
 | ARCH-L1755 | 1755–1758 | main-rule | Rule 7 — Interface & Type Isolation (The Prop Blueprint) | NOT_VERIFIED |
 | ARCH-L1759 | 1759–1766 | section | SCHEMA ORGANIZATION (NO BARREL FILES) | NOT_VERIFIED |
-| ARCH-L1767 | 1767–1795 | section | TypeScript Strictness and Runtime Contract Validation | FAIL_AT_4ff12ef — 3 ordinary compiler host export errors; strict diagnostic 203; B02 ambient declaration restored from actual host contract; new CI pending |
+| ARCH-L1767 | 1767–1795 | section | TypeScript Strictness and Runtime Contract Validation | PARTIAL_AT_2e69e89 — ordinary TypeScript PASS, three ambient export errors verified repaired; stricter flag diagnostic FAIL, detailed log pending; mandatory global migration not complete |
 | ARCH-L1796 | 1796–1798 | main-rule | Rule 8 — Strict Server vs. Client Component Boundaries (Next.js Specific) | NOT_VERIFIED |
 | ARCH-L1799 | 1799–1807 | section | Route Ownership Rule | NOT_VERIFIED |
 | ARCH-L1808 | 1808–1827 | section | Server Data vs Client Data Rule | NOT_VERIFIED |
@@ -189,7 +189,7 @@ Physical lines: 5251. Source spans are contiguous and include all subordinate ob
 | ARCH-L3440 | 3440–3456 | main-rule | Rule 58 — No Direct Browser Storage Access in Components | NOT_VERIFIED |
 | ARCH-L3457 | 3457–3502 | main-rule | Rule 59 — Standardized `ApiResponse<T>` Generic (Discriminated Union Contract) | NOT_VERIFIED |
 | ARCH-L3503 | 3503–3507 | main-rule | Rule 60 — Centralized Auth Interception, Single-Flight Refresh & Cache Teardown (No Direct `router.push('/login')`) | NOT_VERIFIED |
-| ARCH-L3508 | 3508–3549 | main-rule | Rule 61 — Enforced Tooling Gates (Mechanical Blocking) | FAIL_GLOBAL_AT_4ff12ef — ordinary TS 3, combined strict 203, lint 365/843; B02 owner lint clean; no gate waived |
+| ARCH-L3508 | 3508–3549 | main-rule | Rule 61 — Enforced Tooling Gates (Mechanical Blocking) | PARTIAL_AT_2e69e89 — ordinary tsc PASS, strict flags FAIL, lint in progress; actual previous global lint failure 365/843; no gates waived |
 | ARCH-L3550 | 3550–3593 | section | FINAL FEATURE PORTABILITY ACCEPTANCE TEST | NOT_VERIFIED |
 | ARCH-L3594 | 3594–3632 | section | FINAL ARCHITECTURAL PRINCIPLE | NOT_VERIFIED |
 | ARCH-L3633 | 3633–3660 | section | Required CI Quality Gates | NOT_VERIFIED |
@@ -788,3 +788,7 @@ Actual completed CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49
 | B02-F25 | G8 behavior | Regression test source for missing confirmation provider and explicit approval added in 6837a03. AUTHORED_NOT_RUN |
 
 Final bounded disposition: B02 BLOCKED, not closed as compliant. Owner ESLint clean at input; ordinary typecheck regression repaired at source but not yet reverified. Legacy history.forward compensation cannot guarantee Back/Forward direction or arbitrary router.push interception; requires verified host navigation integration and actual caller migration. Central WebSocket authority/event contract missing. Shared host confirmation UI accessibility/other caller fail-open behavior remains outside B02; local guard is now fail-closed. Global strict/lint gates remain failing and full 507-clause semantic reconciliation incomplete. Rule 79 original excerpt re-opened; full originals not reread end-to-end. No runtime execution, no invented contracts, no B03 implementation. Source edits limited to actual in-scope defects; do not repeat speculative rewrites. New CI must verify regression fix before ordinary compiler milestone can be restored. B01 BLOCKED unchanged, B03–37 PLANNED.
+
+### B02 — verified ordinary compiler regression resolution / input 2e69e89
+
+Actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49228281321 at retrieval: fast-static job 151445828040 ordinary TypeScript PASS, proving all three previous TS2305 regression diagnostics are cleared (B02-F23 VERIFIED_REPAIRED). Full locale gate and locked install PASS; Hindi job 151445827628 and dependency resolver 151445827971 PASS. Additional strict compiler flags step completed FAILURE; repository ESLint still in progress, committed-lock audit pending. Job log endpoint returned 404 BlobNotFound while running; precise residual strict/lint findings at this commit NOT_VERIFIED. Previous completed 4ff12ef run had zero B02 lint errors/warnings and 203 strict diagnostics (200 preexisting owner/E2E plus 3 regression diagnostics). Do not extrapolate exact new counts. All three runtime/browser/behavior jobs skipped. No new source edit justified by available evidence. Final bounded disposition remains BLOCKED rather than falsely compliant: full navigation traversal/programmatic caller integration, centralized realtime contracts, mandatory global tooling gates and full semantic rule reconciliation remain unresolved. B01 BLOCKED, B03–37 PLANNED. This is evidence-only reconciliation, not a new source change; no additional speculative repair cycle or runtime execution.
