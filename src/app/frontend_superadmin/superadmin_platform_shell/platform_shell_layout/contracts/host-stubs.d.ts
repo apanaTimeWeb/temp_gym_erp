@@ -84,6 +84,7 @@ export interface ConfirmOptions {
     confirmText?: string;
     cancelText?: string;
   }
+export const ConfirmContext: import('react').Context<{ confirm: (options: ConfirmOptions) => Promise<boolean> } | undefined>;
 export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
 }
 
@@ -93,5 +94,8 @@ export const ThemeToggle: import('react').ComponentType;
 
 // Host session lifecycle, verified against src/lib/session_events.ts.
 declare module '@/lib/session_events' {
+  export function notifySessionInvalidated(): void;
   export function subscribeSessionInvalidated(callback: () => void): () => void;
+  export function notifyLogoutFailed(): void;
+  export function subscribeLogoutFailed(callback: () => void): () => void;
 }
