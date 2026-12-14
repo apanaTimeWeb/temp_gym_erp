@@ -77,7 +77,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G2.028 | Features document actual endpoints, server RBAC, PII data table; no TBD/filler | NOT_VERIFIED |
 | [ ] | G2.029 | Forbidden doc accurate | NOT_VERIFIED |
 | [ ] | G2.030 | Theme contract doc accurate | NOT_VERIFIED |
-| [ ] | G2.031 | Host-stubs.d.ts present | NOT_VERIFIED |
+| [ ] | G2.031 | Host-stubs.d.ts present | SOURCE_B02 — host stubs present; incomplete session-events declaration repaired using all four actual exported signatures; fresh integration typecheck pending |
 | [ ] | G2.032 | At most seven approved external host infrastructure contracts | NOT_VERIFIED |
 
 ## Gate 3: Naming / size / quality / packages
@@ -157,7 +157,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G4.027 | Numeric min/max/step + Zod | NOT_VERIFIED |
 | [ ] | G4.028 | File MIME/extension/size validation | NOT_VERIFIED |
 | [ ] | G4.029 | File upload progress | NOT_VERIFIED |
-| [ ] | G4.030 | 3+ field forms/wizards/modals unsaved changes guard | PARTIAL_B02 — duplicate/stale confirmation guards implemented; direct router.push/popstate direction coverage and host ConfirmProvider fail-open fallback remain open |
+| [ ] | G4.030 | 3+ field forms/wizards/modals unsaved changes guard | PARTIAL_B02 — missing ConfirmProvider now denies dirty-route navigation locally; fragment-only navigation preserved; arbitrary programmatic/history traversal and all caller integration not established |
 | [ ] | G4.031 | beforeunload and in-app interception | NOT_VERIFIED |
 | [ ] | G4.032 | No window.alert or window.confirm | NOT_VERIFIED |
 | [ ] | G4.033 | Destructive/financial useConfirm modal | NOT_VERIFIED |
@@ -194,7 +194,7 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G5.024 | CODEOWNERS auth/api/permissions/payments | NOT_VERIFIED |
 | [ ] | G5.025 | npm audit --audit-level=high | NOT_VERIFIED |
 | [ ] | G5.026 | Secret scan | NOT_VERIFIED |
-| [ ] | G5.027 | Realtime through @/lib/socket and useSocketEvent | BLOCKED_BY_MISSING_CONTRACT — B02 existing direct Socket.IO transport remains; added host session invalidation disconnect; central authorization/event contract missing |
+| [ ] | G5.027 | Realtime through @/lib/socket and useSocketEvent | BLOCKED_BY_MISSING_CONTRACT — direct role socket session invalidation implemented; ambient host exports restored from actual source; centralized socket contract absent |
 | [ ] | G5.028 | WebSocket transport only | SOURCE_B02 — websocket-only configured transport retained; session invalidation stops connection and delivery; actual connection not executed |
 | [ ] | G5.029 | Unmount cleanup | NOT_VERIFIED |
 | [ ] | G5.030 | Hybrid REST recovery | NOT_VERIFIED |
@@ -323,14 +323,14 @@ Legend: NOT_VERIFIED = unchecked or insufficient evidence; VERIFIED_FAIL = obser
 | [ ] | G8.019 | Type-to-Confirm E2E | NOT_VERIFIED |
 | [ ] | G8.020 | Billing/payment E2E | NOT_VERIFIED |
 | [ ] | G8.021 | Export E2E | NOT_VERIFIED |
-| [ ] | G8.022 | npx tsc --noEmit zero errors | STATIC_PASS_ORDINARY_AT_1ea7e99 — actual CI 49145075386 ordinary tsc passed; additional flags 200 global errors, zero B02 diagnostics |
-| [ ] | G8.023 | ESLint boundaries | FAIL_GLOBAL_AT_1ea7e99 — 365 errors/843 warnings, zero B02 lint errors/warnings; boundaries audit incomplete |
-| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_B02_AT_1ea7e99 — zero owner ESLint errors/warnings; global 365 feature-owner errors retained |
+| [ ] | G8.022 | npx tsc --noEmit zero errors | FAIL_AT_4ff12ef — 3 ordinary TS2305 errors from incomplete B02 session-events ambient declaration; source repaired at abccbbf, fresh CI pending; additional strict flags 203 errors |
+| [ ] | G8.023 | ESLint boundaries | FAIL_GLOBAL_AT_4ff12ef — 365 errors/843 warnings; zero B02 lint errors/warnings; global boundary review incomplete |
+| [ ] | G8.024 | ESLint no-explicit-any/no-console/ban-ts-comment | STATIC_PASS_B02_AT_4ff12ef — zero owner lint errors/warnings; latest source pending |
 | [ ] | G8.025 | Prettier verification | NOT_VERIFIED |
-| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_1ea7e99 — EN and HI static checks passed |
+| [ ] | G8.026 | npm run i18n:merge | STATIC_PASS_AT_4ff12ef — actual EN and HI locale checks passed |
 | [ ] | G8.027 | npm run build | CI 49098254301 compiled then failed typecheck; rerun after type repairs pending |
 | [ ] | G8.028 | Route JS <200KB gzip and first load <500KB verified | NOT_VERIFIED |
-| [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_1ea7e99 — audit 0 vulnerabilities, resolver passed |
+| [ ] | G8.029 | npm audit --audit-level=high | STATIC_PASS_AT_4ff12ef — actual dependency audit 0 vulnerabilities; resolver PASS |
 | [ ] | G8.030 | Gitleaks secret scan | NOT_VERIFIED |
 
 ## Cross-document gate and test evidence
@@ -626,3 +626,16 @@ New source commit d99057f: topmost dialog stack controls key/focus events and bo
 | B02-F22 | Rule 79/G4.030 | Actual host ConfirmProvider useConfirm returns true if no provider. Current role layout mounts it, but standalone/other callers require separately authorized shared fail-closed repair. BLOCKED_BY_SUPPLIED_SCOPE |
 
 Genuine remaining B02 issues: existing history.forward assumes a Back traversal, cannot establish complete safe Back/Forward or arbitrary programmatic navigation coverage without a verified navigation integration contract and caller migration; no speculative history patch. Existing direct socket vs mandatory centralized adapter remains CONTRACT_MISSING. Current topmost stack only covers this hook's own dialogs, not every shared host overlay. New source static CI pending. Complete 507-clause semantic reconciliation and physical non-truncated tree review not claimed; relevant exact architecture excerpts re-opened, previous design excerpts applied. Legacy docs and existing host stub compatibility across other owners remain incomplete. Static-only runtime evidence deferred by user direction; no runtime pass or formal closure claimed.
+
+### B02 — final bounded static disposition / input 4ff12ef
+
+Actual completed CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49145901765, fast-static job 151181368408: ordinary tsc FAIL 3 TS2305 (src/lib/api.ts missing notifySessionInvalidated and notifyLogoutFailed; src/providers/QueryProvider.tsx missing subscribeLogoutFailed), required additional flags FAIL 203 (200 previous feature/E2E diagnostics + same 3 regression errors), full ESLint FAIL 365 errors/843 warnings, ZERO owner errors/warnings. EN 142 sources zero collisions, 8 migration guards zero violations, locked install and npm audit PASS 0 vulnerabilities; Hindi 151181368556 and resolver 151181368246 PASS. Runtime/browser/behavior jobs skipped. This is a real B02-introduced integration regression from the incomplete ambient module declaration in d99057f, not a new backend defect. No compiler suppression or weakened gate.
+
+| Finding | Rule/gate | Disposition |
+|---|---|---|
+| B02-F23 | G2.031/G8.022 | Restored all four actual src/lib/session_events.ts exports in owner ambient contract, preserving host code. SOURCE_REPAIRED abccbbf; fresh CI pending |
+| B02-F22 | Rule 79/G4.030 | Guard directly reads existing ConfirmContext and denies missing provider instead of using fail-open useConfirm fallback. ConfirmContext ambient signature derived from actual provider. Other host consumers unchanged. SOURCE_REPAIRED locally |
+| B02-F24 | Rule 79/G4.030 | Same-document fragment-only navigation no longer unnecessarily prompts or compensates; existing best-effort history handling explicitly documented. SOURCE_REPAIRED; full traversal/programmatic integration not established |
+| B02-F25 | G8 behavior | Regression test source for missing confirmation provider and explicit approval added in 6837a03. AUTHORED_NOT_RUN |
+
+Final bounded disposition: B02 BLOCKED, not closed as compliant. Owner ESLint clean at input; ordinary typecheck regression repaired at source but not yet reverified. Legacy history.forward compensation cannot guarantee Back/Forward direction or arbitrary router.push interception; requires verified host navigation integration and actual caller migration. Central WebSocket authority/event contract missing. Shared host confirmation UI accessibility/other caller fail-open behavior remains outside B02; local guard is now fail-closed. Global strict/lint gates remain failing and full 507-clause semantic reconciliation incomplete. Rule 79 original excerpt re-opened; full originals not reread end-to-end. No runtime execution, no invented contracts, no B03 implementation. Source edits limited to actual in-scope defects; do not repeat speculative rewrites. New CI must verify regression fix before ordinary compiler milestone can be restored. B01 BLOCKED unchanged, B03–37 PLANNED.
