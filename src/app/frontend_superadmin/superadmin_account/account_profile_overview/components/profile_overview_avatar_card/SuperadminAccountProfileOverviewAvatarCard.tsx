@@ -1,79 +1,96 @@
-// RESPONSIBILITY: Displays the superadmin avatar, name, role badge and last login info.
-// DATA FLOW: profile prop (hook-owned) → this presentational card. No upload side effects.
+// RESPONSIBILITY: Displays the Superadmin avatar, name, role badge, 2FA status, and last-login metadata.
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
-import { ShieldCheck } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ShieldCheck, ShieldOff } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 
-import { formatDate, formatDateTime } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/utils/SuperadminAccountProfileOverviewFormatters';
+import {
+  formatDate,
+  formatDateTime,
+} from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/utils/SuperadminAccountProfileOverviewFormatters';
+import { displayValue } from '@/lib/display_value';
 
 import type { SuperadminAccountProfileAvatarCardProps } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/types/superadmin_account_profile_overview_avatar_card.types';
 
 /**
- * @description Displays the superadmin avatar, name, role badge and last login info.
- * @dependencies Receives the profile from the owning page hook.
- * @edge-case Falls back to initials when the avatar URL is missing or fails to load.
+ * @description Renders read-only Superadmin identity summary card with localized dates and null-safe display fallbacks.
+ * @dependencies Uses next-intl locale, feature-local formatters, and global displayValue() primitive.
+ * @edge-case Falls back to user initials when avatarUrl is absent or fails to load; handles narrow 320px viewports without overflow.
  */
-export default function SuperadminAccountProfileOverviewAvatarCard({ profile }: SuperadminAccountProfileAvatarCardProps) {
-  const t = useTranslations('superadmin_account_profile');
-  const [avatarFailed, setAvatarFailed] = useState(false);
-
-  // EFFECT INTENT: reset the error flag when the server avatar URL changes.
-  useEffect(() => setAvatarFailed(false), [profile?.avatarUrl]);
+export default function SuperadminAccountProfileOverviewAvatarCard({
+  profile,
+}: SuperadminAccountProfileAvatarCardProps) {
+  const t = useTranslations('superadmin_account_profile_overview');
+  const locale = useLocale();
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   if (!profile) return null;
 
+  const avatarFailed = Boolean(profile.avatarUrl && failedAvatarUrl === profile.avatarUrl);
+
   const initials = (profile.name?.trim() || 'SA')
-    .split(' ')
-    .map((name) => name[0])
+    .split(/\s+/)
+    .map((part) => part[0])
     .join('')
     .toUpperCase()
     .slice(0, 2);
-  const lastLogin = profile.lastLoginAt ? formatDateTime(profile.lastLoginAt) : '—';
+  const lastLogin = profile.lastLoginAt ? formatDateTime(profile.lastLoginAt, locale) : displayValue(null);
+  const memberSince = formatDate(profile.createdAt, locale);
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 flex flex-col items-center text-center gap-4 shadow-card">
-      <div className="w-20 h-20 overflow-hidden rounded-full bg-primary-subtle border-2 border-focus flex items-center justify-center">
+    <div className="min-w-0 bg-card border border-border rounded-xl p-5 sm:p-6 flex flex-col items-center text-center gap-4 shadow-card">
+      <div className="w-20 h-20 overflow-hidden rounded-full bg-primary-subtle border-2 border-border-focus flex items-center justify-center shrink-0">
         {profile.avatarUrl && !avatarFailed ? (
           <Image
             src={profile.avatarUrl}
-            alt={t('ui.profile_avatar_alt', { name: profile.name })}
+            alt={t('ui.profile_avatar_alt', { name: displayValue(profile.name) })}
             width={80}
             height={80}
             unoptimized
-            onError={() => setAvatarFailed(true)}
+            onError={() => setFailedAvatarUrl(profile.avatarUrl ?? null)}
             className="h-full w-full object-cover"
           />
         ) : (
-          <span className="superadmin-page-title text-text-primary">{initials}</span>
+          <span className="text-page-title font-bold text-text-primary">{initials}</span>
         )}
       </div>
 
-      <div>
-        <h2 className="text-lg font-bold text-text-primary">{profile.name}</h2>
-        <p className="text-sm text-secondary">{profile.email}</p>
+      <div className="min-w-0 w-full">
+        <h2 className="text-section-title font-bold text-text-primary break-words">{displayValue(profile.name)}</h2>
+        <p className="text-sm text-text-secondary break-all">{displayValue(profile.email)}</p>
       </div>
-      <div className="flex items-center gap-2 px-3 py-1.5 bg-primary-subtle rounded-full">
-        <ShieldCheck size={18} className="text-primary" strokeWidth={2} aria-hidden="true" />
-        <span className="text-xs font-semibold text-text-primary">{t('ui.superadmin_5da4ea4')}</span>
+
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary-subtle rounded-full">
+        <ShieldCheck size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />
+        <span className="text-xs font-semibold text-primary-text">{t('ui.superadmin_5da4ea4')}</span>
       </div>
-      <div className="w-full border-t border-border pt-4 space-y-2 text-sm">
-        <div className="flex justify-between">
-          <span className="text-secondary">{t('ui.last_login_920ecc3')}</span>
-          <span className="text-text-primary">{lastLogin}</span>
+
+      <div className="w-full border-t border-border pt-4 space-y-2.5 text-sm">
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-text-secondary text-start">{t('ui.last_login_920ecc3')}</span>
+          <span className="text-text-primary text-end break-words">{lastLogin}</span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-secondary">{t('ui.2fa_02afb25')}</span>
-          <span className={profile.twoFactorEnabled ? 'text-success font-medium' : 'text-danger font-medium'}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-text-secondary text-start">{t('ui.2fa_02afb25')}</span>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+              profile.twoFactorEnabled ? 'bg-success-bg text-success-text' : 'bg-danger-bg text-danger-text'
+            }`}
+          >
+            {profile.twoFactorEnabled ? (
+              <ShieldCheck size={18} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <ShieldOff size={18} strokeWidth={2} aria-hidden="true" />
+            )}
             {profile.twoFactorEnabled ? t('ui.enabled') : t('ui.disabled')}
           </span>
         </div>
-        <div className="flex justify-between">
-          <span className="text-secondary">{t('ui.member_since_5311e63')}</span>
-          <span className="text-text-primary">{formatDate(profile.createdAt)}</span>
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-text-secondary text-start">{t('ui.member_since_5311e63')}</span>
+          <span className="text-text-primary text-end break-words">{memberSince}</span>
         </div>
       </div>
     </div>

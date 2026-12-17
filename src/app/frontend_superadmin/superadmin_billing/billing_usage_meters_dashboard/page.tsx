@@ -1,8 +1,15 @@
 // RESPONSIBILITY: Renders the page component.
 import { Suspense } from 'react';
 
+import type { Metadata } from 'next';
+
 import SuperadminPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_billing/billing_usage_meters_dashboard/components/SuperadminBillingUsageMetersDashboardPageSuspenseSkeleton';
 import SuperadminBillingUsageMetersMain from '@/app/frontend_superadmin/superadmin_billing/billing_usage_meters_dashboard/components/usage_meters_dashboard_main/SuperadminBillingUsageMetersDashboardMain';
+
+export const metadata: Metadata = {
+  title: 'Usage Meters | Superadmin',
+  description: 'Monitor tenant communication, API, storage, staff, and member usage meters.',
+};
 
 
 /**

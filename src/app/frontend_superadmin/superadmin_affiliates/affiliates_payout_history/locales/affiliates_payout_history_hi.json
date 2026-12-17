@@ -57,7 +57,7 @@
       "inactive_74795a1": "निष्क्रिय",
       "from_4251891": "से:",
       "commission_period_start_date_bec883a": "कमीशन अवधि की आरंभ तिथि",
-      "to_d9875bc": "To:",
+      "to_d9875bc": "तक:",
       "commission_period_end_date_66fcfa4": "कमीशन अवधि की समाप्ति तिथि",
       "loading_payout_history_8f6ea03": "भुगतान इतिहास लोड हो रहा है…",
       "unable_to_load_payout_history_113f9d3": "भुगतान इतिहास लोड नहीं हो सका।",
@@ -155,7 +155,19 @@
       "discard_changes": "बदलाव छोड़ें",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "clear_all": "फ़िल्टर साफ़ करें",
+      "clear_search": "खोज साफ़ करें",
+      "rows_per_page": "प्रति पृष्ठ पंक्तियाँ",
+      "pagination_summary": "कुल {total} में से {start}–{end} दिखाए जा रहे हैं",
+      "search_payouts": "एफिलिएट या संदर्भ ID खोजें…",
+      "payout_history_subtitle": "सभी साझेदारों के पूर्ण और लंबित कमीशन भुगतानों को ट्रैक करें।",
+      "view_affiliate_details": "एफिलिएट विवरण देखें",
+      "a11y_copy_affiliate_id": "एफिलिएट ID {id} कॉपी करें",
+      "a11y_copy_reference_id": "संदर्भ ID {id} कॉपी करें",
+      "payout_not_found_title": "भुगतान इतिहास पृष्ठ नहीं मिला",
+      "payout_not_found_message": "अनुरोधित भुगतान इतिहास पृष्ठ इस सुपरएडमिन क्षेत्र में उपलब्ध नहीं है।",
+      "back_to_payout_history": "भुगतान इतिहास पर वापस जाएँ"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",
@@ -187,16 +199,18 @@
     },
     "validation": {
       "required": "यह फ़ील्ड आवश्यक है",
-      "invalid": "कृपया मान्य मान दर्ज करें"
+      "invalid": "कृपया मान्य मान दर्ज करें",
+      "nonNegative": "मान शून्य या उससे अधिक होना चाहिए।"
     },
     "currency": {
       "locale": "hi-IN"
     },
     "conversion_rate_percent": "रूपांतरण दर {value}%",
-    "not_available_dash": "—"
-  },
-  "ui": {
-    "current_page_commission_earned": "इस पृष्ठ पर अर्जित कमीशन",
-    "discard_affiliate_changes_title": "एफ़िलिएट बदलाव छोड़ें?"
+    "not_available_dash": "—",
+    "errors": {
+      "network": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट जांचें।",
+      "timeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+      "unexpected": "एक अनपेक्षित त्रुटि हुई।"
+    }
   }
 }

@@ -21,19 +21,19 @@ export default function ErrorBoundary({ error, reset }: SuperadminCommunicationM
   const t = useTranslations('superadmin_communication_messaging');
 // EFFECT INTENT: synchronizes this client-side side effect with the dependency list; changes to captured values intentionally re-run it.
     useEffect(() => {
-        logger.error('Module Error:', error);
+        logger.error('Module Error:', { name: error.name, digest: error.digest });
     }, [error]);
     return (<div className="flex flex-col items-center justify-center min-h-96 p-8 bg-card border border-border rounded-xl shadow-card" data-testid="superadmin_communication_messaging-error-superadmin-messaging-error-error">
       <div className="w-16 h-16 bg-danger-bg rounded-full flex items-center justify-center mb-4">
-        <AlertTriangle size={18} className="text-danger"/>
+        <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true"/>
       </div>
-      <h2 className="text-xl font-bold text-text-primary mb-2">{t('ui.failed_to_load_view_f98112f')}</h2>
-      <p className="text-secondary text-sm max-w-md text-center mb-6">
+      <h1 className="text-xl font-bold text-text-primary mb-2">{t('ui.failed_to_load_view_f98112f')}</h1>
+      <p className="text-text-secondary text-sm max-w-md text-center mb-6">
         
         {t('ui.an_unexpected_error_occurred_while_rendering_thi_179039d')}
       </p>
-      <button type="button" onClick={reset} className="min-h-11 flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-6 py-2.5 rounded-lg font-medium motion-safe:transition-colors shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" data-testid="superadmin_communication_messaging-error-messaging-error-try-again">
-        <RefreshCcw size={18}/>
+      <button type="button" onClick={reset} className="min-h-11 flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-6 py-2.5 rounded-lg font-medium motion-safe:transition-colors shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" data-testid="superadmin_communication_messaging-error-messaging-error-try-again">
+        <RefreshCcw size={18} strokeWidth={2} aria-hidden="true"/>
         
         {t('ui.try_again_b5d4897')}
       </button>

@@ -14,11 +14,11 @@ import { formatNumber } from '@/app/frontend_superadmin/superadmin_dashboard/das
 import type { SuperadminDashboardKpiGridProps } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/superadmin_dashboard_overview.types';
 
 const KPI_ACCENTS = {
-  success: { badge: 'bg-success-bg text-success', hoverBorder: 'hover:border-success' },
-  primary: { badge: 'bg-primary-subtle text-primary', hoverBorder: 'hover:border-primary' },
+  success: { badge: 'bg-success-bg text-success-text', hoverBorder: 'hover:border-success' },
+  primary: { badge: 'bg-primary-subtle text-primary-text', hoverBorder: 'hover:border-border-focus' },
   purple: { badge: 'bg-purple-bg text-purple-text', hoverBorder: 'hover:border-purple-text' },
-  warning: { badge: 'bg-warning-bg text-warning', hoverBorder: 'hover:border-warning' },
-  danger: { badge: 'bg-danger-bg text-danger', hoverBorder: 'hover:border-danger' },
+  warning: { badge: 'bg-warning-bg text-warning-text', hoverBorder: 'hover:border-warning' },
+  danger: { badge: 'bg-danger-bg text-danger-text', hoverBorder: 'hover:border-danger' },
 } as const;
 
 type SuperadminDashboardKpiTone = keyof typeof KPI_ACCENTS;
@@ -160,15 +160,15 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
             key={card.id}
             href={card.href}
             data-testid={`superadmin-dashboard-kpi-${card.id}`}
-            className={`relative overflow-hidden min-w-0 rounded-2xl p-5 shadow-card border border-border bg-card flex flex-col justify-between ${accent.hoverBorder} motion-safe:hover:-translate-y-0.5 motion-safe:transition-all motion-safe:duration-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page`}
+            className={`relative overflow-hidden min-w-0 rounded-2xl p-5 shadow-card border border-border bg-card flex flex-col justify-between ${accent.hoverBorder} motion-safe:hover:-translate-y-0.5 motion-safe:transition-all motion-safe:duration-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page`}
           >
             <div className="relative flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <span className="block text-secondary font-semibold text-xs uppercase tracking-wider truncate">{card.label}</span>
-                <div className="text-2xl sm:text-[26px] font-extrabold text-text-primary tabular-nums mt-2 truncate">{card.value}</div>
+                <span className="block text-text-secondary font-semibold text-xs uppercase tracking-wider truncate">{card.label}</span>
+                <div className="text-2xl font-extrabold text-text-primary tabular-nums mt-2 truncate">{card.value}</div>
               </div>
               <div className={`p-2.5 rounded-xl border border-border flex items-center justify-center shrink-0 ${accent.badge}`}>
-                <Icon className="w-[18px] h-[18px]" strokeWidth={2.2} />
+                <Icon size={18} strokeWidth={2} aria-hidden="true" />
               </div>
             </div>
             {card.trend && (

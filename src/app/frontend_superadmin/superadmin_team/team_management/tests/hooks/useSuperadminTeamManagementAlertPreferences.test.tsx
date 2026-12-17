@@ -14,7 +14,10 @@ vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
 function createWrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
+  function TestQueryWrapper({ children }: { children: ReactNode }) {
+    return createElement(QueryClientProvider, { client }, children);
+  }
+  return TestQueryWrapper;
 }
 
 beforeEach(() => vi.clearAllMocks());

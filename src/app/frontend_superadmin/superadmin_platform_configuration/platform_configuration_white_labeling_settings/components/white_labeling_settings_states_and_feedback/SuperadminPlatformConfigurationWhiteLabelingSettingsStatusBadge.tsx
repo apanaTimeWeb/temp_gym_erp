@@ -24,10 +24,10 @@ import type { SuperadminPlatformConfigurationWhiteLabelingStatusBadgeProps } fro
 export default function SuperadminPlatformConfigurationWhiteLabelingSettingsStatusBadge({ status }: SuperadminPlatformConfigurationWhiteLabelingStatusBadgeProps) {
   const t = useTranslations('superadmin_platform_configuration_white_labeling');
   if (status === 'active' || status === 'issued') {
-    return <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-2.5 py-1 text-xs font-medium text-success" data-testid="superadmin_platform_configuration_white_labeling-superadmin-white-labeling-status-badge-labeling-status-badge-status"><BadgeCheck size={18} aria-hidden="true" data-testid="superadmin_platform_configuration_white_labeling-whitelabelingstatusbadge-state"/>{status === 'issued' ? t('ui.issued_5d7a1c3e') : t('ui.active_8b4e3d3')}</span>;
+    return <span className="inline-flex items-center gap-1.5 rounded-full bg-success-bg px-2.5 py-1 text-xs font-medium text-success-text" data-testid="superadmin_platform_configuration_white_labeling-superadmin-white-labeling-status-badge-labeling-status-badge-status"><BadgeCheck size={18} strokeWidth={2} aria-hidden="true" data-testid="superadmin_platform_configuration_white_labeling-whitelabelingstatusbadge-state"/>{status === 'issued' ? t('ui.issued_5d7a1c3e') : t('ui.active_8b4e3d3')}</span>;
   }
   if (status === 'pending') {
-    return <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-bg px-2.5 py-1 text-xs font-medium text-warning"><Clock size={18} aria-hidden="true"/>{t('ui.pending_2d13df6f')}</span>;
+    return <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-bg px-2.5 py-1 text-xs font-medium text-warning-text"><Clock size={18} strokeWidth={2} aria-hidden="true"/>{t('ui.pending_2d13df6f')}</span>;
   }
-  return <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-bg px-2.5 py-1 text-xs font-medium text-danger"><XCircle size={18} aria-hidden="true"/>{t('ui.failed_d7c8c85b')}</span>;
+  return <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-bg px-2.5 py-1 text-xs font-medium text-danger-text"><XCircle size={18} strokeWidth={2} aria-hidden="true"/>{t('ui.failed_d7c8c85b')}</span>;
 }

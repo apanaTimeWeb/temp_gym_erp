@@ -38,7 +38,7 @@ export function SuperadminGymsDirectoryAddGymConsole({
   return (
     <div className="bg-page border border-border rounded-xl p-6 shadow-card space-y-4 sticky top-6">
       <div className="flex items-center gap-2 pb-3 border-b border-border">
-        <Database size={20} className="text-primary" />
+        <Database size={20} className="text-text-primary" />
         <h2 className="text-base font-bold text-text-primary">Provisioning Console</h2>
       </div>
 
@@ -48,16 +48,16 @@ export function SuperadminGymsDirectoryAddGymConsole({
           <div key={s.key} className="flex items-center gap-3 text-xs">
             <div className="shrink-0">
               {s.status === 'running' && (
-                <Loader2 size={18} className="animate-spin text-primary" />
+                <Loader2 size={18} className="motion-safe:animate-spin text-text-primary" />
               )}
               {s.status === 'success' && (
-                <CheckCircle2 size={18} className="text-success" />
+                <CheckCircle2 size={18} className="text-success-text" />
               )}
               {s.status === 'failed' && (
-                <XCircle size={18} className="text-danger" />
+                <XCircle size={18} className="text-danger-text" />
               )}
               {s.status === 'pending' && (
-                <div className="w-4 h-4 rounded-full border border-disabled flex items-center justify-center text-xs text-disabled">
+                <div className="w-4 h-4 rounded-full border border-disabled flex items-center justify-center text-xs text-text-muted">
                   {index + 1}
                 </div>
               )}
@@ -66,12 +66,12 @@ export function SuperadminGymsDirectoryAddGymConsole({
               <p
                 className={`font-semibold ${
                   s.status === 'running'
-                    ? 'text-primary'
+                    ? 'text-text-primary'
                     : s.status === 'success'
-                      ? 'text-success'
+                      ? 'text-success-text'
                       : s.status === 'failed'
-                        ? 'text-danger'
-                        : 'text-disabled'
+                        ? 'text-danger-text'
+                        : 'text-text-muted'
                 }`}
               >
                 {s.label}
@@ -82,13 +82,13 @@ export function SuperadminGymsDirectoryAddGymConsole({
       </div>
 
       {/* Terminal Logs Output */}
-      <div className="bg-card rounded-lg p-3 font-mono text-xs text-secondary h-48 overflow-y-auto space-y-1 border border-border">
+      <div className="bg-card rounded-lg p-3 font-mono text-xs text-text-secondary h-48 overflow-y-auto space-y-1 border border-border">
         {consoleLogs.length === 0 ? (
-          <p className="text-disabled italic">Awaiting submit...</p>
+          <p className="text-text-muted italic">Awaiting submit...</p>
         ) : (
           consoleLogs.map((log, i) => (
             <p key={i} className="leading-tight">
-              <span className="text-disabled me-1.5">&gt;</span>
+              <span className="text-text-muted me-1.5">&gt;</span>
               {log}
             </p>
           ))

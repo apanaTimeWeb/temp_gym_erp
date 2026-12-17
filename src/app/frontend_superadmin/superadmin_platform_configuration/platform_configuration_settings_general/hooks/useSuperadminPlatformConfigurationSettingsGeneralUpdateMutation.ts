@@ -6,8 +6,6 @@ import { settingsApi } from '@/app/frontend_superadmin/superadmin_platform_confi
 import { SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/api/superadmin_platform_configuration_settings_general.query_keys';
 import { isSensitivePlatformSettingKey } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/schemas/superadmin_platform_configuration_settings_general_contract.schemas';
 
-type SettingIntent = { identity: string; idempotencyKey: string };
-
 /** Persists setting updates with one idempotency key per immutable (setting ID, value) intent. */
 export function useSuperadminPlatformConfigurationSettingsGeneralUpdateMutation() {
   const queryClient = useQueryClient();

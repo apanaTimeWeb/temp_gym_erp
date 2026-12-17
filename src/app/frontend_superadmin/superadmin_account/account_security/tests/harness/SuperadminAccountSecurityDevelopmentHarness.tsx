@@ -28,9 +28,29 @@ export default function SuperadminAccountSecurityDevelopmentHarness() {
  }, []);
  if (failed) return <p role="alert">Local mock worker could not start. Serve mockServiceWorker.js in the development host.</p>;
  if (!ready) return <div role="status" aria-busy="true" className="h-64 bg-skeleton-base motion-safe:animate-pulse">Starting isolated workspace…</div>;
- return <NextIntlClientProvider locale="en" messages={messages}><QueryClientProvider client={client}><ConfirmProvider>
-  <label className="block text-primary">Mock scenario<select className="min-h-11 bg-input text-primary" onChange={event => { scenario.current = event.target.value as SuperadminAccountSecurityDevelopmentScenario; void client.invalidateQueries(); }}>
-   {SUPERADMIN_ACCOUNT_SECURITY_DEVELOPMENT_SCENARIOS.map(value => <option key={value} value={value}>{value}</option>)}
-  </select></label><Main />
- </ConfirmProvider></QueryClientProvider></NextIntlClientProvider>;
+ return (
+  <NextIntlClientProvider locale="en" messages={messages}>
+   <QueryClientProvider client={client}>
+    <ConfirmProvider>
+     <label className="block text-sm font-medium text-text-primary mb-2">
+      Mock scenario
+      <select
+       className="mt-1 min-h-11 rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+       onChange={event => {
+        scenario.current = event.target.value as SuperadminAccountSecurityDevelopmentScenario;
+        void client.invalidateQueries();
+       }}
+      >
+       {SUPERADMIN_ACCOUNT_SECURITY_DEVELOPMENT_SCENARIOS.map(value => (
+        <option key={value} value={value}>
+         {value}
+        </option>
+       ))}
+      </select>
+     </label>
+     <Main />
+    </ConfirmProvider>
+   </QueryClientProvider>
+  </NextIntlClientProvider>
+ );
 }

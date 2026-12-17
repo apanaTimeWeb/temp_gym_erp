@@ -13,11 +13,11 @@ export function SuperadminGymsDirectoryTableStyles() {
   return (
     <style>{`
       .gym-table-container {
-        --table-bg-normal: var(--color-card, var(--bg-card));
-        --table-bg-hover: var(--color-surface-hover, var(--surface-hover));
-        --table-header-bg: var(--color-surface-highlight, var(--surface-highlight));
-        --table-header-text: var(--color-text-secondary, var(--text-secondary));
-        --table-header-border: var(--color-border, var(--border));
+        --table-bg-normal: var(--bg-card);
+        --table-bg-hover: var(--surface-hover);
+        --table-header-bg: var(--surface-highlight);
+        --table-header-text: var(--text-secondary);
+        --table-header-border: var(--border);
       }
       .gym-row {
         --current-row-bg: var(--table-bg-normal);
@@ -29,12 +29,12 @@ export function SuperadminGymsDirectoryTableStyles() {
       }
       .sticky-left-cell {
         position: sticky;
-        left: 0;
+        inset-inline-start: 0;
         background-color: var(--current-row-bg);
       }
       .sticky-right-cell {
         position: sticky;
-        right: 0;
+        inset-inline-end: 0;
         background-color: var(--current-row-bg);
       }
       .sticky-header-cell {
@@ -42,23 +42,23 @@ export function SuperadminGymsDirectoryTableStyles() {
         top: 0;
         background-color: var(--table-header-bg);
         color: var(--table-header-text);
-        border-bottom-color: var(--table-header-border) !important;
+        border-bottom-color: var(--table-header-border);
       }
       .sticky-header-corner-left {
         position: sticky;
-        left: 0;
+        inset-inline-start: 0;
         top: 0;
         background-color: var(--table-header-bg);
         color: var(--table-header-text);
-        border-bottom-color: var(--table-header-border) !important;
+        border-bottom-color: var(--table-header-border);
       }
       .sticky-header-corner-right {
         position: sticky;
-        right: 0;
+        inset-inline-end: 0;
         top: 0;
         background-color: var(--table-header-bg);
         color: var(--table-header-text);
-        border-bottom-color: var(--table-header-border) !important;
+        border-bottom-color: var(--table-header-border);
       }
     `}</style>
   );

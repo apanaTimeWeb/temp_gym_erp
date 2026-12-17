@@ -76,4 +76,12 @@ test.describe('Superadmin role layout interactions', () => {
     await expect(menu).toHaveCount(0);
     await expect(trigger).toBeFocused();
   });
+
+  test('renders mobile viewport at 375x812 without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(dashboardRoute);
+    await expect(page.getByTestId(sidebarToggle)).toBeVisible();
+    const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(hasOverflow).toBe(false);
+  });
 });

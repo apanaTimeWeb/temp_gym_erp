@@ -82,7 +82,7 @@ export const superadminFeaturesHandlers = [
             return f;
         });
         if (!updated) {
-            return HttpResponse.json<ApiResponse<FeatureFlag>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json<ApiResponse<FeatureFlag>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         return HttpResponse.json<ApiResponse<FeatureFlag>>({
             success: true,
@@ -104,7 +104,7 @@ export const superadminFeaturesHandlers = [
             return f;
         });
         if (!updated) {
-            return HttpResponse.json<ApiResponse<FeatureFlag>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json<ApiResponse<FeatureFlag>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         return HttpResponse.json<ApiResponse<FeatureFlag>>({
             success: true,
@@ -157,7 +157,7 @@ export const superadminFeaturesHandlers = [
             return n;
         });
         if (!updated) {
-            return HttpResponse.json<ApiResponse<ReleaseNote>>({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json<ApiResponse<ReleaseNote>>({ success: false, message: 'Not found', error: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         return HttpResponse.json<ApiResponse<ReleaseNote>>({
             success: true,

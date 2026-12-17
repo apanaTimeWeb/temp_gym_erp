@@ -7,7 +7,7 @@ import { useCallback, useRef } from 'react';
 import { couponsApi } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/api/superadmin_billing_coupons_management.api';
 import { SUPERADMIN_COUPON_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/constants/superadmin_billing_coupons_management.constants';
 import { useSuperadminBillingCouponsManagementMutation } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/hooks/useSuperadminBillingCouponsManagementMutation';
-import { applySuperadminBillingCouponsManagementFormApiErrors } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/utils/SuperadminBillingCouponsManagementFormApiErrors';
+import { applySuperadminBillingCouponsManagementFormApiErrors, createSuperadminBillingCouponsIdempotencyKey } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/utils/SuperadminBillingCouponsManagementFormApiErrors';
 
 import type { Coupon, CouponStatus, CouponFormData } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/types/superadmin_billing_coupons_management.types';
 import type { UseFormReturn } from 'react-hook-form';
@@ -34,7 +34,7 @@ import type { UseFormReturn } from 'react-hook-form';
 export function useSuperadminBillingCouponsManagementMutations(setIsModalOpen: (open: boolean) => void, setIsEditModalOpen: (open: boolean) => void, setSelectedCoupon: (coupon: Coupon | null) => void, selectedCoupon: Coupon | null, form: UseFormReturn<CouponFormData>) {
     const { mutate, isMutating } = useSuperadminBillingCouponsManagementMutation();
     const idempotencyKeysRef = useRef(new Map<string, { fingerprint: string; key: string }>());
-    const getKey = (scope: string, intent: unknown) => { const fingerprint = JSON.stringify(intent); const previous = idempotencyKeysRef.current.get(scope); if (previous?.fingerprint === fingerprint) return previous.key; const key = crypto.randomUUID(); idempotencyKeysRef.current.set(scope, { fingerprint, key }); return key; };
+    const getKey = (scope: string, intent: unknown) => { const fingerprint = JSON.stringify(intent); const previous = idempotencyKeysRef.current.get(scope); if (previous?.fingerprint === fingerprint) return previous.key; const key = createSuperadminBillingCouponsIdempotencyKey(); idempotencyKeysRef.current.set(scope, { fingerprint, key }); return key; };
     const clearKey = (scope: string) => idempotencyKeysRef.current.delete(scope);
     const handleCreateCoupon = useCallback(async (data: CouponFormData) => {
         const keyScope = 'create';
@@ -55,14 +55,13 @@ export function useSuperadminBillingCouponsManagementMutations(setIsModalOpen: (
         const idempotencyKey = getKey(keyScope, data);
         await mutate(() => couponsApi.updateCoupon(id, data, idempotencyKey), {
             toastId: `superadmin-coupon-update-${id}`,
-            onError: (error) => { applySuperadminBillingCouponsManagementFormApiErrors(error, form.setError, ['code', 'discountType', 'discountValue', 'maxUses', 'expiryDate']); },
             onSuccess: () => {
                 clearKey(keyScope);
                 setIsEditModalOpen(false);
                 setSelectedCoupon(null);
             },
         });
-    }, [selectedCoupon, mutate, setIsEditModalOpen, setSelectedCoupon, form]);
+    }, [selectedCoupon, mutate, setIsEditModalOpen, setSelectedCoupon]);
     const handleDeleteCoupon = useCallback(async (id: string) => {
         const keyScope = `delete:${id}`;
         const idempotencyKey = getKey(keyScope, { id, action: keyScope });

@@ -29,11 +29,11 @@ export default function SuperadminBillingInvoicesManagementAgingReport({ invoice
   const locale = useLocale();
   const { agingBuckets, totalUnpaidByCurrency } = useMemo(() => calculateSuperadminBillingInvoicesAging(invoices), [invoices]);
   const currencyText = (totals: Record<string, number>) => Object.keys(totals).sort().map((currency) => `${currency}: ${SuperadminBillingInvoicesFormatCurrency((totals[currency] ?? 0), currency, locale)}`).join(' · ') || '—';
-  return <div className="p-6">
+  return <div className="p-4 sm:p-6">
     <p className="mb-3 text-xs text-secondary">{t('ui.current_page_summary_note')}</p>
-    <div className="mb-6 flex items-center justify-between gap-4">
+    <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <h2 className="text-xl font-bold text-text-primary">{t('ui.accounts_receivable_aging_8ae68da4')}</h2>
-      <div className="text-end"><p className="text-sm text-secondary">{t('ui.total_outstanding_f85ec2ae')}</p><p className="break-words text-lg font-bold text-danger">{currencyText(totalUnpaidByCurrency)}</p></div>
+      <div className="sm:text-end"><p className="text-sm text-secondary">{t('ui.total_outstanding_f85ec2ae')}</p><p className="break-words text-lg font-bold text-danger-text">{currencyText(totalUnpaidByCurrency)}</p></div>
     </div>
     <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
       {(Object.entries(agingBuckets) as [SuperadminBillingInvoicesAgingBucketName, typeof agingBuckets[SuperadminBillingInvoicesAgingBucketName]][]).map(([bucket, data]) => <div key={bucket} className="flex flex-col justify-between rounded-xl border border-border bg-input p-4 shadow-card">

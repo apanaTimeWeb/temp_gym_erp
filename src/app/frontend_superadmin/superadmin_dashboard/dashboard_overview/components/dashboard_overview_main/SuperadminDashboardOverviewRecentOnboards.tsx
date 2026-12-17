@@ -10,7 +10,7 @@ import Tooltip from '@/components/ui/Tooltip';
 
 import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
 import { getDashboardPlanBadgeClass } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/superadmin_dashboard_overview.constants';
-import { formatDate } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/utils/SuperadminDashboardOverviewFormatters';
+import { formatDate, superadminDashboardDisplayValue } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/utils/SuperadminDashboardOverviewFormatters';
 
 import type { SuperadminDashboardRecentOnboardsProps } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/superadmin_dashboard_overview.types';
 
@@ -28,14 +28,14 @@ export function SuperadminDashboardOverviewRecentOnboards({ recentOnboards }: Su
         <h2 className="text-base font-bold text-text-primary">{t('ui.recent_onboards_bc6e20c')}</h2>
         <Link
           href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.GYMS_DIRECTORY}
-          className="text-xs text-primary font-semibold hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
+          className="inline-flex min-h-11 items-center text-xs text-primary-text font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1"
           title={t('ui.view_all_gyms_title')}
         >
           {t('ui.view_all_gyms')}
         </Link>
       </div>
       {recentOnboards.length === 0 ? (
-        <p className="rounded-xl border border-border bg-page p-6 text-center text-sm text-secondary" data-testid="superadmin-dashboard-recent-onboards-empty">
+        <p className="rounded-xl border border-border bg-page p-6 text-center text-sm text-text-secondary" data-testid="superadmin-dashboard-recent-onboards-empty">
           {t('ui.no_recent_onboards')}
         </p>
       ) : (
@@ -49,17 +49,17 @@ export function SuperadminDashboardOverviewRecentOnboards({ recentOnboards }: Su
                 key={tenant.id}
                 onClick={() => router.push(SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.GYM_DETAIL(tenant.id))}
                 data-testid={`superadmin_dashboard-recent-onboards-${tenant.id}-open`}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-page p-4 text-start hover:bg-surface-hover hover:border-primary motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+                className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-page p-4 text-start hover:bg-surface-hover hover:border-border-focus motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
               >
                 <div className="min-w-0 flex-1">
-                  <Tooltip content={tenant.name}><h3 className="text-sm font-semibold text-text-primary truncate">{tenant.name}</h3></Tooltip>
-                  <Tooltip content={tenant.ownerName}><p className="text-xs text-secondary mt-1 truncate">{tenant.ownerName}</p></Tooltip>
+                  <Tooltip content={superadminDashboardDisplayValue(tenant.name)}><h3 className="text-sm font-semibold text-text-primary truncate">{superadminDashboardDisplayValue(tenant.name)}</h3></Tooltip>
+                  <Tooltip content={superadminDashboardDisplayValue(tenant.ownerName)}><p className="text-xs text-text-secondary mt-1 truncate">{superadminDashboardDisplayValue(tenant.ownerName)}</p></Tooltip>
                 </div>
                 <div className="ms-2 text-end flex flex-col items-end shrink-0">
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${planClass}`}>
                     {planUpper}
                   </span>
-                  <p className="text-xs text-disabled mt-2">{formatDate(tenant.createdAt, locale)}</p>
+                  <p className="text-xs text-text-muted tabular-nums mt-2">{formatDate(tenant.createdAt, locale)}</p>
                 </div>
               </button>
             );

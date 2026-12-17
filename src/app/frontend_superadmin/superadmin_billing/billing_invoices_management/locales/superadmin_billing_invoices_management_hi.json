@@ -134,7 +134,17 @@
       "discard_changes": "बदलाव छोड़ें",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "manual_payment_failed_retry": "भुगतान दर्ज नहीं हो सका। कृपया फिर से प्रयास करें।",
+      "clear_search": "खोज क्वेरी साफ़ करें",
+      "clear_all_filters": "सभी फ़िल्टर हटाएँ",
+      "table_caption": "SaaS चालान",
+      "pagination_summary": "{total} में से {start}–{end} दिखाए जा रहे हैं",
+      "rows_per_page": "प्रति पृष्ठ पंक्तियाँ",
+      "copy_invoice_id": "चालान आईडी {id} कॉपी करें",
+      "copy_tax_id": "कर आईडी {id} कॉपी करें",
+      "view_gym_details": "{name} का विवरण देखें",
+      "view_plan": "योजना {name} देखें"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",
@@ -148,10 +158,5 @@
       "export": "निर्यात करें",
       "search": "खोजें"
     }
-  },
-  "ui": {
-    "unsaved_manual_payment_changes": "मैन्युअल भुगतान में सहेजे नहीं गए बदलाव हैं।",
-    "discard_manual_payment_title": "मैन्युअल भुगतान के बदलाव छोड़ें?",
-    "manual_payment_failed_retry": "भुगतान दर्ज नहीं हो सका। कृपया फिर से प्रयास करें।"
   }
 }

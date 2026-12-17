@@ -37,19 +37,19 @@ Revenue report and export workspace; cancellation/health totals are read-only su
 
 | Category | File count | Representative source paths (relative to this leaf) |
 | --- | ---: | --- |
-| `components/` | 8 | `components/reports_center_dashboard_widgets/SuperadminAnalyticsReportsCenterSummaryCards.tsx`, `components/reports_center_forms_and_filters/SuperadminAnalyticsReportsCenterDatePresetDropdown.tsx`, `components/reports_center_forms_and_filters/SuperadminAnalyticsReportsCenterExportButton.tsx` |
+| `components/` | 10 | `components/reports_center_main/SuperadminAnalyticsReportsCenterMain.tsx`, `components/reports_center_tabs/SuperadminAnalyticsReportsCenterRevenueTab.tsx`, `components/reports_center_tabs/SuperadminAnalyticsReportsCenterRevenueRow.tsx`, `components/reports_center_tabs/SuperadminAnalyticsReportsCenterEmptyState.tsx`, `components/SuperadminAnalyticsReportsCenterSectionErrorBoundary.tsx` |
 | `hooks/` | 5 | `hooks/useSuperadminAnalyticsReportsCenterExportMutation.ts`, `hooks/useSuperadminAnalyticsReportsCenterMain.ts`, `hooks/useSuperadminAnalyticsReportsCenterPage.ts` |
-| `api/` | 3 | `api/superadmin_analytics_reports_center.api.ts`, `api/superadmin_analytics_reports_center_export.api.ts` |
+| `api/` | 4 | `api/superadmin_analytics_reports_center.api.ts`, `api/superadmin_analytics_reports_center_export.api.ts`, `api/superadmin_analytics_reports_center.query_keys.ts` |
 | `state/` | 1 | `state/SuperadminAnalyticsReportsCenterGitkeep` |
-| `types/` | 5 | `types/superadmin_analytics_reports_center.types.ts`, `types/superadmin_analytics_reports_center_date_preset_dropdown.types.ts`, `types/superadmin_analytics_reports_center_export_button.types.ts` |
+| `types/` | 6 | `types/superadmin_analytics_reports_center.types.ts`, `types/superadmin_analytics_reports_center_tab.types.ts` |
 | `schemas/` | 3 | `schemas/superadmin_analytics_reports_center_contract.schemas.ts`, `schemas/superadmin_analytics_reports_center_export_response.schemas.ts` |
-| `utils/` | 3 | `utils/SuperadminAnalyticsReportsCenterDateRangeUtils.ts`, `utils/SuperadminAnalyticsReportsCenterFormatCurrency.ts` |
-| `mocks/` | 3 | `mocks/fixtures/SuperadminAnalyticsReportsCenterMockFixtures.ts`, `mocks/handlers/SuperadminAnalyticsReportsCenterMockHandlers.ts` |
-| `tests/` | 16 | `tests/SuperadminAnalyticsReportsCenterBasic.test.tsx`, `tests/components/SuperadminAnalyticsReportsCenterProgressBar.test.tsx`, `tests/constants/SuperadminAnalyticsReportsCenterConstants.test.ts` |
-| `config/` | 3 | `config/superadmin_analytics_reports_center.url_config.ts` |
+| `utils/` | 5 | `utils/SuperadminAnalyticsReportsCenterDateRangeUtils.ts`, `utils/SuperadminAnalyticsReportsCenterFeedback.ts`, `utils/SuperadminAnalyticsReportsCenterFormatCurrency.ts` |
+| `mocks/` | 4 | `mocks/fixtures/SuperadminAnalyticsReportsCenterMockFixtures.ts`, `mocks/handlers/SuperadminAnalyticsReportsCenterMockHandlers.ts` |
+| `tests/` | 20 | `tests/components/SuperadminAnalyticsReportsCenterMain.test.tsx`, `tests/hooks/useSuperadminAnalyticsReportsCenterPage.test.tsx` |
+| `config/` | 1 | `config/superadmin_analytics_reports_center.url_config.ts` |
 | `contracts/` | 1 | `contracts/host-stubs.d.ts` |
 | `locales/` | 2 | `locales/superadmin_analytics_reports_center_en.json`, `locales/superadmin_analytics_reports_center_hi.json` |
-| `constants/` | 2 | `constants/superadmin_analytics_reports_center.constants.ts`, `api/superadmin_analytics_reports_center.query_keys.ts` |
+| `constants/` | 1 | `constants/superadmin_analytics_reports_center.constants.ts` |
 
 ### Direct leaf-root files
 
@@ -62,22 +62,22 @@ This inventory is generated from the current filesystem and is authoritative for
 
 
 
-### v18 physical component inventory
-
+### Physical component inventory
 
 | Owned component | Source responsibility |
 |---|---|
-| components/SuperadminAnalyticsReportsCenterPageSuspenseSkeleton.tsx | Feature-local route loading skeleton for analytics_reports_center, with no sibling-module dependencies. |
-| components/SuperadminAnalyticsReportsCenterSectionError.tsx | Renders the reports section sectionerror state. |
-| components/SuperadminAnalyticsReportsCenterSectionLoading.tsx | Renders the reports section sectionloading state. |
-| components/reports_center_dashboard_widgets/SuperadminAnalyticsReportsCenterSummaryCards.tsx | Renders/orchestrates SuperadminAnalyticsReportsCenterSummaryCards within its owning Superadmin feature module; no direct backend implementation. |
-| components/reports_center_forms_and_filters/SuperadminAnalyticsReportsCenterDatePresetDropdown.tsx | Renders/orchestrates SuperadminAnalyticsReportsCenterDatePresetDropdown within its owning Superadmin feature module; no direct backend implementation. |
-| components/reports_center_forms_and_filters/SuperadminAnalyticsReportsCenterExportButton.tsx | Renders/orchestrates SuperadminAnalyticsReportsCenterExportButton within its owning Superadmin feature module; no direct backend implementation. |
-| components/reports_center_main/SuperadminAnalyticsReportsCenterMain.tsx | Renders and orchestrates SuperadminAnalyticsReportsMain for the owning Superadmin feature module; presentation stays free of direct API calls. |
-| components/reports_center_states_and_feedback/SuperadminAnalyticsReportsCenterProgressBar.tsx | Renders one bounded report-health progress segment in its owning feature module. |
-| components/reports_center_tabs/SuperadminAnalyticsReportsCenterCancellationsTab.tsx | Renders/orchestrates SuperadminAnalyticsReportsCenterCancellationsTab within its owning Superadmin feature module; no direct backend implementation. |
-| components/reports_center_tabs/SuperadminAnalyticsReportsCenterHealthTab.tsx | Renders/orchestrates SuperadminAnalyticsReportsCenterHealthTab within its owning Superadmin feature module; no direct backend implementation. |
-| components/reports_center_tabs/SuperadminAnalyticsReportsCenterRevenueTab.tsx | Renders/orchestrates SuperadminAnalyticsReportsCenterRevenueTab within its owning Superadmin feature module; no direct backend implementation. |
+| `components/SuperadminAnalyticsReportsCenterPageSuspenseSkeleton.tsx` | Feature-local route Suspense loading skeleton with accessible busy semantics. |
+| `components/SuperadminAnalyticsReportsCenterSectionError.tsx` | Accessible inline section error panel with keyboard-focusable Retry action. |
+| `components/SuperadminAnalyticsReportsCenterSectionErrorBoundary.tsx` | React ErrorBoundary isolating Revenue chart/table render errors with reset recovery. |
+| `components/SuperadminAnalyticsReportsCenterSectionLoading.tsx` | Section-level loading placeholder using `bg-skeleton-base`. |
+| `components/reports_center_dashboard_widgets/SuperadminAnalyticsReportsCenterSummaryCards.tsx` | Three KPI cards (`totalMRR`, `totalCancelledRevenue`, `avgHealthScore`) using `Coins`, `TrendingDown`, `HeartPulse`. |
+| `components/reports_center_forms_and_filters/SuperadminAnalyticsReportsCenterDatePresetDropdown.tsx` | Reports date preset selector computing calendar range bounds. |
+| `components/reports_center_forms_and_filters/SuperadminAnalyticsReportsCenterExportButton.tsx` | Async CSV export trigger and printable PDF trigger (`min-h-11`). |
+| `components/reports_center_main/SuperadminAnalyticsReportsCenterMain.tsx` | Orchestrates header, KPI cards, URL-synced filters, sibling route tabs, and Revenue section boundary. |
+| `components/reports_center_states_and_feedback/SuperadminAnalyticsReportsCenterProgressBar.tsx` | Bounded SVG percentage bar primitive. |
+| `components/reports_center_tabs/SuperadminAnalyticsReportsCenterEmptyState.tsx` | Accessible empty state shown when no revenue rows match filters. |
+| `components/reports_center_tabs/SuperadminAnalyticsReportsCenterRevenueRow.tsx` | Desktop `<tr>` row for Revenue table using `displayValue` and locale currency/number formatters. |
+| `components/reports_center_tabs/SuperadminAnalyticsReportsCenterRevenueTab.tsx` | Dynamic ApexCharts area trend (`ssr: false`), `<768px` mobile card stack, and `>=768px` desktop table. |
 
 ## 3. Navigation Contract & User Flows
 
@@ -108,17 +108,23 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Operation property | Method | Endpoint expression | Generic response data type | Runtime schema option | Idempotency key present | Source file |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fetchRevenueData` | `OMITTED_AT_CALLSITE` | ``${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/revenue${q}`` | `RevenueRow[]` | dataSchema | no / not evidenced in this call | `superadmin_analytics_reports_center.api.ts` |
-| `fetchCancellationsData` | `OMITTED_AT_CALLSITE` | ``${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/cancellations${q}`` | `CancellationsRecord[]` | dataSchema | no / not evidenced in this call | `superadmin_analytics_reports_center.api.ts` |
-| `fetchHealthData` | `OMITTED_AT_CALLSITE` | ``${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/health${q}`` | `TenantHealthScore[]` | dataSchema | no / not evidenced in this call | `superadmin_analytics_reports_center.api.ts` |
-| `requestExport` | `"POST"` | `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT.BACKEND_API.EXPORT` | `null` | responseSchema | yes | `superadmin_analytics_reports_center_export.api.ts` |
+| `fetchRevenueData` | `GET` | `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.REVENUE` | `RevenueRow[]` | `dataSchema` + `responseSchema` | N/A (`GET`) | `superadmin_analytics_reports_center.api.ts` |
+| `fetchCancellationsData` | `GET` | `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.CANCELLATIONS_SUMMARY` | `CancellationsRecord[]` | `dataSchema` + `responseSchema` | N/A (`GET`) | `superadmin_analytics_reports_center.api.ts` |
+| `fetchHealthData` | `GET` | `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.HEALTH_SUMMARY` | `TenantHealthScore[]` | `dataSchema` + `responseSchema` | N/A (`GET`) | `superadmin_analytics_reports_center.api.ts` |
+| `requestExport` | `POST` | `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT` | `null` | `responseSchema` | Yes (`Idempotency-Key` UUIDv4) | `superadmin_analytics_reports_center_export.api.ts` |
 
-### Canonical URL configuration values observed in source
+### Canonical URL configuration values
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API[BASE]` | `"/superadmin/reports"` |
-| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API[EXPORT.BACKEND_API.EXPORT]` | `"/export-data"` |
+| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_ROUTES.MAIN` | `"/frontend_superadmin/superadmin_analytics/analytics_reports_center"` |
+| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_ROUTES.CANCELLATIONS` | `"/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations"` |
+| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_ROUTES.HEALTH` | `"/frontend_superadmin/superadmin_analytics/analytics_reports_health"` |
+| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE` | `"/superadmin/reports"` |
+| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.REVENUE` | `"/superadmin/reports/revenue"` |
+| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.CANCELLATIONS_SUMMARY` | `"/superadmin/reports/cancellations"` |
+| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.HEALTH_SUMMARY` | `"/superadmin/reports/health"` |
+| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT` | `"/export-data"` |
 
 ### Route config and contract boundaries
 
@@ -133,13 +139,13 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 Expressions below reference the leaf URL configuration; no endpoint is inferred from a UI label. Runtime backend compatibility remains unverified.
 
 
-| API source and line | Method | Endpoint expression | Runtime data schema |
+| API source | Method | Endpoint expression | Runtime data schema |
 |---|---|---|---|
-| api/superadmin_analytics_reports_center.api.ts:22 | GET | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/revenue${q}` | Present |
-| api/superadmin_analytics_reports_center.api.ts:26 | GET | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/cancellations${q}` | Present |
-| api/superadmin_analytics_reports_center.api.ts:30 | GET | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/health${q}` | Present |
-| api/superadmin_analytics_reports_center_api_fetch.api.ts:11 | GET | url | See API wrapper validation |
-| api/superadmin_analytics_reports_center_export.api.ts:20 | POST | SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT.BACKEND_API.EXPORT | Present |
+| `api/superadmin_analytics_reports_center.api.ts` | `GET` | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.REVENUE}` | Present |
+| `api/superadmin_analytics_reports_center.api.ts` | `GET` | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.CANCELLATIONS_SUMMARY}` | Present |
+| `api/superadmin_analytics_reports_center.api.ts` | `GET` | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.HEALTH_SUMMARY}` | Present |
+| `api/superadmin_analytics_reports_center_api_fetch.api.ts` | `GET/POST` | `url` (`Accept-Language` forwarded) | See API wrapper validation |
+| `api/superadmin_analytics_reports_center_export.api.ts` | `POST` | `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT` | Present |
 
 Response types: `types/superadmin_analytics_reports_center.types.ts`, `types/superadmin_analytics_reports_center_date_preset_dropdown.types.ts`, `types/superadmin_analytics_reports_center_export_button.types.ts`, `types/superadmin_analytics_reports_center_progress_bar.types.ts`, `types/superadmin_analytics_reports_center_section_error.types.ts`, `types/superadmin_analytics_reports_center_tab.types.ts`.
 
@@ -283,15 +289,12 @@ This historical subfeature is not active in the supplied source snapshot. Do not
 
 ### Implementation evidence scan
 
-| File | Line | Source evidence |
-| --- | --- | --- |
-| api/superadmin_analytics_reports_center_export.api.ts | 23 | headers: { 'Idempotency-Key': idempotencyKey }, |
-| components/reports_center_dashboard_widgets/SuperadminAnalyticsReportsCenterSummaryCards.tsx | 15 | * Invariants: Visual styling consumes approved semantic tokens and the component remains below the documented size ceiling. |
-| components/reports_center_forms_and_filters/SuperadminAnalyticsReportsCenterDatePresetDropdown.tsx | 26 | * Invariants: Visual styling consumes approved semantic tokens and the component remains below the documented size ceiling. |
-| components/reports_center_forms_and_filters/SuperadminAnalyticsReportsCenterExportButton.tsx | 23 | * Invariants: Visual styling consumes approved semantic tokens and the component remains below the documented size ceiling. |
-| components/reports_center_tabs/SuperadminAnalyticsReportsCenterCancellationsTab.tsx | 23 | * Invariants: Visual styling consumes approved semantic tokens and the component remains below the documented size ceiling. |
-| components/reports_center_tabs/SuperadminAnalyticsReportsCenterHealthTab.tsx | 28 | * Invariants: Visual styling consumes approved semantic tokens and the component remains below the documented size ceiling. |
-| components/reports_center_tabs/SuperadminAnalyticsReportsCenterRevenueTab.tsx | 22 | * Invariants: Visual styling consumes approved semantic tokens and the component remains below the documented size ceiling. |
+| File | Evidence |
+| --- | --- |
+| `api/superadmin_analytics_reports_center_export.api.ts` | `headers: { 'Idempotency-Key': idempotencyKey }` |
+| `components/SuperadminAnalyticsReportsCenterSectionErrorBoundary.tsx` | Isolates runtime chart/table exceptions cleanly with non-PII `logger.error` + Retry reset |
+| `components/reports_center_tabs/SuperadminAnalyticsReportsCenterRevenueTab.tsx` | Dynamic ApexCharts (`ssr: false`), `<768px` card stack, desktop table with semantic tokens |
+| `utils/SuperadminAnalyticsReportsCenterFeedback.ts` | Layered 4xx `SuperadminAnalyticsReportsCenterDomainError` vs 5xx `errors.unexpected` masking |
 
 The RBG1 operation changed file locations and import specifiers, not payload schemas or endpoint literals. A clean security assessment is not claimed until RBG2/RBG3 verify storage, logging, authorization boundaries, mutation keys and user-safe error handling.
 

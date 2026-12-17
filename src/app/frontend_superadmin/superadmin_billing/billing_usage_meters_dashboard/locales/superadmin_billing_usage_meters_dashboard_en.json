@@ -43,7 +43,8 @@
       "api_calls": "API calls",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "view_gym_detail": "View {name} gym detail"
     },
     "actions": {
       "retry": "Retry",
@@ -57,10 +58,5 @@
       "export": "Export",
       "search": "Search"
     }
-  },
-  "ui": {
-    "whatsapp_messages": "WhatsApp messages",
-    "emails_sent": "Emails sent",
-    "api_calls": "API calls"
   }
 }

@@ -38,7 +38,13 @@
       "export_failed_retry": "निर्यात विफल हुआ। कृपया दोबारा प्रयास करें।",
       "status_export_failed": "निर्यात विफल हुआ",
       "request_csv_export": "CSV निर्यात का अनुरोध करें",
-      "export_request_accepted": "CSV निर्यात का अनुरोध स्वीकार किया गया। फ़ाइल उपलब्ध कराने की प्रक्रिया कनेक्टेड सेवा द्वारा संचालित होती है।"
+      "export_request_accepted": "CSV निर्यात का अनुरोध स्वीकार किया गया। फ़ाइल उपलब्ध कराने की प्रक्रिया कनेक्टेड सेवा द्वारा संचालित होती है।",
+      "clear_search": "खोज क्वेरी साफ़ करें",
+      "reset_filters": "फ़िल्टर रीसेट करें",
+      "showing_records_range": "कुल {total} में से {start}–{end} रिकॉर्ड दिखाए जा रहे हैं",
+      "copy_resource_label": "संसाधन {resource} कॉपी करें",
+      "copy_ip_label": "IP {ip} कॉपी करें",
+      "audit_table_caption": "अपरिवर्तनीय वैश्विक ऑडिट लॉग रजिस्टर"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

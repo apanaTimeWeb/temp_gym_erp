@@ -20,4 +20,14 @@ test.describe('Superadmin Tenant Messaging — feature-specific E2E', () => {
     await page.getByTestId(controlId).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   });
+
+  test('renders mobile viewport at 375x812 without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByTestId(readyId)).toBeVisible();
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(hasOverflow).toBe(false);
+  });
 });

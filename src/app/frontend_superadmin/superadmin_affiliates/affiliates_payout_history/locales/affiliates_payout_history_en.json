@@ -53,7 +53,8 @@
     },
     "validation": {
       "required": "This field is required",
-      "invalid": "Enter a valid value"
+      "invalid": "Enter a valid value",
+      "nonNegative": "Value must be zero or greater."
     },
     "currency": {
       "locale": "en-IN"
@@ -190,13 +191,26 @@
       "discard_changes": "Discard changes",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "clear_all": "Clear Filters",
+      "clear_search": "Clear search",
+      "rows_per_page": "Rows per page",
+      "pagination_summary": "Showing {start}–{end} of {total}",
+      "search_payouts": "Search affiliate or ref ID...",
+      "payout_history_subtitle": "Track settled and pending affiliate commission payouts across partners.",
+      "view_affiliate_details": "View affiliate details",
+      "a11y_copy_affiliate_id": "Copy affiliate ID {id}",
+      "a11y_copy_reference_id": "Copy reference ID {id}",
+      "payout_not_found_title": "Payout history page not found",
+      "payout_not_found_message": "The requested payout history route could not be found in this Superadmin area.",
+      "back_to_payout_history": "Back to payout history"
     },
     "conversion_rate_percent": "Conversion rate {value}%",
-    "not_available_dash": "—"
-  },
-  "ui": {
-    "current_page_commission_earned": "Commission earned on this page",
-    "discard_affiliate_changes_title": "Discard affiliate changes?"
+    "not_available_dash": "—",
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "An unexpected error occurred."
+    }
   }
 }

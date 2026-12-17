@@ -88,7 +88,7 @@ function TenantHistoryDrawerContent({
           <div className="p-6 border-b border-border bg-page flex items-start justify-between shrink-0">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold text-disabled bg-card px-2 py-0.5 rounded border border-border">
+                <span className="text-xs font-mono font-bold text-text-muted bg-card px-2 py-0.5 rounded border border-border">
                   {tenant.code || tenant.id}
                 </span>
                 <CopyButton
@@ -99,12 +99,12 @@ function TenantHistoryDrawerContent({
               </div>
               <h2
                 id="drawer-tenant-title"
-                className="text-xl font-bold text-primary mt-1 line-clamp-1"
+                className="text-xl font-bold text-text-primary mt-1 line-clamp-1"
                 title={tenant.gymName}
               >
                 {tenant.gymName}
               </h2>
-              <p className="text-xs text-secondary mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 Owner: {tenant.ownerName} • {maskEmail(tenant.ownerEmail)}
               </p>
             </div>
@@ -112,7 +112,7 @@ function TenantHistoryDrawerContent({
               type="button"
               onClick={onClose}
               aria-label="Close drawer"
-              className="min-h-11 min-w-11 p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              className="min-h-11 min-w-11 p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <X size={20} />
             </button>
@@ -125,8 +125,8 @@ function TenantHistoryDrawerContent({
               onClick={() => setActiveTab('overview')}
               className={`min-h-11 px-4 py-2 text-sm font-semibold border-b-2 flex items-center gap-2 motion-safe:transition-colors cursor-pointer ${
                 activeTab === 'overview'
-                  ? 'border-focus text-primary'
-                  : 'border-transparent text-secondary hover:text-primary'
+                  ? 'border-border-focus text-text-primary'
+                  : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
               <Building2 size={16} />
@@ -137,8 +137,8 @@ function TenantHistoryDrawerContent({
               onClick={() => setActiveTab('subscription')}
               className={`min-h-11 px-4 py-2 text-sm font-semibold border-b-2 flex items-center gap-2 motion-safe:transition-colors cursor-pointer ${
                 activeTab === 'subscription'
-                  ? 'border-focus text-primary'
-                  : 'border-transparent text-secondary hover:text-primary'
+                  ? 'border-border-focus text-text-primary'
+                  : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
               <CreditCard size={16} />
@@ -149,8 +149,8 @@ function TenantHistoryDrawerContent({
               onClick={() => setActiveTab('history')}
               className={`min-h-11 px-4 py-2 text-sm font-semibold border-b-2 flex items-center gap-2 motion-safe:transition-colors cursor-pointer ${
                 activeTab === 'history'
-                  ? 'border-focus text-primary'
-                  : 'border-transparent text-secondary hover:text-primary'
+                  ? 'border-border-focus text-text-primary'
+                  : 'border-transparent text-text-secondary hover:text-text-primary'
               }`}
             >
               <History size={16} />

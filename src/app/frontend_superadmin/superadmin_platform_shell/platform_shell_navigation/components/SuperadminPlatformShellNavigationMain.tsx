@@ -55,11 +55,11 @@ export default function SuperadminPlatformShellNavigationMain({ children }: Supe
       <div className="min-h-screen bg-page text-text-primary superadmin-aurora-canvas">
         <a
           href="#superadmin-main-content"
-          className="sr-only focus:not-sr-only focus:inline-flex focus:fixed focus:start-3 focus:top-3 focus:z-skip-link focus:min-h-11 focus:items-center focus:rounded-md focus:bg-primary focus:px-4 focus:font-semibold focus:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-page"
+          className="sr-only focus:not-sr-only focus:inline-flex focus:fixed focus:start-3 focus:top-3 focus:z-skip-link focus:min-h-11 focus:items-center focus:rounded-md focus:bg-primary focus:px-4 focus:font-semibold focus:text-on-primary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:ring-offset-2 focus:ring-offset-page"
         >
           Skip to main content
         </a>
-        <Suspense fallback={<div className="h-16 border-b border-orange-500/25 bg-[#0B0F19]" />}>
+        <Suspense fallback={<div className="h-16 border-b border-border bg-header" />}>
           <SuperadminPlatformShellNavigationHeader
             isSidebarCollapsed={isCollapsed}
             isMobileSidebarOpen={isMobileOpen}
@@ -67,7 +67,7 @@ export default function SuperadminPlatformShellNavigationMain({ children }: Supe
             onToggleSidebar={handleToggleSidebar}
           />
         </Suspense>
-        <Suspense fallback={<aside className="fixed inset-y-0 start-0 z-40 hidden md:block w-60 border-e border-orange-500/20 bg-[#090D16]" />}>
+        <Suspense fallback={<aside className="fixed inset-y-0 start-0 z-20 hidden md:block w-60 border-e border-border bg-sidebar" />}>
           <SuperadminPlatformShellNavigationSidebar
             isCollapsed={isCollapsed}
             setIsCollapsed={setIsCollapsed}

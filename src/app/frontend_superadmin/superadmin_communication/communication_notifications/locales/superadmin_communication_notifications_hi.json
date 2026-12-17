@@ -1,10 +1,4 @@
 {
-  "ui": {
-    "selected_tenant_unavailable": "चुना गया टेनेंट अब उपलब्ध नहीं है। टेनेंट सूची रीफ़्रेश करें और फिर प्रयास करें।",
-    "ui": {
-      "route_loading": "पृष्ठ लोड हो रहा है"
-    }
-  },
   "superadmin_communication_notifications": {
     "module": {
       "name": "superadmin_communication_messaging",
@@ -243,7 +237,13 @@
       "leave_page": "पेज छोड़ें",
       "stay_on_page": "यहीं रहें",
       "discard_message_changes_title": "संदेश में किए गए बदलाव छोड़ दें?",
-      "discard_changes_action": "बदलाव छोड़ें"
+      "discard_changes_action": "बदलाव छोड़ें",
+      "notifications_subtitle": "सिस्टम अलर्ट की समीक्षा करें और अपठित सूचनाओं को चिह्नित करें।",
+      "route_loading": "पृष्ठ लोड हो रहा है",
+      "boundary_title": "अनुभाग लोड नहीं हो सका",
+      "boundary_retry": "पुनः प्रयास करें",
+      "back_to_notifications": "सूचनाओं पर वापस जाएँ",
+      "selected_tenant_unavailable": "चुना गया टेनेंट अब उपलब्ध नहीं है। टेनेंट सूची रीफ़्रेश करें और फिर प्रयास करें।"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

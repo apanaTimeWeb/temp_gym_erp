@@ -18,9 +18,13 @@
 - `bg-surface-highlight` → `--surface-highlight` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-surface-hover` → `--surface-hover` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-warning-bg` → `--warning-bg` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-border` → `--border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-focus` → `--border-focus` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `ring-primary` → `--focus-ring` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `bg-surface-zebra` → `--color-surface-zebra` (sticky table header surface matching `globals.css`).
+- `border-border` → `--color-border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `border-border-input` → `--color-border-input` (form field border matching `globals.css`).
+- `border-border-focus` → `--color-border-focus` (active form focus border matching `globals.css`).
+- `ring-focus-ring` → `--color-focus-ring` (focus ring matching `globals.css`).
+- `text-primary-text` → `--color-primary-text` (readable orange accent text on dark/light card surfaces).
+- `text-danger-text` → `--color-danger-text` (readable error text inside alert containers).
 - `shadow-card` → `--shadow-card` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `shadow-dialog` → `--shadow-dialog` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `shadow-popover` → `--shadow-popover` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).

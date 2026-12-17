@@ -3,7 +3,7 @@
 
 import { useMemo } from 'react';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { superadminMessagingApi } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/api/superadmin_communication_messaging_center.api';
 import { SUPERADMIN_COMMUNICATION_MESSAGING_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/api/superadmin_communication_messaging_center.query_keys';
@@ -43,7 +43,7 @@ export function useSuperadminCommunicationMessagingCenter() {
     const response = await superadminMessagingApi.fetchMessages(queryParams);
     if (!response.success) throw new Error(response.message || 'Failed to load messages');
     return response;
-  }, placeholderData: (previous) => previous });
+  }, placeholderData: keepPreviousData });
   const tenantsQuery = useQuery({ queryKey: SUPERADMIN_COMMUNICATION_MESSAGING_QUERY_KEYS.tenants, queryFn: async () => {
     const response = await superadminMessagingApi.fetchTenants();
     if (!response.success) throw new Error(response.message || 'Failed to load tenants');

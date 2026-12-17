@@ -53,7 +53,8 @@
     },
     "validation": {
       "required": "This field is required",
-      "invalid": "Enter a valid value"
+      "invalid": "Enter a valid value",
+      "nonNegative": "Value must be zero or greater."
     },
     "currency": {
       "locale": "en-IN"
@@ -148,15 +149,8 @@
       "paypal": "PayPal",
       "saving": "Saving…",
       "mobile_amount": "amount",
-      "mobile_field_1": "Field 1",
       "mobile_ref_id": "ref id",
-      "mobile_field_5": "Field 5",
-      "mobile_field_3": "Field 3",
-      "mobile_field_6": "Field 6",
-      "mobile_field_2": "Field 2",
-      "mobile_field_7": "Field 7",
       "mobile_method": "method",
-      "mobile_field_4": "Field 4",
       "mobile_status": "status",
       "mobile_partner_name": "partner name",
       "mobile_affiliate": "affiliate",
@@ -193,13 +187,22 @@
       "discard_changes": "Discard changes",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "clear_all": "Clear Filters",
+      "clear_search": "Clear search",
+      "rows_per_page": "Rows per page",
+      "pagination_summary": "Showing {start}–{end} of {total}",
+      "a11y_copy_referral_code": "Copy referral code {code}",
+      "view_payout_history": "View payout history",
+      "a11y_view_payout_history": "View payout history for {name}",
+      "validation_payout_details_max": "Payout details cannot exceed 200 characters."
     },
     "conversion_rate_percent": "Conversion rate {value}%",
-    "not_available_dash": "—"
-  },
-  "ui": {
-    "current_page_commission_earned": "Commission earned on this page",
-    "discard_affiliate_changes_title": "Discard affiliate changes?"
+    "not_available_dash": "—",
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "An unexpected error occurred."
+    }
   }
 }

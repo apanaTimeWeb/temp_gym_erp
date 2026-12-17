@@ -92,7 +92,10 @@
       "request_csv_export": "Request CSV export",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "back_to_reports_center": "Reports Center",
+      "health_table_caption": "Tenant health score breakdown across gyms, plans, activity, payment standing, and support load",
+      "health_preset_label": "Date range preset"
     },
     "actions": {
       "retry": "Retry",

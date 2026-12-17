@@ -25,14 +25,14 @@ export default function ErrorBoundary({ error, reset }: SuperadminSystemOpsOverv
     }, [error]);
     return (<div className="flex flex-col items-center justify-center min-h-96 p-8 bg-card border border-border rounded-xl shadow-card" data-testid="superadmin_system_ops-error-system-ops-error-error">
       <div className="w-16 h-16 bg-danger-bg rounded-full flex items-center justify-center mb-4">
-        <AlertTriangle size={18} className="text-danger"/>
+        <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
       </div>
-      <h2 className="text-xl font-bold text-text-primary mb-2">{t('ui.error_title')}</h2>
-      <p className="text-secondary text-sm max-w-md text-center mb-6">
+      <h1 className="text-xl font-bold text-text-primary mb-2">{t('ui.error_title')}</h1>
+      <p className="text-text-secondary text-sm max-w-md text-center mb-6">
         {t('ui.error_description')}
       </p>
-      <button type="button" onClick={reset} className="min-h-11 flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-6 py-2.5 rounded-lg font-medium motion-safe:transition-colors shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" data-testid="superadmin_system_ops-error-superadmin_system_ops-error-try-again">
-        <RefreshCcw size={18}/>
+      <button type="button" onClick={reset} className="min-h-11 flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-6 py-2.5 rounded-lg font-medium motion-safe:transition-colors motion-safe:duration-base shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" data-testid="superadmin_system_ops-error-superadmin_system_ops-error-try-again">
+        <RefreshCcw size={18} strokeWidth={2} aria-hidden="true" />
         {t('ui.retry')}
       </button>
     </div>);

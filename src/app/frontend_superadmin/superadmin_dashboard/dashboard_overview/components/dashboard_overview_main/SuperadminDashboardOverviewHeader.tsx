@@ -15,12 +15,12 @@ export function SuperadminDashboardOverviewHeader() {
     <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
       <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1.5 min-w-0">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-subtle bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-subtle bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
             <span className="h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden="true" />
             {t('ui.platform_ops_badge')}
           </span>
           <h1 className="superadmin-page-title text-text-primary">{t('ui.saas_overview_f778888')}</h1>
-          <p className="text-secondary text-sm">
+          <p className="text-text-secondary text-sm">
             {t('ui.monitor_the_health_and_growth_of_your_multi_tena_2604f3c')}
           </p>
         </div>

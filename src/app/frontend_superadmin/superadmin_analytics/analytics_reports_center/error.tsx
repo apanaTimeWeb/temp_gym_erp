@@ -1,6 +1,5 @@
-// RESPONSIBILITY: Renders/orchestrates error within its owning Superadmin feature module; no direct backend implementation.
+// RESPONSIBILITY: Module-level Next.js error boundary for analytics_reports_center without leaking PII or stack traces.
 'use client';
-// RESPONSIBILITY: error.tsx handles module-level rendering errors.
 import { useEffect } from 'react';
 
 import { AlertTriangle, RefreshCcw } from 'lucide-react';
@@ -8,32 +7,40 @@ import { useTranslations } from 'next-intl';
 
 import { logger } from '@/lib/logger';
 
+interface ErrorBoundaryProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+}
 
-/**
- * @description Renders ErrorBoundary within the owning Superadmin feature module.
- * @dependencies Uses only dependencies declared in this module file and documented feature infrastructure.
- * @edge-case Preserves documented loading, empty, error, disabled, retry, and repeated-action behavior.
- */
-export default function ErrorBoundary({ error, reset }: {
-    error: Error & {
-        digest?: string;
-    };
-    reset: () => void;
-}) {
+export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
   const t = useTranslations('superadmin_analytics_reports');
-// EFFECT INTENT: synchronizes this client-side side effect with the dependency list; changes to captured values intentionally re-run it.
-    useEffect(() => {
-        logger.error('Module Error:', error);
-    }, [error]);
-    return (<div className="flex flex-col items-center justify-center min-h-96 p-8 bg-card border border-border rounded-xl shadow-card" data-testid="superadmin_analytics_reports-error-reports-error-error">
-      <div className="w-16 h-16 bg-danger-bg rounded-full flex items-center justify-center mb-4">
-        <AlertTriangle size={18} className="text-danger"/>
+
+  // EFFECT INTENT: Logs non-PII boundary metadata once per error occurrence.
+  useEffect(() => {
+    logger.error('Reports Center error boundary triggered', { digest: error.digest, name: error.name });
+  }, [error]);
+
+  return (
+    <div
+      className="flex min-h-96 flex-col items-center justify-center rounded-2xl border border-border bg-card p-6 sm:p-8 text-center shadow-card"
+      data-testid="superadmin_analytics_reports-error-reports-error-error"
+    >
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-danger-bg text-danger">
+        <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
       </div>
-      <h2 className="text-xl font-bold text-text-primary mb-2">{t('ui.failed_to_load_view_f0191174')}</h2>
-      <p className="text-secondary text-sm max-w-md text-center mb-6">
-        {t('ui.an_unexpected_error_occurred_while_rendering_1a97607b')}</p>
-      <button type="button" onClick={reset} className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-6 py-2.5 rounded-lg font-medium motion-safe:transition-colors shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" data-testid="superadmin_analytics_reports-error-reports-error-try-again">
-        <RefreshCcw size={18}/>
-        {t('ui.try_again_d876a9fe')}</button>
-    </div>);
+      <h1 className="mb-2 text-xl font-bold text-text-primary">{t('ui.failed_to_load_view_f0191174')}</h1>
+      <p className="mb-6 max-w-md text-sm text-text-secondary">
+        {t('ui.an_unexpected_error_occurred_while_rendering_1a97607b')}
+      </p>
+      <button
+        type="button"
+        onClick={reset}
+        className="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+        data-testid="superadmin_analytics_reports-error-reports-error-try-again"
+      >
+        <RefreshCcw size={18} strokeWidth={2} aria-hidden="true" />
+        {t('ui.try_again_d876a9fe')}
+      </button>
+    </div>
+  );
 }

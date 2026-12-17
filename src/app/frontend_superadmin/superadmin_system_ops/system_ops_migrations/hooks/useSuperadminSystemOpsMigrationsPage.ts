@@ -35,7 +35,7 @@ export function useSuperadminSystemOpsMigrationsPage() {
     queryKey: SUPERADMIN_SYSTEM_OPS_MIGRATIONS_QUERY_KEYS.list,
     queryFn: async () => {
       const response = await migrationsApi.fetchMigrations();
-      if (!response.success) throw new Error(response.message || 'Failed to load migrations');
+      if (!response.success) throw new Error(response.message || t('state.error'));
       return response;
     },
   });

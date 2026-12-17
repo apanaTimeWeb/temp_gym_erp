@@ -27,7 +27,21 @@ const STATUS_LABEL_KEYS: Record<MigrationLog['status'], string> = {
  */
 export default function SuperadminSystemOpsMigrationsMigrationStatusBadge({ status }: SuperadminMigrationStatusBadgeProps) {
   const t = useTranslations('superadmin_system_ops_migrations');
-  const icon = (() => { if (status === SUPERADMIN_MIGRATION_STATUS_CODES.COMPLETED || status === SUPERADMIN_MIGRATION_STATUS_CODES.SUCCESS) { return (<CheckCircle size={18} aria-hidden="true" data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-migration-status-badge-migration-status-badge-status"/>); } if (status === SUPERADMIN_MIGRATION_STATUS_CODES.FAILED) { return (<XCircle size={18} aria-hidden="true" data-testid="superadmin_system_ops-systemopsmigrationsmigrationstatusbadge-state"/>); } if (status === SUPERADMIN_MIGRATION_STATUS_CODES.IN_PROGRESS) { return (<RefreshCw size={18} className="motion-safe:animate-spin" aria-hidden="true"/>); } if (status === SUPERADMIN_MIGRATION_STATUS_CODES.ROLLED_BACK || status === SUPERADMIN_MIGRATION_STATUS_CODES.ROLLBACK) { return (<AlertTriangle size={18} aria-hidden="true"/>); } return (<Clock size={18} aria-hidden="true"/>); })();
+  const icon = (() => {
+    if (status === SUPERADMIN_MIGRATION_STATUS_CODES.COMPLETED || status === SUPERADMIN_MIGRATION_STATUS_CODES.SUCCESS) {
+      return (<CheckCircle size={18} strokeWidth={2} aria-hidden="true" data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-migration-status-badge-migration-status-badge-status" />);
+    }
+    if (status === SUPERADMIN_MIGRATION_STATUS_CODES.FAILED) {
+      return (<XCircle size={18} strokeWidth={2} aria-hidden="true" data-testid="superadmin_system_ops-systemopsmigrationsmigrationstatusbadge-state" />);
+    }
+    if (status === SUPERADMIN_MIGRATION_STATUS_CODES.IN_PROGRESS) {
+      return (<RefreshCw size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />);
+    }
+    if (status === SUPERADMIN_MIGRATION_STATUS_CODES.ROLLED_BACK || status === SUPERADMIN_MIGRATION_STATUS_CODES.ROLLBACK) {
+      return (<AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />);
+    }
+    return (<Clock size={18} strokeWidth={2} aria-hidden="true" />);
+  })();
   return <span data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-migration-status-badge-superadmin_system_ops_migrations-superadminmigrationstatusbadge-status" className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${SUPERADMIN_MIGRATION_STATUS_STYLES[status as MigrationLog['status']]}`}>{icon}{t(STATUS_LABEL_KEYS[status])}</span>;
 }
 

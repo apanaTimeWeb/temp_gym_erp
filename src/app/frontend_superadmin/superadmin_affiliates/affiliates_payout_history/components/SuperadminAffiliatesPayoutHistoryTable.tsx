@@ -1,88 +1,168 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminAffiliatesPayoutHistory within its owning Superadmin feature module; no direct backend implementation.
+// RESPONSIBILITY: Renders URL-filtered, paginated affiliate payout history table with mobile card-stack support.
 'use client';
-// RESPONSIBILITY: Renders server-backed affiliate payout history passed from the feature page query.
-import { useState, useId } from 'react';
-import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
-import { useTranslations, useLocale } from 'next-intl';
 
-import CopyButton from '@/components/ui/CopyButton';
+import { useId } from 'react';
+
+import { Loader2, RefreshCcw, Search, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+
 import Pagination from '@/components/ui/Pagination';
-import { SUPERADMIN_AFFILIATE_PAYOUT_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/constants/superadmin_affiliates_payout_history.constants';
-import { SuperadminAffiliatesFormatCurrency } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/utils/SuperadminAffiliatesPayoutHistoryFormatCurrency';
-import { formatDate } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/utils/SuperadminAffiliatesPayoutHistoryFormatters';
 
+import SuperadminAffiliatesPayoutHistoryEmptyState from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/components/SuperadminAffiliatesPayoutHistoryEmptyState';
+import SuperadminAffiliatesPayoutHistoryTableRow from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/components/SuperadminAffiliatesPayoutHistoryTableRow';
+import {
+  SUPERADMIN_AFFILIATE_PAYOUT_ALL_FILTER,
+  SUPERADMIN_AFFILIATE_PAYOUT_PAGE_SIZE_OPTIONS,
+  SUPERADMIN_AFFILIATE_PAYOUT_STATUS_CODES,
+} from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/constants/superadmin_affiliates_payout_history.constants';
+
+import type {
+  AffiliatePayoutRecord,
+  AffiliatePayoutStatusFilter,
+} from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/types/superadmin_affiliates_payout_history.types';
 import type { SuperadminAffiliatesPayoutHistoryProps } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/types/superadmin_affiliates_payout_history_payout_history.types';
-import type { AffiliatePayoutRecord } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/types/superadmin_affiliates_payout_history.types';
 
 const TABLE_COLUMN_COUNT = 6;
-const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 const MOBILE_CARD_TABLE_CLASSES = [
   'w-full text-start border-collapse max-md:block max-md:min-w-0',
-  'max-md:[&_thead]:sr-only max-md:[&_tbody]:block',
+  'max-md:[&_thead]:sr-only max-md:[&_tbody]:block max-md:[&_tbody]:p-3',
   'max-md:[&_tbody_tr]:mb-3 max-md:[&_tbody_tr]:grid max-md:[&_tbody_tr]:grid-cols-1 max-md:[&_tbody_tr]:w-full',
-  'max-md:[&_tbody_tr]:rounded-lg max-md:[&_tbody_tr]:border max-md:[&_tbody_tr]:border-border max-md:[&_tbody_tr]:bg-card',
-  'max-md:[&_tbody_td]:grid max-md:[&_tbody_td]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-md:[&_tbody_td]:gap-3',
+  'max-md:[&_tbody_tr]:rounded-xl max-md:[&_tbody_tr]:border max-md:[&_tbody_tr]:border-border max-md:[&_tbody_tr]:bg-card',
+  'max-md:[&_tbody_td]:grid max-md:[&_tbody_td]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-md:[&_tbody_td]:items-center max-md:[&_tbody_td]:gap-3',
   'max-md:[&_tbody_td]:w-full max-md:[&_tbody_td]:border-0 max-md:[&_tbody_td]:p-3',
-  'max-md:[&_tbody_td::before]:content-[attr(data-mobile-label)] max-md:[&_tbody_td::before]:text-secondary',
+  'max-md:[&_tbody_td::before]:content-[attr(data-mobile-label)] max-md:[&_tbody_td::before]:text-text-secondary',
   'max-md:[&_tbody_td::before]:text-xs max-md:[&_tbody_td::before]:font-semibold max-md:[&_tbody_td::before]:uppercase',
 ].join(' ');
 
 /**
- * @description Renders server-backed affiliate payout history passed from the feature page query.
- * @dependencies Consumes feature-local state/data through its declared props and hooks; it does not own unrelated business state.
- * @edge-case Must preserve the owning feature's loading, empty, error, disabled, keyboard, and repeated-action behavior where applicable.
+ * @description Renders searchable, filterable payout ledger table on desktop and semantic cards below 768px.
+ * @dependencies Delegates row rendering to SuperadminAffiliatesPayoutHistoryTableRow and empty state to EmptyState.
+ * @edge-case Maintains strict colSpan === th count === 6, 44px touch targets, and URL-synced pagination.
  */
-export default function SuperadminAffiliatesPayoutHistoryTable({ payouts, isPending, isError, onRetry }: SuperadminAffiliatesPayoutHistoryProps) {
+export default function SuperadminAffiliatesPayoutHistoryTable({
+  payouts,
+  isPending,
+  isError,
+  onRetry,
+  searchQuery,
+  onSearchChange,
+  statusFilter,
+  onStatusFilterChange,
+  currentPage,
+  totalPages,
+  pageSize,
+  totalRecords,
+  onPageChange,
+  onPageSizeChange,
+  onClearFilters,
+}: SuperadminAffiliatesPayoutHistoryProps) {
   const t = useTranslations('superadmin_affiliates');
   const locale = useLocale();
   const pageSizeSelectId = useId();
+  const searchInputId = useId();
+  const statusSelectId = useId();
 
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(10);
-
-  const totalRecords = payouts.length;
-  const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
-  const safeCurrentPage = Math.min(currentPage, totalPages);
-
-  const paginatedPayouts = payouts.slice(
-    (safeCurrentPage - 1) * pageSize,
-    safeCurrentPage * pageSize,
-  );
-
-  const startRow = totalRecords === 0 ? 0 : (safeCurrentPage - 1) * pageSize + 1;
-  const endRow = Math.min(safeCurrentPage * pageSize, totalRecords);
+  const hasActiveFilters = Boolean(searchQuery.trim() || statusFilter !== SUPERADMIN_AFFILIATE_PAYOUT_ALL_FILTER);
+  const startRow = totalRecords === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const endRow = Math.min(currentPage * pageSize, totalRecords);
   const formatCount = (value: number) => new Intl.NumberFormat(locale).format(value);
 
-  const handlePageSizeChange = (newPageSize: number) => {
-    setPageSize(newPageSize);
-    setCurrentPage(1);
-  };
+  const thClass = 'px-4 py-4 text-xs font-semibold text-text-secondary uppercase tracking-wider text-start';
+  const inputClass =
+    'min-h-11 px-3 py-2 bg-input border border-border-input rounded-xl text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base';
 
   return (
-    <div className="relative bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-amber-500/30 rounded-2xl overflow-hidden shadow-card flex flex-col min-h-96">
-      <div className="h-[2px] w-full bg-gradient-to-r from-amber-500/80 via-primary/60 to-transparent shrink-0" />
+    <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-card flex flex-col min-h-96 min-w-0">
+      <div className="border-b border-border p-4 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+        <div className="relative flex-1 min-w-48 sm:max-w-xs">
+          <label htmlFor={searchInputId} className="sr-only">
+            {t('ui.search_payouts')}
+          </label>
+          <Search
+            size={18}
+            strokeWidth={2}
+            className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            id={searchInputId}
+            type="text"
+            placeholder={t('ui.search_payouts')}
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className={`${inputClass} ps-10 pe-11 w-full`}
+            data-testid="affiliates_payout_history-search-input"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              aria-label={t('ui.clear_search')}
+              className="min-w-11 min-h-11 inline-flex items-center justify-center absolute end-0.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            >
+              <X size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <label htmlFor={statusSelectId} className="sr-only">
+          {t('ui.status_1b84b5c')}
+        </label>
+        <select
+          id={statusSelectId}
+          value={statusFilter}
+          onChange={(e) => onStatusFilterChange(e.target.value as AffiliatePayoutStatusFilter)}
+          className={`${inputClass} cursor-pointer`}
+          data-testid="affiliates_payout_history-status-select"
+        >
+          <option value={SUPERADMIN_AFFILIATE_PAYOUT_ALL_FILTER}>{t('ui.all_status_f0e0a01')}</option>
+          <option value={SUPERADMIN_AFFILIATE_PAYOUT_STATUS_CODES.COMPLETED}>{t('ui.completed_75e218a')}</option>
+          <option value={SUPERADMIN_AFFILIATE_PAYOUT_STATUS_CODES.PENDING}>{t('ui.pending_6d3d6c6')}</option>
+        </select>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={onClearFilters}
+            className="min-h-11 text-xs text-danger-text font-semibold px-3 py-2 rounded-xl border border-danger-text bg-danger-bg hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          >
+            {t('ui.clear_all')}
+          </button>
+        )}
+      </div>
+
       <div className="overflow-x-auto flex-1">
-        <table className={`w-full min-w-max border-collapse text-start ${MOBILE_CARD_TABLE_CLASSES}`}>
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
-            <tr className="border-b border-border dark:border-white/10 bg-slate-100 dark:bg-[#152038] text-secondary dark:text-slate-300" data-testid="superadmin_affiliates-superadmin-affiliates-payout-history-payout-history-action-1">
-              <th className="sticky start-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-e border-border dark:border-white/10 p-4 text-[11px] font-bold uppercase tracking-wider text-start">
+        <table className={MOBILE_CARD_TABLE_CLASSES}>
+          <thead className="sticky top-0 z-10 bg-floating border-b border-border shadow-card">
+            <tr data-testid="superadmin_affiliates-superadmin-affiliates-payout-history-payout-history-action-1">
+              <th
+                scope="col"
+                className="md:sticky md:start-0 z-10 bg-floating border-b md:border-e border-border px-4 py-4 text-xs font-semibold text-text-secondary uppercase tracking-wider text-start w-32"
+              >
                 {t('ui.date_ba31778')}
               </th>
-              <th className="p-4 text-[11px] font-bold uppercase tracking-wider text-start">{t('ui.affiliate_774d70b')}</th>
-              <th className="p-4 text-[11px] font-bold uppercase tracking-wider text-start">{t('ui.amount_f1d432d')}</th>
-              <th className="p-4 text-[11px] font-bold uppercase tracking-wider text-start">{t('ui.method_dfe267c')}</th>
-              <th className="p-4 text-[11px] font-bold uppercase tracking-wider text-start">{t('ui.ref_id_c0feb73')}</th>
-              <th className="p-4 text-[11px] font-bold uppercase tracking-wider text-start">{t('ui.status_1b84b5c')}</th>
+              <th scope="col" className={thClass}>{t('ui.affiliate_774d70b')}</th>
+              <th scope="col" className={thClass}>{t('ui.amount_f1d432d')}</th>
+              <th scope="col" className={thClass}>{t('ui.method_dfe267c')}</th>
+              <th scope="col" className={thClass}>{t('ui.ref_id_c0feb73')}</th>
+              <th scope="col" className="w-28 px-4 py-4 text-xs font-semibold text-text-secondary uppercase tracking-wider text-start">
+                {t('ui.status_1b84b5c')}
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border dark:divide-white/5">
+
+          <tbody className="divide-y divide-border">
             {isPending && (
               <tr>
                 <td colSpan={TABLE_COLUMN_COUNT} className="p-8 text-center">
-                  <div className="flex min-h-32 items-center justify-center gap-2 text-secondary" aria-busy="true" data-testid="superadmin_affiliates-payout-history-loading-state">
-                    <Loader2 size={18} className="motion-safe:animate-spin" /> {t('ui.loading_payout_history_8f6ea03')}
+                  <div
+                    className="flex min-h-32 items-center justify-center gap-2 text-text-secondary"
+                    aria-busy="true"
+                    data-testid="superadmin_affiliates-payout-history-loading-state"
+                  >
+                    <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+                    {t('ui.loading_payout_history_8f6ea03')}
                   </div>
                 </td>
               </tr>
@@ -91,14 +171,19 @@ export default function SuperadminAffiliatesPayoutHistoryTable({ payouts, isPend
             {!isPending && isError && (
               <tr>
                 <td colSpan={TABLE_COLUMN_COUNT} className="p-6">
-                  <div role="alert" className="rounded-xl border border-border bg-danger-bg p-5 text-sm text-danger text-center" data-testid="superadmin_affiliates-superadmin-affiliates-payout-history-affiliates-payout-history-history">
-                    {t('ui.unable_to_load_payout_history_113f9d3')}{' '}
+                  <div
+                    role="alert"
+                    className="rounded-xl border border-danger-text bg-danger-bg p-5 text-sm text-danger-text flex flex-col items-center gap-3 text-center"
+                    data-testid="superadmin_affiliates-superadmin-affiliates-payout-history-affiliates-payout-history-history"
+                  >
+                    <p>{t('ui.unable_to_load_payout_history_113f9d3')}</p>
                     <button
                       type="button"
                       onClick={onRetry}
-                      className="min-h-10 ms-1 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all cursor-pointer font-semibold"
+                      className="min-h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-danger-text bg-card hover:bg-surface-hover px-4 py-2 text-sm font-semibold text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base cursor-pointer"
                       data-testid="superadmin_affiliates-superadmin-affiliates-payout-history-affiliates-payout-history-retry"
                     >
+                      <RefreshCcw size={18} strokeWidth={2} aria-hidden="true" />
                       {t('ui.retry_0f25598')}
                     </button>
                   </div>
@@ -106,70 +191,29 @@ export default function SuperadminAffiliatesPayoutHistoryTable({ payouts, isPend
               </tr>
             )}
 
-            {!isPending && !isError && totalRecords === 0 && (
+            {!isPending && !isError && payouts.length === 0 && (
               <tr>
-                <td colSpan={TABLE_COLUMN_COUNT} className="p-8 text-center text-secondary">
-                  {t('ui.no_payout_history_available_b5c8805')}
+                <td colSpan={TABLE_COLUMN_COUNT} data-mobile-label={t('ui.affiliate_774d70b')}>
+                  <SuperadminAffiliatesPayoutHistoryEmptyState
+                    hasActiveFilters={hasActiveFilters}
+                    onClearFilters={onClearFilters}
+                  />
                 </td>
               </tr>
             )}
 
-            {!isPending && !isError && paginatedPayouts.map((payout: AffiliatePayoutRecord) => (
-              <tr
-                key={payout.id}
-                tabIndex={0}
-                className="group motion-safe:transition-colors hover:bg-surface-hover focus-visible:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
-                data-testid={`superadmin_affiliates-affiliates-payout-history-item-payout-id-2-${String(payout.id)}`}
-              >
-                <td className="sticky start-0 z-10 bg-card dark:bg-[#0E1525] group-hover:bg-surface-hover group-focus-within:bg-surface-hover border-b border-e border-border dark:border-white/10 p-4 text-sm text-secondary transition-colors" data-mobile-label={t('ui.mobile_date')}>
-                  {formatDate(payout.paidAt, locale)}
-                </td>
-                <td className="border-b border-border p-4" data-mobile-label={t('ui.mobile_affiliate')}>
-                  <Link
-                    href={`/frontend_superadmin/superadmin_affiliates/affiliates_management?search=${encodeURIComponent(payout.affiliateName)}`}
-                    className="font-medium text-primary hover:underline transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded block"
-                    title="View affiliate details"
-                  >
-                    {payout.affiliateName}
-                  </Link>
-                  <div className="flex items-center gap-1.5 mt-0.5" onClick={(e) => e.stopPropagation()}>
-                    <span className="text-xs text-disabled">{payout.affiliateId}</span>
-                    <CopyButton value={payout.affiliateId} label={`Copy affiliate ID ${payout.affiliateId}`} />
-                  </div>
-                </td>
-                <td className="border-b border-border p-4 font-medium text-text-primary" data-mobile-label={t('ui.mobile_amount')}>
-                  {SuperadminAffiliatesFormatCurrency(payout.amount, payout.currency || 'INR', locale)}
-                </td>
-                <td className="border-b border-border p-4 text-sm text-secondary" data-mobile-label={t('ui.mobile_method')}>
-                  {payout.method === 'BANK_TRANSFER' ? t('ui.bank_transfer_898f097') : t('ui.paypal')}
-                </td>
-                <td className="border-b border-border p-4 text-xs font-mono text-secondary" data-mobile-label={t('ui.mobile_ref_id')}>
-                  <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                    <span>{payout.referenceId}</span>
-                    <CopyButton value={payout.referenceId} label={`Copy reference ID ${payout.referenceId}`} />
-                  </div>
-                </td>
-                <td className="border-b border-border p-4" data-mobile-label={t('ui.mobile_status')}>
-                  {payout.status === SUPERADMIN_AFFILIATE_PAYOUT_STATUS_CODES.COMPLETED ? (
-                    <span data-testid={`superadmin_affiliates-payout-status-completed-${payout.id}`} className="rounded-full border border-border bg-success-bg px-2.5 py-1 text-xs font-semibold text-success">
-                      {t('ui.completed_75e218a')}
-                    </span>
-                  ) : (
-                    <span data-testid={`superadmin_affiliates-payout-status-pending-${payout.id}`} className="rounded-full border border-border bg-warning-bg px-2.5 py-1 text-xs font-semibold text-warning">
-                      {t('ui.pending_6d3d6c6')}
-                    </span>
-                  )}
-                </td>
-              </tr>
-            ))}
+            {!isPending &&
+              !isError &&
+              payouts.map((payout: AffiliatePayoutRecord) => (
+                <SuperadminAffiliatesPayoutHistoryTableRow key={payout.id} payout={payout} />
+              ))}
           </tbody>
         </table>
       </div>
 
-      {/* In-Card Bottom-Pinned Pagination Bar */}
       {!isPending && !isError && totalRecords > 0 && (
         <div className="border-t border-border px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-card">
-          <p className="text-xs text-secondary" aria-live="polite">
+          <p className="text-xs text-text-secondary" aria-live="polite">
             {t('ui.pagination_summary', {
               start: formatCount(startRow),
               end: formatCount(endRow),
@@ -178,27 +222,23 @@ export default function SuperadminAffiliatesPayoutHistoryTable({ payouts, isPend
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
-              <label htmlFor={pageSizeSelectId} className="text-xs font-medium text-secondary">
-                {t('ui.rows_per_page') ?? 'Rows per page'}
+              <label htmlFor={pageSizeSelectId} className="text-xs font-medium text-text-secondary">
+                {t('ui.rows_per_page')}
               </label>
               <select
                 id={pageSizeSelectId}
                 value={pageSize}
-                onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                className="min-h-10 rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                onChange={(e) => onPageSizeChange(Number(e.target.value))}
+                className="min-h-11 rounded-xl border border-border-input bg-input px-3 py-1.5 text-xs text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
-                {PAGE_SIZE_OPTIONS.map((size) => (
+                {SUPERADMIN_AFFILIATE_PAYOUT_PAGE_SIZE_OPTIONS.map((size) => (
                   <option key={size} value={size}>
-                    {size}
+                    {formatCount(size)}
                   </option>
                 ))}
               </select>
             </div>
-            <Pagination
-              currentPage={safeCurrentPage}
-              totalPages={totalPages}
-              onPageChange={setCurrentPage}
-            />
+            <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={onPageChange} />
           </div>
         </div>
       )}

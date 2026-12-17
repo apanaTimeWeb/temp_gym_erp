@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { SUPERADMIN_GYMS_DIRECTORY_API as SUPERADMIN_GYMS_MANAGEMENT_API } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/config/superadmin_gyms_directory.url_config';
 import { SUPERADMIN_GYM_STATUS_CODES, SUPERADMIN_GYM_STATUS_VALUES } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/superadmin_gyms_directory.constants';
-import { MOCK_GYMS, MOCK_SUBSCRIPTION_PLANS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/mocks/SuperadminGymsDirectoryMockFixtures';
+import { MOCK_GYMS, MOCK_GYMS_EXPORT_FILE_URL, MOCK_SUBSCRIPTION_PLANS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/mocks/SuperadminGymsDirectoryMockFixtures';
 import { emailOwnerSchema } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/schemas/superadmin_gyms_directory_aliases.schemas';
 import { gymCreateSchema, gymEditSchema, gymProvisionSchema } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/schemas/superadmin_gyms_directory.schemas';
 
@@ -45,12 +45,12 @@ function mutationFingerprint(request: Request, payload?: unknown): string {
 }
 export function resetSuperadminGymsMockState(): void { mockGymsList = [...MOCK_GYMS]; idempotencyResponses.clear(); }
 export const superadminGymsHandlers = [
-    http.get('*' + SUPERADMIN_GYMS_MANAGEMENT_API.MOCK_EXPORT_FILE, async () => {
+    http.get('*' + MOCK_GYMS_EXPORT_FILE_URL, async () => {
         const escape = (value: unknown) => `\"${String(value ?? '').replace(/\"/g, '\"\"')}\"`;
         const csv = ['id,name,status,plan', ...mockGymsList.map((gym) => [gym.id, gym.name, gym.status, gym.plan].map(escape).join(','))].join('\r\n') + '\r\n';
         return new HttpResponse(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename=gyms.csv' } });
     }),
-    http.get('*' + SUPERADMIN_GYMS_MANAGEMENT_API.EXPORT, async () => HttpResponse.json({ success: true, message: 'Export ready', data: { downloadUrl: SUPERADMIN_GYMS_MANAGEMENT_API.MOCK_EXPORT_FILE }, requestId: crypto.randomUUID()})),
+    http.get('*' + SUPERADMIN_GYMS_MANAGEMENT_API.EXPORT, async () => HttpResponse.json({ success: true, message: 'Export ready', data: { downloadUrl: MOCK_GYMS_EXPORT_FILE_URL }, requestId: crypto.randomUUID()})),
     http.get('*' + SUPERADMIN_GYMS_MANAGEMENT_API.SUBSCRIPTION_PLANS, async () => {
         await delay(300);
         return HttpResponse.json({ success: true, message: 'Success', data: MOCK_SUBSCRIPTION_PLANS, requestId: crypto.randomUUID()});

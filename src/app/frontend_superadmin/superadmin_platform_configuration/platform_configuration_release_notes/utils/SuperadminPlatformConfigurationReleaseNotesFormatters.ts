@@ -18,15 +18,21 @@ export function formatPercent1dp(value: number | null | undefined): string {
   if (value == null || Number.isNaN(value)) return '—';
   return `${new Intl.NumberFormat(getNumberLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)}%`;
 }
+function parseInputDate(value: string | number | Date): Date {
+  if (value instanceof Date) return value;
+  if (typeof value === 'number') return new Date(value);
+  return parseISO(value);
+}
+
 export function formatDateTime(value: string | number | Date | null | undefined): string {
   if (value == null || value === '') return '—';
-  const date = (() => { if (value instanceof Date) { return (value); } if (typeof value === 'number') { return (new Date(value)); } return (parseISO(value)); })();
+  const date = parseInputDate(value);
   if (Number.isNaN(date.getTime())) return '—';
   return formatDateValue(date, 'dd MMM yyyy, HH:mm', { locale: getDateFnsLocale() });
 }
 export function formatDate(value: string | number | Date | null | undefined): string {
   if (value == null || value === '') return '—';
-  const date = (() => { if (value instanceof Date) { return (value); } if (typeof value === 'number') { return (new Date(value)); } return (parseISO(value)); })();
+  const date = parseInputDate(value);
   if (Number.isNaN(date.getTime())) return '—';
   return formatDateValue(date, 'dd MMM yyyy', { locale: getDateFnsLocale() });
 }
@@ -36,7 +42,9 @@ export function formatDuration(seconds: number | null | undefined): string {
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const remainder = total % 60;
-  return (() => { if (hours) { return (`${hours}h ${minutes}m`); } if (minutes) { return (`${minutes}m ${remainder}s`); } return (`${remainder}s`); })();
+  if (hours) return `${hours}h ${minutes}m`;
+  if (minutes) return `${minutes}m ${remainder}s`;
+  return `${remainder}s`;
 }
 export function formatKPI(value: number | null | undefined): string {
   if (value == null || Number.isNaN(value)) return '—';

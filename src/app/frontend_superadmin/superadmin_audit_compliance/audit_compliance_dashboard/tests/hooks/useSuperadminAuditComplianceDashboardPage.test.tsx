@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchComplianceOverview } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/api/superadmin_audit_compliance_dashboard.api';
 import { useSuperadminAuditComplianceDashboardPage } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/hooks/useSuperadminAuditComplianceDashboardPage';
 import { SUPERADMIN_AUDIT_COMPLIANCE_MOCK_FIXTURE } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/mocks/fixtures/SuperadminAuditComplianceDashboardMockFixtures';
+import { SuperadminAuditComplianceDashboardDomainError } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/utils/SuperadminAuditComplianceDashboardFeedback';
 
 import type { ReactNode } from 'react';
 
@@ -42,10 +43,15 @@ describe('useSuperadminAuditComplianceDashboardPage integration', () => {
         expect(result.current.data).toBeNull();
     });
 
-    it('treats a resolved API failure envelope as a query error', async () => {
-        mockedFetch.mockResolvedValue({ success: false, message: 'compliance unavailable', data: null, errorCode: 'TEST_FAILURE', statusCode: 503, requestId: 'test-compliance' } as never);
+    it('treats 4xx failures as DomainError and 5xx failures as generic Error', async () => {
+        mockedFetch.mockResolvedValueOnce({ success: false, message: 'compliance unavailable', data: null, errorCode: 'TEST_FAILURE', statusCode: 503, requestId: 'test-compliance' } as never);
         const { result } = renderHook(() => useSuperadminAuditComplianceDashboardPage(), { wrapper: TestQueryProvider });
         await waitFor(() => expect(result.current.isError).toBe(true));
         expect(result.current.data).toBeNull();
+        expect(result.current.error).not.toBeInstanceOf(SuperadminAuditComplianceDashboardDomainError);
+
+        mockedFetch.mockResolvedValueOnce({ success: false, message: 'Region filter denied', data: null, errorCode: 'BAD_REQUEST', statusCode: 400, requestId: 'test-compliance-400' } as never);
+        await result.current.refetch();
+        await waitFor(() => expect(result.current.error).toBeInstanceOf(SuperadminAuditComplianceDashboardDomainError));
     });
 });

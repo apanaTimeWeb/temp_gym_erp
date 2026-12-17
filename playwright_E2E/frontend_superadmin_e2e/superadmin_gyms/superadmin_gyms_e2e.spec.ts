@@ -22,4 +22,14 @@ test.describe('Superadmin Gyms — feature-specific E2E', () => {
     await control.fill('e2e-filter-value');
     await expect(control).toHaveValue('e2e-filter-value');
   });
+
+  test('renders mobile viewport at 375x812 without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByTestId('superadmin-gyms-main-page')).toBeVisible();
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(hasOverflow).toBe(false);
+  });
 });

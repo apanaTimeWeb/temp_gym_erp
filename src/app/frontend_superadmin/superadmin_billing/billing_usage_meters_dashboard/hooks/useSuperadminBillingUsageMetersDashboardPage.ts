@@ -1,7 +1,7 @@
 'use client';
 // DATA FLOW: Inputs enter useSuperadminBillingUsageMetersDashboardPage, flow through its feature-owned state/API dependencies, and return typed UI state/actions to the owning Superadmin feature.
 // RESPONSIBILITY: Owns Usage Meters query state for search and page parameters.
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { usageMetersApi } from '@/app/frontend_superadmin/superadmin_billing/billing_usage_meters_dashboard/api/superadmin_billing_usage_meters_dashboard.api';
 import { SUPERADMIN_BILLING_USAGE_METERS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_usage_meters_dashboard/api/superadmin_billing_usage_meters_dashboard.query_keys';
@@ -25,10 +25,23 @@ import { SUPERADMIN_BILLING_USAGE_METERS_QUERY_KEYS } from '@/app/frontend_super
  * @dependencies Uses the typed arguments and module-local API, query-key, schema, and utility imports declared in this file; it must not depend on sibling business modules.
  * @edge-case Keep null or empty inputs safe, preserve pending/error/retry/cancellation behavior where applicable, and avoid stale or duplicate mutation effects.
  */
+function resolveUsageMetersErrorMessage(response: { message?: string }): string {
+  return response.message && response.message.trim().length > 0
+    ? response.message
+    : 'Failed to load usage meters';
+}
+
 export function useSuperadminBillingUsageMetersDashboardPage(params: Record<string, string>, enabled = true) {
-  return useQuery({ queryKey: SUPERADMIN_BILLING_USAGE_METERS_QUERY_KEYS.list(params), queryFn: async () => {
-    const response = await usageMetersApi.fetchUsageMeters(params);
-    if (!response.success) throw new Error(response.message || 'Failed to load usage meters');
-    return response;
-  }, enabled });
+  return useQuery({
+    queryKey: SUPERADMIN_BILLING_USAGE_METERS_QUERY_KEYS.list(params),
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const response = await usageMetersApi.fetchUsageMeters(params);
+      if (!response.success) {
+        throw new Error(resolveUsageMetersErrorMessage(response));
+      }
+      return response;
+    },
+    enabled,
+  });
 }

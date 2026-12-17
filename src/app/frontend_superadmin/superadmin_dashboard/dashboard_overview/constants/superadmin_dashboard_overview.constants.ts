@@ -8,9 +8,9 @@
  */
 // RESPONSIBILITY: Owns static Dashboard UI labels and semantic tone mappings; server analytics remain API state.
 export const SUPERADMIN_DASHBOARD_ALERT_TONE_CLASSES = {
-    HIGH: { badge: 'bg-danger-bg text-danger', icon: 'text-danger' },
-    MEDIUM: { badge: 'bg-warning-bg text-warning', icon: 'text-warning' },
-    LOW: { badge: 'bg-info-bg text-info', icon: 'text-info' },
+    HIGH: { badge: 'bg-danger-bg text-danger-text', icon: 'text-danger-text' },
+    MEDIUM: { badge: 'bg-warning-bg text-warning-text', icon: 'text-warning-text' },
+    LOW: { badge: 'bg-info-bg text-info-text', icon: 'text-info-text' },
 } as const;
 
 export const SUPERADMIN_DASHBOARD_CHART_COLORS = {
@@ -26,16 +26,16 @@ export const SUPERADMIN_DASHBOARD_CHART_COLORS = {
 } as const;
 
 export const DASHBOARD_PLAN_BADGE_CLASSES: Record<string, string> = {
-    ENTERPRISE: 'bg-primary-subtle text-primary',
-    PRO: 'bg-success-bg text-success',
-    STARTER: 'bg-info-bg text-info',
+    ENTERPRISE: 'bg-primary-subtle text-primary-text',
+    PRO: 'bg-success-bg text-success-text',
+    STARTER: 'bg-info-bg text-info-text',
 };
 
 export function getDashboardPlanBadgeClass(plan: string | null | undefined): string {
     return DASHBOARD_PLAN_BADGE_CLASSES[plan?.trim().toUpperCase() ?? ''] ?? DASHBOARD_PLAN_BADGE_FALLBACK_CLASS;
 }
 
-export const DASHBOARD_PLAN_BADGE_FALLBACK_CLASS = 'bg-input text-secondary';
+export const DASHBOARD_PLAN_BADGE_FALLBACK_CLASS = 'bg-input text-text-secondary';
 
 export const DASHBOARD_TIME_RANGE_LABEL_KEYS = {
   this_month: 'ui.date_this_month', last_month: 'ui.date_last_month', last_3_months: 'ui.date_last_3_months',

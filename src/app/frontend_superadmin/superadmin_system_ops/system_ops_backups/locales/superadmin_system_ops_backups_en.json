@@ -150,7 +150,10 @@
       "stay_on_page": "Stay on page",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "clear_search_query": "Clear search query",
+      "showing_range": "Showing {start}–{end} of {total} backups",
+      "a11y_copy_backup_id": "Copy backup ID {id}"
     }
   }
 }

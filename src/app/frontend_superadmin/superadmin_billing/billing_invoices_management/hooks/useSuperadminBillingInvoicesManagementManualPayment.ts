@@ -13,7 +13,8 @@ import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
 
 import { invoicesApi } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.api';
 import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.query_keys';
-import { createSuperadminBillingInvoicesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
+import { SUPERADMIN_INVOICE_DEFAULT_CURRENCY } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/constants/superadmin_billing_invoices_management.constants';
+import { createSuperadminBillingInvoicesIdempotencyKey, createSuperadminBillingInvoicesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
 
 /**
  * @description Owns the manual invoice-payment confirmation and mutation lifecycle for Superadmin Invoices.
@@ -31,7 +32,7 @@ export function useSuperadminBillingInvoicesManagementManualPayment() {
         gymId: data.gymId,
         amount: data.amount,
         planName: data.planName,
-        currency: 'INR',
+        currency: SUPERADMIN_INVOICE_DEFAULT_CURRENCY,
         paymentMethod: data.paymentMethod,
         referenceNumber: data.referenceNumber,
         paymentDate: data.paymentDate,
@@ -65,8 +66,8 @@ export function useSuperadminBillingInvoicesManagementManualPayment() {
       cancelText: t('ui.cancel_action_repair'),
     });
     if (!confirmed) return false;
-    const fingerprint = JSON.stringify({ gymId, amount, planName, currency: 'INR', ...details });
-    if (!idempotencyKeyRef.current || idempotencyKeyRef.current.fingerprint !== fingerprint) idempotencyKeyRef.current = { fingerprint, key: crypto.randomUUID() };
+    const fingerprint = JSON.stringify({ gymId, amount, planName, currency: SUPERADMIN_INVOICE_DEFAULT_CURRENCY, ...details });
+    if (!idempotencyKeyRef.current || idempotencyKeyRef.current.fingerprint !== fingerprint) idempotencyKeyRef.current = { fingerprint, key: createSuperadminBillingInvoicesIdempotencyKey() };
     await mutation.mutateAsync({ gymId, amount, planName, idempotencyKey: idempotencyKeyRef.current.key, ...details });
     return true;
   };

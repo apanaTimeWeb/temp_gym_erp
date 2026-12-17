@@ -86,7 +86,7 @@ export function SuperadminGymsDirectoryTableRow({
         <p className="font-bold text-text-primary truncate" title={gymDisplayName}>
           {gymDisplayName}
         </p>
-        <div className="flex items-center justify-center gap-1.5 mt-0.5 text-xs text-disabled">
+        <div className="flex items-center justify-center gap-1.5 mt-0.5 text-xs text-text-muted">
           <span className="font-mono">{gym.code || gym.id}</span>
           <CopyButton
             value={gym.code || gym.id}
@@ -102,7 +102,7 @@ export function SuperadminGymsDirectoryTableRow({
           <p className="text-text-primary font-medium truncate" title={ownerDisplayName}>
             {ownerDisplayName}
           </p>
-          <p className="text-xs text-disabled truncate mt-0.5" title={maskedEmailVal}>
+          <p className="text-xs text-text-muted truncate mt-0.5" title={maskedEmailVal}>
             {maskedEmailVal}
           </p>
         </td>
@@ -133,13 +133,13 @@ export function SuperadminGymsDirectoryTableRow({
       {isColVisible('members') && (
         <td className="p-3.5 border-b border-border text-end w-[110px] min-w-[105px] font-mono tabular-nums hidden md:table-cell">
           <span className="font-semibold text-text-primary">{gym.memberCount ?? 0}</span>
-          <span className="text-disabled text-xs"> / {planObj?.memberLimit ?? '∞'}</span>
+          <span className="text-text-muted text-xs"> / {planObj?.memberLimit ?? '∞'}</span>
         </td>
       )}
 
       {/* 6. MRR (Right-aligned, width 120px) */}
       {isColVisible('mrr') && (
-        <td className="p-3.5 border-b border-border text-end w-[120px] min-w-[115px] font-mono tabular-nums text-success font-semibold hidden md:table-cell">
+        <td className="p-3.5 border-b border-border text-end w-[120px] min-w-[115px] font-mono tabular-nums text-success-text font-semibold hidden md:table-cell">
           {formatCurrency(mrrAmount)}
         </td>
       )}
@@ -149,7 +149,7 @@ export function SuperadminGymsDirectoryTableRow({
         <td className="p-3.5 border-b border-border w-[180px] min-w-[175px] hidden md:table-cell">
           <div className="flex flex-col items-start gap-1">
             <span
-              className="text-secondary text-xs whitespace-nowrap"
+              className="text-text-secondary text-xs whitespace-nowrap"
               title={formatIstFullDateTime(gym.planExpiresAt)}
             >
               {formatIstDate(gym.planExpiresAt)}
@@ -162,7 +162,7 @@ export function SuperadminGymsDirectoryTableRow({
       {/* Optional Column: Plan Activated On */}
       {isColVisible('planActivatedAt') && (
         <td className="p-3.5 border-b border-border w-[150px] min-w-[150px] whitespace-nowrap hidden md:table-cell">
-          <span className="text-secondary text-xs" title={formatIstFullDateTime(gym.planActivatedAt)}>
+          <span className="text-text-secondary text-xs" title={formatIstFullDateTime(gym.planActivatedAt)}>
             {formatIstDate(gym.planActivatedAt)}
           </span>
         </td>
@@ -170,11 +170,11 @@ export function SuperadminGymsDirectoryTableRow({
 
       {/* Optional Column: Last Status Change */}
       {isColVisible('lastStatusChange') && (
-        <td className="p-3.5 border-b border-border w-[190px] min-w-[190px] whitespace-nowrap text-xs text-secondary hidden md:table-cell">
+        <td className="p-3.5 border-b border-border w-[190px] min-w-[190px] whitespace-nowrap text-xs text-text-secondary hidden md:table-cell">
           <span title={formatIstFullDateTime(gym.lastStatusChangedAt)}>
             {formatIstDate(gym.lastStatusChangedAt)}
           </span>
-          <span className="text-disabled block text-xs truncate max-w-40">
+          <span className="text-text-muted block text-xs truncate max-w-40">
             {gym.lastStatusChangedBy}
           </span>
         </td>

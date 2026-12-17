@@ -73,6 +73,8 @@ export function useSuperadminAnalyticsReportsCenterMain() {
     isPending: revenue.isPending || cancellations.isPending || health.isPending, isError: revenue.isError || cancellations.isError || health.isError,
     retryRevenue: () => { void revenue.refetch(); }, retryCancellations: () => { void cancellations.refetch(); }, retryHealth: () => { void health.refetch(); },
     retryAll: () => { void revenue.refetch(); void cancellations.refetch(); void health.refetch(); },
-    handleExportCSV: async () => { const response = await requestExport(); return response; }, handleExportPDF: () => window.print(), isExporting,
+    handleExportCSV: async () => { const response = await requestExport(); return response; },
+    handleExportPDF: () => { if (typeof window !== 'undefined') window.print(); },
+    isExporting,
   };
 }

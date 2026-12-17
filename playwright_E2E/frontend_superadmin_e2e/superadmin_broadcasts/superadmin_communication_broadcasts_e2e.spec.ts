@@ -22,4 +22,15 @@ test.describe('Superadmin Announcements.*Broadcasts — feature-specific E2E', (
     await control.fill('e2e-filter-value');
     await expect(control).toHaveValue('e2e-filter-value');
   });
+
+  test('renders mobile viewport without horizontal overflow and displays card stack', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByTestId(readyId)).toBeVisible();
+    await expect(page.getByTestId('superadmin_communication_broadcasts-mobile-card-list')).toBeVisible();
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
 });

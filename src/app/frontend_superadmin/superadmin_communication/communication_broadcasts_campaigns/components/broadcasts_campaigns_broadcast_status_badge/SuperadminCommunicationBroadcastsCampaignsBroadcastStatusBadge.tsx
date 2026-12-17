@@ -25,11 +25,11 @@ export default function SuperadminCommunicationBroadcastsCampaignsBroadcastStatu
   const t = useTranslations('superadmin_communication_broadcasts');
     switch (status) {
         case SUPERADMIN_BROADCAST_STATUS_FILTER_CODES.SENT:
-            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success" data-testid="superadmin_communication_broadcasts-superadmin-broadcasts-broadcast-status-badge-broadcast-status-badge-status">{t('ui.sent_145d6301')}</span>;
+            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-badge font-semibold bg-success-bg text-success-text" data-testid="superadmin_communication_broadcasts-superadmin-broadcasts-broadcast-status-badge-broadcast-status-badge-status">{t('ui.sent_145d6301')}</span>;
         case SUPERADMIN_BROADCAST_STATUS_FILTER_CODES.SCHEDULED:
-            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-bg text-warning" data-testid="superadmin_communication_broadcasts-broadcastsbroadcaststatusbadge-state">{t('ui.scheduled_1ebf150f')}</span>;
+            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-badge font-semibold bg-warning-bg text-warning-text" data-testid="superadmin_communication_broadcasts-broadcastsbroadcaststatusbadge-state">{t('ui.scheduled_1ebf150f')}</span>;
         case SUPERADMIN_BROADCAST_STATUS_FILTER_CODES.DRAFT:
         default:
-            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-input text-secondary">{t('ui.draft_52101904')}</span>;
+            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-badge font-semibold bg-input text-text-secondary">{t('ui.draft_52101904')}</span>;
     }
 }

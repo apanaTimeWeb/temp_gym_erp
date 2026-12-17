@@ -22,38 +22,38 @@
 .superadmin-header {
   position: fixed;
   top: 0;
-  right: 0;
-  left: var(--layout-sidebar-width);
+  inset-inline-end: 0;
+  inset-inline-start: var(--layout-sidebar-width);
   z-index: 32;
   height: var(--layout-header-height);
 }
 
 .superadmin-header-collapsed {
-  left: var(--layout-sidebar-width-collapsed);
+  inset-inline-start: var(--layout-sidebar-width-collapsed);
 }
 
 .superadmin-header-expanded {
-  left: var(--layout-sidebar-width);
+  inset-inline-start: var(--layout-sidebar-width);
 }
 
 .superadmin-shell-content-offset {
-  margin-left: var(--layout-sidebar-width);
+  margin-inline-start: var(--layout-sidebar-width);
 }
 
 .superadmin-shell-content-offset-collapsed {
-  margin-left: var(--layout-sidebar-width-collapsed);
+  margin-inline-start: var(--layout-sidebar-width-collapsed);
 }
 
 @media (max-width: 767px) {
   .superadmin-header,
   .superadmin-header-collapsed,
   .superadmin-header-expanded {
-    left: 0;
+    inset-inline-start: 0;
   }
 
   .superadmin-shell-content-offset,
   .superadmin-shell-content-offset-collapsed {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
 

@@ -20,11 +20,11 @@ import type { Tenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_dire
 export const gymsApi = {
   fetchGyms: (params?: Record<string, string>) => {
     const query = params ? `?${new URLSearchParams(params).toString()}` : '';
-    return apiFetch<Tenant[]>(`${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}${query}`, { dataSchema: z.array(TenantSchema) });
+    return apiFetch<Tenant[]>(`${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}${query}`, { method: 'GET', dataSchema: z.array(TenantSchema) });
   },
-  fetchGymById: (gymId: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.BY_ID(gymId), { dataSchema: TenantSchema }),
-  fetchSubscriptionPlans: () => apiFetch<SuperadminGymsPlanOption[]>(SUPERADMIN_GYMS_MANAGEMENT_API.SUBSCRIPTION_PLANS, { dataSchema: z.array(SuperadminGymsPlanOptionSchema) }),
-  fetchGymStats: () => apiFetch<z.infer<typeof GymStatsSchema>>(SUPERADMIN_GYMS_MANAGEMENT_API.STATS, { dataSchema: GymStatsSchema }),
+  fetchGymById: (gymId: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.BY_ID(gymId), { method: 'GET', dataSchema: TenantSchema }),
+  fetchSubscriptionPlans: () => apiFetch<SuperadminGymsPlanOption[]>(SUPERADMIN_GYMS_MANAGEMENT_API.SUBSCRIPTION_PLANS, { method: 'GET', dataSchema: z.array(SuperadminGymsPlanOptionSchema) }),
+  fetchGymStats: () => apiFetch<z.infer<typeof GymStatsSchema>>(SUPERADMIN_GYMS_MANAGEMENT_API.STATS, { method: 'GET', dataSchema: GymStatsSchema }),
   createGym: (body: Partial<Tenant>, idempotencyKey: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.BASE, {
     method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: TenantSchema,
   }),
@@ -45,7 +45,7 @@ export const gymsApi = {
   }),
   exportGymsReport: (params?: Record<string, string>) => {
     const query = params ? `?${new URLSearchParams(params).toString()}` : '';
-    return apiFetch<{ downloadUrl: string }>(`${SUPERADMIN_GYMS_MANAGEMENT_API.EXPORT}${query}`, { dataSchema: SuperadminGymsDownloadResponseSchema });
+    return apiFetch<{ downloadUrl: string }>(`${SUPERADMIN_GYMS_MANAGEMENT_API.EXPORT}${query}`, { method: 'GET', dataSchema: SuperadminGymsDownloadResponseSchema });
   },
   provisionGym: (body: Record<string, unknown>, idempotencyKey: string) => apiFetch<Tenant>(SUPERADMIN_GYMS_MANAGEMENT_API.PROVISION, {
     method: 'POST', body: JSON.stringify(body), headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: TenantSchema,

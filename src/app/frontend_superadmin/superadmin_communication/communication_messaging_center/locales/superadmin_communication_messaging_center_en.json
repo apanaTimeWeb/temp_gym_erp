@@ -275,10 +275,9 @@
       "discard_changes_action": "Discard changes",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "clear_search": "Clear search",
+      "selected_tenant_unavailable": "The selected tenant is no longer available. Refresh the tenant list and try again."
     }
-  },
-  "ui": {
-    "selected_tenant_unavailable": "The selected tenant is no longer available. Refresh the tenant list and try again."
   }
 }

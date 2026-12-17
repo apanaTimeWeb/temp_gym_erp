@@ -7,15 +7,17 @@ import type { SuperadminFeatureHistoryEntry, FeatureFlag, ReleaseNote, Superadmi
 
 
 export const featuresApi = {
-    fetchTenants: () => apiFetch<SuperadminPlatformConfigurationFeaturesTenant[]>(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.TENANTS, { dataSchema: SuperadminPlatformConfigurationFeaturesTenantsDataSchema }),
+    fetchTenants: () => apiFetch<SuperadminPlatformConfigurationFeaturesTenant[]>(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.TENANTS, { method: 'GET', dataSchema: SuperadminPlatformConfigurationFeaturesTenantsDataSchema }),
     fetchFeatures: () => apiFetch<{
         flags: FeatureFlag[];
         notes: ReleaseNote[];
     }>(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.BASE, {
+        method: 'GET',
         dataSchema: SuperadminPlatformConfigurationFeaturesListDataSchema,
     }),
 
     fetchFeatureFlagHistory: (id: string) => apiFetch<SuperadminFeatureHistoryEntry[]>(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.FLAG_HISTORY(id), {
+        method: 'GET',
         dataSchema: SuperadminPlatformConfigurationFeaturesHistoryDataSchema,
     }),
     createFeatureFlag: (body: Partial<FeatureFlag>, idempotencyKey: string) => apiFetch<FeatureFlag>(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.FLAGS, {

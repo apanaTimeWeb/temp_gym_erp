@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { superadminNotificationApi } from '@/app/frontend_superadmin/superadmin_communication/communication_notifications/api/superadmin_communication_notifications.api';
 import { SUPERADMIN_COMMUNICATION_NOTIFICATIONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_notifications/api/superadmin_communication_notifications.query_keys';
+import { createSuperadminCommunicationNotificationsFormApiError } from '@/app/frontend_superadmin/superadmin_communication/communication_notifications/utils/SuperadminCommunicationNotificationsFormApiErrors';
 import type { SuperadminNotification } from '@/app/frontend_superadmin/superadmin_communication/communication_notifications/types/superadmin_communication_notifications.types';
 import type { ApiResponse } from '@/lib/api';
 
@@ -33,7 +34,9 @@ export function useSuperadminCommunicationNotificationsMutations() {
   const markReadMutation = useMutation({
     mutationFn: async (id: string) => {
       const response = await superadminNotificationApi.markNotificationRead(id, getKey(`read:${id}`));
-      if (!response.success || !response.data) throw new Error(response.message || 'Notification could not be marked read.');
+      if (!response.success || !response.data) {
+        throw createSuperadminCommunicationNotificationsFormApiError(response, 'Notification could not be marked read.');
+      }
       return { response, id };
     },
     onSuccess: ({ response, id }) => {
@@ -47,7 +50,9 @@ export function useSuperadminCommunicationNotificationsMutations() {
   const markAllReadMutation = useMutation({
     mutationFn: async () => {
       const response = await superadminNotificationApi.markAllNotificationsRead(getKey('read-all'));
-      if (!response.success || !response.data) throw new Error(response.message || 'Notifications could not be marked read.');
+      if (!response.success || !response.data) {
+        throw createSuperadminCommunicationNotificationsFormApiError(response, 'Notifications could not be marked read.');
+      }
       return response;
     },
     onSuccess: (response) => {

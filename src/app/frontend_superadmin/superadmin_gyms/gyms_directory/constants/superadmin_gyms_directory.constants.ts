@@ -16,20 +16,20 @@ export const GYMS_STATUS_LABELS = {
 /** Plan badge color map — used in SuperadminGymsTable plan badge rendering. */
 export const GYMS_PLAN_COLORS = {
     ENTERPRISE: 'bg-purple-bg text-purple-text border border-purple-text',
-    PRO: 'bg-primary-subtle text-primary border border-focus',
-    STARTER: 'bg-success-bg text-success border border-success',
-    BASIC: 'bg-success-bg text-success border border-success',
-    DEFAULT: 'bg-input text-secondary border border-border',
+    PRO: 'bg-primary-subtle text-primary-text border border-border-focus',
+    STARTER: 'bg-success-bg text-success-text border border-success',
+    BASIC: 'bg-success-bg text-success-text border border-success',
+    DEFAULT: 'bg-input text-text-secondary border border-border',
 } as const;
 // Removed mock data to comply with P0-02
 /** Semantic status badge classes for Gym registry and detail presentation. */
 export const getSuperadminGymStatusBadgeClasses = (status: keyof typeof GYMS_STATUS_LABELS): string => {
     const classes: Record<keyof typeof GYMS_STATUS_LABELS, string> = {
-        ACTIVE: 'border-success-text bg-success-bg text-success',
-        SUSPENDED: 'border-border bg-danger-bg text-danger',
-        TRIAL: 'border-border bg-warning-bg text-warning',
-        EXPIRED: 'border-border bg-danger-bg text-danger',
-        CANCELLED: 'border-border bg-danger-bg text-danger',
+        ACTIVE: 'border-success-text bg-success-bg text-success-text',
+        SUSPENDED: 'border-border bg-danger-bg text-danger-text',
+        TRIAL: 'border-border bg-warning-bg text-warning-text',
+        EXPIRED: 'border-border bg-danger-bg text-danger-text',
+        CANCELLED: 'border-border bg-danger-bg text-danger-text',
     };
     return classes[status];
 };

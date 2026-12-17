@@ -90,7 +90,7 @@
       "status_pending": "लंबित",
       "status_failed": "विफल",
       "status_up_to_date": "अप टू डेट",
-      "loading_state": "جاري تحميل محتوى الصفحة",
+      "loading_state": "पेज सामग्री लोड हो रही है",
       "unsaved_changes_title": "बिना सहेजे बदलाव",
       "unsaved_changes_message": "आपके कुछ बदलाव सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर यह पेज छोड़ना चाहते हैं?",
       "leave_page": "पेज छोड़ें",

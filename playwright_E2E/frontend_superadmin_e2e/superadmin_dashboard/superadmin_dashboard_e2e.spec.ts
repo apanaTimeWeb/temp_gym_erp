@@ -19,4 +19,14 @@ test.describe('Superadmin Saas Overview — feature-specific E2E', () => {
     await expect(page.getByTestId(readyId)).toBeVisible();
     await expect(page.getByTestId(controlId)).toBeVisible();
   });
+
+  test('renders mobile viewport at 375x812 without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByTestId(readyId)).toBeVisible();
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(hasOverflow).toBe(false);
+  });
 });

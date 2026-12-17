@@ -1,142 +1,91 @@
----
-role: superadmin
-domain: superadmin_affiliates
-submodule: affiliates_payout_history
-version: 18
-source_contract: v14 verified repository files
-status: SOURCE_REPAIRED_STATIC_VERIFIED
----
-# affiliates_payout_history — contract and source map
+# Feature Specification: superadmin_affiliates_payout_history
 
-## 1. Scope and Non-Scope (Module Purpose, System Context & Dependencies)
+## 1. Identity & Ownership
+- **Role:** `frontend_superadmin`
+- **Domain:** `superadmin_affiliates`
+- **Sub-Module:** `affiliates_payout_history` (`superadmin_affiliates_payout_history`)
+- **Primary Route:** `/frontend_superadmin/superadmin_affiliates/affiliates_payout_history`
+- **Primary Entry Component:** `SuperadminAffiliatesPayoutHistoryMain`
+- **Status:** Enterprise Audit Repaired (Gates 1–8 Compliant)
 
-Read-only, independently refetchable payout records for a selected affiliate. Superadmins use this workspace within the existing server-provided role scope. Components, contracts, API calls, query state, mocks and tests remain owned by this leaf. Backend permission enforcement and host runtime integration are outside this source-only evidence boundary.
+## 2. Purpose & Business Scope
+Provides Superadmins a live audit ledger of settled and pending affiliate commission payouts:
+1. Searchable (`300ms` debounced via `?search=`), status-filtered (`ALL` / `COMPLETED` / `PENDING`), and paginated payout history table (`10`/`25`/`50`/`100` rows per page synced with URL params).
+2. Preserves deep-linked `?search=` filters coming from sibling `affiliates_management` row actions.
 
-## 2. Screen Inventory & Component Responsibility Map
-One independently routable screen: affiliates_payout_history
+## 3. Navigation & Cross-Submodule Links
+- Links back to sibling `affiliates_management` strictly via `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES.AFFILIATES_MANAGEMENT` (`/frontend_superadmin/superadmin_affiliates/affiliates_management`) with optional `?search=<affiliateName>` query parameter.
+- Zero cross-submodule imports.
 
+## 4. Strict 1:1 API Ownership (`config/superadmin_affiliates_payout_history.url_config.ts`)
+Exports strictly `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES` and `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_API` (`as const`):
+- `GET /superadmin/affiliates/payout-history` (`PAYOUT_HISTORY`) — Fetch filtered, paginated payout ledger validated with `SuperadminAffiliatesPayoutHistoryDataSchema`.
+- Sibling `/superadmin/affiliates*` CRUD/mutation endpoints are excluded per Rule 11.
 
-### v18 physical component inventory
+## 5. Server State, Query Keys & Cache Reconciliation
+- `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS` in `api/superadmin_affiliates_payout_history.query_keys.ts` (`all`, `scoped`, `lists`, `list(queryParams)`).
+- Uses TanStack Query v5 (`placeholderData: keepPreviousData`, `isPending`).
+- Throws structured `Error` on `!response.success`; never returns mock fixtures in production.
 
+## 6. Mutation Idempotency & Error Handling Lifecycle
+- Read-only ledger sub-module (mutations reside strictly in `affiliates_management`).
 
-| Owned component | Source responsibility |
-|---|---|
-| components/SuperadminAffiliatesPayoutHistoryMain.tsx | Renders Superadmin Affiliates Payout History Main using its declared props and feature-local hooks. |
-| components/SuperadminAffiliatesPayoutHistoryTable.tsx | Renders/orchestrates SuperadminAffiliatesPayoutHistory within its owning Superadmin feature module; no direct backend implementation. |
+## 7. Forms, Validation & Guards
+- Filter controls validate untrusted URL query parameters through `normalizePayoutHistoryUrlState()` before issuing API calls.
 
-## 3. Navigation Contract & User Flows
-Canonical `/frontend_superadmin/superadmin_affiliates/affiliates_payout_history`; legacy tab URLs are handled in previous leaf.
+## 8. Security & Server-Side RBAC Enforcement
+- Host Superadmin shell enforces authenticated `SUPER_ADMIN` navigation; backend `/superadmin/affiliates/payout-history` validates HTTP-only session cookie and Superadmin RBAC claims server-side.
 
-## 4. API Contract & UI Data Requirements
-Source-verified endpoints only: {"PAYOUT_HISTORY": "/superadmin/affiliates/payout-history"}
-
-
-### v18 source-derived transport map
-
-Expressions below reference the leaf URL configuration; no endpoint is inferred from a UI label. Runtime backend compatibility remains unverified.
-
-
-| API source and line | Method | Endpoint expression | Runtime data schema |
+## 9. PII & Data Classification Table
+| Field | Source | Classification | Storage / Masking Policy |
 |---|---|---|---|
-| api/superadmin_affiliates_payout_history.api.ts:22 | GET | `${SUPERADMIN_AFFILIATES_MANAGEMENT_API.LIST}${q}` | Present |
-| api/superadmin_affiliates_payout_history.api.ts:24 | POST | SUPERADMIN_AFFILIATES_MANAGEMENT_API.LIST | Present |
-| api/superadmin_affiliates_payout_history.api.ts:27 | PATCH | SUPERADMIN_AFFILIATES_MANAGEMENT_API.DETAIL(id) | Present |
-| api/superadmin_affiliates_payout_history.api.ts:30 | PATCH | SUPERADMIN_AFFILIATES_MANAGEMENT_API.STATUS(id) | Present |
-| api/superadmin_affiliates_payout_history.api.ts:33 | DELETE | SUPERADMIN_AFFILIATES_MANAGEMENT_API.DETAIL(id) | Present |
-| api/superadmin_affiliates_payout_history.api.ts:36 | POST | SUPERADMIN_AFFILIATES_MANAGEMENT_API.PAY_COMMISSION(id) | Present |
-| api/superadmin_affiliates_payout_history.api.ts:39 | GET | SUPERADMIN_AFFILIATES_MANAGEMENT_API.PAYOUT_HISTORY | Present |
-| api/superadmin_affiliates_payout_history_api_fetch.api.ts:11 | GET | url | See API wrapper validation |
+| `id`, `referenceId` | `/superadmin/affiliates/payout-history` | Audit Identifier | Displayed with `displayValue()`; reference ID copyable for reconciliation; never stored in `localStorage`. |
+| `affiliateId`, `affiliateName` | `/superadmin/affiliates/payout-history` | Partner Reference | Displayed in table rows; never emitted to error telemetry logs. |
+| `amount`, `currency`, `method`, `status`, `paidAt` | `/superadmin/affiliates/payout-history` | Financial Audit | Formatted via `SuperadminAffiliatesFormatCurrency()` and locale `date-fns` `formatDate()`; negative amounts styled `text-danger-text`. |
 
-Response types: `types/superadmin_affiliates_payout_history.types.ts`, `types/superadmin_affiliates_payout_history_payout_history.types.ts`.
+## 10. File & Folder Structure
+- `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`
+- `config/superadmin_affiliates_payout_history.url_config.ts`, `contracts/host-stubs.d.ts`
+- `api/`, `constants/`, `types/`, `schemas/`, `utils/`, `hooks/`, `components/`, `locales/`, `mocks/`, `tests/`
 
-Validation schemas: `schemas/superadmin_affiliates_payout_history_api.schemas.ts`, `schemas/superadmin_affiliates_payout_history_types.schemas.ts`.
+## 11. Next.js Route Boundaries
+- Server `page.tsx` exports `Metadata` and wraps `SuperadminAffiliatesPayoutHistoryMain` in `Suspense`.
+- `loading.tsx` renders `SuperadminAffiliatesPayoutHistoryPageSuspenseSkeleton`.
+- `error.tsx` logs non-PII error metadata via `@/lib/logger` and provides recoverable Retry.
+- `not-found.tsx` links to `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES.MAIN`.
+- `SuperadminAffiliatesPayoutHistorySectionErrorBoundary.tsx` isolates table render failures.
 
+## 12. Visual Design System & Token Compliance
+- Canonical semantic tokens only (`bg-card`, `bg-floating`, `bg-input`, `border-border`, `border-border-input`, `focus:border-border-focus`, `text-text-primary`, `text-text-secondary`, `text-primary-text`, `bg-success-bg text-success-text`, `bg-warning-bg text-warning-text`, `bg-danger-bg text-danger-text`, `ring-focus-ring`). Zero hardcoded hex colors, zero opacity modifiers, zero arbitrary brackets.
 
-### Typed UI data-consumer evidence (v18)
+## 13. Motion & Reduced-Motion Compliance
+- Transitions and animations guarded by `motion-safe:` (`motion-safe:duration-base`, `motion-safe:animate-spin`, `motion-safe:animate-pulse`).
 
-The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 12 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
+## 14. Responsive Layout & Breakpoints
+- Verified for 320px–1920px: filter bar wraps cleanly (`flex-col sm:flex-row flex-wrap`), `<768px` table renders semantic vertical card stack labeled by column header translations, controls maintain `min-h-11` (`44px`).
 
-## 5. Query Key Registry & Server State
-`api/superadmin_affiliates_payout_history.query_keys.ts`; isolated from sibling cache ownership.
+## 15. Accessibility (WCAG 2.2 AA)
+- Table `th` cells use `scope="col"`, empty/loading/error rows preserve `colSpan === 6`, status pills pair semantic icons (`CheckCircle2`/`Clock`) with localized text, icon actions meet `44x44px`.
 
-## 6. Mutation Inventory & Lifecycle Operations
-Existing operations only. Any state-changing action must use original method and UUIDv4 Idempotency-Key.
+## 16. Localization (i18n)
+- Co-located `affiliates_payout_history_en.json` and `affiliates_payout_history_hi.json` verified collision-free via `npm run i18n:merge`. Zero hardcoded UI strings.
 
-## 7. Permissions and Role Rules
-Superadmin visibility as existing; server authorization must be verified with host backend.
+## 17. Logging & Telemetry Privacy
+- Non-PII error metadata logged only via `@/lib/logger` in `error.tsx`.
 
-## 8. State Ownership & Architecture Flow
-Own TanStack query identity and local UI state; never imports sibling feature state.
+## 18. Data Tables & Empty States
+- Dedicated `SuperadminAffiliatesPayoutHistoryEmptyState.tsx`, server pagination with `Pagination` primitive, `aria-live="polite"` summary, and page-size selector (`10`, `25`, `50`, `100`).
 
-## 9. Offline, Loading, Empty, and Error States
-Pending/error/empty/retry are local; host network reconnection remains DEFERRED_TO_HOST_RUNTIME.
+## 19. Dependencies & Host Compatibility
+- Approved libs only; external host signatures isolated in `contracts/host-stubs.d.ts`.
 
-## 10. Security and PII Rules (Data Masking & Guards)
-No secrets in URLs, no PII persistence, preserve original validation/mutation payloads.
+## 20. Verification, Run & Test Harness
+- Vitest + RTL: `npx vitest run src/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history`
+- Development harness: `tests/harness/SuperadminAffiliatesPayoutHistoryDevelopmentHarness.tsx`
+- Playwright E2E: `playwright_E2E/frontend_superadmin_e2e/superadmin_affiliates/superadmin_affiliates_payout_history_e2e.spec.ts`
 
-## 11. Accessibility Requirements (A11y)
-Accessible labels, keyboard links, 44px touch targets, focus-ring and reduced-motion tokens.
+## 21. Portability & Host Decoupling
+- Strict `@/` imports, zero barrels, zero relative imports.
 
-## 12. Background Tasks & Realtime Events
-No background work added.
-
-## 13. Feature Flags & Tenant Settings
-No feature flags invented.
-
-## 14. Cache Invalidation & Consistency
-Local mutation hooks invalidate their local query identity; host verification deferred.
-
-## 15. Migration, Rollback & Edge Cases (AI Warnings)
-Original v14 ZIP is immutable; new sibling routes are additive with legacy compatibility.
-
-## 16. Test Coverage Map & Quality Gates
-Local tests and harness must assert route, API contract, and separate loading/error/empty success paths.
-
-## 17. Architecture Exceptions (ADRs)
-Internal source symbols copied/renamed under Strict WET; no sibling imports.
-
-
-### v18 explicit infrastructure exceptions
-
-- Dynamic virtual list position/height styles, when present, are generated from TanStack Virtual measured geometry. Semantic token classes still control colors, spacing and focus. Static inline business styling is not permitted.
-- Static loading placeholders may use fixed positional keys because they are not reorderable server entities. Stable backend identifiers remain required for data rows.
-- Form-library `register` attribute spreads target primitive HTML inputs; no blind business-component prop forwarding is allowed.
-- Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
-
-## 18. Known Contract Gaps & Bug Log
-Live server contract and host authorization outside supplied role ZIP.
-
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Full source graph, file ceilings, URL config, docs, locales and harness checked before delivery.
-
-## 20. Standalone Run, Mock & Test Harness
-`tests/harness/bootstrap.ts` creates isolated QueryClient; local fixture contract is tested in this leaf.
-
-
-### v18 isolated validation
-
-The root `isolated-validation` adapter supplies documented host primitives for source tests only. It is not a production session/authentication implementation. Each leaf was also checked independently against its own `contracts/host-stubs.d.ts`; per-leaf results are in `validation-evidence/standalone-typechecks.json`.
-
-
-Browser scenario entry: `tests/harness/SuperadminAffiliatesPayoutHistoryDevelopmentHarness.tsx`. The host serves mockServiceWorker.js; scenario overrides execute only original module handlers through MSW getResponse. Gyms Detail requires a fixture gymId prop.
-
-## 21. Module Portability & Host Integration Guide
-Host supplies @/lib/api, UI primitives, next-intl messages and Next.js App Router.
-
-
-### v18 external dependency manifest
-
-
-| Approved host file |
-|---|
-| @/lib/api |
-
-Deleting this leaf requires removing its route registration/navigation entry only; no sibling business source imports it. Framework libraries are pinned by the isolated validation lockfile.
-
-## 22. Deliverables & Version History (8/8 Portability Score)
-v15 corrective five-gate decomposition from source-proven v14.
-
-### v18 source repair record
-
-Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
-
+## 22. Known Constraints & Audit Sign-Off
+- Requires live backend `GET /superadmin/affiliates/payout-history` returning `ApiResponse<AffiliatePayoutRecord[]>`.

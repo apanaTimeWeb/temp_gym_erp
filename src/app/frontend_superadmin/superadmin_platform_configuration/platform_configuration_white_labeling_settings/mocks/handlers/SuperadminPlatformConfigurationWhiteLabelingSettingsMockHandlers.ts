@@ -41,20 +41,20 @@ export const superadminWhiteLabelingHandlers = [
     });
     return HttpResponse.json<ApiResponse<WhiteLabelDomain[]>>({ success: true, message: 'Domains retrieved successfully.', data: filtered, requestId: crypto.randomUUID()});
   }),
-  http.patch('*' + SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_SETTINGS_API.UPDATE_STATUS(':id'), async ({ params, request }) => {
+  http.patch('*' + SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_SETTINGS_API.UPDATE_STATUS_PATTERN, async ({ params, request }) => {
     const idempotencyKey = request.headers.get('Idempotency-Key');
-    if (!idempotencyKey) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Idempotency-Key is required.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+    if (!idempotencyKey) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Idempotency-Key is required.', error: 'Idempotency-Key is required.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     const parsed = UpdateDomainStatusSchema.safeParse(await request.json());
-    if (!parsed.success) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Invalid domain status.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+    if (!parsed.success) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Invalid domain status.', error: 'Invalid domain status.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     const id = String(params.id);
     const fingerprint = `${id}:${parsed.data.status}`;
     const replay = idempotencyResponses.get(idempotencyKey);
     if (replay) {
-      if (replay.fingerprint !== fingerprint) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Idempotency-Key was reused for a different request.', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
+      if (replay.fingerprint !== fingerprint) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Idempotency-Key was reused for a different request.', error: 'Idempotency-Key was reused for a different request.', data: null, errorCode: 'CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID()}, { status: StatusCodes.CONFLICT });
       return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: true, message: replay.message, data: replay.response, requestId: crypto.randomUUID()});
     }
     const existing = domains.find((domain) => domain.id === id);
-    if (!existing) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Domain not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+    if (!existing) return HttpResponse.json<ApiResponse<WhiteLabelDomain>>({ success: false, message: 'Domain not found.', error: 'Domain not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
 
     domains = domains.map((domain) => domain.id === id ? {
       ...domain,

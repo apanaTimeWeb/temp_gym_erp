@@ -18,8 +18,8 @@ import type { Tenant, ListParams } from '@/app/frontend_superadmin/superadmin_gy
 import {
   type ColumnKey,
   TOGGLEABLE_COLUMNS,
-  STORAGE_KEY,
   getInitialColumnVisibility,
+  saveColumnVisibility,
 } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/SuperadminGymsDirectoryTableColumns';
 import { exportGymsCsv } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryCsvExport';
 import { useSuperadminGymsDirectoryTableScroll } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTableScroll';
@@ -87,7 +87,7 @@ export default function SuperadminGymsDirectoryTable() {
   const toggleColumn = (key: string) => {
     setVisibleColumns((prev) => {
       const next = { ...prev, [key as ColumnKey]: !prev[key as ColumnKey] };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      saveColumnVisibility(next);
       return next;
     });
   };
@@ -175,8 +175,8 @@ export default function SuperadminGymsDirectoryTable() {
   };
 
   const renderSortIndicator = (col: string) => {
-    if (effectiveSortBy !== col) return <ArrowUpDown size={12} className="text-secondary" aria-hidden="true" />;
-    return effectiveSortOrder === 'asc' ? <ArrowUp size={12} className="text-primary font-bold" aria-hidden="true" /> : <ArrowDown size={12} className="text-primary font-bold" aria-hidden="true" />;
+    if (effectiveSortBy !== col) return <ArrowUpDown size={14} className="text-text-secondary" aria-hidden="true" />;
+    return effectiveSortOrder === 'asc' ? <ArrowUp size={14} className="text-primary-text font-bold" aria-hidden="true" /> : <ArrowDown size={14} className="text-primary-text font-bold" aria-hidden="true" />;
   };
 
   return (
@@ -205,8 +205,8 @@ export default function SuperadminGymsDirectoryTable() {
       <div ref={tableContainerRef} onScroll={() => handleTableScroll(() => setActiveKebabId(null))} className="flex-1 min-h-0 overflow-auto relative">
         {isLoading && (
           <div className="p-4 space-y-3">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="h-12 bg-skeleton-base animate-pulse rounded-lg border border-border" />
+            {[0, 1, 2, 3, 4, 5].map((skeletonIdx) => (
+              <div key={skeletonIdx} className="h-12 bg-skeleton-base motion-safe:animate-pulse rounded-lg border border-border" />
             ))}
           </div>
         )}
@@ -222,7 +222,7 @@ export default function SuperadminGymsDirectoryTable() {
         )}
 
         {!isLoading && !isError && tenants.length > 0 && (
-          <table className="w-full text-start text-sm border-separate border-spacing-0 min-w-max" style={{ borderCollapse: 'separate', borderSpacing: 0 }}>
+          <table className="w-full text-start text-sm border-separate border-spacing-0 min-w-max">
             <SuperadminGymsDirectoryTableHeader
               effectiveSortBy={effectiveSortBy}
               effectiveSortOrder={effectiveSortOrder}

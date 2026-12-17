@@ -30,7 +30,7 @@ export function useSuperadminTeamManagementPage() {
     queryKey: SUPERADMIN_TEAM_QUERY_KEYS.overview,
     queryFn: async () => {
       const response = await fetchTeam();
-      if (!response.success) throw new Error(response.message || 'Failed to load team');
+      if (!response.success) throw new Error(response.message);
       return response;
     },
   });

@@ -1,11 +1,5 @@
 import { z } from 'zod';
 
-const isValidCalendarDate = (value: string): boolean => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return false;
-  const [, y, m, d] = match; const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
-  return date.getUTCFullYear() === Number(y) && date.getUTCMonth() + 1 === Number(m) && date.getUTCDate() === Number(d);
-};
 /**
  * RESPONSIBILITY: Owns runtime validation schemas for the feature data contracts defined in this module.
  * AI BOUNDARY: Schema-only runtime validation; no UI, API calls, or state management.

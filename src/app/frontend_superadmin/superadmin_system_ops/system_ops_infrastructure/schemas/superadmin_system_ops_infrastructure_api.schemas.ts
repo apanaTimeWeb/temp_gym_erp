@@ -9,7 +9,7 @@
 import { z } from 'zod';
 
 import { SuperadminInfrastructureUptimePointSchema } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/schemas/superadmin_system_ops_infrastructure_uptime.schemas';
-import { InfrastructureNodeSchema, RedisTelemetrySchema, SuperadminInfrastructureTenantSchema } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/schemas/superadmin_system_ops_infrastructure.schemas';
+import { InfrastructureNodeSchema, SuperadminInfrastructureTenantSchema } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/schemas/superadmin_system_ops_infrastructure.schemas';
 
 
 export const SuperadminInfrastructureNodesDataSchema = z.array(InfrastructureNodeSchema);

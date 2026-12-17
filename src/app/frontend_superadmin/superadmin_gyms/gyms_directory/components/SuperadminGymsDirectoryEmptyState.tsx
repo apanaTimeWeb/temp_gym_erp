@@ -20,9 +20,9 @@ import { useTranslations } from 'next-intl';
  */
 export default function SuperadminGymsDirectoryEmptyState() {
   const t = useTranslations('superadmin_gyms');
-    return (<div className="p-12 flex flex-col items-center text-secondary" data-testid="superadmin_gyms-superadmin-gyms-empty-state-gyms-empty-state-empty">
+    return (<div className="p-12 flex flex-col items-center text-text-secondary" data-testid="superadmin_gyms-superadmin-gyms-empty-state-gyms-empty-state-empty">
       <div className="bg-card p-4 rounded-full border border-border mb-3" data-testid="superadmin_gyms-gymsemptystate-state">
-        <Ban size={18} className="opacity-50"/>
+        <Ban size={18} strokeWidth={2} aria-hidden="true" className="opacity-50"/>
       </div>
       <h3 className="text-base font-medium text-text-primary">{t('ui.no_gyms_found_ce3950ee')}</h3>
       <p className="text-sm mt-1 max-w-sm text-center">{t('ui.we_couldn_apos_t_find_any_gyms_matching_your_515559aa')}</p>

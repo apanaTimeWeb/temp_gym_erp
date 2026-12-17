@@ -51,3 +51,12 @@ export function getInitialColumnVisibility(): Record<ColumnKey, boolean> {
   }
   return DEFAULT_VISIBLE_COLUMNS;
 }
+
+export function saveColumnVisibility(columns: Record<ColumnKey, boolean>): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(columns));
+  } catch {
+    // Ignore unavailable storage in restricted browser contexts.
+  }
+}

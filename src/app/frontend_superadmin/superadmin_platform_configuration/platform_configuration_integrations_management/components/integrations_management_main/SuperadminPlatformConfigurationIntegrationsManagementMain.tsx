@@ -7,6 +7,7 @@ import SuperadminPlatformConfigurationIntegrationsConnectionHealthPanel from '@/
 import SuperadminPlatformConfigurationIntegrationsPageHeader from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/components/integrations_management_dashboard_widgets/SuperadminPlatformConfigurationIntegrationsManagementPageHeader';
 import SuperadminPlatformConfigurationIntegrationsSummaryCards from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/components/integrations_management_dashboard_widgets/SuperadminPlatformConfigurationIntegrationsManagementSummaryCards';
 import SuperadminPlatformConfigurationIntegrationsWebhooksAndDeveloperAccessPanel from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/components/integrations_management_dashboard_widgets/SuperadminPlatformConfigurationIntegrationsManagementWebhooksAndDeveloperAccessPanel';
+import { SuperadminPlatformConfigurationIntegrationsManagementSectionErrorBoundary } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/components/SuperadminPlatformConfigurationIntegrationsManagementSectionErrorBoundary';
 import { useSuperadminPlatformConfigurationIntegrationsManagementPage } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/hooks/useSuperadminPlatformConfigurationIntegrationsManagementPage';
 
 
@@ -27,21 +28,25 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementMai
       </div>);
     }
     if (isError || !data) {
-        return (<div className="rounded-xl border border-border bg-danger-bg p-5" role="alert" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-integrations-integrations-client-alert">
-  <p className="font-semibold text-danger">
+        return (<div className="rounded-xl border border-danger-border bg-danger-bg p-5 shadow-card" role="alert" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-integrations-integrations-client-alert">
+  <p className="font-semibold text-danger-text">
     
     {t('ui.integrations_data_could_not_be_loaded_4722b09')}
   </p>
-  <button  type="button" onClick={() => refetch()} className="min-h-11 mt-3 rounded-md border border-border px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-integrations-integrations-client-retry">
+  <button type="button" onClick={() => refetch()} className="min-h-11 mt-3 rounded-md border border-border px-3 py-2 text-sm text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-integrations-integrations-client-retry">
     
     {t('ui.retry_7edc170')}
   </button>
         </div>);
     }
     return (<div className="space-y-6" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-page-ready">
-      <SuperadminPlatformConfigurationIntegrationsPageHeader data={data}/>
-      <SuperadminPlatformConfigurationIntegrationsSummaryCards data={data}/>
-      <SuperadminPlatformConfigurationIntegrationsConnectionHealthPanel data={data}/>
-      <SuperadminPlatformConfigurationIntegrationsWebhooksAndDeveloperAccessPanel data={data}/>
+      <SuperadminPlatformConfigurationIntegrationsPageHeader />
+      <SuperadminPlatformConfigurationIntegrationsManagementSectionErrorBoundary onRetry={() => void refetch()}>
+        <div className="space-y-6">
+          <SuperadminPlatformConfigurationIntegrationsSummaryCards data={data} />
+          <SuperadminPlatformConfigurationIntegrationsConnectionHealthPanel data={data} />
+          <SuperadminPlatformConfigurationIntegrationsWebhooksAndDeveloperAccessPanel data={data} />
+        </div>
+      </SuperadminPlatformConfigurationIntegrationsManagementSectionErrorBoundary>
     </div>);
 }

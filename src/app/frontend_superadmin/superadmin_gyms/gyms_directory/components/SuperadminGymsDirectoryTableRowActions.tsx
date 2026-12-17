@@ -47,10 +47,6 @@ export function SuperadminGymsDirectoryTableRowActions({
 }: SuperadminGymsDirectoryTableRowActionsProps) {
   const t = useTranslations('superadmin_gyms');
   const gymDisplayName = gym.gymName || '—';
-  const isReactivation =
-    gym.accessStatus === 'INACTIVE' &&
-    gym.subscriptionState !== 'CANCELLED' &&
-    gym.subscriptionState !== 'EXPIRED';
 
   return (
     <td
@@ -65,7 +61,7 @@ export function SuperadminGymsDirectoryTableRowActions({
             onClick={(e) => handleStatusButtonClick(e, gym)}
             aria-label={t('ui.suspend_gym_aria', { name: gymDisplayName })}
             title={t('ui.suspend_gym_aria', { name: gymDisplayName })}
-            className="h-11 w-11 p-1.5 text-danger hover:bg-danger-bg border border-danger rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger cursor-pointer flex items-center justify-center shrink-0"
+            className="h-11 w-11 p-1.5 text-danger-text hover:bg-danger-bg border border-danger rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer flex items-center justify-center shrink-0"
           >
             <Power size={18} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -75,7 +71,7 @@ export function SuperadminGymsDirectoryTableRowActions({
             onClick={(e) => handleStatusButtonClick(e, gym)}
             aria-label={t('ui.activate_gym_aria', { name: gymDisplayName })}
             title={t('ui.activate_gym_aria', { name: gymDisplayName })}
-            className="h-11 w-11 p-1.5 text-success hover:bg-success-bg border border-success rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success cursor-pointer flex items-center justify-center shrink-0"
+            className="h-11 w-11 p-1.5 text-success-text hover:bg-success-bg border border-success rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer flex items-center justify-center shrink-0"
           >
             <Power size={18} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -86,7 +82,7 @@ export function SuperadminGymsDirectoryTableRowActions({
           onClick={(e) => handleOpenEditModal(e, gym)}
           aria-label={t('ui.edit_gym_aria', { name: gymDisplayName })}
           title={t('ui.edit_gym_aria', { name: gymDisplayName })}
-          className="h-11 w-11 p-1.5 text-secondary hover:text-primary hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer flex items-center justify-center shrink-0"
+          className="h-11 w-11 p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer flex items-center justify-center shrink-0"
         >
           <Pencil size={18} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -101,7 +97,7 @@ export function SuperadminGymsDirectoryTableRowActions({
             aria-label={t('ui.more_actions_aria', { name: gymDisplayName })}
             aria-expanded={activeKebabId === gym.id}
             title={t('ui.more_actions')}
-            className="h-11 w-11 p-1.5 text-secondary hover:text-primary hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer flex items-center justify-center shrink-0"
+            className="h-11 w-11 p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer flex items-center justify-center shrink-0"
           >
             <MoreVertical size={18} strokeWidth={2} className="pointer-events-none" aria-hidden="true" />
           </button>
@@ -116,7 +112,7 @@ export function SuperadminGymsDirectoryTableRowActions({
               <Link
                 href={SUPERADMIN_GYMS_DIRECTORY_ROUTES.DETAIL_LEAF(gym.id)}
                 onClick={() => setActiveKebabId(null)}
-                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover rounded-lg cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <ExternalLink size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{t('ui.view_gym_details')}</span>
@@ -125,7 +121,7 @@ export function SuperadminGymsDirectoryTableRowActions({
               <Link
                 href={SUPERADMIN_GYMS_DIRECTORY_ROUTES.BILLING_INVOICES}
                 onClick={() => setActiveKebabId(null)}
-                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover rounded-lg cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <Receipt size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{t('ui.view_invoices')}</span>
@@ -138,7 +134,7 @@ export function SuperadminGymsDirectoryTableRowActions({
                   setActiveKebabId(null);
                   handleOpenHistoryAction(e, gym);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover rounded-lg cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <History size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{t('ui.audit_history')}</span>
@@ -151,7 +147,7 @@ export function SuperadminGymsDirectoryTableRowActions({
                   setActiveKebabId(null);
                   handleLoginAs(e, gym);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover rounded-lg cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <LogIn size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{t('ui.login_as_admin')}</span>
@@ -166,7 +162,7 @@ export function SuperadminGymsDirectoryTableRowActions({
                   setActiveKebabId(null);
                   handleDeleteClick(e, gym);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-semibold text-danger hover:bg-danger-bg rounded-lg cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 min-h-11 text-xs font-semibold text-danger-text hover:bg-danger-bg rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
                 <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{t('ui.delete_gym_326630c6')}</span>

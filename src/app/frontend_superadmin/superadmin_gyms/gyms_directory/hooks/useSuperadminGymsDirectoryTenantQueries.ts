@@ -1,6 +1,8 @@
 'use client';
 
-import { QueryClient, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useContext } from 'react';
+
+import { QueryClient, QueryClientContext, keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { tenantService } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/services/SuperadminGymsDirectoryTenantService';
 import type {
   ListParams,
@@ -12,11 +14,7 @@ const fallbackQueryClient = new QueryClient({
 });
 
 export function useSafeQueryClient(): QueryClient {
-  try {
-    return useQueryClient();
-  } catch {
-    return fallbackQueryClient;
-  }
+  return useContext(QueryClientContext) ?? fallbackQueryClient;
 }
 
 export const TENANT_QUERY_KEYS = {
@@ -35,6 +33,7 @@ export function useTenants(params?: ListParams) {
     {
       queryKey: TENANT_QUERY_KEYS.list(params),
       queryFn: () => tenantService.listTenants(params),
+      placeholderData: keepPreviousData,
     },
     queryClient
   );

@@ -1,8 +1,13 @@
 // RESPONSIBILITY: Pure Server Component for the invoices page. Renders the interactive client component.
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import SuperadminBillingInvoicesMain from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/components/invoices_management_main/SuperadminBillingInvoicesManagementMain';
 import SuperadminPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/components/SuperadminBillingInvoicesManagementPageSuspenseSkeleton';
+
+export const metadata: Metadata = {
+  title: 'SaaS Revenue & Invoices | Superadmin',
+};
 
 
 /**

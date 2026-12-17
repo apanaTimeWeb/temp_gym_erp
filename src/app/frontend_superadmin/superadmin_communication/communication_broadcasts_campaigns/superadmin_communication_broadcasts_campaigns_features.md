@@ -80,7 +80,9 @@ This inventory is generated from the current filesystem and is authoritative for
 | components/broadcasts_campaigns_modals/SuperadminCommunicationBroadcastsCampaignsBroadcastModal.tsx | Renders and composes SuperadminCommunicationBroadcastsBroadcastModal for the owning feature module; business logic and API transport remain in module-owned hooks/services. |
 | components/broadcasts_campaigns_modals/SuperadminCommunicationBroadcastsCampaignsBroadcastQueueModal.tsx | Renders/orchestrates SuperadminCommunicationBroadcastsBroadcastQueueModal within its owning Superadmin feature module; no direct backend implementation. |
 | components/broadcasts_campaigns_modals/SuperadminCommunicationBroadcastsCampaignsSendNowConfirmationDialog.tsx | Renders Superadmin Communication Broadcasts Campaigns Send Now Confirmation Dialog using its declared props and feature-local hooks. |
-| components/broadcasts_campaigns_table/SuperadminCommunicationBroadcastsCampaignsTable.tsx | Renders/orchestrates SuperadminCommunicationBroadcastsTable within its owning Superadmin feature module; no direct backend implementation. |
+| components/broadcasts_campaigns_states_and_feedback/SuperadminCommunicationBroadcastsCampaignsSectionErrorBoundary.tsx | Isolates unexpected render/runtime errors inside Broadcasts & Campaigns header and table sections. |
+| components/broadcasts_campaigns_table/SuperadminCommunicationBroadcastsCampaignsMobileCards.tsx | Renders accessible mobile (<768px) Card-Stack list with persistent action controls. |
+| components/broadcasts_campaigns_table/SuperadminCommunicationBroadcastsCampaignsTable.tsx | Renders/orchestrates SuperadminCommunicationBroadcastsTable on md+ viewports and delegates <768px to MobileCards. |
 
 ## 3. Navigation Contract & User Flows
 
@@ -107,22 +109,20 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Operation property | Method | Endpoint expression | Generic response data type | Runtime schema option | Idempotency key present | Source file |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fetchBroadcasts` | `OMITTED_AT_CALLSITE` | ``${SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.BASE}${q}`` | `Broadcast[]` | dataSchema | no / not evidenced in this call | `superadmin_communication_broadcasts_campaigns.api.ts` |
-| `createBroadcast` | `"POST"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.BASE` | `Broadcast` | dataSchema | yes | `superadmin_communication_broadcasts_campaigns.api.ts` |
-| `deleteBroadcast` | `"DELETE"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.DETAIL(id)` | `Record<string, unknown>` | dataSchema | yes | `superadmin_communication_broadcasts_campaigns.api.ts` |
-| `updateBroadcast` | `"PATCH"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.DETAIL(id)` | `Broadcast` | dataSchema | yes | `superadmin_communication_broadcasts_campaigns.api.ts` |
-| `fetchTenants` | `OMITTED_AT_CALLSITE` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.TENANTS` | `SuperadminCommunicationBroadcastsTenant[]` | dataSchema | no / not evidenced in this call | `superadmin_communication_broadcasts_campaigns.api.ts` |
-| `fetchRecipientCount` | `OMITTED_AT_CALLSITE` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.RECIPIENT_COUNT` | `{
-        count: number;
-    }` | dataSchema | no / not evidenced in this call | `superadmin_communication_broadcasts_campaigns.api.ts` |
-| `deliverBroadcastToRecipient` | `"POST"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.DELIVER_TO_RECIPIENT(broadcastId, recipientId)` | `SuperadminBroadcastDeliveryResult` | dataSchema | yes | `superadmin_communication_broadcasts_campaigns.api.ts` |
+| `fetchBroadcasts` | `"GET"` | ``${SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.BASE}${q}`` | `Broadcast[]` | dataSchema + responseSchema | no / not evidenced in this call | `superadmin_communication_broadcasts_campaigns.api.ts` |
+| `createBroadcast` | `"POST"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.BASE` | `Broadcast` | dataSchema + responseSchema | yes | `superadmin_communication_broadcasts_campaigns.api.ts` |
+| `deleteBroadcast` | `"DELETE"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.DETAIL(id)` | `Record<string, unknown>` | dataSchema + responseSchema | yes | `superadmin_communication_broadcasts_campaigns.api.ts` |
+| `updateBroadcast` | `"PATCH"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.DETAIL(id)` | `Broadcast` | dataSchema + responseSchema | yes | `superadmin_communication_broadcasts_campaigns.api.ts` |
+| `fetchTenants` | `"GET"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.TENANTS` | `SuperadminCommunicationBroadcastsTenant[]` | dataSchema + responseSchema | no / not evidenced in this call | `superadmin_communication_broadcasts_campaigns.api.ts` |
+| `fetchRecipientCount` | `"GET"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.RECIPIENT_COUNT` | `{ count: number }` | dataSchema + responseSchema | no / not evidenced in this call | `superadmin_communication_broadcasts_campaigns.api.ts` |
+| `deliverBroadcastToRecipient` | `"POST"` | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.DELIVER_TO_RECIPIENT(broadcastId, recipientId)` | `SuperadminBroadcastDeliveryResult` | dataSchema + responseSchema | yes | `superadmin_communication_broadcasts_campaigns.api.ts` |
 
 ### Canonical URL configuration values observed in source
 
 | Config symbol / property | Declared value |
 | --- | --- |
 | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[BASE]` | `"/superadmin/broadcasts"` |
-| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[TENANTS]` | `"/superadmin/gyms"` |
+| `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[TENANTS]` | `"/superadmin/broadcasts/tenants"` |
 | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DETAIL]` | `(id: string) => `/superadmin/broadcasts/${encodeURIComponent(id)}`` |
 | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[DETAIL_PATTERN]` | `"/superadmin/broadcasts/:id"` |
 | `SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API[RECIPIENT_COUNT]` | `"/superadmin/broadcasts/recipient-count"` |
@@ -604,6 +604,7 @@ Deleting this leaf requires removing its route registration/navigation entry onl
 
 | Version/Batch | Date | Author | Change | Verification |
 |---|---|---|---|---|
+| Gate 1-8 Audit Repair | 2026-12-17 | AI repair | Fixed Rule 11 TENANTS endpoint (/superadmin/broadcasts/tenants), added Zod ApiResponse envelope validation, StatusCodes in mock scenarios, fixed 7 ESLint errors & 8 warnings (react-hooks/refs, set-state-in-effect, display-name, unused vars), removed cyan/gradient/hex/slate styles, added MobileCards (<768px) and SectionErrorBoundary, sanitized error logger, cleaned locales & added 375px E2E check. | Static scan, MAX_LINES, EN/HI parity, i18n:merge, ESLint --max-warnings=0, Vitest, and tsc --noEmit passed. |
 | RBG4 | 2026-10-23 | AI repair | Moved feature-owned constants/query-key/filter configuration into canonical leaf `config/`; normalized three debounce hook and test filenames; refreshed source dependency/state comments and version references. | Static path/import parse and source scans are clean; host typecheck, unit tests and browser runtime remain deferred. |
 | RBG3 | 2026-10-23 | AI repair | Added module-local harness/bootstrap, fixture-backed five-scenario handlers/tests, accessibility/touch-target fixes and refreshed host-verification guidance. | Source parsing and static checks clean; runtime execution not verified. |
 | RBG2 | 2026-10-23 | AI repair | Added server-search debounce, canonical URL config exports/placement, API envelope generic corrections, and localized feature-rollout error feedback. | Static source/import checks clean; host tests/runtime not verified. |

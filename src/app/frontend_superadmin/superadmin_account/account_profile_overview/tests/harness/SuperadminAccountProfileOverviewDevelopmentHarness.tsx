@@ -29,7 +29,7 @@ export default function SuperadminAccountProfileOverviewDevelopmentHarness() {
  if (failed) return <p role="alert">Local mock worker could not start. Serve mockServiceWorker.js in the development host.</p>;
  if (!ready) return <div role="status" aria-busy="true" className="h-64 bg-skeleton-base motion-safe:animate-pulse">Starting isolated workspace…</div>;
  return <NextIntlClientProvider locale="en" messages={messages}><QueryClientProvider client={client}><ConfirmProvider>
-  <label className="block text-primary">Mock scenario<select className="min-h-11 bg-input text-primary" onChange={event => { scenario.current = event.target.value as SuperadminAccountProfileOverviewDevelopmentScenario; void client.invalidateQueries(); }}>
+  <label className="block text-text-primary">Mock scenario<select className="min-h-11 bg-input border border-border-input rounded-lg px-3 text-text-primary" onChange={event => { scenario.current = event.target.value as SuperadminAccountProfileOverviewDevelopmentScenario; void client.invalidateQueries(); }}>
    {SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_DEVELOPMENT_SCENARIOS.map(value => <option key={value} value={value}>{value}</option>)}
   </select></label><Main />
  </ConfirmProvider></QueryClientProvider></NextIntlClientProvider>;

@@ -22,7 +22,7 @@ export function useSuperadminSystemOpsOverviewSummary() {
     queryKey: SUPERADMIN_SYSTEM_OPS_OVERVIEW_QUERY_KEYS.summary,
     queryFn: async () => {
       const response = await fetchSuperadminSystemOpsSummary();
-      if (!response.success) throw new Error(response.message || 'Failed to load system operations summary');
+      if (!response.success) throw new Error(response.message);
       return response;
     },
   });

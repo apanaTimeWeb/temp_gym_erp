@@ -22,10 +22,10 @@ import type { SuperadminPlatformConfigurationWhiteLabelingErrorStateProps } from
 export default function SuperadminPlatformConfigurationWhiteLabelingSettingsErrorState({ onRetry }: SuperadminPlatformConfigurationWhiteLabelingErrorStateProps) {
   const t = useTranslations('superadmin_platform_configuration_white_labeling');
   return (
-    <section className="rounded-xl border border-border bg-danger-bg p-6 text-center" role="alert" data-testid="superadmin_platform_configuration_white_labeling-superadmin-white-labeling-error-state-labeling-error-state-error">
-      <p className="text-lg font-semibold text-danger" data-testid="superadmin_platform_configuration_white_labeling-whitelabelingerrorstate-state">{t('ui.custom_domains_could_not_be_loaded_99f44225')}</p>
-      <p className="mt-1 text-sm text-secondary">{t('ui.please_retry_the_request_045bff68')}</p>
-      <button type="button" onClick={onRetry} className="mt-4 min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_platform_configuration_white_labeling-superadmin-white-labeling-error-state-error-state-try-again">{t('ui.try_again_d876a9fe')}</button>
+    <section className="rounded-xl border border-danger-border bg-danger-bg p-6 text-center shadow-card" role="alert" data-testid="superadmin_platform_configuration_white_labeling-superadmin-white-labeling-error-state-labeling-error-state-error">
+      <p className="text-lg font-semibold text-danger-text" data-testid="superadmin_platform_configuration_white_labeling-whitelabelingerrorstate-state">{t('ui.custom_domains_could_not_be_loaded_99f44225')}</p>
+      <p className="mt-1 text-sm text-text-secondary">{t('ui.please_retry_the_request_045bff68')}</p>
+      <button type="button" onClick={onRetry} className="mt-4 min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_platform_configuration_white_labeling-superadmin-white-labeling-error-state-error-state-try-again">{t('ui.try_again_d876a9fe')}</button>
     </section>
   );
 }

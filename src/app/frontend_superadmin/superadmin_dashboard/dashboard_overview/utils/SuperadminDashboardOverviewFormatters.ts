@@ -84,3 +84,12 @@ export function formatDecimal(value: number | null | undefined, maximumFractionD
   if (value == null || Number.isNaN(value)) return '—';
   return new Intl.NumberFormat(getLocale(), { maximumFractionDigits }).format(value);
 }
+
+/** Displays plain values with en-dash fallback while preserving 0 and false. */
+export function superadminDashboardDisplayValue(
+  value: string | number | boolean | null | undefined,
+  fallback = '—'
+): string {
+  if (value == null || value === '') return fallback;
+  return String(value);
+}

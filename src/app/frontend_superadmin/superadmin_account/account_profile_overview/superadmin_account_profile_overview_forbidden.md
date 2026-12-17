@@ -23,13 +23,13 @@ When a violation is found, repair the owning module rather than broadening the b
 - Do not create duplicate global mock handlers for this module.
 - Do not create role-wide business components, stores, APIs, schemas, or utilities for this module.
 - Do not import sibling feature business logic; only approved global infrastructure is allowed.
-- Do not bypass the module URL config, runtime validation, query-key ownership, cache invalidation, or mutation idempotency requirements.
+- `account_profile_overview` owns ONLY `/superadmin/profile` (GET/PATCH) and `/api/v1/superadmin/export-data` (POST). Sibling `account_security` endpoints (`/superadmin/profile/password`, `/superadmin/profile/2fa`) MUST NOT be declared in `superadmin_account_profile_overview.url_config.ts` or called from this leaf.
 - Do not hardcode feature UI copy, business status labels, currency symbols, raw theme colors, or arbitrary Tailwind values.
 
 
 ## Autonomous Leaf Isolation Contract
 
-- Owning terminal leaf: `superadmin_account_profile/profile_overview/`. Keep business components, hooks, API services, schemas, mocks, tests, formatters, state and feature permissions inside this leaf.
+- Owning terminal leaf: `superadmin_account/account_profile_overview/`. Keep business components, hooks, API services, schemas, mocks, tests, formatters, and feature docs inside this leaf.
 - Do not import business implementation from sibling feature leaves or create parent `common/` / `shared/` folders to share business behavior. Duplicate feature-specific behavior locally when needed.
 - Approved zero-business host dependencies must be declared with exact shapes in `superadmin_account_profile_overview_features.md`. Role-shell imports currently recorded as `BLOCKED_BY_SUPPLIED_CONTRACT` must not be hidden by fabricated global modules.
 - Preserve URL config endpoint values, authorization gates, query keys, permission-masked fields, and request/response contracts unless verified source evidence authorizes a correction.

@@ -19,6 +19,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Pagination from '@/components/ui/Pagination';
 
 import SuperadminBillingCouponsEmptyState from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/components/coupons_management_empty_state/SuperadminBillingCouponsManagementEmptyState';
+import SuperadminBillingCouponsManagementMobileCardList from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/components/coupons_management_table/SuperadminBillingCouponsManagementMobileCardList';
 import SuperadminBillingCouponsTableRow from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/components/coupons_management_table/SuperadminBillingCouponsManagementTableRow';
 import { SUPERADMIN_BILLING_COUPONS_TABLE_PAGE_SIZE, SUPERADMIN_BILLING_COUPONS_TABLE_PAGE_SIZE_OPTIONS } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/constants/superadmin_billing_coupons_management.constants';
 import { normalizeSuperadminBillingCouponsPage, normalizeSuperadminBillingCouponsPageSize } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/utils/SuperadminBillingCouponsManagementNormalizePagination';
@@ -92,23 +93,33 @@ export default function SuperadminBillingCouponsManagementTable({
   }, [currentPage, totalPages, changePage]);
 
   return (
-    <div className="relative bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-amber-500/30 rounded-2xl overflow-hidden shadow-card flex flex-col min-h-96">
-      <div className="h-[2px] w-full bg-gradient-to-r from-amber-500/80 via-primary/60 to-transparent shrink-0" />
-      <div className="overflow-x-auto flex-1">
+    <div className="relative bg-card border border-border rounded-2xl overflow-hidden shadow-card flex flex-col min-h-96">
+      <div className="block md:hidden">
+        <SuperadminBillingCouponsManagementMobileCardList
+          coupons={paginatedCoupons}
+          onToggleStatus={onToggleStatus}
+          onEdit={onEdit}
+          onDelete={onDelete}
+          onRestore={onRestore}
+          onCreateClick={onCreateClick}
+        />
+      </div>
+      <div className="hidden md:block overflow-x-auto flex-1">
         <table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
-            <tr className="bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10">
-              <th className="sticky start-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-e border-border dark:border-white/10 px-6 py-4 text-[11px] font-bold text-secondary dark:text-slate-300 uppercase tracking-wider text-start">
+          <caption className="sr-only">{t('ui.table_caption')}</caption>
+          <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border shadow-card">
+            <tr className="bg-surface-zebra border-b border-border">
+              <th scope="col" className="sticky start-0 z-10 bg-surface-zebra border-b border-e border-border px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">
                 {t('ui.code_ca0dbad9')}
               </th>
-              <th className="px-6 py-4 text-[11px] font-bold text-secondary dark:text-slate-300 uppercase tracking-wider text-start">{t('ui.discount_104d9898')}</th>
-              <th className="px-6 py-4 text-[11px] font-bold text-secondary dark:text-slate-300 uppercase tracking-wider text-start">{t('ui.usage_c6451870')}</th>
-              <th className="px-6 py-4 text-[11px] font-bold text-secondary dark:text-slate-300 uppercase tracking-wider text-start">{t('ui.status_ec53a8c4')}</th>
-              <th className="px-6 py-4 text-[11px] font-bold text-secondary dark:text-slate-300 uppercase tracking-wider text-start">{t('ui.expiry_date_5abc7a3a')}</th>
-              <th className="px-6 py-4 text-[11px] font-bold text-secondary dark:text-slate-300 uppercase tracking-wider text-end">{t('ui.actions_06df3300')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">{t('ui.discount_104d9898')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">{t('ui.usage_c6451870')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">{t('ui.status_ec53a8c4')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">{t('ui.expiry_date_5abc7a3a')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-end">{t('ui.actions_06df3300')}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border dark:divide-white/5">
+          <tbody className="divide-y divide-border">
             {paginatedCoupons.length === 0 ? (
               <tr>
                 <td colSpan={TABLE_COLUMN_COUNT}>

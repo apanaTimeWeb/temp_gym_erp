@@ -24,8 +24,8 @@ export function SuperadminGymsDirectoryTenantEditPasswordFields({
 }: SuperadminGymsDirectoryTenantEditPasswordFieldsProps) {
   return (
     <div>
-      <label htmlFor="edit-password" className="block text-sm font-semibold text-secondary mb-1">
-        Reset Password <span className="font-normal text-disabled">(Optional)</span>
+      <label htmlFor="edit-password" className="block text-sm font-semibold text-text-secondary mb-1">
+        Reset Password <span className="font-normal text-text-muted">(Optional)</span>
       </label>
       <div className="relative">
         <input
@@ -35,19 +35,19 @@ export function SuperadminGymsDirectoryTenantEditPasswordFields({
           onChange={(e) => setPassword(e.target.value)}
           onBlur={() => validateField('password')}
           placeholder="Leave blank to keep current password"
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 pe-11 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 pe-11 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
           aria-label={showPassword ? 'Hide password' : 'Show password'}
-          className="absolute end-2 top-1/2 -translate-y-1/2 min-h-9 min-w-9 p-2 text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          className="absolute end-2 top-1/2 -translate-y-1/2 min-h-9 min-w-9 p-2 text-text-secondary hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
       </div>
       {touched.password && errors.password && (
-        <p className="text-xs text-danger mt-1 flex items-center gap-1">
+        <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
           <AlertCircle size={12} /> {errors.password}
         </p>
       )}

@@ -39,7 +39,7 @@ export function useSuperadminPlatformConfigurationIntegrationsManagementGenerate
       toast.success(response.message, { id: 'superadmin-integrations-api-key-success' });
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_QUERY_KEYS.overview });
     },
-    onError: (error: unknown) => {
+    onError: () => {
       const message = t('ui.action_failed_retry');
       toast.error(message, { id: 'superadmin-integrations-api-key-error' });
     },

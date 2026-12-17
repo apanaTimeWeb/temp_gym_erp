@@ -14,10 +14,10 @@ export const SUPERADMIN_ANALYTICS_KPI_ICON_BACKGROUND_CLASSES = [
 ] as const;
 
 export const SUPERADMIN_ANALYTICS_KPI_ICON_TEXT_CLASSES = [
-  'text-success',
-  'text-primary',
-  'text-danger',
-  'text-warning',
+  'text-success-text',
+  'text-primary-text',
+  'text-danger-text',
+  'text-warning-text',
 ] as const;
 
 export const SUPERADMIN_ANALYTICS_KPI_KEYS = ['mrr', 'arr', 'cancellation', 'gyms', 'arpu'] as const;

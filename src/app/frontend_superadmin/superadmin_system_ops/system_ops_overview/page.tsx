@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 
 import { SuperadminSystemOpsOverviewErrorBoundary } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_overview/components/SuperadminSystemOpsOverviewErrorBoundary';
 import SuperadminSystemOpsOverviewMain from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_overview/components/SuperadminSystemOpsOverviewMain';
-import SuperadminPlatformShellLayoutPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_overview/components/SuperadminSystemOpsOverviewPageSuspenseSkeleton';
+import SuperadminSystemOpsOverviewPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_overview/components/SuperadminSystemOpsOverviewPageSuspenseSkeleton';
 
 import type { Metadata } from 'next';
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: 'System Operations | Superadmin', des
 export default function SystemOpsOverviewPage() {
   return (
     <SuperadminSystemOpsOverviewErrorBoundary>
-      <Suspense fallback={<SuperadminPlatformShellLayoutPageSuspenseSkeleton />}>
+      <Suspense fallback={<SuperadminSystemOpsOverviewPageSuspenseSkeleton />}>
         <SuperadminSystemOpsOverviewMain />
       </Suspense>
     </SuperadminSystemOpsOverviewErrorBoundary>

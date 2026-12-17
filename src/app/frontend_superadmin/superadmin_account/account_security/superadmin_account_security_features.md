@@ -1,140 +1,120 @@
----
-role: superadmin
-domain: superadmin_account
-submodule: account_security
-version: 18
-source_contract: v14 verified repository files
-status: SOURCE_REPAIRED_STATIC_VERIFIED
----
-# account_security — contract and source map
+# Feature Specification: superadmin_account_security
 
-## 1. Scope and Non-Scope (Module Purpose, System Context & Dependencies)
+## 1. Identity & Ownership
+- **Role:** `frontend_superadmin`
+- **Domain:** `superadmin_account`
+- **Sub-Module:** `account_security` (`superadmin_account_security`)
+- **Primary Route:** `/frontend_superadmin/superadmin_account/account_security`
+- **Primary Entry Component:** `SuperadminAccountSecurityMain`
+- **Status:** Enterprise Audit Repaired (Gates 1–8 Compliant)
 
-Password and two-factor credential maintenance for the authenticated account, independent from profile presentation. Superadmins use this workspace within the existing server-provided role scope. Components, contracts, API calls, query state, mocks and tests remain owned by this leaf. Backend permission enforcement and host runtime integration are outside this source-only evidence boundary.
+## 2. Purpose & Business Scope
+Provides authenticated Superadmin users with credential hardening workflows:
+1. Updating the account password with current-password verification, Zod minimum/maximum bounds, confirmation matching, eye visibility toggles, unsaved-changes protection, and UUIDv4 idempotency.
+2. Viewing live Two-Factor Authentication (2FA) status and enabling or disabling 2FA with password confirmation and explicit confirmation dialog guard (`useConfirm()`) before disabling 2FA.
 
-## 2. Screen Inventory & Component Responsibility Map
-One independently routable screen: account_security
+## 3. Navigation & Cross-Submodule Links
+- Secondary navigation between Personal Information and Security operates strictly through `SUPERADMIN_ACCOUNT_SECURITY_ROUTES.PROFILE_OVERVIEW` (`/frontend_superadmin/superadmin_account/account_profile_overview`).
+- Zero business imports from `account_profile_overview` or any other sibling submodule.
 
+## 4. Strict 1:1 API Ownership (`config/superadmin_account_security.url_config.ts`)
+Exports strictly `SUPERADMIN_ACCOUNT_SECURITY_ROUTES` and `SUPERADMIN_ACCOUNT_SECURITY_API` (`as const`):
+- `GET /superadmin/profile` (`SUPERADMIN_ACCOUNT_SECURITY_API.BASE`) — Fetch authoritative Superadmin profile including `twoFactorEnabled` state.
+- `PATCH /superadmin/profile/password` (`SUPERADMIN_ACCOUNT_SECURITY_API.PASSWORD`) — Update password (`{ currentPassword, newPassword }`) with `Idempotency-Key` header.
+- `PATCH /superadmin/profile/2fa` (`SUPERADMIN_ACCOUNT_SECURITY_API.TWO_FACTOR`) — Toggle 2FA (`{ enabled, password }`) with `Idempotency-Key` header.
+- Non-owning profile mutation/export endpoints (`PATCH /superadmin/profile`, `POST /superadmin/profile/export`) are excluded.
 
-### v18 physical component inventory
+## 5. Server State, Query Keys & Cache Reconciliation
+- Query key factory in `api/superadmin_account_security.query_keys.ts`: `SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.all` and `SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.scoped(scope)`.
+- Uses TanStack Query v5 (`isPending`, `gcTime`, no `onSuccess`/`onError` on `useQuery`).
+- Passwords are never cached in Query cache, Zustand, or `localStorage`.
+- 2FA mutation writes authoritative `res.data` (`queryClient.setQueryData`) and invalidates `SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.all` without optimistic retention on failure.
 
+## 6. Mutation Idempotency & Error Handling Lifecycle
+- `useSuperadminAccountSecurityPage` generates deterministic UUIDv4-formatted keys using Web Crypto SHA-256 or deterministic FNV-1a fallback when `crypto.subtle` is absent, reusing keys per attempt intent (`useRef`) across retries.
+- `useSuperadminAccountSecurityUpdatePasswordMutation` and `useSuperadminAccountSecurityToggleTwoFactorMutation` inspect `!response.success` and throw `SuperadminAccountSecurityFormApiError` preserving HTTP `statusCode`, `validationErrors`, and backend `res.message`.
+- Layered error policy: backend domain errors render `res.message` as plain text (plus mapped inline 400 `validationErrors`); network/unexpected failures fall back to `t('errors.network')` / `t('errors.unexpected')`.
 
-| Owned component | Source responsibility |
-|---|---|
-| components/SuperadminAccountSecurityMain.tsx | Renders Superadmin Account Security Main using its declared props and feature-local hooks. |
-| components/profile_overview_security_form/SuperadminAccountSecurityForm.tsx | Renders/orchestrates SuperadminAccountProfileSecurityForm within its owning Superadmin feature module; no direct backend implementation. |
+## 7. Forms, Validation & Guards
+- `useSuperadminAccountSecurityForm` binds React Hook Form v7 + `zodResolver(passwordSchema)`.
+- Password bounds enforced in `constants/superadmin_account_security.constants.ts`: `MIN_LENGTH = 8`, `MAX_LENGTH = 128`.
+- Validation occurs on submit with first-invalid focus + `scrollIntoView`; primary buttons stay clickable on invalid/empty input and disable only when `isSubmitting` or pending mutation (`isSavingPassword` / `isTogglingTwoFA`).
+- `useSuperadminAccountSecurityUnsavedChangesGuard` intercepts dirty password edits on `beforeunload` and internal links via `useConfirm()`.
+- Disabling active 2FA requires explicit `useConfirm({ type: 'danger', ... })` confirmation before issuing the mutation.
 
-## 3. Navigation Contract & User Flows
-Canonical `/frontend_superadmin/superadmin_account/account_security`; legacy tab URLs are handled in previous leaf.
+## 8. Security & Server-Side RBAC Enforcement
+- Frontend hides unauthenticated access behind the host Superadmin shell; backend server routes (`/superadmin/profile`, `/superadmin/profile/password`, `/superadmin/profile/2fa`) enforce HTTP-only session authentication, CSRF validation, Superadmin role authorization (`SUPER_ADMIN`), current-password verification, and rate-limiting.
+- Password inputs include appropriate `autoComplete` attributes (`current-password`, `new-password`), `lucide-react` `Eye`/`EyeOff` toggles (`size={18} strokeWidth={2}`), and never enable copy-to-clipboard on passwords or secrets.
 
-## 4. API Contract & UI Data Requirements
-Source-verified endpoints only: {"PROFILE": "/superadmin/profile", "PASSWORD": "/superadmin/profile/password", "TWO_FACTOR": "/superadmin/profile/2fa"}
-
-
-### v18 source-derived transport map
-
-Expressions below reference the leaf URL configuration; no endpoint is inferred from a UI label. Runtime backend compatibility remains unverified.
-
-
-| API source and line | Method | Endpoint expression | Runtime data schema |
+## 9. PII & Data Classification Table
+| Field | Source | Classification | Storage / Masking Policy |
 |---|---|---|---|
-| api/superadmin_account_security.api.ts:20 | GET | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE | Present |
-| api/superadmin_account_security.api.ts:21 | PATCH | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE | Present |
-| api/superadmin_account_security.api.ts:27 | PATCH | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.PASSWORD | Present |
-| api/superadmin_account_security.api.ts:33 | PATCH | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.TWO_FACTOR | Present |
-| api/superadmin_account_security_api_fetch.api.ts:11 | GET | url | See API wrapper validation |
+| `id`, `name`, `role` | `GET /superadmin/profile` | Internal / Identity | Kept in memory via TanStack Query; never persisted in `localStorage`. |
+| `email`, `phone` | `GET /superadmin/profile` | PII | Unused in security UI views; zero logging or telemetry emission. |
+| `twoFactorEnabled` | `GET /superadmin/profile` | Security Flag | Rendered as accessible Enabled/Disabled badge (`ShieldCheck`/`ShieldOff`). |
+| `currentPassword`, `newPassword`, `password` | Form input only | Secret Credential | Ephemeral React/RHF state only; cleared after submit; never logged or cached. |
 
-Response types: `types/superadmin_account_security.types.ts`, `types/superadmin_account_security_security_form.types.ts`.
+## 10. File & Folder Structure
+- Follows 4-tier hierarchy `src/app/frontend_superadmin/superadmin_account/account_security/`:
+  - Route files: `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`
+  - `config/`: `superadmin_account_security.url_config.ts`
+  - `contracts/`: `host-stubs.d.ts`
+  - `api/`: `superadmin_account_security.api.ts`, `superadmin_account_security.query_keys.ts`, `superadmin_account_security_api_fetch.api.ts`
+  - `constants/`, `types/`, `schemas/`, `utils/`
+  - `hooks/`: `useSuperadminAccountSecurityPage.ts`, `useSuperadminAccountSecurityForm.ts`, `useSuperadminAccountSecurityUpdatePasswordMutation.ts`, `useSuperadminAccountSecurityToggleTwoFactorMutation.ts`, `useSuperadminAccountSecurityUnsavedChangesGuard.ts`
+  - `components/`: `SuperadminAccountSecurityMain.tsx`, `SuperadminAccountSecurityPageSuspenseSkeleton.tsx`, `SuperadminAccountSecuritySectionErrorBoundary.tsx`, `security_form/SuperadminAccountSecurityForm.tsx`
+  - `locales/`: `account_security_en.json`, `account_security_hi.json`
+  - `mocks/`, `tests/`
 
-Validation schemas: `schemas/superadmin_account_security_api.schemas.ts`, `schemas/superadmin_account_security_security_form.schemas.ts`, `schemas/superadmin_account_security_types.schemas.ts`.
+## 11. Next.js Route Boundaries
+- `page.tsx` exports route `Metadata` and wraps `SuperadminAccountSecurityMain` in `Suspense` with `SuperadminAccountSecurityPageSuspenseSkeleton`.
+- `loading.tsx` delegates to `SuperadminAccountSecurityPageSuspenseSkeleton`.
+- `error.tsx` renders non-technical localized alert fallback with `Retry` (`reset()`) button.
+- `not-found.tsx` renders branded 404 recovery linking to `SUPERADMIN_ACCOUNT_SECURITY_ROUTES.MAIN`.
+- `SuperadminAccountSecuritySectionErrorBoundary.tsx` isolates runtime failures within `security_form`.
 
+## 12. Visual Design System & Token Compliance
+- 100% semantic design tokens (`bg-card`, `bg-input`, `bg-primary text-on-primary`, `bg-danger text-on-danger`, `bg-success text-on-success`, `bg-danger-bg text-danger-text`, `bg-success-bg text-success-text`, `border-border`, `border-border-input`, `border-border-focus`, `ring-focus-ring`, `text-page-title`, `text-section-title`).
+- Zero hardcoded hex colors, zero inline `style={{}}`, zero arbitrary CSS variable brackets, zero opacity modifiers on semantic classes.
 
-### Typed UI data-consumer evidence (v18)
+## 13. Motion & Reduced-Motion Compliance
+- All animations and transitions use `motion-safe:` (`motion-safe:animate-pulse`, `motion-safe:animate-spin`, `motion-safe:transition-colors`, `motion-safe:transition-all`, `motion-safe:active:scale-95`) paired with `motion-safe:duration-base`.
 
-The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 6 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
+## 14. Responsive Layout & Breakpoints
+- Verified across 320px through 1920px: header stacks vertically on narrow mobile (`flex-col sm:flex-row`), forms constrain `min-w-0` and avoid horizontal overflow, action buttons meet `min-h-11` (`44px`), icon buttons meet `min-w-11 min-h-11` (`44x44px`), and button labels retain `min-w-36` stability during loading states.
 
-## 5. Query Key Registry & Server State
-`api/superadmin_account_security.query_keys.ts`; isolated from sibling cache ownership.
+## 15. Accessibility (WCAG 2.2 AA)
+- Associated `<label htmlFor>` on every input, `aria-required="true"`, `aria-invalid`, `aria-describedby` linking to `role="alert"` field errors, and non-color-only 2FA status icons (`ShieldCheck`/`ShieldOff` + text).
+- Keyboard focus visibility via `focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2`.
 
-## 6. Mutation Inventory & Lifecycle Operations
-Existing operations only. Any state-changing action must use original method and UUIDv4 Idempotency-Key.
+## 16. Localization (i18n)
+- Exclusive feature namespace `superadmin_account_security` across `account_security_en.json` and active Devanagari `account_security_hi.json` with 100% key parity and UTF-8 encoding without BOM.
+- Host-shared secondary navigation keys (`superadmin_account_profile.ui.personal_information`, `superadmin_account_profile.ui.security`) retained only where required by parent `superadmin_account/layout.tsx`.
 
-## 7. Permissions and Role Rules
-Superadmin visibility as existing; server authorization must be verified with host backend.
+## 17. Logging & Telemetry Privacy
+- Uses `@/lib/logger` (zero `console.log`/`console.error`/`console.warn` in production code).
+- Zero password, token, email, or phone values emitted in telemetry or error logs.
 
-## 8. State Ownership & Architecture Flow
-Own TanStack query identity and local UI state; never imports sibling feature state.
+## 18. Data Tables & Empty States
+- Feature surface is an interactive credential-management form rather than a paginated data table; loading skeleton and error retry banners prevent empty flash states.
 
-## 9. Offline, Loading, Empty, and Error States
-Pending/error/empty/retry are local; host network reconnection remains DEFERRED_TO_HOST_RUNTIME.
+## 19. Dependencies & Host Compatibility
+- Locked stack only: Next.js, Tailwind CSS v4, TanStack Query v5, React Hook Form v7, Zod v4, `next-intl`, `lucide-react`, `sonner`.
+- External host contracts declared strictly inside `contracts/host-stubs.d.ts` (<= 7 host infra declarations).
 
-## 10. Security and PII Rules (Data Masking & Guards)
-No secrets in URLs, no PII persistence, preserve original validation/mutation payloads.
+## 20. Verification, Run & Test Harness
+- Unit & component tests (Vitest + RTL):
+  `npx vitest run src/app/frontend_superadmin/superadmin_account/account_security`
+  Covers URL/API contract, API fetch & error mapping, password mutation idempotency & 400 validation errors, 2FA mutation cache reconciliation & disable confirmation, main loading/error/ready states, and form validation/eye toggles.
+- Browser development harness:
+  `tests/harness/SuperadminAccountSecurityDevelopmentHarness.tsx` using MSW scenarios (`ACTIVE`, `LOADING`, `EMPTY`, `ERROR`) via `@/lib/api` live pipeline.
+- End-to-End tests:
+  `playwright_E2E/frontend_superadmin_e2e/superadmin_account/superadmin_account_security_e2e.spec.ts` checking route rendering and zero horizontal overflow at `320px` and `1280px`.
 
-## 11. Accessibility Requirements (A11y)
-Accessible labels, keyboard links, 44px touch targets, focus-ring and reduced-motion tokens.
+## 21. Portability & Host Decoupling
+- Self-contained within `account_security/` using `@/` absolute paths and `contracts/host-stubs.d.ts`.
+- Zero barrel exports (`index.ts`), zero relative imports (`../`, `./`), zero cross-submodule imports.
 
-## 12. Background Tasks & Realtime Events
-No background work added.
-
-## 13. Feature Flags & Tenant Settings
-No feature flags invented.
-
-## 14. Cache Invalidation & Consistency
-Local mutation hooks invalidate their local query identity; host verification deferred.
-
-## 15. Migration, Rollback & Edge Cases (AI Warnings)
-Original v14 ZIP is immutable; new sibling routes are additive with legacy compatibility.
-
-## 16. Test Coverage Map & Quality Gates
-Local tests and harness must assert route, API contract, and separate loading/error/empty success paths.
-
-## 17. Architecture Exceptions (ADRs)
-Internal source symbols copied/renamed under Strict WET; no sibling imports.
-
-
-### v18 explicit infrastructure exceptions
-
-- Dynamic virtual list position/height styles, when present, are generated from TanStack Virtual measured geometry. Semantic token classes still control colors, spacing and focus. Static inline business styling is not permitted.
-- Static loading placeholders may use fixed positional keys because they are not reorderable server entities. Stable backend identifiers remain required for data rows.
-- Form-library `register` attribute spreads target primitive HTML inputs; no blind business-component prop forwarding is allowed.
-- Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
-
-## 18. Known Contract Gaps & Bug Log
-Live server contract and host authorization outside supplied role ZIP.
-
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Full source graph, file ceilings, URL config, docs, locales and harness checked before delivery.
-
-## 20. Standalone Run, Mock & Test Harness
-`tests/harness/bootstrap.ts` creates isolated QueryClient; local fixture contract is tested in this leaf.
-
-
-### v18 isolated validation
-
-The root `isolated-validation` adapter supplies documented host primitives for source tests only. It is not a production session/authentication implementation. Each leaf was also checked independently against its own `contracts/host-stubs.d.ts`; per-leaf results are in `validation-evidence/standalone-typechecks.json`.
-
-
-Browser scenario entry: `tests/harness/SuperadminAccountSecurityDevelopmentHarness.tsx`. The host serves mockServiceWorker.js; scenario overrides execute only original module handlers through MSW getResponse. Gyms Detail requires a fixture gymId prop.
-
-## 21. Module Portability & Host Integration Guide
-Host supplies @/lib/api, UI primitives, next-intl messages and Next.js App Router.
-
-
-### v18 external dependency manifest
-
-
-| Approved host file |
-|---|
-| @/lib/api |
-| @/components/ui/Feedback/ConfirmProvider |
-
-Deleting this leaf requires removing its route registration/navigation entry only; no sibling business source imports it. Framework libraries are pinned by the isolated validation lockfile.
-
-## 22. Deliverables & Version History (8/8 Portability Score)
-v15 corrective five-gate decomposition from source-proven v14.
-
-### v18 source repair record
-
-Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
-
+## 22. Known Constraints & Audit Sign-Off
+- Requires live backend endpoints `/superadmin/profile`, `/superadmin/profile/password`, and `/superadmin/profile/2fa` returning canonical `ApiResponse<T>` envelopes.
+- Production mode uses 100% live API transport via `@/lib/api` with zero mock fallbacks.

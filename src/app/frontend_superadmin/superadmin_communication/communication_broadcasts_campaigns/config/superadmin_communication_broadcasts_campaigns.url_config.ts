@@ -8,7 +8,7 @@ export const SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_ROUTES = { MAIN: "/fr
 
 export const SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API = {
   BASE: '/superadmin/broadcasts',
-  TENANTS: '/superadmin/gyms',
+  TENANTS: '/superadmin/broadcasts/tenants',
   DETAIL: (id: string) => `/superadmin/broadcasts/${encodeURIComponent(id)}`,
   DETAIL_PATTERN: '/superadmin/broadcasts/:id',
   RECIPIENT_COUNT: '/superadmin/broadcasts/recipient-count',

@@ -1,8 +1,7 @@
 'use client';
 
-// DATA FLOW: Backups schedule form → dedicated mutation → API → query reconciliation → refreshed schedule.
+// DATA FLOW: Backups schedule form -> dedicated mutation -> API -> query reconciliation -> refreshed schedule.
 // RESPONSIBILITY: Owns the Backups schedule update mutation and idempotency-key lifecycle.
-
 
 import { useRef } from 'react';
 
@@ -19,15 +18,19 @@ import type { SuperadminBackupsScheduleInput } from '@/app/frontend_superadmin/s
 export function useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation() {
   const queryClient = useQueryClient();
   const idempotencyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+
   return useMutation({
     mutationFn: async (input: SuperadminBackupsScheduleInput) => {
       const validated = SuperadminBackupsScheduleInputSchema.parse(input);
       const fingerprint = JSON.stringify(validated);
-      if (!idempotencyKeyRef.current || idempotencyKeyRef.current.fingerprint !== fingerprint) idempotencyKeyRef.current = { fingerprint, key: crypto.randomUUID() };
-      return updateBackupSchedule(validated, idempotencyKeyRef.current.key);
+      if (!idempotencyKeyRef.current || idempotencyKeyRef.current.fingerprint !== fingerprint) {
+        idempotencyKeyRef.current = { fingerprint, key: crypto.randomUUID() };
+      }
+      const response = await updateBackupSchedule(validated, idempotencyKeyRef.current.key);
+      if (!response.success || !response.data) throw createSuperadminSystemOpsBackupsFormApiError(response);
+      return response;
     },
     onSuccess: async (response) => {
-      if (!response.success || !response.data) throw createSuperadminSystemOpsBackupsFormApiError(response);
       idempotencyKeyRef.current = null;
       queryClient.setQueryData(SUPERADMIN_BACKUPS_QUERY_KEYS.schedule, response);
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_BACKUPS_QUERY_KEYS.schedule });

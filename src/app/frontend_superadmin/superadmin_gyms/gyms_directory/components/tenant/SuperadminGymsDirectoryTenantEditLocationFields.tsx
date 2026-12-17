@@ -32,7 +32,7 @@ export function SuperadminGymsDirectoryTenantEditLocationFields({
       {/* Address & Location */}
       {setAddress && (
         <div>
-          <label htmlFor="edit-address" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="edit-address" className="block text-sm font-semibold text-text-secondary mb-1">
             Facility Address
           </label>
           <input
@@ -41,7 +41,7 @@ export function SuperadminGymsDirectoryTenantEditLocationFields({
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="e.g. 123 Fitness Ave, Sector 4"
-            className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
       )}
@@ -51,7 +51,7 @@ export function SuperadminGymsDirectoryTenantEditLocationFields({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {setCity && (
             <div>
-              <label htmlFor="edit-city" className="block text-sm font-semibold text-secondary mb-1">
+              <label htmlFor="edit-city" className="block text-sm font-semibold text-text-secondary mb-1">
                 City
               </label>
               <input
@@ -60,13 +60,13 @@ export function SuperadminGymsDirectoryTenantEditLocationFields({
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="e.g. Mumbai"
-                className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           )}
           {setState && (
             <div>
-              <label htmlFor="edit-state" className="block text-sm font-semibold text-secondary mb-1">
+              <label htmlFor="edit-state" className="block text-sm font-semibold text-text-secondary mb-1">
                 State
               </label>
               <input
@@ -75,7 +75,7 @@ export function SuperadminGymsDirectoryTenantEditLocationFields({
                 value={state}
                 onChange={(e) => setState(e.target.value)}
                 placeholder="e.g. Maharashtra"
-                className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           )}
@@ -87,7 +87,7 @@ export function SuperadminGymsDirectoryTenantEditLocationFields({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {setPostalCode && (
             <div>
-              <label htmlFor="edit-postal-code" className="block text-sm font-semibold text-secondary mb-1">
+              <label htmlFor="edit-postal-code" className="block text-sm font-semibold text-text-secondary mb-1">
                 PIN / Postal Code
               </label>
               <input
@@ -96,13 +96,13 @@ export function SuperadminGymsDirectoryTenantEditLocationFields({
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
                 placeholder="e.g. 400001"
-                className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           )}
           {setGstNumber && (
             <div>
-              <label htmlFor="edit-gst-number" className="block text-sm font-semibold text-secondary mb-1">
+              <label htmlFor="edit-gst-number" className="block text-sm font-semibold text-text-secondary mb-1">
                 GSTIN / Tax ID
               </label>
               <input
@@ -111,7 +111,7 @@ export function SuperadminGymsDirectoryTenantEditLocationFields({
                 value={gstNumber}
                 onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
                 placeholder="e.g. 27AAAAA0000A1Z5"
-                className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary uppercase placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono"
+                className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary uppercase placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
               />
             </div>
           )}

@@ -26,7 +26,7 @@ export interface SuperadminGymsDirectoryTableToolbarProps {
 }
 
 const FILTER_CONTROL_CLASS =
-  'min-h-11 w-full sm:w-auto ps-3.5 pe-8 py-1.5 border border-border rounded-lg text-xs sm:text-sm bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer';
+  'min-h-11 w-full sm:w-auto ps-3.5 pe-8 py-1.5 border border-border rounded-lg text-xs sm:text-sm bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer';
 
 /**
  * @description Toolbar for the gyms table with accessible labels and token-based styling.
@@ -58,7 +58,7 @@ export function SuperadminGymsDirectoryTableToolbar({
           <Search
             size={18}
             strokeWidth={2}
-            className="absolute start-3 top-1/2 -translate-y-1/2 text-disabled"
+            className="absolute start-3 top-1/2 -translate-y-1/2 text-text-muted"
             aria-hidden="true"
           />
           <input
@@ -67,7 +67,7 @@ export function SuperadminGymsDirectoryTableToolbar({
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder={t('ui.search_gyms_placeholder')}
             aria-label={t('ui.search_gyms_a5d3597f')}
-            className="min-h-11 w-full bg-input border border-border text-text-primary rounded-lg ps-9 pe-3.5 py-1.5 text-xs sm:text-sm placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="min-h-11 w-full bg-input border border-border text-text-primary rounded-lg ps-9 pe-3.5 py-1.5 text-xs sm:text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           />
         </div>
 
@@ -107,7 +107,7 @@ export function SuperadminGymsDirectoryTableToolbar({
             onClick={() => setIsColumnDropdownOpen((prev) => !prev)}
             aria-label={t('ui.columns_toggle_aria')}
             aria-expanded={isColumnDropdownOpen}
-            className="min-h-11 px-3 py-1.5 border border-border rounded-lg text-xs sm:text-sm text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-11 px-3 py-1.5 border border-border rounded-lg text-xs sm:text-sm text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring inline-flex items-center gap-1.5 cursor-pointer"
           >
             <SlidersHorizontal size={18} strokeWidth={2} aria-hidden="true" />
             <span>{t('ui.columns')}</span>
@@ -115,20 +115,20 @@ export function SuperadminGymsDirectoryTableToolbar({
 
           {isColumnDropdownOpen && (
             <div className="absolute end-0 top-full mt-1.5 w-60 bg-popover border border-border rounded-xl shadow-dialog p-2 z-40 space-y-1">
-              <p className="text-xs font-semibold text-secondary px-2 py-1 uppercase tracking-wider">
+              <p className="text-xs font-semibold text-text-secondary px-2 py-1 uppercase tracking-wider">
                 {t('ui.show_hide_columns')}
               </p>
               <div className="max-h-64 overflow-y-auto space-y-0.5">
                 {toggleableColumns.map((col) => (
                   <label
                     key={col.key}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-secondary hover:bg-surface-hover hover:text-primary cursor-pointer select-none min-h-11"
+                    className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-medium text-text-secondary hover:bg-surface-hover hover:text-text-primary cursor-pointer select-none min-h-11"
                   >
                     <input
                       type="checkbox"
                       checked={visibleColumns[col.key]}
                       onChange={() => toggleColumn(col.key)}
-                      className="rounded border-border text-primary focus-visible:ring-primary cursor-pointer"
+                      className="rounded border-border text-text-primary focus-visible:ring-focus-ring cursor-pointer"
                     />
                     <span>{t(col.labelKey)}</span>
                   </label>
@@ -142,7 +142,7 @@ export function SuperadminGymsDirectoryTableToolbar({
           type="button"
           onClick={handleExportCsv}
           aria-label={t('ui.export_gyms_as_csv_cd1490d9')}
-          className="flex min-h-11 items-center gap-1.5 px-3.5 py-1.5 border border-border rounded-lg text-xs sm:text-sm font-medium text-text-primary bg-input hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          className="flex min-h-11 items-center gap-1.5 px-3.5 py-1.5 border border-border rounded-lg text-xs sm:text-sm font-medium text-text-primary bg-input hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           <Download size={18} strokeWidth={2} aria-hidden="true" />
           <span>{t('ui.export_csv')}</span>

@@ -92,7 +92,9 @@
       "request_csv_export": "CSV निर्यात का अनुरोध करें",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "reports_center_title": "रिपोर्ट और निर्यात",
+      "reports_center_table_caption": "मासिक राजस्व सारांश और अवधि-वार विवरण"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

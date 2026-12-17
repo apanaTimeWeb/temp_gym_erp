@@ -1,140 +1,88 @@
----
-role: superadmin
-domain: superadmin_analytics
-submodule: analytics_reports_cancellations
-version: 18
-source_contract: v14 verified repository files
-status: SOURCE_REPAIRED_STATIC_VERIFIED
----
-# analytics_reports_cancellations — contract and source map
+# Feature Specification: superadmin_analytics_reports_cancellations
 
-## 1. Scope and Non-Scope (Module Purpose, System Context & Dependencies)
+## 1. Identity & Ownership
+- **Role:** `frontend_superadmin`
+- **Domain:** `superadmin_analytics`
+- **Sub-Module:** `analytics_reports_cancellations` (`superadmin_analytics_reports_cancellations`)
+- **Primary Route:** `/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations`
+- **Primary Entry Component:** `SuperadminAnalyticsReportsCancellationsMain`
+- **Status:** Enterprise Audit Repaired (Gates 1–8 Compliant)
 
-Independently filterable cancellation report records, date range and plan/search query parameters. Superadmins use this workspace within the existing server-provided role scope. Components, contracts, API calls, query state, mocks and tests remain owned by this leaf. Backend permission enforcement and host runtime integration are outside this source-only evidence boundary.
+## 2. Purpose & Business Scope
+Analyzes platform tenant cancellations and churn drivers:
+1. Interactive search (`300ms` debounced by gym/owner/reason), plan tier filter (`ALL`, `ENTERPRISE`, `PRO`, `STARTER`, `BASIC`), and URL date filters (`preset`, `startDate`, `endDate`).
+2. Dynamic ApexCharts Donut chart showing cancellation reason distribution alongside summary KPI totals.
+3. Responsive table/card ledger linking to owning gyms directory and billing plans routes.
 
-## 2. Screen Inventory & Component Responsibility Map
-One independently routable screen: analytics_reports_cancellations
+## 3. Navigation & Cross-Submodule Links
+- Navigates strictly via `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES` (`REPORTS_CENTER`, `GYMS_DIRECTORY?search=`, `BILLING_PLANS?search=`). Zero cross-submodule code imports.
 
+## 4. Strict 1:1 API Ownership (`config/superadmin_analytics_reports_cancellations.url_config.ts`)
+Exports strictly `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES` and `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_API` (`as const`):
+- `GET /superadmin/reports/cancellations` (`CANCELLATIONS`) — Fetches cancellation rows validated by `SuperadminAnalyticsReportsCancellationsListDataSchema`.
+- Non-owning endpoints (`/revenue`, `/health`, `/export-data`) removed per Rule 11.
 
-### v18 physical component inventory
+## 5. Server State, Query Keys & Cache Reconciliation
+- `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_QUERY_KEYS` (`all`, `scoped`, `lists`, `list(queryParams)`).
+- Uses TanStack Query v5 `placeholderData: keepPreviousData`.
 
+## 6. Mutation Idempotency & Error Handling Lifecycle
+- Read-only reporting sub-module.
+- Layered error reporting: backend `ApiFailure.message` surfaces on API errors; localized `errors.network` / `errors.unexpected` surfaces on transport failures.
 
-| Owned component | Source responsibility |
-|---|---|
-| components/SuperadminAnalyticsReportsCancellationsMain.tsx | Renders Superadmin Analytics Reports Cancellations Main using its declared props and feature-local hooks. |
-| components/reports_center_tabs/SuperadminAnalyticsReportsCancellationsPanel.tsx | Renders/orchestrates SuperadminAnalyticsReportsCancellationsPanel within its owning Superadmin feature module; no direct backend implementation. |
+## 7. Forms, Validation & Guards
+- Filter inputs sanitize calendar bounds (`/^\d{4}-\d{2}-\d{2}$/`) and search strings (`trim().slice(0, 200)`) before querying API.
 
-## 3. Navigation Contract & User Flows
-Canonical `/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations`; legacy tab URLs are handled in previous leaf.
+## 8. Security & Server-Side RBAC Enforcement
+- Host Superadmin shell gates route access; backend `/superadmin/reports/cancellations` validates `SUPER_ADMIN` RBAC claims and HTTP-only session cookies server-side.
 
-## 4. API Contract & UI Data Requirements
-Source-verified endpoints only: {"REPORT": "/superadmin/reports/cancellations"}
-
-
-### v18 source-derived transport map
-
-Expressions below reference the leaf URL configuration; no endpoint is inferred from a UI label. Runtime backend compatibility remains unverified.
-
-
-| API source and line | Method | Endpoint expression | Runtime data schema |
+## 9. PII & Data Classification Table
+| Field | Source | Classification | Storage / Masking Policy |
 |---|---|---|---|
-| api/superadmin_analytics_reports_cancellations.api.ts:22 | GET | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/revenue${q}` | Present |
-| api/superadmin_analytics_reports_cancellations.api.ts:26 | GET | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/cancellations${q}` | Present |
-| api/superadmin_analytics_reports_cancellations.api.ts:30 | GET | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/health${q}` | Present |
-| api/superadmin_analytics_reports_cancellations_api_fetch.api.ts:11 | GET | url | See API wrapper validation |
+| `id`, `gymName`, `plan`, `reason` | `/superadmin/reports/cancellations` | Tenant / Operations | Rendered safely via `displayValue()`; zero `localStorage` persistence. |
+| `ownerName` | `/superadmin/reports/cancellations` | Owner Identity | Rendered in table detail with `displayValue()`; never emitted to telemetry logs. |
+| `mrr`, `cancelledAt`, `daysActive` | `/superadmin/reports/cancellations` | Financial / Lifecycle | Formatted via currency formatter, locale `date-fns`, and `Intl.NumberFormat`. |
 
-Response types: `types/superadmin_analytics_reports_cancellations.types.ts`, `types/superadmin_analytics_reports_cancellations_tab.types.ts`.
+## 10. File & Folder Structure
+- `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`
+- `config/`, `contracts/`, `api/`, `constants/`, `types/`, `schemas/`, `utils/`, `hooks/`, `components/`, `locales/`, `mocks/`, `tests/`
 
-Validation schemas: `schemas/superadmin_analytics_reports_cancellations_contract.schemas.ts`.
+## 11. Next.js Route Boundaries
+- Server `page.tsx` exports `Metadata` and wraps `SuperadminAnalyticsReportsCancellationsMain` in `Suspense`.
+- `loading.tsx` delegates to `SuperadminAnalyticsReportsCancellationsPageSuspenseSkeleton`.
+- `error.tsx` logs `{ name, digest }` via `@/lib/logger`; `not-found.tsx` links to `MAIN`; `SectionErrorBoundary` isolates Panel crashes.
 
+## 12. Visual Design System & Token Compliance
+- 100% canonical tokens (`bg-card`, `bg-floating`, `bg-input`, `border-border`, `border-border-input`, `focus:border-border-focus`, `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-danger-text`, `bg-danger-bg`, `ring-focus-ring`, `CHART_COLORS`). Zero hex gradients, zero opacity modifiers, zero arbitrary brackets.
 
-### Typed UI data-consumer evidence (v18)
+## 13. Motion & Reduced-Motion Compliance
+- Transitions and animations guarded by `motion-safe:` (`motion-safe:duration-base`, `motion-safe:animate-pulse`, `motion-safe:active:scale-95`).
 
-The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 14 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
+## 14. Responsive Layout & Breakpoints
+- Filter bar wraps cleanly (`flex-col sm:flex-row flex-wrap`, `min-w-48`); `<768px` table switches to stacked vertical cards via `MOBILE_CARD_TABLE_CLASSES`.
 
-## 5. Query Key Registry & Server State
-`api/superadmin_analytics_reports_cancellations.query_keys.ts`; isolated from sibling cache ownership.
+## 15. Accessibility (WCAG 2.2 AA)
+- Single `<h1>`, `scope="col"` on all 6 headers, `44px` minimum touch targets (`min-h-11`, `min-w-11`), localized `title` and `aria-label` descriptions.
 
-## 6. Mutation Inventory & Lifecycle Operations
-Existing operations only. Any state-changing action must use original method and UUIDv4 Idempotency-Key.
+## 16. Localization (i18n)
+- Co-located `analytics_reports_cancellations_en.json` and `analytics_reports_cancellations_hi.json` collision-free in `npm run i18n:merge`. Zero hardcoded English UI strings.
 
-## 7. Permissions and Role Rules
-Superadmin visibility as existing; server authorization must be verified with host backend.
+## 17. Logging & Telemetry Privacy
+- Non-PII `{ name, digest }` logged only in `error.tsx`.
 
-## 8. State Ownership & Architecture Flow
-Own TanStack query identity and local UI state; never imports sibling feature state.
+## 18. Data Tables & Empty States
+- Dedicated `SuperadminAnalyticsReportsCancellationsEmptyState.tsx` with Clear Filters CTA when filters active.
 
-## 9. Offline, Loading, Empty, and Error States
-Pending/error/empty/retry are local; host network reconnection remains DEFERRED_TO_HOST_RUNTIME.
+## 19. Dependencies & Host Compatibility
+- Dynamic `react-apexcharts` (`ssr: false`), `lucide-react` (`size={18} strokeWidth={2}`), TanStack Query v5, Zod, `date-fns`, `next-intl`.
 
-## 10. Security and PII Rules (Data Masking & Guards)
-No secrets in URLs, no PII persistence, preserve original validation/mutation payloads.
+## 20. Verification, Run & Test Harness
+- Vitest + RTL: `npx vitest run src/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations`
+- Harness: `tests/harness/SuperadminAnalyticsReportsCancellationsDevelopmentHarness.tsx`
+- E2E: `playwright_E2E/frontend_superadmin_e2e/superadmin_analytics/superadmin_analytics_reports_cancellations_e2e.spec.ts`
 
-## 11. Accessibility Requirements (A11y)
-Accessible labels, keyboard links, 44px touch targets, focus-ring and reduced-motion tokens.
+## 21. Portability & Host Decoupling
+- Strict `@/` paths, zero barrels, zero relative imports.
 
-## 12. Background Tasks & Realtime Events
-No background work added.
-
-## 13. Feature Flags & Tenant Settings
-No feature flags invented.
-
-## 14. Cache Invalidation & Consistency
-Local mutation hooks invalidate their local query identity; host verification deferred.
-
-## 15. Migration, Rollback & Edge Cases (AI Warnings)
-Original v14 ZIP is immutable; new sibling routes are additive with legacy compatibility.
-
-## 16. Test Coverage Map & Quality Gates
-Local tests and harness must assert route, API contract, and separate loading/error/empty success paths.
-
-## 17. Architecture Exceptions (ADRs)
-Internal source symbols copied/renamed under Strict WET; no sibling imports.
-
-
-### v18 explicit infrastructure exceptions
-
-- Dynamic virtual list position/height styles, when present, are generated from TanStack Virtual measured geometry. Semantic token classes still control colors, spacing and focus. Static inline business styling is not permitted.
-- Static loading placeholders may use fixed positional keys because they are not reorderable server entities. Stable backend identifiers remain required for data rows.
-- Form-library `register` attribute spreads target primitive HTML inputs; no blind business-component prop forwarding is allowed.
-- Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
-
-## 18. Known Contract Gaps & Bug Log
-Live server contract and host authorization outside supplied role ZIP.
-
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Full source graph, file ceilings, URL config, docs, locales and harness checked before delivery.
-
-## 20. Standalone Run, Mock & Test Harness
-`tests/harness/bootstrap.ts` creates isolated QueryClient; local fixture contract is tested in this leaf.
-
-
-### v18 isolated validation
-
-The root `isolated-validation` adapter supplies documented host primitives for source tests only. It is not a production session/authentication implementation. Each leaf was also checked independently against its own `contracts/host-stubs.d.ts`; per-leaf results are in `validation-evidence/standalone-typechecks.json`.
-
-
-Browser scenario entry: `tests/harness/SuperadminAnalyticsReportsCancellationsDevelopmentHarness.tsx`. The host serves mockServiceWorker.js; scenario overrides execute only original module handlers through MSW getResponse. Gyms Detail requires a fixture gymId prop.
-
-## 21. Module Portability & Host Integration Guide
-Host supplies @/lib/api, UI primitives, next-intl messages and Next.js App Router.
-
-
-### v18 external dependency manifest
-
-
-| Approved host file |
-|---|
-| @/lib/api |
-| @/components/ui/ChartConstants |
-| @/hooks/useUrlState |
-
-Deleting this leaf requires removing its route registration/navigation entry only; no sibling business source imports it. Framework libraries are pinned by the isolated validation lockfile.
-
-## 22. Deliverables & Version History (8/8 Portability Score)
-v15 corrective five-gate decomposition from source-proven v14.
-
-### v18 source repair record
-
-Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
-
+## 22. Known Constraints & Audit Sign-Off
+- Requires live `GET /superadmin/reports/cancellations` returning `ApiResponse<CancellationsRecord[]>`. Zero mock fallback in production.

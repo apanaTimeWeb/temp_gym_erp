@@ -8,11 +8,11 @@ import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
 
 
 
-// RESPONSIBILITY: Blocks navigation while profile_overview forms have unsaved changes.
+// RESPONSIBILITY: Blocks navigation while account_security forms have unsaved changes.
 // DATA FLOW: formState.isDirty -> guard -> design-system confirmation -> continued or cancelled navigation.
 
 /**
- * @description Prevents data loss for dirty profile_overview forms during browser exit, in-app link navigation, and back/forward navigation.
+ * @description Prevents data loss for dirty account_security forms during browser exit, in-app link navigation, and back/forward navigation.
  * @dependencies Uses the approved ConfirmProvider for in-app navigation and the browser beforeunload contract for full-page exits.
  * @edge-case beforeunload must use the browser-native prompt because custom dialogs cannot intercept a tab/window close; in-app navigation uses the design-system dialog.
  */
@@ -21,7 +21,7 @@ export function useSuperadminAccountSecurityUnsavedChangesGuard(
   message?: string,
 ): void {
   const { confirm } = useConfirm();
-  const t = useTranslations('superadmin_account_profile');
+  const t = useTranslations('superadmin_account_security');
   const resolvedMessage = message ?? t('ui.unsaved_changes_message');
   const router = useRouter();
   const acceptedHrefRef = useRef<string | null>(null);

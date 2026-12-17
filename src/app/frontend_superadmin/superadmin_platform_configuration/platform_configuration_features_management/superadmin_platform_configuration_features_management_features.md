@@ -637,3 +637,11 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+
+
+### V19-Audit
+
+- Enforced Rule 11 backend route ownership by moving `SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.TENANTS` to `/superadmin/features/tenants` and updated [SuperadminPlatformConfigurationFeaturesManagementUrlConfig.test.ts](tests/api/SuperadminPlatformConfigurationFeaturesManagementUrlConfig.test.ts).
+- Added explicit `method: 'GET'` on all read endpoints in `api/superadmin_platform_configuration_features_management.api.ts`, populated `error` on `ApiFailure` responses across MSW handlers and scenarios, and replaced magic HTTP status literals in scenarios with `StatusCodes`.
+- Added static Next.js `Metadata`, upgraded `error.tsx` and `not-found.tsx` headings to `<h1>` with sanitized error logging (`{ name, digest }`), and added [SuperadminPlatformConfigurationFeaturesManagementSectionErrorBoundary.tsx](components/SuperadminPlatformConfigurationFeaturesManagementSectionErrorBoundary.tsx) wrapping the feature tabs panel in `SuperadminPlatformConfigurationFeaturesManagementMain.tsx`.
+- Removed raw color scales (`orange-500`, `emerald-500`, `slate-100`, `white/10`), gradients, and hex color literals from the header, tier matrix, and release-notes composer; normalized semantic tokens (`text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-danger-text`, `text-success-text`, `text-warning-text`, `border-border-input`, `border-border-focus`, `border-danger-border`, `border-success-border`, `ring-focus-ring`), set all dialogs/drawers to `z-30`, removed inline JSX IIFEs and cascading `useEffect` `setState` in `FeatureRolloutModal.tsx`, added `min-h-11` tab targets, and added a `375x812` mobile viewport E2E check.

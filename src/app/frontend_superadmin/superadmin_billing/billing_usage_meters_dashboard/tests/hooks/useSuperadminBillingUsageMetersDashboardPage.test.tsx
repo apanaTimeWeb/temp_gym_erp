@@ -11,7 +11,12 @@ import type { ReactNode } from 'react';
 
 vi.mock('@/app/frontend_superadmin/superadmin_billing/billing_usage_meters_dashboard/api/superadmin_billing_usage_meters_dashboard.api', () => ({ usageMetersApi: { fetchUsageMeters: vi.fn() } }));
 const params = { range: 'this_month' };
-function wrapperFactory() { const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); return ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>; }
+function wrapperFactory() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return function QueryClientTestWrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  };
+}
 
 describe('useSuperadminBillingUsageMetersDashboardPage', () => {
   beforeEach(() => vi.clearAllMocks());

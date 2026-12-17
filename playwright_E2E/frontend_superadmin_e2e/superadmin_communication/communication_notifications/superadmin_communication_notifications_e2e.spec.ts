@@ -15,4 +15,13 @@ test.describe('Superadmin Notifications standalone workflow',()=>{
   await expect(page).toHaveURL(/communication_notifications/);
   await expect(page.getByTestId(ready)).toBeVisible();
  });
+ test('renders mobile viewport at 375x812 without horizontal overflow',async({page})=>{
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(route);
+  await expect(page.getByTestId(ready)).toBeVisible();
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+  );
+  expect(hasOverflow).toBe(false);
+ });
 });

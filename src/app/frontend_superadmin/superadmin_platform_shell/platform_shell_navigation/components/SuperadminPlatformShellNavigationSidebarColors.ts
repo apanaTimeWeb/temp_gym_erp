@@ -1,123 +1,68 @@
-// RESPONSIBILITY: Color tokens for the Superadmin sidebar jewel icon badges and group accents matching Trainer UI.
+// RESPONSIBILITY: Semantic badge, text, and active-link Tailwind token classes for Superadmin sidebar groups and items.
 
 export interface SuperadminNavColorSpec {
-  iconColor: string;
-  bg: string;
-  activeBg: string;
-  activeShadow: string;
+  badgeClasses: string;
+  activeBadgeClasses: string;
+  textClasses: string;
+  activeLinkClasses: string;
 }
 
-export const DEFAULT_SUPERADMIN_NAV_COLOR: SuperadminNavColorSpec = {
-  iconColor: '#FF5A1F',
-  bg: 'rgba(255, 90, 31, 0.14)',
-  activeBg: 'rgba(255, 90, 31, 0.24)',
-  activeShadow: '0 0 12px rgba(255, 90, 31, 0.38)',
+const PRIMARY_SPEC: SuperadminNavColorSpec = {
+  badgeClasses: 'border border-border bg-primary-subtle text-primary-text',
+  activeBadgeClasses: 'border border-border-focus bg-primary-subtle text-primary-text shadow-card',
+  textClasses: 'text-primary-text',
+  activeLinkClasses: 'border-border-focus bg-primary-subtle text-text-primary shadow-card',
 };
 
+const INFO_SPEC: SuperadminNavColorSpec = {
+  badgeClasses: 'border border-info-border bg-info-bg text-info-text',
+  activeBadgeClasses: 'border border-info-border bg-info-bg text-info-text shadow-card',
+  textClasses: 'text-info-text',
+  activeLinkClasses: 'border-info-border bg-info-bg text-text-primary shadow-card',
+};
+
+const SUCCESS_SPEC: SuperadminNavColorSpec = {
+  badgeClasses: 'border border-success-border bg-success-bg text-success-text',
+  activeBadgeClasses: 'border border-success-border bg-success-bg text-success-text shadow-card',
+  textClasses: 'text-success-text',
+  activeLinkClasses: 'border-success-border bg-success-bg text-text-primary shadow-card',
+};
+
+const WARNING_SPEC: SuperadminNavColorSpec = {
+  badgeClasses: 'border border-warning-border bg-warning-bg text-warning-text',
+  activeBadgeClasses: 'border border-warning-border bg-warning-bg text-warning-text shadow-card',
+  textClasses: 'text-warning-text',
+  activeLinkClasses: 'border-warning-border bg-warning-bg text-text-primary shadow-card',
+};
+
+const DANGER_SPEC: SuperadminNavColorSpec = {
+  badgeClasses: 'border border-danger-border bg-danger-bg text-danger-text',
+  activeBadgeClasses: 'border border-danger-border bg-danger-bg text-danger-text shadow-card',
+  textClasses: 'text-danger-text',
+  activeLinkClasses: 'border-danger-border bg-danger-bg text-text-primary shadow-card',
+};
+
+export const DEFAULT_SUPERADMIN_NAV_COLOR: SuperadminNavColorSpec = PRIMARY_SPEC;
+
 export const SUPERADMIN_NAV_GROUP_COLORS: Record<string, SuperadminNavColorSpec> = {
-  'navigation.groups.overview': {
-    iconColor: '#FF6B35',
-    bg: 'rgba(255, 107, 53, 0.16)',
-    activeBg: 'rgba(255, 107, 53, 0.28)',
-    activeShadow: '0 0 12px rgba(255, 107, 53, 0.42)',
-  },
-  'navigation.groups.tenant_management': {
-    iconColor: '#10B981',
-    bg: 'rgba(16, 185, 129, 0.16)',
-    activeBg: 'rgba(16, 185, 129, 0.28)',
-    activeShadow: '0 0 12px rgba(16, 185, 129, 0.4)',
-  },
-  'navigation.groups.communication': {
-    iconColor: '#38BDF8',
-    bg: 'rgba(56, 189, 248, 0.16)',
-    activeBg: 'rgba(56, 189, 248, 0.28)',
-    activeShadow: '0 0 12px rgba(56, 189, 248, 0.4)',
-  },
-  'navigation.groups.platform': {
-    iconColor: '#6366F1',
-    bg: 'rgba(99, 102, 241, 0.16)',
-    activeBg: 'rgba(99, 102, 241, 0.28)',
-    activeShadow: '0 0 12px rgba(99, 102, 241, 0.4)',
-  },
-  'navigation.groups.account': {
-    iconColor: '#D946EF',
-    bg: 'rgba(217, 70, 239, 0.16)',
-    activeBg: 'rgba(217, 70, 239, 0.28)',
-    activeShadow: '0 0 12px rgba(217, 70, 239, 0.4)',
-  },
+  'navigation.groups.overview': PRIMARY_SPEC,
+  'navigation.groups.tenant_management': SUCCESS_SPEC,
+  'navigation.groups.communication': INFO_SPEC,
+  'navigation.groups.platform': WARNING_SPEC,
+  'navigation.groups.account': PRIMARY_SPEC,
 };
 
 export const SUPERADMIN_NAV_ITEM_COLORS: Record<string, SuperadminNavColorSpec> = {
-  'navigation.items.dashboard': {
-    iconColor: '#FF5A1F',
-    bg: 'rgba(255, 90, 31, 0.16)',
-    activeBg: 'rgba(255, 90, 31, 0.30)',
-    activeShadow: '0 0 14px rgba(255, 90, 31, 0.48)',
-  },
-  'navigation.items.analytics': {
-    iconColor: '#38BDF8',
-    bg: 'rgba(56, 189, 248, 0.16)',
-    activeBg: 'rgba(56, 189, 248, 0.30)',
-    activeShadow: '0 0 14px rgba(56, 189, 248, 0.45)',
-  },
-  'navigation.items.gyms': {
-    iconColor: '#34D399',
-    bg: 'rgba(52, 211, 153, 0.16)',
-    activeBg: 'rgba(52, 211, 153, 0.30)',
-    activeShadow: '0 0 14px rgba(52, 211, 153, 0.45)',
-  },
-  'navigation.items.billing': {
-    iconColor: '#FACC15',
-    bg: 'rgba(250, 204, 21, 0.16)',
-    activeBg: 'rgba(250, 204, 21, 0.30)',
-    activeShadow: '0 0 14px rgba(250, 204, 21, 0.45)',
-  },
-  'navigation.items.affiliates': {
-    iconColor: '#2DD4BF',
-    bg: 'rgba(45, 212, 191, 0.16)',
-    activeBg: 'rgba(45, 212, 191, 0.30)',
-    activeShadow: '0 0 14px rgba(45, 212, 191, 0.45)',
-  },
-  'navigation.items.team': {
-    iconColor: '#818CF8',
-    bg: 'rgba(129, 140, 248, 0.16)',
-    activeBg: 'rgba(129, 140, 248, 0.30)',
-    activeShadow: '0 0 14px rgba(129, 140, 248, 0.45)',
-  },
-  'navigation.items.communication': {
-    iconColor: '#06B6D4',
-    bg: 'rgba(6, 182, 212, 0.16)',
-    activeBg: 'rgba(6, 182, 212, 0.30)',
-    activeShadow: '0 0 14px rgba(6, 182, 212, 0.45)',
-  },
-  'navigation.items.support': {
-    iconColor: '#FB7185',
-    bg: 'rgba(251, 113, 133, 0.16)',
-    activeBg: 'rgba(251, 113, 133, 0.30)',
-    activeShadow: '0 0 14px rgba(251, 113, 133, 0.45)',
-  },
-  'navigation.items.audit_compliance': {
-    iconColor: '#A855F7',
-    bg: 'rgba(168, 85, 247, 0.16)',
-    activeBg: 'rgba(168, 85, 247, 0.30)',
-    activeShadow: '0 0 14px rgba(168, 85, 247, 0.45)',
-  },
-  'navigation.items.platform_configuration': {
-    iconColor: '#FB923C',
-    bg: 'rgba(251, 146, 60, 0.16)',
-    activeBg: 'rgba(251, 146, 60, 0.30)',
-    activeShadow: '0 0 14px rgba(251, 146, 60, 0.45)',
-  },
-  'navigation.items.system_ops': {
-    iconColor: '#3B82F6',
-    bg: 'rgba(59, 130, 246, 0.16)',
-    activeBg: 'rgba(59, 130, 246, 0.30)',
-    activeShadow: '0 0 14px rgba(59, 130, 246, 0.45)',
-  },
-  'navigation.items.account': {
-    iconColor: '#22D3EE',
-    bg: 'rgba(34, 211, 238, 0.16)',
-    activeBg: 'rgba(34, 211, 238, 0.30)',
-    activeShadow: '0 0 14px rgba(34, 211, 238, 0.45)',
-  },
+  'navigation.items.dashboard': PRIMARY_SPEC,
+  'navigation.items.analytics': INFO_SPEC,
+  'navigation.items.gyms': SUCCESS_SPEC,
+  'navigation.items.billing': WARNING_SPEC,
+  'navigation.items.affiliates': SUCCESS_SPEC,
+  'navigation.items.team': INFO_SPEC,
+  'navigation.items.communication': INFO_SPEC,
+  'navigation.items.support': DANGER_SPEC,
+  'navigation.items.audit_compliance': WARNING_SPEC,
+  'navigation.items.platform_configuration': PRIMARY_SPEC,
+  'navigation.items.system_ops': INFO_SPEC,
+  'navigation.items.account': PRIMARY_SPEC,
 };

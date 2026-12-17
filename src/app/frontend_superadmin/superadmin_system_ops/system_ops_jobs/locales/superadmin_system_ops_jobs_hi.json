@@ -159,7 +159,9 @@
       "metrics_scope_note": "ये गणनाएँ केवल वर्तमान में लोड किए गए पृष्ठ की हैं। सभी जॉब के कुल आँकड़ों के लिए aggregate API contract आवश्यक है।",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "showing_range": "{total} में से {start}–{end} जॉब दिखाए जा रहे हैं",
+      "a11y_copy_job_id": "जॉब ID {id} कॉपी करें"
     }
   }
 }

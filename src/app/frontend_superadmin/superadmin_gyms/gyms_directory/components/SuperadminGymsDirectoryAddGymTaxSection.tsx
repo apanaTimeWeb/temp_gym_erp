@@ -43,7 +43,7 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Street Address */}
         <div className="sm:col-span-2">
-          <label htmlFor="provision-address" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="provision-address" className="block text-sm font-semibold text-text-secondary mb-1">
             Facility Street Address
           </label>
           <input
@@ -53,12 +53,12 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setAddress(e.target.value)}
             placeholder="e.g. 101 Fitness Boulevard, Andheri West"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
         <div>
-          <label htmlFor="provision-city" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="provision-city" className="block text-sm font-semibold text-text-secondary mb-1">
             City
           </label>
           <input
@@ -68,12 +68,12 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setCity(e.target.value)}
             placeholder="e.g. Mumbai"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
         <div>
-          <label htmlFor="provision-state" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="provision-state" className="block text-sm font-semibold text-text-secondary mb-1">
             State
           </label>
           <input
@@ -83,12 +83,12 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setState(e.target.value)}
             placeholder="e.g. Maharashtra"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
         <div>
-          <label htmlFor="provision-postal" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="provision-postal" className="block text-sm font-semibold text-text-secondary mb-1">
             Postal / PIN Code
           </label>
           <input
@@ -98,12 +98,12 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setPostalCode(e.target.value.replace(/[^0-9a-zA-Z -]/g, '').slice(0, 10))}
             placeholder="e.g. 400053"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
           />
         </div>
 
         <div>
-          <label htmlFor="provision-gst" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="provision-gst" className="block text-sm font-semibold text-text-secondary mb-1">
             GSTIN / Tax ID
           </label>
           <input
@@ -113,7 +113,7 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
             placeholder="27ABCDE1234F1Z5"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary uppercase font-mono"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring uppercase font-mono"
           />
         </div>
       </div>
@@ -126,9 +126,9 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             checked={sendWelcomeEmail}
             onChange={(e) => setSendWelcomeEmail(e.target.checked)}
             disabled={isProvisioning || provisioningDone}
-            className="rounded border-border text-primary focus:ring-primary"
+            className="rounded border-border text-text-primary focus:ring-focus-ring"
           />
-          <span className="text-sm text-secondary">
+          <span className="text-sm text-text-secondary">
             Send welcome onboarding email with login credentials to admin email
           </span>
         </label>

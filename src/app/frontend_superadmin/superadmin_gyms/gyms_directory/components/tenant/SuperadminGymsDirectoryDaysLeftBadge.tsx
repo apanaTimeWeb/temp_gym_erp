@@ -29,7 +29,7 @@ export function SuperadminGymsDirectoryDaysLeftBadge({ expiryDateStr, className 
   if (result.isExpiringSoon) {
     return (
       <span
-        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger animate-pulse ${className}`}
+        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger motion-safe:animate-pulse ${className}`}
         title={`Expires soon: ${result.label}`}
       >
         <Clock size={12} aria-hidden="true" />
@@ -40,7 +40,7 @@ export function SuperadminGymsDirectoryDaysLeftBadge({ expiryDateStr, className 
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-card text-secondary border border-border ${className}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-card text-text-secondary border border-border ${className}`}
       title={result.label}
     >
       <Calendar size={12} aria-hidden="true" />

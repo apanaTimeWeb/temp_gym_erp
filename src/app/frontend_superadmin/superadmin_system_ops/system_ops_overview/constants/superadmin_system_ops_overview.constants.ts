@@ -26,8 +26,8 @@ export const SUPERADMIN_SYSTEM_OPS_OVERVIEW_CARD_DEFINITIONS: readonly Superadmi
     href: SUPERADMIN_SYSTEM_OPS_ROUTES.VIEW('infrastructure'),
     icon: Server,
     labelKey: 'ui.card_status_label',
-    getLabelValues: (summary: SuperadminSystemOpsSummary, _locale: string) => ({ status: summary.infrastructureStatus }),
-    toneClass: 'bg-info-bg text-info',
+    getLabelValues: (summary: SuperadminSystemOpsSummary) => ({ status: summary.infrastructureStatus }),
+    toneClass: 'bg-info-bg text-info-text',
   },
   {
     key: 'jobs',
@@ -36,8 +36,8 @@ export const SUPERADMIN_SYSTEM_OPS_OVERVIEW_CARD_DEFINITIONS: readonly Superadmi
     href: SUPERADMIN_SYSTEM_OPS_JOBS_ROUTES_URL_CONTRACT.SUPERADMIN_SYSTEM_OPS_JOBS_ROUTES.CANONICAL_LEAF,
     icon: Activity,
     labelKey: 'ui.card_jobs_label',
-    getLabelValues: (summary: SuperadminSystemOpsSummary, _locale: string) => ({ count: summary.pendingJobs }),
-    toneClass: 'bg-warning-bg text-warning',
+    getLabelValues: (summary: SuperadminSystemOpsSummary) => ({ count: summary.pendingJobs }),
+    toneClass: 'bg-warning-bg text-warning-text',
   },
   {
     key: 'backups',
@@ -48,9 +48,9 @@ export const SUPERADMIN_SYSTEM_OPS_OVERVIEW_CARD_DEFINITIONS: readonly Superadmi
     labelKey: 'ui.card_backup_label',
     getLabelValues: (summary: SuperadminSystemOpsSummary, locale: string) => ({ status: summary.backupStatus, lastRun: formatBackupDate(summary.lastBackupAt, locale) }),
     toneClass: (summary: SuperadminSystemOpsSummary) => {
-      if (summary.backupStatus === 'FAILED') return 'bg-danger-bg text-danger';
-      if (summary.backupStatus === 'DEGRADED') return 'bg-warning-bg text-warning';
-      return 'bg-success-bg text-success';
+      if (summary.backupStatus === 'FAILED') return 'bg-danger-bg text-danger-text';
+      if (summary.backupStatus === 'DEGRADED') return 'bg-warning-bg text-warning-text';
+      return 'bg-success-bg text-success-text';
     },
   },
   {
@@ -60,8 +60,8 @@ export const SUPERADMIN_SYSTEM_OPS_OVERVIEW_CARD_DEFINITIONS: readonly Superadmi
     href: SUPERADMIN_SYSTEM_OPS_ROUTES.CANONICAL_MIGRATIONS,
     icon: Database,
     labelKey: 'ui.card_status_label',
-    getLabelValues: (summary: SuperadminSystemOpsSummary, _locale: string) => ({ status: summary.migrationStatus }),
-    toneClass: 'bg-primary-subtle text-primary',
+    getLabelValues: (summary: SuperadminSystemOpsSummary) => ({ status: summary.migrationStatus }),
+    toneClass: 'bg-primary-subtle text-primary-text',
   },
 ] as const;
 

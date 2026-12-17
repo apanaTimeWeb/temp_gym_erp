@@ -1,8 +1,13 @@
 // RESPONSIBILITY: Pure Server Component for the coupons page. Renders the interactive client component.
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import SuperadminBillingCouponsMain from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/components/coupons_management_main/SuperadminBillingCouponsManagementMain';
 import SuperadminPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/components/SuperadminBillingCouponsManagementPageSuspenseSkeleton';
+
+export const metadata: Metadata = {
+  title: 'Promotional Coupons | Superadmin',
+};
 
 
 /**

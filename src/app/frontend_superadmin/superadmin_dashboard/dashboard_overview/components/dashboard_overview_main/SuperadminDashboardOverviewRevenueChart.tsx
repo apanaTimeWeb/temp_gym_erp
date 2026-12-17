@@ -22,7 +22,7 @@ export default function SuperadminDashboardOverviewRevenueChart({ data, metrics,
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-bold text-text-primary">{title} {t('ui.growth_d5cd63b')}</h2>
         {metrics.arrDeltaPercent !== undefined && (
-          <span className={`rounded-full border border-border px-2.5 py-1 text-xs font-semibold ${metrics.arrDeltaPercent >= 0 ? 'bg-success-bg text-success' : 'bg-danger-bg text-danger'}`}>
+          <span className={`rounded-full border border-border px-2.5 py-1 text-xs font-semibold tabular-nums ${metrics.arrDeltaPercent >= 0 ? 'bg-success-bg text-success-text' : 'bg-danger-bg text-danger-text'}`}>
             {t('ui.arr_trend_7aa832e')} {metrics.arrDeltaPercent > 0 ? '+' : ''}{metrics.arrDeltaPercent}{t('ui.text_0bcef9c4')}
           </span>
         )}

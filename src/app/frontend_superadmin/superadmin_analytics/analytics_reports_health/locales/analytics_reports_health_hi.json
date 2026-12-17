@@ -92,7 +92,10 @@
       "request_csv_export": "CSV निर्यात का अनुरोध करें",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "back_to_reports_center": "रिपोर्ट केंद्र",
+      "health_table_caption": "जिम, प्लान, गतिविधि, भुगतान स्थिति और सहायता भार के अनुसार टेनेंट स्वास्थ्य स्कोर विवरण",
+      "health_preset_label": "तारीख़ सीमा प्रीसेट"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

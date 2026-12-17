@@ -66,7 +66,27 @@ function toUpdateBody(payload: UpdateTenantInput): Partial<ContractTenant> {
   return body;
 }
 
-export const tenantService = {
+interface SuperadminGymsDirectoryTenantServiceContract {
+  listTenants: (params?: ListParams) => Promise<ListResponse<Tenant>>;
+  getTenant: (id: string) => Promise<Tenant>;
+  createTenant: (
+    payload: CreateTenantInput,
+    onProgress?: (step: ProvisioningStepProgress) => void
+  ) => Promise<Tenant>;
+  updateTenant: (id: string, payload: UpdateTenantInput) => Promise<Tenant>;
+  changeAccessStatus: (
+    id: string,
+    accessStatus: 'ACTIVE' | 'INACTIVE',
+    reason: string,
+    note?: string
+  ) => Promise<Tenant>;
+  deleteTenant: (id: string, reason: string, note?: string) => Promise<{ success: boolean }>;
+  getPlans: () => Promise<Plan[]>;
+  getEvents: (tenantId: string, eventType?: string) => Promise<TenantEvent[]>;
+  checkEmailExists: (email: string) => Promise<boolean>;
+}
+
+export const tenantService: SuperadminGymsDirectoryTenantServiceContract = {
   listTenants: async (params?: ListParams): Promise<ListResponse<Tenant>> => {
     const response = await gymsApi.fetchGyms(toListQuery(params));
     assertSuccess(response);
@@ -118,12 +138,7 @@ export const tenantService = {
     return toDirectoryTenant(response.data);
   },
 
-  changeAccessStatus: async (
-    id: string,
-    accessStatus: 'ACTIVE' | 'INACTIVE',
-    _reason: string,
-    _note?: string
-  ): Promise<Tenant> => {
+  changeAccessStatus: async (id, accessStatus) => {
     const response = await gymsApi.updateGymStatus(
       id,
       accessStatus === 'ACTIVE' ? 'ACTIVE' : 'SUSPENDED',
@@ -134,7 +149,7 @@ export const tenantService = {
     return toDirectoryTenant(response.data);
   },
 
-  deleteTenant: async (id: string, _reason: string, _note?: string): Promise<{ success: boolean }> => {
+  deleteTenant: async (id) => {
     const response = await gymsApi.deleteGym(id, newIdempotencyKey());
     assertSuccess(response);
     return { success: true };
@@ -150,7 +165,7 @@ export const tenantService = {
    * @description The backend has no tenant event endpoint yet, so this call fails loudly.
    * @invariant Never returns invented audit data.
    */
-  getEvents: async (_tenantId: string, _eventType?: string): Promise<TenantEvent[]> => {
+  getEvents: async (): Promise<TenantEvent[]> => {
     throw new Error('Tenant history is not available from the backend yet.');
   },
 
@@ -158,7 +173,7 @@ export const tenantService = {
    * @description The backend has no email-exists endpoint yet, so this call fails loudly.
    * @invariant Never invents a duplicate-email answer.
    */
-  checkEmailExists: async (_email: string): Promise<boolean> => {
+  checkEmailExists: async (): Promise<boolean> => {
     throw new Error('Email availability check is not available from the backend yet.');
   },
 };

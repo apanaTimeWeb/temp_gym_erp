@@ -15,7 +15,9 @@ vi.mock('@/app/frontend_superadmin/superadmin_communication/communication_broadc
 
 const makeWrapper = () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
+  return function QueryClientTestWrapper({ children }: { children: ReactNode }) {
+    return createElement(QueryClientProvider, { client }, children);
+  };
 };
 
 describe('useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData', () => {

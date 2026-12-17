@@ -1,2 +1,5 @@
 /** Route-level error-boundary contract owned by Superadmin Compliance. */
-export interface SuperadminAuditComplianceRouteErrorProps { reset: () => void; }
+export interface SuperadminAuditComplianceRouteErrorProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+}

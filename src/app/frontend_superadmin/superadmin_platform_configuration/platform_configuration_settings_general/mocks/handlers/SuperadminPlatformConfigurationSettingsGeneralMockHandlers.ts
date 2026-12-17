@@ -20,14 +20,14 @@ export const superadminSettingsHandlers = [
     await delay(400);
     const id = String(params.id ?? '');
     const index = mockSettings.findIndex((setting) => setting.id === id);
-    if (index < 0) return HttpResponse.json<ApiResponse<PlatformSetting | null>>({ success: false, message: 'Setting not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+    if (index < 0) return HttpResponse.json<ApiResponse<PlatformSetting | null>>({ success: false, message: 'Setting not found.', error: 'Setting not found.', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
     const rawBody: unknown = await request.json();
     const parsedBody = SettingUpdateSchema.safeParse(rawBody);
     if (!parsedBody.success || !isSuperadminSettingValueValid(mockSettings[index]!.dataType, parsedBody.data.value)) {
-      return HttpResponse.json<ApiResponse<PlatformSetting | null>>({ success: false, message: 'Invalid setting value.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+      return HttpResponse.json<ApiResponse<PlatformSetting | null>>({ success: false, message: 'Invalid setting value.', error: 'Invalid setting value.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     }
     const parsedRecord = PlatformSettingSchema.safeParse({ ...mockSettings[index]!, value: parsedBody.data.value });
-    if (!parsedRecord.success) return HttpResponse.json<ApiResponse<PlatformSetting | null>>({ success: false, message: 'Invalid setting value.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+    if (!parsedRecord.success) return HttpResponse.json<ApiResponse<PlatformSetting | null>>({ success: false, message: 'Invalid setting value.', error: 'Invalid setting value.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     mockSettings = mockSettings.map((setting, settingIndex) => settingIndex === index ? parsedRecord.data : setting);
     return HttpResponse.json<ApiResponse<PlatformSetting>>({ success: true, message: 'Setting updated', data: mockSettings[index]!, requestId: crypto.randomUUID()});
   }),

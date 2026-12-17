@@ -46,19 +46,19 @@ Audit-event browsing, filtering, pagination and asynchronous event-report export
 
 | Category | File count | Representative source paths (relative to this leaf) |
 | --- | ---: | --- |
-| `components/` | 4 | `components/SuperadminAuditComplianceGlobalAuditOverviewFilters.tsx`, `components/global_audit_overview_main/SuperadminAuditComplianceGlobalAuditOverviewMain.tsx`, `components/global_audit_overview_states_and_feedback/SuperadminAuditComplianceGlobalAuditOverviewSeverityBadge.tsx` |
+| `components/` | 7 | `components/SuperadminAuditComplianceGlobalAuditOverviewFilters.tsx`, `components/global_audit_overview_main/SuperadminAuditComplianceGlobalAuditOverviewMain.tsx`, `components/global_audit_overview_tables_and_lists/SuperadminAuditComplianceGlobalAuditOverviewRow.tsx`, `components/global_audit_overview_tables_and_lists/SuperadminAuditComplianceGlobalAuditOverviewMobileCard.tsx`, `components/global_audit_overview_states_and_feedback/SuperadminAuditComplianceGlobalAuditOverviewSectionErrorBoundary.tsx` |
 | `hooks/` | 3 | `hooks/useSuperadminAuditComplianceGlobalAuditOverviewData.ts`, `hooks/useSuperadminAuditComplianceGlobalAuditOverviewExportMutation.ts`, `hooks/useSuperadminAuditComplianceGlobalAuditOverviewMain.ts` |
-| `api/` | 3 | `api/superadmin_audit_compliance_global_audit_overview.api.ts`, `api/superadmin_audit_compliance_global_audit_overview_api_fetch.api.ts`, `api/superadmin_audit_compliance_global_audit_overview_export.api.ts` |
+| `api/` | 4 | `api/superadmin_audit_compliance_global_audit_overview.api.ts`, `api/superadmin_audit_compliance_global_audit_overview.query_keys.ts`, `api/superadmin_audit_compliance_global_audit_overview_api_fetch.api.ts`, `api/superadmin_audit_compliance_global_audit_overview_export.api.ts` |
 | `state/` | 1 | `state/SuperadminAuditComplianceGlobalAuditOverviewGitkeep` |
 | `types/` | 3 | `types/superadmin_audit_compliance_global_audit_overview.types.ts`, `types/superadmin_audit_compliance_global_audit_overview_filter.types.ts`, `types/superadmin_audit_compliance_global_audit_overview_severity_badge.types.ts` |
 | `schemas/` | 3 | `schemas/superadmin_audit_compliance_global_audit_overview_api_response.schemas.ts`, `schemas/superadmin_audit_compliance_global_audit_overview_contract.schemas.ts`, `schemas/superadmin_audit_compliance_global_audit_overview_export_response.schemas.ts` |
-| `utils/` | 1 | `utils/SuperadminAuditComplianceGlobalAuditOverviewFormatters.ts` |
-| `mocks/` | 3 | `mocks/fixtures/SuperadminAuditComplianceGlobalAuditOverviewMockFixtures.ts`, `mocks/handlers/SuperadminAuditComplianceGlobalAuditOverviewMockHandlers.ts` |
-| `tests/` | 10 | `tests/SuperadminAuditComplianceGlobalAuditOverviewBasic.test.tsx`, `tests/constants/SuperadminAuditComplianceGlobalAuditOverviewConstants.test.ts`, `tests/hooks/useSuperadminAuditComplianceGlobalAuditOverviewData.test.tsx` |
-| `config/` | 3 | `config/superadmin_audit_compliance_global_audit_overview.url_config.ts` |
+| `utils/` | 2 | `utils/SuperadminAuditComplianceGlobalAuditOverviewFormatters.ts`, `utils/SuperadminAuditComplianceGlobalAuditOverviewFeedback.ts` |
+| `mocks/` | 4 | `mocks/fixtures/SuperadminAuditComplianceGlobalAuditOverviewMockFixtures.ts`, `mocks/handlers/SuperadminAuditComplianceGlobalAuditOverviewMockHandlers.ts` |
+| `tests/` | 11 | `tests/components/SuperadminAuditComplianceGlobalAuditOverviewMain.test.tsx`, `tests/hooks/useSuperadminAuditComplianceGlobalAuditOverviewData.test.tsx`, `tests/hooks/useSuperadminAuditComplianceGlobalAuditOverviewExportMutation.test.ts` |
+| `config/` | 1 | `config/superadmin_audit_compliance_global_audit_overview.url_config.ts` |
 | `contracts/` | 1 | `contracts/host-stubs.d.ts` |
 | `locales/` | 2 | `locales/superadmin_audit_compliance_global_audit_overview_en.json`, `locales/superadmin_audit_compliance_global_audit_overview_hi.json` |
-| `constants/` | 2 | `constants/superadmin_audit_compliance_global_audit_overview.constants.ts`, `api/superadmin_audit_compliance_global_audit_overview.query_keys.ts` |
+| `constants/` | 1 | `constants/superadmin_audit_compliance_global_audit_overview.constants.ts` |
 
 ### Direct leaf-root files
 
@@ -76,10 +76,14 @@ This inventory is generated from the current filesystem and is authoritative for
 
 | Owned component | Source responsibility |
 |---|---|
-| components/SuperadminAuditComplianceGlobalAuditOverviewFilters.tsx | Renders Superadmin Audit Compliance Global Audit Overview Filters using its declared props and feature-local hooks. |
-| components/global_audit_overview_main/SuperadminAuditComplianceGlobalAuditOverviewMain.tsx | Renders Superadmin Audit Compliance Global Audit Overview Main using its declared props and feature-local hooks. |
-| components/global_audit_overview_states_and_feedback/SuperadminAuditComplianceGlobalAuditOverviewSeverityBadge.tsx | Renders Superadmin Audit Compliance Global Audit Overview Severity Badge using its declared props and feature-local hooks. |
-| components/global_audit_overview_tables_and_lists/SuperadminAuditComplianceGlobalAuditOverviewTable.tsx | Renders Superadmin Audit Compliance Global Audit Overview Table using its declared props and feature-local hooks. |
+| `components/SuperadminAuditComplianceGlobalAuditOverviewFilters.tsx` | URL-synced search, severity/actor filter dropdowns, clear & reset controls (`min-h-11`). |
+| `components/global_audit_overview_main/SuperadminAuditComplianceGlobalAuditOverviewMain.tsx` | Orchestrates header, refresh/export triggers, layered errors, SectionErrorBoundary, table, and pagination. |
+| `components/global_audit_overview_states_and_feedback/SuperadminAuditComplianceGlobalAuditOverviewSeverityBadge.tsx` | Semantic severity status pill (`CRITICAL`, `WARNING`, `INFO`) with uniform Lucide icons. |
+| `components/global_audit_overview_states_and_feedback/SuperadminAuditComplianceGlobalAuditOverviewEmptyState.tsx` | Accessible empty state when search/filters return zero audit logs. |
+| `components/global_audit_overview_states_and_feedback/SuperadminAuditComplianceGlobalAuditOverviewSectionErrorBoundary.tsx` | React ErrorBoundary isolating table/filter runtime faults safely. |
+| `components/global_audit_overview_tables_and_lists/SuperadminAuditComplianceGlobalAuditOverviewTable.tsx` | Responsive `<768px` card stack and desktop `<table>` with `<caption>` and sticky header. |
+| `components/global_audit_overview_tables_and_lists/SuperadminAuditComplianceGlobalAuditOverviewRow.tsx` | Desktop `<tr>` row with `scope="row"`, `displayValue()`, and localized copy triggers. |
+| `components/global_audit_overview_tables_and_lists/SuperadminAuditComplianceGlobalAuditOverviewMobileCard.tsx` | Mobile `<article>` + `<dl>` card preserving zero-overflow `320px` readability. |
 
 ## 3. Navigation Contract & User Flows
 

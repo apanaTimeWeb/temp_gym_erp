@@ -87,8 +87,8 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
     <div className="space-y-4">
       {/* Gym Name */}
       <div>
-        <label htmlFor="edit-gym-name" className="block text-sm font-semibold text-secondary mb-1">
-          Gym Name <span className="text-danger">*</span>
+        <label htmlFor="edit-gym-name" className="block text-sm font-semibold text-text-secondary mb-1">
+          Gym Name <span className="text-danger-text">*</span>
         </label>
         <input
           id="edit-gym-name"
@@ -97,10 +97,10 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           onChange={(e) => setGymName(e.target.value)}
           onBlur={() => validateField('gymName')}
           required
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {touched.gymName && errors.gymName && (
-          <p className="text-xs text-danger mt-1 flex items-center gap-1">
+          <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
             <AlertCircle size={12} /> {errors.gymName}
           </p>
         )}
@@ -108,8 +108,8 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
 
       {/* Owner Name */}
       <div>
-        <label htmlFor="edit-owner-name" className="block text-sm font-semibold text-secondary mb-1">
-          Owner Name <span className="text-danger">*</span>
+        <label htmlFor="edit-owner-name" className="block text-sm font-semibold text-text-secondary mb-1">
+          Owner Name <span className="text-danger-text">*</span>
         </label>
         <input
           id="edit-owner-name"
@@ -118,10 +118,10 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           onChange={(e) => setOwnerName(e.target.value)}
           onBlur={() => validateField('ownerName')}
           required
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {touched.ownerName && errors.ownerName && (
-          <p className="text-xs text-danger mt-1 flex items-center gap-1">
+          <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
             <AlertCircle size={12} /> {errors.ownerName}
           </p>
         )}
@@ -129,8 +129,8 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
 
       {/* Admin Email */}
       <div>
-        <label htmlFor="edit-admin-email" className="block text-sm font-semibold text-secondary mb-1">
-          Admin Email <span className="text-danger">*</span>
+        <label htmlFor="edit-admin-email" className="block text-sm font-semibold text-text-secondary mb-1">
+          Admin Email <span className="text-danger-text">*</span>
         </label>
         <input
           id="edit-admin-email"
@@ -139,10 +139,10 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           onChange={(e) => setAdminEmail(e.target.value)}
           onBlur={() => validateField('adminEmail')}
           required
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary whitespace-nowrap overflow-x-auto"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring whitespace-nowrap overflow-x-auto"
         />
         {touched.adminEmail && errors.adminEmail && (
-          <p className="text-xs text-danger mt-1 flex items-center gap-1">
+          <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
             <AlertCircle size={12} /> {errors.adminEmail}
           </p>
         )}
@@ -150,8 +150,8 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
 
       {/* Phone */}
       <div>
-        <label htmlFor="edit-phone" className="block text-sm font-semibold text-secondary mb-1">
-          Phone Number <span className="text-danger">*</span>
+        <label htmlFor="edit-phone" className="block text-sm font-semibold text-text-secondary mb-1">
+          Phone Number <span className="text-danger-text">*</span>
         </label>
         <input
           id="edit-phone"
@@ -161,10 +161,10 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           onBlur={() => validateField('phone')}
           placeholder="+91 98765 43210"
           required
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {touched.phone && errors.phone && (
-          <p className="text-xs text-danger mt-1 flex items-center gap-1">
+          <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
             <AlertCircle size={12} /> {errors.phone}
           </p>
         )}
@@ -173,14 +173,14 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
       {/* Subscription Plan & Member Limit (read-only) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="edit-plan-select" className="block text-sm font-semibold text-secondary mb-1">
-            Subscription Plan <span className="text-danger">*</span>
+          <label htmlFor="edit-plan-select" className="block text-sm font-semibold text-text-secondary mb-1">
+            Subscription Plan <span className="text-danger-text">*</span>
           </label>
           <select
             id="edit-plan-select"
             value={planId}
             onChange={(e) => setPlanId(e.target.value)}
-            className="w-full min-h-11 bg-input border border-border rounded-lg ps-3.5 pe-9 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full min-h-11 bg-input border border-border rounded-lg ps-3.5 pe-9 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {plans.map((p) => (
               <option key={p.id} value={p.id}>
@@ -191,7 +191,7 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
         </div>
 
         <div>
-          <label htmlFor="edit-member-limit" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="edit-member-limit" className="block text-sm font-semibold text-text-secondary mb-1">
             Member Limit
           </label>
           <input
@@ -200,14 +200,14 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
             readOnly
             disabled
             value={selectedPlan ? `${selectedPlan.memberLimit} members` : '—'}
-            className="w-full min-h-11 bg-page border border-border rounded-lg px-4 py-2 text-sm font-medium text-disabled cursor-not-allowed"
+            className="w-full min-h-11 bg-page border border-border rounded-lg px-4 py-2 text-sm font-medium text-text-muted cursor-not-allowed"
           />
         </div>
       </div>
 
       {/* Plan Expiry Date */}
       <div>
-        <label htmlFor="edit-plan-expiry" className="block text-sm font-semibold text-secondary mb-1">
+        <label htmlFor="edit-plan-expiry" className="block text-sm font-semibold text-text-secondary mb-1">
           Plan Expiry Date
         </label>
         <input
@@ -215,13 +215,13 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           type="date"
           value={planExpiresAt}
           onChange={(e) => setPlanExpiresAt(e.target.value)}
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
       </div>
 
       {/* Access Status & Reason if changed */}
       <div>
-        <label htmlFor="edit-access-status" className="block text-sm font-semibold text-secondary mb-1">
+        <label htmlFor="edit-access-status" className="block text-sm font-semibold text-text-secondary mb-1">
           Access Status
         </label>
         <select
@@ -229,7 +229,7 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           value={accessStatus}
           onChange={(e) => setAccessStatus(e.target.value as 'ACTIVE' | 'INACTIVE')}
           onBlur={() => validateField('accessStatus')}
-          className="w-full min-h-11 bg-input border border-border rounded-lg ps-3.5 pe-9 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full min-h-11 bg-input border border-border rounded-lg ps-3.5 pe-9 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <option value="ACTIVE">ACTIVE</option>
           <option value="INACTIVE">INACTIVE</option>
@@ -237,8 +237,8 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
 
         {accessStatus !== originalAccessStatus && (
           <div className="mt-3 p-3 bg-page border border-warning rounded-lg space-y-2">
-            <label htmlFor="edit-status-reason" className="block text-xs font-semibold text-warning">
-              Reason for changing access status <span className="text-danger">*</span>
+            <label htmlFor="edit-status-reason" className="block text-xs font-semibold text-warning-text">
+              Reason for changing access status <span className="text-danger-text">*</span>
             </label>
             <input
               id="edit-status-reason"
@@ -248,10 +248,10 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
               onBlur={() => validateField('accessStatus')}
               placeholder="e.g. Terms violation, payment dispute, scheduled maintenance..."
               required
-              className="w-full min-h-11 bg-input border border-border rounded-lg px-3 py-2 text-xs text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full min-h-11 bg-input border border-border rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             {touched.accessStatus && errors.statusReason && (
-              <p className="text-xs text-danger">{errors.statusReason}</p>
+              <p className="text-xs text-danger-text">{errors.statusReason}</p>
             )}
           </div>
         )}

@@ -20,4 +20,12 @@ test.describe('Superadmin Coupons — feature-specific E2E', () => {
     await page.getByTestId(controlId).click();
     await expect(page.getByRole('dialog')).toBeVisible();
   });
+
+  test('renders mobile card layout cleanly without horizontal overflow at 375x812', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByTestId(readyId)).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+  });
 });

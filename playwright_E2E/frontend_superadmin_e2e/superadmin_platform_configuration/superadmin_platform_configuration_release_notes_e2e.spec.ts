@@ -20,4 +20,12 @@ test.describe('superadmin_platform_configuration_release_notes: independent feat
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: /./ }).first()).toBeVisible();
   });
+
+  test('renders mobile viewport at 375x812 without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(hasOverflow).toBe(false);
+  });
 });

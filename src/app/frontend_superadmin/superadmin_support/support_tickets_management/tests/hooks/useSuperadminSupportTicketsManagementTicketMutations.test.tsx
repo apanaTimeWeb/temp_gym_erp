@@ -36,4 +36,19 @@ describe('useSuperadminSupportTicketsManagementTicketMutations', () => {
     expect(ticketsApi.closeTicket).toHaveBeenCalledWith('ticket-1', expect.any(String));
     expect(result.current.isClosing).toBe(false);
   });
+
+  it('rejects mutationFn and exposes closeError when API returns success=false', async () => {
+    vi.mocked(ticketsApi.closeTicket).mockResolvedValue({
+      success: false,
+      message: 'Cannot close locked ticket',
+      data: null,
+      errorCode: 'TICKET_LOCKED',
+      statusCode: 409,
+      requestId: 'req-lock-1',
+    } as never);
+    const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useSuperadminSupportTicketsManagementTicketMutations(), { wrapper });
+    await expect(result.current.closeTicket('ticket-locked')).rejects.toThrow('Cannot close locked ticket');
+  });
 });

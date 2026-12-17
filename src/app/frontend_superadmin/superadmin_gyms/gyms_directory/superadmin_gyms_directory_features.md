@@ -176,6 +176,12 @@ Version 3 removes sessionStorage persistence of the Ghost Login tenant object an
 ### RBG-04 local boundary isolation (v14)
 Feature-local route suspense skeletons, error UI boundaries and Next.js error prop contracts are owned in this leaf rather than imported from `platform_shell_layout`. The root role layout remains responsible for global provider composition. New user-facing messages are stored in this leaf’s EN/HI locale files.
 
+### V19-Audit
+
+- Enforced Rule 11 in `config/superadmin_gyms_directory.url_config.ts` (`SUBSCRIPTION_PLANS: '/superadmin/gyms/plans'`, removed dead cross-submodule `GYM_DETAIL` and `MOCK_EXPORT_FILE` leak; wired `/superadmin/gyms/plans` in `src/lib/superadminMockHandlers.ts`).
+- Fixed `react-hooks/rules-of-hooks` ESLint error in `useSuperadminGymsDirectoryGhostLoginWorkflow.ts` and `useSuperadminGymsDirectoryTenantQueries.ts` via unconditional `useContext(QueryClientContext)`, added `keepPreviousData` on paginated queries, added explicit `method: 'GET'` across read endpoints, and eliminated all ESLint warnings (`TenantService.ts`, `TableRowActions.tsx`, `TenantOverviewTab.tsx` PII `maskEmail`).
+- Removed orphaned oversized `SuperadminGymsDirectoryMockTenantDb.ts` and `SuperadminGymsDirectorySeedTenants.ts`, extracted `saveColumnVisibility`, sanitized `error.tsx`, replaced magic HTTP numbers with `StatusCodes`, upgraded all UI components and constants to canonical semantic tokens with RTL logical sticky styles and `motion-safe:` animations, and added `375x812` mobile overflow check in `superadmin_gyms_e2e.spec.ts`.
+
 ### v18 source repair record
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.

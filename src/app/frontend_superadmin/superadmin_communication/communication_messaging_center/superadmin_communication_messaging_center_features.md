@@ -71,6 +71,8 @@ This inventory is generated from the current filesystem and is authoritative for
 | components/messaging_center_forms_and_filters/SuperadminCommunicationMessagingCenterTenantDropdown.tsx | Renders Superadmin Communication Messaging Center Tenant Dropdown using its declared props and feature-local hooks. |
 | components/messaging_center_main/SuperadminCommunicationMessagingCenterMain.tsx | Messaging only: legacy ?tab=notifications redirects to its isolated sibling. |
 | components/messaging_center_modals/SuperadminCommunicationMessagingCenterComposeModal.tsx | Renders/orchestrates SuperadminCommunicationMessagingCenterComposeModal within its owning Superadmin feature module; no direct backend implementation. |
+| components/messaging_center_states_and_feedback/SuperadminCommunicationMessagingCenterSectionErrorBoundary.tsx | Feature-local React ErrorBoundary wrapping the messaging content section with localized retry recovery. |
+| components/messaging_center_tabs/SuperadminCommunicationMessagingCenterEmptyState.tsx | Renders the localized empty-table state when no messages match the active search or filters. |
 | components/messaging_center_tabs/SuperadminCommunicationMessagingCenterMessagesTab.tsx | Renders/orchestrates SuperadminCommunicationMessagingCenterMessagesTab within its owning Superadmin feature module; no direct backend implementation. |
 
 ## 3. Navigation Contract & User Flows
@@ -98,9 +100,9 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Operation property | Method | Endpoint expression | Generic response data type | Runtime schema option | Idempotency key present | Source file |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fetchMessages` | `OMITTED_AT_CALLSITE` | `withQuery(SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.MESSAGES, params)` | `TenantMessage[]` | responseSchema | no / not evidenced in this call | `superadmin_communication_messaging_center.api.ts` |
+| `fetchMessages` | `"GET"` | `withQuery(SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.MESSAGES, params)` | `TenantMessage[]` | responseSchema | no / not evidenced in this call | `superadmin_communication_messaging_center.api.ts` |
 | `fetchNotifications` | `OMITTED_AT_CALLSITE` | `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.NOTIFICATIONS` | `SuperadminNotification[]` | responseSchema | no / not evidenced in this call | `superadmin_communication_messaging_center.api.ts` |
-| `fetchTenants` | `OMITTED_AT_CALLSITE` | `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.TENANTS` | `MessagingTenant[]` | responseSchema | no / not evidenced in this call | `superadmin_communication_messaging_center.api.ts` |
+| `fetchTenants` | `"GET"` | `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.TENANTS` | `MessagingTenant[]` | responseSchema | no / not evidenced in this call | `superadmin_communication_messaging_center.api.ts` |
 | `markNotificationRead` | `"PATCH"` | `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.NOTIFICATION_READ(id)` | `SuperadminNotification` | responseSchema | yes | `superadmin_communication_messaging_center.api.ts` |
 | `markAllNotificationsRead` | `"PATCH"` | `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.NOTIFICATIONS_READ_ALL` | `SuperadminNotification[]` | responseSchema | yes | `superadmin_communication_messaging_center.api.ts` |
 | `sendMessage` | `"POST"` | `SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.MESSAGES` | `TenantMessage` | responseSchema | yes | `superadmin_communication_messaging_center.api.ts` |
@@ -577,7 +579,8 @@ Deleting this leaf requires removing its route registration/navigation entry onl
 ### Revision history
 
 | Version/Batch | Date | Author | Change | Verification |
-|---|---|---|---|---|
+|---|---|---|---|---|---|
+| V19-Audit | 2026-12-17 | Audit & Repair | Replaced hex/gradient/cyan/violet/slate classes and low-contrast text tokens with canonical semantic tokens, extracted `SectionErrorBoundary` and `EmptyState`, added explicit `GET` methods and `keepPreviousData`, replaced `StatusCodes` magic HTTP numbers, refactored `useDateRangePicker` to avoid `set-state-in-effect`, sanitized `error.tsx` logger payload, cleaned stray locale keys, and added mobile E2E overflow & behavioral tests. | Verified via ESLint (`--max-warnings=0`), Vitest, `i18n:merge`, static scans, and `tsc --noEmit`. |
 | RBG4 | 2026-10-23 | AI repair | Moved feature-owned constants/query-key/filter configuration into canonical leaf `config/`; normalized three debounce hook and test filenames; refreshed source dependency/state comments and version references. | Static path/import parse and source scans are clean; host typecheck, unit tests and browser runtime remain deferred. |
 | RBG3 | 2026-10-23 | AI repair | Added module-local harness/bootstrap, fixture-backed five-scenario handlers/tests, accessibility/touch-target fixes and refreshed host-verification guidance. | Source parsing and static checks clean; runtime execution not verified. |
 | RBG2 | 2026-10-23 | AI repair | Added server-search debounce, canonical URL config exports/placement, API envelope generic corrections, and localized feature-rollout error feedback. | Static source/import checks clean; host tests/runtime not verified. |

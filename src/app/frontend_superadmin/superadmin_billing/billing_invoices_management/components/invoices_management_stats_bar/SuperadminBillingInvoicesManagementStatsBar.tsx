@@ -7,22 +7,13 @@ import type { SuperadminBillingInvoicesStatsBarProps } from '@/app/frontend_supe
 
 const STAT_TONES = {
   success: {
-    border: 'border-border dark:border-emerald-500/35',
-    surface: 'bg-card dark:bg-gradient-to-br dark:from-[#0C2722] dark:via-[#121E2D] dark:to-[#0C1220]',
-    topBar: 'from-[#10B981] via-[#34D399] to-transparent',
-    iconBox: 'bg-success-bg border border-emerald-500/35 text-success',
+    iconBox: 'bg-success-bg border border-border text-success',
   },
   warning: {
-    border: 'border-border dark:border-amber-500/35',
-    surface: 'bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#151B2C] dark:to-[#0C1220]',
-    topBar: 'from-[#F59E0B] via-[#FACC15] to-transparent',
-    iconBox: 'bg-warning-bg border border-amber-500/35 text-warning',
+    iconBox: 'bg-warning-bg border border-border text-warning',
   },
   danger: {
-    border: 'border-border dark:border-rose-500/35',
-    surface: 'bg-card dark:bg-gradient-to-br dark:from-[#2B121B] dark:via-[#141B2D] dark:to-[#0C1220]',
-    topBar: 'from-[#F43F5E] via-[#FB7185] to-transparent',
-    iconBox: 'bg-danger-bg border border-rose-500/35 text-danger',
+    iconBox: 'bg-danger-bg border border-border text-danger',
   },
 } as const;
 
@@ -49,11 +40,10 @@ export default function SuperadminBillingInvoicesManagementStatsBar({ totalsByCu
           return (
             <div
               key={label}
-              className={`relative overflow-hidden flex min-w-0 items-start gap-3.5 rounded-2xl border p-5 shadow-card ${style.surface} ${style.border} motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5`}
+              className="flex min-w-0 items-start gap-3.5 rounded-2xl border border-border bg-card p-5 shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5"
             >
-              <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${style.topBar}`} />
               <div className={`rounded-xl p-2.5 shrink-0 ${style.iconBox}`}>
-                <Icon size={18} strokeWidth={2.2} aria-hidden="true" />
+                <Icon size={18} strokeWidth={2} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-secondary truncate">{label}</p>

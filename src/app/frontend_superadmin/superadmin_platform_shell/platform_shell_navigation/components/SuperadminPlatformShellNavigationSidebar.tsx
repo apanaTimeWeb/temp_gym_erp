@@ -1,23 +1,18 @@
 // RESPONSIBILITY: Renders/orchestrates SuperadminPlatformShellNavigationSidebar within its owning Superadmin feature module; no direct backend implementation.
 'use client';
-// RESPONSIBILITY: Renders the collapsible left navigation sidebar matching Trainer Obsidian Aurora UI with jewel icons, search, collapsible groups, and mobile drawer. No API calls.
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ChevronDown, LayoutDashboard, Menu, Search, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import SuperadminPlatformShellNavigationBrandIcon from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationBrandIcon';
-import {
-  DEFAULT_SUPERADMIN_NAV_COLOR,
-  SUPERADMIN_NAV_GROUP_COLORS,
-  SUPERADMIN_NAV_ITEM_COLORS,
-} from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationSidebarColors';
+import SuperadminPlatformShellNavigationSidebarGroup from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationSidebarGroup';
 import '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationSidebar.css';
-import { SUPERADMIN_NAV_GROUPS } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/constants/superadmin_platform_shell_navigation_config.constants';
 import { SUPERADMIN_PLATFORM_SHELL_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/config/superadmin_platform_shell_navigation.url_config';
+import { SUPERADMIN_NAV_GROUPS } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/constants/superadmin_platform_shell_navigation_config.constants';
 
 import type { SuperadminPlatformShellLayoutSidebarProps } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/types/superadmin_platform_shell_navigation.types';
 
@@ -31,7 +26,7 @@ const DOMAIN_SEARCH_SUBPAGE_KEYS: Readonly<Record<string, readonly string[]>> = 
   '/frontend_superadmin/superadmin_system_ops': ['navigation.items.system_ops_overview', 'navigation.items.cache_management', 'navigation.items.infrastructure', 'navigation.items.backups', 'navigation.items.jobs', 'navigation.items.migrations'],
 };
 
-/** @description Renders the Superadmin role navigation shell and its responsive collapsed/mobile drawer states matching Trainer UI. @dependencies Consumes role-owned navigation configuration and approved UI primitives. @edge-case Keeps navigation keyboard accessible in both expanded and collapsed modes. */
+/** @description Renders the Superadmin role navigation shell and its responsive collapsed/mobile drawer states. @dependencies Consumes role-owned navigation configuration and semantic theme tokens. @edge-case Keeps navigation keyboard accessible in both expanded and collapsed modes. */
 export default function SuperadminPlatformShellNavigationSidebar({
   isCollapsed,
   setIsCollapsed,
@@ -133,6 +128,16 @@ export default function SuperadminPlatformShellNavigationSidebar({
       .filter((group) => group.items.length > 0);
   }, [searchQuery, t]);
 
+  const handleToggleGroup = useCallback((labelKey: string, nextExpanded: boolean) => {
+    setExpandedGroups((previous) => ({ ...previous, [labelKey]: nextExpanded }));
+  }, []);
+
+  const handleNavigateItem = useCallback(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setIsMobileOpen(false);
+    }
+  }, [setIsMobileOpen]);
+
   const gymBrandText = t('ui.gymsmart_8e4d6efe');
   const hasGymSmartSplit = gymBrandText === 'GymSmart';
   const showLabel = !isCollapsed || isMobileOpen;
@@ -160,13 +165,12 @@ export default function SuperadminPlatformShellNavigationSidebar({
           isCollapsed ? 'superadmin-sidebar-collapsed' : ''
         } ${isMobileOpen ? 'superadmin-sidebar-open' : ''}`}
       >
-        {/* Top Brand + Toggle Header matching Trainer Sidebar */}
-        <div className="h-16 flex items-center gap-2.5 px-3 border-b border-white/10 bg-white/[0.02] shrink-0">
+        <div className="h-16 flex items-center gap-2.5 px-3 border-b border-border bg-card shrink-0">
           <button
             type="button"
             onClick={isMobileOpen ? () => setIsMobileOpen(false) : () => setIsCollapsed(!isCollapsed)}
             aria-label={isMobileOpen ? t('ui.close_sidebar') : t('ui.toggle_sidebar_d4bbf74f')}
-            className="min-w-9 min-h-9 w-9 h-9 inline-flex items-center justify-center rounded-xl text-slate-300 hover:text-white hover:bg-orange-500/20 border border-white/10 hover:border-orange-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 motion-safe:transition-all cursor-pointer"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 motion-safe:transition-all cursor-pointer"
             data-testid="SuperadminPlatformShellLayoutStyles-superadmin-sidebar-superadmin-sidebar-close"
           >
             {isMobileOpen ? <X size={18} strokeWidth={2} aria-hidden="true" /> : <Menu size={18} strokeWidth={2} aria-hidden="true" />}
@@ -175,27 +179,27 @@ export default function SuperadminPlatformShellNavigationSidebar({
           {showLabel && (
             <Link
               href={SUPERADMIN_PLATFORM_SHELL_NAVIGATION_ROUTES.SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES.DASHBOARD}
-              onClick={() => { if (typeof window !== 'undefined' && window.innerWidth < 768) setIsMobileOpen(false); }}
+              onClick={handleNavigateItem}
               className="flex items-center gap-2.5 min-w-0 flex-1 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-lg"
             >
               <span
-                className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF5A1F] via-[#EC4899] to-[#8B5CF6] border border-white/25 text-white flex items-center justify-center shrink-0 shadow-[0_4px_16px_rgba(255,90,31,0.45)] motion-safe:transition-transform motion-safe:duration-base group-hover:scale-105"
+                className="w-9 h-9 rounded-xl bg-primary border border-border text-on-primary flex items-center justify-center shrink-0 shadow-card motion-safe:transition-transform motion-safe:duration-base group-hover:scale-105"
                 aria-hidden="true"
               >
-                <SuperadminPlatformShellNavigationBrandIcon className="w-[19px] h-[19px]" />
+                <SuperadminPlatformShellNavigationBrandIcon className="w-5 h-5" />
               </span>
               <div className="whitespace-nowrap flex flex-col min-w-0 justify-center">
-                <span className="flex items-center text-[17px] leading-none tracking-tight truncate">
+                <span className="flex items-center text-base leading-none tracking-tight truncate">
                   {hasGymSmartSplit ? (
                     <>
-                      <span className="text-white font-extrabold">Gym</span>
-                      <span className="bg-gradient-to-r from-[#FF5A1F] via-[#EC4899] to-[#A78BFA] bg-clip-text text-transparent font-black">Smart</span>
+                      <span className="text-text-primary font-extrabold">Gym</span>
+                      <span className="text-primary-text font-black">Smart</span>
                     </>
                   ) : (
-                    <span className="text-white font-extrabold">{gymBrandText}</span>
+                    <span className="text-text-primary font-extrabold">{gymBrandText}</span>
                   )}
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-400 leading-none mt-1.5 truncate">
+                <span className="text-xs font-bold uppercase tracking-wider text-primary-text leading-none mt-1.5 truncate">
                   {t('ui.superadmin_role')}
                 </span>
               </div>
@@ -203,12 +207,11 @@ export default function SuperadminPlatformShellNavigationSidebar({
           )}
         </div>
 
-        {/* Search Input (Expanded) */}
         {showLabel && (
-          <div className="px-3 py-3 border-b border-white/10 shrink-0">
+          <div className="px-3 py-3 border-b border-border shrink-0">
             <label htmlFor="superadmin-sidebar-search" className="sr-only">{t('ui.search_menu_97ecae35')}</label>
             <div className="relative">
-              <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-[#FF5A1F] pointer-events-none" aria-hidden="true" strokeWidth={2.2} />
+              <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
               <input
                 ref={searchInputRef}
                 id="superadmin-sidebar-search"
@@ -217,7 +220,7 @@ export default function SuperadminPlatformShellNavigationSidebar({
                 placeholder={t('ui.search_menu_97ecae35')}
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                className="block w-full min-h-10 ps-9 pe-8 py-2 border border-white/15 hover:border-orange-500/45 rounded-xl bg-white/[0.06] text-sm text-white placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus motion-safe:transition-colors motion-safe:duration-base"
+                className="block w-full min-h-11 ps-9 pe-11 py-2 border border-border-input hover:border-border-focus rounded-xl bg-input text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-colors motion-safe:duration-base"
                 data-testid="SuperadminPlatformShellLayoutStyles-superadmin-sidebar-layout-superadmin-sidebar-text"
               />
               {searchQuery && (
@@ -225,18 +228,17 @@ export default function SuperadminPlatformShellNavigationSidebar({
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label={t('ui.clear_menu_search')}
-                  className="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
+                  className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 >
-                  <X size={14} aria-hidden="true" />
+                  <X size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
               )}
             </div>
           </div>
         )}
 
-        {/* Search Trigger (Collapsed) */}
         {isCollapsed && !isMobileOpen && (
-          <div className="flex items-center justify-center px-2 py-3 border-b border-white/10 shrink-0">
+          <div className="flex items-center justify-center px-2 py-3 border-b border-border shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -246,7 +248,7 @@ export default function SuperadminPlatformShellNavigationSidebar({
               }}
               aria-label={t('ui.search_menu_898fbc2a')}
               title={t('ui.search_menu_898fbc2a')}
-              className="min-w-11 min-h-11 p-2 rounded-xl text-orange-400 bg-orange-500/10 border border-orange-500/25 hover:bg-orange-500/20 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:active:scale-95 cursor-pointer"
+              className="min-w-11 min-h-11 p-2 rounded-xl text-primary-text bg-primary-subtle border border-border hover:bg-surface-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:active:scale-95 cursor-pointer"
               data-testid="SuperadminPlatformShellLayoutStyles-superadmin-sidebar-superadmin-sidebar-search-menu"
             >
               <Search size={18} strokeWidth={2} aria-hidden="true" />
@@ -254,137 +256,39 @@ export default function SuperadminPlatformShellNavigationSidebar({
           </div>
         )}
 
-        {/* Navigation Groups with Jewel Badges */}
         <nav
           className={`flex-1 overflow-y-auto py-3.5 ${showLabel ? 'px-2.5 space-y-4' : 'px-1.5 space-y-2.5'} superadmin-shell-scrollbar`}
           aria-label={t('ui.superadmin_sidebar_label')}
         >
           {filteredNavGroups.length === 0 ? (
-            <p className="text-center py-4 text-sm text-slate-400">{t('ui.no_matches_found_d132286c')}</p>
+            <p className="text-center py-4 text-sm text-text-secondary">{t('ui.no_matches_found_d132286c')}</p>
           ) : (
-            filteredNavGroups.map((group, groupIndex) => {
-              const activeGroup = group.items.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
-              const searching = searchQuery.trim().length > 0;
-              const showChildren = !showLabel ? true : (searching || (expandedGroups[group.labelKey] ?? true));
-              const sectionId = `superadmin-domain-${group.labelKey.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-              const groupColor = SUPERADMIN_NAV_GROUP_COLORS[group.labelKey] ?? DEFAULT_SUPERADMIN_NAV_COLOR;
-              const GroupIcon = group.icon ?? LayoutDashboard;
-
-              return (
-                <div
-                  key={group.labelKey}
-                  className={groupIndex > 0 ? (showLabel ? 'pt-3 border-t border-white/[0.07]' : 'pt-2 border-t border-white/10') : ''}
-                >
-                  {showLabel && (
-                    <button
-                      type="button"
-                      aria-expanded={showChildren}
-                      aria-controls={sectionId}
-                      onClick={() => {
-                        setExpandedGroups((previous) => ({ ...previous, [group.labelKey]: !showChildren }));
-                      }}
-                      className={`flex w-full min-h-8 items-center justify-between gap-2 rounded-lg px-2 py-1 text-start text-[11px] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer ${
-                        activeGroup ? 'bg-white/[0.04]' : 'hover:bg-white/[0.05]'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2 min-w-0">
-                        <span
-                          className="w-5 h-5 rounded-md inline-flex items-center justify-center shrink-0"
-                          style={{
-                            color: groupColor.iconColor,
-                            backgroundColor: groupColor.bg,
-                            border: `1px solid ${groupColor.iconColor}40`,
-                            boxShadow: activeGroup ? groupColor.activeShadow : undefined,
-                          }}
-                          aria-hidden="true"
-                        >
-                          <GroupIcon size={12} strokeWidth={2.4} />
-                        </span>
-                        <span className="truncate" style={{ color: groupColor.iconColor }}>{t(group.labelKey)}</span>
-                      </span>
-                      <ChevronDown
-                        size={14}
-                        strokeWidth={2.2}
-                        aria-hidden="true"
-                        className={`shrink-0 text-slate-400 motion-safe:transition-transform ${showChildren ? 'rotate-180' : ''}`}
-                      />
-                    </button>
-                  )}
-
-                  <div
-                    id={sectionId}
-                    hidden={!showChildren}
-                    className={
-                      showLabel
-                        ? 'mt-2.5 space-y-1.5 ps-2 ms-1.5 border-s border-white/[0.08]'
-                        : 'space-y-1.5 flex flex-col items-center'
-                    }
-                  >
-                    {group.items.map((item) => {
-                      const active = pathname === item.href || (item.href !== '/' && pathname.startsWith(`${item.href}/`)) || pathname === item.href;
-                      const Icon = item.icon;
-                      const itemColor = SUPERADMIN_NAV_ITEM_COLORS[item.labelKey] ?? groupColor;
-
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          title={t(item.labelKey)}
-                          aria-label={!showLabel ? t(item.labelKey) : undefined}
-                          aria-current={active ? 'page' : undefined}
-                          onClick={() => { if (typeof window !== 'undefined' && window.innerWidth < 768) setIsMobileOpen(false); }}
-                          style={
-                            active
-                              ? {
-                                  borderColor: itemColor.iconColor,
-                                  background: `linear-gradient(90deg, ${itemColor.activeBg} 0%, ${itemColor.bg} 55%, transparent 100%)`,
-                                  boxShadow: '0 2px 10px rgba(0, 0, 0, 0.25)',
-                                }
-                              : undefined
-                          }
-                          className={`group flex min-h-10 items-center rounded-xl text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all ${
-                            showLabel
-                              ? 'w-full gap-2.5 px-2.5 py-1.5 border-s-[3px]'
-                              : 'w-11 h-11 justify-center px-0 border'
-                          } ${
-                            active
-                              ? 'text-white font-semibold'
-                              : 'border-transparent text-slate-300 hover:bg-white/[0.07] hover:text-white'
-                          }`}
-                          data-testid={`SuperadminPlatformShellLayoutStyles-superadmin-sidebar-link-${item.href.replace(/[^a-zA-Z0-9_-]/g, '-')}`}
-                        >
-                          <span
-                            className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 motion-safe:transition-all motion-safe:duration-fast group-hover:scale-110 group-hover:brightness-125"
-                            style={{
-                              color: itemColor.iconColor,
-                              backgroundColor: active ? itemColor.activeBg : itemColor.bg,
-                              border: `1px solid ${itemColor.iconColor}${active ? '88' : '38'}`,
-                              boxShadow: active ? itemColor.activeShadow : undefined,
-                            }}
-                            aria-hidden="true"
-                          >
-                            <Icon size={15} strokeWidth={2.2} />
-                          </span>
-                          {showLabel && <span className="truncate">{t(item.labelKey)}</span>}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })
+            filteredNavGroups.map((group, groupIndex) => (
+              <SuperadminPlatformShellNavigationSidebarGroup
+                key={group.labelKey}
+                group={group}
+                groupIndex={groupIndex}
+                pathname={pathname}
+                searchQuery={searchQuery}
+                showLabel={showLabel}
+                isExpanded={expandedGroups[group.labelKey] ?? true}
+                onToggleGroup={handleToggleGroup}
+                onNavigateItem={handleNavigateItem}
+                translate={t}
+              />
+            ))
           )}
         </nav>
 
-        <div className="shrink-0 border-t border-white/[0.08] bg-white/[0.02] px-3 py-2.5 flex items-center justify-between gap-2">
+        <div className="shrink-0 border-t border-border bg-card px-3 py-2.5 flex items-center justify-between gap-2">
           {showLabel ? (
-            <div className="flex items-center gap-2 min-w-0 text-[11px] text-slate-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)] shrink-0" aria-hidden="true" />
-              <span className="font-medium text-slate-300 truncate">{t('ui.superadmin_workspace_status')}</span>
+            <div className="flex items-center gap-2 min-w-0 text-xs text-text-secondary">
+              <span className="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true" />
+              <span className="font-medium text-text-primary truncate">{t('ui.superadmin_workspace_status')}</span>
             </div>
           ) : (
             <div className="w-full flex justify-center" title={t('ui.superadmin_workspace_status')}>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" aria-hidden="true" />
+              <span className="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true" />
             </div>
           )}
         </div>

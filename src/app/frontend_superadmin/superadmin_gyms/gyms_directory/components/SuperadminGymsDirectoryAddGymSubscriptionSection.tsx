@@ -36,8 +36,8 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* SaaS Plan (*) */}
         <div>
-          <label htmlFor="provision-plan-select" className="block text-sm font-semibold text-secondary mb-1">
-            SaaS Plan <span className="text-danger">*</span>
+          <label htmlFor="provision-plan-select" className="block text-sm font-semibold text-text-secondary mb-1">
+            SaaS Plan <span className="text-danger-text">*</span>
           </label>
           <select
             ref={planSelectRef}
@@ -49,7 +49,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
             }}
             onBlur={() => handleBlur('planId')}
             disabled={isProvisioning || provisioningDone || loadingPlans}
-            className="w-full min-h-11 bg-card border border-border rounded-lg ps-3.5 pe-9 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full min-h-11 bg-card border border-border rounded-lg ps-3.5 pe-9 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <option value="">Select a subscription plan...</option>
             {plans.map((p) => (
@@ -59,12 +59,12 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
             ))}
           </select>
           {selectedPlan && (
-            <p className="text-xs text-secondary mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               Selected plan capacity: <strong className="text-text-primary">{selectedPlan.memberLimit} members</strong>
             </p>
           )}
           {touched.planId && errors.planId && (
-            <p className="text-xs text-danger mt-1 flex items-center gap-1">
+            <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
               <AlertCircle size={12} /> {errors.planId}
             </p>
           )}
@@ -72,8 +72,8 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
 
         {/* Member Count (*) */}
         <div>
-          <label htmlFor="provision-member-count" className="block text-sm font-semibold text-secondary mb-1">
-            Estimated Member Count <span className="text-danger">*</span>
+          <label htmlFor="provision-member-count" className="block text-sm font-semibold text-text-secondary mb-1">
+            Estimated Member Count <span className="text-danger-text">*</span>
           </label>
           <input
             ref={memberCountInputRef}
@@ -85,16 +85,16 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
             onChange={(e) => setMemberCount(parseInt(e.target.value, 10) || 0)}
             onBlur={() => handleBlur('memberCount')}
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           {selectedPlan && memberCount > selectedPlan.memberLimit && (
-            <p className="text-xs text-warning mt-1 flex items-center gap-1">
+            <p className="text-xs text-warning-text mt-1 flex items-center gap-1">
               <AlertCircle size={12} /> Member count ({memberCount}) exceeds plan limit (
               {selectedPlan.memberLimit})
             </p>
           )}
           {touched.memberCount && errors.memberCount && (
-            <p className="text-xs text-danger mt-1 flex items-center gap-1">
+            <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
               <AlertCircle size={12} /> {errors.memberCount}
             </p>
           )}
@@ -102,7 +102,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
 
         {/* Start Type & Trial Days */}
         <div>
-          <label className="block text-sm font-semibold text-secondary mb-1">
+          <label className="block text-sm font-semibold text-text-secondary mb-1">
             Start Type
           </label>
           <div className="flex items-center gap-4 min-h-11">
@@ -114,7 +114,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
                 checked={startType === 'TRIAL'}
                 onChange={() => setStartType('TRIAL')}
                 disabled={isProvisioning || provisioningDone}
-                className="text-primary focus:ring-primary"
+                className="text-text-primary focus:ring-focus-ring"
               />
               <span className="text-sm text-text-primary">Trial Account</span>
             </label>
@@ -126,7 +126,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
                 checked={startType === 'PAID'}
                 onChange={() => setStartType('PAID')}
                 disabled={isProvisioning || provisioningDone}
-                className="text-primary focus:ring-primary"
+                className="text-text-primary focus:ring-focus-ring"
               />
               <span className="text-sm text-text-primary">Paid Subscription</span>
             </label>
@@ -136,7 +136,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
         {/* Trial Days or Billing Cycle */}
         {startType === 'TRIAL' ? (
           <div>
-            <label htmlFor="provision-trial-days" className="block text-sm font-semibold text-secondary mb-1">
+            <label htmlFor="provision-trial-days" className="block text-sm font-semibold text-text-secondary mb-1">
               Trial Days
             </label>
             <input
@@ -147,12 +147,12 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
               value={trialDays}
               onChange={(e) => setTrialDays(parseInt(e.target.value, 10) || 14)}
               disabled={isProvisioning || provisioningDone}
-              className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
         ) : (
           <div>
-            <label htmlFor="provision-billing-cycle" className="block text-sm font-semibold text-secondary mb-1">
+            <label htmlFor="provision-billing-cycle" className="block text-sm font-semibold text-text-secondary mb-1">
               Billing Cycle
             </label>
             <select
@@ -160,7 +160,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
               value={billingCycle}
               onChange={(e) => setBillingCycle(e.target.value as 'MONTHLY' | 'ANNUAL')}
               disabled={isProvisioning || provisioningDone}
-              className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <option value="MONTHLY">Standard Monthly (Billed per month)</option>
               <option value="ANNUAL">Annual Billing (Billed yearly - Save 15%)</option>
@@ -170,7 +170,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
 
         {/* Currency */}
         <div>
-          <label htmlFor="provision-currency" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="provision-currency" className="block text-sm font-semibold text-text-secondary mb-1">
             Billing Currency
           </label>
           <select
@@ -178,7 +178,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
           >
             <option value="INR">INR (₹) - Indian Rupee</option>
             <option value="USD">USD ($) - US Dollar</option>
@@ -190,7 +190,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
 
         {/* Timezone */}
         <div>
-          <label htmlFor="provision-timezone" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="provision-timezone" className="block text-sm font-semibold text-text-secondary mb-1">
             Facility Timezone
           </label>
           <select
@@ -198,7 +198,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
           >
             <option value="Asia/Kolkata">Asia/Kolkata (IST +05:30)</option>
             <option value="Asia/Dubai">Asia/Dubai (GST +04:00)</option>
@@ -210,7 +210,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
 
         {/* Start Date */}
         <div>
-          <label htmlFor="provision-start-date" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="provision-start-date" className="block text-sm font-semibold text-text-secondary mb-1">
             Start Date
           </label>
           <input
@@ -219,13 +219,13 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
         {/* Auto Calculated Expiry Date (Read-Only) */}
         <div>
-          <label htmlFor="provision-expiry-date" className="block text-sm font-semibold text-secondary mb-1">
+          <label htmlFor="provision-expiry-date" className="block text-sm font-semibold text-text-secondary mb-1">
             Auto-Calculated Expiry Date
           </label>
           <input
@@ -234,7 +234,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
             readOnly
             disabled
             value={expiryDate}
-            className="w-full min-h-11 bg-input border border-border text-disabled rounded-lg px-4 py-2 text-sm cursor-not-allowed"
+            className="w-full min-h-11 bg-input border border-border text-text-muted rounded-lg px-4 py-2 text-sm cursor-not-allowed"
           />
         </div>
       </div>

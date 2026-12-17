@@ -169,3 +169,9 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+
+### V19-Audit
+
+- **Gate 1 & Rule 11 (Centralized URL Config & Query Purity):** Flattened `superadmin_system_ops_jobs.url_config.ts` and verified 100% of `SUPERADMIN_SYSTEM_OPS_JOBS_API` paths (`BASE`, `RETRY_ALL`, `JOB_BY_ID`, `RETRY_JOB`, `CANCEL_JOB`, `CLEAR_COMPLETED`, `BULK_RETRY`, `BULK_DELETE`, `QUEUE_HEALTH`) belong 1:1 to `/superadmin/system-ops/jobs*`.
+- **Gate 3 & ESLint Zero-Warning Hygiene (Resolved 2 Errors + 6 Warnings):** Eliminated render-phase `Date.now()` calls (`react-hooks/purity`) in `useSuperadminSystemOpsJobsPage.ts` by capturing `referenceNowMs` via `useState` + `useEffect` and wrapping `setCurrentPage` in `useCallback` (`react-hooks/exhaustive-deps`); removed unused `_error` parameters in `useSuperadminSystemOpsJobsMutations.ts` and unused `TABLE_COLUMN_COUNT` in `SuperadminSystemOpsJobsTable.tsx`.
+- **Gate 7, Gate 4 & Gate 8 (Semantic Tokens, Accessibility & i18n):** Removed all dark-only hex colors, gradients, `rgba(...)`, raw scales (`blue-*`, `rose-*`, `slate-*`, `white/*`), `h-[2px]`, `text-[11px]`, and `shadow-[...]` across `Header.tsx`, `Main.tsx`, `Table.tsx`, and `JobInspectModal.tsx`; standardized `z-30` inspect modal, `min-h-11` (`44px`) touch targets, `size={18} strokeWidth={2}` Lucide icons, `<h1>` landmark on `not-found.tsx`, `displayValue()` table/modal fields, and localized EN/HI strings (`showing_range`, `a11y_copy_job_id`).

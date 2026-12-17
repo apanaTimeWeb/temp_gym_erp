@@ -81,7 +81,14 @@
       "sort_descending": "अवरोही क्रम",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "view_subscribed_gyms": "इस योजना से जुड़े जिम देखें",
+      "default_feature_value": "कोर जिम प्रबंधन",
+      "currency_inr": "INR",
+      "currency_usd": "USD",
+      "currency_aed": "AED",
+      "currency_eur": "EUR",
+      "currency_sgd": "SGD"
     },
     "actions": {
       "retry": "दोबारा प्रयास करें",
@@ -106,17 +113,5 @@
     "errors": {
       "unexpected": "अनुरोध पूरा नहीं हो सका। कृपया फिर से प्रयास करें।"
     }
-  },
-  "ui": {
-    "plan_filters": "प्लान फ़िल्टर",
-    "search_plans": "प्लान खोजें",
-    "plan_status": "प्लान स्थिति",
-    "all_plans": "सभी प्लान",
-    "active_plans": "सक्रिय प्लान",
-    "sort_plans": "प्लान क्रमबद्ध करें",
-    "plan_name": "प्लान का नाम",
-    "monthly_price": "मासिक मूल्य",
-    "sort_ascending": "आरोही क्रम",
-    "sort_descending": "अवरोही क्रम"
   }
 }

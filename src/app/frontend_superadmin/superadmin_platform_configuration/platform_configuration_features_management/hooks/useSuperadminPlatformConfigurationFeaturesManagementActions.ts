@@ -51,7 +51,7 @@ export function useSuperadminPlatformConfigurationFeaturesManagementActions(conf
       if (!response.success) throw createSuperadminPlatformConfigurationFeaturesManagementFormApiError(response);
       flagKeysRef.current.delete(flag.id);
       toast.success(response.message, { id: `feature-flag-status-${flag.id}` });
-    } catch (error: unknown) {
+    } catch {
       toast.error(translate('ui.action_failed_retry'), { id: `feature-flag-status-error-${flag.id}` });
     }
   };

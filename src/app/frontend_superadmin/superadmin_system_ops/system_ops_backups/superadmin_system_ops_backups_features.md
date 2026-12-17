@@ -188,3 +188,9 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+
+### V19-Audit
+
+- **Gate 1 & Rule 11 (Centralized URL Config & Error Propagation):** Flattened `superadmin_system_ops_backups.url_config.ts` and verified 1:1 ownership of `/superadmin/system-ops/backups*` across list, schedule, trigger, download, restore, and health endpoints; updated `useSuperadminSystemOpsBackupsData.ts` to throw `createSuperadminSystemOpsBackupsFormApiError(res)` and moved `!response.success || !response.data` checks in `useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation.ts` into `mutationFn` so API failures reject cleanly and populate mutation error state.
+- **Gate 3 & ESLint Zero-Warning Hygiene:** Removed unused `error` catch bindings in `SuperadminSystemOpsBackupsRestoreModal.tsx` and `SuperadminSystemOpsBackupsTriggerModal.tsx`, named `QueryWrapper` in `useSuperadminSystemOpsBackupsData.test.tsx`, and extracted named `SuperadminSystemOpsBackupsBoundaryVariant` type in `SuperadminSystemOpsBackupsErrorBoundary.tsx`.
+- **Gate 7 & Gate 4/8 (Semantic Tokens, Accessibility, Responsive UI & i18n):** Removed all dark-only hex colors, gradients, raw scales (`blue-*`/`slate-*`/`white/*`), opacity modifiers (`bg-card/50`), and arbitrary brackets (`h-[2px]`, `text-[11px]`, `shadow-[...]`) from `SuperadminSystemOpsBackupsMain.tsx` and `SuperadminSystemOpsBackupsTable.tsx`; standardized `z-30` modals, `min-h-11` (`44px`) targets, uniform `size={18} strokeWidth={2}` Lucide icons, `<h1>` landmark on `not-found.tsx`, `displayValue()` table cells, and localized EN/HI strings (`clear_search_query`, `showing_range`, `a11y_copy_backup_id`).

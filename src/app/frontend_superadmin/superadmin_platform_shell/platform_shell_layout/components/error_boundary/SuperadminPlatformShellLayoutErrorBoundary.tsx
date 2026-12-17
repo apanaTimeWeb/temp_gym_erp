@@ -5,7 +5,10 @@ import { Component } from 'react';
 
 import { useTranslations } from 'next-intl';
 
+import { logger } from '@/lib/logger';
+
 import type { SuperadminPlatformShellLayoutErrorBoundaryCopy, SuperadminPlatformShellLayoutErrorBoundaryProps, SuperadminPlatformShellLayoutErrorBoundaryState } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_layout/types/superadmin_platform_shell_layout_infrastructure.types';
+import type { ErrorInfo } from 'react';
 
 
 
@@ -16,6 +19,16 @@ class SuperadminPlatformShellLayoutErrorBoundaryInner extends Component<Superadm
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    const componentStackDepth = info.componentStack
+      ? info.componentStack.split('\n').filter((line) => line.trim().length > 0).length
+      : 0;
+    logger.error('Superadmin layout error boundary caught render error', {
+      name: error.name,
+      componentStackDepth,
+    });
+  }
+
   handleRetry = (): void => {
     this.setState({ hasError: false });
   };
@@ -24,7 +37,7 @@ class SuperadminPlatformShellLayoutErrorBoundaryInner extends Component<Superadm
     if (!this.state.hasError) return this.props.children;
     const compact = this.props.variant === 'inline';
     return (
-      <section className={compact ? 'rounded-xl border border-border bg-card p-6 text-center' : 'min-h-64 rounded-xl border border-border bg-card p-8 text-center'} role="alert" data-testid={this.props.testId ?? 'SuperadminPlatformShellLayoutStyles-superadmin-layout-error-boundary-SuperadminPlatformShellLayoutStyles-error-boundary-state'}>
+      <section className={compact ? 'rounded-xl border border-border bg-card p-6 text-center shadow-card' : 'min-h-64 rounded-xl border border-border bg-card p-8 text-center shadow-card'} role="alert" data-testid={this.props.testId ?? 'SuperadminPlatformShellLayoutStyles-superadmin-layout-error-boundary-SuperadminPlatformShellLayoutStyles-error-boundary-state'}>
         <h2 className="text-base font-semibold text-text-primary" data-testid="SuperadminPlatformShellLayoutStyles-superadmin-layout-error-boundary-layout-error-boundary-error">{this.props.title}</h2>
         <button
           type="button"

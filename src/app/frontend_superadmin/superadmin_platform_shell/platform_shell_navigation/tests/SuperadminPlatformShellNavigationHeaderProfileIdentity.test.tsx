@@ -10,7 +10,7 @@ vi.mock('@/lib/usePermissions', () => ({ usePermissions: vi.fn() }));
 vi.mock('@/lib/api', () => ({ logout: vi.fn() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
-const deny = (_capability: string) => false;
+const deny = () => false;
 
 afterEach(() => vi.clearAllMocks());
 

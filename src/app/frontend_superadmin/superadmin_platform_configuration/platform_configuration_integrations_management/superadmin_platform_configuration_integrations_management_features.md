@@ -470,3 +470,11 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+
+
+### V19-Audit
+
+- Verified Rule 11 backend endpoint ownership (`/superadmin/integrations` and `/superadmin/integrations/keys`) and added [SuperadminPlatformConfigurationIntegrationsManagementUrlConfig.test.ts](tests/api/SuperadminPlatformConfigurationIntegrationsManagementUrlConfig.test.ts).
+- Added explicit `method: 'GET'` to `fetchIntegrations()` in `api/superadmin_platform_configuration_integrations_management_api_crud.api.ts`, replaced magic HTTP status integers with `StatusCodes` in both scenario modules, and added `error` strings to `ApiFailure` payloads in scenarios and MSW handlers.
+- Added static Next.js `Metadata` in `page.tsx`, sanitized `logger.error` metadata (`{ name, digest }`) in `error.tsx`, upgraded `not-found.tsx` heading to `<h1>`, and wrapped page panels inside [SuperadminPlatformConfigurationIntegrationsManagementSectionErrorBoundary.tsx](components/SuperadminPlatformConfigurationIntegrationsManagementSectionErrorBoundary.tsx) (tested in [SuperadminPlatformConfigurationIntegrationsManagementSectionErrorBoundary.test.tsx](tests/components/SuperadminPlatformConfigurationIntegrationsManagementSectionErrorBoundary.test.tsx)).
+- Fixed all 3 baseline ESLint warnings (`PageHeader` unused `data`, `useGenerateApiKey` unused `error`, `GenerateApiKeyModal` `aria-invalid` on `role="group"`), removed raw `orange-500`/gradients/hex colors from `PageHeader`, set modal z-index to `z-30`, removed inline IIFEs, normalized semantic tokens across components and badge config, and added a `375x812` mobile viewport overflow E2E check.

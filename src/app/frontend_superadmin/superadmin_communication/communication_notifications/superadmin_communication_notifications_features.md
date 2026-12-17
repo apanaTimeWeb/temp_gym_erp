@@ -21,9 +21,11 @@ Standalone notifications page, list, loading/error/empty states, one/read-all ac
 
 | Owned component | Source responsibility |
 |---|---|
+| components/SuperadminCommunicationNotificationsEmptyState.tsx | Renders the localized empty state when no notifications exist. |
 | components/SuperadminCommunicationNotificationsList.tsx | Renders/orchestrates SuperadminCommunicationNotificationsList within its owning Superadmin feature module; no direct backend implementation. |
 | components/SuperadminCommunicationNotificationsMain.tsx | Notifications are a deep-linkable workflow with local query/mutation state. |
 | components/SuperadminCommunicationNotificationsPageSuspenseSkeleton.tsx | Feature-owned loading fallback with stable dimensions and translated accessibility status. |
+| components/SuperadminCommunicationNotificationsSectionErrorBoundary.tsx | Isolates unexpected runtime errors within the Superadmin Notifications workspace. |
 
 ## 3. Navigation Contract & User Flows
 `/frontend_superadmin/superadmin_communication/communication_notifications` secondary tab. Legacy Messaging `?tab=notifications` redirects.
@@ -134,6 +136,9 @@ Deleting this leaf requires removing its route registration/navigation entry onl
 
 ## 22. Deliverables & Version History (8/8 Portability Score)
 v13 split from v12 Messaging Center. Original message list/compose route preserved.
+
+### V19-Audit
+Replaced raw gradients/hex colors/low-contrast text tokens with canonical semantic tokens, extracted `SuperadminCommunicationNotificationsEmptyState` and `SuperadminCommunicationNotificationsSectionErrorBoundary`, added explicit `GET` on `fetchNotifications`, replaced magic HTTP integers with `StatusCodes`, sanitized `error.tsx` logger metadata, localized `not-found.tsx`, aligned `PageSuspenseSkeleton` and locale keys cleanly, and added behavioral + mobile overflow E2E tests.
 
 
 ### RBG-04 local loading recovery

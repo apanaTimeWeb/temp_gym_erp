@@ -1,51 +1,53 @@
 'use client';
-// RESPONSIBILITY: Owns the Superadmin password-change mutation and backend feedback.
+
+// RESPONSIBILITY: Owns the Superadmin password-change mutation and layered backend/network feedback.
+// DATA FLOW: superadminProfileApi.updatePassword → useSuperadminAccountSecurityUpdatePasswordMutation → Query cache & Sonner toast.
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { superadminProfileApi } from '@/app/frontend_superadmin/superadmin_account/account_security/api/superadmin_account_security.api';
 import { SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_account/account_security/api/superadmin_account_security.query_keys';
+import { createSuperadminAccountSecurityFormApiError } from '@/app/frontend_superadmin/superadmin_account/account_security/utils/SuperadminAccountSecurityFormApiErrors';
 
 import type { UpdateSuperadminPasswordPayload } from '@/app/frontend_superadmin/superadmin_account/account_security/types/superadmin_account_security.types';
 
-
-
-// DATA FLOW: API / URL state / module client state → useTranslations → superadmin_account_profile view components.
 /**
- * Purpose: Dedicated mutation boundary for password changes.
- * Inputs: validated password payload plus one idempotency key per confirmed user intent.
- * Output: TanStack mutation state and mutateAsync.
- * Side effects: credential update request and backend-message toast.
- * Invariant: password data is never persisted to browser storage.
- */
-/**
- * @description Submits password changes through the profile API and reconciles only the mutation result.
- * @dependencies Uses the profile API, Zod-validated password form contract, idempotency, and safe toast handling.
- * @edge-case Never exposes backend exception text and keeps failed submissions retryable.
- */
-
-// DATA FLOW: Feature/API/query inputs → useSuperadminAccountSecurityUpdatePasswordMutation → owning feature view/components.
-/**
- * @description Owns the feature-local superadmin profile update password mutation responsibility and keeps implementation state outside presentation components.
- * @dependencies Uses only approved feature-owned APIs/hooks/state plus explicitly approved application infrastructure.
- * @edge-case Preserves loading, error, retry, cancellation, and repeated-action behavior without leaking business state into sibling modules.
+ * @description Submits password updates with UUIDv4 idempotency and preserves structured backend 400 validation errors.
+ * @dependencies Uses superadminProfileApi, SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS, FormApiError helper, and Sonner toast.
+ * @edge-case Never persists password values; surfaces backend res.message for domain errors and localized fallback for network errors.
  */
 export function useSuperadminAccountSecurityUpdatePasswordMutation() {
-  const t = useTranslations('superadmin_account_profile');
+  const t = useTranslations('superadmin_account_security');
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: async ({ payload, idempotencyKey }: { payload: UpdateSuperadminPasswordPayload; idempotencyKey: string }) => {
+    mutationFn: async ({
+      payload,
+      idempotencyKey,
+    }: {
+      payload: UpdateSuperadminPasswordPayload;
+      idempotencyKey: string;
+    }) => {
       const response = await superadminProfileApi.updatePassword(payload, idempotencyKey);
-      if (!response.success) throw new Error(response.message || t('ui.action_failed_retry'));
+      if (!response.success) {
+        throw createSuperadminAccountSecurityFormApiError(response, t('ui.password_update_failed'));
+      }
       return response;
     },
     onSuccess: async (response) => {
       await queryClient.invalidateQueries({ queryKey: SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.all });
-      toast.success(response.message, { id: 'superadmin-profile-password-success' });
+      toast.success(response.message, { id: 'superadmin-security-password-success' });
     },
     onError: (error: unknown) => {
-      toast.error(t('ui.action_failed_retry'), { id: 'superadmin-profile-password-error' });
+      if (error instanceof Error && error.name === 'SuperadminAccountSecurityFormApiError') {
+        toast.error(error.message, { id: 'superadmin-security-password-error' });
+        return;
+      }
+      const fallback =
+        typeof navigator !== 'undefined' && navigator.onLine === false ? t('errors.network') : t('errors.unexpected');
+      toast.error(fallback, { id: 'superadmin-security-password-error' });
     },
   });
 }

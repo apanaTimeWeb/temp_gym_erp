@@ -5,7 +5,7 @@ describe('superadmin broadcasts URL contract', () => {
   it('keeps route ownership and collection endpoints centralized', () => {
     expect(SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_ROUTES.MAIN).toBe('/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns');
     expect(SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.BASE).toBe('/superadmin/broadcasts');
-    expect(SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.TENANTS).toBe('/superadmin/gyms');
+    expect(SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.TENANTS).toBe('/superadmin/broadcasts/tenants');
     expect(SUPERADMIN_COMMUNICATION_BROADCASTS_CAMPAIGNS_API.RECIPIENT_COUNT).toBe('/superadmin/broadcasts/recipient-count');
   });
   it('encodes identifiers and exposes separate MSW path patterns', () => {

@@ -36,7 +36,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
       {data.webhooks.length === 0 ? <SuperadminPlatformConfigurationIntegrationsWebhooksEmptyState /> : data.webhooks.map(item => (<div key={item.id} className="rounded-lg border border-border p-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
-              <Webhook size={18} className="text-secondary"/>
+              <Webhook size={18} strokeWidth={2} className="text-text-secondary" aria-hidden="true" />
               <Tooltip content={item.event}>
                 <span className="max-w-52 truncate font-medium text-text-primary">
                   {item.event}
@@ -47,7 +47,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
               {statusLabel(item.status)}
             </span>
           </div>
-          <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-secondary tabular-nums">
+          <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-text-secondary tabular-nums">
             <span>
               {item.integration}
             </span>
@@ -69,9 +69,9 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
     title={t('ui.tenant_developer_access_191cfd7')}
     description={t('ui.issue_or_revoke_access_without_showing_secret_va_a90721e')}
     action={
-      <button  type="button"
+      <button type="button"
         onClick={() => setIsApiKeyModalOpen(true)}
-        className="min-h-11 flex items-center gap-1.5 px-3 py-1.5 bg-primary text-on-primary text-xs font-semibold rounded-md hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_integrations-button-interactive-1">
+        className="min-h-11 flex items-center gap-1.5 px-3 py-1.5 bg-primary text-on-primary text-xs font-semibold rounded-md hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_integrations-button-interactive-1">
 
         {t('ui.generate_new_key_ff70d9c')}
       </button>
@@ -81,7 +81,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
       {data.keys.length === 0 ? <SuperadminPlatformConfigurationIntegrationsDeveloperAccessEmptyState /> : data.keys.map(item => (<div key={item.id} className="rounded-lg border border-border p-3">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
-              <KeyRound size={18} className="text-primary"/>
+              <KeyRound size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
               <div className="min-w-0">
                 <Tooltip content={item.label}>
                   <p className="max-w-40 truncate font-medium text-text-primary">
@@ -89,7 +89,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
                   </p>
                 </Tooltip>
                 <Tooltip content={item.tenant}>
-                  <p className="max-w-40 truncate text-xs text-secondary">
+                  <p className="max-w-40 truncate text-xs text-text-secondary">
                     {item.tenant}
                   </p>
                 </Tooltip>
@@ -99,7 +99,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
               {statusLabel(item.status)}
             </span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-secondary">
+          <div className="mt-2 flex items-center justify-between text-xs text-text-secondary">
             <span>
               {item.rateLimit}
             </span>
@@ -108,7 +108,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementWeb
             </span>
           </div>
         </div>))}
-      <p className="text-xs text-secondary" data-testid="superadmin_platform_configuration_integrations-key-revocation-contract-note">{t('ui.key_revocation_requires_backend_contract')}</p>
+      <p className="text-xs text-text-secondary" data-testid="superadmin_platform_configuration_integrations-key-revocation-contract-note">{t('ui.key_revocation_requires_backend_contract')}</p>
     </div>
   </Panel>
 

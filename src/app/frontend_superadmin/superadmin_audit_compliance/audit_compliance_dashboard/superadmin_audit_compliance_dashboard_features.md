@@ -33,18 +33,19 @@ Compliance-readiness summary, regional coverage and legal-document overview from
 
 | Category | File count | Representative source paths (relative to this leaf) |
 | --- | ---: | --- |
-| `api/` | 2 | `api/superadmin_audit_compliance_dashboard.api.ts`, `api/superadmin_audit_compliance_dashboard_api_fetch.api.ts` |
-| `components/` | 9 | `components/compliance_dashboard_dashboard_widgets/SuperadminAuditComplianceDashboardDocumentsPanel.tsx`, `components/compliance_dashboard_dashboard_widgets/SuperadminAuditComplianceDashboardPageHeader.tsx`, `components/compliance_dashboard_dashboard_widgets/SuperadminAuditComplianceDashboardReadinessPanel.tsx` |
-| `config/` | 3 | `api/superadmin_audit_compliance_dashboard.query_keys.ts`, `config/superadmin_audit_compliance_dashboard.url_config.ts`, `constants/superadmin_audit_compliance_dashboard_status_badge_config.constants.ts` |
+| `api/` | 3 | `api/superadmin_audit_compliance_dashboard.api.ts`, `api/superadmin_audit_compliance_dashboard.query_keys.ts`, `api/superadmin_audit_compliance_dashboard_api_fetch.api.ts` |
+| `components/` | 11 | `components/compliance_dashboard_main/SuperadminAuditComplianceDashboardMain.tsx`, `components/compliance_dashboard_dashboard_widgets/SuperadminAuditComplianceDashboardDocumentRow.tsx`, `components/compliance_dashboard_states_and_feedback/SuperadminAuditComplianceDashboardSectionErrorBoundary.tsx` |
+| `config/` | 1 | `config/superadmin_audit_compliance_dashboard.url_config.ts` |
+| `constants/` | 1 | `constants/superadmin_audit_compliance_dashboard_status_badge_config.constants.ts` |
 | `contracts/` | 1 | `contracts/host-stubs.d.ts` |
 | `hooks/` | 1 | `hooks/useSuperadminAuditComplianceDashboardPage.ts` |
 | `locales/` | 2 | `locales/superadmin_audit_compliance_dashboard_en.json`, `locales/superadmin_audit_compliance_dashboard_hi.json` |
-| `mocks/` | 3 | `mocks/fixtures/SuperadminAuditComplianceDashboardMockFixtures.ts`, `mocks/handlers/SuperadminAuditComplianceDashboardMockHandlers.ts`, `mocks/scenarios/superadmin_audit_compliance_dashboard.scenarios.ts` |
-| `schemas/` | 1 | `schemas/superadmin_audit_compliance_dashboard_contract.schemas.ts` |
+| `mocks/` | 4 | `mocks/fixtures/SuperadminAuditComplianceDashboardMockFixtures.ts`, `mocks/handlers/SuperadminAuditComplianceDashboardMockHandlers.ts`, `mocks/scenarios/superadmin_audit_compliance_dashboard.scenarios.ts` |
+| `schemas/` | 2 | `schemas/superadmin_audit_compliance_dashboard_contract.schemas.ts`, `schemas/superadmin_audit_compliance_dashboard_api_response.schema.ts` |
 | `state/` | 1 | `state/SuperadminAuditComplianceDashboardGitkeep` |
-| `tests/` | 9 | `tests/SuperadminAuditComplianceDashboardBasic.test.tsx`, `tests/SuperadminAuditComplianceDashboardMockHandlers.test.ts`, `tests/constants/SuperadminAuditComplianceDashboardStatusBadgeConfig.test.ts` |
+| `tests/` | 10 | `tests/SuperadminAuditComplianceDashboardBasic.test.tsx`, `tests/SuperadminAuditComplianceDashboardUrlContract.test.ts`, `tests/hooks/useSuperadminAuditComplianceDashboardPage.test.tsx` |
 | `types/` | 2 | `types/superadmin_audit_compliance_dashboard.types.ts`, `types/superadmin_audit_compliance_dashboard_route_error.types.ts` |
-| `utils/` | 1 | `utils/SuperadminAuditComplianceDashboardFormatters.ts` |
+| `utils/` | 2 | `utils/SuperadminAuditComplianceDashboardFormatters.ts`, `utils/SuperadminAuditComplianceDashboardFeedback.ts` |
 
 ### Direct leaf-root files
 
@@ -97,14 +98,17 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Operation property | Method | Endpoint expression | Generic response data type | Runtime schema option | Idempotency key present | Source file |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fetchComplianceOverview` | `OMITTED_AT_CALLSITE` | `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE` | `SuperadminAuditComplianceResponse` | dataSchema | no / not evidenced in this call | `superadmin_audit_compliance_dashboard.api.ts` |
-| `superadminComplianceApiFetch` | `OMITTED_AT_CALLSITE` | `url` | `T` | not provided at callsite | no / not evidenced in this call | `superadmin_audit_compliance_dashboard_api_fetch.api.ts` |
+| `fetchComplianceOverview` | `GET` | `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE` (`/superadmin/compliance`) | `SuperadminAuditComplianceResponse` | `dataSchema` + `responseSchema` | N/A (`GET`) | `superadmin_audit_compliance_dashboard.api.ts` |
+| `superadminComplianceApiFetch` | `GET` | `url` (`Accept-Language` forwarded) | `T` | Caller-supplied | N/A | `superadmin_audit_compliance_dashboard_api_fetch.api.ts` |
 
-### Canonical URL configuration values observed in source
+### Canonical URL configuration values
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API[BASE]` | `"/frontend_superadmin/superadmin_compliance"` |
+| `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_ROUTES.MAIN` | `"/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard"` |
+| `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_ROUTES.GLOBAL_AUDIT_OVERVIEW` | `"/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview"` |
+| `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_ROUTES.GYMS_DIRECTORY` | `"/frontend_superadmin/superadmin_gyms/gyms_directory"` |
+| `SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE` | `"/superadmin/compliance"` |
 
 ### Route config and contract boundaries
 

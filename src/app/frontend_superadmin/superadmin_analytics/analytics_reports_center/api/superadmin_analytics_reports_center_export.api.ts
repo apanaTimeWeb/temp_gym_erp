@@ -16,9 +16,10 @@ import { SuperadminAnalyticsReportsExportResponseSchema } from '@/app/frontend_s
 
 
 export const superadminReportsExportApi = {
-  requestExport: (idempotencyKey: string) => apiFetch<null>(SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT.BACKEND_API.EXPORT, {
-    method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey },
-    responseSchema: SuperadminAnalyticsReportsCenterApiResponseSchema(SuperadminAnalyticsReportsExportResponseSchema),
-  }),
+  requestExport: (idempotencyKey: string) =>
+    apiFetch<null>(SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT, {
+      method: 'POST',
+      headers: { 'Idempotency-Key': idempotencyKey },
+      responseSchema: SuperadminAnalyticsReportsCenterApiResponseSchema(SuperadminAnalyticsReportsExportResponseSchema),
+    }),
 };

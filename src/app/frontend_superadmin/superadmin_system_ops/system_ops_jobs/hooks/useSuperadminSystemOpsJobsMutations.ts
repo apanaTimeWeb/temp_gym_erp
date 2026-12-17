@@ -54,7 +54,7 @@ export function useSuperadminSystemOpsJobsMutations({ setSelectedJobIds, selecte
   const retryAllMutation = useMutation({
     mutationFn: async () => { const response = await jobsApi.retryAllJobs(getKey('retry-all')); if (!response.success) throw new Error(response.message); return response; },
     onSuccess: async (response) => { clearKey('retry-all'); toast.success(response.message, { id: 'superadmin-jobs-retry-all' }); await invalidateJobs(); },
-    onError: (_error: unknown) => toast.error(t('ui.action_failed_retry'), { id: 'superadmin-jobs-retry-all-error' }),
+    onError: () => toast.error(t('ui.action_failed_retry'), { id: 'superadmin-jobs-retry-all-error' }),
   });
   const retryJobMutation = useMutation({
     mutationFn: async (id: string) => { const response = await jobsApi.retryJob(id, getKey(`retry:${id}`)); if (!response.success) throw new Error(response.message); return response; },
@@ -74,17 +74,17 @@ export function useSuperadminSystemOpsJobsMutations({ setSelectedJobIds, selecte
   const clearCompletedMutation = useMutation({
     mutationFn: async (idempotencyKey: string) => { const response = await jobsApi.clearCompletedJobs(idempotencyKey); if (!response.success) throw new Error(response.message); return response; },
     onSuccess: async (response) => { clearKey('clear-completed'); toast.success(response.message, { id: 'superadmin-jobs-clear-completed' }); setSelectedJobIds(new Set()); await invalidateJobs(); },
-    onError: (_error: unknown) => toast.error(t('ui.action_failed_retry'), { id: 'superadmin-jobs-clear-completed-error' }),
+    onError: () => toast.error(t('ui.action_failed_retry'), { id: 'superadmin-jobs-clear-completed-error' }),
   });
   const bulkRetryMutation = useMutation({
     mutationFn: async (ids: string[]) => { const response = await jobsApi.bulkRetryJobs(ids, getKey(`bulk-retry:${[...ids].sort().join(',')}`)); if (!response.success) throw new Error(response.message); return response; },
     onSuccess: async (response, ids) => { clearKey(`bulk-retry:${[...ids].sort().join(',')}`); toast.success(response.message, { id: 'superadmin-jobs-bulk-retry' }); setSelectedJobIds(new Set()); await invalidateJobs(); },
-    onError: (_error: unknown) => toast.error(t('ui.action_failed_retry'), { id: 'superadmin-jobs-bulk-retry-error' }),
+    onError: () => toast.error(t('ui.action_failed_retry'), { id: 'superadmin-jobs-bulk-retry-error' }),
   });
   const bulkDeleteMutation = useMutation({
     mutationFn: async ({ ids, idempotencyKey }: { ids: string[]; idempotencyKey: string }) => { const response = await jobsApi.bulkDeleteJobs(ids, idempotencyKey); if (!response.success) throw new Error(response.message); return response; },
     onSuccess: async (response, variables) => { clearKey(`bulk-delete:${[...variables.ids].sort().join(',')}`); toast.success(response.message, { id: 'superadmin-jobs-bulk-delete' }); setSelectedJobIds(new Set()); await invalidateJobs(); },
-    onError: (_error: unknown) => toast.error(t('ui.action_failed_retry'), { id: 'superadmin-jobs-bulk-delete-error' }),
+    onError: () => toast.error(t('ui.action_failed_retry'), { id: 'superadmin-jobs-bulk-delete-error' }),
   });
 
   async function handleRetryAll() { if (!retryAllMutation.isPending) await runMutationSafely(() => retryAllMutation.mutateAsync()); }

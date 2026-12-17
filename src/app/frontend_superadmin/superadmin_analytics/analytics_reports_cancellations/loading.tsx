@@ -1,1 +1,7 @@
-export default function Loading() { return <div className="min-h-64 rounded-xl border border-border bg-card p-6" aria-busy="true" role="status"><div className="h-8 w-64 rounded bg-skeleton-base motion-safe:animate-pulse"/></div>; }
+// RESPONSIBILITY: Route-segment loading boundary delegating to SuperadminAnalyticsReportsCancellationsPageSuspenseSkeleton.
+import SuperadminAnalyticsReportsCancellationsPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/components/SuperadminAnalyticsReportsCancellationsPageSuspenseSkeleton';
+
+/** Streams layout-matched loading skeleton during navigation. */
+export default function Loading() {
+  return <SuperadminAnalyticsReportsCancellationsPageSuspenseSkeleton />;
+}

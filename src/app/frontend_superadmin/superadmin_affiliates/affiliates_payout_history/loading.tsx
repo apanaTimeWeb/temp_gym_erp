@@ -1,1 +1,7 @@
-export default function Loading() { return <div className="min-h-64 rounded-xl border border-border bg-card p-6" aria-busy="true" role="status"><div className="h-8 w-64 rounded bg-skeleton-base motion-safe:animate-pulse"/></div>; }
+// RESPONSIBILITY: Route-segment loading boundary delegating to SuperadminAffiliatesPayoutHistoryPageSuspenseSkeleton.
+import SuperadminAffiliatesPayoutHistoryPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/components/SuperadminAffiliatesPayoutHistoryPageSuspenseSkeleton';
+
+/** Streams immediate layout skeleton without horizontal mobile overflow. */
+export default function Loading() {
+  return <SuperadminAffiliatesPayoutHistoryPageSuspenseSkeleton />;
+}

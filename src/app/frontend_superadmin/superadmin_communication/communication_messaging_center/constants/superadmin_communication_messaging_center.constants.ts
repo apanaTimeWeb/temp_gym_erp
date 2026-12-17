@@ -12,18 +12,18 @@ import type { MessageChannel, MessageStatus } from '@/app/frontend_superadmin/su
 export const ITEMS_PER_PAGE = 10;
 
 export const CHANNEL_STYLES: Record<MessageChannel, string> = {
-  EMAIL: 'bg-primary-subtle text-primary border border-border',
-  SMS: 'bg-success-bg text-success border border-border',
-  IN_APP: 'bg-info-bg text-info border border-border',
+  EMAIL: 'bg-primary-subtle text-primary-text border border-border',
+  SMS: 'bg-success-bg text-success-text border border-border',
+  IN_APP: 'bg-info-bg text-info-text border border-border',
   WHATSAPP: 'bg-success text-on-success border border-success',
 };
 
 export const MESSAGE_STATUS_STYLES: Record<MessageStatus, string> = {
-  SENT: 'bg-success-bg text-success border border-border',
-  DRAFT: 'bg-input text-secondary border border-border',
-  FAILED: 'bg-danger-bg text-danger border border-border',
-  SCHEDULED: 'bg-warning-bg text-warning border border-border',
-  QUEUED: 'bg-info-bg text-info border border-border',
+  SENT: 'bg-success-bg text-success-text border border-border',
+  DRAFT: 'bg-input text-text-secondary border border-border',
+  FAILED: 'bg-danger-bg text-danger-text border border-border',
+  SCHEDULED: 'bg-warning-bg text-warning-text border border-border',
+  QUEUED: 'bg-info-bg text-info-text border border-border',
 };
 
 export const SUPERADMIN_COMMUNICATION_MESSAGING_CHANNEL_CODES = { EMAIL: 'EMAIL', SMS: 'SMS', WHATSAPP: 'WHATSAPP', IN_APP: 'IN_APP' } as const;

@@ -7,5 +7,5 @@ import type { ApiResponse } from '@/lib/api';
 
 
 export async function fetchSettingsGovernance(): Promise<ApiResponse<SuperadminPlatformConfigurationSettingsV1Data>> {
-    return apiFetch<SuperadminPlatformConfigurationSettingsV1Data>(SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_GENERAL_API.GOVERNANCE.BACKEND_API.BASE, { dataSchema: SuperadminPlatformConfigurationSettingsV1DataSchema, responseSchema: SuperadminPlatformConfigurationSettingsV1ResponseSchema });
+    return apiFetch<SuperadminPlatformConfigurationSettingsV1Data>(SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_GENERAL_API.GOVERNANCE.BACKEND_API.BASE, { method: 'GET', dataSchema: SuperadminPlatformConfigurationSettingsV1DataSchema, responseSchema: SuperadminPlatformConfigurationSettingsV1ResponseSchema });
 }

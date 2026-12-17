@@ -1,15 +1,11 @@
-
-/** Feature-owned navigation and frozen wire endpoints. Only these two contracts are exported. */
+/**
+ * Owns browser route paths and 1:1 backend endpoint contracts for analytics_reports_health.
+ */
 export const SUPERADMIN_ANALYTICS_REPORTS_HEALTH_ROUTES = {
-  ...({ MAIN: '/frontend_superadmin/superadmin_analytics/analytics_reports_health', LEGACY: '/frontend_superadmin/superadmin_analytics/analytics_reports_center' } as const),
-  SUPERADMIN_ANALYTICS_REPORTS_CENTER_ROUTES: ({ DESTINATION_1: "/frontend_superadmin/superadmin_analytics/analytics_reports_center",  MAIN: "/frontend_superadmin/superadmin_analytics/analytics_reports_center" } as const),
+  MAIN: '/frontend_superadmin/superadmin_analytics/analytics_reports_health',
+  REPORTS_CENTER: '/frontend_superadmin/superadmin_analytics/analytics_reports_center',
 } as const;
+
 export const SUPERADMIN_ANALYTICS_REPORTS_HEALTH_API = {
-  ...({
-  BASE: "/superadmin/reports",
-  EXPORT: { BACKEND_API: { EXPORT: '/export-data' } },
-} as const),
-  SUPERADMIN_ANALYTICS_REPORTS_HEALTH_EXISTING_ENDPOINTS: ({
-  "REPORT": "/superadmin/reports/health"
-} as const),
+  REPORT: '/superadmin/reports/health',
 } as const;

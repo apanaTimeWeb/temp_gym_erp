@@ -38,19 +38,12 @@ export const SUPERADMIN_GYMS_DIRECTORY_API = {
   EXPORT: '/superadmin/gyms/export',
   STATS: '/superadmin/gyms/stats',
   PROVISION: '/superadmin/gyms/provision',
-  MOCK_EXPORT_FILE: '/__mocks__/superadmin/gyms/export.csv',
-  SUBSCRIPTION_PLANS: '/superadmin/saas-billing/plans',
+  SUBSCRIPTION_PLANS: '/superadmin/gyms/plans',
   GHOST_LOGIN: {
     SET_COOKIE_PROXY: '/auth/set-cookie',
     EXIT_GHOST_LOGIN_PROXY: '/auth/exit-ghost-login',
   },
   BUSINESS_CONTROLS: { BACKEND_API: { BASE: '/superadmin/gyms/business-controls' } },
-  GYM_DETAIL: {
-    BACKEND_API: {
-      BASE: '/superadmin/gym-detail/business-overview',
-      BY_GYM: (gymId: string) => `/superadmin/gym-detail/business-overview?gymId=${encodeURIComponent(gymId)}`,
-    },
-  },
 } as const),
 
 } as const;

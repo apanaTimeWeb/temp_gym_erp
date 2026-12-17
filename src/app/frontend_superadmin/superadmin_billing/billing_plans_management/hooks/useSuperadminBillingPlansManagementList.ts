@@ -1,8 +1,7 @@
 'use client';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslations as useFeedbackTranslations } from 'next-intl';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -10,11 +9,11 @@ import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
 import { useUrlState } from '@/hooks/useUrlState';
 
 import { plansApi } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management.api';
-import { SUPERADMIN_BILLING_PLANS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management.query_keys';
+import { SUPERADMIN_BILLING_PLANS_QUERY_KEYS, SUPERADMIN_BILLING_PLANS_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management.query_keys';
 import { useSuperadminBillingPlansManagementSearchDebounce } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/hooks/useSuperadminBillingPlansManagementSearchDebounce';
 import { useSuperadminBillingPlansManagementStore } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/state/useSuperadminBillingPlansManagementStore';
 import { resolveSuperadminBillingPlansManagementFeedback } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/utils/SuperadminBillingPlansManagementFeedback';
-import { createSuperadminBillingPlansFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/utils/SuperadminBillingPlansManagementFormApiErrors';
+import { createSuperadminBillingPlansFormApiError, createSuperadminBillingPlansIdempotencyKey } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/utils/SuperadminBillingPlansManagementFormApiErrors';
 
 import type { SuperadminPlanListMutationInput } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/types/superadmin_billing_plans_management_list_mutation.types';
 import type { SuperadminBillingPlansListDestructiveActionTarget } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/types/superadmin_billing_plans_management_ui.types';
@@ -22,29 +21,10 @@ import type { SuperadminBillingPlansListDestructiveActionTarget } from '@/app/fr
 
 // DATA FLOW: Plans API → TanStack Query → Plans list view; mutations invalidate the authoritative list.
 // RESPONSIBILITY: Owns Superadmin Plans list server queries, mutation orchestration, cache invalidation and destructive confirmation.
-
-
 /**
- * Purpose: Owns the Plans list server-state lifecycle and critical archive/delete flow.
- * Inputs: none; the hook reads module-scoped UI state and the Plans API.
- * Output: list data, query state, modal opener, mutations, and the guarded destructive action.
- * Side effects: TanStack Query invalidation and user feedback toasts after mutations.
- * Invariant: backend plan records remain TanStack Query state; Zustand owns UI-only modal state.
- */
-/**
- * @description Manages plans state, queries, and UI interactions for useSuperadminBillingPlansManagementList.
- * @dependencies Consumes only owning-module state/API contracts and approved global infrastructure.
- * @edge-case Preserves loading, error, cancellation, retry, and repeated-action behavior.
- */
-// DATA FLOW: Module API/query/store state → useSuperadminBillingPlansManagementList → consuming feature component.
-/**
- * @description Coordinates the use Superadmin plans list concern within its owning Superadmin feature.
- * @dependencies Uses the typed arguments and module-local API, query-key, schema, and utility imports declared in this file; it must not depend on sibling business modules.
- * @edge-case Keep null or empty inputs safe, preserve pending/error/retry/cancellation behavior where applicable, and avoid stale or duplicate mutation effects.
+ * Owns the Plans list server-state lifecycle, debounced URL filters, and destructive delete/archive actions.
  */
 export function useSuperadminBillingPlansManagementList() {
- const feedback = useFeedbackTranslations('superadmin_billing_plans');
-
   const t = useTranslations('superadmin_billing_plans');
   const openCreateModal = useSuperadminBillingPlansManagementStore((state) => state.openCreateModal);
   const openEditModal = useSuperadminBillingPlansManagementStore((state) => state.openEditModal);
@@ -52,15 +32,16 @@ export function useSuperadminBillingPlansManagementList() {
   const { getParam, setParam } = useUrlState();
   const committedSearch = getParam('search', '');
   const { search, setSearch } = useSuperadminBillingPlansManagementSearchDebounce(committedSearch, setParam);
-  const status = getParam('status', 'ALL');
+  const status = getParam('status', SUPERADMIN_BILLING_PLANS_STATUS_CODES.ALL);
   const sortBy = getParam('sortBy', 'name');
   const order = getParam('order', 'asc') === 'desc' ? 'desc' : 'asc';
-  const queryParams = { search: committedSearch, status, sortBy, order };
+  const queryParams = useMemo(() => ({ search: committedSearch, status, sortBy, order }), [committedSearch, status, sortBy, order]);
   const { confirm } = useConfirm();
   const idempotencyKeysRef = useRef(new Map<string, string>());
 
   const plansQuery = useQuery({
     queryKey: SUPERADMIN_BILLING_PLANS_QUERY_KEYS.list(queryParams),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const response = await plansApi.fetchPlans(queryParams);
       if (!response.success) throw createSuperadminBillingPlansFormApiError(response);
@@ -81,7 +62,7 @@ export function useSuperadminBillingPlansManagementList() {
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_BILLING_PLANS_QUERY_KEYS.all });
     },
     onError: (error: unknown, variables) => {
-      toast.error(resolveSuperadminBillingPlansManagementFeedback(error, feedback('errors.unexpected')), { id: `superadmin-plan-delete-error-${variables.id}` });
+      toast.error(resolveSuperadminBillingPlansManagementFeedback(error, t('errors.unexpected')), { id: `superadmin-plan-delete-error-${variables.id}` });
     },
   });
 
@@ -97,7 +78,7 @@ export function useSuperadminBillingPlansManagementList() {
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_BILLING_PLANS_QUERY_KEYS.all });
     },
     onError: (error: unknown, variables) => {
-      toast.error(resolveSuperadminBillingPlansManagementFeedback(error, feedback('errors.unexpected')), { id: `superadmin-plan-archive-error-${variables.id}` });
+      toast.error(resolveSuperadminBillingPlansManagementFeedback(error, t('errors.unexpected')), { id: `superadmin-plan-archive-error-${variables.id}` });
     },
   });
 
@@ -120,7 +101,7 @@ export function useSuperadminBillingPlansManagementList() {
     );
     const keyName = `${hasActiveTenants ? 'archive' : 'delete'}:${plan.id}`;
     if (!confirmed) { idempotencyKeysRef.current.delete(keyName); return; }
-    idempotencyKeysRef.current.set(keyName, idempotencyKeysRef.current.get(keyName) ?? crypto.randomUUID());
+    idempotencyKeysRef.current.set(keyName, idempotencyKeysRef.current.get(keyName) ?? createSuperadminBillingPlansIdempotencyKey());
     const idempotencyKey = idempotencyKeysRef.current.get(keyName) as string;
     if (hasActiveTenants) {
       archiveMutation.mutate({ id: plan.id, idempotencyKey });
@@ -128,6 +109,10 @@ export function useSuperadminBillingPlansManagementList() {
     }
     deleteMutation.mutate({ id: plan.id, idempotencyKey });
   };
+
+  const domainError = plansQuery.error instanceof Error && plansQuery.error.name === 'SuperadminBillingPlansFormApiError' && plansQuery.error.message.trim()
+    ? plansQuery.error.message
+    : null;
 
   return {
     plans: plansQuery.data?.data ?? [],
@@ -139,6 +124,7 @@ export function useSuperadminBillingPlansManagementList() {
     refetch: plansQuery.refetch,
     isPending: plansQuery.isPending,
     isError: plansQuery.isError,
+    domainError,
     openCreateModal,
     openEditModal,
     deleteMutation,

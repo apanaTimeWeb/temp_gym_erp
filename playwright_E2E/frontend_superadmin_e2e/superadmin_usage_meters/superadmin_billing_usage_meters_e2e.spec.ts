@@ -48,4 +48,17 @@ test.describe('Superadmin Usage Meters', () => {
     await expect(from).toHaveValue('2026-01-31');
     await expect(to).toHaveValue('2026-02-01');
   });
+
+  test('renders mobile viewport without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByRole('heading', { name: /usage meters/i })).toBeVisible();
+    await selectCustomRange(page);
+    await expect(page.getByTestId(fromDate)).toBeVisible();
+    await expect(page.getByTestId(toDate)).toBeVisible();
+    const hasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(hasOverflow).toBe(false);
+  });
 });

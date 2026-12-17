@@ -38,11 +38,11 @@ export default function SuperadminSystemOpsInfrastructureUptimeChart() {
   if (query.isError) {
     return (
       <section className="rounded-xl border border-border bg-danger-bg p-6 shadow-card" role="alert" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-uptime-chart-superadmin_system_ops_infrastructure-uptime-error">
-        <h2 id="superadmin-uptime-title" className="text-base font-semibold text-danger">{t('ui.unable_to_load_historical_uptime_32e3665')}</h2>
+        <h2 id="superadmin-uptime-title" className="text-base font-semibold text-danger-text">{t('ui.unable_to_load_historical_uptime_32e3665')}</h2>
         <button
           type="button"
           onClick={() => void query.refetch()}
-          className="mt-4 min-h-11 min-w-28 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          className="mt-4 min-h-11 min-w-28 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
           data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-uptime-chart-superadmin_system_ops_infrastructure-uptime-retry"
         >
           {t('ui.retry')}
@@ -55,7 +55,7 @@ export default function SuperadminSystemOpsInfrastructureUptimeChart() {
     return (
       <section className="rounded-xl border border-border bg-card p-6 shadow-card" aria-labelledby="superadmin-uptime-title" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-uptime-chart-superadmin_system_ops_infrastructure-uptime-empty">
         <h2 id="superadmin-uptime-title" className="text-base font-semibold text-text-primary">{t('ui.historical_uptime_24h_1f009d6')}</h2>
-        <p className="mt-2 text-sm text-secondary">{t('ui.no_uptime_history_available_054ab5f')}</p>
+        <p className="mt-2 text-sm text-text-secondary">{t('ui.no_uptime_history_available_054ab5f')}</p>
       </section>
     );
   }

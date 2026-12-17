@@ -13,6 +13,7 @@ import type { ApiResponse } from '@/lib/api';
 
 export async function fetchIntegrations(): Promise<ApiResponse<SuperadminPlatformConfigurationIntegrationsResponse>> {
   return apiFetch<SuperadminPlatformConfigurationIntegrationsResponse>(SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_MANAGEMENT_API.BASE, {
+    method: 'GET',
     dataSchema: SuperadminPlatformConfigurationIntegrationsResponseSchema,
   });
 }

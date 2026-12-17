@@ -27,4 +27,12 @@ test.describe('Superadmin White Labeling', () => {
     await statusSelect.selectOption({ index: 0 });
     await expect(statusSelect).toBeVisible();
   });
+
+  test('renders mobile viewport at 375x812 without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByTestId(ready)).toBeVisible();
+    const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(hasOverflow).toBe(false);
+  });
 });

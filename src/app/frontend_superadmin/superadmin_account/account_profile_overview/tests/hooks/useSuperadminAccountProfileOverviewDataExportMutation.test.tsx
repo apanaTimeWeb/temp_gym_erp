@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
 import { superadminProfileDataExportApi } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview_data_export.api';
@@ -9,22 +10,73 @@ import { SuperadminAccountProfileOverviewApiResponseSchema } from '@/app/fronten
 
 import type { ReactNode } from 'react';
 
-vi.mock('@/app/frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview_data_export.api', () => ({ superadminProfileDataExportApi: { requestFullDataExport: vi.fn() } }));
-vi.mock('@/app/frontend_superadmin/superadmin_account/account_profile_overview/hooks/useSuperadminAccountProfileOverviewSocketEvent', () => ({ useSuperadminAccountProfileOverviewSocketEvent: vi.fn() }));
+const socketMocks = vi.hoisted(() => ({
+  handler: undefined as ((payload: unknown) => void) | undefined,
+}));
+
+vi.mock('@/app/frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview_data_export.api', () => ({
+  superadminProfileDataExportApi: { requestFullDataExport: vi.fn() },
+}));
+vi.mock('@/app/frontend_superadmin/superadmin_account/account_profile_overview/hooks/useSuperadminAccountProfileOverviewSocketEvent', () => ({
+  useSuperadminAccountProfileOverviewSocketEvent: (_event: string, cb: (payload: unknown) => void) => {
+    socketMocks.handler = cb;
+  },
+}));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminAccountProfileOverviewDataExportMutation', () => {
-  it('starts an export with the provided idempotency key and exposes started completion state', async () => {
-    vi.mocked(superadminProfileDataExportApi.requestFullDataExport).mockResolvedValue({ success: true, message: 'Started', data: null, requestId: 'req-1' } as never);
+  beforeEach(() => {
+    vi.clearAllMocks();
+    socketMocks.handler = undefined;
+  });
+
+  it('starts an export, reuses idempotency key on retry, and updates completion on socket event', async () => {
+    vi.mocked(superadminProfileDataExportApi.requestFullDataExport)
+      .mockResolvedValueOnce({
+        success: false,
+        message: 'Export already queued',
+        data: null,
+        errorCode: 'EXPORT_IN_PROGRESS',
+        statusCode: 409,
+        requestId: 'req-409',
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'Started',
+        data: null,
+        requestId: 'req-1',
+      });
+
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
-    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
     const { result } = renderHook(() => useSuperadminAccountProfileOverviewDataExportMutation(), { wrapper });
-    await act(async () => { await result.current.requestExport(); });
-    expect(superadminProfileDataExportApi.requestFullDataExport).toHaveBeenCalledWith(expect.any(String));
+
+    await act(async () => {
+      await result.current.requestExport();
+    });
+    expect(toast.error).toHaveBeenCalledWith('Export already queued', { id: 'superadmin-profile-data-export-error' });
+
+    await act(async () => {
+      await result.current.requestExport();
+    });
+
+    const firstKey = vi.mocked(superadminProfileDataExportApi.requestFullDataExport).mock.calls[0]?.[0];
+    const secondKey = vi.mocked(superadminProfileDataExportApi.requestFullDataExport).mock.calls[1]?.[0];
+    expect(firstKey).toBeTruthy();
+    expect(secondKey).toBe(firstKey);
     await waitFor(() => expect(result.current.completionState).toBe('started'));
+
+    act(() => {
+      socketMocks.handler?.({});
+    });
+    expect(result.current.completionState).toBe('completed');
+    expect(toast.success).toHaveBeenCalledWith('ui.export_completed_success', { id: 'superadmin-profile-data-export-completed' });
   });
 });
+
 describe('Account Profile API response envelope', () => {
   const schema = SuperadminAccountProfileOverviewApiResponseSchema(z.null());
   it('accepts success with nullable data and failure without data', () => {

@@ -20,6 +20,6 @@ import type { SuperadminGymsTableSortIconProps } from '@/app/frontend_superadmin
  * @edge-case Preserves documented loading, empty, error, disabled, retry, and repeated-action behavior.
  */
 export default function SuperadminGymsDirectoryTableSortIcon({ active }: SuperadminGymsTableSortIconProps) {
-  return <ArrowUpDown size={18} className={`ms-1 inline ${active ? 'text-primary' : 'text-disabled'}`} aria-hidden="true"/>;
+  return <ArrowUpDown size={18} className={`ms-1 inline ${active ? 'text-text-primary' : 'text-text-muted'}`} aria-hidden="true"/>;
 }
 

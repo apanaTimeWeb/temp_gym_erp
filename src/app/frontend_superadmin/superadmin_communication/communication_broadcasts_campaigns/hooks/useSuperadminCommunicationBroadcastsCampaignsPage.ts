@@ -19,7 +19,7 @@ import { useSuperadminCommunicationBroadcastsCampaignsSendAction } from '@/app/f
 import { useSuperadminCommunicationBroadcastsCampaignsUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/hooks/useSuperadminCommunicationBroadcastsCampaignsUnsavedChangesGuard';
 import { BroadcastSchema } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/schemas/superadmin_communication_broadcasts_campaigns_contract.schemas';
 
-import type { BroadcastFormData, Broadcast, BroadcastStatus } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/types/superadmin_communication_broadcasts_campaigns.types';
+import type { BroadcastFormData } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/types/superadmin_communication_broadcasts_campaigns.types';
 
 /**
  * @description Manages broadcasts state, queries, and UI interactions for useSuperadminCommunicationBroadcastsCampaignsPage.
@@ -73,29 +73,6 @@ export const useSuperadminCommunicationBroadcastsCampaignsPage = () => {
         queueState.setQueueBroadcastId(null);
         toast.success(message, { id: 'automated-broadcast-delivery-complete' });
     }, [queueState]);
-    const openEditModal = useCallback((broadcast: Broadcast) => {
-        setEditingId(broadcast.id);
-        form.reset({
-            title: broadcast.title,
-            content: broadcast.content,
-            targetGymIds: broadcast.targetGymIds || [],
-            status: broadcast.status as BroadcastStatus,
-            scheduledDate: broadcast.scheduledDate ?? '',
-        });
-        setIsModalOpen(true);
-    }, [form]);
-    const openCreateModal = useCallback(() => {
-        setEditingId(null);
-        idempotencyKeys.clearCreateKey();
-        form.reset({
-            title: '',
-            content: '',
-            targetGymIds: [],
-            status: SUPERADMIN_BROADCAST_STATUS_CODES.DRAFT,
-            scheduledDate: '',
-        });
-        setIsModalOpen(true);
-    }, [form]);
     return {
         status,
         error,

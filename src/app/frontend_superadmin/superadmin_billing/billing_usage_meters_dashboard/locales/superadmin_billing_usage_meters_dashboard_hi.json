@@ -43,7 +43,8 @@
       "api_calls": "API कॉल",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "view_gym_detail": "{name} जिम विवरण देखें"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",
@@ -57,10 +58,5 @@
       "export": "निर्यात करें",
       "search": "खोजें"
     }
-  },
-  "ui": {
-    "whatsapp_messages": "WhatsApp संदेश",
-    "emails_sent": "भेजे गए ईमेल",
-    "api_calls": "API कॉल"
   }
 }

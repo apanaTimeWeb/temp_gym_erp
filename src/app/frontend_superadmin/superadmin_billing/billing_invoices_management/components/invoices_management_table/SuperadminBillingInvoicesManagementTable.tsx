@@ -16,14 +16,15 @@ import { useLocale, useTranslations } from 'next-intl';
 import Pagination from '@/components/ui/Pagination';
 
 import SuperadminBillingInvoicesEmptyState from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/components/invoices_management_empty_state/SuperadminBillingInvoicesManagementEmptyState';
+import SuperadminBillingInvoicesManagementMobileCardList from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/components/invoices_management_table/SuperadminBillingInvoicesManagementMobileCardList';
 import SuperadminBillingInvoicesTableRow from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/components/invoices_management_table/SuperadminBillingInvoicesManagementTableRow';
+import { SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE, SUPERADMIN_INVOICES_PAGE_SIZE_OPTIONS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/constants/superadmin_billing_invoices_management.constants';
 
 import type { SuperadminBillingInvoicesTableProps } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/types/superadmin_billing_invoices_management_table.types';
 
 // Rule 68: TABLE_COLUMN_COUNT must match <th> count AND colSpan on empty state
 // Columns: Invoice ID | Gym | Tax ID | Plan | Type | Amount | Status | Date | Actions = 9
 const TABLE_COLUMN_COUNT = 9;
-const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 /**
  * @description Owns the SuperadminBillingInvoicesTable responsibility within the superadmin_role feature boundary.
@@ -38,7 +39,7 @@ export default function SuperadminBillingInvoicesManagementTable({
   totalPages,
   onPageChange,
   total,
-  pageSize = 10,
+  pageSize = SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE,
   onPageSizeChange,
 }: SuperadminBillingInvoicesTableProps) {
   const t = useTranslations('superadmin_billing_invoices');
@@ -49,42 +50,50 @@ export default function SuperadminBillingInvoicesManagementTable({
   const effectiveTotal = total ?? invoices.length;
   const startRow = effectiveTotal === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const endRow = Math.min(currentPage * pageSize, effectiveTotal);
+  const formatCount = (value: number) => new Intl.NumberFormat(locale).format(value);
 
   return (
     <div className="flex flex-col min-h-96">
+      <div className="block md:hidden">
+        <SuperadminBillingInvoicesManagementMobileCardList
+          invoices={invoices}
+          onLogPaymentClick={onLogPaymentClick}
+        />
+      </div>
       {/* Scrollable Viewport with Sticky Start Columns */}
-      <div className="overflow-x-auto flex-1">
+      <div className="hidden md:block overflow-x-auto flex-1">
         <table className="w-full text-start border-collapse min-w-full">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
-            <tr className="border-b border-border dark:border-white/10 text-sm">
+          <caption className="sr-only">{t('ui.table_caption')}</caption>
+          <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border shadow-card">
+            <tr className="border-b border-border text-sm">
               {/* 1. Frozen Sticky Invoice ID (Sticky Start-0) */}
-              <th className="sticky start-0 z-20 px-4 py-3.5 text-start font-bold text-secondary dark:text-slate-300 text-[11px] uppercase tracking-wider bg-slate-100 dark:bg-[#152038] border-b border-e border-border dark:border-white/10">
+              <th scope="col" className="sticky start-0 z-10 px-4 py-3.5 text-start font-bold text-secondary text-xs uppercase tracking-wider bg-surface-zebra border-b border-e border-border">
                 {t('ui.invoice_id_9c5c7edf')}
               </th>
 
               {/* 3. Gym */}
-              <th className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.gym_3372bcee')}</th>
+              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.gym_3372bcee')}</th>
 
               {/* 4. Tax ID */}
-              <th className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.tax_id_5616e5b0')}</th>
+              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.tax_id_5616e5b0')}</th>
 
               {/* 5. Plan */}
-              <th className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.plan_0b6cbdf7')}</th>
+              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.plan_0b6cbdf7')}</th>
 
               {/* 6. Type */}
-              <th className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.type_a1fa2777')}</th>
+              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.type_a1fa2777')}</th>
 
               {/* 7. Amount */}
-              <th className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.amount_b2f40690')}</th>
+              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.amount_b2f40690')}</th>
 
               {/* 8. Status */}
-              <th className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.status_ec53a8c4')}</th>
+              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.status_ec53a8c4')}</th>
 
               {/* 9. Date */}
-              <th className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.date_44749712')}</th>
+              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.date_44749712')}</th>
 
               {/* 10. Actions (Right-aligned) */}
-              <th className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider text-end">{t('ui.actions_06df3300')}</th>
+              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider text-end">{t('ui.actions_06df3300')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -109,20 +118,25 @@ export default function SuperadminBillingInvoicesManagementTable({
       {/* In-Card Bottom-Pinned Pagination Bar */}
       <div className="border-t border-border px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-card">
         <p className="text-xs text-secondary" aria-live="polite">
-          Showing <span className="font-semibold text-text-primary">{new Intl.NumberFormat(locale).format(startRow)}</span>–<span className="font-semibold text-text-primary">{new Intl.NumberFormat(locale).format(endRow)}</span> of <span className="font-semibold text-text-primary">{new Intl.NumberFormat(locale).format(effectiveTotal)}</span> invoices
+          {t('ui.pagination_summary', {
+            start: formatCount(startRow),
+            end: formatCount(endRow),
+            total: formatCount(effectiveTotal),
+          })}
         </p>
 
         <div className="flex flex-wrap items-center gap-3">
           {onPageSizeChange && (
-            <div className="flex items-center gap-1.5 text-xs text-secondary">
-              <label htmlFor={pageSizeSelectId} className="font-medium">Rows:</label>
+            <div className="flex items-center gap-2 text-xs text-secondary">
+              <label htmlFor={pageSizeSelectId} className="font-medium">{t('ui.rows_per_page')}</label>
               <select
                 id={pageSizeSelectId}
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="h-8 rounded-lg border border-border bg-input px-2 py-0.5 text-xs text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                className="min-h-11 rounded-lg border border-border-input bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                data-testid="superadmin_billing_invoices-table-page-size-select"
               >
-                {PAGE_SIZE_OPTIONS.map((opt) => (
+                {SUPERADMIN_INVOICES_PAGE_SIZE_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>{opt}</option>
                 ))}
               </select>

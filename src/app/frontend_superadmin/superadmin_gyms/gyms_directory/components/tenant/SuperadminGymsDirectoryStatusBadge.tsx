@@ -75,7 +75,7 @@ export function SuperadminGymsDirectoryStatusBadge({ type, status, className = '
     case 'CANCELLED':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-card text-secondary border border-border ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-card text-text-secondary border border-border ${className}`}
         >
           <XCircle size={13} aria-hidden="true" />
           <span>Cancelled</span>
@@ -84,7 +84,7 @@ export function SuperadminGymsDirectoryStatusBadge({ type, status, className = '
     default:
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-card text-disabled border border-border ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-card text-text-muted border border-border ${className}`}
         >
           <span>{status || 'Unknown'}</span>
         </span>

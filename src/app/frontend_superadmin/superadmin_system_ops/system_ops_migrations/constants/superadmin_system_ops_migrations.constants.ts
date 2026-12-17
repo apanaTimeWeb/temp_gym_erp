@@ -18,7 +18,7 @@ export const SUPERADMIN_MIGRATION_STATUS_CODES = Object.freeze({
 
 // RESPONSIBILITY: Feature-owned visual status mapping for schema migration records.
 export const SUPERADMIN_MIGRATION_STATUS_STYLES: Record<MigrationLog['status'], string> = {
-  COMPLETED: 'bg-success-bg text-success', FAILED: 'bg-danger-bg text-danger', PENDING: 'bg-warning-bg text-warning', IN_PROGRESS: 'bg-primary-subtle text-primary', ROLLED_BACK: 'bg-surface-highlight text-secondary', SUCCESS: 'bg-success-bg text-success', ROLLBACK: 'bg-surface-highlight text-secondary',
+  COMPLETED: 'bg-success-bg text-success-text', FAILED: 'bg-danger-bg text-danger-text', PENDING: 'bg-warning-bg text-warning-text', IN_PROGRESS: 'bg-primary-subtle text-primary-text', ROLLED_BACK: 'bg-surface-highlight text-text-secondary', SUCCESS: 'bg-success-bg text-success-text', ROLLBACK: 'bg-surface-highlight text-text-secondary',
 };
 
 /** Checks documented syntax only; availability and compatibility remain server-authoritative. */

@@ -7,13 +7,13 @@
 import { useState, useMemo } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { couponsApi } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/api/superadmin_billing_coupons_management.api';
 import { SUPERADMIN_BILLING_COUPONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/api/superadmin_billing_coupons_management.query_keys';
-import { SUPERADMIN_COUPON_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/constants/superadmin_billing_coupons_management.constants';
+import { SUPERADMIN_COUPON_DEFAULT_DATE_RANGE, SUPERADMIN_COUPON_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/constants/superadmin_billing_coupons_management.constants';
 import { useSuperadminBillingCouponsManagementMutations } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/hooks/useSuperadminBillingCouponsManagementMutations';
 import { useSuperadminBillingCouponsManagementSearchDebounce } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/hooks/useSuperadminBillingCouponsManagementSearchDebounce';
 import { useSuperadminBillingCouponsManagementUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/hooks/useSuperadminBillingCouponsManagementUnsavedChangesGuard';
@@ -51,7 +51,7 @@ export const useSuperadminBillingCouponsManagement = () => {
     const statusFilter = getParam('status', SUPERADMIN_COUPON_STATUS_CODES.ALL);
     const startDate = getParam('startDate', '');
     const endDate = getParam('endDate', '');
-    const range = getParam('range', 'this_month');
+    const range = getParam('range', SUPERADMIN_COUPON_DEFAULT_DATE_RANGE);
     const setActiveKpi = (val: CouponKpiFilter) => { setParam('kpi', val); setParam('page', '1'); };
     const setStatusFilter = (val: string) => { setParam('status', val); setParam('page', '1'); };
     const queryParams = useMemo(() => {
@@ -72,6 +72,7 @@ export const useSuperadminBillingCouponsManagement = () => {
     const queryKey = useMemo(() => SUPERADMIN_BILLING_COUPONS_QUERY_KEYS.list(queryParams), [queryParams]);
     const { data: fetchRes, status, error: queryError, refetch } = useQuery({
         queryKey,
+        placeholderData: keepPreviousData,
         queryFn: async () => {
             const response = await couponsApi.fetchCoupons(queryParams);
             if (!response.success) throw createSuperadminBillingCouponsFormApiError(response);
@@ -79,7 +80,11 @@ export const useSuperadminBillingCouponsManagement = () => {
         },
     });
     const coupons = fetchRes?.data ?? [];
-    const error = queryError ? t('ui.coupons_load_error') : null;
+    const error = queryError
+        ? (queryError instanceof Error && queryError.name === 'SuperadminBillingCouponsFormApiError' && queryError.message.trim()
+            ? queryError.message
+            : t('ui.coupons_load_error'))
+        : null;
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [selectedCoupon, setSelectedCoupon] = useState<Coupon | null>(null);

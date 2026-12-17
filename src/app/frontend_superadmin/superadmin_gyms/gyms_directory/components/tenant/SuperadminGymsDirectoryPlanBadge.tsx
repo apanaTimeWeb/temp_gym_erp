@@ -15,7 +15,7 @@ export function SuperadminGymsDirectoryPlanBadge({ planIdOrName, className = '' 
   const planKey = (plan?.id || planIdOrName || 'starter').toLowerCase();
   const displayName = plan?.name || planIdOrName?.toUpperCase() || 'STARTER';
 
-  let colorClasses = 'bg-card text-secondary border border-border';
+  let colorClasses = 'bg-card text-text-secondary border border-border';
 
   switch (planKey) {
     case 'starter':

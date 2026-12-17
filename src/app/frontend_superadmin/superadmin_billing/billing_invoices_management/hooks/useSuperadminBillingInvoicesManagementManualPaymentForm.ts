@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import type { z } from 'zod';
 
 import { useSuperadminBillingInvoicesManagementUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/hooks/useSuperadminBillingInvoicesManagementUnsavedChangesGuard';
 import { SuperadminBillingInvoicesManualPaymentFormSchema } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/schemas/superadmin_billing_invoices_management_manual_payment_form.schemas';
@@ -9,6 +10,7 @@ import { applySuperadminBillingInvoicesManagementFormApiErrors } from '@/app/fro
 
 import type { SuperadminBillingInvoicesManualPaymentFormValues } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/schemas/superadmin_billing_invoices_management_manual_payment_form.schemas';
 
+type SuperadminBillingInvoicesManualPaymentFormInput = z.input<typeof SuperadminBillingInvoicesManualPaymentFormSchema>;
 
 // DATA FLOW: Manual payment fields → React Hook Form/Zod → owning page mutation → query invalidation → updated invoice table.
 // RESPONSIBILITY: Owns manual-payment form setup and submit contract; it does not call the API directly.
@@ -21,8 +23,8 @@ export function useSuperadminBillingInvoicesManagementManualPaymentForm(
   onSave: (amount: number, details?: { paymentMethod?: string; referenceNumber?: string; paymentDate?: string; notes?: string }) => Promise<boolean>,
   unsavedChangesMessage = 'Unsaved manual payment changes'
 ) {
-  const form = useForm<SuperadminBillingInvoicesManualPaymentFormValues>({
-    resolver: zodResolver(SuperadminBillingInvoicesManualPaymentFormSchema) as any,
+  const form = useForm<SuperadminBillingInvoicesManualPaymentFormInput, unknown, SuperadminBillingInvoicesManualPaymentFormValues>({
+    resolver: zodResolver(SuperadminBillingInvoicesManualPaymentFormSchema),
     defaultValues: {
       amount: undefined,
       paymentMethod: 'BANK_TRANSFER',

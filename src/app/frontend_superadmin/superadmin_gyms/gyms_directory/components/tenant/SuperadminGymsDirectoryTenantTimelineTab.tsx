@@ -40,19 +40,19 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
     switch (type) {
       case 'ACCESS_CHANGE':
       case 'STATUS_CHANGE':
-        return <Shield size={14} className="text-warning" />;
+        return <Shield size={14} className="text-warning-text" />;
       case 'PLAN_CHANGE':
-        return <Layers size={14} className="text-info" />;
+        return <Layers size={14} className="text-info-text" />;
       case 'PROVISIONED':
-        return <CheckCircle2 size={14} className="text-success" />;
+        return <CheckCircle2 size={14} className="text-success-text" />;
       case 'PASSWORD_RESET':
-        return <KeyRound size={14} className="text-warning" />;
+        return <KeyRound size={14} className="text-warning-text" />;
       case 'EXPIRY_CHANGE':
         return <Calendar size={14} className="text-purple-text" />;
       case 'DELETED':
-        return <Trash2 size={14} className="text-danger" />;
+        return <Trash2 size={14} className="text-danger-text" />;
       default:
-        return <FileEdit size={14} className="text-secondary" />;
+        return <FileEdit size={14} className="text-text-secondary" />;
     }
   };
 
@@ -60,14 +60,14 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
     <div className="space-y-4 motion-safe:animate-fade-in">
       {/* Event Type Filter */}
       <div className="flex items-center justify-between pb-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-secondary">
+        <div className="flex items-center gap-2 text-xs font-semibold text-text-secondary">
           <Filter size={14} />
           <span>Filter Timeline</span>
         </div>
         <select
           value={selectedEventType}
           onChange={(e) => setSelectedEventType(e.target.value)}
-          className="min-h-11 text-xs bg-page border border-border rounded-lg ps-3 pe-8.5 py-1.5 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          className="min-h-11 text-xs bg-page border border-border rounded-lg ps-3 pe-8.5 py-1.5 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           <option value="All">All Events</option>
           <option value="ACCESS_CHANGE">Access Status Changes</option>
@@ -134,7 +134,7 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
                     {evt.eventType.replace(/_/g, ' ')}
                   </span>
                   <span
-                    className="text-disabled font-mono text-xs"
+                    className="text-text-muted font-mono text-xs"
                     title={formatIstFullDateTime(evt.createdAt)}
                   >
                     {formatIstFullDateTime(evt.createdAt)}
@@ -144,22 +144,22 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
                 {/* Value change preview */}
                 {evt.fromValue && (
                   <div className="flex items-center gap-2 p-2 bg-card rounded-md font-mono text-xs">
-                    <span className="text-secondary line-through">{evt.fromValue}</span>
-                    <ArrowRight size={12} className="text-disabled shrink-0" />
+                    <span className="text-text-secondary line-through">{evt.fromValue}</span>
+                    <ArrowRight size={12} className="text-text-muted shrink-0" />
                     <span className="text-text-primary font-bold">{evt.toValue}</span>
                   </div>
                 )}
 
                 {evt.reason && (
                   <p className="text-text-primary font-medium">
-                    <strong className="text-secondary font-semibold">Reason:</strong>{' '}
+                    <strong className="text-text-secondary font-semibold">Reason:</strong>{' '}
                     {evt.reason}
                   </p>
                 )}
 
-                {evt.note && <p className="text-secondary italic">{evt.note}</p>}
+                {evt.note && <p className="text-text-secondary italic">{evt.note}</p>}
 
-                <div className="pt-2 border-t border-border flex items-center justify-between text-disabled text-xs">
+                <div className="pt-2 border-t border-border flex items-center justify-between text-text-muted text-xs">
                   <span>Actor: {evt.actorName}</span>
                   <span className="font-mono">ID: {evt.id.slice(0, 10)}</span>
                 </div>

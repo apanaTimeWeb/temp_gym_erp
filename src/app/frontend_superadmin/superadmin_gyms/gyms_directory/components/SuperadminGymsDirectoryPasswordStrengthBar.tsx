@@ -12,17 +12,17 @@ export function SuperadminGymsDirectoryPasswordStrengthBar({
 }: SuperadminGymsDirectoryPasswordStrengthBarProps) {
   const strengthColor =
     passwordResult.strength === 'Strong'
-      ? 'text-success'
+      ? 'text-success-text'
       : passwordResult.strength === 'Good'
-        ? 'text-primary'
+        ? 'text-text-primary'
         : passwordResult.strength === 'Fair'
-          ? 'text-warning'
-          : 'text-danger';
+          ? 'text-warning-text'
+          : 'text-danger-text';
 
   return (
     <div className="mt-2 space-y-1">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-secondary">Password Strength:</span>
+        <span className="text-text-secondary">Password Strength:</span>
         <span className={`font-bold ${strengthColor}`}>{passwordResult.strength}</span>
       </div>
       <div className="h-1.5 w-full bg-input rounded-full overflow-hidden flex gap-1">

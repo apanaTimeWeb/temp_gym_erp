@@ -129,7 +129,10 @@
       "discard_changes_action": "Discard changes",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "clear_search": "Clear search",
+      "clear_filters": "Clear filters",
+      "id_label": "ID"
     },
     "actions": {
       "retry": "Retry",
@@ -146,10 +149,5 @@
     "errors": {
       "unexpected": "The request could not be completed. Please try again."
     }
-  },
-  "ui": {
-    "discard_broadcast_changes_title": "Discard broadcast changes?",
-    "discard_broadcast_changes_message": "Your unsaved broadcast changes will be lost.",
-    "discard_changes_action": "Discard changes"
   }
 }

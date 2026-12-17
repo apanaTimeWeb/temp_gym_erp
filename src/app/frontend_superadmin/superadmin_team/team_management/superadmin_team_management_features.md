@@ -500,3 +500,8 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### V19-Audit
+- Removed raw hex dark-only gradients, `h-[2px]` accent strips, raw Tailwind palette scales (`indigo-*`, `slate-*`), opacity modifiers (`white/10`, `white/5`, `bg-input/60`, `bg-indigo-500/15`), and arbitrary `text-[11px]` utilities across `SuperadminTeamManagementPageHeader.tsx`, `SuperadminTeamManagementMembersPanel.tsx`, `SuperadminTeamManagementRolesAndAlertPreferencesPanel.tsx`, `SuperadminTeamManagementMain.tsx`, `error.tsx`, `not-found.tsx`, and `superadmin_team_management_status_badge_config.constants.ts`.
+- Added mobile card-stack table styling below `md` (`data-mobile-label`) and `<th scope="col">` semantics in `SuperadminTeamManagementMembersPanel.tsx`, removed unused `data` prop from `SuperadminTeamManagementPageHeader.tsx`, wrapped save click in explicit async invocation, enforced `min-h-11` targets, `size={18} strokeWidth={2}` Lucide icons, and `motion-safe:` + token durations.
+- Promoted `<h2>` to `<h1>` on `not-found.tsx`, cleaned local suspense skeleton import naming in `page.tsx`, removed hardcoded fallback error string in `useSuperadminTeamManagementPage.ts`, and added `TestQueryWrapper` display name in `tests/hooks/useSuperadminTeamManagementAlertPreferences.test.tsx`.
+

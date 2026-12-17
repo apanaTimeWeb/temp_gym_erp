@@ -1,8 +1,15 @@
 // RESPONSIBILITY: Pure Server Component for the broadcasts page. Renders the interactive client component.
 import { Suspense } from 'react';
 
+import type { Metadata } from 'next';
+
 import SuperadminCommunicationBroadcastsMain from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/components/broadcasts_campaigns_main/SuperadminCommunicationBroadcastsCampaignsMain';
 import SuperadminPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/components/SuperadminCommunicationBroadcastsCampaignsPageSuspenseSkeleton';
+
+export const metadata: Metadata = {
+  title: 'Broadcasts & Campaigns | Superadmin',
+  description: 'Create, schedule, and monitor platform-wide broadcast campaigns and delivery queues.',
+};
 
 
 /**

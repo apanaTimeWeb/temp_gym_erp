@@ -13,6 +13,8 @@ import type { Tenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_dire
 
 
 
+export const MOCK_GYMS_EXPORT_FILE_URL = '/__mocks__/superadmin/gyms/export.csv';
+
 export const MOCK_SUBSCRIPTION_PLANS: SuperadminGymsPlanOption[] = [
     { id: 'plan-1', name: 'Starter', priceMonthly: 2900, currency: 'INR' },
     { id: 'plan-2', name: 'Basic', priceMonthly: 4900, currency: 'INR' },

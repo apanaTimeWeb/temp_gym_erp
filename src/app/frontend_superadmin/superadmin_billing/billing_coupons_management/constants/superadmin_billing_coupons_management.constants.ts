@@ -45,6 +45,8 @@ export const SUPERADMIN_BILLING_COUPONS_KPI_TYPES = ['ALL', 'ACTIVE', 'REDEEMED'
 
 export const SUPERADMIN_BILLING_COUPONS_TABLE_PAGE_SIZE = 10;
 export const SUPERADMIN_BILLING_COUPONS_TABLE_PAGE_SIZE_OPTIONS = [10, 25, 50] as const;
+export const SUPERADMIN_COUPON_DEFAULT_DATE_RANGE = 'this_month' as const;
+export const SUPERADMIN_COUPON_DEFAULT_CURRENCY = 'INR' as const;
 /** External share URL builder; kept outside the canonical route/API URL contract. */
 export const SUPERADMIN_BILLING_COUPONS_MANAGEMENT_EXTERNAL = {
   WHATSAPP_SHARE: (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`,

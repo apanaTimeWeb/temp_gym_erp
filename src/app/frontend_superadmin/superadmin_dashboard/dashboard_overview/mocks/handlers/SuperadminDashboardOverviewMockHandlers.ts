@@ -1,4 +1,5 @@
-import { http, HttpResponse, delay } from 'msw';
+import { StatusCodes } from 'http-status-codes';
+import { delay, http, HttpResponse } from 'msw';
 import { SUPERADMIN_DASHBOARD_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
 import { MOCK_SUPERADMIN_DASHBOARD_DATA } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/mocks/fixtures/SuperadminDashboardOverviewMockFixtures';
 import type { SuperadminDashboardApiData } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/superadmin_dashboard_overview.types';
@@ -13,8 +14,14 @@ export function getSuperadminDashboardMockData(scenario: SuperadminDashboardMock
 async function getResponse(request: Request) {
   await delay(80);
   const scenario = (new URL(request.url).searchParams.get('__mockScenario') ?? 'success') as SuperadminDashboardMockScenario;
-  if (scenario === 'error') return HttpResponse.json({ success: false, message: 'Dashboard metrics unavailable.', data: null, errorCode: 'INTERNAL_SERVER_ERROR', statusCode: 500, requestId: crypto.randomUUID()}, { status: 500 });
-  if (scenario !== 'success' && scenario !== 'empty') return HttpResponse.json({ success: false, message: 'Invalid dashboard mock scenario.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: 400, requestId: crypto.randomUUID()}, { status: 400 });
+  if (scenario === 'error') {
+    const errorMsg = 'Dashboard metrics unavailable.';
+    return HttpResponse.json({ success: false, message: errorMsg, error: errorMsg, data: null, errorCode: 'INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID()}, { status: StatusCodes.INTERNAL_SERVER_ERROR });
+  }
+  if (scenario !== 'success' && scenario !== 'empty') {
+    const errorMsg = 'Invalid dashboard mock scenario.';
+    return HttpResponse.json({ success: false, message: errorMsg, error: errorMsg, data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+  }
   return HttpResponse.json<ApiResponse<SuperadminDashboardApiData>>({ success: true, message: 'Success', data: getSuperadminDashboardMockData(scenario), requestId: crypto.randomUUID()});
 }
 export const superadminDashboardHandlers = [

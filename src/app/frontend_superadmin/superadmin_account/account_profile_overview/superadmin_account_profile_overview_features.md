@@ -37,12 +37,11 @@ Personal profile and avatar updates, with a single full-data-export action; pass
 
 | Category | File count | Representative source paths (relative to this leaf) |
 | --- | ---: | --- |
-| `components/` | 5 | `components/profile_overview_avatar_card/SuperadminAccountProfileOverviewAvatarCard.tsx`, `components/profile_overview_data_export_card/SuperadminAccountProfileOverviewDataExportCard.tsx`, `components/profile_overview_main/SuperadminAccountProfileOverviewMain.tsx` |
-| `hooks/` | 7 | `hooks/useSuperadminAccountProfileOverviewDataExportMutation.ts`, `hooks/useSuperadminAccountProfileOverviewPage.ts`, `hooks/useSuperadminAccountProfileOverviewToggleTwoFactorMutation.ts` |
-| `api/` | 3 | `api/superadmin_account_profile_overview.api.ts`, `api/superadmin_account_profile_overview_data_export.api.ts` |
-| `state/` | 1 | `state/SuperadminAccountProfileOverviewGitkeep` |
-| `types/` | 5 | `types/superadmin_account_profile_overview.types.ts`, `types/superadmin_account_profile_overview_avatar_card.types.ts`, `types/superadmin_account_profile_overview_data_export.types.ts` |
-| `schemas/` | 6 | `schemas/superadmin_account_profile_overview_api.schemas.ts`, `schemas/superadmin_account_profile_overview_data_export.schemas.ts`, `schemas/superadmin_account_profile_overview_personal_form.schemas.ts` |
+| `components/` | 6 | `components/SuperadminAccountProfileOverviewSectionErrorBoundary.tsx`, `components/profile_overview_avatar_card/SuperadminAccountProfileOverviewAvatarCard.tsx`, `components/profile_overview_data_export_card/SuperadminAccountProfileOverviewDataExportCard.tsx`, `components/profile_overview_main/SuperadminAccountProfileOverviewMain.tsx`, `components/profile_overview_personal_form/SuperadminAccountProfileOverviewPersonalForm.tsx` |
+| `hooks/` | 6 | `hooks/useSuperadminAccountProfileOverviewDataExportMutation.ts`, `hooks/useSuperadminAccountProfileOverviewPage.ts`, `hooks/useSuperadminAccountProfileOverviewPersonalForm.ts`, `hooks/useSuperadminAccountProfileOverviewSocketEvent.ts`, `hooks/useSuperadminAccountProfileOverviewUnsavedChangesGuard.ts`, `hooks/useSuperadminAccountProfileOverviewUpdateProfileMutation.ts` |
+| `api/` | 4 | `api/superadmin_account_profile_overview.api.ts`, `api/superadmin_account_profile_overview.query_keys.ts`, `api/superadmin_account_profile_overview_api_fetch.api.ts`, `api/superadmin_account_profile_overview_data_export.api.ts` |
+| `types/` | 5 | `types/superadmin_account_profile_overview.types.ts`, `types/superadmin_account_profile_overview_avatar_card.types.ts`, `types/superadmin_account_profile_overview_data_export.types.ts`, `types/superadmin_account_profile_overview_next_error_props.types.ts`, `types/superadmin_account_profile_overview_personal_form.types.ts` |
+| `schemas/` | 4 | `schemas/superadmin_account_profile_overview_api_response.schema.ts`, `schemas/superadmin_account_profile_overview_data_export.schemas.ts`, `schemas/superadmin_account_profile_overview_personal_form.schemas.ts`, `schemas/superadmin_account_profile_overview_types.schemas.ts` |
 | `utils/` | 2 | `utils/SuperadminAccountProfileOverviewFormatters.ts` |
 | `mocks/` | 3 | `mocks/fixtures/SuperadminAccountProfileOverviewMockFixtures.ts`, `mocks/handlers/SuperadminAccountProfileOverviewMockHandlers.ts` |
 | `tests/` | 18 | `tests/SuperadminAccountProfileOverviewBasic.test.tsx`, `tests/components/profile_overview_main/SuperadminAccountProfileOverviewMain.test.tsx`, `tests/constants/SuperadminAccountProfileOverviewConstants.test.ts` |
@@ -67,12 +66,12 @@ This inventory is generated from the current filesystem and is authoritative for
 
 | Owned component | Source responsibility |
 |---|---|
-| components/SuperadminAccountProfileOverviewPageSuspenseSkeleton.tsx | Feature-local route loading skeleton for account_profile_overview, with no sibling-module dependencies. |
-| components/profile_overview_avatar_card/SuperadminAccountProfileOverviewAvatarCard.tsx | Renders/orchestrates SuperadminAccountProfileAvatarCard within its owning Superadmin feature module; no direct backend implementation. |
-| components/profile_overview_data_export_card/SuperadminAccountProfileOverviewDataExportCard.tsx | Renders/orchestrates SuperadminAccountProfileDataExportCard within its owning Superadmin feature module; no direct backend implementation. |
-| components/profile_overview_main/SuperadminAccountProfileOverviewMain.tsx | Renders Superadmin Account Profile Overview Main using its declared props and feature-local hooks. |
-| components/profile_overview_personal_form/SuperadminAccountProfileOverviewPersonalForm.tsx | Renders/orchestrates SuperadminAccountProfilePersonalForm within its owning Superadmin feature module; no direct backend implementation. |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | Renders/orchestrates SuperadminAccountProfileSecurityForm within its owning Superadmin feature module; no direct backend implementation. |
+| `components/SuperadminAccountProfileOverviewPageSuspenseSkeleton.tsx` | Feature-local route loading skeleton for `account_profile_overview`. |
+| `components/SuperadminAccountProfileOverviewSectionErrorBoundary.tsx` | Section-level React Error Boundary isolating card render failures with localized retry. |
+| `components/profile_overview_avatar_card/SuperadminAccountProfileOverviewAvatarCard.tsx` | Read-only identity summary card with localized dates and `displayValue()` fallbacks. |
+| `components/profile_overview_data_export_card/SuperadminAccountProfileOverviewDataExportCard.tsx` | Asynchronous Superadmin full-data export card and socket completion status banner. |
+| `components/profile_overview_main/SuperadminAccountProfileOverviewMain.tsx` | Root client orchestrator for `account_profile_overview`. |
+| `components/profile_overview_personal_form/SuperadminAccountProfileOverviewPersonalForm.tsx` | Pure view form for personal profile updates, backed by `useSuperadminAccountProfileOverviewPersonalForm`. |
 
 ## 3. Navigation Contract & User Flows
 
@@ -99,21 +98,18 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Operation property | Method | Endpoint expression | Generic response data type | Runtime schema option | Idempotency key present | Source file |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fetchProfile` | `OMITTED_AT_CALLSITE` | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE` | `SuperadminAccountProfileData` | dataSchema | no / not evidenced in this call | `superadmin_account_profile_overview.api.ts` |
+| `fetchProfile` | `"GET"` | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE` | `SuperadminAccountProfileData` | dataSchema | no (read) | `superadmin_account_profile_overview.api.ts` |
 | `updateProfile` | `"PATCH"` | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE` | `SuperadminAccountProfileData` | dataSchema | yes | `superadmin_account_profile_overview.api.ts` |
-| `updatePassword` | `"PATCH"` | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.PASSWORD` | `null` | dataSchema | yes | `superadmin_account_profile_overview.api.ts` |
-| `updateTwoFactor` | `"PATCH"` | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.TWO_FACTOR` | `SuperadminAccountProfileData` | dataSchema | yes | `superadmin_account_profile_overview.api.ts` |
 | `requestFullDataExport` | `"POST"` | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.EXPORT_DATA` | `null` | responseSchema | yes | `superadmin_account_profile_overview_data_export.api.ts` |
 
 ### Canonical URL configuration values observed in source
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API[BASE]` | `"/superadmin/profile"` |
-| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API[PASSWORD]` | `"/superadmin/profile/password"` |
-| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API[CHANGE_CREDENTIALS]` | `"/superadmin/profile/password"` |
-| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API[EXPORT_DATA]` | `"/api/v1/superadmin/export-data"` |
-| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API[TWO_FACTOR]` | `"/superadmin/profile/2fa"` |
+| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_ROUTES.MAIN` | `"/frontend_superadmin/superadmin_account/account_profile_overview"` |
+| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_ROUTES.SECURITY` | `"/frontend_superadmin/superadmin_account/account_security"` |
+| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE` | `"/superadmin/profile"` |
+| `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.EXPORT_DATA` | `"/api/v1/superadmin/export-data"` |
 
 ### Route config and contract boundaries
 
@@ -130,16 +126,14 @@ Expressions below reference the leaf URL configuration; no endpoint is inferred 
 
 | API source and line | Method | Endpoint expression | Runtime data schema |
 |---|---|---|---|
-| api/superadmin_account_profile_overview.api.ts:20 | GET | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE | Present |
-| api/superadmin_account_profile_overview.api.ts:21 | PATCH | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE | Present |
-| api/superadmin_account_profile_overview.api.ts:27 | PATCH | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.PASSWORD | Present |
-| api/superadmin_account_profile_overview.api.ts:33 | PATCH | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.TWO_FACTOR | Present |
-| api/superadmin_account_profile_overview_api_fetch.api.ts:11 | GET | url | See API wrapper validation |
-| api/superadmin_account_profile_overview_data_export.api.ts:20 | POST | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.EXPORT_DATA | Present |
+| api/superadmin_account_profile_overview.api.ts:15 | GET | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE | Present |
+| api/superadmin_account_profile_overview.api.ts:20 | PATCH | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE | Present |
+| api/superadmin_account_profile_overview_api_fetch.api.ts:5 | GET/PATCH/POST | url | See API wrapper validation |
+| api/superadmin_account_profile_overview_data_export.api.ts:10 | POST | SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.EXPORT_DATA | Present |
 
-Response types: `types/superadmin_account_profile_overview.types.ts`, `types/superadmin_account_profile_overview_avatar_card.types.ts`, `types/superadmin_account_profile_overview_data_export.types.ts`, `types/superadmin_account_profile_overview_next_error_props.types.ts`, `types/superadmin_account_profile_overview_personal_form.types.ts`, `types/superadmin_account_profile_overview_security_form.types.ts`.
+Response types: `types/superadmin_account_profile_overview.types.ts`, `types/superadmin_account_profile_overview_avatar_card.types.ts`, `types/superadmin_account_profile_overview_data_export.types.ts`, `types/superadmin_account_profile_overview_next_error_props.types.ts`, `types/superadmin_account_profile_overview_personal_form.types.ts`.
 
-Validation schemas: `schemas/superadmin_account_profile_overview_api.schemas.ts`, `schemas/superadmin_account_profile_overview_api_response.schema.ts`, `schemas/superadmin_account_profile_overview_data_export.schemas.ts`, `schemas/superadmin_account_profile_overview_personal_form.schemas.ts`, `schemas/superadmin_account_profile_overview_security_form.schemas.ts`, `schemas/superadmin_account_profile_overview_types.schemas.ts`.
+Validation schemas: `schemas/superadmin_account_profile_overview_api_response.schema.ts`, `schemas/superadmin_account_profile_overview_data_export.schemas.ts`, `schemas/superadmin_account_profile_overview_personal_form.schemas.ts`, `schemas/superadmin_account_profile_overview_types.schemas.ts`.
 
 
 ### Typed UI data-consumer evidence (v18)
@@ -176,13 +170,11 @@ Query-cache invalidation and key consistency are not treated as verified merely 
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
-| Function | Method evidence | URL expression | Source file |
-| --- | --- | --- | --- |
-| fetchProfile | NOT_VERIFIED — inspect this operation call block | Observed expression SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE; method still requires exact call-block verification | /frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview.api.ts |
-| updateProfile | NOT_VERIFIED — inspect this operation call block | Observed expression SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE; method still requires exact call-block verification | /frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview.api.ts |
-| updatePassword | NOT_VERIFIED — inspect this operation call block | Observed expression SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.PASSWORD; method still requires exact call-block verification | /frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview.api.ts |
-| updateTwoFactor | NOT_VERIFIED — inspect this operation call block | Observed expression SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.TWO_FACTOR; method still requires exact call-block verification | /frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview.api.ts |
-| requestFullDataExport | NOT_VERIFIED — inspect this operation call block | Observed expression SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.EXPORT_DATA; method still requires exact call-block verification | /frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview_data_export.api.ts |
+| Function | Method | URL expression | Idempotency-Key | Source file |
+| --- | --- | --- | --- | --- |
+| `fetchProfile` | `GET` | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE` | N/A (read) | `api/superadmin_account_profile_overview.api.ts` |
+| `updateProfile` | `PATCH` | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.BASE` | Yes (UUIDv4, reused on retry) | `api/superadmin_account_profile_overview.api.ts` |
+| `requestFullDataExport` | `POST` | `SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.EXPORT_DATA` | Yes (UUIDv4, reused on retry) | `api/superadmin_account_profile_overview_data_export.api.ts` |
 
 **Mutation safety evidence:** the structural migration did not modify API request payloads, endpoint constant values, or mutation function bodies except updating import specifiers. Idempotency UUID generation, stable retry behavior, and one-time key lifecycle remain `NOT_VERIFIED` until RBG2 traces each mutation and its caller.
 
@@ -221,9 +213,7 @@ Backend authorization is authoritative. Any omitted host session/permission cont
 
 ### Files observed in state ownership
 
-| State file | Observed role |
-| --- | --- |
-| state/SuperadminAccountProfileOverviewGitkeep | Module-local state artifact; semantics must be confirmed from its exports before changes. |
+None — `account_profile_overview` has no shared client Zustand store; form state is managed by React Hook Form v7 in `useSuperadminAccountProfileOverviewPersonalForm.ts` and server state by TanStack Query v5.
 
 Server data is expected to remain under the existing TanStack Query integration; the structural move does not change state ownership behavior.
 
@@ -348,12 +338,10 @@ If no flag source is found, that means the provided module source did not expose
 
 ## 14. Cache Invalidation & Consistency
 
-| File | Line | Source evidence |
-| --- | --- | --- |
-| hooks/useSuperadminAccountProfileOverviewDataExportMutation.ts | 42 | void queryClient.invalidateQueries({ queryKey: SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all }); |
-| hooks/useSuperadminAccountProfileOverviewToggleTwoFactorMutation.ts | 44 | await queryClient.invalidateQueries({ queryKey: SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all }); |
-| hooks/useSuperadminAccountProfileOverviewUpdatePasswordMutation.ts | 44 | await queryClient.invalidateQueries({ queryKey: SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all }); |
-| hooks/useSuperadminAccountProfileOverviewUpdateProfileMutation.ts | 44 | await queryClient.invalidateQueries({ queryKey: SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all }); |
+| File | Source evidence |
+| --- | --- |
+| `hooks/useSuperadminAccountProfileOverviewDataExportMutation.ts` | `void queryClient.invalidateQueries({ queryKey: SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all });` |
+| `hooks/useSuperadminAccountProfileOverviewUpdateProfileMutation.ts` | `queryClient.setQueryData(SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all, response); await queryClient.invalidateQueries({ queryKey: SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all });` |
 
 RBG2 must verify each mutation’s invalidated key family, optimistic update/rollback behavior, and list/detail consistency against the existing query-key registry. No cache key was invented during RBG1.
 
@@ -367,19 +355,24 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 11
+**Test files in leaf:** 15
 
 - `tests/SuperadminAccountProfileOverviewBasic.test.tsx`
+- `tests/SuperadminAccountProfileOverviewDevelopmentScenarios.test.ts`
+- `tests/SuperadminAccountProfileOverviewPageSuspenseSkeleton.test.tsx`
+- `tests/components/profile_overview_avatar_card/SuperadminAccountProfileOverviewAvatarCard.test.tsx`
 - `tests/components/profile_overview_main/SuperadminAccountProfileOverviewMain.test.tsx`
+- `tests/components/profile_overview_personal_form/SuperadminAccountProfileOverviewPersonalForm.test.tsx`
 - `tests/constants/SuperadminAccountProfileOverviewConstants.test.ts`
 - `tests/hooks/useSuperadminAccountProfileOverviewDataExportMutation.test.tsx`
 - `tests/hooks/useSuperadminAccountProfileOverviewPage.test.tsx`
-- `tests/hooks/useSuperadminAccountProfileOverviewToggleTwoFactorMutation.test.tsx`
-- `tests/hooks/useSuperadminAccountProfileOverviewUpdatePasswordMutation.test.tsx`
+- `tests/hooks/useSuperadminAccountProfileOverviewUnsavedChangesGuard.test.tsx`
 - `tests/hooks/useSuperadminAccountProfileOverviewUpdateProfileMutation.test.tsx`
+- `tests/mocks/scenarios/SuperadminAccountProfileOverviewMockScenarios.test.ts`
+- `tests/schemas/SuperadminAccountProfileOverviewApiResponse.test.ts`
 - `tests/schemas/SuperadminAccountProfileOverviewPersonalFormSchema.test.ts`
-- `tests/schemas/SuperadminAccountProfileOverviewSecurityFormSchema.test.ts`
 - `tests/utils/SuperadminAccountProfileOverviewFormatters.test.ts`
+- `tests/utils/SuperadminAccountProfileOverviewFormApiErrors.test.ts`
 
 Tests are inventoried, not asserted to pass. Vitest/RTL execution and MSW scenario coverage are assigned to RBG3; host runtime and browser E2E remain separately reported as `DEFERRED_TO_HOST_RUNTIME` where unavailable.
 

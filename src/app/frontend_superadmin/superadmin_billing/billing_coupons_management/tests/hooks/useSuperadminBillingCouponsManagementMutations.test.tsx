@@ -16,6 +16,7 @@ describe('useSuperadminBillingCouponsManagementMutations', () => {
     const { result } = renderHook(() => useSuperadminBillingCouponsManagementMutations(vi.fn(), vi.fn(), vi.fn(), { id: 'c-1' } as never, form));
     await act(async () => { await result.current.handleDeleteCoupon('c-1'); });
     expect(deleteCoupon).toHaveBeenCalledTimes(1);
+    expect(deleteCoupon).toHaveBeenCalledWith('c-1', expect.stringMatching(/^[0-9a-f-]{36}$/i));
     expect(mutate).toHaveBeenCalledTimes(1);
   });
 });

@@ -45,7 +45,9 @@
       "unsaved_settings_changes_title": "Unsaved settings changes",
       "unsaved_settings_changes_message": "You have unsaved platform settings changes. Leave this page and discard them?",
       "leave_settings_action": "Leave page",
-      "stay_on_settings_action": "Stay on page"
+      "stay_on_settings_action": "Stay on page",
+      "show_secret_aria": "Show {key}",
+      "hide_secret_aria": "Hide {key}"
     },
     "actions": {
       "retry": "Retry",

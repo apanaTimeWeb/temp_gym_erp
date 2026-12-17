@@ -69,7 +69,7 @@ export const superadminBroadcastsHandlers = [
         const body = await request.json() as Partial<Broadcast>;
         let updated: Broadcast | undefined;
         mockBroadcasts = mockBroadcasts.map((b) => b.id === params.id ? (updated = { ...b, ...body, sentDate: body.status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT && !b.sentDate ? new Date().toISOString() : b.sentDate }) : b);
-        if (!updated) return HttpResponse.json({ success: false, message: 'Broadcast not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!updated) return HttpResponse.json({ success: false, message: 'Broadcast not found', data: null, error: 'NOT_FOUND', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         const response: ApiResponse<Broadcast> = { success: true, message: 'Broadcast updated', data: updated, requestId: crypto.randomUUID()};
         if (key) idempotentBroadcastResponses.set(responseKey, response);
         return HttpResponse.json(response);
@@ -80,7 +80,7 @@ export const superadminBroadcastsHandlers = [
         const responseKey = `delete:${String(params.id)}:${key ?? 'none'}`;
         if (key && idempotentBroadcastResponses.has(responseKey)) return HttpResponse.json(idempotentBroadcastResponses.get(responseKey));
         const exists = mockBroadcasts.some((b) => b.id === params.id);
-        if (!exists) return HttpResponse.json({ success: false, message: 'Broadcast not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+        if (!exists) return HttpResponse.json({ success: false, message: 'Broadcast not found', data: null, error: 'NOT_FOUND', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         mockBroadcasts = mockBroadcasts.filter((b) => b.id !== params.id);
         const response: ApiResponse<Record<string, unknown>> = { success: true, message: 'Broadcast deleted', data: {}, requestId: crypto.randomUUID()};
         if (key) idempotentBroadcastResponses.set(responseKey, response);
@@ -95,10 +95,10 @@ export const superadminBroadcastsHandlers = [
         const recipientId = String(params.recipientId);
         const broadcast = mockBroadcasts.find((item) => item.id === broadcastId);
         if (!broadcast) {
-            return HttpResponse.json<ApiResponse<null>>({ success: false, message: 'Broadcast not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
+            return HttpResponse.json<ApiResponse<null>>({ success: false, message: 'Broadcast not found', data: null, error: 'NOT_FOUND', errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID()}, { status: StatusCodes.NOT_FOUND });
         }
         if (broadcast.targetGymIds.length > 0 && !broadcast.targetGymIds.includes(recipientId)) {
-            return HttpResponse.json<ApiResponse<null>>({ success: false, message: 'Recipient is not part of this broadcast', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
+            return HttpResponse.json<ApiResponse<null>>({ success: false, message: 'Recipient is not part of this broadcast', data: null, error: 'VALIDATION_ERROR', errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
         }
         const delivered = deliveredRecipientsByBroadcast.get(broadcastId) ?? new Set<string>();
         if (delivered.has(recipientId)) {

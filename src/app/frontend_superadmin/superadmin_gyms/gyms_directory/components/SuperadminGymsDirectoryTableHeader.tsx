@@ -16,7 +16,7 @@ export interface SuperadminGymsDirectoryTableHeaderProps {
 }
 
 const STICKY_HEADER_CLASS = 'sticky-header-cell z-20 p-3.5 border-b border-border whitespace-nowrap hidden md:table-cell';
-const SORT_BUTTON_CLASS = 'inline-flex items-center gap-1.5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded cursor-pointer min-h-11';
+const SORT_BUTTON_CLASS = 'inline-flex items-center gap-1.5 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded cursor-pointer min-h-11';
 
 /**
  * @description Sortable header row for the gyms table.
@@ -39,7 +39,7 @@ export function SuperadminGymsDirectoryTableHeader({
   };
 
   return (
-    <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border shadow-card text-xs font-bold uppercase tracking-wider text-secondary">
+    <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border shadow-card text-xs font-bold uppercase tracking-wider text-text-secondary">
       <tr>
         <th
           scope="col"

@@ -1,6 +1,6 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminAnalyticsMain within its owning Superadmin feature module; no direct backend implementation.
+// RESPONSIBILITY: Orchestrates analytics dashboard sections with loading, error, and section error boundaries.
 'use client';
-// RESPONSIBILITY: Orchestrates the analytics page sections and route-level loading/error states; owns no business calculations or API calls.
+
 import { useTranslations } from 'next-intl';
 
 import { SuperadminAnalyticsDashboardKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/analytics_dashboard_dashboard_widgets/SuperadminAnalyticsDashboardKpiGrid';
@@ -9,28 +9,50 @@ import { SuperadminAnalyticsDashboardSecondaryMetrics } from '@/app/frontend_sup
 import { SuperadminAnalyticsDashboardMainErrorState } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/analytics_dashboard_states_and_feedback/SuperadminAnalyticsDashboardMainErrorState';
 import { SuperadminAnalyticsDashboardMainLoadingState } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/analytics_dashboard_states_and_feedback/SuperadminAnalyticsDashboardMainLoadingState';
 import { SuperadminAnalyticsDashboardPrimaryCharts } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/SuperadminAnalyticsDashboardPrimaryCharts';
+import { SuperadminAnalyticsDashboardSectionErrorBoundary } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/SuperadminAnalyticsDashboardSectionErrorBoundary';
 import { useSuperadminAnalyticsDashboardPage } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/hooks/useSuperadminAnalyticsDashboardPage';
 import { useSuperadminAnalyticsDashboardViewModel } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/hooks/useSuperadminAnalyticsDashboardViewModel';
 
-
 /**
- * @description Composes analytics header, KPI, chart, and secondary metric sections.
- * @dependencies Uses only the feature analytics query hook, dashboard view-model, and feature-owned child components.
- * @edge-case Delegates loading and error recovery to dedicated feature components so the route never renders a blank failure state.
+ * @description Composes header, KPI grid, dynamic ApexCharts, and secondary metrics with isolated error boundaries.
+ * @dependencies Uses analytics query hook, view-model hook, and feature widgets.
+ * @edge-case Preserves header date controls across loading and error states.
  */
 export default function SuperadminAnalyticsDashboardMain() {
   const t = useTranslations('superadmin_analytics');
   const { metrics, monthlyData, isPending, isError, error, refetch } = useSuperadminAnalyticsDashboardPage();
   const viewModel = useSuperadminAnalyticsDashboardViewModel(metrics, monthlyData);
 
-  if (isPending) return <div className="space-y-6"><SuperadminAnalyticsDashboardPageHeader /><SuperadminAnalyticsDashboardMainLoadingState/></div>;
-  if (isError || !metrics) return <div className="space-y-6"><SuperadminAnalyticsDashboardPageHeader /><SuperadminAnalyticsDashboardMainErrorState onRetry={() => void refetch()} message={error ?? t('ui.action_failed_retry')} /></div>;
+  if (isPending) {
+    return (
+      <div className="min-w-0 space-y-6">
+        <SuperadminAnalyticsDashboardPageHeader />
+        <SuperadminAnalyticsDashboardMainLoadingState />
+      </div>
+    );
+  }
+
+  if (isError || !metrics) {
+    return (
+      <div className="min-w-0 space-y-6">
+        <SuperadminAnalyticsDashboardPageHeader />
+        <SuperadminAnalyticsDashboardMainErrorState
+          onRetry={() => void refetch()}
+          message={error ?? t('ui.action_failed_retry')}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6" data-testid="superadmin_analytics-superadmin-analytics-main-page-ready">
+    <div className="min-w-0 space-y-6" data-testid="superadmin_analytics-superadmin-analytics-main-page-ready">
       <SuperadminAnalyticsDashboardPageHeader />
-      <SuperadminAnalyticsDashboardKpiGrid cards={viewModel.kpiCards} />
-      <SuperadminAnalyticsDashboardPrimaryCharts charts={viewModel.charts} />
+      <SuperadminAnalyticsDashboardSectionErrorBoundary sectionName="kpi_grid">
+        <SuperadminAnalyticsDashboardKpiGrid cards={viewModel.kpiCards} />
+      </SuperadminAnalyticsDashboardSectionErrorBoundary>
+      <SuperadminAnalyticsDashboardSectionErrorBoundary sectionName="primary_charts">
+        <SuperadminAnalyticsDashboardPrimaryCharts charts={viewModel.charts} />
+      </SuperadminAnalyticsDashboardSectionErrorBoundary>
       <SuperadminAnalyticsDashboardSecondaryMetrics metrics={viewModel.secondaryMetrics} />
     </div>
   );

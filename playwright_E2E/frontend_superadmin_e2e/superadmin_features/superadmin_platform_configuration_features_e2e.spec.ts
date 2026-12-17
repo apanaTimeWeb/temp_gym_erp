@@ -63,4 +63,12 @@ test.describe('Superadmin Features — user-visible workflows', () => {
     await deleteDialog.getByRole('button', { name: /delete/i }).click();
     await expect(note).toHaveCount(0);
   });
+
+  test('renders mobile viewport at 375x812 without horizontal overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByTestId(readyId)).toBeVisible();
+    const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(hasOverflow).toBe(false);
+  });
 });

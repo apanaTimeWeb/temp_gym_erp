@@ -19,7 +19,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
 import { SearchableDropdown } from '@/components/ui/SearchableDropdown';
 
-import { SUPERADMIN_BILLING_INVOICES_DATE_FILTER_OPTIONS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/constants/superadmin_billing_invoices_management.constants';
+import { SUPERADMIN_BILLING_INVOICES_DATE_FILTER_OPTIONS, SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/constants/superadmin_billing_invoices_management.constants';
 import { getSuperadminBillingInvoicesPresetRange } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementDateRangeUtils';
 
 import type { SuperadminBillingInvoicesDateFilterBoundary, SuperadminBillingInvoicesDateRange } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/types/superadmin_billing_invoices_management_date_filter.types';
@@ -35,7 +35,7 @@ export function SuperadminBillingInvoicesManagementDateFilterDropdown() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const pathname = usePathname();
-    const value = (searchParams.get('range') as SuperadminBillingInvoicesDateRange) ?? 'this_month';
+    const value = (searchParams.get('range') as SuperadminBillingInvoicesDateRange) ?? SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE;
     const currentStartDate = searchParams.get('startDate') || '';
     const currentEndDate = searchParams.get('endDate') || '';
     const handleCustomDateChange = useCallback((type: SuperadminBillingInvoicesDateFilterBoundary, val: string) => {
@@ -70,15 +70,15 @@ export function SuperadminBillingInvoicesManagementDateFilterDropdown() {
         }
         router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     }, [router, searchParams, pathname]);
-    return (<div className="flex items-center gap-2 flex-wrap">
-      <div className="w-48 bg-input border border-border rounded-lg shadow-card shrink-0">
+    return (<div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:flex-wrap w-full sm:w-auto">
+      <div className="w-full sm:w-48 bg-input border border-border rounded-lg shadow-card shrink-0">
         <SearchableDropdown data-testid="superadmin_billing_invoices-superadmin-invoices-date-filter-dropdown-date-filter" options={SUPERADMIN_BILLING_INVOICES_DATE_FILTER_OPTIONS.map((option) => ({ label: t(option.labelKey), value: option.value }))} value={value} onChange={(val) => handlePresetChange(String(val))} className="bg-transparent border-transparent"/>
       </div>
 
-      {value === 'custom' && (<div className="flex items-center gap-2 bg-input border border-border rounded-lg shadow-card px-3 py-2 shrink-0">
-          <input aria-label={t('ui.start_date')} type="date" value={currentStartDate} onChange={(e) => handleCustomDateChange('start', e.target.value)} className="bg-transparent text-sm text-text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_billing_invoices-superadmin-invoices-date-filter-dropdown-date-filter-dropdown-date"/>
+      {value === 'custom' && (<div className="flex flex-wrap items-center gap-2 bg-input border border-border rounded-lg shadow-card px-3 py-2 w-full sm:w-auto">
+          <input aria-label={t('ui.start_date')} type="date" value={currentStartDate} onChange={(e) => handleCustomDateChange('start', e.target.value)} className="bg-transparent text-sm text-text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_billing_invoices-superadmin-invoices-date-filter-dropdown-date-filter-dropdown-date"/>
           <span className="text-secondary text-sm font-medium">{t('ui.to_01b6e203')}</span>
-          <input aria-label={t('ui.end_date')} type="date" value={currentEndDate} onChange={(e) => handleCustomDateChange('end', e.target.value)} className="bg-transparent text-sm text-text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_billing_invoices-superadmin-invoices-date-filter-dropdown-filter-dropdown-date-2"/>
+          <input aria-label={t('ui.end_date')} type="date" value={currentEndDate} onChange={(e) => handleCustomDateChange('end', e.target.value)} className="bg-transparent text-sm text-text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_billing_invoices-superadmin-invoices-date-filter-dropdown-filter-dropdown-date-2"/>
         </div>)}
     </div>);
 }

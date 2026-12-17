@@ -8,5 +8,5 @@ import { useTranslations } from 'next-intl';
  */
 export default function SuperadminDashboardOverviewChartEmptyState() {
   const t = useTranslations('superadmin_dashboard');
-  return <div className="flex h-full min-h-40 items-center justify-center rounded-lg border border-border bg-page px-4 py-8 text-center text-sm text-secondary" role="status">{t('ui.dashboard_chart_empty')}</div>;
+  return <div className="flex h-full min-h-40 items-center justify-center rounded-lg border border-border bg-page px-4 py-8 text-center text-sm text-text-secondary" role="status">{t('ui.dashboard_chart_empty')}</div>;
 }

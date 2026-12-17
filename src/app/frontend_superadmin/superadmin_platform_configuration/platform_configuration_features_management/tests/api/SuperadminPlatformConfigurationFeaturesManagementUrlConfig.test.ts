@@ -5,7 +5,7 @@ describe('Superadmin Features URL contract', () => {
   it('centralizes API and route bases', () => {
     expect(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_ROUTES.MAIN).toBe('/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management');
     expect(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.BASE).toBe('/superadmin/features');
-    expect(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.TENANTS).toBe('/superadmin/gyms');
+    expect(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.TENANTS).toBe('/superadmin/features/tenants');
   });
   it('encodes dynamic resource ids in URL builders', () => {
     expect(SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.FLAG('flag/1')).toBe('/superadmin/features/flags/flag%2F1');

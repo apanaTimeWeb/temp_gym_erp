@@ -14,14 +14,9 @@ import { useSuperadminCommunicationNotificationsSocketEvent } from '@/app/fronte
 import { createSuperadminCommunicationNotificationsFormApiError } from '@/app/frontend_superadmin/superadmin_communication/communication_notifications/utils/SuperadminCommunicationNotificationsFormApiErrors';
 
 /**
- * @description Owns notification query state and real-time refresh behavior for the Superadmin messaging feature.
- * @dependencies Uses the module notification API/query contract and the approved Superadmin socket hook.
- * @edge-case Recovers missed notifications after reconnect and preserves query ownership in TanStack Query.
- */
-/**
- * @description Owns notification server-state retrieval and delegates mutations to the feature notification-mutation hook. It also recovers missed events after visibility/focus restoration while real-time socket events trigger immediate refetches.
- * @dependencies Requires TanStack Query, the feature-owned Messaging API, and the role-level SuperadminPlatformShellLayoutSocketProvider.
- * @edge-case Visibility/focus recovery refetches only while the document is visible; socket failures never become the sole source of truth because the query remains recoverable through HTTP.
+ * @description Owns notification server-state retrieval, visibility/focus recovery, WebSocket live refresh, and read mutations.
+ * @dependencies Requires TanStack Query, the feature-owned Notifications API, and the approved global socket adapter.
+ * @edge-case Visibility/focus recovery refetches only while the document is visible; socket events always recover via HTTP query invalidation.
  */
 export function useSuperadminCommunicationNotifications() {
   const queryClient = useQueryClient();
@@ -40,9 +35,8 @@ export function useSuperadminCommunicationNotifications() {
 
   useSuperadminCommunicationNotificationsSocketEvent(refetchNotifications);
 
-  // EFFECT INTENT: Refresh notification state in response to the feature lifecycle without leaking listeners after unmount.
-// EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
-useEffect(() => {
+  // EFFECT: recovers missed notifications on window focus or document visibility return; listeners clean up on unmount.
+  useEffect(() => {
     const handleRecovery = () => {
       if (document.visibilityState === 'visible') refetchNotifications();
     };

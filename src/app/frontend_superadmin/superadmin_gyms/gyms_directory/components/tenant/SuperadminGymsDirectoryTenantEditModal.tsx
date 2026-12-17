@@ -88,13 +88,13 @@ function TenantEditModalContent({
           <div className="p-4 sm:p-5 pb-3.5 border-b border-border flex items-start justify-between shrink-0 bg-card">
             <div>
               <div className="flex items-center gap-1.5 text-base sm:text-lg font-bold">
-                <span className="text-secondary">Gyms & Tenants</span>
-                <ChevronRight size={16} className="text-disabled shrink-0" aria-hidden="true" />
+                <span className="text-text-secondary">Gyms & Tenants</span>
+                <ChevronRight size={16} className="text-text-muted shrink-0" aria-hidden="true" />
                 <h2 id="edit-gym-modal-title" className="text-text-primary font-bold inline">
                   Edit Gym Details
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-secondary mt-0.5 font-normal">
+              <p className="text-xs sm:text-sm text-text-secondary mt-0.5 font-normal">
                 Update the configuration for <span className="font-semibold text-text-primary">{tenant.gymName}</span>.
               </p>
             </div>
@@ -103,7 +103,7 @@ function TenantEditModalContent({
               onClick={onClose}
               disabled={form.updateMutation.isPending}
               aria-label="Close dialog"
-              className="h-8 w-8 min-h-8 min-w-8 p-1.5 rounded-lg border border-border text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary flex items-center justify-center cursor-pointer disabled:opacity-50 shrink-0"
+              className="h-8 w-8 min-h-8 min-w-8 p-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center justify-center cursor-pointer disabled:opacity-50 shrink-0"
             >
               <X size={16} />
             </button>
@@ -157,7 +157,7 @@ function TenantEditModalContent({
               type="button"
               onClick={onClose}
               disabled={form.updateMutation.isPending}
-              className="h-9 px-4 py-1.5 rounded-lg border border-border text-xs sm:text-sm font-medium text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer disabled:opacity-50"
+              className="h-9 px-4 py-1.5 rounded-lg border border-border text-xs sm:text-sm font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
@@ -165,10 +165,10 @@ function TenantEditModalContent({
               type="button"
               onClick={form.handleSubmit}
               disabled={!form.canSave}
-              className="inline-flex h-9 items-center gap-1.5 px-4.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all shadow-xs hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex h-9 items-center gap-1.5 px-4.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all shadow-xs hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {form.updateMutation.isPending && (
-                <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" />
               )}
               <span>{form.updateMutation.isPending ? 'Saving...' : 'Save Changes'}</span>
             </button>

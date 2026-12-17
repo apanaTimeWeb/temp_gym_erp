@@ -35,9 +35,9 @@ export default function SuperadminPlatformShellNavigationSaaSBillingNavigation()
             type="button"
             onClick={() => router.push(href)}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page ${active ? 'border-focus text-primary' : 'border-transparent text-secondary hover:bg-surface-hover hover:text-primary'}`}
+            className={`flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${active ? 'border-border-focus text-primary-text' : 'border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary'}`}
            data-testid={`SuperadminPlatformShellLayoutStyles-saas-billing-navigation-${nameKey}` }>
-            <Icon size={18} aria-hidden="true" />
+            <Icon size={18} strokeWidth={2} aria-hidden="true" />
             {t(`navigation.${nameKey}`)}
           </button>
         );

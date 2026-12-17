@@ -32,8 +32,13 @@ export function formatDate(value: string | Date | null | undefined, language?: s
 }
 export function formatDuration(seconds: number | null | undefined): string {
   if (seconds == null || !Number.isFinite(seconds)) return '—';
-  const total = Math.max(0, Math.round(seconds)); const hours = Math.floor(total / 3600); const minutes = Math.floor((total % 3600) / 60); const remainder = total % 60;
-  return (() => { if (hours) { return (`${hours}h ${minutes}m`); } if (minutes) { return (`${minutes}m ${remainder}s`); } return (`${remainder}s`); })();
+  const total = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const remainder = total % 60;
+  if (hours) return `${hours}h ${minutes}m`;
+  if (minutes) return `${minutes}m ${remainder}s`;
+  return `${remainder}s`;
 }
 export function formatKPI(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) return '—';

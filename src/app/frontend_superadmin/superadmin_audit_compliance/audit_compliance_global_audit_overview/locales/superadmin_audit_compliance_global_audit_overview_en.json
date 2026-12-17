@@ -38,7 +38,13 @@
       "export_failed_retry": "Export failed. Please retry.",
       "status_export_failed": "Export failed",
       "request_csv_export": "Request CSV export",
-      "export_request_accepted": "CSV export request accepted. The file delivery workflow is managed by the connected service."
+      "export_request_accepted": "CSV export request accepted. The file delivery workflow is managed by the connected service.",
+      "clear_search": "Clear search query",
+      "reset_filters": "Reset filters",
+      "showing_records_range": "Showing {start}–{end} of {total} records",
+      "copy_resource_label": "Copy resource {resource}",
+      "copy_ip_label": "Copy IP {ip}",
+      "audit_table_caption": "Immutable global audit log ledger"
     },
     "actions": {
       "retry": "Retry",

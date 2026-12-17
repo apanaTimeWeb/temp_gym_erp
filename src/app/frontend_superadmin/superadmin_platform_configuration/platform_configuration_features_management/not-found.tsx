@@ -17,15 +17,15 @@ import { SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_ROUTES } from '@/
 export default function SuperadminPlatformConfigurationFeaturesNotFound() {
   const t = useTranslations('superadmin_platform_configuration_features');
   return (
-    <div className="flex min-h-80 flex-col items-center justify-center gap-4 rounded-xl border border-border bg-card p-8 text-center" data-testid="superadmin_platform_configuration_features-not-found-superadmin_platform_configuration_features-not-found-state">
+    <div className="flex min-h-80 flex-col items-center justify-center gap-4 rounded-xl border border-border bg-card p-6 sm:p-8 text-center shadow-card" data-testid="superadmin_platform_configuration_features-not-found-superadmin_platform_configuration_features-not-found-state">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-floating" aria-hidden="true" data-testid="superadmin_platform_configuration_features-not-found-not-found-not-found">
-        <span className="text-2xl font-bold text-secondary">{t('ui.404_4f4adcbf')}</span>
+        <span className="text-2xl font-bold text-text-secondary">{t('ui.404_4f4adcbf')}</span>
       </div>
       <div>
-        <h2 className="text-lg font-semibold text-text-primary">{t('ui.page_not_found_title_v3')}</h2>
-        <p className="mt-1 max-w-md text-sm text-secondary">{t('ui.page_not_found_message_v3')}</p>
+        <h1 className="text-lg font-semibold text-text-primary">{t('ui.page_not_found_title_v3')}</h1>
+        <p className="mt-1 max-w-md text-sm text-text-secondary">{t('ui.page_not_found_message_v3')}</p>
       </div>
-      <Link href={SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_ROUTES.MAIN} data-testid="superadmin_platform_configuration_features-not-found-superadmin_platform_configuration_features-not-found-back" className="min-h-11 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('ui.back_to_module_v3')}</Link>
+      <Link href={SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_ROUTES.MAIN} data-testid="superadmin_platform_configuration_features-not-found-superadmin_platform_configuration_features-not-found-back" className="min-h-11 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('ui.back_to_module_v3')}</Link>
     </div>
   );
 }

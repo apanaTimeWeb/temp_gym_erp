@@ -29,9 +29,11 @@ function withQuery(path: string, params?: Record<string, string>): string {
 
 export const superadminMessagingApi = {
   fetchMessages: (params?: Record<string, string>) => apiFetch<TenantMessage[]>(withQuery(SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.MESSAGES, params), {
+    method: 'GET',
     responseSchema: SuperadminCommunicationMessagingMessagesResponseSchema,
   }),
   fetchTenants: () => apiFetch<MessagingTenant[]>(SUPERADMIN_COMMUNICATION_MESSAGING_CENTER_API.TENANTS, {
+    method: 'GET',
     responseSchema: SuperadminCommunicationMessagingTenantsResponseSchema,
   }),
   sendMessage: (payload: TenantMessageCreatePayload, idempotencyKey: string) => {

@@ -48,7 +48,8 @@
       "hide_document_details": "Hide document details for {tenant}",
       "document_details": "Document details",
       "permission_denied": "You do not have permission to view compliance data.",
-      "empty_documents": "No compliance documents found."
+      "empty_documents": "No compliance documents found.",
+      "loading_compliance_dashboard": "Loading compliance overview"
     },
     "actions": {
       "retry": "Retry",

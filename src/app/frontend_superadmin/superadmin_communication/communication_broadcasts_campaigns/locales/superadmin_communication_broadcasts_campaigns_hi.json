@@ -129,7 +129,10 @@
       "discard_changes_action": "बदलाव छोड़ें",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "clear_search": "खोज साफ़ करें",
+      "clear_filters": "फ़िल्टर साफ़ करें",
+      "id_label": "ID"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",
@@ -146,10 +149,5 @@
     "errors": {
       "unexpected": "अनुरोध पूरा नहीं हो सका। कृपया फिर से प्रयास करें।"
     }
-  },
-  "ui": {
-    "discard_broadcast_changes_title": "ब्रॉडकास्ट बदलाव छोड़ें?",
-    "discard_broadcast_changes_message": "आपके सहेजे नहीं गए ब्रॉडकास्ट बदलाव खो जाएंगे।",
-    "discard_changes_action": "बदलाव छोड़ें"
   }
 }

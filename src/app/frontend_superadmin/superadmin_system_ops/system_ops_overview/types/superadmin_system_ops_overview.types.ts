@@ -10,7 +10,7 @@ import type { ComponentType } from 'react';
 
 
 
-export type SuperadminSystemOpsDashboardIcon = ComponentType<{ size?: number; 'aria-hidden'?: boolean }>;
+export type SuperadminSystemOpsDashboardIcon = ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean }>;
 export type SuperadminSystemOpsOverviewCardDefinition = {
   key: (typeof SUPERADMIN_SYSTEM_OPS_DASHBOARD_CARD_KEYS)[number];
   titleKey: (typeof SUPERADMIN_SYSTEM_OPS_DASHBOARD_CARD_TITLE_KEYS)[number];

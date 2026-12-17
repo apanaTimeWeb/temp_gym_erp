@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Renders/orchestrates SuperadminDashboardMain within its owning Superadmin feature module; no direct backend implementation.
 'use client';
+import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { SuperadminDashboardOverviewCharts } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/components/dashboard_overview_main/SuperadminDashboardOverviewCharts';
@@ -39,21 +40,19 @@ export default function SuperadminDashboardOverviewMain() {
 
   if (error || !apiData) {
     return (
-      <div className="p-4 sm:p-8 text-center text-danger font-medium">
-        <div className="flex flex-col items-center justify-center p-10 bg-danger-bg border border-border rounded-2xl">
+      <div className="p-4 sm:p-8 text-center text-danger-text font-medium" role="alert">
+        <div className="flex flex-col items-center justify-center p-6 sm:p-10 bg-danger-bg border border-danger rounded-2xl">
           <div className="w-12 h-12 rounded-full bg-danger-bg flex items-center justify-center mb-4">
-            <svg className="w-6 h-6 text-danger" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+            <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
           </div>
-          <h3 className="text-lg font-semibold text-text-primary mb-2">{t('ui.failed_to_load_dashboard_ba720cf')}</h3>
-          <p className="text-secondary text-center max-w-md">
+          <h2 className="text-lg font-semibold text-text-primary mb-2">{t('ui.failed_to_load_dashboard_ba720cf')}</h2>
+          <p className="text-text-secondary text-sm text-center max-w-md">
             {t('ui.we_couldn_t_fetch_the_latest_dashboard_metrics_p_ee11511')}
           </p>
           <button
             type="button"
             onClick={retryDashboard}
-            className="mt-4 min-h-11 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+            className="mt-4 min-h-11 rounded-xl bg-primary px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
           >
             {t('actions.retry')}
           </button>

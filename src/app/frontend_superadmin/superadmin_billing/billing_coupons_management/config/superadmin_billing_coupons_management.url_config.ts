@@ -1,5 +1,9 @@
 /** Canonical URL contracts for the autonomous Superadmin Coupons Management sub-module. */
-export const SUPERADMIN_BILLING_COUPONS_MANAGEMENT_ROUTES = { MAIN: "/frontend_superadmin/superadmin_billing/billing_coupons_management" } as const;
+export const SUPERADMIN_BILLING_COUPONS_MANAGEMENT_ROUTES = {
+  MAIN: "/frontend_superadmin/superadmin_billing/billing_coupons_management",
+  CROSS_LINK_GYMS_DIRECTORY: "/frontend_superadmin/superadmin_gyms/gyms_directory",
+  CROSS_LINK_BILLING_PLANS: "/frontend_superadmin/superadmin_billing/billing_plans_management",
+} as const;
 
 const SUPERADMIN_BILLING_COUPONS_MANAGEMENT_API_BASE = "/superadmin/saas-billing/coupons";
 export const SUPERADMIN_BILLING_COUPONS_MANAGEMENT_API = {

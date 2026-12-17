@@ -92,7 +92,13 @@
       "request_csv_export": "Request CSV export",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "clear_all": "Clear Filters",
+      "clear_search": "Clear search",
+      "cancellations_report_subtitle": "Inspect churn reasons, lost monthly revenue, and cancelled tenant accounts.",
+      "back_to_cancellations_report": "Back to cancellations report",
+      "a11y_view_gym": "View {name} in gyms directory",
+      "a11y_view_plan": "View plan {plan}"
     },
     "actions": {
       "retry": "Retry",
@@ -105,9 +111,11 @@
       "create": "Create",
       "export": "Export",
       "search": "Search"
+    },
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "The request could not be completed. Please try again."
     }
-  },
-  "ui": {
-    "request_csv_export": "Request CSV export"
   }
 }

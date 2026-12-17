@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { useUrlState } from '@/hooks/useUrlState';
 
@@ -39,12 +39,10 @@ import type { Broadcast, SuperadminCommunicationBroadcastsTenant, BroadcastStatu
 export const useSuperadminCommunicationBroadcastsCampaignsData = () => {
     const { getParam, setParam } = useUrlState();
     const committedSearchQuery = getParam('search', '').slice(0, 200);
-    const [draftSearchQuery, setDraftSearchQuery] = useState(committedSearchQuery);
+    const [searchDraft, setSearchDraft] = useState<{ base: string; value: string } | null>(null);
+    const draftSearchQuery = searchDraft && searchDraft.base === committedSearchQuery ? searchDraft.value : committedSearchQuery;
 
-    useEffect(() => {
-        setDraftSearchQuery(committedSearchQuery);
-    }, [committedSearchQuery]);
-
+    // EFFECT INTENT: debounces user search input (>=300ms) before syncing to URL query parameters.
     useEffect(() => {
         if (draftSearchQuery === committedSearchQuery) return;
         const timeoutId = window.setTimeout(() => {
@@ -61,7 +59,7 @@ export const useSuperadminCommunicationBroadcastsCampaignsData = () => {
     const rawPage = Number(getParam('page', '1'));
     const currentPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
     const pageSize = 10;
-    const setSearchQuery = (val: string) => setDraftSearchQuery(val.slice(0, 200));
+    const setSearchQuery = (val: string) => setSearchDraft({ base: committedSearchQuery, value: val.slice(0, 200) });
     const setStatusFilter = (val: BroadcastStatusFilter) => { setParam('status', val); setParam('page', '1'); };
     const setCurrentPage = (val: number) => setParam('page', String(Number.isSafeInteger(val) && val > 0 ? val : 1));
     const queryParams = useMemo(() => {
@@ -77,6 +75,7 @@ export const useSuperadminCommunicationBroadcastsCampaignsData = () => {
     const queryKey = useMemo(() => SUPERADMIN_COMMUNICATION_BROADCASTS_QUERY_KEYS.list(queryParams), [queryParams]);
     const { data: broadcastsRes, status, error, refetch: retryBroadcasts } = useQuery({
         queryKey,
+        placeholderData: keepPreviousData,
         queryFn: async () => {
             const response = await broadcastsApi.fetchBroadcasts(queryParams);
             if (!response.success) throw createSuperadminCommunicationBroadcastsCampaignsFormApiError(response);

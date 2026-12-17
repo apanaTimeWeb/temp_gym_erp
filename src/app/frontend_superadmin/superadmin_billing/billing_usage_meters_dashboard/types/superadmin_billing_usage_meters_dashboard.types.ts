@@ -4,3 +4,8 @@ import type { z } from 'zod';
 
 
 export type UsageMeter = z.infer<typeof UsageMeterSchema>;
+
+export interface SuperadminBillingUsageMetersDashboardCardProps {
+  meter: UsageMeter;
+  locale: string;
+}

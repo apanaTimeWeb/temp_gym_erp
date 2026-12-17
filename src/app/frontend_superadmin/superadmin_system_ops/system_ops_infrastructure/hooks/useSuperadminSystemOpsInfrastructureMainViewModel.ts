@@ -64,7 +64,7 @@ export function useSuperadminSystemOpsInfrastructureMainViewModel() {
       const response = await flushGlobalCache(globalFlushIdempotencyKeyRef.current);
       toast.success(response.message, { id: 'superadmin-infrastructure-flush-global' });
       globalFlushIdempotencyKeyRef.current = null;
-    } catch (error: unknown) {
+    } catch {
       toast.error(t('ui.action_failed_retry'), { id: 'superadmin-infrastructure-flush-global-error' });
     }
   };

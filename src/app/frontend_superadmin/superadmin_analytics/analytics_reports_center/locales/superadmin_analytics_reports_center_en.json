@@ -92,7 +92,9 @@
       "request_csv_export": "Request CSV export",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "reports_center_title": "Reports & Exports",
+      "reports_center_table_caption": "Monthly revenue summary and period breakdown"
     },
     "actions": {
       "retry": "Retry",

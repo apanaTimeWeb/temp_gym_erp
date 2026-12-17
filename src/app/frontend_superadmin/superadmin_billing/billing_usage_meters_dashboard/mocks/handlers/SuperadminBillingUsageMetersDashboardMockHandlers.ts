@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse, delay } from 'msw';
 
 import { SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_API } from '@/app/frontend_superadmin/superadmin_billing/billing_usage_meters_dashboard/config/superadmin_billing_usage_meters_dashboard.url_config';
@@ -34,6 +35,9 @@ export const superadminUsageMetersHandlers = [
     await delay(200);
     const url = new URL(request.url);
     const data = filterSuperadminBillingUsageMetersByDateRange(MOCK_SUPERADMIN_BILLING_USAGE_METERS, url.searchParams);
-    return HttpResponse.json<ApiResponse<UsageMeter[]>>({ success: true, message: 'Success', requestId: crypto.randomUUID(), data});
+    return HttpResponse.json<ApiResponse<UsageMeter[]>>(
+      { success: true, message: 'Success', requestId: crypto.randomUUID(), statusCode: StatusCodes.OK, data },
+      { status: StatusCodes.OK },
+    );
   }),
 ];

@@ -8,18 +8,27 @@
 ## Exact semantic token utilities detected in leaf UI source
 - `bg-card` → `--bg-card` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-danger-bg` → `--danger-bg` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `bg-info-bg` → `--info-bg` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-input` → `--bg-input` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-primary` → `--primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `bg-primary-hover` → `--primary-hover` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-primary-subtle` → `--primary-subtle` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-skeleton-base` → `--skeleton-base` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-surface-highlight` → `--surface-highlight` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `bg-surface-hover` → `--surface-hover` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `border-border` → `--border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-focus` → `--border-focus` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `ring-primary` → `--focus-ring` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-danger` → `--danger-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `border-border-focus` → `--border-focus` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `border-border-input` → `--border-input` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `border-danger-border` → `--danger-border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `border-info-border` → `--info-border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `ring-focus-ring` → `--focus-ring` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `shadow-card` → `--shadow-card` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `text-danger-text` → `--danger-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `text-info-text` → `--info-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `text-on-primary` → `--text-on-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-primary` → `--text-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-secondary` → `--text-secondary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `text-primary-text` → `--primary-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `text-text-primary` → `--text-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `text-text-secondary` → `--text-secondary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 
 ## Responsive contract
 - Observed responsive breakpoints: `md`.

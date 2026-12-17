@@ -1,44 +1,57 @@
 'use client';
+// DATA FLOW: Reports export control -> mutation -> feature export API -> authoritative cache invalidation & toast.
+// RESPONSIBILITY: Owns export-request lifecycle and single-intent UUIDv4 idempotency for Reports Center.
 import { useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations as useFeedbackTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { superadminReportsExportApi } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/api/superadmin_analytics_reports_center_export.api';
 import { SUPERADMIN_ANALYTICS_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/api/superadmin_analytics_reports_center.query_keys';
-import { resolveSuperadminAnalyticsReportsCenterFeedback } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/utils/SuperadminAnalyticsReportsCenterFeedback';
-
-
-// DATA FLOW: Reports export control → mutation → feature export API → success/error toast.
-// RESPONSIBILITY: Owns export-request lifecycle and idempotency for the Reports feature.
-
+import { SUPERADMIN_REPORTS_CENTER_TOAST_IDS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/constants/superadmin_analytics_reports_center.constants';
+import {
+  createSuperadminAnalyticsReportsCenterIdempotencyKey,
+  resolveSuperadminAnalyticsReportsCenterFeedback,
+  SuperadminAnalyticsReportsCenterDomainError,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/utils/SuperadminAnalyticsReportsCenterFeedback';
 
 /**
- * @description Starts the documented Reports export request and exposes its pending state to the action control.
- * @dependencies Uses the feature export API and TanStack Query mutation lifecycle.
- * @edge-case The key is created when the export intent starts, reused across retries, and cleared only after a successful authoritative response.
+ * Starts the documented async Reports export request and exposes pending state to the action trigger.
  */
 export function useSuperadminAnalyticsReportsCenterExportMutation() {
- const feedback = useFeedbackTranslations('superadmin_analytics_reports');
-
+  const feedback = useFeedbackTranslations('superadmin_analytics_reports');
   const queryClient = useQueryClient();
   const idempotencyKeyRef = useRef<string | null>(null);
+
   const mutation = useMutation({
     mutationFn: async (idempotencyKey: string) => {
       const response = await superadminReportsExportApi.requestExport(idempotencyKey);
-      if (!response.success) throw new Error(response.message);
+      if (!response.success) {
+        if (typeof response.statusCode === 'number' && response.statusCode < StatusCodes.INTERNAL_SERVER_ERROR) {
+          throw new SuperadminAnalyticsReportsCenterDomainError(response.message, response.statusCode);
+        }
+        throw new Error(response.message);
+      }
       return response;
     },
     onSuccess: (response) => {
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_ANALYTICS_REPORTS_QUERY_KEYS.all });
-      toast.success(response.message, { id: 'superadmin-reports-export' });
+      toast.success(response.message, { id: SUPERADMIN_REPORTS_CENTER_TOAST_IDS.EXPORT });
       idempotencyKeyRef.current = null;
     },
     onError: (error: unknown) => {
-      toast.error(resolveSuperadminAnalyticsReportsCenterFeedback(error, feedback('errors.unexpected')), { id: 'superadmin-reports-export-error' });
+      toast.error(resolveSuperadminAnalyticsReportsCenterFeedback(error, feedback('errors.unexpected')), {
+        id: SUPERADMIN_REPORTS_CENTER_TOAST_IDS.EXPORT,
+      });
     },
   });
-  const requestExport = () => { idempotencyKeyRef.current ??= crypto.randomUUID(); return mutation.mutateAsync(idempotencyKeyRef.current); };
+
+  const requestExport = () => {
+    idempotencyKeyRef.current ??= createSuperadminAnalyticsReportsCenterIdempotencyKey();
+    return mutation.mutateAsync(idempotencyKeyRef.current);
+  };
+
   return { requestExport, isRequesting: mutation.isPending };
 }

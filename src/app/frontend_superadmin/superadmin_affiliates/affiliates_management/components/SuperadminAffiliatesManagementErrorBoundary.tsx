@@ -1,7 +1,5 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminAffiliatesManagementErrorBoundary within its owning Superadmin feature module; no direct backend implementation.
+// RESPONSIBILITY: Section-level React ErrorBoundary isolating affiliates_management runtime render errors.
 'use client';
-// RESPONSIBILITY: Renders the Superadmin module error fallback and exposes the documented recovery action without leaking internal error details.
-
 
 import { Component } from 'react';
 
@@ -9,12 +7,27 @@ import { useTranslations } from 'next-intl';
 
 import type { ReactNode } from 'react';
 
-type LocalErrorBoundaryVariant = 'default' | 'inline';
-interface LocalErrorBoundaryProps { children: ReactNode; variant?: LocalErrorBoundaryVariant; testId?: string; }
-interface LocalErrorBoundaryState { hasError: boolean; }
-interface LocalErrorBoundaryCopy { title: string; retry: string; }
+export type SuperadminAffiliatesErrorBoundaryVariant = 'default' | 'inline';
 
-class SuperadminAffiliatesManagementErrorBoundaryInner extends Component<LocalErrorBoundaryProps & LocalErrorBoundaryCopy, LocalErrorBoundaryState> {
+interface LocalErrorBoundaryProps {
+  children: ReactNode;
+  variant?: SuperadminAffiliatesErrorBoundaryVariant;
+  testId?: string;
+}
+
+interface LocalErrorBoundaryState {
+  hasError: boolean;
+}
+
+interface LocalErrorBoundaryCopy {
+  title: string;
+  retry: string;
+}
+
+class SuperadminAffiliatesManagementErrorBoundaryInner extends Component<
+  LocalErrorBoundaryProps & LocalErrorBoundaryCopy,
+  LocalErrorBoundaryState
+> {
   state: LocalErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): LocalErrorBoundaryState {
@@ -29,12 +42,25 @@ class SuperadminAffiliatesManagementErrorBoundaryInner extends Component<LocalEr
     if (!this.state.hasError) return this.props.children;
     const compact = this.props.variant === 'inline';
     return (
-      <section className={compact ? 'rounded-xl border border-border bg-card p-6 text-center' : 'min-h-64 rounded-xl border border-border bg-card p-8 text-center'} role="alert" data-testid={this.props.testId ?? 'SuperadminAffiliatesManagement-error-boundary-SuperadminPlatformShellLayoutStyles-error-boundary-state'}>
-        <h2 className="text-base font-semibold text-text-primary" data-testid="SuperadminAffiliatesManagementErrorBoundary-error-message">{this.props.title}</h2>
+      <section
+        className={
+          compact
+            ? 'rounded-2xl border border-border bg-card p-6 text-center shadow-card'
+            : 'min-h-64 rounded-2xl border border-border bg-card p-8 text-center shadow-card'
+        }
+        role="alert"
+        data-testid={this.props.testId ?? 'SuperadminAffiliatesManagementErrorBoundary-state'}
+      >
+        <h2
+          className="text-base font-semibold text-text-primary"
+          data-testid="SuperadminAffiliatesManagementErrorBoundary-error-message"
+        >
+          {this.props.title}
+        </h2>
         <button
           type="button"
           onClick={this.handleRetry}
-          className="mt-4 min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+          className="mt-4 min-h-11 rounded-md bg-primary hover:bg-primary-hover px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 cursor-pointer"
           data-testid="SuperadminAffiliatesManagementErrorBoundary-retry"
         >
           {this.props.retry}
@@ -45,11 +71,14 @@ class SuperadminAffiliatesManagementErrorBoundaryInner extends Component<LocalEr
 }
 
 /**
- * @description Catches render-time errors at page or inline feature boundaries and exposes a safe retry state.
+ * @description Catches render-time errors at page or inline section boundaries and exposes a safe retry state.
  * @dependencies Uses next-intl for localized fallback copy and React's class error-boundary lifecycle.
  * @edge-case Reset is local to the boundary and never exposes raw exception messages to end users.
  */
-export function SuperadminAffiliatesManagementErrorBoundary({ children, variant = 'default' }: LocalErrorBoundaryProps) {
+export function SuperadminAffiliatesManagementErrorBoundary({
+  children,
+  variant = 'default',
+}: Omit<LocalErrorBoundaryProps, 'testId'>) {
   const t = useTranslations('superadmin_affiliates');
   return (
     <SuperadminAffiliatesManagementErrorBoundaryInner
@@ -57,7 +86,7 @@ export function SuperadminAffiliatesManagementErrorBoundary({ children, variant 
       testId="SuperadminAffiliatesManagementErrorBoundary-state"
       title={t('ui.error_boundary_title')}
       retry={t('ui.retry')}
->
+    >
       {children}
     </SuperadminAffiliatesManagementErrorBoundaryInner>
   );

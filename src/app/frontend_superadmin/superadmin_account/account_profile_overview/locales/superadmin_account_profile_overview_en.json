@@ -1,8 +1,8 @@
 {
-  "superadmin_account_profile": {
+  "superadmin_account_profile_overview": {
     "module": {
-      "name": "Module Purpose",
-      "namespace": "superadmin_account_profile",
+      "name": "My Profile",
+      "namespace": "superadmin_account_profile_overview",
       "ui": {
         "wed": "Wed",
         "all": "All",
@@ -16,8 +16,13 @@
       }
     },
     "page": {
-      "title": "Module Purpose",
-      "description": "Module Purpose workspace."
+      "title": "My Profile",
+      "description": "Manage your superadmin personal details and platform data export."
+    },
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "An unexpected error occurred."
     },
     "actions": {
       "retry": "Retry",

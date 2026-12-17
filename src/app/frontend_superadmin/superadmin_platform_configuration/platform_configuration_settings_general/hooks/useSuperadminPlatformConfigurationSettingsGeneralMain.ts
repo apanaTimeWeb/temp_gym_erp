@@ -22,7 +22,7 @@ export function useSuperadminPlatformConfigurationSettingsGeneralMain() {
   const t = useTranslations('superadmin_platform_configuration_settings');
   const page = useSuperadminPlatformConfigurationSettingsGeneralPage();
   const [editedValues, setEditedValues] = useState<Record<string, string>>({});
-  const settings: PlatformSetting[] = page.query.data?.data ?? [];
+  const settings = useMemo<PlatformSetting[]>(() => page.query.data?.data ?? [], [page.query.data?.data]);
   const hasUnsavedChanges = Object.entries(editedValues).some(([id, value]) => settings.some((setting) => setting.id === id && setting.value !== value));
   useSuperadminPlatformConfigurationSettingsGeneralUnsavedChangesGuard(hasUnsavedChanges);
   const groupedSettings = useMemo(() => settings.reduce<Record<string, PlatformSetting[]>>((accumulator, current) => {
@@ -45,7 +45,7 @@ export function useSuperadminPlatformConfigurationSettingsGeneralMain() {
       const response = await page.updateSetting({ id, value });
       toast.success(response.message, { id: `superadmin-setting-save-${id}` });
       setEditedValues((previous) => { const next = { ...previous }; delete next[id]; return next; });
-    } catch (error: unknown) {
+    } catch {
       toast.error(t('ui.setting_save_failed'), { id: `superadmin-setting-save-error-${id}` });
     }
   };

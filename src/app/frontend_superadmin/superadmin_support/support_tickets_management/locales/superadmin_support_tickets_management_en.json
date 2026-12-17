@@ -211,7 +211,11 @@
       "stay_on_page": "Stay on page",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "clear_search_query": "Clear search query",
+      "clear_filters": "Clear filters",
+      "a11y_assign_ticket": "Assign ticket {id}",
+      "a11y_close_ticket": "Close ticket {id}"
     }
   }
 }

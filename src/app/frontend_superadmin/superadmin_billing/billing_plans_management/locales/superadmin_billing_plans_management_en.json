@@ -81,7 +81,14 @@
       "sort_descending": "Sort descending",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "view_subscribed_gyms": "View gyms subscribed to this plan",
+      "default_feature_value": "Core Gym Management",
+      "currency_inr": "INR",
+      "currency_usd": "USD",
+      "currency_aed": "AED",
+      "currency_eur": "EUR",
+      "currency_sgd": "SGD"
     },
     "actions": {
       "retry": "Retry",
@@ -106,17 +113,5 @@
     "errors": {
       "unexpected": "The request could not be completed. Please try again."
     }
-  },
-  "ui": {
-    "plan_filters": "Plan filters",
-    "search_plans": "Search plans",
-    "plan_status": "Plan status",
-    "all_plans": "All plans",
-    "active_plans": "Active plans",
-    "sort_plans": "Sort plans",
-    "plan_name": "Plan name",
-    "monthly_price": "Monthly price",
-    "sort_ascending": "Sort ascending",
-    "sort_descending": "Sort descending"
   }
 }

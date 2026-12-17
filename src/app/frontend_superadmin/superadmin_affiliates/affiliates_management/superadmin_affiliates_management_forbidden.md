@@ -1,35 +1,16 @@
-# superadmin_affiliates_management — Forbidden Patterns
-The following are forbidden inside this module:
+# Forbidden Patterns & Architecture Boundaries: superadmin_affiliates_management
 
-- Cross-feature business imports or sibling-module business utilities.
-- Raw `fetch`/`axios` from components.
-- Direct TanStack mutations from components.
-- Hardcoded backend/API URLs in UI or API wrappers outside URL config.
-- Inline query-key arrays when the module query-key registry exists.
-- Hardcoded business status literals or currency symbols in JSX.
-- Secrets/tokens/passwords/payment data in browser storage.
-- `any`, `@ts-ignore`, `@ts-nocheck`, `console.log`.
-- Placeholder/fake controls that do not complete a real UI → state/API → feedback → UI loop.
-- Snapshot-only or serialization-only tests as the sole proof of a user workflow.
-- Raw technical error details shown to users.
-- New shared business utilities created merely to reduce duplication.
-
-## Repair discipline
-When a violation is found, repair the owning module rather than broadening the blast radius. If a rule genuinely requires application infrastructure, document that dependency before changing it.
-
-## Module-Specific Forbidden Baseline (Rule 40)
-
-- Do not place feature mock data outside this module.
-- Do not create duplicate global mock handlers for this module.
-- Do not create role-wide business components, stores, APIs, schemas, or utilities for this module.
-- Do not import sibling feature business logic; only approved global infrastructure is allowed.
-- Do not bypass the module URL config, runtime validation, query-key ownership, cache invalidation, or mutation idempotency requirements.
-- Do not hardcode feature UI copy, business status labels, currency symbols, raw theme colors, or arbitrary Tailwind values.
-
-
-## Autonomous Leaf Isolation Contract
-
-- Owning terminal leaf: `superadmin_affiliates/affiliates_management/`. Keep business components, hooks, API services, schemas, mocks, tests, formatters, state and feature permissions inside this leaf.
-- Do not import business implementation from sibling feature leaves or create parent `common/` / `shared/` folders to share business behavior. Duplicate feature-specific behavior locally when needed.
-- Approved zero-business host dependencies must be declared with exact shapes in `superadmin_affiliates_management_features.md`. Role-shell imports currently recorded as `BLOCKED_BY_SUPPLIED_CONTRACT` must not be hidden by fabricated global modules.
-- Preserve URL config endpoint values, authorization gates, query keys, permission-masked fields, and request/response contracts unless verified source evidence authorizes a correction.
+1. **Cross-Submodule HTTP Coupling (Rule 11 P0):**
+   - Never add `/superadmin/affiliates/payout-history` or any sibling submodule endpoint to `SUPERADMIN_AFFILIATES_MANAGEMENT_API`.
+2. **Production Mock Leakage (Gate 1):**
+   - Never import `mocks/` inside runtime components/hooks/API files or return fake affiliates on API errors.
+3. **Cross-Module Business Imports & Relative Paths (Gate 2):**
+   - Never import from `affiliates_payout_history` or any other submodule; use `SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES.PAYOUT_HISTORY` for navigation only.
+   - Never use `../`, `./`, or barrel `index.ts` files.
+4. **Security & Financial Confirmation Violations (Gates 4 & 5):**
+   - Never perform `payAffiliateCommission`, `deleteAffiliate`, or `updateAffiliateStatus` without `useConfirm()`.
+   - Never store `bankDetails` / `payoutDetails` or `email` in `localStorage` or log them via `console.*`.
+   - Never render unmasked `email` addresses in directory table rows.
+5. **Styling & Motion Violations (Gate 7):**
+   - Zero hardcoded hex (`#...`), `rgb(...)`, inline `style={{}}`, opacity modifiers (`/10`, `/35`), arbitrary bracket values (`h-[2px]`, `text-[11px]`, `min-w-[200px]`), or unprefixed transitions/animations (`motion-safe:` mandatory).
+   - Never apply `text-primary` (orange accent) or `text-secondary` (removed raw color class) to input text or subtitles — always use `text-text-primary`, `text-text-secondary`, `border-border-input`, and `ring-focus-ring`.

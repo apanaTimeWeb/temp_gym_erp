@@ -16,7 +16,7 @@ vi.mock('@/components/ui/Tooltip', () => ({ default: ({ children }: { children: 
 vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm: confirmMock }) }));
 vi.mock('@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/components/affiliates_management_status_badge/SuperadminAffiliatesManagementAffiliateStatusBadge', () => ({ default: ({ status }: { status: string }) => <span>{status}</span> }));
 vi.mock('@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/utils/SuperadminAffiliatesManagementFormatCurrency', () => ({ SuperadminAffiliatesFormatCurrency: () => '₹10' }));
-vi.mock('@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/utils/SuperadminAffiliatesManagementFormatters', () => ({ superadminAffiliatesMaskEmail: () => 'masked@example.test', formatNumber: () => '1' }));
+vi.mock('@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/utils/SuperadminAffiliatesManagementFormatters', () => ({ superadminAffiliatesMaskEmail: () => 'masked@example.test', formatNumber: () => '1', formatPercent1dp: () => '12.5%' }));
 
 const affiliate = { ...MOCK_SUPERADMIN_AFFILIATES[0], id: 'affiliate-keyboard-1', status: 'ACTIVE', pendingPayout: 100 } as Affiliate;
 const ids = {

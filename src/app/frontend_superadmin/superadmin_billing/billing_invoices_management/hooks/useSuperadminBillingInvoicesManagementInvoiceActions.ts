@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 
 import { invoicesApi } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.api';
 import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.query_keys';
-import { createSuperadminBillingInvoicesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
+import { createSuperadminBillingInvoicesIdempotencyKey, createSuperadminBillingInvoicesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
 
 /**
  * Purpose: Encapsulates asynchronous invoice actions so table/header views remain presentation-focused.
@@ -93,7 +93,10 @@ export function useSuperadminBillingInvoicesManagementInvoiceActions() {
   };
   const resendInvoice = async (id: string) => {
     try {
-      return await resendMutation.mutateAsync({ id, idempotencyKey: resendKeysRef.current.get(id) ?? (resendKeysRef.current.set(id, crypto.randomUUID()).get(id) as string) });
+      const existingKey = resendKeysRef.current.get(id);
+      const idempotencyKey = existingKey ?? createSuperadminBillingInvoicesIdempotencyKey();
+      if (!existingKey) resendKeysRef.current.set(id, idempotencyKey);
+      return await resendMutation.mutateAsync({ id, idempotencyKey });
     } catch (error: unknown) {
       toast.error(safeActionErrorMessage(error, t('ui.invoice_email_error_retry_4e5d7b3a')), { id: `resend-${id}` });
       return null;

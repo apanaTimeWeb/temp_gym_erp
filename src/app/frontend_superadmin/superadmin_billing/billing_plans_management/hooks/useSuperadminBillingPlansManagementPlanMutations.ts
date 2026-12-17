@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 
 import { plansApi } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management.api';
 import { SUPERADMIN_BILLING_PLANS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management.query_keys';
-import { createSuperadminBillingPlansFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/utils/SuperadminBillingPlansManagementFormApiErrors';
+import { createSuperadminBillingPlansFormApiError, createSuperadminBillingPlansIdempotencyKey } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/utils/SuperadminBillingPlansManagementFormApiErrors';
 
 import type { CreatePlanPayload, UpdatePlanPayload } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/types/superadmin_billing_plans_management.types';
 
@@ -53,13 +53,13 @@ export function useSuperadminBillingPlansManagementPlanMutations() {
 
   const createPlan = (payload: CreatePlanPayload) => {
     const fingerprint = JSON.stringify(payload);
-    if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) createKeyRef.current = { fingerprint, key: crypto.randomUUID() };
+    if (!createKeyRef.current || createKeyRef.current.fingerprint !== fingerprint) createKeyRef.current = { fingerprint, key: createSuperadminBillingPlansIdempotencyKey() };
     return create.mutateAsync({ payload, idempotencyKey: createKeyRef.current.key });
   };
   const updatePlan = (input: { id: string; payload: UpdatePlanPayload }) => {
     const fingerprint = JSON.stringify(input.payload);
     const previous = updateKeysRef.current.get(input.id);
-    const intent = !previous || previous.fingerprint !== fingerprint ? { fingerprint, key: crypto.randomUUID() } : previous;
+    const intent = !previous || previous.fingerprint !== fingerprint ? { fingerprint, key: createSuperadminBillingPlansIdempotencyKey() } : previous;
     updateKeysRef.current.set(input.id, intent);
     return update.mutateAsync({ ...input, idempotencyKey: intent.key });
   };

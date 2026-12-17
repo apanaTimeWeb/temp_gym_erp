@@ -175,7 +175,11 @@
       "stay_on_page": "यहीं रहें",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "clear_search_query": "खोज क्वेरी साफ़ करें",
+      "clear_filters": "फ़िल्टर साफ़ करें",
+      "a11y_assign_ticket": "टिकट {id} असाइन करें",
+      "a11y_close_ticket": "टिकट {id} बंद करें"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

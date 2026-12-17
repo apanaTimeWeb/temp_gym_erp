@@ -1,15 +1,20 @@
-// RESPONSIBILITY: Renders the loading component and its associated UI logic.
-/**
- * @description Renders ReportsLoading within the owning Superadmin feature module.
- * @dependencies Uses only dependencies declared in this module file and documented feature infrastructure.
- * @edge-case Preserves documented loading, empty, error, disabled, retry, and repeated-action behavior.
- */
+// RESPONSIBILITY: Route-level loading skeleton for analytics_reports_center using layout-stable semantic tokens.
+
 export default function ReportsLoading() {
-    return (<div className="space-y-6 motion-safe:animate-pulse">
-      <div className="h-8 bg-card rounded w-64"/>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {['mrr', 'cancellations', 'health'].map((key) => (<div key={key} className="h-24 bg-card rounded-xl border border-border"/>))}
+  return (
+    <section
+      role="status"
+      aria-busy="true"
+      aria-label="Loading reports"
+      className="space-y-6 motion-safe:animate-pulse"
+    >
+      <div aria-hidden="true" className="h-8 w-64 rounded-lg bg-skeleton-base" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {['mrr', 'cancellations', 'health'].map((key) => (
+          <div key={key} aria-hidden="true" className="h-28 rounded-2xl border border-border bg-skeleton-base" />
+        ))}
       </div>
-      <div className="h-80 bg-card rounded-xl border border-border"/>
-    </div>);
+      <div aria-hidden="true" className="h-80 rounded-2xl border border-border bg-skeleton-base" />
+    </section>
+  );
 }

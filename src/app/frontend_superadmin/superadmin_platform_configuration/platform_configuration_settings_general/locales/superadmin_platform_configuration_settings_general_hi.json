@@ -45,7 +45,9 @@
       "unsaved_settings_changes_title": "सेटिंग में बिना सहेजे बदलाव",
       "unsaved_settings_changes_message": "प्लेटफ़ॉर्म सेटिंग में बदलाव सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर पेज से जाना चाहते हैं?",
       "leave_settings_action": "पेज छोड़ें",
-      "stay_on_settings_action": "पेज पर रहें"
+      "stay_on_settings_action": "पेज पर रहें",
+      "show_secret_aria": "{key} दिखाएँ",
+      "hide_secret_aria": "{key} छिपाएँ"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

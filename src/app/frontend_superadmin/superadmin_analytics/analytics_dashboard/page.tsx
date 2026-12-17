@@ -1,13 +1,20 @@
-// RESPONSIBILITY: Renders the analytics_dashboard route entry and its route-level suspense fallback.
+// RESPONSIBILITY: Pure Server Component route entry for /frontend_superadmin/superadmin_analytics/analytics_dashboard.
 import { Suspense } from 'react';
+
+import type { Metadata } from 'next';
 
 import SuperadminAnalyticsDashboardMain from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/analytics_dashboard_main/SuperadminAnalyticsDashboardMain';
 import SuperadminAnalyticsDashboardPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/SuperadminAnalyticsDashboardPageSuspenseSkeleton';
 
+export const metadata: Metadata = {
+  title: 'Revenue Analytics | Superadmin | GymSmart',
+  description: 'Review platform MRR, ARR, churn rates, tenant growth, LTV, and CAC trends.',
+};
+
 /**
- * @description Renders the analytics_dashboard page inside the module suspense boundary.
- * @dependencies Uses only the feature Main component and the feature-owned route loading skeleton.
- * @edge-case Keeps the route usable while client-side query hooks hydrate.
+ * @description Renders the analytics_dashboard page inside its route Suspense boundary.
+ * @dependencies Uses only SuperadminAnalyticsDashboardMain and PageSuspenseSkeleton.
+ * @edge-case Streams skeleton immediately while client analytics queries hydrate.
  */
 export default function SuperadminAnalyticsDashboardPage() {
   return (

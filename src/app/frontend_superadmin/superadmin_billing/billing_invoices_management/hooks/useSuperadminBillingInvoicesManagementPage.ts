@@ -4,13 +4,15 @@
 
 import { useMemo, useState } from 'react';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { useUrlState } from '@/hooks/useUrlState';
 
 import { invoicesApi } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.api';
 import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.query_keys';
+import { SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE, SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/constants/superadmin_billing_invoices_management.constants';
 import { useSuperadminBillingInvoicesManagementManualPayment } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/hooks/useSuperadminBillingInvoicesManagementManualPayment';
+import { useSuperadminBillingInvoicesManagementSearchDebounce } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/hooks/useSuperadminBillingInvoicesManagementSearchDebounce';
 import { createSuperadminBillingInvoicesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
 import { calculateSuperadminInvoiceMetrics } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementMetrics';
 import { normalizePositiveSafeInteger } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementQueryUtils';
@@ -24,21 +26,22 @@ export function useSuperadminBillingInvoicesManagementPage() {
   const { getParam, setParam } = useUrlState();
   const startDate = getParam('startDate', '');
   const endDate = getParam('endDate', '');
-  const range = getParam('range', 'this_month');
-  const search = getParam('search', '');
+  const range = getParam('range', SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE);
+  const committedSearch = getParam('search', '');
+  const { search, setSearch } = useSuperadminBillingInvoicesManagementSearchDebounce(committedSearch, setParam);
   const statusFilter = getParam('statusFilter', '');
   const currentPage = normalizePositiveSafeInteger(getParam('page', '1'), 1);
-  const pageLimit = normalizePositiveSafeInteger(getParam('limit', '10'), 10);
+  const pageLimit = normalizePositiveSafeInteger(getParam('limit', String(SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE)), SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE);
 
-  const setSearch = (value: string) => {
-    setParam('search', value);
-    setParam('page', '1');
-  };
   const setStatusFilter = (value: string | null) => {
     setParam('statusFilter', value ?? '');
     setParam('page', '1');
   };
   const setPage = (page: number) => setParam('page', String(page));
+  const setPageSize = (size: number) => {
+    setParam('limit', String(size));
+    setParam('page', '1');
+  };
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [gymSearchTerm, setGymSearchTerm] = useState('');
@@ -47,7 +50,7 @@ export function useSuperadminBillingInvoicesManagementPage() {
 
   const queryParams = useMemo(() => {
     const params: Record<string, string> = {};
-    if (search) params.search = search;
+    if (committedSearch) params.search = committedSearch;
     if (statusFilter) params.status = statusFilter;
     if (startDate) params.startDate = startDate;
     if (endDate) params.endDate = endDate;
@@ -55,10 +58,11 @@ export function useSuperadminBillingInvoicesManagementPage() {
     params.page = String(currentPage);
     params.limit = String(pageLimit);
     return params;
-  }, [search, statusFilter, startDate, endDate, range, currentPage, pageLimit]);
+  }, [committedSearch, statusFilter, startDate, endDate, range, currentPage, pageLimit]);
 
   const { data: invoicesRes, isPending, isError, error: queryError, refetch: retryInvoices } = useQuery({
     queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.list(queryParams),
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const response = await invoicesApi.fetchInvoices(queryParams);
       if (!response.success) throw createSuperadminBillingInvoicesManagementFormApiError(response);
@@ -74,11 +78,12 @@ export function useSuperadminBillingInvoicesManagementPage() {
     },
   });
 
-  const invoices = invoicesRes?.data ?? [];
-  const tenants = tenantsRes?.data ?? [];
+  const invoices = useMemo(() => invoicesRes?.data ?? [], [invoicesRes?.data]);
+  const tenants = useMemo(() => tenantsRes?.data ?? [], [tenantsRes?.data]);
   const filteredInvoices = invoices;
   const total = invoicesRes?.meta?.total ?? invoices.length;
-  const error = (() => { if (queryError) { if (queryError instanceof Error) { return (queryError.message); } return (String(queryError)); } return (null); })();
+  const isDomainError = queryError instanceof Error && queryError.name === 'SuperadminBillingInvoicesManagementFormApiError';
+  const error = queryError ? (queryError instanceof Error ? queryError.message : String(queryError)) : null;
   const filteredTenantsForDropdown = useMemo(
     () => tenants.filter((tenant) => (tenant.name ?? '').toLowerCase().includes(gymSearchTerm.toLowerCase())),
     [tenants, gymSearchTerm],
@@ -112,6 +117,7 @@ export function useSuperadminBillingInvoicesManagementPage() {
   return {
     isPending,
     isError,
+    isDomainError,
     error,
     retryInvoices,
     invoices,
@@ -138,6 +144,7 @@ export function useSuperadminBillingInvoicesManagementPage() {
     currentPage,
     pageLimit,
     setPage,
+    setPageSize,
     total,
   };
 }

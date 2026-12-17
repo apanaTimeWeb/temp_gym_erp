@@ -155,6 +155,11 @@
       "date_range_filter": "Date range",
       "boundary_title": "Unable to load this section",
       "boundary_retry": "Try again"
+    },
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "An unexpected error occurred."
     }
   }
 }

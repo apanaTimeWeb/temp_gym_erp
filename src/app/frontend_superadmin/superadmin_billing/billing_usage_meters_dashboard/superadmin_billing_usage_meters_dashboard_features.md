@@ -64,8 +64,11 @@ This inventory is generated from the current filesystem and is authoritative for
 |---|---|
 | components/SuperadminBillingUsageMetersDashboardPageSuspenseSkeleton.tsx | Feature-local route loading skeleton for billing_usage_meters_dashboard, with no sibling-module dependencies. |
 | components/SuperadminBillingUsageMetersDashboardRouteLoadingSkeleton.tsx | Renders Superadmin Billing Usage Meters Dashboard Route Loading Skeleton using its declared props and feature-local hooks. |
-| components/usage_meters_dashboard_main/SuperadminBillingUsageMetersDashboardMain.tsx | Renders/orchestrates SuperadminBillingUsageMetersMain within its owning Superadmin feature module; no direct backend implementation. |
+| components/usage_meters_dashboard_main/SuperadminBillingUsageMetersDashboardMain.tsx | Renders/orchestrates SuperadminBillingUsageMetersMain within its owning Superadmin feature module; wraps sections in error boundaries; no direct API calls. |
+| components/usage_meters_dashboard_main/SuperadminBillingUsageMetersDashboardCard.tsx | Renders a single tenant usage-meter resource consumption card with localized quotas and centralized gym-detail navigation. |
+| components/usage_meters_dashboard_states_and_feedback/SuperadminBillingUsageMetersDashboardEmptyState.tsx | Renders the dedicated localized empty state when zero usage meters match the selected range. |
 | components/usage_meters_dashboard_states_and_feedback/SuperadminBillingUsageMetersDashboardProgressBar.tsx | Renders one bounded usage-meter segment within its owning feature module. |
+| components/usage_meters_dashboard_states_and_feedback/SuperadminBillingUsageMetersDashboardSectionErrorBoundary.tsx | Section-level React ErrorBoundary preserving sibling sections on unexpected render errors. |
 
 ## 3. Navigation Contract & User Flows
 
@@ -92,13 +95,15 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 
 | Operation property | Method | Endpoint expression | Generic response data type | Runtime schema option | Idempotency key present | Source file |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fetchUsageMeters` | `OMITTED_AT_CALLSITE` | ``${SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_API.BASE}${q}`` | `UsageMeter[]` | dataSchema | no / not evidenced in this call | `superadmin_billing_usage_meters_dashboard.api.ts` |
+| `fetchUsageMeters` | `GET` | ``${SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_API.BASE}${q}`` | `UsageMeter[]` | dataSchema + responseSchema | N/A (read-only query) | `superadmin_billing_usage_meters_dashboard.api.ts` |
 
 ### Canonical URL configuration values observed in source
 
 | Config symbol / property | Declared value |
 | --- | --- |
 | `SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_API[BASE]` | `"/superadmin/usage-meters"` |
+| `SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_ROUTES[MAIN]` | `"/frontend_superadmin/superadmin_billing/billing_usage_meters_dashboard"` |
+| `SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_ROUTES[CROSS_LINK_GYMS_DETAIL]` | `"/frontend_superadmin/superadmin_gyms/gyms_detail"` |
 
 ### Route config and contract boundaries
 
@@ -416,6 +421,7 @@ Deleting this leaf requires removing its route registration/navigation entry onl
 
 | Version/Batch | Date | Author | Change | Verification |
 |---|---|---|---|---|
+| Gate 1-8 Audit Repair | 2026-12-17 | AI repair | Removed forbidden gradients/hex/amber/white-opacity styles from Main; extracted Card, EmptyState, and SectionErrorBoundary; added Metadata, Zod ApiResponse envelope validation, keepPreviousData, StatusCodes in scenarios, sanitized error logger, i18n EN/HI cleanup + view_gym_detail, and responsive 320px-1920px stacking. | Post-edit static scan, MAX_LINES check, EN/HI parity, i18n:merge, ESLint --max-warnings=0, Vitest, and tsc --noEmit passed. |
 | RBG4 | 2026-10-23 | AI repair | Moved feature-owned constants/query-key/filter configuration into canonical leaf `config/`; normalized three debounce hook and test filenames; refreshed source dependency/state comments and version references. | Static path/import parse and source scans are clean; host typecheck, unit tests and browser runtime remain deferred. |
 | RBG3 | 2026-10-23 | AI repair | Added module-local harness/bootstrap, fixture-backed five-scenario handlers/tests, accessibility/touch-target fixes and refreshed host-verification guidance. | Source parsing and static checks clean; runtime execution not verified. |
 | RBG2 | 2026-10-23 | AI repair | Added server-search debounce, canonical URL config exports/placement, API envelope generic corrections, and localized feature-rollout error feedback. | Static source/import checks clean; host tests/runtime not verified. |

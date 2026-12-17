@@ -134,7 +134,17 @@
       "discard_changes": "Discard changes",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "manual_payment_failed_retry": "The payment could not be recorded. Please try again.",
+      "clear_search": "Clear search query",
+      "clear_all_filters": "Clear All",
+      "table_caption": "SaaS invoices",
+      "pagination_summary": "Showing {start}–{end} of {total}",
+      "rows_per_page": "Rows per page",
+      "copy_invoice_id": "Copy invoice ID {id}",
+      "copy_tax_id": "Copy Tax ID {id}",
+      "view_gym_details": "View {name} details",
+      "view_plan": "View plan {name}"
     },
     "actions": {
       "retry": "Retry",
@@ -148,10 +158,5 @@
       "export": "Export",
       "search": "Search"
     }
-  },
-  "ui": {
-    "unsaved_manual_payment_changes": "You have unsaved manual payment changes.",
-    "discard_manual_payment_title": "Discard manual payment changes?",
-    "manual_payment_failed_retry": "The payment could not be recorded. Please try again."
   }
 }

@@ -1,15 +1,11 @@
-
-/** Feature-owned navigation and frozen wire endpoints. Only these two contracts are exported. */
+/** Canonical routes and strictly 1:1 backend endpoints owned by analytics_reports_cancellations. */
 export const SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES = {
-  ...({ MAIN: '/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations', LEGACY: '/frontend_superadmin/superadmin_analytics/analytics_reports_center' } as const),
-  SUPERADMIN_ANALYTICS_REPORTS_CENTER_ROUTES: ({ DESTINATION_1: "/frontend_superadmin/superadmin_analytics/analytics_reports_center",  MAIN: "/frontend_superadmin/superadmin_analytics/analytics_reports_center" } as const),
+  MAIN: '/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations',
+  REPORTS_CENTER: '/frontend_superadmin/superadmin_analytics/analytics_reports_center',
+  GYMS_DIRECTORY: '/frontend_superadmin/superadmin_gyms/gyms_directory',
+  BILLING_PLANS: '/frontend_superadmin/superadmin_billing/billing_plans_management',
 } as const;
+
 export const SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_API = {
-  ...({
-  BASE: "/superadmin/reports",
-  EXPORT: { BACKEND_API: { EXPORT: '/export-data' } },
-} as const),
-  SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_EXISTING_ENDPOINTS: ({
-  "REPORT": "/superadmin/reports/cancellations"
-} as const),
+  CANCELLATIONS: '/superadmin/reports/cancellations',
 } as const;

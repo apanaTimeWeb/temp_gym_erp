@@ -30,12 +30,12 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementCon
     {data.integrations.length === 0 ? <SuperadminPlatformConfigurationIntegrationsConnectionsEmptyState /> : data.integrations.map(item => (<div key={item.name} className="rounded-lg border border-border bg-card p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <PlugZap size={18} className="text-primary"/>
+            <PlugZap size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
             <div>
               <p className="font-medium text-text-primary">
                 {item.name}
               </p>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-text-secondary">
                 {item.type}
               </p>
             </div>
@@ -45,7 +45,7 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementCon
           </span>
         </div>
         <div className="mt-3 flex items-center justify-between text-xs">
-          <span className="text-secondary">
+          <span className="text-text-secondary">
 
             {t('ui.last_event_43959ef')}
           </span>
@@ -56,16 +56,16 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementCon
           </Tooltip>
         </div>
         <div className="mt-2 flex items-center justify-between text-xs">
-          <span className="text-secondary">
+          <span className="text-text-secondary">
 
             {t('ui.failed_events_fde73e3')}
           </span>
-          <span className={item.failedEvents > 5 ? 'text-danger' : 'text-text-primary'}>
+          <span className={item.failedEvents > 5 ? 'text-danger-text' : 'text-text-primary'}>
             {formatNumber(item.failedEvents)}
           </span>
         </div>
         <div className="mt-1 flex items-center justify-between text-xs">
-          <span className="text-secondary">
+          <span className="text-text-secondary">
 
             {t('ui.health_3782f68')}
           </span>

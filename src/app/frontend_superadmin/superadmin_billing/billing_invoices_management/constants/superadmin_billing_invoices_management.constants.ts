@@ -40,6 +40,10 @@ export const SUPERADMIN_INVOICE_STATUS_CODES = Object.freeze({
 export const SUPERADMIN_BILLING_INVOICES_TAB_CODES = Object.freeze({ ALL: 'ALL', AGING: 'AGING' } as const);
 
 export const SUPERADMIN_INVOICE_RECOVERY_STATUS_CODES = { APPROVED: 'APPROVED' } as const;
+export const SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE = 'this_month' as const;
+export const SUPERADMIN_INVOICE_DEFAULT_CURRENCY = 'INR' as const;
+export const SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE = 10;
+export const SUPERADMIN_INVOICES_PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 /** External share URL builder; kept outside the canonical route/API URL contract. */
 export const SUPERADMIN_BILLING_INVOICES_MANAGEMENT_EXTERNAL = {
   WHATSAPP_SHARE: (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`,

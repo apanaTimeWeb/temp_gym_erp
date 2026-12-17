@@ -170,13 +170,7 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 export const SUPERADMIN_BILLING_COUPONS_QUERY_KEYS = {
   all: ["superadmin_coupons"] as const,
   list: (params: unknown) => ["superadmin_coupons", "list", params] as const,
-  overview: ["superadmin_coupons", "overview"] as const,
-  tenants: ["superadmin_coupons", "tenants"] as const,
-  subscriptionPlans: ["superadmin_coupons", "subscription-plans"] as const,
-  modalTenants: ["superadmin_coupons", "modal-tenants"] as const,
-  modalRecipientCount: ["superadmin_coupons", "modal-recipient-count"] as const,
   redemptions: (id: string | null) => ["superadmin_coupons", "redemptions", id] as const,
-  detailBusinessOverview: (id: string) => ["superadmin_coupons", "detail-business-overview", id] as const,
 } as const;
 ```
 
@@ -192,13 +186,7 @@ export const SUPERADMIN_BILLING_COUPONS_QUERY_KEYS = {
 export const SUPERADMIN_BILLING_COUPONS_QUERY_KEYS = {
   all: ["superadmin_coupons"] as const,
   list: (params: unknown) => ["superadmin_coupons", "list", params] as const,
-  overview: ["superadmin_coupons", "overview"] as const,
-  tenants: ["superadmin_coupons", "tenants"] as const,
-  subscriptionPlans: ["superadmin_coupons", "subscription-plans"] as const,
-  modalTenants: ["superadmin_coupons", "modal-tenants"] as const,
-  modalRecipientCount: ["superadmin_coupons", "modal-recipient-count"] as const,
   redemptions: (id: string | null) => ["superadmin_coupons", "redemptions", id] as const,
-  detailBusinessOverview: (id: string) => ["superadmin_coupons", "detail-business-overview", id] as const,
 } as const;
 ```
 
@@ -508,6 +496,7 @@ Deleting this leaf requires removing its route registration/navigation entry onl
 
 | Version/Batch | Date | Author | Change | Verification |
 |---|---|---|---|---|
+| RBG5 | 2026-12-17 | AI repair | Enforced Gate 1–8 Enterprise Audit & Rule 11 compliance: added runtime `ApiResponse` union schema validation and explicit `GET` methods; pruned dead query keys; added `keepPreviousData`, UUIDv4 `Idempotency-Key` helper, 4xx/5xx layered query error handling, and React Compiler `useWatch` in modals; added `SectionErrorBoundary`, `Metadata` in `page.tsx`, sanitized `error.tsx` logger; stripped all raw dark hex gradients and raw utility colors in favor of `globals.css` semantic tokens; added `<768px` responsive `MobileCardList`, `<caption class="sr-only">`, and `scope="col"` headers; synchronized EN/HI translations and expanded RTL + Playwright mobile viewport tests. | Verified via static hygiene scan, `i18n:merge`, ESLint (`--max-warnings=0`), Vitest, and `tsc --noEmit`. |
 | RBG4 | 2026-10-23 | AI repair | Moved feature-owned constants/query-key/filter configuration into canonical leaf `config/`; normalized three debounce hook and test filenames; refreshed source dependency/state comments and version references. | Static path/import parse and source scans are clean; host typecheck, unit tests and browser runtime remain deferred. |
 | RBG3 | 2026-10-23 | AI repair | Added module-local harness/bootstrap, fixture-backed five-scenario handlers/tests, accessibility/touch-target fixes and refreshed host-verification guidance. | Source parsing and static checks clean; runtime execution not verified. |
 | RBG2 | 2026-10-23 | AI repair | Added server-search debounce, canonical URL config exports/placement, API envelope generic corrections, and localized feature-rollout error feedback. | Static source/import checks clean; host tests/runtime not verified. |

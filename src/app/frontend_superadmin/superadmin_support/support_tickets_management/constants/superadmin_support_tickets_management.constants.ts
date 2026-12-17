@@ -6,7 +6,7 @@
  * EDGE CASES: Preserve implemented loading, empty, error, disabled, cancellation, retry, and repeated-action behavior.
  * REPAIR CONSTRAINT: Cross-feature business dependencies require explicit documentation; do not move business logic into global UI infrastructure.
  */
-// RESPONSIBILITY: Contains constants and mock data for Superadmin Tickets
+// RESPONSIBILITY: Contains domain status, priority, and filter constants for Superadmin Tickets.
 import type { TicketPriority, TicketStatus } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/types/superadmin_support_tickets_management.types';
 
 export const SUPERADMIN_SUPPORT_TICKETS_STATUS_CODES = { OPEN: 'OPEN', IN_PROGRESS: 'IN_PROGRESS', WAITING: 'WAITING', RESOLVED: 'RESOLVED', CLOSED: 'CLOSED' } as const;

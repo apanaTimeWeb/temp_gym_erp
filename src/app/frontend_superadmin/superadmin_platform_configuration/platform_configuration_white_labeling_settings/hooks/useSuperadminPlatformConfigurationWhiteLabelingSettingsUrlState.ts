@@ -23,8 +23,10 @@ export function useSuperadminPlatformConfigurationWhiteLabelingSettingsUrlState(
     const params = new URLSearchParams(searchParams.toString());
     const nextSearch = normalizeWhiteLabelSearch(next.search ?? search);
     const nextStatus = next.status ?? status;
-    nextSearch ? params.set('search', nextSearch) : params.delete('search');
-    nextStatus !== 'all' ? params.set('status', nextStatus) : params.delete('status');
+    if (nextSearch) params.set('search', nextSearch);
+    else params.delete('search');
+    if (nextStatus !== 'all') params.set('status', nextStatus);
+    else params.delete('status');
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };

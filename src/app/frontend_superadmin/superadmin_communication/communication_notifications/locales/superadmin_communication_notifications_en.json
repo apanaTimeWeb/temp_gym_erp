@@ -1,10 +1,4 @@
 {
-  "ui": {
-    "selected_tenant_unavailable": "The selected tenant is no longer available. Refresh the tenant list and try again.",
-    "ui": {
-      "route_loading": "Loading page"
-    }
-  },
   "superadmin_communication_notifications": {
     "module": {
       "name": "Module Purpose",
@@ -278,7 +272,13 @@
       "leave_page": "Leave page",
       "stay_on_page": "Stay on page",
       "discard_message_changes_title": "Discard message changes?",
-      "discard_changes_action": "Discard changes"
+      "discard_changes_action": "Discard changes",
+      "notifications_subtitle": "Review live system alerts and acknowledge unread notifications.",
+      "route_loading": "Loading page",
+      "boundary_title": "Unable to load this section",
+      "boundary_retry": "Try again",
+      "back_to_notifications": "Back to notifications",
+      "selected_tenant_unavailable": "The selected tenant is no longer available. Refresh the tenant list and try again."
     }
   }
 }

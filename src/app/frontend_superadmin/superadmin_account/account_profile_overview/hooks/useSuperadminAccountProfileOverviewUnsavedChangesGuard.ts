@@ -21,7 +21,7 @@ export function useSuperadminAccountProfileOverviewUnsavedChangesGuard(
   message?: string,
 ): void {
   const { confirm } = useConfirm();
-  const t = useTranslations('superadmin_account_profile');
+  const t = useTranslations('superadmin_account_profile_overview');
   const resolvedMessage = message ?? t('ui.unsaved_changes_message');
   const router = useRouter();
   const acceptedHrefRef = useRef<string | null>(null);

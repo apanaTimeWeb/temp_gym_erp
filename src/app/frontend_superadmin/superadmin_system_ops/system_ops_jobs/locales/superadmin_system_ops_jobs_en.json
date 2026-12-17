@@ -159,7 +159,9 @@
       "metrics_scope_note": "Counts reflect the currently loaded page only. Global totals require an aggregate API contract.",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "showing_range": "Showing {start}–{end} of {total} jobs",
+      "a11y_copy_job_id": "Copy job ID {id}"
     }
   }
 }

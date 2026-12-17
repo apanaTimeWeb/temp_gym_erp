@@ -121,7 +121,7 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 | --- | --- |
 | `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[BASE]` | `"/superadmin/saas-billing/invoices"` |
 | `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[MANUAL_PAYMENT]` | `"/superadmin/saas-billing/invoices/manual-payment"` |
-| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[TENANTS]` | `"/superadmin/gyms"` |
+| `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[TENANTS]` | `"/superadmin/saas-billing/invoices/tenants"` |
 | `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[DOWNLOAD]` | `(invoiceId: string) => `/superadmin/saas-billing/invoices/${encodeURIComponent(invoiceId)}/download`` |
 | `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[EXPORT]` | `"/superadmin/saas-billing/invoices/export"` |
 | `SUPERADMIN_BILLING_INVOICES_MANAGEMENT_API[RESEND]` | `(invoiceId: string) => `/superadmin/saas-billing/invoices/${encodeURIComponent(invoiceId)}/resend`` |
@@ -517,6 +517,7 @@ Deleting this leaf requires removing its route registration/navigation entry onl
 
 | Version/Batch | Date | Author | Change | Verification |
 |---|---|---|---|---|
+| RBG5 | 2026-12-17 | AI repair | Enforced Gate 1–8 Enterprise Audit & Rule 11 compliance: moved `TENANTS` API route to `/superadmin/saas-billing/invoices/tenants`; added `method: 'GET'` and runtime `ApiResponse` union schema validation; removed `as any` in `useSuperadminBillingInvoicesManagementManualPaymentForm`; fixed React 19 `set-state-in-effect` in `LogPaymentModal` and `exhaustive-deps` in `usePage`; added 300ms debounced search hook, `keepPreviousData`, UUIDv4 idempotency helper, `SectionErrorBoundary`, `Metadata` on `page.tsx`, sanitized `error.tsx` logger; fixed root `"ui"` namespace leak in locales; stripped all dark hex gradients/slate/amber/rose raw classes in favor of `globals.css` semantic tokens; added `<768px` responsive `MobileCardList`, `<caption class="sr-only">`, and `scope="col"` headers; expanded RTL behavioral and Playwright mobile E2E coverage. | Verified via static hygiene scan, `i18n:merge`, ESLint (`--max-warnings=0`), Vitest, and `tsc --noEmit`. |
 | RBG4 | 2026-10-23 | AI repair | Moved feature-owned constants/query-key/filter configuration into canonical leaf `config/`; normalized three debounce hook and test filenames; refreshed source dependency/state comments and version references. | Static path/import parse and source scans are clean; host typecheck, unit tests and browser runtime remain deferred. |
 | RBG3 | 2026-10-23 | AI repair | Added module-local harness/bootstrap, fixture-backed five-scenario handlers/tests, accessibility/touch-target fixes and refreshed host-verification guidance. | Source parsing and static checks clean; runtime execution not verified. |
 | RBG2 | 2026-10-23 | AI repair | Added server-search debounce, canonical URL config exports/placement, API envelope generic corrections, and localized feature-rollout error feedback. | Static source/import checks clean; host tests/runtime not verified. |

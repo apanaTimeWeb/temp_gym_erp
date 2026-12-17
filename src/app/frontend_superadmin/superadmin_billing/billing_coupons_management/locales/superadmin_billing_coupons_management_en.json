@@ -122,7 +122,11 @@
       "stay_on_page": "Stay on page",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "copy_coupon_code": "Copy coupon code {code}",
+      "table_caption": "Promotional coupons",
+      "view_gym_directory": "View {name} in gyms directory",
+      "view_plan": "View {name} plan"
     },
     "actions": {
       "retry": "Retry",

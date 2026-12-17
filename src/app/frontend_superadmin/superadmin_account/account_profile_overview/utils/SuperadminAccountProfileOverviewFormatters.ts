@@ -1,85 +1,97 @@
 'use client';
-/**
- * RESPONSIBILITY: Module-owned TypeScript module SuperadminAccountProfileFormatters owned by the superadmin_account_profile feature boundary.
- * INTENT: Keep this file’s presentation, logic, and state responsibility isolated from unrelated business modules.
- * STATE DEPENDENCIES: No React/client state primitive detected.
- * MODULE DEPENDENCIES: date-fns
- * EDGE CASES: Preserve implemented loading, empty, error, disabled, cancellation, retry, and repeated-action behavior.
- * REPAIR CONSTRAINT: Cross-feature business dependencies require explicit documentation; do not move business logic into global UI infrastructure.
- */
+
 // RESPONSIBILITY: Feature-local display formatting required by architecture Rule 80 and Rule 24.
 import { format as formatDateValue, parseISO } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
-const getLocale = (): string => {
+
+const getLocale = (explicitLocale?: string): string => {
+  if (explicitLocale && explicitLocale.trim()) return explicitLocale;
   if (typeof document !== 'undefined' && document.documentElement.lang) return document.documentElement.lang;
   return 'en-IN';
 };
-const getDateFnsLocale = () => getLocale().toLowerCase().startsWith('hi') ? hi : enUS;
+
+const getDateFnsLocale = (explicitLocale?: string) => (getLocale(explicitLocale).toLowerCase().startsWith('hi') ? hi : enUS);
+
+const toValidDate = (value: string | number | Date | null | undefined): Date | null => {
+  if (value == null || value === '') return null;
+  const date = value instanceof Date ? value : typeof value === 'number' ? new Date(value) : parseISO(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
 /**
- * @description Provides profile formatting or feature utility behavior for formatNumber.
- * @dependencies Pure or module-local utility with no UI rendering or API transport ownership.
- * @edge-case Returns deterministic output for nullable or boundary values handled by the utility contract.
+ * @description Formats integer or numeric counts using locale-aware grouping and en-dash fallback.
+ * @dependencies Pure feature-local formatter using Intl.NumberFormat.
+ * @edge-case Returns '—' for nullish or NaN inputs while preserving 0.
  */
-export function formatNumber(value: number | null | undefined): string {
+export function formatNumber(value: number | null | undefined, locale?: string): string {
   if (value == null || Number.isNaN(value)) return '—';
-  return new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 0 }).format(value);
+  return new Intl.NumberFormat(getLocale(locale), { maximumFractionDigits: 0 }).format(value);
 }
+
 /**
- * @description Provides profile formatting or feature utility behavior for formatPercent1dp.
- * @dependencies Pure or module-local utility with no UI rendering or API transport ownership.
- * @edge-case Returns deterministic output for nullable or boundary values handled by the utility contract.
+ * @description Formats percentages to exactly 1 decimal place with en-dash fallback.
+ * @dependencies Pure feature-local formatter using Intl.NumberFormat.
+ * @edge-case Returns '—' for nullish or NaN inputs while preserving 0.0%.
  */
-export function formatPercent1dp(value: number | null | undefined): string {
+export function formatPercent1dp(value: number | null | undefined, locale?: string): string {
   if (value == null || Number.isNaN(value)) return '—';
-  return `${new Intl.NumberFormat(getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)}%`;
+  return `${new Intl.NumberFormat(getLocale(locale), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value)}%`;
 }
+
 /**
- * @description Provides profile formatting or feature utility behavior for formatDateTime.
- * @dependencies Pure or module-local utility with no UI rendering or API transport ownership.
- * @edge-case Returns deterministic output for nullable or boundary values handled by the utility contract.
+ * @description Formats UTC timestamps or Date values into localized date+time strings via date-fns.
+ * @dependencies date-fns and active locale.
+ * @edge-case Returns '—' for nullish, empty, or invalid date inputs.
  */
-export function formatDateTime(value: string | number | Date | null | undefined): string {
-  if (value == null || value === '') return '—';
-  const date = (() => { if (value instanceof Date) { return (value); } if (typeof value === 'number') { return (new Date(value)); } return (parseISO(value)); })();
-  if (Number.isNaN(date.getTime())) return '—';
-  return formatDateValue(date, 'dd MMM yyyy, HH:mm', { locale: getDateFnsLocale() });
+export function formatDateTime(value: string | number | Date | null | undefined, locale?: string): string {
+  const date = toValidDate(value);
+  if (!date) return '—';
+  return formatDateValue(date, 'dd MMM yyyy, HH:mm', { locale: getDateFnsLocale(locale) });
 }
+
 /**
- * @description Provides profile formatting or feature utility behavior for formatDate.
- * @dependencies Pure or module-local utility with no UI rendering or API transport ownership.
- * @edge-case Returns deterministic output for nullable or boundary values handled by the utility contract.
+ * @description Formats UTC timestamps or Date values into localized date strings via date-fns.
+ * @dependencies date-fns and active locale.
+ * @edge-case Returns '—' for nullish, empty, or invalid date inputs.
  */
-export function formatDate(value: string | number | Date | null | undefined): string {
-  if (value == null || value === '') return '—';
-  const date = (() => { if (value instanceof Date) { return (value); } if (typeof value === 'number') { return (new Date(value)); } return (parseISO(value)); })();
-  if (Number.isNaN(date.getTime())) return '—';
-  return formatDateValue(date, 'dd MMM yyyy', { locale: getDateFnsLocale() });
+export function formatDate(value: string | number | Date | null | undefined, locale?: string): string {
+  const date = toValidDate(value);
+  if (!date) return '—';
+  return formatDateValue(date, 'dd MMM yyyy', { locale: getDateFnsLocale(locale) });
 }
+
 /**
- * @description Provides profile formatting or feature utility behavior for formatDuration.
- * @dependencies Pure or module-local utility with no UI rendering or API transport ownership.
- * @edge-case Returns deterministic output for nullable or boundary values handled by the utility contract.
+ * @description Formats elapsed seconds into compact human-readable duration strings.
+ * @dependencies Pure feature-local utility.
+ * @edge-case Clamps negative seconds to 0s and returns '—' for nullish/NaN inputs.
  */
 export function formatDuration(seconds: number | null | undefined): string {
   if (seconds == null || Number.isNaN(seconds)) return '—';
-  const total = Math.max(0, Math.round(seconds)); const h = Math.floor(total/3600); const m = Math.floor((total%3600)/60); const s = total%60;
-  return (() => { if (h) { return (`${h}h ${m}m`); } if (m) { return (`${m}m ${s}s`); } return (`${s}s`); })();
+  const total = Math.max(0, Math.round(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h) return `${h}h ${m}m`;
+  if (m) return `${m}m ${s}s`;
+  return `${s}s`;
 }
+
 /**
- * @description Provides profile formatting or feature utility behavior for formatKPI.
- * @dependencies Pure or module-local utility with no UI rendering or API transport ownership.
- * @edge-case Returns deterministic output for nullable or boundary values handled by the utility contract.
+ * @description Formats large KPI numbers using compact locale notation.
+ * @dependencies Intl.NumberFormat.
+ * @edge-case Returns '—' for nullish or NaN inputs.
  */
-export function formatKPI(value: number | null | undefined): string {
+export function formatKPI(value: number | null | undefined, locale?: string): string {
   if (value == null || Number.isNaN(value)) return '—';
-  return new Intl.NumberFormat(getLocale(), { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+  return new Intl.NumberFormat(getLocale(locale), { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
+
 /**
- * @description Provides profile formatting or feature utility behavior for formatDecimal.
- * @dependencies Pure or module-local utility with no UI rendering or API transport ownership.
- * @edge-case Returns deterministic output for nullable or boundary values handled by the utility contract.
+ * @description Formats decimal values with bounded fraction digits.
+ * @dependencies Intl.NumberFormat.
+ * @edge-case Returns '—' for nullish or NaN inputs.
  */
-export function formatDecimal(value: number | null | undefined, maximumFractionDigits = 2): string {
+export function formatDecimal(value: number | null | undefined, maximumFractionDigits = 2, locale?: string): string {
   if (value == null || Number.isNaN(value)) return '—';
-  return new Intl.NumberFormat(getLocale(), { maximumFractionDigits }).format(value);
+  return new Intl.NumberFormat(getLocale(locale), { maximumFractionDigits }).format(value);
 }

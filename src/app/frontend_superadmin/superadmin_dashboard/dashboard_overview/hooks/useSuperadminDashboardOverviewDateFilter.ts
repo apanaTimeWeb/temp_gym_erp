@@ -4,7 +4,7 @@
 // RESPONSIBILITY: Custom hook managing the URL-backed state for the Dashboard date filter.
 
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 
@@ -47,16 +47,15 @@ export function useSuperadminDashboardOverviewDateFilter() {
     const currentEndDate = currentStartDate && currentEndCandidate >= currentStartDate ? currentEndCandidate : '';
     const [customStart, setCustomStart] = useState(currentStartDate);
     const [customEnd, setCustomEnd] = useState(currentEndDate);
-    // RESPONSIBILITY: Handle side-effects for useSuperadminDashboardOverviewDateFilter
-    // EXPLANATION: Synchronize component state with external dependencies.
-    // EFFECT DEPENDENCIES: Documented intentionally.
-    // EFFECT INTENT: Synchronize local/UI state with the listed external dependencies.
-    useEffect(() => {
+    const syncKey = `${value}:${currentStartDate}:${currentEndDate}`;
+    const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
+    if (prevSyncKey !== syncKey) {
+        setPrevSyncKey(syncKey);
         if (value === 'custom') {
             setCustomStart(currentStartDate);
             setCustomEnd(currentEndDate);
         }
-    }, [value, currentStartDate, currentEndDate]);
+    }
     const handleCustomDateChange = useCallback((type: SuperadminDashboardCustomDateField, val: string) => {
         const params = new URLSearchParams(searchParams.toString());
         if (val && !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;

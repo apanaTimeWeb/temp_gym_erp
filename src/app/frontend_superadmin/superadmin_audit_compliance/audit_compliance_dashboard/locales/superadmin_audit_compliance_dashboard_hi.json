@@ -48,7 +48,8 @@
       "hide_document_details": "{tenant} के दस्तावेज़ विवरण छिपाएँ",
       "document_details": "दस्तावेज़ विवरण",
       "permission_denied": "आपको अनुपालन डेटा देखने की अनुमति नहीं है।",
-      "empty_documents": "कोई अनुपालन दस्तावेज़ नहीं मिला।"
+      "empty_documents": "कोई अनुपालन दस्तावेज़ नहीं मिला।",
+      "loading_compliance_dashboard": "अनुपालन विवरण लोड हो रहा है"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

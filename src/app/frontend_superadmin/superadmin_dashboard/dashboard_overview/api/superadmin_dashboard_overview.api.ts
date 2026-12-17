@@ -17,8 +17,15 @@ import type { SuperadminDashboardApiData } from '@/app/frontend_superadmin/super
 
 export const superadminDashboardApi = {
     fetchDashboard: (params?: Record<string, string>) => {
-        const q = params ? '?' + new URLSearchParams(params).toString() : '';
-        return apiFetch<SuperadminDashboardApiData>(`${SUPERADMIN_DASHBOARD_OVERVIEW_API.BASE}${q}`, { dataSchema: SuperadminDashboardApiDataSchema });
+        const q = params ? `?${new URLSearchParams(params).toString()}` : '';
+        return apiFetch<SuperadminDashboardApiData>(`${SUPERADMIN_DASHBOARD_OVERVIEW_API.BASE}${q}`, {
+            method: 'GET',
+            dataSchema: SuperadminDashboardApiDataSchema,
+        });
     },
-    fetchDashboardMetrics: () => apiFetch<SuperadminDashboardApiData>(SUPERADMIN_DASHBOARD_OVERVIEW_API.METRICS, { dataSchema: SuperadminDashboardApiDataSchema }),
+    fetchDashboardMetrics: () =>
+        apiFetch<SuperadminDashboardApiData>(SUPERADMIN_DASHBOARD_OVERVIEW_API.METRICS, {
+            method: 'GET',
+            dataSchema: SuperadminDashboardApiDataSchema,
+        }),
 };

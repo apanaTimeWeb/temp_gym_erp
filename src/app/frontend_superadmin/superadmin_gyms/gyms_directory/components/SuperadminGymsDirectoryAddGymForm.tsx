@@ -42,14 +42,14 @@ export default function SuperadminGymsDirectoryAddGymForm() {
             <div className="flex items-center gap-1.5 text-base sm:text-lg font-bold">
               <Link
                 href={SUPERADMIN_GYMS_MANAGEMENT_ROUTES.VIEW('list')}
-                className="text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
+                className="text-text-secondary hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring rounded"
               >
                 Gyms & Tenants
               </Link>
-              <ChevronRight size={18} className="text-disabled shrink-0" aria-hidden="true" />
+              <ChevronRight size={18} className="text-text-muted shrink-0" aria-hidden="true" />
               <h1 className="text-text-primary font-bold inline">Provision New Gym</h1>
             </div>
-            <p className="text-secondary text-xs sm:text-sm mt-0.5 font-normal">
+            <p className="text-text-secondary text-xs sm:text-sm mt-0.5 font-normal">
               This will spin up a completely isolated database and seed security credentials for the new
               gym tenant.
             </p>
@@ -57,7 +57,7 @@ export default function SuperadminGymsDirectoryAddGymForm() {
           <Link
             href={SUPERADMIN_GYMS_MANAGEMENT_ROUTES.VIEW('list')}
             aria-label="Back to gyms list"
-            className="inline-flex h-9 items-center gap-1.5 px-3.5 py-1.5 bg-card hover:bg-surface-hover border border-border rounded-lg text-xs sm:text-sm font-medium text-secondary hover:text-primary motion-safe:transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page shrink-0 cursor-pointer"
+            className="inline-flex h-9 items-center gap-1.5 px-3.5 py-1.5 bg-card hover:bg-surface-hover border border-border rounded-lg text-xs sm:text-sm font-medium text-text-secondary hover:text-text-primary motion-safe:transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page shrink-0 cursor-pointer"
           >
             <ArrowLeft size={15} />
             <span>Back to Gyms</span>
@@ -164,18 +164,18 @@ export default function SuperadminGymsDirectoryAddGymForm() {
                 <div className="pt-4 border-t border-border flex items-center justify-end gap-3">
                   <Link
                     href={SUPERADMIN_GYMS_MANAGEMENT_ROUTES.VIEW('list')}
-                    className="min-h-11 px-5 py-2.5 rounded-lg border border-border text-sm font-medium text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                    className="min-h-11 px-5 py-2.5 rounded-lg border border-border text-sm font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                   >
                     Cancel
                   </Link>
                   <button
                     type="submit"
                     disabled={form.isProvisioning || form.provisioningDone}
-                    className="min-h-11 px-6 py-2.5 rounded-lg text-sm font-bold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shadow-card"
+                    className="min-h-11 px-6 py-2.5 rounded-lg text-sm font-bold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2 shadow-card"
                   >
                     {form.isProvisioning ? (
                       <>
-                        <Loader2 size={18} className="animate-spin" />
+                        <Loader2 size={18} className="motion-safe:animate-spin" />
                         <span>Provisioning Tenant Database...</span>
                       </>
                     ) : (

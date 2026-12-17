@@ -18,8 +18,8 @@ import type { SuperadminCommunicationBroadcastsStatusFieldProps } from '@/app/fr
 export default function SuperadminCommunicationBroadcastsCampaignsStatusField({ control, errors }: SuperadminCommunicationBroadcastsStatusFieldProps) {
   const t = useTranslations('superadmin_communication_broadcasts');
   return <div className="flex flex-col gap-1.5 col-span-2">
-    <label id="superadmin-broadcast-status-label" className="text-sm font-bold text-secondary">{t('ui.status_ec53a8c4')}<span className="text-danger">{t('ui.text_3389dae3')}</span></label>
+    <label id="superadmin-broadcast-status-label" className="text-sm font-bold text-text-secondary">{t('ui.status_ec53a8c4')}<span className="text-danger-text">{t('ui.text_3389dae3')}</span></label>
     <div role="group" aria-labelledby="superadmin-broadcast-status-label"><Controller name="status" control={control} render={({ field }) => <SearchableDropdown value={field.value || ''} onChange={field.onChange} options={SUPERADMIN_BROADCAST_STATUS_OPTIONS.map((option) => ({ label: t(option.labelKey), value: option.value }))} data-testid="superadmin_communication_broadcasts-broadcast-modal-status-dropdown"/>}/></div>
-    {errors.status && <span className="text-xs text-danger">{t('ui.status_validation_error')}</span>}
+    {errors.status && <span className="text-xs text-danger-text">{t('ui.status_validation_error')}</span>}
   </div>;
 }

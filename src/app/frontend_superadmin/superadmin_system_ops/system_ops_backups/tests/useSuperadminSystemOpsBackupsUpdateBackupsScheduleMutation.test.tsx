@@ -21,4 +21,19 @@ describe('useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation', () => {
     await result.current.mutateAsync(input);
     expect(updateBackupSchedule).toHaveBeenCalledWith(input, expect.any(String));
   });
+
+  it('rejects inside mutationFn when API returns success=false', async () => {
+    vi.mocked(updateBackupSchedule).mockResolvedValue({
+      success: false,
+      message: 'Invalid maintenance window',
+      data: null,
+      errorCode: 'SCHEDULE_INVALID',
+      statusCode: 400,
+      requestId: 'req-sched-1',
+    });
+    const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation(), { wrapper });
+    await expect(result.current.mutateAsync({ cronExpression: '0 2 * * *', retentionDays: 7 })).rejects.toThrow('Invalid maintenance window');
+  });
 });

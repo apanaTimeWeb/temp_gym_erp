@@ -1,13 +1,16 @@
-// TypeScript domain contracts are inferred from the canonical runtime schema where a response schema exists.
-
-
-import { SUPERADMIN_ACCOUNT_PROFILE_TABS } from '@/app/frontend_superadmin/superadmin_account/account_security/constants/superadmin_account_security.constants';
-import { SuperadminAccountProfileDataSchema } from '@/app/frontend_superadmin/superadmin_account/account_security/schemas/superadmin_account_security_types.schemas';
-
+// TypeScript domain contracts inferred from the canonical runtime schema where applicable.
 import type { infer as ZodInfer } from 'zod';
 
+import { SuperadminAccountProfileDataSchema } from '@/app/frontend_superadmin/superadmin_account/account_security/schemas/superadmin_account_security_types.schemas';
+
 export type SuperadminAccountProfileData = ZodInfer<typeof SuperadminAccountProfileDataSchema>;
-export interface UpdateSuperadminAccountProfilePayload { name: string; phone: string; timezone?: string; language?: string; }
-export interface UpdateSuperadminPasswordPayload { currentPassword: string; newPassword: string; }
-export interface Toggle2FAPayload { enabled: boolean; password: string; }
-export type ProfileTab = typeof SUPERADMIN_ACCOUNT_PROFILE_TABS[number];
+
+export interface UpdateSuperadminPasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface Toggle2FAPayload {
+  enabled: boolean;
+  password: string;
+}

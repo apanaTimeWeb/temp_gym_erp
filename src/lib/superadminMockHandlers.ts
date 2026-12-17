@@ -244,6 +244,9 @@ export function handleSuperadminMockApiRequest(
   if (urlPath === '/superadmin/gyms/export') {
     return buildMockSuccess({ downloadUrl: '/__mocks__/superadmin/gyms/export.csv' }, 'Export generated successfully');
   }
+  if (urlPath === '/superadmin/gyms/plans') {
+    return buildMockSuccess(currentPlans, 'Gym subscription plans retrieved');
+  }
 
   if (urlPath === '/superadmin/gyms/provision' && method === 'POST') {
     try {
@@ -712,6 +715,9 @@ export function handleSuperadminMockApiRequest(
 
   // 7. COMMUNICATION
   if (urlPath.startsWith('/superadmin/broadcasts')) {
+    if (urlPath === '/superadmin/broadcasts/tenants' || urlPath.endsWith('/tenants')) {
+      return buildMockSuccess(currentGyms, 'Broadcast tenants retrieved');
+    }
     if (urlPath === '/superadmin/broadcasts/recipient-count' || urlPath.endsWith('/recipient-count')) {
       return buildMockSuccess({ count: 120 }, 'Recipient count retrieved');
     }
@@ -1179,6 +1185,42 @@ export function handleSuperadminMockApiRequest(
     return buildMockSuccess(currentDomains, 'White labeling domains retrieved');
   }
   if (urlPath.startsWith('/superadmin/release-notes')) {
+    const matchNoteId = urlPath.match(/\/release-notes\/([^/?#]+)/);
+    if (matchNoteId?.[1]) {
+      const noteId = decodeURIComponent(matchNoteId[1]);
+      const noteIndex = currentReleaseNotes.findIndex(n => n.id === noteId);
+      if (method === 'PATCH') {
+        try {
+          const body = options.body ? JSON.parse(options.body as string) : {};
+          const updated = { ...(currentReleaseNotes[noteIndex] || currentReleaseNotes[0]), ...body };
+          if (noteIndex >= 0) currentReleaseNotes[noteIndex] = updated;
+          return buildMockSuccess(updated, 'Release note updated');
+        } catch {
+          return buildMockSuccess(currentReleaseNotes[0], 'Release note updated');
+        }
+      }
+      if (method === 'DELETE') {
+        currentReleaseNotes = currentReleaseNotes.filter(n => n.id !== noteId);
+        return buildMockSuccess(null, 'Release note deleted');
+      }
+    }
+    if (method === 'POST') {
+      try {
+        const body = options.body ? JSON.parse(options.body as string) : {};
+        const newNote: (typeof currentReleaseNotes)[number] = {
+          id: `note_${Date.now()}`,
+          version: body.version || 'v2.0.0',
+          title: body.title || 'New Release',
+          date: new Date().toISOString().slice(0, 10),
+          content: body.content || '',
+          isPublished: body.isPublished ?? false,
+        };
+        currentReleaseNotes.unshift(newNote);
+        return buildMockSuccess(newNote, 'Release note created');
+      } catch {
+        return buildMockSuccess(currentReleaseNotes[0], 'Release note created');
+      }
+    }
     return buildMockSuccess({ flags: currentFeatureFlags, notes: currentReleaseNotes }, 'Release notes retrieved');
   }
 

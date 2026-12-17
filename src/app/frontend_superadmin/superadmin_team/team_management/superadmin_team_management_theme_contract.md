@@ -1,38 +1,40 @@
 # Theme Contract — `team_management`
 
 ## Ownership and precedence
-- Global semantic colors, surfaces, typography, radius, shadows, spacing, breakpoints, focus-ring visuals, motion visuals, and zero-business UI primitives are owned by `WEB_FRONTEND_UI_UX_DESIGN.md` and the host canonical `globals.css` → Tailwind `@theme inline` mapping.
+- Global semantic colors, surfaces, typography, radius, shadows, spacing, breakpoints, focus-ring visuals, motion visuals, and zero-business UI primitives are owned by `WEB_FRONTEND_UI_UX_DESIGN.md` and the host canonical `globals.css` -> Tailwind `@theme inline` mapping.
 - This leaf owns its business labels, statuses, data, icon choices, behavior, and status-to-semantic-token mapping; it must not promote business-aware UI into global primitives.
 - Security/privacy and verified API contracts precede visual preference; WCAG 2.2 AA and keyboard/screen-reader safety are mandatory.
 
 ## Exact semantic token utilities detected in leaf UI source
-- `bg-danger-bg` → `--danger-bg` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-input` → `--bg-input` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-primary` → `--primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-skeleton-base` → `--skeleton-base` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-border` → `--border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `ring-primary` → `--focus-ring` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-danger` → `--danger-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-on-primary` → `--text-on-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-primary` → `--text-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-secondary` → `--text-secondary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `bg-card` -> `--bg-card`
+- `bg-danger-bg` -> `--danger-bg`
+- `bg-floating` -> `--bg-floating`
+- `bg-input` -> `--bg-input`
+- `bg-primary` -> `--primary`
+- `bg-primary-hover` -> `--primary-hover`
+- `bg-primary-subtle` -> `--primary-subtle`
+- `bg-skeleton-base` -> `--skeleton-base`
+- `bg-success-bg` -> `--success-bg`
+- `bg-surface-hover` -> `--surface-hover`
+- `bg-warning-bg` -> `--warning-bg`
+- `border-border` -> `--border`
+- `ring-focus-ring` -> `--focus-ring`
+- `shadow-card` -> `--shadow-card`
+- `text-danger-text` -> `--danger-text`
+- `text-on-primary` -> `--text-on-primary`
+- `text-primary-text` -> `--primary-text`
+- `text-success-text` -> `--success-text`
+- `text-text-primary` -> `--text-primary`
+- `text-text-secondary` -> `--text-secondary`
+- `text-warning-text` -> `--warning-text`
 
 ## Responsive contract
-- Observed responsive breakpoints: `lg`, `xl`.
-- Preserve semantic HTML structure, content reflow, readable focus order, and non-overflowing controls at narrow viewport widths.
+- Observed responsive breakpoints: `sm`, `md`, `lg`, `xl` (1-column card stack below `md` on Team Members table with `data-mobile-label` and sticky start column at desktop).
+- Role Groups and Alert Preferences split `1 -> 2` columns across `xl`, keeping `min-h-11` interactive targets across `320px`–`1920px`.
 
 ## Accessibility and interaction contract
-- Meet WCAG 2.2 AA for contrast, keyboard operation, focus visibility, screen-reader naming, error identification, and responsive reflow.
-- Interactive targets must meet the global design minimum (44px target class sizing for web UI); use explicit accessible names for icon-only controls.
-- Respect `prefers-reduced-motion` through `motion-safe:` behavior; do not make animation necessary to understand or operate the interface.
-- Forms must expose field errors and pending/disabled state; dialogs must have correct role, modal semantics, focus containment/restoration, Escape/close behavior, and unsaved-change protection where applicable.
+- WCAG 2.2 AA contrast, keyboard focus rings (`focus-visible:ring-focus-ring`), `<th scope="col">` table column headers, `<h1>` landmarks on main header, `error.tsx`, and `not-found.tsx`.
+- `motion-safe:` prefixes across transitions/animations with token durations (`duration-fast`, `duration-base`) and `size={18} strokeWidth={2}` Lucide icons.
 
 ## Forbidden visual patterns
-- No inline `style={{...}}` for business UI, raw hex/RGB colors, arbitrary CSS-variable utilities, or duplicate local theme palettes.
-- Never use semantic background opacity modifiers such as `bg-success/10` or `bg-primary/20`; use explicit `*-bg` or `*-subtle` tokens.
-- When using a solid semantic background (`bg-primary`, `bg-danger`, `bg-success`, `bg-warning`, or `bg-info`), pair it with the corresponding `text-on-*` utility.
-- Aggressive gradients are restricted to unauthenticated landing-page hero CTAs; do not use them in authenticated ERP pages.
-
-## Verification boundary
-- The utility list above is a static scan of authored, non-test TSX and is not proof that the host `globals.css` defines/mappings are correct.
-- Host `globals.css`/Tailwind token mapping and visual browser behavior remain `NOT_VERIFIED` without the host stylesheet and runtime.
+- Zero inline `style={{...}}`, raw hex/RGB colors, arbitrary pixel/font brackets (`text-[11px]`, `h-[2px]`), raw Tailwind palette scales (`indigo-*`, `slate-*`), opacity modifiers (`white/10`, `bg-input/60`, `bg-indigo-500/15`), or hero gradients inside ERP views.

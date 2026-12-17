@@ -162,3 +162,8 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### V19-Audit
+- Removed raw hex dark-only gradients, `h-[2px]` accent strips, raw Tailwind palette scales (`blue-*`), opacity modifiers (`white/10`, `blue-500/35`, `blue-400/60`), and non-semantic text/ring utilities across `SuperadminSystemOpsOverview.tsx`, `SuperadminSystemOpsOverviewErrorBoundary.tsx`, `error.tsx`, `not-found.tsx`, and `superadmin_system_ops_overview.constants.ts`.
+- Moved legacy `cache_management` / `cache` redirect target into `SUPERADMIN_SYSTEM_OPS_OVERVIEW_ROUTES.CANONICAL_CACHE_MANAGEMENT` inside `config/superadmin_system_ops_overview.url_config.ts` and flattened spread wrappers.
+- Removed unused `_locale` parameters in `superadmin_system_ops_overview.constants.ts`, fixed the Arabic translation typo in `superadmin_system_ops_hi.json` (`loading_state`), removed hardcoded fallback string in `useSuperadminSystemOpsOverviewSummary.ts`, added `strokeWidth?: number` to `SuperadminSystemOpsDashboardIcon`, and promoted `<h1>` landmarks on `error.tsx` and `not-found.tsx`.
+

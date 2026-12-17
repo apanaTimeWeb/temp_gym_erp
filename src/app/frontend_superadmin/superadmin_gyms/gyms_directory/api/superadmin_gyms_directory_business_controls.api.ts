@@ -9,7 +9,7 @@ import type { ApiResponse } from '@/lib/api';
 
 export async function fetchGymsBusinessControls(params?: Record<string, string>): Promise<ApiResponse<SuperadminGymsV1Data>> {
   const query = params ? `?${new URLSearchParams(params).toString()}` : '';
-  return apiFetch<SuperadminGymsV1Data>(`${SUPERADMIN_GYMS_MANAGEMENT_API.BUSINESS_CONTROLS.BACKEND_API.BASE}${query}`, { dataSchema: SuperadminGymsV1DataSchema });
+  return apiFetch<SuperadminGymsV1Data>(`${SUPERADMIN_GYMS_MANAGEMENT_API.BUSINESS_CONTROLS.BACKEND_API.BASE}${query}`, { method: 'GET', dataSchema: SuperadminGymsV1DataSchema });
 }
 
 export async function updateGymsBulkAction(

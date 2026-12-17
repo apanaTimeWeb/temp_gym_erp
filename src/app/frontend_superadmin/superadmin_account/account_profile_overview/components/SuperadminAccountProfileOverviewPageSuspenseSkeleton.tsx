@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 
 /** Accessible, layout-stable loading indicator scoped to its owning submodule. */
 export default function SuperadminAccountProfileOverviewPageSuspenseSkeleton() {
-  const t = useTranslations('superadmin_account_profile');
+  const t = useTranslations('superadmin_account_profile_overview');
   return (
     <section role="status" aria-busy="true" aria-label={t('ui.route_loading')} className="space-y-6 p-6" data-testid="account_profile_overview-route-loading">
       <div aria-hidden="true" className="h-8 w-48 rounded bg-skeleton-base motion-safe:animate-pulse" />

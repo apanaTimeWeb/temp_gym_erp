@@ -498,3 +498,12 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+
+
+### V19-Audit
+
+- Verified Rule 11 backend endpoint ownership (`/superadmin/settings` and `/superadmin/settings/governance`) and added [SuperadminPlatformConfigurationSettingsGeneralUrlConfig.test.ts](tests/api/SuperadminPlatformConfigurationSettingsGeneralUrlConfig.test.ts).
+- Added explicit `method: 'GET'` to `fetchSettings` and `fetchSettingsGovernance`, replaced magic HTTP status integers in scenarios with `StatusCodes`, and populated `error` strings on `ApiFailure` payloads in scenarios and MSW handlers.
+- Fixed all 3 ESLint warnings in `useSuperadminPlatformConfigurationSettingsGeneralMain.ts` (memoized `settings` dependency and removed unused `error` catch var) and `useSuperadminPlatformConfigurationSettingsGeneralUpdateMutation.ts` (removed unused `SettingIntent` type).
+- Added static Next.js `Metadata` to `page.tsx`, sanitized `logger.error` metadata (`{ name, digest }`) in `error.tsx`, upgraded `error.tsx`/`not-found.tsx` headings to `<h1>`, and wrapped settings/changelog panels inside [SuperadminPlatformConfigurationSettingsGeneralSectionErrorBoundary.tsx](components/SuperadminPlatformConfigurationSettingsGeneralSectionErrorBoundary.tsx).
+- Removed raw palette/gradient/hex/opacity classes (`orange-*`, `sky-*`, `white/10`, `dark:bg-gradient-*`, `#291514`, `#12192B`, `#0C1322`, `#FB923C`, `#FF5A1F`, `#38BDF8`, `#121B2F`, `#0C1220`, `#A855F7`), inline JSX IIFEs, and `-left-2` directional offsets from [SuperadminPlatformConfigurationSettingsGeneralMain.tsx](components/settings_general_main/SuperadminPlatformConfigurationSettingsGeneralMain.tsx); added a Lucide `Eye`/`EyeOff` password visibility toggle for write-only secret settings, `Loader2` pending spinner, `min-h-11 min-w-11` targets, [SuperadminPlatformConfigurationSettingsGeneralMain.test.tsx](tests/components/SuperadminPlatformConfigurationSettingsGeneralMain.test.tsx), and a `375x812` mobile viewport E2E test.

@@ -28,13 +28,13 @@ export default function SuperadminGymsDirectoryMain() {
           <h1 className="text-lg sm:text-xl font-extrabold text-text-primary">
             {t('ui.gyms_and_tenants_title')}
           </h1>
-          <p className="text-secondary text-xs sm:text-sm font-normal mt-0.5">
+          <p className="text-text-secondary text-xs sm:text-sm font-normal mt-0.5">
             {t('ui.gyms_and_tenants_subtitle')}
           </p>
         </div>
         <Link
           href={SUPERADMIN_GYMS_MANAGEMENT_ROUTES.VIEW('add')}
-          className="inline-flex min-h-11 items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page shrink-0 cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page shrink-0 cursor-pointer"
           data-testid="onboard-new-gym-button"
         >
           <Plus size={18} strokeWidth={2} aria-hidden="true" />

@@ -42,9 +42,10 @@ The canonical route owner now lives under this feature's `frontend_superadmin/` 
 
 The URL config declares:
 
-- `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_ROUTES.MAIN`: `/frontend_superadmin/superadmin_system_ops?view=migrations`
+- `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_ROUTES.MAIN`: `/frontend_superadmin/superadmin_system_ops/system_ops_migrations`
 - `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_ROUTES.CANONICAL_LEAF`: `/frontend_superadmin/superadmin_system_ops/system_ops_migrations`
-- `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_ROUTES.LEGACY_PATH`: `/frontend_superadmin/superadmin_system_ops/system_ops_migrations`
+- `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE`: `/superadmin/system-ops/migrations`
+- `SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.TRIGGER`: `/superadmin/system-ops/migrations/trigger`
 
 These literal values are preserved from `config/superadmin_system_ops_migrations.url_config.ts`; successful host-level navigation and alias handling remain `DEFERRED_TO_HOST_RUNTIME`.
 
@@ -55,7 +56,7 @@ These literal values are preserved from `config/superadmin_system_ops_migrations
 | `migrationsApi.fetchMigrations` | Method omitted at callsite; `apiFetch` transport default is not verified | `${SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE}${search}`; base `/superadmin/system-ops/migrations` | Optional `Record<string, string>` serialized through `URLSearchParams` | `MigrationLog[]` validated with `SuperadminMigrationsListDataSchema` | `api/superadmin_system_ops_migrations.api.ts` |
 | `migrationsApi.startMigration` | `POST` | `/superadmin/system-ops/migrations/trigger` | JSON `{ targetVersion }` and `Idempotency-Key` header | Data shape validated by `MigrationTriggerResponseSchema`: `{ id: string; version: string; status: string }` inside the host API envelope | Same API file and `schemas/SuperadminSystemOpsMigrationsApiSchema.ts` |
 
-The implementation imports `superadmin_platform_shell_layout_api_fetch.api` from `superadmin_platform_shell_layout/layout_shell`. That cross-leaf dependency violates the strict leaf-isolation rule and is tracked for a later approved repair batch; it is not accepted as a canonical exception. No other endpoint is implied by this contract.
+All API transport and unsaved-changes guard helpers live locally inside `api/superadmin_system_ops_migrations_api_fetch.api.ts` and `hooks/useSuperadminSystemOpsMigrationsUnsavedChangesGuard.ts`, maintaining full leaf isolation with zero cross-leaf business imports. No other endpoint is implied by this contract.
 
 
 ### v18 source-derived transport map
@@ -80,7 +81,7 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 
 ## 5. Query Key Registry & Server State
 
-The canonical key factory is expressed as constants in `constants/SuperadminSystemOpsMigrationsQueryKeys.ts`:
+The canonical key factory is expressed in `api/superadmin_system_ops_migrations.query_keys.ts`:
 
 - `all`: `['superadmin_system_ops_migrations', 'system-ops', 'migrations']`
 - `list`: `['superadmin_system_ops_migrations', 'system-ops', 'migrations', 'list']`
@@ -160,7 +161,7 @@ Test execution is `DEFERRED_TO_HOST_RUNTIME` unless dependencies and a runner ar
 
 ## 17. Architecture Exceptions (ADRs)
 
-**No approved architecture exception is recorded.** The current source includes a cross-leaf import of `superadmin_platform_shell_layout_api_fetch.api` and a cross-leaf import of `useSuperadminPlatformShellLayoutUnsavedChangesGuard`. Both are open isolation defects, not approved exceptions. Their source-level repair must follow the RBG dependency order while preserving behavior and using locally owned code or documented zero-business host contracts. No sibling import is to be labeled compliant solely because it resolves.
+**No cross-leaf business dependencies exist.** All API transport, query keys, route boundaries, and unsaved-changes guard logic are module-owned or imported from approved zero-business `@/lib/*` and `@/components/ui/*` infrastructure.
 
 
 ### v18 explicit infrastructure exceptions
@@ -176,7 +177,7 @@ Test execution is `DEFERRED_TO_HOST_RUNTIME` unless dependencies and a runner ar
 - `NOT_VERIFIED`: default HTTP method of the list request, because no method is explicit at the callsite and the host transport implementation is not supplied in this leaf.
 - `NOT_VERIFIED`: server-side version compatibility, execution status transition, rollback semantics and any tenant-specific rollout scoping.
 - `NOT_VERIFIED`: host handling of network timeouts, request cancellation and reconciliation after an ambiguous response.
-- `OPEN — RBG-2`: remove cross-leaf dependencies without changing the confirmation, idempotency, or cache behavior.
+- `RESOLVED`: All transport and guard helpers are module-owned with zero cross-leaf imports.
 
 No missing external contract may be replaced with invented endpoint details or payload fields.
 
@@ -191,7 +192,7 @@ No missing external contract may be replaced with invented endpoint details or p
 - [x] Local mutable MSW handlers and reset function exist.
 - [x] Local `contracts/host-stubs.d.ts` declares the five required web host modules and contains no raw `any` type declarations.
 - [x] Local `tests/harness/bootstrap.ts` and `[Role][Submodule]Harness.tsx` are present.
-- [ ] Zero cross-leaf runtime/business imports — **OPEN: RBG-2** (API transport and unsaved-changes guard still point to `superadmin_platform_shell_layout/layout_shell`).
+- [x] Zero cross-leaf runtime/business imports — module-owned API transport and unsaved-changes guard verified with zero sibling imports.
 - [ ] Standalone TypeScript/test execution — `DEFERRED_TO_HOST_RUNTIME`; no app package manifest/dependency installation is included with the isolated role archive.
 - [ ] Live authorization/accessibility/browser E2E — `DEFERRED_TO_HOST_RUNTIME`.
 
@@ -239,7 +240,7 @@ Deleting this leaf requires removing its route registration/navigation entry onl
 The mandatory eight portability categories are recorded below. A complete score is **not** claimed because isolation defects and host-runtime verification remain open.
 
 - [x] 1. ZIP self-sufficiency artifacts: leaf-local docs, URL config, host stubs, mocks, tests and standalone harness files exist.
-- [ ] 2. Zero cross-leaf business imports: open as recorded in Sections 17 and 19.
+- [x] 2. Zero cross-leaf business imports verified across `api/`, `hooks/`, `components/`, and route boundaries.
 - [ ] 3. All five canonical mock scenarios (`ACTIVE`, `EMPTY`, `SERVER_500`, `TIMEOUT`, `UNAUTHORIZED`) verified: incomplete/not fully verified from the supplied handlers.
 - [x] 4. Bootstrap and provider harness are present.
 - [ ] 5. Full token integrity sweep: not verified in this documentation-only checkpoint.
@@ -257,7 +258,10 @@ The mandatory eight portability categories are recorded below. A complete score 
 ### RBG-04 local boundary isolation (v14)
 Feature-local route suspense skeletons, error UI boundaries and Next.js error prop contracts are owned in this leaf rather than imported from `platform_shell_layout`. The root role layout remains responsible for global provider composition. New user-facing messages are stored in this leaf’s EN/HI locale files.
 
-### v18 source repair record
-
-Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
+### V19-Audit
+- Replaced raw hex/dark gradients, raw palette scales, arbitrary `text-[11px]`/`h-[2px]`/`shadow-[...]` classes, and non-compliant border/ring tokens in `SuperadminSystemOpsMigrationsMain.tsx`, `SuperadminSystemOpsMigrationsEmptyState.tsx`, `SuperadminSystemOpsMigrationsMigrationStatusBadge.tsx`, `SuperadminSystemOpsMigrationsErrorBoundary.tsx`, `error.tsx`, `not-found.tsx`, and `superadmin_system_ops_migrations.constants.ts` with semantic CSS variable tokens (`bg-card`, `bg-floating`, `border-border-input`, `focus:border-border-focus`, `ring-focus-ring`, `text-danger-text`, `text-success-text`, `text-warning-text`, `text-primary-text`, `text-text-secondary`).
+- Localized hardcoded error fallback in `useSuperadminSystemOpsMigrationsPage.ts` and hardcoded `"Copy version ..."` ARIA label via `ui.a11y_copy_version` in EN/HI locale bundles, completing remaining Hindi translations in `superadmin_system_ops_migrations_hi.json`.
+- Used `displayValue()` for nullable/string table cells and normalized `min-h-11` interactive targets, `<h1>` landmarks on `error.tsx`/`not-found.tsx`, and `size={18} strokeWidth={2}` icons.
+- Added `TestQueryWrapper` display name in `tests/useSuperadminSystemOpsMigrationsPage.test.tsx`, eliminating the ESLint `react/display-name` error.
+- Verified Rule 11 1:1 API prefix ownership (`/superadmin/system-ops/migrations`) and zero cross-leaf business imports.
 

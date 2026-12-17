@@ -1,8 +1,15 @@
 // RESPONSIBILITY: Pure Server Component for the settings page. Renders the interactive client component.
+import type { Metadata } from 'next';
+
 import { Suspense } from 'react';
 
 import SuperadminPlatformConfigurationSettingsMain from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/components/settings_general_main/SuperadminPlatformConfigurationSettingsGeneralMain';
 import SuperadminPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/components/SuperadminPlatformConfigurationSettingsGeneralPageSuspenseSkeleton';
+
+export const metadata: Metadata = {
+  title: 'Platform Settings | Superadmin',
+  description: 'Configure global SaaS limits, credentials, and platform defaults.',
+};
 
 
 /**

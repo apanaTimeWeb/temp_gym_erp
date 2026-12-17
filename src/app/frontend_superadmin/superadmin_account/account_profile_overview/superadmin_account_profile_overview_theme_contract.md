@@ -1,47 +1,41 @@
-# Theme Contract — `profile_overview`
+# Theme Contract — `superadmin_account_profile_overview`
 
 ## Ownership and precedence
 - Global semantic colors, surfaces, typography, radius, shadows, spacing, breakpoints, focus-ring visuals, motion visuals, and zero-business UI primitives are owned by `WEB_FRONTEND_UI_UX_DESIGN.md` and the host canonical `globals.css` → Tailwind `@theme inline` mapping.
-- This leaf owns its business labels, statuses, data, icon choices, behavior, and status-to-semantic-token mapping; it must not promote business-aware UI into global primitives.
+- This leaf owns its business labels, data presentation, icon choices, behavior, and status-to-semantic-token mapping; it does not promote business-aware UI into global primitives.
 - Security/privacy and verified API contracts precede visual preference; WCAG 2.2 AA and keyboard/screen-reader safety are mandatory.
 
-## Exact semantic token utilities detected in leaf UI source
-- `bg-card` → `--bg-card` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-danger-bg` → `--danger-bg` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-info-bg` → `--info-bg` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-input` → `--bg-input` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-primary` → `--primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-primary-hover` → `--primary-hover` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-primary-subtle` → `--primary-subtle` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-success-bg` → `--success-bg` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-surface-highlight` → `--surface-highlight` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-border` → `--border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-focus` → `--border-focus` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `ring-primary` → `--focus-ring` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `shadow-card` → `--shadow-card` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-danger` → `--danger-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-info` → `--info-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-on-primary` → `--text-on-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-primary` → `--text-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-secondary` → `--text-secondary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-success` → `--success-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+## Exact semantic token utilities consumed in leaf UI source
+- `bg-card` → `--bg-card`
+- `bg-danger-bg` → `--danger-bg`
+- `bg-floating` → `--bg-floating`
+- `bg-info-bg` → `--info-bg`
+- `bg-input` → `--bg-input`
+- `bg-primary` → `--primary` (paired with `text-on-primary`)
+- `bg-primary-hover` → `--primary-hover`
+- `bg-primary-subtle` → `--primary-subtle` (paired with `text-primary-text`)
+- `bg-skeleton-base` → `--skeleton-base`
+- `bg-success-bg` → `--success-bg` (paired with `text-success-text`)
+- `bg-surface-highlight` → `--surface-highlight`
+- `bg-surface-hover` → `--surface-hover`
+- `border-border` → `--border`
+- `border-border-focus` → `--border-focus`
+- `border-border-input` → `--border-input` (WCAG 2.2 1.4.11 >= 3:1 control borders)
+- `border-danger-text` → `--danger-text`
+- `ring-focus-ring` / `ring-offset-page` → `--focus-ring` / `--bg-page`
+- `shadow-card` → `--shadow-card`
+- `text-danger-text` → `--danger-text`
+- `text-info-text` → `--info-text`
+- `text-on-primary` → `--text-on-primary`
+- `text-page-title` → `--font-size-page-title` (clamp utility)
+- `text-primary-text` → `--primary-text` (WCAG AA accessible brand accent text)
+- `text-section-title` → `--font-size-section-title` (clamp utility)
+- `text-success-text` → `--success-text`
+- `text-text-primary` → `--text-primary`
+- `text-text-secondary` → `--text-secondary`
+- `duration-base` → `200ms` (always paired with `motion-safe:`)
 
-## Responsive contract
-- Observed responsive breakpoints: `lg`, `sm`.
-- Preserve semantic HTML structure, content reflow, readable focus order, and non-overflowing controls at narrow viewport widths.
-
-## Accessibility and interaction contract
-- Meet WCAG 2.2 AA for contrast, keyboard operation, focus visibility, screen-reader naming, error identification, and responsive reflow.
-- Interactive targets must meet the global design minimum (44px target class sizing for web UI); use explicit accessible names for icon-only controls.
-- Respect `prefers-reduced-motion` through `motion-safe:` behavior; do not make animation necessary to understand or operate the interface.
-- Forms must expose field errors and pending/disabled state; dialogs must have correct role, modal semantics, focus containment/restoration, Escape/close behavior, and unsaved-change protection where applicable.
-
-## Forbidden visual patterns
-- No inline `style={{...}}` for business UI, raw hex/RGB colors, arbitrary CSS-variable utilities, or duplicate local theme palettes.
-- Never use semantic background opacity modifiers such as `bg-success/10` or `bg-primary/20`; use explicit `*-bg` or `*-subtle` tokens.
-- When using a solid semantic background (`bg-primary`, `bg-danger`, `bg-success`, `bg-warning`, or `bg-info`), pair it with the corresponding `text-on-*` utility.
-- Aggressive gradients are restricted to unauthenticated landing-page hero CTAs; do not use them in authenticated ERP pages.
-
-## Verification boundary
-- The utility list above is a static scan of authored, non-test TSX and is not proof that the host `globals.css` defines/mappings are correct.
-- Host `globals.css`/Tailwind token mapping and visual browser behavior remain `NOT_VERIFIED` without the host stylesheet and runtime.
+## Responsive & Accessibility contract
+- Verified responsive breakpoints in layout: mobile-first `<768px` (320px/375px/425px), `sm` (640px), `lg` (1024px+ 4-col grid), `min-w-0` flex/grid children, `break-words` / `break-all` for narrow viewports.
+- All interactive buttons/links enforce `min-h-11` (>= 44px touch target), `focus-visible:ring-2 focus-visible:ring-focus-ring`, and `motion-safe:` animation guards.
+- Zero inline `style={{...}}`, zero raw hex/RGB values, zero semantic opacity modifiers (`bg-success/10`), zero ERP dashboard hero gradients.

@@ -23,4 +23,12 @@ test.describe('Superadmin Global Audit — feature-specific E2E', () => {
     await expect(page.getByText('No audit logs match your search.')).toBeVisible();
     await expect(page.locator('tbody tr')).toHaveCount(0);
   });
+
+  test('verifies zero mobile horizontal overflow at 375x812 viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByTestId('superadmin-global-audit-ready')).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+  });
 });

@@ -1,7 +1,7 @@
 'use client';
-import { useRef } from 'react';
+import { useContext, useRef } from 'react';
 
-import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryClientContext, useMutation } from '@tanstack/react-query';
 import { useTranslations as useFeedbackTranslations } from 'next-intl';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -23,9 +23,8 @@ export function useSuperadminGymsDirectoryGhostLoginWorkflow() {
  const feedback = useFeedbackTranslations('superadmin_gyms');
 
   const t = useTranslations('superadmin_gyms');
-  // Tolerate a missing provider so isolated component tests can render the directory shell.
-  let queryClient = fallbackQueryClient;
-  try { queryClient = useQueryClient(); } catch { queryClient = fallbackQueryClient; }
+  // Read context unconditionally to satisfy Rules of Hooks while tolerating provider-less tests.
+  const queryClient = useContext(QueryClientContext) ?? fallbackQueryClient;
   const startGhostLoginState = useSuperadminGymsDirectoryGymGhostLoginStore((state) => state.startGhostLogin);
   const keysByGym = useRef(new Map<string, { impersonateKey: string; cookieKey: string }>());
   const mutation = useMutation({

@@ -5,6 +5,13 @@ import SuperadminDashboardOverviewMain from '@/app/frontend_superadmin/superadmi
 import { SuperadminDashboardOverviewErrorBoundary } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/components/SuperadminDashboardOverviewErrorBoundary';
 import SuperadminDashboardOverviewPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/components/SuperadminDashboardOverviewPageSuspenseSkeleton';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Dashboard Overview | Superadmin',
+  description: 'Monitor SaaS KPIs, revenue growth trends, and recent tenant onboardings.',
+};
+
 
 // RESPONSIBILITY: Server Component entry point for the Dashboard Overview page. Delegates rendering to SuperadminDashboardOverviewMain.
 

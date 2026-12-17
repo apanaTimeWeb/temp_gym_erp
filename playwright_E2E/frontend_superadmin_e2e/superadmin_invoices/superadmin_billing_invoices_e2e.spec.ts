@@ -29,7 +29,7 @@ test.describe('Superadmin Invoices — feature-specific E2E', () => {
     let capturedIdempotencyKey: string | undefined;
     let capturedPayment: { gymId: string; amount: number; planName: string; currency?: string } | undefined;
 
-    await page.route('**/superadmin/gyms', async (routeHandler) => {
+    await page.route('**/superadmin/saas-billing/invoices/tenants', async (routeHandler) => {
       await routeHandler.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -97,5 +97,14 @@ test.describe('Superadmin Invoices — feature-specific E2E', () => {
     expect(capturedPayment).toMatchObject({ gymId: tenant.id, amount: 4999, planName: tenant.plan, currency: 'INR' });
     await expect(page.getByText('inv-e2e-created')).toBeVisible();
     await expect(page.getByText('Payment recorded')).toBeVisible();
+  });
+
+  test('renders mobile card stack cleanly without horizontal overflow at 375x812', async ({ page }) => {
+    test.skip(!hostAuthConfigured, 'Requires the integrated host URL and an approved authenticated E2E storage state.');
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(route);
+    await expect(page.getByTestId(readyId)).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
   });
 });

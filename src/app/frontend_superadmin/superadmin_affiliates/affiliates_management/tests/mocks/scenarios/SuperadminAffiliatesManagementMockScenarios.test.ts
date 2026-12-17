@@ -2,11 +2,11 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUPERADMIN_AFFILIATES_MANAGEMENT_API } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/config/superadmin_affiliates_management.url_config';
-import { MOCK_SUPERADMIN_AFFILIATE_PAYOUT_HISTORY } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/mocks/fixtures/SuperadminAffiliatesManagementPayoutHistoryMockFixtures';
+import { MOCK_SUPERADMIN_AFFILIATES } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/mocks/fixtures/SuperadminAffiliatesManagementMockFixtures';
 import { createAffiliatesManagementScenarioHandler, createAffiliatesManagementEmptyScenarioData } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/mocks/scenarios/superadmin_affiliates_management.scenarios';
 
 
-const activeData = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_AFFILIATE_PAYOUT_HISTORY));
+const activeData = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_AFFILIATES));
 const emptyData = createAffiliatesManagementEmptyScenarioData(activeData);
 const server = setupServer(createAffiliatesManagementScenarioHandler(
   SUPERADMIN_AFFILIATES_MANAGEMENT_API.BASE,

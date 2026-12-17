@@ -114,7 +114,7 @@ function ConfirmDialogContent({
         <div className="flex items-start justify-between pb-4 border-b border-border">
           <div className="flex items-center gap-3">
             {isDanger && (
-              <div className="w-10 h-10 rounded-full bg-danger-bg flex items-center justify-center text-danger shrink-0 border border-danger">
+              <div className="w-10 h-10 rounded-full bg-danger-bg flex items-center justify-center text-danger-text shrink-0 border border-danger">
                 <AlertTriangle size={20} aria-hidden="true" />
               </div>
             )}
@@ -122,7 +122,7 @@ function ConfirmDialogContent({
               <h2 id="confirm-dialog-title" className="text-lg font-bold text-text-primary">
                 {title}
               </h2>
-              <p className="text-sm text-secondary mt-0.5">{description}</p>
+              <p className="text-sm text-text-secondary mt-0.5">{description}</p>
             </div>
           </div>
           <button
@@ -130,7 +130,7 @@ function ConfirmDialogContent({
             onClick={onClose}
             disabled={isLoading}
             aria-label="Close dialog"
-            className="min-h-11 min-w-11 p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer disabled:opacity-50"
+            className="min-h-11 min-w-11 p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-50"
           >
             <X size={18} />
           </button>
@@ -141,16 +141,16 @@ function ConfirmDialogContent({
           {/* Before -> After Comparison table if present */}
           {beforeAfterComparison && beforeAfterComparison.length > 0 && (
             <div className="p-3 bg-page border border-border rounded-lg space-y-2">
-              <p className="text-xs font-semibold text-secondary uppercase tracking-wider">
+              <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                 Summary of Changes
               </p>
               <div className="divide-y divide-border text-xs">
                 {beforeAfterComparison.map((item, idx) => (
                   <div key={idx} className="py-1.5 flex items-center justify-between gap-2">
-                    <span className="font-medium text-secondary">{item.field}:</span>
+                    <span className="font-medium text-text-secondary">{item.field}:</span>
                     <div className="flex items-center gap-2">
-                      <span className="line-through text-disabled">{item.from}</span>
-                      <span className="text-secondary font-bold">→</span>
+                      <span className="line-through text-text-muted">{item.from}</span>
+                      <span className="text-text-secondary font-bold">→</span>
                       <span className="text-text-primary font-semibold">{item.to}</span>
                     </div>
                   </div>
@@ -164,16 +164,16 @@ function ConfirmDialogContent({
             <div>
               <label
                 htmlFor="confirm-dialog-reason"
-                className="block text-sm font-semibold text-secondary mb-1.5"
+                className="block text-sm font-semibold text-text-secondary mb-1.5"
               >
-                Reason <span className="text-danger">*</span>
+                Reason <span className="text-danger-text">*</span>
               </label>
               <select
                 id="confirm-dialog-reason"
                 value={selectedReason}
                 onChange={(e) => setSelectedReason(e.target.value)}
                 required
-                className="w-full min-h-11 bg-input border border-border rounded-lg ps-3.5 pe-9 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full min-h-11 bg-input border border-border rounded-lg ps-3.5 pe-9 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <option value="" disabled>
                   Select a mandatory reason...
@@ -191,9 +191,9 @@ function ConfirmDialogContent({
           <div>
             <label
               htmlFor="confirm-dialog-note"
-              className="block text-sm font-semibold text-secondary mb-1.5"
+              className="block text-sm font-semibold text-text-secondary mb-1.5"
             >
-              Additional Note {requireNote && <span className="text-danger">*</span>}
+              Additional Note {requireNote && <span className="text-danger-text">*</span>}
             </label>
             <textarea
               id="confirm-dialog-note"
@@ -202,7 +202,7 @@ function ConfirmDialogContent({
               placeholder="Add internal audit or operational details..."
               rows={3}
               required={requireNote}
-              className="w-full bg-input border border-border rounded-lg p-3 text-sm text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full bg-input border border-border rounded-lg p-3 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
 
@@ -211,7 +211,7 @@ function ConfirmDialogContent({
             <div className="p-3 bg-danger-bg border border-danger rounded-lg space-y-2">
               <label
                 htmlFor="confirm-dialog-match"
-                className="block text-xs font-semibold text-danger"
+                className="block text-xs font-semibold text-danger-text"
               >
                 {confirmationPrompt || (
                   <>
@@ -227,10 +227,10 @@ function ConfirmDialogContent({
                 onChange={(e) => setMatchInput(e.target.value)}
                 autoComplete="off"
                 placeholder={confirmationMatchText}
-                className="w-full min-h-11 bg-input border border-danger rounded-lg px-3 py-2 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                className="w-full min-h-11 bg-input border border-danger rounded-lg px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
               />
               {matchInput && !isMatchValid && (
-                <p className="text-xs text-danger font-medium">Text does not match exactly.</p>
+                <p className="text-xs text-danger-text font-medium">Text does not match exactly.</p>
               )}
             </div>
           )}
@@ -242,7 +242,7 @@ function ConfirmDialogContent({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="min-h-11 px-4 py-2 rounded-lg border border-border text-sm font-medium text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer disabled:opacity-50"
+            className="min-h-11 px-4 py-2 rounded-lg border border-border text-sm font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -252,10 +252,10 @@ function ConfirmDialogContent({
             disabled={!canConfirm}
             className={`min-h-11 px-5 py-2 rounded-lg text-sm font-bold inline-flex items-center gap-2 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isDanger
                 ? 'bg-danger text-on-danger hover:brightness-110 focus-visible:ring-danger'
-                : 'bg-primary text-on-primary hover:bg-primary-hover focus-visible:ring-primary'
+                : 'bg-primary text-on-primary hover:bg-primary-hover focus-visible:ring-focus-ring'
               }`}
           >
-            {isLoading && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+            {isLoading && <Loader2 size={16} className="motion-safe:animate-spin" aria-hidden="true" />}
             <span>{confirmLabel}</span>
           </button>
         </div>

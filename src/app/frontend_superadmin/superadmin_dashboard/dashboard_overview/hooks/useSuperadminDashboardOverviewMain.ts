@@ -2,7 +2,7 @@
 // DATA FLOW: Superadmin UI → useSuperadminDashboardOverviewMain → Superadmin module API/state → consuming component
 // DATA FLOW: URL search params → useSuperadminDashboardOverviewMain.ts → TanStack Query → SuperadminDashboardMain → Dashboard child components
 // RESPONSIBILITY: Custom hook managing the data fetching for the Dashboard view using TanStack Query.
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 
 import { superadminDashboardApi } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/api/superadmin_dashboard_overview.api';
@@ -46,6 +46,7 @@ export function useSuperadminDashboardOverviewMain() {
     const endDate = timeRange === 'custom' && (!startDate || !requestedEndDate || requestedEndDate >= startDate) ? requestedEndDate : '';
     const { data: fetchRes, isPending, isError, refetch } = useQuery({
         queryKey: SUPERADMIN_DASHBOARD_QUERY_KEYS.byRange(timeRange, startDate, endDate),
+        placeholderData: keepPreviousData,
         queryFn: async () => {
             const params: Record<string, string> = { range: timeRange };
             if (timeRange === 'custom') {

@@ -19,7 +19,7 @@ import type { PlatformSetting } from '@/app/frontend_superadmin/superadmin_platf
 
 
 export const settingsApi = {
-    fetchSettings: () => apiFetch<PlatformSetting[]>(SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_GENERAL_API.BASE, { dataSchema: z.array(PlatformSettingSchema) }),
+    fetchSettings: () => apiFetch<PlatformSetting[]>(SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_GENERAL_API.BASE, { method: 'GET', dataSchema: z.array(PlatformSettingSchema) }),
     updateSetting: (id: string, body: { value: string }, idempotencyKey: string) => {
         const validatedBody = SettingUpdateSchema.parse(body);
         return apiFetch<PlatformSetting>(SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_GENERAL_API.UPDATE(id), { method: 'PATCH', body: JSON.stringify(validatedBody),

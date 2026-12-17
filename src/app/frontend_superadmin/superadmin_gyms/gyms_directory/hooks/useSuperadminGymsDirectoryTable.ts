@@ -3,7 +3,7 @@
 
 import { useMemo } from 'react';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 import { gymsApi } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/api/superadmin_gyms_directory.api';
@@ -67,6 +67,7 @@ export function useSuperadminGymsDirectoryTable() {
     };
     const { data: fetchRes, isPending, isError, error, refetch } = useQuery({
         queryKey: SUPERADMIN_GYMS_QUERY_KEYS.list(queryParams),
+        placeholderData: keepPreviousData,
         queryFn: async () => {
             const response = await gymsApi.fetchGyms(queryParams);
             if (!response.success) throw createSuperadminGymsDirectoryFormApiError(response);

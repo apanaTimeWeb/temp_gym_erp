@@ -2,139 +2,139 @@
 role: superadmin
 domain: superadmin_analytics
 submodule: analytics_reports_health
-version: 18
-source_contract: v14 verified repository files
-status: SOURCE_REPAIRED_STATIC_VERIFIED
+version: 19
+source_contract: live-backend-connected-enterprise-audit
+status: AUDITED_AND_REPAIRED
 ---
-# analytics_reports_health — contract and source map
+# analytics_reports_health — Enterprise Sub-Module Contract
 
 ## 1. Scope and Non-Scope (Module Purpose, System Context & Dependencies)
 
-Independently filterable tenant health report records, date range and plan/search query parameters. Superadmins use this workspace within the existing server-provided role scope. Components, contracts, API calls, query state, mocks and tests remain owned by this leaf. Backend permission enforcement and host runtime integration are outside this source-only evidence boundary.
+Independently routable Superadmin Tenant Health analytics view displaying per-gym health scores (`0–100`), grade badges (`A–F`), member counts, last-login dates, payment standing, feature usage percentages, and open support ticket counts. Filterable by URL-synchronized date presets, custom start/end bounds, 300ms-debounced gym name search, and subscription plan. Revenue and cancellation workflows live in sibling submodules (`analytics_reports_center`, `analytics_reports_cancellations`).
 
 ## 2. Screen Inventory & Component Responsibility Map
-One independently routable screen: analytics_reports_health
 
+Route: `/frontend_superadmin/superadmin_analytics/analytics_reports_health` (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
 
-### v18 physical component inventory
-
-
-| Owned component | Source responsibility |
+| File | Responsibility |
 |---|---|
-| components/SuperadminAnalyticsReportsHealthMain.tsx | Renders Superadmin Analytics Reports Health Main using its declared props and feature-local hooks. |
-| components/reports_center_states_and_feedback/SuperadminAnalyticsReportsHealthProgressBar.tsx | Renders one bounded report-health progress segment in its owning feature module. |
-| components/reports_center_tabs/SuperadminAnalyticsReportsHealthPanel.tsx | Renders/orchestrates SuperadminAnalyticsReportsHealthPanel within its owning Superadmin feature module; no direct backend implementation. |
+| `components/SuperadminAnalyticsReportsHealthMain.tsx` | Orchestrates header, link to Reports Center, URL-synced filters (`preset`, `startDate`, `endDate`, `search`, `planFilter`), and error boundary |
+| `components/SuperadminAnalyticsReportsHealthPageSuspenseSkeleton.tsx` | Route-level `Suspense` fallback skeleton with `role="status"` and `aria-busy="true"` |
+| `components/SuperadminAnalyticsReportsHealthSectionError.tsx` | Accessible section-level error banner with layered 4xx/5xx feedback and Retry trigger |
+| `components/SuperadminAnalyticsReportsHealthSectionErrorBoundary.tsx` | React ErrorBoundary isolating panel render faults with non-PII `@/lib/logger` telemetry |
+| `components/reports_center_tabs/SuperadminAnalyticsReportsHealthPanel.tsx` | Renders `<768px` mobile card stack and `>=768px` semantic desktop table |
+| `components/reports_center_tabs/SuperadminAnalyticsReportsHealthMobileCard.tsx` | Mobile `<article>` + `<dl>` card preserving zero-overflow `320px` readability |
+| `components/reports_center_tabs/SuperadminAnalyticsReportsHealthRow.tsx` | Desktop `<tr>` row with `scope="row"`, `ProgressBar`, grade badge, payment icons, and ticket threshold tone |
+| `components/reports_center_tabs/SuperadminAnalyticsReportsHealthEmptyState.tsx` | Accessible empty state when no records match filters |
+| `components/reports_center_states_and_feedback/SuperadminAnalyticsReportsHealthProgressBar.tsx` | SVG progress geometry primitive (`0–100`) |
 
 ## 3. Navigation Contract & User Flows
-Canonical `/frontend_superadmin/superadmin_analytics/analytics_reports_health`; legacy tab URLs are handled in previous leaf.
+
+- Canonical route: `/frontend_superadmin/superadmin_analytics/analytics_reports_health` (`SUPERADMIN_ANALYTICS_REPORTS_HEALTH_ROUTES.MAIN`)
+- Cross-navigation: Back link targets `/frontend_superadmin/superadmin_analytics/analytics_reports_center` (`SUPERADMIN_ANALYTICS_REPORTS_HEALTH_ROUTES.REPORTS_CENTER`).
+- Filters commit to URL search params (`preset`, `startDate`, `endDate`, `search`, `planFilter`) so filtered views are bookmarkable and shareable.
 
 ## 4. API Contract & UI Data Requirements
-Source-verified endpoints only: {"REPORT": "/superadmin/reports/health"}
 
+Strict Rule 11 1:1 backend ownership (`config/superadmin_analytics_reports_health.url_config.ts`):
 
-### v18 source-derived transport map
+| Operation | HTTP Method | Endpoint Constant | Request Params | Response Schema |
+|---|---|---|---|---|
+| `superadminReportsHealthApi.fetchHealthReports` | `GET` | `SUPERADMIN_ANALYTICS_REPORTS_HEALTH_API.REPORT` (`/superadmin/reports/health`) | `preset`, `startDate`, `endDate`, `search`, `plan` | `SuperadminAnalyticsReportsHealthApiResponseSchema(z.array(TenantHealthScoreSchema))` |
 
-Expressions below reference the leaf URL configuration; no endpoint is inferred from a UI label. Runtime backend compatibility remains unverified.
-
-
-| API source and line | Method | Endpoint expression | Runtime data schema |
-|---|---|---|---|
-| api/superadmin_analytics_reports_health.api.ts:22 | GET | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/revenue${q}` | Present |
-| api/superadmin_analytics_reports_health.api.ts:26 | GET | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/cancellations${q}` | Present |
-| api/superadmin_analytics_reports_health.api.ts:30 | GET | `${SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.BASE}/health${q}` | Present |
-| api/superadmin_analytics_reports_health_api_fetch.api.ts:11 | GET | url | See API wrapper validation |
-
-Response types: `types/superadmin_analytics_reports_health.types.ts`, `types/superadmin_analytics_reports_health_progress_bar.types.ts`, `types/superadmin_analytics_reports_health_tab.types.ts`.
-
-Validation schemas: `schemas/superadmin_analytics_reports_health_contract.schemas.ts`.
-
-
-### Typed UI data-consumer evidence (v18)
-
-The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 19 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
+Transport uses `superadminReportsCenterApiFetch` delegating to `@/lib/api` (`apiFetch`) with `Accept-Language`, `credentials: 'include'`, `dataSchema`, and `responseSchema`. Zero sibling endpoints (`/revenue`, `/cancellations`, `/export-data`) exist in this module.
 
 ## 5. Query Key Registry & Server State
-`api/superadmin_analytics_reports_health.query_keys.ts`; isolated from sibling cache ownership.
+
+- Registry: `api/superadmin_analytics_reports_health.query_keys.ts` (`SUPERADMIN_ANALYTICS_REPORTS_HEALTH_QUERY_KEYS`).
+- Cache identity: `['superadmin_analytics', 'analytics_reports_health', params]`.
+- `useQuery` configures `placeholderData: keepPreviousData` (TanStack Query v5) for smooth filter transitions.
 
 ## 6. Mutation Inventory & Lifecycle Operations
-Existing operations only. Any state-changing action must use original method and UUIDv4 Idempotency-Key.
+
+Read-only analytics view; zero client mutations or optimistic writes exist in this module.
 
 ## 7. Permissions and Role Rules
-Superadmin visibility as existing; server authorization must be verified with host backend.
+
+- Surface scoped to Superadmin role shell (`frontend_superadmin`).
+- **Server enforcement requirement:** Host API `GET /superadmin/reports/health` must validate authenticated Superadmin JWT/session claims, CSRF/tenant headers, and role authorization server-side. Unauthorized requests return `401` (`error.tsx` / global `@/lib/api` handler) or `403` without exposing tenant metrics.
 
 ## 8. State Ownership & Architecture Flow
-Own TanStack query identity and local UI state; never imports sibling feature state.
+
+Unidirectional data flow: `page.tsx` (`Suspense`) -> `SuperadminAnalyticsReportsHealthMain` -> `useSuperadminAnalyticsReportsHealthPage` (+ `useSuperadminAnalyticsReportsHealthSearchDebounce`) -> `superadminReportsHealthApi.fetchHealthReports` -> `@/lib/api`. URL filter parameters are owned by `@/hooks/useUrlState`. Zero Zustand stores needed.
 
 ## 9. Offline, Loading, Empty, and Error States
-Pending/error/empty/retry are local; host network reconnection remains DEFERRED_TO_HOST_RUNTIME.
+
+- **Route loading:** `loading.tsx` and `SuperadminAnalyticsReportsHealthPageSuspenseSkeleton.tsx` render semantic `bg-skeleton-base` placeholders (`aria-busy="true"`).
+- **Empty state:** `SuperadminAnalyticsReportsHealthEmptyState` (`role="status"`).
+- **Query & runtime errors:** `useSuperadminAnalyticsReportsHealthPage` throws `SuperadminAnalyticsReportsHealthDomainError` for 4xx responses (surfaced cleanly in `SectionError`) and generic `Error` for 5xx/network failures (mapped to localized `ui.reports_could_not_be_loaded_56a2a15d`).
 
 ## 10. Security and PII Rules (Data Masking & Guards)
-No secrets in URLs, no PII persistence, preserve original validation/mutation payloads.
+
+| Field | Classification | Protection / UI Handling |
+|---|---|---|
+| `id` | Internal Tenant ID | Key-only (`row.id`), never persisted to `localStorage` |
+| `gymName`, `plan` | Organization / Plan Metadata | Rendered safely as plain text via `displayValue()` |
+| `score`, `grade`, `memberCount`, `featureUsage`, `supportTickets` | Aggregated Tenant Telemetry | Validated by Zod (`TenantHealthScoreSchema`); numeric formatting via `Intl.NumberFormat` |
+| `paymentHealth`, `lastLogin` | Aggregate Billing & Activity Standing | Formatted via `date-fns`; zero owner phone/email/PAN/Aadhaar PII fetched or logged |
+| `error.digest` / `error.name` | Telemetry | Only non-PII `digest` & `name` passed to `@/lib/logger` |
 
 ## 11. Accessibility Requirements (A11y)
-Accessible labels, keyboard links, 44px touch targets, focus-ring and reduced-motion tokens.
+
+- Single `<h1>`, `<caption className="sr-only">`, `<th scope="col">`, and `<th scope="row">` cells.
+- All controls meet `min-h-11` (`44px`), visible `focus-visible:ring-focus-ring`, uniform Lucide icons (`size={18} strokeWidth={2}` with `aria-hidden="true"`), and `motion-safe:` animations.
 
 ## 12. Background Tasks & Realtime Events
-No background work added.
+
+None required for on-demand tabular health scoring (`GET /superadmin/reports/health`).
 
 ## 13. Feature Flags & Tenant Settings
-No feature flags invented.
+
+No local feature flags declared; visibility follows Superadmin navigation shell.
 
 ## 14. Cache Invalidation & Consistency
-Local mutation hooks invalidate their local query identity; host verification deferred.
+
+Filter/date changes produce deterministic `SUPERADMIN_ANALYTICS_REPORTS_HEALTH_QUERY_KEYS.list(params)` cache keys; manual Retry invokes `query.refetch()`. Logout/401 triggers host-wide `queryClient.clear()`.
 
 ## 15. Migration, Rollback & Edge Cases (AI Warnings)
-Original v14 ZIP is immutable; new sibling routes are additive with legacy compatibility.
+
+- Invalid `startDate`/`endDate` or inverted bounds (`startDate > endDate`) normalize safely to empty strings; fallback preset is `THIS_MONTH`.
+- `formatSuperadminAnalyticsReportsHealthDate` parses ISO timestamps safely via `date-fns` `parseISO`, returning `'—'` on missing/invalid timestamps.
 
 ## 16. Test Coverage Map & Quality Gates
-Local tests and harness must assert route, API contract, and separate loading/error/empty success paths.
+
+- `tests/SuperadminAnalyticsReportsHealthMainContract.test.ts` — verifies strict 1:1 `REPORT: '/superadmin/reports/health'` and zero sibling API keys (Rule 11).
+- `tests/hooks/useSuperadminAnalyticsReportsHealthPage.test.tsx` — verifies URL parameter pass-through, ascending sort immutability, 4xx vs 5xx error classification, and 300ms search debounce.
+- `tests/components/SuperadminAnalyticsReportsHealthMain.test.tsx` — verifies heading, navigation link, filter controls, loading, layered error retry, and empty state.
+- `tests/SuperadminAnalyticsReportsHealthDevelopmentScenarios.test.ts` — verifies MSW `ACTIVE`, `EMPTY`, `SERVER_500`, `UNAUTHORIZED` handlers.
 
 ## 17. Architecture Exceptions (ADRs)
-Internal source symbols copied/renamed under Strict WET; no sibling imports.
 
-
-### v18 explicit infrastructure exceptions
-
-- Dynamic virtual list position/height styles, when present, are generated from TanStack Virtual measured geometry. Semantic token classes still control colors, spacing and focus. Static inline business styling is not permitted.
-- Static loading placeholders may use fixed positional keys because they are not reorderable server entities. Stable backend identifiers remain required for data rows.
-- Form-library `register` attribute spreads target primitive HTML inputs; no blind business-component prop forwarding is allowed.
-- Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
+Zero cross-submodule exceptions. Host dependencies are limited to `@/lib/api`, `@/lib/logger`, `@/lib/display_value`, `@/hooks/useUrlState`, and `@/components/ui/SearchableDropdown`, all declared in `contracts/host-stubs.d.ts` (`<= 7` budget).
 
 ## 18. Known Contract Gaps & Bug Log
-Live server contract and host authorization outside supplied role ZIP.
 
-## 19. Rule Compliance Checklist (35+ Verification Items)
-Full source graph, file ceilings, URL config, docs, locales and harness checked before delivery.
+Host runtime browser authentication (cookies/CSRF) and live backend `/superadmin/reports/health` data assertions require an authenticated runtime server (`playwright_E2E` runs when `E2E_STORAGE_STATE` or `E2E_AUTH_SETUP=true` is provided).
+
+## 19. Rule Compliance Checklist
+
+Gates 1–8 and Web Frontend Rule 11 verified: zero production mock leakage, strict 1:1 URL config, Zod envelope + DTO validation, snake_case 1-level hierarchy, semantic `globals.css` tokens, `<768px` mobile card stack + desktop table, EN/HI `104/104` key parity, ESLint `0` warnings, Vitest pass, and TypeScript `0` errors.
 
 ## 20. Standalone Run, Mock & Test Harness
-`tests/harness/bootstrap.ts` creates isolated QueryClient; local fixture contract is tested in this leaf.
 
-
-### v18 isolated validation
-
-The root `isolated-validation` adapter supplies documented host primitives for source tests only. It is not a production session/authentication implementation. Each leaf was also checked independently against its own `contracts/host-stubs.d.ts`; per-leaf results are in `validation-evidence/standalone-typechecks.json`.
-
-
-Browser scenario entry: `tests/harness/SuperadminAnalyticsReportsHealthDevelopmentHarness.tsx`. The host serves mockServiceWorker.js; scenario overrides execute only original module handlers through MSW getResponse. Gyms Detail requires a fixture gymId prop.
+- **Unit/RTL Harness:** `tests/harness/SuperadminAnalyticsReportsHealthHarness.tsx`
+- **MSW Node Server:** `tests/harness/bootstrap.ts` (`analytics_reports_healthMockServer`)
+- **Dev Browser Harness:** `tests/harness/SuperadminAnalyticsReportsHealthDevelopmentHarness.tsx` (supports `ACTIVE`, `EMPTY`, `SERVER_500`, `TIMEOUT`, `UNAUTHORIZED`)
+- **Commands:**
+  - `npx vitest run src/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/tests`
+  - `npx eslint "src/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/**/*.{ts,tsx}"`
+  - `npx tsc --noEmit`
+  - `npm run i18n:merge`
 
 ## 21. Module Portability & Host Integration Guide
-Host supplies @/lib/api, UI primitives, next-intl messages and Next.js App Router.
 
+Copy `src/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/` intact. Register `locales/analytics_reports_health_{en,hi}.json` in `src/i18n/messages*.ts`. Host supplies `@/lib/api`, `@/lib/logger`, `@/lib/display_value`, `@/hooks/useUrlState`, `@/components/ui/SearchableDropdown`, `next-intl`, TanStack Query v5 provider, and Tailwind `@theme inline` CSS tokens (`globals.css`).
 
-### v18 external dependency manifest
+## 22. Deliverables & Version History
 
-
-| Approved host file |
-|---|
-| @/lib/api |
-| @/hooks/useUrlState |
-
-Deleting this leaf requires removing its route registration/navigation entry only; no sibling business source imports it. Framework libraries are pinned by the isolated validation lockfile.
-
-## 22. Deliverables & Version History (8/8 Portability Score)
-v15 corrective five-gate decomposition from source-proven v14.
-
-### v18 source repair record
-
-Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
-
+- **v19 (Enterprise Audit & Repair):** Enforced Rule 11 1:1 `/superadmin/reports/health` ownership (purged sibling `/revenue`, `/cancellations`, `/export-data` schemas, APIs, mocks, and constants), added `not-found.tsx`, `PageSuspenseSkeleton`, `SectionError`, `SectionErrorBoundary`, full URL-synced filter bar (`preset`, `startDate`, `endDate`, debounced `search`, `planFilter`), dual `<768px` mobile cards + desktop table, layered 4xx/5xx error handling, clean semantic tokens, component & hook unit tests, and mobile viewport E2E check.
