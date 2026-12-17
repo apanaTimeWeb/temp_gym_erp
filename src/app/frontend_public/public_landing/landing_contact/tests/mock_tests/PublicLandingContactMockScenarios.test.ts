@@ -24,7 +24,7 @@ describe('Contact contract and mock scenarios', () => {
     expect(response.status).toBe(200);
     const envelope = await response.json();
     expect(envelope).toMatchObject({ success: true, data: null });
-    expect(envelope.requestId).toMatch(/^mock:[0-9a-f-]{36}$/);
+    expect(envelope.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     expect(landingMockState.contacts).toHaveLength(1);
   });
   it('resets mutable records and idempotency history between independent test cases', async () => {
@@ -59,7 +59,7 @@ describe('Contact contract and mock scenarios', () => {
       expect(response.status).toBe(400);
       expect(envelope).toMatchObject({ success: false, statusCode: 400, data: null });
       expect(envelope.errorCode).toMatch(/^IDEMPOTENCY_KEY_(REQUIRED|INVALID)$/);
-      expect(envelope.requestId).toMatch(/^mock:/);
+      expect(envelope.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     }
     expect(landingMockState.contacts).toHaveLength(0);
   });

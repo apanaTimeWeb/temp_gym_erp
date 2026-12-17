@@ -112,9 +112,7 @@
     "auto_vsMonthlyBilling": "मासिक बिलिंग की तुलना में"
   },
   "admin_billing_subscription_invoices": {
-    "auto_download": "डाउनलोड {invoice}"
-  },
-  "AdminAuditRepair": {
+    "auto_download": "डाउनलोड {invoice}",
     "financialAmountHidden": "सूची में प्रति-चालान राशि छिपाई गई है। चालान या अधिकृत विवरण खोलें।"
   }
 }

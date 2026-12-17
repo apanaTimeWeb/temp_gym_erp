@@ -2,11 +2,12 @@
 
 import React from 'react';
 import { NextIntlClientProvider } from 'next-intl';
-import { appMessages } from '@/i18n/messages';
+import type { AppLocale } from '@/i18n/locale';
+import type { LocaleMessages } from '@/i18n/merge_locale_sources';
 
-export function IntlProvider({ children }: { children: React.ReactNode }) {
+export function IntlProvider({ children, locale, messages }: { children: React.ReactNode; locale: AppLocale; messages: LocaleMessages }) {
   return (
-    <NextIntlClientProvider locale="en" messages={appMessages}>
+    <NextIntlClientProvider locale={locale} messages={messages}>
       {children}
     </NextIntlClientProvider>
   );

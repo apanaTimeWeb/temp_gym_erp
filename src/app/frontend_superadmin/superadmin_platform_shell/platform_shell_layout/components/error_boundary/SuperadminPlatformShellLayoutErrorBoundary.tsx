@@ -29,7 +29,7 @@ class SuperadminPlatformShellLayoutErrorBoundaryInner extends Component<Superadm
         <button
           type="button"
           onClick={this.handleRetry}
-          className="mt-4 min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+          className="mt-4 min-h-11 min-w-11 max-w-full rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ease-in-out motion-safe:active:scale-95"
           data-testid="SuperadminPlatformShellLayoutStyles-superadmin-layout-error-boundary-SuperadminPlatformShellLayoutStyles-error-boundary-retry"
         >
           {this.props.retry}

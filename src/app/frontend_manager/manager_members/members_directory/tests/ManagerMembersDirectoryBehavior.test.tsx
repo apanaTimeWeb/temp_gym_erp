@@ -64,7 +64,7 @@ describe('Manager Members user-visible behavior', () => {
 
   it('renders the module empty state from an MSW empty response', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), () => HttpResponse.json({ success: true, message: 'Empty result', data: { members : [], total: 0 } }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Empty result', data: { members: [], total: 0, page: 1, limit: 10 } }))
     );
     render(<ManagerMocksTestProviders><ManagerMembersDirectoryMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText('No members yet')).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe('Manager Members user-visible behavior', () => {
 
   it('renders a user-facing error state when the module API fails', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), () => HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     render(<ManagerMocksTestProviders><ManagerMembersDirectoryMain /></ManagerMocksTestProviders>);
     const errorText = await screen.findByText(/The request could not be completed/i);

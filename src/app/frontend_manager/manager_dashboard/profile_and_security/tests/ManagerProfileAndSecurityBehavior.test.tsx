@@ -47,7 +47,7 @@ describe('Manager Profile user-visible behavior', () => {
   it('renders the module error state from an MSW failure', async () => {
     const { http, HttpResponse } = await import('msw');
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.BASE), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.BASE), () => HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     render(<ManagerMocksTestProviders><ManagerProfileAndSecurityMain /></ManagerMocksTestProviders>);
     expect(await screen.findByRole('alert')).toHaveTextContent('Simulated failure');

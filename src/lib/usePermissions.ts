@@ -1,73 +1,68 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 
-export interface UserSessionData {
-  id?: string;
-  name?: string;
-  email?: string;
-  role?: string;
-  tenantId?: string;
-  permissions?: string[];
+import { getVerifiedSessionUser } from '@/lib/session_identity';
+import { subscribeSessionInvalidated } from '@/lib/session_events';
+
+import type { UserProfile } from '@/lib/session_identity';
+
+export type UserSessionData = UserProfile;
+
+/**
+ * Session identity is read from the existing same-origin server handler.
+ * Permissions remain fail-closed: the source-verified AuthUser schema does
+ * not expose grants. Never infer capabilities from roles or profile fields.
+ */
+function denyUnverifiedPermission(): boolean {
+  return false;
 }
 
-export function usePermissions() {
+export function usePermissions(): {
+  can: (permission: string) => boolean;
+  user: UserSessionData | null;
+} {
   const [user, setUser] = useState<UserSessionData | null>(null);
 
   useEffect(() => {
-    try {
-      // 1. Check cookies
-      const match = typeof document !== 'undefined' ? document.cookie.match(/gymsmart_user=([^;]+)/) : null;
-      if (match) {
-        const decoded = decodeURIComponent(match[1]);
-        setUser(JSON.parse(decoded));
-        return;
-      }
-      // 2. Check localStorage
-      if (typeof window !== 'undefined') {
-        const local = localStorage.getItem('gymsmart_user');
-        if (local) {
-          setUser(JSON.parse(local));
-          return;
-        }
-      }
-    } catch {
-      // Fallback
+    let active: AbortController | undefined;
+    let disposed = false;
+
+    function refreshIdentity() {
+      active?.abort();
+      setUser(null);
+      const request = new AbortController();
+      active = request;
+      void getVerifiedSessionUser(request.signal).then(identity => {
+        if (!disposed && !request.signal.aborted) setUser(identity);
+      });
     }
+
+    function onVisibilityChange() {
+      if (document.visibilityState === 'visible') refreshIdentity();
+      else {
+        active?.abort();
+        setUser(null);
+      }
+    }
+
+    const unsubscribe = subscribeSessionInvalidated(() => {
+      active?.abort();
+      setUser(null);
+    });
+    refreshIdentity();
+    window.addEventListener('focus', refreshIdentity);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      disposed = true;
+      unsubscribe();
+      active?.abort();
+      window.removeEventListener('focus', refreshIdentity);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
   }, []);
 
-  const can = useCallback((permission: string): boolean => {
-    // If running in environment without cookies or SSR, allow trainer view by default
-    if (typeof window === 'undefined') {
-      return true;
-    }
-
-    // Explicit user permission check
-    if (user?.permissions && Array.isArray(user.permissions)) {
-      if (user.permissions.includes('*') || user.permissions.includes(permission)) {
-        return true;
-      }
-    }
-
-    // Role-based capabilities
-    const currentRole = user?.role || '';
-    if (['trainer', 'admin', 'superadmin', 'manager'].includes(currentRole)) {
-      return true;
-    }
-
-    // If cookies or session token exist for trainer or demo access
-    if (typeof document !== 'undefined') {
-      if (document.cookie.includes('gymsmart_token') || document.cookie.includes('gymsmart_user')) {
-        return true;
-      }
-    }
-
-    // Development / demo default permission allowance
-    return true;
-  }, [user]);
-
-  return { can, user };
+  return { can: denyUnverifiedPermission, user };
 }
 
 export default usePermissions;
-

@@ -52,6 +52,8 @@ interface SessionRecord {
   accessToken: string;
   refreshToken: string;
   user: AuthDemoUser;
+  accessExpiresAt: number;
+  refreshExpiresAt: number;
   idempotencyKey?: string;
   fingerprint?: string;
 }
@@ -61,15 +63,45 @@ const sessionsByAccessToken = new Map<string, SessionRecord>();
 const sessionsByRefreshToken = new Map<string, SessionRecord>();
 const intentMap = new Map<string, { fingerprint: string; credentials: AuthDemoCredentials }>();
 
+// Mirror the existing AuthSessionConstants.MAX_AGE_SECONDS contract.
+// Keep the fixture independent of feature-owned constants.
+const ACCESS_TTL_MS = 15 * 60 * 1000;
+const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function sessionExpiry(now: number) {
+  return { accessExpiresAt: now + ACCESS_TTL_MS, refreshExpiresAt: now + REFRESH_TTL_MS };
+}
+
+function removeRecord(record: SessionRecord): void {
+  sessionsByAccessToken.delete(record.accessToken);
+  sessionsByRefreshToken.delete(record.refreshToken);
+}
+
+/** An idempotent replay must never resurrect expired, rotated or revoked credentials. */
+function replayIsLive(credentials: AuthDemoCredentials): boolean {
+  const record = sessionsByAccessToken.get(credentials.accessToken);
+  return Boolean(record &&
+    record.refreshToken === credentials.refreshToken &&
+    sessionsByRefreshToken.get(record.refreshToken) === record &&
+    Date.now() < record.accessExpiresAt &&
+    Date.now() < record.refreshExpiresAt);
+}
+
 function generateId(): string {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  // A session identifier must never fall back to time or Math.random.
+  return crypto.randomUUID();
+}
+
+// Defence in depth: even a direct caller cannot issue or resolve demo credentials in production.
+function demoServiceAllowed(): boolean {
+  return process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test';
 }
 
 export const AuthDemoSessionService = {
   findByCredentials(email: string, _password: string): AuthDemoUser | null {
+    if (!demoServiceAllowed()) return null;
+    // The existing demo credential lookup is email-only. Real credentials are backend-owned.
+    void _password;
     const normalized = email.trim().toLowerCase();
     if (normalized === 'superadmin@gymsmart.com') {
       return DEMO_USERS.SUPERADMIN;
@@ -83,7 +115,9 @@ export const AuthDemoSessionService = {
   },
 
   findByRole(role: AuthDemoUser['role']): { readonly user: AuthDemoUser; readonly password: string } {
-    const user = DEMO_USERS[role] || DEMO_USERS.ADMIN;
+    if (!demoServiceAllowed()) throw new Error('Demo session service unavailable');
+    if (!Object.hasOwn(DEMO_USERS, role)) throw new Error('Unknown demo role');
+    const user = DEMO_USERS[role];
     return {
       user,
       password: 'DemoPassword123!',
@@ -91,6 +125,7 @@ export const AuthDemoSessionService = {
   },
 
   issueSession(user: AuthDemoUser): AuthDemoCredentials {
+    if (!demoServiceAllowed()) throw new Error('Demo session service unavailable');
     const accessToken = `mock_access_${generateId()}`;
     const refreshToken = `mock_refresh_${generateId()}`;
     const creds: AuthDemoCredentials = {
@@ -100,6 +135,7 @@ export const AuthDemoSessionService = {
     };
     const record: SessionRecord = {
       ...creds,
+      ...sessionExpiry(Date.now()),
     };
     sessionsByAccessToken.set(accessToken, record);
     sessionsByRefreshToken.set(refreshToken, record);
@@ -111,13 +147,14 @@ export const AuthDemoSessionService = {
     key: string,
     fingerprint: string
   ): AuthDemoCredentials | null {
+    if (!demoServiceAllowed()) return null;
     const existing = intentMap.get(key);
     if (existing) {
       if (existing.fingerprint !== fingerprint) {
         // Idempotency conflict: same key with different intent/payload
         return null;
       }
-      return existing.credentials;
+      return replayIsLive(existing.credentials) ? existing.credentials : null;
     }
 
     const creds = this.issueSession(user);
@@ -126,19 +163,21 @@ export const AuthDemoSessionService = {
   },
 
   resolveUserByAccessToken(token: string): AuthDemoUser | null {
+    if (!demoServiceAllowed()) return null;
+    // Only an actually issued session may resolve; token spelling grants no identity.
     const record = sessionsByAccessToken.get(token);
-    if (record) return record.user;
-    if (token.startsWith('mock_access_') || token.startsWith('token_demo_')) {
-      const lower = token.toLowerCase();
-      if (lower.includes('superadmin')) return DEMO_USERS.SUPERADMIN;
-      if (lower.includes('manager')) return DEMO_USERS.MANAGER;
-      if (lower.includes('admin')) return DEMO_USERS.ADMIN;
-      if (lower.includes('trainer')) return DEMO_USERS.TRAINER;
+    if (!record) return null;
+    const now = Date.now();
+    if (now >= record.refreshExpiresAt) {
+      removeRecord(record);
+      return null;
     }
-    return null;
+    // Keep refresh credentials alive until their own expiry.
+    return now < record.accessExpiresAt ? record.user : null;
   },
 
   isRefreshIdempotencyConflict(key: string, token: string): boolean {
+    if (!demoServiceAllowed()) return true;
     const existing = intentMap.get(key);
     if (!existing) return false;
     return existing.fingerprint !== token;
@@ -148,12 +187,14 @@ export const AuthDemoSessionService = {
     token: string,
     key?: string
   ): { accessToken: string; refreshToken: string } | null {
+    if (!demoServiceAllowed()) return null;
     if (key) {
       const existing = intentMap.get(key);
       if (existing) {
         if (existing.fingerprint !== token) {
           return null;
         }
+        if (!replayIsLive(existing.credentials)) return null;
         return {
           accessToken: existing.credentials.accessToken,
           refreshToken: existing.credentials.refreshToken,
@@ -164,9 +205,14 @@ export const AuthDemoSessionService = {
     const record = sessionsByRefreshToken.get(token);
     if (!record) return null;
 
-    // Invalidate old tokens
-    sessionsByAccessToken.delete(record.accessToken);
-    sessionsByRefreshToken.delete(record.refreshToken);
+    const now = Date.now();
+    if (now >= record.refreshExpiresAt) {
+      removeRecord(record);
+      return null;
+    }
+
+    // Invalidate the prior pair before rotating, preserving existing sliding renewal.
+    removeRecord(record);
 
     const newAccessToken = `mock_access_${generateId()}`;
     const newRefreshToken = `mock_refresh_${generateId()}`;
@@ -175,6 +221,7 @@ export const AuthDemoSessionService = {
       accessToken: newAccessToken,
       refreshToken: newRefreshToken,
       user: record.user,
+      ...sessionExpiry(now),
       idempotencyKey: key,
     };
 

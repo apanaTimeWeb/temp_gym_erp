@@ -56,7 +56,7 @@ export const managerMembersReadHandlers = [
       const matchesPlan = !plan || plan === 'all' || planName === plan || member.planId.toLowerCase() === plan;
       return matchesSearch && matchesStatus && matchesGender && matchesPlan;
     });
-    return HttpResponse.json({ success: true, message: 'Members export prepared', data: { members: filtered, total: filtered.length } });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Members export prepared', data: { members: filtered, total: filtered.length } });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), ({ request }) => {
@@ -85,14 +85,14 @@ export const managerMembersReadHandlers = [
     const sorted = sortMembers(filtered, sort, dir);
     const start = (page - 1) * limit;
     const members = sorted.slice(start, start + limit);
-    return HttpResponse.json({ success: true, message: 'Success', data: { members, total: filtered.length, page, limit } });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: { members, total: filtered.length, page, limit } });
   }),
 
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.STATS), () => HttpResponse.json({ success: true, message: 'Success', data: getCurrentMemberStats() })),
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.TRAINERS), () => HttpResponse.json({ success: true, message: 'Success', data: { staff: [
+  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.STATS), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: getCurrentMemberStats() })),
+  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.TRAINERS), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: { staff: [
     { id: 's1', name: 'Rahul Verma', role: 'Senior Trainer' }, { id: 's3', name: 'Karan Mehta', role: 'Trainer' }, { id: 's4', name: 'Anita Shah', role: 'Receptionist' },
   ] } })),
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.PLANS_SNAPSHOT), () => HttpResponse.json({ success: true, message: 'Success', data: [
+  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.PLANS_SNAPSHOT), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: [
     { id: 'p1', name: 'Annual Pro', price1Month: 150000, price3Month: 400000, price6Month: 750000, price12Month: 1500000 },
     { id: 'p2', name: 'Quarterly Starter', price1Month: 200000, price3Month: 500000, price6Month: 900000, price12Month: 1600000 },
     { id: 'p3', name: 'Monthly Basic', price1Month: 200000, price3Month: 550000, price6Month: 1000000, price12Month: 1800000 },
@@ -105,26 +105,26 @@ export const managerMembersReadHandlers = [
       { id: 'pay2', amount: 500000, method: 'CARD', paidAt: '2024-04-18T10:30:00Z', status: MANAGER_MEMBERS_DIRECTORY_STATUS_VALUES.PAID, invoiceNumber: 'INV-002' },
     ];
     managerMembersMockState.paymentByMemberId[memberId] = [...seed];
-    return HttpResponse.json({ success: true, message: 'Success', data: managerMembersMockState.paymentByMemberId[memberId] });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: managerMembersMockState.paymentByMemberId[memberId] });
   }),
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.ATTENDANCE(':id')), ({ params }) => {
     const memberId = String(params.id);
-    if (!managerMembersMockState.members.some((member) => member.id === memberId)) return HttpResponse.json({ success: false, message: 'Member not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
-    return HttpResponse.json({ success: true, message: 'Success', data: [
+    if (!managerMembersMockState.members.some((member) => member.id === memberId)) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: [
       { id: `${memberId}-att1`, date: new Date().toISOString(), checkIn: '08:00 AM', type: 'MEMBER' }, { id: `${memberId}-att2`, date: '2024-05-10T08:30:00Z', checkIn: '08:30 AM', checkOut: '09:45 AM', type: 'MEMBER' },
     ] });
   }),
 
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.DIET_PLANS), () => HttpResponse.json({ success: true, message: 'Success', data: [
+  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.DIET_PLANS), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: [
     { id: 'dp1', name: 'Weight Loss Plan', description: 'Balanced calorie-controlled meal plan', type: 'WEIGHT_LOSS', calories: 1500, protein: 120, carbs: 100, fats: 50, meals: [] }, { id: 'dp2', name: 'Muscle Gain Plan', description: 'Protein-forward muscle-building meal plan', type: 'MUSCLE_GAIN', calories: 2400, protein: 180, carbs: 260, fats: 70, meals: [] },
   ] })),
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.WORKOUTS), () => HttpResponse.json({ success: true, message: 'Success', data: [
+  http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.WORKOUTS), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: [
     { id: 'wp1', name: 'Beginner Routine', description: 'Introductory full-body routine', level: 'BEGINNER', daysPerWeek: 3, goal: 'General Fitness', days: [{ day: 1, focus: 'Full body', exercises: [] }, { day: 2, focus: 'Mobility', exercises: [] }, { day: 3, focus: 'Conditioning', exercises: [] }] }, { id: 'wp2', name: 'Strength Builder', description: 'Progressive strength training routine', level: 'INTERMEDIATE', daysPerWeek: 5, goal: 'Muscle Gain', days: [{ day: 1, focus: 'Upper body', exercises: [] }, { day: 2, focus: 'Lower body', exercises: [] }, { day: 3, focus: 'Push', exercises: [] }, { day: 4, focus: 'Pull', exercises: [] }, { day: 5, focus: 'Legs', exercises: [] }] },
   ] })),
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.GET_ONE(':id')), ({ params }) => {
     const member = managerMembersMockState.members.find((item) => item.id === params.id);
-    if (!member) return HttpResponse.json({ success: false, message: 'Member not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
-    return HttpResponse.json({ success: true, message: 'Success', data: member });
+    if (!member) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: member });
   }),
 ];

@@ -166,7 +166,7 @@ describe('AuthLoginForm', () => {
     expect(screen.getByTestId('auth_login-form-submit')).not.toBeDisabled();
   });
   it('disables development demo actions while offline when demo mode is enabled', () => {
-    let online = false;
+    const online = false;
     vi.spyOn(navigator, 'onLine', 'get').mockImplementation(() => online);
     authEnv.NEXT_PUBLIC_AUTH_DEMO_MODE = 'true';
     renderLogin();

@@ -95,4 +95,39 @@ describe('AuthSessionServerUtilities', () => {
     expect(forged).toBeNull();
     expect(AuthBackendTransport.get).toHaveBeenCalledOnce();
   });
+
+  it('rejects forged role-bearing demo tokens without consulting the backend', async () => {
+    vi.stubEnv('AUTH_DEMO_MODE', 'true');
+    expect(await AuthSessionServerUtilities.resolveUser('mock_access_unissued_superadmin')).toBeNull();
+    expect(await AuthSessionServerUtilities.resolveUser('token_demo_unissued_admin')).toBeNull();
+    expect(AuthBackendTransport.get).not.toHaveBeenCalled();
+  });
+
+  it('rejects even issued demo tokens in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('AUTH_DEMO_MODE', 'true');
+    const issued = AuthMockFixturesApi.issueSession(AuthMockFixturesApi.findByRole('ADMIN').user);
+    expect(await AuthSessionServerUtilities.resolveUser(issued.accessToken)).toBeNull();
+    expect(AuthBackendTransport.get).not.toHaveBeenCalled();
+  });
+
+  it('rejects a revoked demo session', async () => {
+    vi.stubEnv('AUTH_DEMO_MODE', 'true');
+    const issued = AuthMockFixturesApi.issueSession(AuthMockFixturesApi.findByRole('ADMIN').user);
+    AuthMockFixturesApi.revokeSession(issued.accessToken, issued.refreshToken);
+    expect(await AuthSessionServerUtilities.resolveUser(issued.accessToken)).toBeNull();
+  });
+
+  it('rejects absent access-token evidence', async () => {
+    expect(await AuthSessionServerUtilities.resolveUser(undefined)).toBeNull();
+    expect(AuthBackendTransport.get).not.toHaveBeenCalled();
+  });
+
+  it('rejects an upstream denied session', async () => {
+    vi.mocked(AuthBackendTransport.get).mockResolvedValueOnce({
+      response: new Response(null, { status: 401 }),
+      payload: null,
+    });
+    expect(await AuthSessionServerUtilities.resolveUser('expired-test-token')).toBeNull();
+  });
 });

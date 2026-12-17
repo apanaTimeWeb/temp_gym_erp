@@ -4,7 +4,16 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  productionBrowserSourceMaps: false,
+  // Baseline framing/referrer/content-type policy; full script/connect CSP needs deployment inventory.
+  async headers() {
+    return [{ source: '/:path*', headers: [
+      { key: 'X-Frame-Options', value: 'DENY' },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'" },
+    ] }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

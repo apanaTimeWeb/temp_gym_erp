@@ -112,3 +112,11 @@ export function logout(): Promise<void>;
 declare module '@/components/ThemeToggle' {
 export const ThemeToggle: import('react').ComponentType;
 }
+
+// Host session identity is async/reactive; capability checks remain server-contract driven.
+declare module '@/lib/usePermissions' {
+  export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: { id?: string; name?: string; email?: string; role?: string; tenantId?: string; permissions?: string[] } | null;
+  };
+}

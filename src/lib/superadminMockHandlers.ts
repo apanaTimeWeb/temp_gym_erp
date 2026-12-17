@@ -1,10 +1,16 @@
 import type { ApiResponse } from '@/lib/api';
+import { SUPERADMIN_GYM_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/superadmin_gyms_directory.constants';
+import { SUPERADMIN_COUPON_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/constants/superadmin_billing_coupons_management.constants';
+import { SUPERADMIN_MIGRATION_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/constants/superadmin_system_ops_migrations.constants';
+import { SUPERADMIN_BACKUPS_STATUS_CODES, SUPERADMIN_BACKUPS_TYPE_CODES } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/constants/superadmin_system_ops_backups.constants';
+import { SUPERADMIN_JOBS_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/constants/superadmin_system_ops_jobs.constants';
+import { buildMockSuccess } from '@/lib/mock_response';
 
 // Dashboard
 import { MOCK_SUPERADMIN_DASHBOARD_DATA } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/mocks/fixtures/SuperadminDashboardOverviewMockFixtures';
 
 // Gyms
-import { MOCK_GYMS, MOCK_SUBSCRIPTION_PLANS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/mocks/SuperadminGymsDirectoryMockFixtures';
+import { MOCK_GYMS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/mocks/SuperadminGymsDirectoryMockFixtures';
 import { SUPERADMIN_GYMS_BUSINESS_CONTROLS_MOCK_FIXTURE } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/mocks/SuperadminGymsDirectoryV1MockFixtures';
 import { SUPERADMIN_GYM_DETAIL_BUSINESS_OVERVIEW_MOCK_FIXTURES } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/mocks/SuperadminGymsDetailMockFixtures';
 
@@ -69,40 +75,26 @@ import { mockWhiteLabelDomains } from '@/app/frontend_superadmin/superadmin_plat
 // Account Profile & Security
 import { MOCK_SUPERADMIN_ACCOUNT_PROFILE } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/mocks/fixtures/SuperadminAccountProfileOverviewMockFixtures';
 
-function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
-  const requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `req_${Date.now()}`;
-  const envelope = {
-    success: true as const,
-    message,
-    data,
-    meta,
-    requestId,
-    status: 200,
-    ok: true,
-    json: async () => envelope,
-    text: async () => JSON.stringify(envelope),
-  };
-  return envelope as unknown as ApiResponse<T>;
-}
+
 
 // In-memory mutable states
 let currentGyms = [...MOCK_GYMS];
-let currentInvoices = [...MOCK_SUPERADMIN_BILLING_INVOICES];
+const currentInvoices = [...MOCK_SUPERADMIN_BILLING_INVOICES];
 let currentCoupons = [...MOCK_SUPERADMIN_BILLING_COUPONS];
 let currentPlans = [...INITIAL_PLANS];
 let currentAffiliates = [...MOCK_SUPERADMIN_AFFILIATES];
-let currentTickets = [...MOCK_TICKETS];
+const currentTickets = [...MOCK_TICKETS];
 let currentFeatureFlags = [...SUPERADMIN_FEATURE_FLAGS];
 let currentReleaseNotes = [...SUPERADMIN_RELEASE_NOTES];
 let currentSettings = [...MOCK_PLATFORM_SETTINGS];
-let currentDomains = [...mockWhiteLabelDomains];
-let currentProfile = { ...MOCK_SUPERADMIN_ACCOUNT_PROFILE };
-let currentTeam = JSON.parse(JSON.stringify(SUPERADMIN_TEAM_MOCK_FIXTURE));
+const currentDomains = [...mockWhiteLabelDomains];
+const currentProfile = { ...MOCK_SUPERADMIN_ACCOUNT_PROFILE };
+const currentTeam = JSON.parse(JSON.stringify(SUPERADMIN_TEAM_MOCK_FIXTURE));
 let currentBroadcasts = [...MOCK_SUPERADMIN_COMMUNICATION_BROADCASTS];
-let currentNotifications = [...MOCK_SUPERADMIN_NOTIFICATIONS];
-let currentBackups = [...MOCK_SUPERADMIN_BACKUPS];
+const currentNotifications = [...MOCK_SUPERADMIN_NOTIFICATIONS];
+const currentBackups = [...MOCK_SUPERADMIN_BACKUPS];
 let currentJobs = [...MOCK_BACKGROUND_JOBS];
-let currentMigrations = [...MOCK_MIGRATIONS];
+const currentMigrations = [...MOCK_MIGRATIONS];
 let currentBackupSchedule = { cronExpression: '0 2 * * *', retentionDays: 30, updatedAt: '2026-09-18T02:00:00Z' };
 
 export function handleSuperadminMockApiRequest(
@@ -110,11 +102,11 @@ export function handleSuperadminMockApiRequest(
   method: string,
   searchParams: URLSearchParams,
   options: RequestInit = {}
-): ApiResponse<any> | null {
+): ApiResponse<unknown> | null {
   // 1. DASHBOARD OVERVIEW
   if (urlPath === '/superadmin/dashboard' || urlPath === '/superadmin/dashboard/metrics') {
     const range = searchParams.get('range');
-    let data = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_DASHBOARD_DATA));
+    const data = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_DASHBOARD_DATA));
 
     if (range === 'last_month') {
       data.metrics.monthlyRecurringRevenue = 22500000;
@@ -175,15 +167,15 @@ export function handleSuperadminMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const newGym = {
+        const newGym: (typeof currentGyms)[number] = {
           id: `t${Date.now()}`,
           name: body.name || 'New Gym',
           ownerName: body.ownerName || 'Owner',
           adminEmail: body.adminEmail || 'admin@newgym.com',
           phone: body.phone || '9999999999',
-          status: 'ACTIVE',
+          status: SUPERADMIN_GYM_STATUS_CODES.ACTIVE,
           plan: body.plan || 'Starter',
-          createdAt: new Date().toISOString().split('T')[0],
+          createdAt: new Date().toISOString().slice(0, 10),
           memberCount: 0,
           monthlyRevenue: 0,
           currency: 'INR',
@@ -193,7 +185,7 @@ export function handleSuperadminMockApiRequest(
           state: body.state || 'MH',
           staffCount: 1,
         };
-        currentGyms.unshift(newGym as any);
+        currentGyms.unshift(newGym);
         return buildMockSuccess(newGym, 'Gym created successfully');
       } catch {
         return buildMockSuccess(currentGyms[0], 'Gym created');
@@ -256,15 +248,15 @@ export function handleSuperadminMockApiRequest(
   if (urlPath === '/superadmin/gyms/provision' && method === 'POST') {
     try {
       const body = options.body ? JSON.parse(options.body as string) : {};
-      const newGym = {
+      const newGym: (typeof currentGyms)[number] = {
         id: `t_${Date.now()}`,
         name: body.name || body.gymName || 'Provisioned Gym',
         ownerName: body.ownerName || 'Gym Owner',
         adminEmail: body.adminEmail || 'owner@gym.com',
         phone: body.phone || '9876543210',
-        status: 'ACTIVE',
+        status: SUPERADMIN_GYM_STATUS_CODES.ACTIVE,
         plan: body.plan || 'Starter',
-        createdAt: new Date().toISOString().split('T')[0],
+        createdAt: new Date().toISOString().slice(0, 10),
         memberCount: 0,
         monthlyRevenue: 0,
         currency: 'INR',
@@ -274,7 +266,7 @@ export function handleSuperadminMockApiRequest(
         state: body.state || 'MH',
         staffCount: 1,
       };
-      currentGyms.unshift(newGym as any);
+      currentGyms.unshift(newGym);
       return buildMockSuccess(newGym, 'Gym provisioned successfully');
     } catch {
       return buildMockSuccess(currentGyms[0], 'Gym provisioned');
@@ -299,7 +291,7 @@ export function handleSuperadminMockApiRequest(
             return row;
           }),
         };
-        return buildMockSuccess(updatedFixture as any, 'Bulk action applied successfully');
+        return buildMockSuccess(updatedFixture, 'Bulk action applied successfully');
       } catch {
         return buildMockSuccess(SUPERADMIN_GYMS_BUSINESS_CONTROLS_MOCK_FIXTURE, 'Bulk action applied');
       }
@@ -374,7 +366,7 @@ export function handleSuperadminMockApiRequest(
   // 3. ANALYTICS & REPORTS
   if (urlPath === '/superadmin/analytics') {
     const range = searchParams.get('timeRange') || searchParams.get('range');
-    let data = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_ANALYTICS));
+    const data = JSON.parse(JSON.stringify(MOCK_SUPERADMIN_ANALYTICS));
     if (range === 'last_month') {
       data.metrics = {
         ...data.metrics,
@@ -467,7 +459,7 @@ export function handleSuperadminMockApiRequest(
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
         const tenant = currentGyms.find(g => g.id === body.gymId) || currentGyms[0];
-        const newInvoice = {
+        const newInvoice: (typeof currentInvoices)[number] = {
           id: `inv_${Date.now()}`,
           tenantId: body.gymId || tenant?.id || 't1',
           tenantName: tenant?.name || 'Iron Paradise',
@@ -475,13 +467,13 @@ export function handleSuperadminMockApiRequest(
           currency: body.currency || 'INR',
           status: 'PAID' as const,
           issuedAt: new Date().toISOString(),
-          dueDate: new Date().toISOString().split('T')[0],
+          dueDate: new Date().toISOString().slice(0, 10),
           paidAt: new Date().toISOString(),
           paymentMethod: 'CASH / MANUAL',
           invoiceType: 'ONE_TIME' as const,
           planName: body.planName || 'Pro Plan',
         };
-        currentInvoices.unshift(newInvoice as any);
+        currentInvoices.unshift(newInvoice);
         return buildMockSuccess(newInvoice, 'Payment recorded successfully');
       } catch {
         return buildMockSuccess(currentInvoices[0], 'Payment recorded');
@@ -512,7 +504,7 @@ export function handleSuperadminMockApiRequest(
       return buildMockSuccess(redemptions, 'Redemption history retrieved');
     }
     const matchCouponId = urlPath.match(/\/coupons\/([^/?#]+)/);
-    if (matchCouponId) {
+    if (matchCouponId?.[1]) {
       const couponId = decodeURIComponent(matchCouponId[1]);
       const couponIndex = currentCoupons.findIndex(c => c.id === couponId);
       const coupon = currentCoupons[couponIndex] || currentCoupons[0];
@@ -526,7 +518,7 @@ export function handleSuperadminMockApiRequest(
         }
       }
       if (method === 'POST' && urlPath.endsWith('/restore')) {
-        if (coupon) (coupon as any).isDeleted = false;
+        if (coupon) coupon.isDeleted = false;
         return buildMockSuccess(coupon, 'Coupon restored successfully');
       }
       if (method === 'PATCH') {
@@ -548,18 +540,18 @@ export function handleSuperadminMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const newCoupon = {
+        const newCoupon: (typeof currentCoupons)[number] = {
           id: `cp_${Date.now()}`,
           code: body.code || 'COUPON',
           discountType: body.discountType || 'PERCENTAGE',
           discountValue: body.discountValue || 10,
           maxUses: body.maxUses || 100,
           currentUses: 0,
-          status: 'ACTIVE',
+          status: SUPERADMIN_COUPON_STATUS_CODES.ACTIVE,
           expiryDate: body.expiryDate || '2027-12-31',
           isDeleted: false,
         };
-        currentCoupons.unshift(newCoupon as any);
+        currentCoupons.unshift(newCoupon);
         return buildMockSuccess(newCoupon, 'Coupon created successfully');
       } catch {
         return buildMockSuccess(currentCoupons[0], 'Coupon created');
@@ -567,7 +559,7 @@ export function handleSuperadminMockApiRequest(
     }
     const search = searchParams.get('search')?.toLowerCase() || '';
     const status = searchParams.get('status') || '';
-    let filtered = currentCoupons.filter((c) => {
+    const filtered = currentCoupons.filter((c) => {
       const matchSearch = !search || c.code.toLowerCase().includes(search);
       const matchStatus = !status || status === 'ALL' || c.status === status;
       return matchSearch && matchStatus;
@@ -581,7 +573,7 @@ export function handleSuperadminMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const newPlan = {
+        const newPlan: (typeof currentPlans)[number] = {
           id: `plan-${Date.now()}`,
           name: body.name || 'Custom Plan',
           priceMonthly: Number(body.priceMonthly) || 999900,
@@ -598,14 +590,14 @@ export function handleSuperadminMockApiRequest(
           currency: body.currency || 'INR',
           isArchived: false,
         };
-        currentPlans.unshift(newPlan as any);
+        currentPlans.unshift(newPlan);
         return buildMockSuccess(newPlan, 'Plan created successfully');
       } catch {
         return buildMockSuccess(currentPlans[0], 'Plan created');
       }
     }
     const matchPlanId = urlPath.match(/\/plans\/([^/?#]+)/);
-    if (matchPlanId) {
+    if (matchPlanId?.[1]) {
       const planId = decodeURIComponent(matchPlanId[1]);
       const planIndex = currentPlans.findIndex(p => p.id === planId);
       const plan = currentPlans[planIndex] || currentPlans[0];
@@ -641,7 +633,7 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.startsWith('/superadmin/affiliates')) {
     const matchAffiliateId = urlPath.match(/\/affiliates\/([^/?#]+)/);
-    if (matchAffiliateId) {
+    if (matchAffiliateId?.[1]) {
       const affiliateId = decodeURIComponent(matchAffiliateId[1]);
       const affiliateIndex = currentAffiliates.findIndex(a => a.id === affiliateId);
       const affiliate = currentAffiliates[affiliateIndex] || currentAffiliates[0];
@@ -677,7 +669,7 @@ export function handleSuperadminMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const newAffiliate = {
+        const newAffiliate: (typeof currentAffiliates)[number] = {
           id: `a_${Date.now()}`,
           name: body.name || 'New Affiliate',
           email: body.email || 'affiliate@domain.com',
@@ -690,11 +682,11 @@ export function handleSuperadminMockApiRequest(
           bankDetails: body.bankDetails || 'Bank Details',
           currency: 'INR',
           status: 'ACTIVE' as const,
-          joinedAt: new Date().toISOString().split('T')[0],
+          joinedAt: new Date().toISOString().slice(0, 10),
           referralCount: 0,
           conversionRate: 0,
         };
-        currentAffiliates.unshift(newAffiliate as any);
+        currentAffiliates.unshift(newAffiliate);
         return buildMockSuccess(newAffiliate, 'Affiliate registered successfully');
       } catch {
         return buildMockSuccess(currentAffiliates[0], 'Affiliate registered');
@@ -702,7 +694,7 @@ export function handleSuperadminMockApiRequest(
     }
     const search = searchParams.get('search')?.toLowerCase() || '';
     const status = searchParams.get('status') || '';
-    let filtered = currentAffiliates.filter((a) => {
+    const filtered = currentAffiliates.filter((a) => {
       const matchSearch = !search || a.name.toLowerCase().includes(search) || a.referralCode.toLowerCase().includes(search);
       const matchStatus = !status || status === 'ALL' || a.status === status;
       return matchSearch && matchStatus;
@@ -735,7 +727,7 @@ export function handleSuperadminMockApiRequest(
       }, 'Delivered');
     }
     const matchBcId = urlPath.match(/\/broadcasts\/([^/?#]+)/);
-    if (matchBcId) {
+    if (matchBcId?.[1]) {
       const bcId = decodeURIComponent(matchBcId[1]);
       if (bcId !== 'recipient-count') {
         const bcIndex = currentBroadcasts.findIndex(b => b.id === bcId);
@@ -758,7 +750,7 @@ export function handleSuperadminMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const newBc = {
+        const newBc: (typeof currentBroadcasts)[number] = {
           id: `bc_${Date.now()}`,
           title: body.title || 'Broadcast Title',
           content: body.content || 'Broadcast Content',
@@ -771,7 +763,7 @@ export function handleSuperadminMockApiRequest(
           failedCount: body.status === 'SENT' ? 2 : 0,
           audience: body.audience || 'ALL_TENANTS',
         };
-        currentBroadcasts.unshift(newBc as any);
+        currentBroadcasts.unshift(newBc);
         return buildMockSuccess(newBc, 'Broadcast scheduled');
       } catch {
         return buildMockSuccess(currentBroadcasts[0], 'Broadcast scheduled');
@@ -790,14 +782,14 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.startsWith('/superadmin/messaging/notifications')) {
     if (urlPath.includes('/read-all') && method === 'PATCH') {
-      currentNotifications.forEach((n: any) => { n.read = true; });
+      currentNotifications.forEach((n) => { n.read = true; });
       return buildMockSuccess(currentNotifications, 'All notifications marked as read');
     }
     const matchId = urlPath.match(/\/notifications\/([^/]+)\/read/);
     if (matchId && method === 'PATCH') {
       const nId = matchId[1];
-      const notif = currentNotifications.find((n: any) => n.id === nId);
-      if (notif) (notif as any).read = true;
+      const notif = currentNotifications.find((n) => n.id === nId);
+      if (notif) notif.read = true;
       return buildMockSuccess(notif || currentNotifications, 'Notification marked as read');
     }
     return buildMockSuccess(currentNotifications, 'Notifications retrieved');
@@ -814,7 +806,7 @@ export function handleSuperadminMockApiRequest(
     const page = Math.max(Number(searchParams.get('page')) || 1, 1);
     const limit = Math.max(Number(searchParams.get('limit')) || 20, 1);
 
-    let rows = MOCK_SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT.filter((log) => {
+    const rows = MOCK_SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT.filter((log) => {
       const values = [log.action, log.actor, log.resource, log.details, log.tenantName || ''];
       return (
         (!search || values.some((val) => val.toLowerCase().includes(search))) &&
@@ -877,7 +869,7 @@ export function handleSuperadminMockApiRequest(
     const search = searchParams.get('search')?.toLowerCase() || '';
     const priority = searchParams.get('priority') || '';
     const status = searchParams.get('status') || '';
-    let filtered = currentTickets.filter((t) => {
+    const filtered = currentTickets.filter((t) => {
       const matchSearch =
         !search ||
         t.subject.toLowerCase().includes(search) ||
@@ -929,15 +921,20 @@ export function handleSuperadminMockApiRequest(
     return buildMockSuccess(currentBackupSchedule, 'Backup schedule loaded');
   }
   if (urlPath === '/superadmin/system-ops/backups/trigger') {
+    const timestamp = new Date().toISOString();
+    const sizeBytes = 154382000;
     const newBackup = {
       id: `bk_${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      sizeBytes: 154382000,
+      tenantName: 'All tenants',
+      timestamp,
+      sizeMB: sizeBytes / 1_000_000,
+      createdAt: timestamp,
+      sizeBytes,
       databaseName: 'all_tenants_prod',
-      status: 'COMPLETED',
-      triggerType: 'MANUAL',
+      status: SUPERADMIN_BACKUPS_STATUS_CODES.SUCCESS,
+      triggerType: SUPERADMIN_BACKUPS_TYPE_CODES.MANUAL,
     };
-    currentBackups.unshift(newBackup as any);
+    currentBackups.unshift(newBackup);
     return buildMockSuccess(null, 'Backup snapshot initiated');
   }
   if (urlPath.endsWith('/download') && urlPath.startsWith('/superadmin/system-ops/backups/')) {
@@ -958,13 +955,13 @@ export function handleSuperadminMockApiRequest(
     return buildMockSuccess(SUPERADMIN_JOBS_QUEUE_HEALTH_MOCK_FIXTURE, 'Queue health retrieved');
   }
   if (urlPath === '/superadmin/system-ops/jobs/retry-all') {
-    const failedCount = currentJobs.filter((j: any) => j.status === 'FAILED').length;
-    currentJobs = currentJobs.map((j: any) => j.status === 'FAILED' ? { ...j, status: 'PENDING', attempts: (j.attempts || 0) + 1 } : j);
+    const failedCount = currentJobs.filter((j) => j.status === SUPERADMIN_JOBS_STATUS_CODES.FAILED).length;
+    currentJobs = currentJobs.map((j) => j.status === SUPERADMIN_JOBS_STATUS_CODES.FAILED ? { ...j, status: SUPERADMIN_JOBS_STATUS_CODES.DELAYED, attempts: (j.attempts || 0) + 1 } : j);
     return buildMockSuccess({ queuedCount: failedCount || 1 }, 'All failed jobs queued for retry');
   }
   if (urlPath === '/superadmin/system-ops/jobs/clear-completed') {
-    const completedCount = currentJobs.filter((j: any) => j.status === 'COMPLETED').length;
-    currentJobs = currentJobs.filter((j: any) => j.status !== 'COMPLETED');
+    const completedCount = currentJobs.filter((j) => j.status === SUPERADMIN_JOBS_STATUS_CODES.COMPLETED).length;
+    currentJobs = currentJobs.filter((j) => j.status !== SUPERADMIN_JOBS_STATUS_CODES.COMPLETED);
     return buildMockSuccess({ affectedCount: completedCount, count: completedCount }, 'Completed jobs cleared');
   }
   if (urlPath === '/superadmin/system-ops/jobs/bulk-retry') {
@@ -991,17 +988,17 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.endsWith('/retry') && urlPath.startsWith('/superadmin/system-ops/jobs/')) {
     const jobId = urlPath.split('/')[4];
-    const job = currentJobs.find((j: any) => j.id === jobId) || currentJobs[0];
-    return buildMockSuccess({ ...job, status: 'PENDING', attempts: ((job as any)?.attempts || 0) + 1 }, 'Job queued for retry');
+    const job = currentJobs.find((j) => j.id === jobId) || currentJobs[0];
+    return buildMockSuccess({ ...job, status: SUPERADMIN_JOBS_STATUS_CODES.DELAYED, attempts: (job?.attempts || 0) + 1 }, 'Job queued for retry');
   }
   if (urlPath.endsWith('/cancel') && urlPath.startsWith('/superadmin/system-ops/jobs/')) {
     const jobId = urlPath.split('/')[4];
-    const job = currentJobs.find((j: any) => j.id === jobId) || currentJobs[0];
-    return buildMockSuccess({ ...job, status: 'CANCELLED' }, 'Job cancelled');
+    const job = currentJobs.find((j) => j.id === jobId) || currentJobs[0];
+    return buildMockSuccess({ ...job, status: SUPERADMIN_JOBS_STATUS_CODES.CANCELLED }, 'Job cancelled');
   }
   if (urlPath.startsWith('/superadmin/system-ops/jobs') && method === 'DELETE') {
     const jobId = urlPath.split('/')[4];
-    currentJobs = currentJobs.filter((j: any) => j.id !== jobId);
+    currentJobs = currentJobs.filter((j) => j.id !== jobId);
     return buildMockSuccess(null, 'Job deleted');
   }
   if (urlPath.startsWith('/superadmin/system-ops/jobs')) {
@@ -1028,11 +1025,12 @@ export function handleSuperadminMockApiRequest(
       version: targetVersion,
       description: 'Manual schema rollout',
       appliedAt: null,
-      status: 'IN_PROGRESS',
+      status: SUPERADMIN_MIGRATION_STATUS_CODES.IN_PROGRESS,
       executionTimeMs: null,
+      durationMs: null,
       batch: currentMigrations.length + 1,
     };
-    currentMigrations.unshift(newMigration as any);
+    currentMigrations.unshift(newMigration);
     return buildMockSuccess(newMigration, 'Migration triggered successfully');
   }
   if (urlPath.startsWith('/superadmin/system-ops/migrations')) {
@@ -1045,7 +1043,7 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.includes('/history')) {
     const flagId = urlPath.split('/')[4] || 'f1';
-    const history = (SUPERADMIN_FEATURE_HISTORY as Record<string, any>)[flagId] || (SUPERADMIN_FEATURE_HISTORY as Record<string, any>)['f1'] || [];
+    const history = (SUPERADMIN_FEATURE_HISTORY as Record<string, (typeof SUPERADMIN_FEATURE_HISTORY)[keyof typeof SUPERADMIN_FEATURE_HISTORY]>)[flagId] || (SUPERADMIN_FEATURE_HISTORY as Record<string, (typeof SUPERADMIN_FEATURE_HISTORY)[keyof typeof SUPERADMIN_FEATURE_HISTORY]>)['f1'] || [];
     return buildMockSuccess(history, 'Feature flag history retrieved');
   }
   if (urlPath.endsWith('/toggle')) {
@@ -1059,7 +1057,7 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.startsWith('/superadmin/features/flags')) {
     const matchFlagId = urlPath.match(/\/flags\/([^/?#]+)/);
-    if (matchFlagId) {
+    if (matchFlagId?.[1]) {
       const flagId = decodeURIComponent(matchFlagId[1]);
       const flagIndex = currentFeatureFlags.findIndex(f => f.id === flagId);
       if (method === 'PATCH') {
@@ -1080,14 +1078,14 @@ export function handleSuperadminMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const newFlag = {
+        const newFlag: (typeof currentFeatureFlags)[number] = {
           id: `flag_${Date.now()}`,
           name: body.name || 'New Flag',
           description: body.description || 'Description',
           isGlobalEnabled: body.isGlobalEnabled ?? false,
           enabledTenantIds: body.enabledTenantIds || [],
         };
-        currentFeatureFlags.unshift(newFlag as any);
+        currentFeatureFlags.unshift(newFlag);
         return buildMockSuccess(newFlag, 'Flag created');
       } catch {
         return buildMockSuccess(currentFeatureFlags[0], 'Flag created');
@@ -1097,7 +1095,7 @@ export function handleSuperadminMockApiRequest(
   }
   if (urlPath.startsWith('/superadmin/features/notes')) {
     const matchNoteId = urlPath.match(/\/notes\/([^/?#]+)/);
-    if (matchNoteId) {
+    if (matchNoteId?.[1]) {
       const noteId = decodeURIComponent(matchNoteId[1]);
       const noteIndex = currentReleaseNotes.findIndex(n => n.id === noteId);
       if (method === 'PATCH') {
@@ -1118,15 +1116,15 @@ export function handleSuperadminMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const newNote = {
+        const newNote: (typeof currentReleaseNotes)[number] = {
           id: `note_${Date.now()}`,
           version: body.version || 'v2.0.0',
           title: body.title || 'New Release',
-          date: new Date().toISOString().split('T')[0],
+          date: new Date().toISOString().slice(0, 10),
           content: body.content || '',
           isPublished: body.isPublished ?? false,
         };
-        currentReleaseNotes.unshift(newNote as any);
+        currentReleaseNotes.unshift(newNote);
         return buildMockSuccess(newNote, 'Release note created');
       } catch {
         return buildMockSuccess(currentReleaseNotes[0], 'Release note created');

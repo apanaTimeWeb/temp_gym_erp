@@ -1,13 +1,18 @@
 /**
  * Canonical Global WebSocket Transport & Adapter
  */
-import { io, Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
+import { logger } from '@/lib/logger';
+import { env } from '@/config/env';
 
 type EventHandler = (...args: unknown[]) => void;
 
 class SocketStub {
   private handlers = new Map<string, Set<EventHandler>>();
   public connected = false;
+
+  private readonly simulationEnabled = process.env.NODE_ENV !== 'production' &&
+    (process.env.NODE_ENV === 'test' || env.NEXT_PUBLIC_API_DEMO_MODE === 'true');
 
   on(event: string, handler: EventHandler) {
     if (!this.handlers.has(event)) {
@@ -27,18 +32,23 @@ class SocketStub {
   }
 
   emit(event: string, ...args: unknown[]) {
+    if (!this.simulationEnabled) {
+      logger.warn('Shared realtime transport is unavailable: no verified host connection contract.');
+      return this;
+    }
     this.handlers.get(event)?.forEach((fn) => {
       try {
         fn(...args);
-      } catch (err) {
-        console.error('Socket event handler error:', err);
+      } catch {
+        logger.error('Local realtime fixture handler failed');
       }
     });
     return this;
   }
 
   connect() {
-    this.connected = true;
+    // Never pretend a production connection exists when no host transport is configured.
+    this.connected = this.simulationEnabled;
     return this;
   }
 

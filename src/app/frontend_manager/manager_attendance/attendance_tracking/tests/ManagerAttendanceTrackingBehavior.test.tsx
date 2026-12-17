@@ -18,7 +18,16 @@ beforeAll(() => managerMswServer.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => managerMswServer.resetHandlers());
 afterAll(() => managerMswServer.close());
 
+import { MOCK_ATTENDANCE_RECORDS } from '@/app/frontend_manager/manager_attendance/attendance_tracking/mocks/fixtures/ManagerAttendanceTrackingMockData';
+import { attendanceSchema } from '@/app/frontend_manager/manager_attendance/attendance_tracking/schemas/manager_attendance_tracking.schemas';
+
 describe('Manager Attendance user-visible behavior', () => {
+  it('validates every attendance fixture against the API schema and retains lateness data', () => {
+    const records = attendanceSchema.array().parse(MOCK_ATTENDANCE_RECORDS);
+    expect(records).toHaveLength(MOCK_ATTENDANCE_RECORDS.length);
+    expect(records.filter(record => (record.lateMinutes ?? 0) > 0)).toHaveLength(2);
+    expect(records.some(record => record.status === 'ABSENT')).toBe(true);
+  });
   it('renders the real feature UI against module MSW handlers', async () => {
     render(<ManagerMocksTestProviders><ManagerAttendanceTrackingMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText('Attendance')).toBeInTheDocument();
@@ -32,7 +41,7 @@ describe('Manager Attendance user-visible behavior', () => {
   });
 it('renders the attendance empty state from an MSW response', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.BASE), () => HttpResponse.json({ success: true, message: 'Empty result', data: { attendances: [], total: 0, page: 1, limit: 10 } }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.BASE), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Empty result', data: { attendances: [], total: 0, page: 1, limit: 10 } }))
     );
     render(<ManagerMocksTestProviders><ManagerAttendanceTrackingMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText('No attendance records')).toBeInTheDocument();
@@ -40,7 +49,7 @@ it('renders the attendance empty state from an MSW response', async () => {
 
   it('renders the attendance error state from an MSW failure', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.BASE), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.BASE), () => HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     render(<ManagerMocksTestProviders><ManagerAttendanceTrackingMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText(/Simulated failure|Unable to complete/i)).toBeInTheDocument();

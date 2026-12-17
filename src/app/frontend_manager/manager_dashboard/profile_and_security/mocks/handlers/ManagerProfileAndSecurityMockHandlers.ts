@@ -23,7 +23,7 @@ export function resetManagerProfileAndSecurityMockState(): void {
 export const managerProfileHandlers = [
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.BASE), () => {
     return HttpResponse.json({
-      success: true,
+      success: true, requestId: crypto.randomUUID(),
       message: 'Profile fetched',
       data: profileDb
     });
@@ -33,7 +33,7 @@ export const managerProfileHandlers = [
     const body = await request.json() as UpdateManagerProfileAndSecurityPayload;
     profileDb = { ...profileDb, ...body };
     return HttpResponse.json({
-      success: true,
+      success: true, requestId: crypto.randomUUID(),
       message: 'Profile updated successfully',
       data: profileDb
     });
@@ -41,7 +41,7 @@ export const managerProfileHandlers = [
 
   http.patch(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.PASSWORD), () => {
     return HttpResponse.json({
-      success: true,
+      success: true, requestId: crypto.randomUUID(),
       message: 'Password updated successfully'
     });
   })

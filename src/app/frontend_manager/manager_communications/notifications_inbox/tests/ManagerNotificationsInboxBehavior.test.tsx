@@ -32,7 +32,7 @@ describe('Manager Notifications user-visible behavior', () => {
   });
 it('renders the notifications empty state from an MSW response', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.BASE), () => HttpResponse.json({ success: true, message: 'Empty result', data: { notifications: [], total: 0 } }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.BASE), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Empty result', data: { notifications: [], total: 0 } }))
     );
     renderManagerNotificationsInbox(<ManagerNotificationsInboxMain />);
     expect(await screen.findByText('No notifications found')).toBeInTheDocument();
@@ -40,7 +40,7 @@ it('renders the notifications empty state from an MSW response', async () => {
 
   it('renders the notifications error state from an MSW failure', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.BASE), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.BASE), () => HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     renderManagerNotificationsInbox(<ManagerNotificationsInboxMain />);
     expect(await screen.findByText('Failed to load notifications')).toBeInTheDocument();

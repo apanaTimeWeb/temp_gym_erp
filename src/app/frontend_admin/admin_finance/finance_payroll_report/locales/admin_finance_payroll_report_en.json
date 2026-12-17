@@ -39,7 +39,6 @@
       "exportRangeRequired": "Select a valid date range before exporting.",
       "loadingSection": "Loading this report section…",
       "kpiLoadError": "Report KPIs could not be loaded.",
-      "exportContractBlocked": "PDF and CSV exports are unavailable until the host API contract defines safe binary-response handling.",
       "chooseDateRange": "Choose date range",
       "selectEndDate": "Select an end date",
       "calendarDialogLabel": "Choose a custom date range",
@@ -172,5 +171,8 @@
   },
   "admin_finance_revenue_report": {
     "auto_sortBy": "Sort by {header}"
+  },
+  "admin_finance_payroll_report": {
+    "exportContractBlocked": "PDF and CSV exports are unavailable until the host API contract defines safe binary-response handling."
   }
 }

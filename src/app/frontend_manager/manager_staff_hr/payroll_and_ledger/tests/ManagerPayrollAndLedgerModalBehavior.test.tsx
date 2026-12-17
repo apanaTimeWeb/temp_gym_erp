@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
+import { managerHrHandlers } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/mocks/handlers/ManagerPayrollAndLedgerMockHandlers';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
 import PayrollAndLedgerMain from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/components/ManagerPayrollAndLedgerMain';
 
@@ -13,6 +14,8 @@ afterAll(() => managerMswServer.close());
 
 describe('PayrollAndLedgerMain shared modal actions', () => {
   it('opens the Disburse Payroll modal from Add Payroll and the Pay Salary modal from a pending payroll row', async () => {
+    // Staff Directory shares the staff endpoint; exercise the payroll owner's contract.
+    managerMswServer.use(...managerHrHandlers);
     const user = userEvent.setup();
     render(
       <ManagerMocksTestProviders>

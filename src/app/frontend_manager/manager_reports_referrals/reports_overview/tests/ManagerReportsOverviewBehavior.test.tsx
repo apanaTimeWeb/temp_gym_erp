@@ -31,7 +31,7 @@ describe('Manager Reports user-visible behavior', () => {
   });
 it('renders the reports error state from an MSW failure', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_REPORTS_OVERVIEW_API.SUMMARY), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_REPORTS_OVERVIEW_API.SUMMARY), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR' }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     render(<ManagerMocksTestProviders><ManagerReportsOverviewMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText('Failed to load report data')).toBeInTheDocument();

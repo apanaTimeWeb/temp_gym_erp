@@ -118,6 +118,8 @@
     },
     "TEXT_CHANNEL_WHATSAPP": "WhatsApp",
     "TEXT_CHANNEL_EMAIL": "ईमेल",
-    "COPY_RETRY": "पुनः प्रयास करें"
+    "COPY_RETRY": "पुनः प्रयास करें",
+    "TEXT_RECIPIENT_SINGULAR": "{count} प्राप्तकर्ता",
+    "TEXT_RECIPIENT_PLURAL": "{count} प्राप्तकर्ता"
   }
 }

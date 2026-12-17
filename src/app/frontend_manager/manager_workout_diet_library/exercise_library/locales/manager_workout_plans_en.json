@@ -7,17 +7,15 @@
     "COPY_WORKOUT_PROGRAMS": "workout programs ·",
     "COPY_EXERCISES_2": "exercises",
     "COPY_CLOSE_EXERCISE_FORM": "Close exercise form",
-    "COPY_EXERCISE_NAME": "Exercise",
-    "COPY_PRIMARY_MUSCLE": "Primary Muscle",
     "COPY_E_G_CHEST_QUADRICEPS": "e.g. Chest, Quadriceps",
     "COPY_EQUIPMENT": "Equipment",
     "COPY_DIFFICULTY_2": "Difficulty",
     "COPY_CANCEL_2": "Cancel",
-    "COPY_NO_EXERCISES_FOUND_MATCHING_QUOT_2": "No exercises found matching “",
-    "COPY_QUOT_2": "”.",
+    "COPY_NO_EXERCISES_FOUND_MATCHING_QUOT_2": "No exercises found matching \"",
+    "COPY_QUOT_2": "\".",
     "COPY_DIFFICULTY_1": "Difficulty",
-    "COPY_NO_EXERCISES_FOUND_MATCHING_QUOT_1": "No exercises found matching “",
-    "COPY_QUOT_1": "”.",
+    "COPY_NO_EXERCISES_FOUND_MATCHING_QUOT_1": "No exercises found matching \"",
+    "COPY_QUOT_1": "\".",
     "COPY_WORKOUT_MANAGEMENT": "Workout Management",
     "COPY_ASSIGNED_WORKOUT_PLANS": "Assigned Workout Plans",
     "COPY_LOADING_ASSIGNED_PLANS": "Loading assigned plans",
@@ -78,5 +76,9 @@
     "COPY_FILTER_DIFFICULTY": "Filter by difficulty",
     "COPY_EXERCISE_HEADER": "Exercise",
     "COPY_PRIMARY_MUSCLE_HEADER": "Primary Muscle"
+  },
+  "manager_exercise_library": {
+    "COPY_EXERCISE_NAME": "Exercise",
+    "COPY_PRIMARY_MUSCLE": "Primary Muscle"
   }
 }

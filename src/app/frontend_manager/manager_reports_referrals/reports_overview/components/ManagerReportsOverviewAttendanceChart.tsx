@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Renders ManagerReportsOverviewAttendanceChart's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
 'use client';
 import dynamic from 'next/dynamic';
+import type { ApexOptions } from 'apexcharts';
 
 import { useTranslations } from 'next-intl';
 
@@ -30,7 +31,7 @@ export function ManagerReportsOverviewAttendanceChart() {
   const data = (summary?.attendanceData ?? []).slice(-14);
   if (data.length === 0) return <div role="status" className="flex min-h-60 items-center justify-center rounded-xl border border-border bg-card p-6 text-center text-sm text-text-secondary">{t('COPY_NO_RECORDS_AVAILABLE_SELECTED_REPORT_RANGE')}</div>;
 
-  const options = {
+  const options: ApexOptions = {
     ...CHART_BASE,
     chart: { ...CHART_BASE.chart, type: 'area' as const },
     colors: ['var(--chart-success)', 'var(--chart-danger)'],

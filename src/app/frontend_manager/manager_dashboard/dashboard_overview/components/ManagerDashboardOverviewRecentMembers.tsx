@@ -76,12 +76,14 @@ export default function ManagerDashboardOverviewRecentMembers() {
         </div>
       </div>
 
-      <div className="md:hidden space-y-3 p-3" data-testid="manager_dashboard-dashboard-recent-members-mobile-list" role="list" aria-label={t('COPY_RECENT_MEMBERS_TABLE_LABEL')}>
+      <div className="md:hidden p-3" data-testid="manager_dashboard-dashboard-recent-members-mobile-list">
+        {paginated.length > 0 ? (
+          <ul className="list-none space-y-3" aria-label={t('COPY_RECENT_MEMBERS_TABLE_LABEL')}>
         {paginated.map((m) => {
           const statusStyle = DASHBOARD_STATUS_STYLES[m.status] || { bg: 'bg-input', text: 'text-text-secondary' };
           const statusKey = m.status === 'ACTIVE' ? 'COPY_STATUS_ACTIVE' : m.status === 'PENDING' ? 'COPY_STATUS_PENDING' : m.status === 'EXPIRED' ? 'COPY_STATUS_EXPIRED' : null;
           return (
-            <article key={m.id} role="listitem" className="min-w-0 rounded-lg border border-border bg-card p-3">
+            <li key={m.id} className="min-w-0 rounded-lg border border-border bg-card p-3">
               <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
                 <h3 className="min-w-0 break-words font-medium text-text-primary">
                   <Link href={`/frontend_manager/manager_members/members_directory?search=${encodeURIComponent(m.name)}`} className="hover:underline">
@@ -106,10 +108,11 @@ export default function ManagerDashboardOverviewRecentMembers() {
                   <dd className="min-w-0 break-words text-end font-medium text-text-primary">{ManagerDashboardOverviewFormatCurrency(m.paidAmount, ManagerEnvConfig.currencyCode, locale)}</dd>
                 </div>
               </dl>
-            </article>
+            </li>
           );
         })}
-        {paginated.length === 0 && (
+          </ul>
+        ) : (
           <p className="py-8 text-center text-sm text-text-secondary">
             {search || debouncedSearch ? t('TEXT_NO_MEMBERS_MATCHING_QUERY', { query: search || debouncedSearch }) : t('COPY_NO_MEMBERS_YET_ADD_FIRST_MEMBER')}
           </p>

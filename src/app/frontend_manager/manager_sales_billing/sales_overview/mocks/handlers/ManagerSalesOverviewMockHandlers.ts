@@ -7,11 +7,10 @@ import { MOCK_SALES_OVERVIEW, MOCK_MEMBERSHIP_REPORT, MOCK_PENDING_PAYMENTS, MOC
 import { MANAGERSALESOVERVIEW_MOCK_SCENARIOS, type ManagerSalesOverviewMockScenario } from '@/app/frontend_manager/manager_sales_billing/sales_overview/mocks/scenarios/ManagerSalesOverviewMockScenarios';
 import type { MembershipTotals } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview.types';
 
-let requestIdCounter = 1;
 const scenarioAttempts = new Map<string, number>();
 
 function nextRequestId(): string {
-  return `manager-sales-overview-mock-${requestIdCounter++}`;
+  return crypto.randomUUID();
 }
 
 function successEnvelope<T>(data: T, message: string) {

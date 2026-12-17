@@ -9,8 +9,8 @@ import { PublicLandingUrlConfig } from '@/app/frontend_public/public_landing/lan
 
 const uuidV4Pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Explicit local mock trace: never attribute this ID to an unverified upstream server. */
-function mockRequestId(): string { return `mock:${crypto.randomUUID()}`; }
+/** Canonical UUID trace generated inside the test fixture; not an upstream server request. */
+function mockRequestId(): string { return crypto.randomUUID(); }
 
 function mockFailure(statusCode: number, errorCode: string, message: string): Response {
   return HttpResponse.json({

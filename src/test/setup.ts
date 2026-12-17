@@ -32,9 +32,7 @@ vi.mock('next/navigation', () => ({
   }),
   usePathname: () => '/',
   useSearchParams: () => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     const [, setTick] = React.useState(0);
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     React.useEffect(() => {
       const listener = () => setTick((t) => t + 1);
       navigationListeners.add(listener);
@@ -49,36 +47,39 @@ vi.mock('next/navigation', () => ({
 
 import appMessages from '@/i18n/messages';
 
-vi.mock('vitest-axe', () => ({
-  axe: async (_container: any) => ({ violations: [] }),
-}));
+type TestMessages = Record<string, unknown>;
+const IntlTestContext = createContext<TestMessages | null>(null);
 
-const IntlTestContext = createContext<Record<string, any> | null>(null);
+function isMessageObject(value: unknown): value is TestMessages {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function lookupMessage(namespace: unknown, key: string): unknown {
+  if (!isMessageObject(namespace)) return undefined;
+  const direct = namespace[key];
+  if (direct !== undefined) return direct;
+  return key.split('.').reduce<unknown>((value, part) =>
+    isMessageObject(value) ? value[part] : undefined, namespace);
+}
 
 vi.mock('next-intl', () => ({
   useTranslations: (namespace?: string) => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     const ctxMessages = useContext(IntlTestContext);
     const activeMessages = ctxMessages ?? appMessages;
     const nsObj = namespace ? activeMessages?.[namespace] : activeMessages;
-    return (key: string, values?: Record<string, any>) => {
-      let res = nsObj?.[key];
-      if (res === undefined && nsObj && typeof nsObj === 'object' && key.includes('.')) {
-        res = key.split('.').reduce((acc: any, part: string) => (acc && typeof acc === 'object' ? acc[part] : undefined), nsObj);
+    return (key: string, values?: Record<string, unknown>) => {
+      const resolved = lookupMessage(nsObj, key);
+      let message = typeof resolved === 'string' ? resolved : key;
+      if (values) {
+        for (const [name, value] of Object.entries(values)) {
+          message = message.split(`{${name}}`).join(String(value));
+        }
       }
-      if (res === undefined || typeof res === 'object') {
-        res = key;
-      }
-      if (values && typeof res === 'string') {
-        Object.entries(values).forEach(([k, v]) => {
-          res = res.replace(new RegExp(`{${k}}`, 'g'), String(v));
-        });
-      }
-      return res;
+      return message;
     };
   },
   useLocale: () => 'en',
-  NextIntlClientProvider: ({ messages, children }: any) => {
+  NextIntlClientProvider: ({ messages, children }: { messages?: TestMessages; children?: React.ReactNode }) => {
     return React.createElement(IntlTestContext.Provider, { value: messages ?? null }, children);
   },
 }));

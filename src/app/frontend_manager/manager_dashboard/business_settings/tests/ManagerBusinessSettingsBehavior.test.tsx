@@ -44,7 +44,7 @@ describe('Manager Settings user-visible behavior', () => {
   });
 
   it('renders the standardized query error and retry control', async () => {
-    managerMswServer.use(http.get(MANAGER_BUSINESS_SETTINGS_API.BASE, () => HttpResponse.json({ success: false, message: 'Settings temporarily unavailable', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR })));
+    managerMswServer.use(http.get(MANAGER_BUSINESS_SETTINGS_API.BASE, () => HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Settings temporarily unavailable', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR })));
     render(<ManagerMocksTestProviders><ManagerBusinessSettingsMain /></ManagerMocksTestProviders>);
     expect(await screen.findByRole('alert')).toHaveTextContent('Settings temporarily unavailable');
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();

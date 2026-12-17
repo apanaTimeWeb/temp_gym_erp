@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import { http, HttpResponse } from 'msw';
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
@@ -23,6 +23,11 @@ describe('Manager Dashboard user-visible behavior', () => {
     const { container } = render(<main><ManagerMocksTestProviders><ManagerDashboardOverviewMain /></ManagerMocksTestProviders></main>);
     expect(await screen.findByText('Dashboard')).toBeInTheDocument();
     expect((await screen.findAllByText('John Doe')).length).toBeGreaterThan(0);
+    const mobile = screen.getByTestId('manager_dashboard-dashboard-recent-members-mobile-list');
+    const list = within(mobile).getByRole('list');
+    expect(list.tagName).toBe('UL');
+    expect(within(list).getAllByRole('listitem').every(item => item.tagName === 'LI')).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Revenue Trends', level: 2 })).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);
   });
 
@@ -37,16 +42,19 @@ describe('Manager Dashboard user-visible behavior', () => {
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), () => HttpResponse.json({
         success: true,
         message: 'Empty dashboard collections',
-        data: { ...MOCK_DASHBOARD_STATS, recentMembers: [], totalRecentMembers: 0, recentPayments: [], pendingPaymentsList: [], expiringMemberships: [], memberGrowth: [], revenueChart: [], membersByPlan: [] }, requestId: 'mock-dashboard-stats' }))
+        data: { ...MOCK_DASHBOARD_STATS, recentMembers: [], totalRecentMembers: 0, recentPayments: [], pendingPaymentsList: [], expiringMemberships: [], memberGrowth: [], revenueChart: [], membersByPlan: [] }, requestId: crypto.randomUUID() }))
     );
     const { container } = render(<main><ManagerMocksTestProviders><ManagerDashboardOverviewMain /></ManagerMocksTestProviders></main>);
     expect((await screen.findAllByText('No members yet. Add your first member!')).length).toBeGreaterThan(0);
+    const mobile = screen.getByTestId('manager_dashboard-dashboard-recent-members-mobile-list');
+    expect(within(mobile).queryByRole('list')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Revenue Trends', level: 2 })).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);
   });
 
   it('renders the dashboard error state from an MSW failure', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: 'mock-dashboard-stats' }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     const { container } = render(<main><ManagerMocksTestProviders><ManagerDashboardOverviewMain /></ManagerMocksTestProviders></main>);
     expect(await screen.findByRole('alert')).toBeInTheDocument();

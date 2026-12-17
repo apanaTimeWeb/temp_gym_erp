@@ -33,7 +33,10 @@ export function useAuthLoginMutation(): UseAuthLoginMutationReturn {
       return AuthApi.loginDemo(input.role, input.idempotencyKey);
     },
     retry: false,
-    onSuccess: (user) => {
+    onSuccess: async (user) => {
+      // A newly authenticated identity must not inherit the previous session's cache.
+      await queryClient.cancelQueries();
+      queryClient.clear();
       queryClient.setQueryData(AUTH_QUERY_KEYS.tokenStatus(), { authenticated: true, user });
       void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEYS.tokenStatus() });
     },

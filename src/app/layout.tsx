@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import "./globals.css";
 import { QueryProvider } from "@/providers/QueryProvider";
 import { IntlProvider } from "@/providers/IntlProvider";
+import { appLocale } from "@/i18n/locale";
+import { activeMessages } from "@/i18n/active_messages";
 
 export const metadata: Metadata = {
   title: "Smart Gym 360 | ERP",
@@ -23,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={appLocale} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -42,7 +44,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-page text-text-primary antialiased selection:bg-primary-subtle selection:text-primary">
-        <IntlProvider>
+        <IntlProvider locale={appLocale} messages={activeMessages}>
           <QueryProvider>
             <Suspense fallback={null}>
               {children}

@@ -40,6 +40,6 @@ export const managerReportsHandlers = [
       if (range === 'this_year' || range === 'custom') return true;
       return false;
     });
-    return HttpResponse.json({ success: true, message: 'Report summary fetched', data: { ...summary, revenueData: monthly }, requestId, meta: { range } });
+    return HttpResponse.json({ success: true, message: 'Report summary fetched', data: { ...summary, revenueData: monthly }, requestId });
   }),
 ];

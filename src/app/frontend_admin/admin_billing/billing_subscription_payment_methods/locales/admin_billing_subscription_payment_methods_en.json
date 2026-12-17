@@ -1,8 +1,5 @@
 {
   "subscriptions": {
-    "AdminRepair": {
-      "requestFailed": "The billing change could not be completed. Please try again."
-    },
     "AdminSubscriptionsError": {
       "text_6d251ad405": "Failed to load Subscription data",
       "text_cef2fe093b": "Try Again",
@@ -114,7 +111,8 @@
   "admin_finance_subscription_invoices": {
     "auto_download": "Download {invoice}"
   },
-  "AdminAuditRepair": {
-    "financialAmountHidden": "Per-record amount hidden in list view. Open the invoice or authorized detail to view it."
+  "admin_billing_subscription_payment_methods": {
+    "financialAmountHidden": "Per-record amount hidden in list view. Open the invoice or authorized detail to view it.",
+    "requestFailed": "The billing change could not be completed. Please try again."
   }
 }

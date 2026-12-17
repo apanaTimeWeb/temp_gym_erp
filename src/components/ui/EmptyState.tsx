@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { LucideIcon, Inbox } from 'lucide-react';
+import { type LucideIcon, Inbox } from 'lucide-react';
+import { sharedEmptyStateCopy } from '@/i18n/shared_empty_state_messages';
 
 export interface EmptyStateProps {
   title?: string;
@@ -15,7 +16,7 @@ export interface EmptyStateProps {
 }
 
 export function EmptyState({
-  title = 'No records found',
+  title = sharedEmptyStateCopy.title,
   description,
   icon: Icon = Inbox,
   actionText,
@@ -29,12 +30,12 @@ export function EmptyState({
       className={`flex flex-col items-center justify-center p-8 text-center ${className}`}
       data-testid={testId}
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-hover text-secondary">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-hover text-text-secondary">
         <Icon size={28} strokeWidth={1.75} aria-hidden="true" />
       </div>
-      <h3 className="mt-4 text-base font-semibold text-primary">{title}</h3>
+      <h3 className="mt-4 text-base font-semibold text-text-primary">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-secondary">{description}</p>
+        <p className="mt-1.5 max-w-sm text-xs leading-relaxed break-words text-text-secondary">{description}</p>
       )}
       {action ? (
         <div className="mt-5">{action}</div>
@@ -42,7 +43,7 @@ export function EmptyState({
         <button
           type="button"
           onClick={onAction}
-          className="mt-5 inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-text-on-primary shadow-sm hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors"
+          className="mt-5 inline-flex min-h-11 min-w-11 max-w-full items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-text-primary shadow-sm hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors"
         >
           {actionText}
         </button>

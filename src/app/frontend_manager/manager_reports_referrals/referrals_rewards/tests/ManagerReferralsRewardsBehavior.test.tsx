@@ -32,7 +32,7 @@ describe('Manager Referrals user-visible behavior', () => {
   });
 it('renders the referrals empty state from an MSW response', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_REFERRALS_REWARDS_API.BASE), () => HttpResponse.json({ success: true, message: 'Empty result', data: [], meta: { totalPages: 1, total: 0 } }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_REFERRALS_REWARDS_API.BASE), () => HttpResponse.json({ success: true, message: 'Empty result', data: [], requestId: crypto.randomUUID(), meta: { totalPages: 1, total: 0, page: 1, limit: 10, hasNextPage: false, hasPrevPage: false } }))
     );
     render(<ManagerMocksTestProviders><ManagerReferralsRewardsMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText('No referrals found')).toBeInTheDocument();
@@ -40,7 +40,7 @@ it('renders the referrals empty state from an MSW response', async () => {
 
   it('renders the referrals error state from an MSW failure', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_REFERRALS_REWARDS_API.BASE), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_REFERRALS_REWARDS_API.BASE), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR' }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     render(<ManagerMocksTestProviders><ManagerReferralsRewardsMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText(/Simulated failure|Unable to load|Failed to load/i)).toBeInTheDocument();

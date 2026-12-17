@@ -1,4 +1,5 @@
 import type { ApiResponse } from '@/lib/api';
+import { buildMockSuccess } from '@/lib/mock_response';
 import type { Staff } from '@/app/frontend_admin/admin_hr/hr_staff_management/types/AdminHrStaffManagementTypes';
 
 // Admin Fixture Imports
@@ -39,32 +40,18 @@ import { MOCK_ADMIN_PERMISSIONS, MOCK_ADMIN_PERMISSION_OVERRIDES } from '@/app/f
 import { MOCK_ADMIN_SETTINGS } from '@/app/frontend_admin/admin_settings/settings_management/mocks/fixtures/AdminSettingsManagementMockFixtures';
 import { MOCK_ADMIN_PROFILE } from '@/app/frontend_admin/admin_profile/profile_overview/mocks/fixtures/AdminProfileOverviewMockFixtures';
 
-function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
-  const requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `req_${Date.now()}`;
-  const envelope = {
-    success: true as const,
-    message,
-    data,
-    meta,
-    requestId,
-    status: 200,
-    ok: true,
-    json: async () => envelope,
-    text: async () => JSON.stringify(envelope),
-  };
-  return envelope as unknown as ApiResponse<T>;
-}
+
 
 // In-memory mutable states for Admin
 let currentAdminBlacklist = [...MOCK_BLACKLIST_EXPANDED];
-let currentSubscriptionState = structuredClone(MOCK_CURRENT_SUBSCRIPTION);
-let currentPaymentMethodsState = structuredClone(MOCK_PAYMENT_METHODS);
+const currentSubscriptionState = structuredClone(MOCK_CURRENT_SUBSCRIPTION);
+const currentPaymentMethodsState = structuredClone(MOCK_PAYMENT_METHODS);
 let currentAdminStaff = structuredClone(MOCK_ADMIN_STAFF_EXPANDED);
-let currentAdminPayrolls = structuredClone(MOCK_ADMIN_PAYROLLS_EXPANDED);
-let currentAdminLedger = structuredClone(MOCK_ADMIN_LEDGER);
-let currentAdminPermissionOverrides = structuredClone(MOCK_ADMIN_PERMISSION_OVERRIDES);
-let currentAdminNotifications = [...MOCK_ADMIN_NOTIFICATIONS];
-let currentAdminPendingPayments = [...MOCK_ADMIN_PENDING_PAYMENTS];
+const currentAdminPayrolls = structuredClone(MOCK_ADMIN_PAYROLLS_EXPANDED);
+const currentAdminLedger = structuredClone(MOCK_ADMIN_LEDGER);
+const currentAdminPermissionOverrides = structuredClone(MOCK_ADMIN_PERMISSION_OVERRIDES);
+const currentAdminNotifications = [...MOCK_ADMIN_NOTIFICATIONS];
+const currentAdminPendingPayments = [...MOCK_ADMIN_PENDING_PAYMENTS];
 let currentAdminPlans = structuredClone(MOCK_ADMIN_PLANS);
 let currentAdminProfile = structuredClone(MOCK_ADMIN_PROFILE);
 let currentAdminSettings = structuredClone(MOCK_ADMIN_SETTINGS);
@@ -74,7 +61,7 @@ export function handleAdminMockApiRequest(
   method: string,
   searchParams: URLSearchParams,
   options?: RequestInit
-): ApiResponse<any> | null {
+): ApiResponse<unknown> | null {
   // 1. Dashboard
   if (
     urlPath === '/admin/dashboard' ||
@@ -83,7 +70,7 @@ export function handleAdminMockApiRequest(
   ) {
     const branchId = searchParams.get('branchId') || undefined;
     const rawRange = searchParams.get('range') || 'this_month';
-    const fixture = getAdminDashboardFixture(branchId === 'all' ? undefined : branchId, rawRange as any);
+    const fixture = getAdminDashboardFixture(branchId === 'all' ? undefined : branchId, rawRange as Parameters<typeof getAdminDashboardFixture>[1]);
     return buildMockSuccess(fixture, 'Dashboard data loaded');
   }
 
@@ -204,9 +191,9 @@ export function handleAdminMockApiRequest(
   }
   if (urlPath === '/admin/blacklist') {
     if (method === 'POST') {
-      let body: any = {};
+      let body: Partial<(typeof currentAdminBlacklist)[number]> = {};
       try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
-      const newEntry = {
+      const newEntry: (typeof currentAdminBlacklist)[number] = {
         id: `bl_${Date.now()}`,
         memberId: body.memberId || `M-${Date.now()}`,
         memberName: body.memberName || 'New Member',
@@ -220,7 +207,7 @@ export function handleAdminMockApiRequest(
         assignedGymNames: body.assignedGymNames || ['All Gyms'],
         isActive: true,
       };
-      currentAdminBlacklist.unshift(newEntry as any);
+      currentAdminBlacklist.unshift(newEntry);
       return buildMockSuccess(newEntry, 'Member added to blacklist');
     }
 
@@ -229,7 +216,7 @@ export function handleAdminMockApiRequest(
     const page = parseInt(searchParams.get('page') || '1', 10) || 1;
     const limit = parseInt(searchParams.get('limit') || '10', 10) || 10;
 
-    let filtered = currentAdminBlacklist.filter(e => {
+    const filtered = currentAdminBlacklist.filter(e => {
       const matchSearch = !search || e.memberName.toLowerCase().includes(search) || e.memberPhone.includes(search);
       const matchScope = scope === 'all' || e.scope === scope;
       return matchSearch && matchScope;
@@ -402,7 +389,7 @@ export function handleAdminMockApiRequest(
     const page = parseInt(searchParams.get('page') || '1', 10) || 1;
     const limit = parseInt(searchParams.get('limit') || '10', 10) || 10;
 
-    let filtered = currentAdminPendingPayments.filter(p =>
+    const filtered = currentAdminPendingPayments.filter(p =>
       !search || p.name.toLowerCase().includes(search) || p.phone.includes(search) || p.email.toLowerCase().includes(search)
     );
 
@@ -495,13 +482,13 @@ export function handleAdminMockApiRequest(
 
   // 7. Finance PnL, Plan Revenue, Payouts, Summary
   if (urlPath === '/frontend_admin/admin_finance_performance/admin_finance/admin_finance_pnl') {
-    const period = (searchParams.get('period') || 'THIS_MONTH') as any;
+    const period = (searchParams.get('period') || 'THIS_MONTH') as Parameters<typeof getAdminFinancePnlFixtureByPeriod>[0];
     const sortKey = searchParams.get('sortKey') || 'netProfit';
     const sortDir = searchParams.get('sortDir') || 'desc';
     const rows = getAdminFinancePnlFixtureByPeriod(period);
-    const sorted = [...rows].sort((a: any, b: any) => {
-      const av = a[sortKey];
-      const bv = b[sortKey];
+    const sorted = [...rows].sort((a, b) => {
+      const av = Object.hasOwn(a, sortKey) ? a[sortKey as keyof typeof a] : undefined;
+      const bv = Object.hasOwn(b, sortKey) ? b[sortKey as keyof typeof b] : undefined;
       const res = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv));
       return sortDir === 'asc' ? res : -res;
     });
@@ -514,13 +501,13 @@ export function handleAdminMockApiRequest(
     const sortKey = searchParams.get('sortKey') || 'totalRevenue';
     const sortDir = searchParams.get('sortDir') || 'desc';
 
-    let filtered = MOCK_ADMIN_PLAN_REVENUE.filter(p =>
+    const filtered = MOCK_ADMIN_PLAN_REVENUE.filter(p =>
       !search || `${p.planName} ${p.tier}`.toLowerCase().includes(search)
     );
 
-    const sorted = [...filtered].sort((a: any, b: any) => {
-      const av = a[sortKey];
-      const bv = b[sortKey];
+    const sorted = [...filtered].sort((a, b) => {
+      const av = Object.hasOwn(a, sortKey) ? a[sortKey as keyof typeof a] : undefined;
+      const bv = Object.hasOwn(b, sortKey) ? b[sortKey as keyof typeof b] : undefined;
       const res = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv));
       return sortDir === 'asc' ? res : -res;
     });
@@ -659,7 +646,7 @@ export function handleAdminMockApiRequest(
   }
   if (urlPath === '/frontend_admin/admin_staff_franchise/admin_hr/admin_hr_performance') {
     const search = (searchParams.get('search') || '').toLowerCase();
-    let filtered = MOCK_ADMIN_STAFF_PERFORMANCE.filter(s =>
+    const filtered = MOCK_ADMIN_STAFF_PERFORMANCE.filter(s =>
       !search || `${s.name} ${s.role} ${s.branchName}`.toLowerCase().includes(search)
     );
     return buildMockSuccess(filtered);
@@ -669,9 +656,9 @@ export function handleAdminMockApiRequest(
       return buildMockSuccess(currentAdminLedger);
     }
     if (urlPath === '/admin/hr/staff/bulk-deactivate') {
-      let body: any = {};
+      let body: { ids?: unknown } = {};
       try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
-      const ids: string[] = Array.isArray(body.ids) ? body.ids : [];
+      const ids = Array.isArray(body.ids) ? body.ids.filter((id): id is string => typeof id === 'string') : [];
       currentAdminStaff.forEach((s) => {
         if (ids.includes(s.id)) {
           s.isActive = false;
@@ -681,7 +668,7 @@ export function handleAdminMockApiRequest(
     }
     if (urlPath === '/admin/hr/staff') {
       if (method === 'POST') {
-        let body: any = {};
+        let body: Partial<Staff> = {};
         try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
         const newStaff: Staff = {
           id: `staff_${Date.now()}`,
@@ -722,11 +709,12 @@ export function handleAdminMockApiRequest(
 
     const staffId = urlPath.replace('/admin/hr/staff/', '');
     if (method === 'PATCH') {
-      let body: any = {};
+      let body: Partial<(typeof currentAdminStaff)[number]> = {};
       try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
       const idx = currentAdminStaff.findIndex((s) => s.id === staffId);
-      if (idx !== -1) {
-        currentAdminStaff[idx] = { ...currentAdminStaff[idx], ...body };
+      const existing = currentAdminStaff[idx];
+      if (existing) {
+        currentAdminStaff[idx] = { ...existing, ...body };
         return buildMockSuccess(currentAdminStaff[idx], 'Staff updated successfully');
       }
       return buildMockSuccess(currentAdminStaff[0], 'Staff updated');
@@ -824,9 +812,9 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(found);
   }
   if (urlPath === '/admin/plans/createPlan') {
-    let body: any = {};
+    let body: Partial<(typeof currentAdminPlans)[number]> = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
-    const newPlan: any = {
+    const newPlan: (typeof currentAdminPlans)[number] = {
       id: `p_${Date.now()}`,
       name: body.name || 'New Membership Plan',
       tier: body.tier || 'Silver',
@@ -845,17 +833,18 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(newPlan, 'Plan created successfully');
   }
   if (urlPath === '/admin/plans/updatePlan') {
-    let body: any = {};
+    let body: Partial<(typeof currentAdminPlans)[number]> = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
     const idx = currentAdminPlans.findIndex((p) => p.id === body.id);
-    if (idx !== -1) {
-      currentAdminPlans[idx] = { ...currentAdminPlans[idx], ...body };
+    const existing = currentAdminPlans[idx];
+    if (existing) {
+      currentAdminPlans[idx] = { ...existing, ...body };
       return buildMockSuccess(currentAdminPlans[idx], 'Plan updated successfully');
     }
     return buildMockSuccess(currentAdminPlans[0], 'Plan updated');
   }
   if (urlPath === '/admin/plans/deletePlan') {
-    let body: any = {};
+    let body: { id?: string } = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
     const id = body.id || searchParams.get('id');
     currentAdminPlans = currentAdminPlans.filter((p) => p.id !== id);
@@ -965,7 +954,7 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(currentAdminSettings);
   }
   if (urlPath === '/admin/settings/updateSettings') {
-    let body: any = {};
+    let body: Partial<typeof currentAdminSettings> = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
     currentAdminSettings = {
       ...currentAdminSettings,
@@ -974,17 +963,17 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(currentAdminSettings, 'Settings saved successfully');
   }
   if (urlPath === '/admin/settings/2fa/status') {
-    return buildMockSuccess({ enabled: (currentAdminSettings as any).general?.twoFactorAuth ?? false });
+    return buildMockSuccess({ enabled: currentAdminSettings.general?.twoFactorAuth ?? false });
   }
   if (urlPath === '/admin/settings/2fa/enable' || urlPath === '/admin/settings/2fa/verify') {
-    if ((currentAdminSettings as any).general) {
-      (currentAdminSettings as any).general.twoFactorAuth = true;
+    if (currentAdminSettings.general) {
+      currentAdminSettings.general.twoFactorAuth = true;
     }
     return buildMockSuccess({ enabled: true }, '2FA enabled successfully');
   }
   if (urlPath === '/admin/settings/2fa/disable') {
-    if ((currentAdminSettings as any).general) {
-      (currentAdminSettings as any).general.twoFactorAuth = false;
+    if (currentAdminSettings.general) {
+      currentAdminSettings.general.twoFactorAuth = false;
     }
     return buildMockSuccess({ enabled: false }, '2FA disabled successfully');
   }
@@ -996,7 +985,7 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(currentAdminProfile);
   }
   if (urlPath === '/admin/adminProfile/updateProfile') {
-    let body: any = {};
+    let body: Partial<typeof currentAdminProfile> = {};
     try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
     currentAdminProfile = {
       ...currentAdminProfile,

@@ -36,247 +36,156 @@ export type ApiResponse<T> = (ApiSuccess<T> | ApiFailure) & {
   text?: () => Promise<string>;
 };
 
-import { handleMockApiRequest } from "@/lib/mockApiHandler";
+import { StatusCodes } from 'http-status-codes';
+import { z } from 'zod';
 
+import { env } from '@/config/env';
+import { appLocale } from '@/i18n/locale';
+import { resolveApiEndpoint } from '@/lib/api_endpoint_policy';
+import { notifySessionInvalidated, notifyLogoutFailed } from '@/lib/session_events';
+
+export type ValidationErrorItem = NonNullable<ApiFailure['validationErrors']>[number];
+
+type SafeSchema = { safeParse(value: unknown): { success: boolean; data?: unknown } };
 export type ApiFetchOptions = RequestInit & {
-  dataSchema?: { safeParse: (data: unknown) => { success: boolean; data?: any; error?: any } };
-  responseSchema?: { safeParse: (data: unknown) => { success: boolean; data?: any; error?: any } };
-  schema?: { safeParse: (data: unknown) => { success: boolean; data?: any; error?: any } };
+  dataSchema?: SafeSchema;
+  responseSchema?: SafeSchema;
+  schema?: SafeSchema;
 };
 
-export async function apiFetch<T = unknown>(
-  endpoint: string,
-  options: ApiFetchOptions = {}
-): Promise<ApiResponse<T>> {
-  // RULE: production must never serve mock data. The development fixture layer is enabled
-  // only under an explicit development runtime; test runs already bypass it so MSW can intercept.
-  if (process.env.NODE_ENV === 'development') {
-    const mock = handleMockApiRequest(endpoint, options);
-    if (mock) {
-      if (options.dataSchema && typeof options.dataSchema.safeParse === 'function' && 'data' in mock && mock.data !== null && mock.data !== undefined) {
-        const parsed = options.dataSchema.safeParse(mock.data);
-        if (parsed.success) {
-          (mock as any).data = parsed.data;
-        }
-      }
-      return mock as ApiResponse<T>;
-    }
+const metaSchema = z.object({
+  total: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  limit: z.number().int().positive(),
+  totalPages: z.number().int().nonnegative(),
+  hasNextPage: z.boolean(),
+  hasPrevPage: z.boolean(),
+});
+
+const envelopeSchema = z.discriminatedUnion('success', [
+  z.object({ success: z.literal(true), message: z.string(), data: z.unknown(),
+    requestId: z.string().uuid(), meta: metaSchema.optional() }),
+  z.object({ success: z.literal(false), message: z.string(), data: z.null(),
+    requestId: z.string().uuid(), errorCode: z.string(), error: z.string().optional(),
+    statusCode: z.number().int().min(StatusCodes.BAD_REQUEST).max(599),
+    validationErrors: z.array(z.object({ field: z.string(), message: z.string() })).optional() }),
+]);
+
+function requestIdentifier(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6]! & 15) | 64;
+  bytes[8] = (bytes[8]! & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+
+function withResponse<T>(body: ApiSuccess<T> | ApiFailure, status: number): ApiResponse<T> {
+  return { ...body, status, ok: body.success, json: async () => body, text: async () => JSON.stringify(body) };
+}
+
+function failure(code: string, statusCode: number, requestId: string): ApiResponse<never> {
+  return withResponse({ success: false, data: null, errorCode: code, statusCode, requestId,
+    message: code === 'NETWORK_ERROR' ? 'Network request failed.' : 'The server response could not be processed.' }, statusCode);
+}
+
+function parseResponse<T>(payload: unknown, status: number, ok: boolean, options: ApiFetchOptions, requestId: string): ApiResponse<T> {
+  const parsed = envelopeSchema.safeParse(payload);
+  if (!parsed.success || !isRecord(payload) || !Object.prototype.hasOwnProperty.call(payload, 'data') ||
+      parsed.data.success !== ok) {
+    return failure('INVALID_API_ENVELOPE', ok ? StatusCodes.BAD_GATEWAY : status, requestId);
   }
+  const body = parsed.data;
+  if (!body.success) {
+    if (body.statusCode !== status || (body.validationErrors && status !== StatusCodes.BAD_REQUEST)) {
+      return failure('INVALID_API_ENVELOPE', status, requestId);
+    }
+    return withResponse<T>(body, status);
+  }
+  let data: unknown = body.data;
+  if (options.responseSchema) {
+    const result = options.responseSchema.safeParse(payload);
+    if (!result.success) return failure('INVALID_API_RESPONSE_SCHEMA', StatusCodes.BAD_GATEWAY, body.requestId);
+    if (isRecord(result.data) && Object.prototype.hasOwnProperty.call(result.data, 'data')) data = result.data.data;
+  }
+  if (options.dataSchema) {
+    const result = options.dataSchema.safeParse(data);
+    if (!result.success) return failure('INVALID_API_DATA_SCHEMA', StatusCodes.BAD_GATEWAY, body.requestId);
+    data = result.data;
+  }
+  return withResponse<T>({ ...body, data: data as T }, status);
+}
 
-  const defaultHeaders: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
-  const incomingHeaders: Record<string, string> = {};
-  if (typeof Headers !== "undefined" && options.headers instanceof Headers) {
-    options.headers.forEach((value, key) => {
-      incomingHeaders[key] = value;
+/** Validate the canonical envelope before data reaches business callers. Raw downloads use apiFetchRaw. */
+export async function apiFetch<T = unknown>(endpoint: string, options: ApiFetchOptions = {}): Promise<ApiResponse<T>> {
+  const requestId = requestIdentifier();
+  try {
+    const { dataSchema, responseSchema, schema, ...init } = options;
+    const browserOrigin = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const destination = resolveApiEndpoint(endpoint, browserOrigin, env.NEXT_PUBLIC_API_URL);
+    if (!destination) return failure('INVALID_API_ENDPOINT', StatusCodes.BAD_REQUEST, requestId);
+    // Only explicit local development fixtures. No authentication mock interception.
+    if (process.env.NODE_ENV === 'development' && env.NEXT_PUBLIC_API_DEMO_MODE === 'true' &&
+        !/(?:^|\/)auth(?:\/|$)/i.test(endpoint)) {
+      const { handleMockApiRequest } = await import('@/lib/mockApiHandler');
+      const mock = handleMockApiRequest(endpoint, init);
+      if (mock) return parseResponse<T>(mock, mock.success ? StatusCodes.OK : mock.statusCode, mock.success, options, requestId);
+    }
+    const headers = new Headers(init.headers);
+    if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+    if (!headers.has('Accept-Language')) headers.set('Accept-Language', appLocale);
+    if (!headers.has('Content-Type') && typeof init.body === 'string') headers.set('Content-Type', 'application/json');
+    const sameOrigin = destination.origin === browserOrigin;
+    const response = await fetch(destination.href, {
+      ...init, headers, credentials: init.credentials ?? (sameOrigin ? 'include' : 'same-origin'),
+      redirect: 'error',
     });
-  } else if (Array.isArray(options.headers)) {
-    for (const [key, value] of options.headers) {
-      incomingHeaders[key] = value;
+    if (sameOrigin && response.status === StatusCodes.UNAUTHORIZED) notifySessionInvalidated();
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+      return failure('INVALID_API_CONTENT_TYPE', response.ok ? StatusCodes.BAD_GATEWAY : response.status, requestId);
     }
-  } else if (options.headers && typeof options.headers === "object") {
-    Object.assign(incomingHeaders, options.headers);
-  }
-
-  const config: RequestInit = {
-    ...options,
-    headers: {
-      ...defaultHeaders,
-      ...incomingHeaders,
-    },
-  };
-
-  const requestId =
-    (typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `req_${Date.now()}`);
-
-  try {
-    const resolvedUrl = endpoint.startsWith("http")
-      ? endpoint
-      : typeof window !== "undefined" && window.location.origin && window.location.origin !== "null"
-        ? new URL(endpoint, window.location.origin).toString()
-        : `http://localhost:3000${endpoint.startsWith("/") ? "" : "/"}${endpoint}`;
-    const response = await fetch(resolvedUrl, config);
-    const contentType = response.headers.get("content-type") || "";
-
-    if (!contentType.includes("application/json")) {
-      if (!response.ok) {
-        const failure: ApiFailure & { status: number; ok: boolean; json: () => Promise<unknown>; text: () => Promise<string> } = {
-          success: false,
-          message: `HTTP error ${response.status}: ${response.statusText}`,
-          data: null,
-          errorCode: `HTTP_${response.status}`,
-          statusCode: response.status,
-          requestId,
-          status: response.status,
-          ok: response.ok,
-          json: async () => failure,
-          text: async () => JSON.stringify(failure),
-        };
-        return failure;
-      }
-      const rawText = await response.text();
-      let parsedJson: unknown = null;
-      try {
-        parsedJson = JSON.parse(rawText);
-      } catch {
-        parsedJson = rawText;
-      }
-      const success: ApiSuccess<T> & { status: number; ok: boolean; json: () => Promise<unknown>; text: () => Promise<string> } = {
-        success: true,
-        message: "OK",
-        data: (parsedJson !== null ? parsedJson : rawText) as unknown as T,
-        requestId,
-        status: response.status,
-        ok: response.ok,
-        json: async () => parsedJson,
-        text: async () => rawText,
-      };
-      return success;
-    }
-
-    const json = await response.json();
-
-    if (!response.ok || json.success === false) {
-      const failure: ApiFailure & { status: number; ok: boolean; json: () => Promise<unknown>; text: () => Promise<string> } = {
-        success: false,
-        message: json.message || "An error occurred during the request.",
-        data: null,
-        error: json.error,
-        errorCode: json.errorCode || `ERR_${response.status}`,
-        statusCode: response.status,
-        requestId: json.requestId || requestId,
-        validationErrors: json.validationErrors,
-        status: response.status,
-        ok: false,
-        json: async () => json,
-        text: async () => JSON.stringify(json),
-      };
-      return failure;
-    }
-
-    const success: ApiSuccess<T> & { status: number; ok: boolean; json: () => Promise<unknown>; text: () => Promise<string> } = {
-      success: true,
-      message: json.message || "Success",
-      data: json.data !== undefined ? json.data : json,
-      meta: json.meta,
-      requestId: json.requestId || requestId,
-      status: response.status,
-      ok: true,
-      json: async () => json,
-      text: async () => JSON.stringify(json),
-    };
-    if (options.dataSchema && typeof options.dataSchema.safeParse === 'function' && success.data !== null && success.data !== undefined) {
-      const parsed = options.dataSchema.safeParse(success.data);
-      if (parsed.success) {
-        success.data = parsed.data;
-      }
-    }
-    if (options.responseSchema && typeof options.responseSchema.safeParse === 'function') {
-      const parsed = options.responseSchema.safeParse(json);
-      if (parsed.success && parsed.data?.data !== undefined) {
-        success.data = parsed.data.data;
-      }
-    }
-    return success;
-  } catch (error) {
-    const networkFailure: ApiFailure & { status: number; ok: boolean; json: () => Promise<unknown>; text: () => Promise<string> } = {
-      success: false,
-      message: error instanceof Error ? error.message : "Network failure occurred",
-      data: null,
-      errorCode: "NETWORK_ERROR",
-      statusCode: 0,
-      requestId,
-      status: 0,
-      ok: false,
-      json: async () => networkFailure,
-      text: async () => JSON.stringify(networkFailure),
-    };
-    return networkFailure;
-  }
-}
-
-export interface UserProfile {
-  id?: string;
-  name?: string;
-  email?: string;
-  role?: string;
-  tenantId?: string;
-  permissions?: string[];
-}
-
-export function getUser(): UserProfile | null {
-  if (typeof window === "undefined") {
-    return {
-      id: "trainer_demo_user",
-      name: "Michael Trainer",
-      email: "trainer@smartgym360.com",
-      role: "trainer",
-    };
-  }
-
-  try {
-    const match = document.cookie.match(/gymsmart_user=([^;]+)/);
-    if (match) {
-      return JSON.parse(decodeURIComponent(match[1]));
-    }
-    const local = localStorage.getItem("gymsmart_user");
-    if (local) {
-      return JSON.parse(local);
-    }
+    let payload: unknown;
+    try { payload = await response.json(); }
+    catch { return failure('INVALID_API_JSON', response.ok ? StatusCodes.BAD_GATEWAY : response.status, requestId); }
+    return parseResponse<T>(payload, response.status, response.ok, { dataSchema, responseSchema, schema }, requestId);
   } catch {
-    // Ignore parse error
+    return failure('NETWORK_ERROR', 0, requestId);
   }
-
-  if (window.location.pathname.startsWith("/frontend_superadmin")) {
-    return {
-      id: "superadmin_demo_user",
-      name: "Alex Superadmin",
-      email: "superadmin@smartgym360.com",
-      role: "superadmin",
-    };
-  }
-
-  if (window.location.pathname.startsWith("/frontend_admin")) {
-    return {
-      id: "admin_demo_user",
-      name: "Sarah Admin",
-      email: "admin@smartgym360.com",
-      role: "admin",
-    };
-  }
-
-  if (window.location.pathname.startsWith("/frontend_manager")) {
-    return {
-      id: "manager_demo_user",
-      name: "David Manager",
-      email: "manager@smartgym360.com",
-      role: "manager",
-    };
-  }
-
-  return {
-    id: "trainer_demo_user",
-    name: "Michael Trainer",
-    email: "trainer@smartgym360.com",
-    role: "trainer",
-  };
 }
 
-export function logout(): void {
-  if (typeof document !== "undefined") {
-    document.cookie = "gymsmart_token=; path=/; max-age=0";
-    document.cookie = "gymsmart_user=; path=/; max-age=0";
-    document.cookie = "gymsmart_refresh_token=; path=/; max-age=0";
-    try {
-      localStorage.removeItem("gymsmart_user");
-      localStorage.removeItem("gymsmart_token");
-    } catch {
-      // Ignore storage error
+// Compatibility exports for existing host consumers; identity implementation is isolated.
+export { getUser, getVerifiedSessionUser } from '@/lib/session_identity';
+export type { UserProfile } from '@/lib/session_identity';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// Existing Auth owner declares POST /frontend_auth/auth/logout and clears HttpOnly cookies.
+// Keep the key across failed retries; successful termination resets the current intent.
+const LOGOUT_PATH = '/frontend_auth/auth/logout';
+const LOGIN_PATH = '/frontend_auth/auth_login/login_credentials_and_demo_access';
+let logoutIntentKey: string | undefined;
+let logoutInFlight: Promise<void> | undefined;
+
+export function logout(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  if (logoutInFlight) return logoutInFlight;
+  logoutIntentKey ??= requestIdentifier();
+  notifySessionInvalidated();
+  const key = logoutIntentKey;
+  logoutInFlight = (async () => {
+    const response = await apiFetch<null>(LOGOUT_PATH, {
+      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      headers: { 'Idempotency-Key': key },
+    });
+    if (!response.success || response.data !== null) {
+      notifyLogoutFailed();
+      return;
     }
-    window.location.href = "/frontend_auth/auth_login/login_credentials_and_demo_access";
-  }
+    logoutIntentKey = undefined;
+    notifySessionInvalidated();
+    window.location.assign(LOGIN_PATH);
+  })().finally(() => { logoutInFlight = undefined; });
+  return logoutInFlight;
 }

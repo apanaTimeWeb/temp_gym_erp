@@ -1,3 +1,5 @@
+import { mergeLocaleSources } from '@/i18n/merge_locale_sources';
+import type { LocaleMessages } from '@/i18n/merge_locale_sources';
 import authLoginEn from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/locales/en.json';
 import publicLandingEn from '@/app/frontend_public/public_landing/landing_experience/locales/public_landing_en.json';
 
@@ -149,25 +151,7 @@ import superadminSystemOpsMigrationsEn from '@/app/frontend_superadmin/superadmi
 import superadminSystemOpsOverviewEn from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_overview/locales/superadmin_system_ops_en.json';
 import superadminTeamManagementEn from '@/app/frontend_superadmin/superadmin_team/team_management/locales/superadmin_team_management_en.json';
 
-function deepMerge(target: Record<string, any>, source: Record<string, any>): Record<string, any> {
-  for (const key of Object.keys(source)) {
-    if (
-      source[key] &&
-      typeof source[key] === 'object' &&
-      !Array.isArray(source[key]) &&
-      target[key] &&
-      typeof target[key] === 'object' &&
-      !Array.isArray(target[key])
-    ) {
-      deepMerge(target[key], source[key]);
-    } else {
-      target[key] = source[key];
-    }
-  }
-  return target;
-}
-
-const allSources: Record<string, any>[] = [
+const allSources: LocaleMessages[] = [
   authLoginEn,
   publicLandingEn,
   trainerNavigationEn,
@@ -315,11 +299,9 @@ const allSources: Record<string, any>[] = [
   superadminTeamManagementEn,
 ];
 
-export const appMessages: Record<string, any> = {};
-
-for (const src of allSources) {
-  deepMerge(appMessages, src);
-}
+export const appMessages = mergeLocaleSources([{
+  host_session: { logout_failed: 'Sign-out could not be confirmed. Please retry.', retry: 'Retry' },
+}, ...allSources]);
 
 export default appMessages;
 

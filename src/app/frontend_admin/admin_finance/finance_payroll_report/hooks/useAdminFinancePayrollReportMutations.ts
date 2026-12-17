@@ -15,7 +15,7 @@ export function useAdminFinancePayrollReportMutations() {
     mutationFn: (params: AdminFinancePayrollReportExportParams) => AdminFinancePayrollReportApi.exportReport(params),
     onError: (error) => {
       const message = error instanceof AdminFinancePayrollReportBinaryExportContractError
-        ? t('reports.admin_reports_main.exportContractBlocked')
+        ? t('admin_finance_payroll_report.exportContractBlocked')
         : t('reports.admin_reports_main.exportError');
       adminToast.error(message, 'admin-reports-export-error');
     },

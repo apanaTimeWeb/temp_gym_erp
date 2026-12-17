@@ -2,7 +2,7 @@ import { StatusCodes } from 'http-status-codes';
 
 import { NextResponse } from 'next/server';
 
-import type { ApiResponse, ValidationErrorItem } from '@/lib/api';
+import type { ApiFailure, ApiResponse } from '@/lib/api';
 
 // RESPONSIBILITY: Owns construction of the canonical Auth `ApiResponse<T>` success/error envelope for server route responses.
 
@@ -27,7 +27,7 @@ export const AuthApiResponseUtilities = {
     statusCode: number,
     error: string,
     errorCode: string,
-    validationErrors?: ValidationErrorItem[],
+    validationErrors?: ApiFailure['validationErrors'],
   ) {
     const body: ApiResponse<null> = {
       success: false,

@@ -33,21 +33,21 @@ export const managerNotificationsHandlers = [
       (priority === 'ALL' || item.priority === priority) &&
       (status === MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.ALL || item.status === status),
     );
-    return HttpResponse.json({ success: true, message: 'Notifications fetched', data: { notifications: items, total: items.length } });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notifications fetched', data: { notifications: items, total: items.length } });
   }),
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.KPIS), () =>
-    HttpResponse.json({ success: true, message: 'Notification KPIs fetched', data: { ...MOCK_NOTIFICATION_KPIS, total: notifications.length, unread: notifications.filter((n) => n.status === MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.UNREAD).length } }),
+    HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notification KPIs fetched', data: { ...MOCK_NOTIFICATION_KPIS, total: notifications.length, unread: notifications.filter((n) => n.status === MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.UNREAD).length } }),
   ),
   http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_NOTIFICATIONS_INBOX_API.BASE}/:id/read`), ({ params }) => {
     notifications = notifications.map((n) => n.id === params.id ? { ...n, status: MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.READ, readAt: new Date().toISOString() } : n);
-    return HttpResponse.json({ success: true, message: 'Notification marked as read', data: null });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notification marked as read', data: null });
   }),
   http.patch(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.MARK_ALL_READ), () => {
     notifications = notifications.map((n) => ({ ...n, status: MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.READ, readAt: new Date().toISOString() }));
-    return HttpResponse.json({ success: true, message: 'All notifications marked as read', data: null });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'All notifications marked as read', data: null });
   }),
   http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_NOTIFICATIONS_INBOX_API.BASE}/:id`), ({ params }) => {
     notifications = notifications.filter((n) => n.id !== params.id);
-    return HttpResponse.json({ success: true, message: 'Notification dismissed', data: null });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notification dismissed', data: null });
   }),
 ];

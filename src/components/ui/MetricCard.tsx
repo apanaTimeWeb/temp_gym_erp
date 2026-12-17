@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 export interface MetricCardProps {
   label?: string;
@@ -95,11 +95,11 @@ export function MetricCard({
 
   const cardContent = (
     <article
-      tabIndex={onClick ? 0 : undefined}
-      role={onClick ? 'button' : undefined}
-      onClick={onClick}
+      tabIndex={onClick && !href ? 0 : undefined}
+      role={onClick && !href ? 'button' : undefined}
+      onClick={href ? undefined : onClick}
       onKeyDown={
-        onClick
+        onClick && !href
           ? (e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
@@ -108,7 +108,7 @@ export function MetricCard({
             }
           : undefined
       }
-      className={`relative overflow-hidden h-full min-w-0 rounded-2xl border p-5 shadow-card flex flex-col justify-between ${accent.surface} ${accent.border} ${accent.shadow} motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 ${onClick || href ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary' : ''} ${className}`}
+      className={`relative overflow-hidden h-full min-w-0 rounded-2xl border p-5 shadow-card flex flex-col justify-between ${accent.surface} ${accent.border} ${accent.shadow} motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 ${onClick || href ? 'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page' : ''} ${className}`}
       data-testid={dataTestId || testId}
     >
       <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${accent.topBar}`} />
@@ -118,8 +118,8 @@ export function MetricCard({
       </svg>
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-semibold uppercase tracking-wider text-secondary">{displayTitle}</p>
-          <p className="mt-2 truncate text-2xl sm:text-[26px] font-extrabold tracking-tight text-primary tabular-nums">{value}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider break-words text-text-secondary">{displayTitle}</p>
+          <p className="mt-2 break-words text-2xl font-extrabold tracking-tight text-text-primary tabular-nums">{value}</p>
         </div>
         {Icon && (
           <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-sm ${accent.pill}`}>
@@ -128,14 +128,14 @@ export function MetricCard({
         )}
       </div>
       {displaySubtitle && (
-        <p className="relative mt-3 pt-2.5 border-t border-border/60 dark:border-white/10 truncate text-xs font-medium text-secondary">{displaySubtitle}</p>
+        <p className="relative mt-3 pt-2.5 border-t border-border/60 dark:border-white/10 break-words text-xs font-medium text-text-secondary">{displaySubtitle}</p>
       )}
     </article>
   );
 
   if (href) {
     return (
-      <a href={href} className="block h-full min-w-0 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl">
+      <a href={href} onClick={onClick} className="block h-full min-w-0 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded-2xl">
         {cardContent}
       </a>
     );

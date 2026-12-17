@@ -8,6 +8,7 @@ export function maskSensitiveData(value: string | null | undefined, kind?: strin
     const parts = value.split('@');
     if (parts.length !== 2) return '****';
     const [local, domain] = parts;
+    if (!local || !domain) return '****';
     const prefix = local.length > 2 ? local.slice(0, 2) : local.slice(0, 1);
     return `${prefix}****@${domain}`;
   }
@@ -17,7 +18,6 @@ export function maskSensitiveData(value: string | null | undefined, kind?: strin
   return `${digits.slice(0, 2)}****${digits.slice(-4)}`;
 }
 
-export default {
-  maskSensitiveData,
-};
+const formatters = { maskSensitiveData };
+export default formatters;
 

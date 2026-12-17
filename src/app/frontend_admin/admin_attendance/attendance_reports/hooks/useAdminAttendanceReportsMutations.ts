@@ -17,7 +17,7 @@ export function useAdminAttendanceReportsMutations() {
     mutationFn: (params: AdminAttendanceReportsExportParams) => AdminAttendanceReportsApi.exportReport(params),
     onError: (error) => {
       const message = error instanceof AdminAttendanceReportsBinaryExportContractError
-        ? t('reports.admin_reports_main.exportContractBlocked')
+        ? t('admin_attendance_reports.exportContractBlocked')
         : t('reports.admin_reports_main.exportError');
       adminToast.error(message, 'admin-reports-export-error');
     },

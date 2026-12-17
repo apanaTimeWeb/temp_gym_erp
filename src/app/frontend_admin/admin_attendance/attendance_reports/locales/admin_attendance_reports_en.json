@@ -39,7 +39,6 @@
       "exportRangeRequired": "Select a valid date range before exporting.",
       "loadingSection": "Loading this report section…",
       "kpiLoadError": "Report KPIs could not be loaded.",
-      "exportContractBlocked": "PDF and CSV export are unavailable until the host API contract defines safe binary-response handling.",
       "filterSectionLabel": "Report filters",
       "dataSectionLabel": "Attendance report data",
       "chooseDateRange": "Choose date range",
@@ -170,5 +169,8 @@
   },
   "admin_finance_revenue_report": {
     "auto_sortBy": "Sort by {header}"
+  },
+  "admin_attendance_reports": {
+    "exportContractBlocked": "PDF and CSV export are unavailable until the host API contract defines safe binary-response handling."
   }
 }

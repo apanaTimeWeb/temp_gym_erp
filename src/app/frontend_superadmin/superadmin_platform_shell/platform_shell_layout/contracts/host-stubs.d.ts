@@ -84,46 +84,18 @@ export interface ConfirmOptions {
     confirmText?: string;
     cancelText?: string;
   }
+export const ConfirmContext: import('react').Context<{ confirm: (options: ConfirmOptions) => Promise<boolean> } | undefined>;
 export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
 }
 
-declare module '@/lib/api' {
-export interface ApiSuccess<T> {
-    success: true;
-    message: string;
-    data: T;
-    meta?: {
-      total: number;
-      page: number;
-      limit: number;
-      totalPages: number;
-      hasNextPage: boolean;
-      hasPrevPage: boolean;
-    };
-    requestId: string;
-  }
-export interface ApiFailure {
-    success: false;
-    message: string;
-    data: null;
-    error?: string;
-    errorCode: string;
-    statusCode: number;
-    requestId: string;
-    validationErrors?: Array<{ field: string; message: string }>;
-  }
-export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-export interface ApiFetchSchemaLike {
-    parse(value: unknown): unknown;
-  }
-export interface ApiFetchOptions extends RequestInit {
-    dataSchema?: ApiFetchSchemaLike;
-    responseSchema?: ApiFetchSchemaLike;
-  }
-export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
-export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string } | null;
-export function logout(): Promise<void>;
-}
 declare module '@/components/ThemeToggle' {
 export const ThemeToggle: import('react').ComponentType;
+}
+
+// Host session lifecycle, verified against src/lib/session_events.ts.
+declare module '@/lib/session_events' {
+  export function notifySessionInvalidated(): void;
+  export function subscribeSessionInvalidated(callback: () => void): () => void;
+  export function notifyLogoutFailed(): void;
+  export function subscribeLogoutFailed(callback: () => void): () => void;
 }

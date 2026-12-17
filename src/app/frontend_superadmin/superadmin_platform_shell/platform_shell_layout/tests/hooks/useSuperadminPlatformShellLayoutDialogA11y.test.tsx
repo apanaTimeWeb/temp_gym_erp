@@ -32,6 +32,51 @@ describe('useSuperadminPlatformShellLayoutDialogA11y', () => {
     expect(trigger).toHaveFocus();
   });
 
+  it('keeps focus on an empty dialog and cancels deferred focus on close', async () => {
+    function EmptyHarness({ open }: { open: boolean }) {
+      const ref = useSuperadminPlatformShellLayoutDialogA11y(open);
+      return createElement('div', null,
+        createElement('button', { 'data-testid': 'empty-trigger' }, 'Trigger'),
+        open ? createElement('div', { ref, role: 'dialog', 'aria-modal': 'true' }) : null);
+    }
+    const view = render(createElement(EmptyHarness, { open: false }));
+    const trigger = screen.getByTestId('empty-trigger');
+    trigger.focus();
+    view.rerender(createElement(EmptyHarness, { open: true }));
+    await waitFor(() => expect(screen.getByRole('dialog')).toHaveFocus());
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    view.rerender(createElement(EmptyHarness, { open: false }));
+    expect(trigger).toHaveFocus();
+  });
+
+  it('gives the topmost nested dialog exclusive Escape ownership and retains the scroll lock', async () => {
+    const closeOuter = vi.fn();
+    const closeInner = vi.fn();
+    function NestedHarness({ inner }: { inner: boolean }) {
+      const outerRef = useSuperadminPlatformShellLayoutDialogA11y(true, closeOuter);
+      const innerRef = useSuperadminPlatformShellLayoutDialogA11y(inner, closeInner);
+      return createElement('div', null,
+        createElement('div', { ref: outerRef, role: 'dialog', 'aria-label': 'Outer' },
+          createElement('button', { 'data-testid': 'outer-control' }, 'Outer control')),
+        inner ? createElement('div', { ref: innerRef, role: 'dialog', 'aria-label': 'Inner' },
+          createElement('button', { 'data-testid': 'inner-control' }, 'Inner control')) : null);
+    }
+    document.body.style.overflow = 'auto';
+    const view = render(createElement(NestedHarness, { inner: false }));
+    await waitFor(() => expect(screen.getByTestId('outer-control')).toHaveFocus());
+    view.rerender(createElement(NestedHarness, { inner: true }));
+    await waitFor(() => expect(screen.getByTestId('inner-control')).toHaveFocus());
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(closeInner).toHaveBeenCalledTimes(1);
+    expect(closeOuter).not.toHaveBeenCalled();
+    view.rerender(createElement(NestedHarness, { inner: false }));
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(screen.getByTestId('outer-control')).toHaveFocus();
+    view.unmount();
+    expect(document.body.style.overflow).toBe('auto');
+  });
+
   it('calls onClose on Escape', () => {
     const onClose = vi.fn();
     render(createElement(Harness, { open: true, onClose }));

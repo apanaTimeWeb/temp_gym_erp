@@ -6,9 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "lint": "eslint .",
+    "test": "node --test scripts/check_locale_merge.test.mjs && vitest run",
+    "typecheck": "tsc --noEmit",
+    "i18n:merge": "node --test scripts/check_locale_merge.test.mjs && node scripts/check_locale_owner_migrations.mjs && node scripts/check_locale_merge.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.2",
@@ -43,6 +44,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "axe-core": "4.14.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "jsdom": "^29.1.1",

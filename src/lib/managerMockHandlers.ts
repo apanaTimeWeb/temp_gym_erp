@@ -1,4 +1,5 @@
 import type { ApiResponse } from '@/lib/api';
+import { buildMockSuccess, buildMockFailure } from '@/lib/mock_response';
 
 // Manager Mock Fixture Imports
 import { MOCK_DASHBOARD_STATS } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/mocks/ManagerDashboardOverviewMockData';
@@ -30,21 +31,7 @@ import { MOCK_GRIEVANCE_TICKETS } from '@/app/frontend_manager/manager_grievance
 import { MOCK_MAINTENANCE_TICKETS } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/mocks/fixtures/ManagerMaintenanceRequestsMockFixtures';
 import { MOCK_SUPPORT_TICKETS, MOCK_SUPPORT_KPIS } from '@/app/frontend_manager/manager_help_support/support_tickets/mocks/fixtures/ManagerSupportTicketsMockData';
 
-function buildMockSuccess<T>(data: T, message = 'Success', meta?: any): ApiResponse<T> {
-  const requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `req_${Date.now()}`;
-  const envelope = {
-    success: true as const,
-    message,
-    data,
-    meta,
-    requestId,
-    status: 200,
-    ok: true,
-    json: async () => envelope,
-    text: async () => JSON.stringify(envelope),
-  };
-  return envelope as unknown as ApiResponse<T>;
-}
+
 
 // In-memory mutable states
 const hrData = createManagerPayrollAndLedgerFixtureSet(15, MOCK_PAYROLL_AND_LEDGER_MONTH);
@@ -73,7 +60,7 @@ export function handleManagerMockApiRequest(
   method: string,
   searchParams: URLSearchParams,
   options: RequestInit = {}
-): ApiResponse<any> | null {
+): ApiResponse<unknown> | null {
   // Normalize manager prefix: "/api/v1/manager/..." or "/manager/..."
   let path = urlPath;
   if (path.startsWith('/api/v1/manager/')) {
@@ -186,7 +173,7 @@ export function handleManagerMockApiRequest(
   }
   if (path.startsWith('attendance/checkout/') || (path.startsWith('attendance/') && path.endsWith('/checkout'))) {
     const id = path.includes('/checkout/') ? path.split('/')[2] : path.split('/')[1];
-    const rec = currentAttendanceRecords.find((r: any) => String(r.id) === String(id) || String(r.memberId) === String(id) || String(r.staffId) === String(id));
+    const rec = currentAttendanceRecords.find((r) => String(r.id) === String(id) || String(r.memberId) === String(id) || String(r.staffId) === String(id));
     if (rec) {
       const now = new Date();
       const checkOutTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -195,7 +182,8 @@ export function handleManagerMockApiRequest(
         try {
           const [inH, inM] = rec.checkIn.split(':').map(Number);
           const [outH, outM] = checkOutTime.split(':').map(Number);
-          if (!isNaN(inH) && !isNaN(outH)) {
+          if (inH !== undefined && inM !== undefined && outH !== undefined && outM !== undefined &&
+              [inH, inM, outH, outM].every(Number.isFinite)) {
             durationMinutes = Math.max(1, (outH * 60 + outM) - (inH * 60 + inM));
           }
         } catch {}
@@ -206,7 +194,7 @@ export function handleManagerMockApiRequest(
         checkOutTime,
         durationMinutes,
       };
-      currentAttendanceRecords = currentAttendanceRecords.map((r: any) => (String(r.id) === String(rec.id) ? updatedRec : r));
+      currentAttendanceRecords = currentAttendanceRecords.map((r) => (String(r.id) === String(rec.id) ? updatedRec : r));
       return buildMockSuccess(updatedRec, 'Checkout recorded');
     }
     return buildMockSuccess(currentAttendanceRecords[0], 'Checkout recorded');
@@ -235,12 +223,12 @@ export function handleManagerMockApiRequest(
         const memberObj = body.member || (body.memberId ? { name: MANAGER_ATTENDANCE_TRACKING_MEMBER_SNAPSHOTS.find((m) => String(m.id) === String(body.memberId))?.name || 'Rahul Sharma' } : undefined);
         const staffObj = body.staff || (body.staffId ? { name: MANAGER_ATTENDANCE_TRACKING_STAFF_SNAPSHOTS.find((s) => String(s.id) === String(body.staffId))?.name || 'Amit Kumar' } : undefined);
 
-        const newRecord = {
+        const newRecord: (typeof currentAttendanceRecords)[number] = {
           id: `att_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           memberId: body.memberId ? Number(body.memberId) || undefined : undefined,
           staffId: body.staffId ? Number(body.staffId) || undefined : undefined,
           date: dateStr,
-          checkIn: typeof checkInTime === 'string' && checkInTime.includes('T') ? checkInTime.split('T')[1].slice(0, 5) : String(checkInTime),
+          checkIn: typeof checkInTime === 'string' && checkInTime.includes('T') ? checkInTime.slice(checkInTime.indexOf('T') + 1, checkInTime.indexOf('T') + 6) : String(checkInTime),
           checkOut: body.checkOut || undefined,
           type: (body.type || 'MEMBER').toUpperCase() as 'MEMBER' | 'STAFF',
           status: (body.status || 'PRESENT').toUpperCase(),
@@ -248,7 +236,7 @@ export function handleManagerMockApiRequest(
           staff: staffObj,
           checkInMethod: body.checkInMethod || 'Manual',
         };
-        currentAttendanceRecords = [newRecord as any, ...currentAttendanceRecords];
+        currentAttendanceRecords = [newRecord, ...currentAttendanceRecords];
         return buildMockSuccess(newRecord, 'Attendance marked successfully');
       } catch {
         return buildMockSuccess(currentAttendanceRecords[0], 'Attendance marked');
@@ -433,7 +421,7 @@ export function handleManagerMockApiRequest(
 
   if (path.startsWith('communications/segments/')) {
     const segment = path.replace('communications/segments/', '');
-    const recipients = (MOCK_SEGMENT_MEMBERS as Record<string, any>)[segment] || MOCK_SEGMENT_MEMBERS.all_active;
+    const recipients = (MOCK_SEGMENT_MEMBERS as Record<string, (typeof MOCK_SEGMENT_MEMBERS)[keyof typeof MOCK_SEGMENT_MEMBERS]>)[segment] || MOCK_SEGMENT_MEMBERS.all_active;
     return buildMockSuccess(recipients, 'Segment recipients loaded');
   }
 
@@ -668,8 +656,6 @@ export function handleManagerMockApiRequest(
     return buildMockSuccess({ staff: staffList, total: staffList.length }, 'Staff list loaded');
   }
   if (path.startsWith('hr/staff/') && path.endsWith('/attendance')) {
-    const parts = path.split('/');
-    const staffId = parts[2];
     const month = searchParams.get('month') || searchParams.get('attendanceMonth') || new Date().toISOString().slice(0, 7);
     const records = Array.from({ length: 28 }, (_, i) => ({
       date: `${month}-${String(i + 1).padStart(2, '0')}`,
@@ -947,8 +933,9 @@ export function handleManagerMockApiRequest(
     return buildMockSuccess({ assignments: currentPtAssignments, total: currentPtAssignments.length, page, limit }, 'PT Assignments loaded');
   }
   if (path.startsWith('pt/assignments/') && path.endsWith('/complete-session')) {
-    const id = path.split('/')[1];
-    const match = currentPtAssignments.find((a) => a.id === id) || currentPtAssignments[0];
+    const id = path.split('/')[2];
+    const match = currentPtAssignments.find((a) => a.id === id);
+    if (!match) return buildMockFailure('PT assignment not found', 404);
     const updated = { ...match, completedSessions: Math.min(match.completedSessions + 1, match.totalSessions) };
     currentPtAssignments = currentPtAssignments.map((a) => (a.id === id ? updated : a));
     return buildMockSuccess(updated, 'Session marked complete');
@@ -957,7 +944,8 @@ export function handleManagerMockApiRequest(
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};
-        const trainer = MOCK_TRAINERS.find((t) => t.trainerId === body.trainerId) || MOCK_TRAINERS[0];
+        const trainer = MOCK_TRAINERS.find((t) => t.trainerId === body.trainerId);
+        if (!trainer) return buildMockFailure('Trainer not found', 404);
         const newShift = {
           id: `sh-${Date.now()}`,
           trainerId: body.trainerId || trainer.trainerId,
@@ -971,7 +959,7 @@ export function handleManagerMockApiRequest(
         };
         return buildMockSuccess(newShift, 'Shift created');
       } catch {
-        return buildMockSuccess(MOCK_TRAINERS[0].shifts[0], 'Shift created');
+        return buildMockFailure('Invalid shift request', 400);
       }
     }
     return buildMockSuccess(MOCK_TRAINERS[0]?.shifts ?? [], 'Shifts loaded');
@@ -983,7 +971,8 @@ export function handleManagerMockApiRequest(
     }
     try {
       const body = options.body ? JSON.parse(options.body as string) : {};
-      const trainer = MOCK_TRAINERS.find((t) => t.trainerId === body.trainerId) || MOCK_TRAINERS[0];
+      const trainer = MOCK_TRAINERS.find((t) => t.trainerId === body.trainerId);
+        if (!trainer) return buildMockFailure('Trainer not found', 404);
       const updated = {
         id,
         trainerId: body.trainerId || trainer.trainerId,
@@ -997,7 +986,7 @@ export function handleManagerMockApiRequest(
       };
       return buildMockSuccess(updated, 'Shift updated');
     } catch {
-      return buildMockSuccess({ ...MOCK_TRAINERS[0].shifts[0], id }, 'Shift updated');
+      return buildMockFailure('Invalid shift request', 400);
     }
   }
   if (path === 'schedule') {
@@ -1402,7 +1391,8 @@ export function handleManagerMockApiRequest(
   }
   if (path.startsWith('referrals/') && path.endsWith('/claim')) {
     const id = path.split('/')[1];
-    const found = currentReferrals.find((r) => r.id === id) || currentReferrals[0];
+    const found = currentReferrals.find((r) => r.id === id);
+    if (!found) return buildMockFailure('Referral not found', 404);
     const updated = { ...found, rewardStatus: 'CLAIMED' as const };
     currentReferrals = currentReferrals.map((r) => (r.id === id ? updated : r));
     return buildMockSuccess(updated, 'Reward claimed');
@@ -1537,6 +1527,6 @@ export function handleManagerMockApiRequest(
     return buildMockSuccess({ success: true }, 'Password changed');
   }
 
-  // Generic fallback for any other /api/v1/manager/* route
-  return buildMockSuccess({}, 'Manager resource processed');
+  // Unimplemented fixture paths are not successful business operations.
+  return null;
 }

@@ -1,4 +1,4 @@
-import { SUPERADMIN_PLATFORM_SHELL_LAYOUT_ERROR_BOUNDARY_VARIANTS, SUPERADMIN_PLATFORM_SHELL_LAYOUT_THEMES } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_layout/constants/superadmin_platform_shell_layout.constants';
+import type { SUPERADMIN_PLATFORM_SHELL_LAYOUT_ERROR_BOUNDARY_VARIANTS, SUPERADMIN_PLATFORM_SHELL_LAYOUT_THEMES } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_layout/constants/superadmin_platform_shell_layout.constants';
 
 import type { ReactNode } from 'react';
 

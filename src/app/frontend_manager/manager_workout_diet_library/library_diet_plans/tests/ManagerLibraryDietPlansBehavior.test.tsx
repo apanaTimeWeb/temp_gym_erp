@@ -52,7 +52,7 @@ describe('Manager Library user-visible flows', () => {
   });
 
   it('renders a real query error with a retry affordance', async () => {
-    managerMswServer.use(http.get(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE), () => HttpResponse.json({ success: false, message: 'Library temporarily unavailable', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR })));
+    managerMswServer.use(http.get(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE), () => HttpResponse.json({ success: false, message: 'Library temporarily unavailable', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR })));
     render(<ManagerMocksTestProviders><ManagerLibraryDietPlansMain /></ManagerMocksTestProviders>);
     expect(await screen.findByRole('alert')).toHaveTextContent(/Library temporarily unavailable|Unable to complete/i);
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();

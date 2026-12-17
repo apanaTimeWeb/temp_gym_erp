@@ -14,7 +14,7 @@ vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/components/fe
   adminToast: { success: vi.fn(), error: vi.fn() },
 }));
 
-const messages = { reports: { admin_reports_main: { exportContractBlocked: 'CSV export is unavailable until the host API contract defines safe binary-response handling.', exportError: 'The export could not be completed.' } } };
+const messages = { admin_finance_revenue_report: { exportContractBlocked: 'PDF and CSV exports are unavailable until the host API contract defines safe binary-response handling.' }, reports: { admin_reports_main: { exportError: 'The export could not be completed.' } } };
 const wrapper = ({ children }: { children: React.ReactNode }) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return <NextIntlClientProvider locale="en" messages={messages}><QueryClientProvider client={client}>{children}</QueryClientProvider></NextIntlClientProvider>;
@@ -29,6 +29,6 @@ describe('useAdminFinanceRevenueReportMutations', () => {
     await act(async () => {
       await result.current.exportMutation.mutateAsync({ type: 'revenue', format: 'csv', from: '2026-01-01', to: '2026-01-31' }).catch(() => undefined);
     });
-    await waitFor(() => expect(adminToast.error).toHaveBeenCalledWith(messages.reports.admin_reports_main.exportContractBlocked, 'admin-reports-export-error'));
+    await waitFor(() => expect(adminToast.error).toHaveBeenCalledWith(messages.admin_finance_revenue_report.exportContractBlocked, 'admin-reports-export-error'));
   });
 });
