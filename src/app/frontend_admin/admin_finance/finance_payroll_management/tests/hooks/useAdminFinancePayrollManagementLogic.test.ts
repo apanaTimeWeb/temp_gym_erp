@@ -18,6 +18,9 @@ const queries = [
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => searchParams }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ user: { id: 'admin-1', tenantId: 'tenant-1' } }),
+}));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementUrlState', () => ({ useAdminFinancePayrollManagementUrlState: () => ({ search: '', roleFilter: 'All', branchFilter: 'All', currentPage: 1, payrollMonth: '2026-10', debouncedSearch: '', staffSortKey: 'name', staffSortDir: 'asc', payrollSortKey: 'month', payrollSortDir: 'desc' }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/state/useAdminFinancePayrollManagementToastStore', () => ({ useAdminNavigationLayoutToastStore: () => ({ showToast }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementPayrollMutations', () => ({ useAdminFinancePayrollManagementPayrollMutations: () => payrollMutations }));
@@ -35,6 +38,7 @@ describe('useAdminFinancePayrollManagementLogic', () => {
     expect(result.current.payrolls).toEqual([{ id: 'p1' }]);
     const staffOptions = vi.mocked(useQuery).mock.calls[0]?.[0] as { queryKey: unknown[] };
     expect(JSON.stringify(staffOptions.queryKey)).toContain('b2');
+    expect(staffOptions.queryKey).toContainEqual({ tenantId: 'tenant-1', userId: 'admin-1' });
     expect(result.current).not.toHaveProperty('saveStaff');
     expect(result.current.savePayroll).toBe(payrollMutations.savePayroll);
   });

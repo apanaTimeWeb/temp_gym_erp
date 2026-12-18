@@ -2,6 +2,9 @@
 // DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_finance/finance_plan_revenue_analytics/constants/AdminFinancePlanRevenueAnalyticsConstants.ts)
 
 import type { RevenuePeriod } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/types/AdminFinancePlanRevenueAnalyticsTypes';
+
+export const ADMIN_FINANCE_PLAN_REVENUE_DEFAULT_CURRENCY_CODE = 'INR' as const;
+
 export const REVENUE_PERIOD_OPTIONS: { labelKey: string; value: RevenuePeriod }[] = [
   { labelKey: 'plans.static.this_month', value: 'THIS_MONTH' }, { labelKey: 'plans.static.last_month', value: 'LAST_MONTH' },
   { labelKey: 'plans.static.this_quarter', value: 'THIS_QUARTER' }, { labelKey: 'plans.static.this_year', value: 'THIS_YEAR' },

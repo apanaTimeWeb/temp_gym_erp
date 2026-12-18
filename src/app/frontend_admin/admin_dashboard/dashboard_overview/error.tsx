@@ -29,22 +29,23 @@ export default function DashboardError({
 
   if ((error as unknown as { status?: number }).status === StatusCodes.FORBIDDEN) {
     return (
-      <div className="min-h-full flex flex-col items-center justify-center p-8 text-center">
-        <h2 className="text-2xl font-bold mb-4 text-danger">{t('dashboard.DashboardError.text_1647b9db6c')}</h2>
+      <div className="min-h-dvh flex flex-col items-center justify-center p-8 text-center">
+        <h2 className="text-2xl font-bold mb-4 text-danger-text">{t('dashboard.DashboardError.text_1647b9db6c')}</h2>
         <p className="text-secondary mb-6">{t('dashboard.DashboardError.text_1879a51e18')}</p>
-        <Link data-testid="admin_dashboard-error-state" href={ADMIN_DASHBOARD_ROUTES.root} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-md bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+        <Link data-testid="admin_dashboard-error-state" href={ADMIN_DASHBOARD_ROUTES.root} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-md bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">
           {t('dashboard.DashboardError.text_cdac261089')}</Link>
       </div>
     );
   }
 
   return (
-    <div className="min-h-full flex items-center justify-center">
+    <div className="min-h-dvh flex items-center justify-center p-6">
       <div className="text-center">
-        <p className="font-medium text-danger">{t('dashboard.DashboardError.text_2dc9d37464')}</p>        <p className="text-sm mt-1 text-secondary">{t('dashboard.DashboardError.text_22b2c820bf')}</p>
+        <p className="font-medium text-danger-text">{t('dashboard.DashboardError.text_2dc9d37464')}</p>
+        <p className="text-sm mt-1 text-secondary">{t('dashboard.DashboardError.text_22b2c820bf')}</p>
         <button type="button"
           onClick={() => reset()}
-          className="mt-4 px-4 py-2 rounded-md font-medium text-on-primary bg-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+          className="mt-4 px-4 py-2 rounded-md font-medium text-on-primary bg-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
          data-testid="admin_dashboard-error-state-2">
           {t('dashboard.DashboardError.text_042c862e44')}</button>
       </div>

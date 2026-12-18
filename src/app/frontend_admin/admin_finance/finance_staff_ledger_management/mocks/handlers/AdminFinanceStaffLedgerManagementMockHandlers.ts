@@ -9,14 +9,12 @@ import { MOCK_ADMIN_STAFF_EXPANDED, MOCK_ADMIN_PAYROLLS_EXPANDED, MOCK_ADMIN_LED
 import type { Staff, Payroll, LedgerEntry } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementTypes';
 
 const clone = <T>(value: T): T => structuredClone(value);
-type JsonObject = Record<string, unknown>;
 let staffState: Staff[] = clone(MOCK_ADMIN_STAFF_EXPANDED);
 let payrollState: Payroll[] = clone(MOCK_ADMIN_PAYROLLS_EXPANDED);
 let ledgerState: LedgerEntry[] = clone(MOCK_ADMIN_LEDGER);
 const BRANCH_NAME_BY_ID: Record<string, string> = { b1: 'Downtown Main', b2: 'Westside Gym', b3: 'Northside Arena', b4: 'Eastside Fitness' };
 
 const ok = <T>(data: T, message = 'Success') => HttpResponse.json({ success: true, message, data, requestId: globalThis.crypto.randomUUID() });
-const notFound = (message: string) => HttpResponse.json({ errorCode: 'NOT_FOUND', requestId: globalThis.crypto.randomUUID(), success: false, message, data: null, statusCode: StatusCodes.NOT_FOUND }, { status: StatusCodes.NOT_FOUND });
 
 function computeSummary(branchId?: string) {
   const month = format(new Date(), 'yyyy-MM');

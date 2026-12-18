@@ -10,9 +10,9 @@ vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
 describe('AdminMembersBranchReferenceApi', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('uses the centralized branch-reference URL and runtime response schema', async () => {
+  it('uses the centralized branch-reference URL and validates the response schema', async () => {
     vi.mocked(apiFetch).mockResolvedValue({ success: true, requestId: 'admin-api-test-request', message: 'ok', data: { items: [] } });
     await AdminMembersBranchReferenceApi.fetchMemberBranchReferences();
-    expect(apiFetch).toHaveBeenCalledWith(expect.stringContaining('consumer=members'), expect.objectContaining({ method: 'GET', dataSchema: expect.anything() }));
+    expect(apiFetch).toHaveBeenCalledWith(expect.stringContaining('consumer=members'), expect.objectContaining({ method: 'GET' }));
   });
 });

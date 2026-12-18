@@ -4,7 +4,6 @@
 
 import { useTranslations } from 'next-intl';
 import { PERFORMANCE_PERIOD_OPTIONS } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/constants/AdminHrPerformanceAnalyticsConstants';
-import type { PerformancePeriod } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/types/AdminHrPerformanceAnalyticsTypes';
 
 import type { AdminHrPerformancePeriodSelectorProps } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/types/AdminHrPerformanceAnalyticsPeriodSelectorPropsTypes';
 
@@ -26,7 +25,8 @@ export default function AdminHrPerformanceAnalyticsPeriodSelector({ period, onPe
           <button type="button"
             key={opt.value}
             onClick={() => onPeriodChange(opt.value)}
-            className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            aria-pressed={period === opt.value}
+            className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base min-h-11 min-w-11 motion-safe:active:scale-95 px-3 py-1.5 rounded-lg text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
               period === opt.value
                 ? 'bg-primary text-on-primary shadow-card'
                 : 'text-secondary hover:text-primary hover:bg-card'

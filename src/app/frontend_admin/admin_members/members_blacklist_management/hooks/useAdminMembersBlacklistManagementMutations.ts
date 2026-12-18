@@ -20,40 +20,29 @@ export function useAdminBlacklistMutations() {
   const getIntentKey = useCallback((intentId: string) => getAdminIdempotencyKey(idempotencyKeysRef.current, intentId), []);
   const clearIntentKey = useCallback((intentId: string) => clearAdminIdempotencyKey(idempotencyKeysRef.current, intentId), []);
 
+  const invalidateAll = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.all }),
+    [queryClient],
+  );
+
   const addMutation = useMutation({
     mutationFn: ({ payload, idempotencyKey }: { payload: BlacklistFormValues; intentId: string; idempotencyKey: string }) => AdminBlacklistApi.addToBlacklist(payload, idempotencyKey),
-    onSuccess: (response, variables) => { clearIntentKey(variables.intentId); adminToast.success(response.message, 'admin-success-05f887bf44'); store.setShowModal(false); void Promise.all([
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('list') }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('cross-gym') }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('kpis') }),
-      ]); },
+    onSuccess: (response, variables) => { clearIntentKey(variables.intentId); adminToast.success(response.message, 'admin-success-05f887bf44'); store.setShowModal(false); void invalidateAll(); },
     onError: () => adminToast.error(t('blacklist.AdminRepair.requestFailed'), 'admin-error-1f0bf3da16'),
   });
   const removeMutation = useMutation({
     mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => AdminBlacklistApi.removeFromBlacklist(id, idempotencyKey),
-    onSuccess: (response, variables) => { adminToast.success(response.message, 'admin-success-d13beab19d'); clearIntentKey(`remove-blacklist:${variables.id}`); void Promise.all([
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('list') }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('cross-gym') }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('kpis') }),
-      ]); },
+    onSuccess: (response, variables) => { adminToast.success(response.message, 'admin-success-d13beab19d'); clearIntentKey(`remove-blacklist:${variables.id}`); void invalidateAll(); },
     onError: () => adminToast.error(t('blacklist.AdminRepair.requestFailed'), 'admin-error-e6e7045880'),
   });
   const toggleMutation = useMutation({
     mutationFn: ({ id, idempotencyKey }: { id: string; intentId: string; idempotencyKey: string }) => AdminBlacklistApi.toggleBlacklist(id, idempotencyKey),
-    onSuccess: (response, variables) => { adminToast.success(response.message, 'admin-success-40f1704ed7'); clearIntentKey(variables.intentId); void Promise.all([
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('list') }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('cross-gym') }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('kpis') }),
-      ]); },
+    onSuccess: (response, variables) => { adminToast.success(response.message, 'admin-success-40f1704ed7'); clearIntentKey(variables.intentId); void invalidateAll(); },
     onError: () => adminToast.error(t('blacklist.AdminRepair.requestFailed'), 'admin-error-547e47fc01'),
   });
   const propagateMutation = useMutation({
     mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => AdminBlacklistApi.propagateToAllBranches(id, idempotencyKey),
-    onSuccess: (response, variables) => { adminToast.success(response.message, 'admin-success-52cccb7033'); clearIntentKey(`propagate-blacklist:${variables.id}`); void Promise.all([
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('list') }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('cross-gym') }),
-        queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.key('kpis') }),
-      ]); },
+    onSuccess: (response, variables) => { adminToast.success(response.message, 'admin-success-52cccb7033'); clearIntentKey(`propagate-blacklist:${variables.id}`); void invalidateAll(); },
     onError: () => adminToast.error(t('blacklist.AdminRepair.requestFailed'), 'admin-error-86b564e1d9'),
   });
 

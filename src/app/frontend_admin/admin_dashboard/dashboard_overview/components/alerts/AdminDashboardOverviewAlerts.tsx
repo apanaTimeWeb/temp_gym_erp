@@ -27,9 +27,9 @@ export default function AdminDashboardOverviewAlerts() {
 
   const getSeverityIcon = (severity: string) => {
     switch (severity) {
-      case 'high': return <AlertCircle size={18} className="text-danger"  strokeWidth={2}/>;
-      case 'medium': return <AlertTriangle size={18} className="text-warning"  strokeWidth={2}/>;
-      default: return <Info size={18} className="text-text-primary"  strokeWidth={2}/>;
+      case 'high': return <AlertCircle size={18} className="text-danger-text" aria-hidden="true" strokeWidth={2} />;
+      case 'medium': return <AlertTriangle size={18} className="text-warning-text" aria-hidden="true" strokeWidth={2} />;
+      default: return <Info size={18} className="text-text-primary" aria-hidden="true" strokeWidth={2} />;
     }
   };
 
@@ -42,27 +42,27 @@ export default function AdminDashboardOverviewAlerts() {
   };
 
   return (
-    <div className="bg-card backdrop-blur-xl border border-border rounded-2xl shadow-card p-6 flex flex-col h-full">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-danger text-on-danger rounded-xl">
-            <ShieldAlert size={18}  strokeWidth={2}/>
+    <div className="bg-card backdrop-blur-xl border border-border rounded-2xl shadow-card p-4 sm:p-6 flex flex-col h-full">
+      <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2.5 bg-danger text-on-danger rounded-xl shrink-0">
+            <ShieldAlert size={18} aria-hidden="true" strokeWidth={2} />
           </div>
-          <div>
-            <h2 className="text-lg font-bold text-text-primary">{t('dashboard.admin_dashboard_alerts.text_f663d709ad')}</h2>
-            <p className="text-xs text-secondary">{t('dashboard.admin_dashboard_alerts.text_a5f995a220')}</p>
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-text-primary truncate">{t('dashboard.admin_dashboard_alerts.text_f663d709ad')}</h2>
+            <p className="text-xs text-secondary truncate">{t('dashboard.admin_dashboard_alerts.text_a5f995a220')}</p>
           </div>
         </div>
-        <span className="bg-danger text-on-danger text-xs font-bold px-2 py-0.5 rounded-full" data-testid="admin_dashboard-admindashboardalerts-status-1">
+        <span className="bg-danger text-on-danger text-xs font-bold px-2 py-0.5 rounded-full shrink-0" data-testid="admin_dashboard-admindashboardalerts-status-1">
           {stats.systemAlerts.filter(a => a.severity === 'high').length} {t('dashboard.admin_dashboard_alerts.text_04b7b26c8c')}</span>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto pr-2">
+      <div className="flex-1 space-y-3 overflow-y-auto pe-2">
         {stats.systemAlerts.length === 0 ? (
           <p className="text-sm text-secondary text-center py-4">{t('dashboard.admin_dashboard_alerts.text_3409e17794')}</p>
         ) : (
           stats.systemAlerts.map(alert => (
-            <div key={alert.id} className={`p-3 rounded-xl border flex items-start gap-3 motion-safe:transition-colors ${getSeverityStyle(alert.severity)}`}>
+            <div key={alert.id} className={`p-3 rounded-xl border flex items-start gap-3 motion-safe:transition-colors motion-safe:duration-base ${getSeverityStyle(alert.severity)}`}>
               <div className="mt-0.5 shrink-0">
                 {getSeverityIcon(alert.severity)}
               </div>
@@ -76,9 +76,9 @@ export default function AdminDashboardOverviewAlerts() {
           ))
         )}
       </div>
-      
+
       {stats.systemAlerts.length > 0 && (
-        <button type="button" onClick={() => router.push(ADMIN_DASHBOARD_ROUTES.auditLogs)} className="w-full mt-4 py-2 border border-border rounded-lg text-xs font-bold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95" data-testid="admin_dashboard-admin_dashboard-alerts-click">
+        <button type="button" onClick={() => router.push(ADMIN_DASHBOARD_ROUTES.auditLogs)} className="w-full mt-4 py-2 border border-border rounded-lg text-xs font-bold text-secondary hover:text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95" data-testid="admin_dashboard-admin_dashboard-alerts-click">
           {t('dashboard.admin_dashboard_alerts.text_5590566204')}</button>
       )}
     </div>

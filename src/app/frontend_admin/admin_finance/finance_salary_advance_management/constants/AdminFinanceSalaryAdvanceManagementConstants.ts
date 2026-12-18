@@ -2,10 +2,10 @@
 // DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_finance/finance_salary_advance_management/constants/AdminFinanceSalaryAdvanceManagementConstants.ts)
 
 import { format } from 'date-fns';
-import type { Staff, PayrollFormValues } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/types/AdminFinanceSalaryAdvanceManagementTypes';
+import type { PayrollFormValues, AdminFinanceSalaryAdvanceManagementLedgerEntryType } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/types/AdminFinanceSalaryAdvanceManagementTypes';
 import type { AdminFinanceSalaryAdvanceManagementStaffModalField } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/types/AdminFinanceSalaryAdvanceManagementStaffModalFieldTypes';
-import type { AdminFinanceSalaryAdvanceManagementLedgerEntryType } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/types/AdminFinanceSalaryAdvanceManagementTypes';
 
+export const ADMIN_FINANCE_SALARY_ADVANCE_DEFAULT_CURRENCY_CODE = 'INR' as const;
 
 export const ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_PAYMENT_MODE_VALUES = ['Cash', 'Bank Transfer', 'UPI', 'Cheque'] as const;
 

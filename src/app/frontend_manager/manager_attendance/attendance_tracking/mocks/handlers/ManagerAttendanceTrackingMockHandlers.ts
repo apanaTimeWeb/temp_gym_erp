@@ -114,4 +114,15 @@ export const managerAttendanceHandlers = [
     mockRecords = [newRecord, ...mockRecords];
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Attendance marked', data: newRecord });
   }),
+
+  http.post(ManagerInfrastructureMockApiUrl(MANAGER_ATTENDANCE_TRACKING_API.CHECKOUT(':id')), ({ params }) => {
+    const id = String(params.id ?? '');
+    const idx = mockRecords.findIndex((record) => record.id === id);
+    if (idx < 0) {
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, message: 'Attendance record not found', data: null, error: 'NOT_FOUND', errorCode: 'ATTENDANCE.RECORD.NOT_FOUND' }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    }
+    const updated: Attendance = { ...mockRecords[idx]!, checkOut: '06:00 PM', durationMinutes: 60 };
+    mockRecords[idx] = updated;
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Checked out successfully', data: updated });
+  }),
 ];

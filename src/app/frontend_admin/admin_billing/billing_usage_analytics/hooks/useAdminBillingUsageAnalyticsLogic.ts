@@ -2,11 +2,12 @@
 // RESPONSIBILITY: Fetches Admin usage server state and derives presentation metrics.
 // DATA FLOW: Admin usage API → TanStack Query → useAdminUsageLogic → AdminUsageMain
 
-import { ADMIN_USAGE_QUERY_KEYS } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/constants/AdminBillingUsageAnalyticsQueryKeys';
+import { ADMIN_USAGE_QUERY_KEYS, type AdminUsageQueryTenantScope } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/constants/AdminBillingUsageAnalyticsQueryKeys';
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { AdminUsageApi } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/api/admin_billing_usage_analytics_api';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/hooks/useAdminBillingUsageAnalyticsConfirm';
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/state/useAdminBillingUsageAnalyticsToastStore';
@@ -14,15 +15,18 @@ import { PLAN_TIERS, USAGE_WARNING_THRESHOLD, USAGE_CRITICAL_THRESHOLD } from '@
 import type { AdminUsageData, AdminUsageMetric } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/types/AdminBillingUsageAnalyticsTypes';
 import { useAdminUsageMutations } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/hooks/useAdminBillingUsageAnalyticsMutations';
 import { clearAdminIdempotencyKey, getAdminIdempotencyKey } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/utils/AdminBillingUsageAnalyticsIdempotencyIntentStore';
-/** @description useAdminUsageLogic: Fetches Admin usage server state and derives presentation metrics. @dependencies Consumes AdminUsageQueryKeys, AdminUsageApi, useAdminNavigationLayoutConfirm, useAdminNavigationLayoutToastStore, AdminNavigationLayoutBackendMessage, AdminUsageConstants. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
+/** @description useAdminUsageLogic: Fetches Admin usage server state and derives presentation metrics. @dependencies Consumes AdminUsageQueryKeys, AdminUsageApi, usePermissions, useAdminNavigationLayoutConfirm, useAdminNavigationLayoutToastStore, AdminNavigationLayoutBackendMessage, AdminUsageConstants. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminUsageLogic() {
   const t = useTranslations();
+  const { user } = usePermissions();
+  const tenantScope: AdminUsageQueryTenantScope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
   const query = useQuery({
-    queryKey: ADMIN_USAGE_QUERY_KEYS.key('current'),
+    queryKey: ADMIN_USAGE_QUERY_KEYS.scopedKey(tenantScope, 'current'),
     queryFn: async () => {
       const response = await AdminUsageApi.fetchMyUsage();
       return response.data;
     },
+    placeholderData: (previousData) => previousData,
     staleTime: 60_000,
   });
 

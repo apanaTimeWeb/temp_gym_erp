@@ -136,5 +136,14 @@
   "AdminAuditRepair": {
     "financialAmountHidden": "Per-record financial amount hidden in bulk list.",
     "amountAvailableOnRequest": "Please contact the gym to confirm the outstanding amount."
+  },
+  "sales_store_sales": {
+    "gstIncluded": "GST Included / Applied",
+    "returnStatus": "Return Status: {status}",
+    "customerPhoneLabel": "Customer: {phone}",
+    "whatsappAction": "WhatsApp",
+    "whatsappCustomer": "Message customer on WhatsApp",
+    "callAction": "Call",
+    "callCustomer": "Call customer {phone}"
   }
 }

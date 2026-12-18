@@ -12,26 +12,18 @@ function encodeAdminMembersBlacklistManagementPathSegment(id: string): string {
   return encodeURIComponent(id);
 }
 
-export const ADMIN_BLACKLIST_ROUTES = {
-  root: '/frontend_admin/admin_members/members_blacklist_management' as const,
+export const ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_ROUTES = {
+  root: '/frontend_admin/admin_members/members_blacklist_management',
+  dashboard: '/frontend_admin/admin_dashboard/dashboard_overview',
+  memberDirectorySearch: (memberName: string) =>
+    `/frontend_admin/admin_members/members_directory?search=${encodeURIComponent(memberName)}`,
 } as const;
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
-export const ADMIN_BLACKLIST_BASE_URL = '/admin/blacklist' as const;
-export const ADMIN_BLACKLIST_KPIS_URL = '/admin/blacklist/kpis' as const;
-export const ADMIN_BLACKLIST_DETAIL_URL = (id: string) => `/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}` as const;
-export const ADMIN_BLACKLIST_REMOVE_URL = (id: string) => `/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}/remove` as const;
-export const ADMIN_BLACKLIST_PROPAGATE_URL = (id: string) => `/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}/propagate` as const;
-
-export const ADMIN_BLACKLIST_URLS = {
-  base: ADMIN_BLACKLIST_BASE_URL,
-  kpis: ADMIN_BLACKLIST_KPIS_URL,
-  detail: ADMIN_BLACKLIST_DETAIL_URL,
-  remove: ADMIN_BLACKLIST_REMOVE_URL,
-  propagate: ADMIN_BLACKLIST_PROPAGATE_URL,
+export const ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_API = {
+  base: '/admin/blacklist',
+  kpis: '/admin/blacklist/kpis',
+  detail: (id: string) => `/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}`,
+  remove: (id: string) => `/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}/remove`,
+  propagate: (id: string) => `/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}/propagate`,
 } as const;
-
-export const ADMIN_BLACKLIST_API = ADMIN_BLACKLIST_URLS;
-
-// Canonical local fallback destination for this autonomous feature.
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;

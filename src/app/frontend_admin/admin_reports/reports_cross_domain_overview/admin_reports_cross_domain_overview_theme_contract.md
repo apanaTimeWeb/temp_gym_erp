@@ -1,13 +1,34 @@
 # Admin Reports Cross-Domain Overview — Theme Contract
 
-## Consumed global tokens
-- Surfaces: `bg-page`, `bg-card`, `bg-header`, `bg-surface-hover`, `bg-surface-highlight`
-- Text: `text-primary`, `text-secondary`
-- Borders and focus: `border-border`, `ring-primary`
-- Layout: responsive grid and minimum 44px link-card action area
+## Exact Global Tokens Used by Current Production TSX
+- `--bg-page`
+- `--bg-card`
+- `--bg-surface-highlight`
+- `--bg-surface-hover`
+- `--border`
+- `--chart-primary`
+- `--chart-success`
+- `--chart-danger`
+- `--chart-info`
+- `--chart-grid`
+- `--danger-bg`
+- `--danger-text`
+- `--focus-ring`
+- `--font-size-page-title`
+- `--info-text`
+- `--primary`
+- `--primary-hover`
+- `--primary-subtle`
+- `--shadow-card`
+- `--skeleton-base`
+- `--success-bg`
+- `--success-text`
+- `--text-on-primary`
+- `--text-primary`
+- `--text-secondary`
 
-## Responsive and accessibility contract
-- Cards flow at mobile/tablet/desktop widths.
-- All navigation is a semantic anchor with visible keyboard focus.
-- Icons are decorative and hidden from assistive technology.
-- Motion is limited to `transition-colors` and remains nonessential.
+## Responsive & Accessibility Contract
+- Header actions wrap cleanly without horizontal overflow (`320px..1920px`).
+- All interactive controls meet `min-h-11 min-w-11` touch targets and `focus-visible:ring-focus-ring`.
+- Icons include `aria-hidden="true"`; branch progress bars use semantic native `<progress>` without inline `style={{}}`.
+- Dynamic chart loads via `next/dynamic` (`react-apexcharts`, `ssr: false`) using CSS chart tokens and disabled animations.

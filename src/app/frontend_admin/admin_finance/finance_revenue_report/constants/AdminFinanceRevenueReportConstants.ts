@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Canonical feature-owned static constants and business UI configuration for this Admin feature.
 // DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_finance/finance_revenue_report/constants/AdminFinanceRevenueReportConstants.ts)
 
-import type { ReportDateRange } from '@/app/frontend_admin/admin_finance/finance_revenue_report/types/AdminFinanceRevenueReportTypes';
+import type { AdminFinanceRevenueReportExportFormat, ReportDateRange } from '@/app/frontend_admin/admin_finance/finance_revenue_report/types/AdminFinanceRevenueReportTypes';
 
-
+export const ADMIN_FINANCE_REVENUE_REPORT_DEFAULT_CURRENCY_CODE = 'INR' as const;
 
 export const DATE_RANGE_OPTIONS: ReadonlyArray<{ value: ReportDateRange; labelKey: string }> = [
   { value: 'this_month', labelKey: 'reports.static.this_month' },
@@ -16,7 +16,7 @@ export const DATE_RANGE_OPTIONS: ReadonlyArray<{ value: ReportDateRange; labelKe
 
 export const REPORTS_ITEMS_PER_PAGE = 10;
 
-export const EXPORT_FORMAT_OPTIONS: { value: import('@/app/frontend_admin/admin_finance/finance_revenue_report/types/AdminFinanceRevenueReportTypes').AdminFinanceRevenueReportExportFormat; labelKey: string }[] = [
+export const EXPORT_FORMAT_OPTIONS: ReadonlyArray<{ value: AdminFinanceRevenueReportExportFormat; labelKey: string }> = [
   { value: 'pdf', labelKey: 'reports.static.export_as_pdf' },
   { value: 'csv', labelKey: 'reports.static.export_as_csv' },
 ];

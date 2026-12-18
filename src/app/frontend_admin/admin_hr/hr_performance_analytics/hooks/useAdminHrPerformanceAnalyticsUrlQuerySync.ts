@@ -3,38 +3,42 @@
 // DATA FLOW: component event → feature hook → API client/query cache or UI state → component state and feedback (admin_hr/hr_performance_analytics/hooks/useAdminHrPerformanceAnalyticsUrlQuerySync.ts)
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { AdminHrPerformanceUrlQueryBinding } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/types/AdminHrPerformanceAnalyticsUrlQueryTypes';
 
-/** Synchronizes module-owned filter/page state with the current search query while preserving latest setters. @description Coordinates useAdminHrPerformanceUrlQuerySync for the owning hr_performance_analytics feature. @dependencies Uses the API, query cache, state, and router dependencies explicitly imported by this hook. @param bindings - Input consumed by this hook as declared by its TypeScript signature. @returns The hook’s typed data, state, actions, and recovery handlers. @edge-case Preserves contract-defined pending, empty, error, validation, and retry behavior. */
+/** Synchronizes module-owned filter/page state with the current search query while preserving latest setters. */
 export function useAdminHrPerformanceUrlQuerySync(bindings: readonly AdminHrPerformanceUrlQueryBinding[]) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [isHydrated, setIsHydrated] = useState(false);
+  const isHydratedRef = useRef(false);
   const latestBindingsRef = useRef(bindings);
-  latestBindingsRef.current = bindings;
-  const deps = JSON.stringify(bindings.map(({ key, value, defaultValue }) => ({ key, value, defaultValue })));
-  const stableBindings = useMemo(() => bindings, [deps]);
+  const serializedBindings = JSON.stringify(bindings.map(({ key, value, defaultValue }) => ({ key, value, defaultValue })));
 
+  // EFFECT: Keeps the latest callback refs outside render so React Compiler rules stay satisfied.
   useEffect(() => {
-    stableBindings.forEach(({ key, value }) => {
-      const latestBinding = latestBindingsRef.current.find((binding) => binding.key === key);
-      const setValue = latestBinding?.setValue;
+    latestBindingsRef.current = bindings;
+  }, [bindings]);
+
+  // EFFECT: Hydrates initial filter state from URL query params without setState-in-effect cascade flags.
+  useEffect(() => {
+    const parsed = JSON.parse(serializedBindings) as Array<{ key: string; value: unknown; defaultValue?: unknown }>;
+    parsed.forEach(({ key, value }) => {
+      const setValue = latestBindingsRef.current.find((binding) => binding.key === key)?.setValue;
       if (!setValue) return;
       const raw = searchParams.get(key);
       if (raw !== null && raw !== String(value)) setValue(raw);
     });
-    setIsHydrated(true);
-  }, [searchParams, stableBindings]);
+    isHydratedRef.current = true;
+  }, [searchParams, serializedBindings]);
 
+  // EFFECT: Writes changed filter state back to Next.js URL search params after initial hydration.
   useEffect(() => {
-    if (!isHydrated) return;
+    if (!isHydratedRef.current) return;
     const next = new URLSearchParams(searchParams.toString());
-    stableBindings.forEach(({ key, defaultValue }) => {
-      const latestBinding = latestBindingsRef.current.find((binding) => binding.key === key);
-      if (!latestBinding) return;
-      const normalized = latestBinding.value === null || latestBinding.value === undefined ? '' : String(latestBinding.value);
+    const parsed = JSON.parse(serializedBindings) as Array<{ key: string; value: unknown; defaultValue?: unknown }>;
+    parsed.forEach(({ key, value, defaultValue }) => {
+      const normalized = value === null || value === undefined ? '' : String(value);
       const normalizedDefault = defaultValue === null || defaultValue === undefined ? '' : String(defaultValue);
       if (!normalized || normalized === normalizedDefault) next.delete(key);
       else next.set(key, normalized);
@@ -42,5 +46,5 @@ export function useAdminHrPerformanceUrlQuerySync(bindings: readonly AdminHrPerf
     const query = next.toString();
     const current = searchParams.toString();
     if (query !== current) router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [isHydrated, pathname, router, searchParams, stableBindings]);
+  }, [pathname, router, searchParams, serializedBindings]);
 }

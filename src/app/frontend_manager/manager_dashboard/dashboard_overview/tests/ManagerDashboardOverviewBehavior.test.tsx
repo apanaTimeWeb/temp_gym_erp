@@ -9,7 +9,7 @@ import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
 
-import { MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';;
+import { MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
 
 import { ManagerDashboardOverviewApi } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/api/manager_dashboard_overview.api';
 import ManagerDashboardOverviewMain from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/ManagerDashboardOverviewMain';
@@ -52,13 +52,35 @@ describe('Manager Dashboard user-visible behavior', () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it('renders the dashboard error state from an MSW failure', async () => {
+  it('renders the dashboard error state from an MSW failure and recovers via Retry button', async () => {
+    let shouldFail = true;
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), () => {
+        if (shouldFail) {
+          return HttpResponse.json(
+            {
+              success: false,
+              message: 'Simulated failure',
+              data: null,
+              errorCode: 'INTERNAL_ERROR',
+              statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR,
+              requestId: crypto.randomUUID(),
+            },
+            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+          );
+        }
+        return undefined;
+      }),
     );
     const { container } = render(<main><ManagerMocksTestProviders><ManagerDashboardOverviewMain /></ManagerMocksTestProviders></main>);
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Simulated failure');
     expect((await axe(container)).violations).toEqual([]);
+
+    shouldFail = false;
+    const { default: userEvent } = await import('@testing-library/user-event');
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Dashboard')).toBeInTheDocument();
   });
 
   it('proves the dashboard recent-member search changes rendered results', async () => {

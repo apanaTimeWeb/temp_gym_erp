@@ -4,7 +4,7 @@
 
 import { useCallback, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm, useWatch, type FieldValues, type DefaultValues, type UseFormReturn } from 'react-hook-form';
+import { useForm, useWatch, type FieldValues, type DefaultValues, type Resolver, type UseFormReturn } from 'react-hook-form';
 import { AdminSettingsApi } from '@/app/frontend_admin/admin_settings/settings_management/api/admin_settings_management_api';
 import { useAdminSettingsUnsavedChangesGuard } from '@/app/frontend_admin/admin_settings/settings_management/hooks/useAdminSettingsManagementUnsavedChangesGuard';
 import { useAdminSettingsMutation } from '@/app/frontend_admin/admin_settings/settings_management/hooks/useAdminSettingsManagementMutation';
@@ -20,7 +20,7 @@ export function useAdminSettingsSectionForm<TFormValues extends FieldValues>(
   toastId: string,
 ) {
   const form = useForm<TFormValues>({
-    resolver: zodResolver(schema as any),
+    resolver: zodResolver(schema as unknown as Parameters<typeof zodResolver>[0]) as unknown as Resolver<TFormValues>,
     defaultValues: initialData as DefaultValues<TFormValues>,
   });
   const formValues = useWatch({ control: form.control });

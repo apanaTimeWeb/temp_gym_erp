@@ -16,6 +16,7 @@ const queries = [
   { data: { data: { id: 'm7', name: 'Other' } }, status: 'success' },
 ];
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams('branchId=b2&memberId=m7') }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 't1', role: 'ADMIN' } }) }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn(), useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
 vi.mock('@/app/frontend_admin/admin_members/members_directory/state/useAdminMembersDirectoryStore', () => ({ useAdminMembersStore: Object.assign(() => store, { getState: () => store.getState() }) }));
 vi.mock('@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryUrlQuerySync', () => ({ useAdminNavigationLayoutUrlQuerySync: vi.fn() }));

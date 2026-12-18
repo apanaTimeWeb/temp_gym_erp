@@ -87,10 +87,10 @@ export default function AdminDashboardOverviewRevenueTrend() {
   ];
 
   return (
-    <div className="bg-card backdrop-blur-xl border border-border rounded-2xl shadow-card p-6">
+    <div className="bg-card backdrop-blur-xl border border-border rounded-2xl shadow-card p-4 sm:p-6">
       <div className="flex items-center gap-3 mb-4">
-        <div className="p-2.5 bg-success text-on-success rounded-xl">
-          <BarChart3 size={18} strokeWidth={2} />
+        <div className="p-2.5 bg-success text-on-success rounded-xl shrink-0">
+          <BarChart3 size={18} aria-hidden="true" strokeWidth={2} />
         </div>
         <div>
           <h2 className="text-base font-bold text-text-primary">{t('dashboard.admin_dashboard_revenue_trend.text_cc3465852a')}</h2>

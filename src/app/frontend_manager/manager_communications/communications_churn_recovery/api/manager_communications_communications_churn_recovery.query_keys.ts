@@ -1,17 +1,22 @@
-// RESPONSIBILITY: Owns the canonical TanStack Query key registry for the Manager communications module.
+// RESPONSIBILITY: Owns the canonical tenant-scoped TanStack Query key registry for communications_churn_recovery.
 /**
- * @description Provides stable, module-namespaced query-key factories so cache entries cannot collide across resources or filters.
- * @dependencies None; consumed by module-owned query and mutation hooks.
- * @edge-case Resource-specific factories include resource identifiers whenever the query represents a specific entity.
+ * @description Provides stable, tenant- and user-scoped query-key factories so cache entries stay isolated across accounts and tenants.
+ * @dependencies Consumed by communications_churn_recovery query and mutation hooks.
+ * @edge-case Empty/null scope fields normalize safely to null inside cache keys.
  */
+export interface ChurnRecoveryQueryTenantScope {
+  tenantId?: string | null;
+  userId?: string | null;
+}
+
 export const MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS = {
   all: ['manager_communications', 'churn_recovery'] as const,
-  campaigns: <T extends object>(params: T) => [...MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS.all, 'campaigns', params] as const,
-  kpis: () => [...MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS.all, 'kpis'] as const,
-  segment: (segment: string) => [...MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS.all, 'segment', segment] as const,
-  automations: () => [...MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS.all, 'automations'] as const,
-  churnMembers: () => [...MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS.all, 'churn', 'members'] as const,
-  churnKpis: () => [...MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS.all, 'churn', 'kpis'] as const,
+  scopedAll: (scope: ChurnRecoveryQueryTenantScope = {}) =>
+    ['manager_communications', 'churn_recovery', scope.tenantId ?? null, scope.userId ?? null] as const,
+  churnMembers: (scope: ChurnRecoveryQueryTenantScope = {}) =>
+    [...MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS.scopedAll(scope), 'churn', 'members'] as const,
+  churnKpis: (scope: ChurnRecoveryQueryTenantScope = {}) =>
+    [...MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS.scopedAll(scope), 'churn', 'kpis'] as const,
 } as const;
 
 /** Canonical PascalCase alias consumed by module query/mutation hooks. */

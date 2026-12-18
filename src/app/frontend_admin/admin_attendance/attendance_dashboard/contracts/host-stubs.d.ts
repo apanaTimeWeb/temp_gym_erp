@@ -1,11 +1,6 @@
-// RESPONSIBILITY: Defines the host-stubs.d route, lifecycle boundary, or module support artifact for attendance_dashboard; it does not expand the feature's approved scope.
-// DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_attendance/attendance_dashboard/contracts/host-stubs.d.ts)
+// RESPONSIBILITY: Ambient host infrastructure declarations for isolated module compilation (<= 7 external contracts).
+// DATA FLOW: host infra boundary → host-stubs.d.ts (excluded from full host tsc via tsconfig).
 
-/**
- * Isolated-host declarations for this feature ZIP only.
- * Do not include this file in a full host application's TypeScript program; host infrastructure owns
- * the real contracts. See Section 21 of this feature's _features.md.
- */
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
     success: true;
@@ -26,8 +21,20 @@ declare module '@/lib/api' {
   }
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
   export function apiFetch<T>(endpoint: string, options?: RequestInit & { dataSchema?: unknown }): Promise<ApiResponse<T>>;
-  export function getUser(): { id: string; name?: string; email?: string; role?: string } | null;
+  export function getUser(): { id: string; name?: string; email?: string; role?: string; tenantId?: string } | null;
   export function logout(): Promise<void>;
+}
+
+declare module '@/lib/usePermissions' {
+  export interface UserSessionData {
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    tenantId?: string;
+    permissions?: string[];
+  }
+  export function usePermissions(): { can: (permission: string) => boolean; user: UserSessionData | null };
 }
 
 declare module '@/lib/logger' {
@@ -49,12 +56,13 @@ declare module '@/lib/socket' {
 }
 
 declare module '@/lib/display_value' {
-  export function displayValue(value: unknown, fallback?: string): string;
+  export function displayValue(value: unknown): string;
 }
 
 declare module '@/components/ui/*' {
   import type * as React from 'react';
   export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
+  export const CopyButton: React.FC<{ value?: string; text?: string; label?: string; className?: string }>;
   export const Button: React.FC<StubComponentProps>;
   export const Dialog: React.FC<StubComponentProps>;
   export const Input: React.FC<StubComponentProps>;

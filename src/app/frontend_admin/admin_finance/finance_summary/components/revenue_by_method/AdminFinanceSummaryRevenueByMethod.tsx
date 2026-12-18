@@ -4,7 +4,10 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { AdminFinanceFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_summary/utils/AdminFinanceSummaryFormatCurrency';
-import { FINANCE_PAYMENT_METHOD_LABEL_KEYS } from '@/app/frontend_admin/admin_finance/finance_summary/constants/AdminFinanceSummaryConstants';
+import {
+  ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE,
+  FINANCE_PAYMENT_METHOD_LABEL_KEYS,
+} from '@/app/frontend_admin/admin_finance/finance_summary/constants/AdminFinanceSummaryConstants';
 import { useAdminFinanceLogic } from '@/app/frontend_admin/admin_finance/finance_summary/hooks/useAdminFinanceSummaryLogic';
 
 /**
@@ -19,11 +22,11 @@ export default function AdminFinanceOverviewRevenueByMethod() {
   if (!summary || summaryStatus === 'error') return null;
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {Object.entries(summary.revenueByMethod).map(([method, amount]) => (
         <div key={method} className="rounded-xl p-4 shadow-card border border-border bg-card">
           <p className="text-xs mb-1 text-secondary">{t(FINANCE_PAYMENT_METHOD_LABEL_KEYS[method] ?? 'finance.AdminAuditRepair.other')}</p>
-          <p className="text-lg font-bold text-text-primary">{AdminFinanceFormatCurrency(Number(amount) || 0, 'INR', locale)}</p>
+          <p className="text-lg font-bold text-text-primary tabular-nums">{AdminFinanceFormatCurrency(Number(amount) || 0, ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE, locale)}</p>
         </div>
       ))}
     </div>

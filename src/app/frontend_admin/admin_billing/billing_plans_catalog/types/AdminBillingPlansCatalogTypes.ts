@@ -64,4 +64,10 @@ export type PlanFormValues = {
   taxRate?: string;
 };
 
+export interface AdminPlansQueryTenantScope {
+  tenantId?: string;
+  branchId?: string;
+  userId?: string;
+}
+
 export type AdminPlansUrlUpdate = { search?: string | null; tier?: string | null; page?: number };

@@ -4,61 +4,101 @@
 
 import { ADMIN_AUDIT_LOGS_QUERY_KEYS } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/constants/AdminSecurityAuditLogsExplorerQueryKeys';
 import { useCallback, useEffect, useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { useAdminAuditLogsStore } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/state/useAdminSecurityAuditLogsExplorerStore';
 import { AdminAuditLogsApi } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/api/admin_security_audit_logs_explorer_api';
 import { useAdminNavigationLayoutUrlQuerySync } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/hooks/useAdminSecurityAuditLogsExplorerUrlQuerySync';
 import { normalizeAdminSecurityAuditLogsExplorerUrlPage } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/utils/AdminSecurityAuditLogsExplorerUrlPage';
 import { AUDIT_ITEMS_PER_PAGE } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/constants/AdminSecurityAuditLogsExplorerConstants';
 import { useAdminAuditLogsMutations } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/hooks/useAdminSecurityAuditLogsExplorerMutations';
+
 /** @description useAdminAuditLogsLogic: Orchestrates Audit Logs server state, shareable filters, detail loading, and CSV export. @dependencies Consumes AdminAuditLogsQueryKeys, useAdminAuditLogsStore, AdminAuditLogsApi, useAdminNavigationLayoutUrlQuerySync, AdminAuditLogsConstants, useAdminAuditLogsMutations. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminAuditLogsLogic() {
-  const store = useAdminAuditLogsStore();
+  const { user } = usePermissions();
+  const scopeId = user?.id ?? user?.email ?? 'session';
+  const {
+    actorFilter,
+    actionFilter,
+    entityFilter,
+    dateFrom,
+    dateTo,
+    currentPage,
+    selectedLogId,
+    setActorFilter,
+    setActionFilter,
+    setEntityFilter,
+    setDateFrom,
+    setDateTo,
+    setCurrentPage,
+    setSelectedLogId,
+  } = useAdminAuditLogsStore();
   const queryClient = useQueryClient();
+
   useAdminNavigationLayoutUrlQuerySync([
-    { key: 'actor', value: store.actorFilter, defaultValue: 'all', setValue: (val) => store.setActorFilter(val as string) },
-    { key: 'action', value: store.actionFilter, defaultValue: 'all', setValue: (val) => store.setActionFilter(val as string) },
-    { key: 'entity', value: store.entityFilter, defaultValue: 'all', setValue: (val) => store.setEntityFilter(val as string) },
-    { key: 'from', value: store.dateFrom, defaultValue: '', setValue: (val) => store.setDateFrom(val as string) },
-    { key: 'to', value: store.dateTo, defaultValue: '', setValue: (val) => store.setDateTo(val as string) },
-    { key: 'page', value: store.currentPage, defaultValue: 1, setValue: (value) => store.setCurrentPage(normalizeAdminSecurityAuditLogsExplorerUrlPage(value)) },
+    { key: 'actor', value: actorFilter, defaultValue: 'all', setValue: (val) => setActorFilter(val as string) },
+    { key: 'action', value: actionFilter, defaultValue: 'all', setValue: (val) => setActionFilter(val as string) },
+    { key: 'entity', value: entityFilter, defaultValue: 'all', setValue: (val) => setEntityFilter(val as string) },
+    { key: 'from', value: dateFrom, defaultValue: '', setValue: (val) => setDateFrom(val as string) },
+    { key: 'to', value: dateTo, defaultValue: '', setValue: (val) => setDateTo(val as string) },
+    { key: 'page', value: currentPage, defaultValue: 1, setValue: (value) => setCurrentPage(normalizeAdminSecurityAuditLogsExplorerUrlPage(value)) },
   ]);
 
   const queryParams = useMemo(() => ({
-    page: store.currentPage,
+    page: currentPage,
     limit: AUDIT_ITEMS_PER_PAGE,
-    actor: store.actorFilter === 'all' ? undefined : store.actorFilter,
-    action: store.actionFilter === 'all' ? undefined : store.actionFilter,
-    from: store.dateFrom || undefined,
-    to: store.dateTo || undefined,
-    entityType: store.entityFilter === 'all' ? undefined : store.entityFilter,
-  }), [store.actionFilter, store.actorFilter, store.currentPage, store.dateFrom, store.dateTo, store.entityFilter]);
+    actor: actorFilter === 'all' ? undefined : actorFilter,
+    action: actionFilter === 'all' ? undefined : actionFilter,
+    from: dateFrom || undefined,
+    to: dateTo || undefined,
+    entityType: entityFilter === 'all' ? undefined : entityFilter,
+  }), [actionFilter, actorFilter, currentPage, dateFrom, dateTo, entityFilter]);
 
   const logsQuery = useQuery({
-    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.key('list', queryParams),
+    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'list', queryParams),
     queryFn: () => AdminAuditLogsApi.fetchAuditLogs(queryParams),
-    placeholderData: (previous) => previous,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+    retry: 2,
   });
-  const kpiQuery = useQuery({ queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.key('kpis'), queryFn: () => AdminAuditLogsApi.fetchAuditKPIs(), staleTime: 300_000 });
-  const actorsQuery = useQuery({ queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.key('actors'), queryFn: () => AdminAuditLogsApi.fetchActors(), staleTime: 300_000 });
+  const kpiQuery = useQuery({
+    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'kpis'),
+    queryFn: () => AdminAuditLogsApi.fetchAuditKPIs(),
+    staleTime: 300_000,
+    gcTime: 5 * 60_000,
+    retry: 2,
+  });
+  const actorsQuery = useQuery({
+    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'actors'),
+    queryFn: () => AdminAuditLogsApi.fetchActors(),
+    staleTime: 300_000,
+    gcTime: 5 * 60_000,
+    retry: 2,
+  });
   const detailQuery = useQuery({
-    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.key('detail', store.selectedLogId),
-    queryFn: () => AdminAuditLogsApi.fetchAuditLogById(store.selectedLogId as string),
-    enabled: Boolean(store.selectedLogId),
+    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'detail', selectedLogId),
+    queryFn: () => AdminAuditLogsApi.fetchAuditLogById(selectedLogId as string),
+    enabled: Boolean(selectedLogId),
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+    retry: 2,
   });
 
   const { exportMutation } = useAdminAuditLogsMutations();
 
-  const openDetail = useCallback((id: string) => store.setSelectedLogId(id), [store]);
-  const closeDetail = useCallback(() => store.setSelectedLogId(null), [store]);
+  const openDetail = useCallback((id: string) => setSelectedLogId(id), [setSelectedLogId]);
+  const closeDetail = useCallback(() => setSelectedLogId(null), [setSelectedLogId]);
 
   const totalItems = logsQuery.data?.meta?.total ?? logsQuery.data?.data?.length ?? 0;
   const availablePages = Math.max(1, Math.ceil(totalItems / AUDIT_ITEMS_PER_PAGE));
+
   useEffect(() => {
-    if (logsQuery.isSuccess && !logsQuery.isFetching && !logsQuery.isPlaceholderData && store.currentPage > availablePages) {
-      store.setCurrentPage(availablePages);
+    if (logsQuery.isSuccess && !logsQuery.isFetching && !logsQuery.isPlaceholderData && currentPage > availablePages) {
+      setCurrentPage(availablePages);
     }
-  }, [availablePages, logsQuery.isFetching, logsQuery.isPlaceholderData, logsQuery.isSuccess, store.currentPage, store.setCurrentPage]);
+  }, [availablePages, logsQuery.isFetching, logsQuery.isPlaceholderData, logsQuery.isSuccess, currentPage, setCurrentPage]);
+
   return {
     logs: logsQuery.data?.data ?? [],
     actors: actorsQuery.data?.data?.actors ?? [],
@@ -66,32 +106,36 @@ export function useAdminAuditLogsLogic() {
     status: logsQuery.status,
     listError: logsQuery.error,
     retryList: () => logsQuery.refetch(),
-    kpiStatus: kpiQuery.status, kpiError: kpiQuery.error, retryKpis: () => kpiQuery.refetch(),
-    actorsStatus: actorsQuery.status, actorsError: actorsQuery.error, retryActors: () => actorsQuery.refetch(),
+    kpiStatus: kpiQuery.status,
+    kpiError: kpiQuery.error,
+    retryKpis: () => kpiQuery.refetch(),
+    actorsStatus: actorsQuery.status,
+    actorsError: actorsQuery.error,
+    retryActors: () => actorsQuery.refetch(),
     detailStatus: detailQuery.status,
     detail: detailQuery.data?.data ?? null,
     // The drawer renders its localized detailFailed fallback, never a raw backend message.
     detailError: null,
     retryDetail: detailQuery.refetch,
-    selectedLogId: store.selectedLogId,
+    selectedLogId,
     openDetail,
     closeDetail,
-    actorFilter: store.actorFilter,
-    setActorFilter: store.setActorFilter,
-    actionFilter: store.actionFilter,
-    setActionFilter: store.setActionFilter,
-    entityFilter: store.entityFilter,
-    setEntityFilter: store.setEntityFilter,
-    dateFrom: store.dateFrom,
-    setDateFrom: store.setDateFrom,
-    dateTo: store.dateTo,
-    setDateTo: store.setDateTo,
-    currentPage: store.currentPage,
-    setCurrentPage: store.setCurrentPage,
+    actorFilter,
+    setActorFilter,
+    actionFilter,
+    setActionFilter,
+    entityFilter,
+    setEntityFilter,
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
+    currentPage,
+    setCurrentPage,
     totalItems,
     totalPages: availablePages,
     isExporting: exportMutation.isPending,
     exportAuditLogs: () => exportMutation.mutate({ actor: queryParams.actor, action: queryParams.action, from: queryParams.from, to: queryParams.to, entityType: queryParams.entityType }),
-    invalidateLogs: () => queryClient.invalidateQueries({ queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.key('list') }),
+    invalidateLogs: () => queryClient.invalidateQueries({ queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'list') }),
   };
 }

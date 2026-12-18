@@ -41,14 +41,14 @@ export default function AdminSalesAnalyticsToolbar() {
         <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
           <div className="relative">
             <label htmlFor="admin-sales-search" className="sr-only">{t('sales.admin_sales_toolbar.searchLabel')}</label>
-            <span className="absolute inset-y-0 left-3 flex items-center" aria-hidden="true"><Search size={18} className="text-secondary" strokeWidth={2}/></span>
+            <span className="absolute inset-y-0 start-3 flex items-center pointer-events-none" aria-hidden="true"><Search size={18} className="text-secondary" strokeWidth={2}/></span>
             <input aria-label={t('sales.admin_sales_toolbar.searchMembers')}
               id="admin-sales-search"
               type="search"
               value={localSearch}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setLocalSearch(e.target.value)}
               placeholder={t('sales.admin_sales_toolbar.text_6d7a30a931')}
-              className="pl-9 pr-3 py-2 border border-border rounded-lg text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-40 sm:w-56 bg-input text-text-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
+              className="ps-10 pe-3 py-2 border border-border rounded-lg text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-full sm:w-56 bg-input text-text-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
              data-testid="admin_sales-admin_sales-toolbar-control"/>
           </div>
           <button
@@ -66,10 +66,10 @@ export default function AdminSalesAnalyticsToolbar() {
                 setExportFailed(true);
               }
             }}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm border border-border rounded-lg hover:bg-surface-hover text-secondary disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-2 text-sm border border-border rounded-lg hover:bg-surface-hover text-secondary disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_sales-admin_sales-toolbar-click">
-            <Download size={18}  strokeWidth={2}/> {t('sales.admin_sales_toolbar.text_f3e4fadb9e')}</button>
-          {exportFailed && <p role="alert" className="text-sm text-danger">{t('sales.admin_sales_toolbar.exportFailed')}</p>}
+            <Download size={18} strokeWidth={2} aria-hidden="true" /> {t('sales.admin_sales_toolbar.text_f3e4fadb9e')}</button>
+          {exportFailed && <p role="alert" className="text-sm text-danger-text">{t('sales.admin_sales_toolbar.exportFailed')}</p>}
         </div>
       </div>
     </div>

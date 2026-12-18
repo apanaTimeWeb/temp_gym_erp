@@ -2,5 +2,12 @@
 // DATA FLOW: leaf route/components → admin_finance_plan_revenue_analytics.url_config.ts → internal route constants or existing backend API URLs.
 
 /** Canonical route and preserved plan revenue API contract. */
-export const ADMIN_PLANS_REVENUE_ROUTES = { root: '/frontend_admin/admin_finance/finance_plan_revenue_analytics' as const, dashboardFallback: '/frontend_admin/admin_dashboard/dashboard_overview' as const } as const;
-export const ADMIN_PLANS_REVENUE_API_URL = '/admin/plans/fetchPlanRevenue' as const;
+export const ADMIN_FINANCE_PLAN_REVENUE_ANALYTICS_ROUTES = {
+  root: '/frontend_admin/admin_finance/finance_plan_revenue_analytics',
+  dashboardFallback: '/frontend_admin/admin_dashboard/dashboard_overview',
+  plansCatalog: '/frontend_admin/admin_billing/billing_plans_catalog',
+} as const;
+
+export const ADMIN_FINANCE_PLAN_REVENUE_ANALYTICS_API = {
+  planRevenue: '/admin/plans/fetchPlanRevenue',
+} as const;

@@ -24,7 +24,7 @@ export default function AdminCommunicationWhatsAppCampaignsManagementSectionStat
           <div className="sm:col-span-2 lg:col-span-4 text-center">
             <p className="text-sm text-secondary">{message}</p>
             {retry && (
-              <button type="button" onClick={retry} className="motion-safe:transition-all motion-safe:duration-base ease-in-out mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95" data-testid="admin_campaigns-admin_campaigns-section-state-state-2">
+              <button type="button" onClick={retry} className="motion-safe:transition-all motion-safe:duration-base ease-in-out mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95" data-testid="admin_campaigns-admin_campaigns-section-state-state-2">
                 <RefreshCw size={18} aria-hidden="true"  strokeWidth={2}/>
                 {t('campaigns.admin_campaigns_section_state.text_cef2fe093b')}</button>
             )}

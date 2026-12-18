@@ -32,6 +32,7 @@
     "COPY_ALL_STATUS": "All Status",
     "TEXT_FILTER_NOTIFICATION_TYPE": "Filter notification type",
     "TEXT_FILTER_NOTIFICATION_PRIORITY": "Filter notification priority",
-    "TEXT_FILTER_NOTIFICATION_STATUS": "Filter notification status"
+    "TEXT_FILTER_NOTIFICATION_STATUS": "Filter notification status",
+    "COPY_UNREAD_NOTIFICATION": "Unread notification"
   }
 }

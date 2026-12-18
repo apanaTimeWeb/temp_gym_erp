@@ -2,7 +2,7 @@
 // DATA FLOW: seed fixtures → module-owned in-memory mock state → MSW handlers/tests → feature query result (admin_audit_logs/audit_logs_explorer/mocks/fixtures/AdminSecurityAuditLogsExplorerMockFixtures.ts)
 
 import { AUDIT_ENTITY_STATUS } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/constants/AdminSecurityAuditLogsExplorerConstants';
-import type { AuditKPIData, AuditLog, AuditLogDetail } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/types/AdminSecurityAuditLogsExplorerTypes';
+import type { AuditKPIData, AuditLogDetail } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/types/AdminSecurityAuditLogsExplorerTypes';
 
 export const MOCK_AUDIT_LOGS: AuditLogDetail[] = [
   { id: 'audit-001', timestamp: '2026-09-28T09:15:00Z', action: 'DELETE_PAYMENT', actor: 'Rahul Verma', entityType: 'payment', entityId: 'INV-1042', branchId: 'b1', details: 'Deleted payment INV-1042 after duplicate entry review.', severity: 'high', ipAddress: '192.168.1.10', userAgent: 'Chrome/153 Windows', before: { status: AUDIT_ENTITY_STATUS.PAID, amountMinor: 500000 }, after: { status: AUDIT_ENTITY_STATUS.DELETED }, metadata: { reason: 'duplicate' } },

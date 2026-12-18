@@ -3,18 +3,20 @@ import { getAdminSalesMembershipsDaysLeft } from '@/app/frontend_admin/admin_sal
 import { http, HttpResponse } from 'msw';
 import { normalizeAdminSalesMembershipsMockPagination } from '@/app/frontend_admin/admin_sales/sales_memberships/utils/AdminSalesMembershipsMockPagination';
 import { ADMIN_SALES_MEMBERSHIP_FILTER, ADMIN_SALES_MEMBERSHIP_STATUS, DATE_FILTERS } from '@/app/frontend_admin/admin_sales/sales_memberships/constants/AdminSalesMembershipsConstants';
+import { StatusCodes } from 'http-status-codes';
+import { ADMIN_SALES_MEMBERSHIPS_API } from '@/app/frontend_admin/admin_sales/sales_memberships/config/admin_sales_memberships.url_config';
 import { MOCK_ADMIN_ALL_MEMBERSHIPS } from '@/app/frontend_admin/admin_sales/sales_memberships/mocks/fixtures/AdminSalesMembershipsMockFixtures';
 import { isValidAdminSalesMembershipsDateRange, getAdminSalesMembershipsPresetDateRange } from '@/app/frontend_admin/admin_sales/sales_memberships/utils/AdminSalesMembershipsDateRangeUtils';
 
 const fail = (message: string, code: number) => HttpResponse.json(
-  { success: false, requestId: globalThis.crypto.randomUUID(), message, errorCode: code === 400 ? 'ADMIN_API_400' : 'ADMIN_API_500', statusCode: code, data: null },
+  { success: false, requestId: globalThis.crypto.randomUUID(), message, errorCode: code === StatusCodes.BAD_REQUEST ? 'ADMIN_API_400' : 'ADMIN_API_500', statusCode: code, data: null },
   { status: code },
 );
 
-export const adminSalesMockHandlers = [http.get('*/admin/sales/all-memberships', ({ request }) => {
+export const adminSalesMockHandlers = [http.get(`*${ADMIN_SALES_MEMBERSHIPS_API.allMemberships}`, ({ request }) => {
   const url = new URL(request.url);
   if (url.searchParams.get('scenario') === 'error' || url.searchParams.get('mockError') === 'true') {
-    return fail('Simulated Sales membership-list failure', 500);
+    return fail('Simulated Sales membership-list failure', StatusCodes.INTERNAL_SERVER_ERROR);
   }
   const page = normalizeAdminSalesMembershipsMockPagination(url.searchParams.get('page'), 1);
   const limit = normalizeAdminSalesMembershipsMockPagination(url.searchParams.get('limit'), 10, 100);
@@ -24,9 +26,9 @@ export const adminSalesMockHandlers = [http.get('*/admin/sales/all-memberships',
   const startDate = url.searchParams.get('startDate') ?? '';
   const endDate = url.searchParams.get('endDate') ?? '';
   const filter = url.searchParams.get('membershipFilter') ?? 'all';
-  if (!(DATE_FILTERS as readonly string[]).includes(range)) return fail('Unsupported Sales range.', 400);
+  if (!(DATE_FILTERS as readonly string[]).includes(range)) return fail('Unsupported Sales range.', StatusCodes.BAD_REQUEST);
   if (range === 'custom' && !isValidAdminSalesMembershipsDateRange(startDate, endDate)) {
-    return fail('A valid startDate and endDate are required for custom range.', 400);
+    return fail('A valid startDate and endDate are required for custom range.', StatusCodes.BAD_REQUEST);
   }
   const window = range === 'custom'
     ? { startDate, endDate }

@@ -1,62 +1,74 @@
-// RESPONSIBILITY: Canonical Admin primary business-domain routes and target grouping.
-// DATA FLOW: Role shell -> one of 12 domain roots -> canonical domain default -> autonomous leaf; API contracts remain in leaf URL configs.
-import { LayoutDashboard, Users, CalendarCheck, ShoppingCart, CreditCard, IndianRupee, Building2, MessageSquare, ShieldCheck, FileBarChart, Download } from 'lucide-react';
+// RESPONSIBILITY: Canonical Admin route and navigation API contract for the admin_navigation module.
+// DATA FLOW: Role shell -> domain root / shell destination / leaf routes -> URL constants (Rule 11 strict 2-export contract).
 
-/** The 12 target business-domain roots. Profile, Settings, and navigation shell live outside primary sidebar domains. */
-export const ADMIN_DOMAIN_ROOT_ROUTES = {
-  dashboard: '/frontend_admin/admin_dashboard',
-  members: '/frontend_admin/admin_members',
-  attendance: '/frontend_admin/admin_attendance',
-  sales: '/frontend_admin/admin_sales',
-  billing: '/frontend_admin/admin_billing',
-  finance: '/frontend_admin/admin_finance',
-  hr: '/frontend_admin/admin_hr',
-  gyms: '/frontend_admin/admin_gyms',
-  communication: '/frontend_admin/admin_communication',
-  security: '/frontend_admin/admin_security',
-  reports: '/frontend_admin/admin_reports',
-  dataExport: '/frontend_admin/admin_data_export',
+export const ADMIN_NAVIGATION_ROUTES = {
+  root: '/frontend_admin',
+  dashboardOverview: '/frontend_admin/admin_dashboard/dashboard_overview',
+  profile: '/frontend_admin/admin_profile/profile_overview',
+  settings: '/frontend_admin/admin_settings/settings_management',
+  notificationsCenter: '/frontend_admin/admin_communication/communication_notifications_center',
+  superadminGyms: '/frontend_superadmin/superadmin_gyms/gyms_directory',
+  domainRoots: {
+    dashboard: '/frontend_admin/admin_dashboard',
+    members: '/frontend_admin/admin_members',
+    attendance: '/frontend_admin/admin_attendance',
+    sales: '/frontend_admin/admin_sales',
+    billing: '/frontend_admin/admin_billing',
+    finance: '/frontend_admin/admin_finance',
+    hr: '/frontend_admin/admin_hr',
+    gyms: '/frontend_admin/admin_gyms',
+    communication: '/frontend_admin/admin_communication',
+    security: '/frontend_admin/admin_security',
+    reports: '/frontend_admin/admin_reports',
+    dataExport: '/frontend_admin/admin_data_export',
+  },
+  leaves: {
+    dashboardOverview: '/frontend_admin/admin_dashboard/dashboard_overview',
+    membersDirectory: '/frontend_admin/admin_members/members_directory',
+    membersBlacklist: '/frontend_admin/admin_members/members_blacklist_management',
+    attendanceDashboard: '/frontend_admin/admin_attendance/attendance_dashboard',
+    attendanceReports: '/frontend_admin/admin_attendance/attendance_reports',
+    salesOverview: '/frontend_admin/admin_sales/sales_overview',
+    salesMemberships: '/frontend_admin/admin_sales/sales_memberships',
+    salesStoreSales: '/frontend_admin/admin_sales/sales_store_sales',
+    salesPendingPayments: '/frontend_admin/admin_sales/sales_pending_payments',
+    salesMembershipReport: '/frontend_admin/admin_sales/sales_membership_report',
+    salesMembershipGrowthReport: '/frontend_admin/admin_sales/sales_membership_growth_report',
+    gymsBranches: '/frontend_admin/admin_gyms/gyms_branches_directory',
+    gymsComparison: '/frontend_admin/admin_gyms/gyms_comparison',
+    gymsHealthAlerts: '/frontend_admin/admin_gyms/gyms_health_alerts_monitoring',
+    billingPlansCatalog: '/frontend_admin/admin_billing/billing_plans_catalog',
+    billingCoupons: '/frontend_admin/admin_billing/billing_coupons_management',
+    billingSubscriptionsOverview: '/frontend_admin/admin_billing/billing_subscriptions_overview',
+    billingSubscriptionPlans: '/frontend_admin/admin_billing/billing_subscription_plans',
+    billingSubscriptionInvoices: '/frontend_admin/admin_billing/billing_subscription_invoices',
+    billingSubscriptionPaymentMethods: '/frontend_admin/admin_billing/billing_subscription_payment_methods',
+    billingUsageAnalytics: '/frontend_admin/admin_billing/billing_usage_analytics',
+    financePayments: '/frontend_admin/admin_finance/finance_payments',
+    financeExpenses: '/frontend_admin/admin_finance/finance_expenses',
+    financeSummary: '/frontend_admin/admin_finance/finance_summary',
+    financePayouts: '/frontend_admin/admin_finance/finance_payouts_management',
+    financePayroll: '/frontend_admin/admin_finance/finance_payroll_management',
+    financeSalaryAdvances: '/frontend_admin/admin_finance/finance_salary_advance_management',
+    financeStaffDues: '/frontend_admin/admin_finance/finance_staff_dues_management',
+    financeStaffLedger: '/frontend_admin/admin_finance/finance_staff_ledger_management',
+    financeBranchPnl: '/frontend_admin/admin_finance/finance_branch_profit_and_loss',
+    financePlanRevenue: '/frontend_admin/admin_finance/finance_plan_revenue_analytics',
+    financePnlReport: '/frontend_admin/admin_finance/finance_profit_and_loss_report',
+    financeRevenueReport: '/frontend_admin/admin_finance/finance_revenue_report',
+    financePayrollReport: '/frontend_admin/admin_finance/finance_payroll_report',
+    hrStaff: '/frontend_admin/admin_hr/hr_staff_management',
+    hrPerformance: '/frontend_admin/admin_hr/hr_performance_analytics',
+    communicationNotices: '/frontend_admin/admin_communication/communication_notices_and_announcements',
+    communicationWhatsapp: '/frontend_admin/admin_communication/communication_whatsapp_campaigns',
+    communicationNotifications: '/frontend_admin/admin_communication/communication_notifications_center',
+    securityPermissions: '/frontend_admin/admin_security/security_permissions_management',
+    securityAuditLogs: '/frontend_admin/admin_security/security_audit_logs_explorer',
+    reportsCrossDomainOverview: '/frontend_admin/admin_reports/reports_cross_domain_overview',
+    dataExportRequests: '/frontend_admin/admin_data_export/data_export_requests',
+    profileOverview: '/frontend_admin/admin_profile/profile_overview',
+    settingsManagement: '/frontend_admin/admin_settings/settings_management',
+  },
 } as const;
 
-/** Domain roots alone are primary destinations; autonomous leaves are secondary navigation. Former frontend aliases are intentionally unsupported. */
-export const ADMIN_NAV_GROUPS = [
-  { groupKey: 'overview', items: [{ href: ADMIN_DOMAIN_ROOT_ROUTES.dashboard, labelKey: 'dashboard', icon: LayoutDashboard }] },
-  { groupKey: 'operations', items: [
-    { href: ADMIN_DOMAIN_ROOT_ROUTES.members, labelKey: 'members', icon: Users },
-    { href: ADMIN_DOMAIN_ROOT_ROUTES.attendance, labelKey: 'attendance', icon: CalendarCheck },
-    { href: ADMIN_DOMAIN_ROOT_ROUTES.sales, labelKey: 'sales', icon: ShoppingCart },
-    { href: ADMIN_DOMAIN_ROOT_ROUTES.gyms, labelKey: 'gyms', icon: Building2 },
-  ] },
-  { groupKey: 'financeBilling', items: [
-    { href: ADMIN_DOMAIN_ROOT_ROUTES.billing, labelKey: 'billing', icon: CreditCard },
-    { href: ADMIN_DOMAIN_ROOT_ROUTES.finance, labelKey: 'finance', icon: IndianRupee },
-  ] },
-  { groupKey: 'people', items: [{ href: ADMIN_DOMAIN_ROOT_ROUTES.hr, labelKey: 'hr', icon: Users }] },
-  { groupKey: 'communication', items: [{ href: ADMIN_DOMAIN_ROOT_ROUTES.communication, labelKey: 'communication', icon: MessageSquare }] },
-  { groupKey: 'accessControl', items: [{ href: ADMIN_DOMAIN_ROOT_ROUTES.security, labelKey: 'security', icon: ShieldCheck }] },
-  { groupKey: 'insights', items: [{ href: ADMIN_DOMAIN_ROOT_ROUTES.reports, labelKey: 'reports', icon: FileBarChart }] },
-  { groupKey: 'system', items: [
-    { href: ADMIN_DOMAIN_ROOT_ROUTES.dataExport, labelKey: 'dataExport', icon: Download },
-  ] },
-] as const;
-
-export const ADMIN_REPORT_ROUTE_PREFIXES = [
-  '/frontend_admin/admin_attendance/attendance_reports',
-  '/frontend_admin/admin_sales/sales_membership_report',
-  '/frontend_admin/admin_sales/sales_membership_growth_report',
-  '/frontend_admin/admin_finance/finance_profit_and_loss_report',
-  '/frontend_admin/admin_finance/finance_revenue_report',
-  '/frontend_admin/admin_finance/finance_payroll_report',
-] as const;
-
-export function isAdminReportPathname(pathname: string): boolean {
-  return ADMIN_REPORT_ROUTE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
-}
-
-/** Canonical profile and shell destinations mirror verified owning-leaf URL configs. */
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;
-export const ADMIN_DASHBOARD_ROUTE = ADMIN_DASHBOARD_URL;
-export const ADMIN_PROFILE_URL = '/frontend_admin/admin_profile/profile_overview' as const;
-export const ADMIN_SETTINGS_URL = '/frontend_admin/admin_settings/settings_management' as const;
-export const ADMIN_NAVIGATION_LAYOUT_URLS = { DASHBOARD: ADMIN_DASHBOARD_URL, PROFILE: ADMIN_PROFILE_URL, SETTINGS: ADMIN_SETTINGS_URL } as const;
-export const AdminNavigationLayoutUrlConfig = { PAGES: { PROFILE: ADMIN_PROFILE_URL, SETTINGS: ADMIN_SETTINGS_URL } } as const;
+export const ADMIN_NAVIGATION_API = {} as const;

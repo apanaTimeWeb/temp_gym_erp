@@ -136,5 +136,9 @@
   "AdminAuditRepair": {
     "financialAmountHidden": "Per-record financial amount hidden in bulk list.",
     "amountAvailableOnRequest": "Please contact the gym to confirm the outstanding amount."
+  },
+  "sales_membership_report": {
+    "viewPlanTitle": "View Plan in Catalog",
+    "copyPlan": "Copy plan"
   }
 }

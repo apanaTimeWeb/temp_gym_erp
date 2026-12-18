@@ -9,10 +9,14 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--bg-card`
 - `--bg-input`
 - `--bg-page`
+- `--bg-popover`
 - `--border`
 - `--border-focus`
+- `--border-input`
+- `--danger`
 - `--danger-bg`
 - `--danger-text`
+- `--focus-ring`
 - `--info`
 - `--primary`
 - `--primary-subtle`
@@ -20,7 +24,9 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--purple-text`
 - `--shadow-card`
 - `--shadow-dialog`
+- `--shadow-popover`
 - `--skeleton-base`
+- `--success`
 - `--success-bg`
 - `--success-text`
 - `--surface-highlight`
@@ -29,6 +35,7 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--text-on-primary`
 - `--text-primary`
 - `--text-secondary`
+- `--warning`
 - `--warning-bg`
 - `--warning-text`
 

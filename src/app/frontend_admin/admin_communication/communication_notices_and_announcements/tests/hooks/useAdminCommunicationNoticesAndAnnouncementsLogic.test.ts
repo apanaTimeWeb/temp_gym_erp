@@ -19,6 +19,9 @@ const clearIntentKey = vi.fn();
 const confirm = vi.fn();
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin', permissions: [] } }),
+}));
 vi.mock('@/app/frontend_admin/admin_communication/communication_notices_and_announcements/state/useAdminCommunicationNoticesAndAnnouncementsStore', () => ({ useAdminAnnouncementsStore: () => store }));
 vi.mock('@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsUrlQuerySync', () => ({ useAdminNavigationLayoutUrlQuerySync: vi.fn() }));
 vi.mock('@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsConfirm', () => ({ useAdminNavigationLayoutConfirm: () => ({ confirm }) }));
@@ -41,7 +44,8 @@ describe('useAdminAnnouncementsLogic', () => {
     expect(store.setEditingAnnouncementId).toHaveBeenCalledWith('a1');
     result.current.saveAnnouncement({ title: 'New', body: 'Body', priority: 'HIGH', audience: 'ALL', gymIds: ['all'], publishedAt: '2026-10-05T09:00', expiresAt: '2026-10-10T09:00', isPinned: false } as never);
     expect(createMutation.mutate).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ title: 'New' }), idempotencyKey: 'idem:create-announcement' }), expect.anything());
-    await result.current.deleteAnnouncement('a1', 'Notice');
+    await result.current.deleteAnnouncement('a1');
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ requireTyping: true, confirmationPhrase: 'DELETE' }));
     expect(deleteMutation.mutate).toHaveBeenCalledWith({ id: 'a1', idempotencyKey: 'idem:delete-announcement:a1' });
   });
 });

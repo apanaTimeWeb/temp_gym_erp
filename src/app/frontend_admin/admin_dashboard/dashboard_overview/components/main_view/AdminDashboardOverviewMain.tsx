@@ -31,7 +31,7 @@ export default function AdminDashboardOverviewMain() {
 
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const branchOptions = [
-    { label: t('dashboard.admin_dashboard_branch_leaderboard.allBranches') || 'All Branches', value: 'all' },
+    { label: t('dashboard.admin_dashboard_branch_leaderboard.allBranches'), value: 'all' },
     ...(stats?.branchLeaderboard ?? []).map((b) => ({ label: b.name, value: b.id })),
   ];
 
@@ -49,9 +49,9 @@ export default function AdminDashboardOverviewMain() {
     return (
       <div className="min-h-full p-4 sm:p-6 space-y-4">
         <div className="flex justify-end"><AdminDashboardDateFilterDropdown /></div>
-        <div role="alert" className="rounded-lg border border-border bg-danger-bg p-4 text-danger">
+        <div role="alert" className="rounded-lg border border-border bg-danger-bg p-4 text-danger-text">
           <p>{error || t('dashboard.DashboardError.text_22b2c820bf')}</p>
-          {isDateRangeValid && <button type="button" onClick={() => void retry()} className="mt-3 min-h-11 rounded-md border border-border px-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="dashboard-overview-dashboard-overview-main-retry">{t('dashboard.DashboardError.retryAction')}</button>}
+          {isDateRangeValid && <button type="button" onClick={() => void retry()} className="mt-3 min-h-11 min-w-11 rounded-md border border-border bg-card px-3 text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base" data-testid="dashboard-overview-dashboard-overview-main-retry">{t('dashboard.DashboardError.retryAction')}</button>}
         </div>
       </div>
     );
@@ -61,16 +61,13 @@ export default function AdminDashboardOverviewMain() {
     <div className="min-h-full pb-10">
       <div className="p-4 sm:p-6 space-y-5">
 
-        {/* Executive Obsidian Hero Header Card (Trainer-matched) */}
-        <section className="relative overflow-hidden rounded-2xl border border-orange-500/35 bg-card dark:bg-gradient-to-br dark:from-[#291514] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card space-y-4">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF5A1F] via-[#EC4899] to-[#38BDF8]" />
-          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-orange-500/20 blur-3xl" />
-          <span aria-hidden="true" className="pointer-events-none absolute left-1/3 -bottom-12 h-32 w-44 rounded-full bg-sky-500/15 blur-3xl" />
+        <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
           <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="space-y-1.5 min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/40 bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-600 dark:text-orange-300 shadow-[0_2px_10px_rgba(255,90,31,0.16)]">
-                <span className="h-2 w-2 rounded-full bg-orange-500 motion-safe:animate-pulse" aria-hidden="true" />
-                Admin Operations &amp; Business Command Hub
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
+                <span className="h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse motion-safe:duration-base" aria-hidden="true" />
+                {t('dashboard.admin_dashboard_main.commandHubBadge')}
               </span>
               <h2 className="text-page-title font-extrabold text-text-primary">
                 {t('admin_navigation.AdminRouteHeaders.route_admin_dashboard_title')}
@@ -85,7 +82,7 @@ export default function AdminDashboardOverviewMain() {
                   options={branchOptions}
                   value={selectedBranchId}
                   onChange={handleBranchChange}
-                  placeholder={t('branches.admin_branches_header_selector.text_fcf716ea9b') || 'Filter by branch'}
+                  placeholder={t('dashboard.admin_dashboard_main.branchFilterPlaceholder')}
                   testId="admin-dashboard-branch-filter-dropdown"
                 />
               </div>

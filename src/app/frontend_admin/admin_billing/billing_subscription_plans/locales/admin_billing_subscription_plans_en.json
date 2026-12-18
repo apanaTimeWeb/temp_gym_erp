@@ -118,6 +118,9 @@
   },
   "admin_billing_subscription_plans": {
     "financialAmountHidden": "Per-record amount hidden in list view. Open the invoice or authorized detail to view it.",
-    "requestFailed": "The billing change could not be completed. Please try again."
+    "requestFailed": "The billing change could not be completed. Please try again.",
+    "upToGymBranches": "{count, plural, one {Up to # Gym Branch} other {Up to # Gym Branches}}",
+    "upToActiveMembers": "Up to {count} Active Members",
+    "upToStaffAccounts": "Up to {count} Staff Accounts"
   }
 }

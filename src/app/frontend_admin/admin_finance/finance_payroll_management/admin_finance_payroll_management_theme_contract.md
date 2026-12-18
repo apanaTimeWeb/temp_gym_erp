@@ -10,18 +10,26 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--bg-input`
 - `--bg-overlay`
 - `--bg-page`
+- `--bg-popover`
+- `--bg-sidebar`
 - `--border`
 - `--border-focus`
+- `--border-input`
 - `--danger`
 - `--danger-bg`
 - `--danger-text`
+- `--focus-ring`
 - `--info`
 - `--info-bg`
 - `--info-text`
+- `--overlay-backdrop`
 - `--primary`
+- `--primary-hover`
 - `--primary-subtle`
+- `--primary-text`
 - `--shadow-card`
 - `--shadow-dialog`
+- `--shadow-popover`
 - `--skeleton-base`
 - `--success`
 - `--success-bg`
@@ -35,6 +43,7 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--text-on-success`
 - `--text-primary`
 - `--text-secondary`
+- `--warning`
 - `--warning-bg`
 - `--warning-text`
 

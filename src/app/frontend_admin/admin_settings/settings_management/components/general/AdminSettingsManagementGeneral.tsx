@@ -40,13 +40,13 @@ export function AdminSettingsManagementGeneral({ initialData }: AdminSettingsGen
             disabled={!form.formState.isDirty || mutation.isPending}
             className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-input text-secondary flex items-center gap-2 motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_settings-admin_settings-general-click">
-            <RefreshCw size={18}  strokeWidth={2}/> {t('settings.admin_settings_general.text_44c57abd88')}</button>
+            <RefreshCw size={18} strokeWidth={2} aria-hidden="true" /> {t('settings.admin_settings_general.text_44c57abd88')}</button>
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="px-4 py-2 text-sm bg-primary text-on-primary rounded-lg font-medium flex items-center gap-2 disabled:opacity-70 hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="px-4 py-2 text-sm bg-primary text-on-primary rounded-lg font-medium flex items-center gap-2 disabled:opacity-70 hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_settings-admin_settings-general-submit-2">
-            {mutation.isPending ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true"  strokeWidth={2}/> : <Save size={18}  strokeWidth={2}/>} {mutation.isPending ? t('settings.admin_settings_general.auto_3222dd4f7a') : t('settings.admin_settings_general.auto_baf38eca81')}
+            {mutation.isPending ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" strokeWidth={2} /> : <Save size={18} strokeWidth={2} aria-hidden="true" />} {mutation.isPending ? t('settings.admin_settings_general.auto_3222dd4f7a') : t('settings.admin_settings_general.auto_baf38eca81')}
           </button>
         </div>
       </div>
@@ -61,11 +61,11 @@ export function AdminSettingsManagementGeneral({ initialData }: AdminSettingsGen
                 aria-invalid={Boolean(form.formState.errors[f.key])}
                 aria-describedby={form.formState.errors[f.key] ? `admin-settings-${f.key}-error` : undefined}
                 {...form.register(f.key)}
-                className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+                className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
                data-testid={`admin_settings-admin_settings-general-control-map49-${__testIdIndex49}-1`}>
-                {f.options.map((o, __testIdIndex56) => <option key={o.value} value={o.value} data-testid={`admin_settings-admin_settings-general-control-2-map49-${__testIdIndex49}-2`}>{t(o.labelKey)}</option>)}
+                {f.options.map((o) => <option key={o.value} value={o.value} data-testid={`admin_settings-admin_settings-general-control-2-map49-${__testIdIndex49}-2`}>{t(o.labelKey)}</option>)}
               </select>
-              {form.formState.errors[f.key] && <p id={`admin-settings-${f.key}-error`} role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors[f.key]?.message)}</p>}
+              {form.formState.errors[f.key] && <p id={`admin-settings-${f.key}-error`} role="alert" className="text-xs text-danger-text mt-1">{getValidationMessage(form.formState.errors[f.key]?.message)}</p>}
             </div>
           ))}
           <div>
@@ -81,7 +81,7 @@ export function AdminSettingsManagementGeneral({ initialData }: AdminSettingsGen
                 <option key={option.value} value={option.value} data-testid={`admin_settings-admin_settings-general-control-${index + 4}`}>{t(option.labelKey)}</option>
               ))}
             </select>
-              {form.formState.errors.dateFormat && <p id="admin-settings-date-format-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.dateFormat.message)}</p>}
+              {form.formState.errors.dateFormat && <p id="admin-settings-date-format-error" role="alert" className="text-xs text-danger-text mt-1">{getValidationMessage(form.formState.errors.dateFormat.message)}</p>}
           </div>
           <div>
             <label htmlFor="admin-settings-session-timeout" className="block text-sm font-medium text-secondary mb-1">{t('settings.admin_settings_general.text_6a1ad2e081')}</label>
@@ -92,9 +92,9 @@ export function AdminSettingsManagementGeneral({ initialData }: AdminSettingsGen
               max="480"
               step="1"
               {...form.register('sessionTimeoutMinutes', { valueAsNumber: true })}
-              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
+              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
              data-testid="admin_settings-admin_settings-general-control-7"/>
-            {form.formState.errors.sessionTimeoutMinutes && <p id="admin-settings-general-sessionTimeoutMinutes-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.sessionTimeoutMinutes.message)}</p>}
+            {form.formState.errors.sessionTimeoutMinutes && <p id="admin-settings-general-sessionTimeoutMinutes-error" role="alert" className="text-xs text-danger-text mt-1">{getValidationMessage(form.formState.errors.sessionTimeoutMinutes.message)}</p>}
           </div>
           <div>
             <label htmlFor="admin-settings-data-retention" className="block text-sm font-medium text-secondary mb-1">{t('settings.admin_settings_general.text_bd87d6356b')}</label>
@@ -105,9 +105,9 @@ export function AdminSettingsManagementGeneral({ initialData }: AdminSettingsGen
               max="120"
               step="1"
               {...form.register('dataRetentionMonths', { valueAsNumber: true })}
-              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
+              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
              data-testid="admin_settings-admin_settings-general-control-8"/>
-            {form.formState.errors.dataRetentionMonths && <p id="admin-settings-general-dataRetentionMonths-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.dataRetentionMonths.message)}</p>}
+            {form.formState.errors.dataRetentionMonths && <p id="admin-settings-general-dataRetentionMonths-error" role="alert" className="text-xs text-danger-text mt-1">{getValidationMessage(form.formState.errors.dataRetentionMonths.message)}</p>}
           </div>
         </div>
 

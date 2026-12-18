@@ -15,10 +15,12 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--danger`
 - `--danger-bg`
 - `--danger-text`
+- `--focus-ring`
 - `--info`
 - `--info-bg`
 - `--info-text`
 - `--primary`
+- `--primary-hover`
 - `--primary-subtle`
 - `--shadow-card`
 - `--shadow-dialog`

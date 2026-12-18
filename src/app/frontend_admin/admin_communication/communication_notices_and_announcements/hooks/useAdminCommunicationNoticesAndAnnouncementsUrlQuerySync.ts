@@ -3,7 +3,7 @@
 // DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/hooks/useAdminNavigationLayoutUrlQuerySync.ts)
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AdminUrlQueryBinding } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/types/AdminCommunicationNoticesAndAnnouncementsShellContractTypes';
 
 /** Synchronizes module-owned filter/page state with the current search query while preserving latest setters. */
@@ -18,9 +18,12 @@ export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrl
   const lastObservedQuery = useRef<string | null>(null);
   const needsHydration = useRef(true);
   const latestBindingsRef = useRef(bindings);
-  latestBindingsRef.current = bindings;
   const dependencyKey = JSON.stringify(bindings.map(({ key, value, defaultValue }) => ({ key, value, defaultValue })));
-  const stableBindings = useMemo(() => bindings, [dependencyKey]);
+
+  // EFFECT: Keep latest bindings ref synced after render for query synchronization effects.
+  useEffect(() => {
+    latestBindingsRef.current = bindings;
+  });
 
   useEffect(() => {
     if (lastObservedQuery.current !== urlQuery) {
@@ -31,15 +34,13 @@ export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrl
     if (!needsHydration.current) return;
     const params = new URLSearchParams(urlQuery);
     let correctionsNeeded = false;
-    for (const binding of stableBindings) {
-      const latest = latestBindingsRef.current.find((entry) => entry.key === binding.key);
-      if (!latest) continue;
+    for (const binding of latestBindingsRef.current) {
       const raw = params.get(binding.key);
       const desired = raw === null ? binding.defaultValue : raw;
-      const actual = latest.value == null ? '' : String(latest.value);
+      const actual = binding.value == null ? '' : String(binding.value);
       const normalizedDesired = desired == null ? '' : String(desired);
       if (actual !== normalizedDesired) {
-        latest.setValue(desired);
+        binding.setValue(desired);
         correctionsNeeded = true;
       }
     }
@@ -50,16 +51,14 @@ export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrl
     }
     needsHydration.current = false;
     setHydratedQuery(urlQuery);
-  }, [urlQuery, stableBindings, hydrationTick]);
+  }, [urlQuery, dependencyKey, hydrationTick]);
 
   useEffect(() => {
     // Never overwrite a new browser-history URL with old module state.
     if (needsHydration.current || hydratedQuery !== urlQuery) return;
     const next = new URLSearchParams(urlQuery);
-    for (const binding of stableBindings) {
-      const latest = latestBindingsRef.current.find((entry) => entry.key === binding.key);
-      if (!latest) continue;
-      const value = latest.value == null ? '' : String(latest.value);
+    for (const binding of latestBindingsRef.current) {
+      const value = binding.value == null ? '' : String(binding.value);
       const defaultValue = binding.defaultValue == null ? '' : String(binding.defaultValue);
       if (!value || value === defaultValue) next.delete(binding.key);
       else next.set(binding.key, value);
@@ -67,5 +66,5 @@ export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrl
     if (next.toString() !== urlQuery) {
       router.replace(next.toString() ? `${pathname}?${next.toString()}` : pathname, { scroll: false });
     }
-  }, [hydratedQuery, pathname, router, stableBindings, urlQuery]);
+  }, [hydratedQuery, pathname, router, dependencyKey, urlQuery]);
 }

@@ -37,7 +37,7 @@ export default function AdminCommunicationWhatsAppCampaignsManagementTemplatePic
               type="button"
               onClick={() => onSelect(template.id)}
               aria-pressed={isSelected}
-              className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 flex items-center gap-3 rounded-xl border p-4 text-left motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isSelected ? 'border-focus bg-primary text-on-primary' : 'border-border bg-input text-text-primary hover:border-focus'}`}
+              className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 flex items-center gap-3 rounded-xl border p-4 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isSelected ? 'border-primary bg-primary text-on-primary' : 'border-border-input bg-input text-text-primary hover:border-primary hover:bg-surface-hover'}`}
              data-testid={`admin_campaigns-admin_campaigns-template-picker-click-map30-${__testIdIndex30}-1`}>
               <span className="shrink-0">{renderAdminCampaignsTemplateIcon(template.type)}</span>
               <span className="text-sm font-medium">{template.title}</span>

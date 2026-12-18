@@ -70,6 +70,8 @@ export function useAdminSubscriptionsLogic() {
         message: t('subscriptions.AdminSubscriptionsConfirm.removeMessage'),
         confirmText: t('subscriptions.AdminSubscriptionsConfirm.removeConfirm'),
         type: 'danger',
+        requireTyping: true,
+        confirmationPhrase: 'REMOVE',
       },
       (idempotencyKey) => removePMMutation.mutateAsync({ id, idempotencyKey }),
     );

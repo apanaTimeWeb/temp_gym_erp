@@ -1,4 +1,4 @@
-import { format, parseISO } from 'date-fns';
+import { parseISO } from 'date-fns';
 
 
 /**
@@ -80,7 +80,8 @@ function parseDate(value: string | Date): Date {
  */
 export function ManagerCommunicationsCampaignsFormatDate(value: string | Date | null | undefined, locale = 'en-IN'): string {
   if (!value) return '—';
-  return format(parseDate(value), 'dd MMM yyyy');
+  const date = parseDate(value);
+  return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' }).format(date);
 }
 
 /**
@@ -90,5 +91,6 @@ export function ManagerCommunicationsCampaignsFormatDate(value: string | Date | 
  */
 export function ManagerCommunicationsCampaignsFormatDateTime(value: string | Date | null | undefined, locale = 'en-IN'): string {
   if (!value) return '—';
-  return format(parseDate(value), 'dd MMM yyyy, hh:mm a');
+  const date = parseDate(value);
+  return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date);
 }

@@ -18,7 +18,7 @@ export default function AdminSalesAnalyticsEmptyState({ message, subtext }: Admi
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center border border-border rounded-xl bg-card" data-testid="admin_sales-admin_sales-empty-state-state">
       <div className="w-12 h-12 rounded-full bg-primary-subtle flex items-center justify-center mb-3">
-        <IndianRupee size={18} className="text-primary"  strokeWidth={2}/>
+        <IndianRupee size={18} className="text-primary" strokeWidth={2} aria-hidden="true" />
       </div>
       <p className="text-base font-medium text-secondary">{message}</p>
       {subtext && <p className="text-sm text-secondary mt-1 opacity-70">{subtext}</p>}

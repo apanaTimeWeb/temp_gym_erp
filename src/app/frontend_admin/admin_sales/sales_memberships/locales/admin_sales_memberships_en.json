@@ -136,5 +136,13 @@
   "AdminAuditRepair": {
     "financialAmountHidden": "Per-record financial amount hidden in bulk list.",
     "amountAvailableOnRequest": "Please contact the gym to confirm the outstanding amount."
+  },
+  "sales_memberships": {
+    "planFallback": "Plan #{id}",
+    "viewMemberTitle": "View member in directory",
+    "copyName": "Copy name",
+    "duesLabel": "Dues",
+    "pendingDuesTitle": "Pending: {amount} - Click to collect dues",
+    "daysLeftShort": "{days}d"
   }
 }

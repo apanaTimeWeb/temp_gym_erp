@@ -11,24 +11,25 @@ type Props = Pick<ManagerCommunicationsCampaignsChurnRecoveryComposerProps, 'mem
 export default function ManagerCommunicationsCampaignsChurnRecoveryComposerHeader({ member, onClose }: Props) {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
   return (
-        <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
-          <div>
-            <h2 className="text-base font-bold text-text-primary">{t("COPY_WIN_BACK_MESSAGE")}</h2>
-            {member && (
-              <p className="text-xs text-text-secondary mt-0.5">{t("COPY_SENDING_1")}<span className="text-text-primary font-medium">{member.name}</span>
-                <span className="ml-2 text-warning-text">({member.daysSinceExit}{t("COPY_DAYS_SINCE_EXIT")}</span>
-              </p>
-            )}
-          </div>
-          <button data-testid="manager_communications-manager-churn-recovery-close-1"
-            type="button"
-            onClick={onClose}
-            aria-label={t("COPY_CLOSE_COMPOSER")}
-            className="p-2 rounded-lg text-text-secondary hover:text-primary hover:bg-input motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 hover:brightness-110"
-          >
-            <X size={18} strokeWidth={2} />
-          </button>
-        </div>
-
+    <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border shrink-0">
+      <div className="min-w-0">
+        <h2 className="text-base font-bold text-text-primary">{t('COPY_WIN_BACK_MESSAGE')}</h2>
+        {member && (
+          <p className="text-xs text-text-secondary mt-0.5 truncate">
+            {t('COPY_SENDING_1')} <span className="text-text-primary font-medium">{member.name}</span>
+            <span className="ms-2 text-warning-text">({member.daysSinceExit} {t('COPY_DAYS_SINCE_EXIT')}</span>
+          </p>
+        )}
+      </div>
+      <button
+        data-testid="manager_communications-manager-churn-recovery-close-1"
+        type="button"
+        onClick={onClose}
+        aria-label={t('COPY_CLOSE_COMPOSER')}
+        className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center p-2 rounded-lg text-text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+      >
+        <X size={18} strokeWidth={2} aria-hidden="true" />
+      </button>
+    </div>
   );
 }

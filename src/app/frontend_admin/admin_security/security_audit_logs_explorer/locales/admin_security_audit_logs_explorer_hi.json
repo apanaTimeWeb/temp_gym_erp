@@ -91,5 +91,8 @@
       "title": "ऑडिट लॉग | एडमिन - GymSmart",
       "description": "सिस्टम गतिविधि, सुरक्षा घटनाओं और ऑडिट ट्रेल की निगरानी करें।"
     }
+  },
+  "security_audit_logs_explorer": {
+    "copyLogId": "लॉग आईडी कॉपी करें"
   }
 }

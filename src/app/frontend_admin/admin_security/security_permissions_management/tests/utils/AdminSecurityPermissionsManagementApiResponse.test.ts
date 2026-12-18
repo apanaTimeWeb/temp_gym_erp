@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
 import { AdminSecurityPermissionsManagementApiResponseError, adminPermissionsManagementApiFetch, applyAdminSecurityPermissionsManagementApiValidationErrors } from '@/app/frontend_admin/admin_security/security_permissions_management/utils/AdminSecurityPermissionsManagementApiResponse';
 
@@ -92,5 +93,28 @@ describe('AdminSecurityPermissionsManagement API envelope contract', () => {
 
     expect(applyAdminSecurityPermissionsManagementApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
     expect(setError).not.toHaveBeenCalled();
+  });
+
+  it('strips dataSchema from apiFetch options and rejects invalid payloads', async () => {
+    vi.mocked(apiFetch).mockResolvedValue({
+      success: true,
+      requestId: 'test-schema-request',
+      message: 'Loaded',
+      data: 'invalid-permissions-payload',
+    } as never);
+
+    await expect(
+      adminPermissionsManagementApiFetch('/admin/test', {
+        method: 'GET',
+        dataSchema: z.array(z.string()),
+      }),
+    ).rejects.toMatchObject({
+      name: 'AdminSecurityPermissionsManagementApiResponseError',
+      errorCode: 'INVALID_API_PAYLOAD',
+      statusCode: 502,
+      requestId: 'test-schema-request',
+    });
+
+    expect(vi.mocked(apiFetch)).toHaveBeenCalledWith('/admin/test', { method: 'GET' });
   });
 });

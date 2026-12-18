@@ -34,7 +34,9 @@
       "text_18d540a249": "Failed to load payments.",
       "text_11ee134422": "Please check your connection and try again.",
       "text_c1f531f996": "No payments found",
-      "auto_ee688868e5": "No payments match the current filters."
+      "auto_ee688868e5": "No payments match the current filters.",
+      "viewMember": "View member in directory",
+      "memberFallback": "Member #{memberId}"
     },
     "AdminFinancePnlCharts": {
       "text_c7ebaca60f": "Revenue vs Expenses by Branch",

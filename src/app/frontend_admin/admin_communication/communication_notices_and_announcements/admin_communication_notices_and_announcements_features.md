@@ -42,10 +42,10 @@ The Admin Announcements module lets authorized gym administrators publish and ma
 ## 3. Navigation Contract
 
 - **Canonical leaf:** `frontend_admin/admin_communication/communication_notices_and_announcements/`
-- **URL config:** `config/admin_communication_notices_and_announcements.url_config.ts`
+- **URL config:** `config/admin_communication_notices_and_announcements.url_config.ts` (exports strictly `ADMIN_ANNOUNCEMENTS_ROUTES` and `ADMIN_ANNOUNCEMENTS_API`)
 - **Canonical route from config:** `/frontend_admin/admin_communication/communication_notices_and_announcements`
 - **Main view imported by page.tsx:** `admin_communication/communication_notices_and_announcements/components/main_view/AdminCommunicationNoticesAndAnnouncementsMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_communication/communication_notices_and_announcements`, `/admin/announcements`, `/admin/announcements/kpis`
+- **URL literals in config:** `/frontend_admin/admin_communication/communication_notices_and_announcements`, `/frontend_admin/admin_dashboard/dashboard_overview`, `/frontend_admin/admin_gyms/gyms_branches_directory`, `/admin/announcements`, `/admin/announcements/kpis`
 
 ## 4. API Contract
 
@@ -80,6 +80,8 @@ The Admin Announcements module lets authorized gym administrators publish and ma
 - `details`
 - `detail`
 - `key`
+- `scopedKey`
+- `AdminAnnouncementsQueryTenantScope`
 
 ## 6. Mutation Inventory
 
@@ -95,12 +97,12 @@ The Admin Announcements module lets authorized gym administrators publish and ma
 - `deleteMutation`
 - `pinMutation`
 
-**Safety note:** state-changing API calls must use the host-approved `Idempotency-Key: UUIDv4` behavior; static presence alone does not prove runtime uniqueness or retry correctness.
+**Safety note:** state-changing API calls must use the host-approved `Idempotency-Key: UUIDv4` behavior, and destructive announcement deletion requires typed confirmation (`requireTyping: true`, `confirmationPhrase: 'DELETE'`); static presence alone does not prove runtime uniqueness or retry correctness.
 
 ## 7. Permissions and Role Rules
 
 - **Role container:** `frontend_admin/` → Admin role surface.
-- **Frontend permission evidence:** No module-local `usePermissions` reference was found; frontend authorization remains an approved application-infrastructure boundary, and backend authorization is outside this supplied scope.
+- **Frontend permission & tenant-scope evidence:** `hooks/useAdminCommunicationNoticesAndAnnouncementsLogic.ts` and `hooks/useAdminCommunicationNoticesAndAnnouncementsMutations.ts` read `@/lib/usePermissions` (`user?.tenantId`, `user?.id`) to scope TanStack Query keys and cache invalidation; backend authorization remains the security boundary.
 - **Destructive/financial UI:** must remain behind the module’s documented confirmation/permission flow; backend authorization is not evaluated in this role-only audit.
 - **Sensitive data:** list/detail masking behavior must remain feature-owned; no role-independent global business masking layer is introduced.
 

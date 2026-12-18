@@ -16,6 +16,3 @@ export const ADMIN_FINANCE_STAFF_LEDGER_API = {
   summary: '/admin/hr/summary',
   ledger: (id: string) => `/admin/hr/staff/${encodeAdminFinanceStaffLedgerManagementPathSegment(id)}/ledger`,
 } as const;
-
-// Canonical local fallback destination for this autonomous feature.
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;

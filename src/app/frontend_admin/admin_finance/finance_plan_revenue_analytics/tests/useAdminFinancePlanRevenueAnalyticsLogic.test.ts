@@ -6,12 +6,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAdminPlansRevenueLogic } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsLogic';
 import { useAdminPlansRevenueDebounce } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsDebounce';
-import { useAdminPlansRevenueUrlQuerySync } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsUrlQuerySync';
 import { useQuery } from '@tanstack/react-query';
 import { AdminPlansRevenueApi } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/api/admin_finance_plan_revenue_analytics_api';
 import type { PlanRevenueRecord } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/types/AdminFinancePlanRevenueAnalyticsTypes';
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1' } }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsDebounce', () => ({ useAdminPlansRevenueDebounce: vi.fn((value: string) => value) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsUrlQuerySync', () => ({ useAdminPlansRevenueUrlQuerySync: vi.fn() }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/api/admin_finance_plan_revenue_analytics_api', () => ({ AdminPlansRevenueApi: { fetchPlanRevenue: vi.fn() } }));
@@ -31,7 +31,7 @@ describe('useAdminPlansRevenueLogic', () => {
       refetch: vi.fn(),
     } as never);
     vi.mocked(AdminPlansRevenueApi.fetchPlanRevenue).mockResolvedValue({ data: records } as never);
-    vi.mocked(useAdminPlansRevenueDebounce).mockImplementation(((value: any) => value) as any);
+    vi.mocked(useAdminPlansRevenueDebounce).mockImplementation((value) => value);
   });
 
   it('derives revenue aggregates from the server response and exposes pagination metadata', () => {

@@ -2,10 +2,11 @@
 // RESPONSIBILITY: Coordinates Admin Announcements query/mutation state, URL-shareable filters, and pagination.
 // DATA FLOW: AdminAnnouncementsApi → TanStack Query → useAdminAnnouncementsLogic → AdminAnnouncementsMain/table/modal
 
-import { ADMIN_ANNOUNCEMENTS_QUERY_KEYS } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/constants/AdminCommunicationNoticesAndAnnouncementsQueryKeys';
+import { ADMIN_ANNOUNCEMENTS_QUERY_KEYS, type AdminAnnouncementsQueryTenantScope } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/constants/AdminCommunicationNoticesAndAnnouncementsQueryKeys';
 import { useTranslations } from 'next-intl';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { AdminAnnouncementsApi } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/api/admin_communication_notices_and_announcements_api';
 import { useAdminAnnouncementsStore } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/state/useAdminCommunicationNoticesAndAnnouncementsStore';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsConfirm';
@@ -19,6 +20,8 @@ import { adminAnnouncementPinIntent } from '@/app/frontend_admin/admin_communica
 import { normalizeAdminAnnouncementsPage } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsPageBoundary';
 /** @description useAdminAnnouncementsLogic: Coordinates Admin Announcements query/mutation state, URL-shareable filters, and pagination. @dependencies Consumes AdminAnnouncementsQueryKeys, AdminAnnouncementsApi, useAdminAnnouncementsStore, useAdminNavigationLayoutConfirm, useAdminNavigationLayoutUrlQuerySync, AdminAnnouncementsConstants. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminAnnouncementsLogic() {
+  const { user } = usePermissions();
+  const tenantScope: AdminAnnouncementsQueryTenantScope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
   const { confirm } = useAdminNavigationLayoutConfirm();
   const store = useAdminAnnouncementsStore();
   const { search, statusFilter, priorityFilter, gymFilter, currentPage } = store;
@@ -40,16 +43,17 @@ export function useAdminAnnouncementsLogic() {
     ...(gymFilter !== 'all' ? { gymId: gymFilter } : {}),
   };
   const announcementsQuery = useQuery({
-    queryKey: ADMIN_ANNOUNCEMENTS_QUERY_KEYS.key('list', queryParams),
+    queryKey: ADMIN_ANNOUNCEMENTS_QUERY_KEYS.scopedKey(tenantScope, 'list', queryParams),
     queryFn: () => AdminAnnouncementsApi.fetchAnnouncements(queryParams),
+    placeholderData: (previousData) => previousData,
     staleTime: 1000 * 60 * 2,
   });
   const kpisQuery = useQuery({
-    queryKey: ADMIN_ANNOUNCEMENTS_QUERY_KEYS.key('kpis'),
+    queryKey: ADMIN_ANNOUNCEMENTS_QUERY_KEYS.scopedKey(tenantScope, 'kpis'),
     queryFn: () => AdminAnnouncementsApi.fetchKPIs(), staleTime: 1000 * 60 * 5,
   });
   const response = announcementsQuery.data;
-  const paginated = response?.data ?? [];
+  const paginated = useMemo(() => response?.data ?? [], [response]);
   const totalItems = response?.meta?.total ?? paginated.length;
   const totalPages = Math.max(1, response?.meta?.totalPages ?? Math.ceil(totalItems / ANNOUNCEMENTS_ITEMS_PER_PAGE));
 
@@ -72,7 +76,7 @@ export function useAdminAnnouncementsLogic() {
   }, [clearIntentKey, store.editingAnnouncementId]);
   const t = useTranslations();
 
-  const deleteAnnouncement = useCallback(async (id: string, _title: string) => { const intentId = `delete-announcement:${id}`; const ok = await confirm({ title: t('announcements.AdminAnnouncementsConfirm.deleteTitle'), message: t('announcements.AdminAnnouncementsConfirm.deleteMessage'), confirmText: t('announcements.AdminAnnouncementsConfirm.deleteConfirm'), type: 'danger' }); if (ok) deleteMutation.mutate({ id, idempotencyKey: getIntentKey(intentId) }); else clearIntentKey(intentId); }, [clearIntentKey, confirm, deleteMutation, getIntentKey, t]);
+  const deleteAnnouncement = useCallback(async (id: string) => { const intentId = `delete-announcement:${id}`; const ok = await confirm({ title: t('announcements.AdminAnnouncementsConfirm.deleteTitle'), message: t('announcements.AdminAnnouncementsConfirm.deleteMessage'), confirmText: t('announcements.AdminAnnouncementsConfirm.deleteConfirm'), type: 'danger', requireTyping: true, confirmationPhrase: 'DELETE' }); if (ok) deleteMutation.mutate({ id, idempotencyKey: getIntentKey(intentId) }); else clearIntentKey(intentId); }, [clearIntentKey, confirm, deleteMutation, getIntentKey, t]);
 
   const togglePin = useCallback((id: string) => {
     const target = paginated.find((item) => item.id === id);

@@ -15,7 +15,7 @@ vi.mock('@/app/frontend_admin/admin_finance/finance_salary_advance_management/ho
 }));
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: async () => undefined }),
-  useMutation: ({ mutationFn }: { mutationFn: (args: any) => Promise<unknown> }) => ({ mutateAsync: mutationFn, isPending: false }),
+  useMutation: ({ mutationFn }: { mutationFn: (args: Record<string, unknown>) => Promise<unknown> }) => ({ mutateAsync: mutationFn, isPending: false }),
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key:string) => key }));
 

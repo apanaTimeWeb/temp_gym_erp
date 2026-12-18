@@ -40,30 +40,30 @@ export default function AdminFinancePlanRevenueAnalytics() {
 
   if (isError) {
     return (
-      <div role="alert" className="p-6 text-center text-danger">
+      <div role="alert" className="p-6 text-center text-danger-text">
         <p>{t('plans.admin_plans_revenue.text_71436fe853')}</p>
-        <button type="button" onClick={() => void retry()} className="mt-3 min-h-11 rounded-lg border border-border px-4 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="plans-revenue-analytics-plans-revenue-analytics-retry">{t('plans.admin_plans_revenue.retry')}</button>
+        <button type="button" onClick={() => void retry()} className="mt-3 min-h-11 min-w-11 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base" data-testid="plans-revenue-analytics-plans-revenue-analytics-retry">{t('plans.admin_plans_revenue.retry')}</button>
       </div>
     );
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-6 w-full">
+    <main className="p-4 sm:p-6 space-y-6 w-full bg-page">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-2xl border border-amber-500/35 bg-card dark:bg-gradient-to-br dark:from-[#281E10] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FACC15] via-[#FF5A1F] to-transparent" />
+      <header className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-warning to-transparent" />
         <div className="relative min-w-0">
           <h1 className="text-page-title font-extrabold text-text-primary tracking-tight flex items-center gap-2.5">
-            <IndianRupee className="text-amber-400 shrink-0" size={20} strokeWidth={2.2} />
+            <IndianRupee className="text-primary shrink-0" size={18} strokeWidth={2} aria-hidden="true" />
             {t('plans.admin_plans_revenue.text_fbb4303165')}</h1>
           <p className="text-sm text-secondary mt-1">
             {t('plans.admin_plans_revenue.text_47e0d7476a')}</p>
         </div>
 
-        <div className="relative shrink-0">
+        <div className="relative w-full sm:w-auto sm:shrink-0">
           <AdminPlansRevenuePeriodSelector period={period} onPeriodChange={setPeriod} />
         </div>
-      </div>
+      </header>
 
       {isPending ? (
         <>
@@ -81,7 +81,7 @@ export default function AdminFinancePlanRevenueAnalytics() {
               <AdminPlansRevenueCharts data={sortedData} />
             </>
           ) : (
-            <p role="status" className="rounded-lg border border-warning-bg bg-warning-bg p-3 text-sm text-warning" data-testid="plans-revenue-analytics-plans-revenue-analytics-status-region">{t('plans.admin_plans_revenue.aggregateScopeUnavailable')}</p>
+            <p role="status" className="rounded-lg border border-warning bg-warning-bg p-3 text-sm text-warning-text" data-testid="plans-revenue-analytics-plans-revenue-analytics-status-region">{t('plans.admin_plans_revenue.aggregateScopeUnavailable')}</p>
           )}
 
           {/* Table Controls & Table */}
@@ -89,14 +89,14 @@ export default function AdminFinancePlanRevenueAnalytics() {
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
               <h2 className="text-lg font-bold text-text-primary w-full sm:w-auto">{t('plans.admin_plans_revenue.text_1210e4e75d')}</h2>
               <div className="relative w-full sm:w-72">
-                <span className="absolute inset-y-0 left-3 flex items-center"><Search size={18} className="text-disabled"  strokeWidth={2}/></span>
+                <span className="absolute inset-y-0 start-3 flex items-center"><Search size={18} className="text-disabled" aria-hidden="true" strokeWidth={2}/></span>
                 <input
                   type="text"
                   placeholder={t('plans.admin_plans_revenue.text_a04247f58d')}
                   aria-label={t('plans.admin_plans_revenue.text_a04247f58d')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-input border border-border rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11"
+                  className="w-full ps-10 pe-4 py-2 bg-input border border-border rounded-xl text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11"
                  data-testid="admin_plans-admin_plans-revenue-main-control"/>
               </div>
             </div>
@@ -113,6 +113,6 @@ export default function AdminFinancePlanRevenueAnalytics() {
           </div>
         </>
       )}
-    </div>
+    </main>
   );
 }

@@ -1,16 +1,15 @@
 "use client";
-// RESPONSIBILITY: Zustand store for Admin Attendance UI state — filters, pagination, date range.
-// DATA FLOW: feature API/schema → hook/context → useAdminAttendanceStore consumers.
+// RESPONSIBILITY: Zustand store for transient Admin Attendance client UI filter and column state.
+// DATA FLOW: UI controls / URL query sync → useAdminAttendanceStore → hooks & table views.
 
-import type { AdminAttendanceStoreState } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceDashboardStoreStateTypes';
-
-import { normalizeAdminAttendanceDashboardUrlPage } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardUrlPage';
 import { create } from 'zustand';
-import type { AttendanceStatus, DateRangeFilter } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceDashboardTypes';
+import type { AdminAttendanceStoreState } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceDashboardStoreStateTypes';
+import { normalizeAdminAttendanceDashboardUrlPage } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardUrlPage';
+
 /**
- * @description useAdminAttendanceStore: Zustand store for Admin Attendance UI state — filters, pagination, date range.
- * @dependencies Consumes AdminAttendanceStoreStateTypes, AdminAttendanceTypes.
- * @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation.
+ * @description Manages transient client UI filters, active page, and visible column preferences for Admin Attendance.
+ * @dependencies Consumes AdminAttendanceStoreState and URL page normalization helper.
+ * @edge-case Changing search or any filter resets pagination to page 1; server records stay strictly in TanStack Query.
  */
 export const useAdminAttendanceStore = create<AdminAttendanceStoreState>((set) => ({
   search: '',

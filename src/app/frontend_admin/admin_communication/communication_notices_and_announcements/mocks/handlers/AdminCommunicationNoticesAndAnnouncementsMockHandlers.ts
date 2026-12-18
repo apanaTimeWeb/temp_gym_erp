@@ -7,21 +7,13 @@ import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 import { normalizeAdminAnnouncementsPage, normalizeAdminAnnouncementsMockLimit } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsPageBoundary';
 
-import type { AdminAnnouncementsJsonObject, AnnouncementRecord } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/types/AdminCommunicationNoticesAndAnnouncementsMockHandlerTypes';
+import type { AnnouncementRecord } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/types/AdminCommunicationNoticesAndAnnouncementsMockHandlerTypes';
 /**
  * parseRequestBody is the primary function implementation owned by this Admin module.
  * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
  */
 async function parseRequestBody(request: Request): Promise<unknown> {
   try { return await request.clone().json(); } catch { return undefined; }
-}
-
-/**
- * asRecord is the primary function implementation owned by this Admin module.
- * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
- */
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
 const ok = <T>(data: T, message = 'Success') =>
@@ -35,7 +27,6 @@ const paged = <T>(data: T[], page: number, limit: number, message = 'Success') =
   return HttpResponse.json({ success: true, message, data: pageData, meta: { total: data.length, page: safePage, limit: safeLimit, totalPages: Math.max(1, Math.ceil(data.length / safeLimit)), hasNextPage: safePage < Math.max(1, Math.ceil(data.length / safeLimit)), hasPrevPage: safePage > 1 }  , requestId: globalThis.crypto.randomUUID()});
 };
 
-import type { Announcement } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/types/AdminCommunicationNoticesAndAnnouncementsTypes';
 import { getAdminAnnouncementsMockState, setAdminAnnouncementsMockState } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/mocks/fixtures/AdminCommunicationNoticesAndAnnouncementsMockState';
 
 const gymNameByGymId: Record<string, string> = { g1: 'Andheri East', g2: 'Bandra West', g3: 'Powai', g4: 'Thane' };
@@ -138,7 +129,6 @@ export const adminAnnouncementsMockHandlers = [
     return ok(updated, 'Announcement updated');
   }),
   http.delete('*/admin/announcements/:id', async ({ request }) => {
-    const body = asRecord(await parseRequestBody(request));
     const id = new URL(request.url).pathname.split('/').pop() ?? '';
     const index = getAdminAnnouncementsMockState().findIndex((item) => item.id === id);
     if (index === -1) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Announcement not found' }, { status: StatusCodes.NOT_FOUND });

@@ -1,18 +1,14 @@
 // RESPONSIBILITY: Canonical feature-owned static constants and business UI configuration for this Admin feature.
-// DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_finance/finance_subscription_invoices/constants/AdminSubscriptionsManagementConstants.ts)
+// DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior
 
-import type {
-  CurrentSubscription, SaaSPlan, Invoice, PaymentMethod, SubscriptionKPIData, InvoiceStatus, AdminSubscriptionsInvoiceStatusStyle,
-} from '@/app/frontend_admin/admin_billing/billing_subscription_invoices/types/AdminBillingSubscriptionInvoicesTypes';
-
+import type { InvoiceStatus, AdminSubscriptionsInvoiceStatusStyle } from '@/app/frontend_admin/admin_billing/billing_subscription_invoices/types/AdminBillingSubscriptionInvoicesTypes';
 
 export const PLAN_TIER_STYLES: Record<string, { bg: string; text: string; border: string }> = {
-  starter:    { bg: 'bg-info-bg',    text: 'text-info',    border: 'border-border'    },
-  growth:     { bg: 'bg-primary-subtle', text: 'text-primary', border: 'border-border' },
-  pro:        { bg: 'bg-warning-bg', text: 'text-warning', border: 'border-border' },
-  enterprise: { bg: 'bg-success-bg', text: 'text-success', border: 'border-border' },
+  starter:    { bg: 'bg-info-bg',       text: 'text-info-text',    border: 'border-border' },
+  growth:     { bg: 'bg-primary-subtle', text: 'text-primary-text', border: 'border-border' },
+  pro:        { bg: 'bg-warning-bg',    text: 'text-warning-text', border: 'border-border' },
+  enterprise: { bg: 'bg-success-bg',    text: 'text-success-text', border: 'border-border' },
 };
-
 
 export const ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE = 10;
 
@@ -27,10 +23,10 @@ export const ADMIN_SUBSCRIPTIONS_STATUS_VALUES = { ACTIVE: 'active', CANCELLED: 
 export const ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES = { PAID: 'paid', PENDING: 'pending', FAILED: 'failed', REFUNDED: 'refunded' } as const;
 
 export const ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_STYLES: Record<InvoiceStatus, AdminSubscriptionsInvoiceStatusStyle> = {
-  paid: { labelKey: 'subscriptions.static.paid', backgroundClass: 'bg-success-bg', textClass: 'text-success' },
-  pending: { labelKey: 'subscriptions.static.pending', backgroundClass: 'bg-warning-bg', textClass: 'text-warning' },
-  failed: { labelKey: 'subscriptions.static.failed', backgroundClass: 'bg-danger-bg', textClass: 'text-danger' },
-  refunded: { labelKey: 'subscriptions.static.refunded', backgroundClass: 'bg-info-bg', textClass: 'text-info' },
+  paid:     { labelKey: 'subscriptions.static.paid',     backgroundClass: 'bg-success-bg', textClass: 'text-success-text' },
+  pending:  { labelKey: 'subscriptions.static.pending',  backgroundClass: 'bg-warning-bg', textClass: 'text-warning-text' },
+  failed:   { labelKey: 'subscriptions.static.failed',   backgroundClass: 'bg-danger-bg',  textClass: 'text-danger-text' },
+  refunded: { labelKey: 'subscriptions.static.refunded', backgroundClass: 'bg-info-bg',    textClass: 'text-info-text' },
 };
 
 export const ADMIN_SUBSCRIPTIONS_PLAN_TIER_VALUES = ['starter', 'growth', 'pro', 'enterprise'] as const;

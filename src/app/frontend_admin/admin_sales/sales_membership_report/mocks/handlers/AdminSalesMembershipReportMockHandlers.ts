@@ -1,5 +1,7 @@
 // RESPONSIBILITY: MSW handler for the single Sales membership-report endpoint owned by this leaf.
 import { http, HttpResponse } from 'msw';
+import { StatusCodes } from 'http-status-codes';
+import { ADMIN_SALES_MEMBERSHIP_REPORT_API } from '@/app/frontend_admin/admin_sales/sales_membership_report/config/admin_sales_membership_report.url_config';
 import { DATE_FILTERS } from '@/app/frontend_admin/admin_sales/sales_membership_report/constants/AdminSalesMembershipReportConstants';
 import { SALES_MOCK_SINGLE_BRANCH_MULTIPLIER } from '@/app/frontend_admin/admin_sales/sales_membership_report/mocks/fixtures/AdminSalesMembershipReportMockConstants';
 import { MOCK_ADMIN_MEMBERSHIP_REPORT, MOCK_ADMIN_MEMBERSHIP_TOTALS } from '@/app/frontend_admin/admin_sales/sales_membership_report/mocks/fixtures/AdminSalesMembershipReportMockFixtures';
@@ -11,13 +13,13 @@ const failure = (message: string, statusCode: number) => HttpResponse.json({
   success: false,
   requestId: globalThis.crypto.randomUUID(),
   message,
-  errorCode: statusCode === 501 ? 'ADMIN_API_501' : statusCode === 400 ? 'ADMIN_API_400' : 'ADMIN_API_500',
+  errorCode: statusCode === StatusCodes.NOT_IMPLEMENTED ? 'ADMIN_API_501' : statusCode === StatusCodes.BAD_REQUEST ? 'ADMIN_API_400' : 'ADMIN_API_500',
   statusCode,
   data: null,
 }, { status: statusCode });
 
 export const adminSalesMockHandlers = [
-  http.get('*/admin/sales/membership-report', ({ request }) => {
+  http.get(`*${ADMIN_SALES_MEMBERSHIP_REPORT_API.membershipReport}`, ({ request }) => {
     const url = new URL(request.url);
     const branchId = url.searchParams.get('branchId') ?? 'all';
     const range = url.searchParams.get('range') ?? 'this_month';
@@ -26,14 +28,14 @@ export const adminSalesMockHandlers = [
     const endDate = url.searchParams.get('endDate') ?? '';
 
     if (url.searchParams.get('scenario') === 'error' || url.searchParams.get('mockError') === 'true') {
-      return failure('Simulated Sales membership report failure', 500);
+      return failure('Simulated Sales membership report failure', StatusCodes.INTERNAL_SERVER_ERROR);
     }
-    if (!(DATE_FILTERS as readonly string[]).includes(range)) return failure('Unsupported Sales range.', 400);
+    if (!(DATE_FILTERS as readonly string[]).includes(range)) return failure('Unsupported Sales range.', StatusCodes.BAD_REQUEST);
     if (range === 'custom') {
       if (!startDate || !endDate || !isValidAdminSalesDateRange(startDate, endDate)) {
-        return failure('A valid startDate and endDate are required for custom range.', 400);
+        return failure('A valid startDate and endDate are required for custom range.', StatusCodes.BAD_REQUEST);
       }
-      return failure('The supplied aggregate fixture has no date dimensions for this report.', 501);
+      return failure('The supplied aggregate fixture has no date dimensions for this report.', StatusCodes.NOT_IMPLEMENTED);
     }
 
     const branchRows = branchId === 'all'

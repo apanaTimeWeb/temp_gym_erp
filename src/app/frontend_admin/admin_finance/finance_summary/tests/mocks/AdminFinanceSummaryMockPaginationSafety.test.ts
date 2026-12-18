@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { setupServer } from 'msw/node';
-import { adminFinanceMockHandlers } from '../../mocks/handlers/AdminFinanceSummaryMockHandlers';
-import { ADMIN_FINANCE_API } from '../../config/admin_finance_summary.url_config';
+import { adminFinanceMockHandlers } from '@/app/frontend_admin/admin_finance/finance_summary/mocks/handlers/AdminFinanceSummaryMockHandlers';
+import { ADMIN_FINANCE_SUMMARY_API } from '@/app/frontend_admin/admin_finance/finance_summary/config/admin_finance_summary.url_config';
 
 const server = setupServer(...adminFinanceMockHandlers);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -10,7 +10,7 @@ afterAll(() => server.close());
 
 describe('FinanceSummary isolated mock pagination', () => {
   it('falls back for malformed pages and limits without changing response shape', async () => {
-    const url = new URL(new URL(ADMIN_FINANCE_API.expenses, 'https://app.example.test').toString());
+    const url = new URL(new URL(ADMIN_FINANCE_SUMMARY_API.expenses, 'https://app.example.test').toString());
     url.searchParams.set('page', 'Infinity');
     url.searchParams.set('limit', '1e5');
     const response = await fetch(url);
@@ -21,7 +21,7 @@ describe('FinanceSummary isolated mock pagination', () => {
     expect(body.success).toBe(true);
   });
   it('accepts finite integer pagination requests', async () => {
-    const url = new URL(new URL(ADMIN_FINANCE_API.expenses, 'https://app.example.test').toString());
+    const url = new URL(new URL(ADMIN_FINANCE_SUMMARY_API.expenses, 'https://app.example.test').toString());
     url.searchParams.set('page', '3');
     url.searchParams.set('limit', '4');
     const body = await (await fetch(url)).json();

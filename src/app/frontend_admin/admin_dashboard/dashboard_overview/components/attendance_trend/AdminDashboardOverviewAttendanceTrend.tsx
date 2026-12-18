@@ -71,19 +71,19 @@ export default function AdminDashboardOverviewAttendanceTrend() {
   const avg = values.length ? Math.round(total / values.length) : 0;
 
   return (
-    <div className="bg-card backdrop-blur-xl border border-border rounded-2xl shadow-card p-6">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-info-bg rounded-xl">
-            <CalendarCheck size={18} strokeWidth={2} className="text-info" />
+    <div className="bg-card backdrop-blur-xl border border-border rounded-2xl shadow-card p-4 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="p-2.5 bg-info-bg rounded-xl shrink-0">
+            <CalendarCheck size={18} strokeWidth={2} className="text-info-text" aria-hidden="true" />
           </div>
-          <div>
-            <h2 className="text-base font-bold text-text-primary">{t('dashboard.admin_dashboard_attendance_trend.text_0bf09b5516')}</h2>
-            <p className="text-xs text-secondary">{t('dashboard.admin_dashboard_attendance_trend.text_393230b08a')}</p>
+          <div className="min-w-0">
+            <h2 className="text-base font-bold text-text-primary truncate">{t('dashboard.admin_dashboard_attendance_trend.text_0bf09b5516')}</h2>
+            <p className="text-xs text-secondary truncate">{t('dashboard.admin_dashboard_attendance_trend.text_393230b08a')}</p>
           </div>
         </div>
-        <div className="text-right">
-          <p className="text-lg font-bold text-text-primary">{formatNumber(total, locale)}</p>
+        <div className="sm:text-end">
+          <p className="text-lg font-bold text-text-primary tabular-nums">{formatNumber(total, locale)}</p>
           <p className="text-xs text-secondary">{t('dashboard.admin_dashboard_attendance_trend.text_cdc93143c6')}{avg}{t('dashboard.admin_dashboard_attendance_trend.text_9613df14d6')}</p>
         </div>
       </div>

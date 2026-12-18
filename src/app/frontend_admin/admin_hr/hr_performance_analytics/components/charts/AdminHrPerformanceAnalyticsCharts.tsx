@@ -3,10 +3,9 @@
 // DATA FLOW: feature data/state and user input → AdminHrPerformanceAnalyticsCharts → accessible UI/events routed to owning hooks (admin_hr/hr_performance_analytics/components/charts/AdminHrPerformanceAnalyticsCharts.tsx)
 
 import { useTranslations } from 'next-intl';
-
 import dynamic from 'next/dynamic';
 import { ADMIN_CHART_THEME } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/utils/AdminHrPerformanceAnalyticsChartThemeTokens';
-import type { StaffPerformanceRecord } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/types/AdminHrPerformanceAnalyticsTypes';
+import { useAdminHrPerformanceAnalyticsTheme } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/hooks/useAdminHrPerformanceAnalyticsTheme';
 
 // Rule 15: Lazy loading heavy chart libraries
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
@@ -23,6 +22,7 @@ import type { AdminHrPerformanceChartsProps } from '@/app/frontend_admin/admin_h
  */
 export default function AdminHrPerformanceAnalyticsCharts({ data }: AdminHrPerformanceChartsProps) {
   const t = useTranslations();
+  const themeMode = useAdminHrPerformanceAnalyticsTheme();
 
   // Aggregate Top 5 Trainers by Sessions
   const topTrainers = [...data]
@@ -60,7 +60,7 @@ export default function AdminHrPerformanceAnalyticsCharts({ data }: AdminHrPerfo
       borderColor: ADMIN_CHART_THEME.grid,
       strokeDashArray: 4,
     },
-    theme: { mode: 'dark' },
+    theme: { mode: themeMode },
   };
 
   const chartSeries = [

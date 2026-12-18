@@ -27,7 +27,7 @@ export default function ManagerBusinessSettingsError({ error, reset }: ManagerIn
         <div data-testid="manager_settings-error-status" className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger-bg text-danger-text"><AlertTriangle size={18} strokeWidth={2} aria-hidden="true" /></div>
         <h2 className="text-xl font-bold text-text-primary">{t("COPY_SETTINGS_UNAVAILABLE")}</h2>
         <p data-testid="manager_settings-error-message" className="text-sm text-text-secondary">{t("COPY_WE_COULDN_T_LOAD_SETTINGS_MODULE_TRY_AGAIN")}</p>
-        <button data-testid="manager_settings-error-retry" type="button" onClick={reset} className="min-h-11 rounded-xl bg-primary px-6 font-medium text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 hover:brightness-110">{t("COPY_TRY_AGAIN")}</button>
+        <button data-testid="manager_settings-error-retry" type="button" onClick={reset} className="min-h-11 min-w-11 rounded-xl bg-primary px-6 font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95">{t("COPY_TRY_AGAIN")}</button>
       </div>
     </div>
   );

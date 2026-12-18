@@ -10,12 +10,15 @@ const MANAGER_PROFILE_AND_SECURITY_BACKEND_API_PASSWORD_URL = '/api/v1/manager/p
 
 export const MANAGER_PROFILE_AND_SECURITY_ROUTES = {
   UI: {
-    HOME: MANAGER_PROFILE_AND_SECURITY_UI_PAGE_HOME_URL
+    HOME: MANAGER_PROFILE_AND_SECURITY_UI_PAGE_HOME_URL,
   },
-  PATHS: { ROOT_COMPATIBILITY: '/frontend_manager/manager_dashboard' as const, LEAF: '/frontend_manager/manager_dashboard/profile_and_security' as const }
+  PATHS: {
+    ROOT_COMPATIBILITY: '/frontend_manager/manager_dashboard' as const,
+    LEAF: '/frontend_manager/manager_dashboard/profile_and_security' as const,
+  },
 } as const;
 
 export const MANAGER_PROFILE_AND_SECURITY_API = {
   BASE: MANAGER_PROFILE_AND_SECURITY_BACKEND_API_BASE_URL,
-    PASSWORD: MANAGER_PROFILE_AND_SECURITY_BACKEND_API_PASSWORD_URL,
+  PASSWORD: MANAGER_PROFILE_AND_SECURITY_BACKEND_API_PASSWORD_URL,
 } as const;

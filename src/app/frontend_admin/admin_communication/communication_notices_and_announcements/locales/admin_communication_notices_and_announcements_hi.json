@@ -133,5 +133,10 @@
     "AdminRepair": {
       "requestFailed": "अनुरोध पूरा नहीं हो सका। कृपया दोबारा कोशिश करें।"
     }
+  },
+  "admin_communication_notices_and_announcements": {
+    "platformBadge": "प्लेटफ़ॉर्म",
+    "managedByPlatform": "प्लेटफ़ॉर्म द्वारा प्रबंधित",
+    "countSummary": "{count} घोषणाएँ"
   }
 }

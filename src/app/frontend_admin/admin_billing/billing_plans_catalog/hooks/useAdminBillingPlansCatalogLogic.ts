@@ -2,24 +2,26 @@
 // RESPONSIBILITY: Custom hook encapsulating all business logic, state, and API interactions for the Plans module.
 // DATA FLOW: Centralized store/hook logic mapping API mutations and query state to UI props.
 
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useTranslations } from 'next-intl';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { normalizeAdminBillingPlansCatalogUrlPage } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogUrlPage';
 import { ADMIN_PLANS_QUERY_KEYS } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/constants/admin_billing_plans_catalog.query_keys';
 import { useAdminPlansStore } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/state/useAdminBillingPlansCatalogStore';
 import { buildAdminPlansQueryString } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogUrlState';
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/state/useAdminBillingPlansCatalogToastStore';
 import { useAdminPlansMutations } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/hooks/useAdminBillingPlansCatalogMutations';
-import { useCallback, useEffect, useRef } from 'react';
-import { useTranslations } from 'next-intl';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { AdminPlansApi } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/api/admin_billing_plans_catalog_api';
-import type { Plan, PlansContextType } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/types/AdminBillingPlansCatalogTypes';
+import type { AdminPlansQueryTenantScope, Plan, PlanFormValues, PlansContextType } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/types/AdminBillingPlansCatalogTypes';
 import { EMPTY_PLAN_FORM, PLANS_ITEMS_PER_PAGE, TIERS } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/constants/admin_billing_plans_catalog.constants';
-import type { PlanFormValues } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/types/AdminBillingPlansCatalogTypes';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/hooks/useAdminBillingPlansCatalogConfirm';
-import { useQuery } from '@tanstack/react-query';
-import { adminPlansMajorToMinor, adminPlansMinorToMajor } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogCurrencyUnits';
-/** @description useAdminPlansLogic: Custom hook encapsulating all business logic, state, and API interactions for the Plans module. @dependencies Consumes AdminPlansQueryKeys, useAdminPlansStore, AdminPlansUrlState, useAdminNavigationLayoutToastStore, useAdminPlansMutations, AdminPlansApi. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
+
+/** @description useAdminPlansLogic: Custom hook encapsulating all business logic, state, and API interactions for the Plans module. */
 export function useAdminPlansLogic(): PlansContextType {
+  const { user } = usePermissions();
+  const tenantScope: AdminPlansQueryTenantScope = useMemo(() => ({ tenantId: user?.tenantId, userId: user?.id }), [user?.id, user?.tenantId]);
   const { confirm } = useAdminNavigationLayoutConfirm();
   const t = useTranslations();
   const router = useRouter();
@@ -30,7 +32,6 @@ export function useAdminPlansLogic(): PlansContextType {
   const tierFilter = requestedTier === 'All' || (TIERS as readonly string[]).includes(requestedTier) ? requestedTier : 'All';
   const currentPage = normalizeAdminBillingPlansCatalogUrlPage(searchParams.get('page'));
 
-  // Merge pending local updates until Next.js acknowledges them; history changes reset the draft.
   const physicalUrl = searchParams.toString();
   const observedUrlRef = useRef(physicalUrl);
   const pendingUrlsRef = useRef<string[]>([]);
@@ -65,24 +66,24 @@ export function useAdminPlansLogic(): PlansContextType {
   const { showToast } = useAdminNavigationLayoutToastStore();
 
   const plansQuery = useQuery({
-    queryKey: ADMIN_PLANS_QUERY_KEYS.key('list', { search, tier: tierFilter, page: currentPage, limit: PLANS_ITEMS_PER_PAGE }),
+    queryKey: ADMIN_PLANS_QUERY_KEYS.list({ search, tier: tierFilter, page: currentPage, limit: PLANS_ITEMS_PER_PAGE }, tenantScope),
     queryFn: () => AdminPlansApi.fetchAllPlans({ search, tier: tierFilter === 'All' ? undefined : tierFilter, page: currentPage, limit: PLANS_ITEMS_PER_PAGE }),
+    placeholderData: (previousData) => previousData,
   });
 
   const fetchedPlans = plansQuery.data?.data ?? [];
   const totalItems = plansQuery.data?.meta?.total ?? fetchedPlans.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / PLANS_ITEMS_PER_PAGE));
-  // Repair obsolete deep links after a successful server result, never while loading/error.
   useEffect(() => {
     if (plansQuery.status === 'success' && currentPage > totalPages) setCurrentPage(totalPages);
   }, [plansQuery.status, currentPage, totalPages, setCurrentPage]);
-  const openAdd = useCallback(() => { setEditId(null); setForm(EMPTY_PLAN_FORM); setShowModal(true); }, []);
+  const openAdd = useCallback(() => { setEditId(null); setForm(EMPTY_PLAN_FORM); setShowModal(true); }, [setEditId, setForm, setShowModal]);
 
   const openEdit = useCallback((p: Plan) => {
     setEditId(p.id);
+    const resolvedTier = (TIERS as readonly string[]).includes(p.tier) ? (p.tier as PlanFormValues['tier']) : 'Gold';
     setForm({
-      name: p.name,
-      tier: (TIERS.includes(p.tier as any) ? p.tier : 'Gold') as PlanFormValues['tier'],
+      name: p.name, tier: resolvedTier,
       price1Month: String(p.price1Month), price3Month: String(p.price3Month),
       price6Month: String(p.price6Month), price12Month: String(p.price12Month), priceCustom: String(p.priceCustom ?? 0),
       features: p.features.join('\n'), freezeAllowed: Boolean(p.freezeAllowed),
@@ -91,7 +92,7 @@ export function useAdminPlansLogic(): PlansContextType {
       taxRate: p.taxRate !== undefined ? String(p.taxRate) : '',
     });
     setShowModal(true);
-  }, []);
+  }, [setEditId, setForm, setShowModal]);
 
   const { createMutation, updateMutation, deleteMutation, getIntentKey, clearIntentKey } = useAdminPlansMutations();
   const actionInFlightRef = useRef(false);
@@ -113,7 +114,6 @@ export function useAdminPlansLogic(): PlansContextType {
       ...(data.ptSessionsIncluded ? { ptSessionsIncluded: Number(data.ptSessionsIncluded) } : {}),
       ...(data.taxRate ? { taxRate: Number(data.taxRate) } : {}),
     };
-
     if (editId) {
       const intentId = `update-plan:${editId}`;
       try { await updateMutation.mutateAsync({ id: editId, payload, idempotencyKey: getIntentKey(intentId, JSON.stringify(payload)) }); } catch (error) { onValidationError?.(error); }
@@ -124,22 +124,18 @@ export function useAdminPlansLogic(): PlansContextType {
 
   const deletePlan = useCallback(async (id: string) => runSingleFlight(async () => {
     const intentId = `delete-plan:${id}`;
-    const isConfirmed = await confirm({ title: t('plans.AdminPlansConfirm.deleteTitle'), message: t('plans.AdminPlansConfirm.deleteMessage'), confirmText: t('plans.AdminPlansConfirm.deleteConfirm'), type: 'danger' });
+    const isConfirmed = await confirm({ title: t('plans.AdminPlansConfirm.deleteTitle'), message: t('plans.AdminPlansConfirm.deleteMessage'), confirmText: t('plans.AdminPlansConfirm.deleteConfirm'), type: 'danger', requireTyping: true, confirmationPhrase: 'DELETE' });
     if (!isConfirmed) { clearIntentKey(intentId); return; }
-    try { await deleteMutation.mutateAsync({ id, idempotencyKey: getIntentKey(intentId) }); } catch { /* Mutation onError owns the translated failure notification. */ }
+    try { await deleteMutation.mutateAsync({ id, idempotencyKey: getIntentKey(intentId) }); } catch { /* Mutation onError owns notification. */ }
   }), [confirm, clearIntentKey, deleteMutation, getIntentKey, t, runSingleFlight]);
 
   const saving = createMutation.isPending || updateMutation.isPending;
   const deletingPlanId = deleteMutation.isPending ? deleteMutation.variables?.id ?? null : null;
-  const loadPlans = useCallback(async () => {
-    await plansQuery.refetch();
-  }, [plansQuery]);
+  const loadPlans = useCallback(async () => { await plansQuery.refetch(); }, [plansQuery]);
 
   return {
     plans: fetchedPlans, status: plansQuery.status, saving, toast: null, totalItems, totalPages,
     search, setSearch, tierFilter, setTierFilter, currentPage, setCurrentPage, deletingPlanId,
-    showModal, setShowModal, editId, form, setForm,
-    showToast, loadPlans,
-    openAdd, openEdit, savePlan, clearIntentKey, deletePlan,
+    showModal, setShowModal, editId, form, setForm, showToast, loadPlans, openAdd, openEdit, savePlan, clearIntentKey, deletePlan,
   };
 }

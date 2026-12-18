@@ -27,7 +27,12 @@
       "auto_9ad7e475b7": "सक्रिय सदस्य",
       "auto_53620f46a5": "राजस्व",
       "auto_fd1e365daf": "राजस्व",
-      "auto_427d80bd4b": "शाखा का नाम"
+      "auto_427d80bd4b": "शाखा का नाम",
+      "viewInDirectory": "शाखा निर्देशिका में {branch} देखें"
+    },
+    "admin_dashboard_main": {
+      "commandHubBadge": "एडमिन संचालन और व्यवसाय कमांड हब",
+      "branchFilterPlaceholder": "शाखा के अनुसार फ़िल्टर करें"
     },
     "AdminDashboardDateFilterDropdown": {
       "text_12e1289bac": "सीमा चुनें"
@@ -39,7 +44,8 @@
       "text_bdf25fc1fa": "इस सप्ताह समाप्त होने वाले",
       "text_90cc4645c0": "दिन शेष",
       "text_6c8c925d4a": "सभी समाप्ति देखें",
-      "noData": "समाप्ति के करीब कोई सदस्यता उपलब्ध नहीं है।"
+      "noData": "समाप्ति के करीब कोई सदस्यता उपलब्ध नहीं है।",
+      "viewMemberDirectory": "सदस्य निर्देशिका में {name} देखें"
     },
     "admin_dashboard_revenue_trend": {
       "text_cc3465852a": "राजस्व और लाभ रुझान",

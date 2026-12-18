@@ -23,10 +23,10 @@ export const MEMBER_EXPIRY_FILTER_OPTIONS = [
 ] as const;
 
 export const MEMBER_STATUS_STYLES: Record<string, string> = {
-  active: 'bg-success-bg text-success',
-  expired: 'bg-danger-bg text-danger',
-  pending: 'bg-warning-bg text-warning',
-  frozen: 'bg-info-bg text-info',
+  active: 'bg-success-bg text-success-text',
+  expired: 'bg-danger-bg text-danger-text',
+  pending: 'bg-warning-bg text-warning-text',
+  frozen: 'bg-info-bg text-info-text',
 };
 
 export const MEMBER_STATUS_LABEL_KEYS: Record<string, string> = {

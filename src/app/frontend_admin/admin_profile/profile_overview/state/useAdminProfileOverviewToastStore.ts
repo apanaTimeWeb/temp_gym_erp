@@ -5,7 +5,6 @@
 import type { ToastState } from '@/app/frontend_admin/admin_profile/profile_overview/types/AdminProfileOverviewToastStoreTypes';
 
 import { create } from 'zustand';
-import type { AdminToastType } from '@/app/frontend_admin/admin_profile/profile_overview/types/AdminProfileOverviewToastTypes';
 /**
  * @description useAdminNavigationLayoutToastStore: Global store for Admin Toast notifications, enforcing deduplication via stable IDs.
  * @dependencies Consumes AdminNavigationLayoutToastStoreTypes, AdminNavigationLayoutToastTypes.

@@ -1,11 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useQuery } from '@tanstack/react-query';
-import { useAdminPlansRevenueLogic } from '../hooks/useAdminFinancePlanRevenueAnalyticsLogic';
+import { useAdminPlansRevenueLogic } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsLogic';
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
-vi.mock('../hooks/useAdminFinancePlanRevenueAnalyticsUrlQuerySync', () => ({ useAdminPlansRevenueUrlQuerySync: vi.fn() }));
-vi.mock('../hooks/useAdminFinancePlanRevenueAnalyticsDebounce', () => ({ useAdminPlansRevenueDebounce: (value: string) => value }));
-vi.mock('../api/admin_finance_plan_revenue_analytics_api', () => ({ AdminPlansRevenueApi: { fetchPlanRevenue: vi.fn() } }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1' } }) }));
+vi.mock('@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsUrlQuerySync', () => ({ useAdminPlansRevenueUrlQuerySync: vi.fn() }));
+vi.mock('@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsDebounce', () => ({ useAdminPlansRevenueDebounce: (value: string) => value }));
+vi.mock('@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/api/admin_finance_plan_revenue_analytics_api', () => ({ AdminPlansRevenueApi: { fetchPlanRevenue: vi.fn() } }));
 describe('RBG114 filter-driven page recovery', () => {
   beforeEach(() => vi.clearAllMocks());
   it('clamps to the last successful response page', () => {

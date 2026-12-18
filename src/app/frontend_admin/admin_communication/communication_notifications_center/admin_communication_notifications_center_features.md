@@ -45,10 +45,10 @@ The Admin Notifications module presents administrative notifications and their r
 ## 3. Navigation Contract
 
 - **Canonical leaf:** `frontend_admin/admin_communication/communication_notifications_center/`
-- **URL config:** `config/admin_communication_notifications_center.url_config.ts`
+- **URL config:** `config/admin_communication_notifications_center.url_config.ts` (exports strictly `ADMIN_NOTIFICATIONS_ROUTES` and `ADMIN_NOTIFICATIONS_API`)
 - **Canonical route from config:** `/frontend_admin/admin_communication/communication_notifications_center`
 - **Main view imported by page.tsx:** `admin_communication/communication_notifications_center/components/main_view/AdminCommunicationNotificationsCenterMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_communication/communication_notifications_center`, `/frontend_admin/admin_dashboard`, `/admin/notifications`, `/admin/notifications/read-all`
+- **URL literals in config:** `/frontend_admin/admin_communication/communication_notifications_center`, `/frontend_admin/admin_dashboard/dashboard_overview`, `/admin/notifications`, `/admin/notifications/read-all`
 
 ## 4. API Contract
 
@@ -80,6 +80,8 @@ The Admin Notifications module presents administrative notifications and their r
 - `details`
 - `detail`
 - `key`
+- `scopedKey`
+- `AdminNotificationsQueryTenantScope`
 
 ## 6. Mutation Inventory
 
@@ -96,7 +98,7 @@ The Admin Notifications module presents administrative notifications and their r
 ## 7. Permissions and Role Rules
 
 - **Role container:** `frontend_admin/` → Admin role surface.
-- **Frontend permission evidence:** No module-local `usePermissions` reference was found; frontend authorization remains an approved application-infrastructure boundary, and backend authorization is outside this supplied scope.
+- **Frontend permission & tenant-scope evidence:** `hooks/useAdminCommunicationNotificationsCenterPage.ts` and `hooks/useAdminCommunicationNotificationsCenterMutations.ts` consume `@/lib/usePermissions` (`user?.tenantId`, `user?.id`) to scope TanStack Query keys and cache invalidation; backend authorization remains the security boundary.
 - **Destructive/financial UI:** must remain behind the module’s documented confirmation/permission flow; backend authorization is not evaluated in this role-only audit.
 - **Sensitive data:** list/detail masking behavior must remain feature-owned; no role-independent global business masking layer is introduced.
 

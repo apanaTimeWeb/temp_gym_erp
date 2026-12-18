@@ -7,8 +7,7 @@ import AdminNavigationLayoutConfirmModal from '@/app/frontend_admin/admin_financ
 import type { AdminConfirmContextType, AdminConfirmOptions } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/types/AdminFinanceSalaryAdvanceManagementConfirmTypes';
 import type { AdminConfirmProviderProps } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/types/AdminFinanceSalaryAdvanceManagementConfirmProviderTypes';
 
-import { ConfirmContext } from '@/app/frontend_admin/admin_navigation/components/feedback/AdminNavigationLayoutConfirmProvider';
-export { ConfirmContext };
+export const ConfirmContext = createContext<AdminConfirmContextType | null>(null);
 interface PendingConfirmation {
   options: AdminConfirmOptions;
   resolve: (value: boolean) => void;

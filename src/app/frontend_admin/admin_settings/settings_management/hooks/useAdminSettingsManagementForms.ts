@@ -42,9 +42,10 @@ export function useAdminSettingsGeneralForm(initialData: GeneralSettingsType) {
   );
 
   // Sanitize even programmatic callers that bypass React Hook Form's resolver.
+  const { submitForm: baseSubmitForm } = formState;
   const submitGeneralForm = useCallback(
-    (data: GeneralSettingsFormType) => formState.submitForm(GeneralSettingsFormSchema.parse(data)),
-    [formState.submitForm],
+    (data: GeneralSettingsFormType) => baseSubmitForm(GeneralSettingsFormSchema.parse(data)),
+    [baseSubmitForm],
   );
 
   return { ...formState, submitForm: submitGeneralForm };

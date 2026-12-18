@@ -39,7 +39,7 @@ The `plans_catalog` autonomous admin feature owns its route-entry UI and the fea
 - **URL config:** `config/admin_billing_plans_catalog.url_config.ts`
 - **Canonical route from config:** `/frontend_admin/admin_billing/billing_plans_catalog`
 - **Main view imported by page.tsx:** `admin_billing/billing_plans_catalog/components/main_view/AdminBillingPlansCatalogMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_billing/billing_plans_catalog`, `/frontend_admin/admin_dashboard`, `/frontend_admin/admin_billing/billing_plans_catalog`, `/admin/plans/fetchAllPlans`, `/admin/plans/fetchPlanById`, `/admin/plans/createPlan`, `/admin/plans/updatePlan`, `/admin/plans/deletePlan`
+- **URL literals in config:** `/frontend_admin/admin_billing/billing_plans_catalog`, `/frontend_admin/admin_dashboard/dashboard_overview`, `/admin/plans/fetchAllPlans`, `/admin/plans/fetchPlanById`, `/admin/plans/createPlan`, `/admin/plans/updatePlan`, `/admin/plans/deletePlan`
 
 ## 4. API Contract
 
@@ -93,7 +93,7 @@ The `plans_catalog` autonomous admin feature owns its route-entry UI and the fea
 
 ## 7. Permissions and Role Rules
 
-Permission-related source evidence:
+- `usePermissions()` scopes list cache keys by `tenantId` and `userId`; destructive plan deletion enforces typed `DELETE` confirmation (`requireTyping: true`).
 - `components/empty_state/AdminBillingPlansCatalogEmptyState.tsx:13` — `* @edge-case Preserves loading, empty, error, permission, and recovery states and keeps API/mutation ownership outside the view la`
 - `components/grid/AdminBillingPlansCatalogGrid.tsx:18` — `* @edge-case Preserves loading, empty, error, permission, and recovery states and keeps API/mutation ownership outside the view la`
 - `components/main_view/AdminBillingPlansCatalogMain.tsx:13` — `* @edge-case Preserves loading, empty, error, permission, and recovery states and keeps API/mutation ownership outside the view la`
@@ -319,7 +319,7 @@ Constants and query-key artifacts use canonical `constants/admin_billing_plans_c
 
 
 ## RBG37 — URL path-segment safety (source-backed repair)
-The existing ADMIN_PLANS_GET_ONE_URL dynamic URL builder refuses empty, whitespace-only, `.` or `..` identifiers before inserting a dynamic path segment. Other identifiers remain `encodeURIComponent` encoded. The endpoint shape is unchanged. Feature-local regression coverage checks the existing ordinary URL, encoded delimiters, and fail-closed reserved identifiers. External backend authorization and live API reachability remain `DEFERRED_TO_HOST_RUNTIME`; this does not close ISSUE-182 or ISSUE-229/230.
+The existing `ADMIN_PLANS_API.getOne` dynamic URL builder refuses empty, whitespace-only, `.` or `..` identifiers before inserting a dynamic path segment. Other identifiers remain `encodeURIComponent` encoded. Feature-local regression coverage checks the existing ordinary URL, encoded delimiters, and fail-closed reserved identifiers. External backend authorization and live API reachability remain `DEFERRED_TO_HOST_RUNTIME`.
 
 
 ## RBG 43 — Payload-specific idempotency (2026-11-01)

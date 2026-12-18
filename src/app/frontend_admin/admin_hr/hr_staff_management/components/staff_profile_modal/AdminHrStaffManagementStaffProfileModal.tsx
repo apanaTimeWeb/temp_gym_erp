@@ -16,6 +16,7 @@ import { useAdminHrStaffProfileBranches } from '@/app/frontend_admin/admin_hr/hr
 import { ChevronDown, ChevronUp, X, Building2, User, Phone, Mail, MapPin, Calendar, Activity, CheckCircle2, Ban, Edit2, IndianRupee, Hash, PhoneCall, MessageCircle } from 'lucide-react';
 import AdminHrEmptyState from '@/app/frontend_admin/admin_hr/hr_staff_management/components/empty_state/AdminHrStaffManagementEmptyState';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { ADMIN_HR_STAFF_MANAGEMENT_ROUTES } from '@/app/frontend_admin/admin_hr/hr_staff_management/config/admin_hr_staff_management.url_config';
 
 const PROFILE_BRANCHES_COLUMN_COUNT = 3;
 
@@ -63,7 +64,7 @@ export default function AdminHrManagementStaffProfileModal() {
           </div>
           <button type="button" 
             onClick={() => setShowProfileModal(false)}
-            className="p-2 rounded-full hover:bg-input motion-safe:transition-colors text-secondary hover:text-primary motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="p-2 rounded-full hover:bg-input motion-safe:transition-colors text-secondary hover:text-primary motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_hr-admin_hr-staff-profile-modal-control-2">
             <X size={18}  strokeWidth={2}/>
           </button>
@@ -86,7 +87,7 @@ export default function AdminHrManagementStaffProfileModal() {
                 {isManager && (
                   <button type="button"
                     onClick={() => openEdit(editData as Staff)}
-                    className="px-4 py-2 bg-primary-subtle hover:bg-primary-subtle text-primary font-semibold text-sm rounded-xl motion-safe:transition-colors flex items-center gap-2 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+                    className="px-4 py-2 bg-primary-subtle hover:bg-primary-subtle text-primary font-semibold text-sm rounded-xl motion-safe:transition-colors flex items-center gap-2 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
                    data-testid="admin_hr-admin_hr-staff-profile-modal-control-3">
                     <Edit2 size={18}  strokeWidth={2}/>
                     {t('hr.admin_hr_staff_profile_modal.text_cd280a41f7')}</button>
@@ -103,21 +104,21 @@ export default function AdminHrManagementStaffProfileModal() {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <a
                         href={`tel:${editData.phone.replace(/[^0-9+]/g, '')}`}
-                        className="p-1.5 rounded-lg hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                        title="Call"
-                        aria-label={`Call ${editData.phone}`}
+                        className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        title={t('admin_hr_staff_management_profile.callTitle')}
+                        aria-label={t('admin_hr_staff_management_profile.callAria', { phone: editData.phone })}
                       >
-                        <PhoneCall size={14} />
+                        <PhoneCall size={14} aria-hidden="true" />
                       </a>
                       <a
                         href={`https://wa.me/${editData.phone.replace(/[^0-9]/g, '')}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 rounded-lg hover:bg-success-bg text-emerald-600 dark:text-emerald-400 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                        title="WhatsApp"
-                        aria-label={`WhatsApp ${editData.phone}`}
+                        className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-success-bg text-success-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        title={t('admin_hr_staff_management_profile.whatsappTitle')}
+                        aria-label={t('admin_hr_staff_management_profile.whatsappAria', { phone: editData.phone })}
                       >
-                        <MessageCircle size={14} />
+                        <MessageCircle size={14} aria-hidden="true" />
                       </a>
                     </div>
                   )}
@@ -130,11 +131,11 @@ export default function AdminHrManagementStaffProfileModal() {
                   {editData.email && (
                     <a
                       href={`mailto:${editData.email}`}
-                      className="p-1.5 rounded-lg hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
-                      title="Email"
-                      aria-label={`Email ${editData.email}`}
+                      className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
+                      title={t('admin_hr_staff_management_profile.emailTitle')}
+                      aria-label={t('admin_hr_staff_management_profile.emailAria', { email: editData.email })}
                     >
-                      <Mail size={14} />
+                      <Mail size={14} aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -167,18 +168,18 @@ export default function AdminHrManagementStaffProfileModal() {
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <Link
-                      href={`/frontend_admin/admin_finance/finance_salary_advance_management?search=${encodeURIComponent(editData.name || '')}`}
-                      className="px-2 py-1 text-xs font-semibold rounded bg-card hover:bg-surface-hover border border-border text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                      title="Issue Salary Advance"
+                      href={ADMIN_HR_STAFF_MANAGEMENT_ROUTES.salaryAdvanceSearch(editData.name || '')}
+                      className="min-h-11 inline-flex items-center px-3 py-2 text-xs font-semibold rounded-lg bg-card hover:bg-surface-hover border border-border text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      title={t('admin_hr_staff_management_profile.issueAdvanceTitle')}
                     >
-                      Advance
+                      {t('admin_hr_staff_management_profile.advanceLabel')}
                     </Link>
                     <Link
-                      href={`/frontend_admin/admin_finance/finance_staff_ledger_management?search=${encodeURIComponent(editData.name || '')}`}
-                      className="px-2 py-1 text-xs font-semibold rounded bg-card hover:bg-surface-hover border border-border text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                      title="View Staff Ledger"
+                      href={ADMIN_HR_STAFF_MANAGEMENT_ROUTES.staffLedgerSearch(editData.name || '')}
+                      className="min-h-11 inline-flex items-center px-3 py-2 text-xs font-semibold rounded-lg bg-card hover:bg-surface-hover border border-border text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      title={t('admin_hr_staff_management_profile.viewLedgerTitle')}
                     >
-                      Ledger
+                      {t('admin_hr_staff_management_profile.ledgerLabel')}
                     </Link>
                   </div>
                 </div>
@@ -196,7 +197,7 @@ export default function AdminHrManagementStaffProfileModal() {
                 </div>
                 {Boolean(editData.panNumber) && (
                   <div className="flex items-center gap-3 bg-input p-3 rounded-xl border border-border">
-                    <span className="text-xs font-bold border border-border text-secondary rounded px-1">PAN</span>
+                    <span className="text-xs font-bold border border-border text-secondary rounded px-1">{t('admin_hr_staff_management_profile.panLabel')}</span>
                     <span className="text-sm font-medium text-text-primary truncate max-w-40" title={editData.panNumber}>
                       {displayValue(editData.panNumber)}
                     </span>
@@ -223,15 +224,15 @@ export default function AdminHrManagementStaffProfileModal() {
             
             <div className="border border-border rounded-xl overflow-hidden shadow-card">
               <div className="max-h-60 overflow-auto">
-                <table data-admin-responsive-table className="w-full text-left border-collapse">
-                  <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038]">
+                <table data-admin-responsive-table className="w-full text-start border-collapse">
+                  <thead className="sticky top-0 z-20 bg-surface-highlight">
                     <tr className="border-b border-border">
-                      <th className="sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider" aria-sort={branchSortDirection === 'asc' ? 'ascending' : 'descending'}><button type="button" onClick={() => setBranchSortDirection((current) => current === 'asc' ? 'desc' : 'asc')} className="flex min-h-11 min-w-11 items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="admin_hr-admin_hr-staff-profile-modal-control-4">{t('hr.admin_hr_staff_profile_modal.text_1627510b24')}{branchSortDirection === 'asc' ? <ChevronUp size={18} className="text-text-primary" strokeWidth={2}/> : <ChevronDown size={18} className="text-text-primary" strokeWidth={2}/>}</button></th>
+                      <th className="sticky start-0 z-20 bg-surface-highlight border-e border-border px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider" aria-sort={branchSortDirection === 'asc' ? 'ascending' : 'descending'}><button type="button" onClick={() => setBranchSortDirection((current) => current === 'asc' ? 'desc' : 'asc')} className="flex min-h-11 min-w-11 items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="admin_hr-admin_hr-staff-profile-modal-control-4">{t('hr.admin_hr_staff_profile_modal.text_1627510b24')}{branchSortDirection === 'asc' ? <ChevronUp size={18} className="text-text-primary" strokeWidth={2}/> : <ChevronDown size={18} className="text-text-primary" strokeWidth={2}/>}</button></th>
                       <th className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider">{t('hr.admin_hr_staff_profile_modal.text_d219c68101')}</th>
-                      {isManager && <th className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider text-right">{t('hr.admin_hr_staff_profile_modal.text_6d12c8adbe')}</th>}
+                      {isManager && <th className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider text-end">{t('hr.admin_hr_staff_profile_modal.text_6d12c8adbe')}</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border dark:divide-white/[0.07]">
+                  <tbody className="divide-y divide-border">
                     {branchesToRender.map((bId , __testIdIndex170) => {
                       if (!bId) return null;
                       const info = branchesById.get(bId);
@@ -239,8 +240,8 @@ export default function AdminHrManagementStaffProfileModal() {
                       const isPrimary = editData.primaryBranchId === bId || (!editData.primaryBranchId && bId === editData.branch);
                       
                       return (
-                        <tr key={bId} className="hover:bg-surface-hover transition-colors group">
-                          <td className="sticky start-0 z-10 bg-card dark:bg-[#0F172A] group-hover:bg-orange-50 dark:group-hover:bg-[#18243E] border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
+                        <tr key={bId} className="hover:bg-surface-hover motion-safe:transition-colors group">
+                          <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-medium text-text-primary">
                             <div className="flex items-center gap-1.5">
                               <span>{info.name}</span>
                               <CopyButton text={info.name} label={info.name} />
@@ -253,9 +254,9 @@ export default function AdminHrManagementStaffProfileModal() {
                             </div>
                           </td>
                           {isManager && (
-                            <td className="px-4 py-3 text-right">
+                            <td className="px-4 py-3 text-end">
                               {isPrimary ? (
-                                <span className="inline-block text-xs font-bold text-warning bg-warning-bg border border-border px-2 py-1 rounded-md uppercase" data-testid={`admin_hr-adminhrstaffprofilemodal-status-3-map170-${__testIdIndex170}-1`}>
+                                <span className="inline-block text-xs font-bold text-warning-text bg-warning-bg border border-border px-2 py-1 rounded-md uppercase" data-testid={`admin_hr-adminhrstaffprofilemodal-status-3-map170-${__testIdIndex170}-1`}>
                                   {t('hr.admin_hr_staff_profile_modal.text_daf6ad5962')}</span>
                               ) : (
                                 <span className="inline-block text-xs font-bold text-secondary bg-input px-2 py-1 rounded-md uppercase">

@@ -9,17 +9,13 @@ import { Fragment } from 'react';
 
 import { ChevronRight } from 'lucide-react';
 import { PNL_TABLE_HEADERS, PNL_STATUS_CONFIG } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/constants/AdminFinanceBranchProfitAndLossConstants';
+import { ADMIN_FINANCE_PNL_ROUTES } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/config/admin_finance_branch_profit_and_loss.url_config';
 import { AdminFinanceFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/utils/AdminFinanceBranchProfitAndLossFormatCurrency';
 import { formatPercent1dp } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/utils/AdminFinanceBranchProfitAndLossFormatters';
 import AdminFinancePnlRowBreakdown from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/components/breakdown/AdminFinanceBranchProfitAndLossRowBreakdown';
 import AdminFinancePnlTableSortIcon from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/components/table/AdminFinanceBranchProfitAndLossTableSortIcon';
 import AdminFinancePnlEmptyState from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/components/empty_state/AdminFinanceBranchProfitAndLossEmptyState';
-import type {
-  BranchPnlRecord,
-  PnlSortKey,
-  PnlSortDirection,
-  PnlStatusFilter,
-} from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
+import type { PnlSortKey } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
 
 import type { AdminFinancePnlTableProps } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTablePropsTypes';
 import { CopyButton } from '@/components/ui/CopyButton';
@@ -49,20 +45,20 @@ export default function AdminFinanceBranchProfitAndLossTable({
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
-      <div className="overflow-x-auto max-h-[640px] overflow-auto">
-        <table data-admin-responsive-table className="w-full text-left border-collapse">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038]">
+      <div className="overflow-x-auto max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full text-start border-collapse">
+          <thead className="sticky top-0 z-20 bg-surface-highlight">
             <tr className="border-b border-border">
               {PNL_TABLE_HEADERS.map((h, __testIdIndex50) => (
                 <th
                   key={h.key}
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    __testIdIndex50 === 0 ? 'sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border' : ''
+                    __testIdIndex50 === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
                   }`}
                   aria-sort={h.sortable && sortKey === h.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                  data-testid={`admin_finance-admin_finance-pnl-table-header-map50-${__testIdIndex50}`}>
                   {h.sortable ? (
-                    <button type="button" onClick={() => onSort(h.key as PnlSortKey)} className="inline-flex min-h-11 items-center gap-1.5 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="finance-pnl-report-finance-pnl-report-table-on-sort">
+                    <button type="button" onClick={() => onSort(h.key as PnlSortKey)} className="inline-flex min-h-11 items-center gap-1.5 rounded text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="finance-pnl-report-finance-pnl-report-table-on-sort">
                       {t(h.labelKey)}
                       <AdminFinancePnlTableSortIcon column={h.key} sortKey={sortKey} sortDir={sortDir} />
                     </button>
@@ -71,7 +67,7 @@ export default function AdminFinanceBranchProfitAndLossTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border dark:divide-white/[0.07]">
+          <tbody className="divide-y divide-border">
             {data.length === 0 ? (
               <AdminFinancePnlEmptyState statusFilter={statusFilter} onReset={onResetFilter} />
             ) : (
@@ -79,61 +75,61 @@ export default function AdminFinanceBranchProfitAndLossTable({
                 const isExpanded = expandedBranchId === branch.branchId;
                 const detailsId = `admin-finance-pnl-breakdown-${encodeURIComponent(branch.branchId)}`;
                 const statusCfg = PNL_STATUS_CONFIG[branch.status];
-                const profitColor = branch.netProfit >= 0 ? 'text-success' : 'text-danger';
-                const momColor = branch.momDelta > 0 ? 'text-success' : branch.momDelta < 0 ? 'text-danger' : 'text-secondary';
+                const profitColor = branch.netProfit >= 0 ? 'text-success-text' : 'text-danger-text';
+                const momColor = branch.momDelta > 0 ? 'text-success-text' : branch.momDelta < 0 ? 'text-danger-text' : 'text-secondary';
 
                 return (
                   <Fragment key={branch.branchId}>
                     <tr
-                      className={`group transition-colors ${
+                      className={`group motion-safe:transition-colors motion-safe:duration-base ${
                         isExpanded ? 'bg-surface-highlight' : 'hover:bg-surface-hover'
                       }`}
                      data-testid={`admin_finance-admin_finance-pnl-table-row-map77-${__testIdIndex77}`}>
 
                       {/* Branch Name */}
-                      <td className="sticky start-0 z-10 bg-card dark:bg-[#0F172A] border-e border-border px-4 py-3.5">
+                      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3.5">
                         <div className="flex items-center gap-2.5">
-                          <div className={`w-8 h-8 rounded-lg bg-primary-subtle flex items-center justify-center text-primary text-xs font-bold flex-shrink-0`}>
+                          <div className="w-8 h-8 rounded-lg bg-primary-subtle flex items-center justify-center text-primary-text text-xs font-bold shrink-0">
                             {branch.branchName.charAt(0)}
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
                               <Link
-                                href={`/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(branch.branchName)}`}
-                                className="text-sm font-semibold text-text-primary truncate hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
-                                title={`View ${branch.branchName} in Branches Directory`}
+                                href={ADMIN_FINANCE_PNL_ROUTES.gymBranchDirectory(branch.branchName)}
+                                className="text-sm font-semibold text-text-primary truncate hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                                title={t('finance.AdminFinancePnlTable.viewInDirectory', { branch: branch.branchName })}
                               >
                                 {branch.branchName}
                               </Link>
                               <CopyButton text={branch.branchName} label={branch.branchName} />
                             </div>
-                            <p className="text-xs text-disabled truncate">{branch.location}</p>
+                            <p className="text-xs text-secondary truncate">{branch.location}</p>
                           </div>
                         </div>
                       </td>
 
                       {/* Revenue */}
-                      <td className="px-4 py-3.5 text-sm font-medium text-success text-right">
+                      <td className="px-4 py-3.5 text-sm font-medium text-success-text text-end tabular-nums">
                         {AdminFinanceFormatCurrency(branch.revenue, undefined, locale)}
                       </td>
 
                       {/* Expenses */}
-                      <td className="px-4 py-3.5 text-sm font-medium text-danger text-right">
+                      <td className="px-4 py-3.5 text-sm font-medium text-danger-text text-end tabular-nums">
                         {AdminFinanceFormatCurrency(branch.expenses, undefined, locale)}
                       </td>
 
                       {/* Net Profit */}
-                      <td className={`px-4 py-3.5 text-sm font-bold text-right ${profitColor}`}>
+                      <td className={`px-4 py-3.5 text-sm font-bold text-end tabular-nums ${profitColor}`}>
                         {AdminFinanceFormatCurrency(branch.netProfit, undefined, locale)}
                       </td>
 
                       {/* Margin % */}
-                      <td className={`px-4 py-3.5 text-sm font-semibold text-right ${profitColor}`}>
+                      <td className={`px-4 py-3.5 text-sm font-semibold text-end tabular-nums ${profitColor}`}>
                         {formatPercent1dp(branch.marginPct, locale)}%
                       </td>
 
                       {/* MoM Delta */}
-                      <td className={`px-4 py-3.5 text-xs font-semibold text-right ${momColor}`}>
+                      <td className={`px-4 py-3.5 text-xs font-semibold text-end tabular-nums ${momColor}`}>
                         {branch.momDelta > 0 ? '+' : ''}{formatPercent1dp(branch.momDelta, locale)}%
                       </td>
 
@@ -145,17 +141,17 @@ export default function AdminFinanceBranchProfitAndLossTable({
                       </td>
 
                       {/* Expand Toggle */}
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="px-4 py-3.5 text-end">
                         <button
                           type="button"
                           onClick={() => onToggleExpand(branch.branchId)}
                           aria-expanded={isExpanded}
                           aria-controls={isExpanded ? detailsId : undefined}
                           aria-label={`${t(isExpanded ? 'finance.AdminFinancePnlTable.collapseBranch' : 'finance.AdminFinancePnlTable.expandBranch')} — ${branch.branchName}`}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                           data-testid={`admin_finance-admin_finance-pnl-table-expand-${branch.branchId}`}
                         >
-                          <ChevronRight size={18} aria-hidden="true" strokeWidth={2} className={`text-secondary motion-safe:transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                          <ChevronRight size={18} aria-hidden="true" strokeWidth={2} className={`text-secondary motion-safe:transition-transform motion-safe:duration-base ${isExpanded ? 'rotate-90' : 'rtl:rotate-180'}`} />
                         </button>
                       </td>
                     </tr>
@@ -180,18 +176,18 @@ export default function AdminFinanceBranchProfitAndLossTable({
               <tr className="bg-surface-highlight border-t-2 border-border">
                 <td className="px-4 py-3 text-xs font-bold text-secondary uppercase tracking-wider">
                   {new Intl.NumberFormat(locale).format(data.length)} {t('finance.AdminFinancePnlTable.text_1627510b24')} {t('finance.AdminFinancePnlTable.text_b25928c699')}</td>
-                <td className="px-4 py-3 text-sm font-bold text-success text-right">
+                <td className="px-4 py-3 text-sm font-bold text-success-text text-end tabular-nums">
                   {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.revenue, 0), undefined, locale)}
                 </td>
-                <td className="px-4 py-3 text-sm font-bold text-danger text-right">
+                <td className="px-4 py-3 text-sm font-bold text-danger-text text-end tabular-nums">
                   {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.expenses, 0), undefined, locale)}
                 </td>
-                <td className={`px-4 py-3 text-sm font-bold text-right ${
-                  data.reduce((s, b) => s + b.netProfit, 0) >= 0 ? 'text-success' : 'text-danger'
+                <td className={`px-4 py-3 text-sm font-bold text-end tabular-nums ${
+                  data.reduce((s, b) => s + b.netProfit, 0) >= 0 ? 'text-success-text' : 'text-danger-text'
                 }`}>
                   {AdminFinanceFormatCurrency(data.reduce((s, b) => s + b.netProfit, 0), undefined, locale)}
                 </td>
-                <td className="px-4 py-3 text-xs text-secondary text-right" colSpan={4}>
+                <td className="px-4 py-3 text-xs text-secondary text-end" colSpan={4}>
                   {t('finance.AdminFinancePnlTable.text_a0c2a342bf')}</td>
               </tr>
             </tfoot>

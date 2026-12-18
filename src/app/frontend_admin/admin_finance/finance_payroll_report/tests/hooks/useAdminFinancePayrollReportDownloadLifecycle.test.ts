@@ -40,7 +40,7 @@ describe('AdminFinancePayrollReport download cleanup', () => {
     } finally { click.mockRestore();restore(); }
   });
   it('revokes resources and emits a safe error if browser click fails', async () => {
-    const { create, revoke, restore } = stubBlobUrls('blob:failed');
+    const { revoke, restore } = stubBlobUrls('blob:failed');
     const click = vi.spyOn(HTMLAnchorElement.prototype,'click').mockImplementation(() => { throw new Error('PRIVATE_BROWSER_DETAIL'); });
     try {
       const { result } = renderHook(() => useAdminFinancePayrollReportMutations());

@@ -3,13 +3,13 @@ import { normalizeAdminFinancePlanRevenueAnalyticsMockPagination } from '@/app/f
 // DATA FLOW: MSW request → request/schema validation → module fixture state → response envelope → feature query/UI (admin_finance/finance_plan_revenue_analytics/mocks/handlers/AdminFinancePlanRevenueAnalyticsMockHandlers.ts)
 
 import { http, HttpResponse } from 'msw';
-import { ADMIN_PLANS_REVENUE_API_URL } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/config/admin_finance_plan_revenue_analytics.url_config';
+import { ADMIN_FINANCE_PLAN_REVENUE_ANALYTICS_API } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/config/admin_finance_plan_revenue_analytics.url_config';
 import { MOCK_ADMIN_PLAN_REVENUE } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/mocks/fixtures/AdminFinancePlanRevenueAnalyticsMockFixtures';
 // Validate mock HTTP inputs separately from trusted UI state. Do not widen production contracts.
 const SORTABLE_FIELDS = ['planName', 'tier', 'activeSubscriptions', 'newSignups', 'renewalRate', 'totalRevenue'] as const;
 const VALID_PERIODS = ['THIS_MONTH', 'LAST_MONTH', 'THIS_QUARTER', 'THIS_YEAR'] as const;
 export const adminPlansRevenueMockHandlers = [
-  http.get(`*${ADMIN_PLANS_REVENUE_API_URL}`, ({ request }) => {
+  http.get(`*${ADMIN_FINANCE_PLAN_REVENUE_ANALYTICS_API.planRevenue}`, ({ request }) => {
     const url = new URL(request.url);
     const requestedPeriod = url.searchParams.get('period');
     const period = VALID_PERIODS.find((value) => value === requestedPeriod) ?? 'THIS_MONTH';

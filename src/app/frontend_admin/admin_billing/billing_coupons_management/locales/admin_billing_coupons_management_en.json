@@ -17,6 +17,9 @@
       "auto_allTime": "all time",
       "auto_toDiscounts": "to discounts",
       "filterActive": "Filter by active coupons",
+      "filterAll": "Show all coupons",
+      "filterAllTime": "Show all-time coupon activity",
+      "filterThisMonth": "Filter active coupons for this month",
       "loadError": "Coupon summary could not be loaded.",
       "retry": "Retry"
     },
@@ -41,7 +44,10 @@
       "auto_1ef60f7612": "Create Coupon",
       "auto_69cc82eca6": "Update Coupon",
       "auto_0741bc9942": "Saving...",
-      "auto_f637f1087c": "Edit Coupon"
+      "auto_f637f1087c": "Edit Coupon",
+      "branchLoading": "Loading branch options...",
+      "branchLoadError": "Branch options could not be loaded.",
+      "branchRetry": "Retry"
     },
     "admin_coupons_table": {
       "text_45312a0aa0": "Copy coupon code",
@@ -57,7 +63,8 @@
       "loadError": "Coupons could not be loaded.",
       "copySuccess": "Coupon code copied.",
       "copyFailed": "Could not copy coupon code.",
-      "copyUnavailable": "Clipboard access is unavailable in this browser."
+      "copyUnavailable": "Clipboard access is unavailable in this browser.",
+      "viewGymInDirectory": "View {gymName} in Branches Directory"
     },
     "admin_coupons_toolbar": {
       "text_9932ce7a96": "Search by code or description...",

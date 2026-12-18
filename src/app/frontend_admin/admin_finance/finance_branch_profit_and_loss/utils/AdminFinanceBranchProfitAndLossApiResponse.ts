@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Enforces the canonical API envelope and maps canonical HTTP 400 field errors into React Hook Form.
 // SCOPE: Generic transport/form-contract utility only; it contains no admin business fields or endpoints.
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { StatusCodes } from 'http-status-codes';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 
 export type AdminFinanceBranchProfitAndLossApiValidationIssue = { field: string; message: string };
@@ -48,7 +49,7 @@ export async function adminFinancePnlReportApiFetch<T>(
 ): Promise<AdminFinanceBranchProfitAndLossApiSuccess<T>> {
   const response = await apiFetch<T>(endpoint, options) as ApiResponse<T>;
   if (!response || typeof response !== 'object' || typeof response.success !== 'boolean') {
-    throw new AdminFinanceBranchProfitAndLossApiResponseError({ success: false, message: 'The server returned an invalid API response envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: 502, requestId: 'client-invalid-envelope' });
+    throw new AdminFinanceBranchProfitAndLossApiResponseError({ success: false, message: 'The server returned an invalid API response envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: 'client-invalid-envelope' });
   }
   if (response.success === false) {
     const failure = response as unknown as Partial<AdminFinanceBranchProfitAndLossApiFailureShape>;
@@ -56,21 +57,29 @@ export async function adminFinancePnlReportApiFetch<T>(
       typeof failure.message === 'string' && failure.message.trim().length > 0 &&
       failure.data === null &&
       typeof failure.errorCode === 'string' && failure.errorCode.trim().length > 0 &&
-      typeof failure.statusCode === 'number' && Number.isInteger(failure.statusCode) && failure.statusCode >= 400 &&
+      typeof failure.statusCode === 'number' && Number.isInteger(failure.statusCode) && failure.statusCode >= StatusCodes.BAD_REQUEST &&
       typeof failure.requestId === 'string' && failure.requestId.trim().length > 0;
     const validationErrorsAreCanonical = failure.validationErrors === undefined || (
-      failure.statusCode === 400 && Array.isArray(failure.validationErrors) && failure.validationErrors.every((issue) =>
+      failure.statusCode === StatusCodes.BAD_REQUEST && Array.isArray(failure.validationErrors) && failure.validationErrors.every((issue) =>
         Boolean(issue) && typeof issue.field === 'string' && issue.field.trim().length > 0 &&
         typeof issue.message === 'string' && issue.message.trim().length > 0
       )
     );
     if (!hasCanonicalFailureFields || !validationErrorsAreCanonical) {
-      throw new AdminFinanceBranchProfitAndLossApiResponseError({ success: false, message: 'The server failure response does not satisfy the required API envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: 502, requestId: typeof failure.requestId === 'string' && failure.requestId.trim() ? failure.requestId : 'client-invalid-envelope' });
+      throw new AdminFinanceBranchProfitAndLossApiResponseError({ success: false, message: 'The server failure response does not satisfy the required API envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: typeof failure.requestId === 'string' && failure.requestId.trim() ? failure.requestId : 'client-invalid-envelope' });
     }
     throw new AdminFinanceBranchProfitAndLossApiResponseError(failure as AdminFinanceBranchProfitAndLossApiFailureShape);
   }
   if (typeof response.message !== 'string' || !Object.prototype.hasOwnProperty.call(response, 'data') || response.data === null || response.data === undefined || typeof response.requestId !== 'string' || !response.requestId.trim()) {
-    throw new AdminFinanceBranchProfitAndLossApiResponseError({ success: false, message: 'The server response does not satisfy the required success envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: 502, requestId: 'client-invalid-envelope' });
+    throw new AdminFinanceBranchProfitAndLossApiResponseError({ success: false, message: 'The server response does not satisfy the required success envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: 'client-invalid-envelope' });
+  }
+  const candidateSchema = options?.dataSchema as { safeParse?: (input: unknown) => { success: boolean; data?: T } } | undefined;
+  if (candidateSchema && typeof candidateSchema.safeParse === 'function') {
+    const parsed = candidateSchema.safeParse(response.data);
+    if (!parsed.success) {
+      throw new AdminFinanceBranchProfitAndLossApiResponseError({ success: false, message: 'The server response payload failed contract validation.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: response.requestId });
+    }
+    return { ...(response as unknown as AdminFinanceBranchProfitAndLossApiSuccess<T>), data: parsed.data as T };
   }
   return response as unknown as AdminFinanceBranchProfitAndLossApiSuccess<T>;
 }
@@ -83,7 +92,7 @@ export function applyAdminFinanceBranchProfitAndLossApiValidationErrors<T extend
 ): boolean {
   if (!error || typeof error !== 'object') return false;
   const candidate = error as Partial<AdminFinanceBranchProfitAndLossApiFailureShape>;
-  if (candidate.success !== false || candidate.statusCode !== 400 || !Array.isArray(candidate.validationErrors)) return false;
+  if (candidate.success !== false || candidate.statusCode !== StatusCodes.BAD_REQUEST || !Array.isArray(candidate.validationErrors)) return false;
   let applied = 0;
   for (const issue of candidate.validationErrors) {
     if (!issue || typeof issue.field !== 'string' || typeof issue.message !== 'string' || !issue.message.trim()) continue;

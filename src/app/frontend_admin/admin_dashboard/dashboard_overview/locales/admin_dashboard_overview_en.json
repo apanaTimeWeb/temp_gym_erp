@@ -27,7 +27,12 @@
       "auto_9ad7e475b7": "Active Members",
       "auto_53620f46a5": "Revenue",
       "auto_fd1e365daf": "revenue",
-      "auto_427d80bd4b": "Branch Name"
+      "auto_427d80bd4b": "Branch Name",
+      "viewInDirectory": "View {branch} in Branches Directory"
+    },
+    "admin_dashboard_main": {
+      "commandHubBadge": "Admin Operations & Business Command Hub",
+      "branchFilterPlaceholder": "Filter by branch"
     },
     "AdminDashboardDateFilterDropdown": {
       "text_12e1289bac": "Select Range"
@@ -39,7 +44,8 @@
       "text_bdf25fc1fa": "Expiring This Week",
       "text_90cc4645c0": "d left",
       "text_6c8c925d4a": "View All Expiring",
-      "noData": "No expiring memberships are available."
+      "noData": "No expiring memberships are available.",
+      "viewMemberDirectory": "View {name} in Members Directory"
     },
     "admin_dashboard_revenue_trend": {
       "text_cc3465852a": "Revenue & Profit Trend",

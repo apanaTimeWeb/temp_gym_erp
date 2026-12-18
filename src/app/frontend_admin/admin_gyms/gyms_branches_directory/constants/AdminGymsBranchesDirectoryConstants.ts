@@ -23,16 +23,18 @@ export const BRANCH_STATUS_OPTIONS: ReadonlyArray<{ value: AdminBranchStatus | '
 
 export const BRANCH_STATUS_LABEL_KEYS: Record<AdminBranchStatus, string> = { active: 'branches.static.active', inactive: 'branches.static.inactive' };
 
+export const DEFAULT_BRANCH_CURRENCY_CODE = 'INR' as const;
+
 export const BRANCH_STATUS_STYLES: Record<AdminBranchStatus, string> = {
-  active: 'bg-success-bg text-success',
-  inactive: 'bg-danger-bg text-danger',
+  active: 'bg-success-bg text-success-text',
+  inactive: 'bg-danger-bg text-danger-text',
 };
 
 export const BRANCH_PAYMENT_METHOD_STYLES: Readonly<Record<string, string>> = {
-  UPI: 'bg-pay-upi-bg text-pay-upi',
-  Cash: 'bg-pay-cash-bg text-pay-cash',
-  Card: 'bg-pay-card-bg text-pay-card',
-  Bank: 'bg-pay-bank-bg text-pay-bank',
+  UPI: 'bg-pay-upi-bg text-pay-upi-text',
+  Cash: 'bg-pay-cash-bg text-pay-cash-text',
+  Card: 'bg-pay-card-bg text-pay-card-text',
+  Bank: 'bg-pay-bank-bg text-pay-bank-text',
 };
 
 export const BRANCH_DETAIL_TITLES: Record<DetailView, { labelKey: string }> = {

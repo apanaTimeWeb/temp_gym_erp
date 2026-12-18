@@ -6,6 +6,9 @@ import type { ReactNode } from 'react';
 import { useAdminFinanceRevenueReportBranchReference } from '@/app/frontend_admin/admin_finance/finance_revenue_report/hooks/useAdminFinanceRevenueReportBranchReference';
 import { AdminFinanceRevenueReportBranchReferenceApi } from '@/app/frontend_admin/admin_finance/finance_revenue_report/api/admin_finance_revenue_report_branch_reference_api';
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1' } }),
+}));
 vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/api/admin_finance_revenue_report_branch_reference_api', () => ({
   AdminFinanceRevenueReportBranchReferenceApi: { fetchReportBranchReferences: vi.fn() },
 }));

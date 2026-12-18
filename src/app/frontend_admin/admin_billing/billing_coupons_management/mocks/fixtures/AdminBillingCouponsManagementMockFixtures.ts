@@ -1,10 +1,14 @@
 // DATA FLOW: seed fixtures → module-owned in-memory mock state → MSW handlers/tests → feature query result (admin_coupons/coupons_management/mocks/fixtures/AdminBillingCouponsManagementMockFixtures.ts)
 import { COUPON_STATUS } from '@/app/frontend_admin/admin_billing/billing_coupons_management/constants/AdminBillingCouponsManagementConstants';
 // RESPONSIBILITY: Owns module-specific MSW fixture data for the Admin coupons feature.
-import type { CouponsKPIData } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementTypes';
+import type { Coupon, CouponBranchReference, CouponStatus, CouponsKPIData } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementTypes';
 
-// RESPONSIBILITY: Owns module-specific MSW fixture data for the Admin coupons feature.
-import type { Coupon, CouponStatus } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementTypes';
+export const MOCK_COUPON_BRANCH_REFERENCES: CouponBranchReference[] = [
+  { id: 'b1', name: 'Andheri East' },
+  { id: 'b2', name: 'Bandra West' },
+  { id: 'b3', name: 'Powai' },
+  { id: 'b4', name: 'Thane' },
+];
 
 export const MOCK_COUPONS: Coupon[] = [
   { id: 'c1', code: 'WELCOME20', description: '20% off for new members', type: 'percentage', value: 20, minOrderAmount: 100000, maxDiscount: 50000, usageLimit: 200, usedCount: 87, assignedGyms: ['all'], assignedGymNames: ['All Gyms'], validFrom: '2026-01-01', validUntil: '2026-06-30', status: COUPON_STATUS.ACTIVE, createdAt: '2026-01-01' },

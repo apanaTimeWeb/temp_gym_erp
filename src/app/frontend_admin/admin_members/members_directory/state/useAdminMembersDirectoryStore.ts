@@ -5,8 +5,6 @@
 import type { AdminMembersStoreState } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryStoreStateTypes';
 
 import { create } from 'zustand';
-import type { AdminMembersExpiryFilter } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryUiTypes';
-import type { MemberStatus } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryTypes';
 /**
  * @description useAdminMembersStore: Zustand store for Admin Members UI state — filters, pagination, selected member.
  * @dependencies Consumes AdminMembersStoreStateTypes, AdminMembersUiTypes, AdminMembersTypes.

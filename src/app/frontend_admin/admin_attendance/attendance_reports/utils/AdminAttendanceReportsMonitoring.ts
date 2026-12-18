@@ -1,23 +1,16 @@
 // RESPONSIBILITY: Provides a sanitized adapter boundary for host-owned frontend error monitoring.
-// DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/utils/AdminNavigationLayoutMonitoring.ts)
+// DATA FLOW: error boundary → monitoring utility → host observability adapter.
 
-import type { AdminMonitoringEvent } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsMonitoringTypes';
 import type { AdminMonitoringAdapter } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsMonitoringTypes';
-
-
 
 let monitoringAdapter: AdminMonitoringAdapter | null = null;
 
-/**
- * Registers the host application's approved observability adapter. The adapter implementation and
- * credentials remain host-owned; the role package never posts diagnostics to a page route or sends
- * raw error messages/stacks/PII to an invented endpoint.
- */
+/** Registers the host application's approved observability adapter without credentials or PII. */
 export function configureAdminMonitoringAdapter(adapter: AdminMonitoringAdapter | null): void {
   monitoringAdapter = adapter;
 }
 
-/** Reports only the allow-listed diagnostic fields when the host has installed its approved adapter. */
+/** Reports only allow-listed diagnostic fields when the host adapter is installed. */
 export function logErrorToMonitoring(error: Error & { digest?: string }, context: { module: string; route?: string }): void {
   if (!monitoringAdapter) return;
   monitoringAdapter.captureException({

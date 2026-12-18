@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MANAGER_DASHBOARD_OVERVIEW_ROUTES, MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';;
+import { MANAGER_DASHBOARD_OVERVIEW_ROUTES, MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
 import { buildManagerDashboardOverviewHref } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/manager_dashboard_overview_route_compat';
 
 describe('dashboard_overview route compatibility contract', () => {

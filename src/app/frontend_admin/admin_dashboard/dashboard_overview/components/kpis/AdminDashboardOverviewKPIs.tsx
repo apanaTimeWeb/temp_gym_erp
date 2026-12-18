@@ -9,6 +9,7 @@ import { useAdminDashboardDateRangeSuffix } from '@/app/frontend_admin/admin_das
 import AdminNavigationLayoutStatCard from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardOverviewStatCard';
 import { AdminDashboardFormatCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/AdminDashboardOverviewFormatCurrency';
 import { formatNumber } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/AdminDashboardOverviewFormatters';
+import { ADMIN_DASHBOARD_ROUTES } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/config/admin_dashboard_overview.url_config';
 import { displayValue } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/AdminDashboardOverviewDisplayValue';
 import { Users, DollarSign, TrendingUp, AlertCircle, Clock, UserCheck } from 'lucide-react';
 
@@ -40,7 +41,7 @@ export default function AdminDashboardOverviewKPIs() {
         icon={Users}
         iconBg="bg-primary-subtle"
         iconColor="text-text-primary"
-        href="/frontend_admin/admin_attendance/attendance_dashboard"
+        href={ADMIN_DASHBOARD_ROUTES.attendanceDashboard}
        testId="admin_dashboard-admindashboardkpis-kpi-1"/>
       <AdminNavigationLayoutStatCard
         title={t('dashboard.admin_dashboard_kpis.auto_renewalsPending', { suffix })}
@@ -49,8 +50,8 @@ export default function AdminDashboardOverviewKPIs() {
         changeType="neutral"
         icon={Clock}
         iconBg="bg-warning-bg"
-        iconColor="text-warning"
-        href="/frontend_admin/admin_members/members_directory?expiry=this_week"
+        iconColor="text-warning-text"
+        href={ADMIN_DASHBOARD_ROUTES.membersExpiringThisWeek}
        testId="admin_dashboard-admindashboardkpis-kpi-2"/>
     </div>
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -62,7 +63,7 @@ export default function AdminDashboardOverviewKPIs() {
         icon={DollarSign}
         iconBg="bg-primary-subtle"
         iconColor="text-text-primary"
-        href="/frontend_admin/admin_finance/finance_summary"
+        href={ADMIN_DASHBOARD_ROUTES.financeSummary}
        testId="admin_dashboard-admindashboardkpis-kpi-3"/>
       <AdminNavigationLayoutStatCard
         title={t('dashboard.admin_dashboard_kpis.auto_netProfit', { suffix })}
@@ -71,8 +72,8 @@ export default function AdminDashboardOverviewKPIs() {
         changeType="neutral"
         icon={TrendingUp}
         iconBg="bg-success-bg"
-        iconColor="text-success"
-        href="/frontend_admin/admin_finance/finance_branch_profit_and_loss"
+        iconColor="text-success-text"
+        href={ADMIN_DASHBOARD_ROUTES.financeBranchPnl}
        testId="admin_dashboard-admindashboardkpis-kpi-4"/>
       <AdminNavigationLayoutStatCard
         title={t('dashboard.admin_dashboard_kpis.auto_activeMembers', { suffix })}
@@ -81,8 +82,8 @@ export default function AdminDashboardOverviewKPIs() {
         changeType="neutral"
         icon={UserCheck}
         iconBg="bg-info-bg"
-        iconColor="text-info"
-        href="/frontend_admin/admin_members/members_directory?status=active"
+        iconColor="text-info-text"
+        href={ADMIN_DASHBOARD_ROUTES.membersActive}
        testId="admin_dashboard-admindashboardkpis-kpi-5"/>
       <AdminNavigationLayoutStatCard
         title={t('dashboard.admin_dashboard_kpis.auto_totalOutstanding', { suffix })}
@@ -91,8 +92,8 @@ export default function AdminDashboardOverviewKPIs() {
         changeType="neutral"
         icon={AlertCircle}
         iconBg="bg-danger-bg"
-        iconColor="text-danger"
-        href="/frontend_admin/admin_sales/sales_pending_payments"
+        iconColor="text-danger-text"
+        href={ADMIN_DASHBOARD_ROUTES.salesPendingPayments}
        testId="admin_dashboard-admindashboardkpis-kpi-6"/>
     </div>
     </>

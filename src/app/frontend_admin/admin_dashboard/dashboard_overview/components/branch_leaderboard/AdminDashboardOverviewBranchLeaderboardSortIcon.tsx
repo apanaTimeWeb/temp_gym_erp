@@ -3,8 +3,6 @@
 // DATA FLOW: feature data/state and user input → AdminDashboardOverviewBranchLeaderboardSortIcon → accessible UI/events routed to owning hooks (admin_dashboard/dashboard_overview/components/branch_leaderboard/AdminDashboardOverviewBranchLeaderboardSortIcon.tsx)
 
 import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react';
-import type { LeaderboardSortDirection, LeaderboardSortKey } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/AdminDashboardOverviewBranchLeaderboardTypes';
-
 import type { AdminDashboardBranchLeaderboardSortIconProps } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/AdminDashboardOverviewBranchLeaderboardSortIconPropsTypes';
 
 

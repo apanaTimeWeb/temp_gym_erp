@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import AdminPagination from '../components/AdminFinancePlanRevenueAnalyticsPagination';
-import PeriodSelector from '../components/period_selector/AdminFinancePlanRevenueAnalyticsPeriodSelector';
+import AdminPagination from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/components/AdminFinancePlanRevenueAnalyticsPagination';
+import PeriodSelector from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/components/period_selector/AdminFinancePlanRevenueAnalyticsPeriodSelector';
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 describe('RBG114 pagination and period accessible state', () => {
   it('caps out-of-range pagination and does not emit invalid next-page actions', () => {

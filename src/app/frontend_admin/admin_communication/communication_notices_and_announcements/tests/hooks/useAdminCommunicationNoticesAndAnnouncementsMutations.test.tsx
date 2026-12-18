@@ -13,6 +13,9 @@ import { adminToast } from '@/app/frontend_admin/admin_communication/communicati
 vi.mock('@/app/frontend_admin/admin_communication/communication_notices_and_announcements/components/feedback/AdminCommunicationNoticesAndAnnouncementsToastService', () => ({ adminToast: { error: vi.fn(), success: vi.fn() } }));
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin', permissions: [] } }),
+}));
 vi.mock('@/app/frontend_admin/admin_communication/communication_notices_and_announcements/api/admin_communication_notices_and_announcements_api', () => ({
   AdminAnnouncementsApi: {
     createAnnouncement: vi.fn().mockResolvedValue({ message: 'ok' }),

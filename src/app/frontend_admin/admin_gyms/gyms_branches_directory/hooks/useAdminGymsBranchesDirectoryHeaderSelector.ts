@@ -7,26 +7,36 @@ import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { AdminBranchesApi } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/api/admin_gyms_branches_directory_api';
 import type { Branch } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryTypes';
 /** @description useAdminBranchesHeaderSelector: Owns the Branches feature query and branchId URL interaction used by the authenticated shell selector. @dependencies Consumes AdminBranchesQueryKeys, AdminBranchesApi, AdminBranchesTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminBranchesHeaderSelector() {
+  const { user } = usePermissions();
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const selectedBranchId = searchParams.get('branchId') || 'all';
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
+    [user?.tenantId, selectedBranchId, user?.role],
+  );
+
   const branchesQuery = useQuery({
-    queryKey: ADMIN_BRANCHES_QUERY_KEYS.key('header-selector'),
+    queryKey: ADMIN_BRANCHES_QUERY_KEYS.scopedKey(tenantScope, 'header-selector'),
     queryFn: () => AdminBranchesApi.fetchBranches(),
     staleTime: 5 * 60 * 1000,
+    placeholderData: (previousData) => previousData,
   });
   const branchesResponse = branchesQuery.data;
-  const branches: Branch[] = Array.isArray(branchesResponse?.data) ? branchesResponse.data : [];
-  const selectedBranchId = searchParams.get('branchId') || 'all';
-  const branchOptions = useMemo(() => [
-    { value: 'all', label: t('branches.AdminAuditRepair.allBranchesAggregate') },
-    ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
-  ], [branches, t]);
+  const branchOptions = useMemo(() => {
+    const branches: Branch[] = Array.isArray(branchesResponse?.data) ? branchesResponse.data : [];
+    return [
+      { value: 'all', label: t('branches.AdminAuditRepair.allBranchesAggregate') },
+      ...branches.map((branch) => ({ value: branch.id, label: branch.name })),
+    ];
+  }, [branchesResponse, t]);
   const handleChange = useCallback((value: string | number) => {
     const params = new URLSearchParams(searchParams.toString());
     const next = String(value);

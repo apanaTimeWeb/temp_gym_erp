@@ -12,29 +12,30 @@ function encodeAdminMembersDirectoryPathSegment(id: string): string {
   return encodeURIComponent(id);
 }
 
-export const ADMIN_MEMBERS_ROUTES = {
-  root: '/frontend_admin/admin_members/members_directory' as const,
-  detail: (memberId: string) => `${ADMIN_MEMBERS_ROUTES.root}?memberId=${encodeURIComponent(memberId)}` as const,
+export const ADMIN_MEMBERS_DIRECTORY_ROUTES = {
+  root: '/frontend_admin/admin_members/members_directory',
+  dashboard: '/frontend_admin/admin_dashboard/dashboard_overview',
+  detail: (memberId: string) =>
+    `/frontend_admin/admin_members/members_directory?memberId=${encodeURIComponent(memberId)}`,
+  blacklistList: '/frontend_admin/admin_members/members_blacklist_management',
+  blacklistSearch: (name: string) =>
+    `/frontend_admin/admin_members/members_blacklist_management?search=${encodeURIComponent(name)}`,
+  blacklistAdd: (member: { id: string; name: string; phone?: string; email?: string }) =>
+    `/frontend_admin/admin_members/members_blacklist_management?action=add&memberId=${encodeURIComponent(member.id)}&memberName=${encodeURIComponent(member.name)}&memberPhone=${encodeURIComponent(member.phone || '')}&memberEmail=${encodeURIComponent(member.email || '')}`,
+  pendingPayments: '/frontend_admin/admin_sales/sales_pending_payments',
+  pendingPaymentsSearch: (name: string) =>
+    `/frontend_admin/admin_sales/sales_pending_payments?search=${encodeURIComponent(name)}`,
+  branchDirectorySearch: (branchName: string) =>
+    `/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(branchName)}`,
+  staffManagementSearch: (trainerName: string) =>
+    `/frontend_admin/admin_hr/hr_staff_management?search=${encodeURIComponent(trainerName)}`,
 } as const;
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
-export const ADMIN_MEMBERS_BRANCH_REFERENCE_URL = '/admin/branches/fetchBranches' as const;
-export const ADMIN_MEMBERS_BASE_URL = '/frontend_admin/admin_members' as const;
-export const ADMIN_MEMBERS_SUMMARY_URL = '/admin/members/summary' as const;
-export const ADMIN_MEMBERS_LIST_URL = '/admin/members/list' as const;
-export const ADMIN_MEMBERS_DETAIL_URL = (memberId: string) => `/admin/members/${encodeAdminMembersDirectoryPathSegment(memberId)}` as const;
-export const ADMIN_MEMBERS_EXPORT_URL = '/admin/members/export' as const;
-
-export const ADMIN_MEMBERS_URLS = {
-  branchReference: ADMIN_MEMBERS_BRANCH_REFERENCE_URL,
-  base: ADMIN_MEMBERS_BASE_URL,
-  summary: ADMIN_MEMBERS_SUMMARY_URL,
-  list: ADMIN_MEMBERS_LIST_URL,
-  detail: ADMIN_MEMBERS_DETAIL_URL,
-  export: ADMIN_MEMBERS_EXPORT_URL,
+export const ADMIN_MEMBERS_DIRECTORY_API = {
+  branchReference: '/admin/branches/fetchBranches',
+  summary: '/admin/members/summary',
+  list: '/admin/members/list',
+  detail: (memberId: string) => `/admin/members/${encodeAdminMembersDirectoryPathSegment(memberId)}`,
+  export: '/admin/members/export',
 } as const;
-
-export const ADMIN_MEMBERS_API = ADMIN_MEMBERS_URLS;
-
-// Canonical local fallback destination for this autonomous feature.
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;

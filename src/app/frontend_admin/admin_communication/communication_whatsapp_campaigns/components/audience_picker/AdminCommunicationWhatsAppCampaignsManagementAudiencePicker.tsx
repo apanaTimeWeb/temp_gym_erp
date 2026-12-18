@@ -27,7 +27,7 @@ export default function AdminCommunicationWhatsAppCampaignsManagementAudiencePic
               type="button"
               onClick={() => onSelect(audience.id)}
               aria-pressed={isSelected}
-              className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 flex flex-col items-start rounded-xl border p-4 text-left motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isSelected ? 'border-focus bg-primary-subtle ring-1 ring-primary' : 'border-border bg-input hover:border-focus'}`}
+              className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 flex flex-col items-start rounded-xl border p-4 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isSelected ? 'border-primary bg-primary-subtle ring-1 ring-focus-ring' : 'border-border-input bg-input hover:border-primary hover:bg-surface-hover'}`}
              data-testid={`admin_campaigns-admin_campaigns-audience-picker-click-map20-${__testIdIndex20}-1`}>
               <span className="text-sm font-semibold text-text-primary">{audience.name}</span>
               <span className="mt-1 text-xs leading-relaxed text-secondary">{audience.description}</span>

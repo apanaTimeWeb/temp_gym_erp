@@ -16,7 +16,9 @@
       "text_c221964277": "No heatmap data available",
       "auto_f0707f1ee7": "There are no gym attendance records for this period.",
       "auto_1d0c4b148c": "No attendance records match the selected period.",
-      "auto_attendanceRate": "{gym} attendance rate"
+      "auto_attendanceRate": "{gym} attendance rate",
+      "viewGymTitle": "View {gym} in Branches Directory",
+      "copyGymAria": "Copy gym name"
     },
     "AdminReportsDateFilterDropdown": {
       "text_12e1289bac": "Select Range"

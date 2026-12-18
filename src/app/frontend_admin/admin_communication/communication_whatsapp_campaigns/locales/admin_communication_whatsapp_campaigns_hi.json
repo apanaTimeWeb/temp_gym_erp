@@ -46,6 +46,11 @@
       "status_queued": "कतार में",
       "text_openFailed": "WhatsApp नहीं खुल सका। प्राप्तकर्ता का फ़ोन नंबर जाँचें और पॉप-अप की अनुमति दें।",
       "auto_openAllChats": "कतारबद्ध चैट खोलें",
+      "openNextChat": "अगली चैट खोलें",
+      "queuedCount": "कतार में: {count}",
+      "openedCount": "खोले गए: {count}",
+      "sentCount": "भेजे गए: {count}",
+      "progressLabel": "अभियान प्रगति",
       "sendBehaviorNotice": "चैट खोलने से संदेश नहीं भेजा जाता। WhatsApp में भरा हुआ संदेश जाँचें और वहीं भेजें।"
     },
     "admin_campaigns_section_state": {

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
 import { AdminSecurityAuditLogsExplorerApiResponseError, adminAuditLogsExplorerApiFetch, applyAdminSecurityAuditLogsExplorerApiValidationErrors } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/utils/AdminSecurityAuditLogsExplorerApiResponse';
 
@@ -92,5 +93,28 @@ describe('AdminSecurityAuditLogsExplorer API envelope contract', () => {
 
     expect(applyAdminSecurityAuditLogsExplorerApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
     expect(setError).not.toHaveBeenCalled();
+  });
+
+  it('strips dataSchema from apiFetch options and rejects invalid payloads', async () => {
+    vi.mocked(apiFetch).mockResolvedValue({
+      success: true,
+      requestId: 'test-schema-request',
+      message: 'Loaded',
+      data: { actors: 'not-an-array' },
+    } as never);
+
+    await expect(
+      adminAuditLogsExplorerApiFetch('/admin/test', {
+        method: 'GET',
+        dataSchema: z.object({ actors: z.array(z.string()) }),
+      }),
+    ).rejects.toMatchObject({
+      name: 'AdminSecurityAuditLogsExplorerApiResponseError',
+      errorCode: 'INVALID_API_PAYLOAD',
+      statusCode: 502,
+      requestId: 'test-schema-request',
+    });
+
+    expect(vi.mocked(apiFetch)).toHaveBeenCalledWith('/admin/test', { method: 'GET' });
   });
 });

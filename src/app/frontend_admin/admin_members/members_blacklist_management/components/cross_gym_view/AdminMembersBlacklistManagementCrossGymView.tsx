@@ -16,6 +16,7 @@ import type { BlacklistedMember } from '@/app/frontend_admin/admin_members/membe
 import AdminNavigationLayoutTableSkeleton from '@/app/frontend_admin/admin_members/members_blacklist_management/components/AdminMembersBlacklistManagementTableSkeleton';
 import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_members/members_blacklist_management/components/AdminMembersBlacklistManagementPagination';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_ROUTES } from '@/app/frontend_admin/admin_members/members_blacklist_management/config/admin_members_blacklist_management.url_config';
 
 const TABLE_COLUMN_COUNT = 8;
 
@@ -65,14 +66,14 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
   };
 
   if (crossGymStatus === 'pending') return <AdminNavigationLayoutTableSkeleton rows={4} cols={TABLE_COLUMN_COUNT} />;
-  if (crossGymStatus === 'error') return <div role="alert" className="space-y-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger"><p>{t('blacklist.AdminRepair.crossGymLoadError')}</p><button type="button" onClick={() => void retryCrossGym()} className="min-h-11 rounded-lg border border-border px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="blacklist-management-blacklist-management-cross-gym-view-retry-cross-gym">{t('blacklist.AdminRepair.retry')}</button></div>;
-  if (crossGymError && !gymSpecificEntries.length) return <div role="alert">{t('blacklist.AdminRepair.crossGymLoadError')} <button type="button" onClick={() => void retryCrossGym()} data-testid="blacklist-management-blacklist-management-cross-gym-view-retry-cross-gym-2">{t('blacklist.AdminRepair.retry')}</button></div>;
+  if (crossGymStatus === 'error') return <div role="alert" className="space-y-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"><p>{t('blacklist.AdminRepair.crossGymLoadError')}</p><button type="button" onClick={() => void retryCrossGym()} className="min-h-11 min-w-11 rounded-lg border border-border px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="blacklist-management-blacklist-management-cross-gym-view-retry-cross-gym">{t('blacklist.AdminRepair.retry')}</button></div>;
+  if (crossGymError && !gymSpecificEntries.length) return <div role="alert" className="space-y-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"><p>{t('blacklist.AdminRepair.crossGymLoadError')}</p><button type="button" onClick={() => void retryCrossGym()} className="min-h-11 min-w-11 rounded-lg border border-border px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="blacklist-management-blacklist-management-cross-gym-view-retry-cross-gym-2">{t('blacklist.AdminRepair.retry')}</button></div>;
 
   if (gymSpecificEntries.length === 0) {
     return (
       <div className="bg-card border border-border rounded-xl p-12 flex flex-col items-center gap-3 text-center">
         <div className="w-12 h-12 rounded-full bg-success-bg flex items-center justify-center" data-testid="admin_blacklist-adminblacklistcrossgymview-status-1">
-          <Globe size={18} className="text-success"  strokeWidth={2}/>
+          <Globe size={18} className="text-success-text"  strokeWidth={2}/>
         </div>
         <p className="text-base font-semibold text-text-primary">{t('blacklist.admin_blacklist_cross_gym_view.text_dd683b697d')}</p>
         <p className="text-sm text-secondary max-w-sm">
@@ -84,8 +85,8 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
   return (
     <div className="space-y-4">
       <div className="flex items-start gap-3 px-4 py-3 bg-warning-bg border border-border rounded-xl">
-        <Building2 size={18} className="text-warning mt-0.5 shrink-0"  strokeWidth={2}/>
-        <p className="text-sm text-warning">
+        <Building2 size={18} className="text-warning-text mt-0.5 shrink-0"  strokeWidth={2}/>
+        <p className="text-sm text-warning-text">
           <span className="font-semibold">{t('blacklist.admin_blacklist_cross_gym_view.entriesCount', { count: crossGymTotalItems })}</span> {t('blacklist.admin_blacklist_cross_gym_view.text_80929f9c4f')}<span className="font-semibold">{t('blacklist.admin_blacklist_cross_gym_view.text_901bb4c2c3')}</span> {t('blacklist.admin_blacklist_cross_gym_view.text_fcc98f082f')}</p>
       </div>
 
@@ -93,33 +94,33 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
         <div className="max-h-[640px] overflow-auto">
           <table data-admin-responsive-table className="w-full text-sm">
             <thead>
-              <tr className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border">
+              <tr className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
                 {HEADER_KEYS.map((h, hIdx) => {
                   const field = sortableFields[h];
                   const ariaSort = field !== sortKey ? 'none' : sortDirection === 'asc' ? 'ascending' : 'descending';
                   const isFirst = hIdx === 0;
-                  return <th key={h} scope="col" aria-sort={field ? ariaSort : undefined} className={`px-4 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${isFirst ? 'sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border' : ''}`}>
-                    {field ? <button type="button" onClick={() => activateSort(field)} className="inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t(h)} data-testid="blacklist-management-blacklist-management-cross-gym-view-button">{t(h)}<ArrowUpDown size={14} aria-hidden="true" /></button> : t(h)}
+                  return <th key={h} scope="col" aria-sort={field ? ariaSort : undefined} className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${isFirst ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''}`}>
+                    {field ? <button type="button" onClick={() => activateSort(field)} className="min-h-11 inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t(h)} data-testid="blacklist-management-blacklist-management-cross-gym-view-button">{t(h)}<ArrowUpDown size={14} aria-hidden="true" /></button> : t(h)}
                   </th>;
                 })}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border dark:divide-white/[0.07]">
+            <tbody className="divide-y divide-border">
               {sortedEntries.map((m: BlacklistedMember , __testIdIndex64) => (
-                <tr key={m.id} className="hover:bg-surface-hover transition-colors group">
-                  <td className="px-4 py-3 sticky start-0 z-10 bg-card dark:bg-[#0F172A] border-e border-border">
+                <tr key={m.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
+                  <td className="px-4 py-3 sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border">
                     <div className="flex items-center gap-2">
                       <div>
                         <Link
-                          href={`/frontend_admin/admin_members/members_directory?search=${encodeURIComponent(m.memberName)}`}
-                          className="text-sm font-medium text-text-primary hover:underline transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
-                          title="View in Member Directory"
+                          href={ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_ROUTES.memberDirectorySearch(m.memberName)}
+                          className="min-h-11 inline-flex items-center text-sm font-medium text-text-primary hover:underline motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                          title={t('admin_members_blacklist_management_links.viewMemberDirectory')}
                         >
                           {m.memberName}
                         </Link>
                         <p className="text-xs text-secondary">{t('blacklist.admin_blacklist_cross_gym_view.text_d789a1e992')}{m.memberId}</p>
                       </div>
-                      <CopyButton text={m.memberId || m.memberName} label="Copy ID" />
+                      <CopyButton text={m.memberId || m.memberName} label={t('admin_members_blacklist_management_links.copyMemberId')} />
                     </div>
                   </td>
                   <td className="px-4 py-3">
@@ -131,8 +132,8 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
-                      {m.assignedGymNames.map((gym: string , __testIdIndex79) => (
-                        <span key={gym} className="inline-flex items-center gap-1 px-2 py-0.5 bg-warning-bg text-warning rounded-full text-xs font-medium" data-testid={`admin_blacklist-adminblacklistcrossgymview-status-2-map64-${__testIdIndex64}-1`}>
+                      {m.assignedGymNames.map((gym: string) => (
+                        <span key={gym} className="inline-flex items-center gap-1 px-2 py-0.5 bg-warning-bg text-warning-text rounded-full text-xs font-medium" data-testid={`admin_blacklist-adminblacklistcrossgymview-status-2-map64-${__testIdIndex64}-1`}>
                           <Building2 size={18}  strokeWidth={2}/>
                           {gym}
                         </span>
@@ -141,20 +142,20 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
                   </td>
                   <td className="px-4 py-3 text-sm text-secondary">{m.blacklistedBy}</td>
                   <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap">{formatAdminBlacklistDate(m.blacklistedAt, locale)}</td>
-                  <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${m.isActive ? 'bg-success-bg text-success' : 'bg-surface-highlight text-secondary'}`} data-testid="blacklist-management-blacklist-management-cross-gym-view-status-badge">{m.isActive ? t('blacklist.admin_blacklist_table.auto_0aecfd61ed') : t('blacklist.admin_blacklist_table.auto_dfef94ff4f')}</span></td>
+                  <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${m.isActive ? 'bg-success-bg text-success-text' : 'bg-surface-highlight text-secondary'}`} data-testid="blacklist-management-blacklist-management-cross-gym-view-status-badge">{m.isActive ? t('blacklist.admin_blacklist_table.auto_0aecfd61ed') : t('blacklist.admin_blacklist_table.auto_dfef94ff4f')}</span></td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity motion-safe:duration-base">
                       <button type="button"
                         onClick={() => propagateToAllBranches(m.id, m.memberName)}
                         disabled={propagating || !m.isActive}
-                        className="min-h-11 min-w-11 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-danger text-on-danger text-xs font-semibold hover:opacity-80 motion-safe:transition-opacity disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
+                        className="min-h-11 min-w-11 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-danger text-on-danger text-xs font-semibold hover:opacity-80 motion-safe:transition-all disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out motion-safe:active:scale-95"
                         aria-label={t('blacklist.admin_blacklist_cross_gym_view.text_bb67a0d7d8')}
                        data-testid={`admin_blacklist-admin_blacklist-cross-gym-view-control-map64-${__testIdIndex64}-2`}>
                         <ArrowUpRight size={18}  strokeWidth={2}/>
                         {t('blacklist.admin_blacklist_cross_gym_view.text_901bb4c2c3')}</button>
                       <button type="button"
                         onClick={() => removeFromBlacklist(m.id, m.memberName)}
-                        className="min-h-11 min-w-11 p-1.5 rounded-lg hover:bg-danger-bg text-secondary hover:text-danger motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
+                        className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-danger-bg text-secondary hover:text-danger-text motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out motion-safe:active:scale-95"
                         aria-label={t('blacklist.admin_blacklist_cross_gym_view.text_95f4f02070')}
                        data-testid={`admin_blacklist-admin_blacklist-cross-gym-view-control-2-map64-${__testIdIndex64}-3`}>
                         <Trash2 size={18}  strokeWidth={2}/>

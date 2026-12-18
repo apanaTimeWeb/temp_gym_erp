@@ -98,5 +98,36 @@
   },
   "admin_members_table": {
     "auto_openProfile": "{name} की प्रोफ़ाइल खोलें"
+  },
+  "admin_members_directory_ui": {
+    "blacklistQuicklinkTitle": "सीधा ब्लैकलिस्ट प्रबंधन — 12 ब्लैकलिस्टेड सदस्य",
+    "blacklistLabel": "ब्लैकलिस्ट",
+    "expiryFromAria": "समाप्ति प्रारंभ तिथि",
+    "expiryToSeparator": "से",
+    "expiryToAria": "समाप्ति अंतिम तिथि",
+    "blacklistedBadge": "ब्लैकलिस्टेड",
+    "ptTraineeBadge": "PT प्रशिक्षु",
+    "blacklistedMemberHeading": "ब्लैकलिस्टेड सदस्य",
+    "blacklistedDefaultReason": "जिम प्रशासन द्वारा इस सदस्य को सुविधाओं से ब्लैकलिस्ट किया गया है।",
+    "callTitle": "कॉल करें",
+    "callAria": "{phone} पर कॉल करें",
+    "whatsappTitle": "WhatsApp",
+    "whatsappAria": "{phone} पर WhatsApp संदेश भेजें",
+    "emailTitle": "ईमेल करें",
+    "emailAria": "{email} को ईमेल करें",
+    "dobPrefix": "जन्म तिथि:",
+    "viewBranchTitle": "{branch} शाखा देखें",
+    "assignedTrainerLabel": "असाइन किया गया ट्रेनर",
+    "viewTrainerTitle": "स्टाफ प्रबंधन में {trainer} को देखें",
+    "pendingDuesLabel": "बकाया राशि",
+    "collectDuesTitle": "बकाया राशि देखें / एकत्र करें",
+    "collectDuesLabel": "बकाया एकत्र करें",
+    "safetyHealthHeading": "सुरक्षा और स्वास्थ्य",
+    "emergencyContactLabel": "आपातकालीन संपर्क",
+    "callEmergencyTitle": "आपातकालीन संपर्क पर कॉल करें",
+    "callEmergencyAria": "आपातकालीन संपर्क {phone} पर कॉल करें",
+    "medicalHistoryLabel": "चिकित्सा इतिहास",
+    "manageBlacklistLabel": "ब्लैकलिस्ट प्रविष्टि प्रबंधित करें",
+    "blacklistMemberLabel": "सदस्य को ब्लैकलिस्ट करें"
   }
 }

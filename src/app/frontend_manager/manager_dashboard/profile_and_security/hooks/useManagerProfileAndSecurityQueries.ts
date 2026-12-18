@@ -1,21 +1,34 @@
 // DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
 'use client';
 import { useQuery } from '@tanstack/react-query';
+import { getUser } from '@/lib/api';
 
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerProfileAndSecurityApi } from '@/app/frontend_manager/manager_dashboard/profile_and_security/api/manager_profile_and_security.api';
 import { ManagerProfileAndSecurityQueryKeys } from '@/app/frontend_manager/manager_dashboard/profile_and_security/api/manager_profile_and_security.query_keys';
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
+
+const PROFILE_STALE_TIME_MS = 120_000;
+const PROFILE_GC_TIME_MS = 600_000;
+
 /**
- * @description Coordinates profile feature state and its documented UI/API boundary through useManagerProfileAndSecurityQuery.
- * @dependencies Uses ManagerProfileAndSecurityApi.
- * @edge-case preserves documented empty, retry, and boundary states for this module.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-/**
- * @description useManagerProfileAndSecurityQuery owns the profile feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Coordinates tenant- and user-scoped profile server-state reads through ManagerProfileAndSecurityApi and TanStack Query.
+ * @dependencies Uses ManagerProfileAndSecurityApi, ManagerProfileAndSecurityQueryKeys, getUser(), and ManagerInfrastructureDomainError.
+ * @edge-case Preserves explicit loading, error, retry, and tenant isolation guarantees defined by the feature contract.
  */
 export function useManagerProfileAndSecurityQuery() {
-  return useQuery({ queryKey: ManagerProfileAndSecurityQueryKeys.current(), queryFn: ManagerProfileAndSecurityApi.fetchProfile });
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+
+  return useQuery({
+    queryKey: ManagerProfileAndSecurityQueryKeys.current(scope),
+    queryFn: async () => {
+      const response = await ManagerProfileAndSecurityApi.fetchProfile();
+      if (!response.success) {
+        throw new ManagerInfrastructureDomainError(response.message);
+      }
+      return response;
+    },
+    staleTime: PROFILE_STALE_TIME_MS,
+    gcTime: PROFILE_GC_TIME_MS,
+  });
 }

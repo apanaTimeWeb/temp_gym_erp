@@ -1,32 +1,57 @@
-// RESPONSIBILITY: Defines regression tests for useAdminAttendanceDashboardLogic.test; it verifies the owning module's behavior and does not implement production runtime behavior.
-// DATA FLOW: test setup and controlled fixtures → owning module under test → assertions and cleanup (admin_attendance/attendance_dashboard/tests/hooks/useAdminAttendanceDashboardLogic.test.ts)
+// RESPONSIBILITY: Defines regression tests for useAdminAttendanceDashboardLogic.
+// DATA FLOW: test setup and controlled mocks → useAdminAttendanceLogic → assertions.
 
-import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAdminAttendanceLogic } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardLogic';
+import { useAdminNavigationLayoutUrlQuerySync } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync';
 
 const setCurrentPage = vi.fn();
-const store = { search: 'riya', statusFilter: 'all', branchFilter: 'all', dateRange: 'today', currentPage: 2, setCurrentPage, getState: () => ({ setSearch: vi.fn(), setStatusFilter: vi.fn(), setBranchFilter: vi.fn(), setDateRange: vi.fn() }) };
+const store = {
+  search: 'riya',
+  statusFilter: 'all',
+  branchFilter: 'all',
+  dateRange: 'today',
+  currentPage: 2,
+  setCurrentPage,
+  getState: () => ({
+    setSearch: vi.fn(),
+    setStatusFilter: vi.fn(),
+    setBranchFilter: vi.fn(),
+    setDateRange: vi.fn(),
+  }),
+};
 const queries = [
   { data: { data: [{ id: 'a1' }], meta: { total: 21 } }, status: 'success', error: null, refetch: vi.fn() },
   { data: { data: { present: 20 } }, status: 'success', error: null, refetch: vi.fn() },
   { data: { data: [{ date: '2026-10-05', count: 20 }] }, status: 'success', error: null, refetch: vi.fn() },
 ];
+
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams('branchId=b2') }));
-vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
-vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/state/useAdminAttendanceDashboardStore', () => ({ useAdminAttendanceStore: Object.assign(() => store, { getState: () => store.getState() }) }));
-vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync', () => ({ useAdminNavigationLayoutUrlQuerySync: vi.fn() }));
-import { useAdminNavigationLayoutUrlQuerySync } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync';
-vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardDebounce', () => ({ useAdminAttendanceDebounce: (value: string) => value }));
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: vi.fn(),
+  keepPreviousData: (prev: unknown) => prev,
+}));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'u1', tenantId: 'tenant-1', role: 'ADMIN' } }),
+}));
+vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/state/useAdminAttendanceDashboardStore', () => ({
+  useAdminAttendanceStore: Object.assign(() => store, { getState: () => store.getState() }),
+}));
+vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync', () => ({
+  useAdminNavigationLayoutUrlQuerySync: vi.fn(),
+}));
+vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardDebounce', () => ({
+  useAdminAttendanceDebounce: (value: string) => value,
+}));
 
 describe('useAdminAttendanceLogic', () => {
   beforeEach(() => {
     vi.mocked(useQuery).mockReset();
     queries.forEach((q) => vi.mocked(useQuery).mockReturnValueOnce(q as never));
   });
-
 
   it('keeps summary and trend failures independent from a successful records query', () => {
     const retryRecords = vi.fn();
@@ -61,6 +86,7 @@ describe('useAdminAttendanceLogic', () => {
     expect(result.current.retrySummary).toBe(queries[1].refetch);
     expect(result.current.retryTrend).toBe(queries[2].refetch);
   });
+
   it('normalizes malformed URL pagination before entering query state', () => {
     renderHook(() => useAdminAttendanceLogic());
     const [bindings] = vi.mocked(useAdminNavigationLayoutUrlQuerySync).mock.calls.at(-1)!;

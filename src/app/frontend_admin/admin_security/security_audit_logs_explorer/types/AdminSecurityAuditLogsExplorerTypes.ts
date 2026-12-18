@@ -46,4 +46,4 @@ export interface AuditActorsResponse {
   actors: string[];
 }
 
-export interface AuditLogExportFilters extends Omit<AdminAuditLogsQueryParams, 'page' | 'limit'> {}
+export type AuditLogExportFilters = Omit<AdminAuditLogsQueryParams, 'page' | 'limit'>;

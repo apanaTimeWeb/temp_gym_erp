@@ -9,7 +9,6 @@ import { formatCompactMinorUnitKPI } from '@/app/frontend_admin/admin_finance/fi
 
 import dynamic from 'next/dynamic';
 import { ADMIN_CHART_THEME } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/utils/AdminFinanceBranchProfitAndLossChartThemeTokens';
-import type { BranchPnlRecord } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
 
 // Lazy-load ApexCharts to prevent SSR window-is-not-defined error (Rule 15 — Lazy Loading)
 const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false });
@@ -53,7 +52,7 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
     xaxis: {
       categories: branchNames,
       labels: {
-        style: { colors: ADMIN_CHART_THEME.textSecondary, fontSize: '11px' },
+        style: { colors: ADMIN_CHART_THEME.textSecondary, fontSize: '12px' },
         rotate: -20,
       },
       axisBorder: { color: ADMIN_CHART_THEME.border },
@@ -61,7 +60,7 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
     },
     yaxis: {
       labels: {
-        style: { colors: ADMIN_CHART_THEME.textSecondary, fontSize: '11px' },
+        style: { colors: ADMIN_CHART_THEME.textSecondary, fontSize: '12px' },
         formatter: (val: number) => formatCompactMinorUnitKPI(val, locale),
       },
     },
@@ -97,7 +96,7 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
     labels: profitLabels,
     dataLabels: {
       enabled: true,
-      style: { colors: [ADMIN_CHART_THEME.textPrimary], fontSize: '11px', fontWeight: 600 },
+      style: { colors: [ADMIN_CHART_THEME.textPrimary], fontSize: '12px', fontWeight: 600 },
       dropShadow: { enabled: false },
     },
     legend: {

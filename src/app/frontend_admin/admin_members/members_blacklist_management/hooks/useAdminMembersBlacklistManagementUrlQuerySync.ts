@@ -25,7 +25,9 @@ export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrl
   const searchString = searchParams.toString();
   const [hydrated, setHydrated] = useState(false);
   const bindingsRef = useRef(bindings);
-  bindingsRef.current = bindings;
+  useEffect(() => {
+    bindingsRef.current = bindings;
+  });
   const lastSeenUrlRef = useRef<string | null>(null);
   const awaitingHydrationRef = useRef(false);
   const pendingLocalWritesRef = useRef<string[]>([]);

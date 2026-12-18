@@ -20,9 +20,9 @@ export const AUDIT_ENTITY_OPTIONS = [
   { value: 'plan', labelKey: 'audit_logs.AdminAuditLogsFilters.plan' },
 ] as const;
 export const AUDIT_SEVERITY_STYLES = {
-  high: 'bg-danger-bg text-danger border border-border',
-  medium: 'bg-warning-bg text-warning border border-border',
-  low: 'bg-success-bg text-success border border-border',
+  high: 'bg-danger-bg text-danger-text border border-border',
+  medium: 'bg-warning-bg text-warning-text border border-border',
+  low: 'bg-success-bg text-success-text border border-border',
 } as const;
 
 export const AUDIT_ENTITY_STATUS = { PAID: 'PAID', DELETED: 'DELETED', REFUNDED: 'REFUNDED', ACTIVE: 'ACTIVE', SUSPENDED: 'SUSPENDED' } as const;

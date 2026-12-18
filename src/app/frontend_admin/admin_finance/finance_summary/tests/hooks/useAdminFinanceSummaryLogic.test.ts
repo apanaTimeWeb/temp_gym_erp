@@ -5,7 +5,6 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAdminFinanceLogic } from '@/app/frontend_admin/admin_finance/finance_summary/hooks/useAdminFinanceSummaryLogic';
-import { useAdminFinanceDebounce } from '@/app/frontend_admin/admin_finance/finance_summary/hooks/useAdminFinanceSummaryDebounce';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFinanceApi } from '@/app/frontend_admin/admin_finance/finance_summary/api/admin_finance_summary_api';
 

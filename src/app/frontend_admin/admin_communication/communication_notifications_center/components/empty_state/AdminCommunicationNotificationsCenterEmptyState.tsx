@@ -14,8 +14,8 @@ import { Bell } from 'lucide-react';
 export default function AdminCommunicationNotificationsCenterEmptyState() {
   const t = useTranslations();
   return (
-    <div className="flex flex-col items-center justify-center p-12 text-center" role="status" data-testid="admin_notifications-admin_notifications-empty-state-state">
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-input">
+    <div className="flex flex-col items-center justify-center p-6 sm:p-12 text-center" role="status" data-testid="admin_notifications-admin_notifications-empty-state-state">
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-surface-hover">
         <Bell size={18} className="text-secondary" aria-hidden="true"  strokeWidth={2}/>
       </div>
       <h3 className="text-lg font-medium text-text-primary">{t('notifications.admin_notifications_empty_state.remaining_caughtUp')}</h3>

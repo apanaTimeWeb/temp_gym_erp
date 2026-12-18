@@ -5,11 +5,15 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { ConfirmContext, AdminNavigationLayoutConfirmProvider } from '@/app/frontend_admin/admin_billing/billing_subscription_plans/components/feedback/AdminBillingSubscriptionPlansConfirmProvider';
 import type { AdminConfirmContextType } from '@/app/frontend_admin/admin_billing/billing_subscription_plans/types/AdminBillingSubscriptionPlansConfirmTypes';
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-let api: AdminConfirmContextType | undefined;
-function Probe() { api = React.useContext(ConfirmContext); return <span>ready</span>; }
+function Probe({ onReady }: { onReady: (value: AdminConfirmContextType | undefined) => void }) {
+  const ctx = React.useContext(ConfirmContext);
+  React.useEffect(() => { onReady(ctx); }, [ctx, onReady]);
+  return <span>ready</span>;
+}
 describe('subscription plan confirmation FIFO safety', () => {
  it('clears typed authorization between queued destructive requests', async () => {
-  render(<AdminNavigationLayoutConfirmProvider><Probe /></AdminNavigationLayoutConfirmProvider>);
+  let api: AdminConfirmContextType | undefined;
+  render(<AdminNavigationLayoutConfirmProvider><Probe onReady={(ctx) => { api = ctx; }} /></AdminNavigationLayoutConfirmProvider>);
   let a!:Promise<boolean>, b!:Promise<boolean>;
   act(() => { a=api!.confirm({title:'First plan',message:'first',requireTyping:true,confirmationPhrase:'REMOVE'}); b=api!.confirm({title:'Second plan',message:'second',requireTyping:true,confirmationPhrase:'REMOVE'}); });
   fireEvent.change(screen.getByRole('textbox'),{target:{value:'REMOVE'}});

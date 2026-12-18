@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AdminNavigationLayoutConfirmProvider } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/components/feedback/AdminBillingSubscriptionPaymentMethodsConfirmProvider';
@@ -6,16 +6,18 @@ import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_bill
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
-let issue: ((title: string) => Promise<boolean>) | undefined;
-function Driver() {
+function Driver({ onReady }: { onReady: (fn: (title: string) => Promise<boolean>) => void }) {
   const { confirm } = useAdminNavigationLayoutConfirm();
-  issue = (title: string) => confirm({ title, message: `${title}?`, requireTyping: true, confirmationPhrase: 'REMOVE' });
+  useEffect(() => {
+    onReady((title: string) => confirm({ title, message: `${title}?`, requireTyping: true, confirmationPhrase: 'REMOVE' }));
+  }, [confirm, onReady]);
   return <button type="button">Open confirmation</button>;
 }
 
 describe('payment method confirmation FIFO', () => {
   it('does not reuse typed authorization for a queued removal', async () => {
-    render(<AdminNavigationLayoutConfirmProvider><Driver /></AdminNavigationLayoutConfirmProvider>);
+    let issue: ((title: string) => Promise<boolean>) | undefined;
+    render(<AdminNavigationLayoutConfirmProvider><Driver onReady={(fn) => { issue = fn; }} /></AdminNavigationLayoutConfirmProvider>);
     if (!issue) throw new Error('Confirmation provider unavailable');
     let first!: Promise<boolean>; let second!: Promise<boolean>;
     act(() => { first = issue!('First payment method'); second = issue!('Second payment method'); });

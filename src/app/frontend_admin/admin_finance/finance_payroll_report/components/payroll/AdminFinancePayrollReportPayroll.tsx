@@ -5,6 +5,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { AdminFinancePayrollReportFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_payroll_report/utils/AdminFinancePayrollReportFormatCurrency';
+import { ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE } from '@/app/frontend_admin/admin_finance/finance_payroll_report/constants/AdminFinancePayrollReportConstants';
+import { ADMIN_FINANCE_PAYROLL_REPORT_ROUTES } from '@/app/frontend_admin/admin_finance/finance_payroll_report/config/admin_finance_payroll_report.url_config';
 
 import { useAdminFinancePayrollReportLogic } from '@/app/frontend_admin/admin_finance/finance_payroll_report/hooks/useAdminFinancePayrollReportLogic';
 import AdminReportsSectionState from '@/app/frontend_admin/admin_finance/finance_payroll_report/components/main_view/AdminFinancePayrollReportSectionState';
@@ -36,16 +38,16 @@ export default function AdminFinancePayrollReportPayroll() {
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: t('reports.AdminAuditRepair.totalPayroll'), value: AdminFinancePayrollReportFormatCurrency(totalPayroll, undefined, locale), color: 'text-text-primary' },
-          { label: t('reports.AdminAuditRepair.paid'), value: AdminFinancePayrollReportFormatCurrency(totalPaid, undefined, locale), color: 'text-success' },
-          { label: t('reports.AdminAuditRepair.pending'), value: AdminFinancePayrollReportFormatCurrency(totalPending, undefined, locale), color: 'text-danger' },
-          { label: t('reports.AdminAuditRepair.advances'), value: AdminFinancePayrollReportFormatCurrency(totalAdvances, undefined, locale), color: 'text-warning' },
+          { label: t('reports.AdminAuditRepair.totalPayroll'), value: AdminFinancePayrollReportFormatCurrency(totalPayroll, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale), color: 'text-text-primary' },
+          { label: t('reports.AdminAuditRepair.paid'), value: AdminFinancePayrollReportFormatCurrency(totalPaid, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale), color: 'text-success-text' },
+          { label: t('reports.AdminAuditRepair.pending'), value: AdminFinancePayrollReportFormatCurrency(totalPending, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale), color: 'text-danger-text' },
+          { label: t('reports.AdminAuditRepair.advances'), value: AdminFinancePayrollReportFormatCurrency(totalAdvances, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale), color: 'text-warning-text' },
         ].map(card => (
           <div key={card.label} className="bg-card rounded-xl border border-border p-4">
             <p className="text-xs font-medium text-secondary uppercase tracking-wider">{card.label}</p>
-            <p className={`text-2xl font-bold mt-1 ${card.color}`}>{card.value}</p>
+            <p className={`text-2xl font-bold mt-1 tabular-nums ${card.color}`}>{card.value}</p>
           </div>
         ))}
       </div>
@@ -55,15 +57,15 @@ export default function AdminFinancePayrollReportPayroll() {
         <div className="px-5 py-4 border-b border-border bg-surface-highlight">
           <h2 className="text-base font-semibold text-text-primary">{t('reports.admin_finance_payroll_report.text_86bb288973')}</h2>
         </div>
-        <div className="overflow-x-auto max-h-[640px] overflow-auto">
-          <table data-admin-responsive-table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038]">
+        <div className="overflow-x-auto max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full text-start border-collapse">
+            <thead className="sticky top-0 z-20 bg-sidebar">
               <tr className="border-b border-border">
                 {['reports.AdminAuditRepair.gym', 'reports.AdminAuditRepair.staffCount', 'reports.AdminAuditRepair.totalPayroll', 'reports.AdminAuditRepair.paid', 'reports.AdminAuditRepair.pending', 'reports.AdminAuditRepair.advances', 'reports.AdminAuditRepair.status'].map((h, idx) => (
                   <th
                     key={h}
-                    className={`px-5 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border' : ''
+                    className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
+                      idx === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border' : ''
                     }`}
                   >
                     {t(h)}
@@ -71,32 +73,32 @@ export default function AdminFinancePayrollReportPayroll() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border dark:divide-white/[0.07]">
+            <tbody className="divide-y divide-border">
               {reportData.payrollSummary.length === 0 ? (
                 <tr><td colSpan={TABLE_COLUMN_COUNT}><AdminReportsEmptyState title={t('reports.admin_finance_payroll_report.text_9062d7cc94')} description={t('reports.admin_finance_payroll_report.auto_2a76b3d03a')} /></td></tr>
               ) : reportData.payrollSummary.map((row , __testIdIndex62) => (
-                <tr key={row.gymId} className="hover:bg-surface-hover transition-colors group">
-                  <td className="sticky start-0 z-10 bg-card dark:bg-[#0F172A] border-e border-border px-5 py-4 text-sm font-semibold text-text-primary">
+                <tr key={row.gymId} className="hover:bg-surface-hover motion-safe:transition-colors group">
+                  <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       <Link
-                        href={`/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(row.gymName)}`}
-                        className="hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
-                        title={`View ${row.gymName} in Branches Directory`}
+                        href={`${ADMIN_FINANCE_PAYROLL_REPORT_ROUTES.branchesDirectory}?search=${encodeURIComponent(row.gymName)}`}
+                        className="inline-flex min-h-11 items-center hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                        title={t('reports.admin_finance_payroll_report.viewInBranchesDirectory', { gym: row.gymName })}
                       >
                         {row.gymName}
                       </Link>
                       <CopyButton text={row.gymName} label={row.gymName} />
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-sm text-text-primary">{row.totalStaff}</td>
-                  <td className="px-5 py-4 text-sm font-semibold text-text-primary">{AdminFinancePayrollReportFormatCurrency(row.totalPayroll, undefined, locale)}</td>
-                  <td className="px-5 py-4 text-sm text-success">{AdminFinancePayrollReportFormatCurrency(row.paid, undefined, locale)}</td>
-                  <td className="px-5 py-4 text-sm text-danger">{AdminFinancePayrollReportFormatCurrency(row.pending, undefined, locale)}</td>
-                  <td className="px-5 py-4 text-sm text-warning">{AdminFinancePayrollReportFormatCurrency(row.advances, undefined, locale)}</td>
-                  <td className="px-5 py-4">
+                  <td className="px-5 py-4 text-sm text-text-primary tabular-nums whitespace-nowrap">{row.totalStaff}</td>
+                  <td className="px-5 py-4 text-sm font-semibold text-text-primary tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.totalPayroll, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-5 py-4 text-sm text-success-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.paid, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-5 py-4 text-sm text-danger-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.pending, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-5 py-4 text-sm text-warning-text tabular-nums whitespace-nowrap">{AdminFinancePayrollReportFormatCurrency(row.advances, ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-5 py-4 whitespace-nowrap">
                     {row.pending === 0
-                      ? <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success text-on-success" data-testid={`admin_reports-adminreportspayroll-status-1-map62-${__testIdIndex62}-1`}>{t('reports.admin_finance_payroll_report.text_3aab2cfaf7')}</span>
-                      : <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning" data-testid={`admin_reports-adminreportspayroll-status-2-map62-${__testIdIndex62}-2`}>{t('reports.admin_finance_payroll_report.text_96f608c16c')}</span>
+                      ? <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text" data-testid={`admin_reports-adminreportspayroll-status-1-map62-${__testIdIndex62}-1`}>{t('reports.admin_finance_payroll_report.text_3aab2cfaf7')}</span>
+                      : <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-text" data-testid={`admin_reports-adminreportspayroll-status-2-map62-${__testIdIndex62}-2`}>{t('reports.admin_finance_payroll_report.text_96f608c16c')}</span>
                     }
                   </td>
                 </tr>

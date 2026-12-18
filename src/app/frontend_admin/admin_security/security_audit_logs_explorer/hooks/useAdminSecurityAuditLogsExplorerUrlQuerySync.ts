@@ -3,7 +3,7 @@
 // DATA FLOW: Next.js URL ↔ feature-local Zustand bindings; unknown query parameters are preserved.
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AdminUrlQueryBinding } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/types/AdminSecurityAuditLogsExplorerShellContractTypes';
 
 /** Preserve the latest local filter edits until router acknowledgments; external history wins. */
@@ -14,13 +14,15 @@ export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrl
   const query = searchParams.toString();
   const [isHydrated, setIsHydrated] = useState(false);
   const bindingsRef = useRef(bindings);
-  bindingsRef.current = bindings;
   const serialized = JSON.stringify(bindings.map(({ key, value, defaultValue }) => ({ key, value, defaultValue })));
-  const stableBindings = useMemo(() => bindings, [serialized]);
   const observedQueryRef = useRef<string | null>(null);
   const pendingQueryRef = useRef<string | null>(null);
   const issuedQueriesRef = useRef<string[]>([]);
   const skipWriteRef = useRef(false);
+
+  useEffect(() => {
+    bindingsRef.current = bindings;
+  });
 
   useEffect(() => {
     if (observedQueryRef.current === query) return;
@@ -50,7 +52,7 @@ export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrl
     if (!isHydrated) return;
     if (skipWriteRef.current) { skipWriteRef.current = false; return; }
     const next = new URLSearchParams(pendingQueryRef.current ?? query);
-    for (const { key, value, defaultValue } of stableBindings) {
+    for (const { key, value, defaultValue } of bindingsRef.current) {
       const normalized = String(value ?? '');
       if (!normalized || normalized === String(defaultValue ?? '')) next.delete(key);
       else next.set(key, normalized);
@@ -61,5 +63,5 @@ export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrl
     issuedQueriesRef.current.push(target);
     if (issuedQueriesRef.current.length > 20) issuedQueriesRef.current.shift();
     router.replace(target ? `${pathname}?${target}` : pathname, { scroll: false });
-  }, [isHydrated, pathname, query, router, stableBindings]);
+  }, [isHydrated, pathname, query, router, serialized]);
 }

@@ -15,7 +15,7 @@ export default async function Loading() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-black text-secondary flex items-center gap-2">
-            <IndianRupee className="text-disabled" size={18}  strokeWidth={2}/>
+            <IndianRupee className="text-disabled" size={18} aria-hidden="true" strokeWidth={2}/>
             {t('plans.Loading.text_loading_plan_revenue')}
           </h1>
           <div className="h-4 bg-skeleton-base rounded w-64 mt-2" />

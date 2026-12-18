@@ -4,6 +4,9 @@ import { act, renderHook } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
 import { useAdminCampaignsLogic } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/hooks/useAdminCommunicationWhatsAppCampaignsManagementLogic';
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin', permissions: [] } }),
+}));
 
 function mockQueries() {
   vi.mocked(useQuery).mockImplementation((options) => {

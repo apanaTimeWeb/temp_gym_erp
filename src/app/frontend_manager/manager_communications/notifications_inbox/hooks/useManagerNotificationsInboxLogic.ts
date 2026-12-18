@@ -42,8 +42,6 @@ export function useManagerNotificationsInboxLogic(): ManagerNotificationsInboxVi
   const queryParams = useMemo(() => ({ search: debouncedSearch, type: typeFilter, priority: priorityFilter, status: statusFilter }), [debouncedSearch, priorityFilter, statusFilter, typeFilter]);
   const { listQuery, kpiQuery } = useManagerNotificationsInboxQueries(queryParams);
   const notificationMutations = useManagerNotificationsInboxMutations();
-  const notificationQueryError = listQuery.error ?? kpiQuery.error;
-  const errorMessage = notificationQueryError ? ManagerInfrastructureGetErrorMessage(notificationQueryError, t('TEXT_GENERIC_ERROR')) : '';
 
   return {
     notifications: listQuery.data?.notifications ?? [],

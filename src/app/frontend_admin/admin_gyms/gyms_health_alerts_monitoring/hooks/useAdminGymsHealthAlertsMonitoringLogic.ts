@@ -3,21 +3,29 @@
 // DATA FLOW: module API / client state → useAdminGymHealthAlertsLogic → consuming Admin feature component.
 
 import { ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/constants/AdminGymsHealthAlertsMonitoringQueryKeys';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAdminGymHealthAlertsDebounce } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/hooks/useAdminGymsHealthAlertsMonitoringDebounce';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/hooks/useAdminGymsHealthAlertsMonitoringConfirm';
 import { AdminGymHealthAlertsApi } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/api/admin_gyms_health_alerts_monitoring_api';
 import { useAdminGymHealthAlertsStore } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/state/useAdminGymsHealthAlertsMonitoringStore';
 import { useAdminGymHealthAlertsMutations } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/hooks/useAdminGymsHealthAlertsMonitoringMutations';
 /** @description useAdminGymHealthAlertsLogic: Coordinates Gym Health Alerts query state, 60-second refresh, severity/search filters, and pessimistic dismiss behavior. @dependencies Consumes AdminGymHealthAlertsQueryKeys, useAdminNavigationLayoutConfirm, AdminGymHealthAlertsApi, useAdminGymHealthAlertsStore, useAdminGymHealthAlertsMutations. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminGymHealthAlertsLogic() {
+  const { user } = usePermissions();
   const t = useTranslations();
   const searchParams = useSearchParams();
   const { confirm } = useAdminNavigationLayoutConfirm();
   const { severityFilter, search, setSeverityFilter, setSearch } = useAdminGymHealthAlertsStore();
+
+  const selectedBranchId = searchParams.get('branchId') || 'all';
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
+    [user?.tenantId, selectedBranchId, user?.role],
+  );
 
   const urlSearch = searchParams.get('search') || searchParams.get('branch') || '';
   const lastUrlSearchRef = useRef<string | null>(null);
@@ -31,8 +39,19 @@ export function useAdminGymHealthAlertsLogic() {
 
   const debouncedSearch = useAdminGymHealthAlertsDebounce(search, 300);
   const queryParams = { severity: severityFilter === 'all' ? undefined : severityFilter, search: debouncedSearch.trim() || undefined };
-  const alertsQuery = useQuery({ queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.key('list', queryParams), queryFn: () => AdminGymHealthAlertsApi.fetchAlerts(queryParams), refetchInterval: 60_000, staleTime: 30_000 });
-  const summaryQuery = useQuery({ queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.key('summary'), queryFn: () => AdminGymHealthAlertsApi.fetchSummary(), staleTime: 60_000 });
+  const alertsQuery = useQuery({
+    queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.scopedKey(tenantScope, 'list', queryParams),
+    queryFn: () => AdminGymHealthAlertsApi.fetchAlerts(queryParams),
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+    placeholderData: (previousData) => previousData,
+  });
+  const summaryQuery = useQuery({
+    queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.scopedKey(tenantScope, 'summary'),
+    queryFn: () => AdminGymHealthAlertsApi.fetchSummary(),
+    staleTime: 60_000,
+    placeholderData: (previousData) => previousData,
+  });
 
   const { dismissMutation, getIntentKey, clearIntentKey } = useAdminGymHealthAlertsMutations();
 

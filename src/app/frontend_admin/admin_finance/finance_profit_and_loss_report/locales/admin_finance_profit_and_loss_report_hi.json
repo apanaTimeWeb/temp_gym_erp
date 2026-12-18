@@ -64,6 +64,7 @@
       "text_c51b793f71": "चुनी गई अवधि के लिए राजस्व, लागत और लाभ का पूरा विवरण",
       "text_b25928c699": "कुल",
       "auto_profitMargin": "{gym} लाभ मार्जिन",
+      "viewInBranchesDirectory": "शाखा निर्देशिका में {gym} देखें",
       "emptyTitle": "लाभ-हानि डेटा नहीं मिला",
       "emptyDescription": "इस तिथि सीमा के लिए लाभ-हानि का कोई रिकॉर्ड उपलब्ध नहीं है।",
       "accessibility": {

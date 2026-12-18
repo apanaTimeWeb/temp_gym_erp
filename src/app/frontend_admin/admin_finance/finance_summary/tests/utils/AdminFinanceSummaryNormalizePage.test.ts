@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeAdminFinanceSummaryPage } from '../../utils/AdminFinanceSummaryNormalizePage';
+import { normalizeAdminFinanceSummaryPage } from '@/app/frontend_admin/admin_finance/finance_summary/utils/AdminFinanceSummaryNormalizePage';
 
 describe('FinanceSummary URL page normalization', () => {
   it('normalizes malformed and non-finite values to one', () => {

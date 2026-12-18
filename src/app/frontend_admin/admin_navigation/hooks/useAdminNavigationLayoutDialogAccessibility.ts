@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Provides zero-business dialog accessibility infrastructure for Admin modal/drawer surfaces.
 // DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/hooks/useAdminNavigationLayoutDialogAccessibility.ts)
 
-import { useEffect, type RefObject } from 'react';
+import { useEffect } from 'react';
 import type { AdminNavigationLayoutDialogAccessibilityOptions } from '@/app/frontend_admin/admin_navigation/types/AdminNavigationLayoutTypes';
 
 

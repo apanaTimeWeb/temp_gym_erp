@@ -26,6 +26,7 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/blacklist',
   useSearchParams: () => new URLSearchParams(),
 }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 't1', role: 'ADMIN' } }) }));
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

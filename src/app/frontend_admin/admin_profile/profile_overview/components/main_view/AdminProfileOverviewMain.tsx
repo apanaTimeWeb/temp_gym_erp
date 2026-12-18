@@ -35,9 +35,9 @@ export default function AdminProfileOverviewMain() {
 
   if (profileQuery.isError) {
     return (
-      <section className="m-6 max-w-4xl rounded-xl border border-border bg-card p-8 text-center" role="alert" data-testid="admin_profile-load-error">
-        <p className="text-sm text-danger">{t('profile.admin_profile_main.auto_a9257207f9')}</p>
-        <button type="button" onClick={() => profileQuery.refetch()} className="mt-4 min-h-11 min-w-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base" data-testid="admin_profile-retry-load">{t('profile.admin_profile_main.text_9f5cd8a2e8')}</button>
+      <section className="m-4 sm:m-6 max-w-4xl rounded-xl border border-border bg-card p-6 sm:p-8 text-center" role="alert" data-testid="admin_profile-load-error">
+        <p className="text-sm text-danger-text">{t('profile.admin_profile_main.auto_a9257207f9')}</p>
+        <button type="button" onClick={() => profileQuery.refetch()} className="mt-4 min-h-11 min-w-11 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base" data-testid="admin_profile-retry-load">{t('profile.admin_profile_main.text_9f5cd8a2e8')}</button>
       </section>
     );
   }

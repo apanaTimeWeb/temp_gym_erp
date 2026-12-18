@@ -172,5 +172,20 @@
   },
   "admin_finance_revenue_report": {
     "auto_sortBy": "Sort by {header}"
+  },
+  "sales_membership_growth_report": {
+    "visualHeading": "Visual Branch Growth & Acquisition Dynamics",
+    "visualSubheading": "Comparative breakdown of new additions, renewals, and exits across operational branches",
+    "legendNew": "New Members",
+    "legendRenewals": "Renewals",
+    "legendExits": "Exits",
+    "viewBranchTitle": "View {name} in Branches Directory",
+    "netBadge": "{count} net",
+    "activeLabel": "Active",
+    "shareBarAria": "{name} new member acquisition share",
+    "shortNew": "New",
+    "shortRenew": "Renew",
+    "shortExit": "Exit",
+    "copyGymName": "Copy gym name"
   }
 }

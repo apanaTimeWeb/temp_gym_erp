@@ -263,5 +263,8 @@
   },
   "admin_settings_notifications": {
     "auto_toggle": "{event} के लिए {control} टॉगल करें"
+  },
+  "settings_management": {
+    "managePermissions": "अनुमतियाँ प्रबंधित करें"
   }
 }

@@ -28,7 +28,7 @@ import { MOCK_BRANCHES } from '@/app/frontend_admin/admin_gyms/gyms_branches_dir
 import { MOCK_COMPARISON_BRANCHES } from '@/app/frontend_admin/admin_gyms/gyms_comparison/mocks/fixtures/AdminGymsComparisonMockFixtures';
 import { MOCK_GYM_HEALTH_ALERTS, MOCK_GYM_HEALTH_KPI } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/mocks/fixtures/AdminGymsHealthAlertsMonitoringMockFixtures';
 import { MOCK_ADMIN_PLANS } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/mocks/fixtures/AdminBillingPlansCatalogMockFixtures';
-import { MOCK_COUPONS_EXPANDED, MOCK_COUPONS_KPI } from '@/app/frontend_admin/admin_billing/billing_coupons_management/mocks/fixtures/AdminBillingCouponsManagementMockFixtures';
+import { MOCK_COUPON_BRANCH_REFERENCES, MOCK_COUPONS_EXPANDED, MOCK_COUPONS_KPI } from '@/app/frontend_admin/admin_billing/billing_coupons_management/mocks/fixtures/AdminBillingCouponsManagementMockFixtures';
 import { MOCK_CURRENT_SUBSCRIPTION, MOCK_PAYMENT_METHODS, MOCK_SAAS_PLANS, MOCK_INVOICES, MOCK_SUBSCRIPTION_KPI } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/mocks/fixtures/AdminBillingSubscriptionsOverviewMockFixtures';
 import { MOCK_ADMIN_USAGE_DATA } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/mocks/fixtures/AdminBillingUsageAnalyticsMockFixtures';
 import { MOCK_ANNOUNCEMENTS, MOCK_ANNOUNCEMENT_KPI } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/mocks/fixtures/AdminCommunicationNoticesAndAnnouncementsMockFixtures';
@@ -851,6 +851,9 @@ export function handleAdminMockApiRequest(
     return buildMockSuccess(null, 'Plan deleted successfully');
   }
   if (urlPath.startsWith('/admin/coupons')) {
+    if (urlPath === '/admin/coupons/branch-references') {
+      return buildMockSuccess(MOCK_COUPON_BRANCH_REFERENCES);
+    }
     if (urlPath === '/admin/coupons/kpis') {
       return buildMockSuccess(MOCK_COUPONS_KPI);
     }

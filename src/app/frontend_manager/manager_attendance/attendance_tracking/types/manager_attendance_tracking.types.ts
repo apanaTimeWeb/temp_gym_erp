@@ -85,6 +85,8 @@ export interface ManagerAttendanceTrackingViewModel {
 
   loadAll: () => Promise<void>;
   markAttendance: (data: AttendanceFormValues) => Promise<void>;
+  checkOutAttendance: (id: string) => Promise<void>;
+  checkingOutId: string | null;
   exportAttendance: () => void;
 }
 

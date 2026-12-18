@@ -19,7 +19,7 @@ describe('AdminPermissionsMatrix zebra rows and catalog contract', () => {
         { role: 'receptionist', permissions: {} },
       ],
     } as never);
-    const { container } = render(<AdminPermissionsMatrix />);
+    render(<AdminPermissionsMatrix />);
     const viewLabel = screen.getByText('permissions.AdminPermissionsCatalog.members.view.label');
     const createLabel = screen.getByText('permissions.AdminPermissionsCatalog.members.create.label');
     expect(viewLabel.closest('tr')?.className).toContain('bg-card');

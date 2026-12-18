@@ -28,7 +28,7 @@ export default function AdminSettingsManagementContent() {
   const searchParams = useSearchParams();
   const activeTabId = resolveAdminSettingsManagementTab(searchParams.get('tab'));
 
-  const { data: settingsData, isPending, isError, error } = useAdminSettingsData();
+  const { data: settingsData, isPending, isError } = useAdminSettingsData();
 
   if (isPending) {
     return (
@@ -41,8 +41,8 @@ export default function AdminSettingsManagementContent() {
 
   if (isError || !settingsData?.data) {
     return (
-      <div className="w-full text-center py-12">
-        <p className="text-danger">{t('settings.admin_settings_content.text_ca650fd593')}{t('settings.AdminRepair.requestFailed')}</p>
+      <div role="alert" className="w-full text-center py-12">
+        <p className="text-danger-text">{t('settings.admin_settings_content.text_ca650fd593')}{t('settings.AdminRepair.requestFailed')}</p>
       </div>
     );
   }

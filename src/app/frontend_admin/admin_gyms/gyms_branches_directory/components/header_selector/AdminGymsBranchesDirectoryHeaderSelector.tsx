@@ -18,9 +18,9 @@ export default function AdminGymsBranchesDirectoryHeaderSelector() {
   const t = useTranslations();
   const { branchOptions, selectedBranchId, handleChange, status, retry } = useAdminBranchesHeaderSelector();
   return (
-    <div className="flex items-center gap-2 bg-white/[0.06] border border-cyan-400/30 rounded-xl px-2.5 py-1 text-white">
-      <Building2 size={16} strokeWidth={2} className="text-cyan-300 shrink-0" aria-hidden="true" />
-      {status === 'pending' ? <span role="status" className="text-xs text-slate-300" data-testid="branches-directory-branches-directory-header-selector-status-region">{t('admin_branches_header_selector.loading')}</span> : status === 'error' ? <span role="alert" className="text-xs text-rose-300"><span>{t('admin_branches_header_selector.error')}</span> <button type="button" onClick={() => void retry()} className="underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="branches-directory-branches-directory-header-selector-retry">{t('admin_branches_header_selector.retry')}</button></span> : <AdminNavigationLayoutSearchableDropdown
+    <div className="flex items-center gap-2 rounded-xl border border-border bg-input px-2.5 py-1 text-text-primary">
+      <Building2 size={16} strokeWidth={2} className="shrink-0 text-primary" aria-hidden="true" />
+      {status === 'pending' ? <span role="status" className="text-xs text-secondary" data-testid="branches-directory-branches-directory-header-selector-status-region">{t('admin_branches_header_selector.loading')}</span> : status === 'error' ? <span role="alert" className="inline-flex flex-wrap items-center gap-1 text-xs text-danger-text"><span>{t('admin_branches_header_selector.error')}</span> <button type="button" onClick={() => void retry()} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded px-2 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="branches-directory-branches-directory-header-selector-retry">{t('admin_branches_header_selector.retry')}</button></span> : <AdminNavigationLayoutSearchableDropdown
         options={branchOptions}
         value={selectedBranchId}
         onChange={handleChange}

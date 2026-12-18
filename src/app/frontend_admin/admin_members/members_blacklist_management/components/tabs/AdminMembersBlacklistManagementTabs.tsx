@@ -19,7 +19,7 @@ export default function AdminMembersBlacklistManagementTabs() {
   const { activeTab, setActiveTab, gymSpecificEntries } = useAdminBlacklistLogic();
 
   return (
-    <div className="flex items-center gap-1 bg-input border border-border rounded-xl p-1 w-fit">
+    <div className="flex flex-wrap items-center gap-1 bg-input border border-border rounded-xl p-1 w-fit max-w-full">
       {BLACKLIST_TAB_OPTIONS.map((tab , __testIdIndex20) => {
         const isActive = activeTab === tab.value;
         const badge = tab.value === 'cross-branch' ? gymSpecificEntries.length : null;
@@ -28,7 +28,7 @@ export default function AdminMembersBlacklistManagementTabs() {
             key={tab.value}
             aria-pressed={isActive}
             onClick={() => setActiveTab(tab.value)}
-            className={`motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium motion-safe:transition-all ${
+            className={`motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium motion-safe:transition-all ${
               isActive
                 ? 'bg-card text-text-primary shadow-card border border-border'
                 : 'text-secondary hover:text-primary'
@@ -37,7 +37,7 @@ export default function AdminMembersBlacklistManagementTabs() {
             {tab.value === 'cross-branch' && <Globe size={18}  strokeWidth={2}/>}
             {t(tab.labelKey)}
             {badge !== null && badge > 0 && (
-              <span className={`px-1.5 py-0.5 rounded-full text-xs font-semibold ${isActive ? 'bg-warning-bg text-warning' : 'bg-input text-secondary'}`} data-testid={`admin_blacklist-adminblacklisttabs-status-1-map20-${__testIdIndex20}-2`}>
+              <span className={`px-1.5 py-0.5 rounded-full text-xs font-semibold ${isActive ? 'bg-warning-bg text-warning-text' : 'bg-input text-secondary'}`} data-testid={`admin_blacklist-adminblacklisttabs-status-1-map20-${__testIdIndex20}-2`}>
                 {badge}
               </span>
             )}

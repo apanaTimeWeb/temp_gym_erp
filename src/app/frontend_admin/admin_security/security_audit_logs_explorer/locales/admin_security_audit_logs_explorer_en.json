@@ -91,5 +91,8 @@
       "title": "Audit Logs | Admin - GymSmart",
       "description": "Monitor system activity, security events, and audit trails."
     }
+  },
+  "security_audit_logs_explorer": {
+    "copyLogId": "Copy Log ID"
   }
 }

@@ -16,7 +16,9 @@
       "text_c221964277": "हीटमैप डेटा उपलब्ध नहीं है",
       "auto_f0707f1ee7": "इस अवधि के लिए कोई जिम उपस्थिति रिकॉर्ड नहीं है।",
       "auto_1d0c4b148c": "चयनित अवधि से कोई उपस्थिति रिकॉर्ड मेल नहीं खाता।",
-      "auto_attendanceRate": "{gym} उपस्थिति दर"
+      "auto_attendanceRate": "{gym} उपस्थिति दर",
+      "viewGymTitle": "शाखा निर्देशिका में {gym} देखें",
+      "copyGymAria": "जिम का नाम कॉपी करें"
     },
     "AdminReportsDateFilterDropdown": {
       "text_12e1289bac": "सीमा चुनें"

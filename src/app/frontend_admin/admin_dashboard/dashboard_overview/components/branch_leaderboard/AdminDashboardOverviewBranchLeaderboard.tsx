@@ -11,12 +11,10 @@ import { useAdminDashboardLogic } from '@/app/frontend_admin/admin_dashboard/das
 import { TrendingUp, TrendingDown, Minus, Building2, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import AdminDashboardBranchLeaderboardSortIcon from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/branch_leaderboard/AdminDashboardOverviewBranchLeaderboardSortIcon';
-import type { BranchPerformance } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/AdminDashboardOverviewTypes';
+import { ADMIN_DASHBOARD_ROUTES } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/config/admin_dashboard_overview.url_config';
 import { sortAdminBranchPerformanceRows } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/AdminDashboardOverviewSortBranchPerformanceRows';
 import { AdminDashboardOverviewEmptyState as AdminDashboardEmptyState } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/empty_state/AdminDashboardOverviewEmptyState';
 import { CopyButton } from '@/components/ui/CopyButton';
-
-const TABLE_COLUMN_COUNT = 5;
 
 /**
  * AdminDashboardOverviewBranchLeaderboard renders the admin dashboard branch leaderboard UI surface and coordinates only the state or handlers required by its owning module.
@@ -70,9 +68,9 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
 
   return (
     <div className="bg-card backdrop-blur-xl border border-border rounded-2xl shadow-card overflow-hidden">
-      <div className="flex items-center gap-3 p-6 border-b border-border bg-surface-highlight">
-        <div className="p-2.5 bg-primary-subtle text-primary rounded-xl">
-          <Building2 size={18} strokeWidth={2} />
+      <div className="flex items-center gap-3 p-4 sm:p-6 border-b border-border bg-surface-highlight">
+        <div className="p-2.5 bg-primary-subtle text-primary-text rounded-xl shrink-0">
+          <Building2 size={18} strokeWidth={2} aria-hidden="true" />
         </div>
         <div>
           <h2 className="text-lg font-bold text-text-primary">
@@ -83,11 +81,11 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
           </p>
         </div>
       </div>
-      <div className="max-h-[640px] overflow-auto">
-        <table data-admin-responsive-table className="w-full text-left border-collapse">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038]">
+      <div className="max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full text-start border-collapse">
+          <thead className="sticky top-0 z-20 bg-surface-highlight">
             <tr className="border-b border-border text-xs font-semibold text-secondary uppercase tracking-wider">
-              <th className="sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border py-3 px-4 w-12">
+              <th className="sticky start-0 z-30 bg-surface-highlight border-e border-border py-3 px-4 w-12">
                 {t('dashboard.admin_dashboard_branch_leaderboard.text_dd48a11495')}
               </th>
               {(['name', 'revenue', 'activeMembers'] as const).map((key, __testIdIndex35) => (
@@ -101,10 +99,10 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
                   }}
                   key={key}
                   onClick={() => handleSort(key)}
-                  className="py-3 px-4 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="py-3 px-4 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   data-testid={`admin_dashboard-admin_dashboard-branch-leaderboard-control-map35-${__testIdIndex35}-1`}
                 >
-                  <div className={`${key === 'name' ? 'text-left' : 'text-right'} flex items-center gap-1.5 ${key !== 'name' ? 'justify-end' : ''}`}>
+                  <div className={`${key === 'name' ? 'text-start' : 'text-end justify-end'} flex items-center gap-1.5`}>
                     {key === 'name'
                       ? t('dashboard.admin_dashboard_branch_leaderboard.auto_427d80bd4b')
                       : key === 'revenue'
@@ -119,14 +117,14 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border dark:divide-white/[0.07]">
+          <tbody className="divide-y divide-border">
             {rows.map((branch, index) => {
               const selected = selectedBranchId === branch.id;
               return (
                 <tr
                   key={branch.id}
-                  className={`transition-colors group cursor-pointer ${
-                    selected ? 'bg-primary-subtle border-l-2 border-focus' : 'hover:bg-surface-hover'
+                  className={`motion-safe:transition-colors motion-safe:duration-base group cursor-pointer ${
+                    selected ? 'bg-primary-subtle border-s-2 border-primary' : 'hover:bg-surface-hover'
                   }`}
                   tabIndex={0}
                   onClick={() => handleBranchSelect(branch.id)}
@@ -135,7 +133,7 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
                   }}
                   data-testid={`admin_dashboard-admin_dashboard-branch-leaderboard-control-2-map35-${index}-1`}
                 >
-                  <td className="sticky start-0 z-10 bg-card dark:bg-[#0F172A] border-e border-border py-3 px-4 text-xs font-bold text-secondary">
+                  <td className="sticky start-0 z-10 bg-card border-e border-border py-3 px-4 text-xs font-bold text-secondary">
                     {index + 1}.
                   </td>
                   <td className="py-3 px-4">
@@ -143,29 +141,29 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
                       <span className="text-sm font-semibold text-text-primary">{branch.name}</span>
                       <CopyButton value={branch.name} label={branch.name} />
                       <Link
-                        href={`/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(branch.name)}`}
+                        href={ADMIN_DASHBOARD_ROUTES.gymBranchDirectory(branch.name)}
                         onClick={(e) => e.stopPropagation()}
-                        className="text-secondary hover:text-primary p-1 rounded hover:bg-surface-hover transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-                        title={`View ${branch.name} in Branches Directory`}
-                        aria-label={`View ${branch.name} in Branches Directory`}
+                        className="min-h-11 min-w-11 inline-flex items-center justify-center text-secondary hover:text-primary-text rounded-lg hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                        title={t('dashboard.admin_dashboard_branch_leaderboard.viewInDirectory', { branch: branch.name })}
+                        aria-label={t('dashboard.admin_dashboard_branch_leaderboard.viewInDirectory', { branch: branch.name })}
                       >
-                        <ExternalLink size={13} aria-hidden="true" />
+                        <ExternalLink size={18} strokeWidth={2} aria-hidden="true" />
                       </Link>
                     </div>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-bold text-success">
+                  <td className="py-3 px-4 text-end">
+                    <span className="text-sm font-bold text-success-text tabular-nums">
                       {AdminDashboardFormatCurrency(branch.revenue, stats.currency, locale)}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-right">
-                    <span className="text-sm font-medium text-text-primary">{branch.activeMembers}</span>
+                  <td className="py-3 px-4 text-end">
+                    <span className="text-sm font-medium text-text-primary tabular-nums">{branch.activeMembers}</span>
                   </td>
                   <td className="py-3 px-4 text-center">
                     <div className="flex justify-center">
-                      {branch.trend === 'up' && <TrendingUp size={18} className="text-success" strokeWidth={2} />}
-                      {branch.trend === 'down' && <TrendingDown size={18} className="text-danger" strokeWidth={2} />}
-                      {branch.trend === 'flat' && <Minus size={18} className="text-secondary" strokeWidth={2} />}
+                      {branch.trend === 'up' && <TrendingUp size={18} className="text-success-text" aria-hidden="true" strokeWidth={2} />}
+                      {branch.trend === 'down' && <TrendingDown size={18} className="text-danger-text" aria-hidden="true" strokeWidth={2} />}
+                      {branch.trend === 'flat' && <Minus size={18} className="text-secondary" aria-hidden="true" strokeWidth={2} />}
                     </div>
                   </td>
                 </tr>

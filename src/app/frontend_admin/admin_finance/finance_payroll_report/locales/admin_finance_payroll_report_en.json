@@ -58,6 +58,7 @@
       "text_3aab2cfaf7": "Fully Paid",
       "text_96f608c16c": "Pending",
       "auto_2a76b3d03a": "No payroll records are available for the selected report scope.",
+      "viewInBranchesDirectory": "View {gym} in Branches Directory",
       "accessibility": {
         "filters": "Report filters",
         "data": "Payroll report data"

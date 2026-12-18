@@ -4,14 +4,33 @@
       "text_a68d28f1ee": "Command palette"
     },
     "AdminNavigationLayoutHeader": {
-      "text_8b9b1bbd66": "Toggle sidebar"
+      "text_8b9b1bbd66": "Toggle sidebar",
+      "ownerHq": "Owner HQ",
+      "notificationsDropdownLabel": "Notifications dropdown",
+      "notificationsHeading": "Notifications",
+      "notificationsCaughtUp": "All caught up",
+      "notificationsEmptyHint": "Alerts and branch updates appear in Notifications Center.",
+      "viewAllNotifications": "View All Notifications",
+      "ghostLoginBannerPrefix": "Ghost Login Active: Viewing Admin Portal for",
+      "exitImpersonation": "Exit Impersonation"
     },
     "AdminNavigationLayoutHeaderProfile": {
       "text_45a612f7ef": "Profile menu",
       "text_9ba8d391c5": "My Profile",
       "text_c7f73bb54d": "Settings",
       "text_6e78c91f5a": "Log out",
-      "unknownUser": "Unknown user"
+      "unknownUser": "Unknown user",
+      "welcomeGreeting": "Welcome",
+      "morningGreeting": "Good Morning",
+      "afternoonGreeting": "Good Afternoon",
+      "eveningGreeting": "Good Evening",
+      "nightGreeting": "Good Night",
+      "defaultRole": "Admin",
+      "roleLabel": "Role:",
+      "statusLabel": "Status:",
+      "onlineStatus": "Online",
+      "logoutConfirmMessage": "Are you sure you want to end your current admin session?",
+      "cancelLabel": "Cancel"
     },
     "AdminNavigationLayoutKeyboardShortcuts": {
       "openCommandPalette": "Open command palette",
@@ -37,7 +56,9 @@
       "remaining_adminUser": "Admin User",
       "remaining_superAdmin": "Super Admin",
       "text_sidebarLabel": "Admin navigation",
-      "remaining_roleUnavailable": "Role unavailable"
+      "remaining_roleUnavailable": "Role unavailable",
+      "clearSearch": "Clear menu search",
+      "adminWorkspace": "Admin Workspace"
     },
     "AdminNavigation": {
       "groups": {

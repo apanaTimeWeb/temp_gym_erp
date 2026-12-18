@@ -120,6 +120,19 @@
     "TEXT_CHANNEL_EMAIL": "ईमेल",
     "COPY_RETRY": "पुनः प्रयास करें",
     "TEXT_RECIPIENT_SINGULAR": "{count} प्राप्तकर्ता",
-    "TEXT_RECIPIENT_PLURAL": "{count} प्राप्तकर्ता"
+    "TEXT_RECIPIENT_PLURAL": "{count} प्राप्तकर्ता",
+    "COPY_COMPOSE_TITLE": "संदेश लिखें",
+    "COPY_COMPOSE_SUBTITLE": "चयनित सदस्य समूह के लिए लक्षित WhatsApp या ईमेल अभियान बनाएँ और भेजें।",
+    "COPY_COMPOSE_LOADING": "संदेश रचना पृष्ठ लोड हो रहा है...",
+    "COPY_COMPOSE_NOT_FOUND": "संदेश रचना पृष्ठ नहीं मिला।",
+    "COPY_COMPOSE_RESET": "रीसेट करें",
+    "COPY_COMPOSE_READY_COUNT": "तैयार: {count}",
+    "COPY_COMPOSE_MISSING_PHONE": "फ़ोन नहीं: {count}",
+    "COPY_COMPOSE_MISSING_EMAIL": "ईमेल नहीं: {count}",
+    "COPY_COMPOSE_PREVIEW_PREFIX": "पूर्वावलोकन ({name}): ",
+    "COPY_COMPOSE_SEND_NEXT": "अगला भेजें",
+    "COPY_COMPOSE_NOT_PROVIDED": "उपलब्ध नहीं",
+    "COPY_COMPOSE_NO_PHONE": "फ़ोन उपलब्ध नहीं",
+    "COPY_COMPOSE_RECIPIENTS_ERROR": "समूह प्राप्तकर्ता लोड नहीं हो सके।"
   }
 }

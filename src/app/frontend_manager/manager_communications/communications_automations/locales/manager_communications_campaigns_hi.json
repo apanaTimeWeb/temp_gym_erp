@@ -121,6 +121,8 @@
     "COPY_NO_AUTOMATIONS_CONFIGURED": "अभी तक कोई ऑटोमेशन कॉन्फ़िगर नहीं किया गया है।",
     "COPY_RETRY": "पुनः प्रयास करें",
     "TEXT_RECIPIENT_SINGULAR": "{count} प्राप्तकर्ता",
-    "TEXT_RECIPIENT_PLURAL": "{count} प्राप्तकर्ता"
+    "TEXT_RECIPIENT_PLURAL": "{count} प्राप्तकर्ता",
+    "COPY_AUTOMATIONS_SUBTITLE": "संचार ऑटोमेशन नियमों की समीक्षा और अद्यतन करें।",
+    "COPY_AUTOMATIONS_NOT_FOUND": "संचार ऑटोमेशन नहीं मिला।"
   }
 }

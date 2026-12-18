@@ -1,12 +1,11 @@
 // DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
 'use client';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { useTranslations } from 'next-intl';
 
 import { MANAGER_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/ManagerAttendanceTrackingLocalPaginationDefaults';
-import { useManagerInfrastructureDebounce } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingLocalDebounce';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalGetErrorMessage';
 
 import { ATTENDANCE_TABS } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking_shared.constants';
@@ -14,23 +13,8 @@ import { useManagerAttendanceTrackingMutations } from '@/app/frontend_manager/ma
 import { useAttendanceListQuery, useTodayStatsQuery, useActiveMembersQuery, useStaffQuery } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingQueries';
 import { useManagerAttendanceTrackingUiStore } from '@/app/frontend_manager/manager_attendance/attendance_tracking/state/useManagerAttendanceTrackingUiStore';
 import { ManagerAttendanceTrackingDisplayValue } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingFormatters';
-import type { AttendanceTab } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
-import type { ManagerAttendanceTrackingViewModel } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
+import type { AttendanceTab, ManagerAttendanceTrackingViewModel } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
 
-
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
-/**
- * @description Coordinates attendance feature state and its documented UI/API boundary through useManagerAttendanceTrackingLogic.
- * @dependencies Uses ManagerAttendanceTrackingFormatters, useManagerAttendanceTrackingMutations, useManagerAttendanceTrackingQueries, useManagerAttendanceTrackingUiStore.
- * @edge-case surfaces request errors without exposing transport details; preserves explicit loading state until the query or mutation settles; preserves shareable filter, search, sort, or pagination state in the URL.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerAttendanceTrackingLogic owns the attendance feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
- */
 export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingViewModel {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
   const router = useRouter();
@@ -61,7 +45,9 @@ export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingVi
     params.set('page', '1');
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }, [pathname, router, searchParams]);
+
   const setDateFilter = useCallback((value: string) => setUrlParam('date', value || null), [setUrlParam]);
+
   const setRange = useCallback((value: string) => {
     const params = new URLSearchParams(searchParams.toString());
     if (value) params.set('range', value); else params.delete('range');
@@ -90,6 +76,7 @@ export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingVi
     params.set('page', '1');
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }, [pathname, router, searchParams]);
+
   const setStatusFilter = useCallback((value: string) => setUrlParam('status', value || null), [setUrlParam]);
   const setCurrentPage = useCallback((value: number) => setUrlParam('page', String(Math.max(1, value))), [setUrlParam]);
   const setTab = useCallback((value: AttendanceTab) => setUrlParam('tab', value), [setUrlParam]);
@@ -112,21 +99,32 @@ export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingVi
   const { data: staffData, isError: staffError, error: staffErrorValue } = useStaffQuery();
   const members = useMemo(() => membersData?.members || [], [membersData]);
   const staff = useMemo(() => staffData?.staff || [], [staffData]);
-  const records = listData?.attendances || [];
+  const records = useMemo(() => listData?.attendances || [], [listData?.attendances]);
   const totalRecords = listData?.total || 0;
   const todayStats = statsData || { totalCheckIns: 0, memberCheckIns: 0, staffCheckIns: 0 };
   const isPending = listLoading || statsLoading;
   const isError = listError || statsError || membersError || staffError;
   const attendanceQueryError = [listErrorValue, statsErrorValue, membersErrorValue, staffErrorValue].find(Boolean);
   const errorMessage = attendanceQueryError ? ManagerInfrastructureGetErrorMessage(attendanceQueryError, t('TEXT_GENERIC_ERROR')) : '';
-  const { markAttendance } = useManagerAttendanceTrackingMutations(members, staff, ui.setSaving, ui.setShowModal, ui.setForm, ui.showToast);
+  const { markAttendance, checkOutAttendance, checkingOutId } = useManagerAttendanceTrackingMutations(
+    members,
+    staff,
+    ui.setSaving,
+    ui.setShowModal,
+    ui.setForm,
+    ui.showToast,
+  );
 
   const exportAttendance = useCallback(() => {
     const csvContent = [
       ['Date', 'Name', 'Role', 'Status', 'Check In', 'Check Out'],
       ...records.map((record) => [
-        record.date, ManagerAttendanceTrackingDisplayValue(record.member?.name || record.staff?.name), record.type === 'MEMBER' ? 'Member' : 'Staff',
-        ManagerAttendanceTrackingDisplayValue(record.status), ManagerAttendanceTrackingDisplayValue(record.checkIn), ManagerAttendanceTrackingDisplayValue(record.checkOut ?? record.checkOutTime),
+        record.date,
+        ManagerAttendanceTrackingDisplayValue(record.member?.name || record.staff?.name),
+        record.type === 'MEMBER' ? 'Member' : 'Staff',
+        ManagerAttendanceTrackingDisplayValue(record.status),
+        ManagerAttendanceTrackingDisplayValue(record.checkIn),
+        ManagerAttendanceTrackingDisplayValue(record.checkOut ?? record.checkOutTime),
       ]),
     ].map((row) => row.map((cell) => { const raw = String(cell ?? ''); const safe = /^[\s]*[=+@\-\t\r]/.test(raw) ? `'${raw}` : raw; return `"${safe.replaceAll('"', '""')}"`; }).join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -141,6 +139,6 @@ export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingVi
     tab, setTab, search, setSearch, dateFilter, setDateFilter, range, setRange, statusFilter, setStatusFilter, currentPage, setCurrentPage,
     showModal: ui.showModal, setShowModal: ui.setShowModal, calendarUser: ui.calendarUser, setCalendarUser: ui.setCalendarUser,
     form: ui.form, setForm: ui.setForm, showToast: ui.showToast, hideToast: ui.hideToast,
-    loadAll: async () => { await refetch(); }, markAttendance, exportAttendance,
+    loadAll: async () => { await refetch(); }, markAttendance, checkOutAttendance, checkingOutId, exportAttendance,
   };
 }

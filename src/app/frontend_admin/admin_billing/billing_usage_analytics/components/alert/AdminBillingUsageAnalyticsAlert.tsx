@@ -20,13 +20,12 @@ export default function AdminBillingUsageAnalyticsAlert() {
   if (!shouldShow) return null;
 
   const bgColor = isLimitReached ? 'bg-danger-bg' : 'bg-warning-bg';
-  const textColor = isLimitReached ? 'text-danger' : 'text-warning';
-  const borderColor = isLimitReached ? 'border-border' : 'border-border';
+  const textColor = isLimitReached ? 'text-danger-text' : 'text-warning-text';
 
   return (
-    <div className={`flex items-center justify-between p-3 border-b ${bgColor} ${borderColor} px-6 motion-safe:transition-all motion-safe:duration-slow`} role="status" data-testid="admin_usage-admin_usage-alert-control">
-      <div className="flex items-center gap-3">
-        <AlertTriangle className={textColor} size={18} aria-hidden="true"  strokeWidth={2}/>
+    <div className={`flex items-center justify-between gap-3 p-3 border-b border-border ${bgColor} px-4 sm:px-6 motion-safe:transition-all motion-safe:duration-slow`} role="status" data-testid="admin_usage-admin_usage-alert-control">
+      <div className="flex items-center gap-3 min-w-0">
+        <AlertTriangle className={`${textColor} shrink-0`} size={18} aria-hidden="true" strokeWidth={2} />
         <span className="text-sm font-medium text-text-primary">
           {isLimitReached
             ? t('usage.admin_usage_alert.auto_07939f69f3')
@@ -36,10 +35,10 @@ export default function AdminBillingUsageAnalyticsAlert() {
       <button
         type="button"
         onClick={() => setIsVisible(false)}
-        className="min-h-11 min-w-11 inline-flex items-center justify-center p-1 rounded-md hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
+        className="shrink-0 min-h-11 min-w-11 inline-flex items-center justify-center p-1 rounded-md hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95"
         aria-label={t('usage.admin_usage_alert.text_990eac0988')}
        data-testid="admin_usage-admin_usage-alert-click">
-        <X size={18} className="text-secondary hover:text-primary" aria-hidden="true"  strokeWidth={2}/>
+        <X size={18} className="text-secondary hover:text-text-primary" aria-hidden="true" strokeWidth={2} />
       </button>
     </div>
   );

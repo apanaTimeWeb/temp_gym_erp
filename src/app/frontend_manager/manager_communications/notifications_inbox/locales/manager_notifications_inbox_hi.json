@@ -32,6 +32,7 @@
     "TEXT_FILTER_NOTIFICATION_TYPE": "सूचना का प्रकार फ़िल्टर करें",
     "TEXT_FILTER_NOTIFICATION_PRIORITY": "सूचना की प्राथमिकता फ़िल्टर करें",
     "TEXT_FILTER_NOTIFICATION_STATUS": "सूचना की स्थिति फ़िल्टर करें",
-    "COPY_READ": "सूचना पढ़ें"
+    "COPY_READ": "सूचना पढ़ें",
+    "COPY_UNREAD_NOTIFICATION": "अपठित सूचना"
   }
 }

@@ -36,10 +36,10 @@ The Admin Campaigns module provides the admin-side campaign composition workspac
 ## 3. Navigation Contract
 
 - **Canonical leaf:** `frontend_admin/admin_communication/communication_whatsapp_campaigns/`
-- **URL config:** `config/admin_communication_whatsapp_campaigns.url_config.ts`
+- **URL config:** `config/admin_communication_whatsapp_campaigns.url_config.ts` (exports strictly `ADMIN_CAMPAIGNS_ROUTES` and `ADMIN_CAMPAIGNS_API`)
 - **Canonical route from config:** `/frontend_admin/admin_communication/communication_whatsapp_campaigns`
 - **Main view imported by page.tsx:** `admin_communication/communication_whatsapp_campaigns/components/main_view/AdminCommunicationWhatsAppCampaignsManagementMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_communication/communication_whatsapp_campaigns`, `/admin/campaigns/audiences`, `/admin/campaigns/templates`, `/admin/campaigns/recipients`
+- **URL literals in config:** `/frontend_admin/admin_communication/communication_whatsapp_campaigns`, `/frontend_admin/admin_dashboard/dashboard_overview`, `https://wa.me`, `/admin/campaigns/audiences`, `/admin/campaigns/templates`, `/admin/campaigns/recipients`
 
 ## 4. API Contract
 
@@ -72,6 +72,8 @@ The Admin Campaigns module provides the admin-side campaign composition workspac
 - `details`
 - `detail`
 - `key`
+- `scopedKey`
+- `AdminCampaignsQueryTenantScope`
 
 ## 6. Mutation Inventory
 
@@ -86,7 +88,7 @@ The Admin Campaigns module provides the admin-side campaign composition workspac
 ## 7. Permissions and Role Rules
 
 - **Role container:** `frontend_admin/` → Admin role surface.
-- **Frontend permission evidence:** No module-local `usePermissions` reference was found; frontend authorization remains an approved application-infrastructure boundary, and backend authorization is outside this supplied scope.
+- **Frontend permission & tenant-scope evidence:** `hooks/useAdminCommunicationWhatsAppCampaignsManagementLogic.ts` consumes `@/lib/usePermissions` (`user?.tenantId`, `user?.id`) to scope TanStack Query keys (`audiences`, `templates`, `recipients`); backend authorization remains the security boundary.
 - **Destructive/financial UI:** must remain behind the module’s documented confirmation/permission flow; backend authorization is not evaluated in this role-only audit.
 - **Sensitive data:** list/detail masking behavior must remain feature-owned; no role-independent global business masking layer is introduced.
 

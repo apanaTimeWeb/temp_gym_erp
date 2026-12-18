@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAdminMembersBranchReference } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryBranchReference';
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 't1', role: 'ADMIN' } }) }));
 
 describe('useAdminMembersBranchReference', () => {
   it('uses the members-owned branch reference query', () => {

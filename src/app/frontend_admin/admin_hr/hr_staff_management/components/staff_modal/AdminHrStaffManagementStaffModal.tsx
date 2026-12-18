@@ -11,7 +11,6 @@ import { Eye, EyeOff, X, Save, Loader2 } from 'lucide-react';
 import { useAdminHrStaffModalForm } from '@/app/frontend_admin/admin_hr/hr_staff_management/hooks/useAdminHrStaffManagementStaffModalForm';
 import type { StaffFormValues, AdminHrBranchReference } from '@/app/frontend_admin/admin_hr/hr_staff_management/types/AdminHrStaffManagementTypes';
 import { STAFF_ROLE_OPTIONS, GENDER_OPTIONS } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementConstants';
-import type { AdminHrStaffModalField } from '@/app/frontend_admin/admin_hr/hr_staff_management/types/AdminHrStaffManagementStaffModalFieldTypes';
 
 /**
  * AdminHrManagementStaffModal renders the admin hr staff modal UI surface and coordinates only the state or handlers required by its owning module.
@@ -24,7 +23,7 @@ export default function AdminHrManagementStaffModal() {
   const t = useTranslations();
   const getValidationMessage = (message: unknown) => resolveAdminHrStaffManagementValidationMessage(message, (key) => t(key));
 
-  const { showModal, editId, editData, saveStaff, saving, branches, showPassword, togglePasswordVisibility, register, handleSubmit, control, errors, isManager, assignedBranches, getBranchLabel, toggleAssignedBranch, handleClose, STAFF_MODAL_FIELDS, setValue } = useAdminHrStaffModalForm();
+  const { showModal, editId, saveStaff, saving, branches, showPassword, togglePasswordVisibility, register, handleSubmit, control, errors, isManager, assignedBranches, getBranchLabel, toggleAssignedBranch, handleClose, STAFF_MODAL_FIELDS, setValue } = useAdminHrStaffModalForm();
 
   if (!showModal) return null;
 
@@ -37,7 +36,7 @@ export default function AdminHrManagementStaffModal() {
   <button 
   type="button" 
   onClick={() => void handleClose()} 
-  className="p-2 rounded-full hover:bg-surface-hover motion-safe:transition-colors text-secondary hover:text-primary motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+  className="p-2 rounded-full hover:bg-surface-hover motion-safe:transition-colors text-secondary hover:text-primary motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
    data-testid="admin_hr-admin_hr-staff-modal-click">
   <X size={18}  strokeWidth={2}/>
   </button>
@@ -64,11 +63,11 @@ export default function AdminHrManagementStaffModal() {
   aria-describedby={errors[f.key as keyof StaffFormValues] ? `admin-hr-staff-${String(f.key)}-error` : undefined}
   {...register(f.key as keyof StaffFormValues, f.type === 'number' ? { valueAsNumber: true } : {})}
   className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 w-full border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 motion-safe:transition-all motion-safe:duration-base ${
-    errors[f.key as keyof StaffFormValues] ? 'border-border focus-visible:ring-primary' : 'border-border focus-visible:ring-primary'
+    errors[f.key as keyof StaffFormValues] ? 'border-danger focus-visible:ring-focus-ring' : 'border-border focus-visible:ring-focus-ring'
   } bg-input text-text-primary`}
    data-testid={`admin_hr-admin_hr-staff-modal-control-2-map42-${__testIdIndex42}-1`}/>
   {errors[f.key as keyof StaffFormValues] && (
-    <p id={`admin-hr-staff-${String(f.key)}-error`} role="alert" className="text-danger text-xs mt-1.5">{getValidationMessage(errors[f.key as keyof StaffFormValues]?.message)}</p>
+    <p id={`admin-hr-staff-${String(f.key)}-error`} role="alert" className="text-danger-text text-xs mt-1.5">{getValidationMessage(errors[f.key as keyof StaffFormValues]?.message)}</p>
   )}
   </div>
   ))}
@@ -79,13 +78,13 @@ export default function AdminHrManagementStaffModal() {
         <label className="block text-sm font-medium mb-2 text-text-primary">{t('hr.admin_hr_staff_modal.text_4046da7c63')}</label>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {(branches as AdminHrBranchReference[]).map((b, __testIdIndex73) => (
-            <label key={b.id} className={`flex items-center gap-2 p-3 border rounded-xl cursor-pointer motion-safe:transition-colors ${assignedBranches.includes(b.id) ? 'border-focus bg-surface-highlight text-text-primary' : 'border-border hover:bg-input text-secondary'}`}>
+            <label key={b.id} className={`flex items-center gap-2 p-3 border rounded-xl cursor-pointer motion-safe:transition-colors ${assignedBranches.includes(b.id) ? 'border-border-focus bg-surface-highlight text-text-primary' : 'border-border hover:bg-input text-secondary'}`}>
               <input 
                 type="checkbox" 
                 value={b.id}
                 checked={assignedBranches.includes(b.id)}
                 onChange={(e) => toggleAssignedBranch(b.id, e.target.checked)}
-                className="w-4 h-4 text-text-primary bg-input border-border rounded focus-visible:ring-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
+                className="w-4 h-4 text-text-primary bg-input border-border rounded focus-visible:ring-focus-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
                data-testid={`admin_hr-admin_hr-staff-modal-control-3-map73-${__testIdIndex73}-1`}/>
               <span className="text-sm font-medium">{b.name}</span>
             </label>
@@ -110,7 +109,7 @@ export default function AdminHrManagementStaffModal() {
              testId="admin_hr-admin_hr-staff-modal-control-4"/>
           )}
         />
-        {errors.primaryBranchId && <p role="alert" className="text-danger text-xs mt-1.5">{getValidationMessage(errors.primaryBranchId.message)}</p>}
+        {errors.primaryBranchId && <p role="alert" className="text-danger-text text-xs mt-1.5">{getValidationMessage(errors.primaryBranchId.message)}</p>}
       </div>
     </div>
   ) : (
@@ -129,7 +128,7 @@ export default function AdminHrManagementStaffModal() {
            testId="admin_hr-admin_hr-staff-modal-control-5"/>
         )}
       />
-      {errors.branch && <p role="alert" className="text-danger text-xs mt-1.5">{getValidationMessage(errors.branch.message)}</p>}
+      {errors.branch && <p role="alert" className="text-danger-text text-xs mt-1.5">{getValidationMessage(errors.branch.message)}</p>}
     </div>
   )}
   <div>
@@ -147,7 +146,7 @@ export default function AdminHrManagementStaffModal() {
        testId="admin_hr-admin_hr-staff-modal-change"/>
     )}
   />
-  {errors.role && <p role="alert" className="text-danger text-xs mt-1.5">{getValidationMessage(errors.role.message)}</p>}
+  {errors.role && <p role="alert" className="text-danger-text text-xs mt-1.5">{getValidationMessage(errors.role.message)}</p>}
   </div>
   <div>
   <label className="block text-sm font-medium mb-1.5 text-secondary">{t('hr.admin_hr_staff_modal.text_8a754c61c2')}</label>
@@ -172,9 +171,9 @@ export default function AdminHrManagementStaffModal() {
   aria-invalid={Boolean(errors.joinDate)}
   aria-describedby={errors.joinDate ? "admin-hr-staff-join-date-error" : undefined}
   {...register('joinDate')}
-  className="w-full px-4 py-3 border border-border rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+  className="w-full px-4 py-3 border border-border rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
    data-testid="admin_hr-admin_hr-staff-modal-control-6"/>
-  {errors.joinDate && <p id="admin-hr-staff-join-date-error" role="alert" className="text-danger text-xs mt-1.5">{getValidationMessage(errors.joinDate.message)}</p>}
+  {errors.joinDate && <p id="admin-hr-staff-join-date-error" role="alert" className="text-danger-text text-xs mt-1.5">{getValidationMessage(errors.joinDate.message)}</p>}
   </div>
 
   <div>
@@ -187,18 +186,18 @@ export default function AdminHrManagementStaffModal() {
     type={showPassword ? "text" : "password"}
     placeholder={t('hr.admin_hr_staff_modal.text_ec85145d06')}
     {...register('temporaryPassword')}
-    className="w-full px-4 py-3 border border-border rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base pr-10 motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+    className="w-full px-4 py-3 pe-10 border border-border rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
      data-testid="admin_hr-admin_hr-staff-modal-control-7"/>
     <button
       type="button"
       onClick={togglePasswordVisibility}
-      className="min-h-11 min-w-11 absolute inset-y-0 right-3 flex items-center text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+      className="min-h-11 min-w-11 absolute inset-y-0 end-3 flex items-center justify-center text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out motion-safe:active:scale-95"
       aria-label={t('hr.admin_hr_staff_modal.text_d23345a5c0')}
      data-testid="admin_hr-admin_hr-staff-modal-click-2">
       {showPassword ? <EyeOff size={18}  strokeWidth={2}/> : <Eye size={18}  strokeWidth={2}/>}
     </button>
   </div>
-  {errors.temporaryPassword && <p id="admin-hr-staff-temporary-password-error" role="alert" className="text-danger text-xs mt-1.5">{getValidationMessage(errors.temporaryPassword.message)}</p>}
+  {errors.temporaryPassword && <p id="admin-hr-staff-temporary-password-error" role="alert" className="text-danger-text text-xs mt-1.5">{getValidationMessage(errors.temporaryPassword.message)}</p>}
   </div>
 
   <div className="sm:col-span-2 flex items-center justify-between p-4 border border-border rounded-xl bg-input">
@@ -207,23 +206,23 @@ export default function AdminHrManagementStaffModal() {
       <p className="text-xs text-secondary mt-0.5">{t('hr.admin_hr_staff_modal.text_a87f049aab')}</p>
     </div>
     <label className="relative inline-flex items-center cursor-pointer">
-      <input type="checkbox" {...register('isActive')} className="sr-only peer motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"  data-testid="admin_hr-admin_hr-staff-modal-control-8"/>
-      <div className="w-11 h-6 bg-input peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-primary rounded-full peer peer-checked:after:left-6 peer-checked:after:border-border after:content-none after:absolute after:top-0 after:left-0 after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 motion-safe:after:transition-all peer-checked:bg-success-bg" data-testid="admin_hr-adminhrstaffmodal-status-1"></div>
+      <input type="checkbox" {...register('isActive')} className="sr-only peer motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"  data-testid="admin_hr-admin_hr-staff-modal-control-8"/>
+      <div className="w-11 h-6 bg-input peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring rounded-full peer peer-checked:after:start-6 peer-checked:after:border-border after:content-none after:absolute after:top-0 after:start-0 after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 motion-safe:after:transition-all peer-checked:bg-success-bg" data-testid="admin_hr-adminhrstaffmodal-status-1"></div>
     </label>
   </div>
 
   </div>
-  <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-border">
+  <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 mt-8 pt-6 border-t border-border">
   <button 
   type="button" 
   onClick={() => void handleClose()} 
-  className="px-6 py-2.5 text-sm font-semibold rounded-xl border border-border text-secondary hover:bg-surface-highlight hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+  className="px-6 py-2.5 text-sm font-semibold rounded-xl border border-border text-secondary hover:bg-surface-highlight hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
    data-testid="admin_hr-admin_hr-staff-modal-click-3">
   {t('hr.admin_hr_staff_modal.text_77dfd2135f')}</button>
   <button 
   type="submit" 
   disabled={saving} 
-  className="px-8 py-2.5 rounded-xl text-sm font-bold text-on-primary flex items-center justify-center gap-2 disabled:opacity-70 motion-safe:transition-all hover:shadow-dialog motion-safe:active:scale-95 bg-primary motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11" 
+  className="px-8 py-2.5 rounded-xl text-sm font-bold text-on-primary flex items-center justify-center gap-2 disabled:opacity-70 motion-safe:transition-all hover:shadow-dialog motion-safe:active:scale-95 bg-primary hover:bg-primary-hover motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11" 
    data-testid="admin_hr-admin_hr-staff-modal-submit-2">
   {saving ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <><Save size={18}  strokeWidth={2}/>{editId ? t('hr.admin_hr_staff_modal.auto_2b2af1dce8') : t('hr.admin_hr_staff_modal.auto_bf29a33490')}</>}
   </button>

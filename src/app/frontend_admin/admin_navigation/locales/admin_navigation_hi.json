@@ -4,14 +4,33 @@
       "text_a68d28f1ee": "कमांड पैलेट"
     },
     "AdminNavigationLayoutHeader": {
-      "text_8b9b1bbd66": "साइडबार टॉगल करें"
+      "text_8b9b1bbd66": "साइडबार टॉगल करें",
+      "ownerHq": "ओनर मुख्यालय",
+      "notificationsDropdownLabel": "सूचनाएँ ड्रॉपडाउन",
+      "notificationsHeading": "सूचनाएँ",
+      "notificationsCaughtUp": "सब अपडेट है",
+      "notificationsEmptyHint": "अलर्ट और शाखा अपडेट सूचना केंद्र में दिखाई देते हैं।",
+      "viewAllNotifications": "सभी सूचनाएँ देखें",
+      "ghostLoginBannerPrefix": "घोस्ट लॉगिन सक्रिय: आप इनका एडमिन पोर्टल देख रहे हैं",
+      "exitImpersonation": "इम्पर्सोनेशन से बाहर निकलें"
     },
     "AdminNavigationLayoutHeaderProfile": {
       "text_45a612f7ef": "प्रोफ़ाइल मेनू",
       "text_9ba8d391c5": "मेरी प्रोफ़ाइल",
       "text_c7f73bb54d": "सेटिंग्स",
       "text_6e78c91f5a": "लॉग आउट",
-      "unknownUser": "अज्ञात उपयोगकर्ता"
+      "unknownUser": "अज्ञात उपयोगकर्ता",
+      "welcomeGreeting": "स्वागत है",
+      "morningGreeting": "सुप्रभात",
+      "afternoonGreeting": "शुभ दोपहर",
+      "eveningGreeting": "शुभ संध्या",
+      "nightGreeting": "शुभ रात्रि",
+      "defaultRole": "एडमिन",
+      "roleLabel": "भूमिका:",
+      "statusLabel": "स्थिति:",
+      "onlineStatus": "ऑनलाइन",
+      "logoutConfirmMessage": "क्या आप वाकई अपना वर्तमान एडमिन सत्र समाप्त करना चाहते हैं?",
+      "cancelLabel": "रद्द करें"
     },
     "AdminNavigationLayoutKeyboardShortcuts": {
       "openCommandPalette": "कमांड पैलेट खोलें",
@@ -37,7 +56,9 @@
       "remaining_adminUser": "एडमिन उपयोगकर्ता",
       "remaining_superAdmin": "सुपर एडमिन",
       "text_sidebarLabel": "एडमिन नेविगेशन",
-      "remaining_roleUnavailable": "भूमिका उपलब्ध नहीं"
+      "remaining_roleUnavailable": "भूमिका उपलब्ध नहीं",
+      "clearSearch": "मेनू खोज साफ़ करें",
+      "adminWorkspace": "एडमिन कार्यक्षेत्र"
     },
     "AdminNavigation": {
       "groups": {

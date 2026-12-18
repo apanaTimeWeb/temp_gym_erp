@@ -27,7 +27,7 @@ export default function AdminGymsBranchesDirectoryEmptyState({ onClearFilters }:
       <button
         type="button"
         onClick={onClearFilters}
-        className="mt-5 min-h-11 rounded-lg border border-border bg-input px-4 py-2 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors motion-safe:duration-base motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95"
+        className="mt-5 min-h-11 rounded-lg border border-border bg-input px-4 py-2 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95"
        data-testid="admin_branches-admin_branches-empty-state-state">
         {t('branches.admin_branches_empty_state.text_412226715c')}</button>
     </div>

@@ -12,12 +12,12 @@ export default function Loading() {
   return (
     <div role="status" aria-live="polite" aria-busy="true" className="p-4 sm:p-6 space-y-6 w-full motion-safe:animate-pulse motion-safe:duration-base" data-testid="admin_hr-admin_hr-performance-loading-state">
       <span className="sr-only">{t('loadingStatus')}</span>
-      <div aria-hidden="true" className="flex justify-between items-center">
+      <div aria-hidden="true" className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <div className="h-8 w-48 bg-skeleton-base rounded-lg mb-2"></div>
-          <div className="h-4 w-64 bg-skeleton-base rounded-lg"></div>
+          <div className="h-4 w-56 sm:w-64 bg-skeleton-base rounded-lg"></div>
         </div>
-        <div className="h-10 w-64 bg-skeleton-base rounded-lg"></div>
+        <div className="h-10 w-full sm:w-64 bg-skeleton-base rounded-lg"></div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((i) => (

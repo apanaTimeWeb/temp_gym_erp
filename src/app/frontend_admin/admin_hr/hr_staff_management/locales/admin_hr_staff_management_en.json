@@ -349,5 +349,18 @@
   },
   "AdminHrMutations": {
     "advanceRollbackFailed": "Payroll creation failed and the advance balance could not be restored automatically. Refresh HR data and reconcile the advance before retrying."
+  },
+  "admin_hr_staff_management_profile": {
+    "callTitle": "Call",
+    "callAria": "Call {phone}",
+    "whatsappTitle": "WhatsApp",
+    "whatsappAria": "WhatsApp {phone}",
+    "emailTitle": "Email",
+    "emailAria": "Email {email}",
+    "issueAdvanceTitle": "Issue Salary Advance",
+    "advanceLabel": "Advance",
+    "viewLedgerTitle": "View Staff Ledger",
+    "ledgerLabel": "Ledger",
+    "panLabel": "PAN"
   }
 }

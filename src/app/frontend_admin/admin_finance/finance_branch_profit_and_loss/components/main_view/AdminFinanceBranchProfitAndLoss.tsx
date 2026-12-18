@@ -60,18 +60,18 @@ export default function AdminFinanceBranchProfitAndLoss() {
       <div className="p-4 sm:p-6 space-y-6">
 
         {/* Period Selector + Export */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <AdminFinancePnlPeriodSelector
             period={period}
             onPeriodChange={setPeriod}
             onExport={handleExport}
             canExport={sortedData.length > 0 && !isPending && !isError}
           />
-          {isPending && <Loader2 size={18} className="motion-safe:animate-spin text-secondary motion-safe:duration-base"  strokeWidth={2}/>}
+          {isPending && <Loader2 size={18} aria-hidden="true" className="motion-safe:animate-spin text-secondary motion-safe:duration-base shrink-0" strokeWidth={2} />}
         </div>
-        {exportFailed && <p role="alert" className="text-sm text-danger">{t('finance.admin_finance_tabs.exportFailed')}</p>}
+        {exportFailed && <p role="alert" className="text-sm text-danger-text">{t('finance.admin_finance_tabs.exportFailed')}</p>}
 
-        {isError && <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-4 text-danger"><p>{t('finance.AdminFinancePnlError.text_5a61f899b6')}</p><p className="mt-1 text-sm">{t('finance.AdminFinancePnlError.text_f10af425f9')}</p><button type="button" onClick={() => void retry()} className="mt-3 min-h-11 rounded-lg border border-danger px-4 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="finance-pnl-report-finance-pnl-report-retry">{t('finance.AdminFinancePnlError.text_cef2fe093b')}</button></div>}
+        {isError && <div role="alert" className="rounded-xl border border-border bg-danger-bg p-4 text-danger-text"><p>{t('finance.AdminFinancePnlError.text_5a61f899b6')}</p><p className="mt-1 text-sm">{t('finance.AdminFinancePnlError.text_f10af425f9')}</p><button type="button" onClick={() => void retry()} className="mt-3 min-h-11 min-w-11 rounded-lg border border-border bg-card px-4 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base" data-testid="finance-pnl-report-finance-pnl-report-retry">{t('finance.AdminFinancePnlError.text_cef2fe093b')}</button></div>}
 
         {!isError && <>
         {/* KPI Cards */}
@@ -86,7 +86,7 @@ export default function AdminFinanceBranchProfitAndLoss() {
 
         {/* P&L Table */}
         <div>
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
             <div>
               <h2 className="text-base font-semibold text-text-primary">{t('finance.admin_finance_pnl.text_209d61d684')}</h2>
               <p className="text-xs text-secondary mt-0.5">
@@ -95,7 +95,7 @@ export default function AdminFinanceBranchProfitAndLoss() {
             {statusFilter !== 'ALL' && (
               <button type="button"
                 onClick={() => setStatusFilter('ALL')}
-                className="motion-safe:transition-all motion-safe:duration-base ease-in-out text-xs font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95"
+                className="motion-safe:transition-all motion-safe:duration-base ease-in-out text-xs font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95 self-start sm:self-auto"
                data-testid="admin_finance-admin_finance-pnl-main-click">
                 {t('finance.admin_finance_pnl.text_1d98da511f')}</button>
             )}

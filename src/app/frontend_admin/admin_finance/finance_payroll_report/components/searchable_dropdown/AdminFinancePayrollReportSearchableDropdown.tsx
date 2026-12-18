@@ -27,16 +27,28 @@ export const AdminFinancePayrollReportSearchableDropdown: React.FC<AdminSearchab
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [prevDisabled, setPrevDisabled] = useState(disabled);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
 
+  if (disabled !== prevDisabled) {
+    setPrevDisabled(disabled);
+    if (disabled && isOpen) {
+      setIsOpen(false);
+      setSearchTerm('');
+      setActiveIndex(0);
+    }
+  }
+
   const selectedOption = options.find((opt) => opt.value === value);
   const accessibleName = ariaLabel?.trim() || (selectedOption ? selectedOption.label : placeholder?.trim()) || t('admin_layout.components/searchable_dropdown.text_5616c87222');
   const filteredOptions = options.filter((opt) => opt.label.toLowerCase().includes(searchTerm.toLowerCase()));
+  const safeActiveIndex = filteredOptions.length === 0 ? -1 : Math.min(Math.max(0, activeIndex), filteredOptions.length - 1);
+  const effectiveOpen = isOpen && !disabled;
 
-// EFFECT: Synchronizes this component effect with its declared React dependencies in admin_navigation/components/components/searchable_dropdown/AdminNavigationLayoutSearchableDropdown.tsx.
+// EFFECT: Synchronizes outside-click listener in AdminFinancePayrollReportSearchableDropdown.tsx.
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -48,27 +60,18 @@ export const AdminFinancePayrollReportSearchableDropdown: React.FC<AdminSearchab
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-// EFFECT: Synchronizes this component effect with its declared React dependencies in admin_navigation/components/components/searchable_dropdown/AdminNavigationLayoutSearchableDropdown.tsx.
   useEffect(() => {
-    if (activeIndex >= filteredOptions.length) setActiveIndex(Math.max(0, filteredOptions.length - 1));
-  }, [activeIndex, filteredOptions.length]);
-
-  useEffect(() => {
-    if (disabled && isOpen) { setIsOpen(false); setSearchTerm(''); setActiveIndex(0); }
-  }, [disabled, isOpen]);
-
-  useEffect(() => {
-    if (!isOpen || !filteredOptions[activeIndex]) return;
-    listRef.current?.querySelector<HTMLElement>(`[id="${listboxId}-option-${activeIndex}"]`)?.scrollIntoView?.({ block: 'nearest' });
-  }, [isOpen, activeIndex, filteredOptions.length, listboxId]);
+    if (!effectiveOpen || safeActiveIndex < 0) return;
+    listRef.current?.querySelector<HTMLElement>(`[id="${listboxId}-option-${safeActiveIndex}"]`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [effectiveOpen, safeActiveIndex, listboxId]);
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen) { event.preventDefault(); setIsOpen(false); setSearchTerm(''); setActiveIndex(0); triggerRef.current?.focus(); }
+      if (event.key === 'Escape' && effectiveOpen) { event.preventDefault(); setIsOpen(false); setSearchTerm(''); setActiveIndex(0); triggerRef.current?.focus(); }
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen]);
+  }, [effectiveOpen]);
 
   const handleSelect = (optionValue: string | number) => {
     onChange(optionValue);
@@ -83,12 +86,12 @@ export const AdminFinancePayrollReportSearchableDropdown: React.FC<AdminSearchab
       <button
         ref={triggerRef}
         type="button"
-        className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2.5 flex items-center justify-between text-left ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
-        onClick={() => { if (!disabled) { setIsOpen((open) => !open); setSearchTerm(''); setActiveIndex(Math.max(0, filteredOptions.findIndex((option) => option.value === value))); } }}
+        className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2.5 flex items-center justify-between text-start ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
+        onClick={() => { if (!disabled) { setIsOpen((open) => !open); setSearchTerm(''); setActiveIndex(Math.max(0, options.findIndex((option) => option.value === value))); } }}
         aria-label={accessibleName}
         aria-haspopup="listbox"
-        aria-expanded={isOpen && !disabled}
-        aria-controls={isOpen ? listboxId : undefined}
+        aria-expanded={effectiveOpen}
+        aria-controls={effectiveOpen ? listboxId : undefined}
         disabled={disabled}
        data-testid={testId}>
         <span className={`text-sm ${!selectedOption ? 'text-secondary' : 'text-text-primary'} truncate`}>
@@ -97,10 +100,10 @@ export const AdminFinancePayrollReportSearchableDropdown: React.FC<AdminSearchab
         <ChevronDown size={18} className="text-secondary" aria-hidden="true"  strokeWidth={2}/>
       </button>
 
-      {isOpen && !disabled && (
+      {effectiveOpen && (
         <div className="absolute z-30 w-full mt-1 bg-popover border border-border rounded-lg shadow-popover overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-base">
           <div className="p-2 border-b border-border relative">
-            <span className="absolute inset-y-0 left-4 flex items-center"><Search size={18} className="text-secondary" aria-hidden="true"  strokeWidth={2}/></span>
+            <span className="absolute inset-y-0 start-4 flex items-center"><Search size={18} className="text-secondary" aria-hidden="true"  strokeWidth={2}/></span>
             <label htmlFor={`${listboxId}-search`} className="sr-only">{t('admin_layout.components/searchable_dropdown.text_5616c87222')}</label>
             <input
               id={`${listboxId}-search`}
@@ -110,15 +113,15 @@ export const AdminFinancePayrollReportSearchableDropdown: React.FC<AdminSearchab
               aria-autocomplete="list"
               aria-expanded="true"
               aria-controls={listboxId}
-              aria-activedescendant={filteredOptions[activeIndex] ? `${listboxId}-option-${activeIndex}` : undefined}
+              aria-activedescendant={safeActiveIndex >= 0 ? `${listboxId}-option-${safeActiveIndex}` : undefined}
               onKeyDown={(event: ReactKeyboardEvent<HTMLInputElement>) => {
                 if (event.key === 'ArrowDown') { event.preventDefault(); setActiveIndex((index) => Math.min(index + 1, Math.max(0, filteredOptions.length - 1))); }
                 else if (event.key === 'ArrowUp') { event.preventDefault(); setActiveIndex((index) => Math.max(0, index - 1)); }
                 else if (event.key === 'Home') { event.preventDefault(); setActiveIndex(0); }
                 else if (event.key === 'End') { event.preventDefault(); setActiveIndex(Math.max(0, filteredOptions.length - 1)); }
-                else if (event.key === 'Enter') { event.preventDefault(); const option = filteredOptions[activeIndex]; if (option) handleSelect(option.value); }
+                else if (event.key === 'Enter') { event.preventDefault(); const option = safeActiveIndex >= 0 ? filteredOptions[safeActiveIndex] : undefined; if (option) handleSelect(option.value); }
               }}
-              className="w-full min-h-11 pl-8 pr-4 py-1.5 text-sm bg-input border border-border rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary text-text-primary placeholder:text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="w-full min-h-11 ps-8 pe-4 py-1.5 text-sm bg-input border border-border rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring text-text-primary placeholder:text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               placeholder={t('admin_layout.components/searchable_dropdown.text_6d7a30a931')}
               data-testid={testId ? `${testId}-search` : undefined}
               value={searchTerm}
@@ -135,7 +138,7 @@ export const AdminFinancePayrollReportSearchableDropdown: React.FC<AdminSearchab
                   id={`${listboxId}-option-${__testIdIndex95}`}
                   onMouseEnter={() => setActiveIndex(__testIdIndex95)}
                   onMouseDown={(event) => event.preventDefault()}
-                  className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 flex items-center justify-between px-3 py-2 text-sm rounded-md text-left cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset ${option.value === value ? 'text-text-primary font-medium' : 'text-text-primary'} ${__testIdIndex95 === activeIndex ? 'bg-surface-hover' : ''}`}
+                  className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 flex items-center justify-between px-3 py-2 text-sm rounded-md text-start cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset text-text-primary ${option.value === value ? 'font-medium' : ''} ${__testIdIndex95 === safeActiveIndex ? 'bg-surface-hover' : ''}`}
                   onClick={() => handleSelect(option.value)}
                   role="option"
                   aria-selected={option.value === value}

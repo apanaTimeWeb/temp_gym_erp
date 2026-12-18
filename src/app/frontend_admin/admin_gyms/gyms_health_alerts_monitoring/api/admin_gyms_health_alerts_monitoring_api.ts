@@ -3,7 +3,7 @@
 
 import { z } from 'zod';
 import { adminGymHealthAlertsMonitoringApiFetch as apiFetch } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/utils/AdminGymsHealthAlertsMonitoringApiResponse';
-import { ADMIN_GYM_HEALTH_ALERTS_API } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/config/admin_gyms_health_alerts_monitoring.url_config';
+import { ADMIN_GYMS_HEALTH_ALERTS_MONITORING_API } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/config/admin_gyms_health_alerts_monitoring.url_config';
 import type { AdminGymHealthAlertsQueryParams, GymHealthAlert, GymHealthKPIData } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/types/AdminGymsHealthAlertsMonitoringTypes';
 import { gymHealthAlertSchema, gymHealthKpiDataSchema } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/schemas/AdminGymsHealthAlertsMonitoringSchemas';
 
@@ -16,7 +16,7 @@ function buildQuery(params?: AdminGymHealthAlertsQueryParams): string {
 }
 
 export const AdminGymHealthAlertsApi = {
-  fetchAlerts: async (params?: AdminGymHealthAlertsQueryParams) => apiFetch<GymHealthAlert[]>(`${ADMIN_GYM_HEALTH_ALERTS_API.alerts}${buildQuery(params)}`, { method: 'GET', dataSchema: z.array(gymHealthAlertSchema) }),
-  fetchSummary: async () => apiFetch<GymHealthKPIData>(ADMIN_GYM_HEALTH_ALERTS_API.summary, { method: 'GET', dataSchema: gymHealthKpiDataSchema }),
-  dismissAlert: async (id: string, idempotencyKey: string) => apiFetch<null>(ADMIN_GYM_HEALTH_ALERTS_API.dismiss(id), { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: z.null() }),
+  fetchAlerts: async (params?: AdminGymHealthAlertsQueryParams) => apiFetch<GymHealthAlert[]>(`${ADMIN_GYMS_HEALTH_ALERTS_MONITORING_API.alerts}${buildQuery(params)}`, { method: 'GET', dataSchema: z.array(gymHealthAlertSchema) }),
+  fetchSummary: async () => apiFetch<GymHealthKPIData>(ADMIN_GYMS_HEALTH_ALERTS_MONITORING_API.summary, { method: 'GET', dataSchema: gymHealthKpiDataSchema }),
+  dismissAlert: async (id: string, idempotencyKey: string) => apiFetch<null>(ADMIN_GYMS_HEALTH_ALERTS_MONITORING_API.dismiss(id), { method: 'POST', headers: { 'Idempotency-Key': idempotencyKey }, dataSchema: z.null() }),
 };

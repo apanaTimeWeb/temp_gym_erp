@@ -5,7 +5,6 @@
 import type { AdminCouponsStore } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementStoreTypes';
 
 import { create } from 'zustand';
-import type { CouponFormValues } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementTypes';
 import { EMPTY_COUPON_FORM } from '@/app/frontend_admin/admin_billing/billing_coupons_management/constants/AdminBillingCouponsManagementConstants';
 /**
  * @description useAdminCouponsStore: Zustand store for Coupons module UI state — modal, form, filters.

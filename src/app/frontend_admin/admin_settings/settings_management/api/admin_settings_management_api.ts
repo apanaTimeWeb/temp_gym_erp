@@ -3,19 +3,19 @@
 
 import { adminSettingsManagementApiFetch as apiFetch } from '@/app/frontend_admin/admin_settings/settings_management/utils/AdminSettingsManagementApiResponse';
 import { type ApiResponse } from '@/lib/api';
-import { ADMIN_SETTINGS_API } from '@/app/frontend_admin/admin_settings/settings_management/config/admin_settings_management.url_config';
+import { ADMIN_SETTINGS_MANAGEMENT_API } from '@/app/frontend_admin/admin_settings/settings_management/config/admin_settings_management.url_config';
 import { AdminSettingsResponseSchema } from '@/app/frontend_admin/admin_settings/settings_management/schemas/AdminSettingsManagementSchemas';
 import type { AdminSettingsResponse, AdminSettingsUpdatePayload } from '@/app/frontend_admin/admin_settings/settings_management/types/AdminSettingsManagementTypes';
 
 export const AdminSettingsApi = {
   fetchSettings: async (): Promise<ApiResponse<AdminSettingsResponse['data']>> =>
-    apiFetch<AdminSettingsResponse['data']>(ADMIN_SETTINGS_API.fetchSettings, {
+    apiFetch<AdminSettingsResponse['data']>(ADMIN_SETTINGS_MANAGEMENT_API.fetchSettings, {
       method: 'GET',
       dataSchema: AdminSettingsResponseSchema.shape.data,
     }),
 
   updateSettings: async (body: AdminSettingsUpdatePayload, idempotencyKey: string): Promise<ApiResponse<AdminSettingsResponse['data']>> =>
-    apiFetch<AdminSettingsResponse['data']>(ADMIN_SETTINGS_API.updateSettings, {
+    apiFetch<AdminSettingsResponse['data']>(ADMIN_SETTINGS_MANAGEMENT_API.updateSettings, {
       method: 'POST',
       body: JSON.stringify(body),
       dataSchema: AdminSettingsResponseSchema.shape.data,

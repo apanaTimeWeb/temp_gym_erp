@@ -6,6 +6,7 @@ import { useAdminBlacklistLogic } from '@/app/frontend_admin/admin_members/membe
 import { AdminBlacklistApi } from '@/app/frontend_admin/admin_members/members_blacklist_management/api/admin_members_blacklist_management_api';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementConfirm';
 
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 't1', role: 'ADMIN' } }) }));
 vi.mock('@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementConfirm',()=>({useAdminNavigationLayoutConfirm:vi.fn()}));
 vi.mock('@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementUrlQuerySync',()=>({useAdminNavigationLayoutUrlQuerySync:vi.fn()}));
 vi.mock('@/app/frontend_admin/admin_members/members_blacklist_management/api/admin_members_blacklist_management_api',()=>({AdminBlacklistApi:{fetchBlacklist:vi.fn(),fetchKPIs:vi.fn(),addToBlacklist:vi.fn(),removeFromBlacklist:vi.fn(),toggleBlacklist:vi.fn(),propagateToAllBranches:vi.fn()}}));

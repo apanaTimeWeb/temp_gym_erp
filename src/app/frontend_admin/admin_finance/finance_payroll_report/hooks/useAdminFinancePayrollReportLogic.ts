@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePermissions } from '@/lib/usePermissions';
 import { ADMIN_FINANCE_PAYROLL_REPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payroll_report/constants/AdminFinancePayrollReportQueryKeys';
 import { AdminFinancePayrollReportApi } from '@/app/frontend_admin/admin_finance/finance_payroll_report/api/admin_finance_payroll_report_api';
 import { useAdminFinancePayrollReportMutations } from '@/app/frontend_admin/admin_finance/finance_payroll_report/hooks/useAdminFinancePayrollReportMutations';
@@ -27,12 +28,15 @@ export function useAdminFinancePayrollReportLogic() {
     [dateRange, presetRange.endDate, presetRange.startDate, queryEndDate, queryStartDate]);
   const isDateRangeValid = isValidAdminFinancePayrollReportDateRange(dateBounds.startDate, dateBounds.endDate);
   const { selectedGymId } = useAdminFinancePayrollReportStore();
+  const { user } = usePermissions();
+  const tenantScope = useMemo(() => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }), [user?.tenantId, user?.id]);
   const params = useMemo(() => ({ from: dateBounds.startDate, to: dateBounds.endDate, branchId: selectedGymId === 'all' ? undefined : selectedGymId }), [dateBounds.endDate, dateBounds.startDate, selectedGymId]);
-  const query = useQuery< PayrollReportData >({
-    queryKey: ADMIN_FINANCE_PAYROLL_REPORT_QUERY_KEYS.key('report', 'payroll', dateRange, dateBounds.startDate, dateBounds.endDate, selectedGymId),
+  const query = useQuery<PayrollReportData>({
+    queryKey: ADMIN_FINANCE_PAYROLL_REPORT_QUERY_KEYS.scopedKey(tenantScope, 'report', 'payroll', dateRange, dateBounds.startDate, dateBounds.endDate, selectedGymId),
     queryFn: async () => { const response = await AdminFinancePayrollReportApi.fetchPayrollReport(params); if (!response.data) throw new Error('payroll report response contained no data'); return response.data; },
     enabled: isDateRangeValid,
     staleTime: 300_000,
+    placeholderData: (previousData) => previousData,
   });
   const { exportMutation, exportReport } = useAdminFinancePayrollReportMutations();
   const handleExport = useCallback(async (format: AdminFinancePayrollReportExportFormat) => {

@@ -60,6 +60,7 @@ export const expenseSchema = z.object({
     amount: z.number().int().nonnegative(),
     category: z.string(),
     branchId: z.string(),
+    branchName: z.string().optional(),
     date: z.string(),
     notes: z.string().optional(),
     recordedBy: z.string(),

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
-import { useAdminPlansRevenueUrlQuerySync } from '../hooks/useAdminFinancePlanRevenueAnalyticsUrlQuerySync';
+import { useAdminPlansRevenueUrlQuerySync } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsUrlQuerySync';
 
 let query = 'period=LAST_MONTH&search=Alpha&page=3&branch=retain';
 const replace = vi.fn();

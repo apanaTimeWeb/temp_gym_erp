@@ -1,79 +1,144 @@
+// RESPONSIBILITY: Verifies live MSW-backed Staff & Manager Attendance queries, interactive KPI filters, RHF+Zod validation, confirm flow, and idempotency.
+// DATA FLOW: MSW handlers + AdminAttendanceDashboardHarness → AdminAttendanceStaffManagerTable & Modal → DOM & request assertions.
+
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
-import AdminAttendanceStaffManagerTable from '../../components/table/AdminAttendanceStaffManagerTable';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('next-intl', () => ({
-  useTranslations: () => (key?: string) => key || '',
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'admin-1', tenantId: 'tenant-1', role: 'ADMIN' } }),
 }));
+import AdminAttendanceStaffManagerTable from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/table/AdminAttendanceStaffManagerTable';
+import enMessages from '@/app/frontend_admin/admin_attendance/attendance_dashboard/locales/admin_attendance_dashboard_en.json';
+import { resetAdminAttendanceStaffMockState } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/mocks/handlers/AdminAttendanceDashboardMockHandlers';
+import {
+  ADMIN_ATTENDANCE_DASHBOARD_SCENARIOS,
+  createAdminAttendanceDashboardScenarioHandler,
+} from '@/app/frontend_admin/admin_attendance/attendance_dashboard/mocks/scenarios/admin_attendance_dashboard.scenarios';
+import {
+  adminFeatureMockServer,
+  resetAdminFeatureMockServer,
+  startAdminFeatureMockServer,
+  stopAdminFeatureMockServer,
+} from '@/app/frontend_admin/admin_attendance/attendance_dashboard/tests/harness/bootstrap';
 
-describe('AdminAttendanceStaffManagerTable Manual Attendance & Adjustments', () => {
-  it('renders staff attendance table with initial mock records and Mark Attendance button', () => {
-    render(<AdminAttendanceStaffManagerTable />);
+function renderStaffTable() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 0 }, mutations: { retry: false } },
+  });
+  return render(
+    <NextIntlClientProvider locale="en" messages={enMessages}>
+      <QueryClientProvider client={queryClient}>
+        <AdminAttendanceStaffManagerTable />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
 
-    expect(screen.getByText('Total Staff Logged')).toBeInTheDocument();
-    expect(screen.getByText('Present Today')).toBeInTheDocument();
-    expect(screen.getByText('Late Arrivals')).toBeInTheDocument();
-    expect(screen.getByText('Approved Leaves')).toBeInTheDocument();
+describe('AdminAttendanceStaffManagerTable live MSW & RHF integration', () => {
+  beforeAll(() => {
+    startAdminFeatureMockServer();
+  });
 
-    expect(screen.getByRole('button', { name: /Mark Manual Attendance/i })).toBeInTheDocument();
-    expect(screen.getByText('Rohit Mehta')).toBeInTheDocument();
+  afterEach(() => {
+    resetAdminFeatureMockServer();
+    resetAdminAttendanceStaffMockState();
+  });
+
+  afterAll(() => {
+    stopAdminFeatureMockServer();
+  });
+
+  it('loads staff attendance records from the live API handler and filters via KPI cards & dropdowns', async () => {
+    renderStaffTable();
+
+    expect(await screen.findByText('Rohit Mehta')).toBeInTheDocument();
+    expect(screen.getByText('Sahil Joshi')).toBeInTheDocument();
+    expect(screen.getByText('Dev Malhotra')).toBeInTheDocument();
+
+    // Filter by Late via interactive KPI card
+    fireEvent.click(screen.getByRole('button', { name: /Late Arrivals/i }));
+    await waitFor(() => {
+      expect(screen.queryByText('Rohit Mehta')).toBeNull();
+    });
+    expect(screen.getByText('Dev Malhotra')).toBeInTheDocument();
+
+    // Toggle Late KPI off to restore full list, then filter by Role & Branch
+    fireEvent.click(screen.getByRole('button', { name: /Late Arrivals/i }));
+    expect(await screen.findByText('Rohit Mehta')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Filter by role/i), { target: { value: 'Manager' } });
+    await waitFor(() => {
+      expect(screen.queryByText('Priya Shah')).toBeNull();
+    });
+
+    fireEvent.change(screen.getByLabelText(/Filter by branch/i), { target: { value: 'Bandra West' } });
+    await waitFor(() => {
+      expect(screen.queryByText('Rohit Mehta')).toBeNull();
+    });
     expect(screen.getByText('Sahil Joshi')).toBeInTheDocument();
   });
 
-  it('opens manual attendance modal on button click, submits a new attendance record, and updates table', () => {
-    render(<AdminAttendanceStaffManagerTable />);
+  it('validates empty form inline without closing dialog, then creates a live record via POST with Idempotency-Key', async () => {
+    renderStaffTable();
+    expect(await screen.findByText('Rohit Mehta')).toBeInTheDocument();
 
-    const markButton = screen.getByRole('button', { name: /Mark Manual Attendance/i });
-    fireEvent.click(markButton);
+    fireEvent.click(screen.getByTestId('admin_attendance_dashboard-staff-mark-button'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
 
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toBeInTheDocument();
-    expect(screen.getByText(/Mark Manual Attendance \(Admin Override\)/i)).toBeInTheDocument();
+    // Click submit with empty required fields (submit remains clickable; RHF shows Zod validation error)
+    fireEvent.click(screen.getByTestId('admin_attendance_dashboard-staff-modal-submit'));
+    expect(await screen.findByText(/Please enter the staff member name/i)).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
 
-    // Fill form and save
-    const submitButton = screen.getByRole('button', { name: /Save Attendance Record/i });
-    fireEvent.click(submitButton);
+    // Pick staff member from API-loaded roster + enter check-in time & date
+    fireEvent.change(screen.getByLabelText(/Select from Roster/i), { target: { value: 'staff-4' } });
+    fireEvent.change(screen.getByLabelText(/Check-In Time/i), { target: { value: '09:05 AM' } });
+    fireEvent.change(screen.getByLabelText(/Reason \/ Audit Justification/i), { target: { value: 'Manual biometric fallback' } });
 
-    // Modal closes and success feedback is shown
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.getByText(/Manual attendance marked successfully/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('admin_attendance_dashboard-staff-modal-submit'));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(screen.getByText(/Manual attendance marked successfully for Ananya Deshmukh/i)).toBeInTheDocument();
+    expect(screen.getByText('Ananya Deshmukh')).toBeInTheDocument();
   });
 
-  it('opens adjust punch modal when clicking row action, updates record, and displays toast', () => {
-    render(<AdminAttendanceStaffManagerTable />);
+  it('requires double confirmation before PATCH updating an existing punch record', async () => {
+    renderStaffTable();
+    expect(await screen.findByText('Rohit Mehta')).toBeInTheDocument();
 
-    const adjustButtons = screen.getAllByRole('button', { name: /Adjust attendance punch for/i });
-    expect(adjustButtons.length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Adjust attendance punch for Rohit Mehta/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
 
-    fireEvent.click(adjustButtons[0]);
+    fireEvent.change(screen.getByLabelText(/Check-In Time/i), { target: { value: '06:15 AM' } });
+    fireEvent.click(screen.getByTestId('admin_attendance_dashboard-staff-modal-submit'));
 
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toBeInTheDocument();
-    expect(screen.getByText(/Adjust Staff \/ Manager Attendance/i)).toBeInTheDocument();
+    // Double confirmation modal must appear before mutation executes
+    expect(await screen.findByTestId('admin_attendance_dashboard-confirm-dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('admin_attendance_dashboard-confirm-submit'));
 
-    const updateButton = screen.getByRole('button', { name: /Update Punch Record/i });
-    fireEvent.click(updateButton);
-
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByText(/Attendance punch updated successfully/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(screen.getByText(/Attendance punch updated successfully for Rohit Mehta/i)).toBeInTheDocument();
+    expect(screen.getByText('06:15 AM')).toBeInTheDocument();
   });
 
-  it('filters records by role and branch accurately', () => {
-    render(<AdminAttendanceStaffManagerTable />);
+  it('renders error alert and retries on 500 server failure', async () => {
+    adminFeatureMockServer.use(
+      createAdminAttendanceDashboardScenarioHandler('SERVER_500', '*/admin/attendance/staff-records'),
+    );
+    expect(ADMIN_ATTENDANCE_DASHBOARD_SCENARIOS.SERVER_500.statusCode).toBe(500);
 
-    const roleSelect = screen.getByLabelText(/Filter by role/i);
-    fireEvent.change(roleSelect, { target: { value: 'Manager' } });
+    renderStaffTable();
+    expect(await screen.findByText(/Failed to load staff attendance records/i)).toBeInTheDocument();
 
-    // Should only show Managers
-    expect(screen.getByText('Rohit Mehta')).toBeInTheDocument();
-    expect(screen.queryByText('Priya Shah')).toBeNull(); // Senior Trainer should be filtered out
-
-    const branchSelect = screen.getByLabelText(/Filter by branch/i);
-    fireEvent.change(branchSelect, { target: { value: 'Bandra West' } });
-
-    expect(screen.getByText('Sahil Joshi')).toBeInTheDocument();
-    expect(screen.queryByText('Rohit Mehta')).toBeNull(); // Andheri East should be filtered out
+    adminFeatureMockServer.resetHandlers();
+    fireEvent.click(screen.getByRole('button', { name: /Retry/i }));
+    expect(await screen.findByText('Rohit Mehta')).toBeInTheDocument();
   });
 });

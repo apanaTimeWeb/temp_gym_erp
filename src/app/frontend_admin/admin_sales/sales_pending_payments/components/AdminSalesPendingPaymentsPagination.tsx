@@ -32,7 +32,7 @@ export default function AdminNavigationLayoutPagination({ currentPage, totalPage
   return (
     <nav className="px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-border" aria-label={t('admin_layout.AdminNavigationLayoutPagination.text_100325b8d6')}>
       {hasSummary && startItem !== null && endItem !== null ? (
-        <div className="text-sm text-center sm:text-left text-secondary" aria-live="polite" data-testid="admin_navigation-admin-pagination-control">
+        <div className="text-sm text-center sm:text-start text-secondary" aria-live="polite" data-testid="admin_navigation-admin-pagination-control">
           {t('admin_layout.AdminNavigationLayoutPagination.text_163d8174ff')}<span className="font-medium text-text-primary">{startItem}</span> {t('admin_layout.AdminNavigationLayoutPagination.text_4374aaee24')}{' '}
           <span className="font-medium text-text-primary">{endItem}</span> {t('admin_layout.AdminNavigationLayoutPagination.text_de04fa0e29')}{' '}
           <span className="font-medium text-text-primary">{totalItems}</span> {t('admin_layout.AdminNavigationLayoutPagination.text_cdf7e925f5')}</div>
@@ -43,18 +43,18 @@ export default function AdminNavigationLayoutPagination({ currentPage, totalPage
         </div>
       )}
 
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         <button
           type="button"
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
           disabled={currentPage <= 1}
           aria-label={t('admin_layout.AdminNavigationLayoutPagination.text_81f547195b')}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-hover hover:text-primary motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-hover hover:text-primary motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out"
          data-testid="admin_navigation-admin-pagination-click">
-          <ChevronLeft size={18} aria-hidden="true"  strokeWidth={2}/>
+          <ChevronLeft size={18} aria-hidden="true" strokeWidth={2} className="rtl:rotate-180" />
         </button>
 
-        <div className="flex items-center gap-1 mx-1">
+        <div className="flex flex-wrap items-center gap-1 mx-1">
           {getVisiblePages(currentPage, safeTotalPages).map((page, index) => (
             page === 'ellipsis' ? (
               <span key={`ellipsis-${index + 1}`} className="min-w-11 text-center px-2 text-secondary" aria-hidden="true">…</span>
@@ -65,7 +65,7 @@ export default function AdminNavigationLayoutPagination({ currentPage, totalPage
                 onClick={() => onPageChange(page)}
                 aria-label={t('AdminNavigationLayoutPagination.auto_goToPage', { page })}
                 aria-current={currentPage === page ? 'page' : undefined}
-                className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-sm font-medium motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-sm font-medium motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   currentPage === page
                     ? 'bg-primary text-on-primary'
                     : 'text-secondary hover:bg-surface-hover hover:text-primary'
@@ -82,9 +82,9 @@ export default function AdminNavigationLayoutPagination({ currentPage, totalPage
           onClick={() => onPageChange(Math.min(safeTotalPages, currentPage + 1))}
           disabled={currentPage >= safeTotalPages}
           aria-label={t('admin_layout.AdminNavigationLayoutPagination.text_4bfc194b68')}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-hover hover:text-primary motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-hover hover:text-primary motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out"
          data-testid="admin_navigation-admin-pagination-click-3">
-          <ChevronRight size={18} aria-hidden="true"  strokeWidth={2}/>
+          <ChevronRight size={18} aria-hidden="true" strokeWidth={2} className="rtl:rotate-180" />
         </button>
       </div>
     </nav>

@@ -11,6 +11,6 @@ export const pnLRowSchema = z.object({
     staffCost: z.number().int(),
     operationalCost: z.number().int(),
     netProfit: z.number().int(),
-    profitMargin: z.number().min(-100).max(100).min(-100).max(100)
+    profitMargin: z.number().min(-100).max(100)
 });
 export const reportPnLDataSchema = z.object({ pnlSummary: z.array(pnLRowSchema), kpis: z.object({ totalRevenue: z.number().int(), totalExpenses: z.number().int(), netProfit: z.number().int(), totalPayroll: z.number().int() }) });

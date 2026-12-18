@@ -5,21 +5,30 @@
 import { ADMIN_HR_PERFORMANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/constants/AdminHrPerformanceAnalyticsQueryKeys';
 import { PERFORMANCE_PERIOD_OPTIONS, PERFORMANCE_STATUS_VALUES } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/constants/AdminHrPerformanceAnalyticsConstants';
 // client-side sorting, and deriving KPI aggregates.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { useAdminHrPerformanceDebounce } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/hooks/useAdminHrPerformanceAnalyticsDebounce';
 import { useAdminHrPerformanceUrlQuerySync } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/hooks/useAdminHrPerformanceAnalyticsUrlQuerySync';
 import { AdminHrPerformanceApi } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/api/admin_hr_performance_analytics_api';
 import { sortAdminHrPerformanceRecords } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/utils/AdminHrPerformanceAnalyticsSortUtils';
-import type { 
-  StaffPerformanceRecord, 
-  PerformancePeriod, 
-  PerformanceSortKey, 
+import type {
+  PerformancePeriod,
+  PerformanceSortKey,
   PerformanceSortDirection,
-  PerformanceAggregates
+  PerformanceAggregates,
 } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/types/AdminHrPerformanceAnalyticsTypes';
 /** @description useAdminHrPerformanceLogic: Logic layer for Staff Performance Dashboard. Handles API fetching, @dependencies Consumes AdminHrQueryKeys, useAdminNavigationLayoutDebounce, useAdminHrPerformanceUrlQuerySync, AdminHrPerformanceApi, AdminHrPerformanceSortUtils, AdminHrPerformanceTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminHrPerformanceLogic() {
+  const { user } = usePermissions();
+  const searchParams = useSearchParams();
+  const selectedBranchId = searchParams.get('branchId') || 'all';
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
+    [user?.tenantId, selectedBranchId, user?.role],
+  );
+
   const [period, setPeriod] = useState<PerformancePeriod>('THIS_MONTH');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortKey, setSortKey] = useState<PerformanceSortKey>('rating');
@@ -33,8 +42,10 @@ export function useAdminHrPerformanceLogic() {
   ]);
 
   const { data: rawResponse, isPending, isError, refetch } = useQuery({
-    queryKey: ADMIN_HR_PERFORMANCE_QUERY_KEYS.key('performance', { period, search: debouncedSearch, sortKey, sortDir }),
+    queryKey: ADMIN_HR_PERFORMANCE_QUERY_KEYS.scopedKey(tenantScope, 'performance', { period, search: debouncedSearch, sortKey, sortDir }),
     queryFn: () => AdminHrPerformanceApi.fetchStaffPerformance(period, { search: debouncedSearch, sortKey, sortDir }),
+    staleTime: 60 * 1000,
+    placeholderData: (previousData) => previousData,
   });
 
   const sourceData = rawResponse?.data ?? [];

@@ -13,7 +13,7 @@ import type { AdminMembersProfileDrawerProps } from '@/app/frontend_admin/admin_
 import { AdminMembersFormatCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/AdminMembersDirectoryFormatCurrency';
 
 import { displayValue } from '@/app/frontend_admin/admin_members/members_directory/utils/AdminMembersDirectoryDisplayValue';
-import type { AdminMember } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryTypes';
+import { ADMIN_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
 
 
 /**
@@ -29,7 +29,9 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
   useEffect(() => {
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
@@ -49,12 +51,12 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
   return (
     <>
       <div aria-hidden="true" className="fixed inset-0 bg-overlay-backdrop backdrop-blur-sm z-40" onClick={onClose}  data-testid="admin_members-admin_members-profile-drawer-control"/>
-      <div ref={dialogRef} data-admin-dialog="true" role="dialog" aria-modal="true" aria-labelledby="admin-members-profile-drawer-title" tabIndex={-1} className="fixed right-0 top-0 h-full w-full max-w-md bg-overlay border-l border-border z-40 flex flex-col shadow-dialog" data-testid="admin_members-admin_members-profile-drawer-control-2">
+      <div ref={dialogRef} data-admin-dialog="true" role="dialog" aria-modal="true" aria-labelledby="admin-members-profile-drawer-title" tabIndex={-1} className="fixed end-0 top-0 h-full w-full max-w-md bg-overlay border-s border-border z-40 flex flex-col shadow-dialog" data-testid="admin_members-admin_members-profile-drawer-control-2">
         <div className="shrink-0 flex items-center justify-between p-5 border-b border-border">
           <h2 id="admin-members-profile-drawer-title" className="font-bold text-text-primary text-lg">{t('members.admin_members_profile_drawer.text_75caff26c6')}</h2>
           <button ref={closeRef} type="button" data-admin-dialog-close="true"
             onClick={onClose}
-            className="min-h-11 min-w-11 w-8 h-8 rounded-lg bg-input hover:bg-surface-hover flex items-center justify-center motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+            className="min-h-11 min-w-11 w-8 h-8 rounded-lg bg-input hover:bg-surface-hover flex items-center justify-center motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95"
             aria-label={t('members.admin_members_profile_drawer.text_c32c06424e')}
            data-testid="admin_members-admin_members-profile-drawer-control-3">
             <X size={18} className="text-secondary"  strokeWidth={2}/>
@@ -70,9 +72,9 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
               <div className="h-32 rounded-xl border border-border bg-card motion-safe:animate-pulse" />
             </div>
           ) : status === 'error' ? (
-            <div role="alert" className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger" data-testid="admin_members-admin_members-profile-drawer-error">
+            <div role="alert" className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text" data-testid="admin_members-admin_members-profile-drawer-error">
               <p>{error || t('members.AdminAuditRepair.profileFailed')}</p>
-              <button type="button" onClick={onRetry} className="mt-2 min-h-11 rounded-lg px-3 font-semibold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="members-directory-members-directory-profile-drawer-on-retry">{t('members.AdminAuditRepair.retryProfile')}</button>
+              <button type="button" onClick={onRetry} className="mt-2 min-h-11 min-w-11 rounded-lg px-3 font-semibold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="members-directory-members-directory-profile-drawer-on-retry">{t('members.AdminAuditRepair.retryProfile')}</button>
             </div>
           ) : member ? (
           <>
@@ -89,17 +91,17 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
                 </span>
                 {member.isBlacklisted && (
                   <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-danger text-on-danger">
-                    Blacklisted
+                    {t('admin_members_directory_ui.blacklistedBadge')}
                   </span>
                 )}
                 {member.bloodGroup && (
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-danger-bg text-danger border border-danger/30">
-                    🩸 {member.bloodGroup}
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-danger-bg text-danger-text border border-border">
+                    <span aria-hidden="true">🩸</span> {member.bloodGroup}
                   </span>
                 )}
                 {member.isPT && (
                   <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-border">
-                    PT Trainee
+                    {t('admin_members_directory_ui.ptTraineeBadge')}
                   </span>
                 )}
               </div>
@@ -107,11 +109,11 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
           </div>
 
           {member.isBlacklisted && (
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-danger-bg border border-danger text-danger">
-              <ShieldAlert size={18} className="shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-danger-bg border border-danger text-danger-text">
+              <ShieldAlert size={18} className="shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="text-xs font-bold uppercase tracking-wide">Blacklisted Member</p>
-                <p className="text-xs text-danger mt-0.5">{member.blacklistReason || 'This member has been blacklisted from facilities by gym administration.'}</p>
+                <p className="text-xs font-bold uppercase tracking-wide">{t('admin_members_directory_ui.blacklistedMemberHeading')}</p>
+                <p className="text-xs text-danger-text mt-0.5">{member.blacklistReason || t('admin_members_directory_ui.blacklistedDefaultReason')}</p>
               </div>
             </div>
           )}
@@ -126,8 +128,8 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
               </div>
               {member.phone && (
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <a href={`tel:${member.phone.replace(/[^0-9+]/g, '')}`} className="p-1.5 rounded-lg bg-surface hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Call" aria-label={`Call ${member.phone}`}><PhoneCall size={14} /></a>
-                  <a href={`https://wa.me/${member.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="p-1.5 rounded-lg bg-success-bg hover:bg-success-bg text-emerald-600 dark:text-emerald-400 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" title="WhatsApp" aria-label={`WhatsApp ${member.phone}`}><MessageCircle size={14} /></a>
+                  <a href={`tel:${member.phone.replace(/[^0-9+]/g, '')}`} className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={t('admin_members_directory_ui.callTitle')} aria-label={t('admin_members_directory_ui.callAria', { phone: member.phone })}><PhoneCall size={14} aria-hidden="true" /></a>
+                  <a href={`https://wa.me/${member.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-success-bg hover:bg-success-bg text-success-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" title={t('admin_members_directory_ui.whatsappTitle')} aria-label={t('admin_members_directory_ui.whatsappAria', { phone: member.phone })}><MessageCircle size={14} aria-hidden="true" /></a>
                 </div>
               )}
             </div>
@@ -139,11 +141,11 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
               {member.email && (
                 <a
                   href={`mailto:${member.email}`}
-                  className="p-1.5 rounded-lg bg-surface hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
-                  title="Email"
-                  aria-label={`Email ${member.email}`}
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
+                  title={t('admin_members_directory_ui.emailTitle')}
+                  aria-label={t('admin_members_directory_ui.emailAria', { email: member.email })}
                 >
-                  <Mail size={14} />
+                  <Mail size={14} aria-hidden="true" />
                 </a>
               )}
             </div>
@@ -154,7 +156,7 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
             {member.dateOfBirth && (
               <div className="flex items-center gap-3">
                 <Calendar size={18} className="text-secondary flex-shrink-0" strokeWidth={2}/>
-                <span className="text-sm text-text-primary">DOB: {formatDate(member.dateOfBirth, locale)}</span>
+                <span className="text-sm text-text-primary">{t('admin_members_directory_ui.dobPrefix')} {formatDate(member.dateOfBirth, locale)}</span>
               </div>
             )}
             {member.address && (
@@ -171,9 +173,9 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
             <div className="flex items-center gap-3">
               <Building2 size={18} className="text-secondary flex-shrink-0"  strokeWidth={2}/>
               <Link
-                href={`/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(member.branchName)}`}
-                className="text-sm text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
-                title={`View ${member.branchName} branch`}
+                href={ADMIN_MEMBERS_DIRECTORY_ROUTES.branchDirectorySearch(member.branchName)}
+                className="min-h-11 inline-flex items-center text-sm text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                title={t('admin_members_directory_ui.viewBranchTitle', { branch: member.branchName })}
               >
                 {member.branchName}
               </Link>
@@ -191,11 +193,11 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
               <div className="flex items-center gap-3">
                 <Dumbbell size={18} className="text-primary flex-shrink-0" strokeWidth={2}/>
                 <div>
-                  <span className="text-xs text-secondary block">Assigned Trainer</span>
+                  <span className="text-xs text-secondary block">{t('admin_members_directory_ui.assignedTrainerLabel')}</span>
                   <Link
-                    href={`/frontend_admin/admin_hr/hr_staff_management?search=${encodeURIComponent(member.assignedTrainerName)}`}
-                    className="text-sm font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
-                    title={`View ${member.assignedTrainerName} in Staff Management`}
+                    href={ADMIN_MEMBERS_DIRECTORY_ROUTES.staffManagementSearch(member.assignedTrainerName)}
+                    className="min-h-11 inline-flex items-center text-sm font-semibold text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                    title={t('admin_members_directory_ui.viewTrainerTitle', { trainer: member.assignedTrainerName })}
                   >
                     {member.assignedTrainerName}
                   </Link>
@@ -205,18 +207,18 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
             {member.pendingAmount > 0 && (
               <div className="flex items-center justify-between gap-3 bg-danger-bg p-3 rounded-xl border border-danger">
                 <div className="flex items-center gap-2">
-                  <IndianRupee size={18} className="text-danger flex-shrink-0" strokeWidth={2}/>
+                  <IndianRupee size={18} className="text-danger-text flex-shrink-0" strokeWidth={2}/>
                   <div>
-                    <span className="text-xs text-secondary block">Pending Dues</span>
-                    <span className="text-sm font-bold text-danger">{AdminMembersFormatCurrency(member.pendingAmount, undefined, locale)}</span>
+                    <span className="text-xs text-secondary block">{t('admin_members_directory_ui.pendingDuesLabel')}</span>
+                    <span className="text-sm font-bold text-danger-text">{AdminMembersFormatCurrency(member.pendingAmount, undefined, locale)}</span>
                   </div>
                 </div>
                 <Link
-                  href={`/frontend_admin/admin_sales/sales_pending_payments?search=${encodeURIComponent(member.name)}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-danger text-on-danger hover:brightness-110 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
-                  title="View / Collect Pending Dues"
+                  href={ADMIN_MEMBERS_DIRECTORY_ROUTES.pendingPaymentsSearch(member.name)}
+                  className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-danger text-on-danger hover:opacity-90 text-xs font-semibold motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  title={t('admin_members_directory_ui.collectDuesTitle')}
                 >
-                  Collect Dues
+                  {t('admin_members_directory_ui.collectDuesLabel')}
                 </Link>
               </div>
             )}
@@ -225,33 +227,33 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
           {/* Emergency Contact & Medical */}
           {(member.emergencyContact || member.medicalHistory) && (
             <div className="bg-input rounded-xl border border-border p-4 space-y-3">
-              <p className="text-xs font-semibold text-secondary uppercase tracking-wider">Safety & Health</p>
+              <p className="text-xs font-semibold text-secondary uppercase tracking-wider">{t('admin_members_directory_ui.safetyHealthHeading')}</p>
               {member.emergencyContact && (
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <ShieldAlert size={18} className="text-warning flex-shrink-0 mt-0.5" strokeWidth={2}/>
+                    <ShieldAlert size={18} className="text-warning-text flex-shrink-0 mt-0.5" strokeWidth={2}/>
                     <div>
-                      <span className="text-xs text-secondary block">Emergency Contact</span>
+                      <span className="text-xs text-secondary block">{t('admin_members_directory_ui.emergencyContactLabel')}</span>
                       <span className="text-sm font-semibold text-text-primary">{member.emergencyContact.name} ({member.emergencyContact.phone})</span>
                     </div>
                   </div>
                   {member.emergencyContact.phone && (
                     <a
                       href={`tel:${member.emergencyContact.phone.replace(/[^0-9+]/g, '')}`}
-                      className="p-1.5 rounded-lg bg-surface hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors shrink-0 mt-0.5"
-                      title="Call Emergency Contact"
-                      aria-label={`Call emergency contact ${member.emergencyContact.phone}`}
+                      className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 mt-0.5"
+                      title={t('admin_members_directory_ui.callEmergencyTitle')}
+                      aria-label={t('admin_members_directory_ui.callEmergencyAria', { phone: member.emergencyContact.phone })}
                     >
-                      <PhoneCall size={14} />
+                      <PhoneCall size={14} aria-hidden="true" />
                     </a>
                   )}
                 </div>
               )}
               {member.medicalHistory && (
                 <div className="flex items-start gap-3">
-                  <HeartPulse size={18} className="text-danger flex-shrink-0 mt-0.5" strokeWidth={2}/>
+                  <HeartPulse size={18} className="text-danger-text flex-shrink-0 mt-0.5" strokeWidth={2}/>
                   <div>
-                    <span className="text-xs text-secondary block">Medical History</span>
+                    <span className="text-xs text-secondary block">{t('admin_members_directory_ui.medicalHistoryLabel')}</span>
                     <span className="text-sm text-text-primary">{member.medicalHistory}</span>
                   </div>
                 </div>
@@ -262,11 +264,11 @@ export default function AdminMembersDirectoryProfileDrawer({ member, status, err
           {/* Quick Admin Actions */}
           <div className="pt-2 flex flex-wrap gap-2">
             <Link
-              href={member.isBlacklisted ? `/frontend_admin/admin_members/members_blacklist_management?search=${encodeURIComponent(member.name)}` : `/frontend_admin/admin_members/members_blacklist_management?action=add&memberId=${encodeURIComponent(member.id)}&memberName=${encodeURIComponent(member.name)}&memberPhone=${encodeURIComponent(member.phone || '')}&memberEmail=${encodeURIComponent(member.email || '')}`}
-              className={`flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger ${member.isBlacklisted ? 'border-danger bg-danger-bg text-danger hover:brightness-95' : 'border-border bg-input text-danger hover:bg-danger-bg hover:border-danger'}`}
+              href={member.isBlacklisted ? ADMIN_MEMBERS_DIRECTORY_ROUTES.blacklistSearch(member.name) : ADMIN_MEMBERS_DIRECTORY_ROUTES.blacklistAdd(member)}
+              className={`flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${member.isBlacklisted ? 'border-danger bg-danger-bg text-danger-text hover:opacity-90' : 'border-border bg-input text-danger-text hover:bg-danger-bg hover:border-danger'}`}
             >
               <ShieldAlert size={14} aria-hidden="true" />
-              <span>{member.isBlacklisted ? 'Manage Blacklist Entry' : 'Blacklist Member'}</span>
+              <span>{member.isBlacklisted ? t('admin_members_directory_ui.manageBlacklistLabel') : t('admin_members_directory_ui.blacklistMemberLabel')}</span>
             </Link>
           </div>
 

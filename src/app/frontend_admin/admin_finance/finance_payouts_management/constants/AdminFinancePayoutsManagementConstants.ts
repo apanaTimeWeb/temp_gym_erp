@@ -1,8 +1,7 @@
-// RESPONSIBILITY: Canonical feature-owned static constants and business UI configuration for this Admin feature.
-// DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_finance/finance_payouts_management/constants/AdminFinancePayoutsManagementConstants.ts)
+// RESPONSIBILITY: Canonical feature-owned static constants and business UI configuration for finance_payouts_management.
+// DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior
 
-import type { GymPayout, PnLEntry, PayoutsKPIData } from '@/app/frontend_admin/admin_finance/finance_payouts_management/types/AdminFinancePayoutsManagementTypes';
-
+export const PAYOUTS_DEFAULT_CURRENCY_CODE = 'INR' as const;
 
 export const PAYOUT_MONTH_OPTIONS = [
   { value: 'all', labelKey: 'payouts.AdminPayoutsFilters.allMonths' },
@@ -10,7 +9,7 @@ export const PAYOUT_MONTH_OPTIONS = [
   { value: '2026-05', labelKey: 'payouts.AdminPayoutsFilters.may2026' },
   { value: '2026-04', labelKey: 'payouts.AdminPayoutsFilters.april2026' },
   { value: '2026-03', labelKey: 'payouts.AdminPayoutsFilters.march2026' },
-];
+] as const;
 
 export const PAYOUT_GYM_OPTIONS = [
   { value: 'all', labelKey: 'payouts.AdminPayoutsFilters.allGyms' },
@@ -18,7 +17,7 @@ export const PAYOUT_GYM_OPTIONS = [
   { value: 'g2', labelKey: 'payouts.AdminPayoutsFilters.gymBandraWest' },
   { value: 'g3', labelKey: 'payouts.AdminPayoutsFilters.gymPowai' },
   { value: 'g4', labelKey: 'payouts.AdminPayoutsFilters.gymThane' },
-];
+] as const;
 
 export const PAYOUT_STATUS_VALUES = { PAID: 'paid', PENDING: 'pending', PROCESSING: 'processing', FAILED: 'failed' } as const;
 
@@ -27,7 +26,7 @@ export const PAYOUT_STATUS_OPTIONS = [
   { value: 'paid', labelKey: 'payouts.AdminPayoutsFilters.paid' },
   { value: 'pending', labelKey: 'payouts.AdminPayoutsFilters.pending' },
   { value: 'processing', labelKey: 'payouts.AdminPayoutsFilters.processing' },
-];
+] as const;
 
 export const PAYOUTS_ITEMS_PER_PAGE = 10;
 
@@ -47,13 +46,12 @@ export const PAYOUT_SUMMARY_COLUMN_OPTIONS = [
   { key: 'payoutStatus', labelKey: 'payouts.AdminAuditRepair.status' },
 ] as const;
 
-
 /** Semantic status badge classes for payout table states. */
 export const PAYOUT_STATUS_STYLES = {
-  paid: 'bg-success-bg text-success',
-  processing: 'bg-info-bg text-info',
-  pending: 'bg-warning-bg text-warning',
-  failed: 'bg-danger-bg text-danger',
+  paid: 'bg-success-bg text-success-text',
+  processing: 'bg-info-bg text-info-text',
+  pending: 'bg-warning-bg text-warning-text',
+  failed: 'bg-danger-bg text-danger-text',
 } as const;
 
 export const PAYOUT_STATUS_LABEL_KEYS: Record<string, string> = {

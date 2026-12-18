@@ -5,8 +5,6 @@
 import type { AdminBranchesStore } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryStoreTypes';
 
 import { create } from 'zustand';
-import type { AdminBranchesTimeRange } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryTimeRangeTypes';
-import type { AdminBranchesStatusFilter, DetailView } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryUiTypes';
 /**
  * @description useAdminBranchesStore: Owns UI-only branch filter, date-range, selection, and drawer-view state.
  * @dependencies Consumes AdminBranchesStoreTypes, AdminBranchesTimeRangeTypes, AdminBranchesUiTypes.

@@ -122,6 +122,21 @@
     "TEXT_CHANNEL_EMAIL": "Email",
     "COPY_NO_CAMPAIGNS_MATCH_FILTERS": "No campaigns match these filters",
     "COPY_ADJUST_SEARCH_OR_CHANNEL_FILTER": "Try a different search or channel.",
-    "COPY_RETRY": "Retry"
+    "COPY_RETRY": "Retry",
+    "COPY_HISTORY_TITLE": "Communication History",
+    "COPY_HISTORY_SUBTITLE": "Review sent campaigns, delivery status, channels, and history filters.",
+    "COPY_HISTORY_LOADING": "Loading communication history...",
+    "COPY_HISTORY_NOT_FOUND": "Communication History not found.",
+    "COPY_HISTORY_COPY_TITLE": "Copy campaign title",
+    "COPY_HISTORY_COL_CAMPAIGN": "Campaign",
+    "COPY_HISTORY_COL_CHANNEL": "Channel",
+    "COPY_HISTORY_COL_SEGMENT": "Segment",
+    "COPY_HISTORY_COL_RECIPIENTS": "Recipients",
+    "COPY_HISTORY_COL_SENT": "Sent",
+    "COPY_HISTORY_COL_STATUS": "Status",
+    "COPY_HISTORY_COL_DATE": "Date",
+    "COPY_HISTORY_STATUS_SENT": "Sent",
+    "COPY_HISTORY_STATUS_PARTIAL": "Partial",
+    "COPY_HISTORY_STATUS_FAILED": "Failed"
   }
 }

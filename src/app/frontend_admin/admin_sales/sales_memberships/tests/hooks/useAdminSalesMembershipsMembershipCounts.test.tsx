@@ -8,6 +8,7 @@ import { AdminSalesApi } from '@/app/frontend_admin/admin_sales/sales_membership
 import { useAdminSalesMembershipCounts } from '@/app/frontend_admin/admin_sales/sales_memberships/hooks/useAdminSalesMembershipsMembershipCounts';
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 'tenant-1', role: 'admin' } }) }));
 vi.mock('@/app/frontend_admin/admin_sales/sales_memberships/api/admin_sales_memberships_api', () => ({ AdminSalesApi: { fetchAllMemberships: vi.fn() } }));
 
 const queryResult = (total: number) => ({ data: { data: { total } }, isPending: false, isError: false, refetch: vi.fn() });

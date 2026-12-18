@@ -2,7 +2,7 @@
 // DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_communication/communication_notices_and_announcements/constants/AdminCommunicationNoticesAndAnnouncementsConstants.ts)
 
 import { addDays, format } from 'date-fns';
-import type { Announcement, AnnouncementKPIData, AnnouncementStatus, AnnouncementPriority } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/types/AdminCommunicationNoticesAndAnnouncementsTypes';
+import type { AnnouncementStatus, AnnouncementPriority } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/types/AdminCommunicationNoticesAndAnnouncementsTypes';
 
 
 export const ANNOUNCEMENTS_ITEMS_PER_PAGE = 10;
@@ -67,14 +67,14 @@ export const ANNOUNCEMENT_STATUS_LABEL_KEYS: Record<AnnouncementStatus, string> 
 export const ANNOUNCEMENT_PRIORITY_LABEL_KEYS: Record<AnnouncementPriority, string> = { high: 'announcements.AdminAnnouncementsFilters.high', medium: 'announcements.AdminAnnouncementsFilters.medium', low: 'announcements.AdminAnnouncementsFilters.low' };
 
 export const ANNOUNCEMENT_STATUS_STYLES: Record<AnnouncementStatus, string> = {
-  active: 'bg-success text-on-success border-border',
-  scheduled: 'bg-info text-on-info border-border',
-  expired: 'bg-danger text-on-danger border-border',
+  active: 'bg-success-bg text-success-text border-border',
+  scheduled: 'bg-info-bg text-info-text border-border',
+  expired: 'bg-danger-bg text-danger-text border-border',
   draft: 'bg-input text-secondary border-border',
 } as const;
 
 export const ANNOUNCEMENT_PRIORITY_STYLES: Record<AnnouncementPriority, string> = {
   high: 'bg-danger text-on-danger',
-  medium: 'bg-warning-bg text-warning',
-  low: 'bg-success text-on-success',
+  medium: 'bg-warning-bg text-warning-text',
+  low: 'bg-success-bg text-success-text',
 } as const;

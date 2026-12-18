@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Renders ManagerDashboardOverviewMain's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
+// RESPONSIBILITY: Renders ManagerDashboardOverviewMain's feature UI and orchestrates presentation through module-owned hooks and panels.
 'use client';
 import { useTranslations } from 'next-intl';
 
@@ -17,52 +17,57 @@ import ManagerDashboardOverviewRevenueChart from '@/app/frontend_manager/manager
 import { useDashboardStatsQuery } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewQueries';
 import { useManagerDashboardOverviewUrlState } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewUrlState';
 
-
-
-/** @description Renders the ManagerDashboardOverviewMain component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (15 documented module/import dependencies).. @edge-case Preserves error state. */
 /**
- * @description Orchestrates the Manager Dashboard route by assembling feature-local sections and passing their documented state/handlers. It does not own API calls or business calculations.
- * @dependencies Consumes the dashboard query/logic layer and approved zero-business shell primitives.
- * @edge-case Preserves dashboard loading, empty, error, retry, and responsive section composition.
+ * @description Orchestrates the Manager Dashboard route by assembling feature-local sections and passing URL-backed query state. It does not own API calls or business calculations.
+ * @dependencies Consumes dashboard query/URL hooks and module-local section components.
+ * @edge-case Preserves dashboard loading skeleton, non-technical error recovery, empty, and responsive section composition.
  */
 export default function ManagerDashboardOverviewMain() {
   const t = useTranslations('MANAGER_DASHBOARD');
 
   const { range, startDate, endDate } = useManagerDashboardOverviewUrlState();
-  const dashboardParams = { range, ...(range === 'custom' && startDate ? { startDate } : {}), ...(range === 'custom' && endDate ? { endDate } : {}) };
+  const dashboardParams = {
+    range,
+    ...(range === 'custom' && startDate ? { startDate } : {}),
+    ...(range === 'custom' && endDate ? { endDate } : {}),
+  };
   const { data: stats, isPending, isError, error, refetch } = useDashboardStatsQuery(dashboardParams);
 
   if (isPending && !stats) return <ManagerDashboardOverviewSkeleton />;
 
-  if (isError) return (
-    <div className="min-h-full flex items-center justify-center">
-      <div className="text-center">
-        <p data-testid="manager_dashboard-manager-dashboard-main-status" role="alert" className="font-medium text-danger-text">{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
-        <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "mt-3 px-4 py-2 rounded-md bg-primary text-on-primary font-medium motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 ease-in-out focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_dashboard-manager-dashboard-main-button-refresh"
-          type="button"
-          onClick={() => refetch()}
-          
-        >{t("COPY_RETRY")}</button>
+  if (isError && !stats) {
+    return (
+      <div className="min-h-full flex items-center justify-center p-6 bg-page">
+        <div className="text-center space-y-3 rounded-2xl border border-danger bg-card p-6 shadow-card">
+          <p data-testid="manager_dashboard-manager-dashboard-main-status" role="alert" className="font-medium text-danger-text">
+            {ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}
+          </p>
+          <button
+            className="min-h-11 min-w-11 px-4 py-2 rounded-md bg-primary text-on-primary font-medium hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            data-testid="manager_dashboard-manager-dashboard-main-button-refresh"
+            type="button"
+            onClick={() => { void refetch(); }}
+          >
+            {t('COPY_RETRY')}
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
 
   return (
-    <div className="min-h-full pb-10 bg-page trainer-aurora-canvas text-text-primary">
+    <div className="min-h-full pb-10 bg-page text-text-primary">
       <div className="min-w-0 p-4 sm:p-6 space-y-5">
-        {/* Executive Colorful Header Card (matching Trainer) */}
-        <section className="relative overflow-hidden rounded-2xl border border-orange-500/35 bg-card dark:bg-gradient-to-br dark:from-[#291514] dark:via-[#12192B] dark:to-[#0C1322] p-5 sm:p-6 shadow-card space-y-3">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF5A1F] via-[#EC4899] to-[#38BDF8]" />
-          <span aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-orange-500/20 blur-3xl" />
-          <span aria-hidden="true" className="pointer-events-none absolute left-1/3 -bottom-12 h-32 w-44 rounded-full bg-sky-500/15 blur-3xl" />
+        <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-3">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-warning via-primary to-info" />
           <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="space-y-1.5 min-w-0">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/40 bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-600 dark:text-orange-300 shadow-[0_2px_10px_rgba(255,90,31,0.16)]">
-                <span className="h-2 w-2 rounded-full bg-orange-500 motion-safe:animate-pulse" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-primary-subtle px-3 py-1 text-xs font-semibold text-primary-text">
+                <span className="h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden="true" />
                 {t('TEXT_BRANCH_OPERATIONS_HUB')}
               </span>
               <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_DASHBOARD')}</h1>
-              <p className="text-sm text-secondary">{t('TEXT_DASHBOARD_OVERVIEW_SUBTITLE')}</p>
+              <p className="text-sm text-text-secondary">{t('TEXT_DASHBOARD_OVERVIEW_SUBTITLE')}</p>
             </div>
             <div className="w-full lg:w-auto shrink-0">
               <ManagerDashboardOverviewDateFilterDropdown data-testid="manager_dashboard-managerdashboardmain-dashboard-date-filter-dropdown-1" />
@@ -71,7 +76,7 @@ export default function ManagerDashboardOverviewMain() {
         </section>
 
         <ManagerDashboardOverviewKPIs />
-        
+
         <div className="grid min-w-0 grid-cols-1 lg:grid-cols-2 gap-5">
           <ManagerDashboardOverviewRevenueChart />
           <ManagerDashboardOverviewMemberGrowthChart />
@@ -85,6 +90,7 @@ export default function ManagerDashboardOverviewMain() {
             <ManagerDashboardOverviewPromoCard />
           </div>
         </div>
+
         <ManagerDashboardOverviewMembershipDistribution />
       </div>
     </div>
