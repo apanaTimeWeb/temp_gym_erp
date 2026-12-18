@@ -1,6 +1,6 @@
-import { TRAINER_SCHEDULE_SCREEN_VIEWS } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/config/trainer_operations_leave_requests.url_config';
-
 // RESPONSIBILITY: Defines static Schedule UI configuration and status presentation tokens.
+export const TRAINER_SCHEDULE_VIEW_QUERY_PARAM = 'view' as const;
+export const TRAINER_SCHEDULE_SCREEN_VIEWS = ['availability', 'leaves'] as const;
 export const TRAINER_SCHEDULE_STATUS = { PENDING: 'PENDING', APPROVED: 'APPROVED', REJECTED: 'REJECTED' } as const;
 export const TRAINER_SCHEDULE_DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 export const TRAINER_SCHEDULE_LEAVE_STATUS_VALUES = [TRAINER_SCHEDULE_STATUS.PENDING, TRAINER_SCHEDULE_STATUS.APPROVED, TRAINER_SCHEDULE_STATUS.REJECTED] as const;

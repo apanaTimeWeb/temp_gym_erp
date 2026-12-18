@@ -1,26 +1,18 @@
-// trainer_library_url_config.ts
-// RESPONSIBILITY: Canonical navigation and API endpoint contract owned only by trainer_library.
-// DATA FLOW: feature navigation/API consumers -> named URL constants -> MODULE_URLS.
+// RESPONSIBILITY: Canonical navigation and 1:1 owned API endpoint contract for coaching_diet_library_and_assignments.
+// DATA FLOW: Feature navigation/API consumers -> named ROUTE/API contracts -> /trainer/trainer_library routes.
 
-export const TRAINER_LIBRARY_PAGE_DASHBOARD = '/frontend_trainer/trainer_dashboard/dashboard_overview' as const;
-export const TRAINER_LIBRARY_PAGE_LIST = '/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments' as const;
+export const TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_ROUTES = {
+  DASHBOARD: '/frontend_trainer/trainer_dashboard/dashboard_overview',
+  LIST: '/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments',
+} as const;
 
-export const TRAINER_LIBRARY_API_DIET_PLANS_BASE = '/trainer/trainer_library/diet-plans' as const;
-export const TRAINER_LIBRARY_API_ASSIGNED_MEMBERS = '/trainer/trainer_library/assigned-members' as const;
-export const TRAINER_LIBRARY_API_ASSIGN_DIET = (memberId: string) => `/trainer/trainer_members/${memberId}/diet` as const;
-export const TRAINER_LIBRARY_API_DIET_PLAN_MUTATION = (id: string) => `/trainer/trainer_library/diet-plans/${id}` as const;
-export const TRAINER_LIBRARY_API_DIET_PLAN_REQUEST_DELETION = (id: string) => `/trainer/trainer_library/diet-plans/${id}/request-deletion` as const;
-
-export const TRAINER_LIBRARY_URLS = {
-  ROUTES: {
-    DASHBOARD: TRAINER_LIBRARY_PAGE_DASHBOARD,
-    LIST: TRAINER_LIBRARY_PAGE_LIST,
-  } as const,
-  API: {
-    DIET_PLANS_BASE: TRAINER_LIBRARY_API_DIET_PLANS_BASE,
-    ASSIGNED_MEMBERS: TRAINER_LIBRARY_API_ASSIGNED_MEMBERS,
-    ASSIGN_DIET: TRAINER_LIBRARY_API_ASSIGN_DIET,
-    DIET_PLAN_MUTATION: TRAINER_LIBRARY_API_DIET_PLAN_MUTATION,
-    REQUEST_DELETION: TRAINER_LIBRARY_API_DIET_PLAN_REQUEST_DELETION,
-  } as const,
+export const TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API = {
+  DIET_PLANS_BASE: '/trainer/trainer_library/diet-plans',
+  ASSIGNED_MEMBERS: '/trainer/trainer_library/assigned-members',
+  ASSIGN_DIET: (memberId: string) =>
+    `/trainer/trainer_library/assigned-members/${encodeURIComponent(memberId)}/diet`,
+  DIET_PLAN_MUTATION: (id: string) =>
+    `/trainer/trainer_library/diet-plans/${encodeURIComponent(id)}`,
+  REQUEST_DELETION: (id: string) =>
+    `/trainer/trainer_library/diet-plans/${encodeURIComponent(id)}/request-deletion`,
 } as const;

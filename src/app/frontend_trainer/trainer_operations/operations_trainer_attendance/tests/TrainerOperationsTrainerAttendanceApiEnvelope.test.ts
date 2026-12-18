@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { selfCheckInTrainerAttendance, checkOutTrainerAttendance } from '../api/TrainerOperationsTrainerAttendanceAttendanceApi';
+import { selfCheckInTrainerAttendance, checkOutTrainerAttendance, fetchAllTrainerAttendanceRecords } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/api/TrainerOperationsTrainerAttendanceAttendanceApi';
+import { TRAINER_ATTENDANCE_MOCK_RECORDS } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/mocks/fixtures/TrainerOperationsTrainerAttendanceAttendanceMockData';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api', () => ({ apiFetch }));
 import { z } from 'zod';
-import { TrainerInfrastructureApiResponseSchema } from '../schemas/TrainerOperationsTrainerAttendanceTrainerInfrastructureApiResponseSchema';
+import { TrainerInfrastructureApiResponseSchema } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/schemas/TrainerOperationsTrainerAttendanceTrainerInfrastructureApiResponseSchema';
 const schema = TrainerInfrastructureApiResponseSchema(z.object({ total: z.number() }));
 describe('Trainer attendance canonical transport', () => {
   it('accepts only complete success/failure envelopes', () => {
@@ -16,8 +17,6 @@ describe('Trainer attendance canonical transport', () => {
   });
 
   it('rejects a complete-history response whose returned page does not match the requested page', async () => {
-    const { fetchAllTrainerAttendanceRecords } = await import('../api/TrainerOperationsTrainerAttendanceAttendanceApi');
-    const { TRAINER_ATTENDANCE_MOCK_RECORDS } = await import('../mocks/fixtures/TrainerOperationsTrainerAttendanceAttendanceMockData');
     const attendance = Array.from({ length: 10 }, (_, index) => ({ ...TRAINER_ATTENDANCE_MOCK_RECORDS[0], id: `wrong-page-${index}`, type: 'STAFF' as const, staffId: 's1', memberId: undefined, member: undefined }));
     apiFetch.mockResolvedValueOnce({ success: true, requestId: 'req-page', message: 'OK', data: { attendance, total: 15, page: 2, limit: 10 } });
     await expect(fetchAllTrainerAttendanceRecords({ type: 'STAFF', staffId: 's1' })).rejects.toThrow(/unexpected pagination metadata/i);

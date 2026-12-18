@@ -34,6 +34,13 @@ import type { TrainerInfrastructureConfirmModalProps } from '@/app/frontend_trai
  */
 export default function TrainerInfrastructureConfirmModal({
   isOpen,
+  ...rest
+}: TrainerInfrastructureConfirmModalProps) {
+  if (!isOpen) return null;
+  return <TrainerInfrastructureConfirmModalContent {...rest} />;
+}
+
+function TrainerInfrastructureConfirmModalContent({
   title,
   message,
   onConfirm,
@@ -43,7 +50,7 @@ export default function TrainerInfrastructureConfirmModal({
   type = 'danger',
   requireTypedConfirmation = false,
   confirmationPhrase,
-}: TrainerInfrastructureConfirmModalProps) {
+}: Omit<TrainerInfrastructureConfirmModalProps, 'isOpen'>) {
   const t = useTranslations('TRAINER_INFRASTRUCTURE');
   const titleId = useId();
   const descriptionId = useId();
@@ -54,10 +61,6 @@ export default function TrainerInfrastructureConfirmModal({
 
 // Effect contract: focus the confirmation dialog and keep Escape behavior aligned with the current open state.
   useEffect(() => {
-    if (!isOpen) {
-      setTypedConfirmation('');
-      return;
-    }
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (requireTypedConfirmation) confirmationInputRef.current?.focus();
     else cancelButtonRef.current?.focus();
@@ -89,9 +92,7 @@ export default function TrainerInfrastructureConfirmModal({
       document.removeEventListener('keydown', handleKeyDown);
       previouslyFocused?.focus();
     };
-  }, [isOpen, onCancel, requireTypedConfirmation]);
-
-  if (!isOpen) return null;
+  }, [onCancel, requireTypedConfirmation]);
 
   const resolvedConfirmText = confirmText ?? t('TEXT_CONFIRM');
   const resolvedConfirmationPhrase = confirmationPhrase ?? t('TEXT_DELETE_CONFIRMATION_PHRASE');

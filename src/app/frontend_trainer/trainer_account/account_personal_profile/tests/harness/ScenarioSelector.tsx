@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrainerAccountAccountPersonalProfileScenarioSelectorProps, TrainerAccountAccountPersonalProfileScenarioKey } from '../../types/TrainerAccountAccountPersonalProfileMockScenarioTypes';
+import type { TrainerAccountAccountPersonalProfileScenarioSelectorProps, TrainerAccountAccountPersonalProfileScenarioKey } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountAccountPersonalProfileMockScenarioTypes';
 
 const SCENARIOS: readonly { value: TrainerAccountAccountPersonalProfileScenarioKey; label: string }[] = [
   { value: 'ACTIVE_RECORDS', label: 'Active records' },
@@ -18,7 +18,7 @@ export default function TrainerAccountAccountPersonalProfileScenarioSelector({ v
       <span>Mock scenario</span>
       <select
         aria-label="Mock scenario"
-        className="min-h-10 rounded-md border border-border bg-card px-3 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="min-h-11 rounded-md border border-border bg-card px-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         value={value}
         onChange={(event) => onChange(event.currentTarget.value as TrainerAccountAccountPersonalProfileScenarioKey)}
       >

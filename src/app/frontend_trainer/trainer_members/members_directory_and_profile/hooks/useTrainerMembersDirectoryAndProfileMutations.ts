@@ -9,7 +9,14 @@ import { TrainerMembersApi } from '@/app/frontend_trainer/trainer_members/member
 
 import { TRAINER_MEMBERS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
 
-import type { TrainerMembersAddNoteMutationVariables, TrainerMembersUpdateMutationVariables, TrainerMembersAssignDietMutationVariables, TrainerMembersAssignWorkoutMutationVariables, TrainerMembersUpdateAssessmentMutationVariables } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileMutationTypes';
+import type {
+  TrainerMembersAddNoteMutationVariables,
+  TrainerMembersAssignDietMutationVariables,
+  TrainerMembersAssignWorkoutMutationVariables,
+  TrainerMembersSendBroadcastMutationVariables,
+  TrainerMembersUpdateAssessmentMutationVariables,
+  TrainerMembersUpdateMutationVariables,
+} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileMutationTypes';
 
 
 
@@ -38,6 +45,13 @@ export function useTrainerMembersMutations() {
   const assignDietMutation = useMutation({ mutationFn: ({ id, diet, idempotencyKey }: TrainerMembersAssignDietMutationVariables) => TrainerMembersApi.assignDiet(id, diet, idempotencyKey), onSuccess: (_, variables) => { void queryClient.invalidateQueries({ queryKey: TRAINER_MEMBERS_QUERY_KEYS.detail(variables.id) }); invalidateMemberList(); } });
   const assignWorkoutMutation = useMutation({ mutationFn: ({ id, workout, idempotencyKey }: TrainerMembersAssignWorkoutMutationVariables) => TrainerMembersApi.assignWorkout(id, workout, idempotencyKey), onSuccess: (_, variables) => { void queryClient.invalidateQueries({ queryKey: TRAINER_MEMBERS_QUERY_KEYS.detail(variables.id) }); invalidateMemberList(); } });
   const updateAssessmentMutation = useMutation({ mutationFn: ({ id, assessment, idempotencyKey }: TrainerMembersUpdateAssessmentMutationVariables) => TrainerMembersApi.updateMemberAssessment(id, assessment, idempotencyKey), onSuccess: (_, variables) => { void queryClient.invalidateQueries({ queryKey: TRAINER_MEMBERS_QUERY_KEYS.detail(variables.id) }); invalidateMemberList(); } });
+  const sendBroadcastMutation = useMutation({
+    mutationFn: ({ payload, idempotencyKey }: TrainerMembersSendBroadcastMutationVariables) =>
+      TrainerMembersApi.sendBroadcast(payload, idempotencyKey),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: TRAINER_MEMBERS_QUERY_KEYS.all });
+    },
+  });
   return {
     addNote: useCallback((variables: TrainerMembersAddNoteMutationVariables) => addNoteMutation.mutateAsync(variables), [addNoteMutation]),
     addNotePending: addNoteMutation.isPending, addNoteError: addNoteMutation.error, addNoteIsError: addNoteMutation.isError,
@@ -49,5 +63,7 @@ export function useTrainerMembersMutations() {
     assignWorkoutPending: assignWorkoutMutation.isPending,
     updateAssessment: useCallback((variables: TrainerMembersUpdateAssessmentMutationVariables) => updateAssessmentMutation.mutateAsync(variables), [updateAssessmentMutation]),
     updateAssessmentPending: updateAssessmentMutation.isPending,
+    sendBroadcast: useCallback((variables: TrainerMembersSendBroadcastMutationVariables) => sendBroadcastMutation.mutateAsync(variables), [sendBroadcastMutation]),
+    sendBroadcastPending: sendBroadcastMutation.isPending,
   };
 }

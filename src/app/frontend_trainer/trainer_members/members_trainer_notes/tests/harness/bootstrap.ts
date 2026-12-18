@@ -1,9 +1,9 @@
-export { trainerNotesMockHandlers, resetTrainerNotesMocks } from '../../mocks/TrainerMembersTrainerNotesHandlers';
+export { trainerNotesMockHandlers, resetTrainerNotesMocks } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/mocks/TrainerMembersTrainerNotesHandlers';
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerMembersMembersTrainerNotesScenarioRegistry } from '../../mocks/scenarios/trainer_members_members_trainer_notes.scenarios';
-import type { TrainerMembersMembersTrainerNotesScenarioKey } from '../../types/TrainerMembersMembersTrainerNotesMockScenarioTypes';
+import { createTrainerMembersMembersTrainerNotesScenarioRegistry } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/mocks/scenarios/trainer_members_members_trainer_notes.scenarios';
+import type { TrainerMembersMembersTrainerNotesScenarioKey } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/types/TrainerMembersMembersTrainerNotesMockScenarioTypes';
 
 export { createTrainerMembersMembersTrainerNotesScenarioRegistry };
 
@@ -33,5 +33,5 @@ export async function startTrainerMembersMembersTrainerNotesMockHarness<TData>(
     },
   };
 }
-export { default as TrainerMembersMembersTrainerNotesScenarioSelector } from './ScenarioSelector';
-export { default as TrainerMembersMembersTrainerNotesHarness } from './Harness';
+export { default as TrainerMembersMembersTrainerNotesScenarioSelector } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/tests/harness/ScenarioSelector';
+export { default as TrainerMembersMembersTrainerNotesHarness } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/tests/harness/Harness';

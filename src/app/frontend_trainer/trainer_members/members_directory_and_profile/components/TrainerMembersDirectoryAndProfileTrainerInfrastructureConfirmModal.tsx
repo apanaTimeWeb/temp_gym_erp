@@ -99,14 +99,14 @@ function TrainerInfrastructureConfirmDialog({
     type === 'danger'
       ? 'bg-danger text-on-danger'
       : type === 'warning'
-        ? 'bg-warning-bg text-warning border border-border'
+        ? 'bg-warning-bg text-warning-text border border-border'
         : 'bg-info text-on-info';
   const iconClass =
     type === 'danger'
-      ? 'bg-danger-bg text-danger'
+      ? 'bg-danger-bg text-danger-text'
       : type === 'warning'
-        ? 'bg-warning-bg text-warning'
-        : 'bg-info-bg text-info';
+        ? 'bg-warning-bg text-warning-text'
+        : 'bg-info-bg text-info-text';
 
   return (
     <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center overflow-y-auto bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }} data-testid="trainer_infrastructure-trainerinfrastructureconfirmmodal-div_1">
@@ -116,7 +116,7 @@ function TrainerInfrastructureConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="my-auto flex max-h-dialog-mobile sm:max-h-dialog-desktop w-full max-w-sm flex-col overflow-hidden rounded-xl bg-white dark:bg-[#0F172A] border border-border shadow-dialog motion-safe:transition-opacity motion-safe:duration-base"
+        className="my-auto flex max-h-dialog-mobile sm:max-h-dialog-desktop w-full max-w-sm flex-col overflow-hidden rounded-xl bg-overlay border border-border shadow-dialog motion-safe:transition-opacity motion-safe:duration-base"
       >
         <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-border ">
           <div className="flex items-center gap-3 min-w-0 ">

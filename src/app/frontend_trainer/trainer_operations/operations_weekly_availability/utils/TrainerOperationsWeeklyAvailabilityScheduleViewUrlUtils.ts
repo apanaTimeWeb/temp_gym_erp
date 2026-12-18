@@ -1,8 +1,6 @@
-import type { TrainerScheduleScreenView } from '../types/TrainerOperationsOperationsWeeklyAvailabilityAuxiliaryTypes';
 // RESPONSIBILITY: Resolve, validate, and normalize Schedule screen-view URL state.
-import { TRAINER_SCHEDULE_SCREEN_VIEWS, TRAINER_SCHEDULE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/config/trainer_operations_weekly_availability.url_config';
-
-
+import type { TrainerScheduleScreenView } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/types/TrainerOperationsOperationsWeeklyAvailabilityAuxiliaryTypes';
+import { TRAINER_SCHEDULE_SCREEN_VIEWS, TRAINER_SCHEDULE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/utils/TrainerOperationsWeeklyAvailabilityScheduleConstants';
 
 export function isTrainerScheduleScreenView(value: string | null): value is TrainerScheduleScreenView {
   return value !== null && (TRAINER_SCHEDULE_SCREEN_VIEWS as readonly string[]).includes(value);
@@ -37,5 +35,4 @@ export function buildTrainerScheduleViewHref(pathname: string, params: URLSearch
   return `${pathname}?${nextParams.toString()}`;
 }
 
-
-export type { TrainerScheduleScreenView } from '../types/TrainerOperationsOperationsWeeklyAvailabilityAuxiliaryTypes';
+export type { TrainerScheduleScreenView } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/types/TrainerOperationsOperationsWeeklyAvailabilityAuxiliaryTypes';

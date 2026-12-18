@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrainerEarningsEarningsOverviewAndLedgerScenarioSelectorProps, TrainerEarningsEarningsOverviewAndLedgerScenarioKey } from '../../types/TrainerEarningsEarningsOverviewAndLedgerMockScenarioTypes';
+import type { TrainerEarningsEarningsOverviewAndLedgerScenarioSelectorProps, TrainerEarningsEarningsOverviewAndLedgerScenarioKey } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsEarningsOverviewAndLedgerMockScenarioTypes';
 
 const SCENARIOS: readonly { value: TrainerEarningsEarningsOverviewAndLedgerScenarioKey; label: string }[] = [
   { value: 'ACTIVE_RECORDS', label: 'Active records' },

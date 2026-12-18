@@ -96,6 +96,7 @@ export default function TrainerInfrastructureSearchableDropdown({
         ref={triggerRef}
         id={id}
         type="button"
+        role="combobox"
         aria-haspopup="listbox"
         aria-expanded={effectiveOpen}
         aria-controls={listboxId}
@@ -115,8 +116,8 @@ export default function TrainerInfrastructureSearchableDropdown({
       </button>
 
       {effectiveOpen && (
-        <div className="absolute left-0 right-0 z-[80] w-full min-w-[180px] mt-1.5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl shadow-[0_18px_44px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.85)] overflow-hidden">
-          <div id={listboxId} role="listbox" aria-label={ariaLabel ?? t('TEXT_SEARCH_OPTIONS')} className="max-h-60 overflow-y-auto p-1.5 space-y-0.5 bg-white dark:bg-[#0F172A] custom-scrollbar" data-testid={listboxId}>
+        <div className="absolute left-0 right-0 z-[80] w-full min-w-[180px] mt-1.5 bg-overlay border border-border rounded-xl shadow-dialog overflow-hidden">
+          <div id={listboxId} role="listbox" aria-label={ariaLabel ?? t('TEXT_SEARCH_OPTIONS')} className="max-h-60 overflow-y-auto p-1.5 space-y-0.5 bg-overlay custom-scrollbar" data-testid={listboxId}>
             {options.length > 0 ? (
               options.map((option, index) => (
                 <button
@@ -126,14 +127,14 @@ export default function TrainerInfrastructureSearchableDropdown({
                   aria-selected={option.value === value}
                   key={option.value}
                   tabIndex={-1}
-                  className={`flex min-h-10 w-full items-center justify-between gap-2 px-3 py-2 text-sm rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/90 motion-safe:transition-colors ${
-                    option.value === value ? 'bg-orange-500/10 text-orange-600 dark:text-orange-300 font-semibold' : 'text-slate-800 dark:text-slate-100'
-                  } ${activeOptionIndex === index ? 'bg-slate-100 dark:bg-slate-800' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 px-3 py-2 text-sm rounded-lg cursor-pointer hover:bg-surface-hover motion-safe:transition-colors ${
+                    option.value === value ? 'bg-primary-subtle text-primary font-semibold' : 'text-text-primary'
+                  } ${activeOptionIndex === index ? 'bg-surface-hover' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
                   onMouseEnter={() => setActiveOptionIndex(index)}
                   onClick={() => handleSelect(option.value)}
                   data-testid={`${testId ?? listboxId}-option-${String(option.value).replace(/[^A-Za-z0-9]+/g, '_').toLowerCase()}`}>
                   <span className="truncate text-start">{option.label}</span>
-                  {option.value === value && <Check size={16} className="text-orange-500 shrink-0" aria-hidden="true" strokeWidth={2.2} />}
+                  {option.value === value && <Check size={16} className="text-primary shrink-0" aria-hidden="true" strokeWidth={2.2} />}
                 </button>
               ))
             ) : (

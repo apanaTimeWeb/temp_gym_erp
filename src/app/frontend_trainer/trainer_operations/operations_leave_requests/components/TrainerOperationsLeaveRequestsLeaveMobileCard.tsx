@@ -1,8 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from 'next-intl';
-import { TrainerScheduleFormatDate } from '../utils/TrainerOperationsLeaveRequestsScheduleFormatDate';
-import type { TrainerScheduleLeaveRequest } from '../types/TrainerOperationsLeaveRequestsScheduleTypes';
+
+import { TrainerScheduleFormatDate } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsScheduleFormatDate';
+import type { TrainerScheduleLeaveRequest } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/types/TrainerOperationsLeaveRequestsScheduleTypes';
 
 export interface TrainerOperationsLeaveRequestsLeaveMobileCardProps {
   leave: TrainerScheduleLeaveRequest;
@@ -31,7 +32,7 @@ export function TrainerOperationsLeaveRequestsLeaveMobileCard({
         <div>
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-text-primary truncate">{leave.id}</h3>
-            <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-input text-text-primary border border-border">
+            <span className="px-2 py-0.5 rounded text-xs font-semibold bg-input text-text-primary border border-border">
               {leaveTypeLabel}
             </span>
           </div>
@@ -53,7 +54,7 @@ export function TrainerOperationsLeaveRequestsLeaveMobileCard({
             {TrainerScheduleFormatDate(leave.startDate, locale)}{' '}
             <span className="text-secondary">{t('TEXT_TO')}</span>{' '}
             {TrainerScheduleFormatDate(leave.endDate, locale)}
-            <span className="text-secondary ml-1 text-xs font-normal">
+            <span className="text-secondary ms-1 text-xs font-normal tabular-nums">
               ({daysCount} {daysCount === 1 ? t('TEXT_DAY') : t('TEXT_DAYS')})
             </span>
           </span>

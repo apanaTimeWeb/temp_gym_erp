@@ -1,11 +1,7 @@
-import { env } from '@/config/env';
-
 import { delay, http, HttpResponse } from 'msw';
-
+import { StatusCodes } from 'http-status-codes';
 import { TRAINER_MEMBERS_MOCK_MEMBER_STATS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/handlers/TrainerMembersDirectoryAndProfileMockData';
-
-import { TRAINER_MEMBERS_URLS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
-
+import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
 import { getTrainerMembersMockMembers } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/handlers/TrainerMembersDirectoryAndProfileMockState';
 
 /** Canonical mock transport envelope; keep feature DTO shape and verified status codes. */
@@ -13,7 +9,7 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   if (!body || typeof body !== 'object' || !('success' in body)) return HttpResponse.json(body as Parameters<typeof HttpResponse.json>[0], init);
   const response = body as Record<string, unknown>;
   const success = response.success === true;
-  const statusCode = init?.status ?? 400;
+  const statusCode = init?.status ?? StatusCodes.BAD_REQUEST;
   return HttpResponse.json({
     ...response,
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
@@ -25,11 +21,10 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   }, { ...init, status: success ? init?.status : statusCode });
 };
 
-const BASE = env.NEXT_PUBLIC_API_URL;
-const MOCK_DELAY_MS = 500;
+const MOCK_DELAY_MS = 50;
 
 export const TrainerMembersBrowseMockHandlers = [
-  http.get(`${BASE}${TRAINER_MEMBERS_URLS.API.BASE}`, async ({ request }) => {
+  http.get(`*${TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.BASE}`, async ({ request }) => {
     await delay(MOCK_DELAY_MS);
     const url = new URL(request.url);
     const search = url.searchParams.get('search')?.toLowerCase() || '';
@@ -37,7 +32,9 @@ export const TrainerMembersBrowseMockHandlers = [
     const progressStatus = url.searchParams.get('progressStatus') || 'All';
     const page = Number(url.searchParams.get('page') ?? '1');
     const limit = Number(url.searchParams.get('limit') ?? '50');
-    if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) return trainerMockJson({success:false,message:'Invalid pagination values.',data:null},{status:400});
+    if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+      return trainerMockJson({ success: false, message: 'Invalid pagination values.', data: null }, { status: StatusCodes.BAD_REQUEST });
+    }
     const sortBy = url.searchParams.get('sortBy') || 'name';
     const sortDirection = url.searchParams.get('sortDirection') === 'asc' ? 'asc' : 'desc';
 
@@ -58,7 +55,7 @@ export const TrainerMembersBrowseMockHandlers = [
     return trainerMockJson({ success: true, message: 'Members fetched successfully', data: { members: paginated, total: filtered.length, page, limit } });
   }),
 
-  http.get(`${BASE}${TRAINER_MEMBERS_URLS.API.STATS}`, async () => {
+  http.get(`*${TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.STATS}`, async () => {
     await delay(MOCK_DELAY_MS);
     return trainerMockJson({ success: true, message: 'Stats fetched successfully', data: TRAINER_MEMBERS_MOCK_MEMBER_STATS });
   }),

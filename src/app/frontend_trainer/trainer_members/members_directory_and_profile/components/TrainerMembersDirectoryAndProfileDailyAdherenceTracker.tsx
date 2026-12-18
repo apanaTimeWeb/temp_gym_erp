@@ -1,5 +1,8 @@
 "use client";
+// RESPONSIBILITY: Renders daily meal check-in and hydration tracking from real assigned diet meals.
 import { Check, CheckCircle2, Droplets } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { TrainerMembersFormatNumber } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileDisplayFormatters';
 
 interface DailyAdherenceTrackerProps {
   dietMeals?: (string | { name?: string; time?: string; items?: string; description?: string })[];
@@ -14,6 +17,7 @@ interface DailyAdherenceTrackerProps {
   onSaveCompliance: () => void;
 }
 
+/** Interactive daily meal adherence and hydration log driven by assigned plan meals. */
 export function TrainerMembersDirectoryAndProfileDailyAdherenceTracker({
   dietMeals,
   consumedMeals,
@@ -26,123 +30,128 @@ export function TrainerMembersDirectoryAndProfileDailyAdherenceTracker({
   logSaved,
   onSaveCompliance,
 }: DailyAdherenceTrackerProps) {
-  const fallbackMeals = [
-    'Breakfast: High Protein Oats',
-    'Lunch: Grilled Chicken & Quinoa',
-    'Dinner: Salmon with Greens',
-    'Snack: Greek Yogurt & Berries',
-  ];
-  const mealList = dietMeals && dietMeals.length > 0 ? dietMeals : fallbackMeals;
+  const t = useTranslations('TRAINER_MEMBERS');
+  const locale = useLocale();
+  const mealList = dietMeals ?? [];
+  const waterLiters = TrainerMembersFormatNumber(Number((waterMl / 1000).toFixed(1)), locale);
 
   return (
-    <div className="bg-floating border border-border rounded-xl p-5 space-y-4" data-testid="trainer_members-meal-adherence-tracker">
+    <div className="bg-input border border-border rounded-xl p-5 space-y-4" data-testid="trainer_members-meal-adherence-tracker">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-2">
-          <CheckCircle2 size={18} className="text-success" />
+          <CheckCircle2 size={18} strokeWidth={2} className="text-success" aria-hidden="true" />
           <div>
-            <h4 className="text-sm font-bold text-text-primary">Today&apos;s Meal Adherence &amp; Hydration Log</h4>
-            <p className="text-xs text-secondary">Track client meal consumption and daily water goal adherence</p>
+            <h4 className="text-sm font-bold text-text-primary">{t('TEXT_ADHERENCE_TITLE')}</h4>
+            <p className="text-xs text-text-secondary">{t('TEXT_ADHERENCE_SUBTITLE')}</p>
           </div>
         </div>
         {logSaved ? (
-          <span className="text-xs font-bold text-success bg-success-bg px-2.5 py-1 rounded-full flex items-center gap-1">
-            <Check size={14} /> Log Saved
+          <span className="text-xs font-bold text-success-text bg-success-bg px-3 py-1 rounded-full inline-flex items-center gap-1.5 border border-border">
+            <Check size={18} strokeWidth={2} aria-hidden="true" />
+            {t('TEXT_ADHERENCE_LOG_SAVED')}
           </span>
         ) : (
           <button
             type="button"
             onClick={onSaveCompliance}
-            className="px-3.5 py-1.5 bg-primary text-on-primary rounded-lg text-xs font-semibold hover:bg-primary-hover transition-colors"
+            className="min-h-11 px-4 py-2 bg-primary text-on-primary rounded-xl text-xs font-semibold hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
-            Save Today&apos;s Adherence
+            {t('TEXT_SAVE_ADHERENCE')}
           </button>
         )}
       </div>
 
-      {/* Checklist of today's meals */}
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-secondary uppercase tracking-wider">Meals Check-in</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {mealList.map((meal, index) => {
-            const mealTitle = typeof meal === 'string' ? meal : meal.name || `Meal ${index + 1}`;
-            const isChecked = !!consumedMeals[index];
-            return (
-              <button
-                key={`compliance-meal-${index}`}
-                type="button"
-                onClick={() => onToggleMeal(index)}
-                className={`p-3 rounded-xl border text-start flex items-center justify-between gap-2 transition-all ${
-                  isChecked
-                    ? 'bg-success-bg border-success text-text-primary'
-                    : 'bg-card border-border text-secondary hover:border-primary'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="text-xs font-bold text-secondary">#{index + 1}</span>
-                  <span className="text-xs font-semibold text-text-primary">{mealTitle}</span>
-                </div>
-                <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${
-                  isChecked ? 'bg-success text-on-success' : 'bg-input text-secondary'
-                }`}>
-                  {isChecked ? 'Consumed' : 'Pending'}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('TEXT_MEALS_CHECKIN')}</p>
+        {mealList.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border bg-card p-4 text-xs text-text-secondary">
+            {t('TEXT_NO_MEALS_ASSIGNED_FOR_ADHERENCE')}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {mealList.map((meal, index) => {
+              const mealTitle =
+                typeof meal === 'string' ? meal : meal.name || t('TEXT_MEAL_FALLBACK_LABEL', { number: index + 1 });
+              const isChecked = Boolean(consumedMeals[index]);
+              return (
+                <button
+                  key={`compliance-meal-${index}`}
+                  type="button"
+                  onClick={() => onToggleMeal(index)}
+                  aria-pressed={isChecked}
+                  className={`min-h-11 p-3 rounded-xl border text-start flex items-center justify-between gap-2 motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                    isChecked
+                      ? 'bg-success-bg border-success text-text-primary'
+                      : 'bg-card border-border text-text-secondary hover:border-primary'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-xs font-bold text-text-secondary">#{index + 1}</span>
+                    <span className="text-xs font-semibold text-text-primary truncate">{mealTitle}</span>
+                  </div>
+                  <span
+                    className={`text-xs font-bold px-2 py-0.5 rounded-md shrink-0 ${
+                      isChecked ? 'bg-success text-on-success' : 'bg-input text-text-secondary'
+                    }`}
+                  >
+                    {isChecked ? t('TEXT_MEAL_CONSUMED') : t('TEXT_PENDING')}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {/* Hydration Tracker */}
       <div className="bg-card border border-border rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-info-bg text-info flex items-center justify-center">
-            <Droplets size={22} />
+          <div className="w-10 h-10 rounded-xl bg-info-bg text-info-text flex items-center justify-center shrink-0">
+            <Droplets size={18} strokeWidth={2} aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-secondary uppercase">Hydration Tracker</p>
+            <p className="text-xs font-semibold text-text-secondary uppercase">{t('TEXT_HYDRATION_TRACKER')}</p>
             <p className="text-base font-bold text-text-primary">
-              {(waterMl / 1000).toFixed(1)}L <span className="text-xs text-secondary font-normal">/ 3.5L Daily Target</span>
+              {waterLiters}L <span className="text-xs text-text-secondary font-normal">{t('TEXT_HYDRATION_TARGET')}</span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => onAddWater(250)}
-            className="px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-primary hover:bg-input transition-colors"
+            className="min-h-11 px-3 py-2 rounded-lg border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             +250 ml
           </button>
           <button
             type="button"
             onClick={() => onAddWater(500)}
-            className="px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-primary hover:bg-input transition-colors"
+            className="min-h-11 px-3 py-2 rounded-lg border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             +500 ml
           </button>
           <button
             type="button"
             onClick={onResetWater}
-            className="px-2 py-1.5 text-xs text-secondary hover:text-danger"
+            className="min-h-11 px-3 py-2 text-xs font-semibold text-text-secondary hover:text-danger cursor-pointer"
           >
-            Reset
+            {t('TEXT_RESET')}
           </button>
         </div>
       </div>
 
-      {/* Trainer Coaching Adherence Note */}
       <div className="space-y-1">
-        <label htmlFor="adherence-notes" className="text-xs font-semibold text-secondary uppercase">
-          Trainer Diet Feedback / Daily Note
+        <label htmlFor="adherence-notes" className="text-xs font-semibold text-text-secondary uppercase">
+          {t('TEXT_DIET_FEEDBACK_LABEL')}
         </label>
         <textarea
           id="adherence-notes"
           rows={2}
           value={complianceNote}
           onChange={(e) => onChangeComplianceNote(e.target.value)}
-          placeholder="Log hunger cues, cravings, digestion feedback, or adherence adjustments..."
-          className="w-full px-3 py-2 rounded-xl bg-card border border-border text-xs text-text-primary placeholder:text-secondary/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+          placeholder={t('PLACEHOLDER_DIET_FEEDBACK')}
+          className="w-full px-3 py-2 rounded-xl bg-card border border-border-input text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
       </div>
     </div>

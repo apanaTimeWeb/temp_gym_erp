@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import type { TrainerDashboardDashboardOverviewHarnessProps, TrainerDashboardDashboardOverviewScenarioKey } from '../../types/TrainerDashboardDashboardOverviewMockScenarioTypes';
+import type { TrainerDashboardDashboardOverviewHarnessProps, TrainerDashboardDashboardOverviewScenarioKey } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/types/TrainerDashboardDashboardOverviewMockScenarioTypes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { startTrainerDashboardDashboardOverviewMockHarness } from './bootstrap';
-import TrainerDashboardDashboardOverviewScenarioSelector from './ScenarioSelector';
+import { startTrainerDashboardDashboardOverviewMockHarness } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/tests/harness/bootstrap';
+import TrainerDashboardDashboardOverviewScenarioSelector from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/tests/harness/ScenarioSelector';
 
 /** Isolated feature harness: local query cache, module providers, scenario switching, and injectable host session/theme adapters. */
 export default function TrainerDashboardDashboardOverviewHarness<TData>({
@@ -25,7 +25,6 @@ export default function TrainerDashboardDashboardOverviewHarness<TData>({
 
   useEffect(() => {
     let cancelled = false;
-    setWorkerStatus('starting');
     void startTrainerDashboardDashboardOverviewMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current)
       .then((harness) => {
         if (cancelled) { harness.stop(); return; }

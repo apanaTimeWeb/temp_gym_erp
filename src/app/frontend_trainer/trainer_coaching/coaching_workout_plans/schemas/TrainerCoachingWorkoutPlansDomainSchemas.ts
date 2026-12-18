@@ -109,6 +109,20 @@ export const TrainerWorkoutEMPTY_WORKOUT_FORM: z.input<typeof TrainerWorkoutCrea
   workoutExercises: []
 };
 
+export const TrainerWorkoutAssignedMemberSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+
+export const TrainerWorkoutAssignPayloadSchema = z.object({
+  memberIds: z.array(z.string().trim().min(1)).min(1),
+});
+
+export const TrainerWorkoutAssignResultSchema = z.object({
+  workoutPlanId: z.string(),
+  assignedMemberIds: z.array(z.string()),
+});
+
 export const TrainerWorkoutEMPTY_EXERCISE_FORM: z.input<typeof TrainerWorkoutCreateExerciseSchema> = { 
   name: '', 
   muscle: '', 

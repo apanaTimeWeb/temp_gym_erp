@@ -4,7 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 import { useTrainerSessionsFilters } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/useTrainerCoachingSessionsFilters';
 
-import { TRAINER_SESSIONS_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/trainer_coaching_sessions.url_config';
+import { TRAINER_COACHING_SESSIONS_ROUTES } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/trainer_coaching_sessions.url_config';
 
 
 
@@ -12,7 +12,7 @@ import { TRAINER_SESSIONS_URLS } from '@/app/frontend_trainer/trainer_coaching/c
 
 
 const push = vi.fn();
-const pathname = TRAINER_SESSIONS_URLS.ROUTES.LIST;
+const pathname = TRAINER_COACHING_SESSIONS_ROUTES.LIST;
 let params = new URLSearchParams();
 vi.mock('next/navigation', () => ({ useSearchParams: () => params, useRouter: () => ({ push, replace: push }), usePathname: () => pathname }));
 

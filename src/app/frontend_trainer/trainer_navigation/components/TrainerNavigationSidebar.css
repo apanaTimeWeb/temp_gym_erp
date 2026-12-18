@@ -1,4 +1,4 @@
-/* RESPONSIBILITY: Owns only responsive Trainer sidebar geometry and motion-safe drawer transitions. */
+/* RESPONSIBILITY: Owns responsive Trainer sidebar geometry, semantic tokens, and motion-safe drawer transitions. */
 .trainer-sidebar {
   position: fixed;
   left: 0;
@@ -9,15 +9,24 @@
   flex-direction: column;
   height: 100dvh;
   width: var(--layout-sidebar-width);
-  background: linear-gradient(180deg, #0B1120 0%, #0F172A 54%, #0B1120 100%);
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 4px 0 24px rgba(2, 6, 23, 0.45);
-  color: #f8fafc;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
   overflow: hidden;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
+
+  --trainer-nav-default-color: var(--primary);
+  --trainer-nav-default-bg: var(--primary-subtle);
+  --trainer-nav-default-active-bg: var(--primary-subtle);
+  --trainer-nav-default-shadow: var(--shadow-card);
 }
-.trainer-sidebar-collapsed { width: var(--layout-sidebar-width-collapsed); }
+
+.trainer-sidebar-collapsed {
+  width: var(--layout-sidebar-width-collapsed);
+}
+
 @media (max-width: 767px) {
   .trainer-sidebar {
     top: 0;
@@ -32,17 +41,24 @@
     visibility: visible;
     pointer-events: auto;
   }
-  .trainer-sidebar-collapsed { width: min(88vw, 280px); }
+  .trainer-sidebar-collapsed {
+    width: min(88vw, 280px);
+  }
 }
 
 @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
   .trainer-sidebar {
     transform: translateX(-100%);
   }
-  .trainer-sidebar-open { transform: translateX(0); }
+  .trainer-sidebar-open {
+    transform: translateX(0);
+  }
 }
 
-.trainer-mobile-backdrop { display: none; }
+.trainer-mobile-backdrop {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .trainer-mobile-backdrop {
     display: block;
@@ -56,7 +72,6 @@
   }
 }
 
-
 .trainer-sidebar-safe-area {
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
@@ -66,4 +81,209 @@
   padding-right: env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
   padding-left: env(safe-area-inset-left);
+}
+
+.trainer-sidebar-brand-mark {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--chart-secondary) 100%);
+  color: var(--text-on-success);
+  box-shadow: var(--shadow-card);
+}
+
+.trainer-sidebar-brand-accent {
+  color: var(--primary-text);
+}
+
+/* Group accent tones */
+[data-nav-tone="TEXT_NAV_OVERVIEW"] {
+  --nav-icon-color: #ff6b35;
+  --nav-icon-bg: rgba(255, 107, 53, 0.14);
+  --nav-active-bg: rgba(255, 107, 53, 0.22);
+  --nav-active-shadow: 0 0 12px rgba(255, 107, 53, 0.35);
+}
+
+[data-nav-tone="TEXT_NAV_MEMBERS"] {
+  --nav-icon-color: #10b981;
+  --nav-icon-bg: rgba(16, 185, 129, 0.14);
+  --nav-active-bg: rgba(16, 185, 129, 0.22);
+  --nav-active-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+}
+
+[data-nav-tone="TEXT_NAV_COACHING"] {
+  --nav-icon-color: #0284c7;
+  --nav-icon-bg: rgba(2, 132, 199, 0.14);
+  --nav-active-bg: rgba(2, 132, 199, 0.22);
+  --nav-active-shadow: 0 0 12px rgba(2, 132, 199, 0.35);
+}
+
+[data-nav-tone="TEXT_NAV_OPERATIONS"] {
+  --nav-icon-color: #4f46e5;
+  --nav-icon-bg: rgba(79, 70, 229, 0.14);
+  --nav-active-bg: rgba(79, 70, 229, 0.22);
+  --nav-active-shadow: 0 0 12px rgba(79, 70, 229, 0.35);
+}
+
+[data-nav-tone="TEXT_NAV_EARNINGS_DOMAIN"] {
+  --nav-icon-color: #ca8a04;
+  --nav-icon-bg: rgba(202, 138, 4, 0.14);
+  --nav-active-bg: rgba(202, 138, 4, 0.22);
+  --nav-active-shadow: 0 0 12px rgba(202, 138, 4, 0.35);
+}
+
+[data-nav-tone="TEXT_NAV_ACCOUNT"] {
+  --nav-icon-color: #c026d3;
+  --nav-icon-bg: rgba(192, 38, 211, 0.14);
+  --nav-active-bg: rgba(192, 38, 211, 0.22);
+  --nav-active-shadow: 0 0 12px rgba(192, 38, 211, 0.35);
+}
+
+/* Item accent tones */
+[data-nav-tone="TEXT_NAV_DASHBOARD"] {
+  --nav-icon-color: #ff5a1f;
+  --nav-icon-bg: rgba(255, 90, 31, 0.14);
+  --nav-active-bg: rgba(255, 90, 31, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(255, 90, 31, 0.4);
+}
+
+[data-nav-tone="TEXT_NAV_MY_MEMBERS"] {
+  --nav-icon-color: #059669;
+  --nav-icon-bg: rgba(5, 150, 105, 0.14);
+  --nav-active-bg: rgba(5, 150, 105, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(5, 150, 105, 0.38);
+}
+
+[data-nav-tone="NAV_MEMBER_NOTES"] {
+  --nav-icon-color: #0d9488;
+  --nav-icon-bg: rgba(13, 148, 136, 0.14);
+  --nav-active-bg: rgba(13, 148, 136, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(13, 148, 136, 0.38);
+}
+
+[data-nav-tone="TEXT_NAV_WORKOUT_EXERCISES"] {
+  --nav-icon-color: #ea580c;
+  --nav-icon-bg: rgba(234, 88, 12, 0.14);
+  --nav-active-bg: rgba(234, 88, 12, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(234, 88, 12, 0.38);
+}
+
+[data-nav-tone="NAV_COACHING_EXERCISES"] {
+  --nav-icon-color: #e11d48;
+  --nav-icon-bg: rgba(225, 29, 72, 0.14);
+  --nav-active-bg: rgba(225, 29, 72, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(225, 29, 72, 0.38);
+}
+
+[data-nav-tone="TEXT_NAV_DIET_LIBRARY"] {
+  --nav-icon-color: #65a30d;
+  --nav-icon-bg: rgba(101, 163, 13, 0.14);
+  --nav-active-bg: rgba(101, 163, 13, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(101, 163, 13, 0.38);
+}
+
+[data-nav-tone="TEXT_NAV_SESSIONS"] {
+  --nav-icon-color: #0891b2;
+  --nav-icon-bg: rgba(8, 145, 178, 0.14);
+  --nav-active-bg: rgba(8, 145, 178, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(8, 145, 178, 0.38);
+}
+
+[data-nav-tone="TEXT_NAV_PROGRESS_TRACKING"] {
+  --nav-icon-color: #9333ea;
+  --nav-icon-bg: rgba(147, 51, 234, 0.14);
+  --nav-active-bg: rgba(147, 51, 234, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(147, 51, 234, 0.38);
+}
+
+[data-nav-tone="NAV_COACHING_COMPARISON"] {
+  --nav-icon-color: #db2777;
+  --nav-icon-bg: rgba(219, 39, 119, 0.14);
+  --nav-active-bg: rgba(219, 39, 119, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(219, 39, 119, 0.38);
+}
+
+[data-nav-tone="TEXT_NAV_ATTENDANCE"] {
+  --nav-icon-color: #2563eb;
+  --nav-icon-bg: rgba(37, 99, 235, 0.14);
+  --nav-active-bg: rgba(37, 99, 235, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(37, 99, 235, 0.38);
+}
+
+[data-nav-tone="NAV_OPERATIONS_SELF_ATTENDANCE"] {
+  --nav-icon-color: #6366f1;
+  --nav-icon-bg: rgba(99, 102, 241, 0.14);
+  --nav-active-bg: rgba(99, 102, 241, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(99, 102, 241, 0.38);
+}
+
+[data-nav-tone="TEXT_NAV_SCHEDULE_LEAVES"] {
+  --nav-icon-color: #7c3aed;
+  --nav-icon-bg: rgba(124, 58, 237, 0.14);
+  --nav-active-bg: rgba(124, 58, 237, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(124, 58, 237, 0.38);
+}
+
+[data-nav-tone="NAV_OPERATIONS_LEAVES"] {
+  --nav-icon-color: #f43f5e;
+  --nav-icon-bg: rgba(244, 63, 94, 0.14);
+  --nav-active-bg: rgba(244, 63, 94, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(244, 63, 94, 0.38);
+}
+
+[data-nav-tone="TEXT_NAV_EARNINGS"] {
+  --nav-icon-color: #d97706;
+  --nav-icon-bg: rgba(217, 119, 6, 0.14);
+  --nav-active-bg: rgba(217, 119, 6, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(217, 119, 6, 0.38);
+}
+
+[data-nav-tone="TEXT_NAV_NOTIFICATIONS"] {
+  --nav-icon-color: #b45309;
+  --nav-icon-bg: rgba(180, 83, 9, 0.14);
+  --nav-active-bg: rgba(180, 83, 9, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(180, 83, 9, 0.38);
+}
+
+[data-nav-tone="TEXT_NAV_MY_PROFILE"] {
+  --nav-icon-color: #0e7490;
+  --nav-icon-bg: rgba(14, 116, 144, 0.14);
+  --nav-active-bg: rgba(14, 116, 144, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(14, 116, 144, 0.38);
+}
+
+[data-nav-tone="NAV_ACCOUNT_SECURITY"] {
+  --nav-icon-color: #16a34a;
+  --nav-icon-bg: rgba(22, 163, 74, 0.14);
+  --nav-active-bg: rgba(22, 163, 74, 0.22);
+  --nav-active-shadow: 0 0 14px rgba(22, 163, 74, 0.38);
+}
+
+.trainer-nav-group-badge {
+  color: var(--nav-icon-color, var(--primary));
+  background-color: var(--surface-highlight);
+}
+
+.trainer-nav-group-badge[data-active="true"] {
+  background-color: var(--nav-active-bg, var(--primary-subtle));
+}
+
+.trainer-nav-item-link[data-active="true"] {
+  background: linear-gradient(90deg, var(--nav-active-bg, var(--primary-subtle)) 0%, var(--nav-icon-bg, var(--primary-subtle)) 60%, transparent 100%);
+  border-color: var(--nav-icon-color, var(--border-focus));
+  box-shadow: var(--shadow-card);
+}
+
+.trainer-nav-item-indicator {
+  background-color: var(--nav-icon-color, var(--primary));
+  box-shadow: var(--nav-active-shadow, none);
+}
+
+.trainer-nav-item-badge {
+  color: var(--nav-icon-color, var(--primary));
+  background-color: var(--surface-highlight);
+  border: 1px solid transparent;
+}
+
+.trainer-nav-item-badge[data-active="true"] {
+  background-color: var(--nav-icon-bg, var(--primary-subtle));
+  border-color: var(--nav-icon-color, var(--border-focus));
+  box-shadow: var(--nav-active-shadow, none);
 }

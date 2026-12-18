@@ -1,11 +1,9 @@
-import type { TrainerAttendanceScreenView } from '../types/TrainerOperationsOperationsMemberAttendanceAuxiliaryTypes';
 // RESPONSIBILITY: Validates Attendance screen-view query state from the current `view` parameter.
+import { TRAINER_ATTENDANCE_SCREEN_VIEW_VALUES, TRAINER_ATTENDANCE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceConstants';
 import type { TrainerAttendanceTab } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsMemberAttendanceAttendanceInteractionTypes';
-
-import { TRAINER_ATTENDANCE_SCREEN_VIEW_VALUES, TRAINER_ATTENDANCE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/config/trainer_operations_member_attendance.url_config';
+import type { TrainerAttendanceScreenView } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsOperationsMemberAttendanceAuxiliaryTypes';
 
 export const TRAINER_ATTENDANCE_SCREEN_VIEWS = TRAINER_ATTENDANCE_SCREEN_VIEW_VALUES;
-
 
 const VIEW_TO_TAB: Readonly<Record<TrainerAttendanceScreenView, TrainerAttendanceTab>> = {
   members: 'MEMBERS',
@@ -19,7 +17,6 @@ export function isTrainerAttendanceScreenView(value: string | null): value is Tr
 export function resolveTrainerAttendanceScreenView(params: URLSearchParams): TrainerAttendanceScreenView {
   const requestedView = params.get(TRAINER_ATTENDANCE_VIEW_QUERY_PARAM);
   if (isTrainerAttendanceScreenView(requestedView)) return requestedView;
-
   return 'members';
 }
 
@@ -62,5 +59,4 @@ export function trainerAttendanceScreenViewToTab(view: TrainerAttendanceScreenVi
   return VIEW_TO_TAB[view];
 }
 
-
-export type { TrainerAttendanceScreenView } from '../types/TrainerOperationsOperationsMemberAttendanceAuxiliaryTypes';
+export type { TrainerAttendanceScreenView } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsOperationsMemberAttendanceAuxiliaryTypes';

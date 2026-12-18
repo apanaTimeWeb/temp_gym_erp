@@ -91,10 +91,10 @@ export default function TrainerOperationsMemberAttendanceQuickMark({
           </div>
           <div>
             <h2 className="text-base font-bold text-text-primary leading-tight">
-              Quick Mark Attendance
+              {t('TEXT_MA_QUICK_MARK_TITLE')}
             </h2>
             <p className="text-xs text-secondary mt-0.5">
-              Search any member by name or phone to instantly mark today&apos;s check-in
+              {t('TEXT_MA_QUICK_MARK_SUBTITLE')}
             </p>
           </div>
         </div>
@@ -111,17 +111,17 @@ export default function TrainerOperationsMemberAttendanceQuickMark({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search member name or phone to mark attendance (e.g. Rahul, Priya, 9876...)"
-          aria-label="Search member to mark attendance"
+          placeholder={t('TEXT_MA_QUICK_MARK_PLACEHOLDER')}
+          aria-label={t('TEXT_MA_QUICK_MARK_INPUT_ARIA')}
           data-testid="trainer-attendance-quick-mark-input"
-          className="min-h-11 w-full rounded-lg border border-border bg-input ps-10 pe-10 text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 w-full rounded-lg border border-border bg-input ps-10 pe-12 text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
-            aria-label="Clear search"
-            className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-secondary hover:text-primary rounded-md"
+            aria-label={t('TEXT_MA_CLEAR_SEARCH')}
+            className="absolute end-1.5 top-1/2 -translate-y-1/2 min-w-9 min-h-9 inline-flex items-center justify-center text-secondary hover:text-primary rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <X size={16} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -137,14 +137,14 @@ export default function TrainerOperationsMemberAttendanceQuickMark({
           {matchingMembers.length === 0 ? (
             <div className="p-4 text-center">
               <p className="text-sm text-secondary">
-                No members found matching &ldquo;<span className="font-semibold text-text-primary">{query}</span>&rdquo;.
+                {t('TEXT_MA_NO_MEMBERS_MATCHING')} &ldquo;<span className="font-semibold text-text-primary">{query}</span>&rdquo;.
               </p>
               <button
                 type="button"
                 onClick={onOpenModal}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-text-primary underline"
+                className="mt-2 min-h-11 inline-flex items-center gap-1.5 px-3 text-xs font-semibold text-text-primary underline rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                Open manual attendance modal
+                {t('TEXT_MA_OPEN_MANUAL_MODAL')}
               </button>
             </div>
           ) : (
@@ -170,7 +170,7 @@ export default function TrainerOperationsMemberAttendanceQuickMark({
                         {member.name}
                       </p>
                       <p className="text-xs text-secondary truncate">
-                        {member.phone ? `Phone: ${member.phone}` : `ID: ${member.id}`}
+                        {member.phone ? `${t('TEXT_MA_PHONE_LABEL')} ${member.phone}` : `${t('TEXT_MA_ID_LABEL')} ${member.id}`}
                       </p>
                     </div>
                   </div>
@@ -179,55 +179,59 @@ export default function TrainerOperationsMemberAttendanceQuickMark({
                     {/* Status Badge */}
                     {isCheckedOut ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success">
-                        <Check size={14} strokeWidth={2} />
-                        Completed ({TrainerAttendanceFormatTime(todayRecord!.checkIn, locale)} - {TrainerAttendanceFormatTime(todayRecord!.checkOut, locale)})
+                        <Check size={14} strokeWidth={2} aria-hidden="true" />
+                        {t('TEXT_MA_COMPLETED_RANGE', {
+                          checkIn: TrainerAttendanceFormatTime(todayRecord!.checkIn, locale),
+                          checkOut: TrainerAttendanceFormatTime(todayRecord!.checkOut, locale),
+                        })}
                       </span>
                     ) : isCheckedIn ? (
                       <div className="flex items-center gap-2">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-info-bg text-info">
-                          <span className="w-2 h-2 rounded-full bg-info motion-safe:animate-pulse" />
-                          Checked In at {TrainerAttendanceFormatTime(todayRecord!.checkIn, locale)}
+                          <span className="w-2 h-2 rounded-full bg-info motion-safe:animate-pulse" aria-hidden="true" />
+                          {t('TEXT_MA_CHECKED_IN_AT', { time: TrainerAttendanceFormatTime(todayRecord!.checkIn, locale) })}
                         </span>
                         <button
                           type="button"
                           onClick={() => void handleCheckOutNow(todayRecord!.id)}
                           disabled={isCurrentlyMarking || isPending}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-warning-bg text-warning-text hover:brightness-105 border border-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60"
+                          className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-warning-bg text-warning hover:brightness-105 border border-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60"
                         >
                           {isCurrentlyMarking ? (
-                            <Loader2 size={14} className="motion-safe:animate-spin" />
+                            <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />
                           ) : (
-                            <LogOut size={14} strokeWidth={2} />
+                            <LogOut size={14} strokeWidth={2} aria-hidden="true" />
                           )}
-                          <span>Check Out</span>
+                          <span>{t('TEXT_CHECK_OUT')}</span>
                         </button>
                       </div>
                     ) : (
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-secondary hidden md:inline">
-                          Not checked in today
+                          {t('TEXT_MA_NOT_CHECKED_IN_TODAY')}
                         </span>
                         <button
                           type="button"
                           onClick={() => void handleMarkPresent(member)}
                           disabled={isCurrentlyMarking || isPending}
                           data-testid={`quick-mark-btn-${member.id}`}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95 transition-all shadow-sm disabled:opacity-60"
+                          className="min-h-11 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95 transition-all shadow-sm disabled:opacity-60"
                         >
                           {isCurrentlyMarking ? (
-                            <Loader2 size={14} className="motion-safe:animate-spin" />
+                            <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />
                           ) : (
-                            <CheckCircle2 size={14} strokeWidth={2} />
+                            <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
                           )}
-                          <span>Mark Present</span>
+                          <span>{t('TEXT_MA_MARK_PRESENT')}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => onOpenModalWithMember(String(member.id))}
-                          className="p-1.5 text-secondary hover:text-primary hover:bg-surface-hover rounded-lg"
-                          title="Custom time"
+                          className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-secondary hover:text-primary hover:bg-surface-hover rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                          title={t('TEXT_MA_CUSTOM_TIME')}
+                          aria-label={t('TEXT_MA_CUSTOM_TIME')}
                         >
-                          <Clock size={16} strokeWidth={2} />
+                          <Clock size={16} strokeWidth={2} aria-hidden="true" />
                         </button>
                       </div>
                     )}

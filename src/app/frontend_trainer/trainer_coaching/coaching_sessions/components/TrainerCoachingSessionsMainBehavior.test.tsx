@@ -16,7 +16,6 @@ import { TRAINER_SESSIONS_SESSION_TYPE, TRAINER_SESSIONS_SESSION_STATUS } from '
 
 const confirm = vi.fn().mockResolvedValue(true);
 const showSuccess = vi.fn();
-const showError = vi.fn();
 const cancelMutate = vi.fn().mockResolvedValue({ message: 'Session cancelled' });
 
 vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/useTrainerCoachingSessionsFilters', () => ({ useTrainerSessionsFilters: () => ({ filter: 'All', setFilter: vi.fn(), date: '2026-09-17', setDate: vi.fn() }) }));
@@ -25,6 +24,9 @@ vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/useTrai
   useTrainerSessionsSessionMembersQuery: () => ({ data: [] }),
 }));
 vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/useTrainerCoachingSessionsActions', () => ({ useTrainerSessionsActions: () => ({ handleScheduleSubmit: vi.fn(), handleCancelSession: async () => { await confirm(); await cancelMutate({ id: 's1', idempotencyKey: 'session-cancel-s1' }); showSuccess('Session cancelled', 'session-cancel-s1'); }, handleNoShowSession: vi.fn(), handleAttendanceSubmit: vi.fn(), handleEditSuccess: vi.fn(), createSessionPending: false, markNoShowSessionPending: false, cancelSessionPending: false, markAttendancePending: false, updateSessionPending: false }) }));
+vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/useTrainerCoachingSessionsBookingRequests', () => ({
+  useTrainerCoachingSessionsBookingRequests: () => ({ bookingRequests: [], bookingRequestsPending: false, bookingRequestsError: false, acceptBooking: vi.fn(), declineBooking: vi.fn() }),
+}));
 vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsAttendanceModal', () => ({ default: () => null }));
 vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsEditModal', () => ({ default: () => null }));
 vi.mock('@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsKPIs', () => ({ default: () => <div /> }));

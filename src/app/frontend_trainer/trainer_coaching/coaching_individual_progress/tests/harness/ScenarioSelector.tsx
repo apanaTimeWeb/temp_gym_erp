@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrainerCoachingCoachingIndividualProgressScenarioSelectorProps, TrainerCoachingCoachingIndividualProgressScenarioKey } from '../../types/TrainerCoachingCoachingIndividualProgressMockScenarioTypes';
+import type { TrainerCoachingCoachingIndividualProgressScenarioSelectorProps, TrainerCoachingCoachingIndividualProgressScenarioKey } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingCoachingIndividualProgressMockScenarioTypes';
 
 const SCENARIOS: readonly { value: TrainerCoachingCoachingIndividualProgressScenarioKey; label: string }[] = [
   { value: 'ACTIVE_RECORDS', label: 'Active records' },

@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
+import { env } from '@/config/env';
+
 import { TrainerNavigationConfirmProvider } from '@/app/frontend_trainer/trainer_navigation/components/TrainerNavigationConfirmProvider';
 
 import TrainerNavigationToastHost from '@/app/frontend_trainer/trainer_navigation/components/TrainerNavigationToastHost';
@@ -70,8 +72,8 @@ export default function TrainerNavigationMain({ children }: TrainerNavigationMai
     }
     setIsCollapsed((current) => !current);
   };
-  const gymTitle = process.env.NEXT_PUBLIC_GYM_NAME || t('TEXT_GYM_NAME');
-  const branchName = process.env.NEXT_PUBLIC_BRANCH_NAME || t('TEXT_MAIN_BRANCH');
+  const gymTitle = env.NEXT_PUBLIC_GYM_NAME && env.NEXT_PUBLIC_GYM_NAME !== 'Gym ERP' ? env.NEXT_PUBLIC_GYM_NAME : t('TEXT_GYM_NAME');
+  const branchName = t('TEXT_MAIN_BRANCH');
 
   return (
     <TrainerNavigationConfirmProvider>

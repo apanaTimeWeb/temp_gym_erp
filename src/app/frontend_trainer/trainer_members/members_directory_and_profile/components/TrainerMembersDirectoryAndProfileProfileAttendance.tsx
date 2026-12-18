@@ -41,7 +41,7 @@ export default function TrainerMembersProfileAttendance() {
   const t = useTranslations('TRAINER_MEMBERS');
   const { member: selectedMember } = useTrainerMembersSelectedMember();
   const attendanceQuery = useTrainerMembersMemberAttendanceQuery(selectedMember?.id || '');
-  const rawAtt = attendanceQuery.data ?? [];
+  const rawAttData = attendanceQuery.data;
 
   const now = new Date();
   const currentYear = now.getFullYear();
@@ -56,10 +56,11 @@ export default function TrainerMembersProfileAttendance() {
 
   // Map days to attendance status
   const attLookup = useMemo(() => {
+    const rawAtt = rawAttData ?? [];
     const map: Record<number, string> = {};
     (rawAtt as Array<{ day: number; status: string }>).forEach((entry) => { map[entry.day] = entry.status; });
     return map;
-  }, [rawAtt]);
+  }, [rawAttData]);
 
   const daysArray = useMemo(() => {
     return Array.from({ length: daysInMonth }, (_, i) => {
@@ -80,7 +81,7 @@ export default function TrainerMembersProfileAttendance() {
 
   if (!selectedMember) return null;
   if (attendanceQuery.isPending) return <div className="space-y-4" aria-busy="true" data-testid="trainer-members-attendance-loading"><TrainerInfrastructureSkeletonBlock className="h-20 rounded-xl" /><TrainerInfrastructureSkeletonBlock className="h-64 rounded-xl" /></div>;
-  if (attendanceQuery.isError) return <div role="alert" className="rounded-xl border border-danger-bg bg-danger-bg p-4 text-sm text-danger" data-testid="trainer-members-attendance-error"><p>{t('TEXT_THIS_SECTION_COULD_NOT_BE_LOADED_YOU_CAN_AB1ACB89')}</p><button type="button" onClick={() => void attendanceQuery.refetch()} className="mt-2 min-h-11 rounded-lg px-3 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{t('TEXT_RETRY')}</button></div>;
+  if (attendanceQuery.isError) return <div role="alert" className="rounded-xl border border-danger-bg bg-danger-bg p-4 text-sm text-danger-text" data-testid="trainer-members-attendance-error"><p>{t('TEXT_THIS_SECTION_COULD_NOT_BE_LOADED_YOU_CAN_AB1ACB89')}</p><button type="button" onClick={() => void attendanceQuery.refetch()} className="mt-2 min-h-11 rounded-lg px-3 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{t('TEXT_RETRY')}</button></div>;
 
   return (
     <div className="space-y-6 motion-safe:transition-opacity motion-safe:duration-slow">
@@ -90,7 +91,7 @@ export default function TrainerMembersProfileAttendance() {
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-bold text-text-primary flex items-center gap-2">
               <CalendarIcon size={18} strokeWidth={2} className="text-text-primary" /> {monthName} {currentYear} {t("TEXT_ATTENDANCE")}</h3>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-focus flex items-center gap-1">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-border-focus flex items-center gap-1">
               <ShieldCheck size={18}  strokeWidth={2}/> {t("TEXT_VIEW_ONLY")}</span>
           </div>
           <p className="text-sm text-secondary mt-0.5">
@@ -152,15 +153,15 @@ export default function TrainerMembersProfileAttendance() {
 
             if (isPastOrToday) {
               if (status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.PRESENT) {
-                statusStyle = 'bg-success-bg text-success border-border hover:border-border';
+                statusStyle = 'bg-success-bg text-success-text border-border hover:border-border';
                 badgeStyle = 'bg-success text-on-success';
                 label = t('TEXT_PRESENT_P');
               } else if (status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.ABSENT) {
-                statusStyle = 'bg-danger-bg text-danger border-border hover:border-border';
+                statusStyle = 'bg-danger-bg text-danger-text border-border hover:border-border';
                 badgeStyle = 'bg-danger text-on-danger';
                 label = t('TEXT_ABSENT_A');
               } else if (status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.LEAVE) {
-                statusStyle = 'bg-warning-bg text-warning border-border hover:border-border';
+                statusStyle = 'bg-warning-bg text-warning-text border-border hover:border-border';
                 badgeStyle = 'bg-warning text-on-warning';
                 label = t('TEXT_REST_LEAVE_L');
               } else if (status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.UNRECORDED) {

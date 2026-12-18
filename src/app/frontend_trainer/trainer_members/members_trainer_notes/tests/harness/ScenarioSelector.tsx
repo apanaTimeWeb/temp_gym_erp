@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrainerMembersMembersTrainerNotesScenarioSelectorProps, TrainerMembersMembersTrainerNotesScenarioKey } from '../../types/TrainerMembersMembersTrainerNotesMockScenarioTypes';
+import type { TrainerMembersMembersTrainerNotesScenarioSelectorProps, TrainerMembersMembersTrainerNotesScenarioKey } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/types/TrainerMembersMembersTrainerNotesMockScenarioTypes';
 
 const SCENARIOS: readonly { value: TrainerMembersMembersTrainerNotesScenarioKey; label: string }[] = [
   { value: 'ACTIVE_RECORDS', label: 'Active records' },

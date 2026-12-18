@@ -1,31 +1,30 @@
-// Canonical isolated Dashboard Overview contract. All URLs are copied from the supplied v5 client contract.
-// trainer_dashboard_url_config.ts
-// RESPONSIBILITY: Canonical navigation and API endpoint contract owned only by trainer_dashboard.
-// DATA FLOW: feature navigation/API consumers -> named URL constants -> MODULE_URLS.
+// RESPONSIBILITY: Canonical navigation and API endpoint contract owned strictly 1:1 by trainer_dashboard/dashboard_overview.
+// DATA FLOW: Feature navigation/API consumers -> named URL constants -> TRAINER_DASHBOARD_OVERVIEW_ROUTES / TRAINER_DASHBOARD_OVERVIEW_API.
 
-export const TRAINER_DASHBOARD_PAGE_DASHBOARD = '/frontend_trainer/trainer_dashboard/dashboard_overview' as const;
-export const TRAINER_DASHBOARD_PAGE_LIST = '/frontend_trainer/trainer_dashboard/dashboard_overview' as const;
-export const TRAINER_DASHBOARD_PAGE_WORKOUT = '/frontend_trainer/trainer_coaching/coaching_workout_plans' as const;
-export const TRAINER_DASHBOARD_PAGE_ATTENDANCE = '/frontend_trainer/trainer_operations/operations_member_attendance' as const;
-export const TRAINER_DASHBOARD_PAGE_MEMBERS = '/frontend_trainer/trainer_members/members_directory_and_profile' as const;
-export const TRAINER_DASHBOARD_PAGE_LIBRARY = '/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments' as const;
-export const TRAINER_DASHBOARD_PAGE_PROGRESS_TRACKING = '/frontend_trainer/trainer_coaching/coaching_individual_progress' as const;
-export const TRAINER_DASHBOARD_PAGE_SCHEDULE = '/frontend_trainer/trainer_operations/operations_weekly_availability' as const;
+const TRAINER_DASHBOARD_OVERVIEW_PAGE_DASHBOARD = '/frontend_trainer/trainer_dashboard/dashboard_overview';
+const TRAINER_DASHBOARD_OVERVIEW_PAGE_LIST = '/frontend_trainer/trainer_dashboard/dashboard_overview';
+const TRAINER_DASHBOARD_OVERVIEW_PAGE_SESSIONS = '/frontend_trainer/trainer_coaching/coaching_sessions';
+const TRAINER_DASHBOARD_OVERVIEW_PAGE_WORKOUT = '/frontend_trainer/trainer_coaching/coaching_workout_plans';
+const TRAINER_DASHBOARD_OVERVIEW_PAGE_ATTENDANCE = '/frontend_trainer/trainer_operations/operations_member_attendance';
+const TRAINER_DASHBOARD_OVERVIEW_PAGE_MEMBERS = '/frontend_trainer/trainer_members/members_directory_and_profile';
+const TRAINER_DASHBOARD_OVERVIEW_PAGE_LIBRARY = '/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments';
+const TRAINER_DASHBOARD_OVERVIEW_PAGE_PROGRESS_TRACKING = '/frontend_trainer/trainer_coaching/coaching_individual_progress';
+const TRAINER_DASHBOARD_OVERVIEW_PAGE_SCHEDULE = '/frontend_trainer/trainer_operations/operations_weekly_availability';
 
-export const TRAINER_DASHBOARD_API_STATS = '/trainer/trainer_dashboard/stats' as const;
+const TRAINER_DASHBOARD_OVERVIEW_API_STATS = '/trainer/trainer_dashboard/stats';
 
-export const TRAINER_DASHBOARD_URLS = {
-  ROUTES: {
-    DASHBOARD: TRAINER_DASHBOARD_PAGE_DASHBOARD,
-    LIST: TRAINER_DASHBOARD_PAGE_LIST,
-    WORKOUT: TRAINER_DASHBOARD_PAGE_WORKOUT,
-    ATTENDANCE: TRAINER_DASHBOARD_PAGE_ATTENDANCE,
-    MEMBERS: TRAINER_DASHBOARD_PAGE_MEMBERS,
-    LIBRARY: TRAINER_DASHBOARD_PAGE_LIBRARY,
-    PROGRESS_TRACKING: TRAINER_DASHBOARD_PAGE_PROGRESS_TRACKING,
-    SCHEDULE: TRAINER_DASHBOARD_PAGE_SCHEDULE,
-  } as const,
-  API: {
-    STATS: TRAINER_DASHBOARD_API_STATS,
-  } as const,
+export const TRAINER_DASHBOARD_OVERVIEW_ROUTES = {
+  DASHBOARD: TRAINER_DASHBOARD_OVERVIEW_PAGE_DASHBOARD,
+  LIST: TRAINER_DASHBOARD_OVERVIEW_PAGE_LIST,
+  SESSIONS: TRAINER_DASHBOARD_OVERVIEW_PAGE_SESSIONS,
+  WORKOUT: TRAINER_DASHBOARD_OVERVIEW_PAGE_WORKOUT,
+  ATTENDANCE: TRAINER_DASHBOARD_OVERVIEW_PAGE_ATTENDANCE,
+  MEMBERS: TRAINER_DASHBOARD_OVERVIEW_PAGE_MEMBERS,
+  LIBRARY: TRAINER_DASHBOARD_OVERVIEW_PAGE_LIBRARY,
+  PROGRESS_TRACKING: TRAINER_DASHBOARD_OVERVIEW_PAGE_PROGRESS_TRACKING,
+  SCHEDULE: TRAINER_DASHBOARD_OVERVIEW_PAGE_SCHEDULE,
+} as const;
+
+export const TRAINER_DASHBOARD_OVERVIEW_API = {
+  STATS: TRAINER_DASHBOARD_OVERVIEW_API_STATS,
 } as const;

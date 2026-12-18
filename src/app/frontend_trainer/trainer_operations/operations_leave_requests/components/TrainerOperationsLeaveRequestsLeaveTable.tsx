@@ -1,16 +1,13 @@
 "use client";
+// RESPONSIBILITY: Leave requests table container owning client filtering, sorting, CSV export, pagination, and quick-view orchestration.
+import { useMemo, useState } from 'react';
+import { Calendar, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
-import { useState, useMemo } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, Calendar, ChevronLeft, ChevronRight, Eye, Plus, Trash2 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-
-import CopyButton from '@/components/ui/CopyButton';
-import TrainerScheduleEmptyState from './TrainerOperationsLeaveRequestsScheduleEmptyState';
-import { TrainerOperationsLeaveRequestsLeaveFilterBar } from './TrainerOperationsLeaveRequestsLeaveFilterBar';
-import { TrainerOperationsLeaveRequestsLeaveMobileCard } from './TrainerOperationsLeaveRequestsLeaveMobileCard';
-import TrainerOperationsLeaveRequestsQuickViewModal from './TrainerOperationsLeaveRequestsQuickViewModal';
-import { TrainerScheduleFormatDate } from '../utils/TrainerOperationsLeaveRequestsScheduleFormatDate';
-import type { TrainerScheduleLeaveRequest } from '../types/TrainerOperationsLeaveRequestsScheduleTypes';
+import { TrainerOperationsLeaveRequestsLeaveFilterBar } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsLeaveFilterBar';
+import { TrainerOperationsLeaveRequestsLeaveTableBody } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsLeaveTableBody';
+import TrainerOperationsLeaveRequestsQuickViewModal from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsQuickViewModal';
+import type { TrainerScheduleLeaveRequest } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/types/TrainerOperationsLeaveRequestsScheduleTypes';
 
 export interface TrainerOperationsLeaveRequestsLeaveTableProps {
   leaveRequests: TrainerScheduleLeaveRequest[];
@@ -21,9 +18,15 @@ export interface TrainerOperationsLeaveRequestsLeaveTableProps {
   isRefreshing?: boolean;
 }
 
-export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLeaveModal, onWithdrawLeave, withdrawing, onRefresh, isRefreshing }: TrainerOperationsLeaveRequestsLeaveTableProps) {
+export function TrainerOperationsLeaveRequestsLeaveTable({
+  leaveRequests,
+  openLeaveModal,
+  onWithdrawLeave,
+  withdrawing,
+  onRefresh,
+  isRefreshing,
+}: TrainerOperationsLeaveRequestsLeaveTableProps) {
   const t = useTranslations('TRAINER_SCHEDULE');
-  const locale = useLocale();
 
   const [quickViewLeave, setQuickViewLeave] = useState<TrainerScheduleLeaveRequest | null>(null);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
@@ -71,12 +74,8 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
 
   const filteredLeaves = useMemo(() => {
     const matches = leaveRequests.filter((leave) => {
-      if (statusFilter !== 'ALL' && leave.status.toUpperCase() !== statusFilter) {
-        return false;
-      }
-      if (typeFilter !== 'ALL' && leave.leaveType !== typeFilter) {
-        return false;
-      }
+      if (statusFilter !== 'ALL' && leave.status.toUpperCase() !== statusFilter) return false;
+      if (typeFilter !== 'ALL' && leave.leaveType !== typeFilter) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.trim().toLowerCase();
         const matchesReason = leave.reason?.toLowerCase().includes(q);
@@ -89,13 +88,9 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
 
     return [...matches].sort((a, b) => {
       let cmp = 0;
-      if (sortField === 'startDate') {
-        cmp = new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
-      } else if (sortField === 'days') {
-        cmp = calculateDays(a.startDate, a.endDate) - calculateDays(b.startDate, b.endDate);
-      } else if (sortField === 'status') {
-        cmp = a.status.localeCompare(b.status);
-      }
+      if (sortField === 'startDate') cmp = new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+      else if (sortField === 'days') cmp = calculateDays(a.startDate, a.endDate) - calculateDays(b.startDate, b.endDate);
+      else if (sortField === 'status') cmp = a.status.localeCompare(b.status);
       return sortDir === 'asc' ? cmp : -cmp;
     });
   }, [leaveRequests, statusFilter, typeFilter, searchQuery, sortField, sortDir]);
@@ -118,7 +113,6 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
   const pendingCount = leaveRequests.filter((l) => l.status.toUpperCase() === 'PENDING').length;
   const rejectedCount = leaveRequests.filter((l) => l.status.toUpperCase() === 'REJECTED').length;
   const hasActiveFilters = statusFilter !== 'ALL' || typeFilter !== 'ALL' || searchQuery.trim() !== '';
-  const TABLE_COLUMN_COUNT = 6;
 
   const handleExportCsv = () => {
     if (filteredLeaves.length === 0) return;
@@ -134,7 +128,7 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
           calculateDays(leave.startDate, leave.endDate),
           leave.status,
           `"${String(leave.reason ?? '').replace(/"/g, '""')}"`,
-        ].join(',')
+        ].join(','),
       ),
     ];
     const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -150,11 +144,10 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
 
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-      {/* Table Top Header Bar */}
       <div className="p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-header">
         <div>
           <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
-            <Calendar size={18} className="text-primary" />
+            <Calendar size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
             {t('TEXT_TIME_OFF_REQUESTS')}
           </h2>
           <p className="text-xs text-secondary mt-0.5">{t('TEXT_LEAVE_HISTORY_IS_DELIVERED_AS_PART_OF_TH_EA5A742B')}</p>
@@ -162,7 +155,7 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
         <button
           type="button"
           onClick={openLeaveModal}
-          className="min-h-11 min-w-36 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-on-primary text-sm font-bold rounded-xl hover:bg-primary-hover shadow-sm motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95"
+          className="min-h-11 min-w-36 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-on-primary text-sm font-bold rounded-xl hover:bg-primary-hover shadow-sm motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           data-testid="trainer_schedule-schedule-leave_requests_request_leave"
         >
           <Plus size={18} strokeWidth={2} aria-hidden="true" />
@@ -170,7 +163,6 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
         </button>
       </div>
 
-      {/* Filter and Search Bar */}
       <TrainerOperationsLeaveRequestsLeaveFilterBar
         statusFilter={statusFilter}
         setStatusFilter={setStatusFilter}
@@ -194,153 +186,30 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
         isRefreshing={isRefreshing}
       />
 
-      {/* Desktop Table View */}
-      <div className="hidden md:block max-h-[640px] overflow-y-auto overflow-x-hidden">
-        <table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
-            <tr className="bg-slate-100 dark:bg-[#152038]" data-testid="trainer_schedule-TrainerScheduleLeaveRequests-row-1">
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_ID')}</th>
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_LEAVE_TYPE_LABEL')}</th>
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
-                <button type="button" onClick={() => toggleSort('startDate')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer">
-                  <span>{t('TEXT_DATE_RANGE')}</span>
-                  {sortField === 'startDate' ? (sortDir === 'asc' ? <ArrowUp size={13} className="text-orange-500" /> : <ArrowDown size={13} className="text-orange-500" />) : <ArrowUpDown size={13} className="opacity-50" />}
-                </button>
-              </th>
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
-                <button type="button" onClick={() => toggleSort('days')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer">
-                  <span>{t('TEXT_DAYS')}</span>
-                  {sortField === 'days' ? (sortDir === 'asc' ? <ArrowUp size={13} className="text-orange-500" /> : <ArrowDown size={13} className="text-orange-500" />) : <ArrowUpDown size={13} className="opacity-50" />}
-                </button>
-              </th>
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
-                <button type="button" onClick={() => toggleSort('status')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer">
-                  <span>{t('TEXT_STATUS')}</span>
-                  {sortField === 'status' ? (sortDir === 'asc' ? <ArrowUp size={13} className="text-orange-500" /> : <ArrowDown size={13} className="text-orange-500" />) : <ArrowUpDown size={13} className="opacity-50" />}
-                </button>
-              </th>
-              <th scope="col" className="text-center text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_ACTIONS')}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {filteredLeaves.length === 0 ? (
-              <tr data-testid="trainer_schedule-TrainerScheduleLeaveRequests-row-2">
-                <td colSpan={TABLE_COLUMN_COUNT} className="p-0 border-b-0">
-                  {leaveRequests.length === 0 ? (
-                    <TrainerScheduleEmptyState />
-                  ) : (
-                    <div className="p-8 text-center space-y-2">
-                      <p className="text-sm text-secondary">{t('TEXT_NO_MATCHING_LEAVES')}</p>
-                    </div>
-                  )}
-                </td>
-              </tr>
-            ) : (
-              paginatedLeaves.map((leave) => {
-                const statusBadgeClass = getStatusBadgeClass(leave.status);
-                const daysCount = calculateDays(leave.startDate, leave.endDate);
-                return (
-                  <tr
-                    key={leave.id}
-                    data-testid={`trainer_schedule-schedule-leave-request-row-${leave.id}`}
-                    className="hover:bg-surface-hover transition-colors group"
-                  >
-                    <td className="px-3 py-3.5 text-xs font-bold text-text-primary whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-text-primary text-sm font-mono">{leave.id}</span>
-                        <CopyButton value={leave.id} />
-                      </div>
-                    </td>
-                    <td className="px-3 py-3.5 whitespace-nowrap">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-input text-text-primary border border-border">
-                        {getLeaveTypeLabel(leave.leaveType)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3.5 text-sm font-semibold text-text-primary whitespace-nowrap">
-                      {TrainerScheduleFormatDate(leave.startDate, locale)} <span className="text-secondary font-normal mx-1">{t('TEXT_TO')}</span> {TrainerScheduleFormatDate(leave.endDate, locale)}
-                    </td>
-                    <td className="px-3 py-3.5 text-sm text-secondary whitespace-nowrap">
-                      {daysCount} {daysCount === 1 ? t('TEXT_DAY') : t('TEXT_DAYS')}
-                    </td>
-                    <td className="px-3 py-3.5 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadgeClass}`} data-testid={`trainer_schedule-leave-requests-status-state-${leave.id}`}>
-                        {getStatusLabel(leave.status)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3.5 text-center whitespace-nowrap">
-                      <div className="inline-flex items-center justify-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setQuickViewLeave(leave)}
-                          aria-label={`View leave request ${leave.id}`}
-                          title="View leave details"
-                          className="min-w-9 min-h-9 inline-flex items-center justify-center p-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 text-sky-600 dark:text-sky-300 hover:bg-sky-500 hover:text-white motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                          data-testid={`trainer_schedule-leave-view-${leave.id}`}
-                        >
-                          <Eye size={16} strokeWidth={2.2} />
-                        </button>
-                        {onWithdrawLeave && leave.status.toUpperCase() === 'PENDING' && (
-                          <button
-                            type="button"
-                            disabled={withdrawing}
-                            onClick={() => void onWithdrawLeave(leave.id)}
-                            aria-label={`Withdraw leave request ${leave.id}`}
-                            title="Withdraw pending leave request"
-                            className="min-w-9 min-h-9 inline-flex items-center justify-center p-1.5 rounded-xl border border-rose-500/35 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 disabled:opacity-50 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                            data-testid={`trainer_schedule-leave-withdraw-${leave.id}`}
-                          >
-                            <Trash2 size={15} strokeWidth={2} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+      <TrainerOperationsLeaveRequestsLeaveTableBody
+        leaveRequestsCount={leaveRequests.length}
+        filteredCount={filteredLeaves.length}
+        paginatedLeaves={paginatedLeaves}
+        sortField={sortField}
+        sortDir={sortDir}
+        onToggleSort={toggleSort}
+        onQuickView={setQuickViewLeave}
+        onWithdrawLeave={onWithdrawLeave}
+        withdrawing={withdrawing}
+        getStatusLabel={getStatusLabel}
+        getStatusBadgeClass={getStatusBadgeClass}
+        getLeaveTypeLabel={getLeaveTypeLabel}
+        calculateDays={calculateDays}
+      />
 
-      {/* Mobile Card Stack View */}
-      <div className="cursor-pointer md:hidden space-y-3 p-3">
-        {filteredLeaves.length === 0 ? (
-          leaveRequests.length === 0 ? <TrainerScheduleEmptyState /> : (
-            <div className="p-6 text-center text-secondary text-xs">{t('TEXT_NO_MATCHING_LEAVES')}</div>
-          )
-        ) : (
-          paginatedLeaves.map((leave) => {
-            const statusBadgeClass = getStatusBadgeClass(leave.status);
-            const daysCount = calculateDays(leave.startDate, leave.endDate);
-            return (
-              <div key={leave.id} className="space-y-2">
-                <TrainerOperationsLeaveRequestsLeaveMobileCard
-                  leave={leave}
-                  statusBadgeClass={statusBadgeClass}
-                  statusLabel={getStatusLabel(leave.status)}
-                  leaveTypeLabel={getLeaveTypeLabel(leave.leaveType)}
-                  daysCount={daysCount}
-                />
-                <div className="flex justify-end gap-2">
-                  {onWithdrawLeave && leave.status.toUpperCase() === 'PENDING' && (
-                    <button type="button" disabled={withdrawing} onClick={() => void onWithdrawLeave(leave.id)} className="min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-500/10 text-rose-500 px-3 text-xs font-semibold disabled:opacity-50">
-                      <Trash2 size={14} /> Withdraw
-                    </button>
-                  )}
-                  <button type="button" onClick={() => setQuickViewLeave(leave)} className="min-h-9 inline-flex items-center gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 text-sky-600 dark:text-sky-300 px-3 text-xs font-semibold">
-                    <Eye size={14} /> View Full Details
-                  </button>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-
-      {/* In-Card Bottom-Pinned Footer Summary & Pagination */}
       <div className="border-t border-border px-4 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between bg-card text-xs text-secondary">
-        <p>
-          Showing <span className="font-semibold text-text-primary">{filteredLeaves.length === 0 ? 0 : (safePage - 1) * itemsPerPage + 1}</span>–<span className="font-semibold text-text-primary">{Math.min(safePage * itemsPerPage, filteredLeaves.length)}</span> of <span className="font-semibold text-text-primary">{filteredLeaves.length}</span> leave requests ({totalRequests} total)
+        <p className="tabular-nums">
+          {t('TEXT_LR_SHOWING_PREFIX')}{' '}
+          <span className="font-semibold text-text-primary">{filteredLeaves.length === 0 ? 0 : (safePage - 1) * itemsPerPage + 1}</span>–
+          <span className="font-semibold text-text-primary">{Math.min(safePage * itemsPerPage, filteredLeaves.length)}</span>{' '}
+          {t('TEXT_LR_SHOWING_OF')}{' '}
+          <span className="font-semibold text-text-primary">{filteredLeaves.length}</span>{' '}
+          {t('TEXT_LR_SHOWING_SUFFIX', { total: totalRequests })}
         </p>
         {totalPages > 1 && (
           <div className="flex items-center gap-2">
@@ -348,18 +217,18 @@ export function TrainerOperationsLeaveRequestsLeaveTable({ leaveRequests, openLe
               type="button"
               disabled={safePage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-2.5 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 hover:bg-surface-hover cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-3 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <ChevronLeft size={14} /> Prev
+              <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" /> {t('TEXT_LR_PREV')}
             </button>
-            <span className="text-xs font-medium text-text-primary">Page {safePage} / {totalPages}</span>
+            <span className="text-xs font-medium text-text-primary tabular-nums">{t('TEXT_LR_PAGE_OF', { page: safePage, total: totalPages })}</span>
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-2.5 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 hover:bg-surface-hover cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-3 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              Next <ChevronRight size={14} />
+              {t('TEXT_LR_NEXT')} <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         )}

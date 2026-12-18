@@ -26,3 +26,28 @@ export function TrainerEarningsFormatDate(value: string, locale: string): string
   const parsed = new Date(value);
   return isValid(parsed) ? format(parsed, 'dd MMM yyyy', { locale: resolveTrainerEarningsDateLocale(locale) }) : '—';
 }
+
+/**
+ * Escapes quotes and neutralizes spreadsheet formula prefixes in exported CSV cells.
+ */
+export function TrainerEarningsSanitizeCsvCell(value: unknown): string {
+  const raw = String(value ?? '');
+  const guarded = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${guarded.replace(/"/g, '""')}"`;
+}
+
+/**
+ * Maps payout status and entry type codes to canonical i18n dictionary keys.
+ */
+export function TrainerEarningsResolveRowLocaleKeys(
+  status: string,
+  type: string,
+  hasKnownStatus: boolean,
+): { statusKey: string; typeKey: string } {
+  return {
+    statusKey: hasKnownStatus
+      ? `TEXT_STATUS_${status.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`
+      : 'TEXT_STATUS_UNKNOWN',
+    typeKey: `TEXT_TYPE_${type.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`,
+  };
+}

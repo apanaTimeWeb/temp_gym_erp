@@ -10,6 +10,7 @@ import { getUser } from '@/lib/api';
 import { createTrainerAttendanceRecord, checkOutTrainerAttendance, selfCheckInTrainerAttendance } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/api/TrainerOperationsTrainerAttendanceAttendanceApi';
 
 import { TRAINER_ATTENDANCE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceQueryKeys';
+import { resolveTrainerAttendanceQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceQueryScope';
 
 import type { TrainerAttendanceCreateMutationVariables, TrainerAttendanceSelfMutationVariables } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsTrainerAttendanceAttendanceMutationTypes';
 
@@ -33,9 +34,10 @@ import type { TrainerAttendanceCreateMutationVariables, TrainerAttendanceSelfMut
 export function useTrainerAttendanceMutations() {
   const queryClient = useQueryClient();
   const invalidateAttendance = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.recordsAll() });
-    void queryClient.invalidateQueries({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.stats() });
-    void queryClient.invalidateQueries({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.myHistoryAll() });
+    const scope = resolveTrainerAttendanceQueryScope();
+    void queryClient.invalidateQueries({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.recordsAll(scope) });
+    void queryClient.invalidateQueries({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.stats(scope) });
+    void queryClient.invalidateQueries({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.myHistoryAll(scope) });
   }, [queryClient]);
 
   const markAttendanceMutation = useMutation({

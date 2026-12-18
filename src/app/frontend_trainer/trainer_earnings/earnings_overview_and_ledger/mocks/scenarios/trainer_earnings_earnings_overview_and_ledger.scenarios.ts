@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 
 /** Canonical deterministic MSW scenarios for earnings_overview_and_ledger. */
-import type { TrainerEarningsEarningsOverviewAndLedgerFailureEnvelope, TrainerEarningsEarningsOverviewAndLedgerScenarioKey, TrainerEarningsEarningsOverviewAndLedgerSuccessEnvelope } from '../../types/TrainerEarningsEarningsOverviewAndLedgerMockScenarioTypes';
+import type { TrainerEarningsEarningsOverviewAndLedgerFailureEnvelope, TrainerEarningsEarningsOverviewAndLedgerSuccessEnvelope } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsEarningsOverviewAndLedgerMockScenarioTypes';
 
 const emptyCollections = <TData,>(value: TData): TData => {
   if (Array.isArray(value)) return [] as unknown as TData;
@@ -50,33 +50,33 @@ const failureEnvelope = (
 export function createTrainerEarningsEarningsOverviewAndLedgerScenarioRegistry<TData>(endpoint: string, activeData: TData) {
   return {
     ACTIVE_RECORDS: http.get(endpoint, () =>
-      HttpResponse.json(successEnvelope(activeData, 'Active fixture records loaded.', 'trainer_earnings_earnings_overview_and_ledger-active')),
+      HttpResponse.json(successEnvelope(activeData, 'Active fixture records loaded.', crypto.randomUUID())),
     ),
     EMPTY_DATA: http.get(endpoint, () =>
-      HttpResponse.json(successEnvelope(emptyCollections(activeData), 'No records found.', 'trainer_earnings_earnings_overview_and_ledger-empty')),
+      HttpResponse.json(successEnvelope(emptyCollections(activeData), 'No records found.', crypto.randomUUID())),
     ),
     SERVER_500_ERROR: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock server returned an internal error.', 'MOCK_SERVER_500', 500, 'trainer_earnings_earnings_overview_and_ledger-server-500'),
+        failureEnvelope('The mock server returned an internal error.', 'MOCK_SERVER_500', 500, crypto.randomUUID()),
         { status: 500 },
       ),
     ),
     NETWORK_TIMEOUT: http.get(endpoint, async () => {
       await delay(15000);
       return HttpResponse.json(
-        failureEnvelope('The mock request timed out.', 'MOCK_NETWORK_TIMEOUT', 504, 'trainer_earnings_earnings_overview_and_ledger-timeout'),
+        failureEnvelope('The mock request timed out.', 'MOCK_NETWORK_TIMEOUT', 504, crypto.randomUUID()),
         { status: 504 },
       );
     }),
     UNAUTHORIZED_401: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock session has expired.', 'MOCK_UNAUTHORIZED', 401, 'trainer_earnings_earnings_overview_and_ledger-unauthorized'),
+        failureEnvelope('The mock session has expired.', 'MOCK_UNAUTHORIZED', 401, crypto.randomUUID()),
         { status: 401 },
       ),
     ),
     FORBIDDEN_403: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock user does not have permission.', 'MOCK_FORBIDDEN', 403, 'trainer_earnings_earnings_overview_and_ledger-forbidden'),
+        failureEnvelope('The mock user does not have permission.', 'MOCK_FORBIDDEN', 403, crypto.randomUUID()),
         { status: 403 },
       ),
     ),

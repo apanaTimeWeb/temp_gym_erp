@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Renders the owning Trainer route error state using the module design-system patterns.
 import TrainerInfrastructureRouteErrorFallback from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/components/TrainerCoachingIndividualProgressTrainerInfrastructureRouteErrorFallback';
 
-import { TRAINER_PROGRESS_TRACKING_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
+import { TRAINER_COACHING_INDIVIDUAL_PROGRESS_ROUTES } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
 
 
 
@@ -14,6 +14,6 @@ import { TRAINER_PROGRESS_TRACKING_URLS } from '@/app/frontend_trainer/trainer_c
  */
 export default function TrainerProgressTrackingRouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return <div data-testid="trainer_progress_tracking-route-error_boundary">
-    <TrainerInfrastructureRouteErrorFallback moduleName="progress-tracking" route={TRAINER_PROGRESS_TRACKING_URLS.ROUTES.LIST} errorDigest={error.digest} reset={reset} />
+    <TrainerInfrastructureRouteErrorFallback moduleName="progress-tracking" route={TRAINER_COACHING_INDIVIDUAL_PROGRESS_ROUTES.LIST} errorDigest={error.digest} reset={reset} />
   </div>;
 }

@@ -2,11 +2,11 @@ import { renderHook, act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTrainerProgressTrackingFilters } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/hooks/useTrainerCoachingIndividualProgressProgressTrackingFilters';
-import { TRAINER_PROGRESS_TRACKING_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
+import { TRAINER_COACHING_INDIVIDUAL_PROGRESS_ROUTES } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
 
 const push = vi.fn();
 const replace = vi.fn();
-const pathname = TRAINER_PROGRESS_TRACKING_URLS.ROUTES.LIST;
+const pathname = TRAINER_COACHING_INDIVIDUAL_PROGRESS_ROUTES.LIST;
 let params = new URLSearchParams();
 vi.mock('next/navigation', () => ({ useSearchParams: () => params, useRouter: () => ({ push, replace }), usePathname: () => pathname }));
 

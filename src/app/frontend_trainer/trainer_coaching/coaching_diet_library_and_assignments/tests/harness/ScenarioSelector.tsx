@@ -1,6 +1,9 @@
 "use client";
 
-import type { TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioSelectorProps, TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioKey } from '../../types/TrainerCoachingCoachingDietLibraryAndAssignmentsMockScenarioTypes';
+import type {
+  TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioKey,
+  TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioSelectorProps,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/types/TrainerCoachingCoachingDietLibraryAndAssignmentsMockScenarioTypes';
 
 const SCENARIOS: readonly { value: TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioKey; label: string }[] = [
   { value: 'ACTIVE_RECORDS', label: 'Active records' },

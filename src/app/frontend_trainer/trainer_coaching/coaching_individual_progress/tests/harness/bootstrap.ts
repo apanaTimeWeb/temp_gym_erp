@@ -1,11 +1,11 @@
 // Module-local standalone fixture/handler entry; host wires approved global adapters.
-export { TrainerProgressTrackingMutationMockHandlers } from "../../mocks/handlers/TrainerCoachingIndividualProgressProgressTrackingMutationMockHandlers";
+export { TrainerProgressTrackingMutationMockHandlers } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/mocks/handlers/TrainerCoachingIndividualProgressProgressTrackingMutationMockHandlers';
 export const moduleMockNamespace = "coaching_individual_progress" as const;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerCoachingCoachingIndividualProgressScenarioRegistry } from '../../mocks/scenarios/trainer_coaching_coaching_individual_progress.scenarios';
-import type { TrainerCoachingCoachingIndividualProgressScenarioKey } from '../../types/TrainerCoachingCoachingIndividualProgressMockScenarioTypes';
+import { createTrainerCoachingCoachingIndividualProgressScenarioRegistry } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/mocks/scenarios/trainer_coaching_coaching_individual_progress.scenarios';
+import type { TrainerCoachingCoachingIndividualProgressScenarioKey } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingCoachingIndividualProgressMockScenarioTypes';
 
 export { createTrainerCoachingCoachingIndividualProgressScenarioRegistry };
 
@@ -35,5 +35,5 @@ export async function startTrainerCoachingCoachingIndividualProgressMockHarness<
     },
   };
 }
-export { default as TrainerCoachingCoachingIndividualProgressScenarioSelector } from './ScenarioSelector';
-export { default as TrainerCoachingCoachingIndividualProgressHarness } from './Harness';
+export { default as TrainerCoachingCoachingIndividualProgressScenarioSelector } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/tests/harness/ScenarioSelector';
+export { default as TrainerCoachingCoachingIndividualProgressHarness } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/tests/harness/Harness';

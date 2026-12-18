@@ -37,7 +37,7 @@ export default function TrainerProgressTrackingMemberSelector({ allMembers, sele
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-primary-subtle text-primary">
+          <div className="p-2 rounded-lg bg-primary-subtle text-primary-text">
             <Users size={18} strokeWidth={2} />
           </div>
           <div>
@@ -48,7 +48,7 @@ export default function TrainerProgressTrackingMemberSelector({ allMembers, sele
           </div>
           <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
             isMaxReached
-              ? 'bg-warning-bg text-warning border-warning'
+              ? 'bg-warning-bg text-warning-text border-warning'
               : 'bg-input text-secondary border-border'
           }`}>
             {selectedIds.length} / {TRAINER_PROGRESS_TRACKING_COMPARISON_MAX_MEMBERS}
@@ -62,7 +62,7 @@ export default function TrainerProgressTrackingMemberSelector({ allMembers, sele
             className="min-h-11 inline-flex items-center gap-1.5 text-xs font-semibold text-secondary hover:text-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95"
             data-testid="trainer_progress_tracking-trainerprogresstrackingmemberselector-button_1"
           >
-            <X size={14} strokeWidth={2} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
             {t("TEXT_CLEAR_ALL")}
           </button>
         )}
@@ -86,15 +86,15 @@ export default function TrainerProgressTrackingMemberSelector({ allMembers, sele
                 className="inline-flex items-center gap-1.5 bg-primary text-on-primary pl-3 pr-1.5 py-1 rounded-full text-xs font-semibold shadow-sm"
                 data-testid={`trainer_progress_tracking-selected-chip-${m.id}`}
               >
-                <Check size={12} strokeWidth={2.5} />
+                <Check size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{m.name}</span>
                 <button
                   type="button"
                   onClick={() => onToggle(m.id)}
-                  aria-label={`Remove ${m.name}`}
-                  className="rounded-full p-0.5 hover:bg-overlay-backdrop focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                  aria-label={t('TEXT_IP_REMOVE_MEMBER', { name: m.name })}
+                  className="min-h-11 min-w-11 -my-2 inline-flex items-center justify-center rounded-full hover:bg-overlay-backdrop focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
                 >
-                  <X size={13} strokeWidth={2.5} />
+                  <X size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -104,23 +104,23 @@ export default function TrainerProgressTrackingMemberSelector({ allMembers, sele
 
       {/* Search Input Filter for large numbers of students */}
       <div className="relative">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+        <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" aria-hidden="true" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t("TEXT_SEARCH_MEMBERS")}
           data-testid="trainer_progress_tracking-member-search-input"
-          className="w-full pl-9 pr-9 py-2 bg-input border border-border rounded-lg text-xs text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-focus motion-safe:transition-all"
+          className="w-full min-h-11 ps-10 pe-11 py-2 bg-input border border-border rounded-lg text-xs text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-all"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            aria-label="Clear search"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+            aria-label={t('TEXT_IP_CLEAR_SEARCH')}
+            className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-secondary hover:text-primary rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
-            <X size={14} strokeWidth={2} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -152,12 +152,12 @@ export default function TrainerProgressTrackingMemberSelector({ allMembers, sele
                   onClick={() => !isDisabled && onToggle(m.id)}
                   disabled={isDisabled}
                   aria-pressed={isSelected}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border motion-safe:transition-all ${
+                  className={`min-h-11 px-3 py-1.5 rounded-full text-xs font-semibold border motion-safe:transition-all ${
                     isSelected
-                      ? 'bg-primary text-on-primary border-focus shadow-card'
+                      ? 'bg-primary text-on-primary border-border-focus shadow-card'
                       : isDisabled
                       ? 'bg-input text-disabled border-border cursor-not-allowed opacity-60'
-                      : 'bg-input text-secondary border-border hover:border-focus hover:text-primary'
+                      : 'bg-input text-secondary border-border hover:border-border-focus hover:text-primary'
                   } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95`}
                   data-testid={`trainer_progress_tracking-progress-member-selector-${m.id}`}
                 >
@@ -174,7 +174,7 @@ export default function TrainerProgressTrackingMemberSelector({ allMembers, sele
         {selectedIds.length < 2 ? (
           <p className="text-secondary italic">{t("TEXT_SELECT_AT_LEAST_2_MEMBERS_TO_COMPARE")}</p>
         ) : (
-          <span className="text-success font-medium">✓ {selectedIds.length} members ready for comparison</span>
+          <span className="text-success-text font-medium">{t('TEXT_IP_MEMBERS_READY_COUNT', { count: selectedIds.length })}</span>
         )}
       </div>
     </div>

@@ -1,10 +1,10 @@
 /** Standalone mock harness for Members directory/profile. */
-export { TrainerMembersMockHandlers } from '../../mocks/handlers/TrainerMembersDirectoryAndProfileMockHandlers';
+export { TrainerMembersMockHandlers } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/handlers/TrainerMembersDirectoryAndProfileMockHandlers';
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerMembersMembersDirectoryAndProfileScenarioRegistry } from '../../mocks/scenarios/trainer_members_members_directory_and_profile.scenarios';
-import type { TrainerMembersMembersDirectoryAndProfileScenarioKey } from '../../types/TrainerMembersMembersDirectoryAndProfileMockScenarioTypes';
+import { createTrainerMembersMembersDirectoryAndProfileScenarioRegistry } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/scenarios/trainer_members_members_directory_and_profile.scenarios';
+import type { TrainerMembersMembersDirectoryAndProfileScenarioKey } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersMembersDirectoryAndProfileMockScenarioTypes';
 
 export { createTrainerMembersMembersDirectoryAndProfileScenarioRegistry };
 
@@ -34,5 +34,5 @@ export async function startTrainerMembersMembersDirectoryAndProfileMockHarness<T
     },
   };
 }
-export { default as TrainerMembersMembersDirectoryAndProfileScenarioSelector } from './ScenarioSelector';
-export { default as TrainerMembersMembersDirectoryAndProfileHarness } from './Harness';
+export { default as TrainerMembersMembersDirectoryAndProfileScenarioSelector } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/tests/harness/ScenarioSelector';
+export { default as TrainerMembersMembersDirectoryAndProfileHarness } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/tests/harness/Harness';

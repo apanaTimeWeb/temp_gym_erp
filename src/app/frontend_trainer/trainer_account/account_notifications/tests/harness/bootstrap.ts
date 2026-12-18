@@ -1,17 +1,18 @@
 // Module-local standalone fixture/handler entry; host wires approved global adapters.
-export { TrainerNotificationsMockHandlers } from "../../mocks/handlers/TrainerAccountNotificationsNotificationsMockHandlers";
-export const moduleMockNamespace = "account_notifications" as const;
-
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerAccountAccountNotificationsScenarioRegistry } from '../../mocks/scenarios/trainer_account_account_notifications.scenarios';
-import type { TrainerAccountAccountNotificationsScenarioKey } from '../../types/TrainerAccountAccountNotificationsMockScenarioTypes';
 
+import { createTrainerAccountAccountNotificationsScenarioRegistry } from '@/app/frontend_trainer/trainer_account/account_notifications/mocks/scenarios/trainer_account_account_notifications.scenarios';
+import type { TrainerAccountAccountNotificationsScenarioKey } from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountAccountNotificationsMockScenarioTypes';
+
+export { TrainerNotificationsMockHandlers } from '@/app/frontend_trainer/trainer_account/account_notifications/mocks/handlers/TrainerAccountNotificationsNotificationsMockHandlers';
+export { default as TrainerAccountAccountNotificationsScenarioSelector } from '@/app/frontend_trainer/trainer_account/account_notifications/tests/harness/ScenarioSelector';
+export { default as TrainerAccountAccountNotificationsHarness } from '@/app/frontend_trainer/trainer_account/account_notifications/tests/harness/Harness';
 export { createTrainerAccountAccountNotificationsScenarioRegistry };
+export const moduleMockNamespace = 'account_notifications' as const;
 
 /**
  * Starts an isolated browser MSW worker for this leaf and exposes deterministic scenario switching.
- * Pass this leaf's existing handler arrays, its existing list/detail GET endpoint, and schema-shaped fixture data.
  */
 export async function startTrainerAccountAccountNotificationsMockHarness<TData>(
   baseHandlers: RequestHandler[],
@@ -35,5 +36,3 @@ export async function startTrainerAccountAccountNotificationsMockHarness<TData>(
     },
   };
 }
-export { default as TrainerAccountAccountNotificationsScenarioSelector } from './ScenarioSelector';
-export { default as TrainerAccountAccountNotificationsHarness } from './Harness';

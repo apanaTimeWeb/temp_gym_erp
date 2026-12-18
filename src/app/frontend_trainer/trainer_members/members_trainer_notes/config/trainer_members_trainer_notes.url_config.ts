@@ -1,10 +1,15 @@
-export const TRAINER_NOTES_PAGE_LIST = '/frontend_trainer/trainer_members/members_trainer_notes' as const;
-/** Verified from the supplied TrainerMembers URL registry; no new backend paths. */
-export const TRAINER_NOTES_ROUTES = { DIRECTORY: '/frontend_trainer/trainer_members/members_directory_and_profile' } as const;
-export const TRAINER_NOTES_QUERY = { MEMBER_ID: 'id' } as const;
-export const TRAINER_NOTES_API = {
-  member: (id: string) => `/trainer/trainer_members/${encodeURIComponent(id)}` as const,
-  notes: (id: string) => `/trainer/trainer_members/${encodeURIComponent(id)}/notes` as const,
-  MOCK_MEMBER: '/trainer/trainer_members/:id',
-  MOCK_NOTES: '/trainer/trainer_members/:id/notes',
+// RESPONSIBILITY: Canonical navigation and 1:1 owned API endpoint contracts for members_trainer_notes.
+// DATA FLOW: Feature routes/URLs -> API/hooks/navigation consumers -> backend /trainer/trainer_members routes.
+
+export const TRAINER_MEMBERS_TRAINER_NOTES_ROUTES = {
+  LIST: '/frontend_trainer/trainer_members/members_trainer_notes',
+  DIRECTORY: '/frontend_trainer/trainer_members/members_directory_and_profile',
+} as const;
+
+export const TRAINER_MEMBERS_TRAINER_NOTES_API = {
+  MEMBERS_SELECTOR: '/trainer/trainer_members/notes-members',
+  MEMBER: (id: string) => `/trainer/trainer_members/${encodeURIComponent(id)}`,
+  NOTES: (id: string) => `/trainer/trainer_members/${encodeURIComponent(id)}/notes`,
+  NOTE_ITEM: (memberId: string, noteId: string) =>
+    `/trainer/trainer_members/${encodeURIComponent(memberId)}/notes/${encodeURIComponent(noteId)}`,
 } as const;

@@ -4,7 +4,7 @@
 // Max TRAINER_PROGRESS_TRACKING_COMPARISON_MAX_MEMBERS members can be selected at once.
 
 import { useState, useMemo } from 'react';
-import { Users, Search, X, Check, CheckSquare, Square } from 'lucide-react';
+import { Users, Search, X, Check, CheckSquare } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { TRAINER_PROGRESS_TRACKING_COMPARISON_MAX_MEMBERS } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonProgressTrackingConstants';
 import type { TrainerProgressTrackingMemberSelectorProps } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingProgressComparisonProgressTrackingMemberSelectorProps';
@@ -48,21 +48,21 @@ export default function TrainerProgressTrackingMemberSelector({
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-primary-subtle text-primary border border-border">
+          <div className="p-2 rounded-xl bg-primary-subtle text-primary-text border border-border">
             <Users size={18} strokeWidth={2} />
           </div>
           <div>
             <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
               <span>{t("TEXT_SELECT_MEMBERS_TO_COMPARE")}</span>
-              <span className="text-xs font-normal text-secondary">(Multi-Checkbox Selection)</span>
+              <span className="text-xs font-normal text-secondary">{t('TEXT_PC_MULTI_CHECKBOX')}</span>
             </h2>
             <p className="text-xs text-secondary">
-              Select multiple client checkboxes to benchmark side-by-side (max {TRAINER_PROGRESS_TRACKING_COMPARISON_MAX_MEMBERS})
+              {t('TEXT_PC_SELECTOR_HINT', { max: TRAINER_PROGRESS_TRACKING_COMPARISON_MAX_MEMBERS })}
             </p>
           </div>
           <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
             isMaxReached
-              ? 'bg-warning-bg text-warning border-warning'
+              ? 'bg-warning-bg text-warning-text border-warning'
               : 'bg-input text-secondary border-border'
           }`}>
             {selectedIds.length} / {TRAINER_PROGRESS_TRACKING_COMPARISON_MAX_MEMBERS}
@@ -74,20 +74,20 @@ export default function TrainerProgressTrackingMemberSelector({
             <button
               type="button"
               onClick={handleSelectTopN}
-              className="min-h-9 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              <CheckSquare size={14} className="text-text-primary" />
-              <span>Select First {TRAINER_PROGRESS_TRACKING_COMPARISON_MAX_MEMBERS}</span>
+              <CheckSquare size={18} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
+              <span>{t('TEXT_PC_SELECT_FIRST_N', { count: TRAINER_PROGRESS_TRACKING_COMPARISON_MAX_MEMBERS })}</span>
             </button>
           )}
           {selectedIds.length > 0 && (
             <button
               type="button"
               onClick={handleClearAll}
-              className="min-h-9 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-secondary hover:text-danger rounded-lg border border-border hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-secondary hover:text-danger rounded-lg border border-border hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               data-testid="trainer_progress_tracking-trainerprogresstrackingmemberselector-button_1"
             >
-              <X size={14} strokeWidth={2} />
+              <X size={18} strokeWidth={2} aria-hidden="true" />
               {t("TEXT_CLEAR_ALL")}
             </button>
           )}
@@ -109,18 +109,18 @@ export default function TrainerProgressTrackingMemberSelector({
             {selectedMembers.map((m) => (
               <div
                 key={`selected-${m.id}`}
-                className="inline-flex items-center gap-1.5 bg-primary text-on-primary pl-3 pr-1.5 py-1 rounded-full text-xs font-semibold shadow-sm"
+                className="inline-flex items-center gap-1.5 bg-primary text-on-primary ps-3 pe-1.5 py-1 rounded-full text-xs font-semibold shadow-sm"
                 data-testid={`trainer_progress_tracking-selected-chip-${m.id}`}
               >
-                <Check size={12} strokeWidth={2.5} />
+                <Check size={18} strokeWidth={2} aria-hidden="true" />
                 <span>{m.name}</span>
                 <button
                   type="button"
                   onClick={() => onToggle(m.id)}
-                  aria-label={`Remove ${m.name}`}
-                  className="rounded-full p-0.5 hover:bg-overlay-backdrop focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring motion-safe:transition-colors"
+                  aria-label={t('TEXT_PC_REMOVE_MEMBER', { name: m.name })}
+                  className="min-h-11 min-w-11 -my-2 inline-flex items-center justify-center rounded-full hover:bg-overlay-backdrop focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
                 >
-                  <X size={13} strokeWidth={2.5} />
+                  <X size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -130,23 +130,23 @@ export default function TrainerProgressTrackingMemberSelector({
 
       {/* Search Input Filter */}
       <div className="relative">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+        <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" aria-hidden="true" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t("TEXT_SEARCH_MEMBERS")}
           data-testid="trainer_progress_tracking-member-search-input"
-          className="w-full pl-8 pr-8 py-2 bg-input border border-border rounded-xl text-xs text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="w-full min-h-11 ps-10 pe-11 py-2 bg-input border border-border rounded-xl text-xs text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {searchQuery && (
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            aria-label="Clear search"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5"
+            aria-label={t('TEXT_PC_CLEAR_SEARCH')}
+            className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded cursor-pointer"
           >
-            <X size={14} strokeWidth={2} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -161,7 +161,7 @@ export default function TrainerProgressTrackingMemberSelector({
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="text-xs text-primary hover:underline font-semibold"
+              className="min-h-11 px-3 text-xs text-primary hover:underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded cursor-pointer"
             >
               {t("TEXT_CLEAR_SEARCH")}
             </button>
@@ -175,12 +175,12 @@ export default function TrainerProgressTrackingMemberSelector({
                 <label
                   key={m.id}
                   htmlFor={`compare-member-checkbox-${m.id}`}
-                  className={`flex items-center gap-3 p-2.5 rounded-xl border motion-safe:transition-all cursor-pointer ${
+                  className={`min-h-11 flex items-center gap-3 p-2.5 rounded-xl border motion-safe:transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-primary-subtle border-primary text-primary shadow-xs'
+                      ? 'bg-primary-subtle border-border-focus text-primary-text shadow-xs'
                       : isDisabled
                       ? 'bg-input text-disabled border-border cursor-not-allowed opacity-60'
-                      : 'bg-card text-primary border-border hover:border-primary hover:bg-surface-hover'
+                      : 'bg-card text-primary border-border hover:border-border-focus hover:bg-surface-hover'
                   }`}
                 >
                   <input
@@ -189,17 +189,17 @@ export default function TrainerProgressTrackingMemberSelector({
                     checked={isSelected}
                     disabled={isDisabled}
                     onChange={() => !isDisabled && onToggle(m.id)}
-                    aria-label={`Select ${m.name} for comparison`}
+                    aria-label={t('TEXT_PC_SELECT_MEMBER_ARIA', { name: m.name })}
                     className="w-4 h-4 rounded border-border text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                     data-testid={`trainer_progress_tracking-progress-member-selector-${m.id}`}
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold truncate">{m.name}</p>
-                    <p className="text-[10px] text-secondary">ID: {m.id}</p>
+                    <p className="text-xs text-secondary">{t('TEXT_PC_MEMBER_ID_LABEL', { id: m.id })}</p>
                   </div>
                   {isSelected && (
-                    <span className="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-[10px] shrink-0 font-bold">
-                      ✓
+                    <span className="w-5 h-5 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs shrink-0 font-bold" aria-hidden="true">
+                      <Check size={18} strokeWidth={2} />
                     </span>
                   )}
                 </label>
@@ -210,16 +210,16 @@ export default function TrainerProgressTrackingMemberSelector({
       </div>
 
       {/* Helper text footer */}
-      <div className="flex items-center justify-between text-xs pt-1 border-t border-border">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-border">
         {selectedIds.length < 2 ? (
           <p className="text-secondary italic">{t("TEXT_SELECT_AT_LEAST_2_MEMBERS_TO_COMPARE")}</p>
         ) : (
-          <span className="text-success font-semibold flex items-center gap-1">
-            <Check size={14} /> {selectedIds.length} members selected for benchmark matrix
+          <span className="text-success-text font-semibold flex items-center gap-1">
+            <Check size={18} strokeWidth={2} aria-hidden="true" /> {t('TEXT_PC_SELECTED_BENCHMARK_COUNT', { count: selectedIds.length })}
           </span>
         )}
         <span className="text-secondary">
-          {filteredMembers.length} {filteredMembers.length === 1 ? 'client' : 'clients'} listed
+          {t('TEXT_PC_CLIENTS_LISTED', { count: filteredMembers.length })}
         </span>
       </div>
     </div>

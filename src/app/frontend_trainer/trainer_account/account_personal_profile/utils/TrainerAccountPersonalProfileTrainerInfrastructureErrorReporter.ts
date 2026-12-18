@@ -1,5 +1,5 @@
 "use client";
-import type { TrainerInfrastructureErrorReport } from '../types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
+import type { TrainerInfrastructureErrorReport } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
 // AUTONOMOUS COPY: Module-local, WET-isolated copy of original trainer-infrastructure primitive.
 // RESPONSIBILITY: Sends sanitized Trainer error telemetry to the parent application's approved monitoring adapter without exposing diagnostics in UI.
 
@@ -14,4 +14,4 @@ export function TrainerInfrastructureErrorReporter(report: TrainerInfrastructure
 }
 
 
-export type { TrainerInfrastructureErrorReport } from '../types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
+export type { TrainerInfrastructureErrorReport } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';

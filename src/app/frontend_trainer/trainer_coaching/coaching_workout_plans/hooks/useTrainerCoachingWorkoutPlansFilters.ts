@@ -4,9 +4,9 @@ import { useCallback, useEffect } from 'react';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { TRAINER_WORKOUT_WORKOUT_TAB_OPTIONS, TRAINER_WORKOUT_CATEGORY_OPTIONS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/TrainerCoachingWorkoutPlansConstants';
+import { TRAINER_WORKOUT_WORKOUT_TAB_OPTIONS, TRAINER_WORKOUT_CATEGORY_OPTIONS, TRAINER_WORKOUT_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/TrainerCoachingWorkoutPlansConstants';
 import type { TrainerWorkoutSortDirection, TrainerWorkoutSortField } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingWorkoutPlansSortTypes';
-import { TRAINER_WORKOUT_VIEW_QUERY_PARAM, TRAINER_WORKOUT_PAGE_EXERCISES_NAV } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/trainer_coaching_workout_plans.url_config';
+import { TRAINER_COACHING_WORKOUT_PLANS_ROUTES } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/trainer_coaching_workout_plans.url_config';
 import { canonicalizeTrainerWorkoutViewParams, isTrainerWorkoutScreenView, resolveTrainerWorkoutScreenView } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/utils/TrainerCoachingWorkoutPlansViewUrlUtils';
 
 export function useTrainerWorkoutFilters(options: { canonicalizeUrl?: boolean } = {}) {
@@ -22,7 +22,7 @@ export function useTrainerWorkoutFilters(options: { canonicalizeUrl?: boolean } 
     const normalized = canonicalizeTrainerWorkoutViewParams(current);
     if (pathname.includes('/coaching_workout_plans') && resolveTrainerWorkoutScreenView(current) === 'exercises') {
       const exerciseQuery = normalized ?? serializedParams;
-      router.replace(`${TRAINER_WORKOUT_PAGE_EXERCISES_NAV}${exerciseQuery ? `?${exerciseQuery}` : ''}`, { scroll: false });
+      router.replace(`${TRAINER_COACHING_WORKOUT_PLANS_ROUTES.EXERCISES_NAV}${exerciseQuery ? `?${exerciseQuery}` : ''}`, { scroll: false });
       return;
     }
     if (normalized === null) return;
@@ -62,7 +62,7 @@ export function useTrainerWorkoutFilters(options: { canonicalizeUrl?: boolean } 
       current.set(TRAINER_WORKOUT_VIEW_QUERY_PARAM, 'exercises');
       current.set('page', '1');
       current.delete('category');
-      router.push(`${TRAINER_WORKOUT_PAGE_EXERCISES_NAV}?${current.toString()}`, { scroll: false });
+      router.push(`${TRAINER_COACHING_WORKOUT_PLANS_ROUTES.EXERCISES_NAV}?${current.toString()}`, { scroll: false });
       return;
     }
     current.set(TRAINER_WORKOUT_VIEW_QUERY_PARAM, validatedView);

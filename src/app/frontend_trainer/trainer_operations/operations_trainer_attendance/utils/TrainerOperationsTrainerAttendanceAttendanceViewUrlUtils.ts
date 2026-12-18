@@ -1,11 +1,9 @@
-import type { TrainerAttendanceScreenView } from '../types/TrainerOperationsOperationsTrainerAttendanceAuxiliaryTypes';
 // RESPONSIBILITY: Validates Attendance screen-view query state from the current `view` parameter.
 import type { TrainerAttendanceTab } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsTrainerAttendanceAttendanceInteractionTypes';
-
-import { TRAINER_ATTENDANCE_SCREEN_VIEW_VALUES, TRAINER_ATTENDANCE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/config/trainer_operations_trainer_attendance.url_config';
+import type { TrainerAttendanceScreenView } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsOperationsTrainerAttendanceAuxiliaryTypes';
+import { TRAINER_ATTENDANCE_SCREEN_VIEW_VALUES, TRAINER_ATTENDANCE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
 
 export const TRAINER_ATTENDANCE_SCREEN_VIEWS = TRAINER_ATTENDANCE_SCREEN_VIEW_VALUES;
-
 
 const VIEW_TO_TAB: Readonly<Record<TrainerAttendanceScreenView, TrainerAttendanceTab>> = {
   members: 'MEMBERS',
@@ -46,5 +44,4 @@ export function trainerAttendanceScreenViewToTab(view: TrainerAttendanceScreenVi
   return VIEW_TO_TAB[view];
 }
 
-
-export type { TrainerAttendanceScreenView } from '../types/TrainerOperationsOperationsTrainerAttendanceAuxiliaryTypes';
+export type { TrainerAttendanceScreenView } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsOperationsTrainerAttendanceAuxiliaryTypes';

@@ -1,34 +1,38 @@
-import { replayTrainerMockMutation, resetTrainerMockMutationReplays } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/mocks/utils/TrainerCoachingDietLibraryAndAssignmentsIdempotentMockResponse';
-
-import { env } from '@/config/env';
-
-import { http, HttpResponse, delay } from 'msw';
-
-import { TRAINER_LIBRARY_HTTP_STATUS_CODES } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/config/TrainerCoachingDietLibraryAndAssignmentsHttpStatusCodes';
-
-import { TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS, TRAINER_LIBRARY_MOCK_LIBRARY_ASSIGNED_MEMBERS } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/mocks/fixtures/TrainerCoachingDietLibraryAndAssignmentsMockData';
-
-import { TRAINER_LIBRARY_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/config/trainer_coaching_diet_library_and_assignments.url_config';
+import { delay, http, HttpResponse } from 'msw';
+import { StatusCodes } from 'http-status-codes';
+import { TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/config/trainer_coaching_diet_library_and_assignments.url_config';
+import {
+  TRAINER_LIBRARY_MOCK_LIBRARY_ASSIGNED_MEMBERS,
+  TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/mocks/fixtures/TrainerCoachingDietLibraryAndAssignmentsMockData';
+import {
+  replayTrainerMockMutation,
+  resetTrainerMockMutationReplays,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/mocks/utils/TrainerCoachingDietLibraryAndAssignmentsIdempotentMockResponse';
 
 /** Retains verified DTOs while supplying canonical response-envelope metadata in isolated MSW mocks. */
 const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.json>[1]) => {
   if (!body || typeof body !== 'object' || !('success' in body)) return HttpResponse.json(body as Parameters<typeof HttpResponse.json>[0], init);
   const response = body as Record<string, unknown>;
   const success = response.success === true;
-  const statusCode = init?.status ?? 400;
-  return HttpResponse.json({
-    ...response,
-    requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
-    ...(!success ? {
-      data: null,
-      errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
-      statusCode,
-    } : {}),
-  }, { ...init, status: success ? init?.status : statusCode });
+  const statusCode = init?.status ?? StatusCodes.BAD_REQUEST;
+  return HttpResponse.json(
+    {
+      ...response,
+      requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
+      ...(!success
+        ? {
+            data: null,
+            errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
+            statusCode,
+          }
+        : {}),
+    },
+    { ...init, status: success ? init?.status : statusCode },
+  );
 };
 
-const BASE = env.NEXT_PUBLIC_API_URL;
-let dietPlansDB = [...TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS];
+let dietPlansDB = structuredClone(TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS);
 let assignedMembersDB = structuredClone(TRAINER_LIBRARY_MOCK_LIBRARY_ASSIGNED_MEMBERS);
 
 /** Reset both mutable fixtures and idempotency replay state between tests. */
@@ -39,37 +43,97 @@ export function resetTrainerLibraryMockState(): void {
 }
 
 export const TrainerLibraryMockHandlers = [
-  http.get(`${BASE}${TRAINER_LIBRARY_URLS.API.DIET_PLANS_BASE}`, async ({ request }) => {
-    await delay(300);
+  http.get(`*${TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.DIET_PLANS_BASE}`, async ({ request }) => {
+    await delay(20);
     const url = new URL(request.url);
     const search = url.searchParams.get('search')?.toLowerCase() ?? '';
     const goal = url.searchParams.get('goal') ?? 'All';
     const rawPage = Number(url.searchParams.get('page') ?? '1');
     const rawLimit = Number(url.searchParams.get('limit') ?? '10');
+    const sortBy = url.searchParams.get('sortBy') ?? 'name';
+    const sortDirection = url.searchParams.get('sortDirection') === 'desc' ? -1 : 1;
     if (!Number.isSafeInteger(rawPage) || rawPage < 1 || !Number.isSafeInteger(rawLimit) || rawLimit < 1 || rawLimit > 100) {
-      return trainerMockJson({ success: false, message: 'Invalid pagination values.', data: null }, { status: 400 });
+      return trainerMockJson({ success: false, message: 'Invalid pagination values.', data: null }, { status: StatusCodes.BAD_REQUEST });
     }
-    const page = rawPage;
-    const limit = rawLimit;
-    const filtered = dietPlansDB.filter(plan => (!search || plan.name.toLowerCase().includes(search)) && (goal === 'All' || plan.goal === goal));
-    return trainerMockJson({ success: true, message: 'Diet plans loaded.', data: { dietPlans: filtered.slice((page - 1) * limit, page * limit), total: filtered.length } });
+    const filtered = dietPlansDB
+      .filter((plan) => (!search || plan.name.toLowerCase().includes(search)) && (goal === 'All' || plan.goal === goal))
+      .sort((a, b) => {
+        if (sortBy === 'calories') return ((a.calories ?? 0) - (b.calories ?? 0)) * sortDirection;
+        if (sortBy === 'protein') return ((a.protein ?? 0) - (b.protein ?? 0)) * sortDirection;
+        return a.name.localeCompare(b.name) * sortDirection;
+      });
+    return trainerMockJson({
+      success: true,
+      message: 'Diet plans loaded.',
+      data: { dietPlans: filtered.slice((rawPage - 1) * rawLimit, rawPage * rawLimit), total: filtered.length },
+    });
   }),
-  http.get(`${BASE}${TRAINER_LIBRARY_URLS.API.ASSIGNED_MEMBERS}`, async () => {
-    await delay(200);
+
+  http.post(`*${TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.DIET_PLANS_BASE}`, async ({ request }) => {
+    return replayTrainerMockMutation(request, async () => {
+      await delay(20);
+      const body = (await request.json()) as Record<string, unknown>;
+      const newPlan = {
+        id: `diet-${dietPlansDB.length + 1}`,
+        name: typeof body.name === 'string' ? body.name : 'Custom Plan',
+        goal: typeof body.goal === 'string' ? body.goal : 'Weight Loss',
+        calories: typeof body.calories === 'number' ? body.calories : 2000,
+        protein: typeof body.protein === 'number' ? body.protein : 150,
+        carbs: typeof body.carbs === 'number' ? body.carbs : 200,
+        fats: typeof body.fats === 'number' ? body.fats : 60,
+        description: typeof body.description === 'string' ? body.description : '',
+        meals: Array.isArray(body.meals) ? (body.meals as typeof dietPlansDB[number]['meals']) : [],
+        isActive: true,
+      };
+      dietPlansDB.unshift(newPlan);
+      return trainerMockJson({ success: true, message: 'Diet plan created.', data: newPlan });
+    });
+  }),
+
+  http.patch('*/trainer/trainer_library/diet-plans/:id', async ({ params, request }) => {
+    return replayTrainerMockMutation(request, async () => {
+      await delay(20);
+      const idx = dietPlansDB.findIndex((p) => p.id === String(params.id));
+      if (idx === -1) {
+        return trainerMockJson({ success: false, message: 'Diet plan not found.', data: null }, { status: StatusCodes.NOT_FOUND });
+      }
+      const body = (await request.json()) as Record<string, unknown>;
+      dietPlansDB[idx] = { ...dietPlansDB[idx]!, ...body, id: dietPlansDB[idx]!.id };
+      return trainerMockJson({ success: true, message: 'Diet plan updated.', data: dietPlansDB[idx]! });
+    });
+  }),
+
+  http.post('*/trainer/trainer_library/diet-plans/:id/request-deletion', async ({ params, request }) => {
+    return replayTrainerMockMutation(request, async () => {
+      await delay(20);
+      const idx = dietPlansDB.findIndex((p) => p.id === String(params.id));
+      if (idx === -1) {
+        return trainerMockJson({ success: false, message: 'Diet plan not found.', data: null }, { status: StatusCodes.NOT_FOUND });
+      }
+      const body = (await request.json()) as { reason?: string };
+      dietPlansDB[idx] = { ...dietPlansDB[idx]!, deletionRequested: true, deletionReason: body.reason ?? 'Trainer requested deletion' };
+      return trainerMockJson({ success: true, message: 'Deletion request submitted.', data: dietPlansDB[idx]! });
+    });
+  }),
+
+  http.get(`*${TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.ASSIGNED_MEMBERS}`, async () => {
+    await delay(20);
     return trainerMockJson({ success: true, message: 'Assigned members loaded.', data: assignedMembersDB });
   }),
-  http.patch(`${BASE}${TRAINER_LIBRARY_URLS.API.ASSIGN_DIET(':memberId')}`, async ({ params, request }) => {
+
+  http.patch('*/trainer/trainer_library/assigned-members/:memberId/diet', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
-      await delay(400);
-      const memberIndex = assignedMembersDB.findIndex(member => member.id === params.memberId);
-      if (memberIndex === -1) return trainerMockJson({ success: false, message: 'Member not found.', data: null }, { status: TRAINER_LIBRARY_HTTP_STATUS_CODES.NOT_FOUND });
-      const body = await request.json() as { dietPlanId?: unknown };
-      if (typeof body.dietPlanId !== 'string' || !dietPlansDB.some(plan => plan.id === body.dietPlanId)) {
-        return trainerMockJson({ success: false, message: 'Diet plan not found.', data: null }, { status: TRAINER_LIBRARY_HTTP_STATUS_CODES.UNPROCESSABLE_ENTITY });
+      await delay(20);
+      const memberIndex = assignedMembersDB.findIndex((member) => member.id === params.memberId);
+      if (memberIndex === -1) {
+        return trainerMockJson({ success: false, message: 'Member not found.', data: null }, { status: StatusCodes.NOT_FOUND });
+      }
+      const body = (await request.json()) as { dietPlanId?: unknown };
+      if (typeof body.dietPlanId !== 'string' || !dietPlansDB.some((plan) => plan.id === body.dietPlanId)) {
+        return trainerMockJson({ success: false, message: 'Diet plan not found.', data: null }, { status: StatusCodes.UNPROCESSABLE_ENTITY });
       }
       assignedMembersDB[memberIndex] = { ...assignedMembersDB[memberIndex]!, assignedDietPlanId: body.dietPlanId };
       return trainerMockJson({ success: true, message: 'Diet plan assigned.', data: { ...assignedMembersDB[memberIndex]! } });
-  
     });
   }),
 ];

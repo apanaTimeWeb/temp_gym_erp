@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 
 /** Canonical deterministic MSW scenarios for operations_weekly_availability. */
-import type { TrainerOperationsOperationsWeeklyAvailabilityFailureEnvelope, TrainerOperationsOperationsWeeklyAvailabilityScenarioKey, TrainerOperationsOperationsWeeklyAvailabilitySuccessEnvelope } from '../../types/TrainerOperationsOperationsWeeklyAvailabilityMockScenarioTypes';
+import type { TrainerOperationsOperationsWeeklyAvailabilityFailureEnvelope, TrainerOperationsOperationsWeeklyAvailabilitySuccessEnvelope } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/types/TrainerOperationsOperationsWeeklyAvailabilityMockScenarioTypes';
 
 const emptyCollections = <TData,>(value: TData): TData => {
   if (Array.isArray(value)) return [] as unknown as TData;

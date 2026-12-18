@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import type { TrainerAccountAccountSecurityHarnessProps, TrainerAccountAccountSecurityScenarioKey } from '../../types/TrainerAccountAccountSecurityMockScenarioTypes';
+import type { TrainerAccountAccountSecurityHarnessProps, TrainerAccountAccountSecurityScenarioKey } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountAccountSecurityMockScenarioTypes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { startTrainerAccountAccountSecurityMockHarness } from './bootstrap';
-import TrainerAccountAccountSecurityScenarioSelector from './ScenarioSelector';
+import { startTrainerAccountAccountSecurityMockHarness } from '@/app/frontend_trainer/trainer_account/account_security/tests/harness/bootstrap';
+import TrainerAccountAccountSecurityScenarioSelector from '@/app/frontend_trainer/trainer_account/account_security/tests/harness/ScenarioSelector';
 
 /** Isolated feature harness: local query cache, module providers, scenario switching, and injectable host session/theme adapters. */
 export default function TrainerAccountAccountSecurityHarness<TData>({
@@ -25,7 +25,6 @@ export default function TrainerAccountAccountSecurityHarness<TData>({
 
   useEffect(() => {
     let cancelled = false;
-    setWorkerStatus('starting');
     void startTrainerAccountAccountSecurityMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current)
       .then((harness) => {
         if (cancelled) { harness.stop(); return; }

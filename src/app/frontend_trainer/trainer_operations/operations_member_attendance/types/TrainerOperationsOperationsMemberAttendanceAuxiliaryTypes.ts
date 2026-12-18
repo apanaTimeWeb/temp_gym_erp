@@ -1,7 +1,7 @@
 /** Module-owned auxiliary types extracted from implementation files for strict type isolation. */
-import type { useTrainerAttendanceMain } from '../hooks/useTrainerOperationsMemberAttendanceAttendanceMain';
+import type { useTrainerAttendanceMain } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/useTrainerOperationsMemberAttendanceAttendanceMain';
 import type { TrainerAttendanceViewMode } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsMemberAttendanceAttendanceInteractionTypes';
-import type { TRAINER_ATTENDANCE_SCREEN_VIEWS } from '../utils/TrainerOperationsMemberAttendanceAttendanceViewUrlUtils';
+import type { TRAINER_ATTENDANCE_SCREEN_VIEWS } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceViewUrlUtils';
 
 export type TrainerOperationsMemberAttendanceToolbarModel = ReturnType<typeof useTrainerAttendanceMain>;
 

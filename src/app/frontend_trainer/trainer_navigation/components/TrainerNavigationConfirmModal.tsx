@@ -33,6 +33,13 @@ import type { TrainerNavigationConfirmModalProps } from '@/app/frontend_trainer/
  */
 export default function TrainerNavigationConfirmModal({
   isOpen,
+  ...rest
+}: TrainerNavigationConfirmModalProps) {
+  if (!isOpen) return null;
+  return <TrainerNavigationConfirmModalContent {...rest} />;
+}
+
+function TrainerNavigationConfirmModalContent({
   title,
   message,
   onConfirm,
@@ -42,7 +49,7 @@ export default function TrainerNavigationConfirmModal({
   type = 'danger',
   requireTypedConfirmation = false,
   confirmationPhrase,
-}: TrainerNavigationConfirmModalProps) {
+}: Omit<TrainerNavigationConfirmModalProps, 'isOpen'>) {
   const t = useTranslations('TRAINER_INFRASTRUCTURE');
   const titleId = useId();
   const descriptionId = useId();
@@ -51,12 +58,8 @@ export default function TrainerNavigationConfirmModal({
   const confirmationInputRef = useRef<HTMLInputElement>(null);
   const [typedConfirmation, setTypedConfirmation] = useState('');
 
-// Effect contract: focus the confirmation dialog and keep Escape behavior aligned with the current open state.
+// Effect contract: focus the confirmation dialog on open and restore trigger focus on close.
   useEffect(() => {
-    if (!isOpen) {
-      setTypedConfirmation('');
-      return;
-    }
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (requireTypedConfirmation) confirmationInputRef.current?.focus();
     else cancelButtonRef.current?.focus();
@@ -88,9 +91,7 @@ export default function TrainerNavigationConfirmModal({
       document.removeEventListener('keydown', handleKeyDown);
       previouslyFocused?.focus();
     };
-  }, [isOpen, onCancel, requireTypedConfirmation]);
-
-  if (!isOpen) return null;
+  }, [onCancel, requireTypedConfirmation]);
 
   const resolvedConfirmText = confirmText ?? t('TEXT_CONFIRM');
   const resolvedConfirmationPhrase = confirmationPhrase ?? t('TEXT_DELETE_CONFIRMATION_PHRASE');

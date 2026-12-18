@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 
 /** Canonical deterministic MSW scenarios for operations_leave_requests. */
-import type { TrainerOperationsOperationsLeaveRequestsFailureEnvelope, TrainerOperationsOperationsLeaveRequestsScenarioKey, TrainerOperationsOperationsLeaveRequestsSuccessEnvelope } from '../../types/TrainerOperationsOperationsLeaveRequestsMockScenarioTypes';
+import type { TrainerOperationsOperationsLeaveRequestsFailureEnvelope, TrainerOperationsOperationsLeaveRequestsSuccessEnvelope } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/types/TrainerOperationsOperationsLeaveRequestsMockScenarioTypes';
 
 const emptyCollections = <TData,>(value: TData): TData => {
   if (Array.isArray(value)) return [] as unknown as TData;

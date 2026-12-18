@@ -1,7 +1,10 @@
 import { delay, http, HttpResponse } from 'msw';
 
 /** Canonical deterministic MSW scenarios for coaching_diet_library_and_assignments. */
-import type { TrainerCoachingCoachingDietLibraryAndAssignmentsFailureEnvelope, TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioKey, TrainerCoachingCoachingDietLibraryAndAssignmentsSuccessEnvelope } from '../../types/TrainerCoachingCoachingDietLibraryAndAssignmentsMockScenarioTypes';
+import type {
+  TrainerCoachingCoachingDietLibraryAndAssignmentsFailureEnvelope,
+  TrainerCoachingCoachingDietLibraryAndAssignmentsSuccessEnvelope,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/types/TrainerCoachingCoachingDietLibraryAndAssignmentsMockScenarioTypes';
 
 const emptyCollections = <TData,>(value: TData): TData => {
   if (Array.isArray(value)) return [] as unknown as TData;

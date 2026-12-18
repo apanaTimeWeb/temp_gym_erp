@@ -37,9 +37,19 @@ declare module '@/lib/api' {
     validationErrors?: ValidationErrorItem[];
   }
 
+  export interface SessionUser {
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    tenantId?: string;
+    gymId?: string;
+    branchId?: string;
+  }
+
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
   export function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>;
-  export function getUser(): any;
+  export function getUser(): SessionUser | null;
   export function logout(): void;
 }
 

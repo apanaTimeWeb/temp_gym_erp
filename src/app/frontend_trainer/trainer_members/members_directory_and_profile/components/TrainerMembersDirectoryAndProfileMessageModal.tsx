@@ -178,7 +178,7 @@ function TrainerMembersMessageDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="my-auto bg-white dark:bg-[#0F172A] rounded-xl shadow-dialog w-full max-w-lg max-h-[90vh] flex flex-col relative overflow-hidden border border-border motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="my-auto bg-overlay rounded-xl shadow-dialog w-full max-w-lg max-h-dialog-desktop flex flex-col relative overflow-hidden border border-border motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         <div className={`px-6 py-4 flex items-center justify-between shrink-0 ${TAB_STYLE[type]} `}>
           <div className="flex flex-wrap items-center gap-3 ">
@@ -198,7 +198,7 @@ function TrainerMembersMessageDialog({
         <div className="overflow-y-auto custom-scrollbar flex-1 min-h-0">
           <div className="px-6 pt-4 pb-2 ">
             <div className="flex items-center gap-3 p-3 bg-input rounded-lg border border-border ">
-              <div className="w-10 h-10 rounded-full bg-primary-subtle flex items-center justify-center text-primary font-bold text-sm shrink-0 ">{recipient.name.charAt(0)}</div>
+              <div className="w-10 h-10 rounded-full bg-primary-subtle flex items-center justify-center text-primary-text font-bold text-sm shrink-0 ">{recipient.name.charAt(0)}</div>
               <div className="flex-1 min-w-0 ">
                 <TrainerInfrastructureTooltip content={recipient.name}><p className="text-sm font-semibold text-text-primary truncate ">{recipient.name}</p></TrainerInfrastructureTooltip>
                 <div className="flex items-center gap-1 mt-0.5 ">
@@ -225,7 +225,7 @@ function TrainerMembersMessageDialog({
           {handoffError && <p className="px-6 pt-2 text-sm text-danger" role="alert" data-testid="trainer_members-message-handoff-error">{t('TEXT_CONTACT_HANDOFF_ERROR')}</p>}
         </div>
 
-        <div className="px-6 py-4 border-t border-border flex gap-3 shrink-0 bg-white dark:bg-[#0F172A] sticky bottom-0 z-10">
+        <div className="px-6 py-4 border-t border-border flex gap-3 shrink-0 bg-card sticky bottom-0 z-10">
           <button type="button" onClick={handleClose} disabled={sending} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex-1 px-4 py-2.5 text-sm border border-border rounded-lg hover:bg-input text-text-primary font-medium motion-safe:transition-colors disabled:opacity-50 " data-testid="trainer_members-trainermembersmessagemodal-button_4">{t("TEXT_CANCEL")}</button>
           <button type="button" onClick={handleSend} disabled={sending || sent || !message.trim() || !(type === 'whatsapp' ? TrainerMembersBuildWhatsAppUrl(contactInfo ?? '', message) : TrainerMembersBuildMailtoUrl(contactInfo ?? '', subject, message))} className={`min-h-11 flex-1 px-4 py-2.5 text-sm font-semibold rounded-lg flex items-center justify-center gap-2 motion-safe:transition-all disabled:opacity-50 ${sent ? 'bg-success text-on-success' : type === 'whatsapp' ? 'bg-social-whatsapp text-on-primary' : 'bg-info text-on-info'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95`} data-testid="trainer_members-trainermembersmessagemodal-button_5">
             {sent ? <><CheckCircle size={18}  strokeWidth={2}/> {t("TEXT_HANDOFF_STARTED")}</> : sending ? t("TEXT_SENDING") : <><Send size={18}  strokeWidth={2}/> {t("TEXT_SEND_VIA")}{label}</>}

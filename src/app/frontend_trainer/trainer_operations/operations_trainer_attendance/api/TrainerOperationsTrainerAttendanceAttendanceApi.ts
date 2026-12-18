@@ -10,7 +10,7 @@ import { TrainerAttendanceRecordSchema } from '@/app/frontend_trainer/trainer_op
 
 import { TrainerAttendanceStatsSchema } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/schemas/TrainerOperationsTrainerAttendanceAttendanceDomainSchemas';
 
-import { TRAINER_ATTENDANCE_URLS } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/config/trainer_operations_trainer_attendance.url_config';
+import { TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/config/trainer_operations_trainer_attendance.url_config';
 
 import { TrainerInfrastructureApiResponseSchema } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/schemas/TrainerOperationsTrainerAttendanceTrainerInfrastructureApiResponseSchema';
 
@@ -38,9 +38,9 @@ export async function fetchTrainerAttendanceRecords(params: TrainerAttendanceFet
     if (value !== undefined) queryParams.set(key, String(value));
   });
   const q = queryParams.toString();
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_ATTENDANCE_URLS.API.BASE}?${q}`);
+  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.BASE}?${q}`);
   const response = TrainerInfrastructureApiResponseSchema(z.object({ attendance: z.array(TrainerAttendanceRecordSchema), total: z.number(), page: z.number(), limit: z.number() })).parse(raw);
-  if (!response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throw new Error(response.message);
   return { records: response.data.attendance, total: response.data.total, page: response.data.page, limit: response.data.limit };
 }
 
@@ -92,10 +92,10 @@ export async function fetchAllTrainerAttendanceRecords(
 }
 
 export async function fetchTrainerAttendanceStats(range?: string): Promise<TrainerAttendanceStats> {
-  const url = range ? `${TRAINER_ATTENDANCE_URLS.API.STATS}?range=${encodeURIComponent(range)}` : TRAINER_ATTENDANCE_URLS.API.STATS;
+  const url = range ? `${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.STATS}?range=${encodeURIComponent(range)}` : TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.STATS;
   const raw = await apiFetch<ApiResponse<unknown>>(url);
   const response = TrainerInfrastructureApiResponseSchema(TrainerAttendanceStatsSchema).parse(raw);
-  if (!response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throw new Error(response.message);
   return response.data;
 }
 
@@ -105,9 +105,9 @@ export async function fetchTrainerAttendanceStats(range?: string): Promise<Train
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export async function fetchTrainerAttendanceMembersBasic(): Promise<TrainerAttendanceMemberBasic[]> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_ATTENDANCE_URLS.API.MEMBERS_BASIC);
+  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.MEMBERS_BASIC);
   const response = TrainerInfrastructureApiResponseSchema(z.array(TrainerAttendanceMemberBasicSchema)).parse(raw);
-  if (!response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throw new Error(response.message);
   return response.data;
 }
 
@@ -117,13 +117,13 @@ export async function fetchTrainerAttendanceMembersBasic(): Promise<TrainerAtten
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export async function createTrainerAttendanceRecord(dto: TrainerAttendanceCreateDto, idempotencyKey: string): Promise<{ data: TrainerAttendanceRecord; message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_ATTENDANCE_URLS.API.BASE}`, {
+  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.BASE}`, {
     method: 'POST',
     body: JSON.stringify(dto),
     headers: { 'Idempotency-Key': idempotencyKey },
   });
   const response = TrainerInfrastructureApiResponseSchema(TrainerAttendanceRecordSchema).parse(raw);
-  if (!response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throw new Error(response.message);
   return { data: response.data, message: response.message };
 }
 
@@ -133,7 +133,7 @@ export async function createTrainerAttendanceRecord(dto: TrainerAttendanceCreate
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export async function checkOutTrainerAttendance(staffId: string, checkOutTime: string, idempotencyKey: string): Promise<{ message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_ATTENDANCE_URLS.API.CHECKOUT(staffId)}`, {
+  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.CHECKOUT(staffId)}`, {
     method: 'POST',
     body: JSON.stringify({ checkOutTime }),
     headers: { 'Idempotency-Key': idempotencyKey },
@@ -152,7 +152,7 @@ export async function checkOutTrainerAttendance(staffId: string, checkOutTime: s
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export async function selfCheckInTrainerAttendance(staffId: string, idempotencyKey: string): Promise<{ message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_ATTENDANCE_URLS.API.BASE}`, {
+  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.BASE}`, {
     method: 'POST',
     body: JSON.stringify({ staffId, isSelfCheckIn: true }),
     headers: { 'Idempotency-Key': idempotencyKey },

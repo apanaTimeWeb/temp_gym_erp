@@ -1,6 +1,6 @@
 "use client";
 // RESPONSIBILITY: Renders the owning Trainer route error state using the module design-system patterns.
-import { TRAINER_ATTENDANCE_URLS } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/config/trainer_operations_member_attendance.url_config';
+import { TRAINER_OPERATIONS_MEMBER_ATTENDANCE_ROUTES } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/config/trainer_operations_member_attendance.url_config';
 
 import TrainerInfrastructureRouteErrorFallback from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/components/TrainerOperationsMemberAttendanceTrainerInfrastructureRouteErrorFallback';
 
@@ -14,6 +14,6 @@ import TrainerInfrastructureRouteErrorFallback from '@/app/frontend_trainer/trai
  */
 export default function TrainerAttendanceRouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return <div data-testid="trainer_attendance-route-error_boundary">
-    <TrainerInfrastructureRouteErrorFallback moduleName="attendance" route={TRAINER_ATTENDANCE_URLS.ROUTES.LIST} errorDigest={error.digest} reset={reset} />
+    <TrainerInfrastructureRouteErrorFallback moduleName="attendance" route={TRAINER_OPERATIONS_MEMBER_ATTENDANCE_ROUTES.LIST} errorDigest={error.digest} reset={reset} />
   </div>;
 }

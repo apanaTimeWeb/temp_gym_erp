@@ -1,30 +1,34 @@
-// RESPONSIBILITY: Provides all network access required by the Members module, including member-profile supporting data.
+// RESPONSIBILITY: Provides all network access required by the Members module using strictly 1:1 module-owned endpoints.
 import { apiFetch } from '@/lib/api';
-
-import { TrainerMembersMemberDetailResponseSchema } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/schemas/TrainerMembersDirectoryAndProfileDomainSchemas';
-
-import { TrainerMembersMemberListResponseSchema } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/schemas/TrainerMembersDirectoryAndProfileDomainSchemas';
-
-import { TrainerMembersMemberStatsResponseSchema } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/schemas/TrainerMembersDirectoryAndProfileDomainSchemas';
-
-import { TrainerMembersTrainerMemberAttendanceResponseSchema, TrainerMembersTrainerMemberDietPlansResponseSchema, TrainerMembersTrainerMemberProgressEntriesResponseSchema, TrainerMembersTrainerMemberWorkoutPlansResponseSchema } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/schemas/TrainerMembersDirectoryAndProfileProfileDataSchemas';
-
-import { TRAINER_MEMBERS_URLS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
-
+import type { ApiResponse } from '@/lib/api';
+import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+import {
+  TrainerMembersMemberDetailResponseSchema,
+  TrainerMembersMemberListResponseSchema,
+  TrainerMembersMemberStatsResponseSchema,
+} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/schemas/TrainerMembersDirectoryAndProfileDomainSchemas';
+import {
+  TrainerMembersBroadcastSendResponseSchema,
+  TrainerMembersBroadcastSummaryResponseSchema,
+  TrainerMembersTrainerMemberAttendanceResponseSchema,
+  TrainerMembersTrainerMemberDietPlansResponseSchema,
+  TrainerMembersTrainerMemberProgressEntriesResponseSchema,
+  TrainerMembersTrainerMemberWorkoutPlansResponseSchema,
+  type TrainerMembersBroadcastRequestPayload,
+} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/schemas/TrainerMembersDirectoryAndProfileProfileDataSchemas';
 import type { TrainerMembersDietSnapshot } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileDietSnapshot';
-
 import type { TrainerMembersCreateMemberNote } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileNoteTypes';
-
-import type { TrainerMembersMember } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileTypes';
-
-import type { TrainerMembersTrainerMemberAssessment } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileTypes';
-
+import type {
+  TrainerMembersMember,
+  TrainerMembersTrainerMemberAssessment,
+} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileTypes';
 import type { TrainerMembersWorkoutSnapshot } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileWorkoutSnapshot';
 
-import type { ApiResponse } from '@/lib/api';
-
 class TrainerMembersApiError extends Error {
-  constructor(message: string, readonly errorCode: string, readonly statusCode: number) { super(message); this.name = 'TrainerMembersApiError'; }
+  constructor(message: string, readonly errorCode: string, readonly statusCode: number) {
+    super(message);
+    this.name = 'TrainerMembersApiError';
+  }
 }
 
 const parseMemberResponse = (raw: ApiResponse<unknown>) => {
@@ -36,48 +40,70 @@ const parseMemberResponse = (raw: ApiResponse<unknown>) => {
 export const TrainerMembersApi = {
   fetchMembers: async (params?: Record<string, string>) => {
     const q = params ? '?' + new URLSearchParams(params).toString() : '';
-    const response = await apiFetch<ApiResponse<unknown>>(`${TRAINER_MEMBERS_URLS.API.BASE}${q}`);
+    const response = await apiFetch<ApiResponse<unknown>>(`${TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.BASE}${q}`);
     return TrainerMembersMemberListResponseSchema.parse(response);
   },
   fetchMemberById: async (id: string) => {
-    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_URLS.API.GET_ONE(id));
+    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.GET_ONE(id));
     return parseMemberResponse(response);
   },
   fetchMemberStats: async () => {
-    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_URLS.API.STATS);
+    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.STATS);
     return TrainerMembersMemberStatsResponseSchema.parse(response);
   },
   updateMember: async (id: string, body: Partial<TrainerMembersMember>, idempotencyKey: string) => {
-    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_URLS.API.UPDATE(id), { method: 'PATCH', body: JSON.stringify(body),
-        headers: { 'Idempotency-Key': idempotencyKey }
+    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.UPDATE(id), {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+      headers: { 'Idempotency-Key': idempotencyKey },
     });
     return parseMemberResponse(response);
   },
   updateMemberAssessment: async (id: string, assessment: TrainerMembersTrainerMemberAssessment, idempotencyKey: string) => {
     return TrainerMembersApi.updateMember(id, { assessment }, idempotencyKey);
   },
-  assignDiet: async (memberId: string, diet: TrainerMembersDietSnapshot | null, idempotencyKey: string) => TrainerMembersApi.updateMember(memberId, { assignedDietId: diet?.id, assignedDiet: diet ?? undefined }, idempotencyKey),
-  assignWorkout: async (memberId: string, workout: TrainerMembersWorkoutSnapshot | null, idempotencyKey: string) => TrainerMembersApi.updateMember(memberId, { assignedWorkoutId: workout?.id, assignedWorkout: workout ?? undefined }, idempotencyKey),
+  assignDiet: async (memberId: string, diet: TrainerMembersDietSnapshot | null, idempotencyKey: string) =>
+    TrainerMembersApi.updateMember(memberId, { assignedDietId: diet?.id, assignedDiet: diet ?? undefined }, idempotencyKey),
+  assignWorkout: async (memberId: string, workout: TrainerMembersWorkoutSnapshot | null, idempotencyKey: string) =>
+    TrainerMembersApi.updateMember(memberId, { assignedWorkoutId: workout?.id, assignedWorkout: workout ?? undefined }, idempotencyKey),
   fetchMemberAttendance: async (memberId: string) => {
-    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_URLS.API.ATTENDANCE(memberId));
+    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.ATTENDANCE(memberId));
     return TrainerMembersTrainerMemberAttendanceResponseSchema.parse(response);
   },
   fetchDietPlans: async () => {
-    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_URLS.API.DIET_PLANS);
+    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.DIET_PLANS);
     return TrainerMembersTrainerMemberDietPlansResponseSchema.parse(response);
   },
   fetchWorkoutPlans: async () => {
-    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_URLS.API.WORKOUT_PLANS);
+    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.WORKOUT_PLANS);
     return TrainerMembersTrainerMemberWorkoutPlansResponseSchema.parse(response);
   },
   addMemberNote: async (memberId: string, body: TrainerMembersCreateMemberNote, idempotencyKey: string) => {
-    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_URLS.API.NOTES(memberId), { method: 'POST', body: JSON.stringify(body),
-        headers: { 'Idempotency-Key': idempotencyKey }
+    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.NOTES(memberId), {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: { 'Idempotency-Key': idempotencyKey },
     });
     return parseMemberResponse(response);
   },
   fetchMemberProgressEntries: async (memberId: string) => {
-    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_URLS.API.PROGRESS_ENTRIES(memberId));
+    const response = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.PROGRESS_ENTRIES(memberId));
     return TrainerMembersTrainerMemberProgressEntriesResponseSchema.parse(response);
+  },
+  fetchBroadcastSummary: async () => {
+    const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.BROADCAST);
+    const response = TrainerMembersBroadcastSummaryResponseSchema.parse(raw);
+    if (!response.success) throw new TrainerMembersApiError(response.message, response.errorCode, response.statusCode);
+    return response;
+  },
+  sendBroadcast: async (body: TrainerMembersBroadcastRequestPayload, idempotencyKey: string) => {
+    const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API.BROADCAST, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
+    const response = TrainerMembersBroadcastSendResponseSchema.parse(raw);
+    if (!response.success) throw new TrainerMembersApiError(response.message, response.errorCode, response.statusCode);
+    return response;
   },
 };

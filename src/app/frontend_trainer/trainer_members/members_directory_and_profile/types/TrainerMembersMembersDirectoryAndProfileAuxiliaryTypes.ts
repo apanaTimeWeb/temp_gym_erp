@@ -1,6 +1,6 @@
 /** Module-owned auxiliary types extracted from implementation files for strict type isolation. */
 import type { TrainerMembersProfileTab } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileProfileTypes';
-import type { TRAINER_MEMBERS_LIST_VIEW } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+import type { TRAINER_MEMBERS_LIST_VIEW } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileConstants';
 
 export interface TrainerMembersProfileProps {
   activeView: TrainerMembersProfileTab;

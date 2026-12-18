@@ -29,7 +29,12 @@ const FOCUSABLE_SELECTOR = 'button:not([disabled]), a[href], input:not([disabled
  */
 export function useTrainerNavigationDialogFocusTrap({ isOpen, dialogRef, onEscape }: TrainerNavigationDialogFocusTrapOptions) {
   const onEscapeRef = useRef(onEscape);
-  onEscapeRef.current = onEscape;
+
+// Effect contract: keep the latest Escape callback without mutating refs during render.
+  useEffect(() => {
+    onEscapeRef.current = onEscape;
+  }, [onEscape]);
+
 // Effect contract: trap focus only while the dialog is open and restore focus to the triggering element during cleanup.
   useEffect(() => {
     if (!isOpen) return undefined;

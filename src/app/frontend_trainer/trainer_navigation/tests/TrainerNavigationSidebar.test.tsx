@@ -3,7 +3,6 @@ import type { AnchorHTMLAttributes, ImgHTMLAttributes } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import TrainerNavigationSidebar from '@/app/frontend_trainer/trainer_navigation/components/TrainerNavigationSidebar';
-import { TRAINER_NAVIGATION_GROUPS } from '@/app/frontend_trainer/trainer_navigation/config/TrainerNavigationConstants';
 
 const mockPathname = vi.hoisted(() => ({ value: '/frontend_trainer/trainer_dashboard/dashboard_overview' }));
 const translations: Record<string, string> = {
@@ -47,7 +46,7 @@ vi.mock('next/link', () => ({
   ),
 }));
 vi.mock('next/image', () => ({
-  default: (props: ImgHTMLAttributes<HTMLImageElement>) => <img {...props} />,
+  default: ({ alt = '' }: ImgHTMLAttributes<HTMLImageElement>) => <span role="img" aria-label={alt} />,
 }));
 vi.mock('@/lib/api', () => ({
   getUser: () => ({ name: 'Asha Trainer', role: 'Personal Trainer' }),
@@ -135,7 +134,7 @@ describe('TrainerNavigationSidebar', () => {
     expect(setIsCollapsed).toHaveBeenCalledWith(false);
   });
 
-  it('filters navigation items via search input', () => {
+  it('filters navigation items via search input and clears search on button click', () => {
     render(
       <TrainerNavigationSidebar
         isCollapsed={false}
@@ -150,6 +149,27 @@ describe('TrainerNavigationSidebar', () => {
 
     expect(screen.getByRole('link', { name: 'Diet Library' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'TEXT_CLEAR_MENU_SEARCH' }));
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
+  });
+
+  it('closes the mobile drawer on backdrop click and Escape key', () => {
+    const setIsMobileOpen = vi.fn();
+    render(
+      <TrainerNavigationSidebar
+        isCollapsed={false}
+        setIsCollapsed={vi.fn()}
+        isMobileOpen={true}
+        setIsMobileOpen={setIsMobileOpen}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId('trainer_navigation-sidebar-backdrop'));
+    expect(setIsMobileOpen).toHaveBeenCalledWith(false);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(setIsMobileOpen).toHaveBeenCalledTimes(2);
   });
 });
 

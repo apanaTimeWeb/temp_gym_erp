@@ -1,7 +1,6 @@
 "use client";
 // RESPONSIBILITY: Renders the Schedule leave-request screen composing KPIs and the leave table; mutation ownership remains in Schedule query state.
 // DATA FLOW: TanStack Query schedule response → leave rows/cards → feature-owned modal or local expansion.
-
 import { useMemo } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -13,8 +12,8 @@ import { useTrainerScheduleStore } from '@/app/frontend_trainer/trainer_operatio
 import { useTrainerInfrastructureConfirm } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/hooks/TrainerOperationsLeaveRequestsuseTrainerInfrastructureConfirm';
 import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/hooks/TrainerOperationsLeaveRequestsuseTrainerInfrastructureFeedback';
 import { useTrainerInfrastructureIdempotencyKey } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/hooks/TrainerOperationsLeaveRequestsuseTrainerInfrastructureIdempotencyKey';
-import { TrainerOperationsLeaveRequestsLeaveKpis } from './TrainerOperationsLeaveRequestsLeaveKpis';
-import { TrainerOperationsLeaveRequestsLeaveTable } from './TrainerOperationsLeaveRequestsLeaveTable';
+import { TrainerOperationsLeaveRequestsLeaveKpis } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsLeaveKpis';
+import { TrainerOperationsLeaveRequestsLeaveTable } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsLeaveTable';
 
 export default function TrainerScheduleLeaveRequests() {
   const t = useTranslations('TRAINER_SCHEDULE');
@@ -27,10 +26,10 @@ export default function TrainerScheduleLeaveRequests() {
 
   const handleWithdrawLeave = async (leaveId: string) => {
     const approved = await confirm({
-      title: 'Withdraw Leave Request',
-      message: `Are you sure you want to withdraw leave request ${leaveId}?`,
+      title: t('TEXT_LR_WITHDRAW_TITLE'),
+      message: t('TEXT_LR_WITHDRAW_MESSAGE', { id: leaveId }),
       type: 'danger',
-      confirmText: 'Withdraw',
+      confirmText: t('TEXT_LR_WITHDRAW'),
     });
     if (!approved) return;
     const actionId = `withdraw-leave-${leaveId}`;
@@ -48,11 +47,11 @@ export default function TrainerScheduleLeaveRequests() {
   const totalRequests = leaveRequests.length;
   const approvedLeaves = useMemo(
     () => leaveRequests.filter((l) => l.status.toUpperCase() === 'APPROVED').length,
-    [leaveRequests]
+    [leaveRequests],
   );
   const pendingLeaves = useMemo(
     () => leaveRequests.filter((l) => l.status.toUpperCase() === 'PENDING').length,
-    [leaveRequests]
+    [leaveRequests],
   );
   const leaveBalance = Math.max(0, 15 - approvedLeaves);
 
@@ -69,7 +68,7 @@ export default function TrainerScheduleLeaveRequests() {
             type="button"
             onClick={() => void refetch()}
             disabled={isFetching}
-            className="mt-3 min-h-11 min-w-28 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-danger text-on-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95"
+            className="mt-3 min-h-11 min-w-28 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-danger text-on-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_schedule-trainerscheduleleaverequests-button_1"
           >
             {isFetching ? (

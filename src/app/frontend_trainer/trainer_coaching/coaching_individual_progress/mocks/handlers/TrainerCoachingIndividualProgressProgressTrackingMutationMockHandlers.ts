@@ -1,13 +1,10 @@
 import { replayTrainerMockMutation } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/mocks/utils/TrainerCoachingIndividualProgressIdempotentMockResponse';
-import { env } from '@/config/env';
 
 import { delay, http, HttpResponse } from 'msw';
 
 import { TRAINER_PROGRESS_TRACKING_HTTP_STATUS_CODES } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingHttpStatusCodes';
 
 import { TrainerProgressTrackingCreateProgressEntrySchema } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/schemas/TrainerCoachingIndividualProgressProgressTrackingDomainSchemas';
-
-import { TRAINER_PROGRESS_TRACKING_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
 
 import { getTrainerProgressTrackingMockProgress, replaceTrainerProgressTrackingMockProgress, TRAINER_PROGRESS_TRACKING_MOCK_CURRENT_TRAINER, isTrainerProgressTrackingMockEntryOwnedByCurrentTrainer } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/mocks/handlers/TrainerCoachingIndividualProgressProgressTrackingMockState';
 
@@ -30,13 +27,12 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   }, { ...init, status: success ? init?.status : statusCode });
 };
 
-const BASE = env.NEXT_PUBLIC_API_URL;
 const MOCK_DELAY_MS = 300;
 
 const response = <T,>(data: T, message: string) => trainerMockJson({ success: true, message, data });
 
 export const TrainerProgressTrackingMutationMockHandlers = [
-  http.post(`${BASE}${TRAINER_PROGRESS_TRACKING_URLS.API.ENTRIES(':memberId')}`, async ({ params, request }) => {
+  http.post('*/trainer/trainer_progress_tracking/:memberId/entries', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(MOCK_DELAY_MS);
     const parsedBody = TrainerProgressTrackingCreateProgressEntrySchema.safeParse(await request.json());
@@ -55,7 +51,7 @@ export const TrainerProgressTrackingMutationMockHandlers = [
     });
   }),
 
-  http.patch(`${BASE}${TRAINER_PROGRESS_TRACKING_URLS.API.ENTRY_DETAIL(':memberId', ':entryId')}`, async ({ params, request }) => {
+  http.patch('*/trainer/trainer_progress_tracking/:memberId/entries/:entryId', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(MOCK_DELAY_MS);
     const parsedBody = TrainerProgressTrackingCreateProgressEntrySchema.partial().safeParse(await request.json());
@@ -76,7 +72,7 @@ export const TrainerProgressTrackingMutationMockHandlers = [
     });
   }),
 
-  http.delete(`${BASE}${TRAINER_PROGRESS_TRACKING_URLS.API.ENTRY_DETAIL(':memberId', ':entryId')}`, async ({ params, request }) => {
+  http.delete('*/trainer/trainer_progress_tracking/:memberId/entries/:entryId', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(MOCK_DELAY_MS);
     const currentEntries = getTrainerProgressTrackingMockProgress();

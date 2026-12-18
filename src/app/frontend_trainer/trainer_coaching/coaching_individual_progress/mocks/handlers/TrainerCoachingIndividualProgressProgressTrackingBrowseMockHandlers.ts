@@ -4,7 +4,7 @@ import { delay, http, HttpResponse } from 'msw';
 
 import { TRAINER_PROGRESS_TRACKING_GOAL_STATUS } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingConstants';
 
-import { TRAINER_PROGRESS_TRACKING_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
+import { TRAINER_COACHING_INDIVIDUAL_PROGRESS_API } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
 
 import { getTrainerProgressTrackingMockProgress } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/mocks/handlers/TrainerCoachingIndividualProgressProgressTrackingMockState';
 
@@ -37,12 +37,12 @@ const response = <T,>(data: T, message: string, meta?: TrainerProgressTrackingPa
   trainerMockJson({ success: true, message, data, ...(meta ? { meta } : {}) });
 
 export const TrainerProgressTrackingBrowseMockHandlers = [
-  http.get(`${BASE}${TRAINER_PROGRESS_TRACKING_URLS.API.MEMBERS}`, async () => {
+  http.get(`${BASE}${TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.MEMBERS}`, async () => {
     await delay(MOCK_DELAY_MS);
     return response(TRAINER_PROGRESS_TRACKING_MOCK_PROGRESS_MEMBERS, 'Progress members loaded.');
   }),
 
-  http.get(`${BASE}${TRAINER_PROGRESS_TRACKING_URLS.API.ENTRIES(':memberId')}`, async ({ params, request }) => {
+  http.get('*/trainer/trainer_progress_tracking/:memberId/entries', async ({ params, request }) => {
     await delay(MOCK_DELAY_MS);
     const url = new URL(request.url);
     const page = Number(url.searchParams.get('page') ?? '1');
@@ -64,7 +64,7 @@ export const TrainerProgressTrackingBrowseMockHandlers = [
     return response({ entries, total, page: safePage, limit }, 'Progress entries loaded.', { total, page: safePage, limit, totalPages, hasNextPage: safePage < totalPages, hasPrevPage: safePage > 1 });
   }),
 
-  http.get(`${BASE}${TRAINER_PROGRESS_TRACKING_URLS.API.SUMMARY(':memberId')}`, async ({ params }) => {
+  http.get('*/trainer/trainer_progress_tracking/:memberId/summary', async ({ params }) => {
     await delay(MOCK_DELAY_MS);
     const entries = getTrainerProgressTrackingMockProgress().filter((entry) => entry.memberId === params.memberId).sort((a, b) => a.date.localeCompare(b.date));
     const firstEntry = entries[0] || null;

@@ -8,13 +8,13 @@ import { TRAINER_SESSIONS_ALL_SESSION_FILTER, TRAINER_SESSIONS_SESSION_STATUS, T
 
 import { TRAINER_SESSIONS_HTTP_STATUS_CODES } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/TrainerCoachingSessionsHttpStatusCodes';
 
-import { TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS, TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/mocks/fixtures/TrainerCoachingSessionsMockData';
+import { TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS, TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS, TRAINER_SESSIONS_MOCK_BOOKING_REQUESTS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/mocks/fixtures/TrainerCoachingSessionsMockData';
 
 import { TrainerSessionsCreateSessionDtoSchema } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/schemas/TrainerCoachingSessionsDomainSchemas';
 
 import { TrainerSessionsEditFormSchema } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/schemas/TrainerCoachingSessionsEditSchema';
 
-import { TRAINER_SESSIONS_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/trainer_coaching_sessions.url_config';
+import { TRAINER_COACHING_SESSIONS_API } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/trainer_coaching_sessions.url_config';
 
 ;
 
@@ -38,28 +38,31 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
 const BASE = env.NEXT_PUBLIC_API_URL;
 const MOCK_DELAY_MS = 300;
 const createInitialSessionsDB = () => TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS.map((session) => ({ ...session, enrolledMembers: session.enrolledMembers ? session.enrolledMembers.map((member) => ({ ...member })) : [] }));
+const createInitialBookingRequestsDB = () => TRAINER_SESSIONS_MOCK_BOOKING_REQUESTS.map((req) => ({ ...req }));
 let sessionsDB = createInitialSessionsDB();
+let bookingRequestsDB = createInitialBookingRequestsDB();
 const createdByIdempotencyKey = new Map<string, (typeof sessionsDB)[number]>();
 
 /** Resets mutable fixture state between isolated tests without affecting in-flow mutation behavior. */
 export function resetTrainerSessionsMockData(): void {
   sessionsDB = createInitialSessionsDB();
+  bookingRequestsDB = createInitialBookingRequestsDB();
   createdByIdempotencyKey.clear();
   resetTrainerMockMutationReplays();
 }
 
 export const TrainerSessionsMockHandlers = [
-  http.get(`${BASE}${TRAINER_SESSIONS_URLS.API.MEMBERS}`, async () => { await delay(250); return trainerMockJson({ success: true, message: 'Session members loaded.', data: TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS }); }),
-  http.get(`${BASE}${TRAINER_SESSIONS_URLS.API.LIST}`, async ({ request }) => { await delay(300); const params = new URL(request.url).searchParams; const date = params.get('date'); const filter = params.get('filter'); const filtered = sessionsDB.filter((session) => (date ? session.sessionDate === date : true) && (filter && filter !== TRAINER_SESSIONS_ALL_SESSION_FILTER ? session.type === filter : true)); return trainerMockJson({ success: true, message: 'Sessions loaded.', data: filtered }); }),
-  http.post(`${BASE}${TRAINER_SESSIONS_URLS.API.LIST}`, async ({ request }) => {
+  http.get(`${BASE}${TRAINER_COACHING_SESSIONS_API.MEMBERS}`, async () => { await delay(250); return trainerMockJson({ success: true, message: 'Session members loaded.', data: TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS }); }),
+  http.get(`${BASE}${TRAINER_COACHING_SESSIONS_API.LIST}`, async ({ request }) => { await delay(300); const params = new URL(request.url).searchParams; const date = params.get('date'); const filter = params.get('filter'); const filtered = sessionsDB.filter((session) => (date ? session.sessionDate === date : true) && (filter && filter !== TRAINER_SESSIONS_ALL_SESSION_FILTER ? session.type === filter : true)); return trainerMockJson({ success: true, message: 'Sessions loaded.', data: filtered }); }),
+  http.post(`${BASE}${TRAINER_COACHING_SESSIONS_API.CREATE}`, async ({ request }) => {
     return replayTrainerMockMutation(request, async () => { await delay(400); const key = request.headers.get('Idempotency-Key'); if (key && createdByIdempotencyKey.has(key)) return trainerMockJson({ success: true, message: 'Session created.', data: createdByIdempotencyKey.get(key) }); const parsed = TrainerSessionsCreateSessionDtoSchema.safeParse(await request.json()); if (!parsed.success) return trainerMockJson({ success: false, message: 'Invalid session payload.', data: null }, { status: TRAINER_SESSIONS_HTTP_STATUS_CODES.UNPROCESSABLE_ENTITY }); const dto = parsed.data; const newSession = { id: `s-${Date.now()}`, title: dto.type === 'PT' ? 'PT Session' : 'Group Session', type: dto.type, sessionDate: dto.date, time: dto.time, duration: dto.duration, status: TRAINER_SESSIONS_SESSION_STATUS.UPCOMING, attendees: 0, isOnline: false, member: dto.memberId || undefined, location: dto.location, room: dto.room, enrolledMembers: dto.type === TRAINER_SESSIONS_SESSION_TYPE.GROUP ? [...TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS] : TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS.filter((member) => member.id === dto.memberId) }; sessionsDB = [...sessionsDB, newSession]; if (key) createdByIdempotencyKey.set(key, newSession); return trainerMockJson({ success: true, message: 'Session created.', data: newSession }); 
     });
   }),
-  http.patch(`${BASE}${TRAINER_SESSIONS_URLS.API.UPDATE(':id')}`, async ({ params, request }) => {
+  http.patch('*/trainer/trainer_sessions/:id', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => { await delay(350); const index = sessionsDB.findIndex(s => s.id === params.id); if (index === -1) return trainerMockJson({ success: false, message: 'Session not found.', data: null }, { status: TRAINER_SESSIONS_HTTP_STATUS_CODES.NOT_FOUND }); const parsedBody = TrainerSessionsEditFormSchema.partial().safeParse(await request.json()); if (!parsedBody.success) return trainerMockJson({ success: false, message: 'Invalid session update payload.', data: null }, { status: TRAINER_SESSIONS_HTTP_STATUS_CODES.UNPROCESSABLE_ENTITY }); const current = sessionsDB[index]!; sessionsDB[index] = { ...current, ...parsedBody.data }; return trainerMockJson({ success: true, message: 'Session updated.', data: sessionsDB[index] }); 
     });
   }),
-  http.delete(`${BASE}${TRAINER_SESSIONS_URLS.API.CANCEL(':id')}`, async ({ params, request }) => {
+  http.delete('*/trainer/trainer_sessions/:id', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(MOCK_DELAY_MS);
     const index = sessionsDB.findIndex((s) => s.id === params.id);
@@ -69,7 +72,7 @@ export const TrainerSessionsMockHandlers = [
   
     });
   }),
-  http.post(`${BASE}${TRAINER_SESSIONS_URLS.API.MARK_ATTENDANCE(':id')}`, async ({ params, request }) => {
+  http.post('*/trainer/trainer_sessions/:id/attendance', async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(300);
     const index = sessionsDB.findIndex((s) => s.id === params.id);
@@ -98,6 +101,28 @@ export const TrainerSessionsMockHandlers = [
     sessionsDB[index] = { ...sessionsDB[index]!, attendees: checked.length, enrolledMembers: enrolled };
     return trainerMockJson({ success: true, message: 'Attendance marked.', data: null });
   
+    });
+  }),
+  http.get(`${BASE}${TRAINER_COACHING_SESSIONS_API.BOOKING_REQUESTS}`, async () => {
+    await delay(MOCK_DELAY_MS);
+    return trainerMockJson({ success: true, message: 'Booking requests loaded.', data: bookingRequestsDB });
+  }),
+  http.post('*/trainer/trainer_sessions/booking-requests/:id/accept', async ({ params, request }) => {
+    return replayTrainerMockMutation(request, async () => {
+      await delay(MOCK_DELAY_MS);
+      const exists = bookingRequestsDB.some((req) => req.id === params.id);
+      if (!exists) return trainerMockJson({ success: false, message: 'Booking request not found.', data: null }, { status: TRAINER_SESSIONS_HTTP_STATUS_CODES.NOT_FOUND });
+      bookingRequestsDB = bookingRequestsDB.filter((req) => req.id !== params.id);
+      return trainerMockJson({ success: true, message: 'Booking request accepted.', data: null });
+    });
+  }),
+  http.post('*/trainer/trainer_sessions/booking-requests/:id/decline', async ({ params, request }) => {
+    return replayTrainerMockMutation(request, async () => {
+      await delay(MOCK_DELAY_MS);
+      const exists = bookingRequestsDB.some((req) => req.id === params.id);
+      if (!exists) return trainerMockJson({ success: false, message: 'Booking request not found.', data: null }, { status: TRAINER_SESSIONS_HTTP_STATUS_CODES.NOT_FOUND });
+      bookingRequestsDB = bookingRequestsDB.filter((req) => req.id !== params.id);
+      return trainerMockJson({ success: true, message: 'Booking request declined.', data: null });
     });
   }),
 ];

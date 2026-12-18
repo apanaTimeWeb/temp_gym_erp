@@ -24,10 +24,14 @@ export default function TrainerDashboardEmptyState({ type = 'members' }: Trainer
   const t = useTranslations('TRAINER_DASHBOARD');
   return (
     <div data-testid="trainer_dashboard-empty-state" className="flex flex-col items-center justify-center py-8 text-center px-4">
-      <div className="w-11 h-11 rounded-xl border border-sky-500/30 bg-sky-500/15 flex items-center justify-center mb-3">
-        <Users className="text-sky-500" strokeWidth={2} size={18}/>
+      <div className="w-11 h-11 rounded-xl border border-border bg-info-bg flex items-center justify-center mb-3">
+        <Users className="text-info" strokeWidth={2} size={18} aria-hidden="true" />
       </div>
-      <p className="text-sm text-secondary font-medium">{t('TEXT_NO_RECENT_RESOURCE', { resource: type === 'members' ? t('TEXT_MEMBERS') : type })}</p>
+      <p className="text-sm text-text-secondary font-medium">
+        {t('TEXT_NO_RECENT_RESOURCE', {
+          resource: type === 'members' ? t('TEXT_MEMBERS') : type === 'memberships' ? t('TEXT_MEMBERSHIPS') : type,
+        })}
+      </p>
     </div>
   );
 }

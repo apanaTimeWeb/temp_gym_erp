@@ -5,10 +5,9 @@ import { useCallback, useEffect } from 'react';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { TRAINER_ATTENDANCE_SORT_FIELDS } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
+import { TRAINER_ATTENDANCE_SORT_FIELDS, TRAINER_ATTENDANCE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
 import type { TrainerAttendanceSortDirection, TrainerAttendanceSortField, TrainerAttendanceTab } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsTrainerAttendanceAttendanceInteractionTypes';
-import { TRAINER_ATTENDANCE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/config/trainer_operations_trainer_attendance.url_config';
-import { canonicalizeTrainerAttendanceViewParams, resolveTrainerAttendanceScreenView, trainerAttendanceScreenViewToTab, trainerAttendanceTabToScreenView } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceViewUrlUtils';
+import { canonicalizeTrainerAttendanceViewParams, trainerAttendanceScreenViewToTab, trainerAttendanceTabToScreenView } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceViewUrlUtils';
 
 export function useTrainerAttendanceFilters() {
   const searchParams = useSearchParams();
@@ -22,7 +21,6 @@ export function useTrainerAttendanceFilters() {
     router.replace(`${pathname}${normalized ? `?${normalized}` : ''}`, { scroll: false });
   }, [pathname, router, serializedParams]);
 
-  const viewParams = new URLSearchParams(serializedParams);
   // This leaf always owns the trainer's personal attendance, irrespective of a stale view parameter.
   const screenView = 'my-attendance' as const;
   const tab = trainerAttendanceScreenViewToTab(screenView);

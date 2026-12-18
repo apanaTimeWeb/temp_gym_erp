@@ -56,13 +56,6 @@ import type { TrainerAttendanceTableProps } from '@/app/frontend_trainer/trainer
  * @dependencies Uses only documented attendance module dependencies and approved global infrastructure/UI primitives.
  * @edge-case Preserves documented loading, empty, error, accessibility, responsive, and recovery behavior without inventing business fallbacks.
  */
-const TABLE_COLUMNS = TRAINER_ATTENDANCE_TABLE_HEADERS.length;
-const TABLE_COLUMN_COUNT = TABLE_COLUMNS;
-/**
- * @description Owns the attendance feature UI responsibility represented by SORT_FIELDS, keeping feature behavior, state, and data ownership inside the Trainer module.
- * @dependencies Uses only documented attendance module dependencies and approved global infrastructure/UI primitives.
- * @edge-case Preserves documented loading, empty, error, accessibility, responsive, and recovery behavior without inventing business fallbacks.
- */
 const SORT_FIELDS: readonly TrainerAttendanceSortField[] = ['name', 'type', 'date', 'checkIn', 'checkOut', 'durationMinutes', 'checkInMethod'];
 /**
  * @description Owns the attendance feature UI responsibility represented by SKELETON_ROW_IDS, keeping feature behavior, state, and data ownership inside the Trainer module.
@@ -132,8 +125,8 @@ export default function TrainerAttendanceTable({ records, totalRecords, isPendin
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       <div className="hidden md:block max-h-[640px] overflow-y-auto overflow-x-hidden">
         <table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
-            <tr className="bg-slate-100 dark:bg-[#152038]" data-testid="trainer_attendance-TrainerAttendanceTable-row-1">
+          <thead className="sticky top-0 z-20 bg-header border-b border-border shadow-card">
+            <tr className="bg-header" data-testid="trainer_attendance-TrainerAttendanceTable-row-1">
               {compactIndices.map((idx) => (
                 <TrainerAttendanceSortableHeader
                   key={TRAINER_ATTENDANCE_TABLE_HEADERS[idx]!}
@@ -181,16 +174,16 @@ export default function TrainerAttendanceTable({ records, totalRecords, isPendin
                     </div>
                   </td>
                   <td className="px-3 py-3 text-sm text-secondary whitespace-nowrap">{TrainerAttendanceFormatDate(record.date, locale)}</td>
-                  <td className="px-3 py-3 text-sm text-secondary whitespace-nowrap"><span className="flex items-center gap-1.5"><Clock size={15} strokeWidth={2} className="text-sky-500" aria-hidden="true" />{TrainerAttendanceFormatTime(record.checkIn, locale)}</span></td>
+                  <td className="px-3 py-3 text-sm text-secondary whitespace-nowrap"><span className="flex items-center gap-1.5"><Clock size={15} strokeWidth={2} className="text-info" aria-hidden="true" />{TrainerAttendanceFormatTime(record.checkIn, locale)}</span></td>
                   <td className="px-3 py-3 text-sm text-secondary whitespace-nowrap">{TrainerAttendanceFormatTime(record.checkOut, locale)}</td>
                   <td className="px-3 py-3 text-sm text-secondary whitespace-nowrap">{record.durationMinutes == null ? '—' : `${TrainerAttendanceFormatNumber(record.durationMinutes, locale)} ${t('TEXT_MINUTES_SHORT')}`}</td>
                   <td className="px-3 py-3 whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => setQuickViewRecord(record)}
-                      className="min-w-9 min-h-9 inline-flex items-center justify-center p-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 text-sky-600 dark:text-sky-300 hover:bg-sky-500 hover:text-white motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                      aria-label={`View attendance details for ${personName ?? record.id}`}
-                      title="View details"
+                      className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-xl border border-info/35 bg-info-bg text-info hover:brightness-105 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                      aria-label={t('TEXT_TA_VIEW_DETAILS_FOR', { name: personName ?? record.id })}
+                      title={t('TEXT_TA_VIEW_DETAILS')}
                       data-testid={`trainer_self_attendance-table-view-${record.id}`}
                     >
                       <Eye size={16} strokeWidth={2.2} aria-hidden="true" />
@@ -220,7 +213,7 @@ export default function TrainerAttendanceTable({ records, totalRecords, isPendin
                 <p><span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_DAYS')}</span><span className="text-text-primary">{record.durationMinutes == null ? '—' : `${TrainerAttendanceFormatNumber(record.durationMinutes, locale)} ${t('TEXT_MINUTES_SHORT')}`}</span></p>
               </div>
               <div className="mt-4 pt-3 border-t border-border flex justify-end">
-                <button type="button" onClick={() => setQuickViewRecord(record)} className="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 text-sky-600 dark:text-sky-300 font-semibold px-3 text-xs"><Eye size={15} />View</button>
+                <button type="button" onClick={() => setQuickViewRecord(record)} className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-info/35 bg-info-bg text-info font-semibold px-3 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"><Eye size={15} aria-hidden="true" />{t('TEXT_TA_VIEW')}</button>
               </div>
             </article>
           );

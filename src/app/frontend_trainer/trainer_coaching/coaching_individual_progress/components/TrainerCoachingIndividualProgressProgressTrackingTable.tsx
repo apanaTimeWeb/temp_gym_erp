@@ -15,7 +15,7 @@ import { displayValue } from '@/lib/display_value';
 import { TrainerProgressTrackingFormatNumber, TrainerProgressTrackingFormatDate } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingDisplayFormatters';
 import type { TrainerProgressTrackingTableProps } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingIndividualProgressProgressTrackingTableProps';
 import type { TrainerProgressTrackingProgressEntry, TrainerProgressTrackingProgressSortField } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingIndividualProgressProgressTrackingTypes';
-import { TrainerCoachingIndividualProgressProgressTrackingFilterBar } from './TrainerCoachingIndividualProgressProgressTrackingFilterBar';
+import { TrainerCoachingIndividualProgressProgressTrackingFilterBar } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/components/TrainerCoachingIndividualProgressProgressTrackingFilterBar';
 
 export default function TrainerProgressTrackingTable({
   entries,
@@ -131,10 +131,10 @@ export default function TrainerProgressTrackingTable({
 
       {/* Desktop Table View */}
       <div className="hidden md:block">
-        <div className="max-h-[640px] overflow-y-auto overflow-x-hidden">
+        <div className="max-h-160 overflow-y-auto overflow-x-hidden">
           <table className="w-full text-sm border-collapse">
-            <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
-              <tr className="bg-slate-100 dark:bg-[#152038]" data-testid="trainer_progress_tracking-TrainerProgressTrackingTable-row-1">
+            <thead className="sticky top-0 z-20 bg-input border-b border-border shadow-card">
+              <tr className="bg-input" data-testid="trainer_progress_tracking-TrainerProgressTrackingTable-row-1">
                 {compactColumns.map((column: { labelKey: string; field: string | null }) => (
                   <th
                     key={column.labelKey}
@@ -166,13 +166,13 @@ export default function TrainerProgressTrackingTable({
                   <td colSpan={TABLE_COLUMN_COUNT} className="py-12 text-center text-secondary">
                     <p className="text-sm font-semibold text-text-primary">{t('TEXT_NO_PROGRESS_ENTRIES_YET')}</p>
                     {hasActiveFilters && (
-                      <p className="text-xs text-secondary mt-1">No entries matched the selected filters.</p>
+                      <p className="text-xs text-secondary mt-1">{t('TEXT_IP_NO_FILTERED_ENTRIES')}</p>
                     )}
                   </td>
                 </tr>
               ) : (
                 filteredEntries.map((entry) => (
-                  <tr key={entry.id} data-testid={`trainer_progress_tracking-progress-table-row-${entry.id}`} className="hover:bg-surface-hover transition-colors group">
+                  <tr key={entry.id} data-testid={`trainer_progress_tracking-progress-table-row-${entry.id}`} className="hover:bg-surface-hover motion-safe:transition-colors group">
                     <td className="px-3 py-3 text-text-primary whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-text-primary text-sm">
@@ -191,32 +191,32 @@ export default function TrainerProgressTrackingTable({
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); setQuickViewEntry(entry); }}
-                          className="min-w-9 min-h-9 inline-flex items-center justify-center p-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 text-sky-600 dark:text-sky-300 hover:bg-sky-500 hover:text-white motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                          aria-label={`View details for ${entry.date}`}
-                          title="View full measurements"
+                          className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-xl border border-border bg-info-bg text-info-text hover:bg-info hover:text-on-info motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                          aria-label={t('TEXT_IP_VIEW_ENTRY_DETAILS', { date: entry.date })}
+                          title={t('TEXT_IP_VIEW_FULL_MEASUREMENTS')}
                           data-testid={`trainer_progress_tracking-progress-table-view-${entry.id}`}
                         >
-                          <Eye size={16} strokeWidth={2.2} aria-hidden="true" />
+                          <Eye size={18} strokeWidth={2} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); onEdit(entry); }}
-                          className="min-w-9 min-h-9 inline-flex items-center justify-center p-1.5 rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                          className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-xl border border-border bg-warning-bg text-warning-text hover:opacity-90 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                           aria-label={t('TEXT_EDIT_ENTRY_65440F')}
                           title={t('TEXT_EDIT_ENTRY_65440F')}
                           data-testid={`trainer_progress_tracking-progress-table-edit-${entry.id}`}
                         >
-                          <Pencil size={16} strokeWidth={2} aria-hidden="true" />
+                          <Pencil size={18} strokeWidth={2} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={(e) => { e.stopPropagation(); void handleDelete(entry); }}
-                          className="min-w-9 min-h-9 inline-flex items-center justify-center p-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                          className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-xl border border-border bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                           aria-label={t('TEXT_DELETE_ENTRY')}
                           title={t('TEXT_DELETE_ENTRY')}
                           data-testid={`trainer_progress_tracking-progress-table-delete-${entry.id}`}
                         >
-                          <Trash2 size={16} strokeWidth={2} aria-hidden="true" />
+                          <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
                         </button>
                       </div>
                     </td>
@@ -237,7 +237,7 @@ export default function TrainerProgressTrackingTable({
                 <h3 className="font-semibold text-text-primary truncate">{TrainerProgressTrackingFormatDate(entry.date, locale)}</h3>
                 <p className="text-xs text-secondary">{t('TEXT_DATE')}</p>
               </div>
-              <span className="shrink-0 inline-flex px-2 py-1 rounded-md text-xs font-semibold bg-info-bg text-info" data-testid={`trainer-progress-tracking-table-entry-state-${entry.id}`}>
+              <span className="shrink-0 inline-flex px-2 py-1 rounded-md text-xs font-semibold bg-info-bg text-info-text" data-testid={`trainer-progress-tracking-table-entry-state-${entry.id}`}>
                 {t('TEXT_PROGRESS_TRACKING')}
               </span>
             </div>
@@ -248,12 +248,12 @@ export default function TrainerProgressTrackingTable({
               <p><span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_MUSCLE_MASS_KG')}</span><span className="text-text-primary">{entry.muscleMassKg == null ? displayValue(entry.muscleMassKg) : `${TrainerProgressTrackingFormatNumber(entry.muscleMassKg, locale)} kg`}</span></p>
             </div>
             <div className="mt-4 pt-3 border-t border-border flex gap-2">
-              <button type="button" onClick={() => setQuickViewEntry(entry)} className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 text-sky-600 dark:text-sky-300 font-semibold px-3 text-xs"><Eye size={16} />View</button>
-              <button type="button" onClick={() => onEdit(entry)} className="min-h-11 flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300 font-semibold hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all" aria-label={t('TEXT_EDIT_ENTRY_65440F')} data-testid="trainer_progress_tracking-trainerprogresstrackingtable-button_5">
-                <Pencil size={16} strokeWidth={2} aria-hidden="true" />{t('TEXT_EDIT')}
+              <button type="button" onClick={() => setQuickViewEntry(entry)} className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-info-bg text-info-text font-semibold px-3 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"><Eye size={18} strokeWidth={2} aria-hidden="true" />{t('TEXT_IP_VIEW_DETAILS')}</button>
+              <button type="button" onClick={() => onEdit(entry)} className="min-h-11 flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-warning-bg text-warning-text font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer" aria-label={t('TEXT_EDIT_ENTRY_65440F')} data-testid="trainer_progress_tracking-trainerprogresstrackingtable-button_5">
+                <Pencil size={18} strokeWidth={2} aria-hidden="true" />{t('TEXT_EDIT')}
               </button>
-              <button type="button" onClick={() => void handleDelete(entry)} className="min-h-11 flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-500 font-semibold hover:bg-rose-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all" aria-label={t('TEXT_DELETE_ENTRY')} data-testid="trainer_progress_tracking-trainerprogresstrackingtable-button_6">
-                <Trash2 size={16} strokeWidth={2} aria-hidden="true" />{t('TEXT_DELETE')}
+              <button type="button" onClick={() => void handleDelete(entry)} className="min-h-11 flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-danger-bg text-danger-text font-semibold hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer" aria-label={t('TEXT_DELETE_ENTRY')} data-testid="trainer_progress_tracking-trainerprogresstrackingtable-button_6">
+                <Trash2 size={18} strokeWidth={2} aria-hidden="true" />{t('TEXT_DELETE')}
               </button>
             </div>
           </article>

@@ -9,7 +9,7 @@ import {
   markTrainerSessionsTrainerSessionNoShow,
 } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/api/TrainerCoachingSessionsApi';
 import { TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS, TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/mocks/fixtures/TrainerCoachingSessionsMockData';
-import { TRAINER_SESSIONS_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/trainer_coaching_sessions.url_config';
+import { TRAINER_COACHING_SESSIONS_API } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/trainer_coaching_sessions.url_config';
 
 const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api', () => ({ apiFetch }));
@@ -28,7 +28,7 @@ describe('Trainer sessions API behavior', () => {
   it('validates and returns the member lookup result', async () => {
     apiFetch.mockResolvedValueOnce({ success: true, requestId: 'sessions-test-request', message: 'Members loaded', data: TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS });
     expect(await fetchTrainerSessionsTrainerSessionMembers()).toEqual(TRAINER_SESSIONS_MOCK_TRAINER_SESSION_MEMBERS);
-    expect(apiFetch.mock.calls[0][0]).toBe(TRAINER_SESSIONS_URLS.API.MEMBERS);
+    expect(apiFetch.mock.calls[0][0]).toBe(TRAINER_COACHING_SESSIONS_API.MEMBERS);
   });
 
   it('covers create and update mutation methods with idempotency keys', async () => {
@@ -40,24 +40,24 @@ describe('Trainer sessions API behavior', () => {
     apiFetch.mockResolvedValueOnce({ success: true, requestId: 'sessions-test-request', message: 'Session updated', data: TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS[0] });
     const updated = await updateTrainerSessionsTrainerSession('s1', { time: '08:00 AM' }, 'sessions-update-test-key');
     expect(updated.message).toBe('Session updated');
-    expect(apiFetch.mock.calls[1][0]).toBe(TRAINER_SESSIONS_URLS.API.UPDATE('s1'));
+    expect(apiFetch.mock.calls[1][0]).toBe(TRAINER_COACHING_SESSIONS_API.UPDATE('s1'));
     expect(apiFetch.mock.calls[1][1]).toMatchObject({ method: 'PATCH', headers: { 'Idempotency-Key': 'sessions-update-test-key' } });
   });
 
   it('keeps cancel, attendance, and no-show operations separate', async () => {
     apiFetch.mockResolvedValueOnce({ success: true, requestId: 'sessions-test-request', message: 'Session cancelled', data: null });
     expect((await cancelTrainerSessionsTrainerSession('s1', 'sessions-cancel-test-key')).message).toBe('Session cancelled');
-    expect(apiFetch.mock.calls[0][0]).toBe(TRAINER_SESSIONS_URLS.API.CANCEL('s1'));
+    expect(apiFetch.mock.calls[0][0]).toBe(TRAINER_COACHING_SESSIONS_API.CANCEL('s1'));
     expect(apiFetch.mock.calls[0][1]).toMatchObject({ method: 'DELETE', headers: { 'Idempotency-Key': 'sessions-cancel-test-key' } });
 
     apiFetch.mockResolvedValueOnce({ success: true, requestId: 'sessions-test-request', message: 'Attendance marked', data: null });
     await markTrainerSessionsTrainerSessionAttendance('s1', ['member-1'], 'sessions-attendance-test-key');
-    expect(apiFetch.mock.calls[1][0]).toBe(TRAINER_SESSIONS_URLS.API.MARK_ATTENDANCE('s1'));
+    expect(apiFetch.mock.calls[1][0]).toBe(TRAINER_COACHING_SESSIONS_API.MARK_ATTENDANCE('s1'));
     expect(apiFetch.mock.calls[1][1]).toMatchObject({ method: 'POST', body: JSON.stringify({ memberIds: ['member-1'] }), headers: { 'Idempotency-Key': 'sessions-attendance-test-key' } });
 
     apiFetch.mockResolvedValueOnce({ success: true, requestId: 'sessions-test-request', message: 'Marked no show', data: null });
     expect((await markTrainerSessionsTrainerSessionNoShow('s1', 'sessions-no-show-test-key')).message).toBe('Marked no show');
-    expect(apiFetch.mock.calls[2][0]).toBe(TRAINER_SESSIONS_URLS.API.MARK_NO_SHOW('s1'));
+    expect(apiFetch.mock.calls[2][0]).toBe(TRAINER_COACHING_SESSIONS_API.MARK_NO_SHOW('s1'));
     expect(apiFetch.mock.calls[2][1]).toMatchObject({ method: 'POST', headers: { 'Idempotency-Key': 'sessions-no-show-test-key' } });
   });
 

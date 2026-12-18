@@ -3,8 +3,8 @@ export const moduleMockNamespace = "operations_trainer_attendance" as const;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerOperationsOperationsTrainerAttendanceScenarioRegistry } from '../../mocks/scenarios/trainer_operations_operations_trainer_attendance.scenarios';
-import type { TrainerOperationsOperationsTrainerAttendanceScenarioKey } from '../../types/TrainerOperationsOperationsTrainerAttendanceMockScenarioTypes';
+import { createTrainerOperationsOperationsTrainerAttendanceScenarioRegistry } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/mocks/scenarios/trainer_operations_operations_trainer_attendance.scenarios';
+import type { TrainerOperationsOperationsTrainerAttendanceScenarioKey } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsOperationsTrainerAttendanceMockScenarioTypes';
 
 export { createTrainerOperationsOperationsTrainerAttendanceScenarioRegistry };
 
@@ -34,5 +34,5 @@ export async function startTrainerOperationsOperationsTrainerAttendanceMockHarne
     },
   };
 }
-export { default as TrainerOperationsOperationsTrainerAttendanceScenarioSelector } from './ScenarioSelector';
-export { default as TrainerOperationsOperationsTrainerAttendanceHarness } from './Harness';
+export { default as TrainerOperationsOperationsTrainerAttendanceScenarioSelector } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/tests/harness/ScenarioSelector';
+export { default as TrainerOperationsOperationsTrainerAttendanceHarness } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/tests/harness/Harness';

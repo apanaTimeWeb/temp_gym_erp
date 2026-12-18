@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createTrainerProgressTrackingProgressEntry, updateTrainerProgressTrackingProgressEntry, deleteTrainerProgressTrackingProgressEntry } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/api/TrainerCoachingProgressComparisonProgressTrackingApi';
 
 import { TRAINER_PROGRESS_TRACKING_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonProgressTrackingQueryKeys';
+import { resolveComparisonQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonQueryScope';
 
 import type { TrainerProgressTrackingCreateMutationVariables, TrainerProgressTrackingUpdateMutationVariables, TrainerProgressTrackingDeleteMutationVariables } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingProgressComparisonProgressTrackingMutationTypes';
 
@@ -30,8 +31,9 @@ import type { TrainerProgressTrackingCreateMutationVariables, TrainerProgressTra
 export function useTrainerProgressTrackingMutations() {
   const queryClient = useQueryClient();
   const invalidate = useCallback((memberId: string) => {
-    void queryClient.invalidateQueries({ queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.entriesAll() });
-    void queryClient.invalidateQueries({ queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.summary(memberId) });
+    const scope = resolveComparisonQueryScope();
+    void queryClient.invalidateQueries({ queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.entriesAll(scope) });
+    void queryClient.invalidateQueries({ queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.summary(memberId, scope) });
   }, [queryClient]);
   const createMutation = useMutation({ mutationFn: ({ memberId, dto, idempotencyKey }: TrainerProgressTrackingCreateMutationVariables) => createTrainerProgressTrackingProgressEntry(memberId, dto, idempotencyKey), onSuccess: (_, variables) => invalidate(variables.memberId) });
   const updateMutation = useMutation({ mutationFn: ({ memberId, entryId, dto, idempotencyKey }: TrainerProgressTrackingUpdateMutationVariables) => updateTrainerProgressTrackingProgressEntry(memberId, entryId, dto, idempotencyKey), onSuccess: (_, variables) => invalidate(variables.memberId) });

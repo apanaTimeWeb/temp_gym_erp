@@ -93,11 +93,11 @@ function TrainerAttendanceModalContent({ isOpen, onClose, members, membersLoadin
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" ref={dialogRef} role="dialog" aria-modal={true} aria-labelledby={titleId} data-testid={testId}>
-      <div className="my-auto bg-white dark:bg-[#0F172A] rounded-2xl shadow-dialog w-full max-w-md max-h-[90vh] flex flex-col overflow-visible border border-border motion-safe:transition-opacity motion-safe:duration-base">
-        <div className="flex justify-between items-center p-5 border-b border-border shrink-0 bg-white dark:bg-[#0F172A] rounded-t-2xl">
+      <div className="my-auto bg-overlay rounded-2xl shadow-dialog w-full max-w-md max-h-[90vh] flex flex-col overflow-visible border border-border motion-safe:transition-opacity motion-safe:duration-base">
+        <div className="flex justify-between items-center p-5 border-b border-border shrink-0 bg-overlay rounded-t-2xl">
           <div>
             <h3 id={titleId} className="font-bold text-lg text-text-primary ">{t("TEXT_RECORD_ATTENDANCE")}</h3>
-            <p className="text-xs text-secondary mt-0.5">Quickly mark check-in for individual or multiple trainees</p>
+            <p className="text-xs text-secondary mt-0.5">{t('TEXT_MA_MODAL_SUBTITLE')}</p>
           </div>
           <button
             type="button"
@@ -108,7 +108,7 @@ function TrainerAttendanceModalContent({ isOpen, onClose, members, membersLoadin
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0 " data-testid="trainer_attendance-trainerattendancemodal-form_2">
+        <form noValidate onSubmit={handleSubmit(handleFormSubmit)} className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0 " data-testid="trainer_attendance-trainerattendancemodal-form_2">
           <input type="hidden" {...register('type')} value={TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER} />
 
           <div>
@@ -119,17 +119,17 @@ function TrainerAttendanceModalContent({ isOpen, onClose, members, membersLoadin
                   <button
                     type="button"
                     onClick={() => setMode('single')}
-                    className={`px-2 py-0.5 rounded font-semibold motion-safe:transition-all ${mode === 'single' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
+                    className={`min-h-9 px-2.5 py-1 rounded font-semibold motion-safe:transition-all ${mode === 'single' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                   >
-                    Single
+                    {t('TEXT_MA_MODE_SINGLE')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setMode('multi')}
-                    className={`px-2 py-0.5 rounded font-semibold flex items-center gap-1 motion-safe:transition-all ${mode === 'multi' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
+                    className={`min-h-9 px-2.5 py-1 rounded font-semibold flex items-center gap-1 motion-safe:transition-all ${mode === 'multi' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'}`}
                   >
-                    <Users size={12} />
-                    Checkboxes ({selectedMemberIds.length})
+                    <Users size={12} aria-hidden="true" />
+                    {t('TEXT_MA_MODE_CHECKBOXES', { count: selectedMemberIds.length })}
                   </button>
                 </div>
               )}
@@ -192,10 +192,10 @@ function TrainerAttendanceModalContent({ isOpen, onClose, members, membersLoadin
                 {...register('date')}
                 aria-invalid={Boolean(errors.date)}
                 aria-describedby={errors.date ? "trainer-attendance-date-error" : undefined}
-                className={`w-full px-3 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 ${
+                className={`min-h-11 w-full px-3 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 ${
                   errors.date ? 'border-danger focus-visible:ring-danger' : 'border-border focus-visible:ring-focus-ring'
                 } bg-input text-text-primary  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95`} data-testid="trainer_attendance-trainerattendancemodal-input_5"/>
-              {errors.date && <p id="trainer-attendance-date-error" className="text-danger text-xs mt-1 " data-testid={"trainer_attendance-modal-error-state-134"}>{t(errors.date?.message || '')}</p>}
+              {errors.date && <p id="trainer-attendance-date-error" role="alert" className="text-danger text-xs mt-1 " data-testid={"trainer_attendance-modal-error-state-134"}>{t(errors.date?.message || '')}</p>}
             </div>
             <div>
               <label htmlFor="attendance-check-in" className="block text-sm font-medium text-secondary mb-1 ">{t("TEXT_CHECK_IN_TIME")}</label>
@@ -205,10 +205,10 @@ function TrainerAttendanceModalContent({ isOpen, onClose, members, membersLoadin
                 {...register('checkIn')}
                 aria-invalid={Boolean(errors.checkIn)}
                 aria-describedby={errors.checkIn ? "attendance-check-in-error" : undefined}
-                className={`w-full px-3 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 ${
+                className={`min-h-11 w-full px-3 py-2 border rounded-lg focus-visible:outline-none focus-visible:ring-2 ${
                   errors.checkIn ? 'border-danger focus-visible:ring-danger' : 'border-border focus-visible:ring-focus-ring'
                 } bg-input text-text-primary  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95`} data-testid="trainer_attendance-trainerattendancemodal-input_6"/>
-              {errors.checkIn && <p id="attendance-check-in-error" className="text-danger text-xs mt-1 " data-testid={"trainer_attendance-modal-error-state-147"}>{t(errors.checkIn?.message || '')}</p>}
+              {errors.checkIn && <p id="attendance-check-in-error" role="alert" className="text-danger text-xs mt-1 " data-testid={"trainer_attendance-modal-error-state-147"}>{t(errors.checkIn?.message || '')}</p>}
             </div>
             <div>
               <label htmlFor="attendance-check-out" className="block text-sm font-medium text-secondary mb-1 ">{t("TEXT_CHECK_OUT_TIME")}</label>
@@ -217,19 +217,19 @@ function TrainerAttendanceModalContent({ isOpen, onClose, members, membersLoadin
                 type="time"
                 {...register('checkOut')}
                 aria-invalid={Boolean(errors.checkOut)}
-                className="w-full px-3 py-2 border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-trainerattendancemodal-input_7"/>
+                className="min-h-11 w-full px-3 py-2 border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-trainerattendancemodal-input_7"/>
             </div>
             <div>
-              <label htmlFor="attendance-session-type" className="block text-sm font-medium text-secondary mb-1">Session Type</label>
+              <label htmlFor="attendance-session-type" className="block text-sm font-medium text-secondary mb-1">{t('TEXT_MA_SESSION_TYPE')}</label>
               <select
                 id="attendance-session-type"
                 {...register('sessionType')}
-                className="w-full px-3 py-2 border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] text-text-primary cursor-pointer"
+                className="min-h-11 w-full px-3 py-2 border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary cursor-pointer"
                 data-testid="trainer_attendance-session-type-select"
               >
-                <option value="PT">Personal Training (PT)</option>
-                <option value="General">General Workout</option>
-                <option value="Class">Group Class</option>
+                <option value="PT">{t('TEXT_MA_SESSION_PT')}</option>
+                <option value="General">{t('TEXT_MA_SESSION_GENERAL')}</option>
+                <option value="Class">{t('TEXT_MA_SESSION_GROUP')}</option>
               </select>
             </div>
             <div>
@@ -240,11 +240,11 @@ function TrainerAttendanceModalContent({ isOpen, onClose, members, membersLoadin
                 {...register('notes')}
                 aria-invalid={Boolean(errors.notes)}
                 placeholder={t("TEXT_OPTIONAL_NOTES")}
-                className="w-full px-3 py-2 border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-trainerattendancemodal-input_8"/>
+                className="min-h-11 w-full px-3 py-2 border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-trainerattendancemodal-input_8"/>
             </div>
           </div>
 
-          <div className="sticky bottom-0 bg-white dark:bg-[#0F172A] border-t border-border pt-3 flex flex-col-reverse sm:flex-row justify-end gap-3 z-10 shrink-0">
+          <div className="sticky bottom-0 bg-overlay border-t border-border pt-3 flex flex-col-reverse sm:flex-row justify-end gap-3 z-10 shrink-0">
             <button
               type="button"
               onClick={handleClose}
@@ -254,7 +254,7 @@ function TrainerAttendanceModalContent({ isOpen, onClose, members, membersLoadin
               type="submit"
               disabled={saving || membersLoading || membersError || members.length === 0}
               className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-32 px-4 py-2 rounded-lg font-medium text-on-primary bg-primary flex items-center justify-center gap-2 hover:bg-primary-hover motion-safe:transition-opacity disabled:opacity-70 motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-attendance-modal_submit">
-              {saving ? <><Loader2 size={18} className="motion-safe:animate-spin"  strokeWidth={2}/> {t("TEXT_SAVING")}</> : <><CheckCircle size={18}  strokeWidth={2}/> {mode === 'multi' && selectedMemberIds.length > 1 ? `Record Attendance (${selectedMemberIds.length} Members)` : t("TEXT_SAVE_RECORD")}</>}
+              {saving ? <><Loader2 size={18} className="motion-safe:animate-spin"  strokeWidth={2}/> {t("TEXT_SAVING")}</> : <><CheckCircle size={18}  strokeWidth={2}/> {mode === 'multi' && selectedMemberIds.length > 1 ? t('TEXT_MA_SUBMIT_BATCH', { count: selectedMemberIds.length }) : t("TEXT_SAVE_RECORD")}</>}
             </button>
           </div>
         </form>

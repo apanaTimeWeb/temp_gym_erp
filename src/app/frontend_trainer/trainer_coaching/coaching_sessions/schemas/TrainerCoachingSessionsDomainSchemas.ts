@@ -25,6 +25,15 @@ export const TrainerSessionsTrainerSessionMemberSchema = z.object({ id: z.string
 export const TrainerSessionsTrainerSessionMembersResponseSchema = TrainerInfrastructureApiResponseSchema(z.array(TrainerSessionsTrainerSessionMemberSchema));
 
 export const TrainerSessionsTrainerSessionSchema = z.object({ id:z.string(), title:z.string(), type:TrainerSessionsSessionTypeSchema, time:z.string(), sessionDate:z.string(), duration:z.string(), status:TrainerSessionsSessionStatusSchema, attendees:z.number(), maxAttendees:z.number().optional(), member:z.string().optional(), isOnline:z.boolean(), enrolledMembers:z.array(TrainerSessionsTrainerSessionMemberSchema).optional(), sessionNotes:z.string().optional(), location:z.string().optional(), room:z.string().optional(), trainerNotes:z.string().optional(), memberRating:z.number().optional(), cancellationReason:z.string().optional(), recurrenceRule:z.string().optional() });
+export const TrainerSessionsBookingRequestSchema = z.object({
+  id: z.string(),
+  clientName: z.string(),
+  preferredDate: z.string(),
+  preferredTime: z.string(),
+  sessionType: z.string(),
+  notes: z.string(),
+});
+
 export const TrainerSessionsCreateSessionDtoSchema = z.object({ memberId:z.string().optional().or(z.literal('')), date:z.string().min(1,'TEXT_DATE_REQUIRED').pipe(TrainerSessionsDateSchema), time:z.string().min(1,'TEXT_TIME_REQUIRED').pipe(TrainerSessionsTimeSchema), duration:z.string().min(1,'TEXT_DURATION_REQUIRED').pipe(TrainerSessionsDurationSchema), type:TrainerSessionsSessionTypeSchema, recurrenceType:z.enum(TRAINER_SESSIONS_RECURRENCE_TYPES).optional(), recurrenceEndDate:z.string().optional(), location:z.string().optional(), room:z.string().optional() }).superRefine((data, context) => {
   if (data.type === 'PT' && !data.memberId) context.addIssue({ code: z.ZodIssueCode.custom, path: ['memberId'], message: 'TEXT_MEMBER_REQUIRED_PT' });
 });

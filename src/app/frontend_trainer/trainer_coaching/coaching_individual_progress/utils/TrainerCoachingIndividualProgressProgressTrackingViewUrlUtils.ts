@@ -1,6 +1,6 @@
-import type { TrainerProgressTrackingScreenView } from '../types/TrainerCoachingCoachingIndividualProgressAuxiliaryTypes';
+import type { TrainerProgressTrackingScreenView } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingCoachingIndividualProgressAuxiliaryTypes';
 // RESPONSIBILITY: Validates Progress Tracking screen-view query state from the current `view` parameter.
-import { TRAINER_PROGRESS_TRACKING_VIEW_QUERY_PARAM, TRAINER_PROGRESS_TRACKING_SCREEN_VIEW_VALUES } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
+import { TRAINER_PROGRESS_TRACKING_VIEW_QUERY_PARAM, TRAINER_PROGRESS_TRACKING_SCREEN_VIEW_VALUES } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingConstants';
 
 export const TRAINER_PROGRESS_TRACKING_SCREEN_VIEWS = TRAINER_PROGRESS_TRACKING_SCREEN_VIEW_VALUES;
 
@@ -37,4 +37,4 @@ export function canonicalizeTrainerProgressTrackingViewParams(params: URLSearchP
 }
 
 
-export type { TrainerProgressTrackingScreenView } from '../types/TrainerCoachingCoachingIndividualProgressAuxiliaryTypes';
+export type { TrainerProgressTrackingScreenView } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingCoachingIndividualProgressAuxiliaryTypes';

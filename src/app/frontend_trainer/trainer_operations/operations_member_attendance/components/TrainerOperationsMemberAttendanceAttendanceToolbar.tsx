@@ -45,8 +45,6 @@ export default function TrainerAttendanceToolbar({
     setLocalSearch(search);
   }
 
-  const hasFilter = Boolean(localSearch.trim()) || filterDate !== 'ALL_TIME';
-
   return (
     <div className="border-b border-border flex flex-col sm:flex-row justify-between items-start sm:items-center flex-wrap">
       {/* Tabs */}
@@ -85,22 +83,22 @@ export default function TrainerAttendanceToolbar({
 
         {/* Search */}
         <div className="relative w-full sm:min-w-[200px] sm:w-64">
-          <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-sky-500 pointer-events-none" strokeWidth={2} />
+          <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-info pointer-events-none" strokeWidth={2} aria-hidden="true" />
           <label htmlFor="trainer-attendance-search" className="sr-only ">{t('TEXT_SEARCH_PLACEHOLDER')}</label>
           <input
             id="trainer-attendance-search"
             value={localSearch}
             onChange={e => { const value = e.target.value; setLocalSearch(value); setSearch(value); }}
             placeholder={t('TEXT_SEARCH_PLACEHOLDER')}
-            className="ps-9 pe-8 py-2 border border-border bg-input text-text-primary rounded-lg text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-full motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_attendance-trainerattendancetoolbar-input_4" />
+            className="min-h-11 ps-9 pe-11 py-2 border border-border bg-input text-text-primary rounded-lg text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-full motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_attendance-trainerattendancetoolbar-input_4" />
           {localSearch && (
             <button
               type="button"
               onClick={() => { setLocalSearch(''); setSearch(''); }}
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
-              aria-label="Clear search"
+              className="absolute end-1.5 top-1/2 -translate-y-1/2 min-w-9 min-h-9 inline-flex items-center justify-center text-secondary hover:text-primary rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              aria-label={t('TEXT_MA_CLEAR_SEARCH')}
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -118,7 +116,7 @@ export default function TrainerAttendanceToolbar({
         {/* Refresh */}
         <button type="button"
           onClick={onRefresh}
-          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 min-h-11 flex items-center justify-center gap-2 px-3 py-2 text-sm border border-sky-500/30 bg-sky-500/10 hover:bg-sky-500/20 rounded-xl text-sky-600 dark:text-sky-300 motion-safe:transition-colors motion-safe:duration-base motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95"
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 min-h-11 flex items-center justify-center gap-2 px-3 py-2 text-sm border border-info/30 bg-info-bg hover:brightness-105 rounded-xl text-info motion-safe:transition-colors motion-safe:duration-base motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95"
           aria-label={t("TEXT_REFRESH_ATTENDANCE_RECORDS")} data-testid="trainer_attendance-attendance-toolbar_refresh">
           {isRefreshing ? <Loader2 size={18} className="motion-safe:animate-spin" strokeWidth={2} /> : <RefreshCw size={18} strokeWidth={2} />}
         </button>
@@ -128,11 +126,11 @@ export default function TrainerAttendanceToolbar({
           <button
             type="button"
             onClick={onExportCsv}
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-teal-500/30 bg-teal-500/10 hover:bg-teal-500/20 rounded-xl text-teal-600 dark:text-teal-300 font-semibold motion-safe:transition-colors cursor-pointer"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm border border-info/30 bg-info-bg hover:brightness-105 rounded-xl text-info font-semibold motion-safe:transition-colors cursor-pointer"
             data-testid="trainer_attendance-toolbar-export-csv"
           >
-            <Download size={15} />
-            Export
+            <Download size={15} aria-hidden="true" />
+            {t('TEXT_MA_EXPORT')}
           </button>
         )}
 
@@ -142,13 +140,13 @@ export default function TrainerAttendanceToolbar({
             <button type="button"
               onClick={onSelfCheckIn}
               disabled={selfCheckInPending}
-              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-28 min-h-11 flex items-center justify-center gap-2 px-3 py-2 text-sm bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl disabled:opacity-70 shadow-sm motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-trainerattendancetoolbar-button_7">
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-28 min-h-11 flex items-center justify-center gap-2 px-3 py-2 text-sm bg-success hover:brightness-105 text-on-success font-semibold rounded-xl disabled:opacity-70 shadow-sm motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-trainerattendancetoolbar-button_7">
               {selfCheckInPending ? <Loader2 size={18} className="motion-safe:animate-spin" strokeWidth={2} /> : <LogIn size={18} strokeWidth={2} />}
               {t("TEXT_CHECK_IN")}</button>
             <button type="button"
               onClick={onSelfCheckOut}
               disabled={selfCheckOutPending}
-              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-28 min-h-11 flex items-center justify-center gap-2 px-3 py-2 text-sm border border-amber-500/30 bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 font-semibold rounded-xl disabled:opacity-70 motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-trainerattendancetoolbar-button_8">
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-28 min-h-11 flex items-center justify-center gap-2 px-3 py-2 text-sm border border-warning/30 bg-warning-bg hover:brightness-105 text-warning font-semibold rounded-xl disabled:opacity-70 motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-trainerattendancetoolbar-button_8">
               {selfCheckOutPending ? <Loader2 size={18} className="motion-safe:animate-spin" strokeWidth={2} /> : <LogOut size={18} strokeWidth={2} />}
               {t("TEXT_CHECK_OUT")}</button>
           </>
@@ -158,7 +156,7 @@ export default function TrainerAttendanceToolbar({
         {tab === 'MEMBERS' && (
           <button type="button"
             onClick={onAddRecord}
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-28 min-h-11 flex items-center justify-center gap-2 px-3.5 py-2 text-sm bg-primary text-on-primary font-semibold rounded-xl hover:bg-primary-hover shadow-sm shadow-orange-500/20 motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-attendance-toolbar_add">
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-28 min-h-11 flex items-center justify-center gap-2 px-3.5 py-2 text-sm bg-primary text-on-primary font-semibold rounded-xl hover:bg-primary-hover shadow-sm motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-attendance-toolbar_add">
             <Plus size={18} strokeWidth={2} /> {t("TEXT_ADD_RECORD")}</button>
         )}
       </div>

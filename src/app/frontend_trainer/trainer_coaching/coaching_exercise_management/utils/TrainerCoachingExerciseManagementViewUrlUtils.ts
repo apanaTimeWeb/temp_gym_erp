@@ -1,9 +1,11 @@
-import type { TrainerWorkoutScreenView } from '../types/TrainerCoachingCoachingExerciseManagementAuxiliaryTypes';
 // RESPONSIBILITY: Validates Workout screen-view query state from the current `view` parameter.
-import { TRAINER_WORKOUT_SCREEN_VIEW_VALUES, TRAINER_WORKOUT_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/config/trainer_coaching_exercise_management.url_config';
+import {
+  TRAINER_WORKOUT_SCREEN_VIEW_VALUES,
+  TRAINER_WORKOUT_VIEW_QUERY_PARAM,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/config/TrainerCoachingExerciseManagementConstants';
+import type { TrainerWorkoutScreenView } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/types/TrainerCoachingCoachingExerciseManagementAuxiliaryTypes';
 
 export const TRAINER_WORKOUT_SCREEN_VIEWS = TRAINER_WORKOUT_SCREEN_VIEW_VALUES;
-
 
 export function isTrainerWorkoutScreenView(value: string | null): value is TrainerWorkoutScreenView {
   return value !== null && (TRAINER_WORKOUT_SCREEN_VIEWS as readonly string[]).includes(value);
@@ -24,11 +26,10 @@ export function canonicalizeTrainerWorkoutViewParams(params: URLSearchParams): s
   const canonicalView = isTrainerWorkoutScreenView(rawView) ? rawView : null;
 
   if (rawView !== null && !isTrainerWorkoutScreenView(rawView)) normalized.delete(TRAINER_WORKOUT_VIEW_QUERY_PARAM);
-  if (canonicalView && (rawView !== null)) normalized.set(TRAINER_WORKOUT_VIEW_QUERY_PARAM, canonicalView);
+  if (canonicalView && rawView !== null) normalized.set(TRAINER_WORKOUT_VIEW_QUERY_PARAM, canonicalView);
 
   const result = normalized.toString();
   return result === original ? null : result;
 }
 
-
-export type { TrainerWorkoutScreenView } from '../types/TrainerCoachingCoachingExerciseManagementAuxiliaryTypes';
+export type { TrainerWorkoutScreenView } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/types/TrainerCoachingCoachingExerciseManagementAuxiliaryTypes';

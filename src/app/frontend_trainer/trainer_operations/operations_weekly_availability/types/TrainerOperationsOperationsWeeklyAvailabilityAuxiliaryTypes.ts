@@ -1,5 +1,5 @@
 /** Module-owned auxiliary types extracted from implementation files for strict type isolation. */
-import type { TRAINER_SCHEDULE_SCREEN_VIEWS } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/config/trainer_operations_weekly_availability.url_config';
+import type { TRAINER_SCHEDULE_SCREEN_VIEWS } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/utils/TrainerOperationsWeeklyAvailabilityScheduleConstants';
 
 export interface TrainerInfrastructureNavigationGuardStoreState {
   dirtySources: Record<string, true>;

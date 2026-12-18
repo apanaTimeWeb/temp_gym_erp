@@ -1,11 +1,11 @@
 // Module-local standalone fixture/handler entry; host wires approved global adapters.
-export { TrainerEarningsMockHandlers } from "../../mocks/handlers/TrainerEarningsOverviewAndLedgerEarningsMockHandlers";
+export { TrainerEarningsMockHandlers } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/mocks/handlers/TrainerEarningsOverviewAndLedgerEarningsMockHandlers';
 export const moduleMockNamespace = "earnings_overview_and_ledger" as const;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerEarningsEarningsOverviewAndLedgerScenarioRegistry } from '../../mocks/scenarios/trainer_earnings_earnings_overview_and_ledger.scenarios';
-import type { TrainerEarningsEarningsOverviewAndLedgerScenarioKey } from '../../types/TrainerEarningsEarningsOverviewAndLedgerMockScenarioTypes';
+import { createTrainerEarningsEarningsOverviewAndLedgerScenarioRegistry } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/mocks/scenarios/trainer_earnings_earnings_overview_and_ledger.scenarios';
+import type { TrainerEarningsEarningsOverviewAndLedgerScenarioKey } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsEarningsOverviewAndLedgerMockScenarioTypes';
 
 export { createTrainerEarningsEarningsOverviewAndLedgerScenarioRegistry };
 
@@ -35,5 +35,5 @@ export async function startTrainerEarningsEarningsOverviewAndLedgerMockHarness<T
     },
   };
 }
-export { default as TrainerEarningsEarningsOverviewAndLedgerScenarioSelector } from './ScenarioSelector';
-export { default as TrainerEarningsEarningsOverviewAndLedgerHarness } from './Harness';
+export { default as TrainerEarningsEarningsOverviewAndLedgerScenarioSelector } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/tests/harness/ScenarioSelector';
+export { default as TrainerEarningsEarningsOverviewAndLedgerHarness } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/tests/harness/Harness';

@@ -97,11 +97,11 @@ describe('useTrainerNotificationsLogic', () => {
     expect(harness.clear).toHaveBeenCalledWith('mark-notification-read-n1');
   });
 
-  it('reports a failed mark-read action without leaking the error into UI state', async () => {
+  it('reports a failed mark-read action and preserves the idempotency key for safe retry', async () => {
     harness.markAsRead.mockRejectedValueOnce(new Error('network failure'));
     const { result } = renderHook(() => useTrainerNotificationsLogic());
     await act(async () => result.current.markAsRead('n1'));
     expect(harness.showError).toHaveBeenCalledWith(expect.any(Error), 'mark-notification-read-n1-error');
-    expect(harness.clear).toHaveBeenCalledWith('mark-notification-read-n1');
+    expect(harness.clear).not.toHaveBeenCalled();
   });
 });

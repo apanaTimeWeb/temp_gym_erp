@@ -50,27 +50,18 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
   const weekDays = useMemo(() => Array.from({ length: 7 }, (_, index) => format(new Date(2023, 0, index + 1), 'EEE', { locale: dateFnsLocale })), [dateFnsLocale]);
   const user = getUser();
 
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(() => new Date());
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
   const monthName = format(currentDate, 'MMMM', { locale: dateFnsLocale });
   const firstDayIndex = new Date(year, month, 1).getDay();
 
-  const daysInMonth = useMemo(() => new Date(year, month + 1, 0).getDate(), [year, month]);
-  const today = useMemo(() => new Date(), []);
-  const recordMap = useMemo(
-    () => buildTrainerAttendanceCalendarRecordMap(records, year, month),
-    [records, year, month],
-  );
-  const daysArray = useMemo(
-    () => buildTrainerAttendanceCalendarDays({ year, month, currentDate, today, daysInMonth, recordMap }),
-    [year, month, currentDate, today, daysInMonth, recordMap],
-  );
-  const { presentDays, absentDays, weeklyOffDays, attPct } = useMemo(
-    () => getTrainerAttendanceCalendarSummary(daysArray),
-    [daysArray],
-  );
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+  const recordMap = buildTrainerAttendanceCalendarRecordMap(records, year, month);
+  const daysArray = buildTrainerAttendanceCalendarDays({ year, month, currentDate, today, daysInMonth, recordMap });
+  const { presentDays, absentDays, weeklyOffDays, attPct } = getTrainerAttendanceCalendarSummary(daysArray);
 
   const handlePrevMonth = () => {
     setCurrentDate(new Date(year, month - 1, 1));
@@ -185,16 +176,16 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
 
             if (isPastOrToday) {
               if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT) {
-                statusStyle = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25 hover:border-emerald-500/50';
-                badgeStyle = 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30';
+                statusStyle = 'bg-success-bg text-success border-success/30 hover:border-success/50';
+                badgeStyle = 'bg-success-bg text-success border border-success/30';
                 label = t('TEXT_PRESENT_ON_DUTY');
               } else if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.ABSENT) {
-                statusStyle = 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/25 hover:border-rose-500/50';
-                badgeStyle = 'bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/30';
+                statusStyle = 'bg-danger-bg text-danger border-danger/30 hover:border-danger/50';
+                badgeStyle = 'bg-danger-bg text-danger border border-danger/30';
                 label = t('TEXT_ABSENT');
               } else if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.LEAVE) {
-                statusStyle = 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/25 hover:border-amber-500/50';
-                badgeStyle = 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/30';
+                statusStyle = 'bg-warning-bg text-warning border-warning/30 hover:border-warning/50';
+                badgeStyle = 'bg-warning-bg text-warning border border-warning/30';
                 label = t('TEXT_WEEKLY_OFF_REST');
               }
             }

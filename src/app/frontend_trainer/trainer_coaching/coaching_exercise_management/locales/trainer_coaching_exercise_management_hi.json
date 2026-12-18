@@ -128,7 +128,22 @@
     "TEXT_UNABLE_TO_LOAD_WORKOUT_DATABASE": "वर्कआउट डेटाबेस के आँकड़े लोड नहीं हो सके। कृपया फिर प्रयास करें।",
     "TEXT_CLEAR_ALL": "सभी साफ़ करें",
     "ERR_INVALID_DATE": "कृपया एक मान्य तिथि दर्ज करें",
-    "ERR_MAX_DAYS_PER_WEEK": "प्रति सप्ताह अधिकतम 7 दिन अनुमत हैं"
+    "ERR_MAX_DAYS_PER_WEEK": "प्रति सप्ताह अधिकतम 7 दिन अनुमत हैं",
+    "TEXT_EXERCISES_SUBTITLE": "मूवमेंट मानक, मुख्य मांसपेशियाँ, उपकरण आवश्यकताएँ और कठिनाई स्तर देखें।",
+    "TEXT_CLEAR_EXERCISE_SEARCH": "खोज साफ़ करें",
+    "TEXT_SORT_EXERCISE_NAME": "क्रम: नाम",
+    "TEXT_SORT_EXERCISE_CATEGORY": "क्रम: मांसपेशी / श्रेणी",
+    "TEXT_SORT_EXERCISE_DIFFICULTY": "क्रम: कठिनाई",
+    "TEXT_SORT_EXERCISE_ASC": "आरोही क्रम",
+    "TEXT_SORT_EXERCISE_DESC": "अवरोही क्रम",
+    "TEXT_VIEW_EXERCISE_DETAILS_ARIA": "{name} का विवरण देखें",
+    "TEXT_VIEW_EXERCISE": "देखें",
+    "TEXT_SAVING_EXERCISE": "सहेजा जा रहा है...",
+    "TEXT_CLOSE_EXERCISE_MODAL": "मॉडल बंद करें",
+    "TEXT_COACHING_INSTRUCTIONS_LABEL": "कोचिंग निर्देश",
+    "TEXT_NO_INSTRUCTIONS_PROVIDED": "कोई विस्तृत निर्देश उपलब्ध नहीं हैं।",
+    "TEXT_OPEN_DEMONSTRATION_VIDEO": "प्रदर्शन वीडियो खोलें",
+    "TEXT_EXERCISE_ID_PREFIX": "ID: #{id}"
   },
   "TEXT_RETRYING": "पुनः प्रयास हो रहा है…",
   "TRAINER_INFRASTRUCTURE": {

@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createTrainerSessionsTrainerSession, updateTrainerSessionsTrainerSession, cancelTrainerSessionsTrainerSession, markTrainerSessionsTrainerSessionNoShow, markTrainerSessionsTrainerSessionAttendance } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/api/TrainerCoachingSessionsApi';
 
 import { TRAINER_SESSIONS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/TrainerCoachingSessionsQueryKeys';
+import { resolveSessionsQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/utils/TrainerCoachingSessionsQueryScope';
 
 import type { TrainerSessionsCreateMutationVariables, TrainerSessionsUpdateMutationVariables, TrainerSessionsCancelMutationVariables, TrainerSessionsNoShowMutationVariables, TrainerSessionsAttendanceMutationVariables } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/types/TrainerCoachingSessionsMutationTypes';
 
@@ -30,8 +31,9 @@ import type { TrainerSessionsCreateMutationVariables, TrainerSessionsUpdateMutat
 export function useTrainerSessionsMutations() {
   const queryClient = useQueryClient();
   const invalidateLists = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: TRAINER_SESSIONS_QUERY_KEYS.lists() });
-    void queryClient.invalidateQueries({ queryKey: [TRAINER_SESSIONS_QUERY_KEYS.all[0], 'kpiPeriod'] });
+    const scope = resolveSessionsQueryScope();
+    void queryClient.invalidateQueries({ queryKey: TRAINER_SESSIONS_QUERY_KEYS.lists(scope) });
+    void queryClient.invalidateQueries({ queryKey: TRAINER_SESSIONS_QUERY_KEYS.kpiAll(scope) });
   }, [queryClient]);
   const createMutation = useMutation({ mutationFn: ({ dto, idempotencyKey }: TrainerSessionsCreateMutationVariables) => createTrainerSessionsTrainerSession(dto, idempotencyKey), onSuccess: invalidateLists });
   const updateMutation = useMutation({ mutationFn: ({ id, dto, idempotencyKey }: TrainerSessionsUpdateMutationVariables) => updateTrainerSessionsTrainerSession(id, dto, idempotencyKey), onSuccess: invalidateLists });

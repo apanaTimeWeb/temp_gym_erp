@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import type { TrainerOperationsOperationsWeeklyAvailabilityHarnessProps, TrainerOperationsOperationsWeeklyAvailabilityScenarioKey } from '../../types/TrainerOperationsOperationsWeeklyAvailabilityMockScenarioTypes';
+import type { TrainerOperationsOperationsWeeklyAvailabilityHarnessProps, TrainerOperationsOperationsWeeklyAvailabilityScenarioKey } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/types/TrainerOperationsOperationsWeeklyAvailabilityMockScenarioTypes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { startTrainerOperationsOperationsWeeklyAvailabilityMockHarness } from './bootstrap';
-import TrainerOperationsOperationsWeeklyAvailabilityScenarioSelector from './ScenarioSelector';
+import { startTrainerOperationsOperationsWeeklyAvailabilityMockHarness } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/tests/harness/bootstrap';
+import TrainerOperationsOperationsWeeklyAvailabilityScenarioSelector from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/tests/harness/ScenarioSelector';
 import LocalProviders from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/components/TrainerOperationsWeeklyAvailabilityLocalProviders';
 
 /** Isolated feature harness: local query cache, module providers, scenario switching, and injectable host session/theme adapters. */
@@ -26,7 +26,9 @@ export default function TrainerOperationsOperationsWeeklyAvailabilityHarness<TDa
 
   useEffect(() => {
     let cancelled = false;
-    setWorkerStatus('starting');
+    void Promise.resolve().then(() => {
+      if (!cancelled) setWorkerStatus('starting');
+    });
     void startTrainerOperationsOperationsWeeklyAvailabilityMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current)
       .then((harness) => {
         if (cancelled) { harness.stop(); return; }

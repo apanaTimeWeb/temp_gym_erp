@@ -1,7 +1,7 @@
 "use client";
-import type { TrainerInfrastructureErrorReport } from '../types/TrainerOperationsOperationsWeeklyAvailabilityAuxiliaryTypes';
 // AUTONOMOUS COPY: Module-local, WET-isolated copy of original trainer-infrastructure primitive.
 // RESPONSIBILITY: Sends sanitized Trainer error telemetry to the parent application's approved monitoring adapter without exposing diagnostics in UI.
+import type { TrainerInfrastructureErrorReport } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/types/TrainerOperationsOperationsWeeklyAvailabilityAuxiliaryTypes';
 
 /**
  * @description Sends sanitized Trainer error telemetry to the parent application's approved monitoring adapter without exposing diagnostics in UI.
@@ -13,5 +13,4 @@ export function TrainerInfrastructureErrorReporter(report: TrainerInfrastructure
   window.dispatchEvent(new CustomEvent('smart-gym:trainer-error', { detail: report }));
 }
 
-
-export type { TrainerInfrastructureErrorReport } from '../types/TrainerOperationsOperationsWeeklyAvailabilityAuxiliaryTypes';
+export type { TrainerInfrastructureErrorReport } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/types/TrainerOperationsOperationsWeeklyAvailabilityAuxiliaryTypes';

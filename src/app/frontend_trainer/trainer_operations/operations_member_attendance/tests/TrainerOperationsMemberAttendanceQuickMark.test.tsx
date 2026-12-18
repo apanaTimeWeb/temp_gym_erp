@@ -102,9 +102,9 @@ describe('TrainerOperationsMemberAttendanceQuickMark', () => {
     fireEvent.change(input, { target: { value: 'Priya' } });
 
     expect(screen.getByText('Priya Verma')).toBeInTheDocument();
-    expect(screen.getByText(/Checked In/i)).toBeInTheDocument();
+    expect(screen.getByText(/TEXT_MA_CHECKED_IN_AT/i)).toBeInTheDocument();
 
-    const checkOutBtn = screen.getByRole('button', { name: /Check Out/i });
+    const checkOutBtn = screen.getByRole('button', { name: /TEXT_CHECK_OUT/i });
     expect(checkOutBtn).toBeInTheDocument();
 
     fireEvent.click(checkOutBtn);
@@ -129,7 +129,7 @@ describe('TrainerOperationsMemberAttendanceQuickMark', () => {
     const input = screen.getByTestId('trainer-attendance-quick-mark-input');
     fireEvent.change(input, { target: { value: 'Rahul' } });
 
-    const customTimeBtn = screen.getByTitle('Custom time');
+    const customTimeBtn = screen.getByTitle('TEXT_MA_CUSTOM_TIME');
     fireEvent.click(customTimeBtn);
 
     expect(onOpenModalWithMember).toHaveBeenCalledWith('mem-101');

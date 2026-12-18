@@ -4,6 +4,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useSearchParams } from 'next/navigation';
+import { getUser } from '@/lib/api';
 
 import { TrainerEarningsApi } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/api/TrainerEarningsOverviewAndLedgerEarningsApi';
 
@@ -38,6 +39,10 @@ import type { TrainerEarningsEarningsSortDirection, TrainerEarningsEarningsSortF
  */
 export function useTrainerEarningsQuery() {
   const searchParams = useSearchParams();
+  const sessionUser = getUser();
+  const tenantId = sessionUser?.tenantId ?? sessionUser?.gymId ?? undefined;
+  const userId = sessionUser?.id ?? undefined;
+  const queryScope = tenantId || userId ? { tenantId, userId } : undefined;
   const search = searchParams.get('search') ?? '';
   const rangeParam = searchParams.get('range') ?? 'this_month';
   const range = TRAINER_EARNINGS_DATE_RANGE_OPTIONS.some((option) => option.value === rangeParam) ? rangeParam as TrainerEarningsDateRange : 'this_month';
@@ -54,7 +59,7 @@ export function useTrainerEarningsQuery() {
   const typeFilter = searchParams.get('type') ?? 'ALL';
 
   const query = useQuery({
-    queryKey: [...TRAINER_EARNINGS_QUERY_KEYS.data({ startDate, endDate, search, page, limit: TRAINER_EARNINGS_EARNINGS_ITEMS_PER_PAGE, sortBy, sortDirection }), range, statusFilter, typeFilter],
+    queryKey: [...TRAINER_EARNINGS_QUERY_KEYS.data({ startDate, endDate, search, page, limit: TRAINER_EARNINGS_EARNINGS_ITEMS_PER_PAGE, sortBy, sortDirection }, queryScope), range, statusFilter, typeFilter],
     enabled: validDateWindow,
     queryFn: () => TrainerEarningsApi.fetchEarningsData(startDate, endDate, search, page, TRAINER_EARNINGS_EARNINGS_ITEMS_PER_PAGE, sortBy, sortDirection, range, statusFilter, typeFilter),
     staleTime: 5 * 60 * 1000,

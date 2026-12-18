@@ -58,7 +58,7 @@ export default function TrainerInfrastructurePagination({ currentPage, totalPage
           onClick={() => goToPage(page - 1)}
           disabled={totalPages <= 0 || page === 1}
           aria-label={t("TEXT_PREVIOUS_PAGE")}
-          className="min-w-10 min-h-10 p-2 rounded-xl border border-border bg-input text-secondary hover:text-primary hover:border-orange-500/40 hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
+          className="min-w-11 min-h-11 p-2 rounded-xl border border-border bg-input text-secondary hover:text-primary hover:border-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
          data-testid="trainer_infrastructure-trainerinfrastructurepagination-button_1">
           <ChevronLeft size={18} strokeWidth={2} />
         </button>
@@ -74,7 +74,7 @@ export default function TrainerInfrastructurePagination({ currentPage, totalPage
                 onClick={() => goToPage(itemPage)}
                 aria-current={page === itemPage ? 'page' : undefined}
                 aria-label={t("TEXT_GO_TO_PAGE", { page: itemPage })}
-                className={`min-w-10 min-h-10 flex items-center justify-center rounded-xl text-sm font-semibold border motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${page === itemPage ? 'bg-primary text-on-primary border-primary shadow-sm shadow-orange-500/25' : 'bg-input border-border text-secondary hover:text-primary hover:border-orange-500/40 hover:bg-surface-hover'} motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95`}
+                className={`min-w-11 min-h-11 flex items-center justify-center rounded-xl text-sm font-semibold border motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${page === itemPage ? 'bg-primary text-on-primary border-primary shadow-card' : 'bg-input border-border text-secondary hover:text-primary hover:border-primary hover:bg-surface-hover'} motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95`}
                data-testid={`trainer_infrastructure-pagination-page-${itemPage}`}>
                 {itemPage}
               </button>
@@ -87,7 +87,7 @@ export default function TrainerInfrastructurePagination({ currentPage, totalPage
           onClick={() => goToPage(page + 1)}
           disabled={totalPages <= 0 || page === maxPage}
           aria-label={t("TEXT_NEXT_PAGE")}
-          className="min-w-10 min-h-10 p-2 rounded-xl border border-border bg-input text-secondary hover:text-primary hover:border-orange-500/40 hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
+          className="min-w-11 min-h-11 p-2 rounded-xl border border-border bg-input text-secondary hover:text-primary hover:border-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
          data-testid="trainer_infrastructure-trainerinfrastructurepagination-button_3">
           <ChevronRight size={18} strokeWidth={2} />
         </button>

@@ -1,10 +1,10 @@
 // Standalone module MSW handlers, subject to host env/api adapters.
-export { TrainerLibraryMockHandlers } from '../../mocks/handlers/TrainerCoachingDietLibraryAndAssignmentsMockHandlers';
+export { TrainerLibraryMockHandlers } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/mocks/handlers/TrainerCoachingDietLibraryAndAssignmentsMockHandlers';
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerCoachingCoachingDietLibraryAndAssignmentsScenarioRegistry } from '../../mocks/scenarios/trainer_coaching_coaching_diet_library_and_assignments.scenarios';
-import type { TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioKey } from '../../types/TrainerCoachingCoachingDietLibraryAndAssignmentsMockScenarioTypes';
+import { createTrainerCoachingCoachingDietLibraryAndAssignmentsScenarioRegistry } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/mocks/scenarios/trainer_coaching_coaching_diet_library_and_assignments.scenarios';
+import type { TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioKey } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/types/TrainerCoachingCoachingDietLibraryAndAssignmentsMockScenarioTypes';
 
 export { createTrainerCoachingCoachingDietLibraryAndAssignmentsScenarioRegistry };
 
@@ -34,5 +34,5 @@ export async function startTrainerCoachingCoachingDietLibraryAndAssignmentsMockH
     },
   };
 }
-export { default as TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioSelector } from './ScenarioSelector';
-export { default as TrainerCoachingCoachingDietLibraryAndAssignmentsHarness } from './Harness';
+export { default as TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioSelector } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/tests/harness/ScenarioSelector';
+export { default as TrainerCoachingCoachingDietLibraryAndAssignmentsHarness } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/tests/harness/Harness';

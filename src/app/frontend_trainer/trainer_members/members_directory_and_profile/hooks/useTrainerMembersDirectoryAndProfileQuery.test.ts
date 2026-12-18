@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useTrainerMembersQuery } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/hooks/useTrainerMembersDirectoryAndProfileQuery';
+import type { TrainerMembersQueryParams } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileQueryTypes';
 
 
 
@@ -20,6 +21,7 @@ const { capturedQueries, api } = vi.hoisted(() => ({
 }));
 
 vi.mock('@tanstack/react-query', () => ({
+  keepPreviousData: (previousData: unknown) => previousData,
   useQuery: (options: { queryKey: readonly unknown[]; queryFn: () => Promise<unknown> }) => { capturedQueries.push(options); return { data: undefined }; },
 }));
 vi.mock('@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi', () => ({ TrainerMembersApi: api }));
@@ -29,7 +31,7 @@ vi.mock('@/app/frontend_trainer/trainer_members/members_directory_and_profile/ap
 describe('useTrainerMembersQuery', () => {
   it('creates the canonical list key and executes the validated Members API query', async () => {
     capturedQueries.length = 0;
-    const params: any = { search: 'prahlad', status: 'ACTIVE' };
+    const params: TrainerMembersQueryParams = { search: 'prahlad', status: 'ACTIVE' };
     renderHook(() => useTrainerMembersQuery(params));
 
     expect(capturedQueries[0]?.queryKey).toEqual(['trainer_members', 'list', params]);

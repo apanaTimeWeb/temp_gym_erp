@@ -1,10 +1,19 @@
 "use client";
-import React, { useState } from 'react';
+// RESPONSIBILITY: Modal dialog for submitting idempotent trainer payout advance requests via RHF + Zod.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { addDays, format } from 'date-fns';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 import { X, IndianRupee, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
+import { useLocale, useTranslations } from 'next-intl';
+import { useTrainerEarningsOverviewAndLedgerDialogFocusTrap } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/hooks/useTrainerEarningsOverviewAndLedgerDialogFocusTrap';
+import { TrainerEarningsAdvanceFormSchema } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/schemas/TrainerEarningsOverviewAndLedgerEarningsDomainSchemas';
+import { useTrainerEarningsOverviewAndLedgerAdvanceMutation } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/hooks/useTrainerEarningsOverviewAndLedgerAdvanceMutation';
+import { TrainerEarningsFormatCurrency } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsFormatCurrency';
+import type { TrainerEarningsAdvanceFormValues } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsOverviewAndLedgerEarningsTypes';
 
 function getDefaultNeedByDate(): string {
-  return new Date(Date.now() + 86400000 * 2).toISOString().split('T')[0];
+  return format(addDays(new Date(), 2), 'yyyy-MM-dd');
 }
 
 export interface TrainerEarningsOverviewAndLedgerAdvanceModalProps {
@@ -18,171 +27,223 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
   onClose,
   onSuccess,
 }: TrainerEarningsOverviewAndLedgerAdvanceModalProps) {
-  const [amount, setAmount] = useState<string>('15000');
-  const [reason, setReason] = useState<string>('');
-  const [needByDate, setNeedByDate] = useState<string>(getDefaultNeedByDate);
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const t = useTranslations('TRAINER_EARNINGS');
+  const locale = useLocale();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const { submitAdvance, resetIdempotency, isPending } =
+    useTrainerEarningsOverviewAndLedgerAdvanceMutation();
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const form = useForm<TrainerEarningsAdvanceFormValues>({
+    resolver: zodResolver(TrainerEarningsAdvanceFormSchema),
+    defaultValues: {
+      amount: 15000,
+      reason: '',
+      needByDate: getDefaultNeedByDate(),
+    },
+    mode: 'onTouched',
+  });
+
+  const handleRequestClose = useCallback(() => {
+    if (isPending) return;
+    resetIdempotency();
+    onClose();
+  }, [isPending, onClose, resetIdempotency]);
+
+  useTrainerEarningsOverviewAndLedgerDialogFocusTrap({
+    isOpen,
+    dialogRef,
+    onEscape: handleRequestClose,
+    disabled: isPending,
+  });
+
+  // Effect contract: warn before unloading if the open advance modal has unsaved form edits.
+  useEffect(() => {
+    if (!isOpen || !form.formState.isDirty) return undefined;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [form.formState.isDirty, isOpen]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const numAmount = Number(amount);
-    if (!numAmount || numAmount <= 0) {
-      setStatusMessage({ type: 'error', text: 'Please enter a valid advance amount.' });
-      return;
-    }
-    if (!reason.trim()) {
-      setStatusMessage({ type: 'error', text: 'Please provide a short reason for the advance request.' });
-      return;
-    }
+  const { errors } = form.formState;
+  const formattedLimit = TrainerEarningsFormatCurrency(3000000, 'INR', locale);
 
-    setIsSubmitting(true);
+  const onValidSubmit = async (values: TrainerEarningsAdvanceFormValues) => {
     setStatusMessage(null);
+    form.clearErrors('root');
     try {
-      await apiFetch('/trainer/trainer_earnings/advance-request', {
-        method: 'POST',
-        body: JSON.stringify({
-          amount: Math.round(numAmount * 100), // convert to minor units
-          reason: reason.trim(),
-          needByDate,
-        }),
+      const response = await submitAdvance({
+        amount: Math.round(values.amount * 100),
+        reason: values.reason.trim(),
+        needByDate: values.needByDate,
       });
-      setStatusMessage({ type: 'success', text: 'Advance request of ₹' + numAmount.toLocaleString('en-IN') + ' submitted successfully!' });
-      setTimeout(() => {
-        setIsSubmitting(false);
-        onSuccess();
-        onClose();
-      }, 1500);
+      const formattedAmount = TrainerEarningsFormatCurrency(Math.round(values.amount * 100), 'INR', locale);
+      setStatusMessage({
+        type: 'success',
+        text: response.message || t('TEXT_ADVANCE_SUBMIT_SUCCESS', { amount: formattedAmount }),
+      });
+      form.reset();
+      onSuccess();
     } catch (err: unknown) {
-      setIsSubmitting(false);
-      setStatusMessage({ type: 'error', text: err instanceof Error ? err.message : 'Failed to submit advance request.' });
+      const errorText = err instanceof Error ? err.message : t('TEXT_ADVANCE_SUBMIT_FAILED');
+      form.setError('root', { message: errorText });
+      setStatusMessage({
+        type: 'error',
+        text: errorText,
+      });
     }
+  };
+
+  const handleInvalidSubmit = (formErrors: Record<string, unknown>) => {
+    const firstField = Object.keys(formErrors)[0] as keyof TrainerEarningsAdvanceFormValues | undefined;
+    if (firstField) form.setFocus(firstField);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="advance-modal-title"
+      onMouseDown={(event) => { if (event.target === event.currentTarget) handleRequestClose(); }}
       data-testid="trainer_earnings-advance-modal"
     >
-      <div className="my-auto bg-white dark:bg-[#0F172A] border border-border rounded-2xl w-full max-w-md flex flex-col shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-white dark:bg-[#0F172A] shrink-0">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="my-auto bg-overlay border border-border rounded-2xl w-full max-w-md flex flex-col shadow-dialog overflow-hidden focus:outline-none"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-card shrink-0">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-primary-subtle text-primary flex items-center justify-center">
-              <IndianRupee size={16} />
+            <div className="w-9 h-9 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center border border-border">
+              <IndianRupee size={18} strokeWidth={2} aria-hidden="true" />
             </div>
-            <h3 id="advance-modal-title" className="text-sm font-bold text-text-primary">
-              Request Payout Advance
-            </h3>
+            <h2 id="advance-modal-title" className="text-sm font-bold text-text-primary">
+              {t('TEXT_ADVANCE_MODAL_TITLE')}
+            </h2>
           </div>
           <button
             type="button"
-            onClick={onClose}
-            className="text-secondary hover:text-primary p-1.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            aria-label="Close modal"
+            onClick={handleRequestClose}
+            disabled={isPending}
+            className="min-w-11 min-h-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            aria-label={t('TEXT_CLOSE_MODAL')}
           >
-            <X size={18} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div className="p-3 rounded-xl bg-input border border-border text-xs text-secondary leading-relaxed">
-            Trainers can request an advance against their upcoming monthly retainer and personal training commissions. Advances are automatically adjusted against the next settlement cycle.
+        <form noValidate onSubmit={form.handleSubmit(onValidSubmit, handleInvalidSubmit)} className="p-6 space-y-4">
+          <div className="p-3 rounded-xl bg-surface-highlight border border-border text-xs text-text-secondary leading-relaxed">
+            {t('TEXT_ADVANCE_POLICY_NOTE')}
           </div>
 
           <div>
-            <label htmlFor="advance-amount" className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1.5">
-              Advance Amount (₹) *
+            <label htmlFor="advance-amount" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
+              {t('TEXT_ADVANCE_AMOUNT_LABEL')}
             </label>
-            <div className="relative">
-              <span className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary font-bold">₹</span>
-              <input
-                id="advance-amount"
-                type="number"
-                min="1000"
-                max="50000"
-                step="500"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                required
-                className="w-full min-h-11 ps-8 pe-4 bg-input border border-border rounded-lg text-sm text-text-primary font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-                placeholder="15000"
-                data-testid="trainer_earnings-advance-amount-input"
-              />
-            </div>
-            <p className="text-[11px] text-secondary mt-1">Available advance limit: ₹30,000 based on active commissions.</p>
+            <input
+              id="advance-amount"
+              type="number"
+              min="1000"
+              max="50000"
+              step="500"
+              {...form.register('amount', { valueAsNumber: true })}
+              aria-invalid={Boolean(errors.amount)}
+              aria-describedby={errors.amount ? 'advance-amount-error' : undefined}
+              className={`w-full min-h-11 px-4 bg-input border rounded-lg text-sm text-text-primary font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                errors.amount ? 'border-danger' : 'border-border-input'
+              }`}
+              placeholder="15000"
+              data-testid="trainer_earnings-advance-amount-input"
+            />
+            {errors.amount ? (
+              <p id="advance-amount-error" className="text-xs text-danger mt-1">{t(errors.amount.message ?? 'ERR_ADVANCE_AMOUNT_RANGE')}</p>
+            ) : (
+              <p className="text-xs text-text-secondary mt-1">{t('TEXT_ADVANCE_LIMIT_HINT', { limit: formattedLimit })}</p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="advance-reason" className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1.5">
-              Reason for Advance *
+            <label htmlFor="advance-reason" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
+              {t('TEXT_ADVANCE_REASON_LABEL')}
             </label>
             <textarea
               id="advance-reason"
               rows={3}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              required
-              className="w-full p-3 bg-input border border-border rounded-lg text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-              placeholder="e.g. Medical expense, course certification fee, urgent personal need"
+              {...form.register('reason')}
+              aria-invalid={Boolean(errors.reason)}
+              aria-describedby={errors.reason ? 'advance-reason-error' : undefined}
+              className={`w-full p-3 bg-input border rounded-lg text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                errors.reason ? 'border-danger' : 'border-border-input'
+              }`}
+              placeholder={t('PLACEHOLDER_ADVANCE_REASON')}
               data-testid="trainer_earnings-advance-reason-input"
             />
+            {errors.reason && (
+              <p id="advance-reason-error" className="text-xs text-danger mt-1">{t(errors.reason.message ?? 'ERR_ADVANCE_REASON_REQUIRED')}</p>
+            )}
           </div>
 
           <div>
-            <label htmlFor="advance-need-by" className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1.5">
-              Need By Date *
+            <label htmlFor="advance-need-by" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">
+              {t('TEXT_ADVANCE_NEED_BY_LABEL')}
             </label>
             <input
               id="advance-need-by"
               type="date"
-              value={needByDate}
-              onChange={(e) => setNeedByDate(e.target.value)}
-              required
-              className="w-full min-h-11 px-3 bg-input border border-border rounded-lg text-sm text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              {...form.register('needByDate')}
+              aria-invalid={Boolean(errors.needByDate)}
+              aria-describedby={errors.needByDate ? 'advance-need-by-error' : undefined}
+              className={`w-full min-h-11 px-3 bg-input border rounded-lg text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                errors.needByDate ? 'border-danger' : 'border-border-input'
+              }`}
               data-testid="trainer_earnings-advance-date-input"
             />
+            {errors.needByDate && (
+              <p id="advance-need-by-error" className="text-xs text-danger mt-1">{t(errors.needByDate.message ?? 'ERR_ADVANCE_DATE_REQUIRED')}</p>
+            )}
           </div>
 
           {statusMessage && (
             <div
-              className={`p-3 rounded-lg flex items-center gap-2 text-xs font-medium ${
-                statusMessage.type === 'success' ? 'bg-success-bg text-success border border-success' : 'bg-danger-bg text-danger border border-danger'
+              role={statusMessage.type === 'error' ? 'alert' : 'status'}
+              className={`p-3 rounded-lg flex items-center gap-2 text-xs font-medium border ${
+                statusMessage.type === 'success' ? 'bg-success-bg text-success-text border-border' : 'bg-danger-bg text-danger-text border-danger'
               }`}
             >
-              {statusMessage.type === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+              {statusMessage.type === 'success' ? <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" /> : <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />}
               <span>{statusMessage.text}</span>
             </div>
           )}
 
-          <div className="pt-2 flex items-center justify-end gap-3 border-t border-border">
+          <div className="pt-2 flex flex-wrap items-center justify-end gap-3 border-t border-border">
             <button
               type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="min-h-10 px-4 rounded-lg border border-border text-xs font-semibold text-text-primary hover:bg-input"
+              onClick={handleRequestClose}
+              disabled={isPending}
+              className="min-h-11 px-4 rounded-xl border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50"
             >
-              Cancel
+              {t('TEXT_CANCEL')}
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="min-h-10 px-5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center gap-1.5"
+              disabled={isPending}
+              className="min-h-11 min-w-44 justify-center px-5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               data-testid="trainer_earnings-advance-submit-button"
             >
-              {isSubmitting ? (
+              {isPending ? (
                 <>
-                  <Loader2 size={14} className="motion-safe:animate-spin" />
-                  Submitting...
+                  <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+                  <span>{t('TEXT_SUBMITTING')}</span>
                 </>
               ) : (
-                'Submit Advance Request'
+                <span>{t('TEXT_SUBMIT_ADVANCE_REQUEST')}</span>
               )}
             </button>
           </div>
@@ -191,7 +252,3 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
     </div>
   );
 }
-
-export const TrainerEarningsAdvanceModal = TrainerEarningsOverviewAndLedgerAdvanceModal;
-export type TrainerEarningsAdvanceModalProps = TrainerEarningsOverviewAndLedgerAdvanceModalProps;
-

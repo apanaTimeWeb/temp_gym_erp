@@ -5,9 +5,8 @@ import { useCallback, useEffect } from 'react';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
-import { TRAINER_ATTENDANCE_SORT_FIELDS } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceConstants';
+import { TRAINER_ATTENDANCE_SORT_FIELDS, TRAINER_ATTENDANCE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceConstants';
 import type { TrainerAttendanceSortDirection, TrainerAttendanceSortField, TrainerAttendanceTab } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsMemberAttendanceAttendanceInteractionTypes';
-import { TRAINER_ATTENDANCE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/config/trainer_operations_member_attendance.url_config';
 import { canonicalizeTrainerAttendanceViewParams, resolveTrainerAttendanceScreenView, trainerAttendanceScreenViewToTab, trainerAttendanceTabToScreenView } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceViewUrlUtils';
 
 export function useTrainerAttendanceFilters() {

@@ -1,6 +1,8 @@
 import { CalendarCheck, UserCheck, Users } from 'lucide-react';
 
 // RESPONSIBILITY: Owns static Trainer Attendance UI/business interaction constants and table metadata.
+export const TRAINER_ATTENDANCE_VIEW_QUERY_PARAM = 'view' as const;
+export const TRAINER_ATTENDANCE_SCREEN_VIEW_VALUES = ['members', 'my-attendance'] as const;
 export const TRAINER_ATTENDANCE_RECORD_TYPE = { MEMBER: 'MEMBER', STAFF: 'STAFF' } as const;
 export const TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE = 10;
 export const TRAINER_ATTENDANCE_RECORD_TYPES = [TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER, TRAINER_ATTENDANCE_RECORD_TYPE.STAFF] as const;

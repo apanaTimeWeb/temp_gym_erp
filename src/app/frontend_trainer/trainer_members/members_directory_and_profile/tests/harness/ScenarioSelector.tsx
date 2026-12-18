@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrainerMembersMembersDirectoryAndProfileScenarioSelectorProps, TrainerMembersMembersDirectoryAndProfileScenarioKey } from '../../types/TrainerMembersMembersDirectoryAndProfileMockScenarioTypes';
+import type { TrainerMembersMembersDirectoryAndProfileScenarioSelectorProps, TrainerMembersMembersDirectoryAndProfileScenarioKey } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersMembersDirectoryAndProfileMockScenarioTypes';
 
 const SCENARIOS: readonly { value: TrainerMembersMembersDirectoryAndProfileScenarioKey; label: string }[] = [
   { value: 'ACTIVE_RECORDS', label: 'Active records' },

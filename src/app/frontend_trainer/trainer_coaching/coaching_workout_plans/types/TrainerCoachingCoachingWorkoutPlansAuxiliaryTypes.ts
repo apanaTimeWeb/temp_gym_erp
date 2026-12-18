@@ -1,6 +1,6 @@
 /** Module-owned auxiliary types extracted from implementation files for strict type isolation. */
-import type { TRAINER_WORKOUT_SCREEN_VIEWS } from '../utils/TrainerCoachingWorkoutPlansViewUrlUtils';
-import type { TrainerWorkoutWorkout } from './TrainerCoachingWorkoutPlansTypes';
+import type { TRAINER_WORKOUT_SCREEN_VIEWS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/utils/TrainerCoachingWorkoutPlansViewUrlUtils';
+import type { TrainerWorkoutWorkout } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingWorkoutPlansTypes';
 
 export interface TrainerWorkoutState {
   showWkModal: boolean;

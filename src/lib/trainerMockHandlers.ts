@@ -68,7 +68,7 @@ const currentMembers: typeof TRAINER_MEMBERS_MOCK_MEMBERS = structuredClone(TRAI
 let currentWorkouts: ((typeof TRAINER_WORKOUT_MOCK_WORKOUTS)[number] & { category?: string })[] = structuredClone(TRAINER_WORKOUT_MOCK_WORKOUTS);
 let currentExercises: ((typeof TRAINER_WORKOUT_MOCK_EXERCISES)[number] & { primaryMuscle?: string; secondaryMuscles?: string[]; thumbnailUrl?: string })[] = structuredClone(TRAINER_WORKOUT_MOCK_EXERCISES);
 const currentDietPlans: typeof TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS = structuredClone(TRAINER_LIBRARY_MOCK_LIBRARY_DIET_PLANS);
-const currentAssignedMembers = JSON.parse(JSON.stringify(TRAINER_LIBRARY_MOCK_LIBRARY_ASSIGNED_MEMBERS));
+const currentAssignedMembers: typeof TRAINER_LIBRARY_MOCK_LIBRARY_ASSIGNED_MEMBERS = structuredClone(TRAINER_LIBRARY_MOCK_LIBRARY_ASSIGNED_MEMBERS);
 let currentSessions: ((typeof TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS)[number] & { date?: string; sessionType?: string })[] = structuredClone(TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS);
 let currentBookingRequests = [
   {
@@ -258,6 +258,7 @@ export function handleTrainerMockApiRequest(
   // 2. DIET LIBRARY & ASSIGNMENTS
   if (
     trainerPath === 'trainer_library/diet-plans' ||
+    trainerPath === 'trainer_members/diet-plans' ||
     trainerPath === 'diet-plans' ||
     trainerPath === 'trainer_diet/diet-plans'
   ) {
@@ -346,6 +347,26 @@ export function handleTrainerMockApiRequest(
         // fallback
       }
     }
+  }
+
+  if (
+    trainerPath.startsWith('trainer_library/assigned-members/') &&
+    trainerPath.endsWith('/diet') &&
+    method === 'PATCH'
+  ) {
+    const segments = trainerPath.split('/');
+    const memberId = segments[2];
+    const member = currentAssignedMembers.find((m) => m.id === memberId);
+    if (!member) return buildMockFailure('Member not found', 404);
+    try {
+      const body = options.body ? JSON.parse(options.body as string) : {};
+      member.assignedDietPlanId = body.dietPlanId ?? member.assignedDietPlanId;
+      const legacyMember = currentMembers.find((m) => m.id === memberId);
+      if (legacyMember && body.dietPlanId) legacyMember.assignedDietId = body.dietPlanId;
+    } catch {
+      // ignore malformed mock payload
+    }
+    return buildMockSuccess({ ...member }, 'Diet plan assigned');
   }
 
   if (
@@ -571,6 +592,20 @@ export function handleTrainerMockApiRequest(
     return buildMockSuccess(TRAINER_MEMBERS_MOCK_MEMBER_STATS, 'Member stats retrieved');
   }
 
+  if (trainerPath === 'trainer_members/notes-members') {
+    return buildMockSuccess(
+      {
+        members: currentMembers.map((m) => ({
+          id: m.id,
+          name: m.name,
+          status: m.status,
+          fitnessGoal: m.fitnessGoal,
+        })),
+      },
+      'Member selector options retrieved',
+    );
+  }
+
   if (trainerPath.startsWith('trainer_members/') || trainerPath.startsWith('members/')) {
     const parts = trainerPath.split('/');
     const memberId = parts[1];
@@ -627,6 +662,35 @@ export function handleTrainerMockApiRequest(
       return buildMockSuccess(member.trainerNotes || [], 'Trainer notes retrieved');
     }
 
+    if (sub === 'progress') {
+      return buildMockSuccess([
+        {
+          id: `prog_${memberId}_1`,
+          memberId,
+          date: '2026-08-01',
+          weightKg: (member.weightKg ?? 70) + 1.5,
+          heightCm: member.heightCm ?? 175,
+          bmi: member.bmi ?? 22.9,
+          bodyFatPercent: 20.5,
+          muscleMassKg: 32.0,
+          chestCm: 98,
+          waistCm: 84,
+        },
+        {
+          id: `prog_${memberId}_2`,
+          memberId,
+          date: '2026-09-01',
+          weightKg: member.weightKg ?? 70,
+          heightCm: member.heightCm ?? 175,
+          bmi: member.bmi ?? 22.4,
+          bodyFatPercent: 18.8,
+          muscleMassKg: 32.8,
+          chestCm: 99,
+          waistCm: 81,
+        },
+      ], 'Member progress retrieved');
+    }
+
     if (sub === 'attendance') {
       const attendanceDots = Array.from({ length: 30 }, (_, i) => ({
         day: i + 1,
@@ -647,7 +711,12 @@ export function handleTrainerMockApiRequest(
   }
 
   // 5. WORKOUTS & EXERCISES
-  if (trainerPath === 'trainer_workout/workouts' || trainerPath === 'workouts' || trainerPath === 'workout/workouts') {
+  if (
+    trainerPath === 'trainer_workout/workouts' ||
+    trainerPath === 'trainer_members/workout-plans' ||
+    trainerPath === 'workouts' ||
+    trainerPath === 'workout/workouts'
+  ) {
     if (method === 'POST') {
       try {
         const body = options.body ? JSON.parse(options.body as string) : {};

@@ -1,9 +1,9 @@
-export { TrainerWorkoutMockHandlers, resetTrainerWorkoutMockData } from '../../mocks/handlers/TrainerCoachingWorkoutPlansMockHandlers';
+export { TrainerWorkoutMockHandlers, resetTrainerWorkoutMockData } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/mocks/handlers/TrainerCoachingWorkoutPlansMockHandlers';
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerCoachingCoachingWorkoutPlansScenarioRegistry } from '../../mocks/scenarios/trainer_coaching_coaching_workout_plans.scenarios';
-import type { TrainerCoachingCoachingWorkoutPlansScenarioKey } from '../../types/TrainerCoachingCoachingWorkoutPlansMockScenarioTypes';
+import { createTrainerCoachingCoachingWorkoutPlansScenarioRegistry } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/mocks/scenarios/trainer_coaching_coaching_workout_plans.scenarios';
+import type { TrainerCoachingCoachingWorkoutPlansScenarioKey } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingCoachingWorkoutPlansMockScenarioTypes';
 
 export { createTrainerCoachingCoachingWorkoutPlansScenarioRegistry };
 
@@ -33,5 +33,5 @@ export async function startTrainerCoachingCoachingWorkoutPlansMockHarness<TData>
     },
   };
 }
-export { default as TrainerCoachingCoachingWorkoutPlansScenarioSelector } from './ScenarioSelector';
-export { default as TrainerCoachingCoachingWorkoutPlansHarness } from './Harness';
+export { default as TrainerCoachingCoachingWorkoutPlansScenarioSelector } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/tests/harness/ScenarioSelector';
+export { default as TrainerCoachingCoachingWorkoutPlansHarness } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/tests/harness/Harness';

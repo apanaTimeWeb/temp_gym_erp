@@ -8,6 +8,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { TrainerScheduleApi } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/api/TrainerOperationsWeeklyAvailabilityScheduleApi';
 
 import { TRAINER_SCHEDULE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/utils/TrainerOperationsWeeklyAvailabilityScheduleQueryKeys';
+import { resolveWeeklyAvailabilityQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/utils/TrainerOperationsWeeklyAvailabilityQueryScope';
 
 import type { TrainerScheduleUpdateAvailabilityMutationVariables } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/types/TrainerOperationsWeeklyAvailabilityScheduleMutationTypes';
 
@@ -30,7 +31,8 @@ import type { TrainerScheduleUpdateAvailabilityMutationVariables } from '@/app/f
 export function useTrainerScheduleMutations() {
   const queryClient = useQueryClient();
   const invalidateSchedule = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: TRAINER_SCHEDULE_QUERY_KEYS.schedule() });
+    const scope = resolveWeeklyAvailabilityQueryScope();
+    void queryClient.invalidateQueries({ queryKey: TRAINER_SCHEDULE_QUERY_KEYS.schedule(scope) });
   }, [queryClient]);
   const updateAvailabilityMutation = useMutation({
     mutationFn: ({ data, idempotencyKey }: TrainerScheduleUpdateAvailabilityMutationVariables) => TrainerScheduleApi.updateAvailability(data, idempotencyKey),
