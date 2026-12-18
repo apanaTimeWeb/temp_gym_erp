@@ -19,8 +19,12 @@ export default function ManagerDashboardOverviewPendingPayments() {
   const navigationDestination = useManagerInfrastructureNavigationDestination('FINANCE');
   const locale = useLocale();
 
-  const { range } = useManagerDashboardOverviewUrlState();
-  const { data: stats } = useDashboardStatsQuery({ range });
+  const { range, startDate, endDate } = useManagerDashboardOverviewUrlState();
+  const { data: stats } = useDashboardStatsQuery({
+    range,
+    ...(range === 'custom' && startDate ? { startDate } : {}),
+    ...(range === 'custom' && endDate ? { endDate } : {}),
+  });
   const [search, setSearch] = useState('');
 
   if (!stats) return null;

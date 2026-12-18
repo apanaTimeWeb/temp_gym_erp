@@ -28,7 +28,7 @@ export default function ManagerSalesOverviewMembershipReport() {
 
   if (isPending) {
     return (
-      <div className="space-y-2 p-4" aria-label={t("COPY_LOADING_MEMBERSHIP_REPORT")}>
+      <div role="status" aria-busy="true" className="space-y-2 p-4" aria-label={t("COPY_LOADING_MEMBERSHIP_REPORT")}>
         <div className="h-10 rounded-lg bg-input motion-safe:animate-pulse" />
         <div className="h-10 rounded-lg bg-input motion-safe:animate-pulse" />
         <div className="h-10 rounded-lg bg-input motion-safe:animate-pulse" />
@@ -38,7 +38,7 @@ export default function ManagerSalesOverviewMembershipReport() {
 
   if (isError) {
     return (
-      <div className="text-center py-16 bg-card rounded-2xl border border-danger">
+      <div role="alert" className="text-center py-16 bg-card rounded-2xl border border-danger">
         <p className="text-danger-text font-medium">{errorMessage || t("TEXT_GENERIC_ERROR")}</p>
         <span className="text-sm text-text-secondary">{t("COPY_RETRY_REQUEST_4")}</span>
       </div>
@@ -47,16 +47,16 @@ export default function ManagerSalesOverviewMembershipReport() {
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-      <div className="max-h-[640px] overflow-auto">
+      <div role="region" tabIndex={0} aria-label={t('TAB_MEMBERSHIP_REPORT')} className="max-h-96 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={[t('COPY_PLAN'), t('COPY_TOTAL_RECEIVABLE'), t('COPY_AMOUNT_RECEIVED'), t('COPY_REMAINING'), t('COPY_REFUND')]}>
-          <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+          <table className="w-full text-start border-collapse">
+            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
                 {[t('COPY_PLAN'), t('COPY_TOTAL_RECEIVABLE'), t('COPY_AMOUNT_RECEIVED'), t('COPY_REMAINING'), t('COPY_REFUND')].map((h, idx) => (
                   <th
                     key={h}
-                    className={`text-left text-xs font-semibold text-text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                    className={`text-start text-xs font-semibold text-text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
+                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {h}
@@ -67,8 +67,8 @@ export default function ManagerSalesOverviewMembershipReport() {
             <tbody className="divide-y divide-border">
               {paginated.length > 0 ? (
                 paginated.map((r, index) => (
-                  <tr key={`${r.plan}-${index}`} className="hover:bg-surface-hover transition-colors group">
-                    <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary whitespace-nowrap group-hover:bg-surface-hover transition-colors">
+                  <tr key={`${r.plan}-${index}`} className="hover:bg-surface-hover motion-safe:transition-colors group">
+                    <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary whitespace-nowrap group-hover:bg-surface-hover motion-safe:transition-colors">
                       <div className="flex items-center gap-2">
                         <span>{r.plan || ''}</span>
                         {r.plan ? <CopyButton value={r.plan} /> : null}

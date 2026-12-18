@@ -41,7 +41,7 @@ export default function ManagerNavigationBreadcrumb() {
           <span data-testid="manager-components-breadcrumb-dashboard-link">
             <Link
               href={dashboard?.href ?? MANAGER_DEFAULT_HOME}
-              className="inline-flex min-h-11 items-center rounded-md px-2 text-text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="inline-flex min-h-11 items-center rounded-md px-2 text-text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             >
               {t('NAV_DASHBOARD')}
             </Link>
@@ -49,7 +49,7 @@ export default function ManagerNavigationBreadcrumb() {
         </li>
         {pageLabel ? (
           <>
-            <li aria-hidden="true" className="shrink-0 text-text-disabled"><ChevronRight size={18} strokeWidth={2} /></li>
+            <li aria-hidden="true" className="shrink-0 text-text-disabled"><ChevronRight size={18} strokeWidth={2} className="rtl:rotate-180" /></li>
             <li aria-current="page" className="min-w-0 truncate px-2 text-text-primary">{pageLabel}</li>
           </>
         ) : null}

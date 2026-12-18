@@ -22,7 +22,11 @@ export default function ManagerFinancePaymentsAndSummaryFilters() {
   } = useManagerFinancePaymentsAndSummaryLogic();
 
   const [searchInput, setSearchInput] = useState(search);
-  useEffect(() => { setSearchInput(search); }, [search]);
+  const [prevSearch, setPrevSearch] = useState(search);
+  if (search !== prevSearch) {
+    setPrevSearch(search);
+    setSearchInput(search);
+  }
   useEffect(() => {
     if (searchInput === search) return;
     const timeoutId = window.setTimeout(() => setSearch(searchInput), 300);
@@ -33,22 +37,26 @@ export default function ManagerFinancePaymentsAndSummaryFilters() {
     <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 p-4 border-b border-border">
       <div className="flex flex-col sm:flex-row gap-3 w-full xl:w-auto">
         <div className="relative w-full sm:w-64">
-          <Search size={18} strokeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"/>
-          <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "w-full pl-9 pr-4 py-2 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:border-primary"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_finance-manager-finance-main-input-text"
+          <Search size={18} strokeWidth={2} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+          <input
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 w-full ps-9 pe-4 py-2 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:border-primary"
+            data-testid="manager_finance-manager-finance-main-input-text"
             type="text"
             placeholder={t("COPY_SEARCH_PAYMENTS")}
             value={searchInput}
-            onChange={e => setSearchInput(e.target.value)}
-            
-           aria-label={t("COPY_SEARCH_PAYMENTS")}/>
+            onChange={(e) => setSearchInput(e.target.value)}
+            aria-label={t("COPY_SEARCH_PAYMENTS")}
+          />
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <ManagerFinancePaymentsAndSummaryDateFilterDropdown  data-testid="manager_finance-managerfinancefilters-finance-date-filter-dropdown-1"/>
+          <ManagerFinancePaymentsAndSummaryDateFilterDropdown />
         </div>
       </div>
       <div className="flex flex-wrap gap-2 w-full xl:w-auto justify-start xl:justify-end">
         <div className="w-full sm:w-40">
-          <ManagerSearchableDropdown dataTestId="manager_finance-managerfinancefilters-managersearchabledropdown-1"
+          <ManagerSearchableDropdown
+            dataTestId="manager_finance-managerfinancefilters-managersearchabledropdown-1"
+            ariaLabel={t('COPY_FILTER_BY_STATUS')}
             value={statusFilter}
             onChange={(val) => setStatusFilter(val.toString())}
             options={FINANCE_STATUS_FILTER_OPTIONS.map((option) => ({
@@ -56,10 +64,12 @@ export default function ManagerFinancePaymentsAndSummaryFilters() {
               label: t(option.labelKey),
             }))}
             className="bg-input"
-           data-testid="manager_finance-managerfinancefilters-searchable-dropdown-1"/>
+          />
         </div>
         <div className="w-full sm:w-44">
-          <ManagerSearchableDropdown dataTestId="manager_finance-managerfinancefilters-managersearchabledropdown-2"
+          <ManagerSearchableDropdown
+            dataTestId="manager_finance-managerfinancefilters-managersearchabledropdown-2"
+            ariaLabel={t('COPY_FILTER_BY_METHOD')}
             value={methodFilter}
             onChange={(val) => setMethodFilter(val.toString())}
             options={FINANCE_METHOD_FILTER_OPTIONS.map((option) => ({
@@ -67,17 +77,32 @@ export default function ManagerFinancePaymentsAndSummaryFilters() {
               label: t(option.labelKey),
             }))}
             className="bg-input"
-           data-testid="manager_finance-managerfinancefilters-searchable-dropdown-2"/>
+          />
         </div>
-        <button data-testid="manager_finance-manager-finance-main-export-csv" onClick={exportCSV}
-          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-xl bg-primary text-on-primary motion-safe:transition-all hover:bg-primary-hover motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110" type="button">
-          <Download size={18} strokeWidth={2}/>{t("COPY_CSV")}</button>
-        <button data-testid="manager_finance-manager-finance-main-export-pdf" onClick={exportPDF}
-          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-xl bg-info text-on-info motion-safe:transition-all hover:brightness-110 motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110" type="button">
-          <FileText size={18} strokeWidth={2}/>{t("COPY_PDF")}</button>
-        <button data-testid="manager_finance-manager-finance-main-reload" onClick={reload}
-          className="flex-1 sm:flex-none sm:min-w-28 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-page/80 dark:bg-[#0B1220]/90 border border-border/80 dark:border-white/10 text-text-secondary hover:text-primary motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110" type="button">
-          <RefreshCw size={18} strokeWidth={2}/>{t("COPY_REFRESH")}</button>
+        <button
+          data-testid="manager_finance-manager-finance-main-export-csv"
+          onClick={exportCSV}
+          className="min-h-11 min-w-11 flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-xl bg-primary text-on-primary motion-safe:transition-[background-color,transform] hover:bg-primary-hover motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
+          type="button"
+        >
+          <Download size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_CSV")}
+        </button>
+        <button
+          data-testid="manager_finance-manager-finance-main-export-pdf"
+          onClick={exportPDF}
+          className="min-h-11 min-w-11 flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-xl bg-info text-on-info motion-safe:transition-[background-color,transform] hover:bg-info-hover motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
+          type="button"
+        >
+          <FileText size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_PDF")}
+        </button>
+        <button
+          data-testid="manager_finance-manager-finance-main-reload"
+          onClick={reload}
+          className="min-h-11 min-w-11 flex-1 sm:flex-none sm:min-w-28 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-page border border-border text-text-secondary hover:text-primary motion-safe:transition-[color,background-color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
+          type="button"
+        >
+          <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_REFRESH")}
+        </button>
       </div>
     </div>
   );

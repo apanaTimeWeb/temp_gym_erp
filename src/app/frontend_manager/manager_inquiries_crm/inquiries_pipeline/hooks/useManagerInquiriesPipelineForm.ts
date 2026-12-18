@@ -3,9 +3,12 @@
 import { useEffect, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 
 import { EMPTY_INQUIRY_FORM } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline_form_defaults.constants';
 import { useManagerInquiriesPipelineLogic } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/hooks/useManagerInquiriesPipelineLogic';
@@ -13,35 +16,61 @@ import { useInquiryPlansQuery } from '@/app/frontend_manager/manager_inquiries_c
 import { managerInquiriesFormSchema } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/schemas/manager_inquiries_pipeline_form.schemas';
 import type { InquiryFormValues } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/types/manager_inquiries_pipeline_form.types';
 
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
+const INQUIRY_FORM_FIELD_NAMES = new Set<keyof InquiryFormValues>(['name', 'phone', 'email', 'interest', 'status', 'source', 'notes']);
+
 /**
- * @description Coordinates inquiries feature state and its documented UI/API boundary through useManagerInquiriesPipelineForm.
- * @dependencies Uses useManagerInquiriesPipelineLogic, useManagerInquiriesPipelineQueries, ManagerInquiriesPipelineFormSchema, ManagerInquiriesPipelineFormTypes.
- * @edge-case preserves documented empty, retry, and boundary states for this module.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerInquiriesPipelineForm owns the inquiries feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Coordinates inquiry add/edit modal form state, plan options, follow-up notes, backend 400 validationErrors mapping, and unsaved-change guards.
+ * @dependencies Uses useManagerInquiriesPipelineLogic, useInquiryPlansQuery, Zod schema, and unsaved-changes guard.
+ * @edge-case Maps backend validationErrors inline and sets root alert without discarding dirty drafts on retry.
  */
 export function useManagerInquiriesPipelineForm() {
+  const t = useTranslations('MANAGER_INQUIRIES_PIPELINE');
   const logic = useManagerInquiriesPipelineLogic();
   const { data: plansData } = useInquiryPlansQuery();
   const plans = plansData ? plansData.map((p) => ({ label: p.name, value: p.name })) : [];
   const form = useForm<InquiryFormValues>({ resolver: zodResolver(managerInquiriesFormSchema), defaultValues: EMPTY_INQUIRY_FORM });
+  const { reset, setError, clearErrors, formState: { isDirty } } = form;
   const [newNote, setNewNote] = useState('');
-// EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
+  const [prevModalState, setPrevModalState] = useState({ showModal: logic.showModal, editData: logic.editData });
+  if (prevModalState.showModal !== logic.showModal || prevModalState.editData !== logic.editData) {
+    setPrevModalState({ showModal: logic.showModal, editData: logic.editData });
+    if (logic.showModal) {
+      setNewNote('');
+    }
+  }
+
+  // EFFECT: Synchronize RHF values whenever modal opens or target inquiry changes.
   useEffect(() => {
     if (!logic.showModal) return;
     const editLead = logic.editData as InquiryFormValues | null;
     const normalizedPhone = editLead?.phone ? editLead.phone.replace(/[\s-+]/g, '').slice(-10) : '';
-    form.reset(editLead ? { ...editLead, ...(normalizedPhone ? { phone: normalizedPhone } : {}) } : EMPTY_INQUIRY_FORM);
-    setNewNote('');
-  }, [form, logic.editData, logic.showModal]);
-  const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(logic.showModal && (form.formState.isDirty || newNote.trim().length > 0));
+    reset(editLead ? { ...editLead, ...(normalizedPhone ? { phone: normalizedPhone } : {}) } : EMPTY_INQUIRY_FORM);
+  }, [reset, logic.editData, logic.showModal]);
+
+  const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(logic.showModal && (isDirty || newNote.trim().length > 0));
   const handleClose = () => { void confirmAndClose(() => logic.setShowModal(false)); };
-  const submit = form.handleSubmit((data) => { const payload = { ...data, ...(data.email ? {} : { email: undefined }), ...(data.notes ? {} : { notes: undefined }), followUpLogs: newNote.trim() ? [...(logic.editData?.followUpLogs || []), { date: new Date(), note: newNote.trim() }] : logic.editData?.followUpLogs || [] }; logic.saveInquiry(payload); });
+  const submit = form.handleSubmit(async (data) => {
+    clearErrors('root');
+    const payload = {
+      ...data,
+      ...(data.email ? {} : { email: undefined }),
+      ...(data.notes ? {} : { notes: undefined }),
+      followUpLogs: newNote.trim()
+        ? [...(logic.editData?.followUpLogs || []), { date: new Date(), note: newNote.trim() }]
+        : logic.editData?.followUpLogs || [],
+    };
+    try {
+      await logic.saveInquiry(payload);
+    } catch (error: unknown) {
+      if (error instanceof ManagerInfrastructureDomainError && 'validationErrors' in error && Array.isArray(error.validationErrors)) {
+        for (const item of error.validationErrors) {
+          if (item && typeof item.field === 'string' && typeof item.message === 'string' && INQUIRY_FORM_FIELD_NAMES.has(item.field as keyof InquiryFormValues)) {
+            setError(item.field as keyof InquiryFormValues, { type: 'server', message: item.message });
+          }
+        }
+      }
+      setError('root', { type: 'server', message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+    }
+  });
   return { ...logic, plans, form, newNote, setNewNote, submit, handleClose };
 }

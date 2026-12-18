@@ -2,25 +2,36 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 
+import { getUser } from '@/lib/api';
+
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
+
 import { ManagerMaintenanceRequestsApi } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/api/manager_maintenance_requests.api';
 import { ManagerMaintenanceRequestsQueryKeys } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/api/manager_maintenance_requests.query_keys';
 
+const MAINTENANCE_STALE_TIME_MS = 60_000;
+const MAINTENANCE_GC_TIME_MS = 300_000;
 
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
 /**
- * @description Coordinates maintenance feature state and its documented UI/API boundary through useManagerMaintenanceRequestsTickets.
- * @dependencies Uses ManagerMaintenanceRequestsApi.
- * @edge-case preserves documented empty, retry, and boundary states for this module.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-/**
- * @description useManagerMaintenanceRequestsTickets owns the maintenance feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Coordinates tenant- and user-scoped maintenance ticket queries through ManagerMaintenanceRequestsApi.
+ * @dependencies Uses ManagerMaintenanceRequestsApi, ManagerMaintenanceRequestsQueryKeys, getUser(), and ManagerInfrastructureDomainError.
+ * @edge-case Throws ManagerInfrastructureDomainError when !response.success so failed requests enter isError state instead of masquerading as empty.
  */
 export function useManagerMaintenanceRequestsTickets() {
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+
   return useQuery({
-    queryKey: ManagerMaintenanceRequestsQueryKeys.lists(),
-    queryFn: async () => (await ManagerMaintenanceRequestsApi.fetchMaintenanceIssues()).data ?? [],
+    queryKey: ManagerMaintenanceRequestsQueryKeys.lists(scope),
+    queryFn: async () => {
+      const response = await ManagerMaintenanceRequestsApi.fetchMaintenanceIssues();
+      if (!response.success) {
+        throw new ManagerInfrastructureDomainError(response.message || 'Unable to load maintenance issues');
+      }
+      return response.data;
+    },
+    staleTime: MAINTENANCE_STALE_TIME_MS,
+    gcTime: MAINTENANCE_GC_TIME_MS,
+    placeholderData: (previousData) => previousData,
   });
 }

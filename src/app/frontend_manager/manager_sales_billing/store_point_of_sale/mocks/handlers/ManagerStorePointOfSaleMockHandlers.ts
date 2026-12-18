@@ -19,8 +19,8 @@ export const managerStoreHandlers = [
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_STORE_PRODUCTS_API.PRODUCTS_BASE), ({ request }) => {
     const url = new URL(request.url);
     const scenario = resolveManagerStorePointOfSaleMockScenario(request.headers.get('x-manager-mock-scenario'));
-    if (scenario.kind === 'server-error') return HttpResponse.json({ success: false, message: 'Mock server error', data: null, errorCode: 'MOCK_SERVER_ERROR', statusCode: 500, requestId: crypto.randomUUID() }, { status: 500 });
-    if (scenario.kind === 'unauthorized') return HttpResponse.json({ success: false, message: 'Unauthorized', data: null, errorCode: 'UNAUTHORIZED', statusCode: 401, requestId: crypto.randomUUID() }, { status: 401 });
+    if (scenario.kind === 'server-error') return HttpResponse.json({ success: false, message: 'Mock server error', data: null, errorCode: 'MOCK_SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+    if (scenario.kind === 'unauthorized') return HttpResponse.json({ success: false, message: 'Unauthorized', data: null, errorCode: 'UNAUTHORIZED', statusCode: MANAGER_HTTP_STATUS.UNAUTHORIZED, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.UNAUTHORIZED });
     if (scenario.kind === 'empty') return HttpResponse.json({ success: true, message: 'Products fetched', data: { products: [], total: 0 }, requestId: crypto.randomUUID() }); const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
     const category = url.searchParams.get('category') ?? 'ALL'; const stock = url.searchParams.get('stock') ?? 'ALL';
     const page = Math.max(Number(url.searchParams.get('page') ?? '1'), 1); const limit = Math.max(Number(url.searchParams.get('limit') ?? '12'), 1);
@@ -29,8 +29,8 @@ export const managerStoreHandlers = [
   }),
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_STORE_PRODUCTS_API.ORDERS_BASE), async ({ request }) => {
     const scenario = resolveManagerStorePointOfSaleMockScenario(request.headers.get('x-manager-mock-scenario'));
-    if (scenario.kind === 'server-error') return HttpResponse.json({ success: false, message: 'Mock server error', data: null, errorCode: 'MOCK_SERVER_ERROR', statusCode: 500, requestId: crypto.randomUUID() }, { status: 500 });
-    if (scenario.kind === 'unauthorized') return HttpResponse.json({ success: false, message: 'Unauthorized', data: null, errorCode: 'UNAUTHORIZED', statusCode: 401, requestId: crypto.randomUUID() }, { status: 401 });
+    if (scenario.kind === 'server-error') return HttpResponse.json({ success: false, message: 'Mock server error', data: null, errorCode: 'MOCK_SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+    if (scenario.kind === 'unauthorized') return HttpResponse.json({ success: false, message: 'Unauthorized', data: null, errorCode: 'UNAUTHORIZED', statusCode: MANAGER_HTTP_STATUS.UNAUTHORIZED, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.UNAUTHORIZED });
     const idempotencyKey = request.headers.get('Idempotency-Key');
     if (!idempotencyKey?.trim()) return HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: 400, requestId: crypto.randomUUID() }, { status: 400 });
     const body = await request.json() as { items: { productId: string; qty: number; price?: number }[]; method: string; notes?: string; customerName?: string; total?: number; status?: string };

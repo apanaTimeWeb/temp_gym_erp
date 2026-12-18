@@ -1,78 +1,105 @@
 // DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
 'use client';
 import { useQuery } from '@tanstack/react-query';
+import { getUser } from '@/lib/api';
 
 import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerInquiriesPipelineApi } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/api/manager_inquiries_pipeline.api';
 import { ManagerInquiriesPipelineQueryKeys } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/api/manager_inquiries_pipeline.query_keys';
 import type { Inquiry, InquiryStats } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/types/manager_inquiries_pipeline.types';
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
+
+const INQUIRIES_STALE_TIME_MS = 60_000;
+const INQUIRIES_GC_TIME_MS = 300_000;
+
 /**
- * @description Coordinates inquiries feature state and its documented UI/API boundary through useInquiriesQuery.
- * @dependencies Uses ManagerInquiriesPipelineApi, ManagerInquiriesPipelineTypes.
- * @edge-case preserves documented empty, retry, and boundary states for this module.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-/**
- * @description useInquiriesQuery owns the inquiries feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Coordinates tenant- and user-scoped paginated inquiries queries via ManagerInquiriesPipelineApi.
+ * @dependencies Uses ManagerInquiriesPipelineApi, ManagerInquiriesPipelineQueryKeys, getUser(), and ManagerInfrastructureDomainError.
+ * @edge-case Preserves previous page/filter rows while refetching and throws ManagerInfrastructureDomainError on !response.success.
  */
 export function useInquiriesQuery(params: Record<string, string>) {
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+
   return useQuery({
-    queryKey: ManagerInquiriesPipelineQueryKeys.list(params),
+    queryKey: ManagerInquiriesPipelineQueryKeys.list(params, scope),
     queryFn: async () => {
       const res = await ManagerInquiriesPipelineApi.fetchInquiries(params);
-      if (!res.success) throw new ManagerInfrastructureDomainError(`Failed to load inquiries: ${res.message || 'Error'}`);
+      if (!res.success) {
+        throw new ManagerInfrastructureDomainError(res.message || 'Unable to load inquiries');
+      }
       return { inquiries: (res.data?.inquiries ?? []) as Inquiry[], total: res.data?.total ?? 0 };
     },
-    staleTime: 5 * 60 * 1000 });
+    staleTime: INQUIRIES_STALE_TIME_MS,
+    gcTime: INQUIRIES_GC_TIME_MS,
+    placeholderData: (previousData) => previousData,
+  });
 }
 
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
 /**
- * @description useInquiryStatsQuery coordinates this module-specific query, mutation, or UI-state flow at the documented feature boundary.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior defined by the feature contract.
+ * @description Coordinates tenant- and user-scoped inquiry KPI statistics via ManagerInquiriesPipelineApi.
+ * @dependencies Uses ManagerInquiriesPipelineApi, ManagerInquiriesPipelineQueryKeys, getUser(), and ManagerInfrastructureDomainError.
+ * @edge-case Throws ManagerInfrastructureDomainError on !response.success so real API failures surface without fallback data.
  */
 export function useInquiryStatsQuery(params?: Record<string, string>) {
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+
   return useQuery({
-    queryKey: ManagerInquiriesPipelineQueryKeys.stats(params),
+    queryKey: ManagerInquiriesPipelineQueryKeys.stats(params, scope),
     queryFn: async () => {
       const res = await ManagerInquiriesPipelineApi.fetchInquiryStats(params);
-      return res.data! as InquiryStats;
+      if (!res.success || !res.data) {
+        throw new ManagerInfrastructureDomainError(res.message || 'Unable to load inquiry statistics');
+      }
+      return res.data as InquiryStats;
     },
-    staleTime: 5 * 60 * 1000 });
+    staleTime: INQUIRIES_STALE_TIME_MS,
+    gcTime: INQUIRIES_GC_TIME_MS,
+  });
 }
 
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
 /**
- * @description useInquiryPlansQuery coordinates this module-specific query, mutation, or UI-state flow at the documented feature boundary.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior defined by the feature contract.
+ * @description Coordinates tenant- and user-scoped inquiry plan options via ManagerInquiriesPipelineApi.
+ * @dependencies Uses ManagerInquiriesPipelineApi, ManagerInquiriesPipelineQueryKeys, getUser(), and ManagerInfrastructureDomainError.
+ * @edge-case Throws ManagerInfrastructureDomainError on !response.success.
  */
 export function useInquiryPlansQuery() {
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+
   return useQuery({
-    queryKey: ManagerInquiriesPipelineQueryKeys.plans(),
+    queryKey: ManagerInquiriesPipelineQueryKeys.plans(scope),
     queryFn: async () => {
       const res = await ManagerInquiriesPipelineApi.fetchInquiryPlans();
-      return res.data! as { name: string }[];
+      if (!res.success) {
+        throw new ManagerInfrastructureDomainError(res.message || 'Unable to load plans');
+      }
+      return (res.data ?? []) as { name: string }[];
     },
-    staleTime: 5 * 60 * 1000 });
+    staleTime: INQUIRIES_STALE_TIME_MS,
+    gcTime: INQUIRIES_GC_TIME_MS,
+  });
 }
 
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
 /**
- * @description useInquiryPlansSnapshotQuery coordinates this module-specific query, mutation, or UI-state flow at the documented feature boundary.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior defined by the feature contract.
+ * @description Coordinates tenant- and user-scoped membership plan pricing snapshots for lead conversion.
+ * @dependencies Uses ManagerInquiriesPipelineApi, ManagerInquiriesPipelineQueryKeys, getUser(), and ManagerInfrastructureDomainError.
+ * @edge-case Throws ManagerInfrastructureDomainError on !response.success.
  */
 export function useInquiryPlansSnapshotQuery() {
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+
   return useQuery({
-    queryKey: ManagerInquiriesPipelineQueryKeys.plansSnapshot(),
+    queryKey: ManagerInquiriesPipelineQueryKeys.plansSnapshot(scope),
     queryFn: async () => {
       const res = await ManagerInquiriesPipelineApi.fetchInquiryPlansSnapshot();
-      return res.data! as unknown[];
+      if (!res.success) {
+        throw new ManagerInfrastructureDomainError(res.message || 'Unable to load plan pricing');
+      }
+      return (res.data ?? []) as unknown[];
     },
-    staleTime: 5 * 60 * 1000 });
+    staleTime: INQUIRIES_STALE_TIME_MS,
+    gcTime: INQUIRIES_GC_TIME_MS,
+  });
 }

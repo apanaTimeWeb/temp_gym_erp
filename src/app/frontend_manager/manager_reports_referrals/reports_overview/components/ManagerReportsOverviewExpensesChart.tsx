@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Renders ManagerReportsOverviewExpensesChart's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
 import dynamic from 'next/dynamic';
 
+import ManagerReportsOverviewEmptyState from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewEmptyState';
 import { useManagerReportsOverviewLogic } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/hooks/useManagerReportsOverviewLogic';
 
 /**
@@ -12,7 +13,7 @@ import { useManagerReportsOverviewLogic } from '@/app/frontend_manager/manager_r
 const CHART_BASE = {
   chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
   grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
-  tooltip: { theme: 'dark' as const },
+  tooltip: {},
   xaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' } }, axisBorder: { show: false }, axisTicks: { show: false } },
   yaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' } } },
   legend: { labels: { colors: 'var(--text-secondary)' } } };
@@ -25,6 +26,7 @@ const Chart = dynamic(() => import('react-apexcharts'), { ssr: false, loading: (
 export function ManagerReportsOverviewExpensesChart() {
   const { summary } = useManagerReportsOverviewLogic();
   const data = summary?.expenseBreakdown ?? [];
+  if (data.length === 0) return <ManagerReportsOverviewEmptyState />;
 
   const options = {
     ...CHART_BASE,

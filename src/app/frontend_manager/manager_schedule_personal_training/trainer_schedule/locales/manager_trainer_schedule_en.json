@@ -43,6 +43,14 @@
     "COPY_EDIT_SHIFT_2": "Edit Shift",
     "COPY_SAVE_CHANGES": "Save Changes",
     "COPY_ACTIVE": "Active",
-    "COPY_INACTIVE": "Inactive"
+    "COPY_INACTIVE": "Inactive",
+    "TEXT_SUBSTITUTE_TRAINER_OPTIONAL": "Substitute Trainer (Optional)",
+    "TEXT_SUBSTITUTE_TRAINER_LABEL": "Substitute Trainer",
+    "TEXT_SELECT_SUBSTITUTE_TRAINER": "Select substitute trainer",
+    "TEXT_SHIFT_LOCATION_OPTIONAL": "Location / Studio (Optional)",
+    "TEXT_SHIFT_LOCATION_PLACEHOLDER": "Main Gym Floor, Studio A, etc.",
+    "TEXT_NO_SHIFT": "No shift",
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "COPY_DISMISS_NOTIFICATION": "Dismiss notification"
   }
 }

@@ -1,31 +1,37 @@
 // DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
 'use client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ValidationErrorItem } from '@/lib/api';
 
 import type { ManagerToastType } from '@/components/ui/manager_toast/ManagerToastTypes';
 
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
 
 import { ManagerInquiriesPipelineApi } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/api/manager_inquiries_pipeline.api';
 import { MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/api/manager_inquiries_pipeline.query_keys';
 import type { ManagerInquiriesPipelineWritePayload } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/types/manager_inquiries_pipeline.types';
+
+/** Carries backend field validationErrors alongside domain error messages for inline RHF mapping. */
+export class ManagerInquiriesValidationError extends ManagerInfrastructureDomainError {
+  readonly validationErrors?: ValidationErrorItem[];
+
+  constructor(message: string, validationErrors?: ValidationErrorItem[]) {
+    super(message);
+    this.name = 'ManagerInquiriesValidationError';
+    this.validationErrors = validationErrors;
+  }
+}
+
 interface UseInquiriesMutationsProps {
   showToast: (msg: string, type: ManagerToastType) => void;
   onSuccessCallback?: () => void;
 }
 
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
 /**
- * @description Coordinates inquiries feature state and its documented UI/API boundary through useManagerInquiriesPipelineMutations.
- * @dependencies Uses ManagerIdempotency, ManagerInquiriesPipelineApi, ManagerInfrastructureShowSuccessToast and ManagerInfrastructureShowErrorToast, ManagerInquiriesPipelineFormTypes.
- * @edge-case preserves explicit loading state until the query or mutation settles; reuses the caller-provided idempotency key for the same mutation intent; refreshes affected TanStack Query server state after successful mutations.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerInquiriesPipelineMutations owns the inquiries feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Coordinates inquiry create/update/delete/convert mutations with authoritative backend error checking and cache reconciliation.
+ * @dependencies Uses ManagerInquiriesPipelineApi, MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS, ManagerInfrastructureDomainError, and error toast helper.
+ * @edge-case Throws ManagerInquiriesValidationError on !response.success so failed requests invoke onError, map field errors inline, and keep user modal drafts open for retry.
  */
 export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallback }: UseInquiriesMutationsProps) {
   const queryClient = useQueryClient();
@@ -35,7 +41,11 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
   };
 
   const createInquiryMutation = useMutation({
-    mutationFn: ({ data, idempotencyKey }: { data: ManagerInquiriesPipelineWritePayload; idempotencyKey: string }) => ManagerInquiriesPipelineApi.createInquiry(data, idempotencyKey),
+    mutationFn: async ({ data, idempotencyKey }: { data: ManagerInquiriesPipelineWritePayload; idempotencyKey: string }) => {
+      const response = await ManagerInquiriesPipelineApi.createInquiry(data, idempotencyKey);
+      if (!response.success) throw new ManagerInquiriesValidationError(response.message || 'Unable to create inquiry', response.validationErrors);
+      return response;
+    },
     onSuccess: (res) => {
       showToast(res.message, 'success');
       invalidateQueries();
@@ -47,7 +57,11 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
   });
 
   const updateInquiryMutation = useMutation({
-    mutationFn: ({ id, data, idempotencyKey }: { id: string; data: ManagerInquiriesPipelineWritePayload; idempotencyKey: string }) => ManagerInquiriesPipelineApi.updateInquiry(id, data, idempotencyKey),
+    mutationFn: async ({ id, data, idempotencyKey }: { id: string; data: ManagerInquiriesPipelineWritePayload; idempotencyKey: string }) => {
+      const response = await ManagerInquiriesPipelineApi.updateInquiry(id, data, idempotencyKey);
+      if (!response.success) throw new ManagerInquiriesValidationError(response.message || 'Unable to update inquiry', response.validationErrors);
+      return response;
+    },
     onSuccess: (res) => {
       showToast(res.message, 'success');
       invalidateQueries();
@@ -59,7 +73,11 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
   });
 
   const deleteInquiryMutation = useMutation({
-    mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => ManagerInquiriesPipelineApi.deleteInquiry(id, idempotencyKey),
+    mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => {
+      const response = await ManagerInquiriesPipelineApi.deleteInquiry(id, idempotencyKey);
+      if (!response.success) throw new ManagerInquiriesValidationError(response.message || 'Unable to delete inquiry', response.validationErrors);
+      return response;
+    },
     onSuccess: (res) => {
       showToast(res.message, 'success');
       invalidateQueries();
@@ -70,9 +88,12 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
     }
   });
 
-
   const convertLeadMutation = useMutation({
-    mutationFn: ({ id, data, idempotencyKey }: { id: string; data: Record<string, unknown>; idempotencyKey: string }) => ManagerInquiriesPipelineApi.convertLead(id, data, idempotencyKey),
+    mutationFn: async ({ id, data, idempotencyKey }: { id: string; data: Record<string, unknown>; idempotencyKey: string }) => {
+      const response = await ManagerInquiriesPipelineApi.convertLead(id, data, idempotencyKey);
+      if (!response.success) throw new ManagerInquiriesValidationError(response.message || 'Unable to convert lead', response.validationErrors);
+      return response;
+    },
     onSuccess: (response) => {
       showToast(response.message, 'success');
       invalidateQueries();
@@ -80,7 +101,8 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
     },
     onError: (err) => {
       ManagerInfrastructureShowErrorToast(err, 'manager-inquiries-error');
-    } });
+    }
+  });
 
   return {
     createInquiry: createInquiryMutation.mutateAsync,
@@ -90,5 +112,6 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
     deleteInquiry: deleteInquiryMutation.mutateAsync,
     isDeleting: deleteInquiryMutation.isPending,
     convertLead: convertLeadMutation.mutateAsync,
-    isConverting: convertLeadMutation.isPending };
+    isConverting: convertLeadMutation.isPending,
+  };
 }

@@ -43,7 +43,7 @@ export default function ManagerDashboardOverviewMain() {
             {ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}
           </p>
           <button
-            className="min-h-11 min-w-11 px-4 py-2 rounded-md bg-primary text-on-primary font-medium hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="min-h-11 min-w-11 px-4 py-2 rounded-md bg-primary text-on-primary font-medium hover:bg-primary-hover motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             data-testid="manager_dashboard-manager-dashboard-main-button-refresh"
             type="button"
             onClick={() => { void refetch(); }}

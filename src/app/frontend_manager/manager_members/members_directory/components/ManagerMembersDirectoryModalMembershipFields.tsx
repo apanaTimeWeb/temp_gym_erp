@@ -10,7 +10,6 @@ import { MANAGER_MEMBER_MAX_AMOUNT_MAJOR_UNITS, MANAGER_MEMBER_MAX_CUSTOM_DAYS }
 import { MEMBERS_CYCLE_LABELS, MEMBER_PAYMENT_METHOD_OPTIONS } from '@/app/frontend_manager/manager_members/members_directory/constants/manager_members_directory_ui.constants';
 import { ManagerMembersDirectoryCalculatePriceForCycle as getPriceForCycle } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryCalculatePriceForCycle';
 import { ManagerMembersDirectoryFormatCurrency } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryFormatters';
-import type { MemberFormValues } from '@/app/frontend_manager/manager_members/members_directory/schemas/manager_members_directory_form.schemas';
 import type { useManagerMembersDirectoryModalForm } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryModalForm';
 import type { PlanWithCustom } from '@/app/frontend_manager/manager_members/members_directory/types/manager_members_directory.types';
 type FormState = ReturnType<typeof useManagerMembersDirectoryModalForm>;
@@ -56,9 +55,9 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
             {watchBillingCycle === BILLING_CYCLE_CUSTOM && (
               <div>
                 <label htmlFor="manager-managermembersmodal-field-2" className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_CUSTOM_DAYS_1")}</label>
-                <input id="manager-managermembersmodal-field-2" className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200 ${
-                    errors.customDays ? 'border-danger focus-visible:ring-danger' : 'border-border focus-visible:ring-focus-ring'
-                  } ${editId ? 'border-dashed border-border' : ''}`)].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-manager-members-modal-input-number-1"
+                <input id="manager-managermembersmodal-field-2" className={`w-full min-h-11 border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base ${
+                    errors.customDays ? 'border-danger focus-visible:ring-danger' : 'border-border-input focus-visible:ring-focus-ring'
+                  } ${editId ? 'border-dashed cursor-default' : ''}`} data-testid="manager_members-manager-members-modal-input-number-1"
                   type="number"
                   min="1"
                   max={MANAGER_MEMBER_MAX_CUSTOM_DAYS}
@@ -68,7 +67,7 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                   {...register('customDays')}
                   placeholder={t("COPY_E_G_15")} aria-invalid={errors.customDays ? 'true' : undefined} aria-describedby={errors.customDays ? 'managermembersmodal-customDays-error' : undefined} />
                 {errors.customDays && (
-                  <p className="text-danger-text text-xs mt-0.5">{errors.customDays?.message as string}</p>
+                  <p id="managermembersmodal-customDays-error" role="alert" className="text-danger-text text-xs mt-0.5">{errors.customDays?.message as string}</p>
                 )}
               </div>
             )}
@@ -78,7 +77,7 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                 <div className="flex justify-between items-center">
                   <div>
                     <span className="font-semibold text-warning-text">{t("COPY_CALCULATED_PRICE")}</span>
-                    <span className="text-warning-text ml-1 font-bold">
+                    <span className="text-warning-text ms-1 font-bold">
                       {ManagerMembersDirectoryFormatCurrency(getPriceForCycle(selectedPlan, watchBillingCycle, Number(watchCustomDays) || 0), ManagerEnvConfig.currencyCode, locale)}
                     </span>
                   </div>
@@ -90,22 +89,22 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                   <div className="flex flex-wrap gap-2 pt-2 border-t border-warning text-xs text-warning-text">
                     {Boolean(selectedPlan?.joiningFee) && (
                       <span className="bg-surface px-2 py-0.5 rounded font-medium border border-warning">
-                        + Admission Fee: {ManagerMembersDirectoryFormatCurrency((selectedPlan?.joiningFee || 0) * 100, ManagerEnvConfig.currencyCode, locale)}
+                        {t('COPY_ADMISSION_FEE', { amount: ManagerMembersDirectoryFormatCurrency((selectedPlan?.joiningFee || 0) * 100, ManagerEnvConfig.currencyCode, locale) })}
                       </span>
                     )}
                     {Boolean(selectedPlan?.taxRate && selectedPlan.taxRate > 0) && (
                       <span className="bg-surface px-2 py-0.5 rounded font-medium border border-warning">
-                        🏛️ + Tax: {selectedPlan?.taxRate}% GST
+                        {t('COPY_TAX_GST', { rate: selectedPlan?.taxRate ?? 0 })}
                       </span>
                     )}
                     {Boolean(selectedPlan?.ptSessionsIncluded) && (
                       <span className="bg-surface px-2 py-0.5 rounded font-medium border border-warning">
-                        🎯 {selectedPlan?.ptSessionsIncluded} PT Sessions Included
+                        {t('COPY_PT_SESSIONS_INCLUDED', { count: selectedPlan?.ptSessionsIncluded ?? 0 })}
                       </span>
                     )}
                     {selectedPlan?.freezeAllowed !== undefined && (
                       <span className="bg-surface px-2 py-0.5 rounded font-medium border border-warning">
-                        {selectedPlan.freezeAllowed ? '❄️ Freeze Permitted' : '🚫 No Freeze'}
+                        {selectedPlan.freezeAllowed ? t('COPY_FREEZE_PERMITTED') : t('COPY_NO_FREEZE')}
                       </span>
                     )}
                   </div>
@@ -119,7 +118,7 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                 type="date"
                 readOnly={!!editId}
                 {...register('joinDate')}
-                className={`w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200 ${editId ? 'border-dashed border-border' : ''}`}
+                className={`w-full min-h-11 border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base ${editId ? 'border-dashed border-border cursor-default' : 'border-border-input'}`}
               />
             </div>
             <div>
@@ -128,7 +127,7 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                 type="date"
                 readOnly
                 {...register('expiryDate')}
-                className="w-full border border-dashed rounded-xl px-4 py-2 text-sm focus-visible:outline-none bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200 cursor-default"
+                className="w-full min-h-11 border border-dashed border-border rounded-xl px-4 py-2 text-sm focus-visible:outline-none bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base cursor-default"
               />
             </div>
 
@@ -141,12 +140,12 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                 step="0.01"
                 readOnly
                 {...register('totalAmount', { valueAsNumber: true })}
-                className="w-full border border-dashed border-border rounded-xl px-4 py-2 text-sm focus-visible:outline-none bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200 cursor-default"
+                className="w-full min-h-11 border border-dashed border-border rounded-xl px-4 py-2 text-sm focus-visible:outline-none bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base cursor-default"
               />
             </div>
             <div>
               <label htmlFor="manager-managermembersmodal-field-6" className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_AMOUNT_PAID_2")}{ManagerMembersDirectoryFormatCurrency(0, ManagerEnvConfig.currencyCode, locale).replace(/0/g, '').trim()})</label>
-              <input id="manager-managermembersmodal-field-6" className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200 ${editId ? 'border-dashed border-border' : ''}`)].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-manager-members-modal-input-number-3"
+              <input id="manager-managermembersmodal-field-6" className={`w-full min-h-11 border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base ${editId ? 'border-dashed border-border cursor-default' : 'border-border-input'}`} data-testid="manager_members-manager-members-modal-input-number-3"
                 type="number"
                 min="0"
                 max={MANAGER_MEMBER_MAX_AMOUNT_MAJOR_UNITS}
@@ -154,7 +153,6 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                 readOnly={!!editId}
                 onKeyDown={(e) => { if (e.key === '-' || e.key === 'e' || e.key === '+') e.preventDefault(); }}
                 {...register('paidAmount', { valueAsNumber: true })}
-                
               />
             </div>
 
@@ -179,14 +177,15 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                 />
               </div>
             )}
-            
+
             <div className="sm:col-span-2">
               <label htmlFor="manager-managermembersmodal-field-7" className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_MEDICAL_HISTORY_NOTES_OPTIONAL")}</label>
               <textarea id="manager-managermembersmodal-field-7" data-testid="manager_members-manager-members-modal-textarea-message-input"
                 rows={2}
+                maxLength={1000}
                 placeholder={t("COPY_E_G_ASTHMA_KNEE_INJURY_HIGH_BP")}
                 {...register('medicalHistory')}
-                className="w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200 border-border focus-visible:ring-focus-ring"
+                className="w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base border-border-input focus-visible:ring-focus-ring"
               />
             </div>
     </>

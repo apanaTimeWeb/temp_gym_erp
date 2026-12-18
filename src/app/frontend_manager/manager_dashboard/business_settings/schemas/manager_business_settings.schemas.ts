@@ -20,3 +20,28 @@ export const notificationTemplateSchema = z.object({
   id: z.string(), type: z.enum(MANAGER_BUSINESS_SETTINGS_NOTIFICATION_TEMPLATE_TYPE_VALUES), channel: z.enum(MANAGER_BUSINESS_SETTINGS_NOTIFICATION_CHANNEL_VALUES), subject: z.string().optional(), body: z.string(), variables: z.array(z.string()), isActive: z.boolean(), updatedAt: z.string() });
 export const managerAllSettingsSchema = z.object({
   preferences: managerSettingsPreferencesSchema, gymProfile: gymProfileSchema, operatingHours: operatingHoursSchema, membershipSettings: membershipSettingsSchema, notificationTemplates: z.array(notificationTemplateSchema) });
+
+export const managerBusinessSettingsFormSchema = managerAllSettingsSchema.extend({
+  gymProfile: gymProfileSchema.extend({
+    gymName: z.string().trim().min(1),
+    address: z.string().trim().min(1),
+    city: z.string().trim().min(1),
+    state: z.string().trim().min(1),
+    pincode: z.string().trim().min(4),
+    phone: z.string().trim().min(7),
+    email: z.string().trim().email(),
+  }),
+  membershipSettings: z.object({
+    gracePeriodDays: z.number().int().min(0).max(365),
+    autoSuspendOnExpiry: z.boolean(),
+    autoSuspendAfterDays: z.number().int().min(0).max(365),
+    allowFreeze: z.boolean(),
+    maxFreezeDaysPerYear: z.number().int().min(0).max(365),
+    reminderDaysBefore: z.number().int().min(0).max(365),
+  }),
+  notificationTemplates: z.array(
+    notificationTemplateSchema.extend({
+      body: z.string().trim().min(1),
+    }),
+  ),
+});

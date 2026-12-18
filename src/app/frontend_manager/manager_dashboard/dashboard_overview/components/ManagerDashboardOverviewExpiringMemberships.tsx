@@ -12,16 +12,19 @@ import { useDashboardStatsQuery } from '@/app/frontend_manager/manager_dashboard
 import { useManagerDashboardOverviewUrlState } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewUrlState';
 import { ManagerDashboardOverviewFormatDate } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/ManagerDashboardOverviewFormatters';
 
-/** @description Renders expiring memberships widget with search filter and reminder toggle state. @dependencies Dashboard query/URL hooks, navigation helper, and date formatter. @edge-case Maintains 44x44px touch targets and semantic tokens across theme modes. */
+/** @description Renders expiring memberships widget with search filter and direct communications deep-link. @dependencies Dashboard query/URL hooks, navigation helper, and date formatter. @edge-case Maintains 44x44px touch targets and semantic tokens across theme modes. */
 export default function ManagerDashboardOverviewExpiringMemberships() {
   const t = useTranslations('MANAGER_DASHBOARD');
   const locale = useLocale();
   const navigationDestination = useManagerInfrastructureNavigationDestination('MEMBERS');
 
-  const { range } = useManagerDashboardOverviewUrlState();
-  const { data: stats } = useDashboardStatsQuery({ range });
+  const { range, startDate, endDate } = useManagerDashboardOverviewUrlState();
+  const { data: stats } = useDashboardStatsQuery({
+    range,
+    ...(range === 'custom' && startDate ? { startDate } : {}),
+    ...(range === 'custom' && endDate ? { endDate } : {}),
+  });
   const [search, setSearch] = useState('');
-  const [remindedId, setRemindedId] = useState<string | null>(null);
 
   if (!stats) return null;
   const list = stats.expiringMemberships || [];
@@ -67,21 +70,15 @@ export default function ManagerDashboardOverviewExpiringMemberships() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <button
-                className={`min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
-                  remindedId === m.id
-                    ? 'text-on-success bg-success'
-                    : 'text-text-secondary hover:text-warning-text hover:bg-warning-bg bg-surface-highlight'
-                }`}
+              <Link
+                href={`/frontend_manager/manager_communications/communications_compose?recipient=${encodeURIComponent(m.name)}&type=EXPIRY`}
+                className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg text-text-secondary hover:text-warning-text hover:bg-warning-bg bg-surface-highlight motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                 data-testid={`manager_dashboard-dashboard-managerdashboardexpiringmemberships-button-send-reminder-${mapIndex}`}
-                onClick={() => setRemindedId(m.id)}
                 aria-label={t('COPY_SEND_REMINDER_FOR_MEMBER', { name: m.name })}
-                aria-pressed={remindedId === m.id}
                 title={t('COPY_SEND_REMINDER_2')}
-                type="button"
               >
                 <BellRing size={18} strokeWidth={2} aria-hidden="true" />
-              </button>
+              </Link>
             </div>
           </div>
         ))}

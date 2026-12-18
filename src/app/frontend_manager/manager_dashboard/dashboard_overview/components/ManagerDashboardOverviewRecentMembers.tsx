@@ -27,7 +27,7 @@ export default function ManagerDashboardOverviewRecentMembers() {
   const navigationDestination = useManagerInfrastructureNavigationDestination('MEMBERS');
   const locale = useLocale();
 
-  const { range } = useManagerDashboardOverviewUrlState();
+  const { range, startDate, endDate } = useManagerDashboardOverviewUrlState();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -37,10 +37,12 @@ export default function ManagerDashboardOverviewRecentMembers() {
   const debouncedSearch = useManagerInfrastructureDebounce(localSearch, 300);
   const queryParams = useMemo(() => ({
     range,
+    ...(range === 'custom' && startDate ? { startDate } : {}),
+    ...(range === 'custom' && endDate ? { endDate } : {}),
     recentMembersSearch: debouncedSearch,
     recentMembersPage: String(currentPage),
     recentMembersLimit: String(DASHBOARD_RECENT_MEMBERS_PAGE_SIZE),
-  }), [range, debouncedSearch, currentPage]);
+  }), [range, startDate, endDate, debouncedSearch, currentPage]);
   const { data: stats } = useDashboardStatsQuery(queryParams);
 
   if (!stats) return null;

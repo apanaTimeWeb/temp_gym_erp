@@ -10,7 +10,7 @@ export interface ManagerMembershipLifecycleMemberOption {
   expiryDate: string;
 }
 
-export interface ManagerMembershipLifecycleRenewalCandidate extends ManagerMembershipLifecycleMemberOption {}
+export type ManagerMembershipLifecycleRenewalCandidate = ManagerMembershipLifecycleMemberOption;
 
 export interface ManagerMembershipLifecycleMembershipOverview {
   memberOptions: ManagerMembershipLifecycleMemberOption[];

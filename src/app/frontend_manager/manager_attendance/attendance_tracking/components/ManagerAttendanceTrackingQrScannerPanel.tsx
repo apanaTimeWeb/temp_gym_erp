@@ -72,7 +72,7 @@ export default function ManagerAttendanceTrackingQrScannerPanel({
                 <button
                   data-testid="manager_attendance-manager-qr-scanner-check-in"
                   onClick={onCheckIn}
-                  className="min-h-11 w-full py-4 bg-success hover:bg-success text-on-success text-lg font-black rounded-2xl motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center justify-center gap-2 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+                  className="min-h-11 w-full py-4 bg-success hover:bg-success text-on-success text-lg font-black rounded-2xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center justify-center gap-2 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
                   type="button"
                 >
                   <UserCheck size={18} strokeWidth={2} aria-hidden="true" />
@@ -82,7 +82,7 @@ export default function ManagerAttendanceTrackingQrScannerPanel({
                 <button
                   data-testid="manager_attendance-manager-qr-scanner-status"
                   onClick={onResetStatus}
-                  className="min-h-11 w-full py-4 bg-danger hover:bg-danger text-on-danger text-lg font-black rounded-2xl motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center justify-center gap-2 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+                  className="min-h-11 w-full py-4 bg-danger hover:bg-danger text-on-danger text-lg font-black rounded-2xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center justify-center gap-2 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
                   type="button"
                 >
                   <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />

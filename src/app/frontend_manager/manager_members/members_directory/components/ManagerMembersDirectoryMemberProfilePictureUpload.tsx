@@ -24,14 +24,14 @@ export default function ManagerMembersDirectoryMemberProfilePictureUpload() {
     // Validate size (max 2MB)
     const MAX_SIZE_BYTES = 2 * 1024 * 1024;
     if (file.size > MAX_SIZE_BYTES) {
-      setFileError('File size must be less than 2MB');
+      setFileError(t('COPY_PHOTO_MAX_SIZE_ERROR'));
       return;
     }
 
     // Validate format
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
     if (!allowedTypes.includes(file.type)) {
-      setFileError('Supported formats: JPG, PNG, WEBP');
+      setFileError(t('COPY_PHOTO_FORMAT_ERROR'));
       return;
     }
 
@@ -49,23 +49,23 @@ export default function ManagerMembersDirectoryMemberProfilePictureUpload() {
 
   return (
     <div className="flex flex-col items-center justify-center mb-6 pb-6 border-b border-border">
-      <div className="w-24 h-24 rounded-full bg-input border-2 border-dashed border-border flex flex-col items-center justify-center text-text-secondary mb-3 relative overflow-hidden group motion-safe:transition-all motion-safe:duration-200 ease-in-out hover:border-primary">
+      <div className="w-24 h-24 rounded-full bg-input border-2 border-dashed border-border flex flex-col items-center justify-center text-text-secondary mb-3 relative overflow-hidden group motion-safe:transition-colors motion-safe:duration-base ease-in-out hover:border-primary">
         {previewUrl ? (
           <>
-            <Image src={previewUrl} alt="Member preview" width={96} height={96} unoptimized className="w-full h-full object-cover" />
+            <Image src={previewUrl} alt={t('COPY_MEMBER_PREVIEW_ALT')} width={96} height={96} unoptimized className="w-full h-full object-cover" />
             <button
               type="button"
               onClick={handleRemove}
-              aria-label="Remove photo"
-              className="absolute inset-0 bg-overlay-backdrop text-on-danger flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+              aria-label={t('COPY_REMOVE_PHOTO')}
+              className="absolute inset-0 bg-overlay-backdrop text-on-danger flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity motion-safe:duration-base cursor-pointer"
             >
-              <X size={18} strokeWidth={2} />
+              <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           </>
         ) : (
           <>
-            <Camera size={18} strokeWidth={2} className="mb-1 motion-safe:transition-all motion-safe:duration-200 ease-in-out"/>
-            <span className="text-xs font-medium motion-safe:transition-all motion-safe:duration-200 ease-in-out">{t("COPY_UPLOAD")}</span>
+            <Camera size={18} strokeWidth={2} className="mb-1 motion-safe:transition-colors motion-safe:duration-base ease-in-out" aria-hidden="true"/>
+            <span className="text-xs font-medium motion-safe:transition-colors motion-safe:duration-base ease-in-out">{t("COPY_UPLOAD")}</span>
           </>
         )}
         <input

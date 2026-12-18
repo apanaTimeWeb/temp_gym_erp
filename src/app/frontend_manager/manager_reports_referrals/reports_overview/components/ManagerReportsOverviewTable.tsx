@@ -9,6 +9,16 @@ import { ManagerReportsOverviewRevenueTable } from '@/app/frontend_manager/manag
 import { ManagerReportsOverviewTrainersTable } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewTrainersTable';
 import { ManagerReportsOverviewBenchmarkingTable } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewBenchmarkingTable';
 import { useManagerReportsOverviewLogic } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/hooks/useManagerReportsOverviewLogic';
+import type { ReportTab } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/types/manager_reports_overview.types';
+
+const TAB_TITLE_KEY: Record<ReportTab, string> = {
+  Revenue: 'TAB_REVENUE',
+  Attendance: 'TAB_ATTENDANCE',
+  Members: 'TAB_MEMBERS',
+  Expenses: 'TAB_EXPENSES',
+  Trainers: 'TAB_TRAINERS',
+  Benchmarking: 'TAB_BENCHMARKING',
+};
 
 /** @description Renders the ManagerReportsOverviewTable component for its owning Manager frontend boundary. */
 export default function ManagerReportsOverviewTable() {
@@ -22,10 +32,9 @@ export default function ManagerReportsOverviewTable() {
   }
 
   return (
-    <div className="relative bg-card dark:bg-gradient-to-br dark:from-[#0E1629] dark:via-[#141B2D] dark:to-[#0C1220] border border-indigo-500/30 dark:border-indigo-500/35 rounded-2xl overflow-hidden shadow-card">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 opacity-85" />
-      <div className="px-4 sm:px-5 py-3.5 border-b border-border dark:border-white/10 bg-surface-highlight dark:bg-[#0D1628]/90">
-        <p className="text-sm font-bold text-text-primary">{tab}{t("COPY_DATA")}</p>
+    <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-card">
+      <div className="px-4 sm:px-5 py-3.5 border-b border-border bg-surface-highlight">
+        <p className="text-sm font-bold text-text-primary">{t(TAB_TITLE_KEY[tab])} — {t("COPY_DATA")}</p>
       </div>
       <div className="overflow-x-auto">
         {tab === 'Revenue'    && <ManagerReportsOverviewRevenueTable    />}

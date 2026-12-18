@@ -1,16 +1,24 @@
-// RESPONSIBILITY: Owns the canonical TanStack Query key registry for the Manager inquiries module.
-/**
- * @description Provides stable, module-namespaced query-key factories so cache entries cannot collide across resources or filters.
- * @dependencies None; consumed by module-owned query and mutation hooks.
- * @edge-case Resource-specific factories include resource identifiers whenever the query represents a specific entity.
- */
+// RESPONSIBILITY: Owns the canonical tenant- and user-scoped TanStack Query key registry for the Manager inquiries module.
+
+export interface InquiriesQueryTenantScope {
+  tenantId?: string | null;
+  userId?: string | null;
+}
+
 export const MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS = {
   all: ['manager_inquiries'] as const,
-  detail: (id: string) => [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.all, 'detail', id] as const,
-  list: <T extends object>(params: T) => [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.all, 'list', params] as const,
-  stats: <T extends object>(params?: T) => [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.all, 'stats', params ?? {}] as const,
-  plans: () => [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.all, 'plans'] as const,
-  plansSnapshot: () => [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.all, 'plans-snapshot'] as const,
+  scopedAll: (scope: InquiriesQueryTenantScope = {}) =>
+    ['manager_inquiries', 'scoped', scope.tenantId ?? null, scope.userId ?? null] as const,
+  detail: (id: string, scope: InquiriesQueryTenantScope = {}) =>
+    [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.scopedAll(scope), 'detail', id] as const,
+  list: <T extends object>(params: T, scope: InquiriesQueryTenantScope = {}) =>
+    [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.scopedAll(scope), 'list', params] as const,
+  stats: <T extends object>(params?: T, scope: InquiriesQueryTenantScope = {}) =>
+    [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.scopedAll(scope), 'stats', params ?? {}] as const,
+  plans: (scope: InquiriesQueryTenantScope = {}) =>
+    [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.scopedAll(scope), 'plans'] as const,
+  plansSnapshot: (scope: InquiriesQueryTenantScope = {}) =>
+    [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.scopedAll(scope), 'plans-snapshot'] as const,
 } as const;
 
 /** Canonical PascalCase alias consumed by module query/mutation hooks. */

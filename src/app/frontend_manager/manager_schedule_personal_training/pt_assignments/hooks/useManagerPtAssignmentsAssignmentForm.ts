@@ -4,9 +4,11 @@
 // RESPONSIBILITY: Owns PT assignment form lifecycle, validation, submission, reset and dirty-state protection.
 // DATA FLOW: PT options props → RHF/Zod draft → assignment callback → PT UI.
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 
 import { managerPtAssignmentSchema } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/schemas/manager_pt_assignments_assignment.schemas';
 import type { ManagerPtAssignmentsAssignmentFormValues } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/schemas/manager_pt_assignments_assignment.schemas';
@@ -20,9 +22,17 @@ import type { ManagerPtAssignmentsAssignmentFormProps } from '@/app/frontend_man
  * @edge-case preserves documented empty, retry, and boundary states for this module.
  */
 export function useManagerPtAssignmentsAssignmentForm(props: ManagerPtAssignmentsAssignmentFormProps) {
+  const t = useTranslations('MANAGER_PT_ASSIGNMENTS');
   const form = useForm<ManagerPtAssignmentsAssignmentFormValues>({ resolver: zodResolver(managerPtAssignmentSchema), defaultValues: { memberId: '', trainerId: '', packageId: '', startDate: '' } });
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(props.open && form.formState.isDirty);
-  const handleClose = () => { void confirmAndClose(props.onClose); };
-  const submit = form.handleSubmit(async (values) => { await props.onSubmit(values); form.reset(); });
+  const handleClose = () => { if (props.saving || form.formState.isSubmitting) return; void confirmAndClose(props.onClose); };
+  const submit = form.handleSubmit(async (values) => {
+    try {
+      await props.onSubmit(values);
+      form.reset();
+    } catch (error) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+    }
+  });
   return { form, handleClose, submit };
 }

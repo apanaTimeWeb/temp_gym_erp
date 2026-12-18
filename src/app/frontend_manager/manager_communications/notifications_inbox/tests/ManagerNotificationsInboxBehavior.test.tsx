@@ -8,6 +8,7 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
+import { resetManagerNotificationsInboxMockState } from '@/app/frontend_manager/manager_communications/notifications_inbox/mocks/handlers/ManagerNotificationsInboxMockHandlers';
 
 
 
@@ -15,7 +16,10 @@ import { ManagerNotificationsInboxApi } from '@/app/frontend_manager/manager_com
 import ManagerNotificationsInboxMain from '@/app/frontend_manager/manager_communications/notifications_inbox/components/ManagerNotificationsInboxMain';
 
 beforeAll(() => managerMswServer.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => managerMswServer.resetHandlers());
+afterEach(() => {
+  managerMswServer.resetHandlers();
+  resetManagerNotificationsInboxMockState();
+});
 afterAll(() => managerMswServer.close());
 
 describe('Manager Notifications user-visible behavior', () => {
@@ -120,6 +124,73 @@ it('renders the notifications empty state from an MSW response', async () => {
     await user.clear(search);
     await user.type(search, 'ZZZ-No-Such-Notification');
     expect(await screen.findByText('No notifications found')).toBeInTheDocument();
+  });
+
+  it('surfaces real KPI backend errors instead of fallback zeros and recovers on retry', async () => {
+    let shouldFailKpi = true;
+    managerMswServer.use(
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.KPIS), () => {
+        if (shouldFailKpi) {
+          return HttpResponse.json(
+            {
+              success: false,
+              requestId: crypto.randomUUID(),
+              statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR,
+              errorCode: 'KPI_ERROR',
+              message: 'KPI service unavailable',
+              data: null,
+            },
+            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+          );
+        }
+        return undefined;
+      }),
+    );
+
+    renderManagerNotificationsInbox(<ManagerNotificationsInboxMain />);
+    expect(await screen.findByTestId('manager_notifications-kpis-error')).toHaveTextContent('KPI service unavailable');
+
+    shouldFailKpi = false;
+    fireEvent.click(screen.getByTestId('manager_notifications-kpis-retry'));
+    expect(await screen.findByText('Total')).toBeInTheDocument();
+  });
+
+  it('reuses the same Idempotency-Key when retrying a failed Mark All Read mutation', async () => {
+    const capturedKeys: Array<string | null> = [];
+    let failFirst = true;
+    managerMswServer.use(
+      http.patch(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.MARK_ALL_READ), ({ request }) => {
+        capturedKeys.push(request.headers.get('Idempotency-Key'));
+        if (failFirst) {
+          failFirst = false;
+          return HttpResponse.json(
+            {
+              success: false,
+              requestId: crypto.randomUUID(),
+              statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR,
+              errorCode: 'MARK_ALL_FAILED',
+              message: 'Batch update timed out',
+              data: null,
+            },
+            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+          );
+        }
+        return undefined;
+      }),
+    );
+
+    renderManagerNotificationsInbox(<ManagerNotificationsInboxMain />);
+    await screen.findAllByText('Membership Expiring Soon');
+
+    const markAllButton = screen.getByTestId('manager_notifications-manager-notifications-table-mark-all-read');
+    fireEvent.click(markAllButton);
+    await waitFor(() => expect(capturedKeys.length).toBe(1));
+
+    fireEvent.click(markAllButton);
+    await waitFor(() => expect(capturedKeys.length).toBe(2));
+
+    expect(capturedKeys[0]).toBeTruthy();
+    expect(capturedKeys[1]).toBe(capturedKeys[0]);
   });
 
 });

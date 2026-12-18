@@ -94,7 +94,7 @@ export default function ManagerInfrastructureTableContextMenu({ label, testId, c
         <MoreHorizontal size={18} aria-hidden="true" />
       </button>
       {open && (
-        <div ref={menuRef} role="menu" aria-label={label} className="absolute right-0 top-full z-30 min-w-40 rounded-lg border border-border bg-popover p-1 shadow-popover">
+        <div ref={menuRef} role="menu" aria-label={label} className="absolute end-0 top-full z-30 min-w-40 rounded-lg border border-border bg-popover p-1 shadow-popover">
           {actions.map((action) => {
             const actionProps = action.props as Record<string, unknown>;
             const originalOnClick = actionProps.onClick;
@@ -107,7 +107,7 @@ export default function ManagerInfrastructureTableContextMenu({ label, testId, c
               key: `row-action-${stableActionIdentity}`, 
               role: 'menuitem',
               tabIndex: 0,
-              className: 'flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
+              className: 'flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-start text-sm text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring',
               onClick: (event: MouseEvent<HTMLElement>) => {
                 event.stopPropagation();
                 if (typeof originalOnClick === 'function') (originalOnClick as (event: MouseEvent<HTMLElement>) => void)(event);

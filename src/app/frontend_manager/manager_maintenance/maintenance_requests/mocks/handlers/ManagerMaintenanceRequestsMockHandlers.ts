@@ -1,33 +1,29 @@
 import { MANAGER_MAINTENANCE_REQUESTS_API } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/config/manager_maintenance_requests.url_config';
-import { http, HttpResponse, delay } from 'msw';
+import { http, HttpResponse } from 'msw';
 
 import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
-
-
 
 import { MANAGER_MAINTENANCE_REQUESTS_STATUS_VALUES } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/constants/manager_maintenance_requests.constants';
 import { MOCK_MAINTENANCE_TICKETS } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/mocks/fixtures/ManagerMaintenanceRequestsMockFixtures';
 import { CreateMaintenanceTicketRequestSchema } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/schemas/manager_maintenance_requests.schemas';
 import type { MaintenanceTicket } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/types/manager_maintenance_requests.types';
 
-
 let tickets = [...MOCK_MAINTENANCE_TICKETS];
 let ticketIdCounter = 1000;
+const idempotencyRecords = new Map<string, { fingerprint: string; ticket: MaintenanceTicket; message: string }>();
 
-/**
- * @description Provides the ManagerMaintenanceRequestsMockHandlers implementation for the maintenance module.
- * @dependencies @/app/frontend_manager/manager_maintenance/manager_maintenance_mocks/manager_maintenance_mocks_fixtures/ManagerMaintenanceRequestsMockFixtures; @/app/frontend_manager/manager_maintenance/manager_maintenance_schemas/ManagerMaintenanceRequestsSchemas; @/app/frontend_manager/manager_maintenance/manager_maintenance_url_config; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_constants/ManagerHttpStatus; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_utils/ManagerMockApiUrl
- * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
- */
+/** Resets in-memory maintenance mock state between tests. */
 export function resetManagerMaintenanceRequestsMockState(): void {
   tickets = [...MOCK_MAINTENANCE_TICKETS];
   ticketIdCounter = 1000;
+  idempotencyRecords.clear();
 }
 
 export const managerMaintenanceMockHandlers = [
   http.get(MANAGER_MAINTENANCE_REQUESTS_API.BASE, async () => {
     return HttpResponse.json({
-      success: true, requestId: crypto.randomUUID(),
+      success: true,
+      requestId: crypto.randomUUID(),
       message: 'Success',
       data: tickets,
       meta: { total: tickets.length, page: 1, limit: 50, totalPages: 1, hasNextPage: false, hasPrevPage: false },
@@ -35,7 +31,30 @@ export const managerMaintenanceMockHandlers = [
   }),
 
   http.post(MANAGER_MAINTENANCE_REQUESTS_API.BASE, async ({ request }) => {
-    const body = CreateMaintenanceTicketRequestSchema.parse(await request.json());
+    const idempotencyKey = request.headers.get('Idempotency-Key');
+    const rawBody = await request.json();
+    const body = CreateMaintenanceTicketRequestSchema.parse(rawBody);
+    const fingerprint = `create:${JSON.stringify(body)}`;
+    if (idempotencyKey) {
+      const existing = idempotencyRecords.get(idempotencyKey);
+      if (existing) {
+        if (existing.fingerprint !== fingerprint) {
+          return HttpResponse.json(
+            {
+              success: false,
+              requestId: crypto.randomUUID(),
+              statusCode: MANAGER_HTTP_STATUS.CONFLICT,
+              errorCode: 'IDEMPOTENCY_CONFLICT',
+              message: 'Idempotency-Key reused with different payload',
+              data: null,
+            },
+            { status: MANAGER_HTTP_STATUS.CONFLICT },
+          );
+        }
+        return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: existing.message, data: existing.ticket });
+      }
+    }
+
     const newTicket: MaintenanceTicket = {
       id: `mt${ticketIdCounter++}`,
       title: body.title,
@@ -47,11 +66,36 @@ export const managerMaintenanceMockHandlers = [
       reportedAt: new Date().toISOString(),
     };
     tickets = [newTicket, ...tickets];
+    if (idempotencyKey) {
+      idempotencyRecords.set(idempotencyKey, { fingerprint, ticket: newTicket, message: 'Ticket created' });
+    }
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Ticket created', data: newTicket });
   }),
 
-  http.post(MANAGER_MAINTENANCE_REQUESTS_API.RESOLVE(':id'), async ({ params }) => {
+  http.post(`${MANAGER_MAINTENANCE_REQUESTS_API.BASE}/:id/resolve`, async ({ params, request }) => {
     const id = String(params.id);
+    const idempotencyKey = request.headers.get('Idempotency-Key');
+    const fingerprint = `resolve:${id}`;
+    if (idempotencyKey) {
+      const existing = idempotencyRecords.get(idempotencyKey);
+      if (existing) {
+        if (existing.fingerprint !== fingerprint) {
+          return HttpResponse.json(
+            {
+              success: false,
+              requestId: crypto.randomUUID(),
+              statusCode: MANAGER_HTTP_STATUS.CONFLICT,
+              errorCode: 'IDEMPOTENCY_CONFLICT',
+              message: 'Idempotency-Key reused for different ticket',
+              data: null,
+            },
+            { status: MANAGER_HTTP_STATUS.CONFLICT },
+          );
+        }
+        return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: existing.message, data: existing.ticket });
+      }
+    }
+
     const ticketIndex = tickets.findIndex((ticket) => ticket.id === id);
     if (ticketIndex === -1) {
       return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
@@ -62,6 +106,9 @@ export const managerMaintenanceMockHandlers = [
     }
     const updatedTicket: MaintenanceTicket = { ...current, status: MANAGER_MAINTENANCE_REQUESTS_STATUS_VALUES.RESOLVED, resolvedAt: new Date().toISOString() };
     tickets[ticketIndex] = updatedTicket;
+    if (idempotencyKey) {
+      idempotencyRecords.set(idempotencyKey, { fingerprint, ticket: updatedTicket, message: 'Ticket resolved' });
+    }
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Ticket resolved', data: updatedTicket });
   }),
 ];

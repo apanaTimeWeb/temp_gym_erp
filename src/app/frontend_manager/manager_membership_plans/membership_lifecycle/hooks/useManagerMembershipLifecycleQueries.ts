@@ -2,29 +2,35 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 
+import { getUser } from '@/lib/api';
+
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerMembershipLifecycleApi } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/api/manager_membership_lifecycle.api';
 import { ManagerMembershipLifecycleQueryKeys } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/api/manager_membership_lifecycle.query_keys';
-import { MOCK_PLANS } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/mocks/fixtures/ManagerMembershipLifecycleMockData';
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
+
+const PLANS_STALE_TIME_MS = 60_000;
+const PLANS_GC_TIME_MS = 300_000;
+
 /**
- * @description Coordinates plans feature state and its documented UI/API boundary through useFetchPlans.
- * @dependencies Uses ManagerIdempotency, ManagerMembershipLifecycleApi, ManagerMembershipLifecycleChangeRequestTypes.
- * @edge-case reuses the caller-provided idempotency key for the same mutation intent; refreshes affected TanStack Query server state after successful mutations.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-/**
- * @description useFetchPlans owns the plans feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description useFetchPlans owns the plans feature-level list query with tenant/user cache isolation.
+ * @dependencies Uses feature-owned APIs, query keys, and approved global infrastructure only.
+ * @edge-case Throws ManagerInfrastructureDomainError on !res.success so the UI renders real backend errors without mock fallbacks.
  */
 export function useFetchPlans(params?: Record<string, string>) {
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
   return useQuery({
-    queryKey: ManagerMembershipLifecycleQueryKeys.list(params),
+    queryKey: ManagerMembershipLifecycleQueryKeys.list(params, scope),
     queryFn: async () => {
       const res = await ManagerMembershipLifecycleApi.fetchPlans(params);
-      if (!res.success || !res.data) throw new Error(res.message || 'Unable to load membership plans');
+      if (!res.success || !res.data) {
+        throw new ManagerInfrastructureDomainError(res.message || 'Unable to load membership plans');
+      }
       return res.data;
     },
+    staleTime: PLANS_STALE_TIME_MS,
+    gcTime: PLANS_GC_TIME_MS,
+    placeholderData: (previousData) => previousData,
   });
 }
 

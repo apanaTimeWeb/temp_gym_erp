@@ -65,7 +65,9 @@ export default function ManagerAttendanceTrackingCalendarYearView({
   const totalPresent = monthlySummaries.reduce((acc, m) => acc + m.presentCount, 0);
   const totalAbsent = monthlySummaries.reduce((acc, m) => acc + m.absentCount, 0);
   const totalDays = monthlySummaries.reduce((acc, m) => acc + m.totalTracked, 0);
-  const overallRate = totalDays > 0 ? ((totalPresent / totalDays) * 100).toFixed(1) : '0.0';
+  const overallRate = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    totalDays > 0 ? (totalPresent / totalDays) * 100 : 0,
+  );
 
   return (
     <div className="p-4 min-h-0 flex-1 overflow-y-auto custom-scrollbar space-y-4">
@@ -84,7 +86,7 @@ export default function ManagerAttendanceTrackingCalendarYearView({
       </div>
       <div className="space-y-1.5">
         {monthlySummaries.map((row, idx) => (
-          <div key={row.monthName} className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-card hover:bg-primary-subtle text-xs motion-safe:transition-all">
+          <div key={row.monthName} className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-card hover:bg-primary-subtle text-xs motion-safe:transition-colors">
             <div className="min-w-20 font-semibold text-text-primary">{row.monthName} {year}</div>
             <div className="flex items-center gap-3 text-text-secondary">
               <span className="text-success-text font-bold">{row.presentCount} P</span>

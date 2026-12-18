@@ -1,10 +1,13 @@
 // RESPONSIBILITY: Renders ManagerCommunicationsChurnRecoveryTable's feature UI and orchestrates presentation through module-owned props; it does not own API transport or business rules.
 'use client';
 
+import { useState } from 'react';
+
 import { Search, ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
+import { useManagerInfrastructureDebouncedValueCommit } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDebouncedValueCommit';
 import ManagerCommunicationsCampaignsChurnRecoveryEmptyState from '@/app/frontend_manager/manager_communications/communications_churn_recovery/components/ManagerCommunicationsChurnRecoveryEmptyState';
 import ManagerCommunicationsCampaignsChurnRecoveryTableRow from '@/app/frontend_manager/manager_communications/communications_churn_recovery/components/ManagerCommunicationsChurnRecoveryTableRow';
 import { ManagerCommunicationsCampaignsMaskSensitiveData } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/utils/ManagerCommunicationsChurnRecoveryFormatters';
@@ -38,6 +41,15 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTable({
 }: ManagerCommunicationsCampaignsChurnRecoveryTableProps) {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
   const headers = MANAGER_CHURN_RECOVERY_TABLE_HEADER_KEYS.map((key) => t(key));
+  const [prevSearch, setPrevSearch] = useState(churnSearch);
+  const [localSearch, setLocalSearch] = useState(churnSearch);
+
+  if (churnSearch !== prevSearch) {
+    setPrevSearch(churnSearch);
+    setLocalSearch(churnSearch);
+  }
+
+  useManagerInfrastructureDebouncedValueCommit(localSearch, churnSearch, onSearchChange);
 
   const startEntry = allFilteredCount === 0 ? 0 : (currentPage - 1) * CANCELLATIONS_ITEMS_PER_PAGE + 1;
   const endEntry = Math.min(currentPage * CANCELLATIONS_ITEMS_PER_PAGE, allFilteredCount);
@@ -66,7 +78,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTable({
                 <button
                   type="button"
                   onClick={onRetry}
-                  className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   {t('COPY_RETRY')}
                 </button>
@@ -105,12 +117,12 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTable({
         <div className="relative w-full sm:w-72">
           <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
-            className="w-full ps-9 pe-3 py-2 text-sm bg-input border border-border rounded-xl text-text-primary placeholder:text-text-secondary min-h-11 motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="w-full ps-9 pe-3 py-2 text-sm bg-input border border-border rounded-xl text-text-primary placeholder:text-text-secondary min-h-11 motion-safe:transition-colors motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             data-testid="manager_communications-manager-churn-recovery-input-text"
             type="text"
             placeholder={t('COPY_SEARCH_NAME')}
-            value={churnSearch}
-            onChange={(e) => onSearchChange(e.target.value)}
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
             aria-label={t('COPY_SEARCH_CHURNED_MEMBERS')}
           />
         </div>
@@ -118,7 +130,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTable({
         <div className="flex items-center gap-2 flex-wrap">
           {CANCELLATIONS_REASON_OPTIONS.map((opt, mapIndex) => (
             <button
-              className={`min-h-11 min-w-11 px-3 py-2 rounded-xl text-xs font-medium motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+              className={`min-h-11 min-w-11 px-3 py-2 rounded-xl text-xs font-medium motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                 churnReasonFilter === opt.value
                   ? 'bg-primary text-on-primary'
                   : 'bg-input border border-border text-text-secondary hover:text-primary-text hover:bg-surface-hover'
@@ -165,27 +177,27 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTable({
           </p>
           <div className="flex items-center gap-2">
             <button
-              className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg border border-border text-text-secondary hover:text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg border border-border text-text-secondary hover:text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               data-testid="manager_communications-manager-churn-recovery-button-pagination-1"
               type="button"
               onClick={() => onPageChange(currentPage - 1)}
               disabled={currentPage === 1}
               aria-label={t('COPY_PREVIOUS_PAGE')}
             >
-              <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+              <ChevronLeft size={18} strokeWidth={2} className="rtl:rotate-180" aria-hidden="true" />
             </button>
             <span className="text-xs text-text-primary font-medium px-2">
               {currentPage} / {totalPages}
             </span>
             <button
-              className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg border border-border text-text-secondary hover:text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg border border-border text-text-secondary hover:text-primary-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               data-testid="manager_communications-manager-churn-recovery-button-pagination-2"
               type="button"
               onClick={() => onPageChange(currentPage + 1)}
               disabled={currentPage === totalPages}
               aria-label={t('COPY_NEXT_PAGE')}
             >
-              <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+              <ChevronRight size={18} strokeWidth={2} className="rtl:rotate-180" aria-hidden="true" />
             </button>
           </div>
         </div>

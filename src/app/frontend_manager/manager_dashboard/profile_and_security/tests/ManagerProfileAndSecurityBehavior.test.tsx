@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 import { MANAGER_PROFILE_AND_SECURITY_API } from '@/app/frontend_manager/manager_dashboard/profile_and_security/config/manager_profile_and_security.url_config';
 import { render, screen, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
@@ -213,6 +214,69 @@ describe('Manager Profile user-visible behavior', () => {
     await waitFor(() => {
       expect(capturedIdempotencyKey).toBeTruthy();
     });
+    window.history.pushState({}, '', '/');
+  });
+
+  it('maps server 400 validationErrors inline on Security form and reuses Idempotency-Key across retry', async () => {
+    const { http, HttpResponse } = await import('msw');
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const capturedKeys: Array<string | null> = [];
+    let failNext = true;
+
+    managerMswServer.use(
+      http.patch(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.PASSWORD), ({ request }) => {
+        capturedKeys.push(request.headers.get('Idempotency-Key'));
+        if (failNext) {
+          failNext = false;
+          return HttpResponse.json(
+            {
+              success: false,
+              requestId: crypto.randomUUID(),
+              statusCode: StatusCodes.BAD_REQUEST,
+              errorCode: 'INVALID_PASSWORD',
+              message: 'Password validation failed',
+              data: null,
+              validationErrors: [{ field: 'currentPassword', message: 'Current password is incorrect' }],
+            },
+            { status: StatusCodes.BAD_REQUEST },
+          );
+        }
+        return HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Password updated successfully',
+          data: { updated: true },
+        });
+      }),
+    );
+
+    window.history.pushState({}, '', '/frontend_manager/manager_dashboard/profile_and_security?view=security');
+    const user = userEvent.setup();
+    render(
+      <ManagerMocksTestProviders>
+        <ManagerProfileAndSecurityMain />
+      </ManagerMocksTestProviders>,
+    );
+
+    const securityTab = await screen.findByRole('tab', { name: 'Security' });
+    if (securityTab.getAttribute('aria-selected') !== 'true') {
+      await user.click(securityTab);
+    }
+
+    await user.type(await screen.findByTestId('manager_profile-profile-managerprofilemain-input-change-password-0'), 'WrongOld1!');
+    await user.type(screen.getByTestId('manager_profile-profile-managerprofilemain-input-change-password-1'), 'NewPass123!');
+    await user.type(screen.getByTestId('manager_profile-profile-managerprofilemain-input-change-password-2'), 'NewPass123!');
+
+    const submitButton = screen.getByRole('button', { name: 'Update Password' });
+    await user.click(submitButton);
+
+    expect(await screen.findByText('Current password is incorrect')).toBeInTheDocument();
+    expect(await screen.findByTestId('manager_profile-security-root-error')).toHaveTextContent('Password validation failed');
+
+    await user.click(submitButton);
+    await waitFor(() => expect(capturedKeys.length).toBe(2));
+    expect(capturedKeys[0]).toBeTruthy();
+    expect(capturedKeys[1]).toBe(capturedKeys[0]);
     window.history.pushState({}, '', '/');
   });
 });

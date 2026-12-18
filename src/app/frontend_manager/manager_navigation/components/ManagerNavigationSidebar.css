@@ -1,21 +1,19 @@
-/* RESPONSIBILITY: Owns only responsive Manager sidebar geometry and motion-safe drawer transitions. */
+/* RESPONSIBILITY: Owns only responsive, RTL-safe Manager sidebar geometry, semantic surface variables, and motion-safe drawer transitions. */
 .manager-sidebar {
   position: fixed;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
   bottom: 0;
-  z-index: 40;
+  z-index: 25;
   display: flex;
   flex-direction: column;
   height: 100dvh;
   width: var(--layout-sidebar-width);
-  background: linear-gradient(180deg, #090D16 0%, #0E1526 52%, #090D16 100%);
-  border-right: 1px solid rgba(255, 90, 31, 0.22);
-  box-shadow: 4px 0 28px rgba(0, 0, 0, 0.45);
-  color: #f8fafc;
+  background: var(--bg-sidebar);
+  border-inline-end: 1px solid var(--border);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
   overflow: hidden;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
 }
 
 .manager-sidebar-collapsed {
@@ -26,16 +24,18 @@
   .manager-sidebar {
     top: 0;
     height: 100dvh;
-    z-index: 40;
+    z-index: 25;
     width: min(88vw, 280px);
     visibility: hidden;
     pointer-events: none;
     box-shadow: var(--shadow-dialog);
   }
+
   .manager-sidebar-open {
     visibility: visible;
     pointer-events: auto;
   }
+
   .manager-sidebar-collapsed {
     width: min(88vw, 280px);
   }
@@ -45,7 +45,13 @@
   .manager-sidebar {
     transform: translateX(-100%);
   }
-  .manager-sidebar-open {
+
+  [dir="rtl"] .manager-sidebar {
+    transform: translateX(100%);
+  }
+
+  .manager-sidebar-open,
+  [dir="rtl"] .manager-sidebar-open {
     transform: translateX(0);
   }
 }
@@ -59,7 +65,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 35;
+    z-index: 20;
     min-width: var(--touch-target-min);
     min-height: var(--touch-target-min);
     border: 0;
@@ -73,7 +79,7 @@
 
 .manager-mobile-backdrop-safe-area {
   padding-top: env(safe-area-inset-top);
-  padding-right: env(safe-area-inset-right);
+  padding-inline-end: env(safe-area-inset-right);
   padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
+  padding-inline-start: env(safe-area-inset-left);
 }

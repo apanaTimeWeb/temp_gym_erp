@@ -1,61 +1,49 @@
 import { format, parseISO } from 'date-fns';
+import { enIN, hi } from 'date-fns/locale';
+
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW']);
+const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'JOD', 'IQD']);
+
+function resolveDateLocale(locale: string) {
+  return locale.startsWith('hi') ? hi : enIN;
+}
+
 /**
  * Module-local display utilities for maintenance. Converts minor-unit monetary values,
  * dates, nullable display values, masked identifiers, numeric metrics, and percentages.
  */
-/**
- * @description Formats or transforms data for manager maintenance presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
 export function ManagerMaintenanceRequestsFormatCurrency(amountMinor: number, currency: string, locale: string): string {
-  const zeroDecimal = new Set(['JPY', 'KRW']);
-  const threeDecimal = new Set(['KWD', 'BHD', 'JOD', 'IQD']);
-  const divisor = (() => { if (zeroDecimal.has(currency)) return 1; return (() => { if (threeDecimal.has(currency)) return 1000; return 100; })(); })();
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: (() => { if (divisor === 1) return 0; return (() => { if (threeDecimal.has(currency)) return 3; return 2; })(); })(), maximumFractionDigits: (() => { if (divisor === 1) return 0; return (() => { if (threeDecimal.has(currency)) return 3; return 2; })(); })() }).format(amountMinor / divisor);
+  const divisor = ZERO_DECIMAL_CURRENCIES.has(currency) ? 1 : THREE_DECIMAL_CURRENCIES.has(currency) ? 1000 : 100;
+  const fractionDigits = divisor === 1 ? 0 : THREE_DECIMAL_CURRENCIES.has(currency) ? 3 : 2;
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(amountMinor / divisor);
 }
 
-/**
- * @description Formats or transforms data for manager maintenance presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** Formats integer metrics using locale-aware grouping. */
 export function ManagerMaintenanceRequestsFormatNumber(value: number, locale = 'en-IN'): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
 }
 
-/**
- * @description Formats or transforms data for manager maintenance presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** Formats percentages with fixed 1-decimal precision. */
 export function ManagerMaintenanceRequestsFormatPercent(value: number, locale = 'en-IN'): string {
   return new Intl.NumberFormat(locale, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / 100);
 }
 
-/**
- * @description Formats or transforms data for manager maintenance presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** Formats compact KPI values. */
 export function ManagerMaintenanceRequestsFormatKpi(value: number, locale = 'en-IN'): string {
   return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
-/**
- * @description Formats or transforms data for manager maintenance presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** Returns en-dash fallback for nullish/empty values while preserving 0 and false. */
 export function ManagerMaintenanceRequestsDisplayValue(value: string | number | null | undefined): string {
   return value === null || value === undefined || value === '' ? '—' : String(value);
 }
 
-/**
- * @description Formats or transforms data for manager maintenance presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** Masks sensitive phone/email/identifier values for safe list display. */
 export function ManagerMaintenanceRequestsMaskSensitiveData(value: string | null | undefined, type: 'phone' | 'email' | 'identifier' = 'identifier'): string {
   if (!value) return '—';
   if (type === 'phone') return value.length <= 4 ? '****' : `${value.slice(0, 2)}****${value.slice(-4)}`;
@@ -70,22 +58,18 @@ function parseDate(value: string | Date): Date {
   return value instanceof Date ? value : parseISO(value);
 }
 
-/**
- * @description Formats or transforms data for manager maintenance presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** Formats ISO date strings with date-fns and active locale. */
 export function ManagerMaintenanceRequestsFormatDate(value: string | Date | null | undefined, locale = 'en-IN'): string {
   if (!value) return '—';
-  return format(parseDate(value), 'dd MMM yyyy');
+  const parsed = parseDate(value);
+  if (Number.isNaN(parsed.getTime())) return '—';
+  return format(parsed, 'dd MMM yyyy', { locale: resolveDateLocale(locale) });
 }
 
-/**
- * @description Formats or transforms data for manager maintenance presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+/** Formats ISO date-time strings with date-fns and active locale. */
 export function ManagerMaintenanceRequestsFormatDateTime(value: string | Date | null | undefined, locale = 'en-IN'): string {
   if (!value) return '—';
-  return format(parseDate(value), 'dd MMM yyyy, hh:mm a');
+  const parsed = parseDate(value);
+  if (Number.isNaN(parsed.getTime())) return '—';
+  return format(parsed, 'dd MMM yyyy, hh:mm a', { locale: resolveDateLocale(locale) });
 }

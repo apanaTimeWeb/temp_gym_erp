@@ -75,10 +75,14 @@
     "COPY_SEARCH_EXERCISES": "Search exercises",
     "COPY_FILTER_DIFFICULTY": "Filter by difficulty",
     "COPY_EXERCISE_HEADER": "Exercise",
-    "COPY_PRIMARY_MUSCLE_HEADER": "Primary Muscle"
+    "COPY_PRIMARY_MUSCLE_HEADER": "Primary Muscle",
+    "TEXT_EXERCISE_LIBRARY_ERROR_TITLE": "Unable to load exercise library",
+    "TEXT_EXERCISE_LIBRARY_LOADING": "Loading exercise library…"
   },
   "manager_exercise_library": {
     "COPY_EXERCISE_NAME": "Exercise",
-    "COPY_PRIMARY_MUSCLE": "Primary Muscle"
+    "COPY_PRIMARY_MUSCLE": "Primary Muscle",
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "TEXT_NO_EXERCISES_FILTERED": "No exercises match the selected filters."
   }
 }

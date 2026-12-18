@@ -48,7 +48,7 @@ export const managerLibraryHandlers = [
     return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Exercise created successfully', data: newExercise });
   }),
 
-  http.patch(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.EXERCISE_UPDATE(':id')), async ({ request, params }) => {
+  http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE}/:id`), async ({ request, params }) => {
     const body = await request.json() as Partial<Exercise>;
     const index = mockExercises.findIndex(e => e.id === params.id);
     if (index === -1) return HttpResponse.json({ success: false, message: 'Exercise not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
@@ -56,7 +56,7 @@ export const managerLibraryHandlers = [
     return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Exercise updated successfully', data: mockExercises[index] });
   }),
 
-  http.delete(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.EXERCISE_DELETE(':id')), ({ params }) => {
+  http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE}/:id`), ({ params }) => {
     mockExercises = mockExercises.filter(e => e.id !== params.id);
     return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Exercise deleted successfully', data: { id: params.id } });
   }),
@@ -82,7 +82,7 @@ export const managerLibraryHandlers = [
     return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Diet plan created successfully', data: newDietPlan });
   }),
 
-  http.patch(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLAN_UPDATE(':id')), async ({ request, params }) => {
+  http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE}/:id`), async ({ request, params }) => {
     const body = await request.json() as Partial<DietPlan>;
     const index = mockDietPlans.findIndex(plan => plan.id === params.id);
     if (index === -1) return HttpResponse.json({ success: false, message: 'Diet plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
@@ -90,7 +90,7 @@ export const managerLibraryHandlers = [
     return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Diet plan updated successfully', data: mockDietPlans[index] });
   }),
 
-  http.delete(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLAN_DELETE(':id')), ({ params }) => {
+  http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE}/:id`), ({ params }) => {
     mockDietPlans = mockDietPlans.filter(plan => plan.id !== params.id);
     return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Diet plan deleted successfully', data: { id: params.id } });
   }),

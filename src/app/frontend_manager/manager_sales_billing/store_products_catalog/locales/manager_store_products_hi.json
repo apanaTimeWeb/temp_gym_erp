@@ -33,7 +33,7 @@
     "COPY_CLOSE_PRODUCT_FORM": "उत्पाद फ़ॉर्म बंद करें",
     "COPY_CATEGORY": "श्रेणी",
     "COPY_CANCEL": "रद्द करें",
-    "COPY_PH": "Ph:",
+    "COPY_PH": "फ़ोन:",
     "COPY_PAYMENT_RECEIPT": "भुगतान रसीद",
     "COPY_RECEIPT_NO": "रसीद संख्या:",
     "COPY_DATE_1": "तारीख:",
@@ -105,7 +105,13 @@
     "TEXT_PENDING": "लंबित",
     "COPY_CUSTOMER": "ग्राहक",
     "COPY_RETRY": "पुनः प्रयास करें",
-    "COPY_POINT_OF_SALE_DESCRIPTION": "काउंटर पर स्टोर की खुदरा बिक्री करें और तुरंत थर्मल रसीदें तैयार करें।"
-  },
-  "COPY_OTHERS": "अन्य"
+    "COPY_POINT_OF_SALE_DESCRIPTION": "काउंटर पर स्टोर की खुदरा बिक्री करें और तुरंत थर्मल रसीदें तैयार करें।",
+    "COPY_STORE_PRODUCT_CATALOGUE": "स्टोर उत्पाद कैटलॉग",
+    "COPY_CATALOG_LOADING": "स्टोर उत्पाद कैटलॉग लोड हो रहा है…",
+    "COPY_CATALOG_ERROR_TITLE": "स्टोर उत्पाद कैटलॉग लोड नहीं हो सका",
+    "COPY_DISMISS_NOTIFICATION": "सूचना बंद करें",
+    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
+    "TEXT_NO_PRODUCTS_FOUND_MATCHING": "\"{value}\" से मेल खाने वाला कोई उत्पाद नहीं मिला।",
+    "COPY_OTHERS": "अन्य"
+  }
 }

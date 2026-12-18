@@ -16,10 +16,28 @@ import { MANAGER_MEMBERS_DIRECTORYHIP_FILTERS, MANAGER_SALES_OVERVIEW_MEMBERSHIP
 import { SALES_ACTIVE_STATUS } from '@/app/frontend_manager/manager_sales_billing/sales_overview/constants/manager_sales_overview_shared.constants';
 import { MANAGER_SALES_OVERVIEW_MEMBERSHIP_TABLE_HEADERS } from '@/app/frontend_manager/manager_sales_billing/sales_overview/constants/manager_sales_overview_table.constants';
 import { useManagerSalesOverviewLogic } from '@/app/frontend_manager/manager_sales_billing/sales_overview/hooks/useManagerSalesOverviewLogic';
-import { ManagerSalesOverviewFormatCurrency, ManagerSalesOverviewFormatDate } from '@/app/frontend_manager/manager_sales_billing/sales_overview/utils/ManagerSalesOverviewFormatters';
+import { ManagerSalesOverviewDisplayValue, ManagerSalesOverviewFormatCurrency, ManagerSalesOverviewFormatDate, ManagerSalesOverviewFormatRelativeDays } from '@/app/frontend_manager/manager_sales_billing/sales_overview/utils/ManagerSalesOverviewFormatters';
+import type { ManagerSalesOverviewMembershipFilter } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview.types';
 import type { SalesMemberSnapshot } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview_member_snapshot.types';
 
 const TABLE_COLUMN_COUNT = 7;
+
+const FILTER_LABEL_KEY: Record<ManagerSalesOverviewMembershipFilter, string> = {
+  All: 'FILTER_ALL',
+  Active: 'FILTER_ACTIVE',
+  'Expiring Soon': 'FILTER_EXPIRING_SOON',
+  Expired: 'FILTER_EXPIRED',
+};
+
+const HEADER_LABEL_KEY: Record<typeof MANAGER_SALES_OVERVIEW_MEMBERSHIP_TABLE_HEADERS[number], string> = {
+  Member: 'COPY_MEMBER_LABEL',
+  Plan: 'COPY_PLAN',
+  Start: 'COL_START',
+  'End Date': 'COL_END_DATE',
+  Status: 'COL_STATUS',
+  Amount: 'COL_AMOUNT',
+  'Days Left': 'COL_DAYS_LEFT',
+};
 
 
 
@@ -41,8 +59,9 @@ export default function ManagerSalesOverviewAllMemberships() {
   const t = useTranslations('MANAGER_SALES_OVERVIEW');
   const locale = useLocale();
 
-  const { currentPage, setCurrentPage, allMemberships, allMembershipsTotal, isPending, isError, errorMessage, membershipFilter: filter, setMembershipFilter: setFilter } = useManagerSalesOverviewLogic();
+  const { currentPage, setCurrentPage, allMemberships, allMembershipsTotal, isPending, isError, errorMessage, membershipFilter: filter, setMembershipFilter: setFilter, hasActiveFilters, clearFilters } = useManagerSalesOverviewLogic();
   const [now] = useState(() => Date.now());
+  const localizedHeaders = MANAGER_SALES_OVERVIEW_MEMBERSHIP_TABLE_HEADERS.map((h) => t(HEADER_LABEL_KEY[h]));
 
   const totalPages = Math.ceil(allMembershipsTotal / MANAGER_ITEMS_PER_PAGE) || 1;
 
@@ -59,7 +78,7 @@ export default function ManagerSalesOverviewAllMemberships() {
 
   if (isPending) {
     return (
-      <div className="space-y-2">
+      <div role="status" aria-busy="true" aria-label={t('TAB_ALL_MEMBERSHIPS')} className="space-y-2">
         {[...Array(6)].map((_, i) => (
           <div key={`skeleton-${i}`} className="motion-safe:animate-pulse h-12 bg-card rounded border border-border" />
         ))}
@@ -69,7 +88,7 @@ export default function ManagerSalesOverviewAllMemberships() {
 
   if (isError) {
     return (
-      <div className="text-center py-16 bg-card rounded-2xl border border-danger motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:hover:-translate-y-1">
+      <div role="alert" className="text-center py-16 bg-card rounded-2xl border border-danger">
         <p className="text-danger-text font-medium">{errorMessage || t("TEXT_GENERIC_ERROR")}</p>
         <span className="text-sm text-text-secondary">{t("COPY_RETRY_REQUEST_1")}</span>
       </div>
@@ -80,30 +99,33 @@ export default function ManagerSalesOverviewAllMemberships() {
     <div>
       <div className="flex flex-wrap gap-2 mb-4">
         {MANAGER_MEMBERS_DIRECTORYHIP_FILTERS.map((f, mapIndex) => (
-          <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`min-h-11 px-3 py-2 text-xs rounded-full font-medium border motion-safe:transition-all ${
+          <button
+            className={`min-h-11 px-3 py-2 text-xs rounded-full font-medium border motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer ${
               f === filter
-                ? 'bg-primary-subtle text-primary border-transparent'
-                : 'border-border text-text-secondary hover:text-primary'
-            } motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110`)].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_sales-sales-managersalesallmemberships-button-primary-${mapIndex}`}
+                ? 'bg-primary-subtle text-primary-text border-transparent'
+                : 'border-border text-text-secondary hover:text-primary-text'
+            }`}
+            data-testid={`manager_sales-sales-managersalesallmemberships-button-primary-${mapIndex}`}
             key={f}
             onClick={() => setFilter(f)}
-           type="button">
-            {f}
+            type="button"
+          >
+            {t(FILTER_LABEL_KEY[f])}
           </button>
         ))}
       </div>
 
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="max-h-[640px] overflow-auto">
-          <ManagerInfrastructureResponsiveTable labels={MANAGER_SALES_OVERVIEW_MEMBERSHIP_TABLE_HEADERS}>
-            <table className="w-full text-left border-collapse">
-              <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+        <div role="region" tabIndex={0} aria-label={t('TAB_ALL_MEMBERSHIPS')} className="max-h-96 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+          <ManagerInfrastructureResponsiveTable labels={localizedHeaders}>
+            <table className="w-full text-start border-collapse">
+              <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                 <tr>
-                  {MANAGER_SALES_OVERVIEW_MEMBERSHIP_TABLE_HEADERS.map((h, idx) => (
+                  {localizedHeaders.map((h, idx) => (
                     <th
                       key={h}
-                      className={`text-left text-xs font-semibold text-text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-                        idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                      className={`text-start text-xs font-semibold text-text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
+                        idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                       }`}
                     >
                       {h}
@@ -115,16 +137,16 @@ export default function ManagerSalesOverviewAllMemberships() {
                 {filteredMemberships.map((r: SalesMemberSnapshot) => {
                   const expiryTimestamp = Date.parse(String(r.expiryDate ?? ''));
                   const daysLeft = Math.floor((expiryTimestamp - now) / 86400000);
-                  const daysLeftLabel = !Number.isFinite(expiryTimestamp) ? '—' : expiryTimestamp < now ? t('COPY_EXPIRED') : new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(daysLeft, 'day');
+                  const daysLeftLabel = !Number.isFinite(expiryTimestamp) ? '—' : expiryTimestamp < now ? t('COPY_EXPIRED') : ManagerSalesOverviewFormatRelativeDays(daysLeft, locale);
                   return (
-                    <tr key={r.id} className="hover:bg-surface-hover transition-colors group">
+                    <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
                       <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <span>{r.name || '—'}</span>
+                          <span>{ManagerSalesOverviewDisplayValue(r.name)}</span>
                           {r.name && <CopyButton value={r.name} />}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-text-secondary whitespace-nowrap">{typeof r.plan === 'object' && r.plan ? r.plan.name : (r.planId ? `Plan #${r.planId}` : t('COPY_STANDARD'))}</td>
+                      <td className="px-4 py-3 text-sm text-text-secondary whitespace-nowrap">{typeof r.plan === 'object' && r.plan ? r.plan.name : (r.planId ? t('COPY_PLAN_NUMBER', { id: r.planId }) : t('COPY_STANDARD'))}</td>
                       <td className="px-4 py-3 text-sm text-text-secondary whitespace-nowrap">{r.joinDate ? ManagerSalesOverviewFormatDate(r.joinDate, locale) : '—'}</td>
                       <td className="px-4 py-3 text-sm text-text-secondary whitespace-nowrap">{r.expiryDate ? ManagerSalesOverviewFormatDate(r.expiryDate, locale) : '—'}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
@@ -146,7 +168,7 @@ export default function ManagerSalesOverviewAllMemberships() {
                 {filteredMemberships.length === 0 && (
                   <tr>
                     <td colSpan={TABLE_COLUMN_COUNT} className="p-8 text-center">
-                      <ManagerSalesOverviewEmptyState message={t("COPY_NO_MEMBERSHIPS_FOUND")} subtext={t("COPY_TRY_ADJUSTING_FILTERS")} />
+                      <ManagerSalesOverviewEmptyState message={t("COPY_NO_MEMBERSHIPS_FOUND")} subtext={t("COPY_TRY_ADJUSTING_FILTERS")} actionLabel={hasActiveFilters ? t('COPY_CLEAR_FILTERS') : undefined} onAction={clearFilters} />
                     </td>
                   </tr>
                 )}

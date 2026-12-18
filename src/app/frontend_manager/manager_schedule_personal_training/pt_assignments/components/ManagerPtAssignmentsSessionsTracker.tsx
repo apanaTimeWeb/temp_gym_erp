@@ -1,159 +1,140 @@
-// RESPONSIBILITY: Renders the PT Sessions Tracker view allowing managers to monitor and manage individual personal training sessions.
+// RESPONSIBILITY: Renders the PT Sessions Tracker view derived from live PT assignments allowing managers to monitor and update personal training sessions.
 'use client';
-import { useState } from 'react';
-import { Calendar, Clock, MapPin, CheckCircle2, XCircle, AlertCircle, Dumbbell, User } from 'lucide-react';
+
+import { useMemo, useState } from 'react';
+import { AlertCircle, Calendar, CheckCircle2, Clock, MapPin, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
 import CopyButton from '@/components/ui/CopyButton';
+
+import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
+import { ManagerPtAssignmentsDisplayValue } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/utils/ManagerPtAssignmentsFormatters';
 import type { PtAssignment, PtSessionLog, PtSessionStatus } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/types/manager_pt_assignments.types';
 
 const TABLE_COLUMN_COUNT = 6;
 
+interface TrackedSessionRow extends PtSessionLog {
+  memberName: string;
+  trainerName: string;
+  packageName: string;
+  time?: string;
+}
+
 interface Props {
   assignments: PtAssignment[];
+  extraSessions?: TrackedSessionRow[];
   onMarkSession: (assignmentId: string) => Promise<unknown>;
   markingId: string | null | undefined;
 }
 
-// Initial mock session logs derived from active assignments
-const DEFAULT_SESSION_LOGS: Array<PtSessionLog & { memberName: string; trainerName: string; packageName: string; time: string }> = [
-  {
-    id: 'sess-1',
-    assignmentId: '1',
-    memberName: 'Aarav Patel',
-    trainerName: 'Vikram Singh',
-    packageName: 'Transformation 20',
-    sessionNumber: 4,
-    sessionDate: '2026-11-10',
-    time: '08:00 AM',
-    durationMinutes: 60,
-    location: 'Main Floor - Squat Rack 2',
-    status: 'COMPLETED',
-    trainerNotes: 'Heavy compound leg day. Great squat depth reached.',
-    memberFeedback: 'Felt strong, good workout intensity.',
-  },
-  {
-    id: 'sess-2',
-    assignmentId: '2',
-    memberName: 'Pooja Reddy',
-    trainerName: 'Ananya Sharma',
-    packageName: 'Pilates Core 12',
-    sessionNumber: 3,
-    sessionDate: '2026-11-10',
-    time: '11:00 AM',
-    durationMinutes: 45,
-    location: 'Studio B - Reformer 1',
-    status: 'COMPLETED',
-    trainerNotes: 'Reformer posture correction and pelvic floor drills.',
-  },
-  {
-    id: 'sess-3',
-    assignmentId: '1',
-    memberName: 'Aarav Patel',
-    trainerName: 'Vikram Singh',
-    packageName: 'Transformation 20',
-    sessionNumber: 5,
-    sessionDate: '2026-11-12',
-    time: '08:00 AM',
-    durationMinutes: 60,
-    location: 'Main Gym Floor',
-    status: 'SCHEDULED',
-    trainerNotes: 'Push day: Bench press & overhead shoulder work.',
-  },
-  {
-    id: 'sess-4',
-    assignmentId: '3',
-    memberName: 'Rohan Mehra',
-    trainerName: 'Rahul Verma',
-    packageName: 'Elite Strength 30',
-    sessionNumber: 8,
-    sessionDate: '2026-11-11',
-    time: '05:00 PM',
-    durationMinutes: 60,
-    location: 'Functional Rig Area',
-    status: 'SCHEDULED',
-    trainerNotes: 'Cardio endurance and kettlebell circuits.',
-  },
-  {
-    id: 'sess-5',
-    assignmentId: '4',
-    memberName: 'Sneha Rao',
-    trainerName: 'Priya Patel',
-    packageName: 'Weight Loss 15',
-    sessionNumber: 2,
-    sessionDate: '2026-11-09',
-    time: '09:30 AM',
-    durationMinutes: 60,
-    location: 'Cardio Deck',
-    status: 'MISSED',
-    trainerNotes: 'Client did not attend due to traffic delay.',
-  },
-];
-
 const STATUS_BADGES: Record<PtSessionStatus, { bg: string; text: string; icon: typeof CheckCircle2 }> = {
   COMPLETED: { bg: 'bg-success-bg', text: 'text-success-text', icon: CheckCircle2 },
-  SCHEDULED: { bg: 'bg-primary-subtle', text: 'text-primary', icon: Clock },
+  SCHEDULED: { bg: 'bg-primary-subtle', text: 'text-primary-text', icon: Clock },
   CANCELLED: { bg: 'bg-danger-bg', text: 'text-danger-text', icon: XCircle },
   MISSED: { bg: 'bg-warning-bg', text: 'text-warning-text', icon: AlertCircle },
 };
 
-export default function ManagerPtAssignmentsSessionsTracker({ assignments, onMarkSession, markingId }: Props) {
-  const [sessions, setSessions] = useState(DEFAULT_SESSION_LOGS);
+const FILTER_OPTIONS = [
+  { value: 'ALL', labelKey: 'TEXT_FILTER_ALL' },
+  { value: 'SCHEDULED', labelKey: 'TEXT_FILTER_SCHEDULED' },
+  { value: 'COMPLETED', labelKey: 'TEXT_FILTER_COMPLETED' },
+  { value: 'MISSED', labelKey: 'TEXT_FILTER_MISSED' },
+  { value: 'CANCELLED', labelKey: 'TEXT_FILTER_CANCELLED' },
+] as const;
+
+/** @description Displays live-derived and newly booked PT session rows with status filters and backend completion trigger. */
+export default function ManagerPtAssignmentsSessionsTracker({ assignments, extraSessions = [], onMarkSession, markingId }: Props) {
+  const t = useTranslations('MANAGER_PT_ASSIGNMENTS');
+  const [statusOverrides, setStatusOverrides] = useState<Record<string, PtSessionStatus>>({});
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
+
+  const sessions = useMemo<TrackedSessionRow[]>(() => {
+    const derived: TrackedSessionRow[] = assignments.map((a) => {
+      const id = `assignment-${a.id}`;
+      const baseStatus: PtSessionStatus = a.completedSessions >= a.totalSessions ? 'COMPLETED' : 'SCHEDULED';
+      return {
+        id,
+        assignmentId: a.id,
+        memberName: a.memberName,
+        trainerName: a.trainerName,
+        packageName: a.packageName,
+        sessionNumber: Math.min(Math.max(1, a.completedSessions + 1), Math.max(1, a.totalSessions)),
+        sessionDate: a.nextSessionDate ?? a.startDate,
+        status: statusOverrides[id] ?? baseStatus,
+      };
+    });
+    const booked = extraSessions.map((s) => ({
+      ...s,
+      status: statusOverrides[s.id] ?? s.status,
+    }));
+    return [...booked, ...derived];
+  }, [assignments, extraSessions, statusOverrides]);
 
   const filteredSessions = filterStatus === 'ALL'
     ? sessions
     : sessions.filter((s) => s.status === filterStatus);
 
-  const handleUpdateStatus = (sessionId: string, newStatus: PtSessionStatus, assignmentId: string) => {
-    setSessions((prev) =>
-      prev.map((s) => (s.id === sessionId ? { ...s, status: newStatus } : s))
-    );
+  const handleUpdateStatus = async (sessionId: string, newStatus: PtSessionStatus, assignmentId: string) => {
+    setStatusOverrides((prev) => ({ ...prev, [sessionId]: newStatus }));
     if (newStatus === 'COMPLETED') {
-      void onMarkSession(assignmentId);
+      try {
+        await onMarkSession(assignmentId);
+      } catch {
+        // Revert optimistic override on failure so permanent false completion never leaks into UI.
+        setStatusOverrides((prev) => {
+          const next = { ...prev };
+          delete next[sessionId];
+          return next;
+        });
+      }
     }
   };
 
-  const TABLE_LABELS = ['Session & Client', 'Trainer & Package', 'Date & Time', 'Status', 'Focus Notes', 'Actions'];
+  const tableLabels = [
+    t('TEXT_TRACKER_COL_SESSION'),
+    t('TEXT_TRACKER_COL_TRAINER'),
+    t('TEXT_TRACKER_COL_DATETIME'),
+    t('TEXT_TRACKER_COL_STATUS'),
+    t('TEXT_TRACKER_COL_NOTES'),
+    t('TEXT_TRACKER_COL_ACTIONS'),
+  ];
 
   return (
     <div className="bg-card border border-border rounded-2xl flex flex-col overflow-hidden shadow-card" data-testid="manager_pt-sessions-tracker-card">
       <div className="px-5 py-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-overlay">
         <div>
-          <h2 className="text-base font-semibold text-text-primary">Personal Training Sessions Tracker</h2>
-          <p className="text-xs text-text-secondary mt-0.5">Track, complete, and review individual member training sessions</p>
+          <h2 className="text-base font-semibold text-text-primary">{t('TEXT_TRACKER_TITLE')}</h2>
+          <p className="text-xs text-text-secondary mt-0.5">{t('TEXT_TRACKER_SUBTITLE')}</p>
         </div>
 
-        {/* Status filter tabs */}
         <div className="flex items-center gap-1 bg-input p-1 rounded-lg text-xs font-semibold overflow-x-auto">
-          {['ALL', 'SCHEDULED', 'COMPLETED', 'MISSED', 'CANCELLED'].map((st) => (
+          {FILTER_OPTIONS.map((opt) => (
             <button
-              key={st}
+              key={opt.value}
               type="button"
-              onClick={() => setFilterStatus(st)}
-              className={`px-3 py-1.5 rounded-md transition-all ${
-                filterStatus === st
-                  ? 'bg-card text-primary shadow-xs'
+              onClick={() => setFilterStatus(opt.value)}
+              className={`min-h-11 px-3 py-2 rounded-md cursor-pointer motion-safe:transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                filterStatus === opt.value
+                  ? 'bg-card text-primary-text shadow-card'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              {st}
+              {t(opt.labelKey)}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="max-h-[640px] overflow-auto">
-        <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={TABLE_LABELS}>
-          <table className="w-full text-left border-collapse">
+      <div className="max-h-160 overflow-auto">
+        <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={tableLabels}>
+          <table className="w-full text-start border-collapse">
             <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
               <tr>
-                {TABLE_LABELS.map((label, idx) => (
+                {tableLabels.map((label, idx) => (
                   <th
                     key={label}
                     className={`py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : idx === tableLabels.length - 1 ? 'text-end' : ''
                     }`}
                   >
                     {label}
@@ -165,7 +146,7 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, onMar
               {filteredSessions.length === 0 ? (
                 <tr>
                   <td colSpan={TABLE_COLUMN_COUNT} className="py-12 text-center text-sm text-text-secondary">
-                    No sessions match the selected filter.
+                    {t('TEXT_TRACKER_EMPTY')}
                   </td>
                 </tr>
               ) : (
@@ -175,10 +156,10 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, onMar
                   const isMarking = markingId === s.assignmentId;
 
                   return (
-                    <tr key={s.id} className="hover:bg-surface-hover transition-colors group">
+                    <tr key={s.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
                       <td className="sticky start-0 z-10 bg-card border-e border-border py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary font-bold text-xs flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary-text font-bold text-xs flex items-center justify-center shrink-0">
                             #{s.sessionNumber}
                           </div>
                           <div>
@@ -186,7 +167,7 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, onMar
                               <p className="text-sm font-semibold text-text-primary">{s.memberName}</p>
                               <CopyButton value={s.memberName} />
                             </div>
-                            <p className="text-xs text-text-secondary">Session #{s.sessionNumber}</p>
+                            <p className="text-xs text-text-secondary">{t('TEXT_TRACKER_SESSION_NUMBER', { number: s.sessionNumber })}</p>
                           </div>
                         </div>
                       </td>
@@ -198,49 +179,58 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, onMar
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-1.5 text-xs text-text-primary font-medium">
-                          <Calendar size={14} className="text-primary shrink-0" aria-hidden="true" />
+                          <Calendar size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />
                           <span>{s.sessionDate}</span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-text-secondary mt-0.5">
-                          <Clock size={12} aria-hidden="true" />
-                          <span>{s.time} ({s.durationMinutes}m)</span>
-                        </div>
+                        {s.time && (
+                          <div className="flex items-center gap-1.5 text-xs text-text-secondary mt-0.5">
+                            <Clock size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                            <span>{s.time}{s.durationMinutes ? ` (${s.durationMinutes}m)` : ''}</span>
+                          </div>
+                        )}
                       </td>
 
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge.bg} ${badge.text}`}>
-                          <Icon size={12} aria-hidden="true" />
+                          <Icon size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                           {s.status}
                         </span>
                       </td>
 
                       <td className="py-3.5 px-4 text-xs text-text-secondary max-w-xs truncate">
-                        <span title={s.trainerNotes || 'No notes'}>{s.trainerNotes || '—'}</span>
-                        {s.location && <p className="text-[11px] text-text-muted mt-0.5 flex items-center gap-1"><MapPin size={10} />{s.location}</p>}
+                        <span title={s.trainerNotes || t('TEXT_TRACKER_NO_NOTES')}>{ManagerPtAssignmentsDisplayValue(s.trainerNotes)}</span>
+                        {s.location && (
+                          <p className="text-xs text-text-muted mt-0.5 flex items-center gap-1">
+                            <MapPin size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                            {s.location}
+                          </p>
+                        )}
                       </td>
 
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-end whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           {s.status === 'SCHEDULED' ? (
                             <>
                               <button
                                 type="button"
+                                aria-busy={isMarking}
                                 disabled={isMarking}
-                                onClick={() => handleUpdateStatus(s.id, 'COMPLETED', s.assignmentId)}
-                                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-success text-on-success hover:brightness-110 active:scale-95 transition-all"
+                                onClick={() => { void handleUpdateStatus(s.id, 'COMPLETED', s.assignmentId); }}
+                                className="min-h-11 px-3 py-2 text-xs font-semibold rounded-lg bg-success text-on-success hover:bg-success-hover cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed"
                               >
-                                Mark Done
+                                {t('TEXT_TRACKER_MARK_DONE')}
                               </button>
                               <button
                                 type="button"
-                                onClick={() => handleUpdateStatus(s.id, 'MISSED', s.assignmentId)}
-                                className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-input text-text-secondary hover:text-danger-text hover:bg-danger-bg transition-all"
+                                disabled={isMarking}
+                                onClick={() => { void handleUpdateStatus(s.id, 'MISSED', s.assignmentId); }}
+                                className="min-h-11 px-3 py-2 text-xs font-semibold rounded-lg bg-input text-text-secondary hover:text-danger-text hover:bg-danger-bg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                               >
-                                Missed
+                                {t('TEXT_TRACKER_MARK_MISSED')}
                               </button>
                             </>
                           ) : (
-                            <span className="text-xs text-text-muted">Recorded</span>
+                            <span className="text-xs text-text-muted">{t('TEXT_TRACKER_RECORDED')}</span>
                           )}
                         </div>
                       </td>
@@ -255,4 +245,3 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, onMar
     </div>
   );
 }
-

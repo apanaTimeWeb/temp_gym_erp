@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import { managerPublicEnvSchema } from '@/app/frontend_manager/manager_infrastructure/schemas/ManagerInfrastructureEnvSchema';
 
 const validPublicEnv = {
@@ -23,5 +24,9 @@ describe('managerPublicEnvSchema', () => {
 
   it('rejects an invalid optional API URL when supplied', () => {
     expect(managerPublicEnvSchema.safeParse({ ...validPublicEnv, NEXT_PUBLIC_API_URL: '/relative-api' }).success).toBe(false);
+  });
+
+  it('defaults demoMode to false for live production safety', () => {
+    expect(ManagerEnvConfig.demoMode).toBe(false);
   });
 });

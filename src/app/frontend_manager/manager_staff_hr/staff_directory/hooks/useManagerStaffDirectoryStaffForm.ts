@@ -3,10 +3,12 @@
 import { useEffect } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 
 import { EMPTY_STAFF } from '@/app/frontend_manager/manager_staff_hr/staff_directory/constants/manager_staff_payroll_and_attendance_form_defaults.constants';
 import { useManagerStaffDirectoryContext } from '@/app/frontend_manager/manager_staff_hr/staff_directory/hooks/useManagerStaffDirectoryUIState';
@@ -28,10 +30,12 @@ import type { StaffFormInput, StaffFormValues } from '@/app/frontend_manager/man
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
 export function useManagerStaffPayrollAndAttendanceStaffForm() {
-  const { showModal, setShowModal, editId, editData, saveStaff, saving } = useManagerStaffDirectoryContext();
+  const t = useTranslations('MANAGER_STAFF_PAYROLL_AND_ATTENDANCE');
+  const { showModal, setShowModal, editId, editData, saveStaff, saving, clearSaveIntentKey } = useManagerStaffDirectoryContext();
   const form = useForm<StaffFormInput, unknown, StaffFormValues>({ resolver: zodResolver(managerHrStaffFormSchema), defaultValues: EMPTY_STAFF });
 // EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
   useEffect(() => {
+    clearSaveIntentKey?.();
     if (!showModal) return;
     const source = (editData as Partial<StaffFormValues> | null) ?? {};
     const normalizedPhone = source.phone ? source.phone.replace(/[\s-+]/g, '').slice(-10) : '';
@@ -44,11 +48,24 @@ export function useManagerStaffPayrollAndAttendanceStaffForm() {
       ...(source.gender ? { gender: normalizedGender } : {}),
       salary: source.salary === undefined ? 0 : ManagerInfrastructureFromManagerMinorUnits(Number(source.salary)),
       advanceSalary: source.advanceSalary === undefined ? 0 : ManagerInfrastructureFromManagerMinorUnits(Number(source.advanceSalary)),
-      joinDate: source.joinDate ? new Date(source.joinDate).toISOString().slice(0, 10) : EMPTY_STAFF.joinDate,
+      joinDate: (() => {
+        const parsed = source.joinDate ? new Date(source.joinDate) : new Date(NaN);
+        return Number.isNaN(parsed.getTime()) ? EMPTY_STAFF.joinDate : parsed.toISOString().slice(0, 10);
+      })(),
     });
-  }, [editData, form, showModal]);
+  }, [clearSaveIntentKey, editData, form, showModal]);
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(showModal && form.formState.isDirty);
-  const handleClose = () => { void confirmAndClose(() => setShowModal(false)); };
-  const submit = form.handleSubmit(async (values) => { await saveStaff(values); form.reset(values); });
+  const handleClose = () => {
+    if (saving || form.formState.isSubmitting) return;
+    void confirmAndClose(() => setShowModal(false));
+  };
+  const submit = form.handleSubmit(async (values) => {
+    try {
+      await saveStaff(values);
+      form.reset(values);
+    } catch (error) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+    }
+  });
   return { showModal, editId, saving, form, handleClose, submit };
 }

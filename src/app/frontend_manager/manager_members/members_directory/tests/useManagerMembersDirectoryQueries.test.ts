@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalDomainError';
 import * as moduleUnderTest from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryQueries';
 
-type QueryConfig = { queryKey: readonly unknown[]; queryFn: () => Promise<unknown>; enabled?: boolean };
+type QueryConfig = { queryKey: readonly unknown[]; queryFn: () => Promise<unknown>; enabled?: boolean; gcTime?: number };
 const { queryConfigs, api } = vi.hoisted(() => ({
   queryConfigs: [] as QueryConfig[],
   api: {
@@ -14,8 +15,11 @@ const { queryConfigs, api } = vi.hoisted(() => ({
 vi.mock('@tanstack/react-query', () => ({
   useQuery: vi.fn((config: unknown) => {
     queryConfigs.push(config as QueryConfig);
-    return { data: undefined, isPending: false, isLoading: false, isFetching: false, isError: false, error: null, refetch: vi.fn() };
+    return { data: undefined, isPending: false, isFetching: false, isError: false, error: null, refetch: vi.fn() };
   }),
+}));
+vi.mock('@/lib/api', () => ({
+  getUser: vi.fn(() => ({ id: 'mgr-1', tenantId: 'gym-1' })),
 }));
 vi.mock('@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api', () => ({ ManagerMembersDirectoryApi: api }));
 
@@ -37,10 +41,17 @@ describe('useManagerMembersDirectoryQueries data and identity behavior', () => {
     api.fetchMembers.mockResolvedValue({ success: true, data: expected });
 
     moduleUnderTest.useFetchMembers(params);
-    expect(lastConfig().queryKey).toEqual(['manager_members', 'list', params]);
+    expect(lastConfig().queryKey).toEqual(['manager_members', 'gym-1', 'mgr-1', 'list', params]);
+    expect(lastConfig().gcTime).toBe(300_000);
     await expect(lastConfig().queryFn()).resolves.toEqual(expected);
     expect(api.fetchMembers).toHaveBeenCalledOnce();
     expect(api.fetchMembers).toHaveBeenCalledWith(params);
+  });
+
+  it('throws ManagerInfrastructureDomainError when !res.success instead of returning empty data', async () => {
+    api.fetchMembers.mockResolvedValue({ success: false, message: 'Directory unavailable', data: null });
+    moduleUnderTest.useFetchMembers({ page: '1' });
+    await expect(lastConfig().queryFn()).rejects.toBeInstanceOf(ManagerInfrastructureDomainError);
   });
 
   it('returns an empty collection and disables member payment requests when no member is selected', async () => {

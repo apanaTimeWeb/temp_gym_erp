@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 
 import { useTranslations, useLocale } from 'next-intl';
+import { useManagerInfrastructureMounted } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureMounted';
 import ManagerDashboardOverviewEmptyState from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/ManagerDashboardOverviewEmptyState';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
@@ -21,9 +22,15 @@ const Chart = dynamic(() => import('react-apexcharts'), {
 export default function ManagerDashboardOverviewRevenueChart() {
   const t = useTranslations('MANAGER_DASHBOARD');
   const locale = useLocale();
+  const mounted = useManagerInfrastructureMounted();
+  const tooltipTheme: 'dark' | 'light' = mounted && typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
-  const { range, setRange } = useManagerDashboardOverviewUrlState();
-  const { data: stats } = useDashboardStatsQuery({ range });
+  const { range, startDate, endDate, setRange } = useManagerDashboardOverviewUrlState();
+  const { data: stats } = useDashboardStatsQuery({
+    range,
+    ...(range === 'custom' && startDate ? { startDate } : {}),
+    ...(range === 'custom' && endDate ? { endDate } : {}),
+  });
 
   if (!stats?.revenueChart || stats.revenueChart.length === 0) {
     return (
@@ -31,7 +38,7 @@ export default function ManagerDashboardOverviewRevenueChart() {
         title={t('COPY_REVENUE_TRENDS')}
         message={t('COPY_NO_REVENUE_DATA_AVAILABLE')}
         actionLabel={t('COPY_SHOW_THIS_MONTH')}
-        onAction={() => setRange('monthly')}
+        onAction={() => setRange('this_month')}
       />
     );
   }
@@ -42,7 +49,7 @@ export default function ManagerDashboardOverviewRevenueChart() {
     stroke: { curve: 'smooth' as const, width: 3 },
     fill: { type: 'solid', opacity: 0.22 },
     grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
-    tooltip: { theme: 'dark' as const, y: { formatter: (v: number) => ManagerDashboardOverviewFormatCurrency(v, ManagerEnvConfig.currencyCode, locale) } },
+    tooltip: { theme: tooltipTheme, y: { formatter: (v: number) => ManagerDashboardOverviewFormatCurrency(v, ManagerEnvConfig.currencyCode, locale) } },
     xaxis: {
       categories: stats.revenueChart.map((d: ManagerDashboardOverviewRevenueChartData) => d.month),
       labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' } },
@@ -59,7 +66,8 @@ export default function ManagerDashboardOverviewRevenueChart() {
       <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-border">
         <h2 className="text-base font-bold text-text-primary">{t('COPY_REVENUE_TRENDS')}</h2>
       </div>
-      <div className="min-w-0 flex-1 w-full h-56">
+      <p className="sr-only">{t('COPY_REVENUE_TRENDS')}: {stats.revenueChart.map((item) => `${item.month}: ${item.revenue}`).join(', ')}</p>
+      <div className="min-w-0 flex-1 w-full h-56" role="img" aria-label={t('COPY_REVENUE_TRENDS')}>
         <Chart
           type="area"
           height={220}

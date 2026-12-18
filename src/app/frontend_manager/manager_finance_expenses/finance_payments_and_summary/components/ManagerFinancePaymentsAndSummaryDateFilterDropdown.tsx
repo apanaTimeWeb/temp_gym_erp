@@ -41,7 +41,56 @@ export default function ManagerFinancePaymentsAndSummaryDateFilterDropdown() {
   const router = useRouter(); const pathname = usePathname(); const searchParams = useSearchParams();
   const range = (searchParams.get('range') as ManagerFinancePaymentsAndSummaryDateRange | null) ?? 'this_month';
   const startDate = searchParams.get('startDate') ?? ''; const endDate = searchParams.get('endDate') ?? '';
+  const hasInvalidOrder = Boolean(range === 'custom' && startDate && endDate && startDate > endDate);
   const update = useCallback((updates: Record<string, string | null>) => { const p = new URLSearchParams(searchParams.toString()); Object.entries(updates).forEach(([k,v]) => v ? p.set(k,v) : p.delete(k)); router.replace(`${pathname}${p.toString() ? `?${p.toString()}` : ''}`, {scroll:false}); }, [pathname, router, searchParams]);
   const onChange = (input: string | number) => { const next = input as ManagerFinancePaymentsAndSummaryDateRange; const d = dates(next); update({range:next,startDate:d.startDate||null,endDate:d.endDate||null}); };
-  return <div className="flex flex-col sm:flex-row gap-2"><div className="w-full sm:w-48"><ManagerSearchableDropdown dataTestId="manager_finance-managerfinancedatefilterdropdown-managersearchabledropdown-1" options={[...MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_DATE_RANGE_OPTIONS]} value={range} onChange={onChange} className="bg-input"  data-testid="manager_finance-managerfinancedatefilterdropdown-searchable-dropdown-1"/></div>{range === 'custom' && <div className="grid grid-cols-2 gap-2"><label className="sr-only" htmlFor="manager-finance-start-date">{t("COPY_START_DATE")}</label><input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 bg-input border border-border rounded-lg px-3 text-sm text-text-primary"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_finance-manager-finance-date-filter-dropdown-manager-finance-start-date" id="manager-finance-start-date" type="date" value={startDate} onChange={(e)=>update({startDate:e.target.value||null})} /><label className="sr-only" htmlFor="manager-finance-end-date">{t("COPY_END_DATE")}</label><input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 bg-input border border-border rounded-lg px-3 text-sm text-text-primary"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_finance-manager-finance-date-filter-dropdown-manager-finance-end-date" id="manager-finance-end-date" type="date" value={endDate} onChange={(e)=>update({endDate:e.target.value||null})} /></div>}</div>;
+  const translatedOptions = MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_DATE_RANGE_OPTIONS.map((option) => ({
+    value: option.value,
+    label: t(option.labelKey),
+  }));
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col sm:flex-row gap-2">
+        <div className="w-full sm:w-48">
+          <ManagerSearchableDropdown
+            dataTestId="manager_finance-managerfinancedatefilterdropdown-managersearchabledropdown-1"
+            ariaLabel={t('COPY_SELECT_DATE_RANGE')}
+            options={translatedOptions}
+            value={range}
+            onChange={onChange}
+            className="bg-input"
+          />
+        </div>
+        {range === 'custom' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label className="sr-only" htmlFor="manager-finance-start-date">{t('COPY_START_DATE')}</label>
+            <input
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 bg-input border border-border rounded-lg px-3 text-sm text-text-primary"
+              data-testid="manager_finance-manager-finance-date-filter-dropdown-manager-finance-start-date"
+              id="manager-finance-start-date"
+              type="date"
+              value={startDate}
+              aria-invalid={hasInvalidOrder}
+              onChange={(e) => update({ startDate: e.target.value || null })}
+            />
+            <label className="sr-only" htmlFor="manager-finance-end-date">{t('COPY_END_DATE')}</label>
+            <input
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 bg-input border border-border rounded-lg px-3 text-sm text-text-primary"
+              data-testid="manager_finance-manager-finance-date-filter-dropdown-manager-finance-end-date"
+              id="manager-finance-end-date"
+              type="date"
+              value={endDate}
+              aria-invalid={hasInvalidOrder}
+              onChange={(e) => update({ endDate: e.target.value || null })}
+            />
+          </div>
+        )}
+      </div>
+      {hasInvalidOrder && (
+        <p role="alert" data-testid="manager_finance-date-range-error" className="text-xs font-medium text-danger-text">
+          {t('TEXT_INVALID_DATE_RANGE')}
+        </p>
+      )}
+    </div>
+  );
 }

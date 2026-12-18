@@ -64,6 +64,11 @@ export function useManagerReferralsRewardsLogic() {
     const nextPage = Math.max(1, page);
     updateUrl({ page: nextPage > 1 ? String(nextPage) : null });
   }, [updateUrl]);
+  const hasActiveFilters = Boolean(searchQuery.trim() || statusFilter !== MANAGER_REFERRALS_REWARDS_STATUS_VALUES.ALL);
+  const clearFilters = useCallback(() => {
+    setSearchQueryState('');
+    updateUrl({ status: null, page: null });
+  }, [updateUrl]);
 
   const debouncedSearch = useManagerInfrastructureDebounce(searchQuery, 300);
   const page = currentPage;
@@ -93,6 +98,8 @@ export function useManagerReferralsRewardsLogic() {
     setSearchQuery,
     statusFilter,
     setStatusFilter,
+    hasActiveFilters,
+    clearFilters,
     currentPage,
     setCurrentPage,
     totalPages,

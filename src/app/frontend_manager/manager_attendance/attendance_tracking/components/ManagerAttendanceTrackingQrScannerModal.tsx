@@ -51,14 +51,14 @@ function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => vo
   }, []);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6 bg-overlay-backdrop backdrop-blur-sm motion-safe:transition-all motion-safe:duration-base ease-in-out overflow-y-auto">
+    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 sm:p-6 bg-overlay-backdrop backdrop-blur-sm motion-safe:transition-opacity motion-safe:duration-base ease-in-out overflow-y-auto">
       <div className="my-auto w-full max-w-5xl max-h-dialog-desktop bg-overlay rounded-3xl shadow-dialog overflow-hidden flex flex-col md:flex-row border border-border motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95" role="dialog" aria-modal="true" aria-labelledby="managerattendanceqrscannermodal-dialog-title">
         <div className="flex-1 bg-card relative flex flex-col items-center justify-center p-6 sm:p-8 border-b md:border-b-0 md:border-e border-border min-h-96 overflow-y-auto custom-scrollbar">
           <button
             data-testid="manager_attendance-manager-qr-scanner-close"
             onClick={onClose}
             aria-label={t('COPY_CLOSE_SCANNER')}
-            className="min-h-11 min-w-11 absolute top-4 start-4 sm:top-6 sm:start-6 p-3 bg-input hover:bg-surface-hover text-text-primary border border-border rounded-full motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+            className="min-h-11 min-w-11 absolute top-4 start-4 sm:top-6 sm:start-6 p-3 bg-input hover:bg-surface-hover text-text-primary border border-border rounded-full motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
             type="button"
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />
@@ -112,7 +112,7 @@ function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => vo
                 type="submit"
                 aria-label={t('COPY_SCAN')}
                 disabled={!scanValue.trim() || status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.SCANNING}
-                className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-bold disabled:opacity-50 motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
+                className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-bold disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
               >
                 {t('COPY_SCAN')}
               </button>
@@ -126,7 +126,7 @@ function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => vo
                 onClick={() => handleSimulateScan(true)}
                 disabled={status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.SCANNING}
                 aria-label={t('COPY_SIMULATE_ACTIVE_MEMBER_SCAN')}
-                className="min-h-11 px-6 py-3 bg-input border border-border hover:bg-surface-hover text-text-primary text-sm font-bold rounded-xl motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+                className="min-h-11 px-6 py-3 bg-input border border-border hover:bg-surface-hover text-text-primary text-sm font-bold rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
                 type="button"
               >
                 {t('COPY_SIMULATE_ACTIVE')}
@@ -136,7 +136,7 @@ function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => vo
                 onClick={() => handleSimulateScan(false)}
                 disabled={status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.SCANNING}
                 aria-label={t('COPY_SIMULATE_EXPIRED_MEMBER_SCAN')}
-                className="min-h-11 px-6 py-3 bg-input border border-border hover:bg-surface-hover text-text-primary text-sm font-bold rounded-xl motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+                className="min-h-11 px-6 py-3 bg-input border border-border hover:bg-surface-hover text-text-primary text-sm font-bold rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
                 type="button"
               >
                 {t('COPY_SIMULATE_EXPIRED')}

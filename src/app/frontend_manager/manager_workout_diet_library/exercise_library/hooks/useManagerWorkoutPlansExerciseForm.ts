@@ -1,10 +1,13 @@
 // DATA FLOW: Exercise form → module-owned mutation hook → exercise API → observable success/error feedback.
 'use client';
 import { useEffect, useRef } from 'react';
+import type { BaseSyntheticEvent } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
 import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
@@ -15,6 +18,7 @@ import { managerExerciseFormSchema } from '@/app/frontend_manager/manager_workou
 import type { ExerciseFormValues } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/types/manager_workout_plans_form.types';
 
 export function useManagerWorkoutPlansExerciseForm() {
+  const t = useTranslations('MANAGER_WORKOUT_PLANS');
   const saveKeyRef = useRef<string | null>(null);
   const lastSubmittedPayloadRef = useRef<string | null>(null);
   const { showExModal, setShowExModal, editExId, exForm } = useManagerWorkoutPlansLogic();
@@ -29,6 +33,7 @@ export function useManagerWorkoutPlansExerciseForm() {
 
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(showExModal && form.formState.isDirty);
   const handleClose = () => {
+    if (saveMutation.isPending || form.formState.isSubmitting) return;
     void confirmAndClose(() => {
       saveKeyRef.current = null;
       lastSubmittedPayloadRef.current = null;
@@ -36,7 +41,7 @@ export function useManagerWorkoutPlansExerciseForm() {
     });
   };
 
-  const submit = form.handleSubmit(async (values) => {
+  const handleValidSubmit = async (values: ExerciseFormValues) => {
     try {
       const businessDto = {
         id: editExId || undefined,
@@ -58,9 +63,12 @@ export function useManagerWorkoutPlansExerciseForm() {
       form.reset(values);
       setShowExModal(false);
     } catch (error: unknown) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
       ManagerInfrastructureShowErrorToast(error, `manager-workout-exercise-${editExId ?? 'new'}-save-error`);
     }
-  });
+  };
+
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit)(event);
 
   return { form, showExModal, editExId, saving: saveMutation.isPending, handleClose, submit };
 }

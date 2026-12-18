@@ -59,7 +59,7 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
   const missingCount = recipients.length - validRecipients.length;
   const sentCount = validRecipients.filter((rec) => openedRecipientKeys.has(getRecipientKey(rec))).length;
   const nextPendingIndex = recipients.findIndex((rec) => hasValidContact(rec) && !openedRecipientKeys.has(getRecipientKey(rec)));
-  const previewName = validRecipients[0]?.name || recipients[0]?.name || 'Member';
+  const previewName = validRecipients[0]?.name || recipients[0]?.name || t('COPY_RECIPIENTS');
 
   const handleSendWhatsApp = (index: number) => {
     const recipient = recipients[index];
@@ -82,7 +82,7 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
   const handleDone = () => { setOpenedRecipientKeys(new Set()); setMessage(defaultMessage); setSubject(initialSubject); onClose(); };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm overflow-y-auto">
+    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm overflow-y-auto">
       <div
         ref={dialogRef}
         tabIndex={-1}
@@ -105,7 +105,7 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
             </div>
           </div>
           <button
-            className="min-w-11 min-h-11 rounded-full bg-card hover:bg-surface-hover flex items-center justify-center motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="min-w-11 min-h-11 rounded-full bg-card hover:bg-surface-hover flex items-center justify-center motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             data-testid="manager_communications-manager-communications-bulk-message-modal-button-close"
             aria-label={t('COPY_CLOSE_BULK_MESSAGE_DIALOG')}
             onClick={handleGuardedClose}
@@ -201,7 +201,7 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
 
         <div className="px-6 py-4 bg-input border-t border-border flex gap-3 shrink-0">
           <button
-            className="min-h-11 min-w-11 px-5 py-2.5 text-sm border border-border rounded-xl hover:bg-overlay text-text-primary font-medium motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="min-h-11 min-w-11 px-5 py-2.5 text-sm border border-border rounded-xl hover:bg-overlay text-text-primary font-medium motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             data-testid="manager_communications-manager-communications-bulk-message-modal-button-action"
             onClick={handleGuardedClose}
             type="button"
@@ -213,7 +213,7 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
               data-testid="manager_communications-manager-communications-bulk-message-modal-send-email"
               onClick={handleSendEmail}
               disabled={!message.trim()}
-              className="min-h-11 flex-1 px-4 py-2.5 text-sm font-semibold text-on-info rounded-xl flex items-center justify-center gap-2 motion-safe:transition-all disabled:opacity-50 bg-info motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="min-h-11 flex-1 px-4 py-2.5 text-sm font-semibold text-on-info rounded-xl flex items-center justify-center gap-2 motion-safe:transition-colors disabled:opacity-50 bg-info motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               type="button"
             >
               <Send size={18} strokeWidth={2} aria-hidden="true" />
@@ -223,7 +223,7 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
             <button
               data-testid="manager_communications-manager-communications-bulk-message-modal-all-whats-app-sent"
               onClick={allWhatsAppSent ? handleDone : handleGuardedClose}
-              className={`min-h-11 flex-1 px-4 py-2.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-2 motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+              className={`min-h-11 flex-1 px-4 py-2.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-2 motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                 allWhatsAppSent ? 'bg-success text-on-success' : 'bg-overlay border border-border text-text-primary hover:bg-surface-hover'
               }`}
               type="button"

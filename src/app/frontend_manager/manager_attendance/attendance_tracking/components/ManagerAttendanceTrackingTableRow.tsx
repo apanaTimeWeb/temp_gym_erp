@@ -150,7 +150,7 @@ export default function ManagerAttendanceTrackingTableRow({
                 event.stopPropagation();
                 onCheckOut(r.id);
               }}
-              className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-md bg-warning-bg hover:bg-surface-hover text-warning-text motion-safe:transition-all flex items-center gap-1.5 border border-warning motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none disabled:opacity-50"
+              className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-md bg-warning-bg hover:bg-surface-hover text-warning-text motion-safe:transition-colors flex items-center gap-1.5 border border-warning motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none disabled:opacity-50"
               title={t('COPY_CHECK_OUT')}
               aria-label={t('TEXT_CHECK_OUT_USER', { value: displayName || t('COPY_USER_FALLBACK') })}
             >
@@ -163,7 +163,7 @@ export default function ManagerAttendanceTrackingTableRow({
             </button>
           )}
           <button
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 px-2.5 py-1.5 rounded-md hover:bg-primary-subtle text-primary-text motion-safe:transition-all flex items-center gap-1 border border-transparent hover:border-border motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 px-2.5 py-1.5 rounded-md hover:bg-primary-subtle text-primary-text motion-safe:transition-colors flex items-center gap-1 border border-transparent hover:border-border motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
             data-testid={`manager_attendance-attendance-managerattendancetable-button-view-monthly-calendar-${mapIndex}`}
             onClick={(event) => {
               event.stopPropagation();

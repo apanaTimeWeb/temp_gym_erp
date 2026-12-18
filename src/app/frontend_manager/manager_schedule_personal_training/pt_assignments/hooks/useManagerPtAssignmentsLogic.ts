@@ -30,7 +30,7 @@ export function useManagerPtAssignmentsLogic() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentPage = Number(searchParams.get('page') || '1');
+  const currentPage = Math.max(1, Number.parseInt(searchParams.get('page') || '1', 10) || 1);
   const [localSearch, setLocalSearch] = useState<string | null>(null);
   const search = localSearch ?? (searchParams.get('search') || '');
   const setSearch = useCallback((value: string) => {
@@ -41,9 +41,16 @@ export function useManagerPtAssignmentsLogic() {
     params.delete('page');
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }, [pathname, router, searchParams]);
+  const clearSearch = useCallback(() => {
+    setLocalSearch('');
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('search');
+    params.delete('page');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [pathname, router, searchParams]);
   const debouncedSearch = useManagerInfrastructureDebounce(search, 300);
-  const limit = Number(searchParams.get('limit') || '10');
-  const setPage = useCallback((page: number) => { const params = new URLSearchParams(searchParams.toString()); params.set('page', String(page)); router.replace(`${pathname}?${params.toString()}`, { scroll: false }); }, [pathname, router, searchParams]);
+  const limit = Math.max(1, Number.parseInt(searchParams.get('limit') || '10', 10) || 10);
+  const setPage = useCallback((page: number) => { const params = new URLSearchParams(searchParams.toString()); params.set('page', String(Math.max(1, page))); router.replace(`${pathname}?${params.toString()}`, { scroll: false }); }, [pathname, router, searchParams]);
 
   const [localTab, setLocalTab] = useState<PtActiveTab | null>(null);
   const activeTab = localTab ?? resolveManagerPtAssignmentsView(searchParams.get('view') ?? searchParams.get('tab'));
@@ -56,11 +63,14 @@ export function useManagerPtAssignmentsLogic() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }, [pathname, router, searchParams]);
 
-  const { kpisQuery, workloadQuery, packagesQuery, assignmentsQuery } = useManagerPtAssignmentsQueries(currentPage, limit, debouncedSearch);
+  const { kpisQuery, workloadQuery, packagesQuery, assignmentsQuery, refetchAll } = useManagerPtAssignmentsQueries(currentPage, limit, debouncedSearch);
 
   const ptMutations = useManagerPtAssignmentsMutations();
 
-  const assignments = assignmentsQuery.data?.assignments ?? [];
+  const assignments = useMemo(
+    () => assignmentsQuery.data?.assignments ?? [],
+    [assignmentsQuery.data?.assignments],
+  );
   const totalAssignments = assignmentsQuery.data?.total ?? 0;
   const expiringPackages = useMemo(
     () => assignments.filter((assignment) => assignment.sessionsRemaining <= 3 && assignment.sessionsRemaining > 0),
@@ -68,6 +78,7 @@ export function useManagerPtAssignmentsLogic() {
   );
 
   const isPending = [kpisQuery, workloadQuery, packagesQuery, assignmentsQuery].some((query) => query.isPending);
+  const isFetching = [kpisQuery, workloadQuery, packagesQuery, assignmentsQuery].some((query) => query.isFetching);
   const isError = [kpisQuery, workloadQuery, packagesQuery, assignmentsQuery].some((query) => query.isError);
   const ptQueryError = [kpisQuery.error, workloadQuery.error, packagesQuery.error, assignmentsQuery.error].find(Boolean);
   const errorMessage = ptQueryError ? ManagerInfrastructureGetErrorMessage(ptQueryError, t('TEXT_GENERIC_ERROR')) : '';
@@ -82,13 +93,16 @@ export function useManagerPtAssignmentsLogic() {
     limit,
     search,
     setSearch,
+    clearSearch,
     setPage,
     kpis: kpisQuery.data ?? null,
     workload: workloadQuery.data ?? [],
     expiringPackages,
     isPending,
+    isFetching,
     isError,
     errorMessage,
+    refetchAll,
     handleMarkSession: ptMutations.handleMarkSession,
     markingId: ptMutations.markingId,
     createAssignment: ptMutations.createAssignment,

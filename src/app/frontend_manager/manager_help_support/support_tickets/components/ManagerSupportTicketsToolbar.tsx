@@ -1,7 +1,16 @@
 // RESPONSIBILITY: Renders the search, category filter, status tabs, and 'Raise Ticket' CTA.
 'use client';
-import { Search, Plus, LifeBuoy, PhoneCall } from 'lucide-react';
-import { TICKET_CATEGORIES } from '@/app/frontend_manager/manager_help_support/support_tickets/constants/manager_support_tickets.constants';
+import { useEffect, useState } from 'react';
+import { Search, Plus, LifeBuoy, PhoneCall, RotateCcw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
+import {
+  SUPPORT_HOTLINE_HREF,
+  TICKET_CATEGORIES,
+  TICKET_CATEGORY_LABEL_KEYS,
+  TICKET_FILTER_ALL,
+  TICKET_STATUS_FILTER_OPTIONS,
+} from '@/app/frontend_manager/manager_help_support/support_tickets/constants/manager_support_tickets.constants';
 
 interface Props {
   search: string;
@@ -10,9 +19,12 @@ interface Props {
   setStatusFilter: (st: string) => void;
   categoryFilter: string;
   setCategoryFilter: (cat: string) => void;
+  hasActiveFilters: boolean;
+  onClearFilters: () => void;
   onOpenCreate: () => void;
 }
 
+/** @description Filter bar, debounced search input, hotline link, and raise-ticket trigger. */
 export default function ManagerSupportTicketsToolbar({
   search,
   setSearch,
@@ -20,40 +32,54 @@ export default function ManagerSupportTicketsToolbar({
   setStatusFilter,
   categoryFilter,
   setCategoryFilter,
+  hasActiveFilters,
+  onClearFilters,
   onOpenCreate,
 }: Props) {
-  const STATUSES = ['ALL', 'OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+  const t = useTranslations('MANAGER_SUPPORT_TICKETS');
+  const [searchInput, setSearchInput] = useState(search);
+  const [prevSearch, setPrevSearch] = useState(search);
+  if (search !== prevSearch) {
+    setPrevSearch(search);
+    setSearchInput(search);
+  }
+  // Effect dependency audit: debounces ticket search store updates by 300ms when searchInput differs from committed search.
+  useEffect(() => {
+    if (searchInput === search) return;
+    const timeoutId = window.setTimeout(() => setSearch(searchInput), 300);
+    return () => window.clearTimeout(timeoutId);
+  }, [search, searchInput, setSearch]);
 
   return (
     <div className="space-y-4" data-testid="manager_support-toolbar">
       {/* Top Banner with Direct Admin Hotline */}
-      <div className="relative overflow-hidden p-4 sm:p-5 rounded-2xl bg-card dark:bg-gradient-to-br dark:from-[#0E1629] dark:via-[#141B2D] dark:to-[#0C1220] border border-sky-500/30 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-500 via-cyan-400 to-indigo-500 opacity-85" />
+      <div className="relative overflow-hidden p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-info via-primary to-transparent" />
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-2.5 rounded-xl bg-primary text-on-primary shrink-0">
-            <LifeBuoy size={20} strokeWidth={2} aria-hidden="true" />
+            <LifeBuoy size={18} strokeWidth={2} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-text-primary">Admin & Operations Support Desk</h2>
-            <p className="text-xs text-text-secondary">Have an urgent facility emergency or policy inquiry? Contact Admin directly or raise a ticket below.</p>
+            <h2 className="text-sm font-bold text-text-primary">{t('SUPPORT_DESK_TITLE')}</h2>
+            <p className="text-xs text-text-secondary">{t('SUPPORT_DESK_SUBTITLE')}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <a
-            href="tel:+919876500000"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary bg-card text-xs font-semibold text-primary hover:bg-primary hover:text-on-primary transition-all"
+            href={SUPPORT_HOTLINE_HREF}
+            className="min-h-11 min-w-11 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-primary bg-card text-xs font-semibold text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           >
-            <PhoneCall size={14} aria-hidden="true" />
-            Admin Hotline
+            <PhoneCall size={18} strokeWidth={2} aria-hidden="true" />
+            {t('ADMIN_HOTLINE')}
           </a>
           <button
             type="button"
             onClick={onOpenCreate}
             data-testid="manager_support-button-raise-ticket"
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary text-xs font-bold text-on-primary shadow-xs hover:bg-primary-hover active:scale-95 transition-all"
+            className="min-h-11 min-w-11 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-xs font-bold text-on-primary shadow-button hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
           >
-            <Plus size={16} strokeWidth={2} aria-hidden="true" />
-            Raise Ticket
+            <Plus size={18} strokeWidth={2} aria-hidden="true" />
+            {t('CREATE_TICKET')}
           </button>
         </div>
       </div>
@@ -62,20 +88,25 @@ export default function ManagerSupportTicketsToolbar({
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {/* Status Tabs */}
-          <div className="flex items-center gap-1 bg-input p-1 rounded-lg text-xs font-semibold overflow-x-auto">
-            {STATUSES.map((st) => (
+          <div
+            role="group"
+            aria-label={t('STATUS_FILTERS_LABEL')}
+            className="flex items-center gap-1 bg-input p-1 rounded-lg text-xs font-semibold overflow-x-auto max-w-full"
+          >
+            {TICKET_STATUS_FILTER_OPTIONS.map((option) => (
               <button
-                key={st}
+                key={option.value}
                 type="button"
-                onClick={() => setStatusFilter(st)}
-                data-testid={`manager_support-filter-${st.toLowerCase()}`}
-                className={`px-3 py-1.5 rounded-md transition-all whitespace-nowrap ${
-                  statusFilter === st
-                    ? 'bg-card text-primary shadow-xs'
+                aria-pressed={statusFilter === option.value}
+                onClick={() => setStatusFilter(option.value)}
+                data-testid={`manager_support-filter-${option.value.toLowerCase()}`}
+                className={`min-h-11 px-3 py-1.5 rounded-md motion-safe:transition-colors motion-safe:duration-base whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
+                  statusFilter === option.value
+                    ? 'bg-card text-primary-text shadow-card'
                     : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                {st.replace('_', ' ')}
+                {t(option.labelKey)}
               </button>
             ))}
           </div>
@@ -83,33 +114,46 @@ export default function ManagerSupportTicketsToolbar({
           {/* Category Dropdown */}
           <select
             value={categoryFilter}
+            aria-label={t('CATEGORY_FILTER_LABEL')}
             onChange={(e) => setCategoryFilter(e.target.value)}
             data-testid="manager_support-select-category"
-            className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full sm:w-auto rounded-lg border border-border-input bg-input px-3 py-2 text-xs font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <option value="ALL">All Categories</option>
+            <option value={TICKET_FILTER_ALL}>{t('CATEGORY_ALL')}</option>
             {TICKET_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
-                {cat}
+                {t(TICKET_CATEGORY_LABEL_KEYS[cat])}
               </option>
             ))}
           </select>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => { setSearchInput(''); onClearFilters(); }}
+              data-testid="manager_support-toolbar-clear-filters"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border-input px-3 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            >
+              <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
+              <span>{t('COPY_CLEAR_FILTERS')}</span>
+            </button>
+          )}
         </div>
 
         {/* Search */}
         <div className="relative w-full md:w-64">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
+          <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
             type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search tickets..."
+            aria-label={t('SEARCH_ARIA_LABEL')}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder={t('SEARCH_PLACEHOLDER')}
             data-testid="manager_support-input-search"
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full ps-9 pe-3 py-2 rounded-lg border border-border-input bg-input text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
       </div>
     </div>
   );
 }
-

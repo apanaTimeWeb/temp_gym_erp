@@ -7,6 +7,7 @@ export interface ManagerNotificationsInboxViewModel {
   isPending: boolean;
   isError: boolean;
   errorMessage: string;
+  kpiPending?: boolean;
   kpiError?: string;
   saving: boolean;
   search: string;

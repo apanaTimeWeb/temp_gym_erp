@@ -36,7 +36,7 @@ export default function ManagerNotificationsInboxError({ error, reset }: Manager
         <p data-testid="manager_notifications-error-message" className="text-sm text-text-secondary">{t("COPY_WE_COULDN_T_LOAD_NOTIFICATIONS_MODULE_TRY_AGAIN")}</p>
         <button data-testid="manager_notifications-error-retry"
           onClick={reset}
-          className="min-h-11 min-w-32 px-6 py-2.5 bg-primary text-on-primary font-medium rounded-xl motion-safe:transition-all hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+          className="min-h-11 min-w-32 px-6 py-2.5 bg-primary text-on-primary font-medium rounded-xl motion-safe:transition-[background-color,color,transform] hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
          type="button">{t("COPY_TRY_AGAIN_2")}</button>
       </div>
     </div>

@@ -18,7 +18,7 @@ export default function ManagerComposeError({ reset }: { reset: () => void }) {
           type="button"
           onClick={reset}
           data-testid="manager_manager_communications-communications-compose-error-boundary-button-retry"
-          className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           {t('COPY_TRY_AGAIN')}
         </button>

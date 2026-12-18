@@ -55,7 +55,7 @@ export default function ManagerAttendanceTrackingToolbar() {
             />
           </div>
 
-          <div className="w-full sm:w-auto z-30">
+          <div className="w-full sm:w-auto z-20">
             <ManagerSearchableDropdown
               dataTestId="manager_attendance-managerattendancetoolbar-managersearchabledropdown-1"
               value={statusFilter || MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ALL_FILTER}
@@ -70,7 +70,7 @@ export default function ManagerAttendanceTrackingToolbar() {
             />
           </div>
 
-          <div className="w-full sm:w-40 z-30">
+          <div className="w-full sm:w-40 z-20">
             <ManagerSearchableDropdown
               dataTestId="manager_attendance-managerattendancetoolbar-range-dropdown"
               value={range}
@@ -94,7 +94,7 @@ export default function ManagerAttendanceTrackingToolbar() {
             type="button"
             onClick={() => setTab(isDailyReport ? 'Member Attendance' : 'Daily Attendance Report')}
             aria-pressed={isDailyReport}
-            className={`min-h-11 min-w-11 flex justify-center items-center gap-2 px-3.5 py-2 text-sm border rounded-xl font-semibold motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isDailyReport ? 'border-border-focus bg-primary-subtle text-primary-text' : 'border-border bg-input text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
+            className={`min-h-11 min-w-11 flex justify-center items-center gap-2 px-3.5 py-2 text-sm border rounded-xl font-semibold motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isDailyReport ? 'border-border-focus bg-primary-subtle text-primary-text' : 'border-border bg-input text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
           >
             {t('COPY_DAILY_ATTENDANCE_REPORT')}
           </button>
@@ -103,12 +103,12 @@ export default function ManagerAttendanceTrackingToolbar() {
             type="button"
             aria-label={t('COPY_REFRESH_ATTENDANCE')}
             onClick={loadAll}
-            className="min-h-11 min-w-11 flex justify-center items-center gap-2 px-3 py-2 text-sm border border-border bg-info-bg hover:bg-surface-hover rounded-xl text-info-text motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
+            className="min-h-11 min-w-11 flex justify-center items-center gap-2 px-3 py-2 text-sm border border-border bg-info-bg hover:bg-surface-hover rounded-xl text-info-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
           >
             <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
           </button>
           <button
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 flex justify-center items-center gap-2 px-3.5 py-2 text-sm border border-border bg-success-bg hover:bg-surface-hover rounded-xl text-success-text font-semibold motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 flex justify-center items-center gap-2 px-3.5 py-2 text-sm border border-border bg-success-bg hover:bg-surface-hover rounded-xl text-success-text font-semibold motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
             data-testid="manager_attendance-attendance-toolbar-button-export"
             onClick={() => exportAttendance && exportAttendance()}
             type="button"
@@ -117,7 +117,7 @@ export default function ManagerAttendanceTrackingToolbar() {
             {t('COPY_EXPORT')}
           </button>
           <button
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 flex justify-center items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-on-primary hover:bg-primary-hover shadow-card rounded-xl motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 flex justify-center items-center gap-2 px-4 py-2 text-sm font-semibold bg-primary text-on-primary hover:bg-primary-hover shadow-card rounded-xl motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
             data-testid="manager_attendance-attendance-toolbar-button-add"
             onClick={() => setShowModal(true)}
             type="button"

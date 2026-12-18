@@ -5,6 +5,7 @@
  * @edge-case Dynamic resource paths preserve the supplied identifier/query string exactly.
  */
 const MANAGER_INQUIRIES_PIPELINE_UI_PAGE_HOME_URL = '/frontend_manager/manager_inquiries_crm/inquiries_pipeline';
+const MANAGER_INQUIRIES_PIPELINE_UI_MEMBERS_DIRECTORY_URL = '/frontend_manager/manager_members/members_directory';
 const MANAGER_INQUIRIES_PIPELINE_BACKEND_API_BASE_URL = '/api/v1/manager/inquiries';
 const MANAGER_INQUIRIES_PIPELINE_BACKEND_API_STATS_URL = '/api/v1/manager/inquiries/stats';
 const MANAGER_INQUIRIES_PIPELINE_BACKEND_API_PLANS_URL = '/api/v1/manager/inquiries/plans';
@@ -15,7 +16,8 @@ const MANAGER_INQUIRIES_PIPELINE_INTEGRATIONS_WHATSAPP_WEB_BASE_URL = 'https://w
 
 export const MANAGER_INQUIRIES_PIPELINE_ROUTES = {
   UI: {
-    HOME: MANAGER_INQUIRIES_PIPELINE_UI_PAGE_HOME_URL
+    HOME: MANAGER_INQUIRIES_PIPELINE_UI_PAGE_HOME_URL,
+    MEMBERS_DIRECTORY: MANAGER_INQUIRIES_PIPELINE_UI_MEMBERS_DIRECTORY_URL,
   },
   PATHS: { ROOT_COMPATIBILITY: '/frontend_manager/manager_inquiries_crm' as const, LEAF: '/frontend_manager/manager_inquiries_crm/inquiries_pipeline' as const }
 } as const;

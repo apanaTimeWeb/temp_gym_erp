@@ -6,4 +6,15 @@ describe('manager_inquiries query-key namespace', () => {
   it('uses a stable, feature-specific root for every cache entry', () => {
     expect(ManagerInquiriesPipelineQueryKeys.all).toEqual(['manager_inquiries']);
   });
+
+  it('isolates list and stats keys by tenant and user scope', () => {
+    const scopeA = { tenantId: 'tenant-1', userId: 'user-a' };
+    const scopeB = { tenantId: 'tenant-2', userId: 'user-a' };
+    expect(ManagerInquiriesPipelineQueryKeys.list({ page: '1' }, scopeA)).not.toEqual(
+      ManagerInquiriesPipelineQueryKeys.list({ page: '1' }, scopeB),
+    );
+    expect(ManagerInquiriesPipelineQueryKeys.stats({}, scopeA)).not.toEqual(
+      ManagerInquiriesPipelineQueryKeys.stats({}, scopeB),
+    );
+  });
 });

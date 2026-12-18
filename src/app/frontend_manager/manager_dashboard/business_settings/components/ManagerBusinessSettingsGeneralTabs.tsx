@@ -28,6 +28,16 @@ interface ManagerBusinessSettingsGeneralTabsProps {
   errors: FieldErrors<ManagerAllSettingsInput>;
 }
 
+const WEEKDAY_LABEL_KEYS = {
+  Monday: 'TEXT_DAY_MONDAY',
+  Tuesday: 'TEXT_DAY_TUESDAY',
+  Wednesday: 'TEXT_DAY_WEDNESDAY',
+  Thursday: 'TEXT_DAY_THURSDAY',
+  Friday: 'TEXT_DAY_FRIDAY',
+  Saturday: 'TEXT_DAY_SATURDAY',
+  Sunday: 'TEXT_DAY_SUNDAY',
+} as const;
+
 export default function ManagerBusinessSettingsGeneralTabs({
   activeTab,
   settings,
@@ -154,7 +164,11 @@ export default function ManagerBusinessSettingsGeneralTabs({
           <Clock size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
           <h2 className="text-base font-semibold text-text-primary">{t('COPY_OPERATING_HOURS')}</h2>
         </div>
-        {(settings?.operatingHours ?? []).map((item, index) => (
+        {(settings?.operatingHours ?? []).map((item, index) => {
+          const localizedDay = item.day in WEEKDAY_LABEL_KEYS ? t(WEEKDAY_LABEL_KEYS[item.day as keyof typeof WEEKDAY_LABEL_KEYS]) : item.day;
+          const openError = errors.operatingHours?.[index]?.openTime?.message;
+          const closeError = errors.operatingHours?.[index]?.closeTime?.message;
+          return (
           <div key={item.day} className="flex flex-col gap-3 rounded-xl border border-border bg-input p-3 sm:flex-row sm:items-center">
             <Controller
               name={`operatingHours.${index}.isOpen`}
@@ -168,7 +182,7 @@ export default function ManagerBusinessSettingsGeneralTabs({
                     onChange={field.onChange}
                     className="h-4 w-4 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
                   />
-                  {item.day}
+                  {localizedDay}
                 </label>
               )}
             />
@@ -176,7 +190,8 @@ export default function ManagerBusinessSettingsGeneralTabs({
               {t('COPY_OPEN')}
               <input
                 data-testid={`manager_settings-settings-managersettingsmain-input-${item.day}-open-time`}
-                aria-label={t('TEXT_OPENING_TIME_FOR_DAY', { value: item.day })}
+                aria-label={t('TEXT_OPENING_TIME_FOR_DAY', { value: localizedDay })}
+                aria-invalid={Boolean(openError)}
                 type="time"
                 {...register(`operatingHours.${index}.openTime`)}
                 className="min-h-11 flex-1 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -187,14 +202,16 @@ export default function ManagerBusinessSettingsGeneralTabs({
               {t('COPY_CLOSE')}
               <input
                 data-testid={`manager_settings-settings-managersettingsmain-input-${item.day}-close-time`}
-                aria-label={t('TEXT_CLOSING_TIME_FOR_DAY', { value: item.day })}
+                aria-label={t('TEXT_CLOSING_TIME_FOR_DAY', { value: localizedDay })}
+                aria-invalid={Boolean(closeError)}
                 type="time"
                 {...register(`operatingHours.${index}.closeTime`)}
                 className="min-h-11 flex-1 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </label>
           </div>
-        ))}
+          );
+        })}
       </section>
     );
   }

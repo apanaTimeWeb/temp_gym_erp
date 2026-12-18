@@ -41,14 +41,14 @@ export default function ManagerMembersDirectoryThermalReceipt(props: ManagerMemb
  <table className="w-full mb-2 text-xs">
  <thead className="border-border thermalDividerTopBottom">
  <tr>
- <th className="text-left font-bold py-1.5">{t("COPY_DESCRIPTION")}</th>
- <th className="text-right font-bold py-1.5">{t("COPY_AMOUNT_2")}</th>
+ <th className="text-start font-bold py-1.5">{t("COPY_DESCRIPTION")}</th>
+ <th className="text-end font-bold py-1.5">{t("COPY_AMOUNT_2")}</th>
  </tr>
  </thead>
  <tbody className="border-border thermalDividerBottomOnly">
- {data.items.map((item, i) => (
+ {data.items.map((item) => (
  <tr key={`${item.name}-${item.price}-${item.amount}-${item.qty ?? 1}`}>
- <td className="py-1.5 pr-1">
+ <td className="py-1.5 pe-1">
  {item.name}
  {item.qty && item.qty > 1 && (
  <span className="block text-text-primary mt-0.5 thermalSmallText">
@@ -56,7 +56,7 @@ export default function ManagerMembersDirectoryThermalReceipt(props: ManagerMemb
  </span>
  )}
  </td>
- <td className="text-right py-1.5 align-top">{ManagerMembersDirectoryFormatCurrency(item.amount, ManagerEnvConfig.currencyCode, locale)}</td>
+ <td className="text-end py-1.5 align-top">{ManagerMembersDirectoryFormatCurrency(item.amount, ManagerEnvConfig.currencyCode, locale)}</td>
  </tr>
  ))}
  </tbody>

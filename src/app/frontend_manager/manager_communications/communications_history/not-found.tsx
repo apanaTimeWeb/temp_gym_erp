@@ -13,7 +13,7 @@ export default function CommunicationsHistoryMainNotFound() {
         <p className="text-sm text-text-secondary">{t('COPY_HISTORY_NOT_FOUND')}</p>
         <Link
           href={MANAGER_COMMUNICATIONS_CAMPAIGNS_ROUTES.UI.HOME}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           {t('COPY_SEND_HISTORY')}
         </Link>

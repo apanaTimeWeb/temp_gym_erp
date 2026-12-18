@@ -45,5 +45,19 @@ export const MOCK_REPORT_SUMMARY: ReportSummary = {
     { id: 'tr-2', trainerName: 'Ananya Sharma', specialization: 'Pilates & Mobility', activeClients: 12, sessionsCompleted: 42, completionRate: 95, avgRating: 4.8, revenueGenerated: 128000, retentionRate: 89 },
     { id: 'tr-3', trainerName: 'Rahul Verma', specialization: 'CrossFit & HIIT', activeClients: 10, sessionsCompleted: 36, completionRate: 92, avgRating: 4.7, revenueGenerated: 110000, retentionRate: 85 },
     { id: 'tr-4', trainerName: 'Priya Patel', specialization: 'Functional & Weight Loss', activeClients: 15, sessionsCompleted: 52, completionRate: 97, avgRating: 4.9, revenueGenerated: 160000, retentionRate: 94 },
-  ]
+  ],
+  benchmarks: [
+    { title: 'Monthly Revenue', target: '₹15,00,000', actual: '₹15,60,000', percentage: 104, status: 'EXCEEDED', delta: '+4.0% vs target' },
+    { title: 'Active Gym Members', target: '400 members', actual: '420 members', percentage: 105, status: 'EXCEEDED', delta: '+20 members' },
+    { title: 'Daily Member Attendance', target: '70% avg', actual: '74.2% avg', percentage: 106, status: 'EXCEEDED', delta: '+4.2% higher' },
+    { title: 'Trainer Session Utilization', target: '85% capacity', actual: '92% capacity', percentage: 108, status: 'EXCEEDED', delta: '+7.0% efficiency' },
+    { title: 'Member Retention Rate', target: '95.0%', actual: '97.5%', percentage: 102.6, status: 'EXCEEDED', delta: '+2.5% retention' },
+    { title: 'Inquiry to Member Conversion', target: '30.0%', actual: '34.8%', percentage: 116, status: 'EXCEEDED', delta: '+4.8% conversion' },
+  ],
+  branchComparisons: [
+    { gymBranch: 'Andheri East (Your Branch)', monthlyRevenue: 156000000, activeMembers: 420, attendanceRate: 74.2, trainerUtilization: 92.0, isCurrentBranch: true, status: 'EXCELLING' },
+    { gymBranch: 'Bandra West (Benchmark)', monthlyRevenue: 182000000, activeMembers: 480, attendanceRate: 72.5, trainerUtilization: 89.5, status: 'EXCELLING' },
+    { gymBranch: 'Powai Central', monthlyRevenue: 139000000, activeMembers: 360, attendanceRate: 68.0, trainerUtilization: 84.0, status: 'ON_TRACK' },
+    { gymBranch: 'Thane West', monthlyRevenue: 115000000, activeMembers: 310, attendanceRate: 64.5, trainerUtilization: 78.0, status: 'ATTENTION' },
+  ],
 };

@@ -33,6 +33,18 @@ export const paymentSchema = z.object({
     phone: z.string(),
     plan: z.object({ name: z.string() }).optional() }).optional() });
 
+export const financeDefaulterSchema = z.object({
+  id: z.string(),
+  memberId: z.string(),
+  memberName: z.string(),
+  memberPhone: z.string(),
+  planName: z.string(),
+  dueAmount: z.number().int().nonnegative(),
+  dueDate: z.string(),
+  daysOverdue: z.number().int().nonnegative(),
+  lastReminderSent: z.string().optional(),
+});
+
 export const financeSummarySchema = z.object({
   totalRevenue: z.number().int(),
   monthlyRevenue: z.number().int(),
@@ -45,4 +57,6 @@ export const financeSummarySchema = z.object({
   monthlyData: z.array(z.object({
     month: z.string(),
     revenue: z.number().int(),
-    expenses: z.number().int().optional() })) });
+    expenses: z.number().int().optional() })),
+  defaulters: z.array(financeDefaulterSchema).optional(),
+});

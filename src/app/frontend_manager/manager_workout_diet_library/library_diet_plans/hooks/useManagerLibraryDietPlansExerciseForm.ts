@@ -3,9 +3,11 @@
 import { useEffect } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansLocalUnsavedChangesGuard';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/utils/ManagerLibraryDietPlansLocalGetErrorMessage';
 
 import { EMPTY_MANAGER_LIBRARY_DIET_PLANS_EXERCISE_FORM } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/constants/manager_library_diet_plans_form_defaults.constants';
 import { useManagerLibraryDietPlansLogic } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansLogic';
@@ -27,11 +29,13 @@ import type { ManagerLibraryDietPlansExerciseFormValues } from '@/app/frontend_m
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
 export function useManagerLibraryDietPlansExerciseForm() {
-  const { showExerciseModal, setShowExerciseModal, editExerciseId, editExerciseData, saving, saveExercise } = useManagerLibraryDietPlansLogic();
+  const t = useTranslations('MANAGER_LIBRARY_DIET_PLANS');
+  const { showExerciseModal, setShowExerciseModal, editExerciseId, editExerciseData, saving, saveExercise, clearExerciseIntentKey } = useManagerLibraryDietPlansLogic();
   const form = useForm<ManagerLibraryDietPlansExerciseFormValues>({ resolver: zodResolver(managerLibraryExerciseFormSchema), defaultValues: EMPTY_MANAGER_LIBRARY_DIET_PLANS_EXERCISE_FORM });
 
 // EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
   useEffect(() => {
+    clearExerciseIntentKey?.();
     if (!showExerciseModal) return;
     form.reset(editExerciseData ? {
       name: editExerciseData.name,
@@ -45,16 +49,23 @@ export function useManagerLibraryDietPlansExerciseForm() {
       videoUrl: editExerciseData.videoUrl ?? '',
       isActive: editExerciseData.isActive,
     } : EMPTY_MANAGER_LIBRARY_DIET_PLANS_EXERCISE_FORM);
-  }, [editExerciseData, form, showExerciseModal]);
+  }, [clearExerciseIntentKey, editExerciseData, form, showExerciseModal]);
 
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(showExerciseModal && form.formState.isDirty);
-  const handleClose = () => { void confirmAndClose(() => setShowExerciseModal(false)); };
+  const handleClose = () => {
+    if (saving || form.formState.isSubmitting) return;
+    void confirmAndClose(() => setShowExerciseModal(false));
+  };
   const submit = form.handleSubmit(async (values) => {
-    await saveExercise({
-      ...values,
-      muscleGroup: values.muscleGroup.split(',').map((item: string) => item.trim()).filter(Boolean),
-    });
-    form.reset(values);
+    try {
+      await saveExercise({
+        ...values,
+        muscleGroup: values.muscleGroup.split(',').map((item: string) => item.trim()).filter(Boolean),
+      });
+      form.reset(values);
+    } catch (error) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+    }
   });
 
   return { form, showExerciseModal, editExerciseId, saving, handleClose, submit };

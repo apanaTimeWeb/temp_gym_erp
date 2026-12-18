@@ -19,7 +19,8 @@ import type { ShiftDay, TrainerShift } from '@/app/frontend_manager/manager_sche
 export default function ManagerTrainerScheduleWeeklyGrid() {
   const t = useTranslations('MANAGER_TRAINER_SCHEDULE');
 
-  const { trainers, selectedDay, search, openAddShift, openEditShift, deleteShift } = useManagerTrainerScheduleLogic();
+  const { trainers, selectedDay, search, clearFilters, openAddShift, openEditShift, deleteShift } = useManagerTrainerScheduleLogic();
+  const hasActiveFilters = Boolean(search.trim() || selectedDay !== 'All');
   const { confirm } = useConfirm();
 
   const days: ShiftDay[] = selectedDay === 'All' ? [...SHIFT_DAYS] : [selectedDay as ShiftDay];
@@ -30,23 +31,28 @@ export default function ManagerTrainerScheduleWeeklyGrid() {
       message: t("TEXT_REMOVE_SHIFT_MESSAGE", { day: shift.day, value: shift.trainerName }),
       confirmText: t("COPY_REMOVE"),
       type: 'danger' });
-    if (ok) await deleteShift(shift.id);
+    if (ok) {
+      try {
+        await deleteShift(shift.id);
+      } catch {
+        // Mutation onError handler surfaces safe error toast cleanly.
+      }
+    }
   };
 
   if (trainers.length === 0) {
     return (
-      <ManagerTrainerScheduleEmptyState isSearching={Boolean(search)} />
+      <ManagerTrainerScheduleEmptyState isSearching={hasActiveFilters} onClear={hasActiveFilters ? clearFilters : undefined} />
     );
   }
 
   return (
-    <div className="relative rounded-2xl border border-indigo-500/30 dark:border-indigo-500/35 bg-card dark:bg-[#0D1628] shadow-card overflow-hidden">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500 via-sky-400 to-cyan-400 opacity-85" />
-      <div className="max-h-[640px] overflow-auto">
-        <table className="w-full text-left border-collapse min-w-224">
-          <thead className="sticky top-0 z-20 bg-surface-highlight dark:bg-[#152038] border-b border-border">
+    <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+      <div className="max-h-160 overflow-auto">
+        <table className="w-full text-start border-collapse min-w-224">
+          <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
             <tr>
-              <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider w-44 sticky start-0 bg-surface-highlight dark:bg-[#152038] border-e border-border z-30">{t("COPY_TRAINER_2")}</th>
+              <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider w-44 sticky start-0 bg-surface-highlight border-e border-border z-30">{t("COPY_TRAINER_2")}</th>
               {days.map(day => (
                 <th key={day} className="py-3 px-3 text-xs font-semibold text-text-secondary uppercase tracking-wider text-center">
                   {day.slice(0, 3)}
@@ -55,8 +61,8 @@ export default function ManagerTrainerScheduleWeeklyGrid() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {trainers.map((trainer, mapIndex) => (
-              <tr key={trainer.trainerId} className="hover:bg-surface-hover transition-colors group">
+            {trainers.map((trainer) => (
+              <tr key={trainer.trainerId} className="hover:bg-surface-hover motion-safe:transition-colors group">
                 <td className="py-3 px-4 sticky start-0 bg-card border-e border-border z-10 align-middle">
                   <div className="flex flex-col items-start justify-center gap-0.5">
                     <div className="flex items-center gap-1.5">
@@ -84,8 +90,8 @@ export default function ManagerTrainerScheduleWeeklyGrid() {
                                 {shift.status !== MANAGER_TRAINER_SCHEDULE_STATUS_VALUES.OFF && <p className="text-text-secondary mt-0.5">{shift.startTime}–{shift.endTime}</p>}
                                 {shift.notes && <div className="mt-0.5"><ManagerTooltip content={shift.notes}><p className="text-text-secondary text-xs truncate max-w-20">{ManagerTrainerScheduleDisplayValue(shift.notes)}</p></ManagerTooltip></div>}
                                 <div className="flex justify-end gap-1 mt-1">
-                                  <button data-testid={`manager_schedule-schedule-managerscheduleweeklygrid-button-edit-shift-${shift.id}`} onClick={(e) => { e.stopPropagation(); openEditShift(shift); }} className="min-h-9 min-w-9 p-1 rounded bg-card text-text-secondary hover:text-primary motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none" aria-label={t("COPY_EDIT_SHIFT_1")} type="button"><Pencil size={16} strokeWidth={2}/></button>
-                                  <button data-testid={`manager_schedule-schedule-managerscheduleweeklygrid-button-delete-shift-${shift.id}`} onClick={(e) => { e.stopPropagation(); void handleDelete(shift); }} className="min-h-9 min-w-9 p-1 rounded bg-card text-text-secondary hover:text-danger-text motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none" aria-label={t("COPY_DELETE_SHIFT")} type="button"><Trash2 size={16} strokeWidth={2}/></button>
+                                  <button data-testid={`manager_schedule-schedule-managerscheduleweeklygrid-button-edit-shift-${shift.id}`} onClick={(e) => { e.stopPropagation(); openEditShift(shift); }} className="min-h-11 min-w-11 inline-flex items-center justify-center p-1 rounded bg-card text-text-secondary hover:text-primary-text cursor-pointer motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none" aria-label={t("COPY_EDIT_SHIFT_1")} type="button"><Pencil size={18} strokeWidth={2} aria-hidden="true" /></button>
+                                  <button data-testid={`manager_schedule-schedule-managerscheduleweeklygrid-button-delete-shift-${shift.id}`} onClick={(e) => { e.stopPropagation(); void handleDelete(shift); }} className="min-h-11 min-w-11 inline-flex items-center justify-center p-1 rounded bg-card text-text-secondary hover:text-danger-text cursor-pointer motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none" aria-label={t("COPY_DELETE_SHIFT")} type="button"><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>
                                 </div>
                               </div>
                             );
@@ -94,10 +100,10 @@ export default function ManagerTrainerScheduleWeeklyGrid() {
                       ) : (
                         <button data-testid={`manager_schedule-schedule-managerscheduleweeklygrid-button-add-shift-for-on`}
                           onClick={() => openAddShift(trainer.trainerId)}
-                          className="w-full h-10 rounded-lg border border-dashed border-border hover:border-primary hover:bg-primary-subtle flex items-center justify-center text-text-secondary hover:text-primary motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"
+                          className="w-full min-h-11 rounded-lg border border-dashed border-border hover:border-primary hover:bg-primary-subtle flex items-center justify-center text-text-secondary hover:text-primary-text cursor-pointer motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
                           aria-label={t("TEXT_ADD_SHIFT_FOR_TRAINER", { trainer: trainer.trainerName, day })}
                          type="button">
-                          <Plus size={18} strokeWidth={2}/>
+                          <Plus size={18} strokeWidth={2} aria-hidden="true" />
                         </button>
                       )}
                     </td>

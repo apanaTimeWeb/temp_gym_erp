@@ -67,7 +67,7 @@ export default function ManagerAttendanceTrackingKPIs() {
       {kpis.map((s) => (
         <div
           key={s.label}
-          className={`relative overflow-hidden rounded-2xl p-5 shadow-card border bg-card flex items-start justify-between gap-3 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5 hover:shadow-popover ${s.border}`}
+          className={`relative overflow-hidden rounded-2xl p-5 shadow-card border bg-card flex items-start justify-between gap-3 motion-safe:transition-transform motion-safe:duration-base motion-safe:hover:-translate-y-0.5 hover:shadow-popover ${s.border}`}
         >
           <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${s.topBar}`} />
           <span aria-hidden="true" className={`pointer-events-none absolute -end-6 -bottom-6 h-20 w-20 rounded-full blur-2xl opacity-20 ${s.glow}`} />

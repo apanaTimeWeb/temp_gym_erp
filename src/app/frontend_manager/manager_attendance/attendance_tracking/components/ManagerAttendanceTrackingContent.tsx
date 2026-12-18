@@ -35,7 +35,7 @@ export function ManagerAttendanceTrackingContent() {
         <ManagerAttendanceTrackingKPIs />
 
         <div className="relative bg-card rounded-2xl shadow-card border border-border overflow-hidden">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-info via-primary to-primary-hover z-30" />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-info via-primary to-primary-hover z-10" />
           <ManagerAttendanceTrackingToolbar />
           <ManagerAttendanceTrackingTable />
         </div>

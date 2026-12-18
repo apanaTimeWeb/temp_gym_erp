@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from 'next-intl';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_sales_billing/sales_overview/constants/ManagerSalesOverviewLocalEnvConfig';
 
+import ManagerSalesOverviewEmptyState from '@/app/frontend_manager/manager_sales_billing/sales_overview/components/ManagerSalesOverviewEmptyState';
 import { useManagerSalesOverviewLogic } from '@/app/frontend_manager/manager_sales_billing/sales_overview/hooks/useManagerSalesOverviewLogic';
 import { ManagerSalesOverviewFormatCurrency, ManagerSalesOverviewFormatKpi } from '@/app/frontend_manager/manager_sales_billing/sales_overview/utils/ManagerSalesOverviewFormatters';
 import type { OverviewDataPoint } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview.types';
@@ -25,10 +26,10 @@ export default function ManagerSalesOverview() {
   const t = useTranslations('MANAGER_SALES_OVERVIEW');
   const locale = useLocale();
 
-  const { overviewData, isPending, isError, errorMessage } = useManagerSalesOverviewLogic();
+  const { overviewData, isPending, isError, errorMessage, hasActiveFilters, clearFilters } = useManagerSalesOverviewLogic();
 
   if (isPending) {
-    return <div className="space-y-5" aria-label={t("COPY_LOADING_SALES_OVERVIEW")}>
+    return <div role="status" aria-busy="true" className="space-y-5" aria-label={t("COPY_LOADING_SALES_OVERVIEW")}>
       <div className="h-72 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
       <div className="h-72 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
     </div>;
@@ -36,23 +37,27 @@ export default function ManagerSalesOverview() {
 
   if (isError) {
     return (
-      <div className="text-center py-16 bg-card rounded-2xl border border-danger motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:hover:-translate-y-1">
+      <div role="alert" className="text-center py-16 bg-card rounded-2xl border border-danger">
         <p className="text-danger-text font-medium">{errorMessage || t("TEXT_GENERIC_ERROR")}</p>
         <span className="text-sm text-text-secondary">{t("COPY_RETRY_REQUEST_3")}</span>
       </div>
     );
   }
 
+  if (overviewData.length === 0) {
+    return <ManagerSalesOverviewEmptyState message={t('COPY_NO_OVERVIEW_DATA')} subtext={t('COPY_NO_OVERVIEW_DATA_SUBTEXT')} actionLabel={hasActiveFilters ? t('COPY_CLEAR_FILTERS') : undefined} onAction={clearFilters} />;
+  }
+
   const revenueOptions = {
     chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif', stacked: true },
     colors: ['var(--chart-primary)', 'var(--chart-success)'],
     grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
-    tooltip: { theme: 'dark' as const, y: { formatter: (v: number) => ManagerSalesOverviewFormatCurrency(v, ManagerEnvConfig.currencyCode, locale) } },
+    tooltip: { y: { formatter: (v: number) => ManagerSalesOverviewFormatCurrency(v, ManagerEnvConfig.currencyCode, locale) } },
     xaxis: {
       categories: overviewData.map((d: OverviewDataPoint) => d.month),
       labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' } },
       axisBorder: { show: false }, axisTicks: { show: false } },
-    yaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' }, formatter: (v: number) => ManagerSalesOverviewFormatKpi(v) } },
+    yaxis: { labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' }, formatter: (v: number) => ManagerSalesOverviewFormatKpi(v, locale) } },
     legend: { labels: { colors: 'var(--text-secondary)' }, position: 'top' as const },
     dataLabels: { enabled: false },
     plotOptions: { bar: { borderRadius: 4, columnWidth: '55%' } } };
@@ -66,7 +71,7 @@ export default function ManagerSalesOverview() {
       opacity: 0.22
     },
     grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
-    tooltip: { theme: 'dark' as const },
+    tooltip: {},
     xaxis: {
       categories: overviewData.map((d: OverviewDataPoint) => d.month),
       labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' } },
@@ -76,7 +81,7 @@ export default function ManagerSalesOverview() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-card p-5 rounded-xl border border-border shadow-card motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:hover:-translate-y-1">
+      <div className="bg-card p-5 rounded-xl border border-border shadow-card motion-safe:transition-shadow motion-safe:hover:-translate-y-1">
         <h3 className="font-bold text-text-primary mb-4">{t("COPY_MONTHLY_REVENUE")}</h3>
         <Chart
           type="bar"
@@ -89,7 +94,7 @@ export default function ManagerSalesOverview() {
         />
       </div>
 
-      <div className="bg-card p-5 rounded-xl border border-border shadow-card col-span-1 md:col-span-2 lg:col-span-3 motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:hover:-translate-y-1">
+      <div className="bg-card p-5 rounded-xl border border-border shadow-card col-span-1 md:col-span-2 lg:col-span-3 motion-safe:transition-shadow motion-safe:hover:-translate-y-1">
         <h3 className="font-bold text-text-primary mb-4">{t("COPY_NEW_MEMBERS_TREND")}</h3>
         <Chart
           type="area"

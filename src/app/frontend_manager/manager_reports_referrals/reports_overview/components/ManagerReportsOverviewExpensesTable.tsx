@@ -32,16 +32,16 @@ export function ManagerReportsOverviewExpensesTable() {
 
   return (
     <div data-testid="manager_reports-managerreportsexpensestable-region" className="w-full rounded-2xl border border-border bg-card shadow-card overflow-hidden" role="region" aria-label={t("COPY_RESPONSIVE_REPORT_TABLE_1")}>
-      <div className="max-h-[640px] overflow-auto">
+      <div tabIndex={0} className="max-h-96 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={headers}>
-          <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+          <table className="w-full text-start border-collapse">
+            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
                 {headers.map((h, idx) => (
                   <th
                     key={h}
-                    className={`text-left text-xs font-semibold text-text-secondary uppercase tracking-wider px-5 py-3 whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                    className={`text-start text-xs font-semibold text-text-secondary uppercase tracking-wider px-5 py-3 whitespace-nowrap ${
+                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {h}
@@ -60,8 +60,8 @@ export function ManagerReportsOverviewExpensesTable() {
                 data.map((d, __testIdIndex0) => {
                   const style = EXPENSE_CATEGORY_STYLES[d.category] ?? { bg: 'bg-input', text: 'text-text-secondary' };
                   return (
-                    <tr key={d.category} className="hover:bg-surface-hover transition-colors group">
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-5 py-3.5 whitespace-nowrap group-hover:bg-surface-hover transition-colors">
+                    <tr key={d.category} className="hover:bg-surface-hover motion-safe:transition-colors group">
+                      <td className="sticky start-0 z-10 bg-card border-e border-border px-5 py-3.5 whitespace-nowrap group-hover:bg-surface-hover motion-safe:transition-colors">
                         <div className="flex items-center gap-2">
                           <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${style.bg} ${style.text}`}>{d.category}</span>
                           <CopyButton value={d.category} />

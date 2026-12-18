@@ -34,3 +34,11 @@ export const workoutSchema = z.object({
   duration: z.string(),
   tags: z.array(z.string()),
   isActive: z.boolean().optional() });
+
+export const workoutAssignmentSchema = z.object({
+  id: z.string(),
+  memberName: z.string(),
+  planName: z.string(),
+  assignedBy: z.string(),
+  startDate: z.string(),
+});

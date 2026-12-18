@@ -8,7 +8,9 @@ export interface ManagerPtAssignmentsTableProps {
   totalPages?: number;
   pageSize?: number;
   onPageChange?: (page: number) => void;
-  markingId: string | null;
-  onMarkSession: (id: string) => void;
+  markingId: string | null | undefined;
+  onMarkSession: (id: string) => Promise<unknown> | void;
   isPending?: boolean;
+  hasSearch?: boolean;
+  onClearSearch?: () => void;
 }

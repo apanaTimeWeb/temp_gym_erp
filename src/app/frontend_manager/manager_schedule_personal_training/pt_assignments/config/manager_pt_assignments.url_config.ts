@@ -10,7 +10,7 @@ const MANAGER_PT_ASSIGNMENTS_BACKEND_API_KPIS_URL = '/api/v1/manager/pt/kpis';
 const MANAGER_PT_ASSIGNMENTS_BACKEND_API_WORKLOAD_URL = '/api/v1/manager/pt/workload';
 const MANAGER_PT_ASSIGNMENTS_BACKEND_API_PACKAGES_URL = '/api/v1/manager/pt/packages';
 const MANAGER_PT_ASSIGNMENTS_BACKEND_API_ASSIGNMENTS_URL = '/api/v1/manager/pt/assignments';
-const MANAGER_PT_ASSIGNMENTS_BACKEND_API_COMPLETE_SESSION_URL = (id: string) => `/api/v1/manager/pt/assignments/${id}/complete-session`;
+const MANAGER_PT_ASSIGNMENTS_BACKEND_API_COMPLETE_SESSION_URL = (id: string) => `/api/v1/manager/pt/assignments/${encodeURIComponent(id)}/complete-session`;
 
 export const MANAGER_PT_ASSIGNMENTS_ROUTES = {
   UI: {

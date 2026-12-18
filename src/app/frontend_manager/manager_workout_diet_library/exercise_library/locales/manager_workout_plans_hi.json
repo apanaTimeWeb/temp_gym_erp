@@ -75,10 +75,14 @@
     "COPY_SEARCH_EXERCISES": "व्यायाम खोजें",
     "COPY_FILTER_DIFFICULTY": "कठिनाई के अनुसार फ़िल्टर करें",
     "COPY_EXERCISE_HEADER": "व्यायाम",
-    "COPY_PRIMARY_MUSCLE_HEADER": "मुख्य मांसपेशी"
+    "COPY_PRIMARY_MUSCLE_HEADER": "मुख्य मांसपेशी",
+    "TEXT_EXERCISE_LIBRARY_ERROR_TITLE": "व्यायाम लाइब्रेरी लोड करने में असमर्थ",
+    "TEXT_EXERCISE_LIBRARY_LOADING": "व्यायाम लाइब्रेरी लोड हो रही है…"
   },
   "manager_exercise_library": {
     "COPY_EXERCISE_NAME": "व्यायाम",
-    "COPY_PRIMARY_MUSCLE": "मुख्य मांसपेशी"
+    "COPY_PRIMARY_MUSCLE": "मुख्य मांसपेशी",
+    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
+    "TEXT_NO_EXERCISES_FILTERED": "चयनित फ़िल्टर से कोई व्यायाम मेल नहीं खाता।"
   }
 }

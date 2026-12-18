@@ -88,6 +88,15 @@ function formatLocalizedDate(value: string | Date | null | undefined, locale: st
   }
 }
 
+/** @description Formats a relative day count using the active locale. */
+export function ManagerSalesOverviewFormatRelativeDays(days: number, locale = 'en-IN'): string {
+  try {
+    return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day');
+  } catch {
+    return new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' }).format(days, 'day');
+  }
+}
+
 /** @description Formats a date using the active locale and returns an en-dash for absent or invalid values. */
 export function ManagerSalesOverviewFormatDate(value: string | Date | null | undefined, locale = 'en-IN'): string {
   return formatLocalizedDate(value, locale);

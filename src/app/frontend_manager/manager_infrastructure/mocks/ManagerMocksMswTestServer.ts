@@ -18,6 +18,7 @@ import { resetManagerPtAssignmentsMockState } from '@/app/frontend_manager/manag
 import { resetManagerReferralsRewardsMockState } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/mocks/handlers/ManagerReferralsRewardsMockHandlers';
 import { resetManagerTrainerScheduleMockState } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/mocks/handlers/ManagerTrainerScheduleMockHandlers';
 import { resetManagerBusinessSettingsMockState } from '@/app/frontend_manager/manager_dashboard/business_settings/mocks/handlers/ManagerBusinessSettingsMockHandlers';
+import { resetManagerSupportTicketsMockState } from '@/app/frontend_manager/manager_help_support/support_tickets/mocks/handlers/ManagerSupportTicketsMockHandlers';
 
 
 
@@ -69,5 +70,6 @@ beforeEach(() => {
   resetManagerPtAssignmentsMockState();
   resetManagerReferralsRewardsMockState();
   resetManagerTrainerScheduleMockState();
+  resetManagerSupportTicketsMockState();
   resetManagerBusinessSettingsMockState();
 });

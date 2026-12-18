@@ -25,7 +25,10 @@ export function resetManagerInquiriesPipelineMockState(): void {
   mockInquiries = structuredClone(MOCK_INQUIRIES);
   mockConvertedMemberIdCounter = 1000;
   mockInquiryIdCounter = 1000;
+  idempotencyRecords.clear();
 }
+
+const idempotencyRecords = new Map<string, { fingerprint: string; response: Record<string, unknown> }>();
 
 export const managerInquiriesHandlers = [
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_INQUIRIES_PIPELINE_API.BASE), ({ request }) => {
@@ -75,16 +78,33 @@ export const managerInquiriesHandlers = [
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Inquiry fetched', data: item });
   }),
 
-  http.post(ManagerInfrastructureMockApiUrl(MANAGER_INQUIRIES_PIPELINE_API.CONVERT(':id')), async ({ params }) => {
+  http.post(ManagerInfrastructureMockApiUrl(MANAGER_INQUIRIES_PIPELINE_API.CONVERT(':id')), async ({ params, request }) => {
+    const key = request.headers.get('Idempotency-Key');
+    const rawBody = await request.text();
+    const fp = `CONVERT:${String(params.id)}:${rawBody}`;
+    if (key) {
+      const existing = idempotencyRecords.get(key);
+      if (existing && existing.fingerprint !== fp) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused' }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+      if (existing) return HttpResponse.json(existing.response);
+    }
     const idx = mockInquiries.findIndex(i => i.id === params.id);
     const item = mockInquiries[idx];
     if (idx === -1 || !item) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
     item.status = MANAGER_INQUIRIES_PIPELINE_STATUS_VALUES.CONVERTED;
-    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Converted to member successfully', data: { memberId: `mem-${mockConvertedMemberIdCounter++}` } });
+    const response = { success: true, requestId: crypto.randomUUID(), message: 'Converted to member successfully', data: { memberId: `mem-${mockConvertedMemberIdCounter++}` } };
+    if (key) idempotencyRecords.set(key, { fingerprint: fp, response });
+    return HttpResponse.json(response);
   }),
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_INQUIRIES_PIPELINE_API.BASE), async ({ request }) => {
     const body = await request.json() as Partial<InquiryFormValues>;
+    const key = request.headers.get('Idempotency-Key');
+    const fp = `CREATE:${JSON.stringify(body)}`;
+    if (key) {
+      const existing = idempotencyRecords.get(key);
+      if (existing && existing.fingerprint !== fp) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused' }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+      if (existing) return HttpResponse.json(existing.response);
+    }
     const newInquiry: Inquiry = {
       id: `inq-${mockInquiryIdCounter++}`,
       name: body.name || 'New Lead',
@@ -98,7 +118,9 @@ export const managerInquiriesHandlers = [
       followUpLogs: []
     };
     mockInquiries = [newInquiry, ...mockInquiries];
-    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Inquiry created successfully', data: newInquiry });
+    const response = { success: true, requestId: crypto.randomUUID(), message: 'Inquiry created successfully', data: newInquiry };
+    if (key) idempotencyRecords.set(key, { fingerprint: fp, response });
+    return HttpResponse.json(response);
   }),
 
   http.patch(ManagerInfrastructureMockApiUrl(MANAGER_INQUIRIES_PIPELINE_API.GET_ONE(':id')), async ({ request, params }) => {

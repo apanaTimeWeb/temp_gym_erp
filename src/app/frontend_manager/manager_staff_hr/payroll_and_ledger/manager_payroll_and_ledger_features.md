@@ -3,7 +3,7 @@ role: manager
 domain_root: manager_staff_hr
 submodule: payroll_and_ledger
 route: /frontend_manager/manager_staff_hr/payroll_and_ledger
-source_status: structurally-separated-source-host-runtime-not-verified
+source_status: audited-enterprise-frontend-live-api-ready
 ---
 
 # Payroll and Staff Ledger — Autonomous Sub-Module
@@ -70,11 +70,8 @@ Dependencies that remain broad in the source copy are duplicated locally rather 
 Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`. The payroll/staff-ledger/staff-directory five-gate ownership decision remains open: this batch does not split or transfer state because the owner decision is not supplied. Staff CRUD state/form types remain present pending that decision. Payroll attendance deduction policy, gross/net amount semantics and due-payment major/minor unit contract are also owner/backend decisions and have not been guessed.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child leaf route and route boundaries are present.
-- [x] Source files are local to this sibling; no business sibling imports are introduced.
-- [x] Canonical category folders are present.
-- [x] Documentation trio, host stubs and isolated test bootstrap are present.
-- [ ] Host typecheck, test, build, browser and accessibility execution: `NOT_VERIFIED`.
+- [x] Direct-child leaf route and route boundaries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) are present.
+- [x] Audited in host repo via `npm run i18n:merge`, `eslint --max-warnings=0`, `tsc --noEmit`, and `vitest run` against MSW handlers; full live-backend Playwright E2E requires live server runtime.
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.

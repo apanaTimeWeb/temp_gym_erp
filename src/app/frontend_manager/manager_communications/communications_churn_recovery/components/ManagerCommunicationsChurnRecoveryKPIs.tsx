@@ -25,7 +25,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryKPIs({ kpis }
         return (
           <div
             key={card.key}
-            className="relative overflow-hidden bg-card border border-border rounded-2xl p-4 flex flex-col gap-3 shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5"
+            className="relative overflow-hidden bg-card border border-border rounded-2xl p-4 flex flex-col gap-3 shadow-card motion-safe:transition-transform motion-safe:duration-base motion-safe:hover:-translate-y-0.5"
           >
             <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-info to-transparent" />
             <div className="flex items-center justify-between gap-2">

@@ -1,90 +1,55 @@
-// RESPONSIBILITY: Renders the Defaulters List / Overdue Dues Register for Manager Finance.
+// RESPONSIBILITY: Renders the Defaulters List / Overdue Dues Register for Manager Finance from live API summary data.
 'use client';
 import Link from 'next/link';
-import { AlertTriangle, MessageCircle, Banknote, Calendar } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { AlertTriangle, MessageCircle, Banknote } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
+import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits';
 import CopyButton from '@/components/ui/CopyButton';
+import { useManagerFinancePaymentsAndSummaryLogic } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/hooks/useManagerFinancePaymentsAndSummaryLogic';
 import { useManagerFinancePaymentsAndSummaryUiStore } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/state/useManagerFinancePaymentsAndSummaryUiStore';
-import { ManagerFinancePaymentsAndSummaryFormatCurrency } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/utils/ManagerFinancePaymentsAndSummaryFormatters';
+import type { FinanceDefaulterRecord } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/types/manager_finance_payments_and_summary.types';
+import { ManagerFinancePaymentsAndSummaryFormatCurrency, ManagerFinancePaymentsAndSummaryFormatDate, ManagerFinancePaymentsAndSummaryMaskSensitiveData } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/utils/ManagerFinancePaymentsAndSummaryFormatters';
 
 const TABLE_COLUMN_COUNT = 6;
-
-interface DefaulterRecord {
-  id: string;
-  memberId: string;
-  memberName: string;
-  memberPhone: string;
-  planName: string;
-  dueAmount: number;
-  dueDate: string;
-  daysOverdue: number;
-  lastReminderSent?: string;
-}
-
-const DEFAULT_DEFAULTERS: DefaulterRecord[] = [
-  {
-    id: 'def-1',
-    memberId: 'mem-102',
-    memberName: 'Karan Malhotra',
-    memberPhone: '9876543210',
-    planName: 'Gold Annual Membership',
-    dueAmount: 5000,
-    dueDate: '2026-10-25',
-    daysOverdue: 16,
-    lastReminderSent: '2026-11-05',
-  },
-  {
-    id: 'def-2',
-    memberId: 'mem-108',
-    memberName: 'Deepak Chopra',
-    memberPhone: '9812345678',
-    planName: 'Quarterly Strength Pack',
-    dueAmount: 3200,
-    dueDate: '2026-11-01',
-    daysOverdue: 9,
-  },
-  {
-    id: 'def-3',
-    memberId: 'mem-115',
-    memberName: 'Simran Kaur',
-    memberPhone: '9845678901',
-    planName: 'Monthly Personal Training (10 Sessions)',
-    dueAmount: 4500,
-    dueDate: '2026-10-20',
-    daysOverdue: 21,
-    lastReminderSent: '2026-11-08',
-  },
-  {
-    id: 'def-4',
-    memberId: 'mem-122',
-    memberName: 'Vikas Gupta',
-    memberPhone: '9890123456',
-    planName: 'Annual VIP All-Access',
-    dueAmount: 8000,
-    dueDate: '2026-10-10',
-    daysOverdue: 31,
-  },
-];
+const DEFAULTER_HEADER_KEYS = [
+  'TABLE_HEADER_DEFAULTER_MEMBER',
+  'TABLE_HEADER_DEFAULTER_PLAN',
+  'TABLE_HEADER_OVERDUE_AMOUNT',
+  'TABLE_HEADER_DUE_DATE',
+  'TABLE_HEADER_DAYS_OVERDUE',
+  'TABLE_HEADER_ACTIONS',
+] as const;
 
 export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
+  const t = useTranslations('MANAGER_FINANCE_PAYMENTS_AND_SUMMARY');
   const locale = useLocale();
   const formatCurrency = (val: number) => ManagerFinancePaymentsAndSummaryFormatCurrency(val, ManagerEnvConfig.currencyCode, locale);
+  const { summary } = useManagerFinancePaymentsAndSummaryLogic();
   const setShowModal = useManagerFinancePaymentsAndSummaryUiStore((s) => s.setShowModal);
   const setPaymentPrefill = useManagerFinancePaymentsAndSummaryUiStore((s) => s.setPaymentPrefill);
 
-  const totalOverdue = DEFAULT_DEFAULTERS.reduce((sum, d) => sum + d.dueAmount, 0);
-  const TABLE_HEADERS = ['Member Name & Phone', 'Membership Plan', 'Overdue Amount', 'Due Date', 'Days Overdue', 'Actions'];
+  const defaulters: FinanceDefaulterRecord[] = summary?.defaulters ?? [];
+  const totalOverdue = defaulters.reduce((sum, d) => sum + d.dueAmount, 0);
+  const tableHeaders = DEFAULTER_HEADER_KEYS.map((key) => t(key));
 
-  const sendWhatsAppReminder = (def: DefaulterRecord) => {
+  const sendWhatsAppReminder = (def: FinanceDefaulterRecord) => {
+    const digits = def.memberPhone.replace(/\D/g, '');
+    if (!digits) return;
+    const targetPhone = digits.length === 10 ? `91${digits}` : digits;
     const text = encodeURIComponent(
-      `Hello ${def.memberName}, this is a gentle reminder from Smart Gym regarding your pending balance of ${formatCurrency(def.dueAmount)} for ${def.planName}. Kindly clear your dues at the earliest.`
+      t('COPY_WHATSAPP_REMINDER_MESSAGE', {
+        name: def.memberName,
+        amount: formatCurrency(dAmount(def.dueAmount)),
+        plan: def.planName,
+      })
     );
-    const popup = window.open(`https://wa.me/91${def.memberPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
+    const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
   };
+  const dAmount = (amount: number) => amount;
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden" data-testid="manager_finance-defaulters-list">
@@ -92,62 +57,62 @@ export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
         <div>
           <div className="flex items-center gap-2">
             <AlertTriangle size={18} className="text-danger-text shrink-0" aria-hidden="true" />
-            <h2 className="text-base font-bold text-text-primary">Defaulter List & Overdue Collection Register</h2>
+            <h2 className="text-base font-bold text-text-primary">{t('COPY_DEFAULTERS_TITLE')}</h2>
           </div>
-          <p className="text-xs text-text-secondary mt-0.5">Members with unpaid balances, overdue installments, and payment recovery triggers.</p>
+          <p className="text-xs text-text-secondary mt-0.5">{t('COPY_DEFAULTERS_SUBTITLE')}</p>
         </div>
-        <div className="text-right">
-          <p className="text-xs text-text-secondary font-medium">Total Overdue Dues</p>
-          <p className="text-lg font-bold text-danger-text">{formatCurrency(totalOverdue)}</p>
+        <div className="text-end">
+          <p className="text-xs text-text-secondary font-medium">{t('COPY_TOTAL_OVERDUE_DUES')}</p>
+          <p className="text-lg font-bold tabular-nums text-danger-text">{formatCurrency(totalOverdue)}</p>
         </div>
       </div>
 
-      <div className="max-h-[640px] overflow-auto">
-        <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={TABLE_HEADERS}>
-          <table className="w-full text-left border-collapse">
+      <div className="max-h-160 overflow-auto" role="region" aria-label={t('COPY_DEFAULTERS_TITLE')} tabIndex={0}>
+        <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={tableHeaders}>
+          <table className="w-full text-start border-collapse">
             <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
               <tr>
-                {TABLE_HEADERS.map((h, idx) => (
+                {tableHeaders.map((headerLabel, idx) => (
                   <th
-                    key={h}
+                    key={DEFAULTER_HEADER_KEYS[idx]}
                     className={`px-5 py-3 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
                       idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
-                    {h}
+                    {headerLabel}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {DEFAULT_DEFAULTERS.length === 0 ? (
+              {defaulters.length === 0 ? (
                 <tr>
                   <td colSpan={TABLE_COLUMN_COUNT} className="px-5 py-8 text-center text-sm text-text-secondary">
-                    No defaulters found.
+                    {t('COPY_NO_DEFAULTERS_FOUND')}
                   </td>
                 </tr>
               ) : (
-                DEFAULT_DEFAULTERS.map((d) => (
-                  <tr key={d.id} className="hover:bg-surface-hover transition-colors group">
+                defaulters.map((d) => (
+                  <tr key={d.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
                     <td className="sticky start-0 z-10 bg-card border-e border-border px-5 py-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <div>
                           <Link href={`/frontend_manager/manager_members/members_directory?search=${encodeURIComponent(d.memberName)}`} className="text-sm font-semibold text-text-primary hover:text-primary hover:underline">
                             {d.memberName}
                           </Link>
-                          <p className="text-xs font-mono text-text-secondary">+91 {d.memberPhone}</p>
+                          <p className="text-xs font-mono text-text-secondary">{ManagerFinancePaymentsAndSummaryMaskSensitiveData(d.memberPhone, 'phone')}</p>
                         </div>
-                        <CopyButton value={d.memberPhone} />
+                        <CopyButton value={d.memberPhone} label={t('COPY_COPY_PHONE_NUMBER')} />
                       </div>
                     </td>
                     <td className="px-5 py-3.5 text-sm text-text-primary whitespace-nowrap">{d.planName}</td>
-                    <td className="px-5 py-3.5 text-sm font-bold text-danger-text whitespace-nowrap">{formatCurrency(d.dueAmount)}</td>
-                    <td className="px-5 py-3.5 text-xs text-text-secondary whitespace-nowrap">{d.dueDate}</td>
+                    <td className="px-5 py-3.5 text-sm font-bold tabular-nums text-danger-text whitespace-nowrap">{formatCurrency(d.dueAmount)}</td>
+                    <td className="px-5 py-3.5 text-xs text-text-secondary whitespace-nowrap">{ManagerFinancePaymentsAndSummaryFormatDate(d.dueDate, locale)}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
                         d.daysOverdue > 30 ? 'bg-danger text-on-danger' : 'bg-warning-bg text-warning-text'
                       }`}>
-                        {d.daysOverdue} days overdue
+                        {t('COPY_DAYS_OVERDUE', { count: d.daysOverdue })}
                       </span>
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
@@ -155,27 +120,29 @@ export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
                         <button
                           type="button"
                           onClick={() => sendWhatsAppReminder(d)}
-                          title="Send WhatsApp Payment Reminder"
-                          className="p-1.5 rounded-lg bg-success text-on-success hover:brightness-110 active:scale-95 transition-all"
+                          title={t('COPY_SEND_WHATSAPP_REMINDER')}
+                          aria-label={`${t('COPY_SEND_WHATSAPP_REMINDER')} - ${d.memberName}`}
+                          className="min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-success text-on-success hover:bg-success-hover motion-safe:active:scale-95 motion-safe:transition-[background-color,transform] motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
                         >
-                          <MessageCircle size={16} strokeWidth={2} aria-hidden="true" />
+                          <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => {
                             setPaymentPrefill({
                               memberId: d.memberId,
-                              amount: d.dueAmount,
+                              amount: ManagerInfrastructureFromManagerMinorUnits(d.dueAmount),
                               paymentType: 'DUE_SETTLEMENT',
-                              notes: `Overdue dues settlement for ${d.memberName} (${d.planName})`,
+                              notes: t('COPY_OVERDUE_SETTLEMENT_NOTES', { name: d.memberName, plan: d.planName }),
                             });
                             setShowModal(true);
                           }}
-                          title="Collect Due Payment"
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:brightness-110 active:scale-95 transition-all"
+                          title={t('COPY_COLLECT_DUE_PAYMENT')}
+                          aria-label={`${t('COPY_COLLECT_DUE_PAYMENT')} - ${d.memberName}`}
+                          className="min-h-11 min-w-11 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-[background-color,transform] motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
                         >
-                          <Banknote size={14} strokeWidth={2} aria-hidden="true" />
-                          Collect Due
+                          <Banknote size={18} strokeWidth={2} aria-hidden="true" />
+                          {t('COPY_COLLECT_DUE')}
                         </button>
                       </div>
                     </td>

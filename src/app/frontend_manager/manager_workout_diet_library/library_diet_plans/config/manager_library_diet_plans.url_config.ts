@@ -7,11 +7,11 @@
 const MANAGER_LIBRARY_DIET_PLANS_PAGES_LIBRARY_URL = '/frontend_manager/manager_workout_diet_library/library_diet_plans';
 const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_BASE_URL = '/api/v1/manager/library';
 const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_EXERCISES_BASE_URL = '/api/v1/manager/library/exercises';
-const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_EXERCISE_UPDATE_URL = (id: string) => `/api/v1/manager/library/exercises/${id}`;
-const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_EXERCISE_DELETE_URL = (id: string) => `/api/v1/manager/library/exercises/${id}`;
+const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_EXERCISE_UPDATE_URL = (id: string) => `/api/v1/manager/library/exercises/${encodeURIComponent(id)}`;
+const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_EXERCISE_DELETE_URL = (id: string) => `/api/v1/manager/library/exercises/${encodeURIComponent(id)}`;
 const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_DIET_PLANS_BASE_URL = '/api/v1/manager/library/diet-plans';
-const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_DIET_PLAN_UPDATE_URL = (id: string) => `/api/v1/manager/library/diet-plans/${id}`;
-const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_DIET_PLAN_DELETE_URL = (id: string) => `/api/v1/manager/library/diet-plans/${id}`;
+const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_DIET_PLAN_UPDATE_URL = (id: string) => `/api/v1/manager/library/diet-plans/${encodeURIComponent(id)}`;
+const MANAGER_LIBRARY_DIET_PLANS_BACKEND_API_DIET_PLAN_DELETE_URL = (id: string) => `/api/v1/manager/library/diet-plans/${encodeURIComponent(id)}`;
 
 export const MANAGER_LIBRARY_DIET_PLANS_ROUTES = {
   PAGES: {

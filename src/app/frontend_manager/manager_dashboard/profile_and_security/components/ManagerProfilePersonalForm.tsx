@@ -16,7 +16,7 @@ const READONLY_INPUT_CLASS =
   'w-full min-h-11 px-4 py-2.5 bg-input border border-dashed border-border rounded-lg text-text-secondary text-sm focus-visible:outline-none cursor-default';
 
 const SUBMIT_BUTTON_CLASS =
-  'min-h-11 min-w-32 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-on-primary font-semibold rounded-lg text-sm disabled:opacity-60 hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page';
+  'min-h-11 min-w-32 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-on-primary font-semibold rounded-lg text-sm disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary-hover motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page';
 
 export interface ManagerProfilePersonalFormProps {
   user: ManagerProfileAndSecurityData | null;
@@ -39,6 +39,11 @@ export function ManagerProfilePersonalForm({ user, profileForm, onSubmit }: Mana
       onSubmit={onSubmit}
       className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-card space-y-5"
     >
+      {errors.root?.message && (
+        <div role="alert" data-testid="manager_profile-personal-root-error" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
+          {errors.root.message}
+        </div>
+      )}
       <div>
         <label htmlFor="manager-profile-name" className="block text-sm font-medium text-text-secondary mb-1.5">
           {t('COPY_FULL_NAME')}
@@ -109,6 +114,7 @@ export function ManagerProfilePersonalForm({ user, profileForm, onSubmit }: Mana
           data-testid="manager_profile-manager-profile-main-button-submit-1"
           type="submit"
           disabled={isSubmitting}
+          aria-busy={isSubmitting}
           className={SUBMIT_BUTTON_CLASS}
         >
           {isSubmitting ? (

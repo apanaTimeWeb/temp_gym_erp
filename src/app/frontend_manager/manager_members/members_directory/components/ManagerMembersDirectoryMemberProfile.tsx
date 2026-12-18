@@ -31,19 +31,16 @@ export default function ManagerMembersDirectoryMemberProfile() {
 
   return (
     <div className="min-h-full">
-      
       <div className="p-4 sm:p-6 space-y-5">
-        <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "text-sm text-text-secondary hover:text-primary flex items-center gap-1.5 motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-button-close"
+        <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 text-sm text-text-secondary hover:text-primary-text flex items-center gap-1.5 motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-button-close"
           onClick={closeMemberProfile}
-          
-         type="button">{t("COPY_BACK_MEMBERS")}</button>
+          type="button">{t("COPY_BACK_MEMBERS")}</button>
 
         {/* Profile Card */}
-        <div className="relative overflow-hidden bg-card dark:bg-gradient-to-br dark:from-[#0E1629] dark:via-[#141B2D] dark:to-[#0C1220] rounded-2xl shadow-card border border-indigo-500/30 dark:border-indigo-500/35 p-4 sm:p-6">
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400 opacity-85" />
+        <div className="relative overflow-hidden bg-card rounded-2xl shadow-card border border-border p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div className="flex items-center gap-4 min-w-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-bold text-primary bg-primary-subtle border border-indigo-500/30 shrink-0">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-bold text-primary-text bg-primary-subtle border border-border shrink-0">
                 {(selectedMember.name || '?').charAt(0).toUpperCase()}
               </div>
               <div>
@@ -63,25 +60,21 @@ export default function ManagerMembersDirectoryMemberProfile() {
               </div>
             </div>
             <div className="flex gap-2 flex-wrap">
-              <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border border-border rounded-xl hover:bg-primary-subtle text-primary motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 ease-in-out focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-button-edit"
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border border-border rounded-xl hover:bg-primary-subtle text-primary-text motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base motion-safe:active:scale-95 ease-in-out cursor-pointer" data-testid="manager_members-member-profile-button-edit"
                 onClick={() => openEdit(selectedMember)}
-                
-               type="button">
-                <Edit size={18} strokeWidth={2}/>{t("COPY_EDIT_1")}</button>
-              <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border border-border rounded-xl hover:bg-primary-subtle text-primary motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 bg-primary-subtle ease-in-out focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-button-action"
+                type="button">
+                <Edit size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_EDIT_1")}</button>
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border border-border rounded-xl hover:bg-primary-subtle text-primary-text motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base motion-safe:active:scale-95 bg-primary-subtle ease-in-out cursor-pointer" data-testid="manager_members-member-profile-button-action"
                 onClick={() => setShowRenewModal(true)}
-                
-               type="button">{t("COPY_RENEW_PLAN_1")}</button>
-              <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-success text-on-success rounded-xl motion-safe:transition-all hover:bg-primary-hover motion-safe:duration-200 motion-safe:active:scale-95 ease-in-out focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-main-button-message"
+                type="button">{t("COPY_RENEW_PLAN_1")}</button>
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-success hover:bg-success-hover text-on-success rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base motion-safe:active:scale-95 ease-in-out cursor-pointer" data-testid="manager_members-member-profile-main-button-message"
                 onClick={() => openMsg(selectedMember, 'whatsapp')}
-                
-               type="button">
-                <MessageCircle size={18} strokeWidth={2}/>{t("COPY_WHATSAPP_2")}</button>
-              <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-info text-on-info rounded-xl motion-safe:transition-all hover:bg-primary-hover motion-safe:duration-200 motion-safe:active:scale-95 ease-in-out focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-main-button-email"
+                type="button">
+                <MessageCircle size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_WHATSAPP_2")}</button>
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-info text-on-info rounded-xl motion-safe:transition-colors motion-safe:transition-transform hover:bg-primary-hover motion-safe:duration-base motion-safe:active:scale-95 ease-in-out cursor-pointer" data-testid="manager_members-member-profile-main-button-email"
                 onClick={() => openMsg(selectedMember, 'email')}
-                
-               type="button">
-                <Mail size={18} strokeWidth={2}/>{t("COPY_EMAIL_2")}</button>
+                type="button">
+                <Mail size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_EMAIL_2")}</button>
             </div>
           </div>
 
@@ -91,12 +84,12 @@ export default function ManagerMembersDirectoryMemberProfile() {
               { label: t("COPY_BRANCH"), value: selectedMember.branch },
               { label: t("COPY_GENDER_1"), value: selectedMember.gender },
               { label: t("COPY_AADHAAR_CARD"), value: ManagerMembersDirectoryMaskSensitiveData(selectedMember.aadhaar, 'identifier') },
-              { label: t("COPY_JOIN_DATE_2"), value: ManagerMembersDirectoryFormatDate(selectedMember.joinDate) },
-              { label: t("COPY_EXPIRY_DATE_2"), value: ManagerMembersDirectoryFormatDate(selectedMember.expiryDate) },
+              { label: t("COPY_JOIN_DATE_2"), value: ManagerMembersDirectoryFormatDate(selectedMember.joinDate, locale) },
+              { label: t("COPY_EXPIRY_DATE_2"), value: ManagerMembersDirectoryFormatDate(selectedMember.expiryDate, locale) },
               { label: t("COPY_ADDRESS_2"), value: selectedMember.address || t('COPY_N') },
               { label: t("COPY_TOTAL_PAID_2"), value: ManagerMembersDirectoryFormatCurrency(selectedMember.paidAmount, ManagerEnvConfig.currencyCode, locale) },
               { label: t("COPY_PENDING"), value: ManagerMembersDirectoryFormatCurrency(selectedMember.pendingAmount, ManagerEnvConfig.currencyCode, locale) },
-            ].map((f, i) => (
+            ].map((f) => (
               <div key={`member-summary-stat-${f.label.replace(/\s+/g, '-')}`} className="bg-input rounded-lg p-3">
                 <p className="text-xs text-text-secondary mb-0.5">{f.label}</p>
                 <p className="text-sm font-semibold text-text-primary">{f.value}</p>
@@ -106,19 +99,18 @@ export default function ManagerMembersDirectoryMemberProfile() {
         </div>
 
         {/* Sub Tabs */}
-        <div className="relative bg-card dark:bg-[#0D1628] rounded-2xl shadow-card border border-border dark:border-white/10 overflow-hidden">
-          <div className="flex overflow-x-auto scrollbar-none border-b border-border dark:border-white/10" role="tablist" aria-label={t("COPY_PROFILE_SECTIONS")}>
-            {PROFILE_TABS.map(({ id: t, label }, mapIndex) => (
-              <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`px-5 py-3.5 text-sm font-medium motion-safe:transition-all motion-safe:duration-200 border-b-2 ${profileTab === t
-                    ? 'text-primary bg-primary-subtle border-primary'
-                    : 'border-transparent text-text-secondary hover:text-primary'
-                  } ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110`)].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_members-members-managermemberprofile-button-senary-${mapIndex}`}
-                key={t}
-                id={`member-profile-tab-${t}`} role="tab" aria-selected={profileTab === t} aria-controls={`member-profile-panel-${t}`} tabIndex={profileTab === t ? 0 : -1}
-                onKeyDown={(event) => { const current = PROFILE_TABS.findIndex((tab) => tab.id === t); let next = current; if (event.key === "ArrowRight") next = (current + 1) % PROFILE_TABS.length; else if (event.key === "ArrowLeft") next = (current - 1 + PROFILE_TABS.length) % PROFILE_TABS.length; else if (event.key === "Home") next = 0; else if (event.key === "End") next = PROFILE_TABS.length - 1; else return; event.preventDefault(); const nextTab = PROFILE_TABS[next]; if (nextTab) { setProfileTab(nextTab.id as MemberProfileTab); document.getElementById(`member-profile-tab-${nextTab.id}`)?.focus(); } }}
-                onClick={() => { setProfileTab(t as MemberProfileTab); }}
-                
-               type="button">
+        <div className="relative bg-card rounded-2xl shadow-card border border-border overflow-hidden">
+          <div className="flex overflow-x-auto scrollbar-none border-b border-border" role="tablist" aria-label={t("COPY_PROFILE_SECTIONS")}>
+            {PROFILE_TABS.map(({ id: tabId, label }, mapIndex) => (
+              <button className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 px-5 py-3.5 text-sm font-medium motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base border-b-2 ease-in-out motion-safe:active:scale-95 cursor-pointer whitespace-nowrap ${profileTab === tabId
+                    ? 'text-primary-text bg-primary-subtle border-primary'
+                    : 'border-transparent text-text-secondary hover:text-primary-text'
+                  }`} data-testid={`manager_members-members-managermemberprofile-button-senary-${mapIndex}`}
+                key={tabId}
+                id={`member-profile-tab-${tabId}`} role="tab" aria-selected={profileTab === tabId} aria-controls={`member-profile-panel-${tabId}`} tabIndex={profileTab === tabId ? 0 : -1}
+                onKeyDown={(event) => { const current = PROFILE_TABS.findIndex((tab) => tab.id === tabId); let next = current; if (event.key === "ArrowRight") next = (current + 1) % PROFILE_TABS.length; else if (event.key === "ArrowLeft") next = (current - 1 + PROFILE_TABS.length) % PROFILE_TABS.length; else if (event.key === "Home") next = 0; else if (event.key === "End") next = PROFILE_TABS.length - 1; else return; event.preventDefault(); const nextTab = PROFILE_TABS[next]; if (nextTab) { setProfileTab(nextTab.id as MemberProfileTab); document.getElementById(`member-profile-tab-${nextTab.id}`)?.focus(); } }}
+                onClick={() => { setProfileTab(tabId as MemberProfileTab); }}
+                type="button">
                 {label}
               </button>
             ))}

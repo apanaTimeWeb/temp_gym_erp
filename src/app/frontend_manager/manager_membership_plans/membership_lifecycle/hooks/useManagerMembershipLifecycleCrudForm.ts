@@ -2,8 +2,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { BaseSyntheticEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
@@ -15,8 +17,14 @@ import { ManagerInfrastructureToManagerMinorUnits } from '@/app/frontend_manager
 
 import { useManagerMembershipLifecycleMutations } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMutations';
 import { managerPlansCrudFormSchema } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/schemas/manager_membership_lifecycle_crud_form.schemas';
+import { mapMembershipLifecycleValidationError } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleMapValidationError';
 import type { ManagerMembershipLifecycleCrudFormInput, ManagerMembershipLifecycleCrudFormOutput } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle_crud_form.types';
 import type { Plan } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle.types';
+
+const PLAN_CRUD_FORM_FIELDS = new Set<keyof ManagerMembershipLifecycleCrudFormInput>([
+  'name', 'tier', 'price1Month', 'price3Month', 'price6Month', 'price12Month',
+  'priceCustom', 'joiningFee', 'taxRate', 'ptSessionsIncluded', 'featuresText', 'isActive', 'freezeAllowed',
+]);
 
 /**
  * @description Owns the RHF/Zod plan create/update form and delegates writes to dedicated plan mutations.
@@ -24,6 +32,7 @@ import type { Plan } from '@/app/frontend_manager/manager_membership_plans/membe
  * @edge-case Form data is reset only after successful create/update; failed requests preserve the draft and error feedback.
  */
 export function useManagerMembershipLifecycleCrudForm(plan: Plan | null, open: boolean, onClose: () => void) {
+  const t = useTranslations('MANAGER_MEMBERSHIP_LIFECYCLE');
   const { createPlan, updatePlan } = useManagerMembershipLifecycleMutations();
   const idempotencyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const form = useForm<ManagerMembershipLifecycleCrudFormInput, unknown, ManagerMembershipLifecycleCrudFormOutput>({
@@ -76,7 +85,8 @@ export function useManagerMembershipLifecycleCrudForm(plan: Plan | null, open: b
   const close = () => {
     if (!saving) void confirmAndClose(onClose);
   };
-  const submit = form.handleSubmit(async (values) => {
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(async (values) => {
+    form.clearErrors('root');
     const payload = {
       name: values.name,
       tier: values.tier,
@@ -102,8 +112,9 @@ export function useManagerMembershipLifecycleCrudForm(plan: Plan | null, open: b
       form.reset(values);
       onClose();
     } catch (error: unknown) {
+      mapMembershipLifecycleValidationError(error, PLAN_CRUD_FORM_FIELDS, form.setError, t('TEXT_GENERIC_ERROR'));
       ManagerInfrastructureShowErrorToast(error, 'manager-plans-crud-error');
     }
-  });
+  })(event);
   return { form, submit, saving, close };
 }

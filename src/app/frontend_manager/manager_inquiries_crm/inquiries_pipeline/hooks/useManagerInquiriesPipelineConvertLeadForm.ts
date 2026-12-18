@@ -1,11 +1,14 @@
 // DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
 
 import { MANAGER_INQUIRY_ACTIVE_STATUS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline.constants';
@@ -60,14 +63,22 @@ export type ManagerInquiriesPipelineConvertLeadSuccessData = { gymId: string; na
  * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
+const CONVERT_FORM_FIELDS = new Set<keyof ConvertLeadFormValues>(['name', 'email', 'phone', 'address', 'aadhaar', 'gender', 'billingCycle', 'customDays', 'planId', 'joinDate', 'expiryDate', 'totalAmount', 'paidAmount', 'paymentMethod', 'medicalHistory']);
+
+/** @description Owns lead conversion form lifecycle, backend 400 validationError mapping, and unsaved-change protection. */
 export function useManagerInquiriesPipelineConvertLeadForm() {
+  const t = useTranslations('MANAGER_INQUIRIES_PIPELINE');
   const { convertLead: activeLead, closeConvert, updateStatus, convertLeadMutation } = useManagerInquiriesPipelineLogic();
-  const { data: plansData, isPending: plansLoading } = useInquiryPlansSnapshotQuery();
-  const plans = (plansData || []) as PlanSnapshot[];
+  const { data: plansData, isPending: plansLoading, isError: plansError, refetch: refetchPlans } = useInquiryPlansSnapshotQuery();
+  const plans = useMemo(() => (plansData || []) as PlanSnapshot[], [plansData]);
   const form = useForm<ConvertLeadFormValues>({ resolver: zodResolver(managerConvertLeadFormSchema), defaultValues: EMPTY_CONVERT_FORM });
+  const { reset, setValue, setError, clearErrors, handleSubmit, control, formState: { isDirty } } = form;
   const [saving, setSaving] = useState(false);
   const [successData, setSuccessData] = useState<ManagerInquiriesPipelineConvertLeadSuccessData | null>(null);
-  const planId = form.watch('planId'); const billingCycle = form.watch('billingCycle'); const customDays = form.watch('customDays'); const joinDate = form.watch('joinDate');
+  const [planId, billingCycle, customDays, joinDate] = useWatch({
+    control,
+    name: ['planId', 'billingCycle', 'customDays', 'joinDate'],
+  });
 // EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
   useEffect(() => {
     if (activeLead) {
@@ -80,7 +91,7 @@ export function useManagerInquiriesPipelineConvertLeadForm() {
           p.name.toLowerCase() === leadInterest ||
           (leadInterest && (p.name.toLowerCase().includes(leadInterest) || leadInterest.includes(p.name.toLowerCase())))
       );
-      form.reset({
+      reset({
         ...EMPTY_CONVERT_FORM,
         name: activeLead.name,
         phone: (activeLead.phone || '').replace(/[\s-]/g, ''),
@@ -91,14 +102,15 @@ export function useManagerInquiriesPipelineConvertLeadForm() {
         expiryDate: initialExpiry,
       });
     }
-  }, [activeLead, form, plans]);
-  useEffect(() => { if (!planId || !billingCycle) return; const selectedPlan = plans.find((plan) => String(plan.id) === String(planId)); const price = getPriceForCycleSnapshot(selectedPlan, billingCycle, Number(customDays) || 0); form.setValue('totalAmount', price, { shouldValidate: true }); form.setValue('paidAmount', price, { shouldValidate: true }); }, [billingCycle, customDays, form, planId, plans]);
+  }, [activeLead, reset, plans]);
+  useEffect(() => { if (!planId || !billingCycle) return; const selectedPlan = plans.find((plan) => String(plan.id) === String(planId)); const price = getPriceForCycleSnapshot(selectedPlan, billingCycle, Number(customDays) || 0); setValue('totalAmount', price, { shouldValidate: true }); setValue('paidAmount', price, { shouldValidate: true }); }, [billingCycle, customDays, setValue, planId, plans]);
 // EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
-  useEffect(() => { if (!joinDate || !billingCycle) { form.setValue('expiryDate', '', { shouldValidate: true }); return; } const expiryDate = calculateManagerInquiryExpiryDate(joinDate, billingCycle, Number(customDays) || 0); form.setValue('expiryDate', expiryDate ?? '', { shouldValidate: true }); }, [billingCycle, customDays, form, joinDate]);
-  const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(Boolean(activeLead) && form.formState.isDirty && !saving);
+  useEffect(() => { if (!joinDate || !billingCycle) { setValue('expiryDate', '', { shouldValidate: true }); return; } const expiryDate = calculateManagerInquiryExpiryDate(joinDate, billingCycle, Number(customDays) || 0); setValue('expiryDate', expiryDate ?? '', { shouldValidate: true }); }, [billingCycle, customDays, setValue, joinDate]);
+  const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(Boolean(activeLead) && isDirty && !saving);
   const handleClose = () => { void confirmAndClose(closeConvert); };
-  const submit = form.handleSubmit(async (data) => {
+  const submit = handleSubmit(async (data) => {
     if (!activeLead) return;
+    clearErrors('root');
     setSaving(true);
     try {
       const total = data.totalAmount || 0; const paid = data.paidAmount || 0; const pendingAmount = Math.max(0, total - paid);
@@ -106,9 +118,20 @@ export function useManagerInquiriesPipelineConvertLeadForm() {
       await updateStatus(activeLead.id, 'CONVERTED');
       const planName = plans.find((plan) => String(plan.id) === String(data.planId))?.name || 'Membership';
       setSuccessData({ gymId: res?.data?.memberId || '—', name: data.name, phone: data.phone, planName, joinDate: data.joinDate || '', expiryDate: data.expiryDate || '', paidAmount: paid, pendingAmount, aadhaar: data.aadhaar });
-      form.reset(data);
-    } catch (error: unknown) { ManagerInfrastructureShowErrorToast(error, `manager-inquiries-convert-${activeLead.id}-error`); }
-    finally { setSaving(false); }
+      reset(data);
+    } catch (error: unknown) {
+      if (error instanceof ManagerInfrastructureDomainError && 'validationErrors' in error && Array.isArray(error.validationErrors)) {
+        for (const item of error.validationErrors) {
+          if (item && typeof item.field === 'string' && typeof item.message === 'string' && CONVERT_FORM_FIELDS.has(item.field as keyof ConvertLeadFormValues)) {
+            setError(item.field as keyof ConvertLeadFormValues, { type: 'server', message: item.message });
+          }
+        }
+      }
+      setError('root', { type: 'server', message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+      ManagerInfrastructureShowErrorToast(error, `manager-inquiries-convert-${activeLead.id}-error`);
+    } finally {
+      setSaving(false);
+    }
   });
-  return { activeLead, plans, plansLoading, form, planId, billingCycle, customDays, INQUIRIES_CYCLE_LABELS, INQUIRIES_GENDER_OPTIONS, saving, successData, submit, handleClose, closeConvert };
+  return { activeLead, plans, plansLoading, plansError, refetchPlans, form, planId, billingCycle, customDays, INQUIRIES_CYCLE_LABELS, INQUIRIES_GENDER_OPTIONS, saving, successData, submit, handleClose, closeConvert };
 }

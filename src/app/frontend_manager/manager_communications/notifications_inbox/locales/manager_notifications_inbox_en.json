@@ -33,6 +33,17 @@
     "TEXT_FILTER_NOTIFICATION_TYPE": "Filter notification type",
     "TEXT_FILTER_NOTIFICATION_PRIORITY": "Filter notification priority",
     "TEXT_FILTER_NOTIFICATION_STATUS": "Filter notification status",
-    "COPY_UNREAD_NOTIFICATION": "Unread notification"
+    "COPY_UNREAD_NOTIFICATION": "Unread notification",
+    "TYPE_PAYMENT": "Payment",
+    "TYPE_EXPIRY": "Expiry",
+    "TYPE_ATTENDANCE": "Attendance",
+    "TYPE_INQUIRY": "Inquiry",
+    "TYPE_ANNOUNCEMENT": "Announcement",
+    "TYPE_SYSTEM": "System",
+    "PRIORITY_HIGH": "High",
+    "PRIORITY_MEDIUM": "Medium",
+    "PRIORITY_LOW": "Low",
+    "STATUS_UNREAD": "Unread",
+    "STATUS_READ": "Read"
   }
 }

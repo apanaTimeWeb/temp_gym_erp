@@ -2,7 +2,7 @@
 /** @description Route-level ManagerReportsOverviewLoading for the Manager frontend module. */
 export default function ManagerReportsOverviewLoading() {
   return (
-    <div className="min-h-full pb-10">
+    <div role="status" aria-busy="true" className="min-h-full pb-10">
       <div className="bg-card border-b border-border px-6 py-4">
         <div className="h-6 w-52 bg-skeleton-base rounded-lg motion-safe:animate-pulse" />
         <div className="h-4 w-80 max-w-full bg-skeleton-base rounded mt-2 motion-safe:animate-pulse" />

@@ -9,7 +9,7 @@ import ManagerCommunicationsHistoryEmptyState from '@/app/frontend_manager/manag
 import ManagerPagination from '@/components/ui/manager_pagination/ManagerPagination';
 import ManagerTableSkeleton from '@/components/ui/manager_table_skeleton/ManagerTableSkeleton';
 
-import { COMM_STATUS_STYLES } from '@/app/frontend_manager/manager_communications/communications_history/constants/manager_communications_campaigns_shared.constants';
+import { COMM_ITEMS_PER_PAGE, COMM_STATUS_STYLES } from '@/app/frontend_manager/manager_communications/communications_history/constants/manager_communications_campaigns_shared.constants';
 import { MANAGER_COMMUNICATION_HISTORY_HEADER_KEYS } from '@/app/frontend_manager/manager_communications/communications_history/constants/manager_communications_campaigns_table.constants';
 import { useManagerCommunicationsCampaignsLogic } from '@/app/frontend_manager/manager_communications/communications_history/hooks/useManagerCommunicationsHistoryLogic';
 import {
@@ -31,6 +31,7 @@ export default function ManagerCommunicationsCampaignsHistory() {
   const headers = MANAGER_COMMUNICATION_HISTORY_HEADER_KEYS.map((key) => t(key));
 
   const {
+    campaignsTotal,
     paginatedCampaigns,
     isPending,
     isError,
@@ -43,7 +44,6 @@ export default function ManagerCommunicationsCampaignsHistory() {
     setCurrentPage,
     totalPages,
     reload,
-    filteredCampaigns,
   } = useManagerCommunicationsCampaignsLogic();
 
   if (isPending) return <ManagerTableSkeleton rows={5} />;
@@ -56,7 +56,7 @@ export default function ManagerCommunicationsCampaignsHistory() {
         <button
           type="button"
           onClick={() => { void reload(); }}
-          className="mx-auto inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="mx-auto inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
           {t('COPY_RETRY')}
@@ -83,7 +83,7 @@ export default function ManagerCommunicationsCampaignsHistory() {
         <div className="flex flex-wrap gap-2">
           {(['all', 'whatsapp', 'email'] as const).map((ch, mapIndex) => (
             <button
-              className={`min-h-11 min-w-11 px-3 py-2 rounded-lg text-xs font-semibold border motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+              className={`min-h-11 min-w-11 px-3 py-2 rounded-lg text-xs font-semibold border motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                 historyChannelFilter === ch
                   ? 'bg-primary-subtle border-primary text-primary-text'
                   : 'bg-input border-border text-text-secondary hover:text-primary-text'
@@ -104,7 +104,7 @@ export default function ManagerCommunicationsCampaignsHistory() {
         <ManagerCommunicationsHistoryEmptyState isFiltered={Boolean(historySearch || historyChannelFilter !== 'all')} />
       ) : (
         <div className="relative bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-info to-transparent z-30" />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-info to-transparent z-10" />
           <div className="max-h-160 overflow-auto">
             <ManagerInfrastructureResponsiveTable labels={headers}>
               <table className="w-full text-sm">
@@ -176,8 +176,8 @@ export default function ManagerCommunicationsCampaignsHistory() {
               currentPage={currentPage}
               totalPages={totalPages}
               onPageChange={setCurrentPage}
-              totalItems={filteredCampaigns.length}
-              itemsPerPage={10}
+              totalItems={campaignsTotal}
+              itemsPerPage={COMM_ITEMS_PER_PAGE}
             />
           </div>
         </div>

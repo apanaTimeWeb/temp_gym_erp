@@ -18,7 +18,7 @@ export interface MembersUIState {
  * @dependencies Uses the owning module state and infrastructure contracts.
  * @edge-case preserves documented empty, retry, and boundary states for this module.
  */
-export const useManagerMembersDirectoryStore = create<MembersUIState>((set, get) => ({
+export const useManagerMembersDirectoryStore = create<MembersUIState>((set) => ({
   selectedMemberIds: [],
   attMap: {},
 

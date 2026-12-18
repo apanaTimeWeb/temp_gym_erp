@@ -30,6 +30,11 @@ describe('ManagerWorkoutPlansFormatters behavioral contract', () => {
   it('ManagerWorkoutPlansFormatDateTime formats a date-time value', () => {
     expect(moduleUnderTest.ManagerWorkoutPlansFormatDateTime('2026-01-02T10:30:00Z', 'en-IN')).not.toBe('—');
   });
+  it('returns en-dash safely for invalid or nullish date inputs', () => {
+    expect(moduleUnderTest.ManagerWorkoutPlansFormatDate('not-a-date', 'en-IN')).toBe('—');
+    expect(moduleUnderTest.ManagerWorkoutPlansFormatDateTime('not-a-date', 'en-IN')).toBe('—');
+    expect(moduleUnderTest.ManagerWorkoutPlansFormatDate(null, 'en-IN')).toBe('—');
+  });
 });
 
 describe('workout enum display labels', () => {

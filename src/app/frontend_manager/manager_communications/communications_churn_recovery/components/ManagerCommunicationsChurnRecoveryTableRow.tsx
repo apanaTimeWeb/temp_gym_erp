@@ -65,7 +65,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTableRow({
         if (trigger) { event.preventDefault(); trigger.click(); }
       }}
       data-testid={`manager_communications-communications-managerchurnrecoverytablerow-row-${member.memberId}`}
-      className={`${rowCardClass} motion-safe:transition-all hover:bg-primary-subtle cursor-pointer motion-safe:duration-base ease-in-out`}
+      className={`${rowCardClass} motion-safe:transition-colors hover:bg-primary-subtle cursor-pointer motion-safe:duration-base ease-in-out`}
       tabIndex={0}
       onClick={(event) => { if (!isInteractiveRowTarget(event.target)) onOpenComposer(member.memberId); }}
       onKeyDown={(event) => {
@@ -119,7 +119,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTableRow({
         <ManagerInfrastructureTableRowActionMenu label={headers[6] ?? ''} testId={`manager_communications-communications-managerchurnrecoverytablerow-row-${member.memberId}-actions-menu`}>
           {!member.recovered && (
             <button
-              className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-primary-subtle text-primary-text hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-primary-subtle text-primary-text hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               data-testid="manager_communications-manager-churn-recovery-button-close"
               type="button"
               aria-label={t('TEXT_SEND_WINBACK_MESSAGE', { value: member.name })}

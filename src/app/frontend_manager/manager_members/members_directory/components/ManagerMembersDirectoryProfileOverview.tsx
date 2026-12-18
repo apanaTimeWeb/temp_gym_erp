@@ -37,12 +37,12 @@ export default function ManagerMembersDirectoryProfileOverview() {
   return (
     <div className="flex flex-col gap-5">
       {(selectedMember.isBlacklisted || selectedMember.status === 'BANNED') && (
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-danger-bg border border-danger shadow-card text-danger">
-          <ShieldAlert size={20} className="shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 p-4 rounded-xl bg-danger-bg border border-danger shadow-card text-danger-text">
+          <ShieldAlert size={18} strokeWidth={2} className="shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider">Blacklisted Member Account</p>
+            <p className="text-xs font-bold uppercase tracking-wider">{t('COPY_BLACKLISTED_ACCOUNT_TITLE')}</p>
             <p className="text-sm text-text-primary mt-0.5">
-              {selectedMember.blacklistReason || 'This member has been flagged or blacklisted by gym administration. Check with Head Admin before facility access or renewals.'}
+              {selectedMember.blacklistReason || t('COPY_BLACKLISTED_ACCOUNT_DEFAULT_REASON')}
             </p>
           </div>
         </div>
@@ -76,12 +76,12 @@ export default function ManagerMembersDirectoryProfileOverview() {
               <div className="flex flex-col p-4 bg-page rounded-xl border border-border shadow-card">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-xs text-text-secondary font-medium">{t("COPY_ASSIGNED_TRAINER")}</span>
-                  <UserCheck size={18} strokeWidth={2} className="text-primary"/>
+                  <UserCheck size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true"/>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-text-primary truncate">{selectedMember.assignedTrainerName}</span>
                   {selectedMember.isPT && (
-                    <span className="text-xs font-semibold px-1.5 py-0.5 bg-primary-subtle text-primary rounded-full border border-border shrink-0">{t("COPY_PT")}</span>
+                    <span className="text-xs font-semibold px-1.5 py-0.5 bg-primary-subtle text-primary-text rounded-full border border-border shrink-0">{t("COPY_PT")}</span>
                   )}
                 </div>
               </div>
@@ -91,7 +91,7 @@ export default function ManagerMembersDirectoryProfileOverview() {
           {selectedMember.medicalHistory && (
             <div data-testid="manager_members-member-profile-overview-status-trainer" className="flex flex-col gap-2 p-4 bg-warning-bg rounded-xl border border-warning shadow-card">
               <div className="flex items-center gap-2 text-warning-text">
-                <Stethoscope size={18} strokeWidth={2}/>
+                <Stethoscope size={18} strokeWidth={2} aria-hidden="true"/>
                 <span className="text-xs font-semibold uppercase tracking-wider">{t("COPY_MEDICAL_HISTORY_NOTES")}</span>
               </div>
               <p className="text-sm text-text-primary leading-relaxed">
@@ -109,64 +109,62 @@ export default function ManagerMembersDirectoryProfileOverview() {
             {selectedMember.phone ? (
               <a
                 href={`tel:${selectedMember.phone.replace(/[^0-9+]/g, '')}`}
-                className="flex items-center justify-center gap-2 p-3 text-sm font-semibold text-text-primary rounded-xl bg-input border border-border hover:bg-surface-hover motion-safe:transition-all motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
+                className="min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-text-primary rounded-xl bg-input border border-border hover:bg-surface-hover motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
               >
-                <Phone size={18} strokeWidth={2}/> Call
+                <Phone size={18} strokeWidth={2} aria-hidden="true" /> {t('COPY_CALL')}
               </a>
             ) : null}
             {selectedMember.status !== MANAGER_MEMBERS_DIRECTORY_STATUS_FROZEN ? (
-              <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-info bg-info border border-info rounded-xl motion-safe:transition-all motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-button-freeze-1" 
-                onClick={() => freezeMember(true)} 
-                 
-               type="button">
-                <Snowflake size={18} strokeWidth={2}/>{t("COPY_FREEZE")}</button>
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-info bg-info border border-info rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-button-freeze-1"
+                onClick={() => freezeMember(true)}
+                type="button">
+                <Snowflake size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_FREEZE")}</button>
             ) : (
-              <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-success bg-success border border-success rounded-xl motion-safe:transition-all motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-button-freeze-2" 
-                onClick={() => freezeMember(false)} 
-                 
-               type="button">{t("COPY_UNFREEZE")}</button>
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-success bg-success hover:bg-success-hover border border-success rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-button-freeze-2"
+                onClick={() => freezeMember(false)}
+                type="button">{t("COPY_UNFREEZE")}</button>
             )}
-            {(() => { if (selectedMember.status !== MEMBER_SUSPENDED_STATUS && selectedMember.pendingAmount > 0) return (<button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-danger bg-danger border border-danger rounded-xl motion-safe:transition-all motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-overview-button-edit" onClick={() => toggleSuspend(true)}  type="button">
-                <Ban size={18} strokeWidth={2}/>{t("COPY_SUSPEND")}</button>); return (() => { if (selectedMember.status === MEMBER_SUSPENDED_STATUS) return (<button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-success bg-success border border-success rounded-xl motion-safe:transition-all motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-overview-button-freeze" onClick={() => toggleSuspend(false)}  type="button">{t("COPY_UNSUSPEND")}</button>); return null; })(); })()}
+            {selectedMember.status !== MEMBER_SUSPENDED_STATUS && selectedMember.pendingAmount > 0 && (
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-danger bg-danger border border-danger rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-overview-button-edit" onClick={() => toggleSuspend(true)} type="button">
+                <Ban size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_SUSPEND")}</button>
+            )}
+            {selectedMember.status === MEMBER_SUSPENDED_STATUS && (
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-success bg-success hover:bg-success-hover border border-success rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-overview-button-freeze" onClick={() => toggleSuspend(false)} type="button">{t("COPY_UNSUSPEND")}</button>
+            )}
 
-            {(() => { if (trainers.length > 0) { return (
-              (() => { if (!isAssigningTrainer) { return (
-                <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex items-center justify-center gap-2 p-3 text-sm font-semibold text-primary bg-primary-subtle border border-border rounded-xl motion-safe:transition-all motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-overview-button-assign-trainer" 
-                  onClick={() => setIsAssigningTrainer(true)}
-                  
-                 type="button">
-                  <UserCheck size={18} strokeWidth={2}/>{t("COPY_ASSIGN_TRAINER")}</button>
-              ); } return (
-                <div className="col-span-2 flex flex-col gap-3 p-4 bg-page border border-border rounded-xl shadow-card">
-                  <ManagerSearchableDropdown dataTestId="manager_members-managermembersprofileoverview-managersearchabledropdown-1"
-                    value={selectedTrainerId}
-                    onChange={(value) => setSelectedTrainerId(String(value))}
-                    options={trainers.map((trainer) => ({ value: trainer.id, label: `${trainer.name}${trainer.role ? ` (${trainer.role})` : ''}` }))}
-                    placeholder={t("COPY_SELECT_TRAINER")}
-                   data-testid="manager_members-managermembersprofileoverview-searchable-dropdown-1"/>
-                  <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer">
-                    <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "rounded border-border text-text-primary focus-visible:ring-focus-ring w-4 h-4"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-input-checkbox-toggle" type="checkbox" checked={isPT} onChange={e => setIsPT(e.target.checked)}  />{t("COPY_PERSONAL_TRAINING_PT")}</label>
-                  <div className="flex gap-3 mt-1">
-                    <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex-1 p-2.5 bg-primary text-on-primary text-sm font-semibold rounded-xl motion-safe:transition-all hover:bg-primary-hover shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-overview-button-suspend" 
-                      onClick={() => {
-                        if(selectedTrainerId) {
-                          const t = trainers.find((x) => x.id === selectedTrainerId);
-                          if(t) assignTrainer(selectedMember.id, t.id, t.name, isPT);
-                          setIsAssigningTrainer(false);
-                        }
-                      }}
-                      
-                     type="button">{t("COPY_SAVE_CHANGES")}</button>
-                    <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "flex-1 p-2.5 bg-input text-text-secondary text-sm font-semibold rounded-xl hover:bg-input motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-button-action-5" 
-                      onClick={() => setIsAssigningTrainer(false)}
-                      
-                     type="button">{t("COPY_CANCEL_7")}</button>
-                  </div>
+            {trainers.length === 0 ? (
+              <button data-testid="manager_members-member-profile-button-action-6" disabled className="min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-text-secondary bg-surface-highlight border border-border rounded-xl motion-safe:transition-colors motion-safe:duration-base ease-in-out focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none disabled:cursor-not-allowed" type="button">{t("COPY_NO_TRAINERS_FOUND")}</button>
+            ) : !isAssigningTrainer ? (
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-primary-text bg-primary-subtle border border-border rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-overview-button-assign-trainer"
+                onClick={() => setIsAssigningTrainer(true)}
+                type="button">
+                <UserCheck size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_ASSIGN_TRAINER")}</button>
+            ) : (
+              <div className="col-span-full flex flex-col gap-3 p-4 bg-page border border-border rounded-xl shadow-card">
+                <ManagerSearchableDropdown dataTestId="manager_members-managermembersprofileoverview-managersearchabledropdown-1"
+                  value={selectedTrainerId}
+                  onChange={(value) => setSelectedTrainerId(String(value))}
+                  options={trainers.map((trainer) => ({ value: trainer.id, label: `${trainer.name}${trainer.role ? ` (${trainer.role})` : ''}` }))}
+                  placeholder={t("COPY_SELECT_TRAINER")}
+                  data-testid="manager_members-managermembersprofileoverview-searchable-dropdown-1"/>
+                <label className="flex items-center gap-2 text-sm text-text-primary cursor-pointer min-h-11">
+                  <input className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded border-border text-text-primary w-4 h-4" data-testid="manager_members-member-profile-input-checkbox-toggle" type="checkbox" checked={isPT} onChange={e => setIsPT(e.target.checked)} />{t("COPY_PERSONAL_TRAINING_PT")}</label>
+                <div className="flex gap-3 mt-1">
+                  <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex-1 p-2.5 bg-primary text-on-primary text-sm font-semibold rounded-xl motion-safe:transition-colors motion-safe:transition-transform hover:bg-primary-hover shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-overview-button-suspend"
+                    onClick={() => {
+                      if (selectedTrainerId) {
+                        const chosen = trainers.find((x) => x.id === selectedTrainerId);
+                        if (chosen) assignTrainer(selectedMember.id, chosen.id, chosen.name, isPT);
+                        setIsAssigningTrainer(false);
+                      }
+                    }}
+                    type="button">{t("COPY_SAVE_CHANGES")}</button>
+                  <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex-1 p-2.5 bg-input text-text-secondary text-sm font-semibold rounded-xl hover:bg-surface-hover motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-button-action-5"
+                    onClick={() => setIsAssigningTrainer(false)}
+                    type="button">{t("COPY_CANCEL_7")}</button>
                 </div>
-              ); })()
-            ); } return (
-              <button data-testid="manager_members-member-profile-button-action-6" disabled className="flex items-center justify-center gap-2 p-3 text-sm font-semibold text-text-secondary bg-surface-highlight border border-border rounded-xl motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110" type="button">{t("COPY_NO_TRAINERS_FOUND")}</button>
-            ); })()}
+              </div>
+            )}
           </div>
         </div>
       </div>

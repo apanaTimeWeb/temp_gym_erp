@@ -53,9 +53,9 @@ export default function ManagerCommunicationsComposeRecipientQueue({
                 type="button"
                 disabled={!hasMessage}
                 onClick={() => onSendWhatsApp(nextPendingIndex)}
-                className="min-h-11 min-w-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-social-whatsapp text-on-primary text-xs font-semibold hover:brightness-110 disabled:opacity-50 motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 min-w-11 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-social-whatsapp text-on-primary text-xs font-semibold hover:brightness-110 disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                {t('COPY_COMPOSE_SEND_NEXT')} <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
+                {t('COPY_COMPOSE_SEND_NEXT')} <ArrowRight size={18} strokeWidth={2} className="rtl:rotate-180" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -85,7 +85,7 @@ export default function ManagerCommunicationsComposeRecipientQueue({
             <div key={stableKey} className="flex items-center justify-between gap-2 p-2.5 bg-overlay rounded-lg border border-border">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="min-w-11 min-h-11 w-11 h-11 rounded-full flex items-center justify-center text-primary-text font-bold text-xs shrink-0 bg-primary-subtle">
-                  {rec.name.charAt(0)}
+                  {(rec.name.trim().charAt(0) || '?').toUpperCase()}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-text-primary truncate">{rec.name}</p>
@@ -99,7 +99,7 @@ export default function ManagerCommunicationsComposeRecipientQueue({
               {type === 'whatsapp' && (
                 hasContactInfo ? (
                   <button
-                    className={`shrink-0 min-h-11 min-w-11 px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+                    className={`shrink-0 min-h-11 min-w-11 px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                       isSent
                         ? 'bg-success-bg text-success-text border border-success'
                         : 'bg-social-whatsapp text-on-primary disabled:opacity-50'

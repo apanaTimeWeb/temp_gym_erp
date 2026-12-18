@@ -40,7 +40,7 @@ export default function ManagerCommunicationsAutomationsCard({
 
   return (
     <div
-      className={`bg-card border rounded-xl overflow-hidden motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:hover:-translate-y-1 ${
+      className={`bg-card border rounded-xl overflow-hidden motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:hover:-translate-y-1 ${
         auto.enabled ? 'border-border-focus' : 'border-border'
       }`}
     >
@@ -56,7 +56,7 @@ export default function ManagerCommunicationsAutomationsCard({
         </div>
 
         <button
-          className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 disabled:opacity-50"
+          className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 disabled:opacity-50"
           data-testid={`manager_communications-communications-managercommunicationsautomations-button-primary-${mapIndex}`}
           onClick={() => onToggle(auto)}
           disabled={isUpdatingAutomation}
@@ -65,7 +65,7 @@ export default function ManagerCommunicationsAutomationsCard({
           type="button"
         >
           <span
-            className={`relative inline-flex h-6 w-11 items-center rounded-full motion-safe:transition-all motion-safe:duration-base ${
+            className={`relative inline-flex h-6 w-11 items-center rounded-full motion-safe:transition-colors motion-safe:duration-base ${
               auto.enabled ? 'bg-primary' : 'bg-card border border-border-input'
             }`}
           >
@@ -114,7 +114,7 @@ export default function ManagerCommunicationsAutomationsCard({
             </div>
             <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
-                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 px-4 py-2 text-sm font-semibold text-text-secondary hover:text-primary-text motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 px-4 py-2 text-sm font-semibold text-text-secondary hover:text-primary-text motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
                 data-testid={`manager_communications-communications-managercommunicationsautomations-button-cancel-${mapIndex}`}
                 onClick={onCancelEditing}
                 type="button"
@@ -122,13 +122,14 @@ export default function ManagerCommunicationsAutomationsCard({
                 {t('COPY_CANCEL_2')}
               </button>
               <button
-                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-32 flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-bold hover:bg-primary-hover motion-safe:transition-all disabled:opacity-50 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-32 flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-bold hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
                 data-testid={`manager_communications-communications-managercommunicationsautomations-button-save-${mapIndex}`}
                 onClick={() => onSaveEditing(auto.id)}
                 disabled={isUpdatingAutomation}
                 type="button"
               >
-                {isUpdatingAutomation ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : t('COPY_SAVE_CHANGES')}
+                {isUpdatingAutomation && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
+                <span>{t('COPY_SAVE_CHANGES')}</span>
               </button>
             </div>
           </div>
@@ -152,7 +153,7 @@ export default function ManagerCommunicationsAutomationsCard({
             </div>
             <div className="pt-2">
               <button
-                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 px-2 flex items-center gap-2 text-xs font-semibold text-primary-text hover:bg-surface-hover rounded-lg motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 px-2 flex items-center gap-2 text-xs font-semibold text-primary-text hover:bg-surface-hover rounded-lg motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
                 data-testid={`manager_communications-communications-managercommunicationsautomations-button-edit-configuration-${mapIndex}`}
                 onClick={() => onStartEditing(auto)}
                 type="button"

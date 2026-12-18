@@ -1,10 +1,11 @@
 // RESPONSIBILITY: Renders the monthly & annual Attendance calendar dialog with live queries and semantic tokens.
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalGetErrorMessage';
 
 import ManagerAttendanceTrackingCalendarYearView from '@/app/frontend_manager/manager_attendance/attendance_tracking/components/ManagerAttendanceTrackingCalendarYearView';
@@ -17,8 +18,15 @@ export default function ManagerAttendanceTrackingCalendar() {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
 
   const { calendarUser, setCalendarUser, showToast, range } = useManagerAttendanceTrackingLogic();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [viewMode, setViewMode] = useState<'month' | 'year'>(range === 'this_year' ? 'year' : 'month');
   const [currentDate, setCurrentDate] = useState(() => new Date());
+
+  useManagerInfrastructureDialogFocusTrap({
+    dialogRef,
+    isOpen: Boolean(calendarUser),
+    onClose: () => setCalendarUser(null),
+  });
 
   const monthStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
 
@@ -70,8 +78,8 @@ export default function ManagerAttendanceTrackingCalendar() {
   });
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop p-4 overflow-y-auto motion-safe:animate-in motion-safe:fade-in motion-safe:duration-base">
-      <div role="dialog" aria-modal="true" aria-labelledby="manager-attendance-calendar-dialog-title" className="relative my-auto w-full max-w-md bg-card shadow-dialog flex flex-col max-h-dialog-desktop rounded-2xl border border-border overflow-hidden">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4 overflow-y-auto motion-safe:animate-in motion-safe:fade-in motion-safe:duration-base">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manager-attendance-calendar-dialog-title" className="relative my-auto w-full max-w-md bg-card shadow-dialog flex flex-col max-h-dialog-desktop rounded-2xl border border-border overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-info via-primary to-success opacity-90" />
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 p-4 sm:p-5 border-b border-border">
           <div>
@@ -83,14 +91,14 @@ export default function ManagerAttendanceTrackingCalendar() {
               <button
                 type="button"
                 onClick={() => setViewMode('month')}
-                className={`min-h-11 px-2.5 py-1 rounded font-medium motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${viewMode === 'month' ? 'bg-card text-primary-text shadow-card font-semibold' : 'text-text-secondary hover:text-text-primary'}`}
+                className={`min-h-11 px-2.5 py-1 rounded font-medium motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${viewMode === 'month' ? 'bg-card text-primary-text shadow-card font-semibold' : 'text-text-secondary hover:text-text-primary'}`}
               >
                 {t('COPY_VIEW_MONTH_MODE')}
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('year')}
-                className={`min-h-11 px-2.5 py-1 rounded font-medium motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${viewMode === 'year' ? 'bg-card text-primary-text shadow-card font-semibold' : 'text-text-secondary hover:text-text-primary'}`}
+                className={`min-h-11 px-2.5 py-1 rounded font-medium motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${viewMode === 'year' ? 'bg-card text-primary-text shadow-card font-semibold' : 'text-text-secondary hover:text-text-primary'}`}
               >
                 {t('COPY_VIEW_YEAR_MODE')}
               </button>
@@ -100,7 +108,7 @@ export default function ManagerAttendanceTrackingCalendar() {
               type="button"
               aria-label={t('COPY_CLOSE_ATTENDANCE_CALENDAR')}
               onClick={() => setCalendarUser(null)}
-              className="min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md hover:bg-surface-hover text-text-secondary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+              className="min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md hover:bg-surface-hover text-text-secondary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
             >
               <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -120,11 +128,11 @@ export default function ManagerAttendanceTrackingCalendar() {
         ) : (
           <>
             <div className="shrink-0 p-4 pb-2 flex items-center justify-between">
-              <button data-testid="manager_attendance-attendance-calendar-prev-month" type="button" aria-label={t('COPY_PREVIOUS_MONTH')} onClick={prevMonth} className="min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md hover:bg-surface-hover border border-border motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95">
+              <button data-testid="manager_attendance-attendance-calendar-prev-month" type="button" aria-label={t('COPY_PREVIOUS_MONTH')} onClick={prevMonth} className="min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md hover:bg-surface-hover border border-border motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95">
                 <ChevronLeft size={18} strokeWidth={2} className="rtl:rotate-180" aria-hidden="true" />
               </button>
               <span className="text-xl font-bold text-text-primary">{formatAttendanceMonthYear(currentDate)}</span>
-              <button data-testid="manager_attendance-attendance-calendar-next-month" type="button" aria-label={t('COPY_NEXT_MONTH')} onClick={nextMonth} className="min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md hover:bg-surface-hover border border-border motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95">
+              <button data-testid="manager_attendance-attendance-calendar-next-month" type="button" aria-label={t('COPY_NEXT_MONTH')} onClick={nextMonth} className="min-h-11 min-w-11 flex items-center justify-center p-2 rounded-md hover:bg-surface-hover border border-border motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95">
                 <ChevronRight size={18} strokeWidth={2} className="rtl:rotate-180" aria-hidden="true" />
               </button>
             </div>
@@ -166,7 +174,7 @@ export default function ManagerAttendanceTrackingCalendar() {
                       return (
                         <div
                           key={day}
-                          className={`aspect-square flex items-center justify-center rounded-md border-none text-xs font-bold motion-safe:transition-all motion-safe:duration-base ease-in-out ${
+                          className={`aspect-square flex items-center justify-center rounded-md border-none text-xs font-bold motion-safe:transition-transform motion-safe:duration-base ease-in-out ${
                             isPresent ? 'bg-success text-on-success motion-safe:hover:scale-110' : ''
                           } ${isAbsent ? 'bg-danger text-on-danger motion-safe:hover:scale-110' : ''} ${
                             isLeave ? 'bg-primary text-on-primary motion-safe:hover:scale-110' : ''

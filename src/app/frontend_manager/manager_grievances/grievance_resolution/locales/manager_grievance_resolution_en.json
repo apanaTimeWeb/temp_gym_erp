@@ -37,6 +37,27 @@
     "COPY_LOGGING": "Logging…",
     "COPY_SUBMITTING": "Submitting…",
     "COPY_SUBMIT_RESOLUTION": "Submit Resolution",
-    "TEXT_GENERIC_ERROR": "The request could not be completed. Please try again."
+    "TEXT_GENERIC_ERROR": "The request could not be completed. Please try again.",
+    "COPY_STATUS_PLACEHOLDER": "Status",
+    "COPY_STATUS_FILTER_LABEL": "Grievance Status Filter",
+    "COPY_STATUS_ALL": "All Statuses",
+    "COPY_STATUS_OPEN": "Open",
+    "COPY_STATUS_RESOLVING": "Resolving",
+    "COPY_STATUS_CLOSED": "Closed",
+    "COPY_CATEGORY_PLACEHOLDER": "Category",
+    "COPY_CATEGORY_FILTER_LABEL": "Grievance Category Filter",
+    "COPY_CATEGORY_ALL": "All Categories",
+    "COPY_CATEGORY_HYGIENE": "Hygiene / Cleanliness",
+    "COPY_CATEGORY_STAFF_BEHAVIOUR": "Staff Behaviour",
+    "COPY_CATEGORY_EQUIPMENT": "Equipment Issue",
+    "COPY_CATEGORY_OTHER": "Other",
+    "COPY_DATE_PLACEHOLDER": "Period",
+    "COPY_DATE_FILTER_LABEL": "Grievance Date Filter",
+    "COPY_DATE_ALL_TIME": "All Time",
+    "COPY_DATE_THIS_MONTH": "This Month",
+    "COPY_DATE_LAST_MONTH": "Last Month",
+    "COPY_DATE_THIS_YEAR": "This Year",
+    "COPY_RESOLVED_AT": "Resolved:",
+    "COPY_CLEAR_FILTERS": "Clear Filters"
   }
 }

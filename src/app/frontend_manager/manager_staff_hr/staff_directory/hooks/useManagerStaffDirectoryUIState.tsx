@@ -83,7 +83,10 @@ export function useManagerStaffPayrollAndAttendanceUIState() {
       upiId: s.upiId || '',
       advanceSalary: s.advanceSalary || 0,
       isActive: s.isActive,
-      joinDate: new Date(s.joinDate).toISOString().split('T')[0] 
+      joinDate: (() => {
+        const parsed = s.joinDate ? new Date(s.joinDate) : new Date(NaN);
+        return Number.isNaN(parsed.getTime()) ? EMPTY_STAFF.joinDate : parsed.toISOString().split('T')[0];
+      })(),
     });
     setShowModal(true);
   }, []);

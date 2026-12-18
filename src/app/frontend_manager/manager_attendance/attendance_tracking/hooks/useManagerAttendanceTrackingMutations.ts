@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 
 import type { ManagerToastType } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/ManagerAttendanceTrackingLocalToastTypes';
 
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalDomainError';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalIdempotency';
 
@@ -60,12 +61,16 @@ export function useManagerAttendanceTrackingMutations(
         payloads.push(payload as { memberId?: string; staffId?: string; date: string; checkIn?: string | Date; type: string; status?: string });
       }
 
-      const idempotencyKey = markAttendanceKeyRef.current?.key ?? ManagerInfrastructureIdempotency();
+      const fingerprint = JSON.stringify(data);
+      if (markAttendanceKeyRef.current?.fingerprint !== fingerprint) {
+        markAttendanceKeyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
+      }
+      const idempotencyKey = markAttendanceKeyRef.current.key;
       let responseMessage = '';
       for (const payload of payloads) {
         const response = await ManagerAttendanceTrackingApi.markAttendance(payload, `${idempotencyKey}:${payload.date}`);
         if (!response.success) {
-          throw new Error(response.message || t('TEXT_GENERIC_ERROR'));
+          throw new ManagerInfrastructureDomainError(response.message || t('TEXT_GENERIC_ERROR'));
         }
         responseMessage = response.message;
       }
@@ -90,7 +95,7 @@ export function useManagerAttendanceTrackingMutations(
       }
       const response = await ManagerAttendanceTrackingApi.checkOutAttendance(id, checkOutKeyRef.current.key);
       if (!response.success) {
-        throw new Error(response.message || t('TEXT_GENERIC_ERROR'));
+        throw new ManagerInfrastructureDomainError(response.message || t('TEXT_GENERIC_ERROR'));
       }
       return response.message;
     },

@@ -20,7 +20,7 @@ import type { SettingsTab } from '@/app/frontend_manager/manager_dashboard/busin
 export default function ManagerBusinessSettingsMain() {
   const t = useTranslations('MANAGER_BUSINESS_SETTINGS');
 
-  const { settings, isPending, isError, error, retry, form, submit } = useManagerBusinessSettingsForm();
+  const { settings, isPending, isError, error, retry, saving, form, submit } = useManagerBusinessSettingsForm();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -54,7 +54,7 @@ export default function ManagerBusinessSettingsMain() {
       <div data-testid="manager_settings-manager-settings-main-status" role="alert" className="m-6 flex flex-col gap-3 rounded-xl border border-danger bg-danger-bg p-5 text-sm">
         <p className="font-semibold text-danger-text">{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
         <button
-          className="min-h-11 min-w-11 w-fit px-4 rounded-lg bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          className="min-h-11 min-w-11 w-fit px-4 rounded-lg bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           data-testid="manager_settings-manager-settings-main-button-action"
           type="button"
           onClick={() => { void retry(); }}
@@ -73,7 +73,7 @@ export default function ManagerBusinessSettingsMain() {
         <p className="mt-1 text-sm text-text-secondary">{t('COPY_MANAGE_PREFERENCES_APP_BEHAVIOUR')}</p>
       </div>
 
-      <div className="flex items-center gap-3 rounded-xl border border-info bg-info-bg p-4 text-sm text-text-primary shadow-sm">
+      <div className="flex items-center gap-3 rounded-xl border border-info bg-info-bg p-4 text-sm text-text-primary shadow-card">
         <ShieldCheck size={18} strokeWidth={2} className="text-info-text shrink-0" aria-hidden="true" />
         <div>
           <span className="font-semibold text-info-text">{t('TEXT_BRANCH_CONFIG_NOTICE_TITLE')}</span>
@@ -84,7 +84,7 @@ export default function ManagerBusinessSettingsMain() {
       <div data-testid="manager_settings-managersettingsmain-tablist" className="flex max-w-full overflow-x-auto rounded-xl bg-input p-1" role="tablist" aria-label={t('COPY_MANAGER_BUSINESS_SETTINGS_SECTIONS')}>
         {MANAGER_BUSINESS_SETTINGS_TABS.map((tab, mapIndex) => (
           <button
-            className={`min-h-11 min-w-11 whitespace-nowrap rounded-lg px-4 text-sm font-medium motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+            className={`min-h-11 min-w-11 whitespace-nowrap rounded-lg px-4 text-sm font-medium motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
               activeTab === tab.id ? 'bg-card text-primary-text shadow-card' : 'text-text-secondary hover:bg-surface-hover hover:text-primary-text'
             }`}
             data-testid={`manager_settings-settings-managersettingsmain-button-app-settings-${mapIndex}`}
@@ -102,8 +102,17 @@ export default function ManagerBusinessSettingsMain() {
       </div>
 
       <form data-testid="manager_settings-managersettingsmain-form-1" onSubmit={submit} className="space-y-6">
+        {errors.root?.message && (
+          <div
+            role="alert"
+            data-testid="manager_settings-form-root-error"
+            className="rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm font-medium text-danger-text"
+          >
+            {errors.root.message}
+          </div>
+        )}
         <ManagerBusinessSettingsGeneralTabs activeTab={activeTab} settings={settings} control={control} register={register} errors={errors} />
-        <ManagerBusinessSettingsRulesAndTemplates activeTab={activeTab} settings={settings} control={control} register={register} />
+        <ManagerBusinessSettingsRulesAndTemplates activeTab={activeTab} settings={settings} control={control} register={register} errors={errors} />
         {activeTab === 'subscription' && <ManagerBusinessSettingsSubscriptionPanel />}
 
         {activeTab !== 'subscription' && (
@@ -113,11 +122,12 @@ export default function ManagerBusinessSettingsMain() {
               <button
                 data-testid="manager_settings-manager-settings-main-button-submit"
                 type="submit"
-                disabled={isSubmitting}
-                className="flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                disabled={isSubmitting || saving}
+                aria-busy={isSubmitting || saving}
+                className="flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               >
-                {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Save size={18} strokeWidth={2} aria-hidden="true" />}
-                {isSubmitting ? t('TEXT_SAVING') : t('TEXT_SAVE_SETTINGS')}
+                {isSubmitting || saving ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Save size={18} strokeWidth={2} aria-hidden="true" />}
+                {isSubmitting || saving ? t('TEXT_SAVING') : t('TEXT_SAVE_SETTINGS')}
               </button>
             </div>
           </div>

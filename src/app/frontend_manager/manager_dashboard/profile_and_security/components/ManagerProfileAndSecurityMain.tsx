@@ -32,10 +32,13 @@ export default function ManagerProfileAndSecurityMain() {
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, tabId: ManagerProfileAndSecurityTab) => {
     const currentIndex = MANAGER_PROFILE_AND_SECURITY_TABS.findIndex((tab) => tab.id === tabId);
     const total = MANAGER_PROFILE_AND_SECURITY_TABS.length;
+    const isRtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+    const nextArrow = isRtl ? 'ArrowLeft' : 'ArrowRight';
+    const prevArrow = isRtl ? 'ArrowRight' : 'ArrowLeft';
     const nextIndex =
-      event.key === 'ArrowRight'
+      event.key === nextArrow
         ? (currentIndex + 1) % total
-        : event.key === 'ArrowLeft'
+        : event.key === prevArrow
           ? (currentIndex - 1 + total) % total
           : event.key === 'Home'
             ? 0
@@ -78,9 +81,9 @@ export default function ManagerProfileAndSecurityMain() {
             onClick={() => {
               void profileQuery.refetch();
             }}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page shrink-0"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-hover motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page shrink-0"
           >
-            <RotateCcw size={16} strokeWidth={2} aria-hidden="true" />
+            <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
             {t('COPY_TRY_AGAIN')}
           </button>
         </div>
@@ -122,11 +125,11 @@ export default function ManagerProfileAndSecurityMain() {
                 tabIndex={activeTab === id ? 0 : -1}
                 onClick={() => handleTabChange(id)}
                 onKeyDown={(event) => handleTabKeyDown(event, id)}
-                className={`flex min-h-11 min-w-11 whitespace-nowrap items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+                className={`flex min-h-11 min-w-11 whitespace-nowrap items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                   activeTab === id ? 'bg-card text-primary shadow-card' : 'text-text-secondary hover:text-primary'
                 }`}
               >
-                <Icon size={18} aria-hidden="true" />
+                <Icon size={18} strokeWidth={2} aria-hidden="true" />
                 {t(labelKey)}
               </button>
             ))}

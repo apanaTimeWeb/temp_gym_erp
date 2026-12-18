@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { useManagerInfrastructureMounted } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureMounted';
 import ManagerDashboardOverviewEmptyState from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/ManagerDashboardOverviewEmptyState';
 
 import { useDashboardStatsQuery } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewQueries';
@@ -19,9 +20,15 @@ const Chart = dynamic(() => import('react-apexcharts'), {
 export default function ManagerDashboardOverviewMemberGrowthChart() {
   const t = useTranslations('MANAGER_DASHBOARD');
   const locale = useLocale();
+  const mounted = useManagerInfrastructureMounted();
+  const tooltipTheme: 'dark' | 'light' = mounted && typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
-  const { range, setRange } = useManagerDashboardOverviewUrlState();
-  const { data: stats } = useDashboardStatsQuery({ range });
+  const { range, startDate, endDate, setRange } = useManagerDashboardOverviewUrlState();
+  const { data: stats } = useDashboardStatsQuery({
+    range,
+    ...(range === 'custom' && startDate ? { startDate } : {}),
+    ...(range === 'custom' && endDate ? { endDate } : {}),
+  });
 
   if (!stats?.memberGrowth || stats.memberGrowth.length === 0) {
     return (
@@ -29,7 +36,7 @@ export default function ManagerDashboardOverviewMemberGrowthChart() {
         title={t('COPY_MEMBER_GROWTH')}
         message={t('COPY_NO_MEMBER_GROWTH_DATA_AVAILABLE')}
         actionLabel={t('COPY_SHOW_THIS_MONTH')}
-        onAction={() => setRange('monthly')}
+        onAction={() => setRange('this_month')}
       />
     );
   }
@@ -38,7 +45,7 @@ export default function ManagerDashboardOverviewMemberGrowthChart() {
     chart: { background: 'transparent', toolbar: { show: false }, fontFamily: 'Inter, sans-serif' },
     colors: ['var(--chart-info)'],
     grid: { borderColor: 'var(--chart-grid)', strokeDashArray: 4 },
-    tooltip: { theme: 'dark' as const },
+    tooltip: { theme: tooltipTheme },
     xaxis: {
       categories: stats.memberGrowth.map((d: ManagerDashboardOverviewGrowthChartData) => d.month),
       labels: { style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-table-header)' } },

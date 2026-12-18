@@ -13,17 +13,17 @@ export default function ManagerPtAssignmentsExpiringSoon({ expiringPackages }: M
   const t = useTranslations('MANAGER_PT_ASSIGNMENTS');
 
   return (
-    <div className="bg-card border border-border rounded-xl flex flex-col h-full overflow-hidden motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:hover:-translate-y-1">
+    <div className="bg-card border border-border rounded-xl flex flex-col h-full overflow-hidden motion-safe:transition-colors">
       <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <h2 className="text-base font-semibold text-text-primary flex items-center gap-2">
-          <AlertTriangle size={18} strokeWidth={2} className="text-warning-text"/>{t("COPY_EXPIRING_PT_PACKAGES")}</h2>
+          <AlertTriangle size={18} strokeWidth={2} className="text-warning-text" aria-hidden="true" />{t("COPY_EXPIRING_PT_PACKAGES")}</h2>
         <span data-testid="manager_pt-manager-pt-expiring-soon-status-count" className="text-xs font-bold text-warning-text bg-warning-bg px-2 py-1 rounded-full">
-          {expiringPackages.length}{t("COPY_PENDING")}</span>
+          {expiringPackages.length} {t("COPY_PENDING")}</span>
       </div>
 
       {expiringPackages.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-          <Dumbbell size={18} strokeWidth={2} className="text-text-secondary opacity-40 mb-3"/>
+          <Dumbbell size={18} strokeWidth={2} className="text-text-secondary opacity-40 mb-3" aria-hidden="true" />
           <p className="text-sm text-text-secondary">{t("COPY_ALL_PACKAGES_HEALTHY")}</p>
         </div>
       ) : (
@@ -31,7 +31,7 @@ export default function ManagerPtAssignmentsExpiringSoon({ expiringPackages }: M
           {expiringPackages.map((pkg, mapIndex) => {
             const left = pkg.totalSessions - pkg.completedSessions;
             return (
-              <div key={pkg.id} className="p-4 hover:bg-input motion-safe:transition-all motion-safe:duration-200 ease-in-out">
+              <div key={pkg.id} className="p-4 hover:bg-input motion-safe:transition-colors">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-sm font-semibold text-text-primary">{pkg.memberName}</span>
                   <span data-testid={`manager_pt-pt-managerptexpiringsoon-status-left-${mapIndex}`} className="text-xs font-bold text-danger-text bg-danger-bg px-2 py-0.5 rounded text-nowrap">

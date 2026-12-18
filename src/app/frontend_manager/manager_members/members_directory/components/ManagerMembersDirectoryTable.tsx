@@ -57,8 +57,7 @@ export default function ManagerMembersDirectoryTable() {
   };
 
   return (
-    <div className="relative bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] rounded-2xl shadow-card border border-border dark:border-emerald-500/30 overflow-hidden flex flex-col h-full min-h-96">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#10B981] via-[#38BDF8] to-[#FF5A1F] z-30" />
+    <div className="relative bg-card rounded-2xl shadow-card border border-border overflow-hidden flex flex-col h-full min-h-96">
       {(() => {
         if (isPending) {
           return <ManagerTableSkeleton rows={6} />;
@@ -68,7 +67,7 @@ export default function ManagerMembersDirectoryTable() {
             <div data-testid="manager_members-manager-members-table-status" role="alert" className="p-8 text-center text-danger-text space-y-3">
               <p>{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
               <button
-                className="px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"
+                className="min-h-11 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-sm font-semibold motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
                 data-testid="manager_members-manager-members-table-button-refresh"
                 type="button"
                 onClick={() => void refetch()}
@@ -80,43 +79,43 @@ export default function ManagerMembersDirectoryTable() {
         }
         return (
           <>
-            <div className="max-h-[640px] overflow-auto">
+            <div className="max-h-dialog-desktop overflow-auto" role="region" aria-label={t('COPY_TOTAL_MEMBERS')} tabIndex={0}>
               <ManagerInfrastructureResponsiveTable labels={MEMBERS_TABLE_HEADERS.map((header) => t(header.labelKey))}>
-                <table className="w-full text-left border-collapse">
-                  <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.22)]">
+                <table className="w-full text-start border-collapse">
+                  <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border shadow-card">
                     <tr>
-                      <th scope="col" className="sticky start-0 z-30 bg-surface-highlight border-e border-border text-left text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-16">
+                      <th scope="col" className="sticky start-0 z-10 bg-surface-highlight border-e border-border text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-16">
                         {t("COPY_ID")}
                       </th>
-                      <th scope="col" className="text-left text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap min-w-[200px]" aria-sort={sortColumn === 'name' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                        <button data-testid="manager_members-manager-members-table-button-sort-name" type="button" className="inline-flex items-center gap-1.5 motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary" onClick={() => handleSort('name')} aria-label={t("COPY_SORT_MEMBER")}>
+                      <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap min-w-48" aria-sort={sortColumn === 'name' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                        <button data-testid="manager_members-manager-members-table-button-sort-name" type="button" className="min-h-11 inline-flex items-center gap-1.5 motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary-text cursor-pointer" onClick={() => handleSort('name')} aria-label={t("COPY_SORT_MEMBER")}>
                           {t("COPY_MEMBER_1")}<ManagerMembersDirectorySortIcon column="name" activeColumn={sortColumn} direction={sortDirection} />
                         </button>
                       </th>
-                      <th scope="col" className="text-left text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-24">{t("COPY_GENDER_2")}</th>
-                      <th scope="col" className="text-left text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap min-w-[130px]">{t("COPY_PLAN_2")}</th>
-                      <th scope="col" className="text-left text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-28" aria-sort={sortColumn === 'status' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                        <button data-testid="manager_members-manager-members-table-button-sort-status" type="button" className="inline-flex items-center gap-1.5 motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary" onClick={() => handleSort('status')} aria-label={t("COPY_SORT_STATUS")}>
+                      <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-24">{t("COPY_GENDER_2")}</th>
+                      <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap min-w-32">{t("COPY_PLAN_2")}</th>
+                      <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-28" aria-sort={sortColumn === 'status' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                        <button data-testid="manager_members-manager-members-table-button-sort-status" type="button" className="min-h-11 inline-flex items-center gap-1.5 motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary-text cursor-pointer" onClick={() => handleSort('status')} aria-label={t("COPY_SORT_STATUS")}>
                           {t("COPY_STATUS")}<ManagerMembersDirectorySortIcon column="status" activeColumn={sortColumn} direction={sortDirection} />
                         </button>
                       </th>
-                      <th scope="col" className="text-left text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-32" aria-sort={sortColumn === 'joinDate' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                        <button data-testid="manager_members-manager-members-table-sort-join-date" type="button" className="inline-flex items-center gap-1.5 motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary" onClick={() => handleSort('joinDate')} aria-label={t("COPY_SORT_JOIN_DATE")}>
+                      <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-32" aria-sort={sortColumn === 'joinDate' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                        <button data-testid="manager_members-manager-members-table-sort-join-date" type="button" className="min-h-11 inline-flex items-center gap-1.5 motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary-text cursor-pointer" onClick={() => handleSort('joinDate')} aria-label={t("COPY_SORT_JOIN_DATE")}>
                           {t("COPY_JOIN_DATE_3")}<ManagerMembersDirectorySortIcon column="joinDate" activeColumn={sortColumn} direction={sortDirection} />
                         </button>
                       </th>
-                      <th scope="col" className="text-left text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-32" aria-sort={sortColumn === 'expiryDate' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                        <button data-testid="manager_members-manager-members-table-sort-expiry-date" type="button" className="inline-flex items-center gap-1.5 motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary" onClick={() => handleSort('expiryDate')} aria-label={t("COPY_SORT_EXPIRY")}>
+                      <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-32" aria-sort={sortColumn === 'expiryDate' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                        <button data-testid="manager_members-manager-members-table-sort-expiry-date" type="button" className="min-h-11 inline-flex items-center gap-1.5 motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary-text cursor-pointer" onClick={() => handleSort('expiryDate')} aria-label={t("COPY_SORT_EXPIRY")}>
                           {t("COPY_EXPIRY_1")}<ManagerMembersDirectorySortIcon column="expiryDate" activeColumn={sortColumn} direction={sortDirection} />
                         </button>
                       </th>
-                      <th scope="col" className="text-left text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-32" aria-sort={sortColumn === 'paidAmount' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
-                        <button data-testid="manager_members-manager-members-table-sort-paid-amount" type="button" className="inline-flex items-center gap-1.5 motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary" onClick={() => handleSort('paidAmount')} aria-label={t("COPY_SORT_PAID")}>
+                      <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-32" aria-sort={sortColumn === 'paidAmount' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
+                        <button data-testid="manager_members-manager-members-table-sort-paid-amount" type="button" className="min-h-11 inline-flex items-center gap-1.5 motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:text-primary-text cursor-pointer" onClick={() => handleSort('paidAmount')} aria-label={t("COPY_SORT_PAID")}>
                           {t("COPY_PAID")}<ManagerMembersDirectorySortIcon column="paidAmount" activeColumn={sortColumn} direction={sortDirection} />
                         </button>
                       </th>
-                      <th scope="col" className="text-left text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-28">{t("COPY_PENDING")}</th>
-                      <th scope="col" className="text-right text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap">{t("COPY_ACTIONS")}</th>
+                      <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap w-28">{t("COPY_PENDING")}</th>
+                      <th scope="col" className="text-end text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap">{t("COPY_ACTIONS")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">

@@ -2,16 +2,26 @@
 'use client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getUser } from '@/lib/api';
+import type { ValidationErrorItem } from '@/lib/api';
 
 import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerBusinessSettingsApi } from '@/app/frontend_manager/manager_dashboard/business_settings/api/manager_business_settings.api';
 import { ManagerBusinessSettingsQueryKeys } from '@/app/frontend_manager/manager_dashboard/business_settings/api/manager_business_settings.query_keys';
 import type { ManagerAllSettings } from '@/app/frontend_manager/manager_dashboard/business_settings/types/manager_business_settings.types';
 
+export class ManagerBusinessSettingsMutationError extends ManagerInfrastructureDomainError {
+  readonly validationErrors?: ValidationErrorItem[];
+
+  constructor(safeBackendMessage: string, validationErrors?: ValidationErrorItem[]) {
+    super(safeBackendMessage);
+    this.validationErrors = validationErrors;
+  }
+}
+
 /**
  * @description Owns Manager settings persistence and reconciles the response into the canonical tenant-scoped settings query cache.
  * @dependencies Uses ManagerBusinessSettingsApi, ManagerBusinessSettingsQueryKeys, getUser(), and ManagerInfrastructureDomainError.
- * @edge-case Throws ManagerInfrastructureDomainError on !response.success so unsaved form state stays intact on failure.
+ * @edge-case Throws ManagerBusinessSettingsMutationError on !response.success so unsaved form state stays intact and 400 validationErrors map onto form fields.
  */
 export function useManagerBusinessSettingsMutations() {
   const queryClient = useQueryClient();
@@ -22,7 +32,7 @@ export function useManagerBusinessSettingsMutations() {
     mutationFn: async ({ draft, idempotencyKey }: { draft: ManagerAllSettings; idempotencyKey: string }) => {
       const response = await ManagerBusinessSettingsApi.updateSettings(draft, idempotencyKey);
       if (!response.success) {
-        throw new ManagerInfrastructureDomainError(response.message);
+        throw new ManagerBusinessSettingsMutationError(response.message, response.validationErrors);
       }
       return response;
     },

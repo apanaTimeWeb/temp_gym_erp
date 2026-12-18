@@ -105,6 +105,7 @@
     "TEXT_ATTENDANCE_ANNUAL": "Annual Attendance",
     "TEXT_ATTENDANCE_WEEKLY": "Weekly Attendance",
     "COPY_MEMBER_NAME": "Copy member name",
-    "COPY_VIEW_IN_DIRECTORY": "View {name} in Members Directory"
+    "COPY_VIEW_IN_DIRECTORY": "View {name} in Members Directory",
+    "TEXT_INVALID_DATE_RANGE": "Start date must be on or before end date."
   }
 }

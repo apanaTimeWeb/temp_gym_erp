@@ -1,9 +1,13 @@
 // DATA FLOW: Confirmed POS intent → mutation hook → ManagerStoreProductsApi → authoritative response → query invalidation.
 'use client';
 import { useRef } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { getUser } from '@/lib/api';
+
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
 
@@ -14,7 +18,7 @@ import type { OrderItem } from '@/app/frontend_manager/manager_sales_billing/sto
 
 /**
  * @description Owns Store POS order creation and retry-safe idempotency lifecycle.
- * @dependencies Uses ManagerStoreProductsApi, ManagerStoreProductsQueryKeys, ManagerIdempotency, ManagerInfrastructureShowSuccessToast and ManagerInfrastructureShowErrorToast.
+ * @dependencies Uses ManagerStoreProductsApi, ManagerStoreProductsQueryKeys, ManagerInfrastructureDomainError, ManagerInfrastructureIdempotency, and ManagerInfrastructureShowErrorToast.
  * @edge-case Reuses one idempotency key for a confirmed intent until success or abandonment.
  */
 export function useManagerStoreProductsOrderMutations(
@@ -25,26 +29,37 @@ export function useManagerStoreProductsOrderMutations(
   orderTotal: number,
   onSuccess: (response: Awaited<ReturnType<typeof ManagerStoreProductsApi.createOrder>>) => Promise<void> | void,
 ) {
+  const t = useTranslations('MANAGER_STORE_PRODUCTS');
   const queryClient = useQueryClient();
-  const idempotencyKeyRef = useRef<string | null>(null);
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const idempotencyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const place = useMutation({
     mutationFn: async () => {
-      const idempotencyKey = idempotencyKeyRef.current ?? ManagerInfrastructureIdempotency();
-      idempotencyKeyRef.current = idempotencyKey;
-      const response = await ManagerStoreProductsApi.createOrder({
+      const orderPayload = {
         items: orderItems.map((item) => ({ productId: item.productId, qty: item.qty, price: item.price })),
         method: orderMethod,
         notes: sendViaWhatsapp && customerPhone ? `WhatsApp: ${customerPhone}` : undefined,
-        customerName: customerPhone || 'Walk-in',
+        customerName: customerPhone || t('TEXT_WALK_IN'),
         total: orderTotal,
         status: STORE_COMPLETED_ORDER_STATUS,
-      }, idempotencyKey);
-      if (!response.success) throw new Error(response.message || 'Unable to create order');
+      };
+      const fingerprint = JSON.stringify({
+        items: orderPayload.items,
+        method: orderPayload.method,
+        notes: orderPayload.notes,
+        customerName: orderPayload.customerName,
+      });
+      if (idempotencyKeyRef.current?.fingerprint !== fingerprint) {
+        idempotencyKeyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
+      }
+      const response = await ManagerStoreProductsApi.createOrder(orderPayload, idempotencyKeyRef.current.key);
+      if (!response.success) throw new ManagerInfrastructureDomainError(response.message || t('TEXT_GENERIC_ERROR'));
       return response;
     },
     onSuccess: async (response) => {
-      queryClient.invalidateQueries({ queryKey: ManagerStoreProductsQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: ManagerStoreProductsQueryKeys.summary() });
+      queryClient.invalidateQueries({ queryKey: ManagerStoreProductsQueryKeys.scopedAll(scope) });
+      queryClient.invalidateQueries({ queryKey: ManagerStoreProductsQueryKeys.summary(scope) });
       idempotencyKeyRef.current = null;
       await onSuccess(response);
     },

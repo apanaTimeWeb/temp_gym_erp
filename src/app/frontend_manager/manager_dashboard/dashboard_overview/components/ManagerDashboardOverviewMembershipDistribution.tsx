@@ -12,8 +12,12 @@ export default function ManagerDashboardOverviewMembershipDistribution() {
   const t = useTranslations('MANAGER_DASHBOARD');
   const locale = useLocale();
 
-  const { range } = useManagerDashboardOverviewUrlState();
-  const { data: stats } = useDashboardStatsQuery({ range });
+  const { range, startDate, endDate } = useManagerDashboardOverviewUrlState();
+  const { data: stats } = useDashboardStatsQuery({
+    range,
+    ...(range === 'custom' && startDate ? { startDate } : {}),
+    ...(range === 'custom' && endDate ? { endDate } : {}),
+  });
   if (!stats) return null;
 
   const plans = stats.membersByPlan || [];

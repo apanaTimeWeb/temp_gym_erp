@@ -4,11 +4,22 @@
  * @dependencies None; consumed by module-owned query and mutation hooks.
  * @edge-case Resource-specific factories include resource identifiers whenever the query represents a specific entity.
  */
+export interface ReferralsQueryTenantScope {
+  readonly tenantId: string | null;
+  readonly userId: string | null;
+}
+
+function scopedPrefix(scope?: ReferralsQueryTenantScope): readonly string[] {
+  if (!scope) return MANAGER_REFERRALS_REWARDS_QUERY_KEYS.all;
+  return [...MANAGER_REFERRALS_REWARDS_QUERY_KEYS.all, scope.tenantId ?? 'anon', scope.userId ?? 'anon'] as const;
+}
+
 export const MANAGER_REFERRALS_REWARDS_QUERY_KEYS = {
   all: ['manager_referrals'] as const,
-  kpis: () => [...MANAGER_REFERRALS_REWARDS_QUERY_KEYS.all, 'kpis'] as const,
-  list: <T extends object>(params?: T) => [...MANAGER_REFERRALS_REWARDS_QUERY_KEYS.all, 'list', params] as const,
-  stats: () => [...MANAGER_REFERRALS_REWARDS_QUERY_KEYS.all, 'stats'] as const,
+  scopedAll: (scope?: ReferralsQueryTenantScope) => scopedPrefix(scope),
+  kpis: (scope?: ReferralsQueryTenantScope) => [...scopedPrefix(scope), 'kpis'] as const,
+  list: <T extends object>(params?: T, scope?: ReferralsQueryTenantScope) => [...scopedPrefix(scope), 'list', params] as const,
+  stats: (scope?: ReferralsQueryTenantScope) => [...scopedPrefix(scope), 'stats'] as const,
 } as const;
 
 /** Canonical PascalCase alias consumed by module query/mutation hooks. */

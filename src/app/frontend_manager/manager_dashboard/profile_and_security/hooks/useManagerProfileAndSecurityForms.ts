@@ -3,13 +3,16 @@
 import { useEffect, useRef, type FormEventHandler } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
+import { useForm, type FieldPath } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
 import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
 
+import { ManagerProfileAndSecurityValidationError } from '@/app/frontend_manager/manager_dashboard/profile_and_security/api/manager_profile_and_security.api';
 import { useManagerProfileAndSecurityLogic } from '@/app/frontend_manager/manager_dashboard/profile_and_security/hooks/useManagerProfileAndSecurityLogic';
 import { managerPasswordFormSchema, managerProfileFormSchema } from '@/app/frontend_manager/manager_dashboard/profile_and_security/schemas/manager_profile_and_security_form_forms.schemas';
 import type { ManagerPasswordFormValues, ManagerProfileAndSecurityFormValues } from '@/app/frontend_manager/manager_dashboard/profile_and_security/types/manager_profile_and_security_form.types';
@@ -20,6 +23,7 @@ import type { ManagerPasswordFormValues, ManagerProfileAndSecurityFormValues } f
  * @edge-case Reuses caller-scoped Idempotency-Key across failed retries until mutation succeeds.
  */
 export function useManagerProfileAndSecurityForms() {
+  const t = useTranslations('MANAGER_PROFILE_AND_SECURITY');
   const logic = useManagerProfileAndSecurityLogic();
   const profileForm = useForm<ManagerProfileAndSecurityFormValues>({
     resolver: zodResolver(managerProfileFormSchema),
@@ -53,6 +57,7 @@ export function useManagerProfileAndSecurityForms() {
   const submitProfile: FormEventHandler<HTMLFormElement> = (event) => {
     return profileForm.handleSubmit(async (values) => {
       try {
+        profileForm.clearErrors('root');
         profileKeyRef.current ??= ManagerInfrastructureIdempotency();
         const response = await logic.profileMutation.mutateAsync({
           payload: values,
@@ -65,6 +70,15 @@ export function useManagerProfileAndSecurityForms() {
           `manager-profile-profile-${logic.user?.id ?? 'current'}-success`,
         );
       } catch (error: unknown) {
+        if (error instanceof ManagerProfileAndSecurityValidationError && error.validationErrors?.length) {
+          for (const item of error.validationErrors) {
+            profileForm.setError(item.field as FieldPath<ManagerProfileAndSecurityFormValues>, { type: 'server', message: item.message });
+          }
+        }
+        profileForm.setError('root', {
+          type: 'server',
+          message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')),
+        });
         ManagerInfrastructureShowErrorToast(
           error,
           `manager-profile-profile-${logic.user?.id ?? 'current'}-error`,
@@ -76,6 +90,7 @@ export function useManagerProfileAndSecurityForms() {
   const submitPassword: FormEventHandler<HTMLFormElement> = (event) => {
     return passwordForm.handleSubmit(async (values) => {
       try {
+        passwordForm.clearErrors('root');
         passwordKeyRef.current ??= ManagerInfrastructureIdempotency();
         const response = await logic.passwordMutation.mutateAsync({
           payload: values,
@@ -88,6 +103,15 @@ export function useManagerProfileAndSecurityForms() {
           `manager-profile-password-${logic.user?.id ?? 'current'}-success`,
         );
       } catch (error: unknown) {
+        if (error instanceof ManagerProfileAndSecurityValidationError && error.validationErrors?.length) {
+          for (const item of error.validationErrors) {
+            passwordForm.setError(item.field as FieldPath<ManagerPasswordFormValues>, { type: 'server', message: item.message });
+          }
+        }
+        passwordForm.setError('root', {
+          type: 'server',
+          message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')),
+        });
         ManagerInfrastructureShowErrorToast(
           error,
           `manager-profile-password-${logic.user?.id ?? 'current'}-error`,

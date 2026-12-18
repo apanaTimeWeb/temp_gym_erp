@@ -3,8 +3,6 @@
 import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import dynamic from 'next/dynamic';
 
-import { useTranslations } from 'next-intl';
-
 import ManagerToast from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryLocalToast';
 
 
@@ -30,9 +28,7 @@ const ManagerMembersDirectoryAddPaymentModal = dynamic(() => import('@/app/front
 
 /** @description Renders the ManagerMembersDirectoryContent component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (10 documented module/import dependencies).. @edge-case Preserves modal lifecycle. */
 export function ManagerMembersDirectoryContent() {
-  const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
-
-  const { toast, hideToast, msgModal, closeMsg, showToast, printData, isMemberProfileView } = useManagerMembersDirectoryLogic();
+  const { toast, hideToast, msgModal, closeMsg, printData, isMemberProfileView } = useManagerMembersDirectoryLogic();
 
   return (
     <div className="min-h-full pb-10">

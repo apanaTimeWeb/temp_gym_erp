@@ -11,7 +11,7 @@ import ManagerEmptyState from '@/app/frontend_manager/manager_schedule_personal_
  * @dependencies Consumes module-owned hooks/state and approved zero-business UI primitives; no business behavior is delegated to global components.
  * @edge-case Handles the documented loading, empty, error, disabled, keyboard, responsive, and recovery states without introducing cross-feature ownership.
  */
-export default function ManagerTrainerScheduleEmptyState({ isSearching }: { isSearching?: boolean }) {
+export default function ManagerTrainerScheduleEmptyState({ isSearching, onClear }: { isSearching?: boolean; onClear?: () => void }) {
   const t = useTranslations('MANAGER_TRAINER_SCHEDULE');
   return (
     <ManagerEmptyState
@@ -19,6 +19,8 @@ export default function ManagerTrainerScheduleEmptyState({ isSearching }: { isSe
       icon={<CalendarX size={18} strokeWidth={2} />}
       title={isSearching ? t('COPY_NO_TRAINERS_MATCH_SEARCH') : t('COPY_NO_TRAINERS_FOUND')}
       subtitle={isSearching ? undefined : t('COPY_ADD_TRAINERS_HR_MODULE_BEFORE_ASSIGNING_SHIFTS')}
+      clearLabel={isSearching && onClear ? t('COPY_CLEAR_FILTERS') : undefined}
+      onClear={isSearching ? onClear : undefined}
     />
   );
 }

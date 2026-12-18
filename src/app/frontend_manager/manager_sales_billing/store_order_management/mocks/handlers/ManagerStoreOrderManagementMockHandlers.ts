@@ -32,6 +32,6 @@ export const managerStoreHandlers = [
       return sortOrder === 'ASC' ? comparison : -comparison;
     });
     const start = (page - 1) * limit;
-    return HttpResponse.json({ success: true, message: 'Orders fetched', data: { orders: sorted.slice(start, start + limit), total: filtered.length } });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Orders fetched', data: { orders: sorted.slice(start, start + limit), total: filtered.length } });
   })
 ];

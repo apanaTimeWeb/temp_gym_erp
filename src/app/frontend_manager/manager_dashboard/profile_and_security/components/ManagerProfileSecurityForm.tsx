@@ -12,7 +12,7 @@ const INPUT_CLASS =
   'w-full min-h-11 px-4 pe-12 py-2.5 bg-input border border-border rounded-lg text-text-primary text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page';
 
 const SUBMIT_BUTTON_CLASS =
-  'min-h-11 min-w-32 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-on-primary font-semibold rounded-lg text-sm disabled:opacity-60 hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page';
+  'min-h-11 min-w-32 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-on-primary font-semibold rounded-lg text-sm disabled:opacity-60 disabled:cursor-not-allowed hover:bg-primary-hover motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page';
 
 export interface ManagerProfileSecurityFormProps {
   passwordForm: UseFormReturn<ManagerPasswordFormValues>;
@@ -49,6 +49,11 @@ export function ManagerProfileSecurityForm({ passwordForm, onSubmit }: ManagerPr
       className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-card space-y-5"
     >
       <h2 className="text-base font-semibold text-text-primary">{t('COPY_CHANGE_PASSWORD')}</h2>
+      {errors.root?.message && (
+        <div role="alert" data-testid="manager_profile-security-root-error" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
+          {errors.root.message}
+        </div>
+      )}
       {passwordFields.map(({ field, label, show, setShow }, mapIndex) => {
         const error = errors[field];
         return (
@@ -71,7 +76,7 @@ export function ManagerProfileSecurityForm({ passwordForm, onSubmit }: ManagerPr
                 data-testid={`manager_profile-profile-managerprofilemain-button-change-password-${mapIndex}`}
                 onClick={() => setShow(!show)}
                 aria-label={show ? t('COPY_HIDE_PASSWORD') : t('COPY_SHOW_PASSWORD')}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center absolute end-1.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded-lg"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center absolute end-1.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded-lg"
               >
                 {show ? (
                   <EyeOff size={18} strokeWidth={2} aria-hidden="true" />
@@ -93,6 +98,7 @@ export function ManagerProfileSecurityForm({ passwordForm, onSubmit }: ManagerPr
           data-testid="manager_profile-manager-profile-main-button-submit-2"
           type="submit"
           disabled={isSubmitting}
+          aria-busy={isSubmitting}
           className={SUBMIT_BUTTON_CLASS}
         >
           {isSubmitting ? (

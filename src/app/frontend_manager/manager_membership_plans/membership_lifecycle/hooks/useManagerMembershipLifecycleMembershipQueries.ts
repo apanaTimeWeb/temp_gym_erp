@@ -2,29 +2,33 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 
+import { getUser } from '@/lib/api';
+
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerMembershipLifecycleApi } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/api/manager_membership_lifecycle.api';
 import { ManagerMembershipLifecycleQueryKeys } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/api/manager_membership_lifecycle.query_keys';
-import { MOCK_PLANS_MEMBERSHIP_OVERVIEW } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/mocks/fixtures/ManagerMembershipLifecycleMembershipMockData';
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
+
+const OVERVIEW_STALE_TIME_MS = 60_000;
+const OVERVIEW_GC_TIME_MS = 300_000;
+
 /**
- * @description Coordinates plans feature state and its documented UI/API boundary through useManagerMembershipLifecycleMembershipOverviewQuery.
- * @dependencies Uses ManagerMembershipLifecycleApi.
- * @edge-case preserves documented empty, retry, and boundary states for this module.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-/**
- * @description useManagerMembershipLifecycleMembershipOverviewQuery owns the plans feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description useManagerMembershipLifecycleMembershipOverviewQuery fetches authoritative live membership overview state with tenant/user cache isolation.
+ * @dependencies Uses feature-owned APIs, query keys, and approved global infrastructure only.
+ * @edge-case Surfaces real loading, empty, and ManagerInfrastructureDomainError states without seeding production UI from mock fixtures.
  */
 export function useManagerMembershipLifecycleMembershipOverviewQuery() {
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
   return useQuery({
-    queryKey: ManagerMembershipLifecycleQueryKeys.membershipOverview(),
+    queryKey: ManagerMembershipLifecycleQueryKeys.membershipOverview(scope),
     queryFn: async () => {
       const response = await ManagerMembershipLifecycleApi.fetchMembershipOverview();
-      if (!response.data) throw new Error(response.message);
+      if (!response.success || !response.data) {
+        throw new ManagerInfrastructureDomainError(response.message || 'Unable to load membership overview');
+      }
       return response.data;
     },
-    initialData: MOCK_PLANS_MEMBERSHIP_OVERVIEW,
+    staleTime: OVERVIEW_STALE_TIME_MS,
+    gcTime: OVERVIEW_GC_TIME_MS,
   });
 }

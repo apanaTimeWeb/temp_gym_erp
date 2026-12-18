@@ -49,7 +49,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposer({
     <>
       <div
         data-testid="manager_communications-managerchurnrecoverycomposer-backdrop-close"
-        className="fixed inset-0 bg-overlay-backdrop backdrop-blur-sm z-40 motion-safe:transition-all motion-safe:duration-base ease-in-out"
+        className="fixed inset-0 bg-overlay-backdrop backdrop-blur-sm z-20 motion-safe:transition-opacity motion-safe:duration-base ease-in-out"
         onClick={handleClose}
         aria-hidden="true"
       />
@@ -60,7 +60,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposer({
         aria-label={t('COPY_WIN_BACK_MESSAGE_COMPOSER')}
         aria-modal="true"
         role="dialog"
-        className="fixed top-0 end-0 h-full w-full sm:w-120 bg-overlay border-s border-border z-40 flex flex-col shadow-dialog motion-safe:transition-all motion-safe:duration-slow"
+        className="fixed top-0 end-0 h-full w-full sm:w-120 bg-overlay border-s border-border z-30 flex flex-col shadow-dialog motion-safe:transition-transform motion-safe:duration-slow"
       >
         <ManagerCommunicationsCampaignsChurnRecoveryComposerHeader member={member} onClose={handleClose} />
 
@@ -70,7 +70,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposer({
             <div className="flex flex-wrap gap-2">
               {MANAGER_COMMUNICATIONS_CAMPAIGNS_WIN_BACK_TIER_OPTIONS.map((opt, mapIndex) => (
                 <button
-                  className={`min-h-11 min-w-11 px-3 py-2 rounded-lg text-xs font-medium border motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+                  className={`min-h-11 min-w-11 px-3 py-2 rounded-lg text-xs font-medium border motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                     tier === opt.value
                       ? 'bg-primary-subtle text-primary-text border-primary'
                       : 'bg-input border-border text-text-secondary hover:text-primary-text'
@@ -91,7 +91,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposer({
             <span className="block text-sm font-medium text-text-secondary mb-2">{t('COPY_CHANNEL')}</span>
             <div className="flex gap-3">
               <button
-                className={`min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+                className={`min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                   channel === 'whatsapp'
                     ? 'bg-success border-success text-on-success'
                     : 'bg-input border-border text-text-secondary hover:text-primary-text'
@@ -105,7 +105,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposer({
                 {t('COPY_WHATSAPP_1')}
               </button>
               <button
-                className={`min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+                className={`min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                   channel === 'email'
                     ? 'bg-info border-info text-on-info'
                     : 'bg-input border-border text-text-secondary hover:text-primary-text'
@@ -127,7 +127,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposer({
                 {t('COPY_EMAIL_SUBJECT_3')} <span className="text-danger-text" aria-hidden="true">*</span>
               </label>
               <input
-                className="min-h-11 w-full px-3 py-2 text-sm bg-input border border-border rounded-lg text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary motion-safe:transition-all motion-safe:duration-base ease-in-out"
+                className="min-h-11 w-full px-3 py-2 text-sm bg-input border border-border rounded-lg text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary motion-safe:transition-colors motion-safe:duration-base ease-in-out"
                 data-testid="manager_communications-manager-churn-recovery-churn-subject"
                 id="churn-subject"
                 type="text"
@@ -144,7 +144,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposer({
               {t('COPY_MESSAGE_2')} <span className="text-danger-text" aria-hidden="true">*</span>
             </label>
             <textarea
-              className="w-full px-3 py-2 text-sm bg-input border border-border rounded-lg text-text-primary placeholder:text-text-secondary resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary motion-safe:transition-all custom-scrollbar motion-safe:duration-base ease-in-out"
+              className="w-full px-3 py-2 text-sm bg-input border border-border rounded-lg text-text-primary placeholder:text-text-secondary resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary motion-safe:transition-colors custom-scrollbar motion-safe:duration-base ease-in-out"
               data-testid="manager_communications-manager-churn-recovery-churn-message"
               id="churn-message"
               rows={10}
@@ -174,7 +174,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposer({
             data-testid="manager_communications-manager-churn-recovery-close-2"
             type="button"
             onClick={handleClose}
-            className="min-h-11 min-w-11 px-4 py-2 rounded-lg text-sm font-medium border border-border text-text-secondary hover:text-primary-text bg-transparent motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="min-h-11 min-w-11 px-4 py-2 rounded-lg text-sm font-medium border border-border text-text-secondary hover:text-primary-text bg-transparent motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           >
             {t('COPY_CANCEL_3')}
           </button>
@@ -183,7 +183,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposer({
             type="button"
             onClick={handleSend}
             disabled={!canSend || isSending || !member}
-            className="min-h-11 min-w-32 flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="min-h-11 min-w-32 flex items-center justify-center gap-2 px-5 py-2 rounded-lg text-sm font-semibold bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           >
             {isSending ? (
               <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />

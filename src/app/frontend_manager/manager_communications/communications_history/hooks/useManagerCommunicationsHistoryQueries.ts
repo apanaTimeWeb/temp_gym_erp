@@ -5,6 +5,7 @@ import { getUser } from '@/lib/api';
 import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerCommunicationsCampaignsApi } from '@/app/frontend_manager/manager_communications/communications_history/api/manager_communications_communications_history.api';
 import { ManagerCommunicationsCampaignsQueryKeys } from '@/app/frontend_manager/manager_communications/communications_history/api/manager_communications_communications_history.query_keys';
+import { COMM_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_communications/communications_history/constants/manager_communications_campaigns_shared.constants';
 
 const CAMPAIGNS_STALE_TIME_MS = 120_000;
 const KPIS_STALE_TIME_MS = 300_000;
@@ -20,9 +21,9 @@ export function useManagerCommunicationsCampaignsQueries(search: string, channel
   const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
 
   const campaignsQuery = useQuery({
-    queryKey: ManagerCommunicationsCampaignsQueryKeys.campaigns({ search, channel, page, limit: 10 }, scope),
+    queryKey: ManagerCommunicationsCampaignsQueryKeys.campaigns({ search, channel, page, limit: COMM_ITEMS_PER_PAGE }, scope),
     queryFn: async () => {
-      const response = await ManagerCommunicationsCampaignsApi.fetchCampaigns({ search, channel, page: String(page), limit: '10' });
+      const response = await ManagerCommunicationsCampaignsApi.fetchCampaigns({ search, channel, page: String(page), limit: String(COMM_ITEMS_PER_PAGE) });
       if (!response.success) {
         throw new ManagerInfrastructureDomainError(response.message);
       }

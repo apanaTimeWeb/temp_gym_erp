@@ -19,6 +19,7 @@ import { managerSalesHandlers } from '@/app/frontend_manager/manager_sales_billi
 import { managerScheduleHandlers } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/mocks/handlers/ManagerTrainerScheduleMockHandlers';
 import { managerSettingsHandlers } from '@/app/frontend_manager/manager_dashboard/business_settings/mocks/handlers/ManagerBusinessSettingsMockHandlers';
 import { managerStoreHandlers } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/mocks/handlers/ManagerStoreProductsCatalogMockHandlers';
+import { managerSupportTicketsHandlers } from '@/app/frontend_manager/manager_help_support/support_tickets/mocks/handlers/ManagerSupportTicketsMockHandlers';
 import { managerWorkoutHandlers } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/mocks/handlers/ManagerWorkoutPlanManagementMockHandlers';
 
 import { managerCommunicationsHandlers as managerCommunicationsAutomationsHandlers } from '@/app/frontend_manager/manager_communications/communications_automations/mocks/handlers/ManagerCommunicationsAutomationsMockHandlers';
@@ -65,5 +66,6 @@ export const managerHandlers = [
   ...managerReportsHandlers,
   ...managerSalesHandlers,
   ...managerSettingsHandlers,
+  ...managerSupportTicketsHandlers,
   ...managerScheduleHandlers,
 ];

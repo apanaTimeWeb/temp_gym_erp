@@ -27,17 +27,16 @@ export function ManagerSalesOverviewContent() {
         </div>
         <ManagerSalesOverviewToolbar />
         {isError && (
-          <div role="alert" aria-live="assertive" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-danger bg-card p-4">
+          <div role="alert" aria-live="assertive" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4">
             <p className="text-sm text-danger-text font-medium">{errorMessage || t('TEXT_GENERIC_ERROR')}</p>
-            <button type="button" onClick={() => void loadAll()} className="min-h-11 shrink-0 rounded-xl bg-primary px-4 text-sm font-medium text-on-primary motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring hover:brightness-110">
+            <button type="button" data-testid="manager_sales-content-retry" onClick={() => void loadAll()} className="min-h-11 shrink-0 rounded-xl bg-primary px-4 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
               {t('COPY_TRY_AGAIN')}
             </button>
           </div>
         )}
-        <div className="relative bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] rounded-2xl shadow-card border border-border dark:border-amber-500/30 overflow-hidden">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#F59E0B] via-[#FF5A1F] to-[#10B981] z-30" />
+        <div className="bg-card rounded-2xl shadow-card border border-border overflow-hidden">
           <ManagerSalesOverviewTabs data-testid="manager_sales-managersalescontent-sales-tabs-1" />
-          <div className="p-4 sm:p-5">
+          <div id={`manager-sales-tabpanel-${view}`} role="tabpanel" className="p-4 sm:p-5">
             {view === 'overview' && <ManagerSalesOverview />}
             {view === 'membership-report' && <ManagerSalesOverviewMembershipReport />}
             {view === 'pending-payments' && <ManagerSalesOverviewPendingPayments />}

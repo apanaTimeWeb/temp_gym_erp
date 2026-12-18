@@ -34,6 +34,18 @@
     "COPY_LOGGING": "Logging…",
     "COPY_RESOLVING": "Resolving…",
     "COPY_MARK_AS_RESOLVED": "Mark as Resolved",
-    "TEXT_GENERIC_ERROR": "The request could not be completed. Please try again."
+    "TEXT_GENERIC_ERROR": "The request could not be completed. Please try again.",
+    "COPY_E_G_FITTECH_REPAIRS": "e.g. FitTech Repairs",
+    "COPY_FLOOR_VERIFICATION_NOTICE": "Floor Verification: Manager confirms physical repair readiness. Admin approves final vendor billing.",
+    "CONFIRM_RESOLVE_TITLE": "Confirm Physical Repair Verification",
+    "CONFIRM_RESOLVE_MESSAGE": "Have you verified that \"{equipment}\" is fully repaired and safe on the gym floor? Resolving notifies Admin for vendor settlement.",
+    "CONFIRM_RESOLVE_ACTION": "Verify & Mark Operational",
+    "PRIORITY_LOW": "Low",
+    "PRIORITY_MEDIUM": "Medium",
+    "PRIORITY_HIGH": "High",
+    "STATUS_OPEN": "Open",
+    "STATUS_IN_PROGRESS": "In Progress",
+    "STATUS_RESOLVED": "Resolved",
+    "COPY_SUBMIT_FAILED": "Could not save the maintenance issue. Please try again."
   }
 }

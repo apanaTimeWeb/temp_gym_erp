@@ -2,9 +2,20 @@
 'use client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { getUser } from '@/lib/api';
+import type { ApiResponse } from '@/lib/api';
+
 import { ManagerLibraryDietPlansApi } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/api/manager_library_diet_plans.api';
 import { ManagerLibraryDietPlansQueryKeys } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/api/manager_library_diet_plans.query_keys';
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/utils/ManagerLibraryDietPlansLocalDomainError';
 import type { DietPlan, Exercise } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/types/manager_library_diet_plans.types';
+
+function requireSuccess<T>(response: ApiResponse<T>): Extract<ApiResponse<T>, { success: true }> {
+  if (!response.success) {
+    throw new ManagerInfrastructureDomainError(response.message);
+  }
+  return response;
+}
 
 
 /** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
@@ -22,17 +33,40 @@ import type { DietPlan, Exercise } from '@/app/frontend_manager/manager_workout_
  */
 export function useManagerLibraryDietPlansMutations() {
   const queryClient = useQueryClient();
-  const invalidateDiet = () => queryClient.invalidateQueries({ queryKey: ManagerLibraryDietPlansQueryKeys.all });
-  const invalidateExercise = () => queryClient.invalidateQueries({ queryKey: ManagerLibraryDietPlansQueryKeys.all });
+  const user = getUser();
+  const scope = {
+    tenantId: user?.activeTenantId ?? user?.tenantId ?? null,
+    userId: user?.id ?? null,
+  };
+  const invalidateScoped = () => queryClient.invalidateQueries({ queryKey: ManagerLibraryDietPlansQueryKeys.scopedAll(scope) });
+
   const saveDiet = useMutation({
-    mutationFn: (input: { id: string | null; data: Partial<DietPlan>; idempotencyKey: string }) => input.id ? ManagerLibraryDietPlansApi.updateDietPlan(input.id, input.data, input.idempotencyKey) : ManagerLibraryDietPlansApi.createDietPlan(input.data, input.idempotencyKey),
-    onSuccess: invalidateDiet,
+    mutationFn: async (input: { id: string | null; data: Partial<DietPlan>; idempotencyKey: string }) =>
+      requireSuccess(
+        input.id
+          ? await ManagerLibraryDietPlansApi.updateDietPlan(input.id, input.data, input.idempotencyKey)
+          : await ManagerLibraryDietPlansApi.createDietPlan(input.data, input.idempotencyKey),
+      ),
+    onSuccess: invalidateScoped,
   });
-  const removeDiet = useMutation({ mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => ManagerLibraryDietPlansApi.deleteDietPlan(id, idempotencyKey), onSuccess: invalidateDiet });
+  const removeDiet = useMutation({
+    mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) =>
+      requireSuccess(await ManagerLibraryDietPlansApi.deleteDietPlan(id, idempotencyKey)),
+    onSuccess: invalidateScoped,
+  });
   const saveExercise = useMutation({
-    mutationFn: (input: { id: string | null; data: Partial<Exercise>; idempotencyKey: string }) => input.id ? ManagerLibraryDietPlansApi.updateExercise(input.id, input.data, input.idempotencyKey) : ManagerLibraryDietPlansApi.createExercise(input.data, input.idempotencyKey),
-    onSuccess: invalidateExercise,
+    mutationFn: async (input: { id: string | null; data: Partial<Exercise>; idempotencyKey: string }) =>
+      requireSuccess(
+        input.id
+          ? await ManagerLibraryDietPlansApi.updateExercise(input.id, input.data, input.idempotencyKey)
+          : await ManagerLibraryDietPlansApi.createExercise(input.data, input.idempotencyKey),
+      ),
+    onSuccess: invalidateScoped,
   });
-  const removeExercise = useMutation({ mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => ManagerLibraryDietPlansApi.deleteExercise(id, idempotencyKey), onSuccess: invalidateExercise });
+  const removeExercise = useMutation({
+    mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) =>
+      requireSuccess(await ManagerLibraryDietPlansApi.deleteExercise(id, idempotencyKey)),
+    onSuccess: invalidateScoped,
+  });
   return { saveDiet, removeDiet, saveExercise, removeExercise };
 }

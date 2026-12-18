@@ -27,22 +27,29 @@ type RenewFormEffectsInput = {
 export function useManagerMembersDirectoryRenewFormEffects(input: RenewFormEffectsInput): void {
   const { showRenewModal, selectedMember, reset, setValue, actionType, planId, billingCycle, calculatedPrice, customDays } = input;
   const selectedMemberId = selectedMember?.id;
+  const selectedPlanId = selectedMember?.planId;
+  const selectedBillingCycle = selectedMember?.billingCycle;
+  const selectedExpiryDate = selectedMember?.expiryDate;
 
-  // EFFECT: Reset the form only when the modal opens or its selected member changes; these dependencies define the source record for the renewal draft.
+  // EFFECT: Reset the form only when the modal opens or its selected member changes.
   useEffect(() => {
-    if (!showRenewModal || !selectedMember) return;
+    if (!showRenewModal || !selectedMemberId) return;
     reset({
-      actionType: 'renew', planId: String(selectedMember.planId ?? ''),
-      billingCycle: selectedMember.billingCycle ?? BILLING_CYCLE_ONE_MONTH,
-      customDays: undefined, totalAmount: 0, paidAmount: 0, paymentMethod: 'UPI', newExpiryDate: '',
+      actionType: 'renew',
+      planId: String(selectedPlanId ?? ''),
+      billingCycle: selectedBillingCycle ?? BILLING_CYCLE_ONE_MONTH,
+      customDays: undefined,
+      totalAmount: 0,
+      paidAmount: 0,
+      paymentMethod: 'UPI',
+      newExpiryDate: '',
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reset, selectedMemberId, showRenewModal]);
+  }, [reset, selectedBillingCycle, selectedMemberId, selectedPlanId, showRenewModal]);
 
   // EFFECT: Recalculate amount and expiry when their source inputs change; setValue is included because the effect writes through the form API.
   useEffect(() => {
-    if (!selectedMember || !planId || !billingCycle) return;
-    const currentExpiry = new Date(selectedMember.expiryDate);
+    if (!selectedExpiryDate || !planId || !billingCycle) return;
+    const currentExpiry = new Date(selectedExpiryDate);
     const now = new Date();
     const baseDate = actionType === 'renew' && currentExpiry > now ? currentExpiry : now;
     const expiryDate = ManagerMembersDirectoryCalculateMemberExpiryDate(baseDate, billingCycle, customDays);
@@ -50,5 +57,5 @@ export function useManagerMembersDirectoryRenewFormEffects(input: RenewFormEffec
     setValue('totalAmount', amount, { shouldValidate: true });
     setValue('paidAmount', amount, { shouldValidate: true });
     if (expiryDate) setValue('newExpiryDate', expiryDate, { shouldValidate: true });
-  }, [actionType, billingCycle, calculatedPrice, customDays, planId, selectedMemberId, setValue]);
+  }, [actionType, billingCycle, calculatedPrice, customDays, planId, selectedExpiryDate, setValue]);
 }

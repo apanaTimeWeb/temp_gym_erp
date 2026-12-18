@@ -21,7 +21,7 @@ export default function ManagerWorkflowError({ reset }: { reset: () => void }) {
           type="button"
           onClick={reset}
           data-testid="manager_manager_communications-communications-automations-error-boundary-button-retry"
-          className="min-h-11 min-w-32 px-5 py-2.5 bg-primary text-on-primary font-semibold rounded-xl hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 min-w-32 px-5 py-2.5 bg-primary text-on-primary font-semibold rounded-xl hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           {t('COPY_TRY_AGAIN')}
         </button>

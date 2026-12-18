@@ -12,8 +12,14 @@ import type { ManagerInfrastructureDialogFocusTrapOptions } from '@/app/frontend
  */
 export function useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen, onClose }: ManagerInfrastructureDialogFocusTrapOptions): void {
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
 
-  // EFFECT: Install and remove the dialog keyboard/focus trap exactly with the open state and close callback.
+  // EFFECT: Sync latest close callback so re-renders inside the form never tear down the focus trap.
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // EFFECT: Install and remove the dialog keyboard/focus trap strictly with the open state.
   useEffect(() => {
     if (!isOpen) return undefined;
     const dialog = dialogRef.current;
@@ -28,7 +34,7 @@ export function useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen, onC
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -55,5 +61,5 @@ export function useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen, onC
       dialog.removeEventListener('keydown', handleKeyDown);
       if (restoreFocusRef.current?.isConnected) restoreFocusRef.current.focus();
     };
-  }, [dialogRef, isOpen, onClose]);
+  }, [dialogRef, isOpen]);
 }

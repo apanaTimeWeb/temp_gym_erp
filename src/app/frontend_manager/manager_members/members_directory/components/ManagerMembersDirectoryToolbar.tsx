@@ -1,14 +1,11 @@
 // RESPONSIBILITY: Renders ManagerMembersDirectoryToolbar's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
 'use client';
-import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { Search, RefreshCw, Plus, Download, Calendar, ShieldAlert } from 'lucide-react';
+import { Search, RefreshCw, Plus, Download, Calendar, ShieldAlert, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
-
-import { useManagerInfrastructureDebouncedValueCommit } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryLocalDebouncedValueCommit';
 
 import { MEMBER_EXPORT_FORMATS } from '@/app/frontend_manager/manager_members/members_directory/constants/manager_members_directory_shared.constants';
 import { MEMBER_STATUS_OPTIONS, MEMBER_GENDER_OPTIONS } from '@/app/frontend_manager/manager_members/members_directory/constants/manager_members_directory_ui.constants';
@@ -16,21 +13,21 @@ import { useManagerMembersDirectoryLogic } from '@/app/frontend_manager/manager_
 import { useFetchPlans } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryQueries';
 import { ManagerMembersDirectoryQueryKeys } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.query_keys';
 
-
-/** @description Renders the ManagerMembersDirectoryToolbar component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (5 documented module/import dependencies).. @edge-case Preserves the documented interaction and boundary states. */
+/** @description Renders the ManagerMembersDirectoryToolbar component for its owning Manager frontend boundary. */
 export default function ManagerMembersDirectoryToolbar() {
   const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
   const queryClient = useQueryClient();
 
   const {
-    search, debouncedSearch, setSearch,
+    search, setSearch,
     statusFilter, setStatusFilter,
     genderFilter, setGenderFilter,
     planFilter, setPlanFilter,
     expiryFrom, expiryTo, setExpiryRange,
-    sortColumn, sortDirection,
-    openAdd, currentPage, exportMembers
+    hasActiveFilters, clearFilters,
+    openAdd, exportMembers,
   } = useManagerMembersDirectoryLogic();
+  const hasInvalidDateRange = Boolean(expiryFrom && expiryTo && expiryFrom > expiryTo);
   const { data: plansData } = useFetchPlans();
   const plans = plansData || [];
 
@@ -85,123 +82,136 @@ export default function ManagerMembersDirectoryToolbar() {
   ];
 
   return (
-    <div className="relative z-30 bg-card dark:bg-gradient-to-r dark:from-[#101C2F] dark:via-[#131C30] dark:to-[#101726] rounded-2xl shadow-card border border-border dark:border-emerald-500/30 p-4 flex flex-col gap-3">
+    <div className="relative z-30 bg-card rounded-2xl shadow-card border border-border p-4 flex flex-col gap-3">
       {/* Row 1: Search + Primary Actions */}
       <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <div className="relative w-full lg:w-72">
-          <Search size={17} strokeWidth={2.2} className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-400 pointer-events-none" />
-          <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 pl-9 pr-3 py-2 border border-border dark:border-white/15 hover:border-emerald-500/45 rounded-xl text-sm w-full bg-input dark:bg-[#0B1220] text-text-primary placeholder:text-secondary"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-members-toolbar-input-value"
+          <Search size={18} strokeWidth={2} aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+          <input className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 ps-10 pe-3 py-2 border border-border-input hover:border-primary rounded-xl text-sm w-full bg-input text-text-primary placeholder:text-text-secondary" data-testid="manager_members-members-toolbar-input-value"
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder={t("COPY_SEARCH_NAME_PHONE")}
-            
-           aria-label={t("COPY_SEARCH_NAME_PHONE")}/>
+            aria-label={t("COPY_SEARCH_NAME_PHONE")} />
         </div>
         <div className="flex flex-wrap gap-2 w-full lg:w-auto items-center justify-start lg:justify-end">
           <button data-testid="manager_members-members-toolbar-refresh"
             onClick={handleRefresh}
-            className="min-h-11 flex justify-center items-center gap-2 px-3.5 py-2 text-sm border border-sky-500/35 bg-sky-500/15 hover:bg-sky-500/25 rounded-xl text-sky-600 dark:text-sky-300 font-semibold w-full sm:w-auto motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
-           type="button">
-            <RefreshCw size={16} strokeWidth={2.2}/>{t("COPY_REFRESH")}</button>
-          {/* Export buttons — CRITICAL FIX */}
+            className="min-h-11 flex justify-center items-center gap-2 px-3.5 py-2 text-sm border border-border-input bg-input hover:bg-surface-hover rounded-xl text-text-primary font-semibold w-full sm:w-auto motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
+            type="button">
+            <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_REFRESH")}</button>
           {MEMBER_EXPORT_FORMATS.map((fmt, mapIndex) => (
-            <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 flex justify-center items-center gap-2 px-3.5 py-2 text-sm border border-teal-500/35 bg-teal-500/15 hover:bg-teal-500/25 rounded-xl text-teal-600 dark:text-teal-300 font-semibold motion-safe:transition-all w-full sm:w-auto motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_members-members-managermemberstoolbar-button-exportmembers-${mapIndex}`}
+            <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex justify-center items-center gap-2 px-3.5 py-2 text-sm border border-border-input bg-input hover:bg-surface-hover rounded-xl text-text-primary font-semibold motion-safe:transition-colors motion-safe:transition-transform w-full sm:w-auto motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid={`manager_members-members-managermemberstoolbar-button-exportmembers-${mapIndex}`}
               key={fmt.value}
               onClick={() => void exportMembers(fmt.value)}
-              
               aria-label={fmt.label}
-             type="button">
-              <Download size={16} strokeWidth={2}/> {fmt.label}
+              type="button">
+              <Download size={18} strokeWidth={2} aria-hidden="true" /> {fmt.label}
             </button>
           ))}
           <button data-testid="manager_members-members-toolbar-add"
             onClick={openAdd}
-            className="min-h-11 flex justify-center items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#FF5A1F] to-[#F97316] rounded-xl motion-safe:transition-all hover:brightness-110 shadow-[0_4px_14px_rgba(255,90,31,0.3)] w-full sm:w-auto motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
-           type="button">
-            <Plus size={17} strokeWidth={2}/>{t("COPY_ADD_MEMBER")}</button>
+            className="min-h-11 flex justify-center items-center gap-2 px-4 py-2 text-sm font-semibold text-on-primary bg-primary hover:bg-primary-hover rounded-xl motion-safe:transition-colors motion-safe:transition-transform shadow-card w-full sm:w-auto motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
+            type="button">
+            <Plus size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_ADD_MEMBER")}</button>
         </div>
       </div>
 
-      {/* Row 2: Filters — CRITICAL FIX */}
+      {/* Row 2: Filters */}
       <div className="flex flex-wrap gap-2 items-center">
-        {/* Status filter */}
         <ManagerSearchableDropdown dataTestId="manager_members-managermemberstoolbar-managersearchabledropdown-1"
           value={statusFilter}
           onChange={(val) => setStatusFilter(String(val))}
           className="w-full sm:w-44"
           options={MEMBER_STATUS_OPTIONS.map((option) => ({ ...option, label: t(option.labelKey) }))}
           placeholder={t("COPY_FILTER_STATUS")}
-         data-testid="manager_members-managermemberstoolbar-searchable-dropdown-1"/>
-        {/* Blacklist / Suspended Quick Filter Button */}
+          data-testid="manager_members-managermemberstoolbar-searchable-dropdown-1"/>
         <button
           type="button"
           onClick={() => setStatusFilter(statusFilter === 'SUSPENDED' ? 'All' : 'SUSPENDED')}
           data-testid="manager_members-toolbar-blacklist-toggle"
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
+          className={`min-h-11 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
             statusFilter === 'SUSPENDED' || statusFilter === 'BANNED'
-              ? 'bg-danger text-on-danger border-danger shadow-sm'
-              : 'bg-danger-bg text-danger-text border-danger/30 hover:border-danger'
+              ? 'bg-danger text-on-danger border-danger shadow-card'
+              : 'bg-danger-bg text-danger-text border-danger'
           }`}
-          aria-label="Filter blacklisted or suspended members"
+          aria-label={t('COPY_FILTER_BLACKLISTED')}
         >
-          <ShieldAlert size={15} strokeWidth={2.2} />
-          <span>Blacklisted (3)</span>
+          <ShieldAlert size={18} strokeWidth={2} aria-hidden="true" />
+          <span>{t('COPY_BLACKLISTED')}</span>
         </button>
-        {/* Gender filter — CRITICAL FIX */}
         <ManagerSearchableDropdown dataTestId="manager_members-managermemberstoolbar-managersearchabledropdown-2"
           value={genderFilter}
           onChange={(val) => setGenderFilter(String(val))}
           className="w-full sm:w-40"
           options={MEMBER_GENDER_OPTIONS.map((option) => ({ ...option, label: t(option.labelKey) }))}
           placeholder={t("COPY_FILTER_GENDER")}
-         data-testid="manager_members-managermemberstoolbar-searchable-dropdown-2"/>
-        {/* Plan filter — CRITICAL FIX */}
+          data-testid="manager_members-managermemberstoolbar-searchable-dropdown-2"/>
         <ManagerSearchableDropdown dataTestId="manager_members-managermemberstoolbar-managersearchabledropdown-3"
           value={planFilter}
           onChange={(val) => setPlanFilter(String(val))}
           className="w-full sm:w-44"
           options={planOptions}
           placeholder={t("COPY_FILTER_PLAN")}
-         data-testid="manager_members-managermemberstoolbar-searchable-dropdown-3"/>
-        {/* Expiry Preset dropdown */}
+          data-testid="manager_members-managermemberstoolbar-searchable-dropdown-3"/>
         <div className="w-full sm:w-44">
           <ManagerSearchableDropdown
             dataTestId="manager_members-managermemberstoolbar-expiry-preset"
             value={currentExpiryPreset}
             onChange={(val) => handleExpiryPreset(String(val))}
             options={[
-              { label: 'All Expiries', value: 'all' },
-              { label: 'This Week', value: 'this_week' },
-              { label: 'This Month', value: 'this_month' },
-              { label: 'Next Month', value: 'next_month' },
-              { label: 'Expired / Past Due', value: 'expired' },
-              { label: 'Custom Range', value: 'custom' },
+              { label: t('COPY_EXPIRY_ALL'), value: 'all' },
+              { label: t('COPY_EXPIRY_THIS_WEEK'), value: 'this_week' },
+              { label: t('COPY_EXPIRY_THIS_MONTH'), value: 'this_month' },
+              { label: t('COPY_EXPIRY_NEXT_MONTH'), value: 'next_month' },
+              { label: t('COPY_EXPIRY_PAST_DUE'), value: 'expired' },
+              { label: t('COPY_EXPIRY_CUSTOM'), value: 'custom' },
             ]}
-            placeholder="Expiry Filter"
-            ariaLabel="Expiry Preset Filter"
+            placeholder={t('COPY_EXPIRY_FILTER_PLACEHOLDER')}
+            ariaLabel={t('COPY_EXPIRY_PRESET_FILTER')}
           />
         </div>
-        {/* Expiry Date Range — CRITICAL FIX */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 border border-border rounded-xl px-3 py-1.5 bg-input text-sm w-full sm:w-auto">
-          <Calendar size={18} strokeWidth={2} className="text-text-secondary shrink-0" data-testid="manager_members-managermemberstoolbar-interactive"/>
-          <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "bg-transparent text-text-secondary focus-visible:outline-none text-xs"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-members-toolbar-input-date-1"
-            type="date"
-            value={expiryFrom}
-            onChange={e => setExpiryRange(e.target.value, expiryTo)}
-            
-            title={t("COPY_EXPIRY_3")}
-            aria-label={t("COPY_EXPIRY_DATE_3")}
-          />
-          <span className="text-text-secondary text-xs">–</span>
-          <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "bg-transparent text-text-secondary focus-visible:outline-none text-xs"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-members-toolbar-input-date-2"
-            type="date"
-            value={expiryTo}
-            onChange={e => setExpiryRange(expiryFrom, e.target.value)}
-            
-            title={t("COPY_EXPIRY_2")}
-            aria-label={t("COPY_EXPIRY_DATE_1")}
-          />
+        <div className="flex flex-col gap-1 w-full sm:w-auto">
+          <div className={`flex flex-wrap sm:flex-nowrap items-center gap-1.5 border rounded-xl px-3 py-1.5 bg-input text-sm w-full sm:w-auto min-h-11 ${hasInvalidDateRange ? 'border-danger' : 'border-border-input'}`}>
+            <Calendar size={18} strokeWidth={2} className="text-text-secondary shrink-0" aria-hidden="true" data-testid="manager_members-managermemberstoolbar-interactive"/>
+            <input className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page bg-transparent text-text-secondary text-xs min-h-9" data-testid="manager_members-members-toolbar-input-date-1"
+              type="date"
+              value={expiryFrom}
+              max={expiryTo || undefined}
+              aria-invalid={hasInvalidDateRange}
+              aria-describedby={hasInvalidDateRange ? 'manager-members-date-range-error' : undefined}
+              onChange={e => setExpiryRange(e.target.value, expiryTo)}
+              title={t("COPY_EXPIRY_3")}
+              aria-label={t("COPY_EXPIRY_DATE_3")}
+            />
+            <span className="text-text-secondary text-xs">–</span>
+            <input className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page bg-transparent text-text-secondary text-xs min-h-9" data-testid="manager_members-members-toolbar-input-date-2"
+              type="date"
+              value={expiryTo}
+              min={expiryFrom || undefined}
+              aria-invalid={hasInvalidDateRange}
+              aria-describedby={hasInvalidDateRange ? 'manager-members-date-range-error' : undefined}
+              onChange={e => setExpiryRange(expiryFrom, e.target.value)}
+              title={t("COPY_EXPIRY_2")}
+              aria-label={t("COPY_EXPIRY_DATE_1")}
+            />
+          </div>
+          {hasInvalidDateRange && (
+            <p id="manager-members-date-range-error" role="alert" data-testid="manager_members-toolbar-date-range-error" className="text-xs font-medium text-danger-text">
+              {t('TEXT_INVALID_DATE_RANGE')}
+            </p>
+          )}
         </div>
+        {hasActiveFilters && clearFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            data-testid="manager_members-toolbar-clear-filters"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs border border-border-input bg-card hover:bg-surface-hover rounded-xl text-text-secondary hover:text-text-primary font-semibold motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          >
+            <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{t('COPY_CLEAR_FILTERS')}</span>
+          </button>
+        )}
       </div>
     </div>
   );

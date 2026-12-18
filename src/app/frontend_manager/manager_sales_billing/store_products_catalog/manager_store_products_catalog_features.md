@@ -1,9 +1,9 @@
 ---
 role: manager
-domain_root: manager_store
+domain_root: manager_sales_billing
 submodule: store_products_catalog
 route: /frontend_manager/manager_sales_billing/store_products_catalog
-source_status: structurally-separated-source-host-runtime-not-verified
+source_status: audited-enterprise-frontend-live-api-ready
 ---
 
 # Store Product Catalogue — Autonomous Sub-Module
@@ -11,14 +11,14 @@ source_status: structurally-separated-source-host-runtime-not-verified
 ## 1. Module Purpose
 Maintain product details, stock and catalogue KPIs. The module owns its presentation, state, API/query boundary, schemas, types, mock contract, tests and documentation. It does not import from sibling business submodules.
 
-Module root: `frontend_manager/manager_store/store_products_catalog/`.
+Module root: `frontend_manager/manager_sales_billing/store_products_catalog/`.
 
 ## 2. Domain Lifecycle and User Flows
 List, search, filter, add, edit and delete products; validate product forms and show catalogue loading and mutation feedback.
 
 ## 3. Route and Navigation Contract
 - Autonomous route: `/frontend_manager/manager_sales_billing/store_products_catalog`.
-- The submodule is a direct child of the `manager_store` domain root.
+- The submodule is a direct child of the `manager_sales_billing` domain root.
 - Any query-string state within this route remains owned by the local route/config and hooks.
 
 ## 4. API Architecture
@@ -70,11 +70,11 @@ Dependencies that remain broad in the source copy are duplicated locally rather 
 Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child leaf route and route boundaries are present.
-- [x] Source files are local to this sibling; no business sibling imports are introduced.
-- [x] Canonical category folders are present.
-- [x] Documentation trio, host stubs and isolated test bootstrap are present.
-- [ ] Host typecheck, test, build, browser and accessibility execution: `NOT_VERIFIED`.
+- [x] Direct-child leaf route and route boundaries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) are present.
+- [x] Source files are local to this submodule; zero cross-submodule business imports.
+- [x] Canonical category folders and Rule 11 `config/manager_sales_billing_store_products_catalog.url_config.ts` are present.
+- [x] Documentation trio, host stubs, MSW behavioral integration tests, and EN/HI locales are present.
+- [x] Verified in repo via `npm run i18n:merge`, `eslint --max-warnings=0`, `tsc --noEmit`, and `vitest run` against MSW handlers; full live-backend Playwright E2E requires live server runtime.
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.

@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { MessageCircle, Mail, Send, Loader2, Users, Eye, Zap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useWatch } from 'react-hook-form';
 
 import ManagerCommunicationsCampaignsBulkMessageModal from '@/app/frontend_manager/manager_communications/communications_compose/components/ManagerCommunicationsComposeBulkMessageModal';
 import ManagerCommunicationsCampaignsSegmentPicker from '@/app/frontend_manager/manager_communications/communications_compose/components/ManagerCommunicationsComposeSegmentPicker';
@@ -30,8 +31,8 @@ export default function ManagerCommunicationsCampaignsComposer() {
     handleCancel,
   } = useManagerCommunicationsCampaignsForm();
   const [showPreview, setShowPreview] = useState(false);
-  const watchedChannel = form.watch('channel');
-  const watchedMessage = form.watch('message');
+  const watchedChannel = useWatch({ control: form.control, name: 'channel' });
+  const watchedMessage = useWatch({ control: form.control, name: 'message' }) ?? '';
   const bulkRecipients = segmentRecipients.map((r) => ({ name: r.name, phone: r.phone, email: r.email }));
 
   return (
@@ -43,7 +44,7 @@ export default function ManagerCommunicationsCampaignsComposer() {
           {t('COPY_2_CHOOSE_CHANNEL')}
         </div>
         <div data-testid="manager_communications-managercommunicationscomposer-radiogroup" role="radiogroup" aria-labelledby="manager-communications-channel-label" className="flex flex-wrap gap-3">
-          <label className={`min-h-11 min-w-11 flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer motion-safe:transition-all motion-safe:duration-base ease-in-out ${watchedChannel === 'whatsapp' ? 'bg-social-whatsapp text-on-primary border-social-whatsapp' : 'bg-input border-border text-text-secondary hover:text-primary-text'}`}>
+          <label className={`min-h-11 min-w-11 flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer motion-safe:transition-colors motion-safe:duration-base ease-in-out ${watchedChannel === 'whatsapp' ? 'bg-social-whatsapp text-on-primary border-social-whatsapp' : 'bg-input border-border text-text-secondary hover:text-primary-text'}`}>
             <input
               data-testid="manager_communications-manager-communications-composer-input-radio-select-1"
               type="radio"
@@ -56,7 +57,7 @@ export default function ManagerCommunicationsCampaignsComposer() {
             <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
             {t('COPY_WHATSAPP_2')}
           </label>
-          <label className={`min-h-11 min-w-11 flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer motion-safe:transition-all motion-safe:duration-base ease-in-out ${watchedChannel === 'email' ? 'bg-primary text-on-primary border-primary' : 'bg-input border-border text-text-secondary hover:text-primary-text'}`}>
+          <label className={`min-h-11 min-w-11 flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer motion-safe:transition-colors motion-safe:duration-base ease-in-out ${watchedChannel === 'email' ? 'bg-primary text-on-primary border-primary' : 'bg-input border-border text-text-secondary hover:text-primary-text'}`}>
             <input
               data-testid="manager_communications-manager-communications-composer-input-radio-select-2"
               type="radio"
@@ -82,7 +83,7 @@ export default function ManagerCommunicationsCampaignsComposer() {
           <div className="flex flex-wrap gap-2">
             {(Object.keys(COMM_MESSAGE_TEMPLATES) as CommSegment[]).map((segment, mapIndex) => (
               <button
-                className="min-h-11 min-w-11 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md text-text-primary hover:border-border-focus motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                className="min-h-11 min-w-11 px-3 py-1.5 text-xs font-medium bg-card border border-border rounded-md text-text-primary hover:border-border-focus motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                 data-testid={`manager_communications-communications-managercommunicationscomposer-button-3-compose-message-${mapIndex}`}
                 key={segment}
                 type="button"
@@ -151,14 +152,14 @@ export default function ManagerCommunicationsCampaignsComposer() {
             <button
               type="button"
               onClick={handleCancel}
-              className="min-h-11 min-w-11 px-4 py-2 rounded-lg border border-border text-sm font-medium text-text-secondary hover:text-primary-text motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 min-w-11 px-4 py-2 rounded-lg border border-border text-sm font-medium text-text-secondary hover:text-primary-text motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {t('COPY_COMPOSE_RESET')}
             </button>
           )}
           {segmentRecipients.length > 0 && (
             <button
-              className="min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 bg-input border border-border rounded-lg text-sm font-medium text-text-primary hover:border-border-focus motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="min-h-11 min-w-11 flex items-center gap-2 px-4 py-2 bg-input border border-border rounded-lg text-sm font-medium text-text-primary hover:border-border-focus motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               data-testid="manager_communications-manager-communications-composer-button-preview"
               type="button"
               onClick={() => setShowPreview(true)}
@@ -172,7 +173,7 @@ export default function ManagerCommunicationsCampaignsComposer() {
             type="button"
             onClick={() => { void submit(); }}
             disabled={sending || loadingRecipients || recipientsError || segmentRecipients.length === 0}
-            className="min-h-11 min-w-32 flex items-center justify-center gap-2 px-5 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="min-h-11 min-w-32 flex items-center justify-center gap-2 px-5 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           >
             {sending ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Send size={18} strokeWidth={2} aria-hidden="true" />}
             {sending ? t('COPY_SENDING_3') : t('COPY_SEND_CAMPAIGN')}

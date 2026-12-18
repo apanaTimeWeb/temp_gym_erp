@@ -72,6 +72,14 @@
     "COPY_EDIT_WORKOUT_PLAN": "Edit Workout Plan",
     "COPY_ADD_WORKOUT_PLAN": "Add Workout Plan",
     "TEXT_GENERIC_ERROR": "The request could not be completed. Please try again.",
-    "TEXT_FILTER_WORKOUT_LEVEL": "Filter workouts by level"
+    "TEXT_FILTER_WORKOUT_LEVEL": "Filter workouts by level",
+    "TEXT_WORKOUT_PLAN_MANAGEMENT_ERROR_TITLE": "Unable to load workout plans",
+    "TEXT_WORKOUT_PLAN_MANAGEMENT_LOADING": "Loading workout plan management…"
+  },
+  "manager_workout_plan_management": {
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "COPY_REFRESHING": "Refreshing…",
+    "TEXT_REQUIRED_FIELD_HINT": "Fields marked with * are required.",
+    "TEXT_DELETING_WORKOUT_PLAN": "Deleting {value}…"
   }
 }

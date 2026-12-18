@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 import { MANAGER_MEMBERSHIP_LIFECYCLE_API } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/config/manager_membership_lifecycle.url_config';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { useRouter } from 'next/navigation';
 import { http, HttpResponse } from 'msw';
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
@@ -106,4 +107,131 @@ it('renders the plans empty state from an MSW response', async () => {
     expect(response.data?.plans.some((plan) => plan.tier.toUpperCase() === 'BASIC')).toBe(true);
   });
 
+  it('recovers from a 500 error when the Retry button is clicked', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    let callCount = 0;
+    managerMswServer.use(
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.BASE), () => {
+        callCount += 1;
+        if (callCount === 1) {
+          return HttpResponse.json({
+            success: false,
+            requestId: crypto.randomUUID(),
+            statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR,
+            errorCode: 'INTERNAL_ERROR',
+            message: 'Simulated failure',
+            data: null,
+          }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+        }
+        return HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Recovered',
+          data: {
+            plans: [
+              {
+                id: 'plan-recovered',
+                name: 'Recovered Plan',
+                tier: 'BASIC',
+                price1Month: 150000,
+                price3Month: 400000,
+                price6Month: 750000,
+                price12Month: 1400000,
+                features: ['Gym Floor'],
+                isActive: true,
+              },
+            ],
+            total: 1,
+          },
+        });
+      }),
+    );
+
+    render(<ManagerMocksTestProviders><ManagerMembershipLifecycleMain /></ManagerMocksTestProviders>);
+    expect(await screen.findByTestId('manager_plans-grid-error')).toBeInTheDocument();
+    await user.click(screen.getByTestId('manager_plans-grid-retry'));
+    expect(await screen.findByText('Recovered Plan')).toBeInTheDocument();
+  });
+
+  it('clears search filters cleanly from the empty state Clear Filters action', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    render(<ManagerMocksTestProviders><ManagerMembershipLifecycleMain /></ManagerMocksTestProviders>);
+
+    const search = await screen.findByPlaceholderText('Search plans...');
+    await user.clear(search);
+    await user.type(search, 'ZZZ-No-Such-Plan');
+    expect(await screen.findByTestId('manager_plans-empty-clear-filters')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('manager_plans-empty-clear-filters'));
+    expect(await screen.findByText(/Basic Plan|Gold Plan|Gold/i)).toBeInTheDocument();
+  });
+
+  it('maps 400 validationErrors to inline field + root alert and reuses Idempotency-Key on retry', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    const seenKeys: Array<string | null> = [];
+    let attempt = 0;
+
+    managerMswServer.use(
+      http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.BASE), async ({ request }) => {
+        attempt += 1;
+        seenKeys.push(request.headers.get('Idempotency-Key'));
+        if (attempt === 1) {
+          return HttpResponse.json({
+            success: false,
+            requestId: crypto.randomUUID(),
+            statusCode: StatusCodes.BAD_REQUEST,
+            errorCode: 'VALIDATION_ERROR',
+            message: 'Plan creation validation failed',
+            validationErrors: [{ field: 'name', message: 'Plan name already exists' }],
+            data: null,
+          }, { status: StatusCodes.BAD_REQUEST });
+        }
+        const body = await request.json() as Record<string, unknown>;
+        return HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Created',
+          data: {
+            id: 'plan-created-retry',
+            name: String(body.name ?? 'Enterprise Plan'),
+            tier: String(body.tier ?? 'BASIC'),
+            price1Month: Number(body.price1Month ?? 100000),
+            price3Month: Number(body.price3Month ?? 270000),
+            price6Month: Number(body.price6Month ?? 500000),
+            price12Month: Number(body.price12Month ?? 900000),
+            features: ['Sauna'],
+            isActive: true,
+          },
+        });
+      }),
+    );
+
+    render(<ManagerMocksTestProviders><ManagerMembershipLifecycleMain /></ManagerMocksTestProviders>);
+    await user.click(await screen.findByTestId('manager_plans-managerplanstoolbar-button-create-plan'));
+    await user.type(screen.getByTestId('manager_plans-managerplanscrudmodal-input-name'), 'Enterprise Retry Plan');
+    for (const [id, val] of [
+      ['manager_plans-managerplanscrudmodal-input-price1Month', '1000'],
+      ['manager_plans-managerplanscrudmodal-input-price3Month', '2700'],
+      ['manager_plans-managerplanscrudmodal-input-price6Month', '5000'],
+      ['manager_plans-managerplanscrudmodal-input-price12Month', '9000'],
+    ] as const) {
+      const input = screen.getByTestId(id);
+      await user.clear(input);
+      await user.type(input, val);
+    }
+    await user.type(screen.getByTestId('manager_plans-managerplanscrudmodal-textarea-features'), 'Sauna');
+    await user.click(screen.getByTestId('manager_plans-managerplanscrudmodal-button-submit'));
+
+    expect(await screen.findByTestId('manager_plans-crud-modal-name-error')).toHaveTextContent('Plan name already exists');
+    expect(screen.getByTestId('manager_plans-crud-modal-root-error')).toHaveTextContent('Plan creation validation failed');
+
+    await user.click(screen.getByTestId('manager_plans-managerplanscrudmodal-button-submit'));
+    await waitFor(() => expect(screen.queryByTestId('manager_plans-managerplanscrudmodal-dialog')).not.toBeInTheDocument());
+    expect(seenKeys).toHaveLength(2);
+    expect(seenKeys[0]).toBeTruthy();
+    expect(seenKeys[0]).toBe(seenKeys[1]);
+  });
 });

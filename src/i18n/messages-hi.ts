@@ -82,6 +82,7 @@ import managerExpenseRegisterHi from '@/app/frontend_manager/manager_finance_exp
 import managerFinancePaymentsHi from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/locales/manager_finance_payments_and_summary_hi.json';
 import managerFinanceNavHi from '@/app/frontend_manager/manager_finance_expenses/locales/manager_finance_expenses_navigation_hi.json';
 import managerGrievanceResolutionHi from '@/app/frontend_manager/manager_grievances/grievance_resolution/locales/manager_grievance_resolution_hi.json';
+import managerSupportTicketsHi from '@/app/frontend_manager/manager_help_support/support_tickets/locales/manager_support_tickets_hi.json';
 import managerInfrastructureHi from '@/app/frontend_manager/manager_infrastructure/locales/manager_infrastructure_hi.json';
 import managerMocksHi from '@/app/frontend_manager/manager_infrastructure/mocks/manager_mocks_hi.json';
 import managerInquiriesPipelineHi from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/locales/manager_inquiries_pipeline_hi.json';
@@ -226,6 +227,7 @@ const allSources: LocaleMessages[] = [
   managerFinancePaymentsHi,
   managerFinanceNavHi,
   managerGrievanceResolutionHi,
+  managerSupportTicketsHi,
   managerInfrastructureHi,
   managerMocksHi,
   managerInquiriesPipelineHi,

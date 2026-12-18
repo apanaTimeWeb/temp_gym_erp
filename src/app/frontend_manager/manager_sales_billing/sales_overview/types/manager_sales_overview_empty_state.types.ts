@@ -3,4 +3,6 @@
 export interface ManagerSalesOverviewEmptyStateProps {
   message: string;
   subtext?: string;
+  actionLabel?: string;
+  onAction?: () => void;
 }

@@ -50,4 +50,24 @@ describe('ManagerDashboardOverviewDateFilterDropdown', () => {
     expect(state.setRange).toHaveBeenCalledWith('custom');
     expect(state.setCustomDateRange).not.toHaveBeenCalled();
   });
+
+  it('commits custom range only once both start and valid end dates are chosen, and alerts on inverted order', () => {
+    state.range = 'custom';
+    render(<ManagerDashboardOverviewDateFilterDropdown />);
+
+    const startInput = screen.getByTestId('manager_dashboard-manager-dashboard-date-filter-dropdown-manager-dashboard-start-date') as HTMLInputElement;
+    const endInput = screen.getByTestId('manager_dashboard-manager-dashboard-date-filter-dropdown-manager-dashboard-end-date') as HTMLInputElement;
+
+    fireEvent.change(startInput, { target: { value: '2026-09-10' } });
+    expect(startInput.value).toBe('2026-09-10');
+    expect(state.setCustomDateRange).not.toHaveBeenCalled();
+
+    fireEvent.change(endInput, { target: { value: '2026-09-01' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('TEXT_INVALID_DATE_RANGE');
+    expect(state.setCustomDateRange).not.toHaveBeenCalled();
+
+    fireEvent.change(endInput, { target: { value: '2026-09-20' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(state.setCustomDateRange).toHaveBeenCalledWith('2026-09-10', '2026-09-20');
+  });
 });

@@ -22,7 +22,14 @@ export default function ManagerExpenseRegisterAndReportingViews({ activeView, on
   if (activeView === 'add-expense') return <section className="max-w-xl rounded-xl border border-border bg-card p-6">
     <h2 className="mb-2 text-lg font-bold text-text-primary">{t('COPY_RECORD_NEW_EXPENSE')}</h2>
     <p className="mb-5 text-sm text-text-secondary">{t('COPY_USE_VALIDATED_EXPENSE_FORM_CREATE_NEW_OPERATIONAL_COST')}</p>
-    <button className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring hover:brightness-110" data-testid="manager_expenses-manager-expenses-content-button-add" type="button" onClick={onOpenExpense}>{t('COPY_OPEN_EXPENSE_FORM')}</button>
+    <button
+      className="min-h-11 min-w-11 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+      data-testid="manager_expenses-manager-expenses-content-button-add"
+      type="button"
+      onClick={onOpenExpense}
+    >
+      {t('COPY_OPEN_EXPENSE_FORM')}
+    </button>
   </section>;
   return <section className="min-h-96 rounded-xl border border-border bg-card p-2"><ManagerExpenseRegisterAndReportingChart /></section>;
 }

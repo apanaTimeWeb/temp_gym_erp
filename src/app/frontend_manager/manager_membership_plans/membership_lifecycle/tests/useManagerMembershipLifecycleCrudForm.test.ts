@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMutations', () => ({
+  ManagerMembershipLifecycleValidationError: class ManagerMembershipLifecycleValidationError extends Error {},
   useManagerMembershipLifecycleMutations: () => ({ createPlan: mocks.createPlan, updatePlan: mocks.updatePlan }),
 }));
 vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency', () => ({
@@ -29,6 +30,9 @@ vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructu
 }));
 vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast', () => ({
   ManagerInfrastructureShowErrorToast: (...args: unknown[]) => mocks.errorToast(...args),
+}));
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) => key,
 }));
 vi.mock('@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard', () => ({
   useManagerInfrastructureUnsavedChangesGuard: () => ({ confirmAndClose: mocks.confirmAndClose }),

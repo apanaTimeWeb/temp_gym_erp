@@ -5,13 +5,15 @@
  * @edge-case Dynamic resource paths preserve the supplied identifier/query string exactly.
  */
 const MANAGER_REFERRALS_REWARDS_UI_PAGE_HOME_URL = '/frontend_manager/manager_reports_referrals/referrals_rewards';
+const MANAGER_REFERRALS_REWARDS_MEMBERS_DIRECTORY_URL = '/frontend_manager/manager_members/members_directory';
 const MANAGER_REFERRALS_REWARDS_BACKEND_API_BASE_URL = '/api/v1/manager/referrals';
 const MANAGER_REFERRALS_REWARDS_BACKEND_API_KPIS_URL = '/api/v1/manager/referrals/kpis';
-const MANAGER_REFERRALS_REWARDS_BACKEND_API_CLAIM_URL = (id: string) => `/api/v1/manager/referrals/${id}/claim`;
+const MANAGER_REFERRALS_REWARDS_BACKEND_API_CLAIM_URL = (id: string) => `/api/v1/manager/referrals/${encodeURIComponent(id)}/claim`;
 
 export const MANAGER_REFERRALS_REWARDS_ROUTES = {
   UI: {
-    HOME: MANAGER_REFERRALS_REWARDS_UI_PAGE_HOME_URL
+    HOME: MANAGER_REFERRALS_REWARDS_UI_PAGE_HOME_URL,
+    MEMBERS_DIRECTORY: MANAGER_REFERRALS_REWARDS_MEMBERS_DIRECTORY_URL,
   },
   PATHS: { ROOT_COMPATIBILITY: '/frontend_manager/manager_reports_referrals' as const, LEAF: '/frontend_manager/manager_reports_referrals/referrals_rewards' as const }
 } as const;

@@ -26,7 +26,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryComposerHeade
         type="button"
         onClick={onClose}
         aria-label={t('COPY_CLOSE_COMPOSER')}
-        className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center p-2 rounded-lg text-text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+        className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center p-2 rounded-lg text-text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
       >
         <X size={18} strokeWidth={2} aria-hidden="true" />
       </button>

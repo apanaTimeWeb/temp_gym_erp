@@ -3,10 +3,12 @@
 import { useEffect } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/hooks/useManagerStoreProductsCatalogLocalUnsavedChangesGuard';
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/utils/ManagerStoreProductsCatalogLocalFromMinorUnits';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/utils/ManagerStoreProductsCatalogLocalGetErrorMessage';
 
 import { EMPTY_PRODUCT_FORM } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/constants/manager_store_products_form_defaults.constants';
 import { useManagerStoreProductsLogic } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/hooks/useManagerStoreProductsLogic';
@@ -28,6 +30,7 @@ import type { ProductFormInput, ProductFormValues } from '@/app/frontend_manager
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
 export function useManagerStoreProductsProductForm() {
+  const t = useTranslations('MANAGER_STORE_PRODUCTS');
   const { showProductModal, setShowProductModal, editProductId, editProductData, saving, saveProduct } = useManagerStoreProductsLogic();
   const form = useForm<ProductFormInput, unknown, ProductFormValues>({
     resolver: zodResolver(managerStoreProductFormSchema),
@@ -44,11 +47,15 @@ export function useManagerStoreProductsProductForm() {
   }, [editProductData, form, showProductModal]);
 
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(showProductModal && form.formState.isDirty);
-  const handleClose = () => { void confirmAndClose(() => setShowProductModal(false)); };
+  const handleClose = () => { if (saving || form.formState.isSubmitting) return; void confirmAndClose(() => setShowProductModal(false)); };
   const submit = form.handleSubmit(async (values) => {
-    await saveProduct(values as ProductFormValues);
-    form.reset(values);
-    setShowProductModal(false);
+    try {
+      await saveProduct(values as ProductFormValues);
+      form.reset(values);
+      setShowProductModal(false);
+    } catch (error) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+    }
   });
 
   return {

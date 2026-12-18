@@ -4,11 +4,16 @@ import { describe, expect, it, vi } from 'vitest';
 import ManagerInquiriesPipelineBulkMessageModal from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/components/ManagerInquiriesPipelineBulkMessageModal';
 import ManagerInquiriesPipelineToolbar from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/components/ManagerInquiriesPipelineToolbar';
 
+import inquiriesEn from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/locales/manager_inquiries_pipeline_en.json';
+
 const mockOpenBulkMsg = vi.fn();
 
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
-    values ? `${key} ${Object.values(values).join(' ')}` : key,
+  useTranslations: () => (key: string, values?: Record<string, unknown>) => {
+    const raw = (inquiriesEn.MANAGER_INQUIRIES_PIPELINE as Record<string, string>)[key] ?? key;
+    if (!values) return raw;
+    return Object.entries(values).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`, String(v)), raw);
+  },
 }));
 
 vi.mock('@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/hooks/useManagerInquiriesPipelineLogic', () => ({

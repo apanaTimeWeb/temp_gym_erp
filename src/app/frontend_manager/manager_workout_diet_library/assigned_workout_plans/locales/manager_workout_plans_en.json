@@ -73,6 +73,8 @@
     "COPY_ADD_WORKOUT_PLAN": "Add Workout Plan",
     "TEXT_GENERIC_ERROR": "The request could not be completed. Please try again.",
     "TEXT_FILTER_WORKOUT_LEVEL": "Filter workouts by level",
-    "COPY_NO_ASSIGNED_PLANS": "No workout plans have been assigned yet."
+    "COPY_NO_ASSIGNED_PLANS": "No workout plans have been assigned yet.",
+    "TEXT_ASSIGNED_PLANS_ERROR_TITLE": "Unable to load assigned workout plans",
+    "TEXT_ASSIGNED_PLANS_LOADING": "Loading assigned workout plans…"
   }
 }

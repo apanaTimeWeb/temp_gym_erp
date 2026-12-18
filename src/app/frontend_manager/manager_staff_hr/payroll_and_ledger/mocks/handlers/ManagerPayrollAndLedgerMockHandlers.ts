@@ -24,7 +24,6 @@ let mockStaff: Staff[] = [...MOCK_STAFF].map((staff) => ({ ...staff }));
 let mockPayrolls: Payroll[] = [...MOCK_PAYROLLS].map((payroll) => ({ ...payroll, deductions: { ...payroll.deductions }, staff: payroll.staff ? { ...payroll.staff } : undefined }));
 let mockLedger: LedgerEntry[] = [...MOCK_LEDGER].map((entry) => ({ ...entry }));
 let mockAttendance: ManagerPayrollAttendanceFixture[] = [...MOCK_STAFF_ATTENDANCE];
-let mockStaffIdCounter = 1000;
 let mockPayrollIdCounter = 1000;
 let mockLedgerIdCounter = 1000;
 
@@ -102,7 +101,7 @@ async function idempotentMutation(request: Request, payload: unknown, operation:
     if (previous.fingerprint !== fingerprint) {
       return failure('The idempotency key was already used for a different request', 'IDEMPOTENCY_KEY_REUSED', MANAGER_HTTP_STATUS.CONFLICT);
     }
-    return HttpResponse.json(previous.body as any, { status: previous.status });
+    return HttpResponse.json(previous.body as Record<string, unknown>, { status: previous.status });
   }
   const response = operation();
   if (response.ok) {
@@ -149,7 +148,6 @@ export function resetManagerPayrollAndLedgerMockState(): void {
   mockPayrolls = [...MOCK_PAYROLLS].map((payroll) => ({ ...payroll, deductions: { ...payroll.deductions }, staff: payroll.staff ? { ...payroll.staff } : undefined }));
   mockLedger = [...MOCK_LEDGER].map((entry) => ({ ...entry }));
   mockAttendance = [...MOCK_STAFF_ATTENDANCE];
-  mockStaffIdCounter = 1000;
   mockPayrollIdCounter = 1000;
   mockLedgerIdCounter = 1000;
   idempotencyResponses.clear();
@@ -249,7 +247,7 @@ export const managerHrHandlers = [
     });
   }),
 
-  http.patch(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLL_GET_ONE(':id')), async ({ request, params }) => {
+  http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLLS_BASE}/:id`), async ({ request, params }) => {
     const scenario = await scenarioResponse(request, null);
     if (scenario) return scenario;
     const body = await request.json() as Partial<Payroll>;
@@ -263,7 +261,7 @@ export const managerHrHandlers = [
     });
   }),
 
-  http.patch(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLL_STATUS_UPDATE(':id')), async ({ request, params }) => {
+  http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLLS_BASE}/:id/status`), async ({ request, params }) => {
     const scenario = await scenarioResponse(request, null);
     if (scenario) return scenario;
     const body = await request.json() as { status: string };
@@ -284,7 +282,7 @@ export const managerHrHandlers = [
     return success(deriveSummary());
   }),
 
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.LEDGER(':staffId')), async ({ request, params }) => {
+  http.get(ManagerInfrastructureMockApiUrl(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.BASE}/ledger/:staffId`), async ({ request, params }) => {
     const staffId = String(params.staffId ?? '');
     const scenario = await scenarioResponse(request, { ledger: [], total: 0 });
     if (scenario) return scenario;
@@ -337,7 +335,7 @@ export const managerHrHandlers = [
     });
   }),
 
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_ATTENDANCE_BASE(':staffId')), async ({ request, params }) => {
+  http.get(ManagerInfrastructureMockApiUrl(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE}/:staffId/attendance`), async ({ request, params }) => {
     const staffId = String(params.staffId ?? '');
     const month = new URL(request.url).searchParams.get('month') || '';
     const scenario = await scenarioResponse(request, { history: [] });

@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/ManagerAttendanceTrackingLocalEnvConfig';
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalDomainError';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalIdempotency';
 import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalShowErrorToast';
 
@@ -42,7 +43,7 @@ export function useManagerAttendanceTrackingQrScannerLogic() {
     try {
       const response = await ManagerAttendanceTrackingApi.fetchAttendanceMembers({ search: normalized });
       if (!response.success) {
-        throw new Error(response.message || t('COPY_NO_MATCHING_MEMBER'));
+        throw new ManagerInfrastructureDomainError(response.message || t('COPY_NO_MATCHING_MEMBER'));
       }
       const matchedMember = response.data?.members?.find((member) =>
         String(member.id).toLowerCase() === normalized.toLowerCase() || member.name.toLowerCase() === normalized.toLowerCase(),
@@ -51,7 +52,7 @@ export function useManagerAttendanceTrackingQrScannerLogic() {
         setCurrentMember(null);
         checkInKeyRef.current = null;
         setStatus(MANAGER_QR_STATUS_IDLE);
-        ManagerInfrastructureShowErrorToast(new Error(t('COPY_NO_MATCHING_MEMBER')), 'manager-qr-member-not-found');
+        ManagerInfrastructureShowErrorToast(new ManagerInfrastructureDomainError(t('COPY_NO_MATCHING_MEMBER')), 'manager-qr-member-not-found');
         return;
       }
       setCurrentMember(matchedMember);
@@ -88,7 +89,7 @@ export function useManagerAttendanceTrackingQrScannerLogic() {
         type: 'MEMBER',
       }, checkInKeyRef.current);
       if (!response.success) {
-        throw new Error(response.message || t('TEXT_GENERIC_ERROR'));
+        throw new ManagerInfrastructureDomainError(response.message || t('TEXT_GENERIC_ERROR'));
       }
       const record: Attendance | null = response.data ?? null;
       const recordedId = record?.id ?? checkInKeyRef.current;

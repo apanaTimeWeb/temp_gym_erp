@@ -1,9 +1,11 @@
 // RESPONSIBILITY: Renders the Mark Attendance modal form with React Hook Form, Zod validation, and unsaved-changes confirmation.
 'use client';
+import { useRef } from 'react';
 import { X, CheckCircle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Controller } from 'react-hook-form';
 
+import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
 
 import { MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking.constants';
@@ -20,12 +22,19 @@ export default function ManagerAttendanceTrackingModal() {
 
   const { showModal, members, staff, tab, form, handleClose, submit, watchType, watchStatus, todayDate } = useManagerAttendanceTrackingForm();
   const { register, control, formState: { errors, isSubmitting } } = form;
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useManagerInfrastructureDialogFocusTrap({
+    dialogRef,
+    isOpen: showModal,
+    onClose: handleClose,
+  });
 
   if (!showModal) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop p-4 overflow-y-auto">
-      <div className="my-auto bg-overlay rounded-2xl shadow-dialog w-full max-w-md max-h-dialog-desktop flex flex-col overflow-hidden border border-border" role="dialog" aria-modal="true" aria-labelledby="managerattendancemodal-dialog-title">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4 overflow-y-auto">
+      <div ref={dialogRef} className="my-auto bg-overlay rounded-2xl shadow-dialog w-full max-w-md max-h-dialog-desktop flex flex-col overflow-hidden border border-border" role="dialog" aria-modal="true" aria-labelledby="managerattendancemodal-dialog-title">
         <div className="flex justify-between items-center p-5 border-b border-border shrink-0 bg-overlay">
           <h3 className="font-bold text-lg text-text-primary" id="managerattendancemodal-dialog-title">{t('COPY_RECORD_ATTENDANCE')}</h3>
           <button
@@ -33,7 +42,7 @@ export default function ManagerAttendanceTrackingModal() {
             type="button"
             aria-label={t('COPY_CLOSE_ATTENDANCE_FORM')}
             onClick={handleClose}
-            className="min-h-11 min-w-11 flex items-center justify-center text-text-secondary hover:text-primary hover:bg-primary-subtle p-1 rounded-md motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+            className="min-h-11 min-w-11 flex items-center justify-center text-text-secondary hover:text-primary hover:bg-primary-subtle p-1 rounded-md motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -203,7 +212,7 @@ export default function ManagerAttendanceTrackingModal() {
               data-testid="manager_attendance-attendance-modal-close-2"
               type="button"
               onClick={handleClose}
-              className="min-h-11 min-w-11 px-4 py-2 border border-border rounded-lg font-medium text-text-secondary hover:text-primary hover:bg-primary-subtle motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
+              className="min-h-11 min-w-11 px-4 py-2 border border-border rounded-lg font-medium text-text-secondary hover:text-primary hover:bg-primary-subtle motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
             >
               {t('COPY_CANCEL')}
             </button>
@@ -211,9 +220,10 @@ export default function ManagerAttendanceTrackingModal() {
               data-testid="manager_attendance-attendance-modal-button-submit"
               type="submit"
               disabled={isSubmitting}
-              className="min-h-11 min-w-32 px-4 py-2 rounded-lg font-medium text-on-primary bg-primary flex items-center justify-center gap-2 motion-safe:transition-all hover:bg-primary-hover disabled:opacity-70 motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
+              className="min-h-11 min-w-32 px-4 py-2 rounded-lg font-medium text-on-primary bg-primary flex items-center justify-center gap-2 motion-safe:transition-colors hover:bg-primary-hover disabled:opacity-70 motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
             >
-              {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <><CheckCircle size={18} strokeWidth={2} aria-hidden="true" />{t('COPY_CHECK')}</>}
+              {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <CheckCircle size={18} strokeWidth={2} aria-hidden="true" />}
+              <span>{t('COPY_CHECK')}</span>
             </button>
           </div>
         </form>

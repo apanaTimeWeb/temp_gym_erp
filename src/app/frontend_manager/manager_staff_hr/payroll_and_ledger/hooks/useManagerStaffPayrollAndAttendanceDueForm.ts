@@ -1,15 +1,17 @@
 // DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
 'use client';
 import { useMemo, useRef } from 'react';
+import type { BaseSyntheticEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 import { ManagerInfrastructureToManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureToManagerMinorUnits';
 
@@ -38,22 +40,30 @@ export function useManagerStaffPayrollAndAttendanceDueForm() {
   const locale = useLocale();
   const { staff, payDue, saving } = useManagerStaffPayrollAndAttendanceLogic();
   const { confirm } = useConfirm();
-  const keyRef = useRef<string | null>(null);
+  const keyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const form = useForm<ManagerStaffPayrollAndAttendanceDueFormValues>({ resolver: zodResolver(managerHrDueFormSchema), defaultValues: EMPTY_HR_DUE_FORM });
-  const selectedStaffId = form.watch('staffId');
+  const selectedStaffId = useWatch({ control: form.control, name: 'staffId' });
   const selectedStaff = useMemo(() => staff.find((member) => String(member.id) === selectedStaffId), [selectedStaffId, staff]);
-  const staffWithDues = useMemo(() => staff.filter((member) => (member.currentDue || 0) > 0), [locale, staff]);
-  const staffOptions = useMemo(() => staff.map((member) => ({ value: String(member.id), label: `${member.name} (${member.role}) — Due: ${ManagerStaffPayrollAndAttendanceFormatCurrency(member.currentDue || 0, ManagerEnvConfig.currencyCode, locale)}` })), [locale, staff]);
+  const staffWithDues = useMemo(() => staff.filter((member) => (member.currentDue || 0) > 0), [staff]);
+  const staffOptions = useMemo(() => staff.map((member) => ({ value: String(member.id), label: `${member.name} (${member.role}) — ${t('TEXT_DUE_OPTION_AMOUNT', { amount: ManagerStaffPayrollAndAttendanceFormatCurrency(member.currentDue || 0, ManagerEnvConfig.currencyCode, locale) })}` })), [locale, staff, t]);
   const handleStaffChange = (value: string | number) => { const id = String(value); const member = staff.find((entry) => String(entry.id) === id); form.setValue('staffId', id, { shouldDirty: true, shouldValidate: true }); form.setValue('amount', member?.currentDue || 0, { shouldDirty: true, shouldValidate: true }); };
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(form.formState.isDirty);
-  const handleClose = () => { void confirmAndClose(() => form.reset(EMPTY_HR_DUE_FORM)); };
-  const submit = form.handleSubmit(async (values) => {
+  const handleClose = () => { if (saving || form.formState.isSubmitting) return; void confirmAndClose(() => { keyRef.current = null; form.reset(EMPTY_HR_DUE_FORM); }); };
+  const handleValidSubmit = async (values: ManagerStaffPayrollAndAttendanceDueFormValues) => {
     const confirmed = await confirm({ title: t('CONFIRM_DUE_PAYMENT_TITLE'), message: t('CONFIRM_DUE_PAYMENT_MESSAGE'), confirmText: t('CONFIRM_PAYMENT'), type: 'warning' });
     if (!confirmed) return;
-    keyRef.current ??= ManagerInfrastructureIdempotency();
-    await payDue({ staffId: values.staffId, amount: ManagerInfrastructureToManagerMinorUnits(values.amount), notes: values.notes || '', paymentMode: values.paymentMode }, keyRef.current);
-    form.reset({ ...values, amount: 0, notes: '' });
-    keyRef.current = null;
-  });
+    const fingerprint = JSON.stringify({ staffId: values.staffId, amount: values.amount, paymentMode: values.paymentMode, notes: values.notes || '' });
+    if (keyRef.current?.fingerprint !== fingerprint) {
+      keyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
+    }
+    try {
+      await payDue({ staffId: values.staffId, amount: ManagerInfrastructureToManagerMinorUnits(values.amount), notes: values.notes || '', paymentMode: values.paymentMode }, keyRef.current.key);
+      form.reset({ ...values, amount: 0, notes: '' });
+      keyRef.current = null;
+    } catch (error) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+    }
+  };
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit)(event);
   return { staff, saving, form, selectedStaffId, selectedStaff, staffWithDues, staffOptions, handleStaffChange, submit, handleClose };
 }

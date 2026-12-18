@@ -60,7 +60,7 @@ export default function ManagerCommunicationsCampaignsSegmentPicker() {
           <button
             type="button"
             onClick={() => { void retryRecipients(); }}
-            className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text text-xs font-semibold hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text text-xs font-semibold hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {t('COPY_RETRY')}
           </button>
@@ -72,7 +72,7 @@ export default function ManagerCommunicationsCampaignsSegmentPicker() {
           const isActive = selectedSegment === opt.value;
           return (
             <button
-              className={`min-h-11 min-w-32 text-start p-4 rounded-xl border motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+              className={`min-h-11 min-w-32 text-start p-4 rounded-xl border motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
                 isActive
                   ? 'bg-primary-subtle border-primary text-primary-text'
                   : 'bg-card border-border text-text-secondary hover:border-border-focus hover:text-primary-text'

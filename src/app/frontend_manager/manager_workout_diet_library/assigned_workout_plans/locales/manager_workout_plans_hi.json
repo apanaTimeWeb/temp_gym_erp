@@ -73,6 +73,8 @@
     "COPY_ADD_WORKOUT_PLAN": "वर्कआउट प्लान जोड़ें",
     "TEXT_GENERIC_ERROR": "अनुरोध पूरा नहीं हो सका। कृपया फिर से प्रयास करें।",
     "TEXT_FILTER_WORKOUT_LEVEL": "वर्कआउट स्तर के अनुसार फ़िल्टर करें",
-    "COPY_NO_ASSIGNED_PLANS": "अभी तक कोई वर्कआउट प्लान असाइन नहीं किया गया है।"
+    "COPY_NO_ASSIGNED_PLANS": "अभी तक कोई वर्कआउट प्लान असाइन नहीं किया गया है।",
+    "TEXT_ASSIGNED_PLANS_ERROR_TITLE": "असाइन किए गए वर्कआउट प्लान लोड करने में असमर्थ",
+    "TEXT_ASSIGNED_PLANS_LOADING": "असाइन किए गए वर्कआउट प्लान लोड हो रहे हैं…"
   }
 }

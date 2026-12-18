@@ -23,6 +23,16 @@ export const FINANCE_STATUS_STYLES: Record<string, { bg: string; text: string }>
 
 export const FINANCE_PAYMENT_METHODS = ['UPI', 'Cash', 'Card', 'NetBanking', 'Cheque', 'Other'] as const;
 export const PAYMENTS_TABLE_HEADERS = ['Invoice No', 'Member', 'Plan', 'Amount', 'Method', 'Status', 'Date', 'Actions'] as const;
+export const PAYMENTS_TABLE_HEADER_KEYS = [
+  'TABLE_HEADER_INVOICE_NO',
+  'TABLE_HEADER_MEMBER',
+  'TABLE_HEADER_PLAN',
+  'TABLE_HEADER_AMOUNT',
+  'TABLE_HEADER_METHOD',
+  'TABLE_HEADER_STATUS',
+  'TABLE_HEADER_DATE',
+  'TABLE_HEADER_ACTIONS',
+] as const;
 export const FINANCE_TABS = MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_VIEW_IDS;
 export const FINANCE_ALL_FILTER = 'ALL' as const;
 

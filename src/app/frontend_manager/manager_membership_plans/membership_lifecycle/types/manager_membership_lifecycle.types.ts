@@ -27,6 +27,9 @@ export interface ManagerMembershipLifecycleViewModel {
   openEditPlan: (plan: Plan) => void;
   closeCrudPlan: () => void;
   deletePlan: (plan: Plan) => Promise<void>;
+  refetchPlans?: () => unknown;
+  hasActiveFilters?: boolean;
+  clearFilters?: () => void;
 }
 
 export interface Plan {

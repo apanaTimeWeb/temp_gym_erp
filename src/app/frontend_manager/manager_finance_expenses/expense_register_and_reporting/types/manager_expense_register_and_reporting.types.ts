@@ -45,6 +45,7 @@ export interface ExpenseCategoryBreakdown {
 
 export interface ManagerExpenseRegisterAndReportingViewModel {
   range: string; setRange: (value: string) => void;
+  startDate?: string; endDate?: string; setCustomDateRange?: (start: string, end: string) => void;
   search: string; setSearch: (value: string) => void;
   statusFilter: string; setStatusFilter: (value: string) => void;
   currentPage: number; setCurrentPage: (value: number) => void;

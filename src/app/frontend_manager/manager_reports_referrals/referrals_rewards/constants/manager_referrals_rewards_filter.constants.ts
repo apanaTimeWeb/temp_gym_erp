@@ -8,10 +8,10 @@ export const REFERRAL_STATUS_VALUES = ['PENDING', 'JOINED', 'REJECTED'] as const
 export const REFERRAL_REWARD_TYPE_VALUES = ['CASH', 'DISCOUNT', 'CREDIT'] as const;
 
 export const MANAGER_REFERRAL_STATUS_OPTIONS = [
-  { value: 'ALL', label: 'All Statuses' },
-  { value: 'PENDING', label: 'Pending Join' },
-  { value: 'JOINED', label: 'Joined' },
-  { value: 'REJECTED', label: 'Rejected' },
+  { value: 'ALL', label: 'All Statuses', labelKey: 'COPY_ALL_STATUSES' },
+  { value: 'PENDING', label: 'Pending Join', labelKey: 'COPY_PENDING_JOIN' },
+  { value: 'JOINED', label: 'Joined', labelKey: 'COPY_JOINED' },
+  { value: 'REJECTED', label: 'Rejected', labelKey: 'COPY_REJECTED' },
 ] as const;
 
 export const REFERRAL_REWARD_STATUS_VALUES = ['PENDING', 'CLAIMED', 'N/A'] as const;

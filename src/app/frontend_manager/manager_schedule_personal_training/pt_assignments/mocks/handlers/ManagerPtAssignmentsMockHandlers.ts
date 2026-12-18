@@ -12,6 +12,7 @@ import type { CreatePtAssignmentPayload, PtAssignment } from '@/app/frontend_man
 
 
 let mockAssignments = [...MOCK_PT_ASSIGNMENTS];
+const idempotentPtMutations = new Map<string, { fingerprint: string; data: PtAssignment }>();
 
 export let mockAssignmentIdCounter = 1000;
 /**
@@ -22,6 +23,7 @@ export let mockAssignmentIdCounter = 1000;
 export function resetManagerPtAssignmentsMockState(): void {
   mockAssignments = [...MOCK_PT_ASSIGNMENTS];
   mockAssignmentIdCounter = 1000;
+  idempotentPtMutations.clear();
 }
 
 export const managerPtHandlers = [
@@ -49,6 +51,17 @@ export const managerPtHandlers = [
 
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.ASSIGNMENTS), async ({ request }) => {
     const body = await request.json() as CreatePtAssignmentPayload;
+    const key = request.headers.get('Idempotency-Key')?.trim() ?? '';
+    const fingerprint = JSON.stringify({ op: 'POST', body });
+    if (key) {
+      const existing = idempotentPtMutations.get(key);
+      if (existing) {
+        if (existing.fingerprint !== fingerprint) {
+          return HttpResponse.json({ success: false, message: 'Idempotency key conflict', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: MANAGER_HTTP_STATUS.CONFLICT, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+        }
+        return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Trainer assigned successfully!', data: existing.data });
+      }
+    }
     const newAssignment: PtAssignment = {
       id: `asg-new-${mockAssignmentIdCounter++}`,
       memberId: body.memberId,
@@ -66,10 +79,11 @@ export const managerPtHandlers = [
       amountPaid: 0,
       totalAmount: 0 };
     mockAssignments = [newAssignment, ...mockAssignments];
+    if (key) idempotentPtMutations.set(key, { fingerprint, data: newAssignment });
     return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Trainer assigned successfully!', data: newAssignment });
   }),
 
-  http.patch(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.COMPLETE_SESSION(':id')), ({ params }) => {
+  http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_PT_ASSIGNMENTS_API.ASSIGNMENTS}/:id/complete-session`), ({ params }) => {
     const idx = mockAssignments.findIndex(a => a.id === params.id);
     if (idx === -1) return HttpResponse.json({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
     const assignment = mockAssignments[idx];

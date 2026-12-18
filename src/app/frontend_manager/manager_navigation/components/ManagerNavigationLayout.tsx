@@ -4,6 +4,8 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { useTranslations } from 'next-intl';
+
 import ManagerInfrastructurePermissionGate from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructurePermissionGate';
 import ManagerInfrastructureNavigationDestinationsProvider from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureNavigationDestinationsProvider';
 
@@ -15,6 +17,7 @@ import { MANAGER_NAVIGATION_DESTINATIONS } from '@/app/frontend_manager/manager_
 import type { ManagerNavigationLayoutProps } from '@/app/frontend_manager/manager_navigation/types/ManagerNavigationLayoutPropsTypes';
 
 export default function ManagerNavigationLayout({ children }: ManagerNavigationLayoutProps) {
+  const t = useTranslations('MANAGER_SHELL');
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
@@ -67,11 +70,10 @@ export default function ManagerNavigationLayout({ children }: ManagerNavigationL
           href="#manager-main-content"
           className="sr-only focus:not-sr-only focus:inline-flex focus:fixed focus:start-3 focus:top-3 focus:z-skip-link focus:min-h-11 focus:items-center focus:rounded-md focus:bg-primary focus:px-4 focus:font-semibold focus:text-on-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-page"
         >
-          Skip to main content
+          {t('COPY_SKIP_TO_MAIN_CONTENT')}
         </a>
         <ManagerNavigationHeader
           data-testid="manager_navigation-managerlayout-managerheader-1"
-          branchName="Main Branch"
           isSidebarCollapsed={isCollapsed}
           isMobileSidebarOpen={isMobileOpen}
           isMobileViewport={isMobileViewport}
@@ -95,7 +97,7 @@ export default function ManagerNavigationLayout({ children }: ManagerNavigationL
             ref={contentRef}
             id="manager-main-content"
             tabIndex={-1}
-            className={`min-w-0 manager-content manager-content-scroll motion-safe:transition-[margin-left] motion-safe:duration-base motion-reduce:transition-none ${isCollapsed ? 'manager-shell-content-offset-collapsed' : 'manager-shell-content-offset'} ${isMobileOpen ? 'manager-content-drawer-open' : ''}`}
+            className={`min-w-0 manager-content manager-content-scroll ${isCollapsed ? 'manager-shell-content-offset-collapsed' : 'manager-shell-content-offset'} ${isMobileOpen ? 'manager-content-drawer-open' : ''}`}
           >
             {children}
           </main>

@@ -1,23 +1,32 @@
 // DATA FLOW: Payroll payment selection → useManagerStaffPayrollAndAttendancePaymentModalState → HR payment modal fields.
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits';
 
 /**
- * @description Owns the editable payment amount and submitting flag for the HR salary-payment modal.
- * @dependencies ManagerInfrastructureToManagerMinorUnits and ManagerInfrastructureFromManagerMinorUnits conversion plus React state/lifecycle.
- * @edge-case Rehydrates the draft amount whenever a different payroll payment modal opens.
+ * @description Owns the editable payment amount and submitting flag for the HR salary-payment modal without cascading effects.
+ * @dependencies ManagerInfrastructureFromManagerMinorUnits conversion plus React state.
+ * @edge-case Derives the initial modal amount directly from the active payroll record until edited for that payrollId.
  */
 export function useManagerStaffPayrollAndAttendancePaymentModalState(paymentModal: { payrollId: string; staffName: string; pendingAmount: number } | null) {
-  const [amount, setAmount] = useState<number | ''>('');
+  const [draftOverride, setDraftOverride] = useState<{ payrollId: string; value: number | '' } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // EFFECT: Rehydrate the editable amount when the selected payroll payment modal identity/value changes.
-  useEffect(() => {
-    if (paymentModal) setAmount(ManagerInfrastructureFromManagerMinorUnits(paymentModal.pendingAmount));
-  }, [paymentModal]);
+  const amount: number | '' = !paymentModal
+    ? ''
+    : draftOverride?.payrollId === paymentModal.payrollId
+    ? draftOverride.value
+    : ManagerInfrastructureFromManagerMinorUnits(paymentModal.pendingAmount);
+
+  const setAmount = useCallback(
+    (value: number | '') => {
+      if (!paymentModal) return;
+      setDraftOverride({ payrollId: paymentModal.payrollId, value });
+    },
+    [paymentModal],
+  );
 
   return { amount, setAmount, isSubmitting, setIsSubmitting };
 }

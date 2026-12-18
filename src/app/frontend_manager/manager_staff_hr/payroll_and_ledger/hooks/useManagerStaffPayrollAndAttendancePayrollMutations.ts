@@ -4,8 +4,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import type { ManagerToastType } from '@/components/ui/manager_toast/ManagerToastTypes';
+import { getUser } from '@/lib/api';
 import type { ApiResponse } from '@/lib/api';
 
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { MANAGER_GENERIC_ERROR_MESSAGE } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGenericErrorMessage';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureToManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureToManagerMinorUnits';
@@ -29,7 +31,7 @@ import type { Staff, Payroll } from '@/app/frontend_manager/manager_staff_hr/pay
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
 function requireSuccess<T>(response: ApiResponse<T>): Extract<ApiResponse<T>, { success: true }> {
-  if (!response.success) throw new Error(response.message);
+  if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
   return response;
 }
 
@@ -42,15 +44,15 @@ export function useManagerStaffPayrollAndAttendancePayrollMutations(
 ) {
   const t = useTranslations('MANAGER_STAFF_PAYROLL_AND_ATTENDANCE');
   const queryClient = useQueryClient();
-  const invalidateLedgers = () => queryClient.invalidateQueries({ queryKey: [...ManagerStaffPayrollAndAttendanceQueryKeys.all, 'ledger'] });
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const invalidateScopedAll = () => queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.scopedAll(scope) });
 
   const bulkGeneratePayrollMutation = useMutation({
     mutationFn: async ({ month, idempotencyKey }: { month: string; idempotencyKey: string }) => requireSuccess(await ManagerStaffPayrollAndAttendanceApi.generatePayrolls(month, idempotencyKey)),
     onMutate: () => setSaving(true),
     onSuccess: (response) => {
-      queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.payrolls() });
-      queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.summary() });
-      void invalidateLedgers();
+      void invalidateScopedAll();
       showToast(response.message, 'success');
     },
     onError: (error) => { showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error'); },
@@ -59,7 +61,7 @@ export function useManagerStaffPayrollAndAttendancePayrollMutations(
   const savePayrollMutation = useMutation({
     mutationFn: async (data: Partial<Payroll> & { amount?: string | number; idempotencyKey: string }) => {
       const staffMember = staff.find((item) => String(item.id) === String(data.staffId));
-      if (!staffMember) throw new Error(MANAGER_GENERIC_ERROR_MESSAGE); // Impossible UI state: backend remains the authority for user-visible validation messages.
+      if (!staffMember) throw new ManagerInfrastructureDomainError(MANAGER_GENERIC_ERROR_MESSAGE);
       const amount = ManagerInfrastructureToManagerMinorUnits(Number(data.amount || 0));
       const paidAmount = ManagerInfrastructureToManagerMinorUnits(Number(data.paidAmount || 0));
       const payload = {
@@ -75,9 +77,7 @@ export function useManagerStaffPayrollAndAttendancePayrollMutations(
     onMutate: () => setSaving(true),
     onSuccess: (response) => {
       if (!response.data) return;
-      queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.payrolls() });
-      queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.summary() });
-      void invalidateLedgers();
+      void invalidateScopedAll();
       showToast(response.message, 'success');
       setShowPayrollModal(false);
     },
@@ -87,16 +87,14 @@ export function useManagerStaffPayrollAndAttendancePayrollMutations(
   const markPayrollPaidMutation = useMutation({
     mutationFn: async ({ id, amount, idempotencyKey }: { id: string; amount: number; idempotencyKey: string }) => {
       const payroll = payrolls.find((item) => String(item.id) === String(id));
-      if (!payroll) throw new Error(MANAGER_GENERIC_ERROR_MESSAGE); // Stale client state: do not invent a user-facing message; the normal row flow always supplies a record.
+      if (!payroll) throw new ManagerInfrastructureDomainError(MANAGER_GENERIC_ERROR_MESSAGE);
       const paidAmount = (payroll.paidAmount || 0) + amount;
       const pendingAmount = Math.max(0, payroll.amount - paidAmount);
       return requireSuccess(await ManagerStaffPayrollAndAttendanceApi.updatePayroll(id, { paidAmount, pendingAmount, status: pendingAmount === 0 ? 'Paid' : HR_PENDING_STATUS }, idempotencyKey));
     },
     onSuccess: (response) => {
       if (!response.data) return;
-      queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.payrolls() });
-      queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.summary() });
-      void invalidateLedgers();
+      void invalidateScopedAll();
       showToast(response.message, 'success');
     },
     onError: (error) => { showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error'); } });
@@ -105,8 +103,7 @@ export function useManagerStaffPayrollAndAttendancePayrollMutations(
     mutationFn: async ({ data, idempotencyKey }: { data: { staffId: string; amount: number; notes?: string; date?: string; paymentMode?: string }; idempotencyKey: string }) => requireSuccess(await ManagerStaffPayrollAndAttendanceApi.giveStaffAdvance(data, idempotencyKey)),
     onMutate: () => setSaving(true),
     onSuccess: (response) => {
-      queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.staff() });
-      void invalidateLedgers();
+      void invalidateScopedAll();
       showToast(response.message, 'success');
     },
     onError: (error) => { showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error'); },
@@ -116,9 +113,7 @@ export function useManagerStaffPayrollAndAttendancePayrollMutations(
     mutationFn: async ({ data, idempotencyKey }: { data: { staffId: string; amount: number; notes?: string; date?: string; paymentMode?: string }; idempotencyKey: string }) => requireSuccess(await ManagerStaffPayrollAndAttendanceApi.payStaffDue(data, idempotencyKey)),
     onMutate: () => setSaving(true),
     onSuccess: (response) => {
-      queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.staff() });
-      queryClient.invalidateQueries({ queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.summary() });
-      void invalidateLedgers();
+      void invalidateScopedAll();
       showToast(response.message, 'success');
     },
     onError: (error) => { showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error'); },

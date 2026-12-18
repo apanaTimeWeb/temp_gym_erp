@@ -7,6 +7,9 @@ import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager
 import { MANAGER_ATTENDANCE_TRACKING_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_tracking/config/manager_attendance_tracking.url_config';
 import { MANAGER_MEMBERSHIP_LIFECYCLE_ROUTES } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/config/manager_membership_lifecycle.url_config';
 import { MANAGER_SALES_OVERVIEW_ROUTES } from '@/app/frontend_manager/manager_sales_billing/sales_overview/config/manager_sales_overview.url_config';
+import { MANAGER_STORE_PRODUCTS_ROUTES as STORE_POS_ROUTES } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/config/manager_sales_billing_store_point_of_sale.url_config';
+import { MANAGER_STORE_PRODUCTS_ROUTES as STORE_PRODUCTS_ROUTES } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/config/manager_sales_billing_store_products_catalog.url_config';
+import { MANAGER_STORE_PRODUCTS_ROUTES as STORE_ORDERS_ROUTES } from '@/app/frontend_manager/manager_sales_billing/store_order_management/config/manager_sales_billing_store_order_management.url_config';
 import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_ROUTES } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/config/manager_finance_payments_and_summary.url_config';
 import { MANAGER_EXPENSE_REGISTER_AND_REPORTING_ROUTES } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/config/manager_expense_register_and_reporting.url_config';
 import { MANAGER_MAINTENANCE_REQUESTS_ROUTES } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/config/manager_maintenance_requests.url_config';
@@ -59,9 +62,9 @@ export const MANAGER_NAV_GROUPS: ManagerNavGroup[] = [
     collapsible: true,
     items: [
       { href: MANAGER_SALES_OVERVIEW_ROUTES.PATHS.LEAF, labelKey: 'NAV_SALES_OVERVIEW', icon: FileBarChart },
-      { href: '/frontend_manager/manager_sales_billing/store_point_of_sale', labelKey: 'NAV_STORE_POS', icon: ShoppingCart },
-      { href: '/frontend_manager/manager_sales_billing/store_products_catalog', labelKey: 'NAV_STORE_PRODUCTS', icon: Package },
-      { href: '/frontend_manager/manager_sales_billing/store_order_management', labelKey: 'NAV_STORE_ORDERS', icon: Receipt },
+      { href: STORE_POS_ROUTES.PATHS.LEAF, labelKey: 'NAV_STORE_POS', icon: ShoppingCart },
+      { href: STORE_PRODUCTS_ROUTES.PATHS.LEAF, labelKey: 'NAV_STORE_PRODUCTS', icon: Package },
+      { href: STORE_ORDERS_ROUTES.PATHS.LEAF, labelKey: 'NAV_STORE_ORDERS', icon: Receipt },
     ],
   },
   { groupKey: 'NAV_DOMAIN_FINANCE_EXPENSES', domainHref: '/frontend_manager/manager_finance_expenses', collapsible: true, items: [

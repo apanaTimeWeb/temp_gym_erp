@@ -107,6 +107,26 @@
     "CRUD_SAVE_PLAN": "Save Plan",
     "CRUD_SAVING_PLAN": "Saving Plan…",
     "CRUD_CLOSE_PLAN_FORM": "Close plan form",
-    "COPY_DOMAIN_LANDMARK": "Manager membership plans"
+    "COPY_DOMAIN_LANDMARK": "Manager membership plans",
+    "COPY_FAILED_TO_LOAD_PLANS": "Failed to load plans",
+    "COPY_NO_PLANS_FOUND_FOR": "No plans found for \"{search}\"",
+    "COPY_NO_RENEWAL_CANDIDATES": "No renewal candidates found.",
+    "COPY_NO_EXPIRING_MEMBERSHIPS": "No expiring memberships found.",
+    "COPY_MASTER_PLAN_ADMIN": "Master Plan (Admin)",
+    "COPY_ADMISSION_FEE_BADGE": "+ Admission: {amount}",
+    "COPY_TAX_GST_BADGE": "+ Tax: {rate}% GST",
+    "COPY_CUSTOM_PRICE_BADGE": "Custom: {amount}",
+    "COPY_PT_SESSIONS_BADGE": "{count} PT Sessions",
+    "COPY_FREEZE_ALLOWED": "Freeze Allowed",
+    "COPY_FREEZE_DISABLED": "Freeze Disabled",
+    "CRUD_MASTER_PLAN_POLICY": "Master Plan Policy: Plan templates are governed by Organization Admin. Edits will sync across branches upon admin confirmation.",
+    "CRUD_ADMISSION_FEE": "Admission Fee",
+    "CRUD_CUSTOM_DAILY_RATE": "Custom Daily Rate",
+    "CRUD_TAX_GST_PERCENT": "Tax / GST (%)",
+    "CRUD_TAX_GST_PLACEHOLDER": "e.g. 18",
+    "CRUD_PT_SESSIONS_INCLUDED": "PT Sessions Included",
+    "CRUD_PERMIT_MEMBERSHIP_FREEZE": "Permit Membership Freeze",
+    "COPY_RETRY": "Retry",
+    "COPY_CLEAR_FILTERS": "Clear Filters"
   }
 }

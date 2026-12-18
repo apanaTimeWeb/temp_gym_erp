@@ -17,6 +17,12 @@ export const memberSchema = z.object({
   assignedTrainerName: z.string().optional(), isPT: z.boolean().optional(), ptSessionsRemaining: z.number().int().nonnegative().optional(), ptSessionsTotal: z.number().int().nonnegative().optional(), ptPackage: z.object({ totalSessions: z.number().optional(), completedSessions: z.number().optional(), remainingSessions: z.number().optional() }).optional(), freezeUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => !Number.isNaN(Date.parse(value))).optional(), freezeReason: z.string().optional(), frozenAt: z.string().optional(), emergencyContact: memberEmergencyContactSchema.optional(), referralCode: z.string().optional(), bloodGroup: z.string().optional(), membershipNumber: z.string().optional(),
   isBlacklisted: z.boolean().optional(), blacklistReason: z.string().optional(),
 });
-export const memberStatsSchema = z.object({ total: z.number().int().nonnegative(), active: z.number().int().nonnegative(), pending: z.number().int().nonnegative(), expired: z.number().int().nonnegative() });
+export const memberStatsSchema = z.object({
+  total: z.number().int().nonnegative(),
+  active: z.number().int().nonnegative(),
+  pending: z.number().int().nonnegative(),
+  expired: z.number().int().nonnegative(),
+  blacklisted: z.number().int().nonnegative().optional(),
+});
 export type MemberEntity = z.infer<typeof memberSchema>;
 export type MemberStatsEntity = z.infer<typeof memberStatsSchema>;

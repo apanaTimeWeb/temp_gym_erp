@@ -105,6 +105,23 @@
     "TEXT_WALK_IN": "Walk-in",
     "TEXT_PENDING": "PENDING",
     "COPY_CUSTOMER": "Customer",
-    "COPY_RETRY": "Retry"
+    "COPY_RETRY": "Retry",
+    "COPY_POS_ERROR_TITLE": "Point of Sale could not be loaded",
+    "COPY_POS_ERROR_RETRY": "Try again",
+    "COPY_POS_LOADING": "Loading store point of sale…",
+    "TEXT_WHATSAPP_PHONE_LABEL": "Phone",
+    "TEXT_WHATSAPP_ITEMS_LABEL": "Items",
+    "TEXT_WHATSAPP_PAYMENT_LABEL": "Payment",
+    "TEXT_COUPON_SECTION_TITLE": "Apply Coupon Code",
+    "TEXT_COUPON_PLACEHOLDER": "WELCOME10, FIT20, FLAT500",
+    "TEXT_COUPON_APPLY": "Apply",
+    "TEXT_COUPON_REMOVE": "Remove",
+    "TEXT_COUPON_SUBTOTAL": "Subtotal",
+    "TEXT_COUPON_DISCOUNT": "Coupon Discount",
+    "TEXT_COUPON_INVALID": "Invalid coupon. Try WELCOME10, FIT20, or FLAT500",
+    "TEXT_COUPON_OFF_PERCENT": "{percent}% OFF",
+    "TEXT_COUPON_OFF_FLAT": "{amount} OFF",
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "TEXT_NO_PRODUCTS_FOUND_MATCHING": "No products found matching \"{value}\"."
   }
 }

@@ -49,6 +49,7 @@ export function useManagerCommunicationsCampaignsLogic() {
   return {
     reload,
     kpis,
+    campaignsTotal,
     paginatedCampaigns: campaigns,
     filteredCampaigns: campaigns,
     isPending: campaignsLoading,

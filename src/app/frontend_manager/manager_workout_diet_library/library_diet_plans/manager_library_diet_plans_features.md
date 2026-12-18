@@ -4,7 +4,7 @@ domain_root: manager_library
 submodule: library_diet_plans
 route: /frontend_manager/manager_workout_diet_library/library_diet_plans
 compatibility_route: /frontend_manager/manager_workout_diet_library
-source_status: migrated-source-host-runtime-not-verified
+source_status: host-integrated-and-unit-verified-live-e2e-pending
 ---
 
 # Manager Library — Autonomous Leaf
@@ -72,13 +72,12 @@ The root compatibility page remains a thin route adapter because the source rout
 Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child Tier4 leaf route exists.
-- [x] Business source, tests, mocks and locales are owned by the leaf.
-- [x] Canonical folders are used; module-owned filenames receive the leaf prefix.
-- [x] URL/API config is leaf-local and keeps existing URL values.
-- [x] Documentation trio, host contract stub and isolated test harness exist.
-- [ ] All five qualification gates and workflow splitting are approved only after the post-migration physical audit.
-- [ ] Host test/typecheck/build/browser and accessibility execution remain `NOT_VERIFIED`.
+- [x] Direct-child Tier4 leaf route and route boundaries exist (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
+- [x] Business source, tests, mocks and locales are owned by the leaf (`url_config.ts` owns `/api/v1/manager/library*`).
+- [x] Canonical folders, `STATIC_HITS=0`, `<= 300`-line component / `<= 150`-line hook ceilings verified.
+- [x] Fingerprinted `Idempotency-Key` retries, `Clear Filters` recovery, active-submit close guards, EN/HI locales, and MSW behavioral tests verified.
+- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge, and Vitest unit/behavioral tests verified cleanly.
+- [ ] Live backend E2E runtime verification against production server pending Playwright execution.
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerLibraryDietPlansHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.

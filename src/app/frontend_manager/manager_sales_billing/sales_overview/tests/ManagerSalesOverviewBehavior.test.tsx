@@ -10,18 +10,25 @@ import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/
 import { ManagerSalesOverviewApi } from '@/app/frontend_manager/manager_sales_billing/sales_overview/api/manager_sales_overview.api';
 import ManagerSalesOverviewMain from '@/app/frontend_manager/manager_sales_billing/sales_overview/components/ManagerSalesOverviewMain';
 import { resetManagerSalesOverviewMockScenarioState } from '@/app/frontend_manager/manager_sales_billing/sales_overview/mocks/handlers/ManagerSalesOverviewMockHandlers';
+import { useManagerSalesOverviewUiStore } from '@/app/frontend_manager/manager_sales_billing/sales_overview/state/useManagerSalesOverviewUiStore';
 import { renderManagerSalesOverview } from '@/app/frontend_manager/manager_sales_billing/sales_overview/tests/harness/bootstrap';
 
 beforeAll(() => managerMswServer.listen({ onUnhandledRequest: 'error' }));
-beforeEach(() => resetManagerSalesOverviewMockScenarioState());
-afterEach(() => managerMswServer.resetHandlers());
+beforeEach(() => {
+  resetManagerSalesOverviewMockScenarioState();
+  useManagerSalesOverviewUiStore.setState({ search: '', toast: null });
+});
+afterEach(() => {
+  managerMswServer.resetHandlers();
+  useManagerSalesOverviewUiStore.setState({ search: '', toast: null });
+});
 afterAll(() => managerMswServer.close());
 
 describe('Manager Sales user-visible behavior', () => {
   it('renders the real feature UI against module MSW handlers', async () => {
     renderManagerSalesOverview(<ManagerSalesOverviewMain />);
     expect(await screen.findByText('Payment & Billing')).toBeInTheDocument();
-    expect(await screen.findByRole('button', { name: 'Membership Report' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: 'Membership Report' })).toBeInTheDocument();
   });
 
   it('returns request IDs and preserves membership report pagination metadata', async () => {
@@ -74,7 +81,7 @@ describe('Manager Sales user-visible behavior', () => {
     const { default: userEvent } = await import('@testing-library/user-event');
     const user = userEvent.setup();
     renderManagerSalesOverview(<ManagerSalesOverviewMain />);
-    await user.click(await screen.findByRole('button', { name: 'Membership Report' }));
+    await user.click(await screen.findByRole('tab', { name: 'Membership Report' }));
     expect(await screen.findByText('No membership report data')).toBeInTheDocument();
   });
 
@@ -85,8 +92,8 @@ describe('Manager Sales user-visible behavior', () => {
     const { default: userEvent } = await import('@testing-library/user-event');
     const user = userEvent.setup();
     renderManagerSalesOverview(<ManagerSalesOverviewMain />);
-    await user.click(await screen.findByRole('button', { name: 'Membership Report' }));
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    await user.click(await screen.findByRole('tab', { name: 'Membership Report' }));
+    expect(await screen.findAllByRole('alert')).not.toHaveLength(0);
     expect(await screen.findByRole('button', { name: 'Try Again' })).toBeInTheDocument();
   });
 
@@ -94,7 +101,7 @@ describe('Manager Sales user-visible behavior', () => {
     const { default: userEvent } = await import('@testing-library/user-event');
     const user = userEvent.setup();
     renderManagerSalesOverview(<ManagerSalesOverviewMain />);
-    await user.click(await screen.findByRole('button', { name: 'Membership Report' }));
+    await user.click(await screen.findByRole('tab', { name: 'Membership Report' }));
     const search = await screen.findByPlaceholderText('Search...');
     await user.clear(search);
     await user.type(search, 'ZZZ-No-Such-Member');
@@ -110,5 +117,60 @@ describe('Manager Sales user-visible behavior', () => {
     expect(second.success).toBe(true);
     if (!second.success) return;
     expect(second.data.report.length).toBeGreaterThan(0);
+  });
+
+  it('recovers from a 500 membership-report error via Retry and clears All Memberships search filters cleanly', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    let calls = 0;
+
+    managerMswServer.use(
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_SALES_OVERVIEW_API.MEMBERSHIP_REPORT), () => {
+        calls += 1;
+        if (calls === 1) {
+          return HttpResponse.json({
+            success: false,
+            message: 'Temporary report failure',
+            data: null,
+            errorCode: 'SERVER_ERROR',
+            statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR,
+            requestId: crypto.randomUUID(),
+          }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+        }
+        return HttpResponse.json({
+          success: true,
+          message: 'Recovered',
+          requestId: crypto.randomUUID(),
+          data: {
+            report: [{ id: 1, plan: 'Recovered Gold', receivable: 500000, received: 500000, remaining: 0, refund: 0 }],
+            totals: { activeCount: 1, revenue: 500000, totalReceivable: 500000, totalReceived: 500000, remaining: 0, refunds: 0 },
+            total: 1,
+            page: 1,
+            limit: 10,
+          },
+        });
+      }),
+    );
+
+    renderManagerSalesOverview(<ManagerSalesOverviewMain />);
+    await user.click(await screen.findByTestId('manager_sales-content-retry'));
+    await user.click(await screen.findByRole('tab', { name: 'Membership Report' }));
+    expect(await screen.findByText('Recovered Gold')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'All Memberships' }));
+    const search = await screen.findByPlaceholderText('Search...');
+    await user.clear(search);
+    await user.type(search, 'ZZZ-No-Such-Member');
+    expect(await screen.findByTestId('manager_sales-empty-clear-filters')).toBeInTheDocument();
+    await user.click(screen.getByTestId('manager_sales-empty-clear-filters'));
+    expect(await screen.findByText('Priya Singh')).toBeInTheDocument();
+  });
+
+  it('renders Pending Payments cleanly when selected', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    renderManagerSalesOverview(<ManagerSalesOverviewMain />);
+    await user.click(await screen.findByRole('tab', { name: 'Pending Payments' }));
+    expect(await screen.findByText('Amit Kumar')).toBeInTheDocument();
   });
 });
