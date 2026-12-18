@@ -1,16 +1,24 @@
+import { StatusCodes } from 'http-status-codes';
 import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/config/manager_finance_payments_and_summary.url_config';
 import { http, HttpResponse } from 'msw';
+import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_STATUS_VALUES } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/constants/manager_finance_payments_and_summary.constants';
 import { MOCK_PAYMENTS, MOCK_FINANCE_SUMMARY } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/mocks/fixtures/ManagerFinancePaymentsAndSummaryMockData';
 import { MANAGERFINANCEPAYMENTSANDSUMMARY_MOCK_SCENARIOS } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/mocks/scenarios/ManagerFinancePaymentsAndSummaryMockScenarios';
 import type { Payment, FinanceSummary } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/types/manager_finance_payments_and_summary.types';
 
+const CLIENT_ABORT_STATUS_CODE = 499;
 let mockPayments = [...MOCK_PAYMENTS];
-let mockFinanceSummary: FinanceSummary = { ...MOCK_FINANCE_SUMMARY, revenueByMethod: { ...MOCK_FINANCE_SUMMARY.revenueByMethod }, monthlyData: [...MOCK_FINANCE_SUMMARY.monthlyData] };
+let mockFinanceSummary: FinanceSummary = {
+  ...MOCK_FINANCE_SUMMARY,
+  revenueByMethod: { ...MOCK_FINANCE_SUMMARY.revenueByMethod },
+  monthlyData: [...MOCK_FINANCE_SUMMARY.monthlyData],
+  defaulters: [...(MOCK_FINANCE_SUMMARY.defaulters ?? [])],
+};
 export let mockPaymentIdCounter = 1000;
 let retryScenarioAttempts = 0;
-const idempotencyRecords = new Map<string, { fingerprint: string; response: unknown }>();
+const idempotencyRecords = new Map<string, { fingerprint: string; response: Record<string, unknown> }>();
 
 function scenarioResponse(request: Request) {
   const scenario = request.headers.get('x-manager-mock-scenario') as keyof typeof MANAGERFINANCEPAYMENTSANDSUMMARY_MOCK_SCENARIOS | null;
@@ -19,8 +27,13 @@ function scenarioResponse(request: Request) {
   if (scenario === 'RETRY' && retryScenarioAttempts++ > 0) return null;
   if (scenario === 'EMPTY') return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Empty result', data: { payments: [], total: 0 } });
   if (scenario === 'INVALID') return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Invalid scenario payload', data: { payments: null, total: 'invalid' } });
-  const status = scenario === 'RETRY' ? 503 : scenario === 'TIMEOUT' ? 504 : MANAGERFINANCEPAYMENTSANDSUMMARY_MOCK_SCENARIOS[scenario].status;
-  return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: status || 499, errorCode: 'MOCK_SCENARIO_FAILURE', message: `Mock scenario: ${scenario}`, data: null }, { status: status || 499 });
+  const status =
+    scenario === 'RETRY'
+      ? StatusCodes.SERVICE_UNAVAILABLE
+      : scenario === 'TIMEOUT'
+        ? StatusCodes.GATEWAY_TIMEOUT
+        : MANAGERFINANCEPAYMENTSANDSUMMARY_MOCK_SCENARIOS[scenario].status;
+  return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: status || CLIENT_ABORT_STATUS_CODE, errorCode: 'MOCK_SCENARIO_FAILURE', message: `Mock scenario: ${scenario}`, data: null }, { status: status || CLIENT_ABORT_STATUS_CODE });
 }
 
 function paymentSummaryWith(payment: Payment): void {
@@ -55,7 +68,12 @@ function buildPdfDataUrl(): string {
 
 export function resetManagerFinancePaymentsAndSummaryMockState(): void {
   mockPayments = [...MOCK_PAYMENTS];
-  mockFinanceSummary = { ...MOCK_FINANCE_SUMMARY, revenueByMethod: { ...MOCK_FINANCE_SUMMARY.revenueByMethod }, monthlyData: [...MOCK_FINANCE_SUMMARY.monthlyData] };
+  mockFinanceSummary = {
+    ...MOCK_FINANCE_SUMMARY,
+    revenueByMethod: { ...MOCK_FINANCE_SUMMARY.revenueByMethod },
+    monthlyData: [...MOCK_FINANCE_SUMMARY.monthlyData],
+    defaulters: [...(MOCK_FINANCE_SUMMARY.defaulters ?? [])],
+  };
   mockPaymentIdCounter = 1000;
   retryScenarioAttempts = 0;
   idempotencyRecords.clear();
@@ -92,8 +110,8 @@ export const managerFinanceHandlers = [
     const fingerprint = JSON.stringify(body);
     if (key) {
       const existing = idempotencyRecords.get(key);
-      if (existing && existing.fingerprint !== fingerprint) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: 409, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused with a different request' }, { status: 409 });
-      if (existing) return HttpResponse.json(existing.response as any);
+      if (existing && existing.fingerprint !== fingerprint) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused with a different request' }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+      if (existing) return HttpResponse.json(existing.response);
     }
     const newPayment = { ...mockPayments[0], ...body, id: `pay-${mockPaymentIdCounter++}` } as Payment;
     mockPayments = [newPayment, ...mockPayments];

@@ -1,8 +1,11 @@
 "use client";
-// RESPONSIBILITY: Enforces the canonical API envelope and maps canonical HTTP 400 field errors into React Hook Form.
-// SCOPE: Generic transport/form-contract utility only; it contains no admin business fields or endpoints.
-import { apiFetch, type ApiResponse } from '@/lib/api';
+// RESPONSIBILITY: Enforces the canonical API envelope, validates payloads via Zod, and maps 400 field errors into RHF.
+// SCOPE: Generic transport/form-contract utility only; zero admin business fields or endpoints.
+
+import { StatusCodes } from 'http-status-codes';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
+import type { ZodType } from 'zod';
+import { apiFetch, type ApiResponse } from '@/lib/api';
 
 export type AdminFinancePaymentsApiValidationIssue = { field: string; message: string };
 export type AdminFinancePaymentsApiFailureShape = {
@@ -22,7 +25,6 @@ export type AdminFinancePaymentsApiSuccess<T> = {
   meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
 };
 
-/** Error retaining the supplied failure envelope so form callers can map declared field errors. */
 export class AdminFinancePaymentsApiResponseError extends Error {
   readonly success = false as const;
   readonly data = null;
@@ -41,61 +43,65 @@ export class AdminFinancePaymentsApiResponseError extends Error {
   }
 }
 
-/** Runs apiFetch and rejects failure envelopes so React Query never executes success effects for success:false. */
+const invalidEnvelopeError = (message: string, requestId = 'client-invalid-envelope') =>
+  new AdminFinancePaymentsApiResponseError({
+    success: false,
+    message,
+    data: null,
+    errorCode: 'INVALID_API_ENVELOPE',
+    statusCode: StatusCodes.BAD_GATEWAY,
+    requestId,
+  });
+
+/** Runs apiFetch, enforces the canonical envelope, and optionally validates data against dataSchema. */
 export async function adminFinancePaymentsApiFetch<T>(
   endpoint: string,
-  options?: RequestInit & { dataSchema?: unknown },
+  options?: RequestInit & { dataSchema?: ZodType<T> },
 ): Promise<AdminFinancePaymentsApiSuccess<T>> {
-  const response = await apiFetch<T>(endpoint, options) as ApiResponse<T>;
+  const { dataSchema, ...requestInit } = options ?? {};
+  const response = (await apiFetch<T>(endpoint, requestInit)) as ApiResponse<T>;
   if (!response || typeof response !== 'object' || typeof response.success !== 'boolean') {
-    throw new AdminFinancePaymentsApiResponseError({ success: false, message: 'The server returned an invalid API response envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: 502, requestId: 'client-invalid-envelope' });
+    throw invalidEnvelopeError('The server returned an invalid API response envelope.');
   }
   if (response.success === false) {
     const failure = response as unknown as Partial<AdminFinancePaymentsApiFailureShape>;
-    const hasCanonicalFailureFields =
-      typeof failure.message === 'string' && failure.message.trim().length > 0 &&
-      failure.data === null &&
+    const hasCanonical =
+      typeof failure.message === 'string' && failure.message.trim().length > 0 && failure.data === null &&
       typeof failure.errorCode === 'string' && failure.errorCode.trim().length > 0 &&
-      typeof failure.statusCode === 'number' && Number.isInteger(failure.statusCode) && failure.statusCode >= 400 &&
+      typeof failure.statusCode === 'number' && Number.isInteger(failure.statusCode) && failure.statusCode >= StatusCodes.BAD_REQUEST &&
       typeof failure.requestId === 'string' && failure.requestId.trim().length > 0;
-    const validationErrorsAreCanonical = failure.validationErrors === undefined || (
-      failure.statusCode === 400 && Array.isArray(failure.validationErrors) && failure.validationErrors.every((issue) =>
-        Boolean(issue) && typeof issue.field === 'string' && issue.field.trim().length > 0 &&
-        typeof issue.message === 'string' && issue.message.trim().length > 0
-      )
+    const validIssues = failure.validationErrors === undefined || (
+      failure.statusCode === StatusCodes.BAD_REQUEST && Array.isArray(failure.validationErrors) &&
+      failure.validationErrors.every((i) => Boolean(i) && typeof i.field === 'string' && i.field.trim() && typeof i.message === 'string' && i.message.trim())
     );
-    if (!hasCanonicalFailureFields || !validationErrorsAreCanonical) {
-      throw new AdminFinancePaymentsApiResponseError({ success: false, message: 'The server failure response does not satisfy the required API envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: 502, requestId: typeof failure.requestId === 'string' && failure.requestId.trim() ? failure.requestId : 'client-invalid-envelope' });
+    if (!hasCanonical || !validIssues) {
+      throw invalidEnvelopeError('The server failure response does not satisfy the required API envelope.', typeof failure.requestId === 'string' && failure.requestId.trim() ? failure.requestId : 'client-invalid-envelope');
     }
     throw new AdminFinancePaymentsApiResponseError(failure as AdminFinancePaymentsApiFailureShape);
   }
   if (typeof response.message !== 'string' || !Object.prototype.hasOwnProperty.call(response, 'data') || response.data === null || response.data === undefined || typeof response.requestId !== 'string' || !response.requestId.trim()) {
-    throw new AdminFinancePaymentsApiResponseError({ success: false, message: 'The server response does not satisfy the required success envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: 502, requestId: 'client-invalid-envelope' });
+    throw invalidEnvelopeError('The server response does not satisfy the required success envelope.');
+  }
+  if (dataSchema) {
+    const parsed = dataSchema.safeParse(response.data);
+    if (!parsed.success) throw invalidEnvelopeError('The server response payload does not match the expected contract schema.', response.requestId);
+    return { ...(response as unknown as AdminFinancePaymentsApiSuccess<T>), data: parsed.data };
   }
   return response as unknown as AdminFinancePaymentsApiSuccess<T>;
 }
 
 /** Maps only canonical 400 validation issues onto real fields exposed by the current form. */
-export function applyAdminFinancePaymentsApiValidationErrors<T extends FieldValues>(
-  error: unknown,
-  currentValues: T,
-  setError: UseFormSetError<T>,
-): boolean {
+export function applyAdminFinancePaymentsApiValidationErrors<T extends FieldValues>(error: unknown, currentValues: T, setError: UseFormSetError<T>): boolean {
   if (!error || typeof error !== 'object') return false;
   const candidate = error as Partial<AdminFinancePaymentsApiFailureShape>;
-  if (candidate.success !== false || candidate.statusCode !== 400 || !Array.isArray(candidate.validationErrors)) return false;
+  if (candidate.success !== false || candidate.statusCode !== StatusCodes.BAD_REQUEST || !Array.isArray(candidate.validationErrors)) return false;
   let applied = 0;
   for (const issue of candidate.validationErrors) {
     if (!issue || typeof issue.field !== 'string' || typeof issue.message !== 'string' || !issue.message.trim()) continue;
-    // Only map a path actually present in the form. A matching root is insufficient:
-    // "name.unknown" is not a registered field simply because "name" exists.
-    const segments = issue.field.split('.');
     let current: unknown = currentValues;
-    const isKnownField = segments.every((segment) => {
-      if (!segment || segment === '__proto__' || segment === 'prototype' || segment === 'constructor' ||
-          current === null || typeof current !== 'object' ||
-          !Object.prototype.hasOwnProperty.call(current, segment)) return false;
-      current = (current as Record<string, unknown>)[segment];
+    const isKnownField = issue.field.split('.').every((seg) => {
+      if (!seg || seg === '__proto__' || seg === 'prototype' || seg === 'constructor' || current === null || typeof current !== 'object' || !Object.prototype.hasOwnProperty.call(current, seg)) return false;
+      current = (current as Record<string, unknown>)[seg];
       return true;
     });
     if (!isKnownField) continue;

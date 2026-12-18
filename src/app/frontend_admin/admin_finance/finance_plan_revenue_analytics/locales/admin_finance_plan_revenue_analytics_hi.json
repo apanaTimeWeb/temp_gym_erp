@@ -50,6 +50,7 @@
     "AdminPlansRevenueTable": {
       "text_6a50bf56d9": "राजस्व डेटा नहीं मिला",
       "auto_7a5702dc84": "अवधि या खोज क्वेरी बदलने का प्रयास करें।",
+      "viewInPlansCatalog": "प्लान कैटलॉग में {plan} देखें",
       "auto_sortBy": "{column} के अनुसार क्रमबद्ध करें; वर्तमान क्रम {direction}",
       "auto_ascending": "आरोही",
       "auto_descending": "अवरोही",

@@ -44,6 +44,17 @@ export interface CouponsKPIData {
   totalRedeemed: number;
   revenueLost: number;
 }
+export interface CouponBranchReference {
+  id: string;
+  name: string;
+}
+
+export interface AdminCouponsQueryTenantScope {
+  tenantId?: string;
+  branchId?: string;
+  userId?: string;
+}
+
 export interface AdminCouponsQueryParams {
   page: number;
   limit: number;

@@ -136,5 +136,9 @@
   "AdminAuditRepair": {
     "financialAmountHidden": "सूची में प्रति-रिकॉर्ड वित्तीय राशि छिपाई गई है।",
     "amountAvailableOnRequest": "बकाया राशि की पुष्टि के लिए जिम से संपर्क करें।"
+  },
+  "sales_membership_report": {
+    "viewPlanTitle": "कैटलॉग में योजना देखें",
+    "copyPlan": "योजना नाम कॉपी करें"
   }
 }

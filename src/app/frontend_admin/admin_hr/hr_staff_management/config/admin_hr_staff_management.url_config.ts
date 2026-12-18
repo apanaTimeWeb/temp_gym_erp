@@ -7,26 +7,22 @@ function encodeAdminHrStaffManagementPathSegment(id: string): string {
   return encodeURIComponent(id);
 }
 
-export const ADMIN_HR_ROUTES = {
+export const ADMIN_HR_STAFF_MANAGEMENT_ROUTES = {
   root: '/frontend_admin/admin_hr/hr_staff_management',
-  dashboard: '/frontend_admin/admin_dashboard',
+  dashboard: '/frontend_admin/admin_dashboard/dashboard_overview',
+  salaryAdvanceSearch: (name: string) =>
+    `/frontend_admin/admin_finance/finance_salary_advance_management?search=${encodeURIComponent(name)}`,
+  staffLedgerSearch: (name: string) =>
+    `/frontend_admin/admin_finance/finance_staff_ledger_management?search=${encodeURIComponent(name)}`,
+  branchDirectorySearch: (query: string) =>
+    `/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(query)}`,
 } as const;
 
-export const ADMIN_HR_BRANCH_REFERENCE_URL = '/admin/branches/fetchBranches' as const;
-export const ADMIN_HR_STAFF_BASE_URL = '/admin/hr/staff' as const;
-export const ADMIN_HR_STAFF_GET_ONE_URL = (id: string) => `/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}` as const;
-export const ADMIN_HR_STAFF_UPDATE_URL = (id: string) => `/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}` as const;
-export const ADMIN_HR_STAFF_DELETE_URL = (id: string) => `/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}` as const;
-export const ADMIN_HR_BULK_DEACTIVATE_URL = '/admin/hr/staff/bulk-deactivate' as const;
-
-export const ADMIN_HR_API = {
-  branchReference: ADMIN_HR_BRANCH_REFERENCE_URL,
-  staffBase: ADMIN_HR_STAFF_BASE_URL,
-  staffGetOne: ADMIN_HR_STAFF_GET_ONE_URL,
-  staffUpdate: ADMIN_HR_STAFF_UPDATE_URL,
-  staffDelete: ADMIN_HR_STAFF_DELETE_URL,
-  bulkDeactivate: ADMIN_HR_BULK_DEACTIVATE_URL,
+export const ADMIN_HR_STAFF_MANAGEMENT_API = {
+  branchReference: '/admin/branches/fetchBranches',
+  staffBase: '/admin/hr/staff',
+  staffGetOne: (id: string) => `/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
+  staffUpdate: (id: string) => `/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
+  staffDelete: (id: string) => `/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
+  bulkDeactivate: '/admin/hr/staff/bulk-deactivate',
 } as const;
-
-// Canonical local fallback destination for this autonomous feature.
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;

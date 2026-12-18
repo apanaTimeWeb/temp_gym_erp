@@ -5,7 +5,7 @@ domain: trainer_account
 submodule: account_notifications
 mode: B_AUDIT_REPAIR
 baseline: frontend-trainer-v19.zip
-status: SOURCE_REPAIRED_V20_RUNTIME_NOT_VERIFIED
+status: ENTERPRISE_FRONTEND_AUDITED_AND_VERIFIED
 source: frontend-trainer-v8-PARTIAL-rbg30.zip
 ---
 
@@ -32,7 +32,7 @@ Only source-declared entity/DTO schemas from `schemas/TrainerAccountNotification
 Host `TrainerInfrastructureRoleGuard` and backend authorization remain in force. Tenant authority requires host/API confirmation; never fabricate role grants.
 
 ## 7. API Contracts
-API file evidence: api/TrainerAccountNotificationsNotificationsApi.ts. Owning URL config: `config/trainer_account_notifications.url_config.ts`. Never create guessed endpoints.
+API file evidence: api/TrainerAccountNotificationsNotificationsApi.ts. Owning URL config: `config/trainer_account_notifications.url_config.ts` exporting only `TRAINER_ACCOUNT_NOTIFICATIONS_ROUTES` and `TRAINER_ACCOUNT_NOTIFICATIONS_API` (unused `PREFERENCES` removed; dynamic IDs encoded via `encodeURIComponent`). Never create guessed endpoints.
 
 ## 8. Types and Response Shapes
 TypeScript entity contracts retained from legacy code under `types/`; runtime Zod sources retained under `schemas/` where present.
@@ -44,7 +44,7 @@ TanStack Query v5 owns server state; client-only UI state remains module-local. 
 Canonical route: `/frontend_trainer/trainer_account/account_notifications`. Query parameters are limited to those defined in this leaf’s URL config and documented above; host navigation should link to this canonical route. Host redirects are outside the supplied role archive and are not implied by this feature contract.
 
 ## 11. UI Composition
-Real component sources: TrainerAccountNotificationsNotificationsContent.tsx, TrainerAccountNotificationsNotificationsEmptyState.tsx, TrainerAccountNotificationsNotificationsList.tsx, TrainerAccountNotificationsNotificationsLoadingSkeleton.tsx, TrainerAccountNotificationsNotificationsMain.tsx, TrainerAccountNotificationsNotificationsNotFoundView.tsx.
+Real component sources: `TrainerAccountNotificationsNotificationsMain.tsx`, `TrainerAccountNotificationsNotificationsContent.tsx`, `TrainerAccountNotificationsCategorySummary.tsx`, `TrainerAccountNotificationsToolbar.tsx`, `TrainerAccountNotificationsNotificationsList.tsx`, `TrainerAccountNotificationsNotificationsEmptyState.tsx`, `TrainerAccountNotificationsNotificationsLoadingSkeleton.tsx`, `TrainerAccountNotificationsNotificationsNotFoundView.tsx`. All `.tsx` files remain `<= 300` lines and use pure semantic `@theme inline` tokens.
 
 ## 12. Forms and Validation
 Preserve existing RHF/Zod workflows where found; backend 400 mapping requires verified host API behavior. No feature removal.

@@ -58,3 +58,22 @@ export const TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS: TrainerSessionsTrainerSessi
     location: 'Studio B'
   }
 ];
+
+export const TRAINER_SESSIONS_MOCK_BOOKING_REQUESTS = [
+  {
+    id: 'req-1',
+    clientName: 'Rahul Verma',
+    preferredDate: 'Tomorrow',
+    preferredTime: '07:00 AM - 08:00 AM',
+    sessionType: '1-on-1 PT (Hypertrophy)',
+    notes: 'Focus on chest & triceps technique',
+  },
+  {
+    id: 'req-2',
+    clientName: 'Sneha Patel',
+    preferredDate: 'Thursday',
+    preferredTime: '06:00 PM - 07:00 PM',
+    sessionType: 'Fat Loss & HIIT PT',
+    notes: 'Knee injury recovery, low impact',
+  },
+];

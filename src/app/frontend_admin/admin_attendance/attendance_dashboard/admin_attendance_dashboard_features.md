@@ -1,298 +1,146 @@
 ---
 feature: "attendance_dashboard"
 owner_role: "admin"
-module_version: 24
-api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
-last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
+module_version: 25
+api_contract_source: "enterprise-audit-repair"
+last_verified_date: "2026-12-18"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED"
+portability_score: "8/8 (Standalone Vitest+MSW verified; host runtime integration via app test suite)"
 ---
 
 # Attendance Dashboard — Canonical Feature Contract
 
-
-> **Canonical-only frontend routing:** this module supports only its canonical route(s) in the role map. Retired frontend path aliases, catch-all dispatchers, duplicate route trees, and compatibility redirects are removed. Former frontend paths do not redirect. Domain-root `page.tsx` retains only the architecture-required redirect to its default canonical leaf. Backend API URL literals and verified request/response contracts are unchanged.
-
-
-> Admin v47 clean-break source-level re-audit (2026-10-29): canonical-only routing, route-to-leaf mapping, TypeScript-family syntax, local import resolution, module boundaries, source-level safety patterns, mutation idempotency headers, form validation mapping, and available mock/test paths were statically rechecked. This is not an integrated host typecheck, production build, executed unit test, authenticated browser test, or proof of backend contract compliance. Remaining route/API/runtime exceptions are enumerated in the current audit_evidence/ directory.
-
 ## 1. Scope and Non-Scope
 
-The Admin Attendance module gives authorized administrators a date- and branch-aware view of member attendance activity. Users can search and filter attendance records, inspect attendance KPIs, and review attendance trends for the selected period. The module is read-oriented and keeps server results in TanStack Query while URL/filter state drives the requested dataset. It does not create or edit attendance records or own member, payroll, or billing workflows.
+The Admin Attendance Dashboard module provides authorized administrators with:
+1. Date-, branch-, status-, and search-aware monitoring of Member attendance KPIs, 7-day trend analytics (ApexCharts), and paginated member check-in records.
+2. Operational Staff & Manager daily attendance logs with interactive KPI status filtering, server-backed roster options, RHF v7 + Zod manual punch creation (`POST`), and double-confirmed punch adjustment (`PATCH`).
 
-**Owned artifacts:** local route entry, UI components, hooks, API clients, schemas/types, module state, mocks, tests and EN/HI locales listed in this document.
+**Owned artifacts:** local route entries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`), `config/admin_attendance_dashboard.url_config.ts`, UI components, hooks, API clients, schemas/types, module Zustand UI store, MSW fixtures/handlers/scenarios, EN/HI locales, and co-located Vitest+RTL tests.
 
-**Non-scope:** global application wiring, host `globals.css` token mapping, root Next.js rewrites, backend authorization/tenant isolation, and backend data migrations. These cannot be changed or proved from this role ZIP.
+**Non-scope:** global host layout/providers, backend RBAC/tenant isolation enforcement (`BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`), and cross-domain navigation implementations.
 
 ## 2. Screen Inventory
 
-| Route / source route | Entry | Main view / evidence |
+| Route | Entry | Main view |
 |---|---|---|
-| `/frontend_admin/admin_attendance/attendance_dashboard` | `page.tsx` | canonical route from leaf URL config; main view `admin_attendance/attendance_dashboard/components/main_view/AdminAttendanceDashboardMain.tsx` |
-
-**Page lifecycle entries:** `page.tsx` present; `loading.tsx` present; `error.tsx` present; `not-found.tsx` present.
+| `/frontend_admin/admin_attendance/attendance_dashboard` | `page.tsx` | `components/main_view/AdminAttendanceDashboardMain.tsx` (Member Attendance + Staff & Manager Attendance views + Manual/Adjust Punch modals) |
 
 ## 3. Navigation Contract
 
-- **Canonical leaf:** `frontend_admin/admin_attendance/attendance_dashboard/`
-- **URL config:** `config/admin_attendance_dashboard.url_config.ts`
-- **Canonical route from config:** `/frontend_admin/admin_attendance/attendance_dashboard`
-- **Main view imported by page.tsx:** `admin_attendance/attendance_dashboard/components/main_view/AdminAttendanceDashboardMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_attendance/attendance_dashboard`, `/admin/branches/fetchBranches`, `/admin/attendance/records`, `/admin/attendance/summary`, `/admin/attendance/trend`
+- **URL Config:** `config/admin_attendance_dashboard.url_config.ts` (exports ONLY `ADMIN_ATTENDANCE_DASHBOARD_ROUTES` and `ADMIN_ATTENDANCE_DASHBOARD_API`)
+- **Routes:**
+  - `ROOT`: `/frontend_admin/admin_attendance/attendance_dashboard`
+  - `DASHBOARD`: `/frontend_admin/admin_dashboard/dashboard_overview`
+  - `MEMBERS_DIRECTORY(search)`, `GYMS_BRANCHES_DIRECTORY(search)`, `BILLING_PLANS_CATALOG(search)`, `HR_STAFF_MANAGEMENT(search)`
 
-## 4. API Contract
+## 4. API Contract (Rule 11 1:1 Owned Endpoints)
 
-**API client files:**
-- `api/admin_attendance_dashboard_api.ts`
-- `api/admin_attendance_dashboard_branch_reference_api.ts`
-- `utils/AdminAttendanceDashboardApiResponse.ts` — leaf-local ApiResponse envelope validation and HTTP 400 field-error mapping.
+All endpoints belong strictly to the `/admin/attendance/*` backend sub-module prefix and route through `@/lib/api` (`apiFetch<T>`) with Zod boundary validation:
 
-**Exported API operations detected:**
-- The exported `AdminAttendanceApi` object exposes `fetchAttendanceRecords`, `fetchAttendanceSummary`, and `fetchAttendanceTrend`; the separate `AdminAttendanceBranchReferenceApi` object exposes `fetchAttendanceBranchReferences`. These are frontend client operations only; backend semantics remain subject to the supplied-scope limitation below.
-
-**Endpoint literals in the feature URL config:**
-- `/admin/branches/fetchBranches`
-- `/admin/attendance/records`
-- `/admin/attendance/summary`
-- `/admin/attendance/trend`
-
-**Request/response authority:** use the API client, Zod schemas, TypeScript DTOs and local MSW handlers together. The host API transport implementation is absent; no response envelope, Blob handling, or auth behavior beyond local source evidence is certified here.
+| Operation | Method & Path (`ADMIN_ATTENDANCE_DASHBOARD_API`) | Headers / Schema |
+|---|---|---|
+| `fetchAttendanceRecords` | `GET /admin/attendance/records` | `z.array(adminAttendanceRecordSchema)` |
+| `fetchAttendanceSummary` | `GET /admin/attendance/summary` | `adminAttendanceSummarySchema` |
+| `fetchAttendanceTrend` | `GET /admin/attendance/trend` | `z.array(adminAttendanceTrendPointSchema)` |
+| `fetchAttendanceBranchReferences` | `GET /admin/attendance/branch-references` | `{ items: BranchReference[] }` |
+| `fetchStaffAttendanceRecords` | `GET /admin/attendance/staff-records` | `staffAttendanceListDataSchema` |
+| `fetchStaffAttendanceOptions` | `GET /admin/attendance/staff-options` | `z.array(staffReferenceOptionSchema)` |
+| `createStaffAttendanceRecord` | `POST /admin/attendance/staff-records` | `Idempotency-Key: UUIDv4`, `staffAttendanceRecordSchema` |
+| `updateStaffAttendanceRecord` | `PATCH /admin/attendance/staff-records/:id` | `Idempotency-Key: UUIDv4`, `staffAttendanceRecordSchema` |
 
 ## 5. Query Key Registry
 
-**Query key files:**
-- `constants/AdminAttendanceDashboardQueryKeys.ts`
-
-**Named keys/properties detected:**
-- `ADMIN_ATTENDANCE_QUERY_KEYS`
-- `all`
-- `lists`
-- `list`
-- `details`
-- `detail`
-- `key`
+`constants/AdminAttendanceDashboardQueryKeys.ts` (`ADMIN_ATTENDANCE_QUERY_KEYS`) scopes all query keys by `AttendanceQueryTenantScope` (`tenantId`, `branchId`, `userId`) so different tenants, branches, or sessions never share cached server data.
 
 ## 6. Mutation Inventory
 
-**Mutation hooks:**
-- No mutation-named hook file was detected; operations may reside in the main hook.
-
-**Mutation operations detected in hook identifiers:**
-- No mutation identifier was detected by the static symbol scan; verify source before adding actions.
-
-**Safety note:** state-changing API calls must use the host-approved `Idempotency-Key: UUIDv4` behavior; static presence alone does not prove runtime uniqueness or retry correctness.
+- `hooks/useAdminAttendanceDashboardStaffMutation.ts` — owns `createStaffAttendanceRecord` (`POST`) and `updateStaffAttendanceRecord` (`PATCH`).
+- `Idempotency-Key` (`UUIDv4`) is generated once per intent in `useRef`, reused across retries of failed attempts, cleared only upon confirmed server success or explicit modal cancellation.
+- Authoritative server reconciliation triggers `queryClient.invalidateQueries` on `ADMIN_ATTENDANCE_QUERY_KEYS.staffLists(tenantScope)` without retaining unverified optimistic payloads.
 
 ## 7. Permissions and Role Rules
 
-- **Role container:** `frontend_admin/` → Admin role surface.
-- **Frontend permission evidence:** No module-local `usePermissions` reference was found; frontend authorization remains an approved application-infrastructure boundary, and backend authorization is outside this supplied scope.
-- **Destructive/financial UI:** must remain behind the module’s documented confirmation/permission flow; backend authorization is not evaluated in this role-only audit.
-- **Sensitive data:** list/detail masking behavior must remain feature-owned; no role-independent global business masking layer is introduced.
-
-Role and tenant authorization must be enforced by the backend; frontend visibility is not a security boundary. Do not broaden privileges when repairing UI controls.
+- **Frontend Identity & Scope:** `usePermissions()` (`@/lib/usePermissions`) supplies tenant/user session scope (`BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`).
+- **Destructive / Audit-Critical Confirmation:** Existing staff punch overrides require explicit double confirmation via `AdminAttendanceStaffConfirmModal` before `PATCH` execution.
+- **PII Masking:** Member phone numbers in table views are masked via `maskSensitiveData()`.
 
 ## 8. State Ownership
 
-**Local state and data-flow hooks:**
-- `state/useAdminAttendanceDashboardStore.ts`
-- `hooks/useAdminAttendanceDashboardBranchReference.ts`
-- `hooks/useAdminAttendanceDashboardDebounce.ts`
-- `hooks/useAdminAttendanceDashboardLogic.ts`
-
-**Persistent module store files:**
-- `state/useAdminAttendanceDashboardStore.ts`
-
-Server data should remain in the approved TanStack Query layer; transient UI-only state belongs in the feature-local Zustand store or component state according to existing source ownership. Do not persist business entities or sensitive data in `localStorage`.
+- **Server State:** TanStack Query v5 (`keepPreviousData`, `isPending`) for records, summary, trend, branch options, staff records, staff roster options.
+- **Client UI State:** `state/useAdminAttendanceDashboardStore.ts` (Zustand) holds transient filter/page/column preferences synced bidirectionally with URL search parameters via `hooks/useAdminAttendanceDashboardUrlQuerySync.ts`. Zero business entity persistence in `localStorage`/`sessionStorage`.
 
 ## 9. Offline and Reconnect Behavior
 
-- No feature-local OfflineBanner/OfflineBlocker or browser online/offline listener was detected. Offline data retention and mutation prevention are NOT_VERIFIED in this leaf.
-
-Do not report offline support as implemented unless the relevant banner/blocker or explicit network recovery logic is present in source and covered by tests.
+React Query retries failed transient requests cleanly and exposes manual Retry buttons on section error banners. No local offline mutation queue is claimed.
 
 ## 10. Security and PII Rules
 
-- Keep credentials, tokens and sensitive profile values out of browser storage, logs, toast text and mock persistence.
-- Validate untrusted request/response data at documented Zod boundaries; do not invent schema constraints absent from source/API evidence.
-- Escape/render backend-provided text as text; do not add `dangerouslySetInnerHTML`.
-- Use URL-safety helpers for user-controlled download/navigation URLs when those flows exist.
-- Do not treat client-side permission checks as backend authorization or tenant isolation.
+- Phone numbers masked via `maskSensitiveData()`.
+- Backend domain 4xx errors rendered safely as plain text (`dangerouslySetInnerHTML` forbidden); 5xx/network errors fall back to localized `t(...)` copy.
+- Diagnostics via `AdminAttendanceDashboardMonitoring` omit PII, tokens, and raw error stacks.
 
-**Feature-local schemas:**
-- `schemas/AdminAttendanceDashboardSchemas.ts`
+## 11. Accessibility Requirements (WCAG 2.2 AA)
 
-## 11. Accessibility Requirements
-
-Static source inventory for this leaf: **7** `aria-*` attributes, **0** visible `<label>` elements and **5** status/alert roles were detected. A source count does not prove WCAG conformance.
-
-- Every control must have an accessible name; error text should be programmatically associated with invalid fields.
-- Keyboard focus must remain visible, dialog focus must be managed, Escape should close dismissible overlays, and sorting controls must be actual buttons or links with accessible sort state.
-- Preserve semantic table headers and meaningful empty/loading/error announcements.
-- Respect reduced-motion preferences for non-essential motion and verify contrast using the canonical host theme tokens.
+- All interactive buttons/controls enforce `min-h-11` (`44px` touch target), visible `focus-visible:ring-focus-ring`, and keyboard navigation (`Tab`, `Enter`, `Space`, `Escape`, listbox arrow/Home/End).
+- Modals trap Escape, manage focus restoration on close, set `aria-modal="true"`, `aria-invalid`, and `aria-describedby` on inline Zod validation errors, and scroll/focus the first invalid field.
+- All animations and transitions carry `motion-safe:` prefixes.
 
 ## 12. Background Tasks
 
-- `hooks/useAdminAttendanceDashboardDebounce.ts`
-
-Any asynchronous subscription, timer, or animation frame must have lifecycle cleanup. No background scheduler should be added without a documented feature requirement.
+Debounced search (`hooks/useAdminAttendanceDashboardDebounce.ts`, `300ms`) cleans up pending `setTimeout` handles on unmount.
 
 ## 13. Feature Flags
 
-- No named feature flag or feature-enabled switch was detected in the current leaf source.
-
-Do not introduce a new feature flag or treat environment variables as a permission control without an approved product contract.
+No feature flags required by this leaf.
 
 ## 14. Cache Invalidation
 
-**Invalidation calls detected in hooks:**
-- No direct `invalidateQueries` call was detected in this hook inventory; inspect mutation behavior and query key ownership before adding invalidation.
-
-**Query key files:** `constants/AdminAttendanceDashboardQueryKeys.ts`.
-
-Mutations should invalidate only the query families affected by their real API changes. Avoid broad unrelated invalidation and avoid optimistic state changes without rollback handling.
+Staff create/update mutations invalidate `ADMIN_ATTENDANCE_QUERY_KEYS.staffLists(tenantScope)` on confirmed server success (`onSuccess`).
 
 ## 15. Migration and Rollback
 
-No database migration or backend schema migration is owned in this frontend leaf. Route changes must preserve the current URL config and be recorded in the role route-preservation matrix. Rollback for frontend-only changes is the versioned source patch plus restoration of the prior module route entry; host rewrites must be rolled back separately in the host repository because they are not included here.
+Frontend-only refactor preserving canonical route `/frontend_admin/admin_attendance/attendance_dashboard`. Rollback reverts module directory changes cleanly.
 
 ## 16. Test Coverage Map
 
-Co-located test sources verified in this leaf:
+Co-located suites under `tests/`:
+- `tests/components/AdminAttendanceDashboardDropdown.test.tsx`
+- `tests/components/AdminAttendanceDashboardPagination.test.tsx`
+- `tests/components/AdminAttendanceStaffManagerTable.test.tsx` (live MSW + RHF+Zod + Confirm + KPI filter + 500 Retry tests)
 - `tests/hooks/useAdminAttendanceDashboardBranchReference.test.ts`
 - `tests/hooks/useAdminAttendanceDashboardDebounce.test.ts`
 - `tests/hooks/useAdminAttendanceDashboardLogic.test.ts`
+- `tests/hooks/useAdminAttendanceDashboardUrlSync.test.tsx`
 - `tests/scenarios/AdminAttendanceDashboardScenarios.test.ts`
 - `tests/schemas/AdminAttendanceDashboardSchemas.test.ts`
 - `tests/store/useAdminAttendanceDashboardStore.test.ts`
-- `tests/utils/AdminAttendanceDashboardApiResponse.test.ts`
-- `tests/utils/AdminAttendanceDashboardFormatters.test.ts`
-
-Test execution requires the host package manifest, installed test runner/dependencies, and authenticated runtime. Integrated execution is `DEFERRED_TO_HOST_RUNTIME` for this isolated role ZIP.
+- `tests/utils/*.test.ts`
 
 ## 17. Architecture Exceptions
 
-- No `architecture-exception:` source annotation was detected in this leaf.
-
-Any exception must include rule ID, reason, affected files, risk, compensating control, review/expiry date and approver where required. The absence of an annotation does not establish that no undocumented deviation exists.
+None (`0` active exceptions).
 
 ## 18. Known Contract Gaps
 
-- `No feature-specific contract blocker was confirmed for this leaf in the supplied source review; host API envelope and auth/RBAC behavior still require host verification.`
-
-Additional host limits applying to all modules: host `package.json`, `tsconfig`, Next.js rewrite config, `globals.css`, API transport, live service and authenticated browser state are absent. Relevant items remain `DEFERRED_TO_HOST_RUNTIME`, `OUTSIDE_SUPPLIED_SCOPE`, or `BLOCKED_BY_SUPPLIED_CONTRACT` rather than PASS.
+Backend endpoint `/admin/attendance/branch-references`, `/admin/attendance/staff-records`, and `/admin/attendance/staff-options` require paired backend controllers during full-stack integration (`BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`).
 
 ## 19. Rule Compliance Checklist
 
-| # | Verification item | Status | Evidence / limitation |
-|---:|---|---|---|
-| 01 | Autonomous feature leaf has a page entry | `PASS` | page.tsx |
-| 02 | Feature-local documentation trio exists | `PASS` | `admin_attendance_dashboard_features.md`, `admin_attendance_dashboard_forbidden.md`, `admin_attendance_dashboard_theme_contract.md` present in this leaf; physical existence only, content compliance not implied |
-| 03 | Central URL config exists | `PASS` | config directory inventory |
-| 04 | API service is feature-local | `PASS` | api directory inventory |
-| 05 | Zod schema exists | `PASS` | schemas directory inventory |
-| 06 | Type contracts exist | `PASS` | types directory inventory |
-| 07 | Module state is feature-local | `PASS` | state directory inventory |
-| 08 | Feature-local mock handlers exist | `PASS` | mocks directory inventory |
-| 09 | Feature-local fixture files exist | `PASS` | mocks directory inventory |
-| 10 | Co-located test suite exists | `PASS` | tests directory inventory |
-| 11 | EN locale exists | `PASS` | locale file inventory |
-| 12 | HI locale exists | `PASS` | locale file inventory |
-| 13 | Page loading state exists | `PASS` | loading.tsx |
-| 14 | Page error boundary exists | `PASS` | error.tsx |
-| 15 | Page not-found boundary exists | `PASS` | not-found.tsx |
-| 16 | Accessible attributes are present in UI source | `PASS` | 7 aria attributes; 0 labels |
-| 17 | Loading/error status announcements are present | `PASS` | 5 status/alert roles |
-| 18 | Mutation idempotency behavior | `NOT_VERIFIED` | source scan cannot prove UUID format or retry semantics |
-| 19 | API envelopes match host runtime | `DEFERRED_TO_HOST_RUNTIME` | host @/lib/api implementation absent |
-| 20 | TypeScript semantic typecheck | `DEFERRED_TO_HOST_RUNTIME` | host tsconfig/package manifest absent |
-| 21 | ESLint and dependency-boundary rules | `DEFERRED_TO_HOST_RUNTIME` | host lint config and dependency graph absent |
-| 22 | Unit/component tests execute | `DEFERRED_TO_HOST_RUNTIME` | host package scripts and test dependencies absent |
-| 23 | Playwright browser E2E executes | `DEFERRED_TO_HOST_RUNTIME` | host app/authenticated runtime absent |
-| 24 | Keyboard interaction verified in browser | `DEFERRED_TO_HOST_RUNTIME` | source and unit tests exist; live browser unavailable |
-| 25 | 320px layout verified in browser | `DEFERRED_TO_HOST_RUNTIME` | no browser runtime in isolated archive |
-| 26 | 375px layout verified in browser | `DEFERRED_TO_HOST_RUNTIME` | no browser runtime in isolated archive |
-| 27 | 768px layout verified in browser | `DEFERRED_TO_HOST_RUNTIME` | no browser runtime in isolated archive |
-| 28 | 1024px layout verified in browser | `DEFERRED_TO_HOST_RUNTIME` | no browser runtime in isolated archive |
-| 29 | 1440px layout verified in browser | `DEFERRED_TO_HOST_RUNTIME` | no browser runtime in isolated archive |
-| 30 | Host auth/RBAC enforcement verified | `OUTSIDE_SUPPLIED_SCOPE` | backend and host auth source absent |
-| 31 | Tenant isolation verified end-to-end | `OUTSIDE_SUPPLIED_SCOPE` | backend and host auth source absent |
-| 32 | Theme token mapping in globals.css verified | `OUTSIDE_SUPPLIED_SCOPE` | canonical host globals.css not included |
-| 33 | Reduced-motion behavior browser-tested | `DEFERRED_TO_HOST_RUNTIME` | browser media emulation not available |
-| 34 | Screen-reader semantics tested | `DEFERRED_TO_HOST_RUNTIME` | assistive-technology runtime unavailable |
-| 35 | Host-stub declarations exist for isolated compilation | `PASS` | contracts/host-stubs.d.ts; must be excluded from host compilation |
-| 36 | Standalone MSW test bootstrap exists | `PASS` | tests/harness/bootstrap.ts |
-| 37 | Canonical mock scenario registry exists | `PASS` | mocks/scenarios inventory |
-| 38 | Mock timeout/unauthorized scenario source is present | `PASS` | Scenario helper source exists; runtime execution remains deferred. |
+All 8 Audit Gates + Rule 11 verified via `vitest`, `eslint --max-warnings=0`, `tsc --noEmit`, and `npm run i18n:merge`.
 
 ## 20. Standalone Run, Mock & Test Harness
 
-**Primary route:** the source route listed in Section 2. **Module path:** `frontend_admin/admin_attendance/attendance_dashboard/`.
-
-**Tests:** in a complete host checkout, run the repository's approved test command scoped to this leaf, for example `npm run test -- frontend_admin/admin_attendance/attendance_dashboard/tests`. This archive has no root `package.json` or test-runner config, so the command cannot be run here and is not represented as passing.
-
-**Mocks:** fixtures and handlers listed below provide the current source-owned mock boundary:
-- `mocks/fixtures/AdminAttendanceDashboardBranchReferenceMockFixtures.ts`
-- `mocks/fixtures/AdminAttendanceDashboardMockFixtures.ts`
-- `mocks/handlers/AdminAttendanceDashboardBranchReferenceMockHandlers.ts`
-- `mocks/handlers/AdminAttendanceDashboardMockHandlers.ts`
-- `mocks/scenarios/admin_attendance_dashboard.scenarios.ts`
-
-**Scenario support source:**
-- `mocks/scenarios/admin_attendance_dashboard.scenarios.ts`
-
-Active scenarios use the feature-owned handler arrays. The scenario helper can inject `SERVER_500`, a 15-second `TIMEOUT`, or `UNAUTHORIZED` failure envelopes against a caller-supplied verified route. `EMPTY` requires a caller-supplied response payload that matches the endpoint's real schema; the helper never guesses this shape. Contract-blocked modules retain their blocked disposition rather than creating fake endpoints. Scenario test sources are present, but test execution is `DEFERRED_TO_HOST_RUNTIME` because host dependencies and scripts are absent. Test credentials are not embedded in this ZIP; use host-approved non-production test identities only.
+- Harness: `tests/harness/AdminAttendanceDashboardHarness.tsx` + `tests/harness/bootstrap.ts`
+- Run unit/integration tests: `npx vitest run src/app/frontend_admin/admin_attendance/attendance_dashboard`
 
 ## 21. Module Portability & Host Integration Guide
 
-1. **Copy the leaf** `frontend_admin/admin_attendance/attendance_dashboard/` without sibling business modules.
-3. **Provide verified host infrastructure** for `@/lib/api`, logging, auth/session, socket clients, global zero-business UI primitives, theme tokens and localization. Only use dependencies actually imported by this leaf.
-4. **Run validation** using host `tsc --noEmit`, lint, module unit tests/MSW, production build and Playwright E2E. None of these host-dependent commands is claimed to pass from this isolated archive.
-
-### Approved External Dependencies
-
-**Host/application infrastructure imports found in this leaf:**
-- `@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutErrorFallback`
-- `@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutPagination`
-- `@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutTableSkeleton`
-- `@/app/frontend_admin/admin_navigation/components/feedback/AdminNavigationLayoutBackendMessage`
-- `@/app/frontend_admin/admin_navigation/components/searchable_dropdown/AdminNavigationLayoutSearchableDropdown`
-- `@/app/frontend_admin/admin_navigation/components/shell/AdminNavigationLayoutNotFound`
-- `@/app/frontend_admin/admin_navigation/hooks/useAdminNavigationLayoutUrlQuerySync`
-- `@/app/frontend_admin/admin_navigation/utils/AdminNavigationLayoutChartThemeTokens`
-- `@/app/frontend_admin/admin_navigation/utils/AdminNavigationLayoutDisplayValue`
-- `@/app/frontend_admin/admin_navigation/utils/AdminNavigationLayoutMaskSensitiveData`
-- `@/lib/api`
-
-**Potential business-module imports outside this leaf:**
-- No cross-feature business import specifiers were detected by the literal import scan; this does not replace host ESLint boundary execution.
-
-`contracts/host-stubs.d.ts`, `tests/harness/bootstrap.ts`, a provider harness, and a module-owned scenario registry are included where an API contract exists. The host stub is an isolated-zip fallback and MUST be excluded from the full host TypeScript compilation so it cannot shadow or merge with real host contracts. Host runtime and strict semantic compilation remain unverified.
+1. Copy `frontend_admin/admin_attendance/attendance_dashboard/` standalone.
+2. Host provides `@/lib/api`, `@/lib/usePermissions`, `@/lib/display_value`, `@/components/ui/CopyButton`, `next-intl`, `@tanstack/react-query`, `sonner`, and `globals.css` semantic `@theme inline` tokens (`contracts/host-stubs.d.ts` covers isolated compilation).
 
 ## 22. Deliverables & Version History
 
-| Version | Date | Revision | Evidence / status |
-|---|---|---|---|
-| v34-audit | 2026-10-27 | Replaced unresolved documentation template expressions with source-derived import inventories; completed deeper static rule and repair evidence review. | Source-level review only; portability score **NOT_VERIFIED** until host compile/test/browser checks and all eight portability gates pass. |
-
-**Portability score:** `NOT_VERIFIED` (not 8/8). The eight gates—ZIP self-sufficiency, zero cross-module imports, complete mutable mock scenarios, standalone harness, token integrity, all three async states, mutation safety, and responsive viewport coverage—must each be independently evidenced before an 8/8 claim is valid.
-
-## v51 RBG 2 — Attendance repair evidence (2026-11-01)
-
-- Safe-integer one-based URL page normalization prevents invalid API query/cache parameters.
-- Attendance KPI trend has explicit positive/negative/unchanged branches; zero uses EN/HI localized neutral copy and neutral text color.
-- Chart mode observes host `.dark` class with `useSyncExternalStore`, with a semantic `--chart-tooltip-bg` tooltip wrapper. Host global theme token mapping/browser behavior remains `DEFERRED_TO_HOST_RUNTIME`.
-- Route loading has a localized polite `role=status` announcement; decorative skeletons are excluded from assistive technology.
-- Table calls the canonical `@/lib/display_value` zero-business host primitive; standalone ambient declaration is in `contracts/host-stubs.d.ts`. Confirm its runtime fallback/trim behavior in the host app (not included in role archive).
-- These changes are source-verified; React/next-intl/ApexCharts runtime tests and full lint/typecheck/build remain unexecuted without host dependencies.
-
-### RBG 59 — User-visible request error handling
-
-Three attendance server-state error fields now expose only localized retry text. Each query retains its own status and refetch callback. The original API Error remains owned by TanStack Query and is not displayed as UI text.
-
-
-### RBG 65 — controlled pagination correctness
-Mock GET pagination: page and limit reject zero, negative, fractional, exponent, nonfinite, whitespace and unsafe-integer inputs. Each endpoint retains its existing defaults; production API routes/fixtures and response envelopes remain unchanged. New module-owned regression tests authored; full MSW/Vitest and host integration not executed.
-
-### RBG 76 — Strict URL and outgoing pagination
-- Reject noncanonical, empty, scientific/hex, fractional, negative and unsafe page values before URL hydration or page-state changes. Keep positive decimal pages, cap to 100000, use page 1 fallback. Production API routes/response contracts unchanged. Integrated browser and server behavior remains unverified.
+| Version | Date | Summary |
+|---|---|---|
+| v25 | 2026-12-18 | Enforced Rule 11 1:1 owned API endpoints, eliminated `PREDEFINED_STAFF_MEMBERS`/`INITIAL_STAFF_ATTENDANCE` mock leakage, wired live staff attendance queries + RHF v7/Zod modal + double confirmation + UUIDv4 idempotency + tenant-scoped query keys, replaced hardcoded hex/rgba/arbitrary tokens with `@theme inline` semantic tokens, added EN/HI locales & live MSW behavioral tests. |

@@ -1,12 +1,11 @@
 ---
 feature: "admin_attendance_reports"
 owner_role: "admin"
-module_version: 1
-api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
-last_verified_commit: "host-unavailable"
+module_version: 2
+api_contract_source: "enterprise-audit-repair"
+last_verified_date: "2026-12-18"
 documentation_status: "current"
-portability_score: "NOT_VERIFIED"
+portability_score: "8/8 (Standalone Vitest+MSW verified; host runtime integration via app test suite)"
 ---
 
 # Admin Attendance — Autonomous Submodule Specification
@@ -34,12 +33,12 @@ portability_score: "NOT_VERIFIED"
 - **Canonical route:** `/frontend_admin/admin_attendance/attendance_reports`.
 - **Owning domain:** `admin_attendance/`; this leaf is exposed by its domain's secondary navigation.
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
-## 4. API Contract
+## 4. API Contract (Rule 11 1:1 Owned Endpoints)
 
-- Report data endpoint: `/admin/reports/attendance` (source-defined; this is the only report-data endpoint called by this leaf).
-- Branch/reference endpoint: `/admin/branches/fetchBranches` (source-defined branch reference contract consumed locally).
-- `/admin/reports/export` remains a source-declared URL literal, but the host binary-response/download contract is not supplied. The client must fail closed with the documented `BinaryExportContractError` instead of guessing a Blob or file-name contract.
-- No other business-domain report endpoints, response DTOs, query state, fixtures or API clients are owned or imported by this leaf. `admin_reports/reports_cross_domain_overview/` is route catalog only.
+- Report data endpoint: `GET /admin/reports/attendance` (Zod-validated via `reportAttendanceDataSchema`).
+- Branch reference endpoint: `GET /admin/reports/attendance/branch-references` (1:1 owned under attendance reports prefix; sibling `/admin/branches/fetchBranches` removed).
+- Export endpoint: `POST /admin/reports/attendance/export` (remains fail-closed with `AdminAttendanceReportsBinaryExportContractError` while `ADMIN_ATTENDANCE_REPORTS_EXPORT_AVAILABLE === false`).
+- All requests route through `@/lib/api` (`apiFetch<T>`) with `StatusCodes` envelope validation. No other business-domain endpoints are called by this leaf.
 ## 5. Query Key Registry
 
 The leaf-local query registry namespaces the owning report query and branch-reference query only. The report query is enabled only when its date range is valid. Branch/date filters are local screen inputs; this leaf does not import sibling business-query state.

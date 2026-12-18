@@ -4,8 +4,9 @@
 
 import { ADMIN_PASSWORD_EMPTY_FORM, ADMIN_PROFILE_EMPTY_FORM } from '@/app/frontend_admin/admin_profile/profile_overview/constants/AdminProfileOverviewConstants';
 import { ADMIN_PROFILE_QUERY_KEYS } from '@/app/frontend_admin/admin_profile/profile_overview/constants/AdminProfileOverviewQueryKeys';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AdminProfileApi } from '@/app/frontend_admin/admin_profile/profile_overview/api/admin_profile_overview_api';
@@ -14,7 +15,6 @@ import {
   updateAdminPasswordPayloadSchema,
 } from '@/app/frontend_admin/admin_profile/profile_overview/schemas/AdminProfileOverviewSchemas';
 import type {
-  AdminProfileData,
   UpdateAdminProfilePayload,
   UpdateAdminPasswordPayload,
   ProfileTab,
@@ -25,8 +25,13 @@ import { applyAdminProfileOverviewApiValidationErrors } from '@/app/frontend_adm
 /** @description useAdminProfileLogic: Owns Admin profile server state, React Hook Form setup, password/profile mutations, and unsaved-change protection. @dependencies Consumes AdminProfileQueryKeys, AdminProfileApi, AdminProfileSchemas, AdminProfileTypes, feature-local unsaved-change guard, useAdminProfileMutations. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminProfileLogic() {
   const [activeTab, setActiveTab] = useState<ProfileTab>('personal');
+  const { user } = usePermissions();
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, branchId: 'all', role: user?.role }),
+    [user?.tenantId, user?.role],
+  );
   const profileQuery = useQuery({
-    queryKey: ADMIN_PROFILE_QUERY_KEYS.key('detail'),
+    queryKey: ADMIN_PROFILE_QUERY_KEYS.scopedKey(tenantScope, 'detail'),
     queryFn: () => AdminProfileApi.fetchProfile(),
     staleTime: 1000 * 60 * 5,
   });
@@ -37,13 +42,17 @@ export function useAdminProfileLogic() {
     defaultValues: ADMIN_PROFILE_EMPTY_FORM,
     mode: 'onBlur',
   });
+  const { reset } = profileForm;
+  const profileId = profile?.id;
+  const profileName = profile?.name;
+  const profilePhone = profile?.phone;
   useEffect(() => {
-    if (!profile) return;
-    profileForm.reset(
-      { name: profile.name, phone: profile.phone },
+    if (!profileId && !profileName && !profilePhone) return;
+    reset(
+      { name: profileName ?? '', phone: profilePhone ?? '' },
       { keepDirtyValues: true },
     );
-  }, [profile?.id, profile?.name, profile?.phone, profileForm.reset]);
+  }, [profileId, profileName, profilePhone, reset]);
   const passwordForm = useForm<UpdateAdminPasswordPayload>({
     resolver: zodResolver(updateAdminPasswordPayloadSchema),
     defaultValues: ADMIN_PASSWORD_EMPTY_FORM,

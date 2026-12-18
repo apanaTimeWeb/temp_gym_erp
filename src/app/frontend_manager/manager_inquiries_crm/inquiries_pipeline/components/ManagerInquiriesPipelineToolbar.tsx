@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 'use client';
 
-import { RefreshCw, Plus, MessageCircle, Mail } from 'lucide-react';
+import { RefreshCw, Plus, MessageCircle, Mail, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
@@ -10,26 +10,30 @@ import { MANAGER_INQUIRIES_PIPELINE_STATUS_VALUES } from '@/app/frontend_manager
 import { INQUIRIES_STATUS_LABEL_KEYS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline_shared.constants';
 import { useManagerInquiriesPipelineLogic } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/hooks/useManagerInquiriesPipelineLogic';
 
-
-/** @description Renders the ManagerInquiriesPipelineToolbar component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (3 documented module/import dependencies).. @edge-case Preserves the documented interaction and boundary states. */
+/** @description Renders the inquiries search, filter dropdowns, custom date validation, bulk messaging, and add triggers. */
 export default function ManagerInquiriesPipelineToolbar() {
   const t = useTranslations('MANAGER_INQUIRIES_PIPELINE');
 
-  const { inquiries, search, setSearch, statusFilter, setStatusFilter, dateFilter, setDateFilter, startDate, endDate, setStartDate, setEndDate, openAdd, openBulkMsg, refresh } = useManagerInquiriesPipelineLogic();
+  const { inquiries, search, setSearch, statusFilter, setStatusFilter, dateFilter, setDateFilter, startDate, endDate, setStartDate, setEndDate, hasActiveFilters, clearFilters, openAdd, openBulkMsg, refresh } = useManagerInquiriesPipelineLogic();
 
   const hasLeads = inquiries.length > 0;
+  const hasInvalidDateOrder = Boolean(dateFilter === 'custom' && startDate && endDate && startDate > endDate);
 
   return (
-    <div className="relative z-30 bg-card dark:bg-gradient-to-r dark:from-[#0E1C30] dark:via-[#131C30] dark:to-[#101726] rounded-2xl shadow-card border border-border dark:border-sky-500/30 p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
-      <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 border border-border dark:border-white/15 rounded-xl px-4 py-2.5 text-sm w-full xl:max-w-xs bg-input dark:bg-[#0B1220] text-text-primary placeholder:text-secondary"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_inquiries-manager-inquiries-toolbar-input-value"
+    <div className="relative z-30 bg-card rounded-2xl shadow-card border border-border p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+      <input
+        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 border border-border-input rounded-xl px-4 py-2.5 text-sm w-full xl:max-w-xs bg-input text-text-primary placeholder:text-text-secondary"
+        data-testid="manager_inquiries-manager-inquiries-toolbar-input-value"
         value={search}
-        onChange={e => setSearch(e.target.value)}
+        onChange={(e) => setSearch(e.target.value)}
         placeholder={t("COPY_SEARCH_NAME_PHONE")}
-        
-       aria-label={t("COPY_SEARCH_NAME_PHONE")}/>
+        aria-label={t("COPY_SEARCH_NAME_PHONE")}
+      />
       <div className="flex flex-wrap gap-2.5 w-full xl:w-auto items-center justify-start xl:justify-end">
         <div className="w-full sm:w-48">
-          <ManagerSearchableDropdown dataTestId="manager_inquiries-managerinquiriestoolbar-managersearchabledropdown-1"
+          <ManagerSearchableDropdown
+            dataTestId="manager_inquiries-managerinquiriestoolbar-managersearchabledropdown-1"
+            ariaLabel={t('COPY_STATUS_FILTER_LABEL')}
             value={statusFilter}
             onChange={(val) => setStatusFilter(String(val))}
             options={[
@@ -37,7 +41,7 @@ export default function ManagerInquiriesPipelineToolbar() {
               ...Object.entries(INQUIRIES_STATUS_LABEL_KEYS)
                 .map(([val, labelKey]) => ({ label: t(labelKey), value: val })),
             ]}
-           data-testid="manager_inquiries-managerinquiriestoolbar-searchable-dropdown-1"/>
+          />
         </div>
         <div className="w-full sm:w-44">
           <ManagerSearchableDropdown
@@ -45,56 +49,81 @@ export default function ManagerInquiriesPipelineToolbar() {
             value={dateFilter}
             onChange={(val) => setDateFilter(String(val))}
             options={[
-              { label: 'All Time', value: 'all' },
-              { label: 'This Month', value: 'this_month' },
-              { label: 'Last Month', value: 'last_month' },
-              { label: 'Last 3 Months', value: 'last_3_months' },
-              { label: 'This Year', value: 'this_year' },
-              { label: 'Custom Range', value: 'custom' },
+              { label: t('COPY_DATE_ALL_TIME'), value: 'all' },
+              { label: t('COPY_DATE_THIS_MONTH'), value: 'this_month' },
+              { label: t('COPY_DATE_LAST_MONTH'), value: 'last_month' },
+              { label: t('COPY_DATE_LAST_3_MONTHS'), value: 'last_3_months' },
+              { label: t('COPY_DATE_THIS_YEAR'), value: 'this_year' },
+              { label: t('COPY_DATE_CUSTOM_RANGE'), value: 'custom' },
             ]}
-            placeholder="Period"
-            ariaLabel="Inquiries date filter"
+            placeholder={t('COPY_PERIOD')}
+            ariaLabel={t('COPY_DATE_FILTER_LABEL')}
           />
         </div>
         {dateFilter === 'custom' && (
-          <div className="flex flex-wrap items-center gap-1.5 border border-border rounded-xl px-3 py-1.5 bg-input text-sm w-full sm:w-auto">
-            <input
-              type="date"
-              value={startDate || ''}
-              onChange={(e) => setStartDate?.(e.target.value)}
-              className="bg-transparent text-text-primary text-xs focus-visible:outline-none"
-              aria-label="Start date"
-              data-testid="manager_inquiries-toolbar-start-date"
-            />
-            <span className="text-text-secondary text-xs">–</span>
-            <input
-              type="date"
-              value={endDate || ''}
-              onChange={(e) => setEndDate?.(e.target.value)}
-              className="bg-transparent text-text-primary text-xs focus-visible:outline-none"
-              aria-label="End date"
-              data-testid="manager_inquiries-toolbar-end-date"
-            />
+          <div className="flex flex-col gap-1 w-full sm:w-auto">
+            <div className={`grid grid-cols-1 sm:grid-cols-2 items-center gap-1.5 border rounded-xl px-3 py-1.5 bg-input text-sm ${hasInvalidDateOrder ? 'border-danger' : 'border-border-input'}`}>
+              <input
+                type="date"
+                value={startDate || ''}
+                max={endDate || undefined}
+                aria-invalid={hasInvalidDateOrder}
+                aria-describedby={hasInvalidDateOrder ? 'manager-inquiries-date-range-error' : undefined}
+                onChange={(e) => setStartDate?.(e.target.value)}
+                className="min-h-11 bg-transparent text-text-primary text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                aria-label={t('COPY_START_DATE')}
+                data-testid="manager_inquiries-toolbar-start-date"
+              />
+              <input
+                type="date"
+                value={endDate || ''}
+                min={startDate || undefined}
+                aria-invalid={hasInvalidDateOrder}
+                aria-describedby={hasInvalidDateOrder ? 'manager-inquiries-date-range-error' : undefined}
+                onChange={(e) => setEndDate?.(e.target.value)}
+                className="min-h-11 bg-transparent text-text-primary text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                aria-label={t('COPY_END_DATE')}
+                data-testid="manager_inquiries-toolbar-end-date"
+              />
+            </div>
+            {hasInvalidDateOrder && (
+              <p id="manager-inquiries-date-range-error" role="alert" data-testid="manager_inquiries-date-range-error" className="text-xs font-medium text-danger-text">
+                {t('TEXT_INVALID_DATE_RANGE')}
+              </p>
+            )}
           </div>
         )}
-        <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm border border-sky-500/35 bg-sky-500/15 hover:bg-sky-500/25 rounded-xl motion-safe:transition-all text-sky-600 dark:text-sky-300 font-semibold motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 cursor-pointer"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_inquiries-manager-inquiries-toolbar-button-refresh"
+        {hasActiveFilters && clearFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            data-testid="manager_inquiries-toolbar-clear-filters"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs border border-border-input bg-card hover:bg-surface-hover rounded-xl motion-safe:transition-colors motion-safe:duration-base text-text-secondary hover:text-text-primary font-semibold cursor-pointer"
+          >
+            <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{t('COPY_CLEAR_FILTERS')}</span>
+          </button>
+        )}
+        <button
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm border border-border bg-info-bg hover:bg-surface-hover rounded-xl motion-safe:transition-colors text-info-text font-semibold motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
+          data-testid="manager_inquiries-manager-inquiries-toolbar-button-refresh"
           onClick={() => void refresh()}
-          
           aria-label={t("COPY_REFRESH_INQUIRIES")}
-         type="button">
-          <RefreshCw size={17} strokeWidth={2.2} />
+          type="button"
+        >
+          <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
         </button>
         <button
           data-testid="manager_inquiries-manager-inquiries-toolbar-button-action-1"
           onClick={() => openBulkMsg('whatsapp')}
           disabled={!hasLeads}
-          className="min-h-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-success rounded-xl bg-success hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-success rounded-xl bg-success hover:bg-success-hover disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
           type="button"
         >
-          <MessageCircle size={17} strokeWidth={2} />
+          <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
           <span>{t("COPY_BULK_WHATSAPP")}</span>
           {hasLeads && (
-            <span className="px-1.5 py-0.5 text-xs font-bold rounded-full bg-black/15">
+            <span className="px-1.5 py-0.5 text-xs font-bold rounded-full bg-surface text-text-primary tabular-nums">
               {inquiries.length}
             </span>
           )}
@@ -103,17 +132,21 @@ export default function ManagerInquiriesPipelineToolbar() {
           data-testid="manager_inquiries-manager-inquiries-toolbar-button-action-2"
           onClick={() => openBulkMsg('email')}
           disabled={!hasLeads}
-          className="min-h-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-info rounded-xl bg-info hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-info rounded-xl bg-info hover:bg-info-hover disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
           type="button"
         >
-          <Mail size={17} strokeWidth={2} />
+          <Mail size={18} strokeWidth={2} aria-hidden="true" />
           <span>{t("COPY_BULK_EMAIL")}</span>
         </button>
-        <button data-testid="manager_inquiries-manager-inquiries-toolbar-add"
+        <button
+          data-testid="manager_inquiries-manager-inquiries-toolbar-add"
           onClick={openAdd}
-          className="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-[#FF5A1F] to-[#F97316] rounded-xl hover:brightness-110 shadow-[0_4px_14px_rgba(255,90,31,0.3)] motion-safe:transition-all motion-safe:duration-200 motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
-         type="button">
-          <Plus size={17} strokeWidth={2}/>{t("COPY_ADD_INQUIRY")}</button>
+          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-on-primary bg-primary hover:bg-primary-hover rounded-xl shadow-button motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
+          type="button"
+        >
+          <Plus size={18} strokeWidth={2} aria-hidden="true" />
+          {t("COPY_ADD_INQUIRY")}
+        </button>
       </div>
     </div>
   );

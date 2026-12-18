@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrainerCoachingCoachingWorkoutPlansScenarioSelectorProps, TrainerCoachingCoachingWorkoutPlansScenarioKey } from '../../types/TrainerCoachingCoachingWorkoutPlansMockScenarioTypes';
+import type { TrainerCoachingCoachingWorkoutPlansScenarioSelectorProps, TrainerCoachingCoachingWorkoutPlansScenarioKey } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingCoachingWorkoutPlansMockScenarioTypes';
 
 const SCENARIOS: readonly { value: TrainerCoachingCoachingWorkoutPlansScenarioKey; label: string }[] = [
   { value: 'ACTIVE_RECORDS', label: 'Active records' },
@@ -18,7 +18,7 @@ export default function TrainerCoachingCoachingWorkoutPlansScenarioSelector({ va
       <span>Mock scenario</span>
       <select
         aria-label="Mock scenario"
-        className="min-h-10 rounded-md border border-border bg-card px-3 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="min-h-11 rounded-md border border-border bg-card px-3 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         value={value}
         onChange={(event) => onChange(event.currentTarget.value as TrainerCoachingCoachingWorkoutPlansScenarioKey)}
       >

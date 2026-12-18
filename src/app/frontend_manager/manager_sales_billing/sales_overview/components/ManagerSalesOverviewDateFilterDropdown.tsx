@@ -62,9 +62,22 @@ function resolvePresetDates(range: ManagerSalesOverviewDateRange): { startDate: 
   }
 }
 
+const DATE_RANGE_LABEL_KEY: Record<ManagerSalesOverviewDateRange, string> = {
+  this_month: 'DATE_RANGE_THIS_MONTH',
+  last_month: 'DATE_RANGE_LAST_MONTH',
+  last_3_months: 'DATE_RANGE_LAST_3_MONTHS',
+  last_6_months: 'DATE_RANGE_LAST_6_MONTHS',
+  this_year: 'DATE_RANGE_THIS_YEAR',
+  custom: 'DATE_RANGE_CUSTOM',
+};
+
 /** @description Renders the ManagerSalesOverviewDateFilterDropdown component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (3 documented module/import dependencies).. @edge-case Preserves the documented interaction and boundary states. */
 export default function ManagerSalesOverviewDateFilterDropdown() {
   const t = useTranslations('MANAGER_SALES_OVERVIEW');
+  const localizedOptions = MANAGER_SALES_OVERVIEW_DATE_RANGE_OPTIONS.map((option) => ({
+    value: option.value,
+    label: t(DATE_RANGE_LABEL_KEY[option.value]),
+  }));
 
   const router = useRouter();
   const pathname = usePathname();
@@ -98,7 +111,7 @@ export default function ManagerSalesOverviewDateFilterDropdown() {
     <div className="flex flex-col sm:flex-row gap-2">
       <div className="w-full sm:w-48">
         <ManagerSearchableDropdown dataTestId="manager_sales-managersalesdatefilterdropdown-managersearchabledropdown-1"
-          options={[...MANAGER_SALES_OVERVIEW_DATE_RANGE_OPTIONS]}
+          options={localizedOptions}
           value={range}
           onChange={handleRangeChange}
           className="bg-input"
@@ -107,20 +120,20 @@ export default function ManagerSalesOverviewDateFilterDropdown() {
       {range === 'custom' && (
         <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
           <label className="sr-only" htmlFor="manager-sales-start-date">{t("COPY_START_DATE")}</label>
-          <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 bg-input border border-border rounded-lg px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_sales-manager-sales-date-filter-dropdown-manager-sales-start-date"
+          <input className="min-h-11 bg-input border border-border-input rounded-lg px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="manager_sales-manager-sales-date-filter-dropdown-manager-sales-start-date"
             id="manager-sales-start-date"
             type="date"
+            max={endDate || undefined}
             value={startDate}
             onChange={(event) => updateUrl({ range: 'custom', startDate: event.target.value || null })}
-            
           />
           <label className="sr-only" htmlFor="manager-sales-end-date">{t("COPY_END_DATE")}</label>
-          <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 bg-input border border-border rounded-lg px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_sales-manager-sales-date-filter-dropdown-manager-sales-end-date"
+          <input className="min-h-11 bg-input border border-border-input rounded-lg px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="manager_sales-manager-sales-date-filter-dropdown-manager-sales-end-date"
             id="manager-sales-end-date"
             type="date"
+            min={startDate || undefined}
             value={endDate}
             onChange={(event) => updateUrl({ range: 'custom', endDate: event.target.value || null })}
-            
           />
         </div>
       )}

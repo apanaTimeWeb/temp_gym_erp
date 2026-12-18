@@ -121,6 +121,8 @@
     "TEXT_CHANNEL_WHATSAPP": "WhatsApp",
     "TEXT_CHANNEL_EMAIL": "Email",
     "COPY_NO_AUTOMATIONS_CONFIGURED": "No automations are configured yet.",
-    "COPY_RETRY": "Retry"
+    "COPY_RETRY": "Retry",
+    "COPY_AUTOMATIONS_SUBTITLE": "Inspect and update automated communication triggers.",
+    "COPY_AUTOMATIONS_NOT_FOUND": "Communication Automations not found."
   }
 }

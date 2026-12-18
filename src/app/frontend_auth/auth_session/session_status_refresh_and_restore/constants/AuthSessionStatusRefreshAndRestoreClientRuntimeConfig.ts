@@ -17,7 +17,7 @@ const AuthClientRuntimeEnvSchema = z.object({
  */
 function readAuthClientRuntimeEnv() {
   return AuthClientRuntimeEnvSchema.parse({
-    NODE_ENV: process.env.NODE_ENV || 'development',
+    NODE_ENV: env.NODE_ENV,
     NEXT_PUBLIC_AUTH_DEMO_MODE: String(env.NEXT_PUBLIC_AUTH_DEMO_MODE).toLowerCase() === 'true' ? 'true' : 'false',
   });
 }

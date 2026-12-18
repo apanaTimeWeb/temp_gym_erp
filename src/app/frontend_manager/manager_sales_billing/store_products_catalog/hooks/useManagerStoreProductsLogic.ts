@@ -43,7 +43,7 @@ export function useManagerStoreProductsLogic(initialData?: StoreInitialData | nu
   const search = searchParams.get('search') || '';
   const categoryFilter = searchParams.get('categoryFilter') || 'ALL';
   const stockFilter = searchParams.get('stockFilter') || 'ALL';
-  const currentPage = parseInt(searchParams.get('page') || '1', 10);
+  const currentPage = Math.max(1, Number.parseInt(searchParams.get('page') || '1', 10) || 1);
   const startDate = searchParams.get('startDate') || '';
   const endDate = searchParams.get('endDate') || '';
   const sortOrder = (searchParams.get('sortOrder') as ManagerStoreProductsSortOrder) || 'DESC';
@@ -56,14 +56,26 @@ export function useManagerStoreProductsLogic(initialData?: StoreInitialData | nu
     else current.delete(key);
     if (key === MANAGER_STORE_PRODUCTS_VIEW_QUERY_PARAM) current.delete(MANAGER_STORE_PRODUCTS_LEGACY_TAB_QUERY_PARAM);
     if (key !== 'page' && key !== 'tab' && key !== MANAGER_STORE_PRODUCTS_VIEW_QUERY_PARAM) current.set('page', '1');
-    router.push(`${pathname}?${current.toString()}`, { scroll: false });
+    router.replace(`${pathname}?${current.toString()}`, { scroll: false });
   }, [searchParams, pathname, router]);
 
   const setTab = useCallback((nextView: typeof view) => {
     const query = ManagerStoreProductsBuildViewSearchParams(searchParams.toString(), nextView);
-    router.push(`${pathname}?${query}`, { scroll: false });
+    router.replace(`${pathname}?${query}`, { scroll: false });
   }, [pathname, router, searchParams]);
   const setSearch = useCallback((val: string) => setUrlParam('search', val || null), [setUrlParam]);
+  const hasActiveFilters = Boolean(search.trim() || categoryFilter !== 'ALL' || stockFilter !== 'ALL' || startDate || endDate || sortOrder !== 'DESC');
+  const clearFilters = useCallback(() => {
+    const current = new URLSearchParams(searchParams.toString());
+    current.delete('search');
+    current.delete('categoryFilter');
+    current.delete('stockFilter');
+    current.delete('startDate');
+    current.delete('endDate');
+    current.delete('sortOrder');
+    current.set('page', '1');
+    router.replace(`${pathname}?${current.toString()}`, { scroll: false });
+  }, [pathname, router, searchParams]);
   const setCategoryFilter = useCallback((val: string) => setUrlParam('categoryFilter', val || null), [setUrlParam]);
   const setStockFilter = useCallback((val: string) => setUrlParam('stockFilter', val || null), [setUrlParam]);
   const setCurrentPage = useCallback((val: number) => setUrlParam('page', val.toString()), [setUrlParam]);
@@ -76,9 +88,9 @@ export function useManagerStoreProductsLogic(initialData?: StoreInitialData | nu
   const hideToast = ui.hideToast;
 
   const {
-    products, setProducts,
+    products, totalCount, setProducts,
     summary, setSummary,
-    isPending, isError, error, loadAll
+    isPending, isFetching, isError, error, loadAll
   } = useManagerStoreProductsQueries(
     currentPage, sortOrder, debouncedSearch, startDate, endDate, categoryFilter, stockFilter, showToast, initialData
   );
@@ -92,11 +104,12 @@ export function useManagerStoreProductsLogic(initialData?: StoreInitialData | nu
 
   return {
     view, setTab,
-    products, summary, isPending, isError, errorMessage: error ? ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) : '', saving: productLogic.isSaving,
+    products, totalCount, summary, isPending, isFetching, isError, errorMessage: error ? ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) : '', saving: productLogic.isSaving,
     toast: ui.toast, printData: ui.printData, setPrintData: ui.setPrintData, search, debouncedSearch, setSearch,
     categoryFilter, setCategoryFilter, stockFilter, setStockFilter,
     currentPage, setCurrentPage,
     startDate, setStartDate, endDate, setEndDate, sortOrder, setSortOrder,
+    hasActiveFilters, clearFilters,
     ...productLogic,
     hideToast, loadAll
  };

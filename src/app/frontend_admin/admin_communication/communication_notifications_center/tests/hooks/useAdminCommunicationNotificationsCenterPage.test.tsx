@@ -22,11 +22,17 @@ vi.mock('@/app/frontend_admin/admin_communication/communication_notifications_ce
 }));
 
 vi.mock('next-intl', () => ({ useLocale: () => 'en-IN', useTranslations: () => (k: string) => k }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin', permissions: [] } }),
+}));
 vi.mock('@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutWebSocketProvider', () => ({ useAdminNavigationLayoutWebSocketEvent: () => false }));
 
 function createWrapper() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  function Wrapper({ children }: { children: React.ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  }
+  return Wrapper;
 }
 
 describe('useAdminNotificationsPage', () => {

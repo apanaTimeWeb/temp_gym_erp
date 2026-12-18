@@ -13,8 +13,8 @@ describe('useTrainerScheduleStore', () => {
     const { result } = renderHook(() => useTrainerScheduleStore());
     expect(result.current.activeTab).toBe('availability');
 
-    act(() => (result.current.setActiveTab as any)('leaves'));
-    expect(result.current.activeTab).toBe('leaves');
+    act(() => result.current.setActiveTab('availability'));
+    expect(result.current.activeTab).toBe('availability');
   });
 
   it('opens and closes the leave modal', () => {

@@ -1,17 +1,16 @@
 // Module-local standalone fixture/handler entry; host wires approved global adapters.
-export { resetTrainerAttendanceMockData } from "../../mocks/handlers/TrainerOperationsMemberAttendanceAttendanceMockHandlers";
-export const moduleMockNamespace = "operations_member_attendance" as const;
+export { resetTrainerAttendanceMockData } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/mocks/handlers/TrainerOperationsMemberAttendanceAttendanceMockHandlers';
+export const moduleMockNamespace = 'operations_member_attendance' as const;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerOperationsOperationsMemberAttendanceScenarioRegistry } from '../../mocks/scenarios/trainer_operations_operations_member_attendance.scenarios';
-import type { TrainerOperationsOperationsMemberAttendanceScenarioKey } from '../../types/TrainerOperationsOperationsMemberAttendanceMockScenarioTypes';
+import { createTrainerOperationsOperationsMemberAttendanceScenarioRegistry } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/mocks/scenarios/trainer_operations_operations_member_attendance.scenarios';
+import type { TrainerOperationsOperationsMemberAttendanceScenarioKey } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsOperationsMemberAttendanceMockScenarioTypes';
 
 export { createTrainerOperationsOperationsMemberAttendanceScenarioRegistry };
 
 /**
  * Starts an isolated browser MSW worker for this leaf and exposes deterministic scenario switching.
- * Pass this leaf's existing handler arrays, its existing list/detail GET endpoint, and schema-shaped fixture data.
  */
 export async function startTrainerOperationsOperationsMemberAttendanceMockHarness<TData>(
   baseHandlers: RequestHandler[],
@@ -35,5 +34,5 @@ export async function startTrainerOperationsOperationsMemberAttendanceMockHarnes
     },
   };
 }
-export { default as TrainerOperationsOperationsMemberAttendanceScenarioSelector } from './ScenarioSelector';
-export { default as TrainerOperationsOperationsMemberAttendanceHarness } from './Harness';
+export { default as TrainerOperationsOperationsMemberAttendanceScenarioSelector } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/tests/harness/ScenarioSelector';
+export { default as TrainerOperationsOperationsMemberAttendanceHarness } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/tests/harness/Harness';

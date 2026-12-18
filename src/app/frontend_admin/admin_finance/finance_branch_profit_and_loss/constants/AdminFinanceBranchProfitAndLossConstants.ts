@@ -11,9 +11,9 @@ export const PNL_PERIOD_OPTIONS: { value: PnlPeriod; labelKey: string }[] = [
 export const FINANCE_PNL_STATUS_FILTERS = { ALL: 'ALL', PROFITABLE: 'PROFITABLE', BREAKEVEN: 'BREAKEVEN', LOSS: 'LOSS' } as const;
 export const FINANCE_BRANCH_PNL_STATUSES = { PROFITABLE: 'PROFITABLE', BREAKEVEN: 'BREAKEVEN', LOSS: 'LOSS' } as const;
 export const PNL_STATUS_CONFIG: Record<BranchPnlStatus, { labelKey: string; textClass: string; bgClass: string }> = {
-  PROFITABLE: { labelKey: 'finance.static.profitable', textClass: 'text-success', bgClass: 'bg-success-bg' },
-  BREAKEVEN: { labelKey: 'finance.static.break_even', textClass: 'text-warning', bgClass: 'bg-warning-bg' },
-  LOSS: { labelKey: 'finance.static.loss_making', textClass: 'text-danger', bgClass: 'bg-danger-bg' },
+  PROFITABLE: { labelKey: 'finance.static.profitable', textClass: 'text-success-text', bgClass: 'bg-success-bg' },
+  BREAKEVEN: { labelKey: 'finance.static.break_even', textClass: 'text-warning-text', bgClass: 'bg-warning-bg' },
+  LOSS: { labelKey: 'finance.static.loss_making', textClass: 'text-danger-text', bgClass: 'bg-danger-bg' },
 };
 export const PNL_TABLE_HEADERS = [
   { key: 'branchName', labelKey: 'finance.static.branch', sortable: true }, { key: 'revenue', labelKey: 'finance.static.revenue', sortable: true },

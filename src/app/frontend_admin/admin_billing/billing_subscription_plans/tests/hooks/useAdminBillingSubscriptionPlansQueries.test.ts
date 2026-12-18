@@ -9,10 +9,12 @@ import { useAdminSubscriptionsQueries } from '@/app/frontend_admin/admin_billing
 const useQueryMock = vi.fn();
 const storeMock = vi.fn();
 vi.mock('@tanstack/react-query', () => ({ useQuery: (...args: unknown[]) => useQueryMock(...args) }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin', permissions: [] } }) }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/state/useAdminBillingSubscriptionPlansStore', () => ({ useAdminSubscriptionsStore: () => storeMock() }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/api/admin_billing_subscription_plans_api', () => ({ AdminSubscriptionsApi: { fetchSubscription: vi.fn(), fetchPlans: vi.fn(), fetchInvoices: vi.fn(), fetchPaymentMethods: vi.fn(), fetchKPIs: vi.fn() } }));
 
 beforeEach(() => {
+  useQueryMock.mockClear();
   storeMock.mockReturnValue({ currentInvoicePage: 2 });
   useQueryMock.mockImplementation((options: { queryKey: unknown[] }) => {
     const key = JSON.stringify(options.queryKey);
@@ -25,7 +27,7 @@ beforeEach(() => {
 });
 
 describe('useAdminSubscriptionsQueries', () => {
-  it('maps query responses into server-state view data and preserves invoice pagination', () => {
+  it('maps query responses into server-state view data and preserves tenant-scoped keys', () => {
     const { result } = renderHook(() => useAdminSubscriptionsQueries());
     expect(result.current.subscription?.id).toBe('sub-1');
     expect(result.current.plans).toHaveLength(1);
@@ -33,5 +35,7 @@ describe('useAdminSubscriptionsQueries', () => {
     expect(result.current.invoiceTotal).toBe(25);
     expect(result.current.invoiceTotalPages).toBe(3);
     expect(result.current.paymentMethods).toHaveLength(1);
+    const plansCall = useQueryMock.mock.calls.find(([opts]) => JSON.stringify(opts.queryKey).includes('plans'));
+    expect(plansCall?.[0].queryKey).toContainEqual({ tenantId: 'tenant-1', userId: 'user-1' });
   });
 });

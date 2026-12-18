@@ -4,12 +4,13 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useSearchParams } from 'next/navigation';
+import { getUser } from '@/lib/api';
 
 import { TrainerDashboardApi } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/api/TrainerDashboardOverviewApi';
 
 import { TRAINER_DASHBOARD_QUERY_KEYS } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/config/TrainerDashboardOverviewQueryKeys';
 
-import { TRAINER_DASHBOARD_URLS } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/config/trainer_dashboard_overview.url_config';
+import { TRAINER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/config/trainer_dashboard_overview.url_config';
 import type { TrainerDashboardDateRange } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/types/TrainerDashboardOverviewDateRangeTypes';
 import { TRAINER_DASHBOARD_DATE_RANGE_OPTIONS } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/utils/TrainerDashboardOverviewDateRangeConstants';
 import { TrainerDashboardIsValidDateRange } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/utils/TrainerDashboardOverviewDateRangeValidation';
@@ -32,6 +33,10 @@ import { TrainerDashboardResolveDateRange } from '@/app/frontend_trainer/trainer
  */
 export function useTrainerDashboardQuery() {
   const searchParams = useSearchParams();
+  const sessionUser = getUser();
+  const tenantId = sessionUser?.tenantId ?? sessionUser?.gymId ?? undefined;
+  const userId = sessionUser?.id ?? undefined;
+  const queryScope = tenantId || userId ? { tenantId, userId } : undefined;
   const rangeParam = searchParams.get('range') ?? 'this_month';
   const range = TRAINER_DASHBOARD_DATE_RANGE_OPTIONS.some((option) => option.value === rangeParam) ? rangeParam as TrainerDashboardDateRange : 'this_month';
   const resolvedRange = range === 'custom' ? { startDate: searchParams.get('startDate') ?? '', endDate: searchParams.get('endDate') ?? '' } : TrainerDashboardResolveDateRange(range);
@@ -39,10 +44,10 @@ export function useTrainerDashboardQuery() {
   const validWindow = range !== 'custom' || TrainerDashboardIsValidDateRange(startDate, endDate);
 
   const query = useQuery({
-    queryKey: TRAINER_DASHBOARD_QUERY_KEYS.stats(range, startDate, endDate),
+    queryKey: TRAINER_DASHBOARD_QUERY_KEYS.stats(range, startDate, endDate, queryScope),
     enabled: validWindow,
     queryFn: () => TrainerDashboardApi.fetchDashboardStats(range, startDate, endDate),
-    meta: { endpoint: TRAINER_DASHBOARD_URLS.API.STATS },
+    meta: { endpoint: TRAINER_DASHBOARD_OVERVIEW_API.STATS },
     staleTime: 5 * 60 * 1000,
   });
 

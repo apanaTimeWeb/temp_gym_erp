@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTrainerEarningsEarningsOverviewAndLedgerScenarioRegistry } from '../mocks/scenarios/trainer_earnings_earnings_overview_and_ledger.scenarios';
+import { createTrainerEarningsEarningsOverviewAndLedgerScenarioRegistry } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/mocks/scenarios/trainer_earnings_earnings_overview_and_ledger.scenarios';
 
 describe('earnings_overview_and_ledger MSW scenario registry', () => {
   it('registers every canonical success, empty, error, timeout, and authorization scenario', () => {

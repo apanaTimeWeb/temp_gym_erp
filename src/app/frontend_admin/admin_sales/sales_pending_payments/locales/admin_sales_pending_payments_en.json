@@ -137,5 +137,12 @@
   "AdminAuditRepair": {
     "financialAmountHidden": "Per-record financial amount hidden in bulk list.",
     "amountAvailableOnRequest": "Please contact the gym to confirm the outstanding amount."
+  },
+  "sales_pending_payments": {
+    "callMember": "Call {name}",
+    "emailMember": "Email {name}",
+    "viewMemberDirectoryTitle": "View in Member Directory",
+    "viewMemberDirectoryLabel": "View {name} in member directory",
+    "pendingPaymentsList": "Pending payments list"
   }
 }

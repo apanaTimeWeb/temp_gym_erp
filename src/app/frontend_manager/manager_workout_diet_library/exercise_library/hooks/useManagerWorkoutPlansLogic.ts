@@ -23,6 +23,15 @@ export function useManagerWorkoutPlansLogic(): ManagerWorkoutPlansViewModel {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
 
+  const clearFilters = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('search');
+    params.delete('level');
+    params.delete('page');
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [pathname, router, searchParams]);
+
   return {
     tab: searchParams.get('tab') || 'Workout Plans',
     setTab: (value) => updateUrl('tab', value),
@@ -30,6 +39,7 @@ export function useManagerWorkoutPlansLogic(): ManagerWorkoutPlansViewModel {
     setSearch: (value) => updateUrl('search', value),
     levelFilter: searchParams.get('level') || 'ALL',
     setLevelFilter: (value) => updateUrl('level', value),
+    clearFilters,
     currentPage,
     setCurrentPage: (value) => updateUrl('page', String(Number.isSafeInteger(value) && value > 0 ? value : 1)),
     showWkModal: ui.showWkModal,

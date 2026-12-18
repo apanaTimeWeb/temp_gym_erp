@@ -10,6 +10,7 @@ import type { ManagerConfirmType } from '@/components/ui/manager_confirm_modal/M
 import type { ManagerToastType } from '@/components/ui/manager_toast/ManagerToastTypes';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 import { GYM_DETAILS } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGymIdentity';
 
@@ -41,7 +42,7 @@ export function useManagerStoreProductsOrder(
   const mutations = useManagerStoreProductsOrderMutations(
     ui.orderItems,
     ui.orderMethod,
-    '',
+    ui.customerPhone,
     ui.sendViaWhatsapp,
     orderTotal,
     async (response) => {
@@ -55,9 +56,20 @@ export function useManagerStoreProductsOrder(
         const waText = WhatsAppFormatter.formatReceipt({
           title: GYM_DETAILS.name,
           subtitle: t('TEXT_RETAIL_INVOICE'),
-          date: ManagerStoreProductsFormatDate(new Date().toISOString()),
-          customerInfo: { Phone: ui.customerPhone, 'Order ID': response.data?.id || t('TEXT_PENDING') },
-          sections: [{ title: 'Items', items: itemsRecord }, { items: { Total: ManagerStoreProductsFormatCurrency(orderTotal, ManagerEnvConfig.currencyCode, locale), Payment: ui.orderMethod } }],
+          date: ManagerStoreProductsFormatDate(new Date().toISOString(), locale),
+          customerInfo: {
+            [t('TEXT_WHATSAPP_PHONE_LABEL')]: ui.customerPhone,
+            [t('COPY_ORDER_ID')]: response.data?.id || t('TEXT_PENDING'),
+          },
+          sections: [
+            { title: t('TEXT_WHATSAPP_ITEMS_LABEL'), items: itemsRecord },
+            {
+              items: {
+                [t('COPY_TOTAL_1')]: ManagerStoreProductsFormatCurrency(orderTotal, ManagerEnvConfig.currencyCode, locale),
+                [t('TEXT_WHATSAPP_PAYMENT_LABEL')]: ui.orderMethod,
+              },
+            },
+          ],
           footer: t('TEXT_THANK_YOU_VISIT_AGAIN'),
         });
         const rawPhone = ui.customerPhone.replace(/\D/g, '');
@@ -74,7 +86,7 @@ export function useManagerStoreProductsOrder(
           gymName: GYM_DETAILS.name,
           gymPhone: GYM_DETAILS.phone,
           receiptNo: response.data?.id || t('TEXT_PENDING'),
-          date: ManagerStoreProductsFormatDate(new Date().toISOString()),
+          date: ManagerStoreProductsFormatDate(new Date().toISOString(), locale),
           customerName: ui.customerPhone || t('TEXT_WALK_IN'),
           items: ui.orderItems.map((item: OrderItem) => ({ name: item.unit ? `${item.name} (${item.unit})` : item.name, price: item.price, amount: item.price * item.qty })),
           total: orderTotal,
@@ -98,7 +110,12 @@ export function useManagerStoreProductsOrder(
       cancelText: t('KEEP_EDITING'),
       type: 'warning',
     });
-    if (confirmed) await mutations.placeOrder();
+    if (!confirmed) return;
+    try {
+      await mutations.placeOrder();
+    } catch (error: unknown) {
+      showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error');
+    }
   };
   const closeOrderModal = async () => { await confirmAndClose(() => { mutations.resetIdempotency(); ui.resetOrder(); }); };
   return {

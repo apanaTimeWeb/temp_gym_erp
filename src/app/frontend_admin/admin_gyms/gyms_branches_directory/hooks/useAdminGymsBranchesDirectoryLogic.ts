@@ -6,6 +6,7 @@ import { ADMIN_BRANCHES_QUERY_KEYS } from '@/app/frontend_admin/admin_gyms/gyms_
 import { useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { AdminBranchesApi } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/api/admin_gyms_branches_directory_api';
 import { useAdminBranchesStore } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/state/useAdminGymsBranchesDirectoryStore';
 import { useAdminBranchesQueries } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/hooks/useAdminGymsBranchesDirectoryQueries';
@@ -13,6 +14,7 @@ import type { Branch } from '@/app/frontend_admin/admin_gyms/gyms_branches_direc
 import type { DetailView } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryUiTypes';
 /** @description useAdminBranchesLogic: Coordinates Admin Branches server state, shareable UI filters, detail selection, and user-facing error/loading states. @dependencies Consumes AdminBranchesQueryKeys, AdminBranchesApi, useAdminBranchesStore, useAdminBranchesQueries, AdminBranchesTypes, AdminBranchesUiTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminBranchesLogic() {
+  const { user } = usePermissions();
   const store = useAdminBranchesStore();
   const searchParams = useSearchParams();
   const urlSearch = searchParams.get('search') || '';
@@ -29,8 +31,13 @@ export function useAdminBranchesLogic() {
     }
   }, [urlSearch, urlStatus, store]);
 
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, branchId: store.selectedBranchId ?? undefined, role: user?.role }),
+    [user?.tenantId, store.selectedBranchId, user?.role],
+  );
+
   const listQuery = useAdminBranchesQueries({ timeRange: store.timeRange, startDate: store.startDate, endDate: store.endDate });
-  const branches = listQuery.data?.data ?? [];
+  const branches = useMemo(() => listQuery.data?.data ?? [], [listQuery.data?.data]);
 
   const filteredBranches = useMemo(() => {
     const normalizedSearch = store.search.trim().toLowerCase();
@@ -42,10 +49,11 @@ export function useAdminBranchesLogic() {
   }, [branches, store.search, store.statusFilter]);
 
   const detailQuery = useQuery({
-    queryKey: ADMIN_BRANCHES_QUERY_KEYS.key('detail', store.selectedBranchId),
+    queryKey: ADMIN_BRANCHES_QUERY_KEYS.scopedKey(tenantScope, 'detail', store.selectedBranchId),
     queryFn: () => AdminBranchesApi.fetchBranchDetail(store.selectedBranchId ?? ''),
     enabled: Boolean(store.selectedBranchId),
     staleTime: 5 * 60 * 1000,
+    placeholderData: (previousData) => previousData,
   });
 
   const selectedBranch: Branch | null = store.selectedBranchId

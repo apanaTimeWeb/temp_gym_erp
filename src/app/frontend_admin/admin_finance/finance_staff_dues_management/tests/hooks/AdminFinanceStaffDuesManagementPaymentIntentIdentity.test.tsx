@@ -4,7 +4,7 @@ import { useAdminFinanceStaffDuesManagementDuePaymentMutation } from '@/app/fron
 const requests=vi.hoisted(()=>({values:[] as {payload:Record<string,unknown>;key:string}[], failNext:false}));
 vi.mock('@/app/frontend_admin/admin_finance/finance_staff_dues_management/api/admin_finance_staff_dues_management_api',()=>({AdminFinanceStaffDuesManagementApi:{payDue:async(payload:Record<string,unknown>,key:string)=>{requests.values.push({payload,key});if(requests.failNext){requests.failNext=false;throw Error('ambiguous network failure');}return{message:'Saved'};}}}));
 vi.mock('@/app/frontend_admin/admin_finance/finance_staff_dues_management/hooks/useAdminFinanceStaffDuesManagementConfirm',()=>({useAdminNavigationLayoutConfirm:()=>({confirm:async()=>true})}));
-vi.mock('@tanstack/react-query',()=>({useQueryClient:()=>({invalidateQueries:async()=>undefined}),useMutation:({mutationFn}:{mutationFn:(args:any)=>Promise<unknown>})=>({mutateAsync:mutationFn,isPending:false})}));
+vi.mock('@tanstack/react-query',()=>({useQueryClient:()=>({invalidateQueries:async()=>undefined}),useMutation:({mutationFn}:{mutationFn:(args:Record<string,unknown>)=>Promise<unknown>})=>({mutateAsync:mutationFn,isPending:false})}));
 vi.mock('next-intl',()=>({useTranslations:()=>(key:string)=>key}));
 describe('due-payment mutation retry identity',()=>{
  it('reuses an ambiguous retry key for exactly the same details but not a changed payment',async()=>{

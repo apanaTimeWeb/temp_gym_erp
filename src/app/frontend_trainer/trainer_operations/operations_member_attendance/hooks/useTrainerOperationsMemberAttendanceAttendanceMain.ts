@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Owns Attendance route data orchestration, mutation handlers, loading refresh state, and module-scoped modal state for TrainerAttendanceMain.
 // DATA FLOW: page.tsx → useTrainerAttendanceMain → Query/mutation hooks + store + feedback → TrainerAttendanceMain view.
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { useTrainerAttendanceFilters } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/useTrainerOperationsMemberAttendanceAttendanceFilters';
 import { useTrainerAttendanceMutations } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/useTrainerOperationsMemberAttendanceAttendanceMutations';
@@ -9,15 +10,11 @@ import { useTrainerAttendanceMyHistoryQuery, useTrainerAttendanceRecordsQuery, u
 import { useTrainerAttendanceStore } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/state/useTrainerOperationsMemberAttendanceAttendanceStore';
 import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/TrainerOperationsMemberAttendanceuseTrainerInfrastructureFeedback';
 import { useTrainerInfrastructureIdempotencyKey } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/TrainerOperationsMemberAttendanceuseTrainerInfrastructureIdempotencyKey';
-import { checkOutTrainerAttendance } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/api/TrainerOperationsMemberAttendanceAttendanceApi';
 import type { TrainerAttendanceCreateDto, TrainerAttendanceMemberBasic } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsMemberAttendanceAttendanceTypes';
 
-/**
- * @description Coordinates Attendance data queries, feature mutations, UI-only modal state, and refresh feedback for the Trainer Attendance route.
- * @dependencies Attendance filters, TanStack Query hooks, mutation commands, module UI store, idempotency key utility, and global feedback infrastructure.
- * @edge-cases Keeps refresh state local, closes the modal only after a confirmed mutation, and preserves backend-driven success/error messages.
- */
+/** Coordinates Attendance queries, mutations, UI modal state, and refresh feedback for the Trainer Attendance route. */
 export function useTrainerAttendanceMain({ forcedTab }: { forcedTab?: 'MEMBERS' | 'MY_ATTENDANCE' } = {}) {
+  const t = useTranslations('TRAINER_ATTENDANCE');
   const filters = useTrainerAttendanceFilters();
   const { search, filterDate, currentPage, sortBy, sortDirection } = filters;
   const tab = forcedTab ?? filters.tab;
@@ -27,7 +24,7 @@ export function useTrainerAttendanceMain({ forcedTab }: { forcedTab?: 'MEMBERS' 
   const stats = statsQuery.data;
   const membersQuery = useTrainerAttendanceMembersQuery();
   const members = membersQuery.data ?? [];
-  const { markAttendance, markAttendancePending, selfCheckIn, selfCheckInPending, selfCheckOut, selfCheckOutPending } = useTrainerAttendanceMutations();
+  const { markAttendance, markAttendancePending, checkOutRecord, selfCheckIn, selfCheckInPending, selfCheckOut, selfCheckOutPending } = useTrainerAttendanceMutations();
   const { openModal, closeModal, viewMode, showModal, setViewMode } = useTrainerAttendanceStore();
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
   const mutationKeys = useTrainerInfrastructureIdempotencyKey();
@@ -66,7 +63,7 @@ export function useTrainerAttendanceMain({ forcedTab }: { forcedTab?: 'MEMBERS' 
       memberId: String(member.id),
       date: dateStr,
       checkIn: timeStr,
-      notes: 'Quick check-in',
+      notes: t('TEXT_MA_QUICK_CHECKIN_NOTE'),
     });
   };
 
@@ -76,11 +73,9 @@ export function useTrainerAttendanceMain({ forcedTab }: { forcedTab?: 'MEMBERS' 
     try {
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const response = await checkOutTrainerAttendance(recordId, timeStr, key);
+      const response = await checkOutRecord({ recordId, checkOutTime: timeStr, idempotencyKey: key });
       mutationKeys.clear(actionId);
-      void recordsQuery.refetch();
-      void statsQuery.refetch();
-      showSuccess(response.message || 'Checkout recorded successfully', `checkout-${recordId}`);
+      showSuccess(response.message || t('TEXT_MA_CHECKOUT_SUCCESS'), `checkout-${recordId}`);
     } catch (error) {
       showError(error, `checkout-${recordId}`);
     }

@@ -1,10 +1,10 @@
 // Module-local standalone fixture/handler entry; host wires approved global adapters.
-export const moduleMockNamespace = "operations_leave_requests" as const;
+export const moduleMockNamespace = 'operations_leave_requests' as const;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerOperationsOperationsLeaveRequestsScenarioRegistry } from '../../mocks/scenarios/trainer_operations_operations_leave_requests.scenarios';
-import type { TrainerOperationsOperationsLeaveRequestsScenarioKey } from '../../types/TrainerOperationsOperationsLeaveRequestsMockScenarioTypes';
+import { createTrainerOperationsOperationsLeaveRequestsScenarioRegistry } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/mocks/scenarios/trainer_operations_operations_leave_requests.scenarios';
+import type { TrainerOperationsOperationsLeaveRequestsScenarioKey } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/types/TrainerOperationsOperationsLeaveRequestsMockScenarioTypes';
 
 export { createTrainerOperationsOperationsLeaveRequestsScenarioRegistry };
 
@@ -34,5 +34,5 @@ export async function startTrainerOperationsOperationsLeaveRequestsMockHarness<T
     },
   };
 }
-export { default as TrainerOperationsOperationsLeaveRequestsScenarioSelector } from './ScenarioSelector';
-export { default as TrainerOperationsOperationsLeaveRequestsHarness } from './Harness';
+export { default as TrainerOperationsOperationsLeaveRequestsScenarioSelector } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/tests/harness/ScenarioSelector';
+export { default as TrainerOperationsOperationsLeaveRequestsHarness } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/tests/harness/Harness';

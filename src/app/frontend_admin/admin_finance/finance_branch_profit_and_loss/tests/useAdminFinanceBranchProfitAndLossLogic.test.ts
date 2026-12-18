@@ -9,6 +9,9 @@ import { useQuery } from '@tanstack/react-query';
 import type { BranchPnlRecord } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin', permissions: [] } }),
+}));
 vi.mock('@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/hooks/useAdminFinanceBranchProfitAndLossUrlQuerySync', () => ({ useAdminFinancePnlUrlQuerySync: () => ({ getValue: () => null, setValue: vi.fn() }) }));
 
 const rows: BranchPnlRecord[] = [
@@ -31,6 +34,8 @@ describe('useAdminFinancePnlLogic', () => {
     expect(result.current.aggregates.overallMarginPct).toBe(60);
     expect(result.current.aggregates.profitableBranches).toBe(1);
     expect(result.current.aggregates.lossMakingBranches).toBe(1);
+    const options = vi.mocked(useQuery).mock.calls[0]?.[0] as { queryKey: unknown[] };
+    expect(JSON.stringify(options.queryKey)).toContain('tenant-1');
   });
 
   it('toggles row expansion and sort direction from user interactions', () => {

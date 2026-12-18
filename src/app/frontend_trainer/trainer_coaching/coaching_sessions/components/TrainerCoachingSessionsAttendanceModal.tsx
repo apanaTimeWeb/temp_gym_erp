@@ -74,16 +74,16 @@ export default function TrainerSessionsAttendanceModal({ session, onClose, onSub
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" data-testid={testId ?? "trainer_sessions-attendance-modal"}>
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" data-testid={testId ?? "trainer_sessions-attendance-modal"}>
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal={true}
         aria-labelledby="trainer-session-attendance-title"
         tabIndex={-1}
-        className="bg-white dark:bg-[#0F172A] w-full max-w-lg rounded-2xl shadow-dialog border border-border flex flex-col max-h-[90vh] overflow-hidden motion-safe:transition-opacity motion-safe:duration-base my-auto"
+        className="bg-overlay w-full max-w-lg rounded-2xl shadow-dialog border border-border flex flex-col max-h-dialog-desktop overflow-hidden motion-safe:transition-opacity motion-safe:duration-base my-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
-        <div className="flex items-center justify-between gap-4 p-5 border-b border-border bg-white dark:bg-[#0F172A] shrink-0">
+        <div className="flex items-center justify-between gap-4 p-5 border-b border-border bg-overlay shrink-0">
           <div className="min-w-0">
             <h3 id="trainer-session-attendance-title" className="text-lg font-bold text-text-primary truncate">{t("TEXT_MARK_ATTENDANCE")}</h3>
             <p className="text-sm text-secondary mt-0.5 truncate">{session.title} — {session.time}</p>
@@ -130,21 +130,21 @@ export default function TrainerSessionsAttendanceModal({ session, onClose, onSub
                       aria-pressed={isPresent}
                       disabled={isSubmitting}
                       onClick={() => handleToggleAttendance(member.id)}
-                      className={`w-full flex items-center justify-between gap-3 min-h-11 p-3 rounded-xl border text-start motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-60 ${isPresent ? 'border-focus bg-surface-highlight' : 'border-border bg-input hover:border-focus'} motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95`}
+                      className={`w-full flex items-center justify-between gap-3 min-h-11 p-3 rounded-xl border text-start motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-60 ${isPresent ? 'border-border-focus bg-surface-highlight' : 'border-border bg-input hover:border-border-focus'} motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95`}
                      data-testid={`trainer_sessions-session-attendance-member-${member.id}`}>
                       <div className="flex items-center gap-2 truncate">
                         <span className="text-sm font-medium text-text-primary truncate">{member.name}</span>
                         {member.remainingSessions !== undefined && (
-                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            member.remainingSessions === 0 ? 'bg-danger-bg text-danger border border-danger' :
-                            member.remainingSessions === 1 ? 'bg-warning-bg text-warning border border-warning' :
-                            'bg-success-bg text-success border border-success'
+                          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                            member.remainingSessions === 0 ? 'bg-danger-bg text-danger-text border border-danger' :
+                            member.remainingSessions === 1 ? 'bg-warning-bg text-warning-text border border-warning' :
+                            'bg-success-bg text-success-text border border-success'
                           }`}>
-                            {member.remainingSessions === 0 ? '0 Left' : `${member.remainingSessions} Left`}
+                            {t('TEXT_CS_REMAINING_LEFT', { count: member.remainingSessions })}
                           </span>
                         )}
                       </div>
-                      <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 border ${isPresent ? 'bg-primary border-focus text-on-primary' : 'border-border text-transparent'}`} aria-hidden="true">
+                      <span className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 border ${isPresent ? 'bg-primary border-border-focus text-on-primary' : 'border-border text-transparent'}`} aria-hidden="true">
                         {isPresent && <Check size={18} strokeWidth={2} />}
                       </span>
                     </button>
@@ -153,16 +153,15 @@ export default function TrainerSessionsAttendanceModal({ session, onClose, onSub
               </div>
 
               {hasExhaustedSelected && (
-                <div className="p-3 rounded-xl bg-danger-bg border border-danger text-xs text-danger flex items-center gap-2" role="alert">
-                  <span className="font-bold">⚠️ Warning:</span>
-                  <span>1 or more selected members have exhausted their PT package (0 sessions left).</span>
+                <div className="p-3 rounded-xl bg-danger-bg border border-danger text-xs text-danger-text flex items-center gap-2" role="alert">
+                  <span>{t('TEXT_CS_EXHAUSTED_WARNING')}</span>
                 </div>
               )}
             </div>
           )}
         </div>
 
-        <div className="p-5 border-t border-border bg-white dark:bg-[#0F172A] flex flex-col-reverse sm:flex-row justify-end gap-3">
+        <div className="p-5 border-t border-border bg-overlay flex flex-col-reverse sm:flex-row justify-end gap-3">
           <button
             type="button"
             onClick={onClose}

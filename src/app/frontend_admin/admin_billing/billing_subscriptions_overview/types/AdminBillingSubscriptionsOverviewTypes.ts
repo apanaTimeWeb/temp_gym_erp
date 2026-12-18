@@ -77,6 +77,12 @@ export interface SubscriptionKPIData {
   savedWithAnnual: number;
 }
 
+export interface AdminSubscriptionsQueryTenantScope {
+  tenantId?: string;
+  branchId?: string;
+  userId?: string;
+}
+
 export interface AdminSubscriptionsInvoiceStatusStyle {
   labelKey: string;
   backgroundClass: string;

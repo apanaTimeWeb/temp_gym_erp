@@ -23,7 +23,7 @@ export default function PublicLandingUnsavedChangesDialog({ open, onStay, onLeav
   }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4" data-testid="public_landing-unsaved-backdrop">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4" data-testid="public_landing-unsaved-backdrop">
       <div role="alertdialog" aria-modal="true" aria-labelledby="landing-unsaved-title" aria-describedby="landing-unsaved-description" className="w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog" onKeyDown={(event) => {
         if (event.key === 'Escape') { event.preventDefault(); onStay(); }
         if (event.key === 'Tab') {
@@ -31,11 +31,11 @@ export default function PublicLandingUnsavedChangesDialog({ open, onStay, onLeav
           if (!event.shiftKey && document.activeElement === leaveRef.current) { event.preventDefault(); stayRef.current?.focus(); }
         }
       }}>
-        <h2 id="landing-unsaved-title" className="text-lg font-semibold text-primary">{t('shared.unsavedTitle')}</h2>
+        <h2 id="landing-unsaved-title" className="text-lg font-semibold text-text-primary">{t('shared.unsavedTitle')}</h2>
         <p id="landing-unsaved-description" className="mt-3 text-sm text-secondary">{t('shared.unsavedChanges')}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <button ref={stayRef} type="button" onClick={onStay} className="min-h-11 rounded-lg border border-border px-4 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="public_landing-unsaved-stay">{t('shared.stayHere')}</button>
-          <button ref={leaveRef} type="button" onClick={onLeave} className="min-h-11 rounded-lg bg-danger px-4 text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="public_landing-unsaved-leave">{t('shared.leavePage')}</button>
+          <button ref={stayRef} type="button" onClick={onStay} className="min-h-11 cursor-pointer rounded-lg border border-border px-4 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="public_landing-unsaved-stay">{t('shared.stayHere')}</button>
+          <button ref={leaveRef} type="button" onClick={onLeave} className="min-h-11 cursor-pointer rounded-lg bg-danger px-4 text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="public_landing-unsaved-leave">{t('shared.leavePage')}</button>
         </div>
       </div>
     </div>

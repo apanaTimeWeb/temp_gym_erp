@@ -9,6 +9,7 @@ import { useAdminSubscriptionsQueries } from '@/app/frontend_admin/admin_billing
 const useQueryMock = vi.fn();
 const storeMock = vi.fn();
 vi.mock('@tanstack/react-query', () => ({ useQuery: (...args: unknown[]) => useQueryMock(...args) }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'admin-1', tenantId: 'tenant-1', role: 'ADMIN' } }) }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscriptions_overview/state/useAdminBillingSubscriptionsOverviewStore', () => ({ useAdminSubscriptionsStore: () => storeMock() }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscriptions_overview/api/admin_billing_subscriptions_overview_api', () => ({ AdminSubscriptionsApi: { fetchSubscription: vi.fn(), fetchPlans: vi.fn(), fetchInvoices: vi.fn(), fetchPaymentMethods: vi.fn(), fetchKPIs: vi.fn() } }));
 

@@ -82,14 +82,19 @@
       "text_77dfd2135f": "Cancel",
       "auto_feeb8370ab": "Disburse Payroll",
       "auto_a44beb691d": "Saving...",
-      "auto_0b653ad05a": "Amount is automatically set to the staff's base salary."
+      "auto_0b653ad05a": "Amount is automatically set to the staff's base salary.",
+      "calcWithAdvance": "Base Salary: {base} | Advance Deducted: -{advance} | Net Payable: {net}",
+      "calcNoAdvance": "Base Salary: {base} (No advance deductions)"
     },
     "admin_hr_payroll_table": {
       "text_c3cd636a58": "Actions",
       "text_3a5a144258": "Bulk Generate Payroll",
       "text_80c37573af": "Pay",
       "text_83248dc119": "No payroll records found",
-      "auto_05f817cba7": "No payroll records match the selected filters."
+      "auto_05f817cba7": "No payroll records match the selected filters.",
+      "viewStaffProfile": "View staff profile",
+      "viewLedger": "View Ledger",
+      "ledgerLabel": "Ledger"
     },
     "AdminHrPerformanceCharts": {
       "text_fe7879d991": "Top Trainers by Sessions",

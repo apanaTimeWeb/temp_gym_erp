@@ -2,11 +2,11 @@ import { renderHook, act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTrainerWorkoutFilters } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/hooks/useTrainerCoachingWorkoutPlansFilters';
-import { TRAINER_WORKOUT_PAGE_EXERCISES_NAV, TRAINER_WORKOUT_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/trainer_coaching_workout_plans.url_config';
+import { TRAINER_COACHING_WORKOUT_PLANS_ROUTES } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/trainer_coaching_workout_plans.url_config';
 
 const push = vi.fn();
 const replace = vi.fn();
-const pathname = TRAINER_WORKOUT_URLS.ROUTES.LIST;
+const pathname = TRAINER_COACHING_WORKOUT_PLANS_ROUTES.LIST;
 let params = new URLSearchParams();
 vi.mock('next/navigation', () => ({ useSearchParams: () => params, useRouter: () => ({ push, replace }), usePathname: () => pathname }));
 
@@ -34,13 +34,13 @@ describe('useTrainerWorkoutFilters', () => {
     params = new URLSearchParams('view=exercises&search=squat');
     const { result } = renderHook(() => useTrainerWorkoutFilters());
     expect(result.current.tab).toBe('plans');
-    expect(replace).toHaveBeenCalledWith(`${TRAINER_WORKOUT_PAGE_EXERCISES_NAV}?view=exercises&search=squat`, { scroll: false });
+    expect(replace).toHaveBeenCalledWith(`${TRAINER_COACHING_WORKOUT_PLANS_ROUTES.EXERCISES_NAV}?view=exercises&search=squat`, { scroll: false });
   });
 
   it('writes canonical view state on tab change and preserves the existing tab-specific filter reset', () => {
     params = new URLSearchParams('view=plans&tab=obsolete&search=squat&page=3&sortBy=name&category=Strength');
     const { result } = renderHook(() => useTrainerWorkoutFilters());
     act(() => result.current.setTab('exercises'));
-    expect(push).toHaveBeenCalledWith(`${TRAINER_WORKOUT_PAGE_EXERCISES_NAV}?view=exercises&search=squat&page=1&sortBy=name`, { scroll: false });
+    expect(push).toHaveBeenCalledWith(`${TRAINER_COACHING_WORKOUT_PLANS_ROUTES.EXERCISES_NAV}?view=exercises&search=squat&page=1&sortBy=name`, { scroll: false });
   });
 });

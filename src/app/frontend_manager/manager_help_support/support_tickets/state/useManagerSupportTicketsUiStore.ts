@@ -1,19 +1,18 @@
-// RESPONSIBILITY: Module UI state for Manager Support Tickets (selected ticket, filter, modals).
+// RESPONSIBILITY: Module UI state for Manager Support Tickets (transient modal, drawer ID selection, and filter controls).
 import { create } from 'zustand';
-import type { SupportTicket } from '@/app/frontend_manager/manager_help_support/support_tickets/types/manager_support_tickets.types';
 
 interface ManagerSupportTicketsUiState {
   statusFilter: string;
   categoryFilter: string;
   search: string;
   isCreateModalOpen: boolean;
-  selectedTicket: SupportTicket | null;
+  selectedTicketId: string | null;
 
   setStatusFilter: (st: string) => void;
   setCategoryFilter: (cat: string) => void;
   setSearch: (s: string) => void;
   setIsCreateModalOpen: (open: boolean) => void;
-  setSelectedTicket: (ticket: SupportTicket | null) => void;
+  setSelectedTicketId: (id: string | null) => void;
 }
 
 export const useManagerSupportTicketsUiStore = create<ManagerSupportTicketsUiState>((set) => ({
@@ -21,12 +20,11 @@ export const useManagerSupportTicketsUiStore = create<ManagerSupportTicketsUiSta
   categoryFilter: 'ALL',
   search: '',
   isCreateModalOpen: false,
-  selectedTicket: null,
+  selectedTicketId: null,
 
   setStatusFilter: (statusFilter) => set({ statusFilter }),
   setCategoryFilter: (categoryFilter) => set({ categoryFilter }),
   setSearch: (search) => set({ search }),
   setIsCreateModalOpen: (isCreateModalOpen) => set({ isCreateModalOpen }),
-  setSelectedTicket: (selectedTicket) => set({ selectedTicket }),
+  setSelectedTicketId: (selectedTicketId) => set({ selectedTicketId }),
 }));
-

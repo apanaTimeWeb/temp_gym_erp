@@ -8,7 +8,8 @@ const queryState = vi.hoisted(() => ({
 const staffMutations = vi.hoisted(() => ({ isPending: false, saveStaff: vi.fn(), deleteStaff: vi.fn(), toggleStaffStatus: vi.fn() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams('branchId=all') }));
-vi.mock('@tanstack/react-query', () => ({ useQuery: (config: { queryFn: () => unknown }) => queryState.response }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 't1', role: 'ADMIN' } }) }));
+vi.mock('@tanstack/react-query', () => ({ useQuery: () => queryState.response }));
 vi.mock('@/app/frontend_admin/admin_hr/hr_staff_management/api/admin_hr_staff_management_api', () => ({ AdminHrApi: { fetchStaff: vi.fn() } }));
 vi.mock('@/app/frontend_admin/admin_hr/hr_staff_management/hooks/useAdminHrStaffManagementStaffMutations', () => ({ useAdminHrStaffMutations: () => staffMutations }));
 vi.mock('@/app/frontend_admin/admin_hr/hr_staff_management/hooks/useAdminHrStaffManagementUrlState', () => ({ useAdminHrUrlState: () => ({ search: '', roleFilter: 'All', branchFilter: 'All', currentPage: 1, debouncedSearch: '', staffSortKey: 'name', staffSortDir: 'asc' }) }));

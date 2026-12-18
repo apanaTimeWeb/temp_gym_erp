@@ -27,7 +27,7 @@ export default function AuthLoginMobileHeader() {
           <path d="M12 19v10m5-14v18m14-18v18m5-14v10M17 24h4l3-7 4 14 3-7" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
-      <span className="text-[22px] font-bold tracking-[-0.04em] text-text-primary dark:text-[#f5f5f7] sm:text-[24px]">
+      <span className="text-xl font-bold tracking-tight text-text-primary sm:text-2xl">
         {brandText}
       </span>
     </div>

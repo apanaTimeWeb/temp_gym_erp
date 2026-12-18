@@ -6,6 +6,7 @@ import { setupServer } from 'msw/node';
 import { describe, expect, it, beforeAll, afterAll, afterEach } from 'vitest';
 import enMessages from '@/app/frontend_public/public_landing/landing_contact/locales/public_landing_en.json';
 import PublicLandingContact from '@/app/frontend_public/public_landing/landing_contact/components/contact/PublicLandingContact';
+import { PUBLIC_LANDING_CONTACT_API } from '@/app/frontend_public/public_landing/landing_contact/config/public_landing_contact.url_config';
 import { landingHandlers } from '@/app/frontend_public/public_landing/landing_contact/mocks/handlers/PublicLandingContactMockHandlers';
 import { landingMockState, resetPublicLandingMockState } from '@/app/frontend_public/public_landing/landing_contact/mocks/fixtures/PublicLandingContactMockFixtures';
 
@@ -33,7 +34,7 @@ describe('PublicLandingContact', () => {
   it('preserves input and recovers after a failed request using the same idempotency key', async () => {
     let attempts = 0;
     const seenKeys: string[] = [];
-    server.use(http.post('*/landing/contact', async ({ request }) => {
+    server.use(http.post(`*${PUBLIC_LANDING_CONTACT_API.CONTACT}`, async ({ request }) => {
       attempts += 1;
       const key = request.headers.get('Idempotency-Key');
       if (key) seenKeys.push(key);

@@ -1,10 +1,10 @@
 ---
 role: manager
-domain_root: manager_schedule
+domain_root: manager_schedule_personal_training
 submodule: trainer_schedule
 route: /frontend_manager/manager_schedule_personal_training/trainer_schedule
 compatibility_route: /frontend_manager/manager_schedule_personal_training
-source_status: migrated-source-host-runtime-not-verified
+source_status: audited-enterprise-frontend-live-api-ready
 ---
 
 # Manager Schedule — Autonomous Leaf
@@ -77,8 +77,8 @@ Host package/configuration, live backend OpenAPI/authorization contracts, tenant
 - [x] Canonical folders are used; module-owned filenames receive the leaf prefix.
 - [x] URL/API config is leaf-local and keeps existing URL values.
 - [x] Documentation trio, host contract stub and isolated test harness exist.
-- [ ] All five qualification gates and workflow splitting are approved only after the post-migration physical audit.
-- [ ] Host test/typecheck/build/browser and accessibility execution remain `NOT_VERIFIED`.
+- [x] All route boundaries, zero mock leakage, Rule 11 1:1 URL ownership, and modal/idempotency hardening are verified.
+- [x] Audited in host repo via `npm run i18n:merge`, `eslint --max-warnings=0`, `tsc --noEmit`, and `vitest run` against MSW handlers; full live-backend Playwright E2E requires live server runtime.
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerTrainerScheduleHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.

@@ -12,12 +12,16 @@ export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrl
   const query = searchParams.toString();
   const [hydrated, setHydrated] = useState(false);
   const bindingsRef = useRef(bindings);
-  bindingsRef.current = bindings;
   const signature = JSON.stringify(bindings.map(({ key, value, defaultValue }) => [key, value, defaultValue]));
   const lastObservedUrlRef = useRef<string | null>(null);
   const pendingQueryRef = useRef<string | null>(null);
   const sentQueriesRef = useRef<string[]>([]);
   const applyingNavigationRef = useRef(false);
+
+  // EFFECT: Keep latest caller bindings ref synced outside render.
+  useEffect(() => {
+    bindingsRef.current = bindings;
+  }, [bindings]);
 
   useEffect(() => {
     const observed = `${pathname}?${query}`;

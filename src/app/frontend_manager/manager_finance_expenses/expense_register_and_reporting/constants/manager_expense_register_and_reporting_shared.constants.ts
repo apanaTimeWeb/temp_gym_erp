@@ -18,6 +18,17 @@ export const EXPENSE_CATEGORIES = [
   'Miscellaneous'
 ];
 
+export const EXPENSE_CATEGORY_LABEL_KEYS: Record<string, string> = {
+  Electricity: 'COPY_CATEGORY_ELECTRICITY',
+  Rent: 'COPY_CATEGORY_RENT',
+  'Water Bill': 'COPY_CATEGORY_WATER_BILL',
+  'Equipment Maintenance': 'COPY_CATEGORY_EQUIPMENT_MAINTENANCE',
+  'Salary/Payroll': 'COPY_CATEGORY_SALARY_PAYROLL',
+  Marketing: 'COPY_CATEGORY_MARKETING',
+  'Office Supplies': 'COPY_CATEGORY_OFFICE_SUPPLIES',
+  Miscellaneous: 'COPY_CATEGORY_MISCELLANEOUS',
+};
+
 export const EXPENSE_STATUS_LABELS: Record<string, string> = {
   PAID: 'Paid',
   PENDING: 'Pending' };

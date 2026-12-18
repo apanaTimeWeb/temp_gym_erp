@@ -12,6 +12,9 @@ const queries = [
   { data: { data: { recipients: [{ id: 'r1', name: 'Riya', phone: '9876543210' }] } }, status: 'success', error: null },
 ];
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin', permissions: [] } }),
+}));
 
 describe('useAdminCampaignsLogic', () => {
   beforeEach(() => {

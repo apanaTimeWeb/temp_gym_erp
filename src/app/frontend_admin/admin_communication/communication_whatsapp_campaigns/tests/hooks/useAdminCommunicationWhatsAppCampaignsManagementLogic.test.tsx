@@ -11,6 +11,9 @@ const templateResult = { data: { data: [{ id: 'tpl1', title: 'Fee reminder', bod
 const recipientsResult = { data: { data: { recipients: [{ id: 'r1', name: 'Riya', phone: '9876543210', branchName: 'North' }] } }, status: 'success', error: null, refetch: vi.fn() };
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin', permissions: [] } }),
+}));
 
 function configureQueries(recipientPhone = '9876543210') {
   vi.mocked(useQuery).mockImplementation((options) => {

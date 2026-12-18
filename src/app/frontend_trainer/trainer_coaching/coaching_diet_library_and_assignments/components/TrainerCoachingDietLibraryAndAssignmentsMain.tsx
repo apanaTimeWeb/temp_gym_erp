@@ -1,7 +1,7 @@
 "use client";
 // RESPONSIBILITY: Orchestrates the Trainer Diet Library query state and feature-local presentation components.
 // DATA FLOW: URL filter state → useTrainerLibraryLogic → TanStack Query/API → TrainerLibraryDietGrid/TrainerLibraryTabs.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
 import type { TrainerLibraryDietPlan } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/types/TrainerCoachingDietLibraryAndAssignmentsTypes';
@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 
 import { TrainerInfrastructureUserSafeError } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/utils/TrainerCoachingDietLibraryAndAssignmentsTrainerInfrastructureUserSafeError';
 
+import TrainerLibraryLocalProviders from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsLocalProviders';
 import TrainerLibraryAssignModal from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsAssignModal';
 
 import TrainerLibraryDietGrid from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsDietGrid';
@@ -45,12 +46,15 @@ export default function TrainerLibraryMain() {
   const [showAssignModal, setShowAssignModal] = useState(false);
   const [assignmentPlan, setAssignmentPlan] = useState<TrainerLibraryDietPlan | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
-  const showFeedback = (msg: string) => {
-    setFeedbackMessage(msg);
-    setTimeout(() => {
-      setFeedbackMessage((curr) => (curr === msg ? null : curr));
-    }, 3500);
-  };
+
+  // Effect contract: auto-dismiss transient feedback banner cleanly without leaked timers.
+  useEffect(() => {
+    if (!feedbackMessage) return undefined;
+    const timerId = window.setTimeout(() => setFeedbackMessage(null), 3500);
+    return () => window.clearTimeout(timerId);
+  }, [feedbackMessage]);
+
+  const showFeedback = (msg: string) => setFeedbackMessage(msg);
   const {
     dietPlans,
     totalDietPlans,
@@ -88,12 +92,13 @@ export default function TrainerLibraryMain() {
   } = logic;
 
   return (
-    <div className="min-h-full pb-10 bg-page text-text-primary">
+    <TrainerLibraryLocalProviders>
+      <div className="min-h-full pb-10 bg-page text-text-primary">
       <div className="p-4 sm:p-6 space-y-5">
-        <div className="relative overflow-hidden rounded-2xl border border-emerald-500/35 bg-card dark:bg-gradient-to-br dark:from-[#0C261F] dark:via-[#141B2D] dark:to-[#0C1220] p-5 sm:p-6 shadow-card">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#10B981] via-[#34D399] to-transparent" />
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
           <h1 className="text-page-title font-extrabold text-text-primary">{t("TEXT_DIET_PLANS")}</h1>
-          <p className="text-sm text-secondary mt-1">Create balanced nutrition protocols, macro targets, and meal plans for your trainees.</p>
+          <p className="text-sm text-secondary mt-1">{t("TEXT_DIET_LIBRARY_SUBTITLE")}</p>
         </div>
         <div className="space-y-4">
           <TrainerLibraryTabs
@@ -108,10 +113,15 @@ export default function TrainerLibraryMain() {
             onCreate={openCreateDiet}
           />
           {feedbackMessage && (
-            <div role="status" className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-600 dark:text-emerald-300 flex items-center justify-between gap-2">
+            <div role="status" className="rounded-xl border border-border bg-success-bg px-4 py-2.5 text-sm font-medium text-success-text flex items-center justify-between gap-2">
               <span>{feedbackMessage}</span>
-              <button type="button" onClick={() => setFeedbackMessage(null)} aria-label="Dismiss message" className="p-1 rounded hover:bg-emerald-500/20 cursor-pointer">
-                <X size={14} />
+              <button
+                type="button"
+                onClick={() => setFeedbackMessage(null)}
+                aria-label={t("TEXT_DISMISS_DIET_FEEDBACK")}
+                className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg hover:bg-surface-hover cursor-pointer"
+              >
+                <X size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           )}
@@ -162,7 +172,7 @@ export default function TrainerLibraryMain() {
         onClose={closeFormModal}
         onSubmit={async (values, idempotencyKey) => {
           await saveDietPlan(values, idempotencyKey);
-          showFeedback(formDietPlan ? 'Diet plan updated successfully.' : 'Diet plan created successfully.');
+          showFeedback(formDietPlan ? t('TEXT_DIET_UPDATED_SUCCESS') : t('TEXT_DIET_CREATED_SUCCESS'));
         }}
       />
       <TrainerLibraryDeleteRequestModal
@@ -174,7 +184,7 @@ export default function TrainerLibraryMain() {
         onSubmit={async (reason, idempotencyKey) => {
           if (deleteRequestPlan) {
             await requestDietPlanDeletion(deleteRequestPlan.id, reason, idempotencyKey);
-            showFeedback(`Deletion request sent for ${deleteRequestPlan.name}.`);
+            showFeedback(t('TEXT_DELETION_REQUEST_SENT', { name: deleteRequestPlan.name }));
           }
         }}
       />
@@ -188,25 +198,22 @@ export default function TrainerLibraryMain() {
         isSaving={assignment.isSaving}
         errorMessage={assignment.isError ? TrainerInfrastructureUserSafeError(assignment.error, t('TEXT_GENERIC_REQUEST_ERROR')) : undefined}
         onClose={() => { setShowAssignModal(false); setAssignmentPlan(null); }}
-        onSubmit={async (memberIds, idempotencyKey) => {
-          if (!assignmentPlan || memberIds.length === 0) return;
-          try {
-            await Promise.all(
-              memberIds.map((memberId, idx) =>
-                assignment.assignDietPlan({
-                  memberId,
-                  dietPlanId: assignmentPlan.id,
-                  idempotencyKey: `${idempotencyKey}-${idx}`,
-                })
-              )
-            );
-            setShowAssignModal(false);
-            setAssignmentPlan(null);
-            showFeedback(`Assigned ${assignmentPlan.name} to ${memberIds.length} member${memberIds.length > 1 ? 's' : ''}.`);
-          } catch {
-            // Mutation state owns the visible error; keep the modal and selected member for retry.
-          }
-        }} testId="trainer-library-library-main-edit" />
-    </div>
+            onSubmit={async (memberIds, idempotencyKey) => {
+              if (!assignmentPlan || memberIds.length === 0) return;
+              await Promise.all(
+                memberIds.map((memberId, idx) =>
+                  assignment.assignDietPlan({
+                    memberId,
+                    dietPlanId: assignmentPlan.id,
+                    idempotencyKey: `${idempotencyKey}-${idx}`,
+                  }),
+                ),
+              );
+              setShowAssignModal(false);
+              setAssignmentPlan(null);
+              showFeedback(t('TEXT_ASSIGNED_MEMBERS_SUMMARY', { name: assignmentPlan.name, count: memberIds.length }));
+            }} testId="trainer-library-library-main-edit" />
+      </div>
+    </TrainerLibraryLocalProviders>
   );
 }

@@ -7,21 +7,14 @@ import { StatusCodes } from 'http-status-codes';
 import { adminBillingCouponsManagementSafeMockPage } from '@/app/frontend_admin/admin_billing/billing_coupons_management/utils/AdminBillingCouponsManagementMockPagination';
 import { http, HttpResponse } from 'msw';
 
-import type { AdminCouponsJsonObject, CouponRecord } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementMockHandlerTypes';
+import { MOCK_COUPON_BRANCH_REFERENCES } from '@/app/frontend_admin/admin_billing/billing_coupons_management/mocks/fixtures/AdminBillingCouponsManagementMockFixtures';
+import type { CouponRecord } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementMockHandlerTypes';
 /**
  * parseRequestBody is the primary function implementation owned by this Admin module.
  * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
  */
 async function parseRequestBody(request: Request): Promise<unknown> {
   try { return await request.clone().json(); } catch { return undefined; }
-}
-
-/**
- * asRecord is the primary function implementation owned by this Admin module.
- * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
- */
-function asRecord(value: unknown): Record<string, unknown> {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
 const ok = <T>(data: T, message = 'Success') =>
@@ -106,6 +99,7 @@ function applyCouponUpdate(record: CouponRecord, input: Record<string, unknown>)
 }
 
 export const adminCouponsMockHandlers = [
+  http.get('*/admin/coupons/branch-references', () => ok(MOCK_COUPON_BRANCH_REFERENCES)),
   http.get('*/admin/coupons/kpis', () => {
     const records = getAdminCouponsMockState();
     const totalCoupons = records.length;

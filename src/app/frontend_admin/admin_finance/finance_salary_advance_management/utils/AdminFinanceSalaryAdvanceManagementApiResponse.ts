@@ -1,8 +1,10 @@
 "use client";
 // RESPONSIBILITY: Enforces the canonical API envelope and maps canonical HTTP 400 field errors into React Hook Form.
 // SCOPE: Generic transport/form-contract utility only; it contains no admin business fields or endpoints.
+import { StatusCodes } from 'http-status-codes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
+import type { ZodType } from 'zod';
 
 export type AdminFinanceSalaryAdvanceManagementApiValidationIssue = { field: string; message: string };
 export type AdminFinanceSalaryAdvanceManagementApiFailureShape = {
@@ -41,14 +43,15 @@ export class AdminFinanceSalaryAdvanceManagementApiResponseError extends Error {
   }
 }
 
-/** Runs apiFetch and rejects failure envelopes so React Query never executes success effects for success:false. */
+/** Runs apiFetch, enforces the canonical envelope, and optionally validates data against dataSchema. */
 export async function adminFinanceSalaryAdvanceManagementApiFetch<T>(
   endpoint: string,
-  options?: RequestInit & { dataSchema?: unknown },
+  options?: RequestInit & { dataSchema?: ZodType<T> },
 ): Promise<AdminFinanceSalaryAdvanceManagementApiSuccess<T>> {
-  const response = await apiFetch<T>(endpoint, options) as ApiResponse<T>;
+  const { dataSchema, ...requestInit } = options ?? {};
+  const response = await apiFetch<T>(endpoint, requestInit) as ApiResponse<T>;
   if (!response || typeof response !== 'object' || typeof response.success !== 'boolean') {
-    throw new AdminFinanceSalaryAdvanceManagementApiResponseError({ success: false, message: 'The server returned an invalid API response envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: 502, requestId: 'client-invalid-envelope' });
+    throw new AdminFinanceSalaryAdvanceManagementApiResponseError({ success: false, message: 'The server returned an invalid API response envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: 'client-invalid-envelope' });
   }
   if (response.success === false) {
     const failure = response as unknown as Partial<AdminFinanceSalaryAdvanceManagementApiFailureShape>;
@@ -56,21 +59,28 @@ export async function adminFinanceSalaryAdvanceManagementApiFetch<T>(
       typeof failure.message === 'string' && failure.message.trim().length > 0 &&
       failure.data === null &&
       typeof failure.errorCode === 'string' && failure.errorCode.trim().length > 0 &&
-      typeof failure.statusCode === 'number' && Number.isInteger(failure.statusCode) && failure.statusCode >= 400 &&
+      typeof failure.statusCode === 'number' && Number.isInteger(failure.statusCode) && failure.statusCode >= StatusCodes.BAD_REQUEST &&
       typeof failure.requestId === 'string' && failure.requestId.trim().length > 0;
     const validationErrorsAreCanonical = failure.validationErrors === undefined || (
-      failure.statusCode === 400 && Array.isArray(failure.validationErrors) && failure.validationErrors.every((issue) =>
+      failure.statusCode === StatusCodes.BAD_REQUEST && Array.isArray(failure.validationErrors) && failure.validationErrors.every((issue) =>
         Boolean(issue) && typeof issue.field === 'string' && issue.field.trim().length > 0 &&
         typeof issue.message === 'string' && issue.message.trim().length > 0
       )
     );
     if (!hasCanonicalFailureFields || !validationErrorsAreCanonical) {
-      throw new AdminFinanceSalaryAdvanceManagementApiResponseError({ success: false, message: 'The server failure response does not satisfy the required API envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: 502, requestId: typeof failure.requestId === 'string' && failure.requestId.trim() ? failure.requestId : 'client-invalid-envelope' });
+      throw new AdminFinanceSalaryAdvanceManagementApiResponseError({ success: false, message: 'The server failure response does not satisfy the required API envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: typeof failure.requestId === 'string' && failure.requestId.trim() ? failure.requestId : 'client-invalid-envelope' });
     }
     throw new AdminFinanceSalaryAdvanceManagementApiResponseError(failure as AdminFinanceSalaryAdvanceManagementApiFailureShape);
   }
-  if (typeof response.message !== 'string' || !Object.prototype.hasOwnProperty.call(response, 'data') || typeof response.requestId !== 'string' || !response.requestId.trim()) {
-    throw new AdminFinanceSalaryAdvanceManagementApiResponseError({ success: false, message: 'The server response does not satisfy the required success envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: 502, requestId: 'client-invalid-envelope' });
+  if (typeof response.message !== 'string' || !Object.prototype.hasOwnProperty.call(response, 'data') || response.data === undefined || typeof response.requestId !== 'string' || !response.requestId.trim()) {
+    throw new AdminFinanceSalaryAdvanceManagementApiResponseError({ success: false, message: 'The server response does not satisfy the required success envelope.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: 'client-invalid-envelope' });
+  }
+  if (dataSchema) {
+    const parsed = dataSchema.safeParse(response.data);
+    if (!parsed.success) {
+      throw new AdminFinanceSalaryAdvanceManagementApiResponseError({ success: false, message: 'The server response payload does not match the expected contract schema.', data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: response.requestId });
+    }
+    return { ...(response as unknown as AdminFinanceSalaryAdvanceManagementApiSuccess<T>), data: parsed.data };
   }
   return response as unknown as AdminFinanceSalaryAdvanceManagementApiSuccess<T>;
 }
@@ -83,7 +93,7 @@ export function applyAdminFinanceSalaryAdvanceManagementApiValidationErrors<T ex
 ): boolean {
   if (!error || typeof error !== 'object') return false;
   const candidate = error as Partial<AdminFinanceSalaryAdvanceManagementApiFailureShape>;
-  if (candidate.success !== false || candidate.statusCode !== 400 || !Array.isArray(candidate.validationErrors)) return false;
+  if (candidate.success !== false || candidate.statusCode !== StatusCodes.BAD_REQUEST || !Array.isArray(candidate.validationErrors)) return false;
   let applied = 0;
   for (const issue of candidate.validationErrors) {
     if (!issue || typeof issue.field !== 'string' || typeof issue.message !== 'string' || !issue.message.trim()) continue;

@@ -8,19 +8,19 @@ const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_PAGES_STAFF_LIST_URL = '/frontend_man
 const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_PAGES_PAYROLL_URL = '/frontend_manager/manager_staff_hr/payroll_and_ledger';
 const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_BASE_URL = '/api/v1/manager/hr';
 const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_STAFF_BASE_URL = '/api/v1/manager/hr/staff';
-const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_STAFF_GET_ONE_URL = (id: string) => `/api/v1/manager/hr/staff/${id}`;
+const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_STAFF_GET_ONE_URL = (id: string) => `/api/v1/manager/hr/staff/${encodeURIComponent(id)}`;
 const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_PAYROLLS_BASE_URL = '/api/v1/manager/hr/payrolls';
-const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_PAYROLL_GET_ONE_URL = (id: string) => `/api/v1/manager/hr/payrolls/${id}`;
+const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_PAYROLL_GET_ONE_URL = (id: string) => `/api/v1/manager/hr/payrolls/${encodeURIComponent(id)}`;
 const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_PAYROLL_CREATE_URL = '/api/v1/manager/hr/payrolls';
-const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_PAYROLL_UPDATE_URL = (id: string) => `/api/v1/manager/hr/payrolls/${id}`;
+const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_PAYROLL_UPDATE_URL = (id: string) => `/api/v1/manager/hr/payrolls/${encodeURIComponent(id)}`;
 const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_PAYROLL_GENERATE_URL = '/api/v1/manager/hr/payrolls/generate';
-const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_PAYROLL_STATUS_UPDATE_URL = (id: string) => `/api/v1/manager/hr/payrolls/${id}/status`;
+const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_PAYROLL_STATUS_UPDATE_URL = (id: string) => `/api/v1/manager/hr/payrolls/${encodeURIComponent(id)}/status`;
 const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_SUMMARY_URL = '/api/v1/manager/hr/summary';
-const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_LEDGER_URL = (staffId: string) => `/api/v1/manager/hr/ledger/${staffId}`;
+const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_LEDGER_URL = (staffId: string) => `/api/v1/manager/hr/ledger/${encodeURIComponent(staffId)}`;
 const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_LEDGER_ADVANCE_URL = '/api/v1/manager/hr/ledger/advance';
 const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_LEDGER_PAY_DUE_URL = '/api/v1/manager/hr/ledger/paydue';
-const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_STAFF_ATTENDANCE_BASE_URL = (staffId: string) => `/api/v1/manager/hr/staff/${staffId}/attendance`;
-const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_STAFF_ATTENDANCE_URL = (staffId: string, month: string) => `/api/v1/manager/hr/staff/${staffId}/attendance?month=${encodeURIComponent(month)}`;
+const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_STAFF_ATTENDANCE_BASE_URL = (staffId: string) => `/api/v1/manager/hr/staff/${encodeURIComponent(staffId)}/attendance`;
+const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_BACKEND_API_STAFF_ATTENDANCE_URL = (staffId: string, month: string) => `/api/v1/manager/hr/staff/${encodeURIComponent(staffId)}/attendance?month=${encodeURIComponent(month)}`;
 
 export const MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_ROUTES = {
   PAGES: {

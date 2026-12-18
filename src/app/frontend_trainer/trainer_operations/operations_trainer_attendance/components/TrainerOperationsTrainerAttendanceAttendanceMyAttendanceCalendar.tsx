@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Renders the trainer's own monthly attendance calendar history and quarterly multi-month log.
 // DATA FLOW: props (records from TrainerAttendanceMain) → display only
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
@@ -12,8 +12,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { getUser } from '@/lib/api';
 import { buildTrainerAttendanceCalendarDays, buildTrainerAttendanceCalendarRecordMap, getTrainerAttendanceCalendarSummary } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceCalendarUtils';
 import type { TrainerAttendanceMyAttendanceCalendarProps } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsTrainerAttendanceAttendanceMyAttendanceCalendarTypes';
-import { TrainerOperationsTrainerAttendanceCalendarMonthGrid } from './TrainerOperationsTrainerAttendanceCalendarMonthGrid';
-import { TrainerOperationsTrainerAttendanceQuarterlyRecordsTable } from './TrainerOperationsTrainerAttendanceQuarterlyRecordsTable';
+import { TrainerOperationsTrainerAttendanceCalendarMonthGrid } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/components/TrainerOperationsTrainerAttendanceCalendarMonthGrid';
+import { TrainerOperationsTrainerAttendanceQuarterlyRecordsTable } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/components/TrainerOperationsTrainerAttendanceQuarterlyRecordsTable';
 
 export default function TrainerAttendanceMyAttendanceCalendar({ records }: TrainerAttendanceMyAttendanceCalendarProps) {
   const t = useTranslations('TRAINER_ATTENDANCE');
@@ -26,11 +26,13 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
   const startDate = searchParams.get('startDate') || '';
   const endDate = searchParams.get('endDate') || '';
 
-  const [currentDate, setCurrentDate] = useState(() => {
+  const [manualSelection, setManualSelection] = useState<{ range: string; date: Date } | null>(null);
+  const baseRangeDate = useMemo(() => {
     const d = new Date();
-    if (range === 'last_month') return new Date(d.getFullYear(), d.getMonth() - 1, 1);
-    return d;
-  });
+    return range === 'last_month' ? new Date(d.getFullYear(), d.getMonth() - 1, 1) : d;
+  }, [range]);
+  const currentDate = manualSelection?.range === range ? manualSelection.date : baseRangeDate;
+  const setCurrentDate = (nextDate: Date) => setManualSelection({ range, date: nextDate });
 
   const [quarterViewTab, setQuarterViewTab] = useState<'calendar' | 'all_records'>('calendar');
 
@@ -44,34 +46,16 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
     ];
   }, []);
 
-  useEffect(() => {
-    const d = new Date();
-    if (range === 'last_month') {
-      setCurrentDate(new Date(d.getFullYear(), d.getMonth() - 1, 1));
-    } else {
-      setCurrentDate(d);
-    }
-  }, [range]);
-
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
   const monthName = format(currentDate, 'MMMM', { locale: dateFnsLocale });
   const firstDayIndex = new Date(year, month, 1).getDay();
 
-  const daysInMonth = useMemo(() => new Date(year, month + 1, 0).getDate(), [year, month]);
-  const today = useMemo(() => new Date(), []);
-  const recordMap = useMemo(
-    () => buildTrainerAttendanceCalendarRecordMap(records, year, month),
-    [records, year, month],
-  );
-  const daysArray = useMemo(
-    () => buildTrainerAttendanceCalendarDays({ year, month, currentDate, today, daysInMonth, recordMap }),
-    [year, month, currentDate, today, daysInMonth, recordMap],
-  );
-  const { presentDays, absentDays, weeklyOffDays, attPct } = useMemo(
-    () => getTrainerAttendanceCalendarSummary(daysArray),
-    [daysArray],
-  );
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+  const recordMap = buildTrainerAttendanceCalendarRecordMap(records, year, month);
+  const daysArray = buildTrainerAttendanceCalendarDays({ year, month, currentDate, today, daysInMonth, recordMap });
+  const { presentDays, absentDays, weeklyOffDays, attPct } = getTrainerAttendanceCalendarSummary(daysArray);
 
   // Filter records within the 3-month or custom date range
   const rangeRecords = useMemo(() => {
@@ -93,14 +77,14 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
             <div>
               <div className="flex items-center gap-2">
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary text-on-primary">
-                  Quarterly View (Last 3 Months)
+                  {t('TEXT_TA_QUARTERLY_BADGE')}
                 </span>
                 <span className="text-xs font-semibold text-text-primary">
-                  {format(threeMonthsList[0], 'MMM yyyy')} – {format(threeMonthsList[2], 'MMM yyyy')}
+                  {format(threeMonthsList[0], 'MMM yyyy', { locale: dateFnsLocale })} – {format(threeMonthsList[2], 'MMM yyyy', { locale: dateFnsLocale })}
                 </span>
               </div>
               <p className="text-xs text-secondary mt-1">
-                Displaying complete biometric logs for the last 3 months ({rangeRecords.length} records found between {startDate || 'start'} and {endDate || 'now'}).
+                {t('TEXT_TA_QUARTERLY_DESC', { count: rangeRecords.length, start: startDate || '—', end: endDate || '—' })}
               </p>
             </div>
 
@@ -109,20 +93,20 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
               <button
                 type="button"
                 onClick={() => setQuarterViewTab('calendar')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all ${
+                className={`min-h-11 px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   quarterViewTab === 'calendar' ? 'bg-card text-primary shadow-sm' : 'text-secondary hover:text-primary'
                 }`}
               >
-                Month Grid
+                {t('TEXT_TA_MONTH_GRID')}
               </button>
               <button
                 type="button"
                 onClick={() => setQuarterViewTab('all_records')}
-                className={`px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all ${
+                className={`min-h-11 px-3 py-1 rounded-lg text-xs font-bold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   quarterViewTab === 'all_records' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'
                 }`}
               >
-                All 3-Month Records ({rangeRecords.length})
+                {t('TEXT_TA_ALL_QUARTER_RECORDS', { count: rangeRecords.length })}
               </button>
             </div>
           </div>
@@ -139,14 +123,14 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
                     setCurrentDate(mDate);
                     setQuarterViewTab('calendar');
                   }}
-                  className={`p-3 rounded-xl text-left border motion-safe:transition-all ${
+                  className={`min-h-11 p-3 rounded-xl text-start border motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     isSelected
                       ? 'bg-card border-primary ring-2 ring-focus-ring shadow-sm'
                       : 'bg-card border-border hover:border-primary'
                   }`}
                 >
-                  <p className="text-xs font-bold text-text-primary">{format(mDate, 'MMMM yyyy')}</p>
-                  <p className="text-[11px] text-secondary mt-0.5">Click to view monthly calendar</p>
+                  <p className="text-xs font-bold text-text-primary">{format(mDate, 'MMMM yyyy', { locale: dateFnsLocale })}</p>
+                  <p className="text-xs text-secondary mt-0.5">{t('TEXT_TA_CLICK_MONTH')}</p>
                 </button>
               );
             })}
@@ -186,7 +170,7 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
               <button
                 type="button"
                 onClick={() => setCurrentDate(new Date())}
-                className="min-h-10 px-3 py-1.5 text-xs font-semibold bg-input text-primary border border-border rounded-lg hover:bg-primary-subtle motion-safe:transition-all"
+                className="min-h-11 px-3 py-1.5 text-xs font-semibold bg-input text-primary border border-border rounded-lg hover:bg-primary-subtle motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid="trainer_attendance-trainerattendancemyattendancecalendar-button_1"
               >
                 {t("TEXT_CURRENT_MONTH")}
@@ -196,7 +180,7 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
                   type="button"
                   onClick={() => setCurrentDate(new Date(year, month - 1, 1))}
                   aria-label={t("TEXT_PREVIOUS_MONTH")}
-                  className="min-h-10 p-2 hover:bg-card text-secondary hover:text-primary motion-safe:transition-colors"
+                  className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 hover:bg-card text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   data-testid="trainer_attendance-trainerattendancemyattendancecalendar-button_2"
                 >
                   <ChevronLeft size={16} strokeWidth={2}/>
@@ -208,7 +192,7 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
                   type="button"
                   onClick={() => setCurrentDate(new Date(year, month + 1, 1))}
                   aria-label={t("TEXT_NEXT_MONTH")}
-                  className="min-h-10 p-2 hover:bg-card text-secondary hover:text-primary motion-safe:transition-colors"
+                  className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 hover:bg-card text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   data-testid="trainer_attendance-trainerattendancemyattendancecalendar-button_3"
                 >
                   <ChevronRight size={16} strokeWidth={2}/>

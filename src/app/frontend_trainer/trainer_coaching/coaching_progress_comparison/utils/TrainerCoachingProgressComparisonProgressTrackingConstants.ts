@@ -3,6 +3,9 @@
 
 import type { TrainerProgressTrackingChartMetricOption, TrainerProgressTrackingComparisonMetricOption } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingProgressComparisonProgressTrackingTypes';
 
+export const TRAINER_PROGRESS_TRACKING_VIEW_QUERY_PARAM = 'view' as const;
+export const TRAINER_PROGRESS_TRACKING_SCREEN_VIEW_VALUES = ['individual', 'compare'] as const;
+
 export const TRAINER_PROGRESS_TRACKING_PROGRESS_CHART_METRIC_IDS = ['weight', 'bmi', 'bodyFat', 'muscleMass'] as const;
 export const TRAINER_PROGRESS_TRACKING_PROGRESS_SORT_FIELDS = ['date', 'weightKg', 'heightCm', 'bmi', 'bodyFatPercent', 'muscleMassKg'] as const;
 export const TRAINER_PROGRESS_TRACKING_PROGRESS_SORT_DIRECTIONS = ['asc', 'desc'] as const;

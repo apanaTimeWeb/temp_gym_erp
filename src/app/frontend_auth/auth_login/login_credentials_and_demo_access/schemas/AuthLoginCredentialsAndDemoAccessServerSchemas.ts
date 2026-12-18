@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Login-only request and backend-envelope schemas cloned from source-verified AuthSchema.ts.
 import { z } from 'zod';
 import { StatusCodes } from 'http-status-codes';
-import { AuthLoginRoleConstants, AuthLoginSessionConstants } from '../constants/AuthLoginCredentialsAndDemoAccessServerConstants';
+import { AuthLoginRoleConstants, AuthLoginSessionConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessServerConstants';
 export const AuthLoginRoleSchema = z.enum([AuthLoginRoleConstants.SUPERADMIN, AuthLoginRoleConstants.ADMIN, AuthLoginRoleConstants.MANAGER, AuthLoginRoleConstants.TRAINER]);
 export const AuthLoginUserSchema = z.object({ id:z.string().min(1), name:z.string().min(1), email:z.string().email(), role:AuthLoginRoleSchema, tenantId:z.string().min(1).optional() });
 export const AuthLoginCredentialsSchema = z.object({ email:z.string().email(), password:z.string().min(AuthLoginSessionConstants.PASSWORD_MIN_LENGTH) });

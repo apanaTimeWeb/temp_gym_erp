@@ -6,7 +6,7 @@ import ManagerTableSkeleton from '@/components/ui/manager_table_skeleton/Manager
  */
 export default function Loading() {
  return (
- <div className="min-h-screen flex flex-col p-6 space-y-5 bg-page">
+ <div className="min-h-dvh flex flex-col p-6 space-y-5 bg-page" role="status" aria-busy="true">
  <div className="h-20 bg-skeleton-base bg-skeleton-highlight rounded-xl motion-safe:animate-pulse"></div>
  
  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

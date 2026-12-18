@@ -24,8 +24,18 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
   const t = useTranslations();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [prevDisabled, setPrevDisabled] = useState(disabled);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  if (disabled !== prevDisabled) {
+    setPrevDisabled(disabled);
+    if (disabled) {
+      setIsOpen(false);
+      setSearchTerm('');
+      setActiveIndex(0);
+    }
+  }
+  const open = isOpen && !disabled;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const selectedOption = options.find((opt) => opt.value === value);
   const accessibleName = ariaLabel?.trim() || (selectedOption ? selectedOption.label : placeholder?.trim()) || t('admin_layout.components/searchable_dropdown.text_5616c87222');
@@ -33,8 +43,9 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
   const optionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const listboxId = useId();
   const filteredOptions = options.filter((opt) => opt.label.toLowerCase().includes(searchTerm.trim().toLowerCase()));
+  const clampedActiveIndex = Math.min(activeIndex, Math.max(0, filteredOptions.length - 1));
 
-// EFFECT: Synchronizes this component effect with its declared React dependencies in admin_navigation/components/components/searchable_dropdown/AdminNavigationLayoutSearchableDropdown.tsx.
+// EFFECT: Closes the dropdown popover when clicking outside the combobox container.
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -46,26 +57,19 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-// EFFECT: Synchronizes this component effect with its declared React dependencies in admin_navigation/components/components/searchable_dropdown/AdminNavigationLayoutSearchableDropdown.tsx.
+// EFFECT: Keeps the keyboard-highlighted option scrolled into view inside the listbox.
   useEffect(() => {
-    if (activeIndex >= filteredOptions.length) setActiveIndex(Math.max(0, filteredOptions.length - 1));
-  }, [activeIndex, filteredOptions.length]);
+    if (open && filteredOptions.length > 0) optionRefs.current?.[clampedActiveIndex]?.scrollIntoView?.({ block: 'nearest' });
+  }, [clampedActiveIndex, open, filteredOptions.length]);
 
-  useEffect(() => {
-    if (disabled) setIsOpen(false);
-  }, [disabled]);
-
-  useEffect(() => {
-    if (isOpen && !disabled) optionRefs.current?.[activeIndex]?.scrollIntoView?.({ block: 'nearest' });
-  }, [activeIndex, isOpen, disabled, filteredOptions.length]);
-
+// EFFECT: Closes the open dropdown on Escape and restores keyboard focus to the trigger.
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen) { setIsOpen(false); setSearchTerm(''); setActiveIndex(0); triggerRef.current?.focus(); }
+      if (event.key === 'Escape' && open) { setIsOpen(false); setSearchTerm(''); setActiveIndex(0); triggerRef.current?.focus(); }
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [isOpen]);
+  }, [open]);
 
   const handleSelect = (optionValue: string | number) => {
     onChange(optionValue);
@@ -80,24 +84,24 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
       <button
         ref={triggerRef}
         type="button"
-        className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2.5 flex items-center justify-between text-left ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
-        onClick={() => { if (!disabled) { setIsOpen((open) => !open); setSearchTerm(''); setActiveIndex(Math.max(0, filteredOptions.findIndex((option) => option.value === value))); } }}
+        className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2.5 flex items-center justify-between text-left ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
+        onClick={() => { if (!disabled) { setIsOpen((wasOpen) => !wasOpen); setSearchTerm(''); setActiveIndex(Math.max(0, filteredOptions.findIndex((option) => option.value === value))); } }}
         aria-label={accessibleName}
         aria-haspopup="listbox"
-        aria-expanded={isOpen && !disabled}
-        aria-controls={isOpen && !disabled ? listboxId : undefined}
+        aria-expanded={open}
+        aria-controls={open ? listboxId : undefined}
         disabled={disabled}
        data-testid={testId}>
         <span className={`text-sm ${!selectedOption ? 'text-secondary' : 'text-text-primary'} truncate`}>
           {selectedOption ? selectedOption.label : placeholder}
         </span>
-        <ChevronDown size={18} className="text-secondary" aria-hidden="true"  strokeWidth={2}/>
+        <ChevronDown size={18} className="text-secondary shrink-0" aria-hidden="true" strokeWidth={2} />
       </button>
 
-      {isOpen && !disabled && (
-        <div className="absolute z-30 w-full mt-1 bg-popover border border-border rounded-lg shadow-popover overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-base">
+      {open && (
+        <div className="absolute z-40 w-full mt-1 bg-popover border border-border rounded-lg shadow-popover overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-base">
           <div className="p-2 border-b border-border relative">
-            <span className="absolute inset-y-0 left-4 flex items-center"><Search size={18} className="text-secondary" aria-hidden="true"  strokeWidth={2}/></span>
+            <span className="absolute inset-y-0 start-4 flex items-center pointer-events-none"><Search size={18} className="text-secondary" aria-hidden="true" strokeWidth={2} /></span>
             <label htmlFor={`${listboxId}-search`} className="sr-only">{t('admin_layout.components/searchable_dropdown.text_5616c87222')}</label>
             <input
               id={`${listboxId}-search`}
@@ -107,15 +111,15 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
               aria-autocomplete="list"
               aria-expanded="true"
               aria-controls={listboxId}
-              aria-activedescendant={filteredOptions[activeIndex] ? `${listboxId}-option-${activeIndex}` : undefined}
+              aria-activedescendant={filteredOptions[clampedActiveIndex] ? `${listboxId}-option-${clampedActiveIndex}` : undefined}
               onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
                 if (event.key === 'ArrowDown') { event.preventDefault(); setActiveIndex((index) => Math.min(index + 1, Math.max(0, filteredOptions.length - 1))); }
                 else if (event.key === 'ArrowUp') { event.preventDefault(); setActiveIndex((index) => Math.max(0, index - 1)); }
                 else if (event.key === 'Home') { event.preventDefault(); setActiveIndex(0); }
                 else if (event.key === 'End') { event.preventDefault(); setActiveIndex(Math.max(0, filteredOptions.length - 1)); }
-                else if (event.key === 'Enter') { event.preventDefault(); const option = filteredOptions[activeIndex]; if (option) handleSelect(option.value); }
+                else if (event.key === 'Enter') { event.preventDefault(); const option = filteredOptions[clampedActiveIndex]; if (option) handleSelect(option.value); }
               }}
-              className="w-full min-h-11 pl-8 pr-4 py-1.5 text-sm bg-input border border-border rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary text-text-primary placeholder:text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="w-full min-h-11 ps-9 pe-4 py-1.5 text-sm bg-input border border-border rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring text-text-primary placeholder:text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               placeholder={t('admin_layout.components/searchable_dropdown.text_6d7a30a931')}
               data-testid={testId ? `${testId}-search` : undefined}
               value={searchTerm}
@@ -132,7 +136,7 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
                   ref={(node: HTMLDivElement | null) => { optionRefs.current![__testIdIndex95] = node; }}
                   id={`${listboxId}-option-${__testIdIndex95}`}
                   onMouseEnter={() => setActiveIndex(__testIdIndex95)}
-                  className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 flex items-center justify-between px-3 py-2 text-sm rounded-md text-left cursor-pointer hover:bg-surface-hover ${option.value === value ? 'text-text-primary font-medium' : 'text-text-primary'} ${__testIdIndex95 === activeIndex ? 'bg-surface-hover' : ''}`}
+                  className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 flex items-center justify-between px-3 py-2 text-sm rounded-md text-left cursor-pointer hover:bg-surface-hover text-text-primary ${option.value === value ? 'font-medium' : ''} ${__testIdIndex95 === clampedActiveIndex ? 'bg-surface-hover' : ''}`}
                   onClick={() => handleSelect(option.value)}
                   tabIndex={-1}
                   onMouseDown={(event: React.MouseEvent<HTMLDivElement>) => event.preventDefault()}
@@ -140,7 +144,7 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
                   aria-selected={option.value === value}
                  data-testid={`admin_navigation-admin-searchable-dropdown-search-4-map95-${__testIdIndex95}-1`}>
                   <span className="truncate">{option.label}</span>
-                  {option.value === value && <Check size={18} className="text-text-primary" aria-hidden="true"  strokeWidth={2}/>}
+                  {option.value === value && <Check size={18} className="text-text-primary shrink-0" aria-hidden="true" strokeWidth={2} />}
                 </div>
               ))
             ) : (

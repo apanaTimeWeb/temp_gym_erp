@@ -4,16 +4,11 @@ import { http, HttpResponse } from 'msw';
 import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
-import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES } from '@/app/frontend_manager/manager_staff_hr/staff_directory/constants/manager_staff_payroll_and_attendance.constants';
-import { MOCK_STAFF, MOCK_PAYROLLS, MOCK_HR_SUMMARY, MOCK_LEDGER } from '@/app/frontend_manager/manager_staff_hr/staff_directory/mocks/fixtures/ManagerStaffDirectoryMockData';
-import type { Staff, Payroll } from '@/app/frontend_manager/manager_staff_hr/staff_directory/types/manager_staff_hr_staff_directory.types';
+import { MOCK_STAFF } from '@/app/frontend_manager/manager_staff_hr/staff_directory/mocks/fixtures/ManagerStaffDirectoryMockData';
+import type { Staff } from '@/app/frontend_manager/manager_staff_hr/staff_directory/types/manager_staff_hr_staff_directory.types';
 
 let mockStaff = [...MOCK_STAFF];
-let mockPayrolls = [...MOCK_PAYROLLS];
-let mockLedger = [...MOCK_LEDGER];
-
 let mockStaffIdCounter = 1000;
-let mockPayrollIdCounter = 1000;
 
 /**
  * @description Provides the ManagerStaffDirectoryMockHandlers implementation for the hr module.
@@ -22,10 +17,15 @@ let mockPayrollIdCounter = 1000;
  */
 export function resetManagerStaffDirectoryMockState(): void {
   mockStaff = [...MOCK_STAFF];
-  mockPayrolls = [...MOCK_PAYROLLS];
-  mockLedger = [...MOCK_LEDGER];
   mockStaffIdCounter = 1000;
-  mockPayrollIdCounter = 1000;
+}
+
+function nextRequestId(): string {
+  return crypto.randomUUID();
+}
+
+function successEnvelope<T>(data: T, message = 'Success') {
+  return { success: true as const, message, data, requestId: nextRequestId() };
 }
 
 export const managerHrHandlers = [
@@ -41,27 +41,38 @@ export const managerHrHandlers = [
       return matchesSearch && matchesRole;
     });
     const start = (page - 1) * limit;
-    return HttpResponse.json({ success: true, message: 'Success', data: { staff: filtered.slice(start, start + limit), total: filtered.length, page, limit } });
+    return HttpResponse.json(successEnvelope({ staff: filtered.slice(start, start + limit), total: filtered.length }));
   }),
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_GET_ONE(':id')), ({ params }) => {
-    const staff = mockStaff.find(s => s.id === params.id) || mockStaff[0];
-    return HttpResponse.json({ success: true, message: 'Success', data: staff });
+  http.get(ManagerInfrastructureMockApiUrl(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE}/:id`), ({ params }) => {
+    const staff = mockStaff.find(s => s.id === params.id);
+    if (!staff) {
+      return HttpResponse.json(
+        { success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: nextRequestId() },
+        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+      );
+    }
+    return HttpResponse.json(successEnvelope(staff));
   }),
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE), async ({ request }) => {
     const body = await request.json() as Partial<Staff>;
     const newStaff = { ...mockStaff[0], ...body, id: `stf-${mockStaffIdCounter++}` } as Staff;
     mockStaff = [newStaff, ...mockStaff];
-    return HttpResponse.json({ success: true, message: 'Created', data: newStaff });
+    return HttpResponse.json(successEnvelope(newStaff, 'Created'));
   }),
-  http.patch(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_GET_ONE(':id')), async ({ request, params }) => {
+  http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE}/:id`), async ({ request, params }) => {
     const body = await request.json() as Partial<Staff>;
     const idx = mockStaff.findIndex(s => s.id === params.id);
-    if (idx === -1) return HttpResponse.json({ success: false, message: 'Not found' }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (idx === -1) {
+      return HttpResponse.json(
+        { success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: nextRequestId() },
+        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+      );
+    }
     mockStaff[idx] = { ...mockStaff[idx], ...body } as Staff;
-    return HttpResponse.json({ success: true, message: 'Updated', data: mockStaff[idx] });
+    return HttpResponse.json(successEnvelope(mockStaff[idx], 'Updated'));
   }),
-  http.delete(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_GET_ONE(':id')), ({ params }) => {
+  http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE}/:id`), ({ params }) => {
     mockStaff = mockStaff.filter(s => s.id !== params.id);
-    return HttpResponse.json({ success: true, message: 'Removed', data: { id: params.id } });
+    return HttpResponse.json(successEnvelope({ id: String(params.id) }, 'Removed'));
   })
 ];

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
 import { AdminSettingsManagementApiResponseError, adminSettingsManagementApiFetch, applyAdminSettingsManagementApiValidationErrors } from '@/app/frontend_admin/admin_settings/settings_management/utils/AdminSettingsManagementApiResponse';
 
@@ -94,5 +95,28 @@ describe('AdminSettingsManagement API envelope contract', () => {
 
     expect(applyAdminSettingsManagementApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
     expect(setError).not.toHaveBeenCalled();
+  });
+
+  it('strips dataSchema from apiFetch options and rejects invalid payloads', async () => {
+    vi.mocked(apiFetch).mockResolvedValue({
+      success: true,
+      requestId: 'test-schema-request',
+      message: 'Loaded',
+      data: { roleDefaults: 'not-an-array' },
+    } as never);
+
+    await expect(
+      adminSettingsManagementApiFetch('/admin/test', {
+        method: 'GET',
+        dataSchema: z.object({ roleDefaults: z.array(z.string()) }),
+      }),
+    ).rejects.toMatchObject({
+      name: 'AdminSettingsManagementApiResponseError',
+      errorCode: 'INVALID_API_PAYLOAD',
+      statusCode: 502,
+      requestId: 'test-schema-request',
+    });
+
+    expect(vi.mocked(apiFetch)).toHaveBeenCalledWith('/admin/test', { method: 'GET' });
   });
 });

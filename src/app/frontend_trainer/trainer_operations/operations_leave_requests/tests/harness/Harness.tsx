@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import type { TrainerOperationsOperationsLeaveRequestsHarnessProps, TrainerOperationsOperationsLeaveRequestsScenarioKey } from '../../types/TrainerOperationsOperationsLeaveRequestsMockScenarioTypes';
+import type { TrainerOperationsOperationsLeaveRequestsHarnessProps, TrainerOperationsOperationsLeaveRequestsScenarioKey } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/types/TrainerOperationsOperationsLeaveRequestsMockScenarioTypes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { startTrainerOperationsOperationsLeaveRequestsMockHarness } from './bootstrap';
-import TrainerOperationsOperationsLeaveRequestsScenarioSelector from './ScenarioSelector';
+import { startTrainerOperationsOperationsLeaveRequestsMockHarness } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/tests/harness/bootstrap';
+import TrainerOperationsOperationsLeaveRequestsScenarioSelector from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/tests/harness/ScenarioSelector';
 import LocalProviders from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsLocalProviders';
 
 /** Isolated feature harness: local query cache, module providers, scenario switching, and injectable host session/theme adapters. */
@@ -26,8 +26,11 @@ export default function TrainerOperationsOperationsLeaveRequestsHarness<TData>({
 
   useEffect(() => {
     let cancelled = false;
-    setWorkerStatus('starting');
-    void startTrainerOperationsOperationsLeaveRequestsMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current)
+    void Promise.resolve()
+      .then(() => {
+        if (!cancelled) setWorkerStatus('starting');
+        return startTrainerOperationsOperationsLeaveRequestsMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current);
+      })
       .then((harness) => {
         if (cancelled) { harness.stop(); return; }
         harnessRef.current = harness;

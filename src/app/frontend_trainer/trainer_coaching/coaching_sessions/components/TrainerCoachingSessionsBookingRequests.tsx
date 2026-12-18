@@ -1,6 +1,7 @@
 "use client";
-
-import { CalendarCheck, Clock, Dumbbell, User, CheckCircle } from 'lucide-react';
+// RESPONSIBILITY: Displays incoming client PT booking requests with accept/decline controls.
+import { CalendarCheck, CheckCircle, Clock, Dumbbell, User } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export interface ClientBookingRequest {
   id: string;
@@ -22,22 +23,23 @@ export function TrainerCoachingSessionsBookingRequests({
   onAccept,
   onDecline,
 }: TrainerCoachingSessionsBookingRequestsProps) {
+  const t = useTranslations('TRAINER_SESSIONS');
   if (bookingRequests.length === 0) return null;
 
   return (
-    <div className="bg-orange-500/10 border border-orange-500/25 rounded-2xl p-5 space-y-4">
+    <div className="bg-warning-bg border border-warning rounded-2xl p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          <span className="p-1.5 rounded-lg border border-orange-500/30 bg-orange-500/15 text-orange-500 shrink-0">
-            <CalendarCheck size={18} />
+          <span className="p-1.5 rounded-lg border border-warning bg-warning-bg text-warning-text shrink-0">
+            <CalendarCheck size={18} strokeWidth={2} aria-hidden="true" />
           </span>
-          <h2 className="font-bold text-text-primary text-base">Client Booking Requests</h2>
+          <h2 className="font-bold text-text-primary text-base">{t('TEXT_CS_BOOKING_REQUESTS')}</h2>
           <span className="bg-primary text-on-primary text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0">
-            {bookingRequests.length} Pending
+            {t('TEXT_CS_PENDING_COUNT', { count: bookingRequests.length })}
           </span>
         </div>
         <p className="text-xs text-secondary hidden sm:block">
-          Members requesting dedicated training slots
+          {t('TEXT_CS_BOOKING_SUBTITLE')}
         </p>
       </div>
 
@@ -45,24 +47,25 @@ export function TrainerCoachingSessionsBookingRequests({
         {bookingRequests.map((req) => (
           <div
             key={req.id}
-            className="bg-card border border-border rounded-xl p-4 flex flex-col justify-between gap-3 shadow-sm hover:border-orange-500/35 transition-all"
+            className="bg-card border border-border rounded-xl p-4 flex flex-col justify-between gap-3 shadow-sm hover:border-border-focus motion-safe:transition-all"
             data-testid={`booking-request-card-${req.id}`}
           >
             <div>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="p-2 rounded-lg border border-sky-500/30 bg-sky-500/15 text-sky-500 shrink-0">
-                    <User size={16} />
+                  <div className="p-2 rounded-lg border border-border bg-info-bg text-info-text shrink-0">
+                    <User size={18} strokeWidth={2} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-bold text-text-primary text-sm truncate">{req.clientName}</h3>
                     <p className="text-xs text-secondary flex items-center gap-1.5 mt-0.5">
-                      <Clock size={12} className="text-amber-500 shrink-0" /> <span className="truncate">{req.preferredDate} • {req.preferredTime}</span>
+                      <Clock size={18} strokeWidth={2} className="text-warning shrink-0" aria-hidden="true" />
+                      <span className="truncate">{req.preferredDate} • {req.preferredTime}</span>
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-300 px-2.5 py-0.5 rounded-full border border-purple-500/25 shrink-0">
-                  <Dumbbell size={10} /> {req.sessionType}
+                <span className="inline-flex items-center gap-1 text-xs font-semibold bg-primary-subtle text-primary-text px-2.5 py-0.5 rounded-full border border-border shrink-0">
+                  <Dumbbell size={18} strokeWidth={2} aria-hidden="true" /> {req.sessionType}
                 </span>
               </div>
               {req.notes && (
@@ -76,18 +79,18 @@ export function TrainerCoachingSessionsBookingRequests({
               <button
                 type="button"
                 onClick={() => onAccept(req.id)}
-                className="flex-1 py-1.5 px-3 border border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-500/25 rounded-lg text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5"
+                className="min-h-11 flex-1 py-1.5 px-3 border border-border bg-success-bg text-success-text hover:opacity-90 rounded-lg text-xs font-bold motion-safe:transition-colors inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 data-testid={`accept-booking-${req.id}`}
               >
-                <CheckCircle size={14} /> Accept &amp; Schedule
+                <CheckCircle size={18} strokeWidth={2} aria-hidden="true" /> {t('TEXT_CS_ACCEPT_SCHEDULE')}
               </button>
               <button
                 type="button"
                 onClick={() => onDecline(req.id)}
-                className="py-1.5 px-3 border border-rose-500/30 bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 rounded-lg text-xs font-semibold transition-colors"
+                className="min-h-11 py-1.5 px-3 border border-border bg-danger-bg text-danger-text hover:opacity-90 rounded-lg text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 data-testid={`decline-booking-${req.id}`}
               >
-                Decline
+                {t('TEXT_CS_DECLINE')}
               </button>
             </div>
           </div>

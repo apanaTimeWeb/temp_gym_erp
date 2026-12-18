@@ -30,7 +30,7 @@ export default function ManagerSalesOverviewPendingPayments() {
 
   if (isPending) {
     return (
-      <div className="space-y-3">
+      <div role="status" aria-busy="true" aria-label={t('TAB_PENDING_PAYMENTS')} className="space-y-3">
         {[...Array(5)].map((_, i) => (
           <div key={`skeleton-${i}`} className="motion-safe:animate-pulse flex items-center justify-between p-4 border border-border rounded-xl bg-card">
             <div className="flex items-center gap-3">
@@ -41,8 +41,8 @@ export default function ManagerSalesOverviewPendingPayments() {
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <div className="text-right">
-                <div className="h-4 bg-input rounded w-16 mb-1 ml-auto"></div>
+              <div className="text-end">
+                <div className="h-4 bg-input rounded w-16 mb-1 ms-auto"></div>
                 <div className="h-3 bg-input rounded w-20"></div>
               </div>
               <div className="w-24 h-8 bg-input rounded-lg"></div>
@@ -55,7 +55,7 @@ export default function ManagerSalesOverviewPendingPayments() {
 
   if (isError) {
     return (
-      <div className="text-center py-16 bg-card rounded-2xl border border-danger">
+      <div role="alert" className="text-center py-16 bg-card rounded-2xl border border-danger">
         <p className="text-danger-text font-medium">{errorMessage || t("TEXT_GENERIC_ERROR")}</p>
         <span className="text-sm text-text-secondary">{t("COPY_RETRY_REQUEST_2")}</span>
       </div>
@@ -68,39 +68,41 @@ export default function ManagerSalesOverviewPendingPayments() {
         {pendingPayments.length} {t("COPY_MEMBERS_PENDING_PAYMENTS")} · {t("COPY_TOTAL")}: {ManagerSalesOverviewFormatCurrency(pendingTotal, ManagerEnvConfig.currencyCode, locale)}</p>
       <div className="space-y-3">
         {visiblePendingPayments.map((p: PendingPaymentMember, mapIndex) => (
-          <div key={p.id} className="flex items-center justify-between p-4 border border-border rounded-xl hover:border-warning motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:hover:-translate-y-1 hover:shadow-card bg-card">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-danger rounded-full flex items-center justify-center text-on-danger font-semibold text-sm" data-testid="manager_sales-managersalespendingpayments-status-badge-1">
+          <div key={p.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border border-border rounded-xl hover:border-warning motion-safe:transition-shadow motion-safe:hover:-translate-y-1 hover:shadow-card bg-card">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 bg-danger rounded-full flex items-center justify-center text-on-danger font-semibold text-sm shrink-0" data-testid="manager_sales-managersalespendingpayments-status-badge-1">
                 {p.name.charAt(0)}
               </div>
-              <div>
-                <p className="font-medium text-text-primary">{p.name}</p>
-                <p className="text-xs text-text-secondary">{p.plan || t('COPY_STANDARD')}{t("COPY_PLAN")}</p>
+              <div className="min-w-0">
+                <p className="font-medium text-text-primary truncate">{p.name}</p>
+                <p className="text-xs text-text-secondary truncate">{p.plan || t('COPY_STANDARD')} · {t("COPY_PLAN")}</p>
               </div>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="text-right">
+            <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+              <div className="text-end">
                 <p className="font-bold text-danger-text">{ManagerSalesOverviewFormatCurrency(p.pendingAmount || 0, ManagerEnvConfig.currencyCode, locale)}</p>
-                <p className="text-xs text-text-secondary opacity-80">{p.daysOverdue || 0}{locale.startsWith('hi') ? ' दिन बकाया' : t('COPY_DAYS_OVERDUE')}</p>
+                <p className="text-xs text-text-secondary opacity-80">{t('COPY_DAYS_OVERDUE_COUNT', { count: p.daysOverdue || 0 })}</p>
               </div>
-              <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "px-3 py-1.5 text-xs text-on-primary bg-primary rounded-lg font-medium motion-safe:transition-all motion-safe:duration-200 ease-in-out hover:bg-primary-hover motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_sales-sales-managersalespendingpayments-button-days-overdue-${mapIndex}`}
+              <button
+                className="min-h-11 px-3 py-1.5 text-xs text-on-primary bg-primary rounded-lg font-medium motion-safe:transition-colors hover:bg-primary-hover motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+                data-testid={`manager_sales-sales-managersalespendingpayments-button-days-overdue-${mapIndex}`}
                 onClick={() => {
                   const waText = WhatsAppFormatter.formatReceipt({
                     title: GYM_DETAILS.name,
                     subtitle: t("COPY_PAYMENT_REMINDER"),
                     date: ManagerSalesOverviewFormatDate(new Date().toISOString(), locale),
                     customerInfo: {
-                      [locale.startsWith('hi') ? 'सदस्य' : 'Member']: p.name,
+                      [t('COPY_MEMBER_LABEL')]: p.name,
                       [t('COPY_PLAN')]: p.plan || t('COPY_STANDARD') },
                     sections: [
                       {
                         title: t("COPY_OUTSTANDING_DUES"),
                         items: {
                           [t('COPY_TOTAL')]: ManagerSalesOverviewFormatCurrency(p.pendingAmount || 0, ManagerEnvConfig.currencyCode, locale),
-                          [locale.startsWith('hi') ? 'बकाया दिन' : t('COPY_DAYS_OVERDUE')]: `${p.daysOverdue || 0}` }
+                          [t('COPY_DAYS_OVERDUE_LABEL')]: `${p.daysOverdue || 0}` }
                       }
                     ],
-                    footer: locale.startsWith('hi') ? 'कृपया सेवा में व्यवधान से बचने के लिए बकाया राशि जमा करें।' : 'Please clear the outstanding amount to avoid service interruption.'
+                    footer: t('COPY_PAYMENT_REMINDER_FOOTER')
                   });
                   const rawPhone = p.phone?.replace(/\D/g, '') || '';
                   if (!rawPhone) return;

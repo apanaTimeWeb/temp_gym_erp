@@ -20,13 +20,12 @@ export function useAdminGymHealthAlertsMutations() {
     mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => AdminGymHealthAlertsApi.dismissAlert(id, idempotencyKey),
     onSuccess: async (_response, variables) => {
       clearIntentKey(`dismiss:${variables.id}`);
-      await queryClient.invalidateQueries({ queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.key('list') });
-      await queryClient.invalidateQueries({ queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.key('summary') });
+      await queryClient.invalidateQueries({ queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.all });
       adminToast.success(t('gym-health-alerts.AdminGymHealthAlertsConfirm.dismissSuccess'), `admin-gym-health-alert-dismiss-${variables.id}`);
     },
     onError: (_error, variables) => {
       // An ambiguous timeout may have committed: keep the same key for a retry.
-      void queryClient.invalidateQueries({ queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.key('list') });
+      void queryClient.invalidateQueries({ queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.all });
       adminToast.error(t('gym-health-alerts.GymHealthAlertsError.text_7716400a2c'), `admin-gym-health-alert-dismiss-error-${variables.id}`);
     },
   });

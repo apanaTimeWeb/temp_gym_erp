@@ -8,7 +8,8 @@ import { formatDate } from '@/app/frontend_admin/admin_members/members_directory
 import { useAdminMembersLogic } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryLogic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ADMIN_MEMBERS_ROUTES } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import { ADMIN_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import { displayValue } from '@/app/frontend_admin/admin_members/members_directory/utils/AdminMembersDirectoryDisplayValue';
 import { useAdminMembersStore } from '@/app/frontend_admin/admin_members/members_directory/state/useAdminMembersDirectoryStore';
 import AdminMembersEmptyState from '@/app/frontend_admin/admin_members/members_directory/components/empty_state/AdminMembersDirectoryEmptyState';
 import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryPagination';
@@ -17,8 +18,6 @@ import { AdminMembersFormatCurrency } from '@/app/frontend_admin/admin_members/m
 import { maskSensitiveData } from '@/app/frontend_admin/admin_members/members_directory/utils/AdminMembersDirectoryMaskSensitiveData';
 import { ADMIN_MEMBERS_ITEMS_PER_PAGE, MEMBER_STATUS_LABEL_KEYS, MEMBER_STATUS_STYLES, MEMBER_TABLE_HEADER_KEYS } from '@/app/frontend_admin/admin_members/members_directory/constants/AdminMembersDirectoryConstants';
 import { CopyButton } from '@/components/ui/CopyButton';
-
-const TABLE_COLUMN_COUNT = 7;
 
 
 /**
@@ -39,7 +38,7 @@ export default function AdminMembersDirectoryTable() {
     const params = new URLSearchParams(searchParams.toString());
     params.set('memberId', memberId);
     const query = params.toString();
-    return query ? `${ADMIN_MEMBERS_ROUTES.root}?${query}` : ADMIN_MEMBERS_ROUTES.root;
+    return query ? `${ADMIN_MEMBERS_DIRECTORY_ROUTES.root}?${query}` : ADMIN_MEMBERS_DIRECTORY_ROUTES.root;
   };
 
   const hasFilters = search !== '' || statusFilter !== 'all' || branchFilter !== 'all' || expiryFilter !== 'all' || genderFilter !== 'all' || planFilter !== 'all';
@@ -50,9 +49,9 @@ export default function AdminMembersDirectoryTable() {
     </div>;
   }
   if (status === 'error') {
-    return <div className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger" role="alert" data-testid="admin_members-adminmembers-table-error">
+    return <div className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text" role="alert" data-testid="admin_members-adminmembers-table-error">
       <p>{t('members.AdminAuditRepair.listFailed')}</p>
-      <button type="button" onClick={() => void retryMembers()} className="mt-2 min-h-11 rounded-lg px-3 font-semibold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="members-directory-members-directory-table-retry-members">{t('members.AdminAuditRepair.retryList')}</button>
+      <button type="button" onClick={() => void retryMembers()} className="mt-2 min-h-11 min-w-11 rounded-lg px-3 font-semibold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="members-directory-members-directory-table-retry-members">{t('members.AdminAuditRepair.retryList')}</button>
     </div>;
   }
 
@@ -63,14 +62,14 @@ export default function AdminMembersDirectoryTable() {
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
       <div className="overflow-x-auto max-h-[640px] overflow-auto">
-        <table data-admin-responsive-table className="w-full text-left border-collapse">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038]">
+        <table data-admin-responsive-table className="w-full text-start border-collapse">
+          <thead className="sticky top-0 z-20 bg-surface-highlight">
             <tr className="border-b border-border">
               {MEMBER_TABLE_HEADER_KEYS.map((key, idx) => (
                 <th
                   key={key}
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    idx === 0 ? 'sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border' : ''
+                    idx === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
                   }`}
                 >
                   {t(key)}
@@ -78,7 +77,7 @@ export default function AdminMembersDirectoryTable() {
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border dark:divide-white/[0.07]">
+          <tbody className="divide-y divide-border">
             {members.map((m , __testIdIndex61) => (
               <tr
                 key={m.id}
@@ -87,16 +86,16 @@ export default function AdminMembersDirectoryTable() {
                 aria-label={t('admin_members_table.auto_openProfile', { name: m.name })}
                 onClick={(event) => { if ((event.target as HTMLElement).closest('a,button')) return; router.push(memberProfileHref(m.id)); }}
                 onKeyDown={(event) => { if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) { event.preventDefault(); router.push(memberProfileHref(m.id)); } }}
-                className="hover:bg-surface-hover transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="hover:bg-surface-hover motion-safe:transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`admin_members-admin_members-table-row-map61-${__testIdIndex61}`}>
-                <td className="sticky start-0 z-10 bg-card dark:bg-[#0F172A] border-e border-border px-4 py-3">
+                <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary-subtle flex items-center justify-center text-primary text-xs font-bold flex-shrink-0" aria-hidden="true">
                       {m.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <Link href={memberProfileHref(m.id)} aria-label={t('admin_members_table.auto_openProfile', { name: m.name })} className="text-sm font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded" data-testid="members-directory-members-directory-table-admin-members-table-auto-open-profile">
+                        <Link href={memberProfileHref(m.id)} aria-label={t('admin_members_table.auto_openProfile', { name: m.name })} className="min-h-11 inline-flex items-center text-sm font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded" data-testid="members-directory-members-directory-table-admin-members-table-auto-open-profile">
                           {m.name}
                         </Link>
                         <CopyButton text={m.name} label={m.name} />
@@ -127,8 +126,8 @@ export default function AdminMembersDirectoryTable() {
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`text-sm font-semibold ${m.pendingAmount > 0 ? 'text-danger' : 'text-success'}`}>
-                    {m.pendingAmount > 0 ? AdminMembersFormatCurrency(m.pendingAmount, undefined, locale) : '—'}
+                  <span className={`text-sm font-semibold ${m.pendingAmount > 0 ? 'text-danger-text' : 'text-success-text'}`}>
+                    {m.pendingAmount > 0 ? AdminMembersFormatCurrency(m.pendingAmount, undefined, locale) : displayValue(null)}
                   </span>
                 </td>
               </tr>

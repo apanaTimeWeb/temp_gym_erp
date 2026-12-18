@@ -10,7 +10,7 @@ import {
   TrainerMembersBuildViewSearch,
   TrainerMembersResolveViewUrl,
 } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileViewUrlUtils';
-import { TRAINER_MEMBERS_LIST_VIEW } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+import { TRAINER_MEMBERS_LIST_VIEW } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileConstants';
 
 /** Owns URL-driven list/profile navigation without moving server data out of TanStack Query. */
 export function useTrainerMembersViewState() {

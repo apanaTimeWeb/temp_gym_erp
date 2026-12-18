@@ -1,6 +1,6 @@
-import type { TrainerProfileScreenView } from '../types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
+import type { TrainerProfileScreenView } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
 // RESPONSIBILITY: Resolve, validate, and normalize Profile screen-view URL state.
-import { TRAINER_PROFILE_SCREEN_VIEWS, TRAINER_PROFILE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_account/account_personal_profile/config/trainer_account_personal_profile.url_config';
+import { TRAINER_PROFILE_SCREEN_VIEWS, TRAINER_PROFILE_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_account/account_personal_profile/utils/TrainerAccountPersonalProfileProfileConstants';
 
 
 
@@ -44,4 +44,4 @@ export function buildTrainerProfileViewHref(pathname: string, params: URLSearchP
 }
 
 
-export type { TrainerProfileScreenView } from '../types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
+export type { TrainerProfileScreenView } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';

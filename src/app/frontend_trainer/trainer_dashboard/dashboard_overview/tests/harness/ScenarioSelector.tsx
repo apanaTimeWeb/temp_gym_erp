@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrainerDashboardDashboardOverviewScenarioSelectorProps, TrainerDashboardDashboardOverviewScenarioKey } from '../../types/TrainerDashboardDashboardOverviewMockScenarioTypes';
+import type { TrainerDashboardDashboardOverviewScenarioSelectorProps, TrainerDashboardDashboardOverviewScenarioKey } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/types/TrainerDashboardDashboardOverviewMockScenarioTypes';
 
 const SCENARIOS: readonly { value: TrainerDashboardDashboardOverviewScenarioKey; label: string }[] = [
   { value: 'ACTIVE_RECORDS', label: 'Active records' },
@@ -18,7 +18,7 @@ export default function TrainerDashboardDashboardOverviewScenarioSelector({ valu
       <span>Mock scenario</span>
       <select
         aria-label="Mock scenario"
-        className="min-h-10 rounded-md border border-border bg-card px-3 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="min-h-11 rounded-md border border-border bg-card px-3 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         value={value}
         onChange={(event) => onChange(event.currentTarget.value as TrainerDashboardDashboardOverviewScenarioKey)}
       >

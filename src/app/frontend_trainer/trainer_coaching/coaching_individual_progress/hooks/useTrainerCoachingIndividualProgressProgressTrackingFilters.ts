@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { TRAINER_PROGRESS_TRACKING_PROGRESS_SORT_FIELDS } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingConstants';
 import type { TrainerProgressTrackingProgressSortDirection, TrainerProgressTrackingProgressSortField } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingIndividualProgressProgressTrackingTypes';
-import { TRAINER_PROGRESS_TRACKING_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
+import { TRAINER_PROGRESS_TRACKING_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingConstants';
 import { canonicalizeTrainerProgressTrackingViewParams, isTrainerProgressTrackingScreenView, resolveTrainerProgressTrackingScreenView } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingViewUrlUtils';
 import type { TrainerProgressTrackingScreenView } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingViewUrlUtils';
 

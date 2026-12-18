@@ -172,5 +172,20 @@
   },
   "admin_finance_revenue_report": {
     "auto_sortBy": "{header} के अनुसार क्रमबद्ध करें"
+  },
+  "sales_membership_growth_report": {
+    "visualHeading": "शाखा वृद्धि और सदस्य अधिग्रहण विश्लेषण",
+    "visualSubheading": "सक्रिय शाखाओं में नए नामांकन, नवीनीकरण और निकासी का तुलनात्मक विवरण",
+    "legendNew": "नए सदस्य",
+    "legendRenewals": "नवीनीकरण",
+    "legendExits": "निकासी",
+    "viewBranchTitle": "शाखा निर्देशिका में {name} देखें",
+    "netBadge": "{count} शुद्ध",
+    "activeLabel": "सक्रिय",
+    "shareBarAria": "{name} नए सदस्य हिस्सा",
+    "shortNew": "नए",
+    "shortRenew": "नवीनीकरण",
+    "shortExit": "निकासी",
+    "copyGymName": "शाखा का नाम कॉपी करें"
   }
 }

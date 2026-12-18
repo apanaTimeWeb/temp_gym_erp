@@ -3,15 +3,21 @@
 // DATA FLOW: selected audience/template → TanStack Query → feature-owned queue state → WhatsApp action → visible queue status.
 
 import { CAMPAIGN_QUEUE_STATUS_VALUES } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/constants/AdminCommunicationWhatsAppCampaignsManagementConstants';
-import { ADMIN_CAMPAIGNS_QUERY_KEYS } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/constants/AdminCommunicationWhatsAppCampaignsManagementQueryKeys';
-import { useCallback, useRef, useState } from 'react';
+import { ADMIN_CAMPAIGNS_QUERY_KEYS, type AdminCampaignsQueryTenantScope } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/constants/AdminCommunicationWhatsAppCampaignsManagementQueryKeys';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AdminCampaignsApi } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/api/admin_communication_whatsapp_campaigns_api';
 import { buildAdminCampaignQueue, updateAdminCampaignQueueStatus } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/utils/AdminCommunicationWhatsAppCampaignsManagementQueueUtils';
 import { buildAdminWhatsAppLink } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/utils/AdminCommunicationWhatsAppCampaignsManagementWhatsAppUtils';
 import type { AdminCampaignsQueueItem } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/types/AdminCommunicationWhatsAppCampaignsManagementTypes';
+import { usePermissions } from '@/lib/usePermissions';
 /** @description useAdminCampaignsLogic: Owns Campaigns UI state, query orchestration, queue construction, and external WhatsApp-open lifecycle. @dependencies Consumes AdminCampaignsQueryKeys, AdminCampaignsApi, AdminCampaignsQueueUtils, AdminCampaignsWhatsAppUtils, AdminCampaignsTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminCampaignsLogic() {
+  const { user } = usePermissions();
+  const tenantScope = useMemo<AdminCampaignsQueryTenantScope>(
+    () => ({ tenantId: user?.tenantId, userId: user?.id }),
+    [user?.tenantId, user?.id],
+  );
   const [audienceId, setAudienceId] = useState('');
   const [templateId, setTemplateId] = useState('');
   const [body, setBody] = useState('');
@@ -20,23 +26,34 @@ export function useAdminCampaignsLogic() {
   const [queueActionErrorKey, setQueueActionErrorKey] = useState<string | null>(null);
 
   const audiencesQuery = useQuery({
-    queryKey: ADMIN_CAMPAIGNS_QUERY_KEYS.key('audiences'),
+    queryKey: ADMIN_CAMPAIGNS_QUERY_KEYS.scopedKey(tenantScope, 'audiences'),
     queryFn: () => AdminCampaignsApi.fetchAudiences(),
+    placeholderData: (prev) => prev,
   });
   const templatesQuery = useQuery({
-    queryKey: ADMIN_CAMPAIGNS_QUERY_KEYS.key('templates'),
+    queryKey: ADMIN_CAMPAIGNS_QUERY_KEYS.scopedKey(tenantScope, 'templates'),
     queryFn: () => AdminCampaignsApi.fetchTemplates(),
+    placeholderData: (prev) => prev,
   });
   const recipientsQuery = useQuery({
-    queryKey: ADMIN_CAMPAIGNS_QUERY_KEYS.key('recipients', { audienceId }),
+    queryKey: ADMIN_CAMPAIGNS_QUERY_KEYS.scopedKey(tenantScope, 'recipients', { audienceId }),
     queryFn: () => AdminCampaignsApi.fetchRecipients(audienceId),
     enabled: Boolean(audienceId),
+    placeholderData: (prev) => prev,
   });
 
   const templatesRef = useRef(templatesQuery?.data?.data);
-  if (templatesQuery?.data?.data) templatesRef.current = templatesQuery.data.data;
   const recipientsRef = useRef(recipientsQuery?.data?.data?.recipients);
-  if (recipientsQuery?.data?.data?.recipients) recipientsRef.current = recipientsQuery.data.data.recipients;
+
+  // EFFECT: Syncs query cache snapshots to refs outside render for imperative queue/template handlers.
+  useEffect(() => {
+    if (templatesQuery?.data?.data) templatesRef.current = templatesQuery.data.data;
+  }, [templatesQuery?.data?.data]);
+
+  // EFFECT: Syncs fetched recipient snapshots to ref outside render without triggering re-renders.
+  useEffect(() => {
+    if (recipientsQuery?.data?.data?.recipients) recipientsRef.current = recipientsQuery.data.data.recipients;
+  }, [recipientsQuery?.data?.data?.recipients]);
 
   const selectAudience = useCallback((id: string) => {
     setAudienceId(id);

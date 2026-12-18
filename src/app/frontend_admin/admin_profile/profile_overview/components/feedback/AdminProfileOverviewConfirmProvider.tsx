@@ -2,9 +2,9 @@
 // RESPONSIBILITY: Provides one shared Admin confirmation service and renders its modal.
 // DATA FLOW: Admin feature → confirm(options) → FIFO request queue → modal → Promise<boolean>.
 
-import React, { createContext, useState, useCallback, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import AdminNavigationLayoutConfirmModal from '@/app/frontend_admin/admin_profile/profile_overview/components/feedback/AdminProfileOverviewConfirmModal';
-import type { AdminConfirmContextType, AdminConfirmOptions } from '@/app/frontend_admin/admin_profile/profile_overview/types/AdminProfileOverviewConfirmTypes';
+import type { AdminConfirmOptions } from '@/app/frontend_admin/admin_profile/profile_overview/types/AdminProfileOverviewConfirmTypes';
 import type { AdminConfirmProviderProps } from '@/app/frontend_admin/admin_profile/profile_overview/types/AdminProfileOverviewConfirmProviderTypes';
 
 import { ConfirmContext } from '@/app/frontend_admin/admin_navigation/components/feedback/AdminNavigationLayoutConfirmProvider';

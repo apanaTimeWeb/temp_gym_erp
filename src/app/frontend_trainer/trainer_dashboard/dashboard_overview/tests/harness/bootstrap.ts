@@ -1,12 +1,12 @@
 /** Module-owned dashboard request scenarios for the standalone MSW test harness. */
-import { TrainerDashboardMockHandlers } from '../../mocks/TrainerDashboardOverviewMockHandlers';
+import { TrainerDashboardMockHandlers } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/mocks/TrainerDashboardOverviewMockHandlers';
 
 export const dashboardOverviewMockHandlers = TrainerDashboardMockHandlers;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerDashboardDashboardOverviewScenarioRegistry } from '../../mocks/scenarios/trainer_dashboard_dashboard_overview.scenarios';
-import type { TrainerDashboardDashboardOverviewScenarioKey } from '../../types/TrainerDashboardDashboardOverviewMockScenarioTypes';
+import { createTrainerDashboardDashboardOverviewScenarioRegistry } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/mocks/scenarios/trainer_dashboard_dashboard_overview.scenarios';
+import type { TrainerDashboardDashboardOverviewScenarioKey } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/types/TrainerDashboardDashboardOverviewMockScenarioTypes';
 
 export { createTrainerDashboardDashboardOverviewScenarioRegistry };
 
@@ -36,5 +36,5 @@ export async function startTrainerDashboardDashboardOverviewMockHarness<TData>(
     },
   };
 }
-export { default as TrainerDashboardDashboardOverviewScenarioSelector } from './ScenarioSelector';
-export { default as TrainerDashboardDashboardOverviewHarness } from './Harness';
+export { default as TrainerDashboardDashboardOverviewScenarioSelector } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/tests/harness/ScenarioSelector';
+export { default as TrainerDashboardDashboardOverviewHarness } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/tests/harness/Harness';

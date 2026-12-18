@@ -148,7 +148,7 @@ export default function TrainerMembersProfileWorkout() {
           ) : !isAssigning ? (
             <button type="button" 
               onClick={() => setIsAssigning(true)}
-              className="min-h-11 flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:shadow-card hover:border-focus motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_members-trainermembersprofileworkout-button_3">
+              className="min-h-11 flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:shadow-card hover:border-border-focus motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_members-trainermembersprofileworkout-button_3">
               <Plus size={18}  strokeWidth={2}/> {t("TEXT_ASSIGN_WORKOUT_PLAN")}</button>
           ) : null}
         </div>
@@ -156,7 +156,7 @@ export default function TrainerMembersProfileWorkout() {
 
       {/* Plan Assignment Box */}
       {isAssigning && (
-        <div className="bg-card border border-focus p-5 rounded-2xl space-y-4 shadow-card">
+        <div className="bg-card border border-border-focus p-5 rounded-2xl space-y-4 shadow-card">
           <div className="flex items-center justify-between">
             <h4 className="font-semibold text-text-primary flex items-center gap-2">
               <Dumbbell size={18}  strokeWidth={2}/> {t("TEXT_SELECT_WORKOUT_PLAN_FROM_LIBRARY")}</h4>
@@ -167,7 +167,7 @@ export default function TrainerMembersProfileWorkout() {
           </div>
 
           {workoutsQuery.isError ? (
-            <div role="alert" className="rounded-lg bg-danger-bg p-3 text-sm text-danger">
+            <div role="alert" className="rounded-lg bg-danger-bg p-3 text-sm text-danger-text">
               <p>{t('TEXT_GENERIC_REQUEST_ERROR')}</p>
               <button type="button" className="mt-2 min-h-11 rounded-lg px-3 font-semibold underline focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => void workoutsQuery.refetch()}>{t('TEXT_RETRY')}</button>
             </div>
@@ -196,7 +196,7 @@ export default function TrainerMembersProfileWorkout() {
         </div>
       )}
 
-      {assignError && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-sm text-danger">{t('TEXT_GENERIC_REQUEST_ERROR')}</p>}
+      {assignError && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-sm text-danger-text">{t('TEXT_GENERIC_REQUEST_ERROR')}</p>}
 
       {/* Active Workout Display */}
       {hasWorkoutPlan ? (
@@ -204,9 +204,9 @@ export default function TrainerMembersProfileWorkout() {
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text">
                   {t("TEXT_ACTIVE_PLAN")}</span>
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info" data-testid={"trainer_members-trainer_members-profile-info-state-142-1"}>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text" data-testid={"trainer_members-trainer_members-profile-info-state-142-1"}>
                   {displayValue(workout.level)}
                 </span>
               </div>
@@ -236,7 +236,7 @@ export default function TrainerMembersProfileWorkout() {
                 {workout.workoutExercises.map((ex, idx) => (
                   <div key={`${ex.name}-${ex.sets}-${ex.reps}-${ex.restTime ?? 'none'}-${ex.weight ?? 'none'}`} className="bg-floating border border-border rounded-xl p-3.5 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <span className="w-6 h-6 rounded-full bg-primary-subtle text-primary text-xs font-bold flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-full bg-primary-subtle text-primary-text text-xs font-bold flex items-center justify-center">
                         {idx + 1}
                       </span>
                       <div>
@@ -259,7 +259,7 @@ export default function TrainerMembersProfileWorkout() {
         </div>
       ) : !isAssigning ? (
         <div className="bg-card border border-dashed border-border rounded-2xl p-12 text-center space-y-3">
-          <div className="w-14 h-14 rounded-full bg-primary-subtle text-primary flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-full bg-primary-subtle text-primary-text flex items-center justify-center mx-auto">
             <Dumbbell size={18}  strokeWidth={2}/>
           </div>
           <h4 className="text-lg font-bold text-text-primary">{t("TEXT_NO_WORKOUT_PLAN_ASSIGNED")}</h4>
@@ -282,7 +282,7 @@ export default function TrainerMembersProfileWorkout() {
                 <h5 className="font-bold text-sm text-text-primary">{historyItem.name}</h5>
                 <p className="text-xs text-secondary">{historyItem.date} · {historyItem.level}</p>
               </div>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-success-bg text-success flex items-center gap-1" data-testid={`trainer_members-profile-workout_history_state${historyItem.id}`}>
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text flex items-center gap-1" data-testid={`trainer_members-profile-workout_history_state${historyItem.id}`}>
                 <Check size={18}  strokeWidth={2}/> {historyItem.status === TRAINER_MEMBERS_WORKOUT_HISTORY_STATUS.COMPLETED ? t('TEXT_COMPLETED') : t('TEXT_STATUS_UNKNOWN')}
               </span>
             </div>

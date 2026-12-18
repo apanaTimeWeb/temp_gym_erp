@@ -21,7 +21,7 @@ export default function AdminBillingCouponsManagementEmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-20 gap-4">
       <div className="w-16 h-16 rounded-2xl bg-primary-subtle flex items-center justify-center">
-        <Tag size={18} className="text-primary"  strokeWidth={2}/>
+        <Tag size={18} className="text-primary-text" strokeWidth={2} aria-hidden="true" />
       </div>
       <div className="text-center">
         <p className="text-base font-semibold text-text-primary">{t('coupons.admin_coupons_empty_state.text_6511a4c55d')}</p>
@@ -29,7 +29,7 @@ export default function AdminBillingCouponsManagementEmptyState() {
       </div>
       <button type="button"
         onClick={openAdd}
-        className="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+        className="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95"
        data-testid="admin_coupons-admin_coupons-empty-state-state">
         {t('coupons.admin_coupons_empty_state.text_ef780dfea9')}</button>
     </div>

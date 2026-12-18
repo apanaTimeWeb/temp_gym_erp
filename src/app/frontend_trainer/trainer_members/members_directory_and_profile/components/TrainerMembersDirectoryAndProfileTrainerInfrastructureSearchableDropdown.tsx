@@ -91,7 +91,7 @@ export default function TrainerInfrastructureSearchableDropdown({
 
   const hasWidthClass = /(?:^|\s)w-/.test(className);
   return (
-    <div className={`relative ${effectiveOpen ? 'z-[75]' : 'z-10'} ${hasWidthClass ? '' : 'w-full'} ${className}`.trim()} ref={dropdownRef}>
+    <div className={`relative ${effectiveOpen ? 'z-30' : 'z-10'} ${hasWidthClass ? '' : 'w-full'} ${className}`.trim()} ref={dropdownRef}>
       <button
         ref={triggerRef}
         id={id}
@@ -101,7 +101,7 @@ export default function TrainerInfrastructureSearchableDropdown({
         aria-controls={listboxId}
         disabled={disabled}
         aria-label={selectedOption ? (ariaLabel ? `${ariaLabel}: ${selectedOption.label}` : selectedOption.label) : (ariaLabel ?? resolvedPlaceholder)}
-        aria-invalid={ariaInvalid}
+        data-invalid={ariaInvalid ? 'true' : undefined}
         aria-describedby={ariaDescribedBy}
         aria-activedescendant={effectiveOpen && activeOptionIndex >= 0 && activeOptionIndex < options.length ? `${listboxId}-option-${activeOptionIndex}` : undefined}
         className={`w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2.5 flex items-center justify-between gap-2 cursor-pointer ${disabled ? 'opacity-50 cursor-not-allowed' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base`}
@@ -111,12 +111,12 @@ export default function TrainerInfrastructureSearchableDropdown({
         <span className={`text-sm ${!selectedOption ? 'text-secondary' : 'text-text-primary'} truncate`}>
           {selectedOption ? selectedOption.label : resolvedPlaceholder}
         </span>
-        <ChevronDown size={18} className={`text-secondary shrink-0 motion-safe:transition-transform ${effectiveOpen ? 'rotate-180' : ''}`} strokeWidth={2} />
+        <ChevronDown size={18} className={`text-text-secondary shrink-0 motion-safe:transition-transform ${effectiveOpen ? 'rotate-180' : ''}`} strokeWidth={2} aria-hidden="true" />
       </button>
 
       {effectiveOpen && (
-        <div className="absolute left-0 right-0 z-[80] w-full min-w-[180px] mt-1.5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700 rounded-xl shadow-[0_18px_44px_rgba(15,23,42,0.22)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.85)] overflow-hidden">
-          <div id={listboxId} role="listbox" aria-label={ariaLabel ?? t('TEXT_SEARCH_OPTIONS')} className="max-h-60 overflow-y-auto p-1.5 space-y-0.5 bg-white dark:bg-[#0F172A] custom-scrollbar" data-testid={listboxId}>
+        <div className="absolute left-0 right-0 z-40 w-full min-w-44 mt-1.5 bg-popover border border-border rounded-xl shadow-popover overflow-hidden">
+          <div id={listboxId} role="listbox" aria-label={ariaLabel ?? t('TEXT_SEARCH_OPTIONS')} className="max-h-60 overflow-y-auto p-1.5 space-y-0.5 bg-popover" data-testid={listboxId}>
             {options.length > 0 ? (
               options.map((option, index) => (
                 <button
@@ -126,18 +126,18 @@ export default function TrainerInfrastructureSearchableDropdown({
                   aria-selected={option.value === value}
                   key={option.value}
                   tabIndex={-1}
-                  className={`flex min-h-10 w-full items-center justify-between gap-2 px-3 py-2 text-sm rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/90 motion-safe:transition-colors ${
-                    option.value === value ? 'bg-orange-500/10 text-orange-600 dark:text-orange-300 font-semibold' : 'text-slate-800 dark:text-slate-100'
-                  } ${activeOptionIndex === index ? 'bg-slate-100 dark:bg-slate-800' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
+                  className={`flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-sm rounded-lg cursor-pointer hover:bg-surface-hover motion-safe:transition-colors ${
+                    option.value === value ? 'bg-primary-subtle text-primary-text font-semibold' : 'text-text-primary'
+                  } ${activeOptionIndex === index ? 'bg-surface-hover' : ''} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
                   onMouseEnter={() => setActiveOptionIndex(index)}
                   onClick={() => handleSelect(option.value)}
                   data-testid={`${testId ?? listboxId}-option-${String(option.value).replace(/[^A-Za-z0-9]+/g, '_').toLowerCase()}`}>
                   <span className="truncate text-start">{option.label}</span>
-                  {option.value === value && <Check size={16} className="text-orange-500 shrink-0" aria-hidden="true" strokeWidth={2.2} />}
+                  {option.value === value && <Check size={18} className="text-primary shrink-0" aria-hidden="true" strokeWidth={2} />}
                 </button>
               ))
             ) : (
-              <div className="px-3 py-4 text-sm text-center text-secondary">{t('TEXT_NO_RESULTS_FOUND')}</div>
+              <div className="px-3 py-4 text-sm text-center text-text-secondary">{t('TEXT_NO_RESULTS_FOUND')}</div>
             )}
           </div>
         </div>

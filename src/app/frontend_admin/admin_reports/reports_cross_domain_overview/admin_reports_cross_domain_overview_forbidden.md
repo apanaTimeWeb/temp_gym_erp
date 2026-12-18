@@ -1,9 +1,8 @@
 # Admin Reports Cross-Domain Overview — Forbidden Patterns
 
-- Do not move Attendance, Sales, or Finance business logic into this leaf.
-- Do not call backend APIs or duplicate business data/state here.
-- Do not import sibling business leaf implementations; use canonical route strings only.
-- Do not invent endpoints, permission rules, report data, or response shapes.
-- Do not persist business entities in browser storage.
-- Do not remove a report destination without updating the canonical owner and catalog evidence.
-- FORBIDDEN: frontend compatibility redirects and alias maps; use canonical routes only.
+- Do not hardcode fake `monthlyTrends`, `branchBenchmarks`, or KPI figures in production components, hooks, or API files.
+- Do not bypass `apiFetch<T>` or Zod response validation for `/admin/reports/cross-domain/overview`.
+- Do not place sibling domain endpoints (e.g., `/admin/reports/attendance`, `/admin/reports/pnl`) in `admin_reports_cross_domain_overview.url_config.ts`.
+- Do not import sibling business leaf implementations; cross-links use `ADMIN_REPORTS_CROSS_DOMAIN_OVERVIEW_ROUTES` only.
+- Do not use raw hex colors, arbitrary Tailwind spacing/size/shadow brackets, or inline `style={{}}` (including CSS bar widths/heights).
+- Do not persist analytics entities in `localStorage` or `sessionStorage`.

@@ -5,8 +5,6 @@ import { describe, it, expect, vi } from 'vitest';
 
 import * as moduleUnderTest from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryRenewForm';
 
-const { queryConfigs, mutationConfigs } = vi.hoisted(() => ({ queryConfigs: [] as unknown[], mutationConfigs: [] as unknown[] }));
-
 vi.mock('@/components/ui/manager_confirm_provider/ManagerConfirmProvider', () => ({
   useConfirm: vi.fn(() => ({ confirm: vi.fn().mockResolvedValue(true) })),
   ManagerConfirmProvider: ({ children }: { children: unknown }) => children,

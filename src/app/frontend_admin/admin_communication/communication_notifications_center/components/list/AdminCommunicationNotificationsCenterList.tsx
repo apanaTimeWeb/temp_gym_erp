@@ -4,7 +4,6 @@
 
 import { useTranslations } from 'next-intl';
 import AdminNotificationsEmptyState from '@/app/frontend_admin/admin_communication/communication_notifications_center/components/empty_state/AdminCommunicationNotificationsCenterEmptyState';
-import type { NotificationItem } from '@/app/frontend_admin/admin_communication/communication_notifications_center/types/AdminCommunicationNotificationsCenterTypes';
 
 import type { AdminNotificationsListProps } from '@/app/frontend_admin/admin_communication/communication_notifications_center/types/AdminCommunicationNotificationsCenterListPropsTypes';
 
@@ -25,7 +24,7 @@ export default function AdminCommunicationNotificationsCenterList({ notification
 
   return (
     <div>
-      <div role="list" className="divide-y divide-border dark:divide-white/[0.07]">
+      <div role="list" className="divide-y divide-border">
         {notifications.map((n , __testIdIndex26) => (
         <div role="listitem" key={n.id}>
         <button
@@ -33,12 +32,12 @@ export default function AdminCommunicationNotificationsCenterList({ notification
           aria-label={`${n.text}. ${n.unread ? t('notifications.AdminRepair.markAsRead') : t('notifications.AdminRepair.read')}`}
           disabled={!n.unread}
           onClick={() => n.unread && onMarkAsRead(n.id)}
-          className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 w-full text-left p-4 md:px-6 flex items-start justify-between group motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-            n.unread ? 'bg-primary-subtle hover:bg-primary-subtle' : 'bg-card hover:bg-input'
+          className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 w-full text-start p-4 md:px-6 flex items-start justify-between group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+            n.unread ? 'bg-primary-subtle hover:bg-primary-subtle' : 'bg-card hover:bg-surface-hover'
           }`}
          data-testid={`admin_notifications-admin_notifications-list-control-map26-${__testIdIndex26}-1`}>
-          <div className="flex items-start gap-4 pr-4">
-            <div className={`mt-1 w-2 h-2 rounded-full flex-shrink-0 ${n.unread ? 'bg-primary text-on-primary' : 'bg-transparent'}`} />
+          <div className="flex items-start gap-4 pe-4">
+            <div className={`mt-1 w-2 h-2 rounded-full shrink-0 ${n.unread ? 'bg-primary text-on-primary' : 'bg-transparent'}`} aria-hidden="true" />
             <div>
               <p className={`text-sm md:text-base ${n.unread ? 'text-text-primary font-medium' : 'text-secondary'}`}>
                 {n.text}

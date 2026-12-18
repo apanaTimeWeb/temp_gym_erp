@@ -1,29 +1,23 @@
-// RESPONSIBILITY: Canonical feature-owned static constants and business UI configuration for this Admin feature.
-// DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_coupons/coupons_management/constants/AdminBillingCouponsManagementConstants.ts)
+// RESPONSIBILITY: Feature constants and style maps for the Coupons module.
+// DATA FLOW: static configuration → feature components/hooks/tests (admin_coupons/coupons_management/constants/AdminBillingCouponsManagementConstants.ts)
 
-import type { Coupon, CouponsKPIData } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementTypes';
+import type { CouponFormValues } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementTypes';
 
+export const COUPON_STATUS = {
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
+  EXPIRED: 'expired',
+} as const;
 
-export const COUPON_TYPE_OPTIONS = [
-  { value: 'percentage', labelKey: 'coupons.AdminCouponsCatalog.type.percentage' },
-  { value: 'flat', labelKey: 'coupons.AdminCouponsCatalog.type.flat' },
-] as const;
-
-
-export const COUPON_DATE_RANGE_OPTIONS = [
-  { value: 'all_time', labelKey: 'coupons.admin_coupons_toolbar.remaining_allTime' },
-  { value: 'today', labelKey: 'coupons.AdminAuditRepair.today' },
-  { value: 'this_week', labelKey: 'coupons.admin_coupons_toolbar.remaining_thisWeek' },
-  { value: 'this_month', labelKey: 'coupons.admin_coupons_toolbar.remaining_thisMonth' },
-  { value: 'custom', labelKey: 'coupons.admin_coupons_toolbar.remaining_customRange' },
-] as const;
-
-export const COUPON_STATUS = { ACTIVE: 'active', INACTIVE: 'inactive', EXPIRED: 'expired' } as const;
+export const COUPON_TYPE = {
+  PERCENTAGE: 'percentage',
+  FLAT: 'flat',
+} as const;
 
 export const COUPON_STATUS_STYLES: Record<string, string> = {
-  active: 'bg-success text-on-success',
-  inactive: 'bg-warning-bg text-warning',
-  expired: 'bg-danger text-on-danger',
+  active: 'bg-success-bg text-success-text border border-border',
+  inactive: 'bg-warning-bg text-warning-text border border-border',
+  expired: 'bg-danger-bg text-danger-text border border-border',
 };
 
 export const COUPON_STATUS_LABEL_KEYS: Record<string, string> = {
@@ -42,6 +36,11 @@ export const COUPON_TABLE_HEADER_KEYS = [
   'coupons.AdminCouponsCatalog.table.actions',
 ] as const;
 
+export const COUPON_TYPE_OPTIONS = [
+  { value: 'percentage', labelKey: 'coupons.AdminCouponsCatalog.type.percentage' },
+  { value: 'flat', labelKey: 'coupons.AdminCouponsCatalog.type.flat' },
+] as const;
+
 export const COUPON_STATUS_OPTIONS = [
   { value: 'all', labelKey: 'coupons.AdminCouponsCatalog.status.all' },
   { value: 'active', labelKey: 'coupons.AdminCouponsCatalog.status.active' },
@@ -49,28 +48,30 @@ export const COUPON_STATUS_OPTIONS = [
   { value: 'expired', labelKey: 'coupons.AdminCouponsCatalog.status.expired' },
 ] as const;
 
-export const GYM_OPTIONS = [
-  { value: 'all', labelKey: 'coupons.AdminCouponsCatalog.gyms.all' },
-  { value: 'b1', labelKey: 'coupons.AdminCouponsCatalog.gyms.andheriEast' },
-  { value: 'b2', labelKey: 'coupons.AdminCouponsCatalog.gyms.bandraWest' },
-  { value: 'b3', labelKey: 'coupons.AdminCouponsCatalog.gyms.powai' },
-  { value: 'b4', labelKey: 'coupons.AdminCouponsCatalog.gyms.thane' },
+export const COUPON_ALL_GYMS_OPTION = {
+  value: 'all',
+  labelKey: 'coupons.AdminCouponsCatalog.gyms.all',
+} as const;
+
+export const COUPON_DATE_RANGE_OPTIONS = [
+  { value: 'all_time', labelKey: 'coupons.admin_coupons_toolbar.remaining_allTime' },
+  { value: 'today', labelKey: 'coupons.AdminAuditRepair.today' },
+  { value: 'this_week', labelKey: 'coupons.admin_coupons_toolbar.remaining_thisWeek' },
+  { value: 'this_month', labelKey: 'coupons.admin_coupons_toolbar.remaining_thisMonth' },
+  { value: 'custom', labelKey: 'coupons.admin_coupons_toolbar.remaining_customRange' },
 ] as const;
 
-export const COUPONS_ITEMS_PER_PAGE = 10;
-
-
-
-
-export const EMPTY_COUPON_FORM = {
+export const EMPTY_COUPON_FORM: CouponFormValues = {
   code: '',
   description: '',
-  type: 'percentage' as const,
+  type: 'percentage',
   value: '',
   minOrderAmount: '0',
   maxDiscount: '0',
-  usageLimit: '100',
+  usageLimit: '',
   assignedGyms: ['all'],
   validFrom: '',
   validUntil: '',
 };
+
+export const COUPONS_ITEMS_PER_PAGE = 10;

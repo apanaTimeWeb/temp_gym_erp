@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { AdminFinanceProfitAndLossReportFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/utils/AdminFinanceProfitAndLossReportFormatCurrency';
 import { formatPercent1dp } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/utils/AdminFinanceProfitAndLossReportFormatters';
+import { ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/constants/AdminFinanceProfitAndLossReportConstants';
+import { ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_ROUTES } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/config/admin_finance_profit_and_loss_report.url_config';
 
 import { useAdminFinanceProfitAndLossReportLogic } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/hooks/useAdminFinanceProfitAndLossReportLogic';
 import AdminReportsSectionState from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/components/main_view/AdminFinanceProfitAndLossReportSectionState';
@@ -37,15 +39,15 @@ export default function AdminFinanceProfitAndLossReportPnL() {
           <h2 className="text-base font-semibold text-text-primary">{t('reports.admin_finance_profit_and_loss_report.text_abc7e55ec9')}</h2>
           <p className="text-xs text-secondary mt-0.5">{t('reports.admin_finance_profit_and_loss_report.text_c51b793f71')}</p>
         </div>
-        <div className="overflow-x-auto max-h-[640px] overflow-auto">
-          <table data-admin-responsive-table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038]">
+        <div className="overflow-x-auto max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full text-start border-collapse">
+            <thead className="sticky top-0 z-20 bg-sidebar">
               <tr className="border-b border-border">
                 {['reports.AdminAuditRepair.gym', 'reports.AdminAuditRepair.totalRevenue', 'reports.AdminAuditRepair.membershipRevenue', 'reports.AdminAuditRepair.storeRevenue', 'reports.AdminAuditRepair.staffCost', 'reports.AdminAuditRepair.operationalCost', 'reports.AdminAuditRepair.totalExpenses', 'reports.AdminAuditRepair.netProfit', 'reports.AdminAuditRepair.margin'].map((h, idx) => (
                   <th
                     key={h}
-                    className={`px-4 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border' : ''
+                    className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
+                      idx === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border' : ''
                     }`}
                   >
                     {t(h)}
@@ -53,36 +55,36 @@ export default function AdminFinanceProfitAndLossReportPnL() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border dark:divide-white/[0.07]">
+            <tbody className="divide-y divide-border">
               {reportData.pnlSummary.length === 0 ? (
                 <tr><td colSpan={TABLE_COLUMN_COUNT}><AdminReportsEmptyState title={t('reports.admin_finance_profit_and_loss_report.emptyTitle')} description={t('reports.admin_finance_profit_and_loss_report.emptyDescription')} /></td></tr>
               ) : reportData.pnlSummary.map((row) => (
-                <tr key={row.gymId} className="hover:bg-surface-hover transition-colors group">
-                  <td className="sticky start-0 z-10 bg-card dark:bg-[#0F172A] border-e border-border px-4 py-4 text-sm font-semibold text-text-primary whitespace-nowrap">
+                <tr key={row.gymId} className="hover:bg-surface-hover motion-safe:transition-colors group">
+                  <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-semibold text-text-primary whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       <Link
-                        href={`/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(row.gymName)}`}
-                        className="hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
-                        title={`View ${row.gymName} in Branches Directory`}
+                        href={`${ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_ROUTES.branchesDirectory}?search=${encodeURIComponent(row.gymName)}`}
+                        className="inline-flex min-h-11 items-center hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                        title={t('reports.admin_finance_profit_and_loss_report.viewInBranchesDirectory', { gym: row.gymName })}
                       >
                         {row.gymName}
                       </Link>
                       <CopyButton text={row.gymName} label={row.gymName} />
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-sm font-semibold text-text-primary">{AdminFinanceProfitAndLossReportFormatCurrency(row.revenue, undefined, locale)}</td>
-                  <td className="px-4 py-4 text-sm text-text-primary">{AdminFinanceProfitAndLossReportFormatCurrency(row.membershipRevenue, undefined, locale)}</td>
-                  <td className="px-4 py-4 text-sm text-text-primary">{AdminFinanceProfitAndLossReportFormatCurrency(row.storeRevenue, undefined, locale)}</td>
-                  <td className="px-4 py-4 text-sm text-danger">{AdminFinanceProfitAndLossReportFormatCurrency(row.staffCost, undefined, locale)}</td>
-                  <td className="px-4 py-4 text-sm text-danger">{AdminFinanceProfitAndLossReportFormatCurrency(row.operationalCost, undefined, locale)}</td>
-                  <td className="px-4 py-4 text-sm font-semibold text-danger">{AdminFinanceProfitAndLossReportFormatCurrency(row.totalExpenses, undefined, locale)}</td>
-                  <td className="px-4 py-4 text-sm font-bold text-success">{AdminFinanceProfitAndLossReportFormatCurrency(row.netProfit, undefined, locale)}</td>
-                  <td className="px-4 py-4">
+                  <td className="px-4 py-4 text-sm font-semibold text-text-primary tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(row.revenue, ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-4 text-sm text-text-primary tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(row.membershipRevenue, ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-4 text-sm text-text-primary tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(row.storeRevenue, ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-4 text-sm text-danger-text tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(row.staffCost, ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-4 text-sm text-danger-text tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(row.operationalCost, ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-4 text-sm font-semibold text-danger-text tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(row.totalExpenses, ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-4 text-sm font-bold text-success-text tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(row.netProfit, ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <div className="w-16">
                         <AdminNavigationLayoutProgressBar value={row.profitMargin} label={t('reports.admin_finance_profit_and_loss_report.auto_profitMargin', { gym: row.gymName })} variant="success" />
                       </div>
-                      <span className={`text-xs font-bold ${row.profitMargin >= 60 ? 'text-success' : row.profitMargin >= 40 ? 'text-warning' : 'text-danger'}`}>
+                      <span className={`text-xs font-bold tabular-nums ${row.profitMargin >= 60 ? 'text-success-text' : row.profitMargin >= 40 ? 'text-warning-text' : 'text-danger-text'}`}>
                         {formatPercent1dp(row.profitMargin, locale)}%
                       </span>
                     </div>
@@ -93,14 +95,14 @@ export default function AdminFinanceProfitAndLossReportPnL() {
             {reportData.pnlSummary.length > 0 && (
               <tfoot>
                 <tr className="bg-surface-highlight border-t-2 border-border">
-                  <td className="sticky start-0 z-10 bg-slate-100 dark:bg-[#152038] border-e border-border px-4 py-3 text-sm font-bold text-text-primary">{t('reports.admin_finance_profit_and_loss_report.text_b25928c699')}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-text-primary">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.revenue, 0), undefined, locale)}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-text-primary">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.membershipRevenue, 0), undefined, locale)}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-text-primary">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.storeRevenue, 0), undefined, locale)}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-danger">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.staffCost, 0), undefined, locale)}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-danger">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.operationalCost, 0), undefined, locale)}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-danger">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.totalExpenses, 0), undefined, locale)}</td>
-                  <td className="px-4 py-3 text-sm font-bold text-success">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.netProfit, 0), undefined, locale)}</td>
+                  <td className="sticky start-0 z-10 bg-sidebar border-e border-border px-4 py-3 text-sm font-bold text-text-primary whitespace-nowrap">{t('reports.admin_finance_profit_and_loss_report.text_b25928c699')}</td>
+                  <td className="px-4 py-3 text-sm font-bold text-text-primary tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.revenue, 0), ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-3 text-sm font-bold text-text-primary tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.membershipRevenue, 0), ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-3 text-sm font-bold text-text-primary tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.storeRevenue, 0), ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-3 text-sm font-bold text-danger-text tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.staffCost, 0), ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-3 text-sm font-bold text-danger-text tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.operationalCost, 0), ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-3 text-sm font-bold text-danger-text tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.totalExpenses, 0), ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
+                  <td className="px-4 py-3 text-sm font-bold text-success-text tabular-nums whitespace-nowrap">{AdminFinanceProfitAndLossReportFormatCurrency(reportData.pnlSummary.reduce((s: number, r) => s + r.netProfit, 0), ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE, locale)}</td>
                   <td className="px-4 py-3" />
                 </tr>
               </tfoot>

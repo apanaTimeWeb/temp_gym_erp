@@ -27,7 +27,8 @@
       "previousPage": "Previous",
       "nextPage": "Next",
       "pageSummary": "Page {page} of {pages}",
-      "retry": "Retry"
+      "retry": "Retry",
+      "viewInDirectory": "View {gymName} in Branches Directory"
     },
     "admin_gym_health_alerts_empty_state": {
       "text_all_healthy": "All gyms are healthy",

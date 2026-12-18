@@ -3,7 +3,6 @@
 // DATA FLOW: user interaction → module-scoped UI state action → subscribing feature components (admin_finance/finance_staff_ledger_management/state/useAdminFinanceStaffLedgerManagementStore.ts)
 
 import { create } from 'zustand';
-import type { Staff } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementTypes';
 import type { AdminFinanceStaffLedgerManagementUiStoreState } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementStoreTypes';
 
 

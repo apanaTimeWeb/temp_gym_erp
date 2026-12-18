@@ -36,15 +36,15 @@ portability_score: "NOT_VERIFIED"
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract
 
-- `subscription` — source evidence: `// RESPONSIBILITY: Centralizes route and endpoint constants for subscriptions_management; it does not perform navigation or implement transport behavior.`
-- `kpis` — source evidence: `export const ADMIN_SUBSCRIPTIONS_KPIS_URL = '/admin/subscriptions/fetchKPIs' as const;`
-- `invoices` — source evidence: `export const ADMIN_SUBSCRIPTIONS_INVOICES_URL = '/admin/subscriptions/fetchInvoices' as const;`
-- `paymentMethods` — source evidence: `export const ADMIN_SUBSCRIPTIONS_PAYMENT_METHODS_URL = '/admin/subscriptions/fetchPaymentMethods' as const;`
-- `toggleAutoRenew` — source evidence: `export const ADMIN_SUBSCRIPTIONS_TOGGLE_AUTO_RENEW_URL = '/admin/subscriptions/toggleAutoRenew' as const;`
+- `subscription` — `ADMIN_SUBSCRIPTIONS_API.subscription` (`/admin/subscriptions/fetchSubscription`)
+- `kpis` — `ADMIN_SUBSCRIPTIONS_API.kpis` (`/admin/subscriptions/fetchKPIs`)
+- `invoices` — `ADMIN_SUBSCRIPTIONS_API.invoices` (`/admin/subscriptions/fetchInvoices`)
+- `paymentMethods` — `ADMIN_SUBSCRIPTIONS_API.paymentMethods` (`/admin/subscriptions/fetchPaymentMethods`)
+- `toggleAutoRenew` — `ADMIN_SUBSCRIPTIONS_API.toggleAutoRenew` (`/admin/subscriptions/toggleAutoRenew`)
 
 ## 5. Query Key Registry
 
-Query keys remain module-prefixed and are defined in this leaf’s `constants/` category. Only the scoped workflow query is enabled by this leaf-local logic; shared summary/current-context queries are explicitly called out in the implementation. Verify exact keys from the listed `*QueryKeys.ts` file.
+Query keys remain module-prefixed and tenant-scoped via `usePermissions()` (`tenantId`, `userId`) inside `AdminBillingSubscriptionsOverviewQueryKeys.ts`. Only the scoped workflow query is enabled by this leaf-local logic.
 
 ## 6. Mutation Inventory
 
@@ -52,7 +52,7 @@ Mutation methods and their payloads are copied from the source module only where
 
 ## 7. Permissions and Role Rules
 
-Permission and role checks are inherited from the source components/hooks and are not expanded by this move. If the source ZIP does not contain a permission contract for a control, that contract remains `NOT_VERIFIED`; this document does not invent a permission matrix.
+`usePermissions()` scopes TanStack Query keys by `tenantId` and `userId`; destructive payment method removal requires typed `REMOVE` confirmation (`requireTyping: true`). Backend authorization remains server-enforced.
 
 ## 8. State Ownership
 

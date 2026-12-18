@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import { ArrowUpDown } from 'lucide-react';
 import { formatAdminBlacklistDate } from '@/app/frontend_admin/admin_members/members_blacklist_management/utils/AdminMembersBlacklistManagementDateFormatter';
 
-import { Globe, Building2, ToggleLeft, ToggleRight, Trash2, Unlock } from 'lucide-react';
+import { Globe, Building2, ToggleLeft, ToggleRight, Unlock } from 'lucide-react';
 import { useAdminBlacklistLogic } from '@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementLogic';
 import type { BlacklistedMember } from '@/app/frontend_admin/admin_members/members_blacklist_management/types/AdminMembersBlacklistManagementTypes';
 import AdminNavigationLayoutTableSkeleton from '@/app/frontend_admin/admin_members/members_blacklist_management/components/AdminMembersBlacklistManagementTableSkeleton';
@@ -16,8 +16,9 @@ import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_members/
 import AdminBlacklistEmptyState from '@/app/frontend_admin/admin_members/members_blacklist_management/components/empty_state/AdminMembersBlacklistManagementEmptyState';
 import { maskSensitiveData } from '@/app/frontend_admin/admin_members/members_blacklist_management/utils/AdminMembersBlacklistManagementMaskSensitiveData';
 import { displayValue } from '@/app/frontend_admin/admin_members/members_blacklist_management/utils/AdminMembersBlacklistManagementDisplayValue';
-import { BLACKLIST_SCOPE_VALUES, BLACKLIST_SCOPE_STYLES, BLACKLIST_STATUS_STYLES } from '@/app/frontend_admin/admin_members/members_blacklist_management/constants/AdminMembersBlacklistManagementConstants';
+import { BLACKLIST_SCOPE_VALUES, BLACKLIST_STATUS_STYLES } from '@/app/frontend_admin/admin_members/members_blacklist_management/constants/AdminMembersBlacklistManagementConstants';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_ROUTES } from '@/app/frontend_admin/admin_members/members_blacklist_management/config/admin_members_blacklist_management.url_config';
 
 const TABLE_COLUMN_COUNT = 8;
 
@@ -43,7 +44,7 @@ export default function AdminMembersBlacklistManagementTable() {
   const t = useTranslations();
   const locale = useLocale();
 
-  const { members, status, error, retry, removeFromBlacklist, toggleBlacklist, currentPage, setCurrentPage, totalPages, totalItems } = useAdminBlacklistLogic();
+  const { members, status, retry, removeFromBlacklist, toggleBlacklist, currentPage, setCurrentPage, totalPages, totalItems } = useAdminBlacklistLogic();
   type SortKey = 'memberName' | 'reason' | 'scope' | 'blacklistedBy' | 'blacklistedAt' | 'isActive';
   const [sortKey, setSortKey] = useState<SortKey>('blacklistedAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
@@ -67,14 +68,14 @@ export default function AdminMembersBlacklistManagementTable() {
   };
 
   if (status === 'pending') return <AdminNavigationLayoutTableSkeleton rows={5} cols={TABLE_COLUMN_COUNT} />;
-  if (status === 'error') return <div role="alert" className="space-y-3 rounded-2xl border border-danger bg-danger-bg p-4 shadow-card"><p>{t('blacklist.table.loadError')}</p><button type="button" onClick={() => retry()} className="min-h-11 rounded-lg border border-border px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="blacklist-management-blacklist-management-table-retry">{t('blacklist.table.retry')}</button></div>;
+  if (status === 'error') return <div role="alert" className="space-y-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text shadow-card"><p>{t('blacklist.table.loadError')}</p><button type="button" onClick={() => retry()} className="min-h-11 min-w-11 rounded-lg border border-border px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="blacklist-management-blacklist-management-table-retry">{t('blacklist.table.retry')}</button></div>;
   if (members.length === 0) return <AdminBlacklistEmptyState />;
 
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
       <div className="overflow-x-auto max-h-[640px] overflow-auto">
-        <table data-admin-responsive-table className="w-full text-left border-collapse">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038]">
+        <table data-admin-responsive-table className="w-full text-start border-collapse">
+          <thead className="sticky top-0 z-20 bg-surface-highlight">
             <tr className="border-b border-border">
               {HEADER_KEYS.map((h, idx) => {
                 const field = sortableFields[h];
@@ -84,12 +85,12 @@ export default function AdminMembersBlacklistManagementTable() {
                     key={h}
                     scope="col"
                     aria-sort={field ? ariaSort : undefined}
-                    className={`px-4 py-3 text-left text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border' : ''
+                    className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
+                      idx === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {field ? (
-                      <button type="button" onClick={() => activateSort(field)} className="inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t(h)} data-testid="blacklist-management-blacklist-management-table-button">
+                      <button type="button" onClick={() => activateSort(field)} className="min-h-11 inline-flex items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t(h)} data-testid="blacklist-management-blacklist-management-table-button">
                         {t(h)}
                         <ArrowUpDown size={14} aria-hidden="true" />
                       </button>
@@ -101,15 +102,15 @@ export default function AdminMembersBlacklistManagementTable() {
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border dark:divide-white/[0.07]">
+          <tbody className="divide-y divide-border">
             {sortedMembers.map((m: BlacklistedMember , __testIdIndex41) => (
-              <tr key={m.id} className="hover:bg-surface-hover transition-colors group">
-                <td className="sticky start-0 z-10 bg-card dark:bg-[#0F172A] border-e border-border px-4 py-3">
+              <tr key={m.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
+                <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3">
                   <div className="flex items-center gap-1.5">
                     <Link
-                      href={`/frontend_admin/admin_members/members_directory?search=${encodeURIComponent(m.memberName)}`}
-                      className="text-sm font-medium text-text-primary hover:underline transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
-                      title="View in Member Directory"
+                      href={ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_ROUTES.memberDirectorySearch(m.memberName)}
+                      className="min-h-11 inline-flex items-center text-sm font-medium text-text-primary hover:underline motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                      title={t('admin_members_blacklist_management_links.viewMemberDirectory')}
                     >
                       {m.memberName}
                     </Link>
@@ -125,7 +126,7 @@ export default function AdminMembersBlacklistManagementTable() {
                   <p className="text-sm text-text-primary line-clamp-2">{m.reason}</p>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${m.scope === 'global' ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning'}`} data-testid={`admin_blacklist-adminblacklisttable-status-1-map41-${__testIdIndex41}-1`}>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${m.scope === 'global' ? 'bg-danger-bg text-danger-text' : 'bg-warning-bg text-warning-text'}`} data-testid={`admin_blacklist-adminblacklisttable-status-1-map41-${__testIdIndex41}-1`}>
                     {m.scope === BLACKLIST_SCOPE_VALUES.GLOBAL ? <Globe size={18}  strokeWidth={2}/> : <Building2 size={18}  strokeWidth={2}/>}
                     {m.scope === BLACKLIST_SCOPE_VALUES.GLOBAL ? t('blacklist.admin_blacklist_table.auto_4666088d01') : m.assignedGymNames.join(', ')}
                   </span>
@@ -138,11 +139,11 @@ export default function AdminMembersBlacklistManagementTable() {
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity">
-                    <button type="button" onClick={() => toggleBlacklist(m.id)} className="min-h-11 min-w-11 p-1.5 rounded-lg hover:bg-input text-secondary hover:text-primary transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t('blacklist.admin_blacklist_table.text_e922812370')} data-testid={`admin_blacklist-admin_blacklist-table-click-map41-${__testIdIndex41}-3`}>
-                      {m.isActive ? <ToggleRight size={18} className="text-danger"  strokeWidth={2}/> : <ToggleLeft size={18}  strokeWidth={2}/>}
+                  <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity">
+                    <button type="button" onClick={() => toggleBlacklist(m.id)} className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-input text-secondary hover:text-primary motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('blacklist.admin_blacklist_table.text_e922812370')} data-testid={`admin_blacklist-admin_blacklist-table-click-map41-${__testIdIndex41}-3`}>
+                      {m.isActive ? <ToggleRight size={18} className="text-danger-text"  strokeWidth={2}/> : <ToggleLeft size={18}  strokeWidth={2}/>}
                     </button>
-                    <button type="button" onClick={() => removeFromBlacklist(m.id, m.memberName)} className="min-h-11 min-w-11 p-1.5 rounded-lg hover:bg-success-bg text-secondary hover:text-success transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t('blacklist.admin_blacklist_table.text_ed59206098')} title={t('blacklist.admin_blacklist_table.text_12aabd251c')} data-testid={`admin_blacklist-admin_blacklist-table-click-2-map41-${__testIdIndex41}-4`}>
+                    <button type="button" onClick={() => removeFromBlacklist(m.id, m.memberName)} className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg hover:bg-success-bg text-secondary hover:text-success-text motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('blacklist.admin_blacklist_table.text_ed59206098')} title={t('blacklist.admin_blacklist_table.text_12aabd251c')} data-testid={`admin_blacklist-admin_blacklist-table-click-2-map41-${__testIdIndex41}-4`}>
                       <Unlock size={18}  strokeWidth={2}/>
                     </button>
                   </div>

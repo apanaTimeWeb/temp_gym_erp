@@ -9,7 +9,11 @@
       "text_8d437dbf95": "खर्च",
       "text_fcfac3efb6": "सदस्य",
       "text_a4730a22cf": "स्टाफ",
-      "text_d789a1e992": "आईडी:"
+      "text_d789a1e992": "आईडी:",
+      "health_alerts_label": "हेल्थ अलर्ट्स",
+      "health_alerts_title": "शाखा हेल्थ अलर्ट्स देखें",
+      "compare_label": "तुलना करें",
+      "compare_title": "अन्य शाखाओं से तुलना करें"
     },
     "admin_branches_detail_drawer": {
       "text_cf7fcd62b8": "शाखा विवरण बंद करें",

@@ -3,8 +3,8 @@ export const moduleMockNamespace = "account_security" as const;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerAccountAccountSecurityScenarioRegistry } from '../../mocks/scenarios/trainer_account_account_security.scenarios';
-import type { TrainerAccountAccountSecurityScenarioKey } from '../../types/TrainerAccountAccountSecurityMockScenarioTypes';
+import { createTrainerAccountAccountSecurityScenarioRegistry } from '@/app/frontend_trainer/trainer_account/account_security/mocks/scenarios/trainer_account_account_security.scenarios';
+import type { TrainerAccountAccountSecurityScenarioKey } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountAccountSecurityMockScenarioTypes';
 
 export { createTrainerAccountAccountSecurityScenarioRegistry };
 
@@ -34,5 +34,5 @@ export async function startTrainerAccountAccountSecurityMockHarness<TData>(
     },
   };
 }
-export { default as TrainerAccountAccountSecurityScenarioSelector } from './ScenarioSelector';
-export { default as TrainerAccountAccountSecurityHarness } from './Harness';
+export { default as TrainerAccountAccountSecurityScenarioSelector } from '@/app/frontend_trainer/trainer_account/account_security/tests/harness/ScenarioSelector';
+export { default as TrainerAccountAccountSecurityHarness } from '@/app/frontend_trainer/trainer_account/account_security/tests/harness/Harness';

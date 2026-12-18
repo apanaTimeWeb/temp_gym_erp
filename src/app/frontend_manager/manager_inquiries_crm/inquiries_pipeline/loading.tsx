@@ -2,7 +2,7 @@
 /** @description Route-level InquiriesLoading for the Manager frontend module. */
 export default function InquiriesLoading() {
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="min-h-dvh p-4 sm:p-6 lg:p-8 space-y-6" aria-busy="true">
       {/* Header skeleton */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2">
@@ -35,7 +35,7 @@ export default function InquiriesLoading() {
             <div className="h-4 w-32 bg-skeleton-highlight rounded" />
             <div className="h-4 w-20 bg-skeleton-base rounded" />
             <div className="h-5 w-16 bg-skeleton-highlight rounded-full" />
-            <div className="h-4 w-24 bg-skeleton-base rounded ml-auto" />
+            <div className="h-4 w-24 bg-skeleton-base rounded ms-auto" />
           </div>
         ))}
       </div>

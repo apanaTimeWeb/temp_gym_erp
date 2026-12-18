@@ -232,6 +232,14 @@
     "TEXT_STAFF_ATTENDANCE_HEADING": "Staff Attendance",
     "TEXT_PAYROLL_AND_LEDGER_HEADING": "Payroll and Staff Ledger",
     "TEXT_PAYROLL_TAB": "Payroll",
-    "TEXT_PAYROLL_LEDGER_VIEWS_LABEL": "Payroll and ledger views"
+    "TEXT_PAYROLL_LEDGER_VIEWS_LABEL": "Payroll and ledger views",
+    "TEXT_ADVANCE_OPTION_BALANCE": "Adv: {amount}",
+    "TEXT_DUE_OPTION_AMOUNT": "Due: {amount}",
+    "TEXT_PRINT_PAYSLIP_CTA": "Payslip",
+    "TEXT_PRINT_PAYSLIP_ARIA": "Print payslip for {name}",
+    "TEXT_STAFF_LABEL_FALLBACK": "Staff #{id}",
+    "TEXT_PAYROLL_ERROR_TITLE": "Unable to load payroll and staff ledger",
+    "TEXT_PAYROLL_LOADING": "Loading payroll and staff ledger…",
+    "COPY_CLEAR_FILTERS": "Clear Filters"
   }
 }

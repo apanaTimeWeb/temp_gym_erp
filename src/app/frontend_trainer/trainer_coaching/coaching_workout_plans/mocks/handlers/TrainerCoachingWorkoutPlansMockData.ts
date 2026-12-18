@@ -1,4 +1,4 @@
-import type { TrainerWorkoutWorkout, TrainerWorkoutExercise } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingWorkoutPlansTypes';
+import type { TrainerWorkoutAssignedMember, TrainerWorkoutWorkout, TrainerWorkoutExercise } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingWorkoutPlansTypes';
 
 export const TRAINER_WORKOUT_MOCK_WORKOUTS: TrainerWorkoutWorkout[] = [
   {
@@ -54,4 +54,10 @@ export const TRAINER_WORKOUT_MOCK_EXERCISES: TrainerWorkoutExercise[] = [
   { id: 'ex-4', name: 'Barbell Bench Press', category: 'Strength', muscleGroup: ['Chest', 'Triceps', 'Shoulders'], equipment: 'Barbell', difficulty: 'Intermediate', isActive: true },
   { id: 'ex-5', name: 'Overhead Press', category: 'Strength', muscleGroup: ['Shoulders', 'Triceps'], equipment: 'Barbell', difficulty: 'Intermediate', isActive: true },
   { id: 'ex-6', name: 'Plank', category: 'Core', muscleGroup: ['Core'], equipment: 'Bodyweight', difficulty: 'All Levels', isActive: true },
+];
+
+export const TRAINER_WORKOUT_MOCK_ASSIGNED_MEMBERS: TrainerWorkoutAssignedMember[] = [
+  { id: 'm-1', name: 'Aarav Sharma' },
+  { id: 'm-2', name: 'Priya Nair' },
+  { id: 'm-3', name: 'Rohan Verma' },
 ];

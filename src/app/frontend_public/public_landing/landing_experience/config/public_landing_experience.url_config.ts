@@ -1,26 +1,10 @@
-// RESPONSIBILITY: Validates optional, public-facing business destinations; never substitutes fabricated contact details.
-// FLOW: Build-time NEXT_PUBLIC_LANDING_* settings -> validated link or null -> accessible landing UI.
-const trustedProfile = (value: string | undefined, host: string): string | null => {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:' || (url.hostname !== host && !url.hostname.endsWith(`.${host}`))) return null;
-    if (url.username || url.password || url.pathname === '/' || url.pathname === '') return null;
-    return url.toString();
-  } catch { return null; }
-};
-const emailAddress = (value: string | undefined): string | null =>
-  value && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? value.trim() : null;
-const phoneNumber = (value: string | undefined): string | null =>
-  value && /^\+[1-9]\d{7,14}$/.test(value.trim()) ? value.trim() : null;
+// RESPONSIBILITY: Single source of truth for landing_experience frontend routes and 1:1 owned backend API endpoints.
+// FLOW: Components/constants -> PUBLIC_LANDING_EXPERIENCE_ROUTES -> Next.js navigation; this UI submodule owns zero backend API routes.
 
-// RESPONSIBILITY: The single routing, anchor, API, external-destination, and asset contract owned by PublicLanding.
-export const PublicLandingUrlConfig = {
-  PAGES: {
-    LANDING: '/frontend_public/public_landing',
-    ERP_LOGIN: '/frontend_auth/auth_login/login_credentials_and_demo_access',
-    SAAS_LOGIN: '/frontend_auth/auth_login/login_credentials_and_demo_access',
-  },
+export const PUBLIC_LANDING_EXPERIENCE_ROUTES = {
+  LANDING: '/frontend_public/public_landing',
+  ERP_LOGIN: '/frontend_auth/auth_login/login_credentials_and_demo_access',
+  SAAS_LOGIN: '/frontend_auth/auth_login/login_credentials_and_demo_access',
   ANCHORS: {
     HOME: '#home',
     ABOUT: '#about',
@@ -44,24 +28,6 @@ export const PublicLandingUrlConfig = {
     SERVICE_PERSONAL_TRAINING: '#service-personal-training',
     SERVICE_DIET_PLAN: '#service-diet-plan',
   },
-  BACKEND_API: {
-    BOOKING: '/landing/bookings',
-    CONTACT: '/landing/contact',
-  },
-  EXTERNAL: {
-    FACEBOOK: trustedProfile(process.env.NEXT_PUBLIC_LANDING_FACEBOOK_URL, 'facebook.com'),
-    INSTAGRAM: trustedProfile(process.env.NEXT_PUBLIC_LANDING_INSTAGRAM_URL, 'instagram.com'),
-    X: trustedProfile(process.env.NEXT_PUBLIC_LANDING_X_URL, 'x.com'),
-    YOUTUBE: trustedProfile(process.env.NEXT_PUBLIC_LANDING_YOUTUBE_URL, 'youtube.com'),
-    PHONE: phoneNumber(process.env.NEXT_PUBLIC_LANDING_PHONE) ? `tel:${phoneNumber(process.env.NEXT_PUBLIC_LANDING_PHONE)}` : null,
-    EMAIL: emailAddress(process.env.NEXT_PUBLIC_LANDING_EMAIL) ? `mailto:${emailAddress(process.env.NEXT_PUBLIC_LANDING_EMAIL)}` : null,
-    ADDRESS: process.env.NEXT_PUBLIC_LANDING_ADDRESS?.trim() || null,
-  },
-  ASSETS: {
-    LOGO: '/gym-brand-icon.svg',
-    HERO: '/gym_hero.png',
-    GALLERY_CARDIO: '/gym_gallery_cardio.png',
-    GALLERY_WEIGHTS: '/gym_gallery_weights.png',
-    GALLERY_STUDIO: '/gym_gallery_studio.png',
-  },
 } as const;
+
+export const PUBLIC_LANDING_EXPERIENCE_API = {} as const;

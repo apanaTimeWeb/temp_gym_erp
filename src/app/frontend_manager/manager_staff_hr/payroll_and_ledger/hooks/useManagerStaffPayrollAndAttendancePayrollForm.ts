@@ -1,15 +1,17 @@
 // DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import type { BaseSyntheticEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 
 import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/constants/manager_staff_payroll_and_attendance.constants';
@@ -37,40 +39,57 @@ export function useManagerStaffPayrollAndAttendancePayrollForm() {
   const t = useTranslations('MANAGER_STAFF_PAYROLL_AND_ATTENDANCE');
   const { showPayrollModal, setShowPayrollModal, savePayroll, saving, staff } = useManagerStaffPayrollAndAttendanceLogic();
   const { confirm } = useConfirm();
-  const keyRef = useRef<string | null>(null);
+  const keyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const form = useForm<PayrollFormValues>({ resolver: zodResolver(managerHrPayrollFormSchema), defaultValues: EMPTY_PAYROLL_FORM });
-  const [calcData, setCalcData] = useState<{ base: number; attDed: number; advAdj: number; net: number } | null>(null);
-  const selectedStaffId = form.watch('staffId');
-  const selectedMonth = form.watch('month');
+  const selectedStaffId = useWatch({ control: form.control, name: 'staffId' });
+  const selectedMonth = useWatch({ control: form.control, name: 'month' });
   const { data: attendanceResponse } = useManagerStaffPayrollAndAttendanceStaffAttendanceQuery(selectedStaffId || '', selectedMonth || '');
 
-// EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
-  useEffect(() => { if (showPayrollModal) { form.reset(EMPTY_PAYROLL_FORM); setCalcData(null); } }, [form, showPayrollModal]);
-  useEffect(() => {
+  const calcData = useMemo(() => {
+    if (!showPayrollModal) return null;
     const selectedStaff = staff.find((item) => String(item.id) === String(selectedStaffId));
-    if (!selectedStaff) return;
+    if (!selectedStaff) return null;
     const baseSalary = selectedStaff.salary || 0;
     let attendanceDeduction = 0;
     if (selectedMonth && attendanceResponse?.data?.history) {
-      const [yearText, monthText] = selectedMonth.split('-'); const year = Number(yearText); const month = Number(monthText); const daysInMonth = new Date(year, month, 0).getDate();
+      const [yearText, monthText] = selectedMonth.split('-');
+      const year = Number(yearText);
+      const month = Number(monthText);
+      const daysInMonth = new Date(year, month, 0).getDate();
       const presentDays = attendanceResponse.data.history.filter((record) => record.date.startsWith(`${selectedMonth}-`) && record.status === MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES.PRESENT).length;
       attendanceDeduction = Math.round((baseSalary / daysInMonth) * (daysInMonth - presentDays));
     }
     const payableBeforeAdvance = Math.max(0, baseSalary - attendanceDeduction);
     const deductedAdvance = Math.min(payableBeforeAdvance, selectedStaff.advanceSalary || 0);
     const payableAmount = Math.max(0, payableBeforeAdvance - deductedAdvance);
-    form.setValue('amount', ManagerInfrastructureFromManagerMinorUnits(payableAmount), { shouldValidate: true }); form.setValue('paidAmount', ManagerInfrastructureFromManagerMinorUnits(payableAmount), { shouldValidate: true });
-    setCalcData({ base: baseSalary, attDed: attendanceDeduction, advAdj: deductedAdvance, net: payableAmount });
-  }, [attendanceResponse, form, selectedMonth, selectedStaffId, staff]);
+    return { base: baseSalary, attDed: attendanceDeduction, advAdj: deductedAdvance, net: payableAmount };
+  }, [attendanceResponse, selectedMonth, selectedStaffId, showPayrollModal, staff]);
+
+  // EFFECT: Reset form when modal opens; sync auto-calculated payroll totals into form inputs.
+  useEffect(() => { if (showPayrollModal) { form.reset(EMPTY_PAYROLL_FORM); } }, [form, showPayrollModal]);
+  useEffect(() => {
+    if (!calcData) return;
+    form.setValue('amount', ManagerInfrastructureFromManagerMinorUnits(calcData.net), { shouldValidate: true });
+    form.setValue('paidAmount', ManagerInfrastructureFromManagerMinorUnits(calcData.net), { shouldValidate: true });
+  }, [calcData, form]);
 
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(form.formState.isDirty && showPayrollModal);
-  const handleClose = () => { void confirmAndClose(() => { form.reset(EMPTY_PAYROLL_FORM); setShowPayrollModal(false); }); };
-  const submit = form.handleSubmit(async (data) => {
+  const handleClose = () => { if (saving || form.formState.isSubmitting) return; void confirmAndClose(() => { keyRef.current = null; form.reset(EMPTY_PAYROLL_FORM); setShowPayrollModal(false); }); };
+  const handleValidSubmit = async (data: PayrollFormValues) => {
     const confirmed = await confirm({ title: t('CONFIRM_PAYROLL_TITLE'), message: t('CONFIRM_PAYROLL_MESSAGE'), confirmText: t('CONFIRM_PAYROLL'), type: 'warning' });
     if (!confirmed) return;
-    keyRef.current ??= ManagerInfrastructureIdempotency();
-    await savePayroll({ ...data, staffId: data.staffId, idempotencyKey: keyRef.current }); form.reset(data);
-    keyRef.current = null;
-  });
+    const fingerprint = JSON.stringify(data);
+    if (keyRef.current?.fingerprint !== fingerprint) {
+      keyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
+    }
+    try {
+      await savePayroll({ ...data, staffId: data.staffId, idempotencyKey: keyRef.current.key });
+      form.reset(data);
+      keyRef.current = null;
+    } catch (error) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+    }
+  };
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit)(event);
   return { showPayrollModal, staff, saving, form, calcData, submit, handleClose };
 }

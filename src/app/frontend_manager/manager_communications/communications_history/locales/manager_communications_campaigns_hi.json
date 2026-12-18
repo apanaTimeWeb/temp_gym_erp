@@ -122,6 +122,21 @@
     "COPY_ADJUST_SEARCH_OR_CHANNEL_FILTER": "कोई दूसरा खोज शब्द या चैनल चुनें।",
     "COPY_RETRY": "पुनः प्रयास करें",
     "TEXT_RECIPIENT_SINGULAR": "{count} प्राप्तकर्ता",
-    "TEXT_RECIPIENT_PLURAL": "{count} प्राप्तकर्ता"
+    "TEXT_RECIPIENT_PLURAL": "{count} प्राप्तकर्ता",
+    "COPY_HISTORY_TITLE": "संचार इतिहास",
+    "COPY_HISTORY_SUBTITLE": "भेजे गए अभियानों, डिलीवरी स्थिति, चैनलों और फ़िल्टर की समीक्षा करें।",
+    "COPY_HISTORY_LOADING": "संचार इतिहास लोड हो रहा है...",
+    "COPY_HISTORY_NOT_FOUND": "संचार इतिहास पृष्ठ नहीं मिला।",
+    "COPY_HISTORY_COPY_TITLE": "अभियान शीर्षक कॉपी करें",
+    "COPY_HISTORY_COL_CAMPAIGN": "अभियान",
+    "COPY_HISTORY_COL_CHANNEL": "चैनल",
+    "COPY_HISTORY_COL_SEGMENT": "समूह",
+    "COPY_HISTORY_COL_RECIPIENTS": "प्राप्तकर्ता",
+    "COPY_HISTORY_COL_SENT": "भेजे गए",
+    "COPY_HISTORY_COL_STATUS": "स्थिति",
+    "COPY_HISTORY_COL_DATE": "तिथि",
+    "COPY_HISTORY_STATUS_SENT": "भेजा गया",
+    "COPY_HISTORY_STATUS_PARTIAL": "आंशिक",
+    "COPY_HISTORY_STATUS_FAILED": "विफल"
   }
 }

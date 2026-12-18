@@ -5,8 +5,6 @@
 import { useEffect } from 'react';
 import styles from '@/app/frontend_admin/admin_navigation/components/shell/AdminNavigationLayoutResponsiveTableProvider.module.css';
 
-const STYLE_ID = 'admin-responsive-table-styles';
-
 /**
  * annotateTables is the primary function implementation owned by this Admin module.
  * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.

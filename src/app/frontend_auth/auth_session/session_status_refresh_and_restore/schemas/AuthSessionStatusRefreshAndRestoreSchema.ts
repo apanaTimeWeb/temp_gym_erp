@@ -135,7 +135,7 @@ export const AuthSessionResponseSchema = z.discriminatedUnion('success', [
   z.object({
     success: z.literal(false), message: z.string(), data: z.null(),
     requestId: z.string().uuid(), error: z.string().optional(),
-    errorCode: z.string(), statusCode: z.number().int().min(400).max(599),
+    errorCode: z.string(), statusCode: z.number().int().min(StatusCodes.BAD_REQUEST).max(599),
     validationErrors: z.array(AuthValidationErrorItemSchema).optional(),
     meta: AuthPaginationMetaSchema.optional(),
   }),
@@ -144,7 +144,7 @@ export const AuthSessionResponseSchema = z.discriminatedUnion('success', [
     context.addIssue({ code: z.ZodIssueCode.custom, path: ['meta'], message: 'meta is reserved for paginated list responses.' });
   }
   if (!value.success && value.validationErrors && value.statusCode !== StatusCodes.BAD_REQUEST) {
-    context.addIssue({ code: z.ZodIssueCode.custom, path: ['validationErrors'], message: 'Only HTTP 400 may carry validationErrors.' });
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['validationErrors'], message: `Only HTTP ${StatusCodes.BAD_REQUEST} may carry validationErrors.` });
   }
 });
 

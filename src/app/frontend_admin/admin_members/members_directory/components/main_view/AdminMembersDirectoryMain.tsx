@@ -8,7 +8,7 @@ import AdminMembersTable from '@/app/frontend_admin/admin_members/members_direct
 import AdminMembersProfileDrawer from '@/app/frontend_admin/admin_members/members_directory/components/profile_drawer/AdminMembersDirectoryProfileDrawer';
 import { useAdminMembersLogic } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryLogic';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ADMIN_MEMBERS_ROUTES } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import { ADMIN_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
 
 /**
  * AdminMembersDirectoryMain renders the admin members main UI surface and coordinates only the state or handlers required by its owning module.
@@ -24,7 +24,7 @@ export default function AdminMembersDirectoryMain() {
   const closeMember = () => {
     const next = new URLSearchParams(searchParams.toString());
     next.delete('memberId');
-    router.replace(`${ADMIN_MEMBERS_ROUTES.root}${next.toString() ? `?${next.toString()}` : ''}`, { scroll: false });
+    router.replace(`${ADMIN_MEMBERS_DIRECTORY_ROUTES.root}${next.toString() ? `?${next.toString()}` : ''}`, { scroll: false });
     setSelectedMember(null);
   };
 

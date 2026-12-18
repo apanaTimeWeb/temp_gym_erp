@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 
 /** Canonical deterministic MSW scenarios for coaching_individual_progress. */
-import type { TrainerCoachingCoachingIndividualProgressFailureEnvelope, TrainerCoachingCoachingIndividualProgressScenarioKey, TrainerCoachingCoachingIndividualProgressSuccessEnvelope } from '../../types/TrainerCoachingCoachingIndividualProgressMockScenarioTypes';
+import type { TrainerCoachingCoachingIndividualProgressFailureEnvelope, TrainerCoachingCoachingIndividualProgressSuccessEnvelope } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingCoachingIndividualProgressMockScenarioTypes';
 
 const emptyCollections = <TData,>(value: TData): TData => {
   if (Array.isArray(value)) return [] as unknown as TData;

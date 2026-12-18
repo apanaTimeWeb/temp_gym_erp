@@ -136,5 +136,14 @@
   "AdminAuditRepair": {
     "financialAmountHidden": "सूची में प्रति-रिकॉर्ड वित्तीय राशि छिपाई गई है।",
     "amountAvailableOnRequest": "बकाया राशि की पुष्टि के लिए जिम से संपर्क करें।"
+  },
+  "sales_store_sales": {
+    "gstIncluded": "GST शामिल / लागू",
+    "returnStatus": "वापसी स्थिति: {status}",
+    "customerPhoneLabel": "ग्राहक: {phone}",
+    "whatsappAction": "व्हाट्सऐप",
+    "whatsappCustomer": "ग्राहक को व्हाट्सऐप पर संदेश भेजें",
+    "callAction": "कॉल करें",
+    "callCustomer": "ग्राहक {phone} को कॉल करें"
   }
 }

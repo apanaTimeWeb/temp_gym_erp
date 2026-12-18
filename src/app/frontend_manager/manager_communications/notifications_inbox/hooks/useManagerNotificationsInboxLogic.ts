@@ -42,8 +42,6 @@ export function useManagerNotificationsInboxLogic(): ManagerNotificationsInboxVi
   const queryParams = useMemo(() => ({ search: debouncedSearch, type: typeFilter, priority: priorityFilter, status: statusFilter }), [debouncedSearch, priorityFilter, statusFilter, typeFilter]);
   const { listQuery, kpiQuery } = useManagerNotificationsInboxQueries(queryParams);
   const notificationMutations = useManagerNotificationsInboxMutations();
-  const notificationQueryError = listQuery.error ?? kpiQuery.error;
-  const errorMessage = notificationQueryError ? ManagerInfrastructureGetErrorMessage(notificationQueryError, t('TEXT_GENERIC_ERROR')) : '';
 
   return {
     notifications: listQuery.data?.notifications ?? [],
@@ -51,6 +49,7 @@ export function useManagerNotificationsInboxLogic(): ManagerNotificationsInboxVi
     isPending: listQuery.isPending,
     isError: listQuery.isError,
     errorMessage: listQuery.error ? ManagerInfrastructureGetErrorMessage(listQuery.error, t('TEXT_GENERIC_ERROR')) : '',
+    kpiPending: kpiQuery.isPending,
     kpiError: kpiQuery.error ? ManagerInfrastructureGetErrorMessage(kpiQuery.error, t('TEXT_GENERIC_ERROR')) : '',
     saving: notificationMutations.saving,
     search,

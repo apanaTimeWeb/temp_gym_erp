@@ -19,7 +19,6 @@ const parsedManagerPublicEnvResult = managerPublicEnvSchema.safeParse({
 });
 
 const managerRuntimeProduction = process.env.NODE_ENV === 'production';
-const managerDemoModeRequested = process.env.NEXT_PUBLIC_MANAGER_DEMO_MODE === 'true';
 
 if (!parsedManagerPublicEnvResult.success && managerRuntimeProduction) {
   throw new Error('[ManagerEnvConfig] Invalid public environment configuration. Check the documented NEXT_PUBLIC_* variables.');
@@ -31,9 +30,9 @@ const parsedManagerPublicEnv = parsedManagerPublicEnvResult.success
       NEXT_PUBLIC_GYM_NAME: 'GymSmart',
       NEXT_PUBLIC_GYM_PHONE: '+91 98000 00000',
       NEXT_PUBLIC_GYM_GST: '22AAAAA0000A1Z5',
-      NEXT_PUBLIC_GYM_ADDRESS: 'Demo Address',
+      NEXT_PUBLIC_GYM_ADDRESS: 'Address Pending Configuration',
       NEXT_PUBLIC_CURRENCY_CODE: 'INR',
-      NEXT_PUBLIC_MANAGER_DEMO_MODE: 'true' as const,
+      NEXT_PUBLIC_MANAGER_DEMO_MODE: 'false' as const,
       NEXT_PUBLIC_API_URL: undefined,
     };
 
@@ -43,7 +42,7 @@ export const ManagerEnvConfig = {
   gymGstNumber: parsedManagerPublicEnv.NEXT_PUBLIC_GYM_GST,
   gymAddress: parsedManagerPublicEnv.NEXT_PUBLIC_GYM_ADDRESS,
   currencyCode: parsedManagerPublicEnv.NEXT_PUBLIC_CURRENCY_CODE,
-  demoMode: parsedManagerPublicEnv.NEXT_PUBLIC_MANAGER_DEMO_MODE === 'true',
+  demoMode: !managerRuntimeProduction && parsedManagerPublicEnv.NEXT_PUBLIC_MANAGER_DEMO_MODE === 'true',
   apiBaseUrl: parsedManagerPublicEnv.NEXT_PUBLIC_API_URL ?? '/api/v1',
   isProduction: managerRuntimeProduction,
 } as const;

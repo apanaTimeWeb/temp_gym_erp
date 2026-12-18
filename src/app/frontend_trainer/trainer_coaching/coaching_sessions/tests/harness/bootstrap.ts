@@ -1,10 +1,10 @@
 // Standalone module MSW handlers, subject to host env/api adapters.
-export { TrainerSessionsMockHandlers, resetTrainerSessionsMockData } from '../../mocks/handlers/TrainerCoachingSessionsMockHandlers';
+export { TrainerSessionsMockHandlers, resetTrainerSessionsMockData } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/mocks/handlers/TrainerCoachingSessionsMockHandlers';
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerCoachingCoachingSessionsScenarioRegistry } from '../../mocks/scenarios/trainer_coaching_coaching_sessions.scenarios';
-import type { TrainerCoachingCoachingSessionsScenarioKey } from '../../types/TrainerCoachingCoachingSessionsMockScenarioTypes';
+import { createTrainerCoachingCoachingSessionsScenarioRegistry } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/mocks/scenarios/trainer_coaching_coaching_sessions.scenarios';
+import type { TrainerCoachingCoachingSessionsScenarioKey } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/types/TrainerCoachingCoachingSessionsMockScenarioTypes';
 
 export { createTrainerCoachingCoachingSessionsScenarioRegistry };
 
@@ -34,5 +34,5 @@ export async function startTrainerCoachingCoachingSessionsMockHarness<TData>(
     },
   };
 }
-export { default as TrainerCoachingCoachingSessionsScenarioSelector } from './ScenarioSelector';
-export { default as TrainerCoachingCoachingSessionsHarness } from './Harness';
+export { default as TrainerCoachingCoachingSessionsScenarioSelector } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/tests/harness/ScenarioSelector';
+export { default as TrainerCoachingCoachingSessionsHarness } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/tests/harness/Harness';

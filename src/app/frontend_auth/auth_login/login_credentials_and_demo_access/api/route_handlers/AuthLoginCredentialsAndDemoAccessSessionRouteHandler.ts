@@ -17,7 +17,7 @@ import { AuthLoginDemoSessionCompatibility as AuthMockFixturesApi } from '@/app/
 
 import { AuthBackendLoginResponseSchema, AuthLoginCredentialsSchema } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/schemas/AuthLoginCredentialsAndDemoAccessServerSchemas';
 
-import { AuthLoginServerUrlConfig as AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
+import { AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 import { AuthLoginResponseUtilities as AuthApiResponseUtilities } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/utils/AuthLoginCredentialsAndDemoAccessServerResponsesAndCookies';
 
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     rawPayload = await request.json();
   } catch {
     logger.error('Auth backend session request failed', {
-      route: AuthUrlConfig.PROXY_API.SESSION,
+      route: AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_SESSION,
       module: 'auth/session',
       timestamp: new Date().toISOString(),
     });
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
   try {
     const backendHeaders = { [AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY]: idempotencyKey };
     const { response: backendResponse, payload } = await AuthBackendTransport.post(
-      AuthUrlConfig.BACKEND_API.LOGIN,
+      AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.BACKEND_LOGIN,
       { email, password },
       backendHeaders,
     );

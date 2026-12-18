@@ -1,5 +1,7 @@
 "use client";
+// RESPONSIBILITY: Header for Live Workout Floor Tracker dialog with elapsed stopwatch controls.
 import { Dumbbell, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { TrainerSessionsTrainerSession } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/types/TrainerCoachingSessionsTypes';
 
 interface LiveWorkoutHeaderProps {
@@ -21,18 +23,20 @@ export function TrainerCoachingSessionsLiveWorkoutHeader({
   onClose,
   formatTimer,
 }: LiveWorkoutHeaderProps) {
+  const t = useTranslations('TRAINER_SESSIONS');
+
   return (
-    <div className="p-4 sm:p-5 border-b border-border bg-white dark:bg-[#0F172A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="p-4 sm:p-5 border-b border-border bg-overlay flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
-          <Dumbbell size={22} strokeWidth={2} />
+        <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center shrink-0">
+          <Dumbbell size={18} strokeWidth={2} aria-hidden="true" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger motion-safe:animate-pulse">
-              <span className="w-1.5 h-1.5 rounded-full bg-danger inline-block" /> Live Floor Tracker
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text motion-safe:animate-pulse">
+              <span className="w-1.5 h-1.5 rounded-full bg-danger inline-block" /> {t('TEXT_CS_LIVE_TRACKER')}
             </span>
-            <span className="text-xs text-secondary">{session.member || 'Client PT Session'}</span>
+            <span className="text-xs text-secondary">{session.member || t('TEXT_CS_CLIENT_PT_SESSION')}</span>
           </div>
           <h2 id="live-workout-modal-title" className="text-lg font-bold text-text-primary">
             {session.title}
@@ -43,33 +47,35 @@ export function TrainerCoachingSessionsLiveWorkoutHeader({
       <div className="flex items-center gap-3">
         {/* Stopwatch Badge */}
         <div className="flex items-center gap-2 bg-card border border-border px-3.5 py-1.5 rounded-xl font-mono text-base font-bold text-text-primary shadow-sm">
-          <span className="text-secondary text-xs font-sans uppercase">Elapsed</span>
+          <span className="text-secondary text-xs font-sans uppercase">{t('TEXT_CS_ELAPSED')}</span>
           <span>{formatTimer(secondsElapsed)}</span>
           <button
             type="button"
             onClick={onToggleTimer}
-            className="p-1 rounded-md text-secondary hover:text-primary hover:bg-input transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
-            title={isTimerRunning ? 'Pause Stopwatch' : 'Resume Stopwatch'}
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
+            title={isTimerRunning ? t('TEXT_CS_PAUSE_TIMER') : t('TEXT_CS_RESUME_TIMER')}
+            aria-label={isTimerRunning ? t('TEXT_CS_PAUSE_TIMER') : t('TEXT_CS_RESUME_TIMER')}
           >
-            {isTimerRunning ? <Pause size={14} /> : <Play size={14} />}
+            {isTimerRunning ? <Pause size={18} strokeWidth={2} aria-hidden="true" /> : <Play size={18} strokeWidth={2} aria-hidden="true" />}
           </button>
           <button
             type="button"
             onClick={onResetTimer}
-            className="p-1 rounded-md text-secondary hover:text-primary hover:bg-input transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
-            title="Reset Stopwatch"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
+            title={t('TEXT_CS_RESET_TIMER')}
+            aria-label={t('TEXT_CS_RESET_TIMER')}
           >
-            <RotateCcw size={14} />
+            <RotateCcw size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
         <button
           type="button"
           onClick={onClose}
-          className="p-2 text-secondary hover:text-primary rounded-lg hover:bg-input transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-          aria-label="Close modal"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center text-secondary hover:text-primary rounded-lg hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          aria-label={t('TEXT_CS_CLOSE_MODAL')}
         >
-          <X size={20} />
+          <X size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
     </div>

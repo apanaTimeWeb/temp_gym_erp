@@ -45,6 +45,14 @@
     "COPY_JOINED": "Joined",
     "COPY_REJECTED": "Rejected",
     "COPY_PENDING": "Pending",
-    "COPY_NOT_APPLICABLE": "Not applicable"
+    "COPY_NOT_APPLICABLE": "Not applicable",
+    "COPY_VIEW_IN_MEMBERS_DIRECTORY": "View {name} in Members Directory",
+    "COPY_WHATSAPP_REFEREE": "WhatsApp {name}",
+    "COPY_WHATSAPP_REFERRAL_MESSAGE": "Hi {refereeName}, greetings from our fitness center! {referrerName} referred you.",
+    "COPY_ENROLL": "Enroll",
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "COPY_ALL_STATUSES": "All Statuses",
+    "COPY_PENDING_JOIN": "Pending Join",
+    "COPY_DISMISS_NOTIFICATION": "Dismiss notification"
   }
 }

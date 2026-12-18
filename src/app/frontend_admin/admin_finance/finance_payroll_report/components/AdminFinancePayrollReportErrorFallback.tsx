@@ -4,7 +4,7 @@
 
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { ADMIN_DASHBOARD_URL } from '@/app/frontend_admin/admin_finance/finance_payroll_report/config/admin_finance_payroll_report.url_config';
+import { ADMIN_FINANCE_PAYROLL_REPORT_ROUTES } from '@/app/frontend_admin/admin_finance/finance_payroll_report/config/admin_finance_payroll_report.url_config';
 // Distinguishes between 403 Forbidden (permission denied) and generic errors.
 // Never expose raw error messages or stack traces to the user.
 
@@ -51,8 +51,8 @@ export default function AdminNavigationLayoutErrorFallback({ error, reset, modul
             {t('admin_layout.AdminNavigationLayoutErrorFallback.text_f329d9bd73')} {t('admin_layout.AdminNavigationLayoutErrorFallback.text_1807102ea0')}</p>
         </div>
         <Link data-testid="admin_navigation-admin-error-fallback-back"
-          href={ADMIN_DASHBOARD_URL}
-          className="flex items-center gap-2 px-5 py-2.5 bg-card border border-border rounded-xl text-sm font-medium text-text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          href={ADMIN_FINANCE_PAYROLL_REPORT_ROUTES.dashboard}
+          className="min-h-11 min-w-11 inline-flex items-center gap-2 px-5 py-2.5 bg-card border border-border rounded-xl text-sm font-medium text-text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         >
           <LayoutDashboard size={18}  strokeWidth={2}/> {t('admin_layout.AdminNavigationLayoutErrorFallback.text_8fb719081e')}</Link>
       </div>

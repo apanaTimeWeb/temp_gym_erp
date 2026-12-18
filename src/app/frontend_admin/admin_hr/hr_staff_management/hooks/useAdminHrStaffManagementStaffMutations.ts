@@ -27,11 +27,11 @@ export function useAdminHrStaffMutations(
   const generatedJoinDatesRef = useRef(new Map<string, string>());
   const getIntentKey = useCallback((intentId: string) => getAdminIdempotencyKey(idempotencyKeysRef.current, intentId), []);
   const clearIntentKey = useCallback((intentId: string) => clearAdminIdempotencyKey(idempotencyKeysRef.current, intentId), []);
-  const invalidateHr = useCallback(() => queryClient.invalidateQueries({ queryKey: ADMIN_HR_QUERY_KEYS.key() }), [queryClient]);
+  const invalidateHr = useCallback(() => queryClient.invalidateQueries({ queryKey: ADMIN_HR_QUERY_KEYS.all }), [queryClient]);
 
-  const createMutation = useMutation({ mutationFn: ({ payload, idempotencyKey }: { payload: Partial<Staff>; idempotencyKey: string }) => AdminHrApi.createStaff(payload, idempotencyKey), onSuccess: () => { void invalidateHr(); }, onError: (error) => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-staff-create-error') });
-  const updateMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Staff>; idempotencyKey: string }) => AdminHrApi.updateStaff(id, payload, idempotencyKey), onSuccess: () => { void invalidateHr(); }, onError: (error) => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-staff-update-error') });
-  const deleteMutation = useMutation({ mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => AdminHrApi.deleteStaff(id, idempotencyKey), onSuccess: () => { void invalidateHr(); }, onError: (error) => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-staff-delete-error') });
+  const createMutation = useMutation({ mutationFn: ({ payload, idempotencyKey }: { payload: Partial<Staff>; idempotencyKey: string }) => AdminHrApi.createStaff(payload, idempotencyKey), onSuccess: () => { void invalidateHr(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-staff-create-error') });
+  const updateMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Staff>; idempotencyKey: string }) => AdminHrApi.updateStaff(id, payload, idempotencyKey), onSuccess: () => { void invalidateHr(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-staff-update-error') });
+  const deleteMutation = useMutation({ mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => AdminHrApi.deleteStaff(id, idempotencyKey), onSuccess: () => { void invalidateHr(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-staff-delete-error') });
 
   const saveStaff = useCallback(async (data: Partial<Staff> & { joinDate?: string | Date; salary?: string | number }) => {
     // A failed create/edit retry with no provided joinDate must reuse the exact original payload.

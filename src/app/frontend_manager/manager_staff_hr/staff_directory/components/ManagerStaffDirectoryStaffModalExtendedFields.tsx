@@ -20,40 +20,42 @@ export default function ManagerStaffDirectoryStaffModalExtendedFields({
       {/* Bank & Tax Details (Optional) */}
       <div className="sm:col-span-2 pt-2 border-t border-border">
         <h4 className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3">
-          Bank &amp; Tax Details (Optional)
+          {t('TEXT_BANK_AND_TAX_SECTION')}
         </h4>
       </div>
 
       <div>
         <label htmlFor="manager-staff-directory-bank-name" className="mb-1.5 block text-sm font-medium text-text-secondary">
-          Bank Name
+          {t('TEXT_BANK_NAME_LABEL')}
         </label>
         <input
           id="manager-staff-directory-bank-name"
           data-testid="manager_hr-staff-modal-input-bank-name"
           type="text"
-          placeholder="e.g. HDFC Bank"
+          placeholder={t('TEXT_BANK_NAME_PLACEHOLDER')}
+          maxLength={100}
           {...register('bankName')}
-          className="w-full rounded-xl border border-border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 w-full rounded-xl border border-border-input bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
       </div>
 
       <div>
         <label htmlFor="manager-staff-directory-account-number" className="mb-1.5 block text-sm font-medium text-text-secondary">
-          Account Number
+          {t('TEXT_ACCOUNT_NUMBER_LABEL')}
         </label>
         <input
           id="manager-staff-directory-account-number"
           data-testid="manager_hr-staff-modal-input-account-number"
           type="text"
-          placeholder="9-18 digits"
+          placeholder={t('TEXT_ACCOUNT_NUMBER_PLACEHOLDER')}
+          maxLength={18}
           {...register('bankAccountNumber')}
-          className={`w-full rounded-xl border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.bankAccountNumber ? 'border-danger' : 'border-border'}`}
+          className={`min-h-11 w-full rounded-xl border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.bankAccountNumber ? 'border-danger' : 'border-border-input'}`}
           aria-invalid={errors.bankAccountNumber ? 'true' : undefined}
           aria-describedby={errors.bankAccountNumber ? 'manager-staff-directory-account-number-error' : undefined}
         />
         {errors.bankAccountNumber && (
-          <p id="manager-staff-directory-account-number-error" className="mt-1.5 text-xs text-danger-text">
+          <p id="manager-staff-directory-account-number-error" role="alert" className="mt-1.5 text-xs text-danger-text">
             {String(errors.bankAccountNumber.message ?? '')}
           </p>
         )}
@@ -61,20 +63,21 @@ export default function ManagerStaffDirectoryStaffModalExtendedFields({
 
       <div>
         <label htmlFor="manager-staff-directory-ifsc-code" className="mb-1.5 block text-sm font-medium text-text-secondary">
-          IFSC Code
+          {t('TEXT_IFSC_CODE_LABEL')}
         </label>
         <input
           id="manager-staff-directory-ifsc-code"
           data-testid="manager_hr-staff-modal-input-ifsc-code"
           type="text"
-          placeholder="e.g. HDFC0001234"
+          placeholder={t('TEXT_IFSC_CODE_PLACEHOLDER')}
+          maxLength={11}
           {...register('ifscCode')}
-          className={`w-full rounded-xl border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.ifscCode ? 'border-danger' : 'border-border'}`}
+          className={`min-h-11 w-full rounded-xl border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.ifscCode ? 'border-danger' : 'border-border-input'}`}
           aria-invalid={errors.ifscCode ? 'true' : undefined}
           aria-describedby={errors.ifscCode ? 'manager-staff-directory-ifsc-code-error' : undefined}
         />
         {errors.ifscCode && (
-          <p id="manager-staff-directory-ifsc-code-error" className="mt-1.5 text-xs text-danger-text">
+          <p id="manager-staff-directory-ifsc-code-error" role="alert" className="mt-1.5 text-xs text-danger-text">
             {String(errors.ifscCode.message ?? '')}
           </p>
         )}
@@ -82,21 +85,21 @@ export default function ManagerStaffDirectoryStaffModalExtendedFields({
 
       <div>
         <label htmlFor="manager-staff-directory-pan-number" className="mb-1.5 block text-sm font-medium text-text-secondary">
-          PAN Number
+          {t('TEXT_PAN_NUMBER_LABEL')}
         </label>
         <input
           id="manager-staff-directory-pan-number"
           data-testid="manager_hr-staff-modal-input-pan-number"
           type="text"
-          placeholder="e.g. ABCDE1234F"
+          placeholder={t('TEXT_PAN_NUMBER_PLACEHOLDER')}
           maxLength={10}
           {...register('panNumber')}
-          className={`w-full rounded-xl border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.panNumber ? 'border-danger' : 'border-border'}`}
+          className={`min-h-11 w-full rounded-xl border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.panNumber ? 'border-danger' : 'border-border-input'}`}
           aria-invalid={errors.panNumber ? 'true' : undefined}
           aria-describedby={errors.panNumber ? 'manager-staff-directory-pan-number-error' : undefined}
         />
         {errors.panNumber && (
-          <p id="manager-staff-directory-pan-number-error" className="mt-1.5 text-xs text-danger-text">
+          <p id="manager-staff-directory-pan-number-error" role="alert" className="mt-1.5 text-xs text-danger-text">
             {String(errors.panNumber.message ?? '')}
           </p>
         )}
@@ -105,41 +108,43 @@ export default function ManagerStaffDirectoryStaffModalExtendedFields({
       {/* Emergency Contact (Optional) */}
       <div className="sm:col-span-2 pt-2 border-t border-border">
         <h4 className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3">
-          Emergency Contact (Optional)
+          {t('TEXT_EMERGENCY_CONTACT_SECTION')}
         </h4>
       </div>
 
       <div>
         <label htmlFor="manager-staff-directory-emergency-name" className="mb-1.5 block text-sm font-medium text-text-secondary">
-          Emergency Contact Name
+          {t('TEXT_EMERGENCY_CONTACT_NAME_LABEL')}
         </label>
         <input
           id="manager-staff-directory-emergency-name"
           data-testid="manager_hr-staff-modal-input-emergency-name"
           type="text"
-          placeholder="Contact Person Name"
+          placeholder={t('TEXT_EMERGENCY_CONTACT_NAME_PLACEHOLDER')}
+          maxLength={120}
           {...register('emergencyContactName')}
-          className="w-full rounded-xl border border-border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 w-full rounded-xl border border-border-input bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
       </div>
 
       <div>
         <label htmlFor="manager-staff-directory-emergency-phone" className="mb-1.5 block text-sm font-medium text-text-secondary">
-          Emergency Contact Phone
+          {t('TEXT_EMERGENCY_CONTACT_PHONE_LABEL')}
         </label>
         <input
           id="manager-staff-directory-emergency-phone"
           data-testid="manager_hr-staff-modal-input-emergency-phone"
           type="tel"
-          placeholder="10-digit number"
+          placeholder={t('TEXT_EMERGENCY_CONTACT_PHONE_PLACEHOLDER')}
           maxLength={10}
+          onKeyDown={(event) => { if (['e', 'E', '-', '+', '.'].includes(event.key)) event.preventDefault(); }}
           {...register('emergencyContactPhone')}
-          className={`w-full rounded-xl border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.emergencyContactPhone ? 'border-danger' : 'border-border'}`}
+          className={`min-h-11 w-full rounded-xl border bg-input px-4 py-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${errors.emergencyContactPhone ? 'border-danger' : 'border-border-input'}`}
           aria-invalid={errors.emergencyContactPhone ? 'true' : undefined}
           aria-describedby={errors.emergencyContactPhone ? 'manager-staff-directory-emergency-phone-error' : undefined}
         />
         {errors.emergencyContactPhone && (
-          <p id="manager-staff-directory-emergency-phone-error" className="mt-1.5 text-xs text-danger-text">
+          <p id="manager-staff-directory-emergency-phone-error" role="alert" className="mt-1.5 text-xs text-danger-text">
             {String(errors.emergencyContactPhone.message ?? '')}
           </p>
         )}

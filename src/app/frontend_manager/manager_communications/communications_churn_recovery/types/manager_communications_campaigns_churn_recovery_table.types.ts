@@ -15,4 +15,5 @@ export interface ManagerCommunicationsCampaignsChurnRecoveryTableProps {
   totalPages: number;
   onPageChange: (p: number) => void;
   onOpenComposer: (memberId: string) => void;
+  onRetry?: () => void;
 }

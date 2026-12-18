@@ -64,6 +64,7 @@
       "text_c51b793f71": "Full revenue, cost, and profit breakdown for the selected period",
       "text_b25928c699": "Total",
       "auto_profitMargin": "{gym} profit margin",
+      "viewInBranchesDirectory": "View {gym} in Branches Directory",
       "emptyTitle": "No profit and loss data found",
       "emptyDescription": "No profit and loss records are available for this date range.",
       "accessibility": {

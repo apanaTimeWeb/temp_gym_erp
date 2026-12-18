@@ -120,6 +120,19 @@
     },
     "TEXT_CHANNEL_WHATSAPP": "WhatsApp",
     "TEXT_CHANNEL_EMAIL": "Email",
-    "COPY_RETRY": "Retry"
+    "COPY_RETRY": "Retry",
+    "COPY_COMPOSE_TITLE": "Compose Messages",
+    "COPY_COMPOSE_SUBTITLE": "Create and send targeted WhatsApp or email campaigns to a selected member segment.",
+    "COPY_COMPOSE_LOADING": "Loading compose messages...",
+    "COPY_COMPOSE_NOT_FOUND": "Compose Messages not found.",
+    "COPY_COMPOSE_RESET": "Reset",
+    "COPY_COMPOSE_READY_COUNT": "Ready: {count}",
+    "COPY_COMPOSE_MISSING_PHONE": "Missing phone: {count}",
+    "COPY_COMPOSE_MISSING_EMAIL": "Missing email: {count}",
+    "COPY_COMPOSE_PREVIEW_PREFIX": "Preview ({name}): ",
+    "COPY_COMPOSE_SEND_NEXT": "Send Next",
+    "COPY_COMPOSE_NOT_PROVIDED": "Not provided",
+    "COPY_COMPOSE_NO_PHONE": "No phone",
+    "COPY_COMPOSE_RECIPIENTS_ERROR": "Unable to load segment recipients."
   }
 }

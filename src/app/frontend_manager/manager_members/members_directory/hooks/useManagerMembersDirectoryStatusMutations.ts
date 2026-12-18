@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import type { ManagerToastType } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryLocalToastTypes';
 
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalDomainError';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalGetErrorMessage';
 
 import { ManagerMembersDirectoryApi } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
@@ -31,53 +32,68 @@ export function useManagerMembersDirectoryStatusMutations(
   const queryClient = useQueryClient();
 
   const assignDietMutation = useMutation({
-    mutationFn: async ({ memberId, diet, idempotencyKey }: { memberId: string, diet: DietPlanSnapshot | null; idempotencyKey: string }) => 
-      ManagerMembersDirectoryApi.updateMember(memberId, { assignedDietId: diet?.id || '', assignedDiet: diet || undefined }, idempotencyKey),
-    onSuccess: (res, { memberId, diet }) => {
+    mutationFn: async ({ memberId, diet, idempotencyKey }: { memberId: string; diet: DietPlanSnapshot | null; idempotencyKey: string }) => {
+      const res = await ManagerMembersDirectoryApi.updateMember(memberId, { assignedDietId: diet?.id || '', assignedDiet: diet || undefined }, idempotencyKey);
+      if (!res.success) throw new ManagerInfrastructureDomainError(res.message || 'Unable to assign diet plan');
+      return res;
+    },
+    onSuccess: (res) => {
       showToast(res.message, 'success');
       void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.all });
     },
-    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error')
+    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error'),
   });
 
   const assignWorkoutMutation = useMutation({
-    mutationFn: async ({ memberId, workout, idempotencyKey }: { memberId: string, workout: WorkoutSnapshot | null; idempotencyKey: string }) => 
-      ManagerMembersDirectoryApi.updateMember(memberId, { assignedWorkoutId: workout?.id || '', assignedWorkout: workout || undefined }, idempotencyKey),
-    onSuccess: (res, { memberId, workout }) => {
+    mutationFn: async ({ memberId, workout, idempotencyKey }: { memberId: string; workout: WorkoutSnapshot | null; idempotencyKey: string }) => {
+      const res = await ManagerMembersDirectoryApi.updateMember(memberId, { assignedWorkoutId: workout?.id || '', assignedWorkout: workout || undefined }, idempotencyKey);
+      if (!res.success) throw new ManagerInfrastructureDomainError(res.message || 'Unable to assign workout plan');
+      return res;
+    },
+    onSuccess: (res) => {
       showToast(res.message, 'success');
       void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.all });
     },
-    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error')
+    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error'),
   });
 
   const freezeMutation = useMutation({
-    mutationFn: async ({ memberId, isFrozen, idempotencyKey }: { memberId: string, isFrozen: boolean; idempotencyKey: string }) => 
-      ManagerMembersDirectoryApi.updateMember(memberId, { status: isFrozen ? MEMBER_FROZEN_STATUS : MEMBER_ACTIVE_STATUS }, idempotencyKey),
-    onSuccess: (res, { memberId, isFrozen }) => {
+    mutationFn: async ({ memberId, isFrozen, idempotencyKey }: { memberId: string; isFrozen: boolean; idempotencyKey: string }) => {
+      const res = await ManagerMembersDirectoryApi.updateMember(memberId, { status: isFrozen ? MEMBER_FROZEN_STATUS : MEMBER_ACTIVE_STATUS }, idempotencyKey);
+      if (!res.success) throw new ManagerInfrastructureDomainError(res.message || 'Unable to update freeze status');
+      return res;
+    },
+    onSuccess: (res) => {
       showToast(res.message, 'success');
       void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.all });
     },
-    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error')
+    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error'),
   });
 
   const toggleSuspendMutation = useMutation({
-    mutationFn: async ({ memberId, isSuspended, idempotencyKey }: { memberId: string, isSuspended: boolean; idempotencyKey: string }) => 
-      ManagerMembersDirectoryApi.updateMember(memberId, { status: isSuspended ? MEMBER_SUSPENDED_STATUS : MEMBER_ACTIVE_STATUS }, idempotencyKey),
-    onSuccess: (res, { memberId, isSuspended }) => {
+    mutationFn: async ({ memberId, isSuspended, idempotencyKey }: { memberId: string; isSuspended: boolean; idempotencyKey: string }) => {
+      const res = await ManagerMembersDirectoryApi.updateMember(memberId, { status: isSuspended ? MEMBER_SUSPENDED_STATUS : MEMBER_ACTIVE_STATUS }, idempotencyKey);
+      if (!res.success) throw new ManagerInfrastructureDomainError(res.message || 'Unable to update suspension status');
+      return res;
+    },
+    onSuccess: (res) => {
       showToast(res.message, 'success');
       void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.all });
     },
-    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error')
+    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error'),
   });
 
   const assignTrainerMutation = useMutation({
-    mutationFn: async ({ memberId, trainerId, trainerName, isPT, idempotencyKey }: { memberId: string, trainerId: string, trainerName: string, isPT: boolean; idempotencyKey: string }) => 
-      ManagerMembersDirectoryApi.updateMember(memberId, { assignedTrainerId: trainerId || '', assignedTrainerName: trainerName || '', isPT }, idempotencyKey),
-    onSuccess: (res, { memberId, trainerId, trainerName, isPT }) => {
+    mutationFn: async ({ memberId, trainerId, trainerName, isPT, idempotencyKey }: { memberId: string; trainerId: string; trainerName: string; isPT: boolean; idempotencyKey: string }) => {
+      const res = await ManagerMembersDirectoryApi.updateMember(memberId, { assignedTrainerId: trainerId || '', assignedTrainerName: trainerName || '', isPT }, idempotencyKey);
+      if (!res.success) throw new ManagerInfrastructureDomainError(res.message || 'Unable to assign trainer');
+      return res;
+    },
+    onSuccess: (res) => {
       showToast(res.message, 'success');
       void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.all });
     },
-    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error')
+    onError: (err: Error) => showToast(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')), 'error'),
   });
 
   return { assignDietMutation, assignWorkoutMutation, freezeMutation, toggleSuspendMutation, assignTrainerMutation };

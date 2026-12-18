@@ -1,31 +1,36 @@
 // DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
 'use client';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
+import { getUser } from '@/lib/api';
+
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerTrainerScheduleApi } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/api/manager_trainer_schedule.api';
 import { ManagerTrainerScheduleQueryKeys } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/api/manager_trainer_schedule.query_keys';
 
+const SCHEDULE_STALE_TIME_MS = 60_000;
+const SCHEDULE_GC_TIME_MS = 300_000;
 
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
 /**
- * @description Coordinates schedule feature state and its documented UI/API boundary through useManagerTrainerScheduleQuery.
- * @dependencies Uses ManagerTrainerScheduleApi, ManagerTrainerScheduleTypes.
- * @edge-case reuses the caller-provided idempotency key for the same mutation intent; refreshes affected TanStack Query server state after successful mutations.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-/**
- * @description useManagerTrainerScheduleQuery owns the schedule feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Loads the weekly trainer schedule and KPIs with tenant/user cache scoping and TanStack Query v5 caching options.
+ * @dependencies Uses ManagerTrainerScheduleApi, ManagerTrainerScheduleQueryKeys, getUser, and ManagerInfrastructureDomainError.
+ * @edge-case Throws ManagerInfrastructureDomainError when the API response is unsuccessful.
  */
 export function useManagerTrainerScheduleQuery(filters: Record<string, string>) {
+  const user = getUser();
+  const scope = useMemo(() => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }), [user?.tenantId, user?.id]);
+
   return useQuery({
-    queryKey: ManagerTrainerScheduleQueryKeys.list(filters),
+    queryKey: ManagerTrainerScheduleQueryKeys.list(filters, scope),
     queryFn: async () => {
       const response = await ManagerTrainerScheduleApi.fetchSchedule(filters);
-      if (!response.success) throw new Error(response.message);
+      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
       return response.data;
     },
+    staleTime: SCHEDULE_STALE_TIME_MS,
+    gcTime: SCHEDULE_GC_TIME_MS,
+    placeholderData: (previousData) => previousData,
   });
 }
 

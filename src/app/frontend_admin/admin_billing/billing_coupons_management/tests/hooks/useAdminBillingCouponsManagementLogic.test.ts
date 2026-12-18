@@ -18,6 +18,7 @@ const toggleMutation = { mutateAsync: vi.fn().mockResolvedValue({ message: 'ok' 
 const getIntentKey = vi.fn((id: string) => `idem:${id}`);
 const clearIntentKey = vi.fn();
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'admin-1', tenantId: 'tenant-1', role: 'ADMIN' } }) }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_coupons_management/state/useAdminBillingCouponsManagementStore', () => ({ useAdminCouponsStore: Object.assign(() => store, { getState: () => store }) }));

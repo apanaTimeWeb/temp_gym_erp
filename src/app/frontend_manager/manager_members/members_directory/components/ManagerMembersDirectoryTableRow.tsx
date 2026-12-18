@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 import CopyButton from '@/components/ui/CopyButton';
+import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_members/members_directory/constants/ManagerMembersDirectoryLocalEnvConfig';
 import { MEMBER_SUSPENDED_STATUS } from '@/app/frontend_manager/manager_members/members_directory/constants/manager_members_directory.constants';
 import { MEMBERS_STATUS_COLORS } from '@/app/frontend_manager/manager_members/members_directory/constants/manager_members_directory_ui.constants';
@@ -45,7 +46,7 @@ export default function ManagerMembersDirectoryTableRow({
   return (
     <tr
       data-testid={`manager_members-members-managermemberstable-row-${m.id}`}
-      className="hover:bg-surface-hover transition-colors group cursor-pointer"
+      className="hover:bg-surface-hover motion-safe:transition-colors group cursor-pointer"
       tabIndex={0}
       onClick={() => { openMemberProfile(m); }}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMemberProfile(m); } }}
@@ -58,7 +59,7 @@ export default function ManagerMembersDirectoryTableRow({
       </td>
       <td className="px-4 py-3.5 whitespace-nowrap">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs bg-primary-subtle text-primary shrink-0 ring-1 ring-border">
+          <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs bg-primary-subtle text-primary-text shrink-0 ring-1 ring-border">
             {m.name?.charAt(0) || '?'}
           </div>
           <div className="min-w-0">
@@ -68,19 +69,19 @@ export default function ManagerMembersDirectoryTableRow({
             </div>
             <p className="text-xs text-text-secondary font-mono">{ManagerMembersDirectoryMaskSensitiveData(m.phone || '', 'phone')}</p>
             <div className="flex items-center gap-1.5 mt-0.5 text-xs text-text-secondary">
-              <span className="text-text-muted text-[11px]">Trainer:</span>
+              <span className="text-text-secondary text-xs">{t('COPY_TRAINER_LABEL')}</span>
               {m.assignedTrainerName ? (
                 <Link
-                  href={`/frontend_manager/manager_staff_hr/staff_directory?search=${encodeURIComponent(m.assignedTrainerName)}`}
+                  href={`${MANAGER_MEMBERS_DIRECTORY_ROUTES.UI.STAFF_DIRECTORY}?search=${encodeURIComponent(m.assignedTrainerName)}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="font-medium text-text-primary text-[11px] hover:text-primary hover:underline"
+                  className="font-medium text-text-primary text-xs hover:text-primary-text hover:underline"
                 >
                   {m.assignedTrainerName}
                 </Link>
               ) : (
-                <span className="font-medium text-text-primary text-[11px]">Unassigned</span>
+                <span className="font-medium text-text-primary text-xs">{t('COPY_UNASSIGNED')}</span>
               )}
-              {m.isPT && <span className="px-1 py-0.2 rounded text-[9px] font-bold bg-warning-bg text-warning-text border border-warning">PT</span>}
+              {m.isPT && <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-warning-bg text-warning-text border border-warning">{t('COPY_PT')}</span>}
             </div>
           </div>
         </div>
@@ -90,27 +91,27 @@ export default function ManagerMembersDirectoryTableRow({
         <div className="space-y-1">
           <div className="flex items-center gap-1.5">
             <span className="font-semibold text-text-primary">{ManagerMembersDirectoryDisplayValue(m.plan?.name)}</span>
-            <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-primary-subtle text-primary border border-border">
+            <span className="inline-block px-1.5 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-primary-subtle text-primary-text border border-border">
               {m.billingCycle ? m.billingCycle.toUpperCase() : 'MONTHLY'}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1">
             {m.assignedDiet || m.dietPlan ? (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-success-bg text-success-text border border-success" title="Diet Assigned">
-                Diet Plan
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-success-bg text-success-text border border-success" title={t('COPY_DIET_ASSIGNED')}>
+                {t('COPY_DIET_BADGE')}
               </span>
             ) : (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-input text-text-muted border border-border">
-                No Diet
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-input text-text-secondary border border-border">
+                {t('COPY_NO_DIET_BADGE')}
               </span>
             )}
             {m.assignedWorkout || m.workoutPlan ? (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-info-bg text-info-text border border-info" title="Workout Assigned">
-                Workout Plan
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-info-bg text-info-text border border-info" title={t('COPY_WORKOUT_ASSIGNED')}>
+                {t('COPY_WORKOUT_BADGE')}
               </span>
             ) : (
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-input text-text-muted border border-border">
-                No Workout
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-input text-text-secondary border border-border">
+                {t('COPY_NO_WORKOUT_BADGE')}
               </span>
             )}
           </div>
@@ -124,8 +125,8 @@ export default function ManagerMembersDirectoryTableRow({
           {t(({ ACTIVE: 'COPY_ACTIVE', PENDING: 'COPY_PENDING', EXPIRED: 'COPY_EXPIRED', FROZEN: 'COPY_FROZEN', SUSPENDED: 'COPY_SUSPENDED', BANNED: 'COPY_BANNED' } as Record<string, string>)[m.status] || 'COPY_STATUS')}
         </span>
       </td>
-      <td className="px-4 py-3.5 text-xs text-text-secondary whitespace-nowrap">{ManagerMembersDirectoryFormatDate(m.joinDate)}</td>
-      <td className="px-4 py-3.5 text-xs text-text-secondary whitespace-nowrap">{ManagerMembersDirectoryFormatDate(m.expiryDate)}</td>
+      <td className="px-4 py-3.5 text-xs text-text-secondary whitespace-nowrap">{ManagerMembersDirectoryFormatDate(m.joinDate, locale)}</td>
+      <td className="px-4 py-3.5 text-xs text-text-secondary whitespace-nowrap">{ManagerMembersDirectoryFormatDate(m.expiryDate, locale)}</td>
       <td className="px-4 py-3.5 text-xs font-semibold text-success-text whitespace-nowrap">{ManagerMembersDirectoryFormatCurrency(m.paidAmount, ManagerEnvConfig.currencyCode, locale)}</td>
       <td className="px-4 py-3.5 text-xs font-semibold whitespace-nowrap">
         {m.pendingAmount > 0 ? (
@@ -138,81 +139,81 @@ export default function ManagerMembersDirectoryTableRow({
         <div className="flex items-center justify-end gap-1">
           {m.pendingAmount > 0 && (
             <button
-              className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-warning-bg text-warning-text hover:bg-warning hover:text-on-warning border border-warning transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
+              className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-warning-bg text-warning-text hover:bg-warning hover:text-on-warning border border-warning motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
               data-testid={`manager_members-members-managermemberstable-button-collect-dues-${m.id}`}
               onClick={(e) => { e.stopPropagation(); setSelectedMember(m); setShowPaymentModal(true); }}
               title={t("COPY_COLLECT_DUES")}
               aria-label={t("TEXT_COLLECT_DUES", { value: m.name })}
               type="button"
             >
-              <Banknote size={16} strokeWidth={2}/>
+              <Banknote size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
           <button
-            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-input text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
+            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-input text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
             data-testid={`manager_members-members-managermemberstable-button-edit-${m.id}`}
             onClick={(e) => { e.stopPropagation(); openEdit(m); }}
             title={t("COPY_EDIT_2")}
             aria-label={t("TEXT_EDIT_MEMBER_ROW", { value: m.name })}
             type="button"
           >
-            <Edit size={16} strokeWidth={2} />
+            <Edit size={18} strokeWidth={2} aria-hidden="true" />
           </button>
           <button
-            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-success-bg text-success-text hover:bg-success hover:text-on-success border border-success transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
+            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-success-bg text-success-text hover:bg-success hover:text-on-success border border-success motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
             data-testid={`manager_members-members-managermemberstable-button-whatsapp-${m.id}`}
             onClick={(e) => { e.stopPropagation(); openMsg(m, 'whatsapp'); }}
             title={t("COPY_WHATSAPP_1")}
             aria-label={t("TEXT_WHATSAPP_MEMBER", { value: m.name })}
             type="button"
           >
-            <MessageCircle size={16} strokeWidth={2}/>
+            <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
           </button>
           <button
-            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-info-bg text-info-text hover:bg-info hover:text-on-info border border-info transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
+            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-info-bg text-info-text hover:bg-info hover:text-on-info border border-info motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
             data-testid={`manager_members-members-managermemberstable-button-email-${m.id}`}
             onClick={(e) => { e.stopPropagation(); openMsg(m, 'email'); }}
             title={t("COPY_EMAIL_4")}
             aria-label={t("TEXT_EMAIL_MEMBER", { value: m.name })}
             type="button"
           >
-            <Mail size={16} strokeWidth={2}/>
+            <Mail size={18} strokeWidth={2} aria-hidden="true" />
           </button>
           {(() => {
             if (m.status !== MEMBER_SUSPENDED_STATUS && m.pendingAmount > 0) {
               return (
                 <button
-                  className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger border border-danger transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
+                  className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger border border-danger motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
                   data-testid={`manager_members-members-managermemberstable-button-suspend-member-${mapIndex}`}
                   onClick={(e) => { e.stopPropagation(); setSelectedMember(m); toggleSuspend(true); }}
                   title={t("COPY_SUSPEND_MEMBER")}
                   aria-label={t("TEXT_SUSPEND_MEMBER", { value: m.name })}
                   type="button"
                 >
-                  <Ban size={16} strokeWidth={2}/>
+                  <Ban size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
               );
             }
             if (m.status === MEMBER_SUSPENDED_STATUS) {
               return (
                 <button
-                  className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-success-bg text-success-text hover:bg-success hover:text-on-success border border-success transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
+                  className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-success-bg text-success-text hover:bg-success hover:text-on-success border border-success motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
                   data-testid={`manager_members-members-managermemberstable-button-unsuspend-member-${m.id}`}
                   onClick={(e) => { e.stopPropagation(); setSelectedMember(m); toggleSuspend(false); }}
                   title={t("COPY_UNSUSPEND_MEMBER")}
                   aria-label={t("TEXT_UNSUSPEND_MEMBER", { value: m.name })}
                   type="button"
                 >
-                  <Ban size={16} strokeWidth={2}/>
+                  <Ban size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
               );
             }
             return null;
           })()}
           <button
-            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger border border-danger transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0"
+            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger border border-danger motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
             data-testid={`manager_members-members-managermemberstable-button-delete-member-${m.id}`}
-            onClick={async (e) => { 
+            onClick={async (e) => {
               e.stopPropagation();
               const confirmed = await confirm({
                 title: t("COPY_DELETE_MEMBER"),
@@ -226,7 +227,7 @@ export default function ManagerMembersDirectoryTableRow({
             aria-label={t("TEXT_DELETE_MEMBER_ROW", { value: m.name })}
             type="button"
           >
-            <Trash2 size={16} strokeWidth={2}/>
+            <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
       </td>

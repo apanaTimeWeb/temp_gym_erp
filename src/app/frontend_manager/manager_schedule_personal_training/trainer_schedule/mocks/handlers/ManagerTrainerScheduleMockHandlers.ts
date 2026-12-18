@@ -25,7 +25,7 @@ function replayOrConflict(request: Request, signature: string) {
   const existing = idempotencyResponses.get(key);
   if (!existing) return null;
   if (existing.signature !== signature) return HttpResponse.json(failure('Idempotency-Key was already used for a different request', 'IDEMPOTENCY_KEY_REUSED', 409), { status: 409 });
-  return HttpResponse.json(existing.body as any);
+  return HttpResponse.json(existing.body as Record<string, unknown>);
 }
 
 function storeIdempotentResponse(request: Request, signature: string, body: unknown): void {
@@ -99,7 +99,7 @@ export const managerScheduleHandlers = [
     storeIdempotentResponse(request, signature, response);
     return HttpResponse.json(response);
   }),
-  http.patch(ManagerInfrastructureMockApiUrl(MANAGER_TRAINER_SCHEDULE_API.SHIFT(':id')), async ({ request, params }) => {
+  http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_TRAINER_SCHEDULE_API.SHIFTS}/:id`), async ({ request, params }) => {
     const body = await request.json() as Partial<TrainerShift>;
     const signature = `PATCH:${new URL(request.url).pathname}:${JSON.stringify(body)}`;
     const replay = replayOrConflict(request, signature);
@@ -118,7 +118,7 @@ export const managerScheduleHandlers = [
     }
     return HttpResponse.json(failure('Shift not found', 'NOT_FOUND', 404), { status: 404 });
   }),
-  http.delete(ManagerInfrastructureMockApiUrl(MANAGER_TRAINER_SCHEDULE_API.SHIFT(':id')), ({ request, params }) => {
+  http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_TRAINER_SCHEDULE_API.SHIFTS}/:id`), ({ request, params }) => {
     const signature = `DELETE:${new URL(request.url).pathname}`;
     const replay = replayOrConflict(request, signature);
     if (replay) return replay;

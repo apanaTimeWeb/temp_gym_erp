@@ -46,6 +46,11 @@
       "status_queued": "Queued",
       "text_openFailed": "WhatsApp could not be opened. Check the recipient phone number and allow pop-ups.",
       "auto_openAllChats": "Open queued chats",
+      "openNextChat": "Open Next Chat",
+      "queuedCount": "Queued: {count}",
+      "openedCount": "Opened: {count}",
+      "sentCount": "Sent: {count}",
+      "progressLabel": "Campaign send progress",
       "sendBehaviorNotice": "Opening a chat does not send a message. Review the prefilled text in WhatsApp and send it there."
     },
     "admin_campaigns_section_state": {

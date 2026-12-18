@@ -1,13 +1,9 @@
 "use client";
 // Effect contract: manages tooltip visibility timing while preserving keyboard/focus accessibility and cleanup.
 // RESPONSIBILITY: Provides an accessible zero-business tooltip by enhancing the supplied semantic element without introducing nested interactive wrappers.
-import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
+import { isValidElement, useEffect, useId, useRef, useState } from 'react';
 
 import type { TrainerNavigationTooltipProps } from '@/app/frontend_trainer/trainer_navigation/types/TrainerNavigationTooltipProps';
-
-import type { TrainerNavigationTooltipTriggerProps } from '@/app/frontend_trainer/trainer_navigation/types/TrainerNavigationTooltipTriggerProps';
-
-import type { ReactElement } from 'react';
 
 /**
  * @description Adds a delayed hover/focus/touch tooltip to the supplied semantic element while preserving its original HTML semantics and existing event handlers.
@@ -68,41 +64,33 @@ export default function TrainerNavigationTooltip({ content, children, testId }: 
 
   const generatedTestId = testId ?? `trainer-infrastructure-tooltip-${tooltipId.replace(/:/g, '')}`;
 
-  if (isValidElement(children)) {
-    const element = children as ReactElement<TrainerNavigationTooltipTriggerProps>;
-    const existingClassName = element.props.className ?? '';
-    const existingTabIndex = element.props.tabIndex;
-    const existingOnMouseEnter = element.props.onMouseEnter;
-    const existingOnMouseLeave = element.props.onMouseLeave;
-    const existingOnFocus = element.props.onFocus;
-    const existingOnBlur = element.props.onBlur;
-    const existingOnKeyDown = element.props.onKeyDown;
-    const elementType = element.type;
-    const naturallyFocusable = typeof elementType === 'string' && ['a', 'button', 'input', 'select', 'textarea', 'summary'].includes(elementType);
-
-    const tooltip = open ? (
-      <span id={tooltipId} role="tooltip" className="absolute start-0 top-full z-30 mt-2 max-w-60 rounded-md border border-border bg-popover px-3 py-2 text-xs text-primary shadow-popover motion-safe:transition-opacity motion-safe:duration-base ease-in-out">
-        {content}
-      </span>
-    ) : null;
-
-    return cloneElement(element, {
-      className: `${existingClassName} relative`.trim(),
-      tabIndex: existingTabIndex ?? (naturallyFocusable ? undefined : 0),
-      'aria-describedby': open ? tooltipId : element.props['aria-describedby'],
-      'data-testid': element.props['data-testid'] ?? generatedTestId,
-      onMouseEnter: (event) => { existingOnMouseEnter?.(event); scheduleOpen('hover'); },
-      onMouseLeave: (event) => { existingOnMouseLeave?.(event); scheduleClose('hover'); },
-      onFocus: (event) => { existingOnFocus?.(event); scheduleOpen('focus'); },
-      onBlur: (event) => { existingOnBlur?.(event); scheduleClose('focus'); },
-      onKeyDown: (event) => { existingOnKeyDown?.(event); dismissWithEscape(event); },
-    }, <>{element.props.children}{tooltip}</>);
-  }
+  const naturallyFocusable =
+    isValidElement(children) &&
+    typeof children.type === 'string' &&
+    ['a', 'button', 'input', 'select', 'textarea', 'summary'].includes(children.type);
 
   return (
-    <span className="relative inline-flex min-w-0 max-w-full motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" tabIndex={0} aria-describedby={open ? tooltipId : undefined} onMouseEnter={() => scheduleOpen('hover')} onMouseLeave={() => scheduleClose('hover')} onFocus={() => scheduleOpen('focus')} onBlur={() => scheduleClose('focus')} onKeyDown={dismissWithEscape} data-testid={generatedTestId}>
+    <span
+      className="relative inline-flex min-w-0 max-w-full motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+      tabIndex={naturallyFocusable ? undefined : 0}
+      aria-describedby={open ? tooltipId : undefined}
+      onMouseEnter={() => scheduleOpen('hover')}
+      onMouseLeave={() => scheduleClose('hover')}
+      onFocus={() => scheduleOpen('focus')}
+      onBlur={() => scheduleClose('focus')}
+      onKeyDown={dismissWithEscape}
+      data-testid={generatedTestId}
+    >
       {children}
-      {open && <span id={tooltipId} role="tooltip" className="absolute start-0 top-full z-30 mt-2 max-w-60 rounded-md border border-border bg-popover px-3 py-2 text-xs text-primary shadow-popover motion-safe:transition-opacity motion-safe:duration-base ease-in-out">{content}</span>}
+      {open && (
+        <span
+          id={tooltipId}
+          role="tooltip"
+          className="absolute start-0 top-full z-30 mt-2 max-w-60 rounded-md border border-border bg-popover px-3 py-2 text-xs text-text-primary shadow-popover motion-safe:transition-opacity motion-safe:duration-base ease-in-out"
+        >
+          {content}
+        </span>
+      )}
     </span>
   );
 }

@@ -29,13 +29,21 @@ export interface TrainerProfileData {
   experienceYears?: number;
   profilePhotoUrl?: string;
   languagesSpoken?: string[];
+  bankDetails?: {
+    bankName?: string;
+    accountNumber?: string;
+    ifscCode?: string;
+    accountHolderName?: string;
+    upiId?: string;
+  };
+  bankName?: string;
+  accountNumber?: string;
+  ifscCode?: string;
+  accountHolderName?: string;
+  upiId?: string;
 }
 
-export interface TrainerProfileUpdatePayload {
-  name: string;
-  phone: string;
-  specialization: string[]; // Array; backend stores as JSON column
-}
+export type TrainerProfileUpdatePayload = TrainerProfileFormValues;
 
 export type TrainerProfileTab = (typeof TRAINER_PROFILE_TAB_IDS)[number];
 

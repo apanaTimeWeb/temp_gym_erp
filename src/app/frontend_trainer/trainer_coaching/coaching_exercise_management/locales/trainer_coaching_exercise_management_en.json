@@ -128,7 +128,22 @@
     "TEXT_UNABLE_TO_LOAD_WORKOUT_DATABASE": "Unable to load workout database totals. Please retry.",
     "TEXT_CLEAR_ALL": "Clear All",
     "ERR_INVALID_DATE": "Please enter a valid date",
-    "ERR_MAX_DAYS_PER_WEEK": "Maximum 7 days per week allowed"
+    "ERR_MAX_DAYS_PER_WEEK": "Maximum 7 days per week allowed",
+    "TEXT_EXERCISES_SUBTITLE": "Browse movement standards, primary muscles, equipment requirements, and difficulty levels.",
+    "TEXT_CLEAR_EXERCISE_SEARCH": "Clear search",
+    "TEXT_SORT_EXERCISE_NAME": "Sort: Name",
+    "TEXT_SORT_EXERCISE_CATEGORY": "Sort: Muscle / Category",
+    "TEXT_SORT_EXERCISE_DIFFICULTY": "Sort: Difficulty",
+    "TEXT_SORT_EXERCISE_ASC": "Sorted Ascending",
+    "TEXT_SORT_EXERCISE_DESC": "Sorted Descending",
+    "TEXT_VIEW_EXERCISE_DETAILS_ARIA": "View details for {name}",
+    "TEXT_VIEW_EXERCISE": "View",
+    "TEXT_SAVING_EXERCISE": "Saving...",
+    "TEXT_CLOSE_EXERCISE_MODAL": "Close modal",
+    "TEXT_COACHING_INSTRUCTIONS_LABEL": "Coaching Instructions",
+    "TEXT_NO_INSTRUCTIONS_PROVIDED": "No detailed instructions provided.",
+    "TEXT_OPEN_DEMONSTRATION_VIDEO": "Open Demonstration Video",
+    "TEXT_EXERCISE_ID_PREFIX": "ID: #{id}"
   },
   "TEXT_RETRYING": "Retrying…",
   "TRAINER_INFRASTRUCTURE": {

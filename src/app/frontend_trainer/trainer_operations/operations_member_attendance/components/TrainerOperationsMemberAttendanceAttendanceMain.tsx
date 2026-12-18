@@ -1,7 +1,6 @@
 "use client";
 // RESPONSIBILITY: Composes the Attendance shell and selects a URL-backed screen view. Data and mutation orchestration stays in the module hook.
-import { useTranslations } from 'next-intl';
-
+import TrainerOperationsMemberAttendanceLocalProviders from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/components/TrainerOperationsMemberAttendanceLocalProviders';
 import TrainerAttendanceKPIs from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/components/TrainerOperationsMemberAttendanceAttendanceKPIs';
 import TrainerAttendanceModal from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/components/TrainerOperationsMemberAttendanceAttendanceModal';
 import TrainerAttendanceToolbar from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/components/TrainerOperationsMemberAttendanceAttendanceToolbar';
@@ -11,7 +10,6 @@ import TrainerAttendanceMyAttendanceView from '@/app/frontend_trainer/trainer_op
 import { useTrainerAttendanceMain } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/useTrainerOperationsMemberAttendanceAttendanceMain';
 
 export default function TrainerAttendanceMain() {
-  const t = useTranslations('TRAINER_ATTENDANCE');
   const model = useTrainerAttendanceMain();
 
   const handleExportCsv = () => {
@@ -43,35 +41,37 @@ export default function TrainerAttendanceMain() {
   };
 
   return (
-    <div className="min-h-full pb-10 attendance-module bg-page text-text-primary">
-      <div className="p-4 sm:p-6 space-y-5">
-        <TrainerAttendanceKPIs stats={model.stats} isPending={model.statsQuery.isPending} isError={model.statsQuery.isError} onRetry={() => void model.statsQuery.refetch()} />
-        {model.tab === 'MY_ATTENDANCE' && <TrainerAttendanceMyAttendanceSummaryView model={model} />}
-        <div className="bg-card rounded-xl shadow-card border border-border">
-          <TrainerAttendanceToolbar
-            tab={model.filters.tab}
-            setTab={model.filters.setTab}
-            viewMode={model.viewMode}
-            setViewMode={model.setViewMode}
-            search={model.search}
-            setSearch={model.filters.setSearch}
-            filterDate={model.filterDate}
-            setFilterDate={model.filters.setFilterDate}
-            onAddRecord={model.openModal}
-            onRefresh={model.handleRefresh}
-            onExportCsv={handleExportCsv}
-            onSelfCheckIn={model.handleSelfCheckIn}
-            onSelfCheckOut={model.handleSelfCheckOut}
-            selfCheckInPending={model.selfCheckInPending}
-            selfCheckOutPending={model.selfCheckOutPending}
-            isRefreshing={model.isRefreshing}
-          />
-          {model.tab === 'MY_ATTENDANCE'
-            ? <TrainerAttendanceMyAttendanceView model={model} />
-            : <TrainerAttendanceMembersView model={model} />}
+    <TrainerOperationsMemberAttendanceLocalProviders>
+      <div className="min-h-full pb-10 attendance-module bg-page text-text-primary">
+        <div className="p-4 sm:p-6 space-y-5">
+          <TrainerAttendanceKPIs stats={model.stats} isPending={model.statsQuery.isPending} isError={model.statsQuery.isError} onRetry={() => void model.statsQuery.refetch()} />
+          {model.tab === 'MY_ATTENDANCE' && <TrainerAttendanceMyAttendanceSummaryView model={model} />}
+          <div className="bg-card rounded-xl shadow-card border border-border">
+            <TrainerAttendanceToolbar
+              tab={model.filters.tab}
+              setTab={model.filters.setTab}
+              viewMode={model.viewMode}
+              setViewMode={model.setViewMode}
+              search={model.search}
+              setSearch={model.filters.setSearch}
+              filterDate={model.filterDate}
+              setFilterDate={model.filters.setFilterDate}
+              onAddRecord={model.openModal}
+              onRefresh={model.handleRefresh}
+              onExportCsv={handleExportCsv}
+              onSelfCheckIn={model.handleSelfCheckIn}
+              onSelfCheckOut={model.handleSelfCheckOut}
+              selfCheckInPending={model.selfCheckInPending}
+              selfCheckOutPending={model.selfCheckOutPending}
+              isRefreshing={model.isRefreshing}
+            />
+            {model.tab === 'MY_ATTENDANCE'
+              ? <TrainerAttendanceMyAttendanceView model={model} />
+              : <TrainerAttendanceMembersView model={model} />}
+          </div>
         </div>
+        <TrainerAttendanceModal isOpen={model.showModal} onClose={model.closeModal} members={model.members} membersLoading={model.membersQuery.isPending || model.membersQuery.isFetching} membersError={model.membersQuery.isError} onRetryMembers={() => void model.membersQuery.refetch()} saving={model.markAttendancePending} onSubmit={model.handleMarkAttendance} testId="trainer-attendance-attendance-main-modal" />
       </div>
-      <TrainerAttendanceModal isOpen={model.showModal} onClose={model.closeModal} members={model.members} membersLoading={model.membersQuery.isPending || model.membersQuery.isFetching} membersError={model.membersQuery.isError} onRetryMembers={() => void model.membersQuery.refetch()} saving={model.markAttendancePending} onSubmit={model.handleMarkAttendance} testId="trainer-attendance-attendance-main-modal" />
-    </div>
+    </TrainerOperationsMemberAttendanceLocalProviders>
   );
 }

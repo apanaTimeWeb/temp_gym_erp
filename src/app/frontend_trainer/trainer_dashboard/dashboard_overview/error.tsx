@@ -1,6 +1,6 @@
 "use client";
 // RESPONSIBILITY: Renders the owning Trainer route error state using the module design-system patterns.
-import { TRAINER_DASHBOARD_URLS } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/config/trainer_dashboard_overview.url_config';
+import { TRAINER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/config/trainer_dashboard_overview.url_config';
 
 import TrainerInfrastructureRouteErrorFallback from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/components/TrainerDashboardOverviewTrainerInfrastructureRouteErrorFallback';
 
@@ -14,6 +14,6 @@ import TrainerInfrastructureRouteErrorFallback from '@/app/frontend_trainer/trai
  */
 export default function TrainerDashboardRouteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return <div data-testid="trainer_dashboard-route-error_boundary">
-    <TrainerInfrastructureRouteErrorFallback moduleName="dashboard" route={TRAINER_DASHBOARD_URLS.ROUTES.LIST} errorDigest={error.digest} reset={reset} />
+    <TrainerInfrastructureRouteErrorFallback moduleName="dashboard" route={TRAINER_DASHBOARD_OVERVIEW_ROUTES.LIST} errorDigest={error.digest} reset={reset} />
   </div>;
 }

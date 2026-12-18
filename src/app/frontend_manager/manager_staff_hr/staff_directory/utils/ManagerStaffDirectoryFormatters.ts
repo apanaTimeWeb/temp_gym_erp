@@ -1,4 +1,9 @@
 import { format, parseISO } from 'date-fns';
+import { enUS, hi } from 'date-fns/locale';
+
+function resolveDateLocale(locale: string) {
+  return locale.startsWith('hi') ? hi : enUS;
+}
 
 
 /**
@@ -80,7 +85,7 @@ function parseDate(value: string | Date): Date {
  */
 export function ManagerStaffPayrollAndAttendanceFormatDate(value: string | Date | null | undefined, locale = 'en-IN'): string {
   if (!value) return '—';
-  return format(parseDate(value), 'dd MMM yyyy');
+  return format(parseDate(value), 'dd MMM yyyy', { locale: resolveDateLocale(locale) });
 }
 
 /**
@@ -90,5 +95,5 @@ export function ManagerStaffPayrollAndAttendanceFormatDate(value: string | Date 
  */
 export function ManagerStaffPayrollAndAttendanceFormatDateTime(value: string | Date | null | undefined, locale = 'en-IN'): string {
   if (!value) return '—';
-  return format(parseDate(value), 'dd MMM yyyy, hh:mm a');
+  return format(parseDate(value), 'dd MMM yyyy, hh:mm a', { locale: resolveDateLocale(locale) });
 }

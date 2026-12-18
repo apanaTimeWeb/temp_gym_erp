@@ -4,7 +4,9 @@
 export const ADMIN_GYMS_COMPARISON_ROUTES = {
   root: '/frontend_admin/admin_gyms/gyms_comparison' as const,
   branchesDirectory: '/frontend_admin/admin_gyms/gyms_branches_directory' as const,
-  dashboard: '/frontend_admin/admin_dashboard' as const,
+  branchSearch: (search: string) =>
+    `/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(search)}` as const,
+  dashboard: '/frontend_admin/admin_dashboard/dashboard_overview' as const,
 } as const;
 
 export const ADMIN_GYMS_COMPARISON_API = {

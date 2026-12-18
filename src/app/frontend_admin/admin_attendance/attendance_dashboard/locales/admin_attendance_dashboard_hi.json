@@ -1,9 +1,17 @@
 {
   "attendance": {
     "admin_attendance_main": {
-      "text_480de365cc": "केवल देखने का मोड — मैन्युअल चेक-इन शाखा प्रबंधक संभालते हैं।",
+      "text_480de365cc": "केवल देखने का मोड — सदस्य मैन्युअल चेक-इन शाखा प्रबंधक संभालते हैं। एडमिन नीचे स्टाफ व मैनेजर उपस्थिति दर्ज या संशोधित कर सकते हैं।",
       "text_9f5cd8a2e8": "फिर से प्रयास करें",
-      "text_28a8490d8e": "उपस्थिति रिकॉर्ड"
+      "text_28a8490d8e": "उपस्थिति रिकॉर्ड",
+      "pageHeading": "उपस्थिति अवलोकन",
+      "pageSubtitle": "रीयल-टाइम जिम उपस्थिति निगरानी और विश्लेषण",
+      "periodPlaceholder": "अवधि चुनें",
+      "periodAria": "रिपोर्टिंग अवधि चुनें",
+      "membersSubtitle": "लाइव सदस्य चेक-इन, प्लान सत्यापन और सत्र अवधि",
+      "viewSwitcherAria": "सदस्य उपस्थिति और स्टाफ उपस्थिति दृश्य बदलें",
+      "memberTab": "सदस्य उपस्थिति",
+      "staffTab": "स्टाफ और मैनेजर उपस्थिति"
     },
     "admin_attendance_toolbar": {
       "text_9ecaf04b35": "सदस्य के नाम या फ़ोन से खोजें...",
@@ -16,7 +24,8 @@
       "text_a70e43d730": "साप्ताहिक उपस्थिति रुझान",
       "text_7be3443a0f": "इस सप्ताह के दैनिक चेक-इन की संख्या",
       "series_checkIns": "चेक-इन",
-      "tooltip_checkIns": "{count} चेक-इन"
+      "tooltip_checkIns": "{count} चेक-इन",
+      "emptyTrend": "इस अवधि के लिए कोई उपस्थिति रुझान डेटा उपलब्ध नहीं है।"
     },
     "AdminAttendanceError": {
       "text_b304c3222c": "उपस्थिति डेटा लोड नहीं हो सका",
@@ -43,7 +52,34 @@
       "increased": "बढ़ा",
       "decreased": "घटा",
       "weeklyTrendUnchanged": "पिछले सप्ताह की तुलना में कोई बदलाव नहीं",
-      "loadingAttendance": "उपस्थिति डेटा लोड हो रहा है…"
+      "loadingAttendance": "उपस्थिति डेटा लोड हो रहा है…",
+      "periodTotal": {
+        "today": "आज",
+        "yesterday": "कल का कुल",
+        "this_week": "इस सप्ताह का कुल",
+        "this_month": "इस महीने का कुल",
+        "last_month": "पिछले महीने का कुल",
+        "this_year": "इस वर्ष का कुल",
+        "custom": "चयनित अवधि कुल"
+      },
+      "periodPresent": {
+        "today": "आज उपस्थित",
+        "yesterday": "कल उपस्थित",
+        "this_week": "इस सप्ताह उपस्थित",
+        "this_month": "इस महीने उपस्थित",
+        "last_month": "पिछले महीने उपस्थित",
+        "this_year": "इस वर्ष उपस्थित",
+        "custom": "अवधि में उपस्थित"
+      },
+      "periodLate": {
+        "today": "देर से आने वाले",
+        "yesterday": "कल देर से आए",
+        "this_week": "इस सप्ताह देर से आए",
+        "this_month": "इस महीने देर से आए",
+        "last_month": "पिछले महीने देर से आए",
+        "this_year": "इस वर्ष देर से आए",
+        "custom": "अवधि में देर से"
+      }
     },
     "metadata": {
       "title": "उपस्थिति अवलोकन — एडमिन | Smart Gym 360",
@@ -70,7 +106,12 @@
       "checkIn": "चेक-इन",
       "checkOut": "चेक-आउट",
       "duration": "अवधि",
-      "status": "स्थिति"
+      "status": "स्थिति",
+      "viewMemberTitle": "सदस्य प्रोफ़ाइल देखें",
+      "copyMemberAria": "सदस्य का नाम कॉपी करें",
+      "viewBranchTitle": "शाखा विवरण देखें",
+      "viewPlanTitle": "{plan} प्लान देखें",
+      "viewTrainerTitle": "ट्रेनर प्रोफ़ाइल देखें"
     },
     "admin_attendance_table": {
       "sortBy": "{header} के अनुसार क्रमबद्ध करें। क्रमबद्धता केवल वर्तमान पृष्ठ पर लागू होती है।",
@@ -78,6 +119,115 @@
     },
     "AdminRepair": {
       "loadFailed": "उपस्थिति की जानकारी लोड नहीं हो सकी। कृपया दोबारा कोशिश करें।"
+    },
+    "staff": {
+      "sectionTitle": "स्टाफ और मैनेजर उपस्थिति लॉग",
+      "sectionSubtitle": "दैनिक मैनेजर और ट्रेनर शिफ्ट, चेक-इन समय और उपस्थिति ट्रैक करें",
+      "empty": "चयनित फ़िल्टर से कोई स्टाफ या मैनेजर उपस्थिति रिकॉर्ड मेल नहीं खाता।",
+      "kpis": {
+        "total": "कुल दर्ज स्टाफ",
+        "present": "आज उपस्थित",
+        "late": "देर से आगमन",
+        "onLeave": "स्वीकृत अवकाश",
+        "staffCount": "{count} स्टाफ",
+        "onDutyCount": "{count} ड्यूटी पर",
+        "flaggedCount": "{count} चिह्नित"
+      },
+      "filters": {
+        "searchPlaceholder": "स्टाफ या मैनेजर खोजें...",
+        "searchAria": "स्टाफ या मैनेजर लॉग खोजें",
+        "roleAria": "भूमिका के अनुसार फ़िल्टर करें",
+        "branchAria": "शाखा के अनुसार फ़िल्टर करें",
+        "statusAria": "उपस्थिति स्थिति के अनुसार फ़िल्टर करें",
+        "allRoles": "सभी भूमिकाएँ (स्टाफ और मैनेजर)",
+        "managersOnly": "केवल मैनेजर",
+        "staffOnly": "केवल ट्रेनर और डेस्क स्टाफ",
+        "allStatuses": "सभी स्थितियाँ"
+      },
+      "table": {
+        "staffMember": "स्टाफ / मैनेजर नाम",
+        "role": "भूमिका",
+        "branch": "शाखा",
+        "shift": "निर्धारित शिफ्ट",
+        "checkIn": "चेक-इन",
+        "checkOut": "चेक-आउट",
+        "duration": "कुल अवधि",
+        "status": "उपस्थिति स्थिति",
+        "actions": "कार्रवाई",
+        "viewStaffTitle": "स्टाफ प्रोफ़ाइल देखें",
+        "copyStaffAria": "स्टाफ का नाम कॉपी करें"
+      },
+      "actions": {
+        "markManual": "मैन्युअल उपस्थिति दर्ज करें",
+        "adjustPunch": "पंच सुधारें",
+        "adjustAria": "{name} का उपस्थिति पंच सुधारें"
+      },
+      "roles": {
+        "manager": "मैनेजर",
+        "seniorTrainer": "सीनियर ट्रेनर",
+        "trainer": "ट्रेनर",
+        "frontDesk": "फ्रंट डेस्क",
+        "maintenance": "रखरखाव"
+      },
+      "shifts": {
+        "morning": "सुबह (06:00 - 15:00)",
+        "evening": "शाम (14:00 - 23:00)",
+        "general": "सामान्य (09:00 - 18:00)"
+      },
+      "statuses": {
+        "present": "उपस्थित",
+        "lateArrival": "देर से आगमन",
+        "onLeave": "अवकाश पर"
+      },
+      "modal": {
+        "createTitle": "मैन्युअल उपस्थिति दर्ज करें (एडमिन ओवरराइड)",
+        "editTitle": "स्टाफ / मैनेजर उपस्थिति सुधारें",
+        "subtitle": "दैनिक चेक-इन/आउट समय और उपस्थिति दर्ज या समायोजित करें",
+        "closeAria": "संवाद बंद करें",
+        "staffRosterLabel": "रोस्टर से चुनें (वैकल्पिक ऑटो-फिल)",
+        "selectStaffPlaceholder": "प्रीफ़िल के लिए स्टाफ सदस्य चुनें...",
+        "staffNameLabel": "स्टाफ सदस्य / मैनेजर *",
+        "staffNamePlaceholder": "स्टाफ या मैनेजर का पूरा नाम दर्ज करें",
+        "roleLabel": "भूमिका *",
+        "branchLabel": "जिम शाखा *",
+        "selectBranchPlaceholder": "शाखा चुनें...",
+        "dateLabel": "तारीख *",
+        "shiftLabel": "निर्धारित शिफ्ट *",
+        "statusLabel": "उपस्थिति स्थिति *",
+        "checkInLabel": "चेक-इन समय *",
+        "checkInPlaceholder": "उदा. 06:00 AM या 06:00",
+        "checkOutLabel": "चेक-आउट समय (वैकल्पिक)",
+        "checkOutPlaceholder": "उदा. 03:00 PM या 15:00",
+        "notesLabel": "कारण / ऑडिट विवरण",
+        "notesPlaceholder": "उदा. बायोमेट्रिक स्कैनर ऑफलाइन, ऑन-ड्यूटी स्वीकृति",
+        "cancel": "रद्द करें",
+        "submitCreate": "उपस्थिति रिकॉर्ड सहेजें",
+        "submitUpdate": "पंच रिकॉर्ड अपडेट करें"
+      },
+      "confirm": {
+        "title": "उपस्थिति संशोधन की पुष्टि करें",
+        "description": "क्या आप वाकई {name} का उपस्थिति पंच रिकॉर्ड अपडेट करना चाहते हैं? यह कार्रवाई ऑडिट लॉग में दर्ज होगी।",
+        "action": "अपडेट की पुष्टि करें"
+      },
+      "validation": {
+        "VALIDATION_STAFF_NAME_REQUIRED": "कृपया स्टाफ सदस्य का नाम दर्ज करें (न्यूनतम 2 अक्षर)।",
+        "VALIDATION_STAFF_NAME_TOO_LONG": "स्टाफ का नाम 120 अक्षरों से कम होना चाहिए।",
+        "VALIDATION_BRANCH_REQUIRED": "कृपया एक जिम शाखा चुनें।",
+        "VALIDATION_DATE_REQUIRED": "कृपया एक मान्य उपस्थिति तारीख चुनें।",
+        "VALIDATION_CHECKIN_REQUIRED": "मान्य चेक-इन समय दर्ज करें (उदा. 06:00 AM या 06:00)।",
+        "VALIDATION_CHECKOUT_INVALID": "मान्य चेक-आउट समय दर्ज करें (उदा. 03:00 PM या 15:00)।",
+        "VALIDATION_TIME_INVALID": "मान्य समय प्रारूप दर्ज करें (उदा. 06:00 AM या 18:00)।",
+        "VALIDATION_NOTES_TOO_LONG": "ऑडिट टिप्पणियाँ 300 अक्षरों से अधिक नहीं हो सकतीं।"
+      },
+      "feedback": {
+        "created": "{name} ({role}) के लिए मैन्युअल उपस्थिति सफलतापूर्वक दर्ज की गई।",
+        "updated": "{name} ({role}) का उपस्थिति पंच सफलतापूर्वक अपडेट किया गया।",
+        "dismissAria": "सूचना बंद करें"
+      },
+      "errors": {
+        "loadFailed": "स्टाफ उपस्थिति रिकॉर्ड लोड नहीं हो सके। कृपया पुनः प्रयास करें।",
+        "saveFailed": "स्टाफ उपस्थिति रिकॉर्ड सहेजा नहीं जा सका। कृपया पुनः प्रयास करें।"
+      }
     }
   },
   "AdminAttendanceError": {

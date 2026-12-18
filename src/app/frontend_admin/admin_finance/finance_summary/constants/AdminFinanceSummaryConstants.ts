@@ -16,10 +16,12 @@ export const FINANCE_PAYMENT_STATUS_LABEL_KEYS: Record<string, string> = { PAID:
 export const FINANCE_PAYMENT_METHOD_LABEL_KEYS: Record<string, string> = { UPI: 'finance.AdminAuditRepair.upi', Cash: 'finance.AdminAuditRepair.cash', Card: 'finance.AdminAuditRepair.card', NetBanking: 'finance.AdminAuditRepair.netBanking' };
 
 export const FINANCE_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
-  PAID: { bg: 'bg-success-bg', text: 'text-success' },
-  DUE: { bg: 'bg-danger-bg', text: 'text-danger' },
-  REFUNDED: { bg: 'bg-warning-bg', text: 'text-warning' },
+  PAID: { bg: 'bg-success-bg', text: 'text-success-text' },
+  DUE: { bg: 'bg-danger-bg', text: 'text-danger-text' },
+  REFUNDED: { bg: 'bg-warning-bg', text: 'text-warning-text' },
 };
+
+export const ADMIN_FINANCE_SUMMARY_DEFAULT_CURRENCY_CODE = 'INR' as const;
 
 
 
@@ -88,11 +90,11 @@ export const FINANCE_DATE_FILTER_OPTION_LABEL_KEYS = [
 export const FINANCE_EXPENSE_ITEMS_PER_PAGE = 8;
 export const FINANCE_EXPENSE_CATEGORY_STYLES: Record<(typeof EXPENSE_CATEGORIES)[number], string> = {
   Rent: 'bg-info text-on-info',
-  Salaries: 'bg-warning-bg text-warning',
-  Utilities: 'bg-primary-subtle text-primary',
+  Salaries: 'bg-warning-bg text-warning-text',
+  Utilities: 'bg-primary-subtle text-primary-text',
   Equipment: 'bg-purple-bg text-purple-text',
-  Marketing: 'bg-success-bg text-success',
-  Maintenance: 'bg-danger-bg text-danger',
+  Marketing: 'bg-success-bg text-success-text',
+  Maintenance: 'bg-danger-bg text-danger-text',
   Supplies: 'bg-info text-on-info',
   Other: 'bg-input text-secondary',
 };

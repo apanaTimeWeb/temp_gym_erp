@@ -6,7 +6,8 @@ import { AdminSalesApi } from '@/app/frontend_admin/admin_sales/sales_overview/a
 import { useAdminSalesReportingQueries } from '@/app/frontend_admin/admin_sales/sales_overview/hooks/useAdminSalesOverviewReportingQueries';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@tanstack/react-query', () => ({ keepPreviousData: (prev: unknown) => prev, useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 'tenant-1', role: 'admin' } }) }));
 vi.mock('@/app/frontend_admin/admin_sales/sales_overview/api/admin_sales_overview_api', () => ({ AdminSalesApi: { fetchOverview: vi.fn(), fetchReferralSources: vi.fn() } }));
 vi.mock('@/app/frontend_admin/admin_sales/sales_overview/components/feedback/AdminSalesOverviewBackendMessage', () => ({ getAdminBackendMessage: () => null }));
 

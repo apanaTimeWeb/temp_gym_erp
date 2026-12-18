@@ -26,7 +26,7 @@ export function useAdminMembersExport(filters: AdminMembersExportFilters) {
       if (!response.data) throw new Error(t('members.AdminAuditRepair.exportEmpty'));
       downloadAdminMembersDirectoryCsv(response.data);
       adminToast.success(response.message, 'admin_members-export-success');
-    } catch (error) {
+    } catch {
       adminToast.error(t('members.AdminAuditRepair.exportFailed'), 'admin_members-export-error');
     } finally {
       exportInFlightRef.current = false;

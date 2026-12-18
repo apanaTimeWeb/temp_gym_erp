@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect } from 'react';
+import type { Path } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAdminAnnouncementsLogic } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsLogic';
@@ -23,11 +24,11 @@ import { applyAdminCommunicationNoticesAndAnnouncementsApiValidationErrors } fro
 export function useAdminAnnouncementsModalForm() {
   const { showModal, setShowModal, editingAnnouncementId, saveAnnouncement, saving, abandonDraftIntent } = useAdminAnnouncementsLogic();
   const { form: storeForm } = useAdminAnnouncementsStore();
-  const form = useForm<AnnouncementFormValues>({
+  const { register, handleSubmit, control, reset, getValues, setError, setFocus, formState: { errors, isDirty } } = useForm<AnnouncementFormValues>({
     resolver: zodResolver(announcementFormValuesSchema),
     defaultValues: storeForm ?? EMPTY_ANNOUNCEMENT_FORM,
+    shouldFocusError: true,
   });
-  const { register, handleSubmit, control, reset, formState: { errors, isDirty } } = form;
   const { confirmDiscardIfDirty } = useAdminAnnouncementsUnsavedChangesGuard(isDirty);
 
   // EFFECT: Rehydrates the form whenever the modal opens with a create/edit draft from the feature store.
@@ -47,8 +48,17 @@ export function useAdminAnnouncementsModalForm() {
   }, []);
 
   const saveAnnouncementWithValidation = useCallback((data: AnnouncementFormValues) => {
-    saveAnnouncement(data, (error) => { applyAdminCommunicationNoticesAndAnnouncementsApiValidationErrors(error, form.getValues(), form.setError); });
-  }, [form.getValues, form.setError, saveAnnouncement]);
+    saveAnnouncement(data, (error) => {
+      const values = getValues();
+      const applied = applyAdminCommunicationNoticesAndAnnouncementsApiValidationErrors(error, values, setError);
+      if (applied && error && typeof error === 'object' && 'validationErrors' in error) {
+        const firstIssue = (error as { validationErrors?: Array<{ field?: string }> }).validationErrors?.[0]?.field;
+        if (firstIssue && Object.prototype.hasOwnProperty.call(values, firstIssue)) {
+          setFocus(firstIssue as Path<AnnouncementFormValues>);
+        }
+      }
+    });
+  }, [getValues, saveAnnouncement, setError, setFocus]);
 
   return {
     showModal,

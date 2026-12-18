@@ -36,7 +36,7 @@ The Admin Dashboard module is the authenticated administrative overview surface 
 ## 3. Navigation Contract
 
 - **Canonical leaf:** `frontend_admin/admin_dashboard/dashboard_overview/`
-- **URL config:** `config/admin_dashboard_overview.url_config.ts`
+- **URL config:** `config/admin_dashboard_overview.url_config.ts` (exports strictly `ADMIN_DASHBOARD_ROUTES` and `ADMIN_DASHBOARD_API`)
 - **Canonical route from config:** `/frontend_admin/admin_dashboard/dashboard_overview`
 - **Main view imported by page.tsx:** `admin_dashboard/dashboard_overview/components/main_view/AdminDashboardOverviewMain.tsx`.
 
@@ -67,6 +67,8 @@ The Admin Dashboard module is the authenticated administrative overview surface 
 - `details`
 - `detail`
 - `key`
+- `scopedKey`
+- `AdminDashboardQueryTenantScope`
 
 ## 6. Mutation Inventory
 
@@ -81,7 +83,7 @@ The Admin Dashboard module is the authenticated administrative overview surface 
 ## 7. Permissions and Role Rules
 
 - **Role container:** `frontend_admin/` → Admin role surface.
-- **Frontend permission evidence:** No module-local `usePermissions` reference was found; frontend authorization remains an approved application-infrastructure boundary, and backend authorization is outside this supplied scope.
+- **Frontend permission & tenant-scope evidence:** `hooks/useAdminDashboardOverviewLogic.ts` consumes `@/lib/usePermissions` (`user?.tenantId`, `user?.id`) to scope TanStack Query keys (`stats`); backend authorization remains the security boundary.
 - **Destructive/financial UI:** must remain behind the module’s documented confirmation/permission flow; backend authorization is not evaluated in this role-only audit.
 - **Sensitive data:** list/detail masking behavior must remain feature-owned; no role-independent global business masking layer is introduced.
 

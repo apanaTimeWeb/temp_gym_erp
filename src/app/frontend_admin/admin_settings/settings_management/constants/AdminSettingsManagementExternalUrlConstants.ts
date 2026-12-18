@@ -1,7 +1,10 @@
 // RESPONSIBILITY: Builds feature-owned contact links for the Admin Settings banner.
-// DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_settings/settings_management/constants/AdminSettingsManagementExternalUrlConstants.ts)
+// DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior
 
-import { ADMIN_SETTINGS_EXTERNAL_URLS } from '@/app/frontend_admin/admin_settings/settings_management/config/admin_settings_management.url_config';
+const ADMIN_SETTINGS_EXTERNAL_URLS = {
+  whatsappWeb: 'https://wa.me',
+  telephone: 'tel:',
+} as const;
 
 /** Accept only ordinary international/national telephone notation, without silently stripping letters or URI delimiters. */
 export function normalizeAdminSettingsContactPhone(phone: string): string {

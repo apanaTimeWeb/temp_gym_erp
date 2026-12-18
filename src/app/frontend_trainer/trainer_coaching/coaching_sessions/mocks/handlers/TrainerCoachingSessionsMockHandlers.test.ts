@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { setupServer } from 'msw/node';
 import { env } from '@/config/env';
-import { TRAINER_SESSIONS_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/trainer_coaching_sessions.url_config';
+import { TRAINER_COACHING_SESSIONS_API } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/trainer_coaching_sessions.url_config';
 import { TRAINER_SESSIONS_MOCK_TRAINER_SESSIONS } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/mocks/fixtures/TrainerCoachingSessionsMockData';
 import { TrainerSessionsMockHandlers, resetTrainerSessionsMockData } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/mocks/handlers/TrainerCoachingSessionsMockHandlers';
 
 const server = setupServer(...TrainerSessionsMockHandlers);
 const base = env.NEXT_PUBLIC_API_URL;
-const sessionsUrl = `${base}${TRAINER_SESSIONS_URLS.API.LIST}`;
+const sessionsUrl = `${base}${TRAINER_COACHING_SESSIONS_API.LIST}`;
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
@@ -69,7 +69,7 @@ describe('Trainer sessions mutable mock-handler contracts', () => {
 
   it('rejects an invalid update and preserves the original session values', async () => {
     const before = (await readSessions()).data.find((session) => session.id === 's1');
-    const response = await fetch(`${base}${TRAINER_SESSIONS_URLS.API.UPDATE('s1')}`, {
+    const response = await fetch(`${base}${TRAINER_COACHING_SESSIONS_API.UPDATE('s1')}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ time: '29:90' }),
@@ -81,7 +81,7 @@ describe('Trainer sessions mutable mock-handler contracts', () => {
 
   it('rejects malformed attendance member IDs without changing attendance', async () => {
     const before = (await readSessions()).data.find((session) => session.id === 's1');
-    const response = await fetch(`${base}${TRAINER_SESSIONS_URLS.API.MARK_ATTENDANCE('s1')}`, {
+    const response = await fetch(`${base}${TRAINER_COACHING_SESSIONS_API.MARK_ATTENDANCE('s1')}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ memberIds: ['m1', 7] }),
@@ -92,7 +92,7 @@ describe('Trainer sessions mutable mock-handler contracts', () => {
   });
 
   it('applies attendance to enrolled members and removes cancelled sessions from subsequent reads', async () => {
-    const attendance = await fetch(`${base}${TRAINER_SESSIONS_URLS.API.MARK_ATTENDANCE('s1')}`, {
+    const attendance = await fetch(`${base}${TRAINER_COACHING_SESSIONS_API.MARK_ATTENDANCE('s1')}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ memberIds: ['m1', 'm2'] }),
@@ -100,7 +100,7 @@ describe('Trainer sessions mutable mock-handler contracts', () => {
     expect(attendance.status).toBe(200);
     expect((await readSessions()).data.find((session) => session.id === 's1')?.attendees).toBe(2);
 
-    const cancelled = await fetch(`${base}${TRAINER_SESSIONS_URLS.API.CANCEL('s1')}`, { method: 'DELETE' });
+    const cancelled = await fetch(`${base}${TRAINER_COACHING_SESSIONS_API.CANCEL('s1')}`, { method: 'DELETE' });
     expect(cancelled.status).toBe(200);
     expect((await readSessions()).data.some((session) => session.id === 's1')).toBe(false);
   });

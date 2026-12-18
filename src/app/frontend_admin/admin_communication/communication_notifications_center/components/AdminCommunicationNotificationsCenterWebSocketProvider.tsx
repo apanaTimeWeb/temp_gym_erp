@@ -2,10 +2,10 @@
 // RESPONSIBILITY: Owns the single Admin shell WebSocket lifecycle and exposes event subscriptions to feature hooks.
 // DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/components/AdminNavigationLayoutWebSocketProvider.tsx)
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { logErrorToMonitoring } from '@/app/frontend_admin/admin_communication/communication_notifications_center/utils/AdminCommunicationNotificationsCenterMonitoring';
-import type { AdminNavigationLayoutWebSocketContextValue, AdminNavigationLayoutWebSocketProviderProps, AdminSocketListener } from '@/app/frontend_admin/admin_communication/communication_notifications_center/types/AdminCommunicationNotificationsCenterShellContractTypes';
+import type { AdminNavigationLayoutWebSocketProviderProps, AdminSocketListener } from '@/app/frontend_admin/admin_communication/communication_notifications_center/types/AdminCommunicationNotificationsCenterShellContractTypes';
 
 import { AdminNavigationLayoutWebSocketContext } from '@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutWebSocketProvider';
 

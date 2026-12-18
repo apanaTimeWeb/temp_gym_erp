@@ -24,13 +24,19 @@ export function useManagerStoreProductsLogic(initialData?: StoreInitialData | nu
   const startDate = searchParams.get('startDate') || ''; const endDate = searchParams.get('endDate') || '';
   const sortOrder = (searchParams.get('sortOrder') as ManagerStoreProductsSortOrder) || 'DESC';
   const debouncedSearch = useManagerInfrastructureDebounce(search, 300);
-  const setUrlParam = useCallback((key: string, value: string | null) => { const current = new URLSearchParams(searchParams.toString()); if (value) current.set(key, value); else current.delete(key); if (key !== 'page') current.set('page', '1'); router.push(`${pathname}?${current.toString()}`, { scroll: false }); }, [searchParams, pathname, router]);
+  const setUrlParam = useCallback((key: string, value: string | null) => { const current = new URLSearchParams(searchParams.toString()); if (value) current.set(key, value); else current.delete(key); if (key !== 'page') current.set('page', '1'); router.replace(`${pathname}${current.toString() ? `?${current.toString()}` : ''}`, { scroll: false }); }, [searchParams, pathname, router]);
   const setSearch = useCallback((value: string) => setUrlParam('search', value || null), [setUrlParam]);
   const setCurrentPage = useCallback((value: number) => setUrlParam('page', String(Math.max(1, value))), [setUrlParam]);
   const setStartDate = useCallback((value: string) => setUrlParam('startDate', value || null), [setUrlParam]);
   const setEndDate = useCallback((value: string) => setUrlParam('endDate', value || null), [setUrlParam]);
   const setSortOrder = useCallback((value: ManagerStoreProductsSortOrder) => setUrlParam('sortOrder', value), [setUrlParam]);
+  const hasActiveFilters = Boolean(search.trim() || startDate || endDate || sortOrder !== 'DESC');
+  const clearFilters = useCallback(() => {
+    const current = new URLSearchParams(searchParams.toString());
+    ['search', 'startDate', 'endDate', 'sortOrder', 'page'].forEach((k) => current.delete(k));
+    router.replace(`${pathname}${current.toString() ? `?${current.toString()}` : ''}`, { scroll: false });
+  }, [pathname, router, searchParams]);
   const ui = useManagerStoreProductsUiStore();
   const query = useManagerStoreProductsQueries(currentPage, sortOrder, debouncedSearch, startDate, endDate, 'ALL', 'ALL', ui.showToast, initialData);
-  return { ...query, errorMessage: query.error ? ManagerInfrastructureGetErrorMessage(query.error, t('TEXT_GENERIC_ERROR')) : '', currentPage, setCurrentPage, startDate, setStartDate, endDate, setEndDate, sortOrder, setSortOrder, search, setSearch, debouncedSearch, setPrintData: ui.setPrintData, printData: ui.printData, toast: ui.toast, hideToast: ui.hideToast, loadAll: query.loadAll };
+  return { ...query, errorMessage: query.error ? ManagerInfrastructureGetErrorMessage(query.error, t('TEXT_GENERIC_ERROR')) : '', currentPage, setCurrentPage, startDate, setStartDate, endDate, setEndDate, sortOrder, setSortOrder, search, setSearch, debouncedSearch, hasActiveFilters, clearFilters, setPrintData: ui.setPrintData, printData: ui.printData, toast: ui.toast, hideToast: ui.hideToast, loadAll: query.loadAll };
 }

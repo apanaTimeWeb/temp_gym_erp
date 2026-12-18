@@ -10,6 +10,7 @@ import { fetchAllTrainerAttendanceRecords, fetchTrainerAttendanceRecords, fetchT
 import { TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
 
 import { TRAINER_ATTENDANCE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceQueryKeys';
+import { resolveTrainerAttendanceQueryScope } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceQueryScope';
 
 import { useTrainerInfrastructureDebounce } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/hooks/TrainerOperationsTrainerAttendanceuseTrainerInfrastructureDebounce';
 
@@ -34,6 +35,7 @@ import type { TrainerAttendanceFetchParams, TrainerAttendanceRecordsQueryParams 
  */
 export function useTrainerAttendanceRecordsQuery({ tab, search, filterDate, currentPage, sortBy, sortDirection }: TrainerAttendanceRecordsQueryParams) {
   const user = getUser();
+  const scope = resolveTrainerAttendanceQueryScope();
   const debouncedSearch = useTrainerInfrastructureDebounce(search, 300);
   const params: TrainerAttendanceFetchParams = {
     page: currentPage,
@@ -47,7 +49,7 @@ export function useTrainerAttendanceRecordsQuery({ tab, search, filterDate, curr
   };
 
   return useQuery({
-    queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.records(params),
+    queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.records(params, scope),
     queryFn: () => {
       if (tab === 'MY_ATTENDANCE' && user?.id == null) {
         throw new Error('Authenticated trainer identity is unavailable.');
@@ -74,10 +76,11 @@ export function useTrainerAttendanceRecordsQuery({ tab, search, filterDate, curr
  */
 export function useTrainerAttendanceMyHistoryQuery(enabled: boolean) {
   const user = getUser();
+  const scope = resolveTrainerAttendanceQueryScope();
   const staffId = user?.id == null ? '' : String(user.id);
 
   return useQuery({
-    queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.myHistory(staffId || 'missing-trainer-identity'),
+    queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.myHistory(staffId || 'missing-trainer-identity', scope),
     queryFn: () => {
       if (!staffId) throw new Error('Authenticated trainer identity is unavailable.');
       return fetchAllTrainerAttendanceRecords({ type: 'STAFF', staffId });
@@ -88,7 +91,8 @@ export function useTrainerAttendanceMyHistoryQuery(enabled: boolean) {
 }
 
 export function useTrainerAttendanceStatsQuery(range?: string) {
-  return useQuery({ queryKey: [...TRAINER_ATTENDANCE_QUERY_KEYS.stats(), range], queryFn: () => fetchTrainerAttendanceStats(range), staleTime: 5 * 60 * 1000 });
+  const scope = resolveTrainerAttendanceQueryScope();
+  return useQuery({ queryKey: [...TRAINER_ATTENDANCE_QUERY_KEYS.stats(scope), range], queryFn: () => fetchTrainerAttendanceStats(range), staleTime: 5 * 60 * 1000 });
 }
 
 /**
@@ -102,5 +106,6 @@ export function useTrainerAttendanceStatsQuery(range?: string) {
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerAttendanceMembersQuery() {
-  return useQuery({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.members(), queryFn: fetchTrainerAttendanceMembersBasic, staleTime: 60 * 60 * 1000 });
+  const scope = resolveTrainerAttendanceQueryScope();
+  return useQuery({ queryKey: TRAINER_ATTENDANCE_QUERY_KEYS.members(scope), queryFn: fetchTrainerAttendanceMembersBasic, staleTime: 60 * 60 * 1000 });
 }

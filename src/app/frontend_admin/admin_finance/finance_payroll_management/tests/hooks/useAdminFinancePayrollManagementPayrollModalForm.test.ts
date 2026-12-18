@@ -5,6 +5,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useAdminFinancePayrollManagementPayrollModalForm } from '@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementPayrollModalForm';
 
+vi.mock('next-intl', () => ({
+  useLocale: () => 'en-IN',
+  useTranslations: () => (key: string) => key,
+}));
+
 const setShowPayrollModal = vi.fn();
 const savePayroll = vi.fn();
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementViewModel', () => ({ useAdminFinancePayrollManagementViewModel: () => ({ showPayrollModal: true, setShowPayrollModal, savePayroll, saving: false, staff: [{ id: 's1', name: 'Riya', role: 'Trainer', salary: 25000 }] }) }));

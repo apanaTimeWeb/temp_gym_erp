@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 describe('ManagerSalesOverviewAllMemberships.tsx responsive table contract', () => {
   it('uses the shared density, labelled mobile-card, and existing-action adapter', () => {
-    const componentSource = readFileSync(path.resolve(__dirname, '../components/ManagerSalesOverviewAllMemberships.tsx'), 'utf8');
+    const componentSource = readFileSync(
+      path.resolve(process.cwd(), 'src', 'app', 'frontend_manager', 'manager_sales_billing', 'sales_overview', 'components', 'ManagerSalesOverviewAllMemberships.tsx'),
+      'utf8',
+    );
     expect(componentSource).toContain('ManagerInfrastructureResponsiveTable');
     expect(componentSource).toContain('labels={');
   });

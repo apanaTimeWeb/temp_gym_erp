@@ -33,8 +33,10 @@ export function useTrainerAccountSecurityProfileMutations() {
   const queryClient = useQueryClient();
   const passwordMutation = useMutation({
     mutationFn: ({ values, idempotencyKey }: TrainerAccountSecurityPasswordMutationVariables) => TrainerAccountSecurityApi.updatePassword({ currentPassword: values.currentPassword, newPassword: values.newPassword }, idempotencyKey),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.profile() });
+    onSuccess: (response) => {
+      if (response.success) {
+        void queryClient.invalidateQueries({ queryKey: TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.all });
+      }
     },
   });
   return {

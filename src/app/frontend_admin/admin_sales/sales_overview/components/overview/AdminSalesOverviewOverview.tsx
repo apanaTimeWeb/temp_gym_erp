@@ -26,14 +26,14 @@ export default function AdminSalesAnalyticsOverview() {
   } = useAdminSalesLogic();
 
   const errorState = (message: string, retry: () => Promise<unknown>) => (
-    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-danger-bg p-4 text-danger">
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-danger-bg p-4 text-danger-text">
       <p>{message}</p>
-      <button type="button" onClick={() => void retry()} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="sales-analytics-sales-analytics-overview-retry">
-        <RefreshCw size={16} aria-hidden="true" />{t('sales.SalesError.text_042c862e44')}
+      <button type="button" onClick={() => void retry()} className="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-md border border-border bg-card px-4 text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base" data-testid="sales-analytics-sales-analytics-overview-retry">
+        <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />{t('sales.SalesError.text_042c862e44')}
       </button>
     </div>
   );
-  const skeleton = <div className="h-64 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" aria-busy="true" />;
+  const skeleton = <div className="h-64 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" aria-busy="true" />;
 
   if (isCustomRangeBlocked) return <div role="status" className="rounded-xl border border-border bg-card p-5 text-secondary" data-testid="admin_sales-overview-invalid-range">{t('sales.AdminSalesDateFilterDropdown.customRangeHelp')}</div>;
 
@@ -58,7 +58,7 @@ export default function AdminSalesAnalyticsOverview() {
     )}
     <div className="rounded-xl border border-border bg-card p-5 shadow-card">
       <h3 className="mb-4 font-bold text-text-primary">{t('sales.admin_sales_overview.text_6f62ec7108')}</h3>
-      {referralStatus === 'pending' ? <div className="h-56 rounded-lg bg-skeleton-base motion-safe:animate-pulse" aria-busy="true" /> : referralStatus === 'error' ? errorState(referralError || t('sales.admin_sales_overview.text_41bdcad919'), retryReferrals) : referralData.length === 0 ? <p className="py-10 text-center text-secondary">{t('sales.admin_sales_overview.auto_noReferralData')}</p> : (
+      {referralStatus === 'pending' ? <div className="h-56 rounded-lg bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" aria-busy="true" /> : referralStatus === 'error' ? errorState(referralError || t('sales.admin_sales_overview.text_41bdcad919'), retryReferrals) : referralData.length === 0 ? <p className="py-10 text-center text-secondary">{t('sales.admin_sales_overview.auto_noReferralData')}</p> : (
         <ReactApexChart type="donut" height={256} options={{ labels: pieLabels, chart: { toolbar: { show: false } }, legend: { position: 'bottom' }, dataLabels: { enabled: false }, tooltip: { y: { formatter: (value: number) => AdminSalesFormatCurrency(value, undefined, locale) } } }} series={pieSeries} />
       )}
     </div>

@@ -7,7 +7,7 @@
 const MANAGER_TRAINER_SCHEDULE_UI_PAGE_HOME_URL = '/frontend_manager/manager_schedule_personal_training/trainer_schedule';
 const MANAGER_TRAINER_SCHEDULE_BACKEND_API_BASE_URL = '/api/v1/manager/schedule';
 const MANAGER_TRAINER_SCHEDULE_BACKEND_API_SHIFTS_URL = '/api/v1/manager/schedule/shifts';
-const MANAGER_TRAINER_SCHEDULE_BACKEND_API_SHIFT_URL = (id: string) => `/api/v1/manager/schedule/shifts/${id}`;
+const MANAGER_TRAINER_SCHEDULE_BACKEND_API_SHIFT_URL = (id: string) => `/api/v1/manager/schedule/shifts/${encodeURIComponent(id)}`;
 
 export const MANAGER_TRAINER_SCHEDULE_ROUTES = {
   UI: {

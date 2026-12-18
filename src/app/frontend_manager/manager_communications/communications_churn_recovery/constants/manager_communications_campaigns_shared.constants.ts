@@ -88,15 +88,24 @@ export const CANCELLATIONS_WIN_BACK_TEMPLATES: Record<(typeof WIN_BACK_TEMPLATE_
 
 export const CANCELLATIONS_ITEMS_PER_PAGE = 10;
 
-export const CANCELLATIONS_REASON_OPTIONS: { value: (typeof CHURN_REASON_VALUES)[number] | 'all'; label: string }[] = [
-  { value: 'all',          label: 'All Reasons' },
-  { value: 'price',        label: 'Price / Cost' },
-  { value: 'relocation',   label: 'Relocation' },
-  { value: 'schedule',     label: 'Schedule Conflict' },
-  { value: 'personal',     label: 'Personal Reasons' },
-  { value: 'dissatisfied', label: 'Dissatisfied' },
-  { value: 'unknown',      label: 'Unknown' },
+export const CANCELLATIONS_REASON_OPTIONS: { value: (typeof CHURN_REASON_VALUES)[number] | 'all'; label: string; labelKey: string }[] = [
+  { value: 'all',          label: 'All Reasons',       labelKey: 'COPY_REASON_ALL' },
+  { value: 'price',        label: 'Price / Cost',      labelKey: 'COPY_REASON_PRICE' },
+  { value: 'relocation',   label: 'Relocation',        labelKey: 'COPY_REASON_RELOCATION' },
+  { value: 'schedule',     label: 'Schedule Conflict', labelKey: 'COPY_REASON_SCHEDULE' },
+  { value: 'personal',     label: 'Personal Reasons',  labelKey: 'COPY_REASON_PERSONAL' },
+  { value: 'dissatisfied', label: 'Dissatisfied',      labelKey: 'COPY_REASON_DISSATISFIED' },
+  { value: 'unknown',      label: 'Unknown',           labelKey: 'COPY_REASON_UNKNOWN' },
 ];
+
+export const CANCELLATIONS_REASON_LABEL_KEYS: Record<(typeof CHURN_REASON_VALUES)[number], string> = {
+  price: 'COPY_REASON_PRICE',
+  relocation: 'COPY_REASON_RELOCATION',
+  schedule: 'COPY_REASON_SCHEDULE',
+  personal: 'COPY_REASON_PERSONAL',
+  dissatisfied: 'COPY_REASON_DISSATISFIED',
+  unknown: 'COPY_REASON_UNKNOWN',
+};
 
 
 

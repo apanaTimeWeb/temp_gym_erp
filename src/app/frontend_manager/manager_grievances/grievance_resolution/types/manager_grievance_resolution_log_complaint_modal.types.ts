@@ -8,4 +8,5 @@ import type { CreateGrievanceTicketPayload } from '@/app/frontend_manager/manage
 export interface ManagerGrievanceResolutionLogComplaintModalProps {
   onClose: () => void;
   onSubmit: (data: CreateGrievanceTicketPayload) => Promise<boolean>;
+  submitError?: unknown;
 }

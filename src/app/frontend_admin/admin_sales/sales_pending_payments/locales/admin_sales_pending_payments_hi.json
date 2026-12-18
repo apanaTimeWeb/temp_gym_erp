@@ -137,5 +137,12 @@
   "AdminAuditRepair": {
     "financialAmountHidden": "सूची में प्रति-रिकॉर्ड वित्तीय राशि छिपाई गई है।",
     "amountAvailableOnRequest": "बकाया राशि की पुष्टि के लिए जिम से संपर्क करें।"
+  },
+  "sales_pending_payments": {
+    "callMember": "{name} को कॉल करें",
+    "emailMember": "{name} को ईमेल करें",
+    "viewMemberDirectoryTitle": "सदस्य निर्देशिका में देखें",
+    "viewMemberDirectoryLabel": "सदस्य निर्देशिका में {name} को देखें",
+    "pendingPaymentsList": "लंबित भुगतान सूची"
   }
 }

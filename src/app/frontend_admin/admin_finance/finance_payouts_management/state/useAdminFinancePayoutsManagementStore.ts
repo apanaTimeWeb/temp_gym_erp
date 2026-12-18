@@ -2,10 +2,8 @@
 // RESPONSIBILITY: Zustand store for Payouts module UI state.
 // DATA FLOW: feature API/schema → hook/context → useAdminPayoutsStore consumers.
 
-import type { AdminPayoutsStore } from '@/app/frontend_admin/admin_finance/finance_payouts_management/types/AdminFinancePayoutsManagementStoreTypes';
-
 import { create } from 'zustand';
-import type { PayoutTab } from '@/app/frontend_admin/admin_finance/finance_payouts_management/types/AdminFinancePayoutsManagementTypes';
+import type { AdminPayoutsStore } from '@/app/frontend_admin/admin_finance/finance_payouts_management/types/AdminFinancePayoutsManagementStoreTypes';
 /**
  * @description useAdminPayoutsStore: Zustand store for Payouts module UI state.
  * @dependencies Consumes AdminPayoutsStoreTypes, AdminPayoutsTypes.

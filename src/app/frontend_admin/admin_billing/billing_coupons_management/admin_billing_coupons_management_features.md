@@ -39,7 +39,7 @@ The Admin Coupons module lets administrators maintain promotional coupon records
 - **URL config:** `config/admin_billing_coupons_management.url_config.ts`
 - **Canonical route from config:** `/frontend_admin/admin_billing/billing_coupons_management`
 - **Main view imported by page.tsx:** `admin_billing/billing_coupons_management/components/main_view/AdminBillingCouponsManagementMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_billing/billing_coupons_management`, `/admin/coupons`, `/admin/coupons/kpis`
+- **URL literals in config:** `/frontend_admin/admin_billing/billing_coupons_management`, `/frontend_admin/admin_dashboard/dashboard_overview`, `/frontend_admin/admin_gyms/gyms_branches_directory`, `/admin/coupons`, `/admin/coupons/kpis`, `/admin/coupons/branch-references`
 
 ## 4. API Contract
 
@@ -50,6 +50,7 @@ The Admin Coupons module lets administrators maintain promotional coupon records
 **Exported API operations detected:**
 - `fetchCoupons`
 - `fetchKPIs`
+- `fetchBranchReferences`
 - `createCoupon`
 - `updateCoupon`
 - `deleteCoupon`
@@ -58,6 +59,7 @@ The Admin Coupons module lets administrators maintain promotional coupon records
 **Endpoint literals in the feature URL config:**
 - `/admin/coupons`
 - `/admin/coupons/kpis`
+- `/admin/coupons/branch-references`
 
 **Request/response authority:** use the API client, Zod schemas, TypeScript DTOs and local MSW handlers together. The host API transport implementation is absent; no response envelope, Blob handling, or auth behavior beyond local source evidence is certified here.
 
@@ -71,6 +73,7 @@ The Admin Coupons module lets administrators maintain promotional coupon records
 - `all`
 - `lists`
 - `list`
+- `branchReferences`
 - `details`
 - `detail`
 - `key`
@@ -93,7 +96,7 @@ The Admin Coupons module lets administrators maintain promotional coupon records
 ## 7. Permissions and Role Rules
 
 - **Role container:** `frontend_admin/` → Admin role surface.
-- **Frontend permission evidence:** No module-local `usePermissions` reference was found; frontend authorization remains an approved application-infrastructure boundary, and backend authorization is outside this supplied scope.
+- **Frontend permission evidence:** `usePermissions()` scopes list, KPI, and branch-reference cache keys by `tenantId` and `userId`; destructive coupon deletion enforces typed `DELETE` confirmation (`requireTyping: true`).
 - **Destructive/financial UI:** must remain behind the module’s documented confirmation/permission flow; backend authorization is not evaluated in this role-only audit.
 - **Sensitive data:** list/detail masking behavior must remain feature-owned; no role-independent global business masking layer is introduced.
 
@@ -309,7 +312,7 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 
 
 ## RBG37 — URL path-segment safety (source-backed repair)
-The existing ADMIN_COUPONS_DETAIL_URL dynamic URL builder refuses empty, whitespace-only, `.` or `..` identifiers before inserting a dynamic path segment. Other identifiers remain `encodeURIComponent` encoded. The endpoint shape is unchanged. Feature-local regression coverage checks the existing ordinary URL, encoded delimiters, and fail-closed reserved identifiers. External backend authorization and live API reachability remain `DEFERRED_TO_HOST_RUNTIME`; this does not close ISSUE-182 or ISSUE-229/230.
+The existing `ADMIN_COUPONS_API.detail` dynamic URL builder refuses empty, whitespace-only, `.` or `..` identifiers before inserting a dynamic path segment. Other identifiers remain `encodeURIComponent` encoded. Feature-local regression coverage checks the existing ordinary URL, encoded delimiters, and fail-closed reserved identifiers. External backend authorization and live API reachability remain `DEFERRED_TO_HOST_RUNTIME`.
 
 
 ### RBG 41 — Coupon retry intent and local date display

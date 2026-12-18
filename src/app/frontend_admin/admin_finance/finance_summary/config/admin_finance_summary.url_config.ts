@@ -13,29 +13,21 @@ function encodeFinanceSummaryPathSegment(id: string): string {
   return encodeURIComponent(id);
 }
 
-export const ADMIN_FINANCE_ROUTES = {
+export const ADMIN_FINANCE_SUMMARY_ROUTES = {
   root: '/frontend_admin/admin_finance/finance_summary' as const,
-  dashboard: '/frontend_admin/admin_dashboard' as const,
+  dashboard: '/frontend_admin/admin_dashboard/dashboard_overview' as const,
+  payments: '/frontend_admin/admin_finance/finance_payments' as const,
+  planRevenueAnalytics: '/frontend_admin/admin_finance/finance_plan_revenue_analytics' as const,
+  expenses: '/frontend_admin/admin_finance/finance_expenses' as const,
+  branchProfitAndLoss: '/frontend_admin/admin_finance/finance_branch_profit_and_loss' as const,
 } as const;
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
-export const ADMIN_FINANCE_PAYMENTS_BASE_URL = '/admin/finance/payments' as const;
-export const ADMIN_FINANCE_PAYMENTS_URL = '/admin/finance/payments/fetchPayments' as const;
-export const ADMIN_FINANCE_EXPENSES_URL = '/admin/finance/payments/fetchExpenses' as const;
-export const ADMIN_FINANCE_SUMMARY_URL = '/admin/finance/summary' as const;
-export const ADMIN_FINANCE_PENDING_DUES_URL = '/admin/finance/pending-dues' as const;
-export const ADMIN_FINANCE_PAYMENTS_BY_MEMBER_URL = (memberId: string) => `/admin/finance/payments/member/${encodeFinanceSummaryPathSegment(memberId)}` as const;
-
-export const ADMIN_FINANCE_URLS = {
-  paymentsBase: ADMIN_FINANCE_PAYMENTS_BASE_URL,
-  payments: ADMIN_FINANCE_PAYMENTS_URL,
-  expenses: ADMIN_FINANCE_EXPENSES_URL,
-  summary: ADMIN_FINANCE_SUMMARY_URL,
-  pendingDues: ADMIN_FINANCE_PENDING_DUES_URL,
-  paymentsByMember: ADMIN_FINANCE_PAYMENTS_BY_MEMBER_URL,
+export const ADMIN_FINANCE_SUMMARY_API = {
+  paymentsBase: '/admin/finance/payments' as const,
+  payments: '/admin/finance/payments/fetchPayments' as const,
+  expenses: '/admin/finance/payments/fetchExpenses' as const,
+  summary: '/admin/finance/summary' as const,
+  pendingDues: '/admin/finance/pending-dues' as const,
+  paymentsByMember: (memberId: string) => `/admin/finance/payments/member/${encodeFinanceSummaryPathSegment(memberId)}` as const,
 } as const;
-
-export const ADMIN_FINANCE_API = ADMIN_FINANCE_URLS;
-
-// Canonical local fallback destination for this autonomous feature.
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;

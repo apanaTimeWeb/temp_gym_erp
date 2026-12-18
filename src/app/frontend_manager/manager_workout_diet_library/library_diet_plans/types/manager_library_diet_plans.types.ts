@@ -13,6 +13,7 @@ export interface ManagerLibraryDietPlansViewModel {
   exercises: Exercise[];
   totalExercises: number;
   isPending: boolean;
+  isFetching?: boolean;
   isError: boolean;
   errorMessage: string;
   saving: boolean;
@@ -20,6 +21,7 @@ export interface ManagerLibraryDietPlansViewModel {
   search: string;
   debouncedSearch: string;
   setSearch: (value: string) => void;
+  clearFilters?: () => void;
   currentPage: number;
   setCurrentPage: (page: number) => void;
   showToast: (message: string, type: ManagerToastType) => void;
@@ -44,6 +46,8 @@ export interface ManagerLibraryDietPlansViewModel {
   openEditExercise: (exercise: Exercise) => void;
   saveExercise: (data: Partial<Exercise>) => Promise<void>;
   deleteExercise: (id: string) => Promise<void>;
+  clearDietIntentKey?: () => void;
+  clearExerciseIntentKey?: () => void;
 }
 
 export interface DietMeal {

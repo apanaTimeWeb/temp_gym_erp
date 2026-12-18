@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef } from 'react';
-import type { AdminConfirmOptions } from '../types/AdminBillingSubscriptionInvoicesConfirmTypes';
+import type { AdminConfirmOptions } from '@/app/frontend_admin/admin_billing/billing_subscription_invoices/types/AdminBillingSubscriptionInvoicesConfirmTypes';
 
 export function useAdminBillingSubscriptionInvoicesRunConfirmed(
   confirm: (options: AdminConfirmOptions) => Promise<boolean>,

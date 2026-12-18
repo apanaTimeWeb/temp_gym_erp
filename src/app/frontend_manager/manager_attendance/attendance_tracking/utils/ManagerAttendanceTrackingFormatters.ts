@@ -102,9 +102,9 @@ export function ManagerAttendanceTrackingFormatMonthYear(value: Date | string): 
 }
 
 /** Formats attendance times safely without inventing a timestamp for invalid values. */
-export function ManagerAttendanceTrackingFormatTime(value?: string): string {
+export function ManagerAttendanceTrackingFormatTime(value?: string, locale = 'en-IN'): string {
   if (!value) return '—';
   let date = new Date(value);
   if (!Number.isFinite(date.getTime()) && /^\d{1,2}:\d{2}(:\d{2})?$/.test(value)) date = new Date(`1970-01-01T${value.padStart(5, '0')}:00Z`);
-  return Number.isFinite(date.getTime()) ? date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : value;
+  return Number.isFinite(date.getTime()) ? date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : value;
 }

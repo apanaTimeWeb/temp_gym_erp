@@ -349,5 +349,18 @@
   },
   "AdminHrMutations": {
     "advanceRollbackFailed": "पेरोल बनाते समय त्रुटि हुई और एडवांस बैलेंस अपने-आप वापस नहीं हो सका। HR डेटा रीफ़्रेश करें और दोबारा कोशिश करने से पहले एडवांस की जाँच करें।"
+  },
+  "admin_hr_staff_management_profile": {
+    "callTitle": "कॉल करें",
+    "callAria": "{phone} पर कॉल करें",
+    "whatsappTitle": "WhatsApp",
+    "whatsappAria": "{phone} पर WhatsApp संदेश भेजें",
+    "emailTitle": "ईमेल करें",
+    "emailAria": "{email} को ईमेल करें",
+    "issueAdvanceTitle": "वेतन अग्रिम जारी करें",
+    "advanceLabel": "अग्रिम",
+    "viewLedgerTitle": "स्टाफ लेजर देखें",
+    "ledgerLabel": "लेजर",
+    "panLabel": "PAN"
   }
 }

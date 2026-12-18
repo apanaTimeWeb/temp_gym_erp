@@ -3,6 +3,8 @@
 
 import { Calendar, Coins, Mail, Users } from 'lucide-react';
 
+import Image from 'next/image';
+
 import { useTranslations } from 'next-intl';
 
 import { AuthLoginConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessLoginConstants';
@@ -26,7 +28,7 @@ export default function AuthLoginHeroContent() {
   return (
     <div className="relative z-10 mt-4 flex flex-1 flex-col justify-between">
       <div className="space-y-5">
-        <h2 className="text-[46px] font-extrabold leading-[1.02] tracking-[-0.055em] text-text-primary dark:text-[#f5f5f7] xl:text-[54px] 2xl:text-[64px]">
+        <h2 className="text-4xl font-extrabold leading-tight tracking-tight text-text-primary xl:text-5xl">
           <span>{t('TITLE')}</span>
           {firstWord ? (
             <span className="auth-brand-text mt-1 block w-fit pr-1 font-extrabold">
@@ -38,16 +40,16 @@ export default function AuthLoginHeroContent() {
             <span className="auth-brand-text mt-1 block w-fit pr-1 font-extrabold">{subtitle}</span>
           )}
         </h2>
-        <p className="max-w-[440px] text-[15px] leading-[1.68] text-secondary dark:text-[#a8b0bf] 2xl:text-[16.5px]">
+        <p className="max-w-md text-sm leading-relaxed text-text-secondary sm:text-base">
           {t('HERO_DESCRIPTION')}
         </p>
 
-        <ul className="grid max-w-[520px] grid-cols-1 gap-x-6 gap-y-4 pt-3 sm:grid-cols-2">
+        <ul className="grid max-w-lg grid-cols-1 gap-x-6 gap-y-4 pt-3 sm:grid-cols-2">
           {AuthLoginConstants.HERO_FEATURE_KEYS.map((featureKey, idx) => {
             const FeatureIcon = FEATURE_ICONS[idx % FEATURE_ICONS.length]!;
             return (
-              <li key={featureKey} className="flex items-center gap-3.5 text-[14px] font-medium tracking-[-0.015em] text-text-primary dark:text-[#f5f5f7]">
-                <FeatureIcon size={21} strokeWidth={1.65} aria-hidden="true" className="shrink-0 text-secondary dark:text-[#a8b0bf]" />
+              <li key={featureKey} className="flex items-center gap-3.5 text-sm font-medium tracking-tight text-text-primary">
+                <FeatureIcon size={21} strokeWidth={1.65} aria-hidden="true" className="shrink-0 text-text-secondary" />
                 <span>{t(featureKey)}</span>
               </li>
             );
@@ -55,33 +57,32 @@ export default function AuthLoginHeroContent() {
         </ul>
       </div>
 
-      {/* High-resolution translucent wave ribbon matching reference design */}
-      <div aria-hidden="true" className="pointer-events-none relative -mx-10 my-2 min-h-[160px] flex-1 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+      {/* High-resolution translucent wave ribbon */}
+      <div aria-hidden="true" className="pointer-events-none relative -mx-10 my-2 flex min-h-40 flex-1 items-center overflow-hidden">
+        <Image
           src="/images/gymsmart-ribbon.png"
           width={2172}
           height={724}
           alt=""
           draggable={false}
-          className="auth-ribbon-img pointer-events-none absolute left-[-4%] top-1/2 h-auto w-[110%] max-w-none -translate-y-[45%] -rotate-[4deg] select-none"
+          className="auth-ribbon-img pointer-events-none h-auto w-full select-none object-contain"
         />
       </div>
 
-      <div className="relative z-10 grid max-w-[520px] grid-cols-3">
+      <div className="relative z-10 grid max-w-lg grid-cols-3">
         {AuthLoginConstants.HERO_STATS.map((stat, statIndex) => (
           <div
             key={stat.labelKey}
             className={
               statIndex === 0
                 ? 'pr-5'
-                : 'border-l border-border/80 pl-6 pr-3 dark:border-[#626b79]'
+                : 'border-l border-border pl-6 pr-3'
             }
           >
-            <p className="text-[28px] font-bold tabular-nums leading-[1.1] tracking-[-0.04em] text-text-primary dark:text-[#f5f5f7] 2xl:text-[32px]">
+            <p className="text-3xl font-bold tabular-nums leading-tight tracking-tight text-text-primary">
               {stat.value}
             </p>
-            <p className="mt-1 text-[13.5px] font-normal text-secondary dark:text-[#a8b0bf]">
+            <p className="mt-1 text-xs font-normal text-text-secondary">
               {t(stat.labelKey)}
             </p>
           </div>

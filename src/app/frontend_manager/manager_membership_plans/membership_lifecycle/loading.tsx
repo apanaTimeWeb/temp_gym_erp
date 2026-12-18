@@ -5,7 +5,7 @@
  */
 export default function Loading() {
   return (
-    <div className="min-h-full pb-10">
+    <div className="min-h-full pb-10" role="status" aria-busy="true">
       <div className="p-6 space-y-6">
         <div className="h-24 bg-skeleton-base bg-skeleton-highlight rounded-xl motion-safe:animate-pulse"></div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">

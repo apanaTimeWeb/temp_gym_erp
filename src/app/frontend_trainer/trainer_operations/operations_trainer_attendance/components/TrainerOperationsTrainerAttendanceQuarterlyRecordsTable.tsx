@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, CheckCircle2, ChevronLeft, ChevronRight, Clock, Eye } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import CopyButton from '@/components/ui/CopyButton';
 import TrainerOperationsTrainerAttendanceQuickViewModal from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/components/TrainerOperationsTrainerAttendanceQuickViewModal';
 import {
@@ -22,6 +22,7 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
   startDate,
   endDate,
 }: TrainerOperationsTrainerAttendanceQuarterlyRecordsTableProps) {
+  const t = useTranslations('TRAINER_ATTENDANCE');
   const locale = useLocale();
   const [quickViewRecord, setQuickViewRecord] = useState<TrainerAttendanceRecord | null>(null);
   const [sortDirection, setSortDirection] = useState<'desc' | 'asc'>('desc');
@@ -44,21 +45,21 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
       <div className="p-4 border-b border-border bg-surface-highlight flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <h3 className="font-bold text-sm text-text-primary flex items-center gap-2">
-          <span className="p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/15 text-sky-500 shrink-0">
-            <Clock size={15} />
+          <span className="p-1.5 rounded-lg border border-info/30 bg-info-bg text-info shrink-0">
+            <Clock size={15} aria-hidden="true" />
           </span>
           <span>
-            Complete Attendance Log: Last 3 Months ({startDate} to {endDate})
+            {t('TEXT_TA_QUARTER_LOG_TITLE', { start: startDate, end: endDate })}
           </span>
         </h3>
-        <span className="self-start sm:self-auto text-xs font-semibold px-2.5 py-0.5 rounded-full bg-orange-500/15 text-orange-500 border border-orange-500/30 shrink-0">
-          {rangeRecords.length} Logged Entries
+        <span className="self-start sm:self-auto text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary/30 shrink-0">
+          {t('TEXT_TA_LOGGED_ENTRIES', { count: rangeRecords.length })}
         </span>
       </div>
       <div className="hidden md:block max-h-[640px] overflow-y-auto overflow-x-hidden">
         <table className="w-full text-xs sm:text-sm text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.18)]">
-            <tr className="bg-slate-100 dark:bg-[#152038] text-secondary uppercase text-[11px] font-bold tracking-wider">
+          <thead className="sticky top-0 z-20 bg-header border-b border-border shadow-card">
+            <tr className="bg-header text-secondary uppercase text-xs font-bold tracking-wider">
               <th className="p-3 whitespace-nowrap">
                 <button
                   type="button"
@@ -66,24 +67,24 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
                     setSortDirection((d) => (d === 'desc' ? 'asc' : 'desc'));
                     setCurrentPage(1);
                   }}
-                  className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer"
+                  className="min-h-11 inline-flex items-center gap-1 hover:text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                 >
-                  <span>Date</span>
-                  {sortDirection === 'asc' ? <ArrowUp size={13} className="text-orange-500" /> : <ArrowDown size={13} className="text-orange-500" />}
+                  <span>{t('TEXT_DATE')}</span>
+                  {sortDirection === 'asc' ? <ArrowUp size={13} className="text-primary" aria-hidden="true" /> : <ArrowDown size={13} className="text-primary" aria-hidden="true" />}
                 </button>
               </th>
-              <th className="p-3 whitespace-nowrap">Status</th>
-              <th className="p-3 whitespace-nowrap">Check-In</th>
-              <th className="p-3 whitespace-nowrap">Check-Out</th>
-              <th className="p-3 whitespace-nowrap">Duration</th>
-              <th className="p-3 whitespace-nowrap">Actions</th>
+              <th className="p-3 whitespace-nowrap">{t('TEXT_TA_COL_STATUS')}</th>
+              <th className="p-3 whitespace-nowrap">{t('TEXT_CHECK_IN_TIME')}</th>
+              <th className="p-3 whitespace-nowrap">{t('TEXT_CHECK_OUT_TIME')}</th>
+              <th className="p-3 whitespace-nowrap">{t('TEXT_TA_DURATION')}</th>
+              <th className="p-3 whitespace-nowrap">{t('TEXT_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {sortedRecords.length === 0 ? (
               <tr>
                 <td colSpan={TABLE_COLUMN_COUNT} className="p-8 text-center text-secondary">
-                  No biometric records found within the selected 3-month range.
+                  {t('TEXT_TA_EMPTY_QUARTER')}
                 </td>
               </tr>
             ) : (
@@ -99,8 +100,8 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
                     </div>
                   </td>
                   <td className="p-3 whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">
-                      <CheckCircle2 size={12} /> {r.checkIn ? 'Present' : 'Logged'}
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success/30">
+                      <CheckCircle2 size={12} aria-hidden="true" /> {r.checkIn ? t('TEXT_TA_PRESENT_BADGE') : t('TEXT_TA_LOGGED_BADGE')}
                     </span>
                   </td>
                   <td className="p-3 font-semibold text-text-primary whitespace-nowrap">{TrainerAttendanceFormatTime(r.checkIn, locale)}</td>
@@ -112,9 +113,9 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
                     <button
                       type="button"
                       onClick={() => setQuickViewRecord(r)}
-                      className="min-w-9 min-h-9 inline-flex items-center justify-center p-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 text-sky-600 dark:text-sky-300 hover:bg-sky-500 hover:text-white motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                      aria-label={`View attendance details for ${r.date}`}
-                      title="View full attendance details"
+                      className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-xl border border-info/35 bg-info-bg text-info hover:brightness-105 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                      aria-label={t('TEXT_TA_VIEW_DETAILS_FOR', { name: r.date })}
+                      title={t('TEXT_TA_VIEW_FULL_DETAILS')}
                     >
                       <Eye size={16} strokeWidth={2.2} aria-hidden="true" />
                     </button>
@@ -128,7 +129,7 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
       <div className="md:hidden p-3 space-y-3">
         {sortedRecords.length === 0 ? (
           <p className="p-6 text-center text-sm text-secondary">
-            No biometric records found within the selected 3-month range.
+            {t('TEXT_TA_EMPTY_QUARTER')}
           </p>
         ) : (
           paginatedRecords.map((r, idx) => (
@@ -138,15 +139,15 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
                   <span className="font-bold text-text-primary text-sm">{TrainerAttendanceFormatDate(r.date, locale)}</span>
                   <CopyButton value={r.date} />
                 </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
-                  <CheckCircle2 size={12} /> {r.checkIn ? 'Present' : 'Logged'}
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success border border-success/30 shrink-0">
+                  <CheckCircle2 size={12} aria-hidden="true" /> {r.checkIn ? t('TEXT_TA_PRESENT_BADGE') : t('TEXT_TA_LOGGED_BADGE')}
                 </span>
               </div>
               <dl className="grid grid-cols-2 gap-2">
-                <div><dt className="text-secondary uppercase text-[10px]">Check-In</dt><dd className="font-semibold text-text-primary">{TrainerAttendanceFormatTime(r.checkIn, locale)}</dd></div>
-                <div><dt className="text-secondary uppercase text-[10px]">Check-Out</dt><dd className="text-secondary">{TrainerAttendanceFormatTime(r.checkOut, locale)}</dd></div>
-                <div><dt className="text-secondary uppercase text-[10px]">Duration</dt><dd className="font-medium text-text-primary">{r.durationMinutes ? `${Math.floor(r.durationMinutes / 60)}h ${r.durationMinutes % 60}m` : '—'}</dd></div>
-                <div className="flex items-end justify-end"><button type="button" onClick={() => setQuickViewRecord(r)} className="min-h-9 inline-flex items-center gap-1 rounded-xl border border-sky-500/35 bg-sky-500/15 text-sky-600 dark:text-sky-300 font-semibold px-3 text-xs"><Eye size={14} />View</button></div>
+                <div><dt className="text-secondary uppercase text-xs">{t('TEXT_CHECK_IN_TIME')}</dt><dd className="font-semibold text-text-primary">{TrainerAttendanceFormatTime(r.checkIn, locale)}</dd></div>
+                <div><dt className="text-secondary uppercase text-xs">{t('TEXT_CHECK_OUT_TIME')}</dt><dd className="text-secondary">{TrainerAttendanceFormatTime(r.checkOut, locale)}</dd></div>
+                <div><dt className="text-secondary uppercase text-xs">{t('TEXT_TA_DURATION')}</dt><dd className="font-medium text-text-primary">{r.durationMinutes ? `${Math.floor(r.durationMinutes / 60)}h ${r.durationMinutes % 60}m` : '—'}</dd></div>
+                <div className="flex items-end justify-end"><button type="button" onClick={() => setQuickViewRecord(r)} className="min-h-11 inline-flex items-center gap-1 rounded-xl border border-info/35 bg-info-bg text-info font-semibold px-3 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"><Eye size={14} aria-hidden="true" />{t('TEXT_TA_VIEW')}</button></div>
               </dl>
             </article>
           ))
@@ -154,7 +155,11 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
       </div>
       <div className="border-t border-border px-4 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between bg-card text-xs text-secondary">
         <p>
-          Showing <span className="font-semibold text-text-primary">{sortedRecords.length === 0 ? 0 : (safePage - 1) * itemsPerPage + 1}</span>–<span className="font-semibold text-text-primary">{Math.min(safePage * itemsPerPage, sortedRecords.length)}</span> of <span className="font-semibold text-text-primary">{sortedRecords.length}</span> biometric log entries
+          {t('TEXT_TA_SHOWING_ENTRIES', {
+            from: sortedRecords.length === 0 ? 0 : (safePage - 1) * itemsPerPage + 1,
+            to: Math.min(safePage * itemsPerPage, sortedRecords.length),
+            total: sortedRecords.length,
+          })}
         </p>
         {totalPages > 1 && (
           <div className="flex items-center gap-2">
@@ -162,18 +167,18 @@ export function TrainerOperationsTrainerAttendanceQuarterlyRecordsTable({
               type="button"
               disabled={safePage <= 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-2.5 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 hover:bg-surface-hover cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-3 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <ChevronLeft size={14} /> Prev
+              <ChevronLeft size={14} aria-hidden="true" /> {t('TEXT_TA_PREV')}
             </button>
-            <span className="text-xs font-medium text-text-primary">Page {safePage} / {totalPages}</span>
+            <span className="text-xs font-medium text-text-primary">{t('TEXT_TA_PAGE_OF', { page: safePage, total: totalPages })}</span>
             <button
               type="button"
               disabled={safePage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="min-h-9 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-2.5 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 hover:bg-surface-hover cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-3 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              Next <ChevronRight size={14} />
+              {t('TEXT_TA_NEXT')} <ChevronRight size={14} aria-hidden="true" />
             </button>
           </div>
         )}

@@ -30,3 +30,8 @@ export interface SupportTicketKPIs {
   resolvedTickets: number;
 }
 
+export interface ManagerSupportTicketsEmptyStateProps {
+  hasActiveFilters?: boolean;
+  onClearFilters?: () => void;
+}
+

@@ -7,20 +7,27 @@ This feature consumes global semantic design tokens only; feature-specific busin
 This is the current source-derived inventory, generated from non-test `.tsx` files in this feature. It describes source dependencies only; it does not prove that the absent host `globals.css` / Tailwind mapping is wired correctly.
 
 - `--bg-card`
-- `--bg-header`
-- `--bg-input`
+- `--bg-page`
 - `--bg-popover`
 - `--border`
 - `--danger-bg`
 - `--danger-text`
+- `--focus-ring`
 - `--primary`
+- `--primary-hover`
 - `--primary-subtle`
+- `--primary-text`
 - `--shadow-card`
 - `--shadow-popover`
 - `--skeleton-base`
+- `--surface-highlight`
+- `--surface-hover`
+- `--text-disabled`
 - `--text-on-primary`
 - `--text-primary`
 - `--text-secondary`
+- `--warning-bg`
+- `--warning-text`
 
 ## Radius Tokens Used
 - `--radius-full`

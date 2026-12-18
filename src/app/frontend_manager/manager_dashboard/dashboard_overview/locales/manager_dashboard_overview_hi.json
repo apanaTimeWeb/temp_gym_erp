@@ -89,6 +89,23 @@
     "COPY_CUSTOM_RANGE": "कस्टम अवधि",
     "COPY_SHOW_THIS_MONTH": "इस महीने का डेटा दिखाएँ",
     "TEXT_BRANCH_OPERATIONS_HUB": "शाखा संचालन और कार्यकारी केंद्र",
-    "TEXT_DASHBOARD_OVERVIEW_SUBTITLE": "शाखा राजस्व, सदस्य वृद्धि, उपस्थिति और संचालन KPIs को रीयल-टाइम में ट्रैक करें।"
+    "TEXT_DASHBOARD_OVERVIEW_SUBTITLE": "शाखा राजस्व, सदस्य वृद्धि, उपस्थिति और संचालन KPIs को रीयल-टाइम में ट्रैक करें।",
+    "TEXT_INQUIRIES_LAST_MONTH": "नई पूछताछ (पिछला महीना)",
+    "TEXT_INQUIRIES_LAST_3_MONTHS": "नई पूछताछ (पिछले 3 महीने)",
+    "TEXT_COLLECTION_LAST_MONTH": "पिछले महीने का संग्रह",
+    "TEXT_COLLECTION_LAST_3M": "पिछले 3 महीने का संग्रह",
+    "TEXT_COLLECTION_ANNUAL": "वार्षिक संग्रह",
+    "TEXT_COLLECTION_WEEKLY": "साप्ताहिक संग्रह",
+    "TEXT_TOTAL_LAST_MONTH": "पिछले महीने का कुल",
+    "TEXT_TOTAL_LAST_3M": "पिछले 3 महीने का कुल",
+    "TEXT_TOTAL_FULL_YEAR": "पूरे वर्ष का कुल",
+    "TEXT_TOTAL_7_DAYS": "7 दिनों का कुल",
+    "TEXT_ATTENDANCE_LAST_MONTH": "पिछले महीने की उपस्थिति",
+    "TEXT_ATTENDANCE_LAST_3M": "पिछले 3 महीने की उपस्थिति",
+    "TEXT_ATTENDANCE_ANNUAL": "वार्षिक उपस्थिति",
+    "TEXT_ATTENDANCE_WEEKLY": "साप्ताहिक उपस्थिति",
+    "COPY_MEMBER_NAME": "सदस्य का नाम कॉपी करें",
+    "COPY_VIEW_IN_DIRECTORY": "सदस्य निर्देशिका में {name} देखें",
+    "TEXT_INVALID_DATE_RANGE": "आरंभ तिथि समाप्ति तिथि के बराबर या उससे पहले होनी चाहिए।"
   }
 }

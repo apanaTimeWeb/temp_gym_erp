@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { normalizeAdminAttendanceDashboardMockPagination } from '../../utils/AdminAttendanceDashboardMockPagination';
-import { adminAttendanceMockHandlers } from '../../mocks/handlers/AdminAttendanceDashboardMockHandlers';
+// RESPONSIBILITY: Verifies bounded mock HTTP pagination parameters and records handler path integrity.
+// DATA FLOW: test setup → normalizeAdminAttendanceDashboardMockPagination → bounds assertions.
 
-describe('RBG139 attendance mock bounds', () => {
+import { describe, expect, it } from 'vitest';
+import { adminAttendanceMockHandlers } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/mocks/handlers/AdminAttendanceDashboardMockHandlers';
+import { normalizeAdminAttendanceDashboardMockPagination } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardMockPagination';
+
+describe('AdminAttendanceDashboard mock HTTP bounds', () => {
   it('bounds huge page sizes and rejects malformed integers', () => {
     expect(normalizeAdminAttendanceDashboardMockPagination('999999', 10, 100)).toBe(100);
     expect(normalizeAdminAttendanceDashboardMockPagination('3', 10, 100)).toBe(3);
@@ -10,10 +13,10 @@ describe('RBG139 attendance mock bounds', () => {
       expect(normalizeAdminAttendanceDashboardMockPagination(raw, 10, 100)).toBe(10);
     }
   });
-  it('returns self-consistent last-page metadata for obsolete page requests', async () => {
+
+  it('registers bounded records handler cleanly', () => {
     const handler = adminAttendanceMockHandlers.find((item) => String(item.info.path).endsWith('/admin/attendance/records'));
     expect(handler).toBeDefined();
-    // MSW intercepting is covered in the host harness; this test asserts finite input normalization.
     expect(normalizeAdminAttendanceDashboardMockPagination('999999', 1, 100_000)).toBe(100_000);
   });
 });

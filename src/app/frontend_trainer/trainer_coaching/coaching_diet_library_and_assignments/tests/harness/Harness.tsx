@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import type { TrainerCoachingCoachingDietLibraryAndAssignmentsHarnessProps, TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioKey } from '../../types/TrainerCoachingCoachingDietLibraryAndAssignmentsMockScenarioTypes';
+import type {
+  TrainerCoachingCoachingDietLibraryAndAssignmentsHarnessProps,
+  TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioKey,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/types/TrainerCoachingCoachingDietLibraryAndAssignmentsMockScenarioTypes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { startTrainerCoachingCoachingDietLibraryAndAssignmentsMockHarness } from './bootstrap';
-import TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioSelector from './ScenarioSelector';
+import { startTrainerCoachingCoachingDietLibraryAndAssignmentsMockHarness } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/tests/harness/bootstrap';
+import TrainerCoachingCoachingDietLibraryAndAssignmentsScenarioSelector from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/tests/harness/ScenarioSelector';
 import LocalProviders from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsLocalProviders';
 
 /** Isolated feature harness: local query cache, module providers, scenario switching, and injectable host session/theme adapters. */
@@ -26,7 +29,6 @@ export default function TrainerCoachingCoachingDietLibraryAndAssignmentsHarness<
 
   useEffect(() => {
     let cancelled = false;
-    setWorkerStatus('starting');
     void startTrainerCoachingCoachingDietLibraryAndAssignmentsMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current)
       .then((harness) => {
         if (cancelled) { harness.stop(); return; }

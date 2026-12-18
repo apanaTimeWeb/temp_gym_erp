@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { AdminPlansFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/utils/AdminFinancePlanRevenueAnalyticsFormatCurrency';
 
 import dynamic from 'next/dynamic';
-import type { PlanRevenueRecord } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/types/AdminFinancePlanRevenueAnalyticsTypes';
+import { ADMIN_FINANCE_PLAN_REVENUE_DEFAULT_CURRENCY_CODE } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/constants/AdminFinancePlanRevenueAnalyticsConstants';
 import type { AdminPlansRevenueChartsProps } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/types/AdminFinancePlanRevenueAnalyticsChartsPropsTypes';
 
 import { ADMIN_CHART_THEME } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/utils/AdminFinancePlanRevenueAnalyticsChartThemeTokens';
@@ -35,9 +35,10 @@ export default function AdminFinancePlanRevenueAnalyticsCharts({ data }: AdminPl
     stroke: { show: false },
     colors: [ADMIN_CHART_THEME.primary, ADMIN_CHART_THEME.info, ADMIN_CHART_THEME.success, ADMIN_CHART_THEME.warning, ADMIN_CHART_THEME.danger],
     legend: { position: 'right' },
+    responsive: [{ breakpoint: 640, options: { legend: { position: 'bottom' } } }],
     tooltip: {
       y: {
-        formatter: (val) => AdminPlansFormatCurrency(val ?? 0, undefined, locale),
+        formatter: (val) => AdminPlansFormatCurrency(val ?? 0, ADMIN_FINANCE_PLAN_REVENUE_DEFAULT_CURRENCY_CODE, locale),
       },
     },
   };

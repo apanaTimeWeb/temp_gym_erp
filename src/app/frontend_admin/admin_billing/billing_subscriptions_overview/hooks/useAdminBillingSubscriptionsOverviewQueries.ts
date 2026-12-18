@@ -1,43 +1,52 @@
 "use client";
-// RESPONSIBILITY: Owns feature-local query, mutation, or interaction orchestration for subscriptions_management; it does not render the page UI.
+// RESPONSIBILITY: Owns feature-local query orchestration for subscriptions_overview with tenant-scoped cache keys.
 // DATA FLOW: module-owned API contracts -> TanStack Query -> subscriptions view/mutation orchestration.
 
-import { ADMIN_SUBSCRIPTIONS_QUERY_KEYS } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/constants/AdminBillingSubscriptionsOverviewQueryKeys';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
+import { ADMIN_SUBSCRIPTIONS_QUERY_KEYS } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/constants/AdminBillingSubscriptionsOverviewQueryKeys';
 import { AdminSubscriptionsApi } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/api/admin_billing_subscriptions_overview_api';
 import { ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/constants/AdminBillingSubscriptionsOverviewConstants';
 import { useAdminSubscriptionsStore } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/state/useAdminBillingSubscriptionsOverviewStore';
+import type { AdminSubscriptionsQueryTenantScope } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/types/AdminBillingSubscriptionsOverviewTypes';
 
 const ADMIN_SUBSCRIPTIONS_LEAF_SCOPE: 'invoices' | 'plans' | 'payment_methods' | 'overview' = 'overview';
-/** @description useAdminSubscriptionsQueries: Owns the useAdminSubscriptionsQueries responsibility for the admin_subscriptions feature. @dependencies Consumes AdminSubscriptionsQueryKeys, AdminSubscriptionsApi, AdminSubscriptionsConstants, useAdminSubscriptionsStore. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
+
 export function useAdminSubscriptionsQueries() {
+  const { user } = usePermissions();
+  const tenantScope: AdminSubscriptionsQueryTenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, userId: user?.id }),
+    [user?.id, user?.tenantId],
+  );
   const { currentInvoicePage } = useAdminSubscriptionsStore();
   const subscriptionQuery = useQuery({
-    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('subscription'),
+    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('subscription', tenantScope),
     queryFn: () => AdminSubscriptionsApi.fetchSubscription().then((response) => response.data),
     enabled: ['overview', 'plans'].includes(ADMIN_SUBSCRIPTIONS_LEAF_SCOPE),
     staleTime: 1000 * 60 * 5,
   });
   const plansQuery = useQuery({
-    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('plans'),
+    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('plans', tenantScope),
     queryFn: () => AdminSubscriptionsApi.fetchPlans().then((response) => response.data ?? []),
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'plans',
     staleTime: 1000 * 60 * 10,
   });
   const invoicesQuery = useQuery({
-    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('invoices', { page: currentInvoicePage, limit: ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE }),
+    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('invoices', tenantScope, { page: currentInvoicePage, limit: ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE }),
     queryFn: () => AdminSubscriptionsApi.fetchInvoices({ page: currentInvoicePage, limit: ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE }),
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'invoices',
+    placeholderData: (previousData) => previousData,
     staleTime: 1000 * 60 * 5,
   });
   const paymentMethodsQuery = useQuery({
-    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('payment-methods'),
+    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('payment-methods', tenantScope),
     queryFn: () => AdminSubscriptionsApi.fetchPaymentMethods().then((response) => response.data ?? []),
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'payment_methods',
     staleTime: 1000 * 60 * 5,
   });
   const kpisQuery = useQuery({
-    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('kpis'),
+    queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('kpis', tenantScope),
     queryFn: () => AdminSubscriptionsApi.fetchKPIs().then((response) => response.data),
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'overview',
     staleTime: 1000 * 60 * 5,

@@ -33,6 +33,7 @@
     "TEXT_COMPLETED_OF": "{completed}/{total} Completed",
     "TEXT_NO_RECENT_RESOURCE": "No recent {resource} found.",
     "TEXT_MEMBERS": "members",
+    "TEXT_MEMBERSHIPS": "memberships",
     "TEXT_THIS_MONTH": "This Month",
     "TEXT_LAST_MONTH": "Last Month",
     "TEXT_LAST_3_MONTHS": "Last 3 Months",
@@ -47,7 +48,18 @@
     "TEXT_LOADING_DASHBOARD": "Loading dashboard statistics",
     "TEXT_UNABLE_TO_LOAD_DASHBOARD": "Unable to load dashboard data. Please retry.",
     "TEXT_RETRY": "Retry",
-    "TEXT_INVALID_DATE_RANGE": "Enter valid start and end dates in chronological order."
+    "TEXT_INVALID_DATE_RANGE": "Enter valid start and end dates in chronological order.",
+    "TEXT_TRAINER_HUB_BADGE": "Trainer Operations & Coaching Hub",
+    "TEXT_REFRESH": "Refresh",
+    "TEXT_REFRESH_DASHBOARD": "Refresh dashboard",
+    "TEXT_COACH_LABEL": "Coach",
+    "TEXT_SHIFT_LABEL": "Shift",
+    "TEXT_ACTIVE_ROSTER_LABEL": "Active Roster",
+    "TEXT_GOAL_RATE_LABEL": "Goal Completion",
+    "TEXT_LATEST_RATE": "{rate}% Latest",
+    "TEXT_RANGE_SESSIONS": "{range} Sessions",
+    "TEXT_RANGE_ATTENDANCE": "{range} Attendance",
+    "TEXT_RANGE_CHECKINS": "Check-ins ({range})"
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "Select an option...",

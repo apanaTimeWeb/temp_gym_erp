@@ -23,7 +23,8 @@
       "text_422c023cc8": "6 Months",
       "text_2de83657ff": "12 Months",
       "text_fc338f87a0": "Features",
-      "text_7346564378": "Freeze Allowed"
+      "text_7346564378": "Freeze Allowed",
+      "retry": "Retry"
     },
     "admin_plans_modal": {
       "text_70d3a544a3": "Close modal",

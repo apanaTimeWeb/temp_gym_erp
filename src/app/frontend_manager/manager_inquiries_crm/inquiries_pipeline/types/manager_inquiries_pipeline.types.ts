@@ -9,6 +9,8 @@ export interface ManagerInquiriesPipelineViewModel {
   // Query Data
   inquiries: Inquiry[];
   stats: InquiryStats | null;
+  statsPending?: boolean;
+  statsError?: unknown;
   isPending: boolean;
   isError: boolean;
   errorMessage: string;
@@ -30,6 +32,8 @@ export interface ManagerInquiriesPipelineViewModel {
   setEndDate?: (s: string) => void;
   currentPage: number;
   setCurrentPage: (p: number) => void;
+  hasActiveFilters?: boolean;
+  clearFilters?: () => void;
   refresh: () => Promise<void>;
 
   // Selection State

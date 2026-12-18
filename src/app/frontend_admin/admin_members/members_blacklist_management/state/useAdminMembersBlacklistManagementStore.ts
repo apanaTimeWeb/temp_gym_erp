@@ -5,8 +5,6 @@
 import type { AdminBlacklistStore } from '@/app/frontend_admin/admin_members/members_blacklist_management/types/AdminMembersBlacklistManagementStoreTypes';
 
 import { create } from 'zustand';
-import type { BlacklistFormValues } from '@/app/frontend_admin/admin_members/members_blacklist_management/types/AdminMembersBlacklistManagementTypes';
-import type { BlacklistActiveTab } from '@/app/frontend_admin/admin_members/members_blacklist_management/types/AdminMembersBlacklistManagementTypes';
 import { EMPTY_BLACKLIST_FORM } from '@/app/frontend_admin/admin_members/members_blacklist_management/constants/AdminMembersBlacklistManagementConstants';
 /**
  * @description useAdminBlacklistStore: Zustand store for Blacklist module UI state.

@@ -17,7 +17,7 @@ export default function ManagerInfrastructurePermissionGate({ capability, childr
   if (!can(capability)) {
     return (
       <section className="flex min-h-full items-center justify-center p-6" aria-label={t("COPY_PERMISSION_DENIED_1")}>
-        <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 text-center shadow-card motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:hover:-translate-y-1">
+        <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 text-center shadow-card motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:hover:-translate-y-1">
           <h1 className="text-xl font-semibold text-text-primary">{t("COPY_PERMISSION_DENIED_2")}</h1>
           <p className="mt-2 text-sm text-text-secondary">{t("COPY_CURRENT_ROLE_DOES_NOT_HAVE_ACCESS_MANAGER_WORKSPACE")}</p>
         </div>

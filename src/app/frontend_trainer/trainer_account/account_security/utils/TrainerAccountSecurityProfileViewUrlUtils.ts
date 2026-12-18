@@ -1,6 +1,6 @@
-import type { TrainerAccountSecurityScreenView } from '../types/TrainerAccountAccountSecurityAuxiliaryTypes';
-// RESPONSIBILITY: Resolve, validate, and normalize Profile screen-view URL state.
-import { TRAINER_ACCOUNT_SECURITY_SCREEN_VIEWS, TRAINER_ACCOUNT_SECURITY_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_account/account_security/config/trainer_account_security.url_config';
+import type { TrainerAccountSecurityScreenView } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountAccountSecurityAuxiliaryTypes';
+// RESPONSIBILITY: Resolve, validate, and normalize Security screen-view URL state.
+import { TRAINER_ACCOUNT_SECURITY_SCREEN_VIEWS, TRAINER_ACCOUNT_SECURITY_VIEW_QUERY_PARAM } from '@/app/frontend_trainer/trainer_account/account_security/utils/TrainerAccountSecurityProfileConstants';
 
 
 
@@ -38,4 +38,4 @@ export function buildTrainerAccountSecurityViewHref(pathname: string, params: UR
 }
 
 
-export type { TrainerAccountSecurityScreenView } from '../types/TrainerAccountAccountSecurityAuxiliaryTypes';
+export type { TrainerAccountSecurityScreenView } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountAccountSecurityAuxiliaryTypes';

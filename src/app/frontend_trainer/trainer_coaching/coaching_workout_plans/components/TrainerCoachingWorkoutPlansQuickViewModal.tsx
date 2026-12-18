@@ -1,8 +1,11 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Calendar, Check, Clock, Copy, CopyPlus, Dumbbell, Edit2, Layers, Target, UserPlus, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
 import { displayValue } from '@/lib/display_value';
 import { TRAINER_WORKOUT_DIFFICULTY_STYLES } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/TrainerCoachingWorkoutPlansConstants';
+import { useTrainerInfrastructureDialogFocusTrap } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/hooks/TrainerCoachingWorkoutPlansuseTrainerInfrastructureDialogFocusTrap';
 import type { TrainerWorkoutWorkout } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingWorkoutPlansTypes';
 
 interface Props {
@@ -13,42 +16,49 @@ interface Props {
   onClone?: (plan: TrainerWorkoutWorkout) => void;
 }
 
-function buildWorkoutSummaryText(plan: TrainerWorkoutWorkout): string {
-  const lines = [
-    `Workout Plan: ${plan.name}`,
-    `Level: ${plan.level} | Days/Week: ${plan.days} | Duration: ${plan.duration} | Focus: ${plan.focus}`,
-  ];
-  if (plan.goal) lines.push(`Goal: ${plan.goal}`);
-  if (plan.instructions) lines.push(`Instructions: ${plan.instructions}`);
-  const exercises = plan.workoutExercises ?? [];
-  if (exercises.length > 0) {
-    lines.push('', 'Exercises:');
-    exercises.forEach((ex, i) => {
-      lines.push(`${i + 1}. [${ex.day || 'Day 1'}] ${ex.name} — ${ex.sets} sets x ${ex.reps} reps${ex.restTime ? ` (${ex.restTime} rest)` : ''}`);
-    });
-  }
-  return lines.join('\n');
-}
-
 export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClose, onEdit, onAssign, onClone }: Props) {
+  const t = useTranslations('TRAINER_WORKOUT');
   const [copied, setCopied] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (!plan) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [plan, onClose]);
+  useTrainerInfrastructureDialogFocusTrap({ isOpen: Boolean(plan), dialogRef, onEscape: onClose });
+
+  useEffect(() => () => {
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+  }, []);
 
   if (!plan) return null;
 
+  const buildSummaryText = (target: TrainerWorkoutWorkout): string => {
+    const lines = [
+      t('TEXT_WP_SUMMARY_TITLE', { name: target.name }),
+      t('TEXT_WP_SUMMARY_META', {
+        level: target.level,
+        days: target.days,
+        duration: target.duration,
+        focus: target.focus,
+      }),
+    ];
+    if (target.goal) lines.push(t('TEXT_WP_SUMMARY_GOAL', { goal: target.goal }));
+    if (target.instructions) lines.push(t('TEXT_WP_SUMMARY_INSTRUCTIONS', { instructions: target.instructions }));
+    const exercises = target.workoutExercises ?? [];
+    if (exercises.length > 0) {
+      lines.push('', `${t('TEXT_EXERCISES')}:`);
+      exercises.forEach((ex, i) => {
+        const restSuffix = ex.restTime ? ` (${t('TEXT_WP_REST_UNIT', { rest: ex.restTime })})` : '';
+        lines.push(`${i + 1}. [${ex.day || t('TEXT_WP_DAY_DEFAULT')}] ${ex.name} — ${ex.sets} ${t('TEXT_WP_SETS_UNIT')} × ${ex.reps} ${t('TEXT_WP_REPS_UNIT')}${restSuffix}`);
+      });
+    }
+    return lines.join('\n');
+  };
+
   const handleCopySummary = async () => {
     try {
-      await navigator.clipboard.writeText(buildWorkoutSummaryText(plan));
+      await navigator.clipboard.writeText(buildSummaryText(plan));
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard blocked in restricted context
     }
@@ -57,12 +67,12 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
   const tags = Array.isArray(plan.tags)
     ? plan.tags
     : typeof plan.tags === 'string'
-      ? String(plan.tags).split(',').map((t) => t.trim()).filter(Boolean)
+      ? String(plan.tags).split(',').map((item) => item.trim()).filter(Boolean)
       : [];
 
   const exercisesList = plan.workoutExercises ?? [];
   const groupedDays = exercisesList.reduce<Record<string, typeof exercisesList>>((acc, ex) => {
-    const dayKey = ex.day || 'Day 1';
+    const dayKey = ex.day || t('TEXT_WP_DAY_DEFAULT');
     if (!acc[dayKey]) acc[dayKey] = [];
     acc[dayKey].push(ex);
     return acc;
@@ -77,15 +87,16 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="workout-quick-view-title"
-        className="my-auto w-full max-w-2xl rounded-2xl border border-border bg-white dark:bg-[#0F172A] text-text-primary shadow-dialog overflow-hidden max-h-[90vh] flex flex-col"
+        className="my-auto w-full max-w-2xl rounded-2xl border border-border bg-overlay text-text-primary shadow-dialog overflow-hidden max-h-[90vh] flex flex-col"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4 bg-white dark:bg-[#0F172A]">
+        <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4 bg-overlay">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="h-10 w-10 rounded-xl border border-sky-500/30 bg-sky-500/15 flex items-center justify-center text-sky-500 shrink-0">
-              <Dumbbell size={18} />
+            <div className="h-10 w-10 rounded-xl border border-info/30 bg-info-bg flex items-center justify-center text-info shrink-0">
+              <Dumbbell size={18} strokeWidth={2} aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <h3 id="workout-quick-view-title" className="text-lg font-bold text-text-primary truncate">
@@ -102,55 +113,53 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close workout details"
-            className="min-w-10 min-h-10 inline-flex items-center justify-center rounded-xl text-secondary hover:text-text-primary hover:bg-input cursor-pointer"
+            aria-label={t('TEXT_WP_CLOSE_DETAILS_ARIA')}
+            className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-secondary hover:text-text-primary hover:bg-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
-            <X size={18} />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
-          {/* Core Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-xl border border-border bg-input p-3">
-              <p className="text-[11px] uppercase font-semibold text-secondary flex items-center gap-1">
-                <Calendar size={12} /> Days / Week
+              <p className="text-xs uppercase font-semibold text-secondary flex items-center gap-1">
+                <Calendar size={14} strokeWidth={2} aria-hidden="true" /> {t('TEXT_WP_DAYS_PER_WEEK_SHORT')}
               </p>
-              <p className="mt-1 text-base font-bold text-text-primary">{displayValue(plan.days)}</p>
+              <p className="mt-1 text-base font-bold text-text-primary tabular-nums">{displayValue(plan.days)}</p>
             </div>
             <div className="rounded-xl border border-border bg-input p-3">
-              <p className="text-[11px] uppercase font-semibold text-secondary flex items-center gap-1">
-                <Layers size={12} /> Exercises
+              <p className="text-xs uppercase font-semibold text-secondary flex items-center gap-1">
+                <Layers size={14} strokeWidth={2} aria-hidden="true" /> {t('TEXT_EXERCISES')}
               </p>
-              <p className="mt-1 text-base font-bold text-text-primary">{displayValue(plan.exercises)}</p>
+              <p className="mt-1 text-base font-bold text-text-primary tabular-nums">{displayValue(plan.exercises)}</p>
             </div>
             <div className="rounded-xl border border-border bg-input p-3">
-              <p className="text-[11px] uppercase font-semibold text-secondary flex items-center gap-1">
-                <Clock size={12} /> Duration
+              <p className="text-xs uppercase font-semibold text-secondary flex items-center gap-1">
+                <Clock size={14} strokeWidth={2} aria-hidden="true" /> {t('TEXT_DURATION')}
               </p>
               <p className="mt-1 text-base font-bold text-text-primary">{displayValue(plan.duration)}</p>
             </div>
             <div className="rounded-xl border border-border bg-input p-3">
-              <p className="text-[11px] uppercase font-semibold text-secondary flex items-center gap-1">
-                <Target size={12} /> Focus
+              <p className="text-xs uppercase font-semibold text-secondary flex items-center gap-1">
+                <Target size={14} strokeWidth={2} aria-hidden="true" /> {t('TEXT_FOCUS')}
               </p>
               <p className="mt-1 text-base font-bold text-text-primary truncate">{displayValue(plan.focus)}</p>
             </div>
           </div>
 
-          {/* Goal / Schedule / Assignment */}
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border bg-card p-4 text-sm">
             <div>
-              <dt className="text-xs font-semibold text-secondary uppercase">Goal</dt>
+              <dt className="text-xs font-semibold text-secondary uppercase">{t('TEXT_GOAL')}</dt>
               <dd className="mt-0.5 text-text-primary">{displayValue(plan.goal)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold text-secondary uppercase">Assigned Member</dt>
-              <dd className="mt-0.5 text-text-primary">{plan.assignedMemberId ? plan.assignedMemberId : 'Global / Reusable Template'}</dd>
+              <dt className="text-xs font-semibold text-secondary uppercase">{t('TEXT_ASSIGNED_TO_MEMBER_ID')}</dt>
+              <dd className="mt-0.5 text-text-primary">{plan.assignedMemberId ? plan.assignedMemberId : t('TEXT_WP_GLOBAL_TEMPLATE')}</dd>
             </div>
             {(plan.startDate || plan.endDate) && (
               <div className="sm:col-span-2">
-                <dt className="text-xs font-semibold text-secondary uppercase">Schedule Window</dt>
+                <dt className="text-xs font-semibold text-secondary uppercase">{t('TEXT_WP_SCHEDULE_WINDOW')}</dt>
                 <dd className="mt-0.5 text-text-primary">
                   {displayValue(plan.startDate)} → {displayValue(plan.endDate)}
                 </dd>
@@ -158,13 +167,12 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
             )}
             {plan.instructions && (
               <div className="sm:col-span-2">
-                <dt className="text-xs font-semibold text-secondary uppercase">Instructions / Coaching Notes</dt>
+                <dt className="text-xs font-semibold text-secondary uppercase">{t('TEXT_WP_INSTRUCTIONS_COACHING')}</dt>
                 <dd className="mt-0.5 whitespace-pre-wrap text-text-primary">{plan.instructions}</dd>
               </div>
             )}
           </dl>
 
-          {/* Tags */}
           {tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {tags.map((tag) => (
@@ -175,12 +183,11 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
             </div>
           )}
 
-          {/* Day-wise Exercises */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold text-text-primary">Exercise Breakdown</h4>
+            <h4 className="text-sm font-bold text-text-primary">{t('TEXT_WP_EXERCISE_BREAKDOWN')}</h4>
             {exercisesList.length === 0 ? (
               <p className="rounded-xl border border-dashed border-border p-4 text-xs text-secondary text-center">
-                No exercises linked to this workout plan yet.
+                {t('TEXT_WP_NO_EXERCISES_LINKED')}
               </p>
             ) : (
               Object.entries(groupedDays).map(([dayName, dayExercises]) => (
@@ -193,10 +200,10 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
                       <div key={`${dayName}-${ex.name}-${i}`} className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
                         <span className="font-semibold text-text-primary">{ex.name}</span>
                         <div className="flex flex-wrap items-center gap-3 text-secondary">
-                          <span><strong className="text-text-primary">{ex.sets}</strong> sets</span>
-                          <span>× <strong className="text-text-primary">{ex.reps}</strong> reps</span>
+                          <span><strong className="text-text-primary">{ex.sets}</strong> {t('TEXT_WP_SETS_UNIT')}</span>
+                          <span>× <strong className="text-text-primary">{ex.reps}</strong> {t('TEXT_WP_REPS_UNIT')}</span>
                           {ex.weight ? <span>@ {ex.weight}</span> : null}
-                          {ex.restTime ? <span className="px-2 py-0.5 rounded-md bg-input border border-border">{ex.restTime} rest</span> : null}
+                          {ex.restTime ? <span className="px-2 py-0.5 rounded-md bg-input border border-border">{t('TEXT_WP_REST_UNIT', { rest: ex.restTime })}</span> : null}
                         </div>
                       </div>
                     ))}
@@ -207,16 +214,16 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border px-5 py-4 bg-white dark:bg-[#0F172A]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border px-5 py-4 bg-overlay">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void handleCopySummary()}
-              className="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-input px-3.5 text-xs sm:text-sm font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
+              className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-input px-3.5 text-xs sm:text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               data-testid="trainer_workout-quick-view-copy-summary"
             >
-              {copied ? <Check size={15} className="text-emerald-500" /> : <Copy size={15} />}
-              {copied ? 'Copied!' : 'Copy Summary'}
+              {copied ? <Check size={18} strokeWidth={2} className="text-success" aria-hidden="true" /> : <Copy size={18} strokeWidth={2} aria-hidden="true" />}
+              {copied ? t('TEXT_WP_COPIED') : t('TEXT_WP_COPY_SUMMARY')}
             </button>
             {onClone && (
               <button
@@ -225,11 +232,11 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
                   onClose();
                   onClone(plan);
                 }}
-                className="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/35 bg-purple-500/10 px-3.5 text-xs sm:text-sm font-semibold text-purple-600 dark:text-purple-300 hover:bg-purple-500/20 cursor-pointer"
+                className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-primary-subtle px-3.5 text-xs sm:text-sm font-semibold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 data-testid="trainer_workout-quick-view-clone"
               >
-                <CopyPlus size={15} />
-                Clone Plan
+                <CopyPlus size={18} strokeWidth={2} aria-hidden="true" />
+                {t('TEXT_WP_CLONE_PLAN')}
               </button>
             )}
           </div>
@@ -237,9 +244,9 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
             <button
               type="button"
               onClick={onClose}
-              className="min-h-10 rounded-xl border border-border bg-input px-4 text-sm font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
+              className="min-h-11 rounded-xl border border-border bg-input px-4 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              Close
+              {t('TEXT_WP_CLOSE')}
             </button>
             <button
               type="button"
@@ -247,10 +254,10 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
                 onClose();
                 onAssign(plan);
               }}
-              className="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-500/35 bg-sky-500/15 px-4 text-sm font-semibold text-sky-600 dark:text-sky-300 hover:bg-sky-500/25 cursor-pointer"
+              className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-info/35 bg-info-bg px-4 text-sm font-semibold text-info hover:bg-info/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              <UserPlus size={15} />
-              Assign Plan
+              <UserPlus size={18} strokeWidth={2} aria-hidden="true" />
+              {t('TEXT_WP_ASSIGN_PLAN_BTN')}
             </button>
             <button
               type="button"
@@ -258,10 +265,10 @@ export default function TrainerCoachingWorkoutPlansQuickViewModal({ plan, onClos
                 onClose();
                 onEdit(plan.id);
               }}
-              className="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover cursor-pointer"
+              className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              <Edit2 size={15} />
-              Edit Plan
+              <Edit2 size={18} strokeWidth={2} aria-hidden="true" />
+              {t('TEXT_WP_EDIT_PLAN')}
             </button>
           </div>
         </div>

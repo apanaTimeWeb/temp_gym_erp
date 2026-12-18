@@ -1,11 +1,14 @@
 // DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
 'use client';
 import { useEffect, useRef } from 'react';
+import type { BaseSyntheticEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
 import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
@@ -16,38 +19,67 @@ import { useSaveWorkoutMutation } from '@/app/frontend_manager/manager_workout_d
 import { managerWorkoutFormSchema } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/schemas/manager_workout_plans_form_forms.schemas';
 import type { WorkoutFormInput, WorkoutFormValues } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/types/manager_workout_plans_form.types';
 
-
-/** Coordinates the Workout Plan editor and transforms user-facing tag text into the API array contract. */
 /**
- * @description Coordinates workout feature state and its documented UI/API boundary through useManagerWorkoutPlansForm.
- * @dependencies Uses ManagerIdempotency, ManagerInfrastructureShowSuccessToast and ManagerInfrastructureShowErrorToast, ManagerUnsavedChangesGuard, useManagerWorkoutPlansLogic.
- * @edge-case preserves explicit loading state until the query or mutation settles; reuses the caller-provided idempotency key for the same mutation intent.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerWorkoutPlansForm owns the workout feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Coordinates Workout Plan form validation, unsaved-change protection, and payload-fingerprinted idempotent submission.
+ * @dependencies Uses ManagerInfrastructureIdempotency, toast utilities, unsaved-changes guard, and useManagerWorkoutPlansLogic.
+ * @edge-case Blocks modal dismissal during an active submission and reuses Idempotency-Key strictly for identical retry payloads.
  */
 export function useManagerWorkoutPlansForm() {
-  const saveKeyRef = useRef<string | null>(null);
+  const t = useTranslations('MANAGER_WORKOUT_PLANS');
+  const saveKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const { showWkModal, setShowWkModal, editWkId, wkForm } = useManagerWorkoutPlansLogic();
   const saveMutation = useSaveWorkoutMutation();
-  const form = useForm<WorkoutFormInput, unknown, WorkoutFormValues>({ resolver: zodResolver(managerWorkoutFormSchema), defaultValues: wkForm ?? EMPTY_WORKOUT_FORM });
-// EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
-  useEffect(() => { if (showWkModal) form.reset(wkForm ?? EMPTY_WORKOUT_FORM); }, [form, showWkModal, wkForm]);
-  const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(showWkModal && form.formState.isDirty);
-  const handleClose = () => { void confirmAndClose(() => setShowWkModal(false)); };
-  const submit = form.handleSubmit(async (values) => {
+  const form = useForm<WorkoutFormInput, unknown, WorkoutFormValues>({
+    resolver: zodResolver(managerWorkoutFormSchema),
+    defaultValues: wkForm ?? EMPTY_WORKOUT_FORM,
+  });
+
+  useEffect(() => {
+    if (showWkModal) {
+      form.reset(wkForm ?? EMPTY_WORKOUT_FORM);
+    }
+    saveKeyRef.current = null;
+  }, [form, showWkModal, wkForm, editWkId]);
+
+  const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(
+    showWkModal && form.formState.isDirty,
+  );
+
+  const handleClose = () => {
+    if (saveMutation.isPending || form.formState.isSubmitting) return;
+    void confirmAndClose(() => {
+      saveKeyRef.current = null;
+      setShowWkModal(false);
+    });
+  };
+
+  const handleValidSubmit = async (values: WorkoutFormValues) => {
+    form.clearErrors('root');
+    const tags = values.tags.split(',').map((tag: string) => tag.trim()).filter(Boolean);
+    const fingerprint = JSON.stringify({ id: editWkId ?? null, ...values, tags });
+    const idempotencyKey =
+      saveKeyRef.current?.fingerprint === fingerprint
+        ? saveKeyRef.current.key
+        : ManagerInfrastructureIdempotency();
+    saveKeyRef.current = { fingerprint, key: idempotencyKey };
+
     try {
-      const idempotencyKey = saveKeyRef.current ?? ManagerInfrastructureIdempotency(); saveKeyRef.current = idempotencyKey; const response = await saveMutation.mutateAsync({ ...values, id: editWkId || undefined, tags: values.tags.split(',').map((tag: string) => tag.trim()).filter(Boolean), idempotencyKey });
+      const response = await saveMutation.mutateAsync({
+        ...values,
+        id: editWkId || undefined,
+        tags,
+        idempotencyKey,
+      });
       ManagerInfrastructureShowSuccessToast(response.message, `manager-workout-${editWkId ?? 'new'}-save-success`);
+      saveKeyRef.current = null;
       form.reset(values);
       setShowWkModal(false);
     } catch (error: unknown) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
       ManagerInfrastructureShowErrorToast(error, `manager-workout-${editWkId ?? 'new'}-save-error`);
     }
-  });
+  };
+
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit)(event);
   return { form, showWkModal, editWkId, saving: saveMutation.isPending, handleClose, submit };
 }

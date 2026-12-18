@@ -50,6 +50,7 @@
     "AdminPlansRevenueTable": {
       "text_6a50bf56d9": "No revenue data found",
       "auto_7a5702dc84": "Try adjusting the period or search query.",
+      "viewInPlansCatalog": "View {plan} in Plans Catalog",
       "auto_sortBy": "Sort by {column}; current sort {direction}",
       "auto_ascending": "ascending",
       "auto_descending": "descending",

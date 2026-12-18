@@ -1,12 +1,12 @@
 // RBG115: export button must not offer stale cached data during a pending refetch.
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import AdminFinanceBranchProfitAndLoss from '../../components/main_view/AdminFinanceBranchProfitAndLoss';
-import { MOCK_ADMIN_BRANCH_PNL } from '../../mocks/fixtures/AdminFinanceBranchProfitAndLossMockFixtures';
+import AdminFinanceBranchProfitAndLoss from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/components/main_view/AdminFinanceBranchProfitAndLoss';
+import { MOCK_ADMIN_BRANCH_PNL } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/mocks/fixtures/AdminFinanceBranchProfitAndLossMockFixtures';
 const usePnl = vi.fn();
-vi.mock('../../hooks/useAdminFinanceBranchProfitAndLossLogic', () => ({ useAdminFinancePnlLogic: () => usePnl() }));
+vi.mock('@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/hooks/useAdminFinanceBranchProfitAndLossLogic', () => ({ useAdminFinancePnlLogic: () => usePnl() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key, useLocale: () => 'en-IN' }));
-vi.mock('../../components/charts/AdminFinanceBranchProfitAndLossCharts', () => ({default: () => null}));
+vi.mock('@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/components/charts/AdminFinanceBranchProfitAndLossCharts', () => ({ default: () => null }));
 describe('RBG115 export pending gate', () => {
   it('disables export while pending even with cached rows', () => {
     usePnl.mockReturnValue({

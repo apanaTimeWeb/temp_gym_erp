@@ -176,5 +176,8 @@
   },
   "admin_permissions_role_card": {
     "auto_permissionsEnabled": "{role} अनुमतियाँ सक्रिय"
+  },
+  "security_permissions_management": {
+    "viewInStaffManagement": "स्टाफ प्रबंधन में {name} देखें"
   }
 }

@@ -2,10 +2,11 @@
 // RESPONSIBILITY: Owns HR staff-directory query state and staff lifecycle mutations only.
 // DATA FLOW: URL-backed filters → TanStack Query → staff API → staff directory and edit/profile UI.
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { ADMIN_HR_QUERY_KEYS } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementQueryKeys';
 import type { AdminHrLogicUiInputs } from '@/app/frontend_admin/admin_hr/hr_staff_management/types/AdminHrStaffManagementLogicUiInputsTypes';
 import { AdminHrApi } from '@/app/frontend_admin/admin_hr/hr_staff_management/api/admin_hr_staff_management_api';
@@ -17,19 +18,25 @@ import type { HrServerState } from '@/app/frontend_admin/admin_hr/hr_staff_manag
 export function useAdminHrLogic(uiInputs: AdminHrLogicUiInputs): HrServerState {
   const { showToast } = useAdminNavigationLayoutToastStore();
   const t = useTranslations();
-  const { search, roleFilter, branchFilter, currentPage, debouncedSearch, staffSortKey, staffSortDir } = useAdminHrUrlState();
+  const { user } = usePermissions();
+  const { roleFilter, branchFilter, currentPage, debouncedSearch, staffSortKey, staffSortDir } = useAdminHrUrlState();
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
+    [user?.tenantId, selectedBranchId, user?.role],
+  );
   const { editId, setShowModal } = uiInputs;
 
   const staffQuery = useQuery({
-    queryKey: ADMIN_HR_QUERY_KEYS.key('staff', { search: debouncedSearch, page: currentPage, role: roleFilter, branch: branchFilter, branchId: selectedBranchId, sortKey: staffSortKey, sortDir: staffSortDir }),
+    queryKey: ADMIN_HR_QUERY_KEYS.scopedKey(tenantScope, 'staff', { search: debouncedSearch, page: currentPage, role: roleFilter, branch: branchFilter, branchId: selectedBranchId, sortKey: staffSortKey, sortDir: staffSortDir }),
     queryFn: () => {
       const params: Record<string, string> = { search: debouncedSearch, page: String(currentPage), branchId: selectedBranchId, sortKey: staffSortKey, sortDir: staffSortDir, limit: '10' };
       if (roleFilter !== 'All') params.role = roleFilter;
       if (branchFilter !== 'All') params.branch = branchFilter;
       return AdminHrApi.fetchStaff(params);
     },
+    placeholderData: (previousData) => previousData,
   });
 
   const staff = staffQuery.data?.data?.staff ?? [];

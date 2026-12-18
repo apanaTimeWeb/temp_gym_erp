@@ -35,34 +35,41 @@ export default function ManagerInquiriesPipelineConvertLeadForm({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
       {[
-        { label: t("COPY_FULL_NAME"), key: 'name', type: 'text', placeholder: t("TEXT_PLACEHOLDER_FULL_NAME"), fullWidth: true },
-        { label: t("COPY_EMAIL_2"), key: 'email', type: 'email', placeholder: t("TEXT_PLACEHOLDER_EMAIL") },
-        { label: t("COPY_PHONE"), key: 'phone', type: 'tel', placeholder: t("TEXT_PLACEHOLDER_PHONE") },
-        { label: t("COPY_ADDRESS"), key: 'address', type: 'text', placeholder: t("TEXT_PLACEHOLDER_ADDRESS") },
-        { label: t("COPY_AADHAAR_CARD"), key: 'aadhaar', type: 'text', placeholder: t("TEXT_PLACEHOLDER_AADHAAR_OPTIONAL") },
-      ].map((f, mapIndex) => (
+        { label: t("COPY_FULL_NAME"), key: 'name', type: 'text', placeholder: t("TEXT_PLACEHOLDER_FULL_NAME"), fullWidth: true, maxLength: 120 },
+        { label: t("COPY_EMAIL_2"), key: 'email', type: 'email', placeholder: t("TEXT_PLACEHOLDER_EMAIL"), maxLength: 254 },
+        { label: t("COPY_PHONE"), key: 'phone', type: 'tel', placeholder: t("TEXT_PLACEHOLDER_PHONE"), maxLength: 10 },
+        { label: t("COPY_ADDRESS"), key: 'address', type: 'text', placeholder: t("TEXT_PLACEHOLDER_ADDRESS"), maxLength: 500 },
+        { label: t("COPY_AADHAAR_CARD"), key: 'aadhaar', type: 'text', placeholder: t("TEXT_PLACEHOLDER_AADHAAR_OPTIONAL"), maxLength: 12 },
+      ].map((f, mapIndex) => {
+        const fieldKey = f.key as keyof ConvertLeadFormValues;
+        const fieldError = errors[fieldKey];
+        const registered = register(fieldKey);
+        return (
         <div key={f.key} className={f.fullWidth ? 'sm:col-span-2' : ''}>
           <label htmlFor={`manager-managerinquiriesconvertleadform-field-${f.key}`} className="block text-sm font-medium text-text-secondary mb-0.5">{f.label}</label>
-          <input id={`manager-managerinquiriesconvertleadform-field-${f.key}`} className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200 ${
-              errors[f.key as keyof ConvertLeadFormValues] ? 'border-danger focus-visible:ring-danger' : 'border-border focus-visible:ring-focus-ring'
-            }`)].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_inquiries-inquiries-managerconvertleadform-input-primary-${mapIndex}`}
+          <input id={`manager-managerinquiriesconvertleadform-field-${f.key}`} className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 w-full border rounded-xl px-4 py-2 text-sm bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base ${
+              fieldError ? 'border-danger focus-visible:ring-danger' : 'border-border-input focus-visible:ring-focus-ring'
+            }`} data-testid={`manager_inquiries-inquiries-managerconvertleadform-input-primary-${mapIndex}`}
             type={f.type}
             placeholder={f.placeholder}
-            maxLength={(() => { if (f.key === 'phone') return 10; return (() => { if (f.key === 'aadhaar') return 12; return undefined; })(); })()}
-            onKeyDown={(e) => {
-              if (f.key === 'phone' || f.key === 'aadhaar') {
-                if (['e', 'E', '-', '+', '.'].includes(e.key)) e.preventDefault();
-                if (e.key.length === 1 && !/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
-              }
+            maxLength={f.maxLength}
+            aria-invalid={fieldError ? 'true' : undefined}
+            aria-describedby={fieldError ? `managerinquiriesconvertleadform-${f.key}-error` : undefined}
+            name={registered.name}
+            ref={registered.ref}
+            onBlur={registered.onBlur}
+            onChange={(e) => {
+              if (f.key === 'phone') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+              if (f.key === 'aadhaar') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12);
+              void registered.onChange(e);
             }}
-            {...register(f.key as keyof ConvertLeadFormValues)}
-            
           />
-          {errors[f.key as keyof ConvertLeadFormValues] && (
-            <p className="text-danger-text text-xs mt-0.5">{errors[f.key as keyof ConvertLeadFormValues]?.message as string}</p>
+          {fieldError && (
+            <p id={`managerinquiriesconvertleadform-${f.key}-error`} role="alert" className="text-danger-text text-xs mt-0.5">{String(fieldError.message ?? '')}</p>
           )}
         </div>
-      ))}
+        );
+      })}
 
       <div>
         <label className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_GENDER")}</label>
@@ -88,7 +95,7 @@ export default function ManagerInquiriesPipelineConvertLeadForm({
              data-testid="manager_inquiries-managerinquiriesconvertleadform-searchable-dropdown-2"/>
           )}
         />
-        {errors.planId && <p id="managerinquiriesconvertleadform-planId-error" className="text-danger-text text-xs mt-0.5">{errors.planId?.message as string}</p>}
+        {errors.planId && <p id="managerinquiriesconvertleadform-planId-error" role="alert" className="text-danger-text text-xs mt-0.5">{errors.planId?.message as string}</p>}
       </div>
 
       <div>
@@ -108,19 +115,20 @@ export default function ManagerInquiriesPipelineConvertLeadForm({
       {watchBillingCycle === INQUIRIES_CYCLE_OPTIONS_CUSTOM && (
         <div>
           <label htmlFor="manager-managerinquiriesconvertleadform-field-2" className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_CUSTOM_DAYS")}</label>
-          <input id="manager-managerinquiriesconvertleadform-field-2" className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", (`w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200 ${
-              errors.customDays ? 'border-danger focus-visible:ring-danger' : 'border-border focus-visible:ring-focus-ring'
-            }`)].filter((value) => Boolean(value)).join(' ') } data-testid="manager_inquiries-convert-lead-modal-input-number-1"
+          <input id="manager-managerinquiriesconvertleadform-field-2" className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 w-full border rounded-xl px-4 py-2 text-sm bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base ${
+              errors.customDays ? 'border-danger focus-visible:ring-danger' : 'border-border-input focus-visible:ring-focus-ring'
+            }`} data-testid="manager_inquiries-convert-lead-modal-input-number-1"
             type="number"
             min="1"
             max={MANAGER_INQUIRY_MAX_CUSTOM_DAYS}
             step="1"
+            aria-invalid={errors.customDays ? 'true' : undefined}
+            aria-describedby={errors.customDays ? 'managerinquiriesconvertleadform-customDays-error' : undefined}
             onKeyDown={(e) => { if (e.key === '-' || e.key === 'e' || e.key === '+') e.preventDefault(); }}
             {...register('customDays', { valueAsNumber: true })}
             placeholder={t("COPY_E_G_15")}
-            
           />
-          {errors.customDays && <p id="managerinquiriesconvertleadform-customDays-error" className="text-danger-text text-xs mt-0.5">{errors.customDays?.message as string}</p>}
+          {errors.customDays && <p id="managerinquiriesconvertleadform-customDays-error" role="alert" className="text-danger-text text-xs mt-0.5">{errors.customDays?.message as string}</p>}
         </div>
       )}
 
@@ -128,7 +136,7 @@ export default function ManagerInquiriesPipelineConvertLeadForm({
         <div data-testid="manager_inquiries-convert-lead-modal-status-billing-summary" className="sm:col-span-2 bg-warning-bg rounded-xl p-3 text-sm border border-warning flex justify-between items-center">
           <div>
             <span className="font-semibold text-warning-text">{t("COPY_CALCULATED_PRICE")}</span>
-            <span className="text-warning-text ml-1 font-bold">
+            <span className="text-warning-text ms-1 font-bold">
               {ManagerInquiriesPipelineFormatCurrency(getPriceForCycleSnapshot(selectedPlan, watchBillingCycle || '', Number(watchCustomDays) || 0), ManagerEnvConfig.currencyCode, locale)}
             </span>
           </div>
@@ -140,40 +148,40 @@ export default function ManagerInquiriesPipelineConvertLeadForm({
 
       <div>
         <label htmlFor="manager-managerinquiriesconvertleadform-field-3" className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_JOIN_DATE")}</label>
-        <input id="manager-managerinquiriesconvertleadform-field-3" data-testid="manager_inquiries-convert-lead-modal-input-date-1" type="date" min={todayDateInput} {...register('joinDate')} className="w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200" />
+        <input id="manager-managerinquiriesconvertleadform-field-3" data-testid="manager_inquiries-convert-lead-modal-input-date-1" type="date" min={todayDateInput} {...register('joinDate')} className="min-h-11 w-full border border-border-input rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base" />
       </div>
       <div>
         <label htmlFor="manager-managerinquiriesconvertleadform-field-4" className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_EXPIRY_DATE")}<span className="text-danger-text">*</span></label>
-        <input id="manager-managerinquiriesconvertleadform-field-4" data-testid="manager_inquiries-convert-lead-modal-input-date-2" type="date" readOnly min={todayDateInput} {...register('expiryDate')} className="w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none bg-input text-text-primary opacity-50 cursor-not-allowed motion-safe:transition-all motion-safe:duration-200" />
+        <input id="manager-managerinquiriesconvertleadform-field-4" data-testid="manager_inquiries-convert-lead-modal-input-date-2" type="date" readOnly min={todayDateInput} {...register('expiryDate')} className="min-h-11 w-full border border-dashed border-border rounded-xl px-4 py-2 text-sm focus-visible:outline-none bg-input text-text-primary cursor-default" />
       </div>
 
       <div>
         <label htmlFor="manager-managerinquiriesconvertleadform-field-5" className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_TOTAL_PLAN_AMOUNT")}</label>
-        <input id="manager-managerinquiriesconvertleadform-field-5" data-testid="manager_inquiries-convert-lead-modal-input-number-2" type="number" min="0" max={MANAGER_INQUIRY_MAX_AMOUNT_MAJOR_UNITS} step="0.01" readOnly {...register('totalAmount', { valueAsNumber: true })} className="w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none bg-input opacity-50 cursor-not-allowed text-text-primary" />
+        <input id="manager-managerinquiriesconvertleadform-field-5" data-testid="manager_inquiries-convert-lead-modal-input-number-2" type="number" min="0" max={MANAGER_INQUIRY_MAX_AMOUNT_MAJOR_UNITS} step="0.01" readOnly {...register('totalAmount', { valueAsNumber: true })} className="min-h-11 w-full border border-dashed border-border rounded-xl px-4 py-2 text-sm focus-visible:outline-none bg-input cursor-default text-text-primary" />
       </div>
       <div>
         <label htmlFor="manager-managerinquiriesconvertleadform-field-6" className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_AMOUNT_PAID")}</label>
-        <input id="manager-managerinquiriesconvertleadform-field-6" className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_inquiries-convert-lead-modal-input-number-3" type="number" min="0" max={MANAGER_INQUIRY_MAX_AMOUNT_MAJOR_UNITS} step="0.01" onKeyDown={(e) => { if (e.key === '-' || e.key === 'e' || e.key === '+') e.preventDefault(); }} {...register('paidAmount', { valueAsNumber: true })}  />
+        <input id="manager-managerinquiriesconvertleadform-field-6" className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 w-full border rounded-xl px-4 py-2 text-sm bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base ${errors.paidAmount ? 'border-danger' : 'border-border-input'}`} data-testid="manager_inquiries-convert-lead-modal-input-number-3" type="number" min="0" max={MANAGER_INQUIRY_MAX_AMOUNT_MAJOR_UNITS} step="0.01" aria-invalid={errors.paidAmount ? 'true' : undefined} aria-describedby={errors.paidAmount ? 'managerinquiriesconvertleadform-paidAmount-error' : undefined} onKeyDown={(e) => { if (e.key === '-' || e.key === 'e' || e.key === '+') e.preventDefault(); }} {...register('paidAmount', { valueAsNumber: true })} />
+        {errors.paidAmount && <p id="managerinquiriesconvertleadform-paidAmount-error" role="alert" className="text-danger-text text-xs mt-0.5">{String(errors.paidAmount.message ?? '')}</p>}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_METHOD") || 'Payment Method'}</label>
+        <label className="block text-sm font-medium text-text-secondary mb-0.5">{t("COPY_PAYMENT_METHOD")}</label>
         <Controller
           name="paymentMethod"
           control={control}
           render={({ field }) => (
             <ManagerSearchableDropdown
-              ariaLabel={t("COPY_METHOD") || 'Payment Method'}
+              ariaLabel={t("COPY_PAYMENT_METHOD")}
               dataTestId="manager_inquiries-convert-lead-payment-method"
               options={[
-                { label: 'UPI / QR', value: 'UPI' },
-                { label: 'Cash', value: 'CASH' },
-                { label: 'Debit / Credit Card', value: 'CARD' },
-                { label: 'Net Banking', value: 'NET_BANKING' },
+                { label: t('COPY_PAYMENT_UPI'), value: 'UPI' },
+                { label: t('COPY_PAYMENT_CASH'), value: 'CASH' },
+                { label: t('COPY_PAYMENT_CARD'), value: 'CARD' },
+                { label: t('COPY_PAYMENT_NETBANKING'), value: 'NET_BANKING' },
               ]}
               value={field.value || 'UPI'}
               onChange={field.onChange}
-              data-testid="manager_inquiries-convert-lead-payment-method-dropdown"
             />
           )}
         />
@@ -185,9 +193,10 @@ export default function ManagerInquiriesPipelineConvertLeadForm({
           id="manager-convert-lead-medical-history"
           data-testid="manager_inquiries-convert-lead-modal-textarea-medical-history"
           rows={2}
+          maxLength={4000}
           placeholder={t("COPY_E_G_ASTHMA_KNEE_INJURY_HIGH_BP")}
           {...register('medicalHistory')}
-          className="w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-all motion-safe:duration-200 border-border focus-visible:ring-focus-ring resize-none"
+          className="w-full border rounded-xl px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base border-border-input focus-visible:ring-focus-ring resize-none"
         />
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFetch } from '@/lib/api';
 import { AdminFinancePayrollManagementApiResponseError, adminFinancePayrollManagementApiFetch, applyAdminFinancePayrollManagementApiValidationErrors } from '@/app/frontend_admin/admin_finance/finance_payroll_management/utils/AdminFinancePayrollManagementApiResponse';
@@ -104,5 +105,26 @@ describe('AdminFinancePayrollManagement API envelope contract', () => {
 
     expect(applyAdminFinancePayrollManagementApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
     expect(setError).not.toHaveBeenCalled();
+  });
+
+  it('rejects response payloads that fail dataSchema runtime Zod validation', async () => {
+    vi.mocked(apiFetch).mockResolvedValue({
+      success: true,
+      requestId: 'bad-schema-payload',
+      message: 'Loaded',
+      data: { payrolls: 'invalid' },
+    } as never);
+
+    await expect(
+      adminFinancePayrollManagementApiFetch('/admin/hr/payrolls', {
+        method: 'GET',
+        dataSchema: z.object({ payrolls: z.array(z.string()) }),
+      }),
+    ).rejects.toMatchObject({
+      name: 'AdminFinancePayrollManagementApiResponseError',
+      errorCode: 'INVALID_API_ENVELOPE',
+      statusCode: 502,
+      requestId: 'bad-schema-payload',
+    });
   });
 });

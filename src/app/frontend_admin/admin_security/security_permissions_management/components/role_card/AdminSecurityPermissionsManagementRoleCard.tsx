@@ -12,7 +12,6 @@ import { ShieldCheck } from 'lucide-react';
 import AdminNavigationLayoutProgressBar from '@/app/frontend_admin/admin_security/security_permissions_management/components/progress_bar/AdminSecurityPermissionsManagementProgressBar';
 import { useAdminPermissionsLogic } from '@/app/frontend_admin/admin_security/security_permissions_management/hooks/useAdminSecurityPermissionsManagementLogic';
 import { PERMISSION_FEATURES, ROLE_OPTIONS } from '@/app/frontend_admin/admin_security/security_permissions_management/constants/AdminSecurityPermissionsManagementConstants';
-import type { RoleType } from '@/app/frontend_admin/admin_security/security_permissions_management/types/AdminSecurityPermissionsManagementTypes';
 import type { AdminPermissionsRoleCardProps } from '@/app/frontend_admin/admin_security/security_permissions_management/types/AdminSecurityPermissionsManagementRoleCardPropsTypes';
 
 /** Displays how many documented role-default permissions are enabled for the selected role.
@@ -31,5 +30,22 @@ export default function AdminSecurityPermissionsManagementRoleCard({ role }: Adm
   const roleLabel = roleOption ? t(roleOption.labelKey) : role;
   const enabled = PERMISSION_FEATURES.filter((feature) => permissions[feature.key] === true).length;
   const total = PERMISSION_FEATURES.length;
-  return <div className="bg-card rounded-xl border border-border p-5 flex items-center gap-4"><div className="w-12 h-12 rounded-xl bg-primary-subtle flex items-center justify-center flex-shrink-0"><ShieldCheck size={18} strokeWidth={2} className="text-primary" /></div><div className="flex-1 min-w-0"><p className="text-sm font-bold text-primary capitalize">{roleLabel}</p><p className="text-xs text-secondary mt-0.5">{enabled} {t('permissions.admin_permissions_role_card.text_de04fa0e29')}{total} {t('permissions.admin_permissions_role_card.text_4a93eb442a')}</p><div className="mt-2"><AdminNavigationLayoutProgressBar value={total ? (enabled / total) * 100 : 0} label={t('admin_permissions_role_card.auto_permissionsEnabled', { role: roleLabel })} /></div></div><div className="text-right flex-shrink-0"><p className="text-2xl font-black text-primary">{enabled}</p><p className="text-xs text-secondary">{t('permissions.admin_permissions_role_card.text_3ea3f9802a')}</p></div></div>;
+  return (
+    <div className="bg-card rounded-xl border border-border p-5 flex items-center gap-4">
+      <div className="w-12 h-12 rounded-xl bg-primary-subtle flex items-center justify-center shrink-0">
+        <ShieldCheck size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-bold text-primary capitalize">{roleLabel}</p>
+        <p className="text-xs text-secondary mt-0.5">{enabled} {t('permissions.admin_permissions_role_card.text_de04fa0e29')}{total} {t('permissions.admin_permissions_role_card.text_4a93eb442a')}</p>
+        <div className="mt-2">
+          <AdminNavigationLayoutProgressBar value={total ? (enabled / total) * 100 : 0} label={t('admin_permissions_role_card.auto_permissionsEnabled', { role: roleLabel })} />
+        </div>
+      </div>
+      <div className="text-end shrink-0">
+        <p className="text-2xl font-black text-primary">{enabled}</p>
+        <p className="text-xs text-secondary">{t('permissions.admin_permissions_role_card.text_3ea3f9802a')}</p>
+      </div>
+    </div>
+  );
 }

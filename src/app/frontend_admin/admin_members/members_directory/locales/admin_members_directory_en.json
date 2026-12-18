@@ -98,5 +98,36 @@
   },
   "admin_members_table": {
     "auto_openProfile": "Open {name} profile"
+  },
+  "admin_members_directory_ui": {
+    "blacklistQuicklinkTitle": "Direct Blacklist Management — 12 Blacklisted Members",
+    "blacklistLabel": "Blacklist",
+    "expiryFromAria": "Expiry From Date",
+    "expiryToSeparator": "to",
+    "expiryToAria": "Expiry To Date",
+    "blacklistedBadge": "Blacklisted",
+    "ptTraineeBadge": "PT Trainee",
+    "blacklistedMemberHeading": "Blacklisted Member",
+    "blacklistedDefaultReason": "This member has been blacklisted from facilities by gym administration.",
+    "callTitle": "Call",
+    "callAria": "Call {phone}",
+    "whatsappTitle": "WhatsApp",
+    "whatsappAria": "WhatsApp {phone}",
+    "emailTitle": "Email",
+    "emailAria": "Email {email}",
+    "dobPrefix": "DOB:",
+    "viewBranchTitle": "View {branch} branch",
+    "assignedTrainerLabel": "Assigned Trainer",
+    "viewTrainerTitle": "View {trainer} in Staff Management",
+    "pendingDuesLabel": "Pending Dues",
+    "collectDuesTitle": "View / Collect Pending Dues",
+    "collectDuesLabel": "Collect Dues",
+    "safetyHealthHeading": "Safety & Health",
+    "emergencyContactLabel": "Emergency Contact",
+    "callEmergencyTitle": "Call Emergency Contact",
+    "callEmergencyAria": "Call emergency contact {phone}",
+    "medicalHistoryLabel": "Medical History",
+    "manageBlacklistLabel": "Manage Blacklist Entry",
+    "blacklistMemberLabel": "Blacklist Member"
   }
 }

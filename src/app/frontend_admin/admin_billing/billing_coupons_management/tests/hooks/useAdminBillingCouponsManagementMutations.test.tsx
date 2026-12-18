@@ -10,6 +10,7 @@ import { useAdminCouponsMutations } from '@/app/frontend_admin/admin_billing/bil
 
 import { adminToast } from '@/app/frontend_admin/admin_billing/billing_coupons_management/components/feedback/AdminBillingCouponsManagementToastService';
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'admin-1', tenantId: 'tenant-1', role: 'ADMIN' } }) }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_coupons_management/components/feedback/AdminBillingCouponsManagementToastService', () => ({ adminToast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_coupons_management/api/admin_billing_coupons_management_api', () => ({
   AdminCouponsApi: {

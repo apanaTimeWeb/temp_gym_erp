@@ -2,8 +2,9 @@
 
 import { ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { TrainerScheduleFormatDate } from '../utils/TrainerOperationsLeaveRequestsScheduleFormatDate';
-import type { TrainerScheduleLeaveRequest } from '../types/TrainerOperationsLeaveRequestsScheduleTypes';
+
+import { TrainerScheduleFormatDate } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsScheduleFormatDate';
+import type { TrainerScheduleLeaveRequest } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/types/TrainerOperationsLeaveRequestsScheduleTypes';
 
 export interface TrainerOperationsLeaveRequestsLeaveExpandedDetailsProps {
   leave: TrainerScheduleLeaveRequest;
@@ -47,7 +48,7 @@ export function TrainerOperationsLeaveRequestsLeaveExpandedDetails({
             e.stopPropagation();
             onClose();
           }}
-          className="text-xs text-secondary hover:text-primary p-1 rounded hover:bg-input"
+          className="min-h-11 px-3 text-xs text-secondary hover:text-primary rounded hover:bg-input cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           {t('TEXT_COLLAPSE')}
         </button>
@@ -60,7 +61,7 @@ export function TrainerOperationsLeaveRequestsLeaveExpandedDetails({
           <p className="text-sm font-bold text-text-primary">
             {TrainerScheduleFormatDate(leave.startDate, locale)} {t('TEXT_TO')}{' '}
             {TrainerScheduleFormatDate(leave.endDate, locale)}
-            <span className="text-secondary ml-1.5 font-normal text-xs">
+            <span className="text-secondary ms-1.5 font-normal text-xs">
               ({daysCount} {daysCount === 1 ? t('TEXT_DAY') : t('TEXT_DAYS')})
             </span>
           </p>
@@ -82,7 +83,7 @@ export function TrainerOperationsLeaveRequestsLeaveExpandedDetails({
         {leave.rejectedReason && (
           <div className="p-3 rounded-xl bg-danger-bg border border-danger text-danger">
             <span className="font-semibold uppercase block mb-1 text-xs">
-              Rejection Reason
+              {t('TEXT_LR_REJECTION_REASON')}
             </span>
             <p className="text-sm font-semibold">{leave.rejectedReason}</p>
           </div>
@@ -90,7 +91,7 @@ export function TrainerOperationsLeaveRequestsLeaveExpandedDetails({
         {leave.approvedBy && (
           <div className="p-3 rounded-xl bg-success-bg border border-success text-success">
             <span className="font-semibold uppercase block mb-1 text-xs">
-              Approved By
+              {t('TEXT_LR_APPROVED_BY')}
             </span>
             <p className="text-sm font-semibold">{leave.approvedBy}</p>
           </div>
@@ -98,7 +99,7 @@ export function TrainerOperationsLeaveRequestsLeaveExpandedDetails({
         {leave.attachmentUrl && (
           <div className="p-3 rounded-xl bg-input border border-border md:col-span-3">
             <span className="font-semibold text-secondary uppercase block mb-1">
-              Supporting Document
+              {t('TEXT_LR_SUPPORTING_DOCUMENT')}
             </span>
             <a
               href={leave.attachmentUrl}
@@ -106,7 +107,7 @@ export function TrainerOperationsLeaveRequestsLeaveExpandedDetails({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
             >
-              <ExternalLink size={14} /> View Supporting Document
+              <ExternalLink size={16} strokeWidth={2} aria-hidden="true" /> {t('TEXT_LR_VIEW_SUPPORTING_DOC')}
             </a>
           </div>
         )}

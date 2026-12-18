@@ -24,52 +24,57 @@ export default function AdminSubscriptionsManagementPaymentMethod() {
   return (
     <div className="bg-card border border-border rounded-xl overflow-hidden">
       <div className="flex items-center justify-between p-4 border-b border-border">
-        <div className="flex items-center gap-2">
-          <CreditCard size={18} className="text-primary"  strokeWidth={2}/>
-          <h3 className="font-semibold text-text-primary text-sm">{t('subscriptions.admin_subscriptions_payment_method.text_ad68e79c90')}</h3>
+        <div className="flex items-center gap-2 min-w-0">
+          <CreditCard size={18} className="text-primary-text shrink-0" aria-hidden="true" strokeWidth={2} />
+          <h3 className="font-semibold text-text-primary text-sm truncate">{t('subscriptions.admin_subscriptions_payment_method.text_ad68e79c90')}</h3>
         </div>
-
       </div>
-      <div className="divide-y divide-border dark:divide-white/[0.07]">
+      <div className="divide-y divide-border">
         {paymentMethodsStatus === 'pending' ? (
           <div className="p-8 text-center text-sm text-secondary" role="status" data-testid="subscriptions-management-subscriptions-management-payment-method-status-region">{t('subscriptions.AdminSubscriptionsError.loadingPaymentMethods')}</div>
         ) : paymentMethodsStatus === 'error' ? (
-          <div className="p-8 text-center" role="alert"><p className="text-danger">{t('subscriptions.AdminSubscriptionsError.paymentMethodsLoadFailed')}</p><button type="button" onClick={() => void retryPaymentMethods()} className="mt-3 min-h-11 rounded-lg border border-border px-4 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="subscriptions-management-subscriptions-management-payment-method-retry-payment-methods">{t('subscriptions.AdminSubscriptionsError.retry')}</button></div>
+          <div className="p-8 text-center" role="alert">
+            <p className="text-danger-text text-sm font-medium">{t('subscriptions.AdminSubscriptionsError.paymentMethodsLoadFailed')}</p>
+            {paymentMethodsError instanceof Error && paymentMethodsError.message ? (
+              <p className="mt-1 text-xs text-secondary">{paymentMethodsError.message}</p>
+            ) : null}
+            <button type="button" onClick={() => void retryPaymentMethods()} className="mt-3 min-h-11 min-w-11 rounded-lg border border-border px-4 text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="subscriptions-management-subscriptions-management-payment-method-retry-payment-methods">{t('subscriptions.AdminSubscriptionsError.retry')}</button>
+          </div>
         ) : paymentMethods.length === 0 ? (
           <div className="p-8 text-center text-sm text-secondary"><CreditCard size={24} aria-hidden="true" className="mx-auto mb-2" />{t('subscriptions.admin_subscriptions_payment_method.text_95331a092c')}</div>
         ) : paymentMethods.map((pm, __testIdIndex34) => (
-          <div key={pm.id} className="flex items-center justify-between p-4 hover:bg-input motion-safe:transition-colors motion-safe:duration-base">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-input border border-border flex items-center justify-center">
+          <div key={pm.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-input border border-border flex items-center justify-center shrink-0">
                 <AdminSubscriptionsPaymentMethodIcon type={pm.type} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <AdminSubscriptionsPaymentMethodLabel paymentMethod={pm} />
                 {pm.isDefault && (
                   <div className="flex items-center gap-1 mt-0.5">
-                    <CheckCircle size={18} className="text-success"  strokeWidth={2}/>
-                    <span className="text-xs text-success font-medium">{t('subscriptions.admin_subscriptions_payment_method.text_808d7dca8a')}</span>
+                    <CheckCircle size={18} className="text-success-text shrink-0" aria-hidden="true" strokeWidth={2} />
+                    <span className="text-xs text-success-text font-medium">{t('subscriptions.admin_subscriptions_payment_method.text_808d7dca8a')}</span>
                   </div>
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto shrink-0">
               {!pm.isDefault && (
                 <button type="button"
                   onClick={() => void setDefaultPaymentMethod(pm.id)}
                   disabled={settingDefaultPaymentMethod || removingPaymentMethod || upgrading || togglingAutoRenew}
-                  className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-secondary border border-border rounded-lg hover:text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-secondary border border-border rounded-lg hover:text-primary-text hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                  data-testid={`admin_subscriptions-admin_subscriptions-payment-method-click-map34-${__testIdIndex34}-1`}>
-                  <Star size={18}  strokeWidth={2}/> {t('subscriptions.admin_subscriptions_payment_method.text_6eaa24bb52')}</button>
+                  <Star size={18} aria-hidden="true" strokeWidth={2} /> {t('subscriptions.admin_subscriptions_payment_method.text_6eaa24bb52')}</button>
               )}
               <button type="button"
                 onClick={() => void handleRemovePaymentMethod(pm.id)}
                 disabled={pm.isDefault || settingDefaultPaymentMethod || removingPaymentMethod || upgrading || togglingAutoRenew}
                 title={pm.isDefault ? t('subscriptions.AdminSubscriptionsError.defaultMethodCannotRemove') : t('subscriptions.admin_subscriptions_payment_method.text_02c31ab7b6')}
-                className="min-h-11 min-w-11 p-1.5 rounded-lg text-secondary hover:text-danger hover:bg-danger-bg motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 min-w-11 p-2 inline-flex items-center justify-center rounded-lg text-secondary hover:text-danger-text hover:bg-danger-bg motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label={pm.isDefault ? t('subscriptions.AdminSubscriptionsError.defaultMethodCannotRemove') : t('subscriptions.admin_subscriptions_payment_method.text_02c31ab7b6')}
                data-testid={`admin_subscriptions-admin_subscriptions-payment-method-click-2-map34-${__testIdIndex34}-2`}>
-                <Trash2 size={18} aria-hidden="true" strokeWidth={2}/>
+                <Trash2 size={18} aria-hidden="true" strokeWidth={2} />
               </button>
             </div>
           </div>

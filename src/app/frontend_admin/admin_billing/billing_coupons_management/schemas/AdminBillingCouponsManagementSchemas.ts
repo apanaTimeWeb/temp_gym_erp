@@ -54,6 +54,11 @@ export const couponFormValuesSchema = z.object({
     validUntil: z.string()
 });
 
+export const couponBranchReferenceSchema = z.object({
+    id: z.string().min(1),
+    name: z.string().min(1)
+});
+
 export const couponsKpiDataSchema = z.object({
     totalCoupons: z.number().int().nonnegative(),
     activeCoupons: z.number().int().nonnegative(),

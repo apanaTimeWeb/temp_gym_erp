@@ -12,23 +12,20 @@ function encodeAdminGymsBranchesDirectoryPathSegment(id: string): string {
   return encodeURIComponent(id);
 }
 
-export const ADMIN_BRANCHES_ROUTES = {
+export const ADMIN_GYMS_BRANCHES_DIRECTORY_ROUTES = {
   root: '/frontend_admin/admin_gyms/gyms_branches_directory' as const,
-  dashboard: '/frontend_admin/admin_dashboard' as const,
+  dashboard: '/frontend_admin/admin_dashboard/dashboard_overview' as const,
+  healthAlerts: '/frontend_admin/admin_gyms/gyms_health_alerts_monitoring' as const,
+  comparison: '/frontend_admin/admin_gyms/gyms_comparison' as const,
+  financePayments: '/frontend_admin/admin_finance/finance_payments' as const,
+  financeExpenses: '/frontend_admin/admin_finance/finance_expenses' as const,
+  hrStaffManagement: '/frontend_admin/admin_hr/hr_staff_management' as const,
+  membersDirectory: '/frontend_admin/admin_members/members_directory' as const,
 } as const;
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
-export const ADMIN_BRANCHES_BASE_URL = '/admin/branches/fetchBranches' as const;
-export const ADMIN_BRANCHES_DETAIL_URL = (branchId: string) => `/admin/branches/${encodeAdminGymsBranchesDirectoryPathSegment(branchId)}` as const;
-export const ADMIN_BRANCHES_DETAIL_ROUTE_PATTERN = '/admin/branches/:branchId' as const;
-
-export const ADMIN_BRANCHES_URLS = {
-  base: ADMIN_BRANCHES_BASE_URL,
-  detail: ADMIN_BRANCHES_DETAIL_URL,
-  detailPattern: ADMIN_BRANCHES_DETAIL_ROUTE_PATTERN,
+export const ADMIN_GYMS_BRANCHES_DIRECTORY_API = {
+  base: '/admin/branches/fetchBranches' as const,
+  detail: (branchId: string) => `/admin/branches/${encodeAdminGymsBranchesDirectoryPathSegment(branchId)}` as const,
+  detailPattern: '/admin/branches/:branchId' as const,
 } as const;
-
-export const ADMIN_BRANCHES_API = ADMIN_BRANCHES_URLS;
-
-// Canonical local fallback destination for this autonomous feature.
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;

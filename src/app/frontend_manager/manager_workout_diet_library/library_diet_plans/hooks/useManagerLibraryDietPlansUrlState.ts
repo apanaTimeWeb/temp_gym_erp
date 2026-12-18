@@ -44,6 +44,12 @@ export function useManagerLibraryDietPlansUrlState() {
   const setView = useCallback((nextView: LibraryView) => setUrlParam(MANAGER_LIBRARY_DIET_PLANS_VIEW_QUERY_PARAM, nextView), [setUrlParam]);
   const setSearch = useCallback((value: string) => setUrlParam(MANAGER_LIBRARY_DIET_PLANS_SEARCH_QUERY_PARAM, value || null), [setUrlParam]);
   const setCurrentPage = useCallback((page: number) => setUrlParam(MANAGER_LIBRARY_DIET_PLANS_PAGE_QUERY_PARAM, String(Math.max(1, page))), [setUrlParam]);
+  const clearFilters = useCallback(() => {
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete(MANAGER_LIBRARY_DIET_PLANS_SEARCH_QUERY_PARAM);
+    next.set(MANAGER_LIBRARY_DIET_PLANS_PAGE_QUERY_PARAM, '1');
+    router.replace(next.size ? `${pathname}?${next.toString()}` : pathname, { scroll: false });
+  }, [pathname, router, searchParams]);
 
   return {
     view,
@@ -51,6 +57,7 @@ export function useManagerLibraryDietPlansUrlState() {
     currentPage,
     setView,
     setSearch,
+    clearFilters,
     setCurrentPage,
   };
 }

@@ -4,7 +4,7 @@
 
 import { useEffect } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { adminFinancePayrollManagementPaymentFormSchema } from '@/app/frontend_admin/admin_finance/finance_payroll_management/schemas/AdminFinancePayrollManagementPaymentFormSchema';
 import type { AdminFinancePayrollManagementPaymentFormValues } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementPaymentFormTypes';
@@ -48,5 +48,7 @@ export function useAdminFinancePayrollManagementPaymentModalForm() {
     }
   });
 
-  return { locale, t, paymentModal, setPaymentModal, form, amount: form.watch('amount'), submit };
+  const watchedAmount = useWatch({ control: form.control, name: 'amount' });
+
+  return { locale, t, paymentModal, setPaymentModal, form, amount: watchedAmount, submit };
 }

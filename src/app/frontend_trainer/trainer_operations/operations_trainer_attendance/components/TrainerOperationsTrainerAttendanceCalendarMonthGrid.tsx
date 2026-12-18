@@ -2,8 +2,8 @@
 
 import { CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { TRAINER_ATTENDANCE_CALENDAR_STATUS } from '../utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
-import type { TrainerAttendanceCalendarDay } from '../types/TrainerOperationsTrainerAttendanceAttendanceInteractionTypes';
+import { TRAINER_ATTENDANCE_CALENDAR_STATUS } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
+import type { TrainerAttendanceCalendarDay } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsTrainerAttendanceAttendanceInteractionTypes';
 
 export interface TrainerOperationsTrainerAttendanceCalendarMonthGridProps {
   weekDays: string[];
@@ -44,16 +44,16 @@ export function TrainerOperationsTrainerAttendanceCalendarMonthGrid({
 
           if (isPastOrToday) {
             if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT) {
-              statusStyle = 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25 hover:border-emerald-500/50';
-              badgeStyle = 'bg-emerald-500 text-white';
+              statusStyle = 'bg-success-bg text-success border-success/30 hover:border-success/50';
+              badgeStyle = 'bg-success text-on-success';
               label = t('TEXT_PRESENT_ON_DUTY');
             } else if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.ABSENT) {
-              statusStyle = 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/25 hover:border-rose-500/50';
-              badgeStyle = 'bg-rose-500 text-white';
+              statusStyle = 'bg-danger-bg text-danger border-danger/30 hover:border-danger/50';
+              badgeStyle = 'bg-danger text-on-danger';
               label = t('TEXT_ABSENT');
             } else if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.LEAVE) {
-              statusStyle = 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/25 hover:border-amber-500/50';
-              badgeStyle = 'bg-amber-500 text-white';
+              statusStyle = 'bg-warning-bg text-warning border-warning/30 hover:border-warning/50';
+              badgeStyle = 'bg-warning text-on-warning';
               label = t('TEXT_WEEKLY_OFF_REST');
             }
           }
@@ -78,24 +78,24 @@ export function TrainerOperationsTrainerAttendanceCalendarMonthGrid({
               </div>
 
               {isPastOrToday && (
-                <div className="text-[11px] font-semibold truncate space-y-0.5">
+                <div className="text-xs font-semibold truncate space-y-0.5">
                   {status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT && checkIn ? (
                     <span className="flex items-center gap-1 text-success">
-                      <Clock size={11} strokeWidth={2.5} />
+                      <Clock size={12} strokeWidth={2.5} aria-hidden="true" />
                       <span className="truncate">{checkIn}</span>
                     </span>
                   ) : status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT ? (
                     <span className="flex items-center gap-1 text-success">
-                      <CheckCircle2 size={11} strokeWidth={2.5} />
+                      <CheckCircle2 size={12} strokeWidth={2.5} aria-hidden="true" />
                       <span>{t('TEXT_PRESENT_P')}</span>
                     </span>
                   ) : status === TRAINER_ATTENDANCE_CALENDAR_STATUS.ABSENT ? (
                     <span className="flex items-center gap-1 text-danger">
-                      <XCircle size={11} strokeWidth={2.5} />
+                      <XCircle size={12} strokeWidth={2.5} aria-hidden="true" />
                       <span>{t('TEXT_ABSENT_A')}</span>
                     </span>
                   ) : (
-                    <span className="text-warning text-[10px]">
+                    <span className="text-warning text-xs">
                       {t('TEXT_WEEKLY_OFF_REST')}
                     </span>
                   )}

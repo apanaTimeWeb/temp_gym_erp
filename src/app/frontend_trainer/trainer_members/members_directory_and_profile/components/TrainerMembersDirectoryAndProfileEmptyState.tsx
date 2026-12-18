@@ -27,7 +27,7 @@ export default function TrainerMembersEmptyState({ isFiltered }: TrainerMembersE
   const t = useTranslations('TRAINER_MEMBERS');
   return (
     <div data-testid="trainer_members-empty-state" className="flex flex-col items-center justify-center py-16 bg-card rounded-2xl border border-border">
-      <div className="w-16 h-16 bg-primary-subtle rounded-full flex items-center justify-center mb-4 text-primary">
+      <div className="w-16 h-16 bg-primary-subtle rounded-full flex items-center justify-center mb-4 text-primary-text">
         <Users size={18}  strokeWidth={2}/>
       </div>
       <h3 className="text-xl font-bold text-text-primary mb-2">

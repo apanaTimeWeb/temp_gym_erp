@@ -1,11 +1,12 @@
-// RESPONSIBILITY: Canonical routes and backend endpoints owned by Sales Overview.
-export const ADMIN_SALES_ROUTES = { root: '/frontend_admin/admin_sales/sales_overview', dashboard: '/frontend_admin/admin_dashboard' } as const;
-export const ADMIN_SALES_OVERVIEW_URL = '/admin/sales/overview' as const;
-export const ADMIN_SALES_REFERRAL_SOURCES_URL = '/admin/sales/referral-sources' as const;
-export const ADMIN_SALES_API = { overview: ADMIN_SALES_OVERVIEW_URL, referralSources: ADMIN_SALES_REFERRAL_SOURCES_URL } as const;
+// RESPONSIBILITY: Centralizes internal routes and 1:1 owned API endpoints for sales_overview (Rule 11).
+// DATA FLOW: sub-module components/hooks/APIs → admin_sales_overview.url_config.ts → canonical routes & 1:1 backend URLs.
 
-/** Source-declared Sales summary endpoint retained under Sales ownership. No new caller is inferred from this constant alone. */
-export const ADMIN_SALES_SUMMARY_URL = '/admin/sales/summary' as const;
+export const ADMIN_SALES_OVERVIEW_ROUTES = {
+  root: '/frontend_admin/admin_sales/sales_overview' as const,
+  dashboard: '/frontend_admin/admin_dashboard/dashboard_overview' as const,
+} as const;
 
-// Canonical local fallback destination for this autonomous feature.
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;
+export const ADMIN_SALES_OVERVIEW_API = {
+  overview: '/admin/sales/overview' as const,
+  referralSources: '/admin/sales/referral-sources' as const,
+} as const;

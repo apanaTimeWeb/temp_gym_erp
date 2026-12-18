@@ -6,6 +6,9 @@ import type { ReactNode } from 'react';
 import { useAdminFinancePayrollReportBranchReference } from '@/app/frontend_admin/admin_finance/finance_payroll_report/hooks/useAdminFinancePayrollReportBranchReference';
 import { AdminFinancePayrollReportBranchReferenceApi } from '@/app/frontend_admin/admin_finance/finance_payroll_report/api/admin_finance_payroll_report_branch_reference_api';
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1' } }),
+}));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_report/api/admin_finance_payroll_report_branch_reference_api', () => ({
   AdminFinancePayrollReportBranchReferenceApi: { fetchReportBranchReferences: vi.fn() },
 }));

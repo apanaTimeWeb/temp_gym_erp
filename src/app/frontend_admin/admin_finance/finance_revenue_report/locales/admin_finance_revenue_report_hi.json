@@ -83,6 +83,7 @@
       "auto_methodRevenueShare": "{method} राजस्व हिस्सा",
       "auto_planRevenueShare": "{plan} राजस्व हिस्सा",
       "auto_sortBy": "इस अनुसार क्रमबद्ध करें",
+      "viewInBranchesDirectory": "शाखा निर्देशिका में {gym} देखें",
       "accessibility": {
         "filters": "रिपोर्ट फ़िल्टर",
         "data": "राजस्व रिपोर्ट डेटा"

@@ -4,7 +4,6 @@
 
 import type { AdminHrStaffSortIndicatorProps } from '@/app/frontend_admin/admin_hr/hr_staff_management/types/AdminHrStaffManagementStaffSortIndicatorPropsTypes';
 import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react';
-import type { AdminHrSortDirection } from '@/app/frontend_admin/admin_hr/hr_staff_management/types/AdminHrStaffManagementSortTypes';
 
 
 /**

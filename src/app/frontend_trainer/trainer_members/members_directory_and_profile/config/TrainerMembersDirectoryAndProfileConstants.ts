@@ -1,10 +1,14 @@
 import { CheckCircle, Clock, User, XCircle } from 'lucide-react';
-import { TRAINER_MEMBERS_PROFILE_VIEW_VALUES } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
 
-// RESPONSIBILITY: Owns Trainer Members static business configuration, status mappings, labels, and defaults.
+// RESPONSIBILITY: Owns Trainer Members static business configuration, view query keys, status mappings, labels, and defaults.
+export const TRAINER_MEMBERS_QUERY_VIEW = 'view' as const;
+export const TRAINER_MEMBERS_QUERY_MEMBER_ID = 'id' as const;
+export const TRAINER_MEMBERS_LIST_VIEW = 'list' as const;
+export const TRAINER_MEMBERS_PROFILE_VIEW_VALUES = ['overview', 'fitness', 'assessment', 'progress', 'workout', 'diet', 'attendance', 'notes'] as const;
+export const TRAINER_MEMBERS_DEFAULT_PROFILE_VIEW = 'overview' as const;
 export const TRAINER_MEMBERS_MEMBER_STATUS = { ACTIVE:'ACTIVE', PENDING:'PENDING', EXPIRED:'EXPIRED', EXPIRING_SOON:'EXPIRING_SOON', NEW:'NEW' } as const;
 export const TRAINER_MEMBERS_MEMBER_STATUS_LABEL_KEYS: Record<string, string> = { ACTIVE: 'TEXT_ACTIVE', PENDING: 'TEXT_PENDING', EXPIRED: 'TEXT_EXPIRED', EXPIRING_SOON: 'TEXT_EXPIRING_SOON', NEW: 'TEXT_NEW_MEMBERS' };
-export const TRAINER_MEMBERS_MEMBERS_STATUS_COLORS: Record<string,{bg:string;text:string}> = { ACTIVE:{bg:'bg-success-bg',text:'text-success'}, PENDING:{bg:'bg-warning-bg',text:'text-warning'}, EXPIRED:{bg:'bg-danger-bg',text:'text-danger'} };
+export const TRAINER_MEMBERS_MEMBERS_STATUS_COLORS: Record<string,{bg:string;text:string}> = { ACTIVE:{bg:'bg-success-bg',text:'text-success-text'}, PENDING:{bg:'bg-warning-bg',text:'text-warning-text'}, EXPIRED:{bg:'bg-danger-bg',text:'text-danger-text'} };
 export const TRAINER_MEMBERS_MEMBER_STATUS_OPTIONS = [{labelKey:'TEXT_ALL_STATUS',value:'All'},{labelKey:'TEXT_ACTIVE',value:'ACTIVE'},{labelKey:'TEXT_EXPIRING_SOON',value:'EXPIRING_SOON'},{labelKey:'TEXT_EXPIRED',value:'EXPIRED'},{labelKey:'TEXT_NEW_MEMBERS',value:'NEW'}] as const;
 export const TRAINER_MEMBERS_MEMBER_PROGRESS_OPTIONS = [{labelKey:'TEXT_ALL_PROGRESS',value:'All'},{labelKey:'TEXT_PROGRESS_GOOD',value:'Good'},{labelKey:'TEXT_PROGRESS_AVERAGE',value:'Average'},{labelKey:'TEXT_PROGRESS_NEEDS_ATTENTION',value:'Needs Attention'}] as const;
 export const TRAINER_MEMBERS_GENDER_VALUES = ['MALE', 'FEMALE', 'OTHER'] as const;
@@ -33,10 +37,10 @@ export const TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS = { PRESENT: 'P', ABSENT:
 export const TRAINER_MEMBERS_WORKOUT_HISTORY_STATUS = { COMPLETED: 'Completed' } as const;
 
 export const TRAINER_MEMBERS_MEMBER_KPI_PRESENTATION = {
-  total: { labelKey: 'TEXT_TOTAL_MEMBERS', icon: User, color: 'text-info', bg: 'bg-info-bg' },
-  active: { labelKey: 'TEXT_ACTIVE', icon: CheckCircle, color: 'text-success', bg: 'bg-success-bg' },
-  pending: { labelKey: 'TEXT_PENDING', icon: Clock, color: 'text-warning', bg: 'bg-warning-bg' },
-  expired: { labelKey: 'TEXT_EXPIRED', icon: XCircle, color: 'text-danger', bg: 'bg-danger-bg' },
+  total: { labelKey: 'TEXT_TOTAL_MEMBERS', icon: User, color: 'text-info-text', bg: 'bg-info-bg' },
+  active: { labelKey: 'TEXT_ACTIVE', icon: CheckCircle, color: 'text-success-text', bg: 'bg-success-bg' },
+  pending: { labelKey: 'TEXT_PENDING', icon: Clock, color: 'text-warning-text', bg: 'bg-warning-bg' },
+  expired: { labelKey: 'TEXT_EXPIRED', icon: XCircle, color: 'text-danger-text', bg: 'bg-danger-bg' },
 } as const;
 
 

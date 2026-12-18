@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import type { AnchorHTMLAttributes, ImgHTMLAttributes } from 'react';
+import type { AnchorHTMLAttributes } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import ManagerNavigationSidebar from '@/app/frontend_manager/manager_navigation/components/ManagerNavigationSidebar';
@@ -23,8 +23,7 @@ const translations: Record<string, string> = {
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => translations[key] ?? key }));
 vi.mock('next/navigation', () => ({ usePathname: () => mockPathname.value }));
 vi.mock('next/link', () => ({ default: ({ href, children, scroll, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; scroll?: boolean }) => <a href={href} data-next-scroll={String(scroll)} {...props}>{children}</a> }));
-vi.mock('next/image', () => ({ default: (props: ImgHTMLAttributes<HTMLImageElement>) => <img {...props} /> }));
-vi.mock('@/lib/api', () => ({ getUser: () => ({ name: 'Manager', role: 'Manager' }) }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { name: 'Manager', role: 'Manager' }, can: () => true }) }));
 vi.mock('@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureMounted', () => ({ useManagerInfrastructureMounted: () => true }));
 
 describe('ManagerNavigationSidebar uses the approved 15-domain structure', () => {

@@ -23,17 +23,22 @@ import type { CreateMaintenanceTicketPayload } from '@/app/frontend_manager/mana
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
 export function useManagerMaintenanceRequestsLogic() {
-  const createKeyRef = useRef<string | null>(null);
+  const createKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const resolveKeyByIdRef = useRef(new Map<string, string>());
   const { data: tickets = [], isPending, isError, error, refetch } = useManagerMaintenanceRequestsTickets();
   const { createMaintenanceTicket, resolveMaintenanceTicket } = useManagerMaintenanceRequestsMutations();
 
   const handleCreateTicket = async (payload: CreateMaintenanceTicketPayload) => {
     try {
-      const idempotencyKey = createKeyRef.current ?? ManagerInfrastructureIdempotency(); createKeyRef.current = idempotencyKey;
+      const signature = JSON.stringify(payload);
+      const existing = createKeyRef.current;
+      const idempotencyKey = existing?.signature === signature ? existing.key : ManagerInfrastructureIdempotency();
+      createKeyRef.current = { signature, key: idempotencyKey };
       const response = await createMaintenanceTicket.mutateAsync({ payload, idempotencyKey });
       if (!response.success) return false;
-      createKeyRef.current = null;
+      if (createKeyRef.current?.key === idempotencyKey) {
+        createKeyRef.current = null;
+      }
       return true;
     } catch {
       return false;
@@ -42,7 +47,8 @@ export function useManagerMaintenanceRequestsLogic() {
 
   const handleResolveTicket = async (id: string) => {
     try {
-      const idempotencyKey = resolveKeyByIdRef.current.get(id) ?? ManagerInfrastructureIdempotency(); resolveKeyByIdRef.current.set(id, idempotencyKey);
+      const idempotencyKey = resolveKeyByIdRef.current.get(id) ?? ManagerInfrastructureIdempotency();
+      resolveKeyByIdRef.current.set(id, idempotencyKey);
       const response = await resolveMaintenanceTicket.mutateAsync({ id, idempotencyKey });
       if (!response.success) return false;
       resolveKeyByIdRef.current.delete(id);
@@ -60,6 +66,7 @@ export function useManagerMaintenanceRequestsLogic() {
     reload: refetch,
     createTicket: handleCreateTicket,
     resolveTicket: handleResolveTicket,
+    createError: createMaintenanceTicket.error ?? null,
     isCreating: createMaintenanceTicket.isPending,
     isResolving: resolveMaintenanceTicket.isPending,
   };

@@ -1,7 +1,3 @@
-import type { TrainerInfrastructureNavigationGuardStoreState } from '../types/TrainerOperationsOperationsMemberAttendanceAuxiliaryTypes';
 // AUTONOMOUS COPY: Module-local, WET-isolated copy of original trainer-infrastructure primitive.
 // RESPONSIBILITY: Defines the UI-only dirty-source registry contract used by the Trainer navigation guard store.
-
-
-
-export type { TrainerInfrastructureNavigationGuardStoreState } from '../types/TrainerOperationsOperationsMemberAttendanceAuxiliaryTypes';
+export type { TrainerInfrastructureNavigationGuardStoreState } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsOperationsMemberAttendanceAuxiliaryTypes';

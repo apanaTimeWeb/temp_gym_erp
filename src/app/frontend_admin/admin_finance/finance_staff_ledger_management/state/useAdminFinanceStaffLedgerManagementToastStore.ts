@@ -5,7 +5,6 @@
 import type { ToastState } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementToastStoreTypes';
 
 import { create } from 'zustand';
-import type { AdminToastType } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementToastTypes';
 /**
  * @description useAdminNavigationLayoutToastStore: Global store for Admin Toast notifications, enforcing deduplication via stable IDs.
  * @dependencies Consumes AdminNavigationLayoutToastStoreTypes, AdminNavigationLayoutToastTypes.

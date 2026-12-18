@@ -4,12 +4,9 @@ import { describe, it, expect } from 'vitest';
 import { useManagerMembersDirectoryMutations } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryMutations';
 
 
-// Mock dependencies
-const { queryConfigs, mutationConfigs } = vi.hoisted(() => ({ queryConfigs: [] as unknown[], mutationConfigs: [] as unknown[] }));
-
 vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
-  useMutation: (opts: unknown) => ({
+  useMutation: () => ({
     mutateAsync: vi.fn(),
     mutate: vi.fn() }) }));
 

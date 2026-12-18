@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAdminMembersHeaderSearch } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryHeaderSearch';
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 't1', role: 'ADMIN' } }) }));
 vi.mock('@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryDebounce', () => ({ useAdminMembersDebounce: (value: string) => value.trim() }));
 vi.mock('@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api', () => ({ AdminMembersApi: { fetchMembers: vi.fn().mockResolvedValue({ data: [] }) } }));
 
@@ -16,7 +17,7 @@ describe('useAdminMembersHeaderSearch', () => {
     renderHook(() => useAdminMembersHeaderSearch('   '));
     expect(vi.mocked(useQuery).mock.calls[0]?.[0]).toEqual(expect.objectContaining({ enabled: false, staleTime: 30000 }));
 
-    const { rerender } = renderHook(({ search }) => useAdminMembersHeaderSearch(search), { initialProps: { search: 'Riya' } });
+    renderHook(({ search }) => useAdminMembersHeaderSearch(search), { initialProps: { search: 'Riya' } });
     const options = vi.mocked(useQuery).mock.calls.at(-1)?.[0] as unknown as { queryFn: () => Promise<unknown>; enabled: boolean };
     expect(options.enabled).toBe(true);
     return expect(options.queryFn()).resolves.toEqual([]);

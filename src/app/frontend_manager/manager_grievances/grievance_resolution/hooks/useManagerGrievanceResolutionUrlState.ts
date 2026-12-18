@@ -2,33 +2,29 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { MANAGER_GRIEVANCE_RESOLUTION_SEARCH_QUERY_PARAM } from '@/app/frontend_manager/manager_grievances/grievance_resolution/constants/manager_grievance_resolution.constants';
 
 /**
- * @description Owns the shareable grievance search state in the URL so refresh, deep links, and browser navigation preserve the active query.
- * @dependencies Uses Next.js router/search-param infrastructure and the module-owned search query parameter constant.
- * @edge-case Preserves unrelated query parameters and replaces only the grievance search parameter; empty search removes the parameter.
- */
-// DATA FLOW: URL query parameter → useManagerGrievanceResolutionUrlState → ManagerGrievanceResolutionMain → grievance list request/rendering
-/**
- * @description useManagerGrievanceResolutionUrlState owns the feature-level orchestration for the module and keeps server data, client UI state, and side effects at their documented boundaries.
- * @dependencies Uses only feature-owned APIs, schemas, types, constants, stores, and approved global infrastructure.
- * @edge-case Preserves documented loading, empty, error, retry, cancellation, permission, and direct-URL behavior for this flow.
+ * @description Owns the shareable grievance search and filter state in the URL so refresh, deep links, and browser navigation preserve active filters.
+ * @dependencies Uses Next.js router/search-param infrastructure and module-owned query parameter constants.
+ * @edge-case Preserves unrelated query parameters and syncs local search input during navigation without effect-driven setState loops.
  */
 export function useManagerGrievanceResolutionUrlState() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [search, setSearchState] = useState(() => searchParams.get(MANAGER_GRIEVANCE_RESOLUTION_SEARCH_QUERY_PARAM) || '');
+  const paramSearch = searchParams.get(MANAGER_GRIEVANCE_RESOLUTION_SEARCH_QUERY_PARAM) || '';
+  const [search, setSearchState] = useState(paramSearch);
+  const [prevParamSearch, setPrevParamSearch] = useState(paramSearch);
+  if (paramSearch !== prevParamSearch) {
+    setPrevParamSearch(paramSearch);
+    setSearchState(paramSearch);
+  }
   const status = searchParams.get('status') || 'ALL';
   const category = searchParams.get('category') || 'ALL';
   const date = searchParams.get('date') || 'all';
-
-  useEffect(() => {
-    setSearchState(searchParams.get(MANAGER_GRIEVANCE_RESOLUTION_SEARCH_QUERY_PARAM) || '');
-  }, [searchParams]);
 
   const setParam = useCallback((key: string, value: string | null) => {
     const nextParams = new URLSearchParams(searchParams.toString());

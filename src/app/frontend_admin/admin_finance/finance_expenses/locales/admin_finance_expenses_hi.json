@@ -27,7 +27,11 @@
       "branch": "ब्रांच",
       "amount": "राशि",
       "notes": "नोट्स",
-      "recordedBy": "दर्जकर्ता"
+      "recordedBy": "दर्जकर्ता",
+      "viewBranch": "शाखा देखें",
+      "vendorLabel": "विक्रेता: {vendor}",
+      "refLabel": "संदर्भ: {ref}",
+      "receiptLink": "रसीद"
     },
     "admin_finance_payments_table": {
       "text_bc48c55226": "भुगतान लोड हो रहे हैं",

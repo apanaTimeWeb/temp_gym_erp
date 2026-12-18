@@ -14,7 +14,7 @@ export function useAdminFinanceSalaryAdvanceManagementViewModel(): FinanceSalary
   const ui = useAdminFinanceSalaryAdvanceManagementStore();
   const urlState = useAdminFinanceSalaryAdvanceManagementUrlState();
   const { showToast } = useAdminNavigationLayoutToastStore();
-  const serverState = useAdminFinanceSalaryAdvanceManagementLogic({ editId: ui.editId, setShowModal: ui.setShowModal, setShowPayrollModal: ui.setShowPayrollModal });
+  const serverState = useAdminFinanceSalaryAdvanceManagementLogic();
   const selectedStaff = ui.editId ? serverState.staff.find((staff: Staff) => staff.id === ui.editId) ?? null : null;
   const editData = ui.showModal ? (selectedStaff ? { ...selectedStaff, joinDate: (isValid(parseISO(selectedStaff.joinDate)) ? format(parseISO(selectedStaff.joinDate), 'yyyy-MM-dd') : '') } : { ...EMPTY_STAFF }) : null;
   const viewProfileData = ui.showProfileModal ? selectedStaff : null;

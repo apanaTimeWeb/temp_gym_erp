@@ -2,9 +2,10 @@
 // DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_finance/finance_payroll_management/constants/AdminFinancePayrollManagementConstants.ts)
 
 import { format } from 'date-fns';
-import type { Staff, PayrollFormValues } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementTypes';
+import type { AdminFinancePayrollManagementLedgerEntryType, PayrollFormValues } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementTypes';
 import type { AdminFinancePayrollManagementStaffModalField } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementStaffModalFieldTypes';
-import type { AdminFinancePayrollManagementLedgerEntryType } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementTypes';
+
+export const ADMIN_FINANCE_PAYROLL_DEFAULT_CURRENCY_CODE = 'INR' as const;
 
 
 export const ADMIN_FINANCE_PAYROLL_MANAGEMENT_PAYMENT_MODE_VALUES = ['Cash', 'Bank Transfer', 'UPI', 'Cheque'] as const;
@@ -100,7 +101,7 @@ export const ADMIN_FINANCE_PAYROLL_MANAGEMENT_ITEMS_PER_PAGE = 10;
 export const ADMIN_FINANCE_PAYROLL_MANAGEMENT_LEDGER_ENTRY_STYLE_CLASSES: Record<AdminFinancePayrollManagementLedgerEntryType, string> = {
   'Advance Given': 'bg-danger text-on-danger',
   'Salary Generated': 'bg-info text-on-info',
-  'Due Paid': 'bg-warning-bg text-warning',
+  'Due Paid': 'bg-warning-bg text-warning-text',
   'Salary Paid': 'bg-success text-on-success',
 };
 

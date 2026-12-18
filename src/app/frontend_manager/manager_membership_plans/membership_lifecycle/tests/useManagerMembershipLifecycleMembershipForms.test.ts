@@ -7,11 +7,11 @@ import * as moduleUnderTest from '@/app/frontend_manager/manager_membership_plan
 
 const createWrapper = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(QueryClientProvider, { client: queryClient }, children);
+  function QueryWrapper({ children }: { children: React.ReactNode }) {
+    return React.createElement(QueryClientProvider, { client: queryClient }, children);
+  }
+  return QueryWrapper;
 };
-
-const { queryConfigs, mutationConfigs } = vi.hoisted(() => ({ queryConfigs: [] as unknown[], mutationConfigs: [] as unknown[] }));
 
 vi.mock('@/components/ui/manager_confirm_provider/ManagerConfirmProvider', () => ({
   useConfirm: vi.fn(() => ({ confirm: vi.fn().mockResolvedValue(true) })),

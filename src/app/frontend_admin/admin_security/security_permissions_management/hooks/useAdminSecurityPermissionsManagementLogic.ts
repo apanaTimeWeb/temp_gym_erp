@@ -5,6 +5,7 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { ADMIN_PERMISSIONS_QUERY_KEYS } from '@/app/frontend_admin/admin_security/security_permissions_management/constants/AdminSecurityPermissionsManagementQueryKeys';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_security/security_permissions_management/hooks/useAdminSecurityPermissionsManagementConfirm';
 import { AdminPermissionsApi } from '@/app/frontend_admin/admin_security/security_permissions_management/api/admin_security_permissions_management_api';
@@ -17,14 +18,28 @@ import { adminPermissionsChangeIntentId, adminPermissionsResetIntentId } from '@
 /** Coordinates Permissions data and UI state while keeping server state in TanStack Query. @description Coordinates useAdminPermissionsLogic for the owning permissions_management feature. @dependencies Uses the API, query cache, state, and router dependencies explicitly imported by this hook. @returns The hook’s typed data, state, actions, and recovery handlers. @edge-case Preserves contract-defined pending, empty, error, validation, and retry behavior. */
 export function useAdminPermissionsLogic() {
   const t = useTranslations();
+  const { user } = usePermissions();
+  const scopeId = user?.id ?? user?.email ?? 'session';
   const { confirm } = useAdminNavigationLayoutConfirm();
   const { activeRole, staffSearch, pendingStaffOperations, tryBeginStaffOperation, endStaffOperation, setActiveRole, setStaffSearch, setEditingStaffId } = useAdminPermissionsStore();
   // The guard lives in the module-scoped Zustand store because this hook is mounted in multiple components.
   // Check-and-set is synchronous across all instances for the whole confirm → API settlement window.
-  const permissionsQuery = useQuery({ queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.key('permissions'), queryFn: () => AdminPermissionsApi.fetchPermissions(), staleTime: 300000 });
-  const overridesQuery = useQuery({ queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.key('overrides'), queryFn: () => AdminPermissionsApi.fetchOverrides(), staleTime: 300000 });
+  const permissionsQuery = useQuery({
+    queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(scopeId, 'permissions'),
+    queryFn: () => AdminPermissionsApi.fetchPermissions(),
+    staleTime: 300_000,
+    gcTime: 5 * 60_000,
+    retry: 2,
+  });
+  const overridesQuery = useQuery({
+    queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(scopeId, 'overrides'),
+    queryFn: () => AdminPermissionsApi.fetchOverrides(),
+    staleTime: 300_000,
+    gcTime: 5 * 60_000,
+    retry: 2,
+  });
   const roleDefaults = permissionsQuery.data?.data ?? [];
-  const allOverrides = overridesQuery.data?.data ?? [];
+  const allOverrides = useMemo(() => overridesQuery.data?.data ?? [], [overridesQuery.data?.data]);
   const hasActiveFilters = activeRole !== 'all' || staffSearch.trim().length > 0;
 
   const filteredOverrides = useMemo(() => {

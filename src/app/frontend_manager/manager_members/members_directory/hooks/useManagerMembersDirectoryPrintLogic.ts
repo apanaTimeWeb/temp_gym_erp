@@ -3,7 +3,7 @@
 import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import { useCallback } from 'react';
 
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { WhatsAppFormatter } from '@/lib/whatsapp_formatter';
 import type { ManagerToastType } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryLocalToastTypes';
@@ -36,50 +36,55 @@ import type { Member } from '@/app/frontend_manager/manager_members/members_dire
  */
 export function useManagerMembersDirectoryPrintLogic(
   selectedMember: Member | null,
-  showToast: (msg: string, t: ManagerToastType) => void
+  showToast?: (msg: string, t: ManagerToastType) => void,
 ) {
   const setPrintData = useManagerMembersDirectoryUiStore((state) => state.setPrintData);
   const locale = useLocale();
+  const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
 
   const handlePrint = useCallback((p: PaymentSnapshot) => {
     if (!selectedMember) return;
     const m = selectedMember;
     setPrintData({
-      gymName: GYM_DETAILS.name, gymPhone: GYM_DETAILS.phone,
+      gymName: GYM_DETAILS.name,
+      gymPhone: GYM_DETAILS.phone,
       receiptNo: p.invoiceNumber,
-      date: ManagerMembersDirectoryFormatDate(p.paidAt),
+      date: ManagerMembersDirectoryFormatDate(p.paidAt, locale),
       customerName: m.name,
-      items: [{ name: `Membership - ${m.plan?.name || ''}`, price: p.amount, amount: p.amount }],
-      total: p.amount, paymentMethod: p.method });
+      items: [{ name: `${t('COPY_RECEIPT_MEMBERSHIP')} - ${m.plan?.name || ''}`, price: p.amount, amount: p.amount }],
+      total: p.amount,
+      paymentMethod: p.method,
+    });
     if (typeof window !== 'undefined') setTimeout(() => window.print(), 100);
-  }, [selectedMember]);
+  }, [locale, selectedMember, setPrintData, t]);
 
   const handleSharePaymentWhatsApp = useCallback((p: PaymentSnapshot) => {
     if (!selectedMember) return;
     const m = selectedMember;
-    
+
     const waText = WhatsAppFormatter.formatReceipt({
       title: GYM_DETAILS.name,
-      subtitle: 'Payment Receipt',
-      date: ManagerMembersDirectoryFormatDate(p.paidAt),
+      subtitle: t('COPY_RECEIPT_SUBTITLE'),
+      date: ManagerMembersDirectoryFormatDate(p.paidAt, locale),
       customerInfo: {
-        'Member': m.name,
-        'Invoice': p.invoiceNumber },
+        [t('COPY_MEMBER_2')]: m.name,
+        [t('COPY_RECEIPT_NO')]: p.invoiceNumber,
+      },
       sections: [
         {
           items: {
-            'Membership': m.plan?.name || 'Standard',
-            'Amount': ManagerMembersDirectoryFormatCurrency(p.amount, ManagerEnvConfig.currencyCode, locale),
-            'Method': p.method
-          }
+            [t('COPY_RECEIPT_MEMBERSHIP')]: m.plan?.name || t('COPY_STANDARD'),
+            [t('COPY_AMOUNT_2')]: ManagerMembersDirectoryFormatCurrency(p.amount, ManagerEnvConfig.currencyCode, locale),
+            [t('COPY_RECEIPT_METHOD')]: p.method,
+          },
         },
         {
           items: {
-            'Status': p.status
-          }
-        }
+            [t('COPY_RECEIPT_STATUS')]: p.status,
+          },
+        },
       ],
-      footer: 'Thank you for your payment!'
+      footer: t('COPY_RECEIPT_THANK_YOU'),
     });
 
     const rawPhone = m.phone?.replace(/\D/g, '') || '';
@@ -91,7 +96,8 @@ export function useManagerMembersDirectoryPrintLogic(
     const target = cleanPhone ? `/${cleanPhone}` : '';
     const popup = window.open(`${MANAGER_MEMBERS_DIRECTORY_API.INTEGRATIONS.WHATSAPP_WEB_BASE}${target}?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-  }, [locale, selectedMember, showToast]);
+    else showToast?.(t('TEXT_GENERIC_ERROR'), 'error');
+  }, [locale, selectedMember, showToast, t]);
 
   return {
     printData: useManagerMembersDirectoryUiStore((state) => state.printData),

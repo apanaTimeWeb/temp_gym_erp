@@ -1,20 +1,63 @@
 // DATA FLOW: Workout-plan form/grid actions → workout API → workout-plan query invalidation.
 'use client';
-import { useMutation,useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { getUser } from '@/lib/api';
+import type { ApiResponse } from '@/lib/api';
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerWorkoutPlansApi } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/api/manager_workout_diet_library_workout_plan_management.api';
 import { ManagerWorkoutPlansQueryKeys } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/api/manager_workout_diet_library_workout_plan_management.query_keys';
 import type { Workout } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/types/manager_workout_diet_library_workout_plan_management.types';
+
+function requireSuccess<T>(response: ApiResponse<T>): Extract<ApiResponse<T>, { success: true }> {
+  if (!response.success) {
+    throw new ManagerInfrastructureDomainError(response.message);
+  }
+  return response;
+}
+
+function getWorkoutScope() {
+  const user = getUser();
+  return {
+    tenantId: user?.activeTenantId ?? user?.tenantId ?? null,
+    userId: user?.id ?? null,
+  };
+}
+
 /**
  * @description Creates or updates a workout plan according to whether the submitted snapshot contains an existing ID.
  * @dependencies Uses the workout-plan API, feature query-key registry, and TanStack Query client.
- * @edge-case The caller supplies the idempotency key; successful writes invalidate the workout-plan catalogue cache.
- * @returns The TanStack mutation result for workout-plan creation or update.
+ * @edge-case Strips client metadata before transport, forwards Idempotency-Key, and invalidates scoped cache entries.
  */
-export function useSaveWorkoutMutation(){const client=useQueryClient();return useMutation({mutationFn:async(data:Partial<Workout>&{idempotencyKey:string})=>data.id?ManagerWorkoutPlansApi.updateWorkout(data.id,data,data.idempotencyKey):ManagerWorkoutPlansApi.createWorkout(data,data.idempotencyKey),onSuccess:()=>{void client.invalidateQueries({queryKey:ManagerWorkoutPlansQueryKeys.plans({})});}});}
+export function useSaveWorkoutMutation() {
+  const client = useQueryClient();
+  const scope = getWorkoutScope();
+  return useMutation({
+    mutationFn: async ({ id, idempotencyKey, ...payload }: Partial<Workout> & { idempotencyKey: string }) =>
+      requireSuccess(
+        id
+          ? await ManagerWorkoutPlansApi.updateWorkout(id, payload, idempotencyKey)
+          : await ManagerWorkoutPlansApi.createWorkout(payload, idempotencyKey),
+      ),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ManagerWorkoutPlansQueryKeys.scopedAll(scope) });
+    },
+  });
+}
+
 /**
  * @description Deletes one workout plan and exposes mutateAsync as the deleteWorkout command.
  * @dependencies Uses the workout-plan API, feature query-key registry, and TanStack Query client.
- * @edge-case The caller supplies the workout ID and idempotency key; successful deletion invalidates the workout-plan catalogue cache.
- * @returns The mutation result plus the asynchronous deleteWorkout command.
+ * @edge-case Forwards workout ID and Idempotency-Key and invalidates scoped workout-plan cache entries on success.
  */
-export function useDeleteWorkoutMutation(){const client=useQueryClient();const mutation=useMutation({mutationFn:({id,idempotencyKey}:{id:string;idempotencyKey:string})=>ManagerWorkoutPlansApi.deleteWorkout(id,idempotencyKey),onSuccess:()=>{void client.invalidateQueries({queryKey:ManagerWorkoutPlansQueryKeys.plans({})});}});return {...mutation,deleteWorkout:mutation.mutateAsync};}
+export function useDeleteWorkoutMutation() {
+  const client = useQueryClient();
+  const scope = getWorkoutScope();
+  const mutation = useMutation({
+    mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) =>
+      requireSuccess(await ManagerWorkoutPlansApi.deleteWorkout(id, idempotencyKey)),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ManagerWorkoutPlansQueryKeys.scopedAll(scope) });
+    },
+  });
+  return { ...mutation, deleteWorkout: mutation.mutateAsync };
+}

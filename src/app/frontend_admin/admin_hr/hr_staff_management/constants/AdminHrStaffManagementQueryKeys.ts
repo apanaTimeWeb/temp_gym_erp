@@ -5,6 +5,8 @@
  * Provides one stable cache-key construction surface with explicit list/detail/resource identity boundaries.
  * @remarks Every server-state consumer in this feature must import this registry rather than inventing literals.
  */
+export type AdminHrTenantScope = { tenantId?: string; branchId?: string; role?: string };
+
 export const ADMIN_HR_QUERY_KEYS = {
   all: ['admin_hr'] as const,
   lists: () => [...ADMIN_HR_QUERY_KEYS.all, 'list'] as const,
@@ -12,4 +14,6 @@ export const ADMIN_HR_QUERY_KEYS = {
   details: () => [...ADMIN_HR_QUERY_KEYS.all, 'detail'] as const,
   detail: (id: string) => [...ADMIN_HR_QUERY_KEYS.details(), id] as const,
   key: (...segments: readonly unknown[]) => [...ADMIN_HR_QUERY_KEYS.all, ...segments] as const,
+  scopedKey: (scope: AdminHrTenantScope, ...segments: readonly unknown[]) =>
+    [...ADMIN_HR_QUERY_KEYS.all, { tenantId: scope.tenantId ?? 'anonymous', branchId: scope.branchId ?? 'all', role: scope.role ?? 'guest' }, ...segments] as const,
 };

@@ -127,6 +127,8 @@ export interface ManagerMembersDirectoryViewModel {
   handleSharePaymentWhatsApp: (p: Payment) => void;
   setPrintData: (data: ManagerMembersDirectoryReceiptData | null) => void;
   exportMembers: (format: ExportFormat) => Promise<void>;
+  hasActiveFilters?: boolean;
+  clearFilters?: () => void;
 }
 
 export type ManagerMembersDirectoryViewId = 'list' | 'member-profile';

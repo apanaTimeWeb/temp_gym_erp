@@ -22,7 +22,7 @@ export default function AuthLoginHeroBrand() {
         <Image src={AuthLoginConstants.ASSETS.LOGO} alt={brandText} width={32} height={32} sizes="32px" />
         <span>{brandText}</span>
       </div>
-      <p className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#ff6a26]">{t('BRAND_TAGLINE')}</p>
+      <p className="text-xs font-bold uppercase tracking-widest text-primary-text">{t('BRAND_TAGLINE')}</p>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 // RESPONSIBILITY: Renders the TrainerMembersProfileAssessment route/UI for the owning Trainer feature; data access remains in the feature API/query layer.
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
@@ -8,7 +8,7 @@ import { Activity, Save, Loader2, AlertCircle, CheckCircle2, HeartPulse, ShieldA
 
 import { useTranslations } from 'next-intl';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/hooks/TrainerMembersDirectoryAndProfileuseTrainerInfrastructureFeedback';
 
@@ -53,12 +53,12 @@ export default function TrainerMembersProfileAssessment() {
   const { updateAssessment, updateAssessmentPending } = useTrainerMembersMutations();
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
   const actionKeys = useTrainerInfrastructureIdempotencyKey();
-  const lastPayload = useRef<string | null>(null);
+  const [lastFingerprint, setLastFingerprint] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors, isDirty, isSubmitting }
   } = useForm<TrainerMembersTrainerMemberAssessment>({
     resolver: zodResolver(TrainerMembersTrainerMemberAssessmentSchema),
@@ -81,16 +81,21 @@ export default function TrainerMembersProfileAssessment() {
     },
     mode: 'onTouched',
   });
-  const guardNavigation = useTrainerInfrastructureUnsavedChangesGuard(isDirty && !isSubmitting && !updateAssessmentPending);
+  useTrainerInfrastructureUnsavedChangesGuard(isDirty && !isSubmitting && !updateAssessmentPending);
 
-  const q1 = watch('parqHeartCondition');
-  const q2 = watch('parqChestPainActivity');
-  const q3 = watch('parqChestPainRest');
-  const q4 = watch('parqDizzinessOrBalance');
-  const q5 = watch('parqBoneOrJointIssue');
-  const q6 = watch('parqMedicationPrescribed');
-  const q7 = watch('parqOtherReason');
-  const hasAnyParqRisk = Boolean(q1 || q2 || q3 || q4 || q5 || q6 || q7);
+  const parqValues = useWatch({
+    control,
+    name: [
+      'parqHeartCondition',
+      'parqChestPainActivity',
+      'parqChestPainRest',
+      'parqDizzinessOrBalance',
+      'parqBoneOrJointIssue',
+      'parqMedicationPrescribed',
+      'parqOtherReason',
+    ],
+  });
+  const hasAnyParqRisk = parqValues.some(Boolean);
 
 // Effect contract: reconcile assessment-form defaults with the current member profile data.
   useEffect(() => {
@@ -110,11 +115,12 @@ export default function TrainerMembersProfileAssessment() {
         medicalClearanceRequired: hasAnyParqRisk,
       };
       const fingerprint = JSON.stringify(payload);
-      if (lastPayload.current !== null && lastPayload.current !== fingerprint) actionKeys.clear(actionId);
-      lastPayload.current = fingerprint;
+      if (lastFingerprint !== null && lastFingerprint !== fingerprint) actionKeys.clear(actionId);
+      setLastFingerprint(fingerprint);
       const response = await updateAssessment({ id: member.id, assessment: payload, idempotencyKey: actionKeys.begin(actionId) });
       showSuccess(response.message, actionId);
       actionKeys.clear(actionId);
+      setLastFingerprint(null);
       reset(payload);
     } catch (err) {
       showError(err, 'assessment-error');
@@ -149,7 +155,7 @@ export default function TrainerMembersProfileAssessment() {
             <textarea id="trainer-member-medical-history" aria-invalid={Boolean(errors.medicalHistory)} aria-describedby={errors.medicalHistory ? "trainer-member-medical-history-error" : undefined}
               {...register('medicalHistory')} 
               placeholder={t("TEXT_ANY_KNOWN_MEDICAL_CONDITIONS")}
-              className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:border-focus resize-none h-24  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
+              className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:border-border-focus resize-none h-24  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
              data-testid="trainer_members-trainermembersprofileassessment-textarea_3"/>
             {errors.medicalHistory && <p id="trainer-member-medical-history-error" role="alert" className="text-xs text-danger mt-1 " data-testid="trainer_members-medical-history-error">{t("TEXT_TRAINER_MEMBER_MEDICAL_HISTORY_ERROR")}</p>}
           </div>
@@ -158,7 +164,7 @@ export default function TrainerMembersProfileAssessment() {
             <textarea id="trainer-member-past-injuries" aria-invalid={Boolean(errors.pastInjuries)} aria-describedby={errors.pastInjuries ? "trainer-member-past-injuries-error" : undefined}
               {...register('pastInjuries')} 
               placeholder={t("TEXT_ANY_PAST_INJURIES")}
-              className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:border-focus resize-none h-24  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
+              className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:border-border-focus resize-none h-24  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
              data-testid="trainer_members-trainermembersprofileassessment-textarea_4"/>
             {errors.pastInjuries && <p id="trainer-member-past-injuries-error" role="alert" className="text-xs text-danger mt-1 " data-testid="trainer_members-past-injuries-error">{t("TEXT_TRAINER_MEMBER_PAST_INJURIES_ERROR")}</p>}
           </div>
@@ -167,7 +173,7 @@ export default function TrainerMembersProfileAssessment() {
             <textarea id="trainer-member-fitness-goals" aria-invalid={Boolean(errors.fitnessGoals)} aria-describedby={errors.fitnessGoals ? "trainer-member-fitness-goals-error" : undefined}
               {...register('fitnessGoals')} 
               placeholder={t("TEXT_WHAT_DOES_THE_CLIENT_WANT_TO_ACHIEVE")}
-              className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:border-focus resize-none h-24  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
+              className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:border-border-focus resize-none h-24  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
              data-testid="trainer_members-trainermembersprofileassessment-textarea_5"/>
             {errors.fitnessGoals && <p id="trainer-member-fitness-goals-error" role="alert" className="text-xs text-danger mt-1 " data-testid="trainer_members-fitness-goals-error">{t("TEXT_TRAINER_MEMBER_FITNESS_GOALS_ERROR")}</p>}
           </div>
@@ -213,7 +219,7 @@ export default function TrainerMembersProfileAssessment() {
       <div className="bg-card border border-border rounded-xl p-5 space-y-4" data-testid="trainer_members-parq-section">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-primary-subtle text-primary flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-primary-subtle text-primary-text flex items-center justify-center">
               <HeartPulse size={18} strokeWidth={2} />
             </div>
             <div>
@@ -222,12 +228,12 @@ export default function TrainerMembersProfileAssessment() {
             </div>
           </div>
           {hasAnyParqRisk ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger" role="alert" data-testid="trainer_members-parq-risk-badge">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger" role="alert" data-testid="trainer_members-parq-risk-badge">
               <ShieldAlert size={14} strokeWidth={2} />
               Medical Clearance Required
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success" data-testid="trainer_members-parq-cleared-badge">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success" data-testid="trainer_members-parq-cleared-badge">
               <CheckCircle2 size={14} strokeWidth={2} />
               PAR-Q Cleared (Ready for Training)
             </span>
@@ -235,7 +241,7 @@ export default function TrainerMembersProfileAssessment() {
         </div>
 
         {hasAnyParqRisk && (
-          <div className="p-3 bg-danger-bg border border-danger rounded-lg text-xs text-danger flex items-start gap-2" role="alert">
+          <div className="p-3 bg-danger-bg border border-danger rounded-lg text-xs text-danger-text flex items-start gap-2" role="alert">
             <AlertCircle size={16} className="shrink-0 mt-0.5" strokeWidth={2} />
             <p>
               <strong>Notice:</strong> One or more health risk indicators checked &apos;Yes&apos;. The client must obtain physician medical clearance before participating in vigorous or high-intensity exercise routines.
@@ -253,7 +259,7 @@ export default function TrainerMembersProfileAssessment() {
             { key: 'parqMedicationPrescribed' as const, label: '6. Is your physician currently prescribing prescription medications for blood pressure or heart conditions?' },
             { key: 'parqOtherReason' as const, label: '7. Do you know of any other reason or medical concern why you should not follow an exercise program?' },
           ].map((question) => (
-            <label key={question.key} className="flex items-start justify-between gap-4 py-3 cursor-pointer hover:bg-input px-2 rounded-lg transition-colors">
+            <label key={question.key} className="flex items-start justify-between gap-4 py-3 cursor-pointer hover:bg-input px-2 rounded-lg motion-safe:transition-colors">
               <span className="text-xs text-text-primary font-medium leading-relaxed">{question.label}</span>
               <input
                 type="checkbox"

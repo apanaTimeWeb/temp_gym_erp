@@ -12,6 +12,7 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--bg-page`
 - `--border`
 - `--border-focus`
+- `--focus-ring`
 - `--danger`
 - `--danger-bg`
 - `--danger-text`
@@ -35,6 +36,7 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--text-on-success`
 - `--text-primary`
 - `--text-secondary`
+- `--warning`
 - `--warning-bg`
 - `--warning-text`
 

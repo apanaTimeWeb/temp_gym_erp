@@ -13,9 +13,9 @@ export default function PublicLandingExperienceRouteError({ error, reset }: Publ
   return (
     <div className="flex min-h-screen items-center justify-center bg-page p-6">
       <div className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-8 text-center shadow-dialog">
-        <h2 className="text-2xl font-black text-primary">{t('errors.routeTitle')}</h2>
+        <h2 className="text-2xl font-black text-text-primary">{t('errors.routeTitle')}</h2>
         <p className="text-sm text-secondary">{t('errors.routeDescription')}</p>
-        <button type="button" onClick={reset} data-testid="public_landing-error-retry" className="mt-4 min-h-11 rounded-xl bg-primary px-8 py-3 font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('errors.retry')}</button>
+        <button type="button" onClick={reset} data-testid="public_landing-error-retry" className="mt-4 min-h-11 cursor-pointer rounded-xl bg-primary px-8 py-3 font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('errors.retry')}</button>
       </div>
     </div>
   );

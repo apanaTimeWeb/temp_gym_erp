@@ -146,6 +146,11 @@
     "TEXT_LOGOUT_CONFIRM_DESC": "क्या आप वाकई अपना वर्तमान मैनेजर सत्र समाप्त करना चाहते हैं?",
     "TEXT_ROLE_LABEL": "भूमिका:",
     "TEXT_STATUS_LABEL": "स्थिति:",
-    "TEXT_STATUS_ONLINE": "ऑनलाइन"
+    "TEXT_STATUS_ONLINE": "ऑनलाइन",
+    "COPY_SKIP_TO_MAIN_CONTENT": "मुख्य सामग्री पर जाएँ",
+    "COPY_CLOSE_NAVIGATION_MENU": "नेविगेशन मेनू बंद करें",
+    "COPY_CLEAR_MENU_SEARCH": "मेनू खोज साफ़ करें",
+    "TEXT_NO_NOTIFICATIONS": "अभी कोई अपठित सूचना नहीं है।",
+    "TEXT_NOTIFICATIONS_DROPDOWN": "सूचना ड्रॉपडाउन"
   }
 }

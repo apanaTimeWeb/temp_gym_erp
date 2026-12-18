@@ -88,6 +88,11 @@ function formatLocalizedDate(value: string | Date | null | undefined, locale: st
   }
 }
 
+/** @description Formats one-decimal numeric ratings using the active locale. */
+export function ManagerReportsOverviewFormatDecimal(value: number, locale = 'en-IN'): string {
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+}
+
 /** @description Formats a date using the active locale and returns an en-dash for absent or invalid values. */
 export function ManagerReportsOverviewFormatDate(value: string | Date | null | undefined, locale = 'en-IN'): string {
   return formatLocalizedDate(value, locale);

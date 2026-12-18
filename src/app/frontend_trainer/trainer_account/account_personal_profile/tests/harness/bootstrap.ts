@@ -1,11 +1,11 @@
 // Module-local standalone fixture/handler entry; host wires approved global adapters.
-export { TrainerProfileMockHandlers } from "../../mocks/handlers/TrainerAccountPersonalProfileProfileMockHandlers";
+export { TrainerProfileMockHandlers } from "@/app/frontend_trainer/trainer_account/account_personal_profile/mocks/handlers/TrainerAccountPersonalProfileProfileMockHandlers";
 export const moduleMockNamespace = "account_personal_profile" as const;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerAccountAccountPersonalProfileScenarioRegistry } from '../../mocks/scenarios/trainer_account_account_personal_profile.scenarios';
-import type { TrainerAccountAccountPersonalProfileScenarioKey } from '../../types/TrainerAccountAccountPersonalProfileMockScenarioTypes';
+import { createTrainerAccountAccountPersonalProfileScenarioRegistry } from '@/app/frontend_trainer/trainer_account/account_personal_profile/mocks/scenarios/trainer_account_account_personal_profile.scenarios';
+import type { TrainerAccountAccountPersonalProfileScenarioKey } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountAccountPersonalProfileMockScenarioTypes';
 
 export { createTrainerAccountAccountPersonalProfileScenarioRegistry };
 
@@ -35,5 +35,5 @@ export async function startTrainerAccountAccountPersonalProfileMockHarness<TData
     },
   };
 }
-export { default as TrainerAccountAccountPersonalProfileScenarioSelector } from './ScenarioSelector';
-export { default as TrainerAccountAccountPersonalProfileHarness } from './Harness';
+export { default as TrainerAccountAccountPersonalProfileScenarioSelector } from '@/app/frontend_trainer/trainer_account/account_personal_profile/tests/harness/ScenarioSelector';
+export { default as TrainerAccountAccountPersonalProfileHarness } from '@/app/frontend_trainer/trainer_account/account_personal_profile/tests/harness/Harness';

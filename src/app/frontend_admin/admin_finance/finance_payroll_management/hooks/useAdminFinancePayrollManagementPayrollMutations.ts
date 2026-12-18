@@ -28,9 +28,9 @@ export function useAdminFinancePayrollManagementPayrollMutations(
   const clearIntentKey = useCallback((intentId: string) => clearAdminIdempotencyKey(idempotencyKeysRef.current, intentId), []);
   const queryClient = useQueryClient();
   const invalidateFinancePayroll = useCallback(() => queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_PAYROLL_MANAGEMENT_QUERY_KEYS.key() }), [queryClient]);
-  const createPayrollMutation = useMutation({ mutationFn: ({ payload, idempotencyKey }: { payload: Partial<Payroll>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.createPayroll(payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: (error) => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-create-error') });
-  const updatePayrollMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Payroll>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.updatePayroll(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: (error) => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-update-error') });
-  const updateStaffMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Staff>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.updateStaff(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: (error) => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-staff-update-error') });
+  const createPayrollMutation = useMutation({ mutationFn: ({ payload, idempotencyKey }: { payload: Partial<Payroll>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.createPayroll(payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-create-error') });
+  const updatePayrollMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Payroll>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.updatePayroll(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-update-error') });
+  const updateStaffMutation = useMutation({ mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: Partial<Staff>; idempotencyKey: string }) => AdminFinancePayrollManagementApi.updateStaff(id, payload, idempotencyKey), onSuccess: () => { void invalidateFinancePayroll(); }, onError: () => showToast(t('hr.AdminAuditRepair.requestFailed'), 'error', 'hr-payroll-staff-update-error') });
 
   const savePayroll = useCallback(async (data: Partial<Payroll> & { amount?: string | number; paidAmount?: string | number }) => {
     const staffMember = staff.find((member) => String(member.id) === String(data.staffId));
@@ -82,7 +82,7 @@ export function useAdminFinancePayrollManagementPayrollMutations(
       void invalidateFinancePayroll();
       throw error;
     }
-  }, [clearIntentKey, confirm, createPayrollMutation, getIntentKey, setShowPayrollModal, showToast, staff, t, updateStaffMutation]);
+  }, [clearIntentKey, confirm, createPayrollMutation, getIntentKey, invalidateFinancePayroll, setShowPayrollModal, showToast, staff, t, updateStaffMutation]);
 
   const markPayrollPaid = useCallback(async (id: string, amount: number) => {
     const payroll = payrolls.find((item) => String(item.id) === String(id));

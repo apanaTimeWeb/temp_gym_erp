@@ -1,14 +1,12 @@
 import { TrainerProfileFormSchema } from '@/app/frontend_trainer/trainer_account/account_personal_profile/schemas/TrainerAccountPersonalProfileProfileSchema';
 import { replayTrainerMockMutation } from '@/app/frontend_trainer/trainer_account/account_personal_profile/mocks/utils/TrainerAccountPersonalProfileIdempotentMockResponse';
 
-import { env } from '@/config/env';
-
 import { http, HttpResponse, delay } from 'msw';
 
 
 import { TRAINER_PROFILE_MOCK_TRAINER_PROFILE } from '@/app/frontend_trainer/trainer_account/account_personal_profile/mocks/fixtures/TrainerAccountPersonalProfileProfileMockData';
 
-import { TRAINER_PROFILE_URLS } from '@/app/frontend_trainer/trainer_account/account_personal_profile/config/trainer_account_personal_profile.url_config';
+import { TRAINER_ACCOUNT_PERSONAL_PROFILE_API } from '@/app/frontend_trainer/trainer_account/account_personal_profile/config/trainer_account_personal_profile.url_config';
 
 /** Retains verified DTOs while supplying canonical response-envelope metadata in isolated MSW mocks. */
 const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.json>[1]) => {
@@ -27,12 +25,38 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   }, { ...init, status: success ? init?.status : statusCode });
 };
 
-const BASE = env.NEXT_PUBLIC_API_URL;
-let profileDB = { ...TRAINER_PROFILE_MOCK_TRAINER_PROFILE };
+const PROFILE_ENDPOINT = `*${TRAINER_ACCOUNT_PERSONAL_PROFILE_API.PROFILE}`;
+let profileDB = structuredClone(TRAINER_PROFILE_MOCK_TRAINER_PROFILE);
+
+export function resetTrainerProfileMockDB(): void {
+  profileDB = structuredClone(TRAINER_PROFILE_MOCK_TRAINER_PROFILE);
+}
+
 export const TrainerProfileMockHandlers = [
-  http.get(`${BASE}${TRAINER_PROFILE_URLS.API.PROFILE}`, async () => { await delay(250); return trainerMockJson({ success: true, message: 'Profile loaded.', data: profileDB }); }),
-  http.patch(`${BASE}${TRAINER_PROFILE_URLS.API.PROFILE}`, async ({ request }) => {
-    return replayTrainerMockMutation(request, async () => { await delay(350); const parsed = TrainerProfileFormSchema.partial().strict().safeParse(await request.json()); if (!parsed.success) return trainerMockJson({ success: false, message: 'Invalid profile fields.', data: null }, { status: 422 }); profileDB = { ...profileDB, ...parsed.data }; return trainerMockJson({ success: true, message: 'Profile updated.', data: profileDB }); 
+  http.get(PROFILE_ENDPOINT, async () => {
+    await delay(50);
+    return trainerMockJson({ success: true, message: 'Profile loaded.', data: profileDB });
+  }),
+  http.patch(PROFILE_ENDPOINT, async ({ request }) => {
+    return replayTrainerMockMutation(request, async () => {
+      await delay(50);
+      const parsed = TrainerProfileFormSchema.partial().strict().safeParse(await request.json());
+      if (!parsed.success) {
+        return trainerMockJson({ success: false, message: 'Invalid profile fields.', data: null }, { status: 422 });
+      }
+      profileDB = {
+        ...profileDB,
+        ...parsed.data,
+        bankDetails: {
+          ...profileDB.bankDetails,
+          ...(parsed.data.bankName !== undefined ? { bankName: parsed.data.bankName } : {}),
+          ...(parsed.data.accountNumber !== undefined ? { accountNumber: parsed.data.accountNumber } : {}),
+          ...(parsed.data.ifscCode !== undefined ? { ifscCode: parsed.data.ifscCode } : {}),
+          ...(parsed.data.accountHolderName !== undefined ? { accountHolderName: parsed.data.accountHolderName } : {}),
+          ...(parsed.data.upiId !== undefined ? { upiId: parsed.data.upiId } : {}),
+        },
+      };
+      return trainerMockJson({ success: true, message: 'Profile updated.', data: profileDB });
     });
   }),
 

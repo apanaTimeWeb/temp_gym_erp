@@ -1,11 +1,22 @@
 "use client";
-// RESPONSIBILITY: Provides minimal branch options to the Admin reports UI without cross-module imports.
-// DATA FLOW: AdminSalesMembershipGrowthReportBranchReferenceApi → TanStack Query → Admin reports component.
+// RESPONSIBILITY: Provides tenant-scoped branch reference options for the growth report filter.
+// DATA FLOW: usePermissions + BranchReferenceApi → TanStack Query → branch dropdown.
 
-import { ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/constants/AdminSalesMembershipGrowthReportQueryKeys';
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
+import { ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/constants/AdminSalesMembershipGrowthReportQueryKeys';
 import { AdminSalesMembershipGrowthReportBranchReferenceApi } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/api/admin_sales_membership_growth_report_branch_reference_api';
-/** @description useAdminSalesMembershipGrowthReportBranchReference: Provides minimal branch options to the Admin reports UI without cross-module imports. @dependencies Consumes AdminSalesMembershipGrowthReportQueryKeys, AdminSalesMembershipGrowthReportBranchReferenceApi. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
+
 export function useAdminSalesMembershipGrowthReportBranchReference() {
-  return useQuery({ queryKey: ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_QUERY_KEYS.key('branch-reference'), queryFn: async () => (await AdminSalesMembershipGrowthReportBranchReferenceApi.fetchReportBranchReferences()).data?.items ?? [], staleTime: 300000 });
+  const { user } = usePermissions();
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, branchId: 'all', role: user?.role }),
+    [user?.role, user?.tenantId],
+  );
+  return useQuery({
+    queryKey: ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_QUERY_KEYS.scopedKey(tenantScope, 'branch-reference'),
+    queryFn: async () => (await AdminSalesMembershipGrowthReportBranchReferenceApi.fetchReportBranchReferences()).data?.items ?? [],
+    staleTime: 300_000,
+  });
 }

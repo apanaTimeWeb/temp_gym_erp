@@ -33,6 +33,7 @@
     "TEXT_COMPLETED_OF": "{completed}/{total} पूरे",
     "TEXT_NO_RECENT_RESOURCE": "हाल के {resource} नहीं मिले।",
     "TEXT_MEMBERS": "सदस्य",
+    "TEXT_MEMBERSHIPS": "सदस्यताएँ",
     "TEXT_THIS_MONTH": "इस महीने",
     "TEXT_LAST_MONTH": "पिछले महीने",
     "TEXT_LAST_3_MONTHS": "पिछले 3 महीने",
@@ -47,7 +48,18 @@
     "TEXT_LOADING_DASHBOARD": "डैशबोर्ड आँकड़े लोड हो रहे हैं",
     "TEXT_UNABLE_TO_LOAD_DASHBOARD": "डैशबोर्ड डेटा लोड नहीं हो सका। कृपया फिर प्रयास करें।",
     "TEXT_RETRY": "फिर प्रयास करें",
-    "TEXT_INVALID_DATE_RANGE": "सही प्रारंभ और समाप्ति तिथियाँ कालक्रम में दर्ज करें।"
+    "TEXT_INVALID_DATE_RANGE": "सही प्रारंभ और समाप्ति तिथियाँ कालक्रम में दर्ज करें।",
+    "TEXT_TRAINER_HUB_BADGE": "ट्रेनर संचालन और कोचिंग हब",
+    "TEXT_REFRESH": "रिफ्रेश",
+    "TEXT_REFRESH_DASHBOARD": "डैशबोर्ड रिफ्रेश करें",
+    "TEXT_COACH_LABEL": "कोच",
+    "TEXT_SHIFT_LABEL": "शिफ्ट",
+    "TEXT_ACTIVE_ROSTER_LABEL": "सक्रिय सदस्य",
+    "TEXT_GOAL_RATE_LABEL": "लक्ष्य पूर्ति",
+    "TEXT_LATEST_RATE": "{rate}% नवीनतम",
+    "TEXT_RANGE_SESSIONS": "{range} सत्र",
+    "TEXT_RANGE_ATTENDANCE": "{range} उपस्थिति",
+    "TEXT_RANGE_CHECKINS": "चेक-इन ({range})"
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "एक विकल्प चुनें...",

@@ -1,10 +1,11 @@
 "use client";
 // RESPONSIBILITY: Centered quick-view modal showing full leave request dates, reason, manager notes, approval/rejection details, and attachments.
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, ExternalLink, FileText, MessageSquare, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { useTrainerInfrastructureDialogFocusTrap } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/hooks/TrainerOperationsLeaveRequestsuseTrainerInfrastructureDialogFocusTrap';
 import { TrainerScheduleFormatDate } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsScheduleFormatDate';
 import type { TrainerScheduleLeaveRequest } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/types/TrainerOperationsLeaveRequestsScheduleTypes';
 
@@ -27,18 +28,9 @@ export default function TrainerOperationsLeaveRequestsQuickViewModal({
 }: TrainerOperationsLeaveRequestsQuickViewModalProps) {
   const t = useTranslations('TRAINER_SCHEDULE');
   const locale = useLocale();
+  const dialogRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!leave) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [leave, onClose]);
+  useTrainerInfrastructureDialogFocusTrap({ isOpen: Boolean(leave), dialogRef, onEscape: onClose });
 
   if (!leave || typeof document === 'undefined') return null;
 
@@ -46,22 +38,24 @@ export default function TrainerOperationsLeaveRequestsQuickViewModal({
 
   return createPortal(
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="trainer-leave-quick-view-title"
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+      role="presentation"
       data-testid="trainer_leave-quick-view-overlay"
     >
-      <div className="fixed inset-0 bg-black/70 backdrop-blur-md transition-opacity" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 bg-overlay-backdrop backdrop-blur-md motion-safe:transition-opacity" onClick={onClose} aria-hidden="true" />
       <div
-        className="relative z-10 w-full max-w-xl max-h-[88dvh] overflow-y-auto rounded-2xl border border-sky-500/35 bg-white dark:bg-[#0F172A] text-text-primary shadow-[0_24px_64px_rgba(0,0,0,0.85)]"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="trainer-leave-quick-view-title"
+        className="relative z-10 w-full max-w-xl max-h-[88dvh] overflow-y-auto rounded-2xl border border-info/35 bg-overlay text-text-primary shadow-dialog"
         data-testid="trainer_leave-quick-view-modal"
       >
-        <span aria-hidden="true" className="pointer-events-none block h-[2px] w-full bg-gradient-to-r from-[#FF5A1F] via-[#38BDF8] to-[#10B981]" />
-        <div className="p-5 sm:p-6 border-b border-border dark:border-white/10 flex items-start justify-between gap-4">
+        <span aria-hidden="true" className="pointer-events-none block h-[2px] w-full bg-gradient-to-r from-primary via-info to-success" />
+        <div className="p-5 sm:p-6 border-b border-border flex items-start justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/35 text-sky-500 flex items-center justify-center shrink-0">
-              <Calendar size={22} />
+            <div className="w-12 h-12 rounded-2xl bg-info-bg border border-info/35 text-info flex items-center justify-center shrink-0">
+              <Calendar size={18} strokeWidth={2} aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
@@ -77,8 +71,13 @@ export default function TrainerOperationsLeaveRequestsQuickViewModal({
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="min-w-10 min-h-10 rounded-xl border border-border bg-input text-secondary hover:text-text-primary flex items-center justify-center cursor-pointer" aria-label="Close modal">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-w-11 min-h-11 rounded-xl border border-border bg-input text-secondary hover:text-text-primary flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            aria-label={t('TEXT_LR_CLOSE_MODAL_ARIA')}
+          >
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
@@ -90,35 +89,35 @@ export default function TrainerOperationsLeaveRequestsQuickViewModal({
                 {TrainerScheduleFormatDate(leave.startDate, locale)} {t('TEXT_TO')} {TrainerScheduleFormatDate(leave.endDate, locale)}
               </p>
             </div>
-            <span className="px-3 py-1 rounded-lg bg-primary-subtle text-primary text-xs font-bold">
+            <span className="px-3 py-1 rounded-lg bg-primary-subtle text-primary text-xs font-bold tabular-nums">
               {daysCount} {daysCount === 1 ? t('TEXT_DAY') : t('TEXT_DAYS')}
             </span>
           </div>
 
           <div className="rounded-xl border border-border bg-input/60 p-3.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-secondary flex items-center gap-1.5 mb-1.5">
-              <FileText size={14} className="text-sky-500" /> {t('TEXT_REASON')}
+              <FileText size={16} strokeWidth={2} className="text-info" aria-hidden="true" /> {t('TEXT_REASON')}
             </p>
             <p className="text-sm text-text-primary whitespace-pre-wrap">{leave.reason}</p>
           </div>
 
           <div className="rounded-xl border border-border bg-input/60 p-3.5">
             <p className="text-xs font-semibold uppercase tracking-wider text-secondary flex items-center gap-1.5 mb-1.5">
-              <MessageSquare size={14} className="text-amber-500" /> {t('TEXT_MANAGER_NOTES')}
+              <MessageSquare size={16} strokeWidth={2} className="text-warning" aria-hidden="true" /> {t('TEXT_MANAGER_NOTES')}
             </p>
             <p className="text-sm text-secondary italic">{leave.managerNotes || t('TEXT_NO_MANAGER_NOTES')}</p>
           </div>
 
           {leave.rejectedReason && (
             <div className="rounded-xl border border-danger bg-danger-bg p-3.5 text-danger">
-              <p className="text-xs font-semibold uppercase mb-1">Rejection Reason</p>
+              <p className="text-xs font-semibold uppercase mb-1">{t('TEXT_LR_REJECTION_REASON')}</p>
               <p className="font-semibold">{leave.rejectedReason}</p>
             </div>
           )}
 
           {leave.approvedBy && (
             <div className="rounded-xl border border-success bg-success-bg p-3.5 text-success">
-              <p className="text-xs font-semibold uppercase mb-1">Approved By</p>
+              <p className="text-xs font-semibold uppercase mb-1">{t('TEXT_LR_APPROVED_BY')}</p>
               <p className="font-semibold">{leave.approvedBy}</p>
             </div>
           )}
@@ -130,18 +129,22 @@ export default function TrainerOperationsLeaveRequestsQuickViewModal({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
             >
-              <ExternalLink size={14} /> View Supporting Document
+              <ExternalLink size={16} strokeWidth={2} aria-hidden="true" /> {t('TEXT_LR_VIEW_SUPPORTING_DOC')}
             </a>
           )}
         </div>
 
         <div className="p-4 sm:px-6 border-t border-border bg-header/60 flex justify-end">
-          <button type="button" onClick={onClose} className="min-h-10 px-4 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover cursor-pointer">
-            Close
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 px-4 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            {t('TEXT_LR_CLOSE')}
           </button>
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

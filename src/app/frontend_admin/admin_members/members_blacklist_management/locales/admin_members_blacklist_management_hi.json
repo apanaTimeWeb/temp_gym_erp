@@ -140,5 +140,9 @@
       "loadingSummary": "ब्लैकलिस्ट सारांश लोड हो रहा है…",
       "retry": "पुनः प्रयास करें"
     }
+  },
+  "admin_members_blacklist_management_links": {
+    "viewMemberDirectory": "सदस्य निर्देशिका में देखें",
+    "copyMemberId": "ID कॉपी करें"
   }
 }

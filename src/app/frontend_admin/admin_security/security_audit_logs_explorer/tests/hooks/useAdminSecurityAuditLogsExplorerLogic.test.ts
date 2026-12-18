@@ -3,7 +3,7 @@
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useAdminAuditLogsLogic } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/hooks/useAdminSecurityAuditLogsExplorerLogic';
 
 const store = {
@@ -11,7 +11,8 @@ const store = {
   setActorFilter: vi.fn(), setActionFilter: vi.fn(), setEntityFilter: vi.fn(), setDateFrom: vi.fn(), setDateTo: vi.fn(), setCurrentPage: vi.fn(), setSelectedLogId: vi.fn(),
 };
 const exportMutation = { isPending: false, mutate: vi.fn() };
-vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn(), useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { id: 'admin-1', email: 'admin@example.com' } }) }));
+vi.mock('@tanstack/react-query', () => ({ keepPreviousData: vi.fn(), useQuery: vi.fn(), useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
 vi.mock('@/app/frontend_admin/admin_security/security_audit_logs_explorer/state/useAdminSecurityAuditLogsExplorerStore', () => ({ useAdminAuditLogsStore: () => store }));
 vi.mock('@/app/frontend_admin/admin_security/security_audit_logs_explorer/hooks/useAdminSecurityAuditLogsExplorerUrlQuerySync', () => ({ useAdminNavigationLayoutUrlQuerySync: vi.fn() }));
 vi.mock('@/app/frontend_admin/admin_security/security_audit_logs_explorer/hooks/useAdminSecurityAuditLogsExplorerMutations', () => ({ useAdminAuditLogsMutations: () => ({ exportMutation }) }));

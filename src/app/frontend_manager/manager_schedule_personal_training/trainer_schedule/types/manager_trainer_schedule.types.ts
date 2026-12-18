@@ -59,7 +59,7 @@ export interface CreateShiftDto {
   substituteTrainerId?: string;
 }
 
-export interface UpdateShiftDto extends Partial<CreateShiftDto> {}
+export type UpdateShiftDto = Partial<CreateShiftDto>;
 
 // ─── Context ──────────────────────────────────────────────────────────────────
 export interface ManagerTrainerScheduleViewModel {
@@ -73,10 +73,12 @@ export interface ManagerTrainerScheduleViewModel {
   showToast: (msg: string, t: ManagerToastType) => void;
   hideToast: () => void;
   loadAll: () => Promise<void>;
+  isFetching: boolean;
   selectedDay: ShiftDay | 'All';
   setSelectedDay: (day: ShiftDay | 'All') => void;
   search: string;
   setSearch: (s: string) => void;
+  clearFilters: () => void;
   // Modal state
   shiftModal: { open: boolean; editShift: TrainerShift | null; trainerId: string | null };
   openAddShift: (trainerId: string) => void;

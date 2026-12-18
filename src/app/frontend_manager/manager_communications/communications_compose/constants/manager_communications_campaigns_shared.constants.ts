@@ -115,3 +115,5 @@ export const MANAGER_COMMUNICATIONS_CAMPAIGNS_WIN_BACK_TIER_OPTIONS: { value: '7
   { value: '90_days', labelKey: 'COPY_3090_DAYS' },
   { value: 'custom', labelKey: 'COPY_CUSTOM' },
 ];
+
+export const WHATSAPP_WEB_BASE_URL = 'https://wa.me' as const;

@@ -8,7 +8,7 @@
  * @edge-case Preserves validation, cancel, and failed-submit recovery without leaking business state.
  */
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAdminBlacklistLogic } from '@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementLogic';
@@ -21,7 +21,7 @@ import { applyAdminMembersBlacklistManagementApiValidationErrors } from '@/app/f
 export function useAdminBlacklistModalForm() {
   const { showModal, setShowModal, form: storeForm, saveBlacklist, saving } = useAdminBlacklistLogic();
   const form = useForm<BlacklistFormValues>({ resolver: zodResolver(blacklistFormSchema), defaultValues: storeForm });
-  const { register, handleSubmit, reset, setValue, control, formState: { errors, isDirty } } = form;
+  const { register, handleSubmit, reset, setValue, getValues, setError, control, formState: { errors, isDirty } } = form;
   const { confirmDiscardIfDirty } = useAdminBlacklistUnsavedChangesGuard(isDirty);
 
   // EFFECT: Rehydrates the form from the feature draft each time the blacklist modal opens.
@@ -31,7 +31,8 @@ export function useAdminBlacklistModalForm() {
 
   const formValues = useWatch({ control });
   const scope = formValues.scope ?? storeForm.scope;
-  const selectedGyms = formValues.assignedGyms ?? storeForm.assignedGyms ?? [];
+  const rawSelectedGyms = formValues.assignedGyms ?? storeForm.assignedGyms;
+  const selectedGyms = useMemo(() => rawSelectedGyms ?? [], [rawSelectedGyms]);
 
   const toggleGym = useCallback((value: string) => {
     if (value === 'all') {
@@ -57,8 +58,8 @@ export function useAdminBlacklistModalForm() {
   }, [confirmDiscardIfDirty, setShowModal]);
 
   const saveBlacklistWithValidation = useCallback((data: BlacklistFormValues) => {
-    return saveBlacklist(data, (error) => { applyAdminMembersBlacklistManagementApiValidationErrors(error, form.getValues(), form.setError); });
-  }, [form.getValues, form.setError, saveBlacklist]);
+    return saveBlacklist(data, (error) => { applyAdminMembersBlacklistManagementApiValidationErrors(error, getValues(), setError); });
+  }, [getValues, saveBlacklist, setError]);
 
   return { showModal, saving, register, handleSubmit, control, errors, scope, selectedGyms, toggleGym, setScope, handleClose, saveBlacklist: saveBlacklistWithValidation, setValue };
 }

@@ -20,7 +20,7 @@ export default function ManagerWorkoutPlanManagementBanner() {
           <p className="text-text-secondary mt-1 text-sm font-medium">
             {totalWorkouts} {t("COPY_WORKOUT_PROGRAMS")}</p>
         </div>
-        <Dumbbell size={18} strokeWidth={2} className="text-info-text motion-safe:-rotate-12"/>
+        <Dumbbell size={18} strokeWidth={2} aria-hidden="true" className="text-info-text motion-safe:-rotate-12" />
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 "use client";
-import type { TrainerMembersProfileProps } from '../types/TrainerMembersMembersDirectoryAndProfileAuxiliaryTypes';
+import type { TrainerMembersProfileProps } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersMembersDirectoryAndProfileAuxiliaryTypes';
 // RESPONSIBILITY: Renders a detailed view of a selected member's profile.
 /**
  * @description Renders the selected Trainer member profile shell and its feature-owned profile sections/actions.
@@ -80,16 +80,16 @@ export default function TrainerMembersProfileView({ activeView, onBackToList, on
       <div className="p-4 sm:p-6 space-y-5">
         <button type="button"
           onClick={onBackToList}
-          className="min-h-11 px-3 rounded-xl border border-border bg-card hover:border-orange-500/40 text-sm font-medium text-secondary hover:text-text-primary inline-flex items-center gap-1.5 motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="min-h-11 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-sm font-medium text-text-secondary hover:text-text-primary inline-flex items-center gap-1.5 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
          data-testid="trainer_members-trainermembersprofile-button_1">
           {t("TEXT_BACK_TO_MEMBERS")}</button>
 
         {/* Profile Card */}
-        <div className="relative overflow-hidden bg-card dark:bg-gradient-to-br dark:from-[#162038] dark:via-[#121A2D] dark:to-[#0C1220] rounded-2xl shadow-card border border-border dark:border-emerald-500/30 p-5 sm:p-6">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#10B981] via-[#38BDF8] to-[#FF5A1F]" />
+        <div className="relative overflow-hidden bg-card rounded-2xl shadow-card border border-border p-5 sm:p-6">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-info" />
           <div className="relative flex flex-wrap items-center justify-between gap-5 mb-6">
             <div className="flex items-center gap-4 sm:gap-5">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#FF5A1F] via-[#EC4899] to-[#8B5CF6] flex items-center justify-center text-2xl sm:text-3xl font-bold text-white shadow-[0_6px_20px_rgba(255,90,31,0.38)] shrink-0">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-primary flex items-center justify-center text-2xl sm:text-3xl font-bold text-on-primary shadow-card shrink-0">
                 {selectedMember.name.charAt(0)}
               </div>
               <div>
@@ -99,11 +99,11 @@ export default function TrainerMembersProfileView({ activeView, onBackToList, on
                   <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusStyle.bg} ${statusStyle.text}`} data-testid={"trainer-trainermembersprofile-status-state-63"}>
                     {t(TRAINER_MEMBERS_MEMBER_STATUS_LABEL_KEYS[selectedMember.status] ?? 'TEXT_STATUS_UNKNOWN')}
                   </span>
-                  <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info" data-testid="trainer_members-members-profile_status_state">
+                  <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text" data-testid="trainer_members-members-profile_status_state">
                     {displayValue(selectedMember.plan?.name)}
                   </span>
                   {selectedMember.billingCycle && (
-                    <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-bg text-purple" data-testid="trainer_members-members-profile_billing_cycle">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-border" data-testid="trainer_members-members-profile_billing_cycle">
                       {t(TRAINER_MEMBERS_BILLING_CYCLE_LABEL_KEYS[selectedMember.billingCycle] ?? 'TEXT_UNKNOWN')}
                     </span>
                   )}
@@ -146,14 +146,16 @@ export default function TrainerMembersProfileView({ activeView, onBackToList, on
 
         {/* Sub Tabs */}
         <div className="bg-card rounded-xl shadow-card border border-border overflow-hidden">
-          <div className="flex border-b border-border overflow-x-auto custom-scrollbar">
+          <div role="tablist" className="flex border-b border-border overflow-x-auto custom-scrollbar">
             {TRAINER_MEMBERS_PROFILE_TABS.map(({ id, labelKey }) => (
               <button type="button"
                 key={id}
+                role="tab"
+                aria-selected={activeView === id}
                 onClick={() => onSelectView(id as TrainerMembersProfileTab)}
-                className={`whitespace-nowrap px-5 py-3.5 text-sm font-medium motion-safe:transition-all motion-safe:duration-base border-b-2 ${
+                className={`min-h-11 whitespace-nowrap px-5 py-3 text-sm font-medium motion-safe:transition-all motion-safe:duration-base border-b-2 ${
                   activeView === id
-                    ? 'text-primary bg-primary-subtle border-focus'
+                    ? 'text-primary-text bg-primary-subtle border-border-focus'
                     : 'border-transparent text-secondary hover:text-primary'
                 } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:ease-in-out motion-safe:active:scale-95`}
                data-testid={`trainer_members-members-profile-tab-${id}`}>
@@ -177,8 +179,3 @@ export default function TrainerMembersProfileView({ activeView, onBackToList, on
     </div>
   );
 }
-
-
-
-
-export type { TrainerMembersProfileProps } from '../types/TrainerMembersMembersDirectoryAndProfileAuxiliaryTypes';

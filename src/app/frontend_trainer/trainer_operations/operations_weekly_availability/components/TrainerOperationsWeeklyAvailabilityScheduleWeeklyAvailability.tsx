@@ -8,7 +8,7 @@ import { Loader2 } from 'lucide-react';
 
 import { useTranslations } from 'next-intl';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/hooks/TrainerOperationsWeeklyAvailabilityuseTrainerInfrastructureFeedback';
 
@@ -70,7 +70,8 @@ export default function TrainerScheduleWeeklyAvailability() {
     defaultValues: { days: [] },
     mode: 'onTouched',
   });
-  const { register, handleSubmit, reset, getValues, watch, formState } = form;
+  const { register, handleSubmit, reset, getValues, control, formState } = form;
+  const days = useWatch({ control, name: 'days' }) ?? [];
   const guardNavigation = useTrainerInfrastructureUnsavedChangesGuard(formState.isDirty && !updateAvailabilityPending);
 
   /* Hydrates the form from the server only after the query has produced authoritative availability; the dependency is intentionally tied to the query result. */
@@ -142,8 +143,6 @@ export default function TrainerScheduleWeeklyAvailability() {
     Sunday: t('DAY_SUNDAY'),
   }[day] ?? day);
 
-  const days = watch('days');
-
   return (
     <form onSubmit={handleSubmit(handleSave)} className="p-6 space-y-6 " noValidate data-testid="trainer_schedule-trainerscheduleweeklyavailability-form_2">
       <div>
@@ -153,9 +152,9 @@ export default function TrainerScheduleWeeklyAvailability() {
 
       <div className="space-y-4 max-w-3xl ">
         {days.map((day, index) => (
-          <div key={day.day} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border ${day.isAvailable ? 'border-orange-500/30 bg-orange-500/5' : 'border-border bg-input'} `}>
+          <div key={day.day} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border ${day.isAvailable ? 'border-primary/30 bg-primary-subtle' : 'border-border bg-input'} `}>
             <div className="flex items-center gap-4 ">
-              <label className="relative inline-flex items-center cursor-pointer ">
+              <label className="relative min-h-11 inline-flex items-center cursor-pointer ">
                 <input
                   id={`trainer-schedule-${day.day}-available`}
                   type="checkbox"
@@ -165,8 +164,8 @@ export default function TrainerScheduleWeeklyAvailability() {
                   onChange={() => handleToggle(index)}
                   className="sr-only peer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
                  data-testid={`trainer_schedule-weekly-availability-toggle-${day.day.toLowerCase()}`}/>
-                <span className="w-11 h-6 bg-input border border-border peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring rounded-full motion-safe:transition-colors motion-safe:duration-base peer-checked:bg-orange-500/30 peer-checked:border-orange-500/50" aria-hidden="true" />
-                <span className="absolute start-0.5 top-0.5 h-5 w-5 rounded-full border border-border bg-card motion-safe:transition-transform motion-safe:peer-checked:translate-x-5" aria-hidden="true" />
+                <span className="w-11 h-6 bg-input border border-border peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring rounded-full motion-safe:transition-colors motion-safe:duration-base peer-checked:bg-primary/30 peer-checked:border-primary/50" aria-hidden="true" />
+                <span className="absolute start-0.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full border border-border bg-card motion-safe:transition-transform motion-safe:peer-checked:translate-x-5" aria-hidden="true" />
                 <span className="sr-only ">{t("TEXT_TOGGLE")}{weekdayLabel(day.day)} {t("TEXT_AVAILABILITY")}</span>
               </label>
               <span className={`font-semibold w-24 ${day.isAvailable ? 'text-text-primary' : 'text-secondary line-through'} `}>{weekdayLabel(day.day)}</span>

@@ -8,4 +8,5 @@ import type { CreateMaintenanceTicketPayload } from '@/app/frontend_manager/mana
 export interface ManagerMaintenanceRequestsLogIssueModalProps {
   onClose: () => void;
   onSubmit: (data: CreateMaintenanceTicketPayload) => Promise<boolean>;
+  submitError?: unknown;
 }

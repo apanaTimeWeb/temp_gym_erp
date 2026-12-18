@@ -1,30 +1,52 @@
-// DATA FLOW: URL-backed history filters → campaign/KPI queries → History-owned table and cards.
+// DATA FLOW: URL-backed history filters → tenant-scoped campaign/KPI queries → History-owned table and cards.
 'use client';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { getUser } from '@/lib/api';
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerCommunicationsCampaignsApi } from '@/app/frontend_manager/manager_communications/communications_history/api/manager_communications_communications_history.api';
 import { ManagerCommunicationsCampaignsQueryKeys } from '@/app/frontend_manager/manager_communications/communications_history/api/manager_communications_communications_history.query_keys';
+import { COMM_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_communications/communications_history/constants/manager_communications_campaigns_shared.constants';
+
+const CAMPAIGNS_STALE_TIME_MS = 120_000;
+const KPIS_STALE_TIME_MS = 300_000;
+const HISTORY_GC_TIME_MS = 600_000;
 
 /**
- * @description Fetches the communications-history campaign page and KPI summary as independent TanStack Query resources.
- * @param search Debounced campaign search string.
- * @param channel Selected channel filter; the caller supplies its all-channel sentinel when no channel is selected.
- * @param page One-based page number for the campaign-history request.
- * @dependencies Uses ManagerCommunicationsCampaignsApi and ManagerCommunicationsCampaignsQueryKeys.
- * @cacheKey Uses ManagerCommunicationsCampaignsQueryKeys.campaigns({ search, channel, page, limit: 10 }) for the page and ManagerCommunicationsCampaignsQueryKeys.kpis() for the summary.
- * @edge-case Missing campaign payloads normalize to an empty campaign list and zero total; query pending/error values are exposed rather than converted into a parallel async state enum.
- * @returns Campaign rows/count, campaign pending/error state and error value, plus KPI data when available.
+ * @description Fetches tenant-scoped communications-history campaigns and KPI summary as independent TanStack Query resources.
+ * @dependencies Uses ManagerCommunicationsCampaignsApi, ManagerCommunicationsCampaignsQueryKeys, and getUser().
+ * @edge-case Throws ManagerInfrastructureDomainError on !response.success so real backend errors surface without raw JS details.
  */
 export function useManagerCommunicationsCampaignsQueries(search: string, channel: string, page: number) {
+  const user = getUser();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+
   const campaignsQuery = useQuery({
-    queryKey: ManagerCommunicationsCampaignsQueryKeys.campaigns({ search, channel, page, limit: 10 }),
-    queryFn: async () => { const response = await ManagerCommunicationsCampaignsApi.fetchCampaigns({ search, channel, page: String(page), limit: '10' }); if (!response.success || !response.data) throw new Error(response.message || 'Unable to load campaign history'); return response; },
-    staleTime: 120_000,
+    queryKey: ManagerCommunicationsCampaignsQueryKeys.campaigns({ search, channel, page, limit: COMM_ITEMS_PER_PAGE }, scope),
+    queryFn: async () => {
+      const response = await ManagerCommunicationsCampaignsApi.fetchCampaigns({ search, channel, page: String(page), limit: String(COMM_ITEMS_PER_PAGE) });
+      if (!response.success) {
+        throw new ManagerInfrastructureDomainError(response.message);
+      }
+      return response;
+    },
+    staleTime: CAMPAIGNS_STALE_TIME_MS,
+    gcTime: HISTORY_GC_TIME_MS,
+    placeholderData: keepPreviousData,
   });
+
   const kpisQuery = useQuery({
-    queryKey: ManagerCommunicationsCampaignsQueryKeys.kpis(),
-    queryFn: async () => { const response = await ManagerCommunicationsCampaignsApi.fetchCommunicationKPIs(); if (!response.success || !response.data) throw new Error(response.message || 'Unable to load communication KPIs'); return response; },
-    staleTime: 300_000,
+    queryKey: ManagerCommunicationsCampaignsQueryKeys.kpis(scope),
+    queryFn: async () => {
+      const response = await ManagerCommunicationsCampaignsApi.fetchCommunicationKPIs();
+      if (!response.success) {
+        throw new ManagerInfrastructureDomainError(response.message);
+      }
+      return response;
+    },
+    staleTime: KPIS_STALE_TIME_MS,
+    gcTime: HISTORY_GC_TIME_MS,
   });
+
   return {
     campaigns: campaignsQuery.data?.data?.campaigns ?? [],
     campaignsTotal: campaignsQuery.data?.data?.total ?? 0,

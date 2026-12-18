@@ -75,7 +75,7 @@ export function useManagerCommunicationsCampaignsChurnRecoveryLogic() {
     }
   }, [parsedPage, rawPage, rawReason, searchParams, updateURL]);
 
-  const { churnedMembers, churnLoading, churnError, churnErrorValue, churnKPIs, churnKPIError } = useManagerCommunicationsCampaignsChurnRecoveryQueries();
+  const { churnedMembers, churnLoading, churnError, churnErrorValue, churnKPIs, churnKPIError, retryChurn } = useManagerCommunicationsCampaignsChurnRecoveryQueries();
   const { winBackMutation, sendWinBackMessage } = useManagerCommunicationsCampaignsChurnRecoveryMutations(store.closeChurnComposer);
 
   const isPending = churnLoading;
@@ -124,6 +124,7 @@ export function useManagerCommunicationsCampaignsChurnRecoveryLogic() {
     filteredMembers,
     isPending, isError, errorMessage,
     totalPages,
+    retryChurn,
     churnSearch,
     setChurnSearch,
     churnReasonFilter,

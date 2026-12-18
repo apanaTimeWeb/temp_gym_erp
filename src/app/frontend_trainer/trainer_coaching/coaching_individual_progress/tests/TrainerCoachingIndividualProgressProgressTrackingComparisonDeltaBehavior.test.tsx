@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import TrainerProgressTrackingComparisonDelta from '../components/TrainerCoachingIndividualProgressProgressTrackingComparisonDelta';
+import TrainerProgressTrackingComparisonDelta from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/components/TrainerCoachingIndividualProgressProgressTrackingComparisonDelta';
 vi.mock('next-intl', () => ({ useLocale: () => 'en' }));
 describe('Progress comparison numeric safety', () => {
   it('renders an accessible placeholder instead of NaN/Infinity trends', () => {

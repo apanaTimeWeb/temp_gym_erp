@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTrainerAccountAccountSecurityScenarioRegistry } from '../mocks/scenarios/trainer_account_account_security.scenarios';
+import { createTrainerAccountAccountSecurityScenarioRegistry } from '@/app/frontend_trainer/trainer_account/account_security/mocks/scenarios/trainer_account_account_security.scenarios';
 
 describe('account_security MSW scenario registry', () => {
   it('registers every canonical success, empty, error, timeout, and authorization scenario', () => {

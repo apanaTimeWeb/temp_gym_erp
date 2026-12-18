@@ -1,13 +1,15 @@
 "use client";
 // RESPONSIBILITY: Owns Trainer Profile query, React Hook Form state, validation, mutations, and dirty state.
 // DATA FLOW: TrainerAccountSecurityApi → TanStack Query/useForm → TrainerAccountSecurityMain.
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { useQuery } from '@tanstack/react-query';
 
 import { useForm } from 'react-hook-form';
+
+import { getUser } from '@/lib/api';
 
 import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer_account/account_security/hooks/TrainerAccountSecurityuseTrainerInfrastructureFeedback';
 
@@ -19,6 +21,7 @@ import { TRAINER_ACCOUNT_SECURITY_QUERY_KEYS } from '@/app/frontend_trainer/trai
 
 
 import { useTrainerAccountSecurityProfileMutations } from '@/app/frontend_trainer/trainer_account/account_security/hooks/useTrainerAccountSecurityProfileMutations';
+import { applyTrainerAccountSecurityValidationErrors } from '@/app/frontend_trainer/trainer_account/account_security/utils/TrainerAccountSecurityProfileConstants';
 
 
 import { TrainerAccountSecurityTrainerPasswordFormSchema } from '@/app/frontend_trainer/trainer_account/account_security/schemas/TrainerAccountSecurityProfileSchema';
@@ -38,8 +41,19 @@ import type { TrainerAccountSecurityTrainerPasswordFormValues } from '@/app/fron
 export function useTrainerAccountSecurityProfileLogic() {
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
   const actionKeys = useTrainerInfrastructureIdempotencyKey();
+  const sessionUser = getUser();
+  const tenantId = sessionUser?.tenantId ?? sessionUser?.gymId ?? undefined;
+  const userId = sessionUser?.id ?? undefined;
+  const queryScope = useMemo(
+    () => (tenantId || userId ? { tenantId, userId } : undefined),
+    [tenantId, userId],
+  );
+  const profileQueryKey = useMemo(
+    () => TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.profile(queryScope),
+    [queryScope],
+  );
   const profileQuery = useQuery({
-    queryKey: TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.profile(),
+    queryKey: profileQueryKey,
     queryFn: async () => {
       const response = await TrainerAccountSecurityApi.fetchProfile();
       if (!response.success || !response.data) throw new Error(response.message);
@@ -54,16 +68,23 @@ export function useTrainerAccountSecurityProfileLogic() {
   const { updatePassword, updatePasswordPending } = useTrainerAccountSecurityProfileMutations();
 
   const changePassword = useCallback(async (values: TrainerAccountSecurityTrainerPasswordFormValues) => {
+    passwordForm.clearErrors('root');
     const actionId = 'password-update';
     const idempotencyKey = actionKeys.begin(actionId);
     try {
       const response = await updatePassword({ values, idempotencyKey });
-      if (!response.success) throw new Error(response.message);
+      if (!response.success) {
+        applyTrainerAccountSecurityValidationErrors(response, passwordForm.setError);
+        throw new Error(response.message);
+      }
       passwordForm.reset();
       showSuccess(response.message, actionId);
       actionKeys.clear(actionId);
       return response;
     } catch (error) {
+      passwordForm.setError('root', {
+        message: error instanceof Error ? error.message : '',
+      });
       showError(error, `${actionId}-error`);
       throw error;
     }

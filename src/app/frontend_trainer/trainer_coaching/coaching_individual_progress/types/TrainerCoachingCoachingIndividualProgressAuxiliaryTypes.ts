@@ -1,6 +1,6 @@
 /** Module-owned auxiliary types extracted from implementation files for strict type isolation. */
 import type { TrainerProgressTrackingProgressChartMetric, TrainerProgressTrackingComparisonMetric } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingIndividualProgressProgressTrackingTypes';
-import type { TRAINER_PROGRESS_TRACKING_SCREEN_VIEWS } from '../utils/TrainerCoachingIndividualProgressProgressTrackingViewUrlUtils';
+import type { TRAINER_PROGRESS_TRACKING_SCREEN_VIEWS } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingViewUrlUtils';
 
 export interface TrainerProgressTrackingStore {
   activeMetric: TrainerProgressTrackingProgressChartMetric;

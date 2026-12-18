@@ -5,7 +5,7 @@ import { apiFetch } from '@/lib/api';
 import type { ApiResponse } from '@/lib/api';
 
 
-import { workoutSchema, exerciseSnapshotSchema } from '@/app/frontend_manager/manager_workout_diet_library/assigned_workout_plans/schemas/manager_workout_diet_library_assigned_workout_plans.schemas';
+import { workoutSchema, exerciseSnapshotSchema, workoutAssignmentSchema } from '@/app/frontend_manager/manager_workout_diet_library/assigned_workout_plans/schemas/manager_workout_diet_library_assigned_workout_plans.schemas';
 import type { ManagerWorkoutPlansAssignment } from '@/app/frontend_manager/manager_workout_diet_library/assigned_workout_plans/types/manager_workout_plans_assignment.types';
 import type { ExerciseSnapshot } from '@/app/frontend_manager/manager_workout_diet_library/assigned_workout_plans/types/manager_workout_plans_snapshot.types';
 import type { Workout } from '@/app/frontend_manager/manager_workout_diet_library/assigned_workout_plans/types/manager_workout_diet_library_assigned_workout_plans.types';
@@ -26,5 +26,5 @@ export const ManagerWorkoutPlansApi = {
     return apiFetch(MANAGER_WORKOUT_PLANS_API.WORKOUT_EXERCISES(query), { dataSchema: z.object({ exercises: z.array(exerciseSnapshotSchema), total: z.number().default(0) }) });
   },
 
-  fetchAssignments: async (): Promise<ApiResponse<ManagerWorkoutPlansAssignment[]>> => apiFetch(MANAGER_WORKOUT_PLANS_API.ASSIGNMENTS, { dataSchema: z.array(z.object({ id: z.string(), memberName: z.string(), planName: z.string(), assignedBy: z.string(), startDate: z.string() })) })
+  fetchAssignments: async (): Promise<ApiResponse<ManagerWorkoutPlansAssignment[]>> => apiFetch(MANAGER_WORKOUT_PLANS_API.ASSIGNMENTS, { dataSchema: z.array(workoutAssignmentSchema) })
 };

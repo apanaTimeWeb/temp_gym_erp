@@ -10,7 +10,10 @@ describe('RBG125 audit data privacy', () => {
   });
   it('redacts nested credential keys without mutating source', () => {
     const original = { privateKey: 'pem', child: { apiKey: 'key', sessionId: 'id', otp: '777777', safe: 'ok' } };
-    const masked = redactAdminAuditMetadata(original) as Record<string, any>;
+    const masked = redactAdminAuditMetadata(original) as {
+      privateKey: string;
+      child: { apiKey: string; sessionId: string; otp: string; safe: string };
+    };
     expect(masked.privateKey).toBe('[REDACTED]');
     expect(masked.child.apiKey).toBe('[REDACTED]');
     expect(masked.child.sessionId).toBe('[REDACTED]');

@@ -5,14 +5,11 @@
 import { formatNumber, formatDecimal } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/utils/AdminHrPerformanceAnalyticsFormatters';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { ADMIN_HR_PERFORMANCE_ANALYTICS_ROUTES } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/config/admin_hr_performance_analytics.url_config';
 import { PERFORMANCE_TABLE_HEADERS, PERFORMANCE_STATUS_CONFIG } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/constants/AdminHrPerformanceAnalyticsConstants';
 import AdminHrEmptyState from '@/app/frontend_admin/admin_hr/hr_performance_analytics/components/empty_state/AdminHrPerformanceAnalyticsEmptyState';
 import AdminHrPerformanceTableSortIcon from '@/app/frontend_admin/admin_hr/hr_performance_analytics/components/table/AdminHrPerformanceAnalyticsTableSortIcon';
-import type {
-  StaffPerformanceRecord,
-  PerformanceSortKey,
-  PerformanceSortDirection,
-} from '@/app/frontend_admin/admin_hr/hr_performance_analytics/types/AdminHrPerformanceAnalyticsTypes';
+import type { PerformanceSortKey } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/types/AdminHrPerformanceAnalyticsTypes';
 
 import type { AdminHrPerformanceTableProps } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/types/AdminHrPerformanceAnalyticsTablePropsTypes';
 import { CopyButton } from '@/components/ui/CopyButton';
@@ -39,21 +36,21 @@ export default function AdminHrPerformanceAnalyticsTable({
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
       <div className="overflow-x-auto max-h-[640px] overflow-auto">
-        <table data-admin-responsive-table className="w-full text-left border-collapse">
-          <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038]">
+        <table data-admin-responsive-table className="w-full text-start border-collapse">
+          <thead className="sticky top-0 z-20 bg-input">
             <tr className="border-b border-border">
               {PERFORMANCE_TABLE_HEADERS.map((h, index) => (
                 <th
                   key={h.key}
                   scope="col"
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    index === 0 ? 'sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border' : ''
+                    index === 0 ? 'sticky start-0 z-30 bg-input border-e border-border' : ''
                   }`}
                   aria-sort={h.sortable ? (sortKey === h.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                   data-testid={`admin_hr-admin_hr-performance-table-control-map41-${index}-1`}
                 >
                   {h.sortable ? (
-                    <button type="button" onClick={() => onSort(h.key as PerformanceSortKey)} className="inline-flex min-h-11 items-center gap-1.5 text-left select-none hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t('hr.AdminAuditRepair.sortPerformanceBy', { column: t(h.labelKey) })} data-testid="hr-performance-analytics-hr-performance-analytics-table-on-sort">
+                    <button type="button" onClick={() => onSort(h.key as PerformanceSortKey)} className="inline-flex min-h-11 items-center gap-1.5 text-start select-none hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('hr.AdminAuditRepair.sortPerformanceBy', { column: t(h.labelKey) })} data-testid="hr-performance-analytics-hr-performance-analytics-table-on-sort">
                       {t(h.labelKey)}
                       <AdminHrPerformanceTableSortIcon column={h.key} sortKey={sortKey} sortDir={sortDir} />
                     </button>
@@ -62,7 +59,7 @@ export default function AdminHrPerformanceAnalyticsTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border dark:divide-white/[0.07]">
+          <tbody className="divide-y divide-border">
             {data.length === 0 ? (
               <tr>
                 <td colSpan={TABLE_COLUMN_COUNT}><AdminHrEmptyState title={t('hr.AdminHrPerformanceTable.text_04f991ef9b')} description={t('hr.AdminHrPerformanceTable.auto_36595ed797')} /></td>
@@ -71,8 +68,8 @@ export default function AdminHrPerformanceAnalyticsTable({
               data.map((staff) => {
                 const statusCfg = PERFORMANCE_STATUS_CONFIG[staff.status];
                 return (
-                  <tr key={staff.id} className="hover:bg-surface-hover transition-colors group">
-                    <td className="sticky start-0 z-10 bg-card dark:bg-[#0F172A] border-e border-border px-4 py-3.5">
+                  <tr key={staff.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
+                    <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3.5">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-lg bg-primary-subtle flex items-center justify-center text-primary text-xs font-bold flex-shrink-0">
                           {staff.name.charAt(0)}
@@ -80,18 +77,18 @@ export default function AdminHrPerformanceAnalyticsTable({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <Link
-                              href={`/frontend_admin/admin_hr/hr_staff_management?search=${encodeURIComponent(staff.name)}`}
-                              className="text-sm font-semibold text-text-primary truncate hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded"
-                              title={`View ${staff.name} in Staff Management`}
+                              href={ADMIN_HR_PERFORMANCE_ANALYTICS_ROUTES.staffManagementSearch(staff.name)}
+                              className="inline-flex min-h-11 items-center text-sm font-semibold text-text-primary truncate hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                              title={t('admin_hr_performance_analytics.viewInStaffManagement', { name: staff.name })}
                             >
                               {staff.name}
                             </Link>
                             <CopyButton text={staff.name} label={staff.name} />
                           </div>
                           <Link
-                            href={`/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(staff.branchName)}`}
-                            className="block text-xs text-secondary hover:text-primary hover:underline truncate"
-                            title={`View ${staff.branchName} branch`}
+                            href={ADMIN_HR_PERFORMANCE_ANALYTICS_ROUTES.branchDirectorySearch(staff.branchName)}
+                            className="inline-flex min-h-11 items-center text-xs text-secondary hover:text-primary hover:underline truncate rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                            title={t('admin_hr_performance_analytics.viewBranch', { branchName: staff.branchName })}
                           >
                             {staff.branchName}
                           </Link>
@@ -102,7 +99,7 @@ export default function AdminHrPerformanceAnalyticsTable({
                     <td className="px-4 py-3.5 text-sm font-medium text-text-primary">{formatNumber(staff.sessionsTaken, locale)}</td>
                     <td className="px-4 py-3.5 text-sm font-medium text-text-primary">{formatNumber(staff.membersAdded, locale)}</td>
                     <td className="px-4 py-3.5 text-sm font-medium text-text-primary">{staff.attendancePct}%</td>
-                    <td className="px-4 py-3.5 text-sm font-bold text-text-primary">{formatDecimal(staff.rating, locale)} <span className="text-warning text-xs">★</span></td>
+                    <td className="px-4 py-3.5 text-sm font-bold text-text-primary">{formatDecimal(staff.rating, locale)} <span className="text-warning-text text-xs" aria-hidden="true">★</span></td>
                     <td className="px-4 py-3.5">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusCfg?.bgClass} ${statusCfg?.textClass}`} data-testid="hr-performance-analytics-hr-performance-analytics-table-status-badge">
                         {statusCfg?.labelKey ? t(statusCfg.labelKey) : staff.status}

@@ -17,18 +17,43 @@ export class AdminFinancePayrollReportBinaryExportContractError extends Error {
   constructor() { super('Export is blocked because the host binary-response contract was not supplied.'); this.name = 'AdminFinancePayrollReportBinaryExportContractError'; }
 }
 
+function sanitizeCsvCell(value: string | number): string {
+  const raw = String(value);
+  const formulaSafe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${formulaSafe.replace(/"/g, '""')}"`;
+}
+
 export const AdminFinancePayrollReportApi = {
-  fetchPayrollReport: async (params: AdminFinancePayrollReportQueryParams) => apiFetch<PayrollReportData>(`${ ADMIN_FINANCE_PAYROLL_REPORT_API.payroll }${buildQuery(params)}`, { method: 'GET', dataSchema: reportPayrollDataSchema }),
+  fetchPayrollReport: async (params: AdminFinancePayrollReportQueryParams) =>
+    apiFetch<PayrollReportData>(`${ADMIN_FINANCE_PAYROLL_REPORT_API.payroll}${buildQuery(params)}`, {
+      method: 'GET',
+      dataSchema: reportPayrollDataSchema,
+    }),
   exportReport: async (params: AdminFinancePayrollReportExportParams): Promise<Blob> => {
-    try {
-      const report = await AdminFinancePayrollReportApi.fetchPayrollReport({ from: params.from, to: params.to, branchId: params.branchId });
-      const records = (report?.data as unknown as { records?: Array<{ employeeId?: string; name?: string; role?: string; branch?: string; baseSalary?: number; netPaid?: number; paymentStatus?: string }> })?.records ?? [];
-      const headers = ['EmployeeID', 'Name', 'Role', 'Branch', 'BaseSalary', 'NetPaid', 'Status'];
-      const lines = [headers.join(','), ...records.map(r => `"${r.employeeId || ''}","${r.name || ''}","${r.role || ''}","${r.branch || ''}",${r.baseSalary || 0},${r.netPaid || 0},"${r.paymentStatus || ''}"`)];
-      return new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    } catch {
-      const fallback = `Report,Payroll\nFrom,${params.from}\nTo,${params.to}\nBranch,${params.branchId || 'All'}\n`;
-      return new Blob([fallback], { type: 'text/csv;charset=utf-8;' });
+    if (params.format === 'pdf') {
+      throw new AdminFinancePayrollReportBinaryExportContractError();
     }
+    const report = await AdminFinancePayrollReportApi.fetchPayrollReport({
+      from: params.from,
+      to: params.to,
+      branchId: params.branchId,
+    });
+    const rows = report.data.payrollSummary;
+    const headers = ['GymID', 'Gym', 'StaffCount', 'TotalPayroll', 'Paid', 'Pending', 'Advances'];
+    const lines = [
+      headers.join(','),
+      ...rows.map((row) =>
+        [
+          sanitizeCsvCell(row.gymId),
+          sanitizeCsvCell(row.gymName),
+          row.totalStaff,
+          row.totalPayroll,
+          row.paid,
+          row.pending,
+          row.advances,
+        ].join(','),
+      ),
+    ];
+    return new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   },
 };

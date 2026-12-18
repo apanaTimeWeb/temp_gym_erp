@@ -3,7 +3,7 @@
 
 export const BLACKLIST_MEMBER_STATUS_VALUES = { INACTIVE: 'inactive' } as const;
 
-import type { BlacklistedMember, BlacklistKPIData, BlacklistActiveTab } from '@/app/frontend_admin/admin_members/members_blacklist_management/types/AdminMembersBlacklistManagementTypes';
+import type { BlacklistActiveTab } from '@/app/frontend_admin/admin_members/members_blacklist_management/types/AdminMembersBlacklistManagementTypes';
 
 export const BLACKLIST_SCOPE_VALUES = {
   GLOBAL: 'global',
@@ -47,7 +47,7 @@ export const EMPTY_BLACKLIST_FORM = {
 
 export const BLACKLIST_SCOPE_STYLES = {
   global: 'bg-danger-bg text-danger-text',
-  specific: 'bg-warning-bg text-warning',
+  specific: 'bg-warning-bg text-warning-text',
 } as const;
 
 export const BLACKLIST_STATUS_STYLES = {

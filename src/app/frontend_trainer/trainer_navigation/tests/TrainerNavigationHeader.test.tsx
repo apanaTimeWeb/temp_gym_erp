@@ -14,9 +14,9 @@ vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => <button type="bu
 vi.mock('@/app/frontend_trainer/trainer_navigation/components/TrainerNavigationTooltip', () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 
 import TrainerNavigationHeader from '@/app/frontend_trainer/trainer_navigation/components/TrainerNavigationHeader';
-import { TRAINER_NOTIFICATIONS_PAGE_LIST } from '@/app/frontend_trainer/trainer_account/account_notifications/config/trainer_account_notifications.url_config';
-import { TRAINER_PROFILE_PAGE_LIST } from '@/app/frontend_trainer/trainer_account/account_personal_profile/config/trainer_account_personal_profile.url_config';
-import { TRAINER_ACCOUNT_SECURITY_PAGE_LIST } from '@/app/frontend_trainer/trainer_account/account_security/config/trainer_account_security.url_config';
+import { TRAINER_ACCOUNT_NOTIFICATIONS_ROUTES } from '@/app/frontend_trainer/trainer_account/account_notifications/config/trainer_account_notifications.url_config';
+import { TRAINER_ACCOUNT_PERSONAL_PROFILE_ROUTES } from '@/app/frontend_trainer/trainer_account/account_personal_profile/config/trainer_account_personal_profile.url_config';
+import { TRAINER_ACCOUNT_SECURITY_ROUTES } from '@/app/frontend_trainer/trainer_account/account_security/config/trainer_account_security.url_config';
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -26,7 +26,7 @@ describe('TrainerNavigationHeader', () => {
     render(<TrainerNavigationHeader title="Dashboard" subtitle="Your overview" isSidebarCollapsed={false} isMobileSidebarOpen={false} isMobileViewport={false} onToggleSidebar={onToggleSidebar} />);
 
     expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'TEXT_OPEN_NOTIFICATIONS' })).toHaveAttribute('href', TRAINER_NOTIFICATIONS_PAGE_LIST);
+    expect(screen.getByRole('link', { name: 'TEXT_OPEN_NOTIFICATIONS' })).toHaveAttribute('href', TRAINER_ACCOUNT_NOTIFICATIONS_ROUTES.LIST);
     const toggle = screen.getByRole('button', { name: 'TEXT_TOGGLE_NAVIGATION_SIDEBAR' });
     expect(toggle).toHaveAttribute('aria-controls', 'trainer-sidebar');
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -46,10 +46,10 @@ describe('TrainerNavigationHeader', () => {
 
     const menu = screen.getByRole('menu', { name: 'TEXT_PROFILE_MENU' });
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('menuitem', { name: 'TEXT_MY_PROFILE' })).toHaveAttribute('href', TRAINER_PROFILE_PAGE_LIST);
+    expect(screen.getByRole('menuitem', { name: 'TEXT_MY_PROFILE' })).toHaveAttribute('href', TRAINER_ACCOUNT_PERSONAL_PROFILE_ROUTES.LIST);
 
     await waitFor(() => expect(screen.getByRole('menuitem', { name: 'TEXT_MY_PROFILE' })).toHaveFocus());
-    expect(screen.getByRole('menuitem', { name: 'NAV_ACCOUNT_SECURITY' })).toHaveAttribute('href', TRAINER_ACCOUNT_SECURITY_PAGE_LIST);
+    expect(screen.getByRole('menuitem', { name: 'NAV_ACCOUNT_SECURITY' })).toHaveAttribute('href', TRAINER_ACCOUNT_SECURITY_ROUTES.LIST);
     fireEvent.keyDown(menu, { key: 'ArrowDown' });
     expect(screen.getByRole('menuitem', { name: 'NAV_ACCOUNT_SECURITY' })).toHaveFocus();
     fireEvent.keyDown(menu, { key: 'ArrowDown' });
@@ -86,16 +86,48 @@ describe('TrainerNavigationHeader', () => {
     expect(screen.queryByTestId('trainer-logout-modal')).not.toBeInTheDocument();
   });
 
-  it('opens notifications dropdown on hover and click and marks items read', () => {
+  it('renders an empty notifications state by default without fake mock data', () => {
     render(<TrainerNavigationHeader title="Central Gym" branchName="Main Branch" isSidebarCollapsed={false} isMobileSidebarOpen={false} isMobileViewport={false} onToggleSidebar={vi.fn()} />);
 
     const bell = screen.getByTestId('trainer_navigation-infrastructure-header_open_notifications');
     fireEvent.mouseEnter(bell);
     expect(screen.getByTestId('trainer-notifications-dropdown')).toBeInTheDocument();
-    expect(screen.getByTestId('trainer-notifications-view-all')).toHaveAttribute('href', TRAINER_NOTIFICATIONS_PAGE_LIST);
+    expect(screen.getByText('TEXT_ALL_CAUGHT_UP')).toBeInTheDocument();
+    expect(screen.getByText('TEXT_NO_NOTIFICATIONS')).toBeInTheDocument();
+    expect(screen.getByTestId('trainer-notifications-view-all')).toHaveAttribute('href', TRAINER_ACCOUNT_NOTIFICATIONS_ROUTES.LIST);
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: /Mark all read/i }));
-    expect(screen.getByText('All caught up')).toBeInTheDocument();
+  it('opens notifications dropdown on hover and click and marks injected items read', () => {
+    render(
+      <TrainerNavigationHeader
+        title="Central Gym"
+        branchName="Main Branch"
+        initialNotifications={[
+          {
+            id: 'notif-1',
+            title: 'Upcoming PT Session',
+            description: 'Strength progression scheduled.',
+            time: '10m ago',
+            category: 'Sessions',
+            priority: 'high',
+            read: false,
+            branch: 'Main Branch',
+          },
+        ]}
+        isSidebarCollapsed={false}
+        isMobileSidebarOpen={false}
+        isMobileViewport={false}
+        onToggleSidebar={vi.fn()}
+      />,
+    );
+
+    const bell = screen.getByTestId('trainer_navigation-infrastructure-header_open_notifications');
+    fireEvent.mouseEnter(bell);
+    expect(screen.getByTestId('trainer-notifications-dropdown')).toBeInTheDocument();
+    expect(screen.getByTestId('trainer-notifications-view-all')).toHaveAttribute('href', TRAINER_ACCOUNT_NOTIFICATIONS_ROUTES.LIST);
+
+    fireEvent.click(screen.getByRole('button', { name: 'TEXT_MARK_ALL_READ' }));
+    expect(screen.getByText('TEXT_ALL_CAUGHT_UP')).toBeInTheDocument();
 
     const profileMenuBtn = screen.getByTestId('trainer_navigation-infrastructure-header_menu');
     fireEvent.mouseEnter(profileMenuBtn);

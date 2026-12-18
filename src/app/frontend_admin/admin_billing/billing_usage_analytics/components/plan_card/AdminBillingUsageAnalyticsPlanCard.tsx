@@ -25,7 +25,7 @@ export default function AdminBillingUsageAnalyticsPlanCard({ planTiers, onReques
     <div className="bg-card rounded-xl border border-border p-4 sm:p-6 space-y-4">
       <div className="flex items-center gap-3">
         <div className="p-2.5 bg-primary-subtle rounded-xl">
-          <Zap size={18} className="text-primary" strokeWidth={2} />
+          <Zap size={18} className="text-primary-text" aria-hidden="true" strokeWidth={2} />
         </div>
         <div>
           <h2 className="text-base font-bold text-text-primary">{t('usage.admin_usage_plan_card.text_1ef5e4215a')}</h2>
@@ -37,16 +37,16 @@ export default function AdminBillingUsageAnalyticsPlanCard({ planTiers, onReques
         {planTiers.map((plan: AdminUsagePlanTier, __testIdIndex34) => {
           const isPending = pendingUpgradePlan === plan.name;
           return (
-            <div key={plan.name} className={`rounded-xl border p-4 space-y-3 motion-safe:transition-all motion-safe:duration-base ${plan.isCurrent ? 'border-focus bg-primary-subtle' : 'border-border bg-input hover:border-focus'}`}>
-              <div className="flex items-center justify-between">
+            <div key={plan.name} className={`rounded-xl border p-4 space-y-3 motion-safe:transition-all motion-safe:duration-base ${plan.isCurrent ? 'border-primary bg-primary-subtle' : 'border-border bg-input hover:border-border-hover'}`}>
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-bold text-text-primary">{t(plan.nameKey)}</p>
-                {plan.isCurrent && <span className="text-xs font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded-full" data-testid="usage-analytics-usage-analytics-plan-card-status-badge">{t('usage.admin_usage_plan_card.text_4fc0e2bc80')}</span>}
+                {plan.isCurrent && <span className="text-xs font-bold text-primary-text bg-primary-subtle border border-border px-2 py-0.5 rounded-full" data-testid="usage-analytics-usage-analytics-plan-card-status-badge">{t('usage.admin_usage_plan_card.text_4fc0e2bc80')}</span>}
               </div>
-              <p className="text-xl font-bold text-text-primary">{plan.price === 0 ? t('usage.admin_usage_plan_card.customPrice') : `${AdminUsageFormatCurrency(plan.price, undefined, locale)}/mo`}</p>
+              <p className="text-xl font-bold text-text-primary tabular-nums">{plan.price === 0 ? t('usage.admin_usage_plan_card.customPrice') : `${AdminUsageFormatCurrency(plan.price, undefined, locale)} ${t('usage.admin_usage_main.text_f7fa5df80f')}`}</p>
               <ul className="space-y-1.5">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-center gap-2 text-xs text-secondary">
-                    <Check size={18} className="text-success flex-shrink-0" strokeWidth={2} />
+                    <Check size={18} className="text-success-text shrink-0" aria-hidden="true" strokeWidth={2} />
                     {t(feature)}
                   </li>
                 ))}
@@ -56,9 +56,9 @@ export default function AdminBillingUsageAnalyticsPlanCard({ planTiers, onReques
                   type="button"
                   onClick={() => void onRequestUpgrade(plan.name)}
                   disabled={pendingUpgradePlan !== null}
-                  className="w-full min-h-11 py-2 rounded-lg text-xs font-bold border border-focus text-text-primary hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60 disabled:cursor-not-allowed focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-w-11"
+                  className="w-full min-h-11 py-2 rounded-lg text-xs font-bold border border-border-hover text-text-primary hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 disabled:cursor-not-allowed focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-w-11"
                   data-testid={`admin_usage-admin_usage-plan-card-click-map34-${__testIdIndex34}-1`}>
-                  {isPending ? <span className="inline-flex items-center justify-center gap-2"><Loader2 size={18} className="motion-safe:animate-spin" strokeWidth={2} /> {t('usage.admin_usage_plan_card.text_cf765512cc')}</span> : plan.price === 0 ? t('usage.admin_usage_plan_card.auto_0757510097') : t('usage.admin_usage_plan_card.auto_94fe6d906b')}
+                  {isPending ? <span className="inline-flex items-center justify-center gap-2"><Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" strokeWidth={2} /> {t('usage.admin_usage_plan_card.text_cf765512cc')}</span> : plan.price === 0 ? t('usage.admin_usage_plan_card.auto_0757510097') : t('usage.admin_usage_plan_card.auto_94fe6d906b')}
                 </button>
               )}
             </div>

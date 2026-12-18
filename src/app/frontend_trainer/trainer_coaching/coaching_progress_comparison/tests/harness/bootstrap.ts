@@ -3,8 +3,8 @@ export const moduleMockNamespace = "coaching_progress_comparison" as const;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerCoachingCoachingProgressComparisonScenarioRegistry } from '../../mocks/scenarios/trainer_coaching_coaching_progress_comparison.scenarios';
-import type { TrainerCoachingCoachingProgressComparisonScenarioKey } from '../../types/TrainerCoachingCoachingProgressComparisonMockScenarioTypes';
+import { createTrainerCoachingCoachingProgressComparisonScenarioRegistry } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/mocks/scenarios/trainer_coaching_coaching_progress_comparison.scenarios';
+import type { TrainerCoachingCoachingProgressComparisonScenarioKey } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingCoachingProgressComparisonMockScenarioTypes';
 
 export { createTrainerCoachingCoachingProgressComparisonScenarioRegistry };
 
@@ -34,5 +34,5 @@ export async function startTrainerCoachingCoachingProgressComparisonMockHarness<
     },
   };
 }
-export { default as TrainerCoachingCoachingProgressComparisonScenarioSelector } from './ScenarioSelector';
-export { default as TrainerCoachingCoachingProgressComparisonHarness } from './Harness';
+export { default as TrainerCoachingCoachingProgressComparisonScenarioSelector } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/tests/harness/ScenarioSelector';
+export { default as TrainerCoachingCoachingProgressComparisonHarness } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/tests/harness/Harness';

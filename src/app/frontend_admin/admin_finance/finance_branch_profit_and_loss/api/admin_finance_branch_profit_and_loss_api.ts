@@ -3,13 +3,13 @@
 
 import { z } from 'zod';
 import { adminFinancePnlReportApiFetch as apiFetch } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/utils/AdminFinanceBranchProfitAndLossApiResponse';
-import { ADMIN_FINANCE_PNL_API_URL } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/config/admin_finance_branch_profit_and_loss.url_config';
+import { ADMIN_FINANCE_PNL_API } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/config/admin_finance_branch_profit_and_loss.url_config';
 import { branchPnlRecordSchema } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/schemas/AdminFinanceBranchProfitAndLossSchemas';
 import type { BranchPnlRecord } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
 export const AdminFinancePnlApi = {
   fetchBranchPnl: async (period: string, params?: { status?: string; sortKey?: string; sortDir?: string }) => {
     const query = new URLSearchParams({ period });
     Object.entries(params ?? {}).forEach(([key, value]) => { if (value && value !== 'ALL') query.set(key, value); });
-    return apiFetch<BranchPnlRecord[]>(`${ADMIN_FINANCE_PNL_API_URL}?${query.toString()}`, { method: 'GET', dataSchema: z.array(branchPnlRecordSchema) });
+    return apiFetch<BranchPnlRecord[]>(`${ADMIN_FINANCE_PNL_API.list}?${query.toString()}`, { method: 'GET', dataSchema: z.array(branchPnlRecordSchema) });
   },
 };

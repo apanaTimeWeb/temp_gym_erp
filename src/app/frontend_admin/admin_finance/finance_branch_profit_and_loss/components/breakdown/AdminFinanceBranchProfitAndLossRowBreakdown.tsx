@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import AdminFinancePnlBreakdownBar from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/components/breakdown/AdminFinanceBranchProfitAndLossBreakdownBar';
-import type { BranchPnlRecord } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
 import { FINANCE_EXPENSE_BREAKDOWN_ITEMS, FINANCE_REVENUE_BREAKDOWN_ITEMS } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/constants/AdminFinanceBranchProfitAndLossConstants';
 import { AdminFinanceFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/utils/AdminFinanceBranchProfitAndLossFormatCurrency';
 import { formatPercent1dp } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/utils/AdminFinanceBranchProfitAndLossFormatters';
@@ -32,11 +31,11 @@ export default function AdminFinanceBranchProfitAndLossRowBreakdown({ branch, co
   const expItems = FINANCE_EXPENSE_BREAKDOWN_ITEMS.map((item) => ({ label: t(item.labelKey), value: exp[item.key] }));
 
   const MomIcon = momDelta > 0 ? TrendingUp : momDelta < 0 ? TrendingDown : Minus;
-  const momColor = momDelta > 0 ? 'text-success' : momDelta < 0 ? 'text-danger' : 'text-secondary';
+  const momColor = momDelta > 0 ? 'text-success-text' : momDelta < 0 ? 'text-danger-text' : 'text-secondary';
 
   return (
     <tr id={detailsId}>
-      <td colSpan={colSpan} className="bg-input border-b border-border px-6 py-5">
+      <td colSpan={colSpan} className="bg-input border-b border-border px-4 sm:px-6 py-5">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
           {/* Revenue Breakdown */}
@@ -47,7 +46,7 @@ export default function AdminFinanceBranchProfitAndLossRowBreakdown({ branch, co
                 <div key={item.label}>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-secondary">{item.label}</span>
-                    <span className="text-text-primary font-medium">{AdminFinanceFormatCurrency(item.value, undefined, locale)}</span>
+                    <span className="text-text-primary font-medium tabular-nums">{AdminFinanceFormatCurrency(item.value, undefined, locale)}</span>
                   </div>
                   <AdminFinancePnlBreakdownBar value={item.value} max={revenue} colorClass="success" />
                 </div>
@@ -63,7 +62,7 @@ export default function AdminFinanceBranchProfitAndLossRowBreakdown({ branch, co
                 <div key={item.label}>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-secondary">{item.label}</span>
-                    <span className="text-text-primary font-medium">{AdminFinanceFormatCurrency(item.value, undefined, locale)}</span>
+                    <span className="text-text-primary font-medium tabular-nums">{AdminFinanceFormatCurrency(item.value, undefined, locale)}</span>
                   </div>
                   <AdminFinancePnlBreakdownBar value={item.value} max={expenses} colorClass="danger" />
                 </div>
@@ -77,22 +76,22 @@ export default function AdminFinanceBranchProfitAndLossRowBreakdown({ branch, co
             <div className="bg-card border border-border rounded-xl p-4 space-y-3">
               <div className="flex justify-between items-center">
                 <span className="text-xs text-secondary">{t('finance.AdminFinancePnlRowBreakdown.text_f3a8370f38')}</span>
-                <span className="text-sm font-semibold text-success">{AdminFinanceFormatCurrency(revenue, undefined, locale)}</span>
+                <span className="text-sm font-semibold text-success-text tabular-nums">{AdminFinanceFormatCurrency(revenue, undefined, locale)}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs text-secondary">{t('finance.AdminFinancePnlRowBreakdown.text_750134b65d')}</span>
-                <span className="text-sm font-semibold text-danger">{AdminFinanceFormatCurrency(expenses, undefined, locale)}</span>
+                <span className="text-sm font-semibold text-danger-text tabular-nums">{AdminFinanceFormatCurrency(expenses, undefined, locale)}</span>
               </div>
               <div className="border-t border-border pt-3 flex justify-between items-center">
                 <span className="text-xs font-bold text-text-primary">{t('finance.AdminFinancePnlRowBreakdown.text_8bebc63cc9')}</span>
-                <span className={`text-sm font-bold ${netProfit >= 0 ? 'text-success' : 'text-danger'}`}>
+                <span className={`text-sm font-bold tabular-nums ${netProfit >= 0 ? 'text-success-text' : 'text-danger-text'}`}>
                   {AdminFinanceFormatCurrency(netProfit, undefined, locale)}
                 </span>
               </div>
               <div className="flex justify-between items-center border-t border-border pt-3">
                 <span className="text-xs text-secondary">{t('finance.AdminFinancePnlRowBreakdown.text_b059c52693')}</span>
-                <div className={`flex items-center gap-1 text-xs font-semibold ${momColor}`}>
-                  <MomIcon size={18} strokeWidth={2} />
+                <div className={`flex items-center gap-1 text-xs font-semibold tabular-nums ${momColor}`}>
+                  <MomIcon size={18} aria-hidden="true" strokeWidth={2} />
                   {momDelta > 0 ? '+' : ''}{formatPercent1dp(momDelta, locale)}%
                 </div>
               </div>

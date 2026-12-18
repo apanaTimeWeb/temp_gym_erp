@@ -2,9 +2,20 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 
+import { getUser } from '@/lib/api';
+
 import { ManagerLibraryDietPlansApi } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/api/manager_library_diet_plans.api';
 import { ManagerLibraryDietPlansQueryKeys } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/api/manager_library_diet_plans.query_keys';
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/utils/ManagerLibraryDietPlansLocalDomainError';
 import type { ManagerLibraryDietPlansListParams } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/api/manager_library_diet_plans.api';
+
+function getLibraryQueryScope() {
+  const user = getUser();
+  return {
+    tenantId: user?.activeTenantId ?? user?.tenantId ?? null,
+    userId: user?.id ?? null,
+  };
+}
 
 
 /** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
@@ -20,13 +31,17 @@ import type { ManagerLibraryDietPlansListParams } from '@/app/frontend_manager/m
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
 export function useManagerLibraryDietPlansQuery(params: ManagerLibraryDietPlansListParams) {
+  const scope = getLibraryQueryScope();
   return useQuery({
-    queryKey: ManagerLibraryDietPlansQueryKeys.dietPlans(params),
+    queryKey: ManagerLibraryDietPlansQueryKeys.dietPlans(params, scope),
     queryFn: async () => {
       const res = await ManagerLibraryDietPlansApi.fetchDietPlans(params);
-      if (!res.success) throw new Error(res.message || 'Unable to load diet plans');
+      if (!res.success) throw new ManagerInfrastructureDomainError(res.message || 'Unable to load diet plans');
       return res;
-    }
+    },
+    placeholderData: (previousData) => previousData,
+    staleTime: 60_000,
+    gcTime: 300_000,
   });
 }
 
@@ -36,12 +51,16 @@ export function useManagerLibraryDietPlansQuery(params: ManagerLibraryDietPlansL
  * @edge-case Preserves empty result sets, request failures, and filter-specific cache identity.
  */
 export function useManagerLibraryDietPlansExercisesQuery(params: ManagerLibraryDietPlansListParams) {
+  const scope = getLibraryQueryScope();
   return useQuery({
-    queryKey: ManagerLibraryDietPlansQueryKeys.exercises(params),
+    queryKey: ManagerLibraryDietPlansQueryKeys.exercises(params, scope),
     queryFn: async () => {
       const res = await ManagerLibraryDietPlansApi.fetchExercises(params);
-      if (!res.success) throw new Error(res.message || 'Unable to load exercises');
+      if (!res.success) throw new ManagerInfrastructureDomainError(res.message || 'Unable to load exercises');
       return res;
-    }
+    },
+    placeholderData: (previousData) => previousData,
+    staleTime: 60_000,
+    gcTime: 300_000,
   });
 }

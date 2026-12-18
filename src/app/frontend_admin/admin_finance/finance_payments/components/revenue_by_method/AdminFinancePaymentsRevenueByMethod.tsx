@@ -4,7 +4,10 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { AdminFinanceFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormatCurrency';
-import { FINANCE_PAYMENT_METHOD_LABEL_KEYS } from '@/app/frontend_admin/admin_finance/finance_payments/constants/AdminFinancePaymentsConstants';
+import {
+  FINANCE_DEFAULT_CURRENCY_CODE,
+  FINANCE_PAYMENT_METHOD_LABEL_KEYS,
+} from '@/app/frontend_admin/admin_finance/finance_payments/constants/AdminFinancePaymentsConstants';
 import { useAdminFinanceLogic } from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsLogic';
 
 /**
@@ -23,7 +26,7 @@ export default function AdminFinanceOverviewRevenueByMethod() {
       {Object.entries(summary.revenueByMethod).map(([method, amount]) => (
         <div key={method} className="rounded-xl p-4 shadow-card border border-border bg-card">
           <p className="text-xs mb-1 text-secondary">{t(FINANCE_PAYMENT_METHOD_LABEL_KEYS[method] ?? 'finance.AdminAuditRepair.other')}</p>
-          <p className="text-lg font-bold text-text-primary">{AdminFinanceFormatCurrency(Number(amount) || 0, undefined, locale)}</p>
+          <p className="text-lg font-bold text-text-primary tabular-nums">{AdminFinanceFormatCurrency(Number(amount) || 0, FINANCE_DEFAULT_CURRENCY_CODE, locale)}</p>
         </div>
       ))}
     </div>

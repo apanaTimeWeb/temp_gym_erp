@@ -4,9 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useTrainerAttendanceMain } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/useTrainerOperationsMemberAttendanceAttendanceMain';
 
-import { TRAINER_ATTENDANCE_URLS } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/config/trainer_operations_member_attendance.url_config';
+import { TRAINER_OPERATIONS_MEMBER_ATTENDANCE_ROUTES } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/config/trainer_operations_member_attendance.url_config';
 
 const markAttendance = vi.fn();
+const checkOutRecord = vi.fn();
 const selfCheckIn = vi.fn();
 const selfCheckOut = vi.fn();
 const showSuccess = vi.fn();
@@ -21,7 +22,7 @@ const pushSearchState = vi.fn();
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('tab=ALL&page=1'),
   useRouter: () => ({ push: pushSearchState }),
-  usePathname: () => TRAINER_ATTENDANCE_URLS.ROUTES.LIST,
+  usePathname: () => TRAINER_OPERATIONS_MEMBER_ATTENDANCE_ROUTES.LIST,
 }));
 vi.mock('@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/useTrainerOperationsMemberAttendanceAttendanceFilters', () => ({
   useTrainerAttendanceFilters: () => ({ tab: 'ALL', search: '', filterDate: 'ALL_TIME', currentPage: 1, sortBy: 'date', sortDirection: 'desc' }),
@@ -36,6 +37,8 @@ vi.mock('@/app/frontend_trainer/trainer_operations/operations_member_attendance/
   useTrainerAttendanceMutations: () => ({
     markAttendance,
     markAttendancePending: false,
+    checkOutRecord,
+    checkOutRecordPending: false,
     selfCheckIn,
     selfCheckInPending: false,
     selfCheckOut,

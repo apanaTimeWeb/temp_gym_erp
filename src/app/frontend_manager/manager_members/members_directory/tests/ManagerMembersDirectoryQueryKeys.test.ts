@@ -21,4 +21,22 @@ describe('manager_members query-key namespace', () => {
     expect(ManagerMembersDirectoryQueryKeys.attendanceDisabled()).toEqual(['manager_members', 'attendance', 'disabled']);
     expect(ManagerMembersDirectoryQueryKeys.detailDisabled()).toEqual(['manager_members', 'detail', 'disabled']);
   });
+
+  it('isolates cache entries by tenant and user scope when provided', () => {
+    const scope = { tenantId: 'gym-a', userId: 'mgr-9' };
+    expect(ManagerMembersDirectoryQueryKeys.list({ page: '1' }, scope)).toEqual([
+      'manager_members',
+      'gym-a',
+      'mgr-9',
+      'list',
+      { page: '1' },
+    ]);
+    expect(ManagerMembersDirectoryQueryKeys.detail('member-42', scope)).toEqual([
+      'manager_members',
+      'gym-a',
+      'mgr-9',
+      'detail',
+      'member-42',
+    ]);
+  });
 });

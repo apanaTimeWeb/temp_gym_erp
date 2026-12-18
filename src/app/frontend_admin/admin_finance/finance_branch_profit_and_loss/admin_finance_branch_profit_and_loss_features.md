@@ -36,10 +36,10 @@ The `finance_branch_profit_and_loss` autonomous admin feature owns its route-ent
 ## 3. Navigation Contract
 
 - **Canonical leaf:** `frontend_admin/admin_finance/finance_branch_profit_and_loss/`
-- **URL config:** `config/admin_finance_branch_profit_and_loss.url_config.ts`
+- **URL config:** `config/admin_finance_branch_profit_and_loss.url_config.ts` (exports strictly `ADMIN_FINANCE_PNL_ROUTES` and `ADMIN_FINANCE_PNL_API`)
 - **Canonical route from config:** `/frontend_admin/admin_finance/finance_branch_profit_and_loss`
 - **Main view imported by page.tsx:** `admin_finance/finance_branch_profit_and_loss/components/main_view/AdminFinanceBranchProfitAndLoss.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_finance/finance_branch_profit_and_loss`, `/frontend_admin/admin_finance/finance_branch_profit_and_loss`
+- **URL literals in config:** `/frontend_admin/admin_finance/finance_branch_profit_and_loss`, `/frontend_admin/admin_dashboard/dashboard_overview`, `/frontend_admin/admin_gyms/gyms_branches_directory`, `/frontend_admin/admin_finance_performance/admin_finance/admin_finance_pnl`
 
 ## 4. API Contract
 
@@ -65,6 +65,8 @@ The `finance_branch_profit_and_loss` autonomous admin feature owns its route-ent
 - `all`
 - `list`
 - `key`
+- `scopedKey`
+- `AdminFinancePnlQueryTenantScope`
 
 ## 6. Mutation Inventory
 
@@ -97,7 +99,7 @@ Role and tenant authorization must be enforced by the backend; frontend visibili
 ## 8. State Ownership
 
 **Local state and data-flow hooks:**
-- `hooks/useAdminFinanceBranchProfitAndLossLogic.ts`
+- `hooks/useAdminFinanceBranchProfitAndLossLogic.ts` (consumes `@/lib/usePermissions` `tenantId`/`userId` for tenant-scoped query keys)
 - `hooks/useAdminFinanceBranchProfitAndLossUrlQuerySync.ts`
 
 **Persistent module store files:**

@@ -1,8 +1,10 @@
 "use client";
 // RESPONSIBILITY: Module-local confirm/realtime contexts, isolated from sibling business modules.
-import type { ReactNode } from 'react';
-import { TrainerInfrastructureConfirmProvider } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsTrainerInfrastructureConfirmProvider';
+import { useContext, type ReactNode } from 'react';
+import { TrainerInfrastructureConfirmContext, TrainerInfrastructureConfirmProvider } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsTrainerInfrastructureConfirmProvider';
 
 export default function TrainerCoachingSessionsLocalProviders({children}: {children: ReactNode}) {
+  const existingConfirm = useContext(TrainerInfrastructureConfirmContext);
+  if (existingConfirm) return <>{children}</>;
   return <TrainerInfrastructureConfirmProvider>{children}</TrainerInfrastructureConfirmProvider>;
 }

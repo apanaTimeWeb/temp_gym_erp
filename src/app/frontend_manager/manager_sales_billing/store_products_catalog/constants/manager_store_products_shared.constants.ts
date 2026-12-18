@@ -23,7 +23,6 @@ export const STORE_CATEGORY_FILTER_OPTIONS = [
   { value: 'Beverages', labelKey: 'COPY_BEVERAGES' },
   { value: 'Equipment', labelKey: 'COPY_EQUIPMENT' },
   { value: 'Others', labelKey: 'COPY_OTHERS' },
-  { value: 'Others', labelKey: 'COPY_OTHERS' },
 ] as const;
 
 export const STORE_STOCK_FILTER_OPTIONS = [

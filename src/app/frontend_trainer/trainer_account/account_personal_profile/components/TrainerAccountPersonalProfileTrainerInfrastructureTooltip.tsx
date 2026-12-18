@@ -2,13 +2,9 @@
 "use client";
 // Effect contract: manages tooltip visibility timing while preserving keyboard/focus accessibility and cleanup.
 // RESPONSIBILITY: Provides an accessible zero-business tooltip by enhancing the supplied semantic element without introducing nested interactive wrappers.
-import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react';
+import { isValidElement, useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import type { TrainerInfrastructureTooltipProps } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileTrainerInfrastructureTooltipProps';
-
-import type { TrainerInfrastructureTooltipTriggerProps } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileTrainerInfrastructureTooltipTriggerProps';
-
-import type { ReactElement } from 'react';
 
 /**
  * @description Adds a delayed hover/focus/touch tooltip to the supplied semantic element while preserving its original HTML semantics and existing event handlers.
@@ -39,25 +35,27 @@ export default function TrainerInfrastructureTooltip({ content, children, testId
     if (focusTimeoutRef.current !== null) window.clearTimeout(focusTimeoutRef.current);
   }, []);
 
-  const scheduleOpen = (modality: 'hover' | 'focus') => {
-    const timerRef = modality === 'hover' ? hoverTimeoutRef : focusTimeoutRef;
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => {
-      if (modality === 'hover') setIsHovered(true);
-      else setIsFocused(true);
-    }, 300);
-  };
+  const scheduleOpenHover = useCallback(() => {
+    if (hoverTimeoutRef.current !== null) window.clearTimeout(hoverTimeoutRef.current);
+    hoverTimeoutRef.current = window.setTimeout(() => { setIsHovered(true); }, 300);
+  }, []);
 
-  const scheduleClose = (modality: 'hover' | 'focus') => {
-    const timerRef = modality === 'hover' ? hoverTimeoutRef : focusTimeoutRef;
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => {
-      if (modality === 'hover') setIsHovered(false);
-      else setIsFocused(false);
-    }, 100);
-  };
+  const scheduleOpenFocus = useCallback(() => {
+    if (focusTimeoutRef.current !== null) window.clearTimeout(focusTimeoutRef.current);
+    focusTimeoutRef.current = window.setTimeout(() => { setIsFocused(true); }, 300);
+  }, []);
 
-  const dismissWithEscape = (event: { key: string; preventDefault: () => void; stopPropagation: () => void }) => {
+  const scheduleCloseHover = useCallback(() => {
+    if (hoverTimeoutRef.current !== null) window.clearTimeout(hoverTimeoutRef.current);
+    hoverTimeoutRef.current = window.setTimeout(() => { setIsHovered(false); }, 100);
+  }, []);
+
+  const scheduleCloseFocus = useCallback(() => {
+    if (focusTimeoutRef.current !== null) window.clearTimeout(focusTimeoutRef.current);
+    focusTimeoutRef.current = window.setTimeout(() => { setIsFocused(false); }, 100);
+  }, []);
+
+  const dismissWithEscape = useCallback((event: { key: string; preventDefault: () => void; stopPropagation: () => void }) => {
     if (event.key !== 'Escape' || !open) return;
     event.preventDefault();
     event.stopPropagation();
@@ -65,45 +63,30 @@ export default function TrainerInfrastructureTooltip({ content, children, testId
     setIsFocused(false);
     if (hoverTimeoutRef.current !== null) window.clearTimeout(hoverTimeoutRef.current);
     if (focusTimeoutRef.current !== null) window.clearTimeout(focusTimeoutRef.current);
-  };
+  }, [open]);
 
   const generatedTestId = testId ?? `trainer-infrastructure-tooltip-${tooltipId.replace(/:/g, '')}`;
-
-  if (isValidElement(children)) {
-    const element = children as ReactElement<TrainerInfrastructureTooltipTriggerProps>;
-    const existingClassName = element.props.className ?? '';
-    const existingTabIndex = element.props.tabIndex;
-    const existingOnMouseEnter = element.props.onMouseEnter;
-    const existingOnMouseLeave = element.props.onMouseLeave;
-    const existingOnFocus = element.props.onFocus;
-    const existingOnBlur = element.props.onBlur;
-    const existingOnKeyDown = element.props.onKeyDown;
-    const elementType = element.type;
-    const naturallyFocusable = typeof elementType === 'string' && ['a', 'button', 'input', 'select', 'textarea', 'summary'].includes(elementType);
-
-    const tooltip = open ? (
-      <span id={tooltipId} role="tooltip" className="absolute start-0 top-full z-30 mt-2 max-w-60 rounded-md border border-border bg-popover px-3 py-2 text-xs text-text-primary shadow-popover motion-safe:transition-opacity motion-safe:duration-base ease-in-out">
-        {content}
-      </span>
-    ) : null;
-
-    return cloneElement(element, {
-      className: `${existingClassName} relative`.trim(),
-      tabIndex: existingTabIndex ?? (naturallyFocusable ? undefined : 0),
-      'aria-describedby': open ? tooltipId : element.props['aria-describedby'],
-      'data-testid': element.props['data-testid'] ?? generatedTestId,
-      onMouseEnter: (event) => { existingOnMouseEnter?.(event); scheduleOpen('hover'); },
-      onMouseLeave: (event) => { existingOnMouseLeave?.(event); scheduleClose('hover'); },
-      onFocus: (event) => { existingOnFocus?.(event); scheduleOpen('focus'); },
-      onBlur: (event) => { existingOnBlur?.(event); scheduleClose('focus'); },
-      onKeyDown: (event) => { existingOnKeyDown?.(event); dismissWithEscape(event); },
-    }, <>{element.props.children}{tooltip}</>);
-  }
+  const elementType = isValidElement(children) ? children.type : null;
+  const naturallyFocusable = typeof elementType === 'string' && ['a', 'button', 'input', 'select', 'textarea', 'summary'].includes(elementType);
 
   return (
-    <span className="relative inline-flex min-w-0 max-w-full motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" tabIndex={0} aria-describedby={open ? tooltipId : undefined} onMouseEnter={() => scheduleOpen('hover')} onMouseLeave={() => scheduleClose('hover')} onFocus={() => scheduleOpen('focus')} onBlur={() => scheduleClose('focus')} onKeyDown={dismissWithEscape} data-testid={generatedTestId}>
+    <span
+      className="relative inline-flex min-w-0 max-w-full motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+      tabIndex={naturallyFocusable ? undefined : 0}
+      aria-describedby={open ? tooltipId : undefined}
+      onMouseEnter={scheduleOpenHover}
+      onMouseLeave={scheduleCloseHover}
+      onFocus={scheduleOpenFocus}
+      onBlur={scheduleCloseFocus}
+      onKeyDown={dismissWithEscape}
+      data-testid={generatedTestId}
+    >
       {children}
-      {open && <span id={tooltipId} role="tooltip" className="absolute start-0 top-full z-30 mt-2 max-w-60 rounded-md border border-border bg-popover px-3 py-2 text-xs text-text-primary shadow-popover motion-safe:transition-opacity motion-safe:duration-base ease-in-out">{content}</span>}
+      {open && (
+        <span id={tooltipId} role="tooltip" className="absolute start-0 top-full z-30 mt-2 max-w-60 rounded-md border border-border bg-popover px-3 py-2 text-xs text-text-primary shadow-popover motion-safe:transition-opacity motion-safe:duration-base ease-in-out">
+          {content}
+        </span>
+      )}
     </span>
   );
 }

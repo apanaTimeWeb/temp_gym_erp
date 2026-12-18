@@ -36,19 +36,20 @@ portability_score: "NOT_VERIFIED"
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract
 
-- `subscription` — source evidence: `// RESPONSIBILITY: Centralizes route and endpoint constants for subscriptions_management; it does not perform navigation or implement transport behavior.`
-- `kpis` — source evidence: `export const ADMIN_SUBSCRIPTIONS_KPIS_URL = '/admin/subscriptions/fetchKPIs' as const;`
-- `paymentMethods` — source evidence: `export const ADMIN_SUBSCRIPTIONS_PAYMENT_METHODS_URL = '/admin/subscriptions/fetchPaymentMethods' as const;`
-- `setDefaultPaymentMethod` — source evidence: `export const ADMIN_SUBSCRIPTIONS_SET_DEFAULT_PAYMENT_METHOD_URL = '/admin/subscriptions/setDefaultPaymentMethod' as const;`
-- `removePaymentMethod` — source evidence: `export const ADMIN_SUBSCRIPTIONS_REMOVE_PAYMENT_METHOD_URL = '/admin/subscriptions/removePaymentMethod' as const;`
+- All routes and API endpoints are centralized in `config/admin_billing_subscription_payment_methods.url_config.ts` exporting strictly `ADMIN_SUBSCRIPTIONS_ROUTES` and `ADMIN_SUBSCRIPTIONS_API`:
+  - `ADMIN_SUBSCRIPTIONS_API.subscription`: `/admin/subscriptions/fetchSubscription`
+  - `ADMIN_SUBSCRIPTIONS_API.kpis`: `/admin/subscriptions/fetchKPIs`
+  - `ADMIN_SUBSCRIPTIONS_API.paymentMethods`: `/admin/subscriptions/fetchPaymentMethods`
+  - `ADMIN_SUBSCRIPTIONS_API.setDefaultPaymentMethod`: `/admin/subscriptions/setDefaultPaymentMethod`
+  - `ADMIN_SUBSCRIPTIONS_API.removePaymentMethod`: `/admin/subscriptions/removePaymentMethod`
 
 ## 5. Query Key Registry
 
-Query keys remain module-prefixed and are defined in this leaf’s `constants/` category. Only the scoped workflow query is enabled by this leaf-local logic; shared summary/current-context queries are explicitly called out in the implementation. Verify exact keys from the listed `*QueryKeys.ts` file.
+Query keys remain module-prefixed and are defined in this leaf’s `constants/AdminBillingSubscriptionPaymentMethodsQueryKeys.ts` via `ADMIN_SUBSCRIPTIONS_QUERY_KEYS.scopedKey(tenantScope, ...)`. Server-state queries (`paymentMethodsQuery`, `invoicesQuery`) include `tenantId`/`userId` tenant scope from `usePermissions()` and `placeholderData` for jitter-free refetches. Only the scoped workflow query is enabled by this leaf-local logic.
 
 ## 6. Mutation Inventory
 
-Mutation methods and their payloads are copied from the source module only where imported by this workflow. No endpoint, HTTP method, request parameter, response field, or business invariant is added by this decomposition. State-changing calls must keep the existing UUIDv4 `Idempotency-Key` flow.
+Mutation methods and their payloads use `AdminSubscriptionsApi` with UUIDv4 `Idempotency-Key` headers and Zod response validation at the `apiFetch` boundary. Destructive payment method removal (`handleRemovePaymentMethod`) requires typed confirmation (`requireTyping: true`, `confirmationPhrase: 'REMOVE'`) and blocks removal of the active default method.
 
 ## 7. Permissions and Role Rules
 

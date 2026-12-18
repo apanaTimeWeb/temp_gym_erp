@@ -33,7 +33,7 @@ export default function ManagerTrainerScheduleKPIs() {
         value={kpis.totalTrainers}
         icon={Users}
         iconBg="bg-primary-subtle"
-        iconColor="text-primary"
+        iconColor="text-primary-text"
       />
       <ManagerStatCard
         title={t("TEXT_KPI_ON_DUTY") + dateSuffix}

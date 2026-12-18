@@ -6,4 +6,18 @@ describe('manager_profile query-key namespace', () => {
   it('uses a stable, feature-specific root for every cache entry', () => {
     expect(ManagerProfileAndSecurityQueryKeys.all).toEqual(['manager_profile']);
   });
+
+  it('isolates profile cache keys by normalized tenant and user scope', () => {
+    expect(ManagerProfileAndSecurityQueryKeys.current()).toEqual(['manager_profile', 'scoped', null, null, 'current']);
+    expect(ManagerProfileAndSecurityQueryKeys.current({ tenantId: 't-1', userId: 'u-1' })).toEqual([
+      'manager_profile',
+      'scoped',
+      't-1',
+      'u-1',
+      'current',
+    ]);
+    expect(ManagerProfileAndSecurityQueryKeys.current({ tenantId: 't-2', userId: 'u-1' })).not.toEqual(
+      ManagerProfileAndSecurityQueryKeys.current({ tenantId: 't-1', userId: 'u-1' }),
+    );
+  });
 });

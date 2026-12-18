@@ -1,14 +1,16 @@
-// RESPONSIBILITY: Provides the Manager application's named HTTP status constants for module-owned mock and error scenarios.
+// RESPONSIBILITY: Provides the Manager application's named HTTP status constants mapped from canonical StatusCodes.
+
+import { StatusCodes } from 'http-status-codes';
 
 /**
- * @description Defines the HTTP status codes consumed by Manager frontend mocks and error-path tests.
- * @dependencies No external runtime package is required; values follow the standard HTTP status contract.
- * @edge-case Keeps status values centralized so consumers do not scatter numeric literals.
+ * @description Defines the HTTP status codes consumed by Manager frontend error-path handlers and tests.
+ * @dependencies Uses `StatusCodes` from `http-status-codes` so numeric HTTP status literals are never duplicated.
+ * @edge-case Keeps status values centralized and aligned with backend ApiResponse contracts.
  */
 export const MANAGER_HTTP_STATUS = {
-  CONFLICT: 409,
-  NOT_FOUND: 404,
-  FORBIDDEN: 403,
-  UNAUTHORIZED: 401,
-  SERVER_ERROR: 500,
+  CONFLICT: StatusCodes.CONFLICT,
+  NOT_FOUND: StatusCodes.NOT_FOUND,
+  FORBIDDEN: StatusCodes.FORBIDDEN,
+  UNAUTHORIZED: StatusCodes.UNAUTHORIZED,
+  SERVER_ERROR: StatusCodes.INTERNAL_SERVER_ERROR,
 } as const;

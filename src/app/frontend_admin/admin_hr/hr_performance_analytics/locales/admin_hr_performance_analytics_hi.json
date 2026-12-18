@@ -343,5 +343,9 @@
   },
   "AdminHrMutations": {
     "advanceRollbackFailed": "पेरोल बनाते समय त्रुटि हुई और एडवांस बैलेंस अपने-आप वापस नहीं हो सका। HR डेटा रीफ़्रेश करें और दोबारा कोशिश करने से पहले एडवांस की जाँच करें।"
+  },
+  "admin_hr_performance_analytics": {
+    "viewInStaffManagement": "स्टाफ प्रबंधन में {name} देखें",
+    "viewBranch": "{branchName} शाखा देखें"
   }
 }

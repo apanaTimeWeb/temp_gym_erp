@@ -1,7 +1,7 @@
 // DATA FLOW: URL parameters and user input → derived module state → consuming module-owned UI.
 'use client';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 
 import { useManagerInfrastructureDebounce } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryLocalDebounce';
 
@@ -90,7 +90,7 @@ export function useManagerMembersDirectoryUrlState() {
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }, [searchParams, pathname, router]);
 
-  const setSearch = useCallback((val: string) => { setSearchDraft(val); setUrlParam('page', '1'); }, [setUrlParam]);
+  const setSearch = useCallback((val: string) => { setSearchDraft(val); setUrlParam('page', '1'); }, [setSearchDraft, setUrlParam]);
   const setStatusFilter = useCallback((val: string) => setUrlParam('status', val === 'All' ? null : val), [setUrlParam]);
   const setGenderFilter = useCallback((val: string) => setUrlParam('gender', val === 'All' ? null : val), [setUrlParam]);
   const setPlanFilter = useCallback((val: string) => setUrlParam('plan', val === 'All' ? null : val), [setUrlParam]);

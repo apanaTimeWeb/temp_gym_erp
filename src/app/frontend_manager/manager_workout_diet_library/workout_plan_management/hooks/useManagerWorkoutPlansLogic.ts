@@ -6,34 +6,57 @@ import { useCallback } from 'react';
 import { useManagerWorkoutPlansUiStore } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/state/useManagerWorkoutPlansUiStore';
 import type { ManagerWorkoutPlansViewModel } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/types/manager_workout_plans_view_model.types';
 
-
-
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
 /**
- * @description Coordinates workout feature state and its documented UI/API boundary through useManagerWorkoutPlansLogic.
- * @dependencies Uses useManagerWorkoutPlansUiStore, ManagerWorkoutPlansTypes, ManagerWorkoutPlansViewModelTypes.
- * @edge-case preserves shareable filter, search, sort, or pagination state in the URL.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerWorkoutPlansLogic owns the workout feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Coordinates workout feature state and URL-synchronized filter/pagination state.
+ * @dependencies Uses useManagerWorkoutPlansUiStore and Next.js navigation primitives.
+ * @edge-case Preserves shareable filter, search, and pagination state in the URL and supports single-transition filter clearing.
  */
 export function useManagerWorkoutPlansLogic(): ManagerWorkoutPlansViewModel {
-  const router = useRouter(); const pathname = usePathname(); const searchParams = useSearchParams(); const ui = useManagerWorkoutPlansUiStore();
-  const updateUrl = useCallback((key: string, value: string) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const ui = useManagerWorkoutPlansUiStore();
+
+  const updateUrl = useCallback(
+    (key: string, value: string) => {
+      const params = new URLSearchParams(searchParams.toString());
+      const isDefault = !value || (key === 'level' && value === 'ALL') || (key === 'page' && value === '1');
+      if (isDefault) params.delete(key);
+      else params.set(key, value);
+      if (key !== 'page') params.delete('page');
+      router.replace(params.size ? `${pathname}?${params.toString()}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+
+  const setSearch = useCallback((value: string) => updateUrl('search', value), [updateUrl]);
+  const setLevelFilter = useCallback((value: string) => updateUrl('level', value), [updateUrl]);
+  const setCurrentPage = useCallback((value: number) => updateUrl('page', String(Math.max(1, value))), [updateUrl]);
+  const clearFilters = useCallback(() => {
     const params = new URLSearchParams(searchParams.toString());
-    const isDefault = !value || (key === 'level' && value === 'ALL') || (key === 'page' && value === '1');
-    if (isDefault) params.delete(key); else params.set(key, value);
-    if (key !== 'page') params.delete('page');
+    params.delete('search');
+    params.delete('level');
+    params.delete('page');
     router.replace(params.size ? `${pathname}?${params.toString()}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
+
+  const parsedPage = Number.parseInt(searchParams.get('page') || '1', 10);
+  const currentPage = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
   return {
-    search: searchParams.get('search') || '', setSearch: (value) => updateUrl('search', value),
-    levelFilter: searchParams.get('level') || 'ALL', setLevelFilter: (value) => updateUrl('level', value),
-    currentPage: Number(searchParams.get('page') || '1'), setCurrentPage: (value) => updateUrl('page', String(value)),
-    showWkModal: ui.showWkModal, setShowWkModal: ui.setShowWkModal, editWkId: ui.editWkId, wkForm: ui.wkForm, setWkForm: ui.setWkForm, openAddWk: ui.openAddWk, openEditWk: ui.openEditWk,
+    search: searchParams.get('search') || '',
+    setSearch,
+    levelFilter: searchParams.get('level') || 'ALL',
+    setLevelFilter,
+    currentPage,
+    setCurrentPage,
+    clearFilters,
+    showWkModal: ui.showWkModal,
+    setShowWkModal: ui.setShowWkModal,
+    editWkId: ui.editWkId,
+    wkForm: ui.wkForm,
+    setWkForm: ui.setWkForm,
+    openAddWk: ui.openAddWk,
+    openEditWk: ui.openEditWk,
   };
 }

@@ -12,16 +12,16 @@ export default function AdminFinancePnlLoading() {
       {/* Header Skeleton */}
       <div className="bg-skeleton-base border-b border-border px-6 py-4 flex items-center gap-4 sticky top-0 z-20">
         <div className="h-8 w-8 bg-skeleton-base rounded-lg motion-safe:animate-pulse motion-safe:duration-base" />
-        <div className="space-y-1.5">
-          <div className="h-5 w-52 bg-skeleton-base rounded motion-safe:animate-pulse motion-safe:duration-base" />
-          <div className="h-3.5 w-72 bg-skeleton-base rounded motion-safe:animate-pulse motion-safe:duration-base" />
+        <div className="min-w-0 space-y-1.5">
+          <div className="h-5 w-full max-w-52 bg-skeleton-base rounded motion-safe:animate-pulse motion-safe:duration-base" />
+          <div className="h-3.5 w-full max-w-72 bg-skeleton-base rounded motion-safe:animate-pulse motion-safe:duration-base" />
         </div>
       </div>
 
       <div className="p-4 sm:p-6 space-y-6">
         {/* Period Selector Skeleton */}
-        <div className="flex justify-between">
-          <div className="h-10 w-96 bg-skeleton-base rounded-xl motion-safe:animate-pulse motion-safe:duration-base" />
+        <div className="flex flex-col sm:flex-row justify-between gap-3">
+          <div className="h-10 w-full max-w-96 bg-skeleton-base rounded-xl motion-safe:animate-pulse motion-safe:duration-base" />
           <div className="h-10 w-28 bg-skeleton-base rounded-lg motion-safe:animate-pulse motion-safe:duration-base" />
         </div>
 

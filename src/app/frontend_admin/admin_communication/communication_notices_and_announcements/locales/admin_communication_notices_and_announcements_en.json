@@ -133,5 +133,10 @@
     "AdminRepair": {
       "requestFailed": "The request could not be completed. Please try again."
     }
+  },
+  "admin_communication_notices_and_announcements": {
+    "platformBadge": "Platform",
+    "managedByPlatform": "Managed by Platform",
+    "countSummary": "{count, plural, one {# announcement} other {# announcements}}"
   }
 }

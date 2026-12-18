@@ -1,11 +1,11 @@
 // Module-local standalone fixture/handler entry; host wires approved global adapters.
-export { TrainerScheduleMockHandlers } from "../../mocks/handlers/TrainerOperationsWeeklyAvailabilityScheduleMockHandlers";
+export { TrainerScheduleMockHandlers } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/mocks/handlers/TrainerOperationsWeeklyAvailabilityScheduleMockHandlers';
 export const moduleMockNamespace = "operations_weekly_availability" as const;
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerOperationsOperationsWeeklyAvailabilityScenarioRegistry } from '../../mocks/scenarios/trainer_operations_operations_weekly_availability.scenarios';
-import type { TrainerOperationsOperationsWeeklyAvailabilityScenarioKey } from '../../types/TrainerOperationsOperationsWeeklyAvailabilityMockScenarioTypes';
+import { createTrainerOperationsOperationsWeeklyAvailabilityScenarioRegistry } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/mocks/scenarios/trainer_operations_operations_weekly_availability.scenarios';
+import type { TrainerOperationsOperationsWeeklyAvailabilityScenarioKey } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/types/TrainerOperationsOperationsWeeklyAvailabilityMockScenarioTypes';
 
 export { createTrainerOperationsOperationsWeeklyAvailabilityScenarioRegistry };
 
@@ -35,5 +35,5 @@ export async function startTrainerOperationsOperationsWeeklyAvailabilityMockHarn
     },
   };
 }
-export { default as TrainerOperationsOperationsWeeklyAvailabilityScenarioSelector } from './ScenarioSelector';
-export { default as TrainerOperationsOperationsWeeklyAvailabilityHarness } from './Harness';
+export { default as TrainerOperationsOperationsWeeklyAvailabilityScenarioSelector } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/tests/harness/ScenarioSelector';
+export { default as TrainerOperationsOperationsWeeklyAvailabilityHarness } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/tests/harness/Harness';

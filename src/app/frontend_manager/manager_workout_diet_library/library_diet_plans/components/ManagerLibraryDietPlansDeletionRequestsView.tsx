@@ -12,7 +12,7 @@ export default function ManagerLibraryDietPlansDeletionRequestsView() {
 
   if (isPending) {
     return (
-      <div className="space-y-4" aria-label="Loading deletion requests">
+      <div className="space-y-4" role="status" aria-live="polite" aria-busy="true" aria-label={t('TEXT_DELETION_LOADING_ARIA')}>
         {[1, 2].map((i) => (
           <div key={i} className="h-36 rounded-xl border border-border bg-skeleton-base p-5 motion-safe:animate-pulse">
             <div className="h-5 w-1/3 rounded bg-skeleton-highlight" />
@@ -28,11 +28,11 @@ export default function ManagerLibraryDietPlansDeletionRequestsView() {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-center rounded-xl bg-card border border-border">
         <div className="w-14 h-14 rounded-2xl bg-success-bg text-success-text flex items-center justify-center mb-4">
-          <CheckCircle2 size={28} />
+          <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
         </div>
-        <h3 className="text-base font-bold text-text-primary">No Pending Deletion Requests</h3>
+        <h3 className="text-base font-bold text-text-primary">{t('TEXT_NO_PENDING_DELETIONS_TITLE')}</h3>
         <p className="mt-1 text-sm text-text-secondary max-w-md">
-          All trainer diet plan deletion requests have been reviewed and resolved. When trainers request plan retirements, they will appear here for manager authorization.
+          {t('TEXT_NO_PENDING_DELETIONS_DESC')}
         </p>
       </div>
     );
@@ -43,13 +43,13 @@ export default function ManagerLibraryDietPlansDeletionRequestsView() {
       <div className="flex items-center justify-between pb-3 border-b border-border">
         <div>
           <h2 className="text-base font-bold text-text-primary flex items-center gap-2">
-            <span>Trainer Deletion Requests</span>
+            <span>{t('TEXT_TRAINER_DELETION_REQUESTS_TITLE')}</span>
             <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-warning-bg text-warning-text border border-warning">
-              {pendingDeletions.length} Pending
+              {t('TEXT_PENDING_COUNT_BADGE', { count: pendingDeletions.length })}
             </span>
           </h2>
           <p className="text-xs text-text-secondary mt-0.5">
-            Review retirement requests submitted by trainers before permanently deleting plans from the system.
+            {t('TEXT_DELETION_REQUESTS_SUBTITLE')}
           </p>
         </div>
       </div>
@@ -59,67 +59,57 @@ export default function ManagerLibraryDietPlansDeletionRequestsView() {
           <article
             key={diet.id}
             data-testid={`manager-diet-deletion-request-${diet.id}`}
-            className="rounded-xl border border-warning bg-card p-5 shadow-sm space-y-4 flex flex-col justify-between"
+            className="rounded-xl border border-warning bg-card p-5 shadow-card space-y-4 flex flex-col justify-between"
           >
             <div>
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div>
                   <h3 className="font-bold text-sm text-text-primary">{diet.name}</h3>
-                  <p className="text-xs text-text-secondary">{diet.goal} · {diet.createdBy || 'Trainer Request'}</p>
+                  <p className="text-xs text-text-secondary">{diet.goal} · {diet.createdBy || t('TEXT_TRAINER_REQUEST_FALLBACK')}</p>
                 </div>
                 <span className="px-2 py-0.5 text-2xs font-semibold rounded-md bg-warning-bg text-warning-text border border-warning">
-                  Approval Needed
+                  {t('TEXT_APPROVAL_NEEDED_BADGE')}
                 </span>
               </div>
 
               {/* Deletion Reason Banner */}
               <div className="p-3 bg-warning-bg border border-warning rounded-lg flex items-start gap-2 text-xs text-warning-text mb-3">
-                <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                <AlertCircle size={18} strokeWidth={2} className="shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <span className="font-bold">Trainer Reason:</span>{' '}
-                  <span>{diet.deletionReason || 'Retirement requested by trainer'}</span>
+                  <span className="font-bold">{t('TEXT_TRAINER_REASON_LABEL')}</span>{' '}
+                  <span>{diet.deletionReason || t('TEXT_DEFAULT_DELETION_REASON')}</span>
                 </div>
               </div>
 
               {/* Nutrition details */}
               <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary pt-2 border-t border-border">
                 <div className="flex items-center gap-1">
-                  <Flame size={14} className="text-warning-text" />
-                  <span>{ManagerLibraryDietPlansDisplayValue(diet.calories)} kcal</span>
-                </div>
-                <span>·</span>
-                <span>P: {ManagerLibraryDietPlansDisplayValue(diet.protein)}g</span>
-                <span>·</span>
-                <span>C: {ManagerLibraryDietPlansDisplayValue(diet.carbs)}g</span>
-                <span>·</span>
-                <span>F: {ManagerLibraryDietPlansDisplayValue(diet.fats)}g</span>
-                <span>·</span>
-                <div className="flex items-center gap-1">
-                  <Utensils size={13} />
-                  <span>{diet.meals?.length ?? 0} meals</span>
+                  <Flame size={18} strokeWidth={2} className="text-warning-text" aria-hidden="true" />
+                  <Utensils size={18} strokeWidth={2} aria-hidden="true" />
+                  <span>{t('TEXT_DELETION_MACROS_LINE', { kcal: ManagerLibraryDietPlansDisplayValue(diet.calories), protein: ManagerLibraryDietPlansDisplayValue(diet.protein), carbs: ManagerLibraryDietPlansDisplayValue(diet.carbs), fats: ManagerLibraryDietPlansDisplayValue(diet.fats), meals: diet.meals?.length ?? 0 })}</span>
                 </div>
               </div>
             </div>
 
             {/* Action Buttons */}
-            <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
+            <div className="pt-3 border-t border-border flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => void rejectDeletion(diet.id)}
-                className="min-h-10 px-3.5 py-1.5 border border-border rounded-lg text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="min-h-11 px-3.5 py-2 border border-border rounded-lg text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`manager-reject-deletion-${diet.id}`}
               >
-                <ThumbsDown size={14} /> Reject Request
+                <ThumbsDown size={18} strokeWidth={2} aria-hidden="true" /> {t('TEXT_REJECT_REQUEST_CTA')}
               </button>
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => void approveDeletion(diet.id)}
-                className="min-h-10 px-3.5 py-1.5 bg-danger-bg text-danger-text border border-danger hover:bg-danger hover:text-on-danger rounded-lg text-xs font-semibold flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+                className="min-h-11 px-3.5 py-2 bg-danger-bg text-danger-text border border-danger hover:bg-danger hover:text-on-danger disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer rounded-lg text-xs font-semibold flex items-center gap-1.5 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                 data-testid={`manager-approve-deletion-${diet.id}`}
               >
-                <Trash2 size={14} /> Approve Deletion
+                <Trash2 size={18} strokeWidth={2} aria-hidden="true" /> {t('TEXT_APPROVE_DELETION_CTA')}
               </button>
             </div>
           </article>

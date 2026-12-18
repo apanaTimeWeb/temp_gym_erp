@@ -72,6 +72,14 @@
     "COPY_EDIT_WORKOUT_PLAN": "वर्कआउट प्लान संपादित करें",
     "COPY_ADD_WORKOUT_PLAN": "वर्कआउट प्लान जोड़ें",
     "TEXT_GENERIC_ERROR": "अनुरोध पूरा नहीं हो सका। कृपया फिर से प्रयास करें।",
-    "TEXT_FILTER_WORKOUT_LEVEL": "वर्कआउट स्तर के अनुसार फ़िल्टर करें"
+    "TEXT_FILTER_WORKOUT_LEVEL": "वर्कआउट स्तर के अनुसार फ़िल्टर करें",
+    "TEXT_WORKOUT_PLAN_MANAGEMENT_ERROR_TITLE": "वर्कआउट प्लान लोड करने में असमर्थ",
+    "TEXT_WORKOUT_PLAN_MANAGEMENT_LOADING": "वर्कआउट प्लान प्रबंधन लोड हो रहा है…"
+  },
+  "manager_workout_plan_management": {
+    "COPY_CLEAR_FILTERS": "फ़िल्टर हटाएँ",
+    "COPY_REFRESHING": "रीफ़्रेश हो रहा है…",
+    "TEXT_REQUIRED_FIELD_HINT": "* चिह्नित फ़ील्ड आवश्यक हैं।",
+    "TEXT_DELETING_WORKOUT_PLAN": "{value} हटाया जा रहा है…"
   }
 }

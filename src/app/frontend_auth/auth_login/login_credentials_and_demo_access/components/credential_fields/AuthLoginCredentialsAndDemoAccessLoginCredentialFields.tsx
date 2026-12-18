@@ -27,11 +27,11 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <label htmlFor="login-email" className="block text-[14px] font-medium text-text-primary dark:text-[#f5f5f7]">
+        <label htmlFor="login-email" className="block text-sm font-medium text-text-primary">
           {t('FORM_EMAIL_LABEL')}
         </label>
         <div className="relative">
-          <Mail size={18} strokeWidth={1.7} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-secondary dark:text-[#a8b0bf]" />
+          <Mail size={18} strokeWidth={1.7} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
             id="login-email"
             data-testid="auth_login-form-email"
@@ -43,7 +43,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             required
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? 'login-email-error' : undefined}
-            className="h-[50px] w-full rounded-[13px] border border-[#8d97a8] bg-card pl-11 pr-10 text-[15px] font-normal text-text-primary outline-none placeholder:text-secondary/80 motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:border-[#ff8357] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b25]/25 disabled:cursor-not-allowed disabled:opacity-50 read-only:border-dashed read-only:cursor-default dark:border-[#626b79] dark:bg-[#10151f] dark:text-[#f5f5f7] dark:placeholder:text-[#a8b0bf]"
+            className="h-12 w-full rounded-xl border border-border-input bg-input pl-11 pr-10 text-base sm:text-sm font-normal text-text-primary outline-none placeholder:text-text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 read-only:border-dashed read-only:cursor-default"
             placeholder={t('FORM_EMAIL_PLACEHOLDER')}
           />
           {emailIsValid && (
@@ -54,11 +54,11 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="login-password" className="block text-[14px] font-medium text-text-primary dark:text-[#f5f5f7]">
+        <label htmlFor="login-password" className="block text-sm font-medium text-text-primary">
           {t('FORM_PASSWORD_LABEL')}
         </label>
         <div className="relative">
-          <Lock size={18} strokeWidth={1.7} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-secondary dark:text-[#a8b0bf]" />
+          <Lock size={18} strokeWidth={1.7} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
             id="login-password"
             data-testid="auth_login-form-password"
@@ -70,7 +70,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             required
             aria-invalid={Boolean(errors.password)}
             aria-describedby={errors.password ? 'login-password-error' : undefined}
-            className="h-[50px] w-full rounded-[13px] border border-[#8d97a8] bg-card pl-11 pr-16 text-[15px] font-normal text-text-primary outline-none placeholder:text-secondary/80 motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:border-[#ff8357] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b25]/25 disabled:cursor-not-allowed disabled:opacity-50 read-only:border-dashed read-only:cursor-default dark:border-[#626b79] dark:bg-[#10151f] dark:text-[#f5f5f7] dark:placeholder:text-[#a8b0bf]"
+            className="h-12 w-full rounded-xl border border-border-input bg-input pl-11 pr-16 text-base sm:text-sm font-normal text-text-primary outline-none placeholder:text-text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 read-only:border-dashed read-only:cursor-default"
             placeholder={t('FORM_PASSWORD_PLACEHOLDER')}
           />
           {passwordIsValid && (
@@ -83,7 +83,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             aria-pressed={showPassword}
             disabled={isSubmitting || isReadOnly}
             onClick={onTogglePassword}
-            className="absolute right-1.5 top-1/2 flex min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-lg text-secondary motion-safe:transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#a8b0bf] dark:hover:text-[#f5f5f7]"
+            className="absolute right-1.5 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-text-secondary motion-safe:transition-colors motion-safe:duration-base hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             {showPassword ? <EyeOff size={18} strokeWidth={1.7} aria-hidden="true" /> : <Eye size={18} strokeWidth={1.7} aria-hidden="true" />}
           </button>
@@ -91,15 +91,15 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
         {errors.password && <p id="login-password-error" data-testid="auth_login-form-password-error" className="text-xs text-danger-text" role="alert">{errors.password.message}</p>}
       </div>
 
-      <div className="flex items-center justify-between pt-0.5">
-        <label htmlFor="login-remember" className="inline-flex cursor-pointer items-center gap-2.5 text-[13.5px] text-secondary dark:text-[#a8b0bf]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <label htmlFor="login-remember" className="inline-flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-text-secondary">
           <input
             id="login-remember"
             type="checkbox"
             checked={rememberSession}
             onChange={(event) => setRememberSession(event.target.checked)}
             disabled={isSubmitting || isReadOnly}
-            className="h-4 w-4 rounded border border-[#8d97a8] bg-card accent-[#ff651c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:border-[#626b79] dark:bg-[#10151f]"
+            className="h-4 w-4 cursor-pointer rounded border border-border-input bg-input accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           <span>{t('REMEMBER_ME')}</span>
         </label>
@@ -107,14 +107,14 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
         <button
           type="button"
           onClick={() => setShowResetHelp((prev) => !prev)}
-          className="text-[13.5px] font-semibold text-[#bd381c] transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-[#ff765d]"
+          className="min-h-11 cursor-pointer px-1 text-sm font-semibold text-primary-text motion-safe:transition-colors motion-safe:duration-base hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           {t('FORGOT_PASSWORD')}
         </button>
       </div>
 
       {showResetHelp && (
-        <p role="status" className="rounded-lg border border-border/80 bg-card/80 px-3 py-2 text-xs text-secondary dark:border-[#303644] dark:bg-[#10151f] dark:text-[#a8b0bf]">
+        <p role="status" className="rounded-lg border border-border bg-card px-3 py-2 text-xs text-text-secondary">
           {t('FORGOT_PASSWORD_HELP')}
         </p>
       )}

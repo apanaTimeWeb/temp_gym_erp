@@ -89,6 +89,23 @@
     "COPY_CUSTOM_RANGE": "Custom range",
     "COPY_SHOW_THIS_MONTH": "Show this month",
     "TEXT_BRANCH_OPERATIONS_HUB": "Branch Operations & Executive Hub",
-    "TEXT_DASHBOARD_OVERVIEW_SUBTITLE": "Monitor branch revenue, member growth, attendance, and operational KPIs in real time."
+    "TEXT_DASHBOARD_OVERVIEW_SUBTITLE": "Monitor branch revenue, member growth, attendance, and operational KPIs in real time.",
+    "TEXT_INQUIRIES_LAST_MONTH": "New Inquiries (Last Month)",
+    "TEXT_INQUIRIES_LAST_3_MONTHS": "New Inquiries (Last 3M)",
+    "TEXT_COLLECTION_LAST_MONTH": "Last Month Collection",
+    "TEXT_COLLECTION_LAST_3M": "Last 3M Collection",
+    "TEXT_COLLECTION_ANNUAL": "Annual Collection",
+    "TEXT_COLLECTION_WEEKLY": "Weekly Collection",
+    "TEXT_TOTAL_LAST_MONTH": "Last Month Total",
+    "TEXT_TOTAL_LAST_3M": "Last 3M Total",
+    "TEXT_TOTAL_FULL_YEAR": "Full Year Total",
+    "TEXT_TOTAL_7_DAYS": "7-Day Total",
+    "TEXT_ATTENDANCE_LAST_MONTH": "Last Month Attendance",
+    "TEXT_ATTENDANCE_LAST_3M": "Last 3M Attendance",
+    "TEXT_ATTENDANCE_ANNUAL": "Annual Attendance",
+    "TEXT_ATTENDANCE_WEEKLY": "Weekly Attendance",
+    "COPY_MEMBER_NAME": "Copy member name",
+    "COPY_VIEW_IN_DIRECTORY": "View {name} in Members Directory",
+    "TEXT_INVALID_DATE_RANGE": "Start date must be on or before end date."
   }
 }

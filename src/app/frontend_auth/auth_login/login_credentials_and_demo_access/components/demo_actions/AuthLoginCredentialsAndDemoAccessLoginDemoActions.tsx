@@ -10,10 +10,10 @@ import { AuthLoginConstants } from '@/app/frontend_auth/auth_login/login_credent
 import type { AuthLoginDemoActionsProps } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessLoginTypes';
 
 const DEMO_ROLE_META: Record<string, { icon: typeof Crown; iconColor: string; surfaceClass: string }> = {
-  SUPERADMIN: { icon: Crown, iconColor: 'text-[#7d32ae] dark:text-[#c77af0]', surfaceClass: '' },
-  ADMIN: { icon: Building2, iconColor: 'text-[#007599] dark:text-[#26bdf2]', surfaceClass: 'auth-demo-segment-admin rounded-[15px] border-[1.5px] -m-px' },
-  MANAGER: { icon: Briefcase, iconColor: 'text-[#008369] dark:text-[#13d4ad]', surfaceClass: '' },
-  TRAINER: { icon: Dumbbell, iconColor: 'text-[#c8440d] dark:text-[#ff6a26]', surfaceClass: '' },
+  SUPERADMIN: { icon: Crown, iconColor: 'text-purple-text', surfaceClass: '' },
+  ADMIN: { icon: Building2, iconColor: 'text-info-text', surfaceClass: 'auth-demo-segment-admin rounded-2xl border-2 -m-px' },
+  MANAGER: { icon: Briefcase, iconColor: 'text-success-text', surfaceClass: '' },
+  TRAINER: { icon: Dumbbell, iconColor: 'text-primary-text', surfaceClass: '' },
 };
 
 /**
@@ -24,11 +24,11 @@ export default function AuthLoginDemoActions({ isSubmitting, isOffline, isDemoLo
   const t = useTranslations('AUTH_LOGIN');
   if (!isDemoLoginAvailable) return null;
   return (
-    <div className="mt-2 space-y-3 border-t border-border/80 pt-6 dark:border-[#303644]">
-      <p className="text-[12px] font-bold uppercase tracking-[0.075em] text-secondary dark:text-[#a8b0bf]">
+    <div className="mt-2 space-y-3 border-t border-border pt-6">
+      <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">
         {quickDemosLabel}
       </p>
-      <div className="grid grid-cols-2 divide-y divide-border/80 rounded-2xl border border-border/80 bg-card dark:divide-[#303644] dark:border-[#303644] dark:bg-[#10151f] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-2 divide-y divide-border rounded-2xl border border-border bg-card sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         {AuthLoginConstants.DEMO_BUTTONS.map((demo) => {
           const meta = DEMO_ROLE_META[demo.role] || DEMO_ROLE_META.TRAINER!;
           const RoleIcon = meta.icon;
@@ -41,12 +41,12 @@ export default function AuthLoginDemoActions({ isSubmitting, isOffline, isDemoLo
               disabled={isSubmitting || isOffline}
               aria-busy={isPending}
               onClick={() => { void onDemoLogin(demo.role); }}
-              className={`auth-demo-segment ${meta.surfaceClass} relative flex min-h-[72px] flex-col items-center justify-center gap-1.5 border border-transparent px-1 py-2.5 text-[13px] font-semibold text-text-primary focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff885d] disabled:cursor-not-allowed disabled:opacity-50 dark:text-[#f5f5f7]`}
+              className={`auth-demo-segment ${meta.surfaceClass} relative flex min-h-18 cursor-pointer flex-col items-center justify-center gap-1.5 border border-transparent px-1 py-2.5 text-xs font-semibold text-text-primary focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50`}
             >
               {isPending ? (
                 <>
                   <Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin text-primary" />
-                  <span className="truncate text-[11px]">{loadingLabel}</span>
+                  <span className="truncate text-xs">{loadingLabel}</span>
                 </>
               ) : (
                 <>
@@ -59,7 +59,7 @@ export default function AuthLoginDemoActions({ isSubmitting, isOffline, isDemoLo
         })}
       </div>
       {demoCaption && (
-        <p className="text-[12.5px] text-secondary dark:text-[#a8b0bf]">{demoCaption}</p>
+        <p className="text-xs text-text-secondary">{demoCaption}</p>
       )}
     </div>
   );

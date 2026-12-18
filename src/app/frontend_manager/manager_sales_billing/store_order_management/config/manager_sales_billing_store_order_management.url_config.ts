@@ -8,8 +8,8 @@ const MANAGER_STORE_PRODUCTS_PAGES_PRODUCTS_URL = '/frontend_manager/manager_sal
 const MANAGER_STORE_PRODUCTS_PAGES_ORDERS_URL = '/frontend_manager/manager_sales_billing/store_order_management';
 const MANAGER_STORE_PRODUCTS_BACKEND_API_BASE_URL = '/api/v1/manager/store';
 const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCTS_BASE_URL = '/api/v1/manager/store/products';
-const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_UPDATE_URL = (id: string) => `/api/v1/manager/store/products/${id}`;
-const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_DELETE_URL = (id: string) => `/api/v1/manager/store/products/${id}`;
+const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_UPDATE_URL = (id: string) => `/api/v1/manager/store/products/${encodeURIComponent(id)}`;
+const MANAGER_STORE_PRODUCTS_BACKEND_API_PRODUCT_DELETE_URL = (id: string) => `/api/v1/manager/store/products/${encodeURIComponent(id)}`;
 const MANAGER_STORE_PRODUCTS_BACKEND_API_ORDERS_BASE_URL = '/api/v1/manager/store/orders';
 const MANAGER_STORE_PRODUCTS_BACKEND_API_SUMMARY_URL = '/api/v1/manager/store/summary';
 const MANAGER_STORE_PRODUCTS_INTEGRATIONS_WHATSAPP_WEB_BASE_URL = 'https://wa.me';

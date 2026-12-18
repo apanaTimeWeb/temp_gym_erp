@@ -107,6 +107,8 @@
     "COPY_CUSTOMER": "Customer",
     "COPY_POS_ERROR_TITLE": "Point of Sale could not be loaded",
     "COPY_POS_ERROR_RETRY": "Try again",
-    "COPY_RETRY": "Retry"
+    "COPY_RETRY": "Retry",
+    "COPY_STORE_ORDER_MANAGEMENT": "Store Order Management",
+    "COPY_CLEAR_FILTERS": "Clear Filters"
   }
 }

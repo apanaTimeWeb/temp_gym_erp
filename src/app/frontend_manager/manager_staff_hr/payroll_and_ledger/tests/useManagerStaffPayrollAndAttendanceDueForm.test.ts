@@ -5,7 +5,6 @@ import { describe, it, expect, vi } from 'vitest';
 
 import * as moduleUnderTest from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/hooks/useManagerStaffPayrollAndAttendanceDueForm';
 
-const { queryConfigs, mutationConfigs } = vi.hoisted(() => ({ queryConfigs: [] as unknown[], mutationConfigs: [] as unknown[] }));
 
 vi.mock('@/components/ui/manager_confirm_provider/ManagerConfirmProvider', () => ({
   useConfirm: vi.fn(() => ({ confirm: vi.fn().mockResolvedValue(true) })),

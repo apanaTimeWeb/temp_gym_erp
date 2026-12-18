@@ -83,6 +83,7 @@
       "auto_methodRevenueShare": "{method} revenue share",
       "auto_planRevenueShare": "{plan} revenue share",
       "auto_sortBy": "Sort by",
+      "viewInBranchesDirectory": "View {gym} in Branches Directory",
       "accessibility": {
         "filters": "Report filters",
         "data": "Revenue report data"

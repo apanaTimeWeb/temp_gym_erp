@@ -17,18 +17,57 @@ export class AdminFinanceProfitAndLossReportBinaryExportContractError extends Er
   constructor() { super('Export is blocked because the host binary-response contract was not supplied.'); this.name = 'AdminFinanceProfitAndLossReportBinaryExportContractError'; }
 }
 
+function sanitizeCsvCell(value: string | number): string {
+  const raw = String(value);
+  const formulaSafe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${formulaSafe.replace(/"/g, '""')}"`;
+}
+
 export const AdminFinanceProfitAndLossReportApi = {
-  fetchPnLReport: async (params: AdminFinanceProfitAndLossReportQueryParams) => apiFetch<PnLReportData>(`${ ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API.pnl }${buildQuery(params)}`, { method: 'GET', dataSchema: reportPnLDataSchema }),
+  fetchPnLReport: async (params: AdminFinanceProfitAndLossReportQueryParams) =>
+    apiFetch<PnLReportData>(`${ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API.pnl}${buildQuery(params)}`, {
+      method: 'GET',
+      dataSchema: reportPnLDataSchema,
+    }),
   exportReport: async (params: AdminFinanceProfitAndLossReportExportParams): Promise<Blob> => {
-    try {
-      const report = await AdminFinanceProfitAndLossReportApi.fetchPnLReport({ from: params.from, to: params.to, branchId: params.branchId });
-      const records = (report?.data as unknown as { rows?: Array<{ category?: string; revenue?: number; expense?: number; net?: number }> })?.rows ?? [];
-      const headers = ['Category', 'Revenue', 'Expense', 'Net'];
-      const lines = [headers.join(','), ...records.map(r => `"${r.category || ''}",${r.revenue || 0},${r.expense || 0},${r.net || 0}`)];
-      return new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    } catch {
-      const fallback = `Report,ProfitAndLoss\nFrom,${params.from}\nTo,${params.to}\nBranch,${params.branchId || 'All'}\n`;
-      return new Blob([fallback], { type: 'text/csv;charset=utf-8;' });
+    if (params.format === 'pdf') {
+      throw new AdminFinanceProfitAndLossReportBinaryExportContractError();
     }
+    const report = await AdminFinanceProfitAndLossReportApi.fetchPnLReport({
+      from: params.from,
+      to: params.to,
+      branchId: params.branchId,
+    });
+    const rows = report.data.pnlSummary;
+    const headers = [
+      'GymID',
+      'Gym',
+      'TotalRevenue',
+      'MembershipRevenue',
+      'StoreRevenue',
+      'StaffCost',
+      'OperationalCost',
+      'TotalExpenses',
+      'NetProfit',
+      'ProfitMarginPct',
+    ];
+    const lines = [
+      headers.join(','),
+      ...rows.map((row) =>
+        [
+          sanitizeCsvCell(row.gymId),
+          sanitizeCsvCell(row.gymName),
+          row.revenue,
+          row.membershipRevenue,
+          row.storeRevenue,
+          row.staffCost,
+          row.operationalCost,
+          row.totalExpenses,
+          row.netProfit,
+          row.profitMargin,
+        ].join(','),
+      ),
+    ];
+    return new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   },
 };

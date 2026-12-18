@@ -12,8 +12,8 @@ import { useManagerInfrastructureDebounce } from '@/app/frontend_manager/manager
  */
 export function useManagerInfrastructureDebouncedValueCommit<T>(value: T, committedValue: T, onCommit: (nextValue: T) => void, delay = 300): void {
   const debouncedValue = useManagerInfrastructureDebounce(value, delay);
-  // EFFECT: Commit only after the debounce completes so search/filter UI does not call the backend on every keystroke.
+  // EFFECT: Commit only when the debounced value matches the current input and differs from committed state so external resets are never overwritten by stale debounce ticks.
   useEffect(() => {
-    if (debouncedValue !== committedValue) onCommit(debouncedValue);
-  }, [committedValue, debouncedValue, onCommit]);
+    if (debouncedValue === value && debouncedValue !== committedValue) onCommit(debouncedValue);
+  }, [committedValue, debouncedValue, onCommit, value]);
 }

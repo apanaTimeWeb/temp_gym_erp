@@ -42,4 +42,16 @@ export const managerReportsHandlers = [
     });
     return HttpResponse.json({ success: true, message: 'Report summary fetched', data: { ...summary, revenueData: monthly }, requestId });
   }),
+  http.post(ManagerInfrastructureMockApiUrl(MANAGER_REPORTS_OVERVIEW_API.EXPORT), async ({ request }) => {
+    const requestId = crypto.randomUUID();
+    const idempotencyKey = request.headers.get('Idempotency-Key');
+    if (!idempotencyKey) {
+      return HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: 400, requestId }, { status: 400 });
+    }
+    await request.json();
+    return HttpResponse.json(
+      { success: true, message: 'Report export queued cleanly.', data: { jobId: `exp-${requestId.slice(0, 8)}`, status: 'QUEUED' }, requestId },
+      { status: 202 }
+    );
+  }),
 ];

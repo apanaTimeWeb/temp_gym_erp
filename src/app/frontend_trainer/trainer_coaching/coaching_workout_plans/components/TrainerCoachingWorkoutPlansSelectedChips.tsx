@@ -1,14 +1,12 @@
 "use client";
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
-interface AssignedMemberItem {
-  id: string;
-  name: string;
-}
+import type { TrainerWorkoutAssignedMember } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingWorkoutPlansTypes';
 
 interface TrainerCoachingWorkoutPlansSelectedChipsProps {
   selectedMemberIds: string[];
-  members: AssignedMemberItem[];
+  members: TrainerWorkoutAssignedMember[];
   onRemoveMember: (id: string) => void;
   onClearAll: () => void;
 }
@@ -19,20 +17,21 @@ export function TrainerCoachingWorkoutPlansSelectedChips({
   onRemoveMember,
   onClearAll,
 }: TrainerCoachingWorkoutPlansSelectedChipsProps) {
+  const t = useTranslations('TRAINER_WORKOUT');
   if (selectedMemberIds.length === 0) return null;
 
   return (
     <div className="py-2 border-b border-border">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
-          Selected ({selectedMemberIds.length})
+          {t('TEXT_WP_SELECTED_COUNT', { count: selectedMemberIds.length })}
         </span>
         <button
           type="button"
           onClick={onClearAll}
-          className="text-xs text-danger hover:underline font-medium"
+          className="text-xs text-danger hover:underline font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring rounded px-1"
         >
-          Clear all
+          {t('TEXT_WP_CLEAR_ALL')}
         </button>
       </div>
       <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto custom-scrollbar p-1">
@@ -47,10 +46,10 @@ export function TrainerCoachingWorkoutPlansSelectedChips({
               <button
                 type="button"
                 onClick={() => onRemoveMember(id)}
-                aria-label={`Remove ${member?.name ?? id}`}
-                className="hover:text-danger rounded-full p-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+                aria-label={t('TEXT_WP_REMOVE_MEMBER_ARIA', { name: member?.name ?? id })}
+                className="hover:text-danger rounded-full p-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
               >
-                <X size={12} strokeWidth={2.5} />
+                <X size={12} strokeWidth={2} aria-hidden="true" />
               </button>
             </span>
           );

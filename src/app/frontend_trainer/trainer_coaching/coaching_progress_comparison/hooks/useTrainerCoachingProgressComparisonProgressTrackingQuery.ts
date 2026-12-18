@@ -8,6 +8,7 @@ import { fetchTrainerProgressTrackingCompleteHistory } from '@/app/frontend_trai
 import { fetchTrainerProgressTrackingProgressEntries, fetchTrainerProgressTrackingProgressSummary, fetchTrainerProgressTrackingProgressMembers } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/api/TrainerCoachingProgressComparisonProgressTrackingApi';
 
 import { TRAINER_PROGRESS_TRACKING_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonProgressTrackingQueryKeys';
+import { resolveComparisonQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/utils/TrainerCoachingProgressComparisonQueryScope';
 
 import type { TrainerProgressTrackingEntriesQueryParams } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingProgressComparisonProgressTrackingQueryTypes';
 
@@ -28,8 +29,9 @@ import type { TrainerProgressTrackingEntriesQueryParams } from '@/app/frontend_t
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerProgressTrackingMembersQuery() {
+  const scope = resolveComparisonQueryScope();
   return useQuery({
-    queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.members(),
+    queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.members(scope),
     queryFn: fetchTrainerProgressTrackingProgressMembers,
     staleTime: 5 * 60 * 1000,
   });
@@ -46,8 +48,9 @@ export function useTrainerProgressTrackingMembersQuery() {
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerProgressTrackingEntriesQuery(params: TrainerProgressTrackingEntriesQueryParams) {
+  const scope = resolveComparisonQueryScope();
   return useQuery({
-    queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.entries(params.memberId, { page: params.page, limit: params.limit, sortBy: params.sortBy, sortDirection: params.sortDirection, comparison: params.comparison }),
+    queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.entries(params.memberId, { page: params.page, limit: params.limit, sortBy: params.sortBy, sortDirection: params.sortDirection, comparison: params.comparison }, scope),
     queryFn: () => fetchTrainerProgressTrackingProgressEntries(params),
     enabled: Boolean(params.memberId),
     staleTime: 5 * 60 * 1000,
@@ -65,8 +68,9 @@ export function useTrainerProgressTrackingEntriesQuery(params: TrainerProgressTr
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerProgressTrackingSummaryQuery(memberId: string) {
+  const scope = resolveComparisonQueryScope();
   return useQuery({
-    queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.summary(memberId),
+    queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.summary(memberId, scope),
     queryFn: () => fetchTrainerProgressTrackingProgressSummary(memberId),
     enabled: Boolean(memberId),
     staleTime: 5 * 60 * 1000,
@@ -75,5 +79,6 @@ export function useTrainerProgressTrackingSummaryQuery(memberId: string) {
 
 /** Full history query is distinct from the paginated table query. */
 export function useTrainerProgressTrackingCompleteHistoryQuery(memberId: string) {
-  return useQuery({ queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.completeHistory(memberId), queryFn: () => fetchTrainerProgressTrackingCompleteHistory(memberId), enabled: Boolean(memberId), staleTime: 5 * 60 * 1000 });
+  const scope = resolveComparisonQueryScope();
+  return useQuery({ queryKey: TRAINER_PROGRESS_TRACKING_QUERY_KEYS.completeHistory(memberId, scope), queryFn: () => fetchTrainerProgressTrackingCompleteHistory(memberId), enabled: Boolean(memberId), staleTime: 5 * 60 * 1000 });
 }

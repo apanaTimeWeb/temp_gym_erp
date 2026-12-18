@@ -1,29 +1,25 @@
-// RESPONSIBILITY: Centralizes route and endpoint constants for attendance_dashboard; URL literals are evidence-derived and API endpoints remain unchanged.
-// DATA FLOW: leaf route/components → admin_attendance_dashboard.url_config.ts → internal route constants or existing backend API URLs.
+// RESPONSIBILITY: Centralizes route and 1:1 owned API endpoint constants for attendance_dashboard.
+// DATA FLOW: leaf components/hooks/APIs → admin_attendance_dashboard.url_config.ts → canonical routes & backend URLs.
 
-// admin_attendance_url_config.ts
-// Owned by: frontend_admin/admin_attendance feature module
-// URL strings only; no business logic and no hardcoded URLs in callers.
-//
-// ─── Internal Navigation Routes ────────────────────────────────────────────
-export const ADMIN_ATTENDANCE_ROUTES = {
-  root: '/frontend_admin/admin_attendance/attendance_dashboard' as const,
+export const ADMIN_ATTENDANCE_DASHBOARD_ROUTES = {
+  ROOT: '/frontend_admin/admin_attendance/attendance_dashboard',
+  DASHBOARD: '/frontend_admin/admin_dashboard/dashboard_overview',
+  MEMBERS_DIRECTORY: (search: string) =>
+    `/frontend_admin/admin_members/members_directory?search=${encodeURIComponent(search)}`,
+  GYMS_BRANCHES_DIRECTORY: (search: string) =>
+    `/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(search)}`,
+  BILLING_PLANS_CATALOG: (search: string) =>
+    `/frontend_admin/admin_billing/billing_plans_catalog?search=${encodeURIComponent(search)}`,
+  HR_STAFF_MANAGEMENT: (search: string) =>
+    `/frontend_admin/admin_hr/hr_staff_management?search=${encodeURIComponent(search)}`,
 } as const;
 
-// ─── Backend API Endpoints ─────────────────────────────────────────────────
-export const ADMIN_ATTENDANCE_BRANCH_REFERENCE_URL = '/admin/branches/fetchBranches' as const;
-export const ADMIN_ATTENDANCE_RECORDS_URL = '/admin/attendance/records' as const;
-export const ADMIN_ATTENDANCE_SUMMARY_URL = '/admin/attendance/summary' as const;
-export const ADMIN_ATTENDANCE_TREND_URL = '/admin/attendance/trend' as const;
-
-export const ADMIN_ATTENDANCE_URLS = {
-  branchReference: ADMIN_ATTENDANCE_BRANCH_REFERENCE_URL,
-  records: ADMIN_ATTENDANCE_RECORDS_URL,
-  summary: ADMIN_ATTENDANCE_SUMMARY_URL,
-  trend: ADMIN_ATTENDANCE_TREND_URL,
+export const ADMIN_ATTENDANCE_DASHBOARD_API = {
+  RECORDS: '/admin/attendance/records',
+  SUMMARY: '/admin/attendance/summary',
+  TREND: '/admin/attendance/trend',
+  BRANCH_REFERENCES: '/admin/attendance/branch-references',
+  STAFF_RECORDS: '/admin/attendance/staff-records',
+  STAFF_RECORD_BY_ID: (id: string) => `/admin/attendance/staff-records/${encodeURIComponent(id)}`,
+  STAFF_OPTIONS: '/admin/attendance/staff-options',
 } as const;
-
-export const ADMIN_ATTENDANCE_API = ADMIN_ATTENDANCE_URLS;
-
-// Canonical local fallback destination for this autonomous feature.
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;

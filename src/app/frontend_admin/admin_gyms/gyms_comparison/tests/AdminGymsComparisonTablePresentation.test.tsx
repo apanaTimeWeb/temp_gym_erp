@@ -1,10 +1,12 @@
 // RESPONSIBILITY: Verifies presentation and responsive matrix rendering for AdminGymsComparisonTable.
-// DATA FLOW: Mock branch fixtures -> AdminGymsComparisonTable presentation -> assertions.
+// DATA FLOW: Controlled branch fixtures + NextIntlClientProvider -> AdminGymsComparisonTable presentation -> assertions.
 
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { AdminGymsComparisonTable } from '../components/AdminGymsComparisonTable';
-import type { ComparisonBranch } from '../types/AdminGymsComparisonTypes';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '@/app/frontend_admin/admin_gyms/gyms_comparison/locales/en.json';
+import { AdminGymsComparisonTable } from '@/app/frontend_admin/admin_gyms/gyms_comparison/components/AdminGymsComparisonTable';
+import type { ComparisonBranch } from '@/app/frontend_admin/admin_gyms/gyms_comparison/types/AdminGymsComparisonTypes';
 
 const mockBranches: ComparisonBranch[] = [
   {
@@ -46,26 +48,25 @@ describe('AdminGymsComparisonTable', () => {
 
   it('renders all branches and metrics matrix in default "all" filter', () => {
     render(
-      <AdminGymsComparisonTable
-        branches={mockBranches}
-        metricFilter="all"
-        formatCurrency={formatCurrency}
-      />
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <AdminGymsComparisonTable
+          branches={mockBranches}
+          metricFilter="all"
+          formatCurrency={formatCurrency}
+        />
+      </NextIntlClientProvider>,
     );
 
-    // Verify headers
     expect(screen.getByText('Side-by-Side Detailed Benchmark Matrix')).toBeInTheDocument();
     expect(screen.getByText('Comparison Metric')).toBeInTheDocument();
     expect(screen.getByText('Andheri East Gym')).toBeInTheDocument();
     expect(screen.getByText('Bandra West Gym')).toBeInTheDocument();
 
-    // Verify financial metrics
     expect(screen.getByText('Monthly Collections')).toBeInTheDocument();
     expect(screen.getByText('Operating Expenses')).toBeInTheDocument();
     expect(screen.getByText('Net Operating Profit')).toBeInTheDocument();
     expect(screen.getByText('INR 1,85,000')).toBeInTheDocument();
 
-    // Verify operational metrics
     expect(screen.getByText('Active Members')).toBeInTheDocument();
     expect(screen.getByText('420 Members')).toBeInTheDocument();
     expect(screen.getByText('310 Members')).toBeInTheDocument();
@@ -73,11 +74,13 @@ describe('AdminGymsComparisonTable', () => {
 
   it('filters to only financial rows when metricFilter is "financial"', () => {
     render(
-      <AdminGymsComparisonTable
-        branches={mockBranches}
-        metricFilter="financial"
-        formatCurrency={formatCurrency}
-      />
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <AdminGymsComparisonTable
+          branches={mockBranches}
+          metricFilter="financial"
+          formatCurrency={formatCurrency}
+        />
+      </NextIntlClientProvider>,
     );
 
     expect(screen.getByText('Monthly Collections')).toBeInTheDocument();
@@ -88,17 +91,19 @@ describe('AdminGymsComparisonTable', () => {
 
   it('filters to only operations rows when metricFilter is "operations"', () => {
     render(
-      <AdminGymsComparisonTable
-        branches={mockBranches}
-        metricFilter="operations"
-        formatCurrency={formatCurrency}
-      />
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <AdminGymsComparisonTable
+          branches={mockBranches}
+          metricFilter="operations"
+          formatCurrency={formatCurrency}
+        />
+      </NextIntlClientProvider>,
     );
 
     expect(screen.queryByText('Monthly Collections')).not.toBeInTheDocument();
     expect(screen.queryByText('Net Operating Profit')).not.toBeInTheDocument();
     expect(screen.getByText('Active Members')).toBeInTheDocument();
     expect(screen.getByText('Equipments Tracked')).toBeInTheDocument();
-    expect(screen.getByText('Occupancy vs Capacity')).toBeInTheDocument();
+    expect(screen.getByText('Operating Hours')).toBeInTheDocument();
   });
 });

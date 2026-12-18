@@ -36,12 +36,13 @@ portability_score: "NOT_VERIFIED"
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract
 
-- `expenses` — source evidence: `// DATA FLOW: page/navigation/API client → this URL contract → canonical route or request endpoint (admin_finance/finance_expenses/config/admin_finance_expenses.url_config.ts)`
-- `summary` — source evidence: `export const ADMIN_FINANCE_SUMMARY_URL = '/admin/finance/summary' as const;`
+- `expenses` — `ADMIN_FINANCE_EXPENSES_API.expenses` (`/admin/finance/payments/fetchExpenses`)
+- `summary` — `ADMIN_FINANCE_EXPENSES_API.summary` (`/admin/finance/summary`)
+- `config/admin_finance_expenses.url_config.ts` exports strictly `ADMIN_FINANCE_EXPENSES_ROUTES` and `ADMIN_FINANCE_EXPENSES_API`.
 
 ## 5. Query Key Registry
 
-Query keys remain module-prefixed and are defined in this leaf’s `constants/` category. Only the scoped workflow query is enabled by this leaf-local logic; shared summary/current-context queries are explicitly called out in the implementation. Verify exact keys from the listed `*QueryKeys.ts` file.
+Query keys use `ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, ...)` with `{ tenantId, userId }` from `usePermissions()`, plus `placeholderData: (prev) => prev`. Removed inactive sibling `payments` queries.
 
 ## 6. Mutation Inventory
 
@@ -77,7 +78,7 @@ No new feature flag is invented. A flag is considered present only if a concrete
 
 ## 14. Cache Invalidation
 
-Cache invalidation/query-key behavior is retained from the source module’s hook and mutation implementations. Any behavior not statically traceable is `NOT_VERIFIED` rather than inferred.
+Cache invalidation/query-key behavior is scoped by `{ tenantId, userId }` via `ADMIN_FINANCE_QUERY_KEYS.scopedKey`. Read-only expenses and summary queries use `placeholderData` to avoid pagination flicker.
 
 ## 15. Migration and Rollback
 

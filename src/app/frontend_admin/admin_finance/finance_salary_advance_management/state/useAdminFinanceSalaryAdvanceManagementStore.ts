@@ -3,7 +3,6 @@
 // DATA FLOW: user interaction → module-scoped UI state action → subscribing feature components (admin_finance/finance_salary_advance_management/state/useAdminFinanceSalaryAdvanceManagementStore.ts)
 
 import { create } from 'zustand';
-import type { Staff } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/types/AdminFinanceSalaryAdvanceManagementTypes';
 import type { AdminFinanceSalaryAdvanceManagementUiStoreState } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/types/AdminFinanceSalaryAdvanceManagementStoreTypes';
 
 

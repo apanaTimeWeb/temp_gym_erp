@@ -35,11 +35,11 @@ The Admin Usage module gives administrators a view of current plan usage and the
 
 ## 3. Navigation Contract
 
-- **Canonical leaf:** `frontend_admin/admin_billing/usage_analytics/`
-- **URL config:** `config/admin_billing_usage_analytics.url_config.ts`
+- **Canonical leaf:** `frontend_admin/admin_billing/billing_usage_analytics/`
+- **URL config:** `config/admin_billing_usage_analytics.url_config.ts` (exports strictly `ADMIN_USAGE_ROUTES` and `ADMIN_USAGE_API`)
 - **Canonical route from config:** `/frontend_admin/admin_billing/billing_usage_analytics`
 - **Main view imported by page.tsx:** `admin_billing/billing_usage_analytics/components/main_view/AdminBillingUsageAnalyticsMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_billing/billing_usage_analytics`, `/frontend_admin/admin_billing/billing_subscriptions_overview`, `/admin/usage`, `/admin/usage/upgrade-request`
+- **URL literals in config:** `/frontend_admin/admin_billing/billing_usage_analytics`, `/frontend_admin/admin_billing/billing_subscriptions_overview`, `/frontend_admin/admin_dashboard/dashboard_overview`, `/admin/usage`, `/admin/usage/upgrade-request`
 
 ## 4. API Contract
 
@@ -63,13 +63,7 @@ The Admin Usage module gives administrators a view of current plan usage and the
 - `constants/AdminBillingUsageAnalyticsQueryKeys.ts`
 
 **Named keys/properties detected:**
-- `ADMIN_USAGE_QUERY_KEYS`
-- `all`
-- `lists`
-- `list`
-- `details`
-- `detail`
-- `key`
+- `ADMIN_USAGE_QUERY_KEYS` (`all`, `lists`, `list`, `details`, `detail`, `key`, `scopedKey` with `AdminUsageQueryTenantScope` `{ tenantId, userId }` sourced from `usePermissions()`)
 
 ## 6. Mutation Inventory
 
@@ -77,15 +71,12 @@ The Admin Usage module gives administrators a view of current plan usage and the
 - `hooks/useAdminBillingUsageAnalyticsMutations.ts`
 
 **Mutation operations detected in hook identifiers:**
-- `useAdminUsageMutations`
-- `upgradeMutation`
-
-**Safety note:** state-changing API calls must use the host-approved `Idempotency-Key: UUIDv4` behavior; static presence alone does not prove runtime uniqueness or retry correctness.
+- `useAdminUsageMutations` (`upgradeMutation` with UUIDv4 `Idempotency-Key` and Zod `safeParse` validation, invalidating tenant-scoped `ADMIN_USAGE_QUERY_KEYS.scopedKey(tenantScope, 'current')`)
 
 ## 7. Permissions and Role Rules
 
 - **Role container:** `frontend_admin/` → Admin role surface.
-- **Frontend permission evidence:** No module-local `usePermissions` reference was found; frontend authorization remains an approved application-infrastructure boundary, and backend authorization is outside this supplied scope.
+- **Frontend permission evidence:** `usePermissions()` is wired in `useAdminBillingUsageAnalyticsAlert.ts`, `useAdminBillingUsageAnalyticsLogic.ts`, and `useAdminBillingUsageAnalyticsMutations.ts` to derive `tenantId`/`userId` query-key tenant scope (`scopedKey`) and cache invalidation; backend authorization remains the security boundary.
 - **Destructive/financial UI:** must remain behind the module’s documented confirmation/permission flow; backend authorization is not evaluated in this role-only audit.
 - **Sensitive data:** list/detail masking behavior must remain feature-owned; no role-independent global business masking layer is introduced.
 

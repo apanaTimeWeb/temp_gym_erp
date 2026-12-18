@@ -2,11 +2,13 @@ import { useContext, useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+function MockConfirmModal({ title }: { title: string }) {
+  const [phrase, setPhrase] = useState('');
+  return <div role="dialog"><p>{title}</p><input aria-label="typed phrase" value={phrase} onChange={(e) => setPhrase(e.target.value)} /></div>;
+}
+
 vi.mock('@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfileTrainerInfrastructureConfirmModal', () => ({
- default: ({ title }: { title: string }) => {
-   const [phrase, setPhrase] = useState('');
-   return <div role="dialog"><p>{title}</p><input aria-label="typed phrase" value={phrase} onChange={(e) => setPhrase(e.target.value)} /></div>;
- },
+  default: MockConfirmModal,
 }));
 import { TrainerInfrastructureConfirmContext, TrainerInfrastructureConfirmProvider } from '@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfileTrainerInfrastructureConfirmProvider';
 

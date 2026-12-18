@@ -54,7 +54,9 @@ export function useAuthLoginForm(): UseAuthLoginFormReturn {
   const { isPending, variables, mutateCredentials, mutateDemoRole } = useAuthLoginMutation();
   const credentialIntentRef = useRef<{ fingerprint: string; idempotencyKey: string } | null>(null);
   const demoIntentRef = useRef<{ role: AuthLoginDemoRole; idempotencyKey: string } | null>(null);
-  const { isDirty, errors: _errors } = form.formState;
+  // Read errors to keep RHF's Proxy subscribed to formState.errors updates in hook consumers.
+  const { isDirty, errors } = form.formState;
+  void errors;
   useAuthLoginUnsavedChangesGuard(isDirty);
 
   const handleMutationError = useCallback((error: unknown): void => {

@@ -1,19 +1,27 @@
 "use client";
-// DATA FLOW: Selected member ID and URL view state → profile query hook → Members API client → TanStack Query cache → profile tabs.
+// DATA FLOW: Selected member ID and URL view state -> profile & broadcast support queries -> TrainerMembersApi -> TanStack Query -> UI.
 import { useQuery } from '@tanstack/react-query';
-
+import { getUser } from '@/lib/api';
 import { TrainerMembersApi } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi';
+import {
+  TRAINER_MEMBERS_QUERY_KEYS,
+  type TrainerMembersQueryScope,
+} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
 
-import { TRAINER_MEMBERS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
+function resolveProfileQueryScope(): TrainerMembersQueryScope | undefined {
+  const user = typeof getUser === 'function' ? getUser() : null;
+  if (!user) return undefined;
+  const tenantId = user.tenantId ?? user.gymId;
+  const userId = user.id;
+  if (!tenantId && !userId) return undefined;
+  return { ...(tenantId ? { tenantId } : {}), ...(userId ? { userId } : {}) };
+}
 
-/**
- * @description Owns member profile-support queries for the Trainer members feature while keeping all server state in TanStack Query.
- * @dependencies TrainerMembersApi and the module-owned query-key registry.
- * @edge-case Profile queries remain disabled until their required member or view state is present and preserve server errors for UI recovery.
- */
+/** Fetches member attendance records for the profile attendance calendar tab. */
 export function useTrainerMembersMemberAttendanceQuery(memberId: string) {
+  const scope = resolveProfileQueryScope();
   return useQuery({
-    queryKey: TRAINER_MEMBERS_QUERY_KEYS.attendance(memberId),
+    queryKey: TRAINER_MEMBERS_QUERY_KEYS.attendance(memberId, scope),
     queryFn: async () => {
       const response = await TrainerMembersApi.fetchMemberAttendance(memberId);
       if (!response.success) throw new Error(response.message);
@@ -24,14 +32,11 @@ export function useTrainerMembersMemberAttendanceQuery(memberId: string) {
   });
 }
 
-/**
- * @description Fetches diet-plan options needed by the Trainer member detail flow.
- * @dependencies TrainerMembersApi and the module-owned diet-plan query key.
- * @edge-case Does not query before the consumer explicitly enables the relationship data.
- */
+/** Fetches assignable diet-plan options for the member diet profile tab. */
 export function useTrainerMembersMemberDietPlansQuery(enabled: boolean) {
+  const scope = resolveProfileQueryScope();
   return useQuery({
-    queryKey: TRAINER_MEMBERS_QUERY_KEYS.dietPlans(),
+    queryKey: TRAINER_MEMBERS_QUERY_KEYS.dietPlans(scope),
     queryFn: async () => {
       const response = await TrainerMembersApi.fetchDietPlans();
       if (!response.success || !response.data) throw new Error(response.message);
@@ -41,14 +46,11 @@ export function useTrainerMembersMemberDietPlansQuery(enabled: boolean) {
   });
 }
 
-/**
- * @description Fetches workout-plan options needed by the Trainer member detail flow.
- * @dependencies TrainerMembersApi and the module-owned workout-plan query key.
- * @edge-case Does not issue a request while the detail surface is closed.
- */
+/** Fetches assignable workout-plan options for the member workout profile tab. */
 export function useTrainerMembersMemberWorkoutPlansQuery(enabled: boolean) {
+  const scope = resolveProfileQueryScope();
   return useQuery({
-    queryKey: TRAINER_MEMBERS_QUERY_KEYS.workoutPlans(),
+    queryKey: TRAINER_MEMBERS_QUERY_KEYS.workoutPlans(scope),
     queryFn: async () => {
       const response = await TrainerMembersApi.fetchWorkoutPlans();
       if (!response.success || !response.data) throw new Error(response.message);
@@ -58,14 +60,11 @@ export function useTrainerMembersMemberWorkoutPlansQuery(enabled: boolean) {
   });
 }
 
-/**
- * @description Fetches member progress history used by the Trainer member detail surface.
- * @dependencies TrainerMembersApi and the member-scoped progress query key.
- * @edge-case Preserves member identity in the cache and disables the query for an empty identifier.
- */
+/** Fetches member body-measurement progress entries for the member profile progress tab. */
 export function useTrainerMembersMemberProgressEntriesQuery(memberId: string) {
+  const scope = resolveProfileQueryScope();
   return useQuery({
-    queryKey: TRAINER_MEMBERS_QUERY_KEYS.progress(memberId),
+    queryKey: TRAINER_MEMBERS_QUERY_KEYS.progress(memberId, scope),
     queryFn: async () => {
       const response = await TrainerMembersApi.fetchMemberProgressEntries(memberId);
       if (!response.success || !response.data) throw new Error(response.message);
@@ -73,5 +72,18 @@ export function useTrainerMembersMemberProgressEntriesQuery(memberId: string) {
     },
     enabled: Boolean(memberId),
     staleTime: 5 * 60 * 1000,
+  });
+}
+
+/** Fetches real-time broadcast audience counts while the broadcast modal is open. */
+export function useTrainerMembersBroadcastSummaryQuery(enabled: boolean) {
+  const scope = resolveProfileQueryScope();
+  return useQuery({
+    queryKey: TRAINER_MEMBERS_QUERY_KEYS.broadcastSummary(scope),
+    queryFn: async () => {
+      const response = await TrainerMembersApi.fetchBroadcastSummary();
+      return response.data;
+    },
+    enabled,
   });
 }

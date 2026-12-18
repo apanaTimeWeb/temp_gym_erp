@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 
@@ -75,8 +75,9 @@ describe('Manager Members user-visible behavior', () => {
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), () => HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
     );
     render(<ManagerMocksTestProviders><ManagerMembersDirectoryMain /></ManagerMocksTestProviders>);
-    const errorText = await screen.findByText(/The request could not be completed/i);
+    const errorText = await screen.findByText('Simulated failure');
     expect(errorText).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
   it('proves the real search input changes the rendered dataset', async () => {
@@ -123,5 +124,122 @@ describe('Manager Members user-visible behavior', () => {
     const deletedStats = await ManagerMembersDirectoryApi.fetchMemberStats();
     expect(deletedStats.data).toEqual({ total: 0, active: 0, pending: 0, expired: 0 });
   });
+
+  it('renders independent KPI error recovery while list remains usable', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    let statsFail = true;
+    managerMswServer.use(
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.STATS), () => {
+        if (statsFail) {
+          return HttpResponse.json(
+            { success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'STATS_FAIL', message: 'Stats service down', data: null },
+            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+          );
+        }
+        return HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'OK',
+          data: { total: 88, active: 60, pending: 10, expired: 18 },
+        });
+      }),
+    );
+
+    render(<ManagerMocksTestProviders><ManagerMembersDirectoryMain /></ManagerMocksTestProviders>);
+    expect(await screen.findByText('Aarav Patel')).toBeInTheDocument();
+    expect(await screen.findByTestId('manager_members-kpis-error')).toBeInTheDocument();
+
+    statsFail = false;
+    await user.click(screen.getByTestId('manager_members-kpis-retry'));
+    expect(await screen.findByText('88')).toBeInTheDocument();
+  }, 15000);
+
+  it('maps backend 400 validationErrors onto member modal fields and reuses Idempotency-Key on retry', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const { fireEvent, waitFor } = await import('@testing-library/react');
+    const user = userEvent.setup();
+    const capturedKeys: (string | null)[] = [];
+    let attempt = 0;
+
+    managerMswServer.use(
+      http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.BASE), async ({ request }) => {
+        attempt += 1;
+        capturedKeys.push(request.headers.get('Idempotency-Key'));
+        if (attempt === 1) {
+          return HttpResponse.json(
+            {
+              success: false,
+              requestId: crypto.randomUUID(),
+              statusCode: 400,
+              errorCode: 'VALIDATION_ERROR',
+              message: 'Validation failed',
+              validationErrors: [{ field: 'phone', message: 'Phone number already registered in branch' }],
+              data: null,
+            },
+            { status: 400 },
+          );
+        }
+        const body = await request.json() as { name: string; phone: string };
+        return HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Member added',
+          data: {
+            ...MOCK_MEMBERS[0],
+            id: 'mem-retry-1',
+            name: body.name,
+            phone: body.phone,
+            paidAmount: 0,
+            pendingAmount: 0,
+          },
+        });
+      }),
+    );
+
+    render(<ManagerMocksTestProviders><ManagerMembersDirectoryMain /></ManagerMocksTestProviders>);
+    expect(await screen.findByText('Aarav Patel')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('manager_members-members-toolbar-add'));
+    const nameInput = await screen.findByTestId('manager_members-members-managermembersmodal-input-primary-0');
+    await user.type(nameInput, 'Riya Sen');
+    await user.type(screen.getByTestId('manager_members-members-managermembersmodal-input-primary-2'), '9876509876');
+    const dialog = screen.getByRole('dialog');
+    await user.click(within(dialog).getByRole('combobox', { name: /Plan/i }));
+    const options = await within(dialog).findAllByRole('option');
+    await user.click(options[0]!);
+    const paidInput = screen.getByTestId('manager_members-manager-members-modal-input-number-3');
+    fireEvent.change(paidInput, { target: { value: '0' } });
+
+    await user.click(screen.getByTestId('manager_members-manager-members-modal-button-submit'));
+    expect(await screen.findByText('Phone number already registered in branch')).toBeInTheDocument();
+    expect(screen.getByTestId('manager_members-modal-root-error')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('manager_members-manager-members-modal-button-submit'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('manager_members-managermembersmodal-form-1')).not.toBeInTheDocument();
+    });
+    expect(capturedKeys).toHaveLength(2);
+    expect(capturedKeys[0]).toBeTruthy();
+    expect(capturedKeys[0]).toBe(capturedKeys[1]);
+  }, 15000);
+
+  it('shows expiry date-range validation alert and resets filtered empty state via Clear Filters', async () => {
+    const { fireEvent } = await import('@testing-library/react');
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    render(<ManagerMocksTestProviders><ManagerMembersDirectoryMain /></ManagerMocksTestProviders>);
+    expect(await screen.findByText('Aarav Patel')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('manager_members-members-toolbar-input-date-1'), { target: { value: '2026-10-20' } });
+    fireEvent.change(screen.getByTestId('manager_members-members-toolbar-input-date-2'), { target: { value: '2026-10-10' } });
+    expect(await screen.findByTestId('manager_members-toolbar-date-range-error')).toBeInTheDocument();
+
+    const search = screen.getByPlaceholderText('Search by name or phone...');
+    fireEvent.change(search, { target: { value: 'ZZZ-No-Such-Member' } });
+    const clearBtn = await screen.findByTestId('manager_members-empty-clear-filters', {}, { timeout: 8000 });
+    await user.click(clearBtn);
+    expect(await screen.findByText('Aarav Patel')).toBeInTheDocument();
+  }, 15000);
 
 });

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
 import { AdminSalesStoreSalesApiResponseError, adminSalesStoreSalesApiFetch, applyAdminSalesStoreSalesApiValidationErrors } from '@/app/frontend_admin/admin_sales/sales_store_sales/utils/AdminSalesStoreSalesApiResponse';
 
@@ -92,5 +93,28 @@ describe('AdminSalesAnalytics API envelope contract', () => {
 
     expect(applyAdminSalesStoreSalesApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
     expect(setError).not.toHaveBeenCalled();
+  });
+
+  it('strips dataSchema from apiFetch options and rejects invalid payloads', async () => {
+    vi.mocked(apiFetch).mockResolvedValue({
+      success: true,
+      requestId: 'test-schema-request',
+      message: 'Loaded',
+      data: { total: 'bad' },
+    } as never);
+
+    await expect(
+      adminSalesStoreSalesApiFetch('/admin/test', {
+        method: 'GET',
+        dataSchema: z.object({ total: z.number() }),
+      }),
+    ).rejects.toMatchObject({
+      name: 'AdminSalesStoreSalesApiResponseError',
+      errorCode: 'INVALID_API_PAYLOAD',
+      statusCode: 502,
+      requestId: 'test-schema-request',
+    });
+
+    expect(vi.mocked(apiFetch)).toHaveBeenCalledWith('/admin/test', { method: 'GET' });
   });
 });

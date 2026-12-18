@@ -4,6 +4,7 @@
 import { adminAuditLogsCsvCell } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/utils/AdminSecurityAuditLogsExplorerCsvCell';
 import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
+import { ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/config/admin_security_audit_logs_explorer.url_config';
 import { normalizeAdminSecurityAuditLogsExplorerMockPagination } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/utils/AdminSecurityAuditLogsExplorerMockPagination';
 import { MOCK_AUDIT_ACTORS, MOCK_AUDIT_KPI, MOCK_AUDIT_LOGS } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/mocks/fixtures/AdminSecurityAuditLogsExplorerMockFixtures';
 import type { AuditLogDetail } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/types/AdminSecurityAuditLogsExplorerTypes';
@@ -17,7 +18,7 @@ function page<T>(items: T[], pageNumber: number, limit: number) {
 }
 
 export const adminAuditLogsMockHandlers = [
-  http.get('*/admin/audit-logs', ({ request }) => {
+  http.get(`*${ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API.base}`, ({ request }) => {
     const url = new URL(request.url);
     const actor = url.searchParams.get('actor');
     const action = url.searchParams.get('action');
@@ -33,10 +34,10 @@ export const adminAuditLogsMockHandlers = [
     });
     return HttpResponse.json(page(items, pageNumber, limit));
   }),
-  http.get('*/admin/audit-logs/kpis', () => HttpResponse.json({ success: true, message: 'Success', data: MOCK_AUDIT_KPI , requestId: globalThis.crypto.randomUUID() })),
-  http.get('*/admin/audit-logs/actors', () => HttpResponse.json({ success: true, message: 'Success', data: { actors: MOCK_AUDIT_ACTORS } , requestId: globalThis.crypto.randomUUID() })),
+  http.get(`*${ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API.kpis}`, () => HttpResponse.json({ success: true, message: 'Success', data: MOCK_AUDIT_KPI , requestId: globalThis.crypto.randomUUID() })),
+  http.get(`*${ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API.actors}`, () => HttpResponse.json({ success: true, message: 'Success', data: { actors: MOCK_AUDIT_ACTORS } , requestId: globalThis.crypto.randomUUID() })),
 
-  http.get('*/admin/audit-logs/export', ({ request }) => {
+  http.get(`*${ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API.export}`, ({ request }) => {
     const url = new URL(request.url);
     const actor = url.searchParams.get('actor');
     const action = url.searchParams.get('action');
@@ -58,7 +59,7 @@ export const adminAuditLogsMockHandlers = [
     const rows = filtered.map((log) => [log.timestamp, redactAdminAuditText(log.actor), redactAdminAuditText(log.action), redactAdminAuditText(log.entityType), redactAdminAuditText(log.entityId ?? ''), redactAdminAuditText(log.branchId), log.severity, String(redactAdminAuditMetadata(log.details) ?? '')].map(cell).join(','));
     return new HttpResponse([header, ...rows].join('\r\n'), { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="audit_logs.csv"' } });
   }),
-  http.get('*/admin/audit-logs/:id', ({ params }) => {
+  http.get(`*${ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API.base}/:id`, ({ params }) => {
     const record = MOCK_AUDIT_LOGS.find((log) => log.id === params.id) as AuditLogDetail | undefined;
     if (!record) return HttpResponse.json({ errorCode: 'NOT_FOUND', requestId: globalThis.crypto.randomUUID(), success: false, message: 'Audit log not found.', data: null, error: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND }, { status: StatusCodes.NOT_FOUND });
     return HttpResponse.json({ success: true, message: 'Success', data: record , requestId: globalThis.crypto.randomUUID() });

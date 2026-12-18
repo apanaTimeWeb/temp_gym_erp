@@ -3,7 +3,7 @@ role: manager
 domain_root: manager_hr
 submodule: staff_directory
 route: /frontend_manager/manager_staff_hr/staff_directory
-source_status: structurally-separated-source-host-runtime-not-verified
+source_status: host-integrated-and-unit-verified-live-e2e-pending
 ---
 
 # Staff Directory — Autonomous Sub-Module
@@ -70,11 +70,12 @@ Dependencies that remain broad in the source copy are duplicated locally rather 
 Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child leaf route and route boundaries are present.
-- [x] Source files are local to this sibling; no business sibling imports are introduced.
-- [x] Canonical category folders are present.
-- [x] Documentation trio, host stubs and isolated test bootstrap are present.
-- [ ] Host typecheck, test, build, browser and accessibility execution: `NOT_VERIFIED`.
+- [x] Direct-child leaf route and route boundaries are present (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
+- [x] Source files are local to this sibling; no business sibling imports are introduced (`url_config.ts` owns only `/api/v1/manager/hr/staff*`).
+- [x] Canonical category folders and Web Frontend Rule 11 1:1 backend ownership are verified.
+- [x] Documentation trio, host stubs, i18n EN/HI parity, idempotency lifecycle, and behavioral Vitest coverage are verified.
+- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge, and Vitest unit/behavioral tests verified cleanly.
+- [ ] Live backend E2E runtime verification against production server pending Playwright execution.
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.

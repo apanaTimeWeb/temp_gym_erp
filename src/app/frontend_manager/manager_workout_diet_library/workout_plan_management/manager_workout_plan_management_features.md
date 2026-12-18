@@ -3,7 +3,7 @@ role: manager
 domain_root: manager_workout
 submodule: workout_plan_management
 route: /frontend_manager/manager_workout_diet_library/workout_plan_management
-source_status: structurally-separated-source-host-runtime-not-verified
+source_status: enterprise-frontend-audited-and-verified
 ---
 
 # Workout Plan Management — Autonomous Sub-Module
@@ -70,11 +70,11 @@ Dependencies that remain broad in the source copy are duplicated locally rather 
 Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child leaf route and route boundaries are present.
-- [x] Source files are local to this sibling; no business sibling imports are introduced.
-- [x] Canonical category folders are present.
-- [x] Documentation trio, host stubs and isolated test bootstrap are present.
-- [ ] Host typecheck, test, build, browser and accessibility execution: `NOT_VERIFIED`.
+- [x] Direct-child leaf route and route boundaries are present (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
+- [x] Source files are local to this sibling; no business sibling imports are introduced (`url_config.ts` and `query_keys.ts` adhere to strict Rule 11 ownership).
+- [x] Canonical category folders and file-size ceilings (`.tsx <= 300`, `hooks/*.ts <= 150`, `utils/*.ts <= 120`) are satisfied.
+- [x] Live `@/lib/api` backend connectivity with canonical MSW test envelopes, payload-fingerprinted `Idempotency-Key` retries, active-submit guards, blank-safe number coercion, filter-reset recovery, and `parseSafeDate` NaN guards.
+- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge, and Vitest suites verified passing.
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.

@@ -3,8 +3,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
+import type { ValidationErrorItem } from '@/lib/api';
+
 import type { ManagerToastType } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryLocalToastTypes';
 
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalDomainError';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalGetErrorMessage';
 import { ManagerInfrastructureToManagerMinorUnits } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalToMinorUnits';
 
@@ -27,6 +30,17 @@ import type { Member, ManagerMembersDirectoryPaymentMethod } from '@/app/fronten
  * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
+/** Domain error carrying optional backend 400 validationErrors for member modal field mapping. */
+export class ManagerMembersDirectoryValidationError extends ManagerInfrastructureDomainError {
+  readonly validationErrors?: ValidationErrorItem[];
+
+  constructor(message: string, validationErrors?: ValidationErrorItem[]) {
+    super(message);
+    this.name = 'ManagerMembersDirectoryValidationError';
+    this.validationErrors = validationErrors;
+  }
+}
+
 export function useManagerMembersDirectoryCoreMutations(
   showToast: (msg: string, t: ManagerToastType) => void,
   selectedMember: Member | null,
@@ -42,7 +56,7 @@ export function useManagerMembersDirectoryCoreMutations(
     mutationFn: async ({ data, idempotencyKey }: { data: MemberFormValues; idempotencyKey: string }) => {
       if (editId) {
         const response = await ManagerMembersDirectoryApi.updateMember(editId, data, idempotencyKey);
-        if (!response.success) throw new Error(response.message || 'Unable to update member');
+        if (!response.success) throw new ManagerMembersDirectoryValidationError(response.message || 'Unable to update member', response.validationErrors);
         return { ...response, paymentPending: false };
       } else {
         const payload = {
@@ -53,7 +67,7 @@ export function useManagerMembersDirectoryCoreMutations(
           advanceAmount: data.advanceAmount === undefined ? undefined : ManagerInfrastructureToManagerMinorUnits(data.advanceAmount),
         };
         const res = await ManagerMembersDirectoryApi.createMember(payload, idempotencyKey);
-        if (!res.success) throw new Error(res.message || 'Unable to create member');
+        if (!res.success) throw new ManagerMembersDirectoryValidationError(res.message || 'Unable to create member', res.validationErrors);
         const newId = res.data.id;
         let paymentPending = false;
         if (data.paidAmount && data.paidAmount > 0 && newId) {
@@ -77,7 +91,7 @@ export function useManagerMembersDirectoryCoreMutations(
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => { const response = await ManagerMembersDirectoryApi.deleteMember(id, idempotencyKey); if (!response.success) throw new Error(response.message || 'Unable to delete member'); return response; },
+    mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => { const response = await ManagerMembersDirectoryApi.deleteMember(id, idempotencyKey); if (!response.success) throw new ManagerMembersDirectoryValidationError(response.message || 'Unable to delete member', response.validationErrors); return response; },
     onSuccess: (res, id) => {
       showToast(res.message, 'success');
       void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.all });
@@ -95,7 +109,7 @@ export function useManagerMembersDirectoryCoreMutations(
          customDays: data.customDays,
          status: MEMBER_ACTIVE_STATUS };
       const updateResponse = await ManagerMembersDirectoryApi.updateMember(data.memberId, payload, `${data.idempotencyKey}:renewal`);
-      if (!updateResponse.success) throw new Error(updateResponse.message || 'Unable to update membership');
+      if (!updateResponse.success) throw new ManagerMembersDirectoryValidationError(updateResponse.message || 'Unable to update membership', updateResponse.validationErrors);
       const paymentResponse = await ManagerMembersDirectoryApi.createMemberPayment(data.memberId, {
         amount: ManagerInfrastructureToManagerMinorUnits(data.amountPaid),
         method: data.paymentMethod as ManagerMembersDirectoryPaymentMethod,
@@ -103,7 +117,7 @@ export function useManagerMembersDirectoryCoreMutations(
       }, `${data.idempotencyKey}:renewal-payment`);
       return { payload, res: paymentResponse, paymentPending: !paymentResponse.success };
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (data) => {
       showToast(data.paymentPending ? t('TEXT_MEMBER_CREATED_PAYMENT_PENDING') : data.res.message, data.paymentPending ? 'warning' : 'success');
       setShowRenewModal(false);
       void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.all });
@@ -120,7 +134,7 @@ export function useManagerMembersDirectoryCoreMutations(
          status: MEMBER_PAID_STATUS,
          paidAt: new Date()
       }, data.idempotencyKey);
-      if (!res.success) throw new Error(res.message || 'Unable to record payment');
+      if (!res.success) throw new ManagerMembersDirectoryValidationError(res.message || 'Unable to record payment', res.validationErrors);
       return res;
     },
     onSuccess: (res) => {

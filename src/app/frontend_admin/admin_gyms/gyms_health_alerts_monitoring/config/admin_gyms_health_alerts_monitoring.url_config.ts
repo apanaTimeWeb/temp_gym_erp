@@ -12,8 +12,12 @@ function encodeAdminGymsHealthAlertsMonitoringPathSegment(id: string): string {
   return encodeURIComponent(id);
 }
 
-export const ADMIN_GYM_HEALTH_ALERTS_ROUTES = {
+export const ADMIN_GYMS_HEALTH_ALERTS_MONITORING_ROUTES = {
   root: '/frontend_admin/admin_gyms/gyms_health_alerts_monitoring' as const,
+  dashboard: '/frontend_admin/admin_dashboard/dashboard_overview' as const,
+  branchesDirectory: '/frontend_admin/admin_gyms/gyms_branches_directory' as const,
+  branchSearch: (search: string) =>
+    `/frontend_admin/admin_gyms/gyms_branches_directory?search=${encodeURIComponent(search)}` as const,
   members: '/frontend_admin/admin_members/members_directory' as const,
   finance: '/frontend_admin/admin_finance/finance_summary' as const,
   hr: '/frontend_admin/admin_hr/hr_staff_management' as const,
@@ -21,17 +25,8 @@ export const ADMIN_GYM_HEALTH_ALERTS_ROUTES = {
 } as const;
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
-export const ADMIN_GYM_HEALTH_ALERTS_ALERTS_URL = '/frontend_admin/admin_gyms/gyms_health_alerts_monitoring' as const;
-export const ADMIN_GYM_HEALTH_ALERTS_SUMMARY_URL = '/admin/gym-health-alerts/summary' as const;
-export const ADMIN_GYM_HEALTH_ALERTS_DISMISS_URL = (id: string) => `/admin/gym-health-alerts/${encodeAdminGymsHealthAlertsMonitoringPathSegment(id)}/dismiss` as const;
-
-export const ADMIN_GYM_HEALTH_ALERTS_URLS = {
-  alerts: ADMIN_GYM_HEALTH_ALERTS_ALERTS_URL,
-  summary: ADMIN_GYM_HEALTH_ALERTS_SUMMARY_URL,
-  dismiss: ADMIN_GYM_HEALTH_ALERTS_DISMISS_URL,
+export const ADMIN_GYMS_HEALTH_ALERTS_MONITORING_API = {
+  alerts: '/frontend_admin/admin_gyms/gyms_health_alerts_monitoring' as const,
+  summary: '/admin/gym-health-alerts/summary' as const,
+  dismiss: (id: string) => `/admin/gym-health-alerts/${encodeAdminGymsHealthAlertsMonitoringPathSegment(id)}/dismiss` as const,
 } as const;
-
-export const ADMIN_GYM_HEALTH_ALERTS_API = ADMIN_GYM_HEALTH_ALERTS_URLS;
-
-// Canonical local fallback destination for this autonomous feature.
-export const ADMIN_DASHBOARD_URL = '/frontend_admin/admin_dashboard/dashboard_overview' as const;

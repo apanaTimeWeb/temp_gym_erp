@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { AdminSalesApi } from '@/app/frontend_admin/admin_sales/sales_membership_report/api/admin_sales_membership_report_api';
 import { useAdminSalesReportingQueries } from '@/app/frontend_admin/admin_sales/sales_membership_report/hooks/useAdminSalesMembershipReportReportingQueries';
 
-vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@tanstack/react-query', () => ({ keepPreviousData: (prev: unknown) => prev, useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 'tenant-1', role: 'admin' } }) }));
 vi.mock('@/app/frontend_admin/admin_sales/sales_membership_report/api/admin_sales_membership_report_api', () => ({ AdminSalesApi: { fetchMembershipReport: vi.fn() } }));
 vi.mock('@/app/frontend_admin/admin_sales/sales_membership_report/components/feedback/AdminSalesMembershipReportBackendMessage', () => ({ getAdminBackendMessage: () => null }));
 

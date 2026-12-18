@@ -2,7 +2,7 @@
 // DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_finance/finance_staff_dues_management/constants/AdminFinanceStaffDuesManagementConstants.ts)
 
 import { format } from 'date-fns';
-import type { Staff, PayrollFormValues } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/types/AdminFinanceStaffDuesManagementTypes';
+import type { PayrollFormValues } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/types/AdminFinanceStaffDuesManagementTypes';
 import type { AdminFinanceStaffDuesManagementStaffModalField } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/types/AdminFinanceStaffDuesManagementStaffModalFieldTypes';
 import type { AdminFinanceStaffDuesManagementLedgerEntryType } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/types/AdminFinanceStaffDuesManagementTypes';
 
@@ -17,6 +17,8 @@ export const FINANCE_STAFF_DUES_PAYMENT_MODE_OPTIONS = [
 ] as const;
 
 export const ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_DEFAULT_PAYMENT_MODE = ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_PAYMENT_MODE_VALUES[1];
+
+export const ADMIN_FINANCE_STAFF_DUES_DEFAULT_CURRENCY_CODE = 'INR' as const;
 
 export const PAYROLL_STATUS = { PAID: 'PAID', PARTIAL: 'PARTIAL', PENDING: 'PENDING' } as const;
 
@@ -100,7 +102,7 @@ export const ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_ITEMS_PER_PAGE = 10;
 export const ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_LEDGER_ENTRY_STYLE_CLASSES: Record<AdminFinanceStaffDuesManagementLedgerEntryType, string> = {
   'Advance Given': 'bg-danger text-on-danger',
   'Salary Generated': 'bg-info text-on-info',
-  'Due Paid': 'bg-warning-bg text-warning',
+  'Due Paid': 'bg-warning-bg text-warning-text',
   'Salary Paid': 'bg-success text-on-success',
 };
 

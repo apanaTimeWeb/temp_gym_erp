@@ -21,11 +21,21 @@ export default function ManagerNavigationCommandPalette({ requestedOpen = false,
   const t = useTranslations('MANAGER_SHELL');
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [prevRequestedOpen, setPrevRequestedOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showShortcutHelp, setShowShortcutHelp] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  if (requestedOpen !== prevRequestedOpen) {
+    setPrevRequestedOpen(requestedOpen);
+    if (requestedOpen) {
+      setIsOpen(true);
+      setShowShortcutHelp(false);
+      setSearchQuery('');
+    }
+  }
 
   const commands = useMemo<ManagerNavigationCommandItem[]>(
     () => MANAGER_NAV_GROUPS.flatMap((group) => group.items.map((item) => ({
@@ -60,21 +70,29 @@ export default function ManagerNavigationCommandPalette({ requestedOpen = false,
     setSearchQuery('');
   }, []);
 
+  const openShortcutHelp = useCallback(() => {
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setIsOpen(true);
+    setShowShortcutHelp(true);
+  }, []);
+
   useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen, onClose: closePalette });
 
-  // EFFECT: Opens the palette when the shell requests it and acknowledges the request once handled.
+  // EFFECT: Acknowledges an external open request once handled without setting state in an effect.
   useEffect(() => {
     if (!requestedOpen) return;
-    openPalette();
     onRequestedOpenHandled?.();
-  }, [requestedOpen, onRequestedOpenHandled, openPalette]);
+  }, [requestedOpen, onRequestedOpenHandled]);
 
-  // EFFECT: Restores keyboard focus to the search input whenever the palette becomes visible.
+  // EFFECT: Captures prior focus if opened via prop and moves keyboard focus to the search input when visible.
   useEffect(() => {
     if (!isOpen) return;
+    if (!previousFocusRef.current && document.activeElement instanceof HTMLElement && !dialogRef.current?.contains(document.activeElement)) {
+      previousFocusRef.current = document.activeElement;
+    }
     searchInputRef.current?.focus();
     window.requestAnimationFrame(() => searchInputRef.current?.focus());
-  }, [isOpen, openPalette]);
+  }, [isOpen]);
 
   // EFFECT: Registers the Manager shell keyboard shortcuts and removes the listener on unmount.
   useEffect(() => {
@@ -102,21 +120,19 @@ export default function ManagerNavigationCommandPalette({ requestedOpen = false,
       }
       if (!isOpen && event.key === '?' && !editable) {
         event.preventDefault();
-        previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        setIsOpen(true);
-        setShowShortcutHelp(true);
+        openShortcutHelp();
         return;
       }
     };
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen]);
+  }, [isOpen, closePalette, openPalette, openShortcutHelp]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-start justify-center bg-overlay-backdrop p-4 overflow-y-auto" role="presentation">
+    <div className="fixed inset-0 z-30 flex items-start justify-center bg-overlay-backdrop p-4 overflow-y-auto" role="presentation">
       <div
         aria-hidden="true"
         data-testid="manager_navigation-command-palette-backdrop-close"
@@ -155,7 +171,7 @@ export default function ManagerNavigationCommandPalette({ requestedOpen = false,
             data-testid="manager_navigation-command-palette-button-close"
             onClick={closePalette}
             aria-label={t('COMMAND_PALETTE_CLOSE_BUTTON')}
-            className="min-h-11 min-w-11 rounded-lg p-2 text-text-secondary hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all"
+            className="min-h-11 min-w-11 rounded-lg p-2 text-text-secondary hover:bg-surface-hover hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -176,7 +192,7 @@ export default function ManagerNavigationCommandPalette({ requestedOpen = false,
             <div className="border-b border-border p-3">
               <label htmlFor="manager-navigation-command-palette-search" className="sr-only">{t('COMMAND_PALETTE_SEARCH')}</label>
               <div className="relative">
-                <Search size={18} strokeWidth={2} aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
+                <Search size={18} strokeWidth={2} aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input
                   id="manager-navigation-command-palette-search"
                   ref={searchInputRef}
@@ -185,7 +201,7 @@ export default function ManagerNavigationCommandPalette({ requestedOpen = false,
                   onChange={(event) => setSearchQuery(event.target.value)}
                   placeholder={t('COMMAND_PALETTE_SEARCH')}
                   aria-label={t('COMMAND_PALETTE_SEARCH')}
-                  className="w-full rounded-xl border border-border bg-input py-2.5 pl-10 pr-4 text-sm text-text-primary outline-none focus-visible:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="min-h-11 w-full rounded-xl border border-border bg-input py-2.5 ps-10 pe-4 text-sm text-text-primary outline-none focus-visible:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring"
                 />
               </div>
             </div>

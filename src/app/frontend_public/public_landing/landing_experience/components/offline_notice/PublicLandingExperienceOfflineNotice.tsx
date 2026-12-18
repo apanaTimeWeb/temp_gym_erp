@@ -11,7 +11,7 @@ import { useTranslations } from 'next-intl';
 export default function PublicLandingOfflineNotice() {
   const t = useTranslations('LANDING');
   return (
-    <div role="status" aria-live="polite" data-testid="public_landing-offline-notice" className="mb-5 flex items-start gap-3 rounded-lg border border-border bg-warning-bg px-4 py-3 text-sm text-warning">
+    <div role="status" aria-live="polite" data-testid="public_landing-offline-notice" className="mb-5 flex items-start gap-3 rounded-lg border border-border bg-warning-bg px-4 py-3 text-sm text-warning-text">
       <WifiOff size={18} strokeWidth={2} aria-hidden="true" />
       <span>{t('shared.offlineNotice')}</span>
     </div>

@@ -8,6 +8,9 @@ import { useAdminPayoutsLogic } from '@/app/frontend_admin/admin_finance/finance
 
 const store = { activeTab: 'payouts', setActiveTab: vi.fn(), monthFilter: '2026-10', setMonthFilter: vi.fn(), gymFilter: 'all', setGymFilter: vi.fn(), statusFilter: 'all', setStatusFilter: vi.fn(), currentPage: 1, setCurrentPage: vi.fn(), getState: () => store };
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ user: { id: 'admin-1', tenantId: 'tenant-1' } }),
+}));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payouts_management/state/useAdminFinancePayoutsManagementStore', () => ({ useAdminPayoutsStore: Object.assign(() => store, { getState: () => store }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payouts_management/hooks/useAdminFinancePayoutsManagementUrlQuerySync', () => ({ useAdminNavigationLayoutUrlQuerySync: vi.fn() }));
 
@@ -21,11 +24,14 @@ describe('useAdminPayoutsLogic', () => {
     });
   });
 
-  it('maps payout/P&L/KPI server data and resets pagination when payout sorting changes', () => {
+  it('maps payout/P&L/KPI server data with tenant-scoped query keys and resets pagination when payout sorting changes', () => {
     const { result } = renderHook(() => useAdminPayoutsLogic());
     expect(result.current.payouts).toEqual([{ id: 'p1' }]);
     expect(result.current.pnlData).toEqual([{ id: 'pnl1' }]);
     expect(result.current.kpis).toEqual({ revenue: 500 });
+    expect(vi.mocked(useQuery).mock.calls[0][0].queryKey).toContainEqual({ tenantId: 'tenant-1', userId: 'admin-1' });
+    expect(vi.mocked(useQuery).mock.calls[1][0].queryKey).toContainEqual({ tenantId: 'tenant-1', userId: 'admin-1' });
+    expect(vi.mocked(useQuery).mock.calls[2][0].queryKey).toContainEqual({ tenantId: 'tenant-1', userId: 'admin-1' });
     act(() => result.current.onPayoutSort('month'));
     expect(result.current.payoutSortDir).toBe('asc');
     expect(store.setCurrentPage).toHaveBeenCalledWith(1);

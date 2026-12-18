@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Presents and dismisses Staff Directory feedback without owning toast state or API behavior.
 'use client';
 
+import { X } from 'lucide-react';
 import type { ManagerToastType } from '@/components/ui/manager_toast/ManagerToastTypes';
 
 export interface ManagerStaffDirectoryToastValue {
@@ -23,7 +24,7 @@ export default function ManagerStaffDirectoryLocalToast({
     success: 'border-success bg-success-bg text-success-text',
     error: 'border-danger bg-danger-bg text-danger-text',
     warning: 'border-warning bg-warning-bg text-warning-text',
-    info: 'border-primary bg-primary-subtle text-primary',
+    info: 'border-primary bg-primary-subtle text-primary-text',
   }[toast.type];
 
   return (
@@ -38,9 +39,9 @@ export default function ManagerStaffDirectoryLocalToast({
         type="button"
         onClick={onClose}
         aria-label={dismissLabel}
-        className="shrink-0 rounded-md px-2 py-1 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="min-h-11 min-w-11 shrink-0 inline-flex items-center justify-center rounded-md font-semibold cursor-pointer hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
-        ×
+        <X size={18} strokeWidth={2} aria-hidden="true" />
       </button>
     </div>
   );

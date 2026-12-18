@@ -7,9 +7,10 @@ import * as moduleUnderTest from '@/app/frontend_manager/manager_schedule_person
 
 const createWrapper = () => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return ({ children }: { children: React.ReactNode }) => (
-    React.createElement(QueryClientProvider, { client: queryClient }, children)
-  );
+  function TestQueryWrapper({ children }: { children: React.ReactNode }) {
+    return React.createElement(QueryClientProvider, { client: queryClient }, children);
+  }
+  return TestQueryWrapper;
 };
 
 vi.mock('next/navigation', () => ({

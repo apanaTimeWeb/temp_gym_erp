@@ -43,13 +43,21 @@ export function useManagerStaffPayrollAndAttendanceLogic(initialData?: HrInitial
     const params = new URLSearchParams(searchParams.toString());
     if (value) params.set(key, value); else params.delete(key);
     if (key !== 'page') params.set('page', '1');
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }, [pathname, router, searchParams]);
 
   const setSearch = useCallback((value: string) => setUrlParam('search', value || null), [setUrlParam]);
   const setCurrentPage = useCallback((value: number) => setUrlParam('page', String(value)), [setUrlParam]);
   const setRoleFilter = useCallback((value: string) => setUrlParam('role', value === 'All' ? null : value), [setUrlParam]);
   const setPayrollMonth = useCallback((value: string) => setUrlParam('month', value), [setUrlParam]);
+  const clearFilters = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('search');
+    params.delete('role');
+    params.delete('month');
+    params.set('page', '1');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [pathname, router, searchParams]);
 
   const ui = useManagerStaffPayrollAndAttendanceUIState();
   const queries = useManagerStaffPayrollAndAttendanceQueries({ search: debouncedSearch, role: roleFilter, month: payrollMonth, page: currentPage, limit: 10 }, initialData);
@@ -60,8 +68,8 @@ export function useManagerStaffPayrollAndAttendanceLogic(initialData?: HrInitial
   const error = useMemo(() => queries.error ? ManagerInfrastructureGetErrorMessage(queries.error, t('TEXT_GENERIC_ERROR')) : '', [queries.error, t]);
 
   return {
-    staff: queries.staff, totalStaff: queries.totalStaff, payrolls: queries.payrolls, totalPayrolls: queries.totalPayrolls, summary: queries.summary, isPending: queries.isPending, isError: queries.isError, error,
-    toast: ui.toast, showToast: ui.showToast, hideToast: ui.hideToast, loadAll: queries.loadAll,
+    staff: queries.staff, totalStaff: queries.totalStaff, payrolls: queries.payrolls, totalPayrolls: queries.totalPayrolls, summary: queries.summary, isPending: queries.isPending, isFetching: queries.isFetching, isError: queries.isError, error,
+    toast: ui.toast, showToast: ui.showToast, hideToast: ui.hideToast, loadAll: queries.loadAll, clearFilters,
     search, debouncedSearch, setSearch, roleFilter, setRoleFilter, currentPage, setCurrentPage,
     showModal: ui.showModal, setShowModal: ui.setShowModal, showPayrollModal: ui.showPayrollModal, setShowPayrollModal: ui.setShowPayrollModal,
     paymentModal: ui.paymentModal, setPaymentModal: ui.setPaymentModal, editId: ui.editId, editData: ui.editData, viewProfileData: ui.viewProfileData, setViewProfileData: ui.setViewProfileData, saving: ui.saving,

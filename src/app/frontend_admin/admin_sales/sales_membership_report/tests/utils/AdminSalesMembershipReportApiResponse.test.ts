@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
 import { AdminSalesMembershipReportApiResponseError, adminSalesMembershipReportApiFetch, applyAdminSalesMembershipReportApiValidationErrors } from '@/app/frontend_admin/admin_sales/sales_membership_report/utils/AdminSalesMembershipReportApiResponse';
 
@@ -92,5 +93,19 @@ describe('AdminSalesAnalytics API envelope contract', () => {
 
     expect(applyAdminSalesMembershipReportApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
     expect(setError).not.toHaveBeenCalled();
+  });
+
+  it('strips dataSchema before calling apiFetch and rejects invalid schema responses', async () => {
+    vi.mocked(apiFetch).mockResolvedValue({
+      success: true,
+      requestId: 'test-schema-request',
+      message: 'Loaded',
+      data: { id: 42 },
+    } as never);
+
+    await expect(
+      adminSalesMembershipReportApiFetch('/admin/test', { method: 'GET', dataSchema: z.object({ id: z.string() }) }),
+    ).rejects.toThrow('The server response data does not satisfy the expected schema.');
+    expect(apiFetch).toHaveBeenCalledWith('/admin/test', { method: 'GET' });
   });
 });

@@ -3,9 +3,11 @@
 import { useCallback, useEffect } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/hooks/useManagerTrainerScheduleLocalUnsavedChangesGuard';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 
 import { EMPTY_SHIFT_FORM } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/constants/manager_trainer_schedule_form_defaults.constants';
 import { useManagerTrainerScheduleLogic } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/hooks/useManagerTrainerScheduleLogic';
@@ -27,12 +29,24 @@ import type { CreateShiftDto } from '@/app/frontend_manager/manager_schedule_per
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
 export function useManagerTrainerScheduleShiftForm() {
+  const t = useTranslations('MANAGER_TRAINER_SCHEDULE');
   const { shiftModal, closeShiftModal, saving, saveShift, trainers } = useManagerTrainerScheduleLogic();
   const form = useForm<ShiftFormValues>({ resolver: zodResolver(managerScheduleShiftFormSchema), defaultValues: EMPTY_SHIFT_FORM });
 // EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
   useEffect(() => { if (shiftModal.open) form.reset(shiftModal.editShift ? { trainerId: shiftModal.editShift.trainerId, day: shiftModal.editShift.day, startTime: shiftModal.editShift.startTime, endTime: shiftModal.editShift.endTime, status: shiftModal.editShift.status, notes: shiftModal.editShift.notes ?? '', location: shiftModal.editShift.location ?? '', substituteTrainerId: shiftModal.editShift.substituteTrainerId ?? '' } : { ...EMPTY_SHIFT_FORM, trainerId: shiftModal.trainerId ?? '' }); }, [form, shiftModal.open, shiftModal.editShift, shiftModal.trainerId]);
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(shiftModal.open && form.formState.isDirty);
-  const handleClose = useCallback(() => { void confirmAndClose(closeShiftModal); }, [closeShiftModal, confirmAndClose]);
-  const submit = form.handleSubmit(async (data) => { await saveShift(data as unknown as CreateShiftDto); form.reset(data); });
+  const isSubmitting = form.formState.isSubmitting;
+  const handleClose = useCallback(() => {
+    if (saving || isSubmitting) return;
+    void confirmAndClose(closeShiftModal);
+  }, [closeShiftModal, confirmAndClose, isSubmitting, saving]);
+  const submit = form.handleSubmit(async (data) => {
+    try {
+      await saveShift(data as unknown as CreateShiftDto);
+      form.reset(data);
+    } catch (error) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+    }
+  });
   return { open: shiftModal.open, editShift: shiftModal.editShift, saving, trainers, form, submit, handleClose };
 }

@@ -4,9 +4,9 @@
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const MAINTENANCE_PRIORITIES = [
-  { value: 'LOW', label: 'Low' },
-  { value: 'MEDIUM', label: 'Medium' },
-  { value: 'HIGH', label: 'High' },
+  { value: 'LOW', label: 'Low', labelKey: 'PRIORITY_LOW' },
+  { value: 'MEDIUM', label: 'Medium', labelKey: 'PRIORITY_MEDIUM' },
+  { value: 'HIGH', label: 'High', labelKey: 'PRIORITY_HIGH' },
 ] as const;
 export const MANAGER_MAINTENANCE_REQUESTS_DEFAULT_PRIORITY = MAINTENANCE_PRIORITIES[1].value;
 

@@ -33,7 +33,7 @@
     "COPY_CLOSE_PRODUCT_FORM": "उत्पाद फ़ॉर्म बंद करें",
     "COPY_CATEGORY": "श्रेणी",
     "COPY_CANCEL": "रद्द करें",
-    "COPY_PH": "Ph:",
+    "COPY_PH": "फ़ोन:",
     "COPY_PAYMENT_RECEIPT": "भुगतान रसीद",
     "COPY_RECEIPT_NO": "रसीद संख्या:",
     "COPY_DATE_1": "तारीख:",
@@ -107,6 +107,8 @@
     "COPY_POS_ERROR_TITLE": "पॉइंट ऑफ़ सेल लोड नहीं हो सका",
     "COPY_POS_ERROR_RETRY": "फिर से प्रयास करें",
     "COPY_RETRY": "पुनः प्रयास करें",
-    "COPY_POINT_OF_SALE_DESCRIPTION": "काउंटर पर स्टोर की खुदरा बिक्री करें और तुरंत थर्मल रसीदें तैयार करें।"
+    "COPY_POINT_OF_SALE_DESCRIPTION": "काउंटर पर स्टोर की खुदरा बिक्री करें और तुरंत थर्मल रसीदें तैयार करें।",
+    "COPY_STORE_ORDER_MANAGEMENT": "स्टोर ऑर्डर प्रबंधन",
+    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें"
   }
 }

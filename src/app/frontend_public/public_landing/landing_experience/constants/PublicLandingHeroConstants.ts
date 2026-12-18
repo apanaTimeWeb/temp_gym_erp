@@ -1,4 +1,6 @@
-// RESPONSIBILITY: Owns Hero-only static KPI configuration for the public PublicLanding surface.
+// RESPONSIBILITY: Owns Hero-only static asset and KPI configuration for the public PublicLanding surface.
+export const LANDING_HERO_IMAGE_ASSET = '/gym_hero.png' as const;
+
 export const LANDING_HERO_STATS = [
   { valueKey: 'hero.statsValues.members', labelKey: 'hero.stats.members' },
   { valueKey: 'hero.statsValues.trainers', labelKey: 'hero.stats.trainers' },

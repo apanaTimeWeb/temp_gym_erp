@@ -1,5 +1,4 @@
 import type { ManagerToastType } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/ManagerSalesOverviewLocalToastTypes';
-import type { ManagerSalesOverviewDateRange } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview_date_range.types';
 import type { ManagerSalesOverviewMembershipFilter } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview_membership_filter.types';
 import type { SalesMemberSnapshot } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview_member_snapshot.types';
 
@@ -78,6 +77,8 @@ export interface ManagerSalesOverviewViewModel {
   isError: boolean;
   errorMessage: string;
   loadAll: () => Promise<void>;
+  hasActiveFilters?: boolean;
+  clearFilters?: () => void;
   
   toast: { message: string; type: ManagerToastType } | null;
   showToast: (message: string, type: ManagerToastType) => void;

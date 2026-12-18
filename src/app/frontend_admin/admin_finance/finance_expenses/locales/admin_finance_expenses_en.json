@@ -27,7 +27,11 @@
       "branch": "Branch",
       "amount": "Amount",
       "notes": "Notes",
-      "recordedBy": "Recorded By"
+      "recordedBy": "Recorded By",
+      "viewBranch": "View branch",
+      "vendorLabel": "Vendor: {vendor}",
+      "refLabel": "Ref: {ref}",
+      "receiptLink": "Receipt"
     },
     "admin_finance_payments_table": {
       "text_bc48c55226": "Loading payments",

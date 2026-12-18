@@ -1,11 +1,12 @@
 // DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
 'use client';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 
 import { useTranslations } from 'next-intl';
 
 import { useManagerInfrastructureDebounce } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/hooks/useManagerTrainerScheduleLocalDebounce';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/utils/ManagerTrainerScheduleLocalIdempotency';
 import { MANAGER_TRAINER_SCHEDULE_VIEW_QUERY_PARAM } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/constants/manager_trainer_schedule_view.constants';
 import { ManagerTrainerScheduleBuildViewSearchParams } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/utils/ManagerTrainerScheduleBuildViewSearchParams';
@@ -63,6 +64,13 @@ export function useManagerTrainerScheduleLogic(): ManagerTrainerScheduleViewMode
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }, [pathname, router, searchParams]);
 
+  const clearFilters = useCallback(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('search');
+    params.delete('day');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [pathname, router, searchParams]);
+
 
   const showToast = ui.showToast;
   const hideToast = ui.hideToast;
@@ -90,7 +98,9 @@ export function useManagerTrainerScheduleLogic(): ManagerTrainerScheduleViewMode
   const trainers = scheduleQuery.data?.trainers ?? [];
   const kpis = scheduleQuery.data?.kpis ?? null;
   const status = scheduleQuery.status;
-  const error = scheduleQuery.isError ? t("TEXT_GENERIC_ERROR") : '';
+  const error = scheduleQuery.isError
+    ? ManagerInfrastructureGetErrorMessage(scheduleQuery.error, t('TEXT_GENERIC_ERROR'))
+    : '';
 
   const saveShift = useCallback(async (data: CreateShiftDto) => {
     const signature = JSON.stringify({ editId: ui.shiftModal.editShift?.id ?? null, data });
@@ -119,10 +129,12 @@ export function useManagerTrainerScheduleLogic(): ManagerTrainerScheduleViewMode
     showToast,
     hideToast,
     loadAll: async () => { await scheduleQuery.refetch(); },
+    isFetching: scheduleQuery.isFetching,
     selectedDay,
     setSelectedDay,
     search,
     setSearch,
+    clearFilters,
     shiftModal: ui.shiftModal,
     openAddShift,
     openEditShift,

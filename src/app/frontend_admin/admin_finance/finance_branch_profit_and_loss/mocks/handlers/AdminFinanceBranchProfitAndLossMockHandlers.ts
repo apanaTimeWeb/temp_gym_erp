@@ -2,7 +2,7 @@
 // DATA FLOW: MSW request -> validated feature filters -> owned fixture -> response envelope.
 
 import { http, HttpResponse } from 'msw';
-import { ADMIN_FINANCE_PNL_API_URL } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/config/admin_finance_branch_profit_and_loss.url_config';
+import { ADMIN_FINANCE_PNL_API } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/config/admin_finance_branch_profit_and_loss.url_config';
 import { PNL_PERIOD_OPTIONS, FINANCE_PNL_STATUS_FILTERS } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/constants/AdminFinanceBranchProfitAndLossConstants';
 import { getAdminFinancePnlFixtureByPeriod } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/mocks/fixtures/AdminFinanceBranchProfitAndLossFixtureByPeriod';
 import type { PnlPeriod, PnlSortKey, PnlStatusFilter } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
@@ -10,7 +10,7 @@ import type { PnlPeriod, PnlSortKey, PnlStatusFilter } from '@/app/frontend_admi
 const SORT_KEYS: readonly PnlSortKey[] = ['branchName', 'revenue', 'expenses', 'netProfit', 'marginPct'];
 const STATUS_VALUES: readonly PnlStatusFilter[] = Object.values(FINANCE_PNL_STATUS_FILTERS);
 export const adminFinancePnlMockHandlers = [
-  http.get(`*${ADMIN_FINANCE_PNL_API_URL}`, ({ request }) => {
+  http.get(`*${ADMIN_FINANCE_PNL_API.list}`, ({ request }) => {
     const url = new URL(request.url);
     const rawPeriod = url.searchParams.get('period');
     const period: PnlPeriod = PNL_PERIOD_OPTIONS.some(({ value }) => value === rawPeriod)

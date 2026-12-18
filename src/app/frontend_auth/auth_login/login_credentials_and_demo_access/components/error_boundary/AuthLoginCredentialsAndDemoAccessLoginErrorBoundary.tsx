@@ -5,7 +5,7 @@ import { Component } from 'react';
 
 import { logger } from '@/lib/logger';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
+import { AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 import AuthLoginErrorBoundaryFallback from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/error_boundary/AuthLoginCredentialsAndDemoAccessLoginErrorBoundaryFallback';
 
@@ -29,7 +29,7 @@ export default class AuthLoginErrorBoundary extends Component<AuthLoginErrorBoun
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     logger.error('Auth login component error', {
-      route: AuthUrlConfig.PAGES.LOGIN,
+      route: AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.LOGIN,
       module: 'auth/login',
       errorName: error.name,
       componentStack: errorInfo.componentStack,

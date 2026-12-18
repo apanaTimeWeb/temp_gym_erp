@@ -54,10 +54,7 @@ export default function TrainerInfrastructureConfirmModal({
 
 // Effect contract: focus the confirmation dialog and keep Escape behavior aligned with the current open state.
   useEffect(() => {
-    if (!isOpen) {
-      setTypedConfirmation('');
-      return;
-    }
+    if (!isOpen) return undefined;
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (requireTypedConfirmation) confirmationInputRef.current?.focus();
     else cancelButtonRef.current?.focus();

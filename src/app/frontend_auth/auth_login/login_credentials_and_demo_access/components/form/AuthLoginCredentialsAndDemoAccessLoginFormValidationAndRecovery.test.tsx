@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import userEvent from '@testing-library/user-event';
 
@@ -18,9 +18,10 @@ import { AuthMockPublicFixtures } from '@/app/frontend_auth/auth_login/login_cre
 
 import { AuthMockBrowserHandlers } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/mocks/handlers/AuthLoginCredentialsAndDemoAccessMockBrowserHandlers';
 
-import { AuthTestEnvironmentConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/tests/AuthLoginCredentialsAndDemoAccessTestEnvironmentConstants';
-
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
+import {
+  AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API,
+  AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES,
+} from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 import AuthLoginForm from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/form/AuthLoginCredentialsAndDemoAccessLoginForm';
 
@@ -89,7 +90,7 @@ describe('AuthLoginForm', () => {
   });
   it('renders the backend-provided safe message instead of replacing it with a generic error', async () => {
     const backendMessage = 'Credentials were rejected by the authentication service.';
-    server.use(http.post(AuthUrlConfig.PROXY_API.SESSION, () => HttpResponse.json(
+    server.use(http.post(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_SESSION, () => HttpResponse.json(
       {
         success: false,
         message: backendMessage,
@@ -108,7 +109,7 @@ describe('AuthLoginForm', () => {
     expect(await screen.findByTestId('auth_login-form-error')).toHaveTextContent(backendMessage);
   });
   it('preserves entered credentials after a server-side authentication failure', async () => {
-    server.use(http.post(AuthUrlConfig.PROXY_API.SESSION, () => HttpResponse.json(
+    server.use(http.post(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_SESSION, () => HttpResponse.json(
       {
         success: false,
         message: AuthErrorConstants.MESSAGE.INVALID_CREDENTIALS,
@@ -152,7 +153,7 @@ describe('AuthLoginForm', () => {
   });
   it('keeps Back to Home bound to the centralized URL contract', () => {
     renderLogin();
-    expect(screen.getByTestId('auth_login-form-back_home')).toHaveAttribute('href', AuthUrlConfig.PAGES.LANDING);
+    expect(screen.getByTestId('auth_login-form-back_home')).toHaveAttribute('href', AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.LANDING);
   });
   it('shows the documented offline state and re-enables network actions after recovery', () => {
     let online = false;

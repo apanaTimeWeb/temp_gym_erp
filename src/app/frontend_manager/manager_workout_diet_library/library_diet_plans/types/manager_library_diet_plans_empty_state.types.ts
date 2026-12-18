@@ -3,4 +3,6 @@ import type { LibraryView } from '@/app/frontend_manager/manager_workout_diet_li
 export interface ManagerLibraryDietPlansEmptyStateProps {
   view: LibraryView;
   onAdd: () => void;
+  hasSearch?: boolean;
+  onClearFilters?: () => void;
 }

@@ -6,11 +6,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { formatDate } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/utils/AdminFinanceStaffLedgerManagementFormatters';
 import { displayValue } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/utils/AdminFinanceStaffLedgerManagementDisplayValue';
 import { AdminFinanceStaffLedgerManagementFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/utils/AdminFinanceStaffLedgerManagementFormatCurrency';
-import { ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_LEDGER_ENTRY_STYLE_CLASSES } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/constants/AdminFinanceStaffLedgerManagementConstants';
+import {
+  ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE,
+  ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_LEDGER_ENTRY_STYLE_CLASSES,
+} from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/constants/AdminFinanceStaffLedgerManagementConstants';
 
 import { AdminNavigationLayoutSearchableDropdown } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/components/searchable_dropdown/AdminFinanceStaffLedgerManagementSearchableDropdown';
 import { useAdminFinanceStaffLedgerManagementLedgerLogic } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/hooks/useAdminFinanceStaffLedgerManagementLedgerLogic';
-import { ChevronDown, ChevronUp, ChevronsUpDown, FileText } from 'lucide-react';
+import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react';
 import type { AdminFinanceStaffLedgerManagementLedgerSortKey } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementTypes';
 import AdminFinanceStaffLedgerManagementEmptyState from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/components/empty_state/AdminFinanceStaffLedgerManagementEmptyState';
 import { CopyButton } from '@/components/ui/CopyButton';
@@ -54,18 +57,19 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row justify-between gap-4 items-end">
-        <div>
+      <div className="flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-end">
+        <div className="min-w-0">
           <h2 className="text-lg font-bold text-text-primary">{t('hr.admin_hr_ledger_table.text_a77422ce93')}</h2>
           <p className="text-sm text-secondary">{t('hr.admin_hr_ledger_table.text_b7a1514f11')}</p>
         </div>
-        <div className="w-full sm:w-64">
+        <div className="w-full sm:w-72">
           <label className="block text-xs text-secondary mb-1">{t('hr.admin_hr_ledger_table.text_b403d2d36b')}</label>
           <AdminNavigationLayoutSearchableDropdown
             options={staffOptions}
             value={selectedStaffId}
             onChange={(value) => setSelectedStaffId(String(value))}
             placeholder={t('hr.admin_hr_ledger_table.text_137fc8d360')}
+            ariaLabel={t('hr.admin_hr_ledger_table.text_b403d2d36b')}
             disabled={staffOptions.length === 0}
            testId="admin_hr-admin_hr-ledger-table-change"/>
         </div>
@@ -75,38 +79,38 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
           <div className="bg-card p-4 rounded-xl border border-border">
             <p className="text-xs text-secondary uppercase">{t('hr.admin_hr_ledger_table.text_c4cbb9027e')}</p>
-            <p className="text-xl font-bold text-text-primary">{AdminFinanceStaffLedgerManagementFormatCurrency(selectedStaff.salary ?? 0, undefined, locale)}{t('hr.admin_hr_ledger_table.text_e9e0ceb5e8')}</p>
+            <p className="text-xl font-bold text-text-primary tabular-nums">{AdminFinanceStaffLedgerManagementFormatCurrency(selectedStaff.salary ?? 0, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale)}{t('hr.admin_hr_ledger_table.text_e9e0ceb5e8')}</p>
           </div>
           <div className="bg-card p-4 rounded-xl border border-border">
             <p className="text-xs text-secondary uppercase">{t('hr.admin_hr_ledger_table.text_9f119bb465')}</p>
-            <p className="text-xl font-bold text-danger">{AdminFinanceStaffLedgerManagementFormatCurrency(selectedStaff.advanceSalary ?? 0, undefined, locale)}</p>
+            <p className="text-xl font-bold text-danger-text tabular-nums">{AdminFinanceStaffLedgerManagementFormatCurrency(selectedStaff.advanceSalary ?? 0, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale)}</p>
           </div>
           <div className="bg-card p-4 rounded-xl border border-border">
             <p className="text-xs text-secondary uppercase">{t('hr.admin_hr_ledger_table.text_00c45e0ac2')}</p>
-            <p className="text-xl font-bold text-warning">{AdminFinanceStaffLedgerManagementFormatCurrency(selectedStaff.currentDue ?? 0, undefined, locale)}</p>
+            <p className="text-xl font-bold text-warning-text tabular-nums">{AdminFinanceStaffLedgerManagementFormatCurrency(selectedStaff.currentDue ?? 0, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale)}</p>
           </div>
         </div>
       )}
 
       <div className="border border-border rounded-2xl overflow-hidden bg-card shadow-card">
-        <div className="overflow-x-auto max-h-[640px] overflow-auto">
+        <div className="overflow-x-auto max-h-96 overflow-y-auto custom-scrollbar">
           <table data-admin-responsive-table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038]">
-              <tr className="border-b border-border text-sm">
+            <thead className="sticky top-0 z-10 bg-card border-b border-border">
+              <tr className="border-b border-border text-sm bg-surface-highlight">
                 {ledgerColumns.map((column, __testIdIndex88) => {
                   const active = column.key !== null && sortKey === column.key;
                   return (
                     <th
                       key={column.label}
                       className={`p-4 font-medium text-secondary whitespace-nowrap ${
-                        __testIdIndex88 === 0 ? 'sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border' : ''
-                      } ${column.key ? 'select-none' : ''} ${column.key === 'balance' ? 'text-right' : ''}`}
+                        __testIdIndex88 === 0 ? 'sticky start-0 z-20 bg-card border-e border-border' : ''
+                      } ${column.key ? 'select-none' : ''} ${column.key === 'balance' || column.key === 'credit' || column.key === 'debit' ? 'text-right' : ''}`}
                       aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                     >
                       {column.key ? (
-                        <button type="button" onClick={() => handleSort(column.key as AdminFinanceStaffLedgerManagementLedgerSortKey)} className="inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded min-h-11 min-w-11 active:scale-95" data-testid={`admin_hr-admin_hr-ledger-table-click-map88-${__testIdIndex88}-1`}>
+                        <button type="button" onClick={() => handleSort(column.key as AdminFinanceStaffLedgerManagementLedgerSortKey)} className="inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded min-h-11 min-w-11 motion-safe:active:scale-95" data-testid={`admin_hr-admin_hr-ledger-table-click-map88-${__testIdIndex88}-1`}>
                           {column.label}
-                          {active ? (sortDir === 'asc' ? <ChevronUp size={18} className="text-text-primary" aria-hidden="true"  strokeWidth={2}/> : <ChevronDown size={18} className="text-text-primary" aria-hidden="true"  strokeWidth={2}/>) : <ChevronsUpDown size={18} className="text-disabled" aria-hidden="true"  strokeWidth={2}/>}
+                          {active ? (sortDir === 'asc' ? <ChevronUp size={18} className="text-text-primary" aria-hidden="true" strokeWidth={2} /> : <ChevronDown size={18} className="text-text-primary" aria-hidden="true" strokeWidth={2} />) : <ChevronsUpDown size={18} className="text-text-disabled" aria-hidden="true" strokeWidth={2} />}
                         </button>
                       ) : column.label}
                     </th>
@@ -114,30 +118,30 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
                 })}
               </tr>
             </thead>
-            <tbody className="text-sm divide-y divide-border dark:divide-white/[0.07]">
+            <tbody className="text-sm divide-y divide-border">
               {loading ? (
                 <tr><td colSpan={TABLE_COLUMN_COUNT} className="text-center p-8 text-secondary">{t('hr.admin_hr_ledger_table.text_b3e27da8cc')}</td></tr>
               ) : error ? (
                 <tr><td colSpan={TABLE_COLUMN_COUNT} className="p-8 text-center">
-                  <p role="alert" className="text-danger mb-3">{error}</p>
-                  <button type="button" onClick={() => { void retryLedger(); }} className="min-h-11 rounded-lg px-4 font-semibold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="finance-staff-ledger-retry">{t('hr.HrError.text_042c862e44')}</button>
+                  <p role="alert" className="text-danger-text mb-3">{error}</p>
+                  <button type="button" onClick={() => { void retryLedger(); }} className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg border border-border bg-card px-4 font-semibold text-text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="finance-staff-ledger-retry">{t('hr.HrError.text_042c862e44')}</button>
                 </td></tr>
               ) : sortedLedger.length === 0 ? (
                 <tr><td colSpan={TABLE_COLUMN_COUNT}><AdminFinanceStaffLedgerManagementEmptyState title={t('hr.admin_hr_ledger_table.text_d60c045dd2')} description={t('hr.admin_hr_ledger_table.auto_d9cf357274')} /></td></tr>
               ) : (
                 sortedLedger.map((entry , __testIdIndex109) => (
-                  <tr key={entry.id} className="hover:bg-surface-hover transition-colors group">
-                    <td className="sticky start-0 z-10 bg-card dark:bg-[#0F172A] border-e border-border p-4 text-text-primary whitespace-nowrap">
+                  <tr key={entry.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
+                    <td className="sticky start-0 z-10 bg-card border-e border-border p-4 text-text-primary whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         <span>{formatDate(entry.date, locale)}</span>
                         <CopyButton text={formatDate(entry.date, locale)} label={formatDate(entry.date, locale)} />
                       </div>
                     </td>
-                    <td className="p-4"><span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_LEDGER_ENTRY_STYLE_CLASSES[entry.type] ?? 'bg-input text-secondary'}`} data-testid={`admin_hr-adminhrledgertable-status-1-map109-${__testIdIndex109}-1`}>{entry.type}</span></td>
+                    <td className="p-4"><span className={`inline-flex items-center px-2 py-0.5 rounded-full text-badge font-medium whitespace-nowrap ${ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_LEDGER_ENTRY_STYLE_CLASSES[entry.type] ?? 'bg-input text-secondary'}`} data-testid={`admin_hr-adminhrledgertable-status-1-map109-${__testIdIndex109}-1`}>{entry.type}</span></td>
                     <td className="p-4 text-secondary max-w-48 truncate" title={entry.notes}>{displayValue(entry.notes)}</td>
-                    <td className="p-4 text-success text-right">{entry.credit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.credit, undefined, locale) : '—'}</td>
-                    <td className="p-4 text-danger text-right">{entry.debit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.debit, undefined, locale) : '—'}</td>
-                    <td className="p-4 text-text-primary font-semibold text-right">{AdminFinanceStaffLedgerManagementFormatCurrency(entry.balance, undefined, locale)}</td>
+                    <td className="p-4 text-success-text text-right tabular-nums whitespace-nowrap">{entry.credit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.credit, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
+                    <td className="p-4 text-danger-text text-right tabular-nums whitespace-nowrap">{entry.debit ? AdminFinanceStaffLedgerManagementFormatCurrency(entry.debit, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale) : '—'}</td>
+                    <td className="p-4 text-text-primary font-semibold text-right tabular-nums whitespace-nowrap">{AdminFinanceStaffLedgerManagementFormatCurrency(entry.balance, ADMIN_FINANCE_STAFF_LEDGER_DEFAULT_CURRENCY_CODE, locale)}</td>
                   </tr>
                 ))
               )}

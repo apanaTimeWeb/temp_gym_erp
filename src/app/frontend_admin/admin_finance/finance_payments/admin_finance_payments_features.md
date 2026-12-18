@@ -36,14 +36,15 @@ portability_score: "NOT_VERIFIED"
 - **Routing rule:** this leaf has no compatibility alias or legacy redirect. The parent domain root retains only its architecture-required default redirect to its first canonical leaf.
 ## 4. API Contract
 
-- `payments` — source evidence: `// DATA FLOW: page/navigation/API client → this URL contract → canonical route or request endpoint (admin_finance/finance_payments/config/admin_finance_payments.url_config.ts)`
-- `paymentsBase` — source evidence: `paymentsBase: ADMIN_FINANCE_PAYMENTS_BASE_URL,`
-- `summary` — source evidence: `export const ADMIN_FINANCE_SUMMARY_URL = '/admin/finance/summary' as const;`
-- `paymentsByMember` — source evidence: `paymentsByMember: ADMIN_FINANCE_PAYMENTS_BY_MEMBER_URL,`
+- `payments` — `ADMIN_FINANCE_PAYMENTS_API.payments` (`/admin/finance/payments/fetchPayments`)
+- `paymentsBase` — `ADMIN_FINANCE_PAYMENTS_API.paymentsBase` (`/admin/finance/payments`)
+- `summary` — `ADMIN_FINANCE_PAYMENTS_API.summary` (`/admin/finance/summary`)
+- `paymentsByMember` — `ADMIN_FINANCE_PAYMENTS_API.paymentsByMember(memberId)` (`/admin/finance/payments/member/{memberId}`)
+- `config/admin_finance_payments.url_config.ts` exports strictly `ADMIN_FINANCE_PAYMENTS_ROUTES` and `ADMIN_FINANCE_PAYMENTS_API`.
 
 ## 5. Query Key Registry
 
-Query keys remain module-prefixed and are defined in this leaf’s `constants/` category. Only the scoped workflow query is enabled by this leaf-local logic; shared summary/current-context queries are explicitly called out in the implementation. Verify exact keys from the listed `*QueryKeys.ts` file.
+Query keys use `ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, ...)` with `{ tenantId, userId }` from `usePermissions()`, plus `placeholderData: (prev) => prev`. Removed inactive sibling `expenses` queries.
 
 ## 6. Mutation Inventory
 
@@ -79,7 +80,7 @@ No new feature flag is invented. A flag is considered present only if a concrete
 
 ## 14. Cache Invalidation
 
-Cache invalidation/query-key behavior is retained from the source module’s hook and mutation implementations. Any behavior not statically traceable is `NOT_VERIFIED` rather than inferred.
+Cache invalidation/query-key behavior is scoped by `{ tenantId, userId }` via `ADMIN_FINANCE_QUERY_KEYS.scopedKey`. Read-only payments and summary queries use `placeholderData` to avoid pagination flicker.
 
 ## 15. Migration and Rollback
 

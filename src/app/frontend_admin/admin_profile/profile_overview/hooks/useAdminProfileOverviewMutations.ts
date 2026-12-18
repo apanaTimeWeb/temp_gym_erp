@@ -21,9 +21,9 @@ export function useAdminProfileMutations() {
 
   const profileMutation = useMutation({
     mutationFn: ({ payload, idempotencyKey }: { payload: UpdateAdminProfilePayload; idempotencyKey: string }) => AdminProfileApi.updateProfile(payload, idempotencyKey),
-    onSuccess: async (response, variables) => {
+    onSuccess: async (response) => {
       clearIntentKey('profile-update');
-      await queryClient.invalidateQueries({ queryKey: ADMIN_PROFILE_QUERY_KEYS.key('detail') });
+      await queryClient.invalidateQueries({ queryKey: ADMIN_PROFILE_QUERY_KEYS.all });
       adminToast.success(response.message, 'admin_profile-save');
     },
     onError: () => adminToast.error(t('profile.AdminRepair.requestFailed'), 'admin_profile-save'),
@@ -31,9 +31,9 @@ export function useAdminProfileMutations() {
 
   const passwordMutation = useMutation({
     mutationFn: ({ payload, idempotencyKey }: { payload: UpdateAdminPasswordPayload; idempotencyKey: string }) => AdminProfileApi.updatePassword(payload, idempotencyKey),
-    onSuccess: async (response, variables) => {
+    onSuccess: async (response) => {
       clearIntentKey('password-change');
-      await queryClient.invalidateQueries({ queryKey: ADMIN_PROFILE_QUERY_KEYS.key('detail') });
+      await queryClient.invalidateQueries({ queryKey: ADMIN_PROFILE_QUERY_KEYS.all });
       adminToast.success(response.message, 'admin_profile-password');
     },
     onError: () => adminToast.error(t('profile.AdminRepair.requestFailed'), 'admin_profile-password'),

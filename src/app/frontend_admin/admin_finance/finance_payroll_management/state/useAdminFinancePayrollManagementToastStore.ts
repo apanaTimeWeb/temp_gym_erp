@@ -2,10 +2,8 @@
 // RESPONSIBILITY: Global store for Admin Toast notifications, enforcing deduplication via stable IDs.
 // DATA FLOW: feature API/schema → hook/context → useAdminNavigationLayoutToastStore consumers.
 
-import type { ToastState } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementToastStoreTypes';
-
 import { create } from 'zustand';
-import type { AdminToastType } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementToastTypes';
+import type { ToastState } from '@/app/frontend_admin/admin_finance/finance_payroll_management/types/AdminFinancePayrollManagementToastStoreTypes';
 /**
  * @description useAdminNavigationLayoutToastStore: Global store for Admin Toast notifications, enforcing deduplication via stable IDs.
  * @dependencies Consumes AdminNavigationLayoutToastStoreTypes, AdminNavigationLayoutToastTypes.

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import type { TrainerCoachingCoachingSessionsHarnessProps, TrainerCoachingCoachingSessionsScenarioKey } from '../../types/TrainerCoachingCoachingSessionsMockScenarioTypes';
+import type { TrainerCoachingCoachingSessionsHarnessProps, TrainerCoachingCoachingSessionsScenarioKey } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/types/TrainerCoachingCoachingSessionsMockScenarioTypes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { startTrainerCoachingCoachingSessionsMockHarness } from './bootstrap';
-import TrainerCoachingCoachingSessionsScenarioSelector from './ScenarioSelector';
+import { startTrainerCoachingCoachingSessionsMockHarness } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/tests/harness/bootstrap';
+import TrainerCoachingCoachingSessionsScenarioSelector from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/tests/harness/ScenarioSelector';
 import LocalProviders from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsLocalProviders';
 
 /** Isolated feature harness: local query cache, module providers, scenario switching, and injectable host session/theme adapters. */
@@ -26,7 +26,6 @@ export default function TrainerCoachingCoachingSessionsHarness<TData>({
 
   useEffect(() => {
     let cancelled = false;
-    setWorkerStatus('starting');
     void startTrainerCoachingCoachingSessionsMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current)
       .then((harness) => {
         if (cancelled) { harness.stop(); return; }

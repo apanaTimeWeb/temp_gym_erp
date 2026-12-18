@@ -118,6 +118,9 @@
   },
   "admin_billing_subscription_plans": {
     "financialAmountHidden": "सूची में प्रति-चालान राशि छिपाई गई है। चालान या अधिकृत विवरण खोलें।",
-    "requestFailed": "बिलिंग परिवर्तन पूरा नहीं हो सका। कृपया फिर से प्रयास करें।"
+    "requestFailed": "बिलिंग परिवर्तन पूरा नहीं हो सका। कृपया फिर से प्रयास करें।",
+    "upToGymBranches": "{count} जिम शाखाओं तक",
+    "upToActiveMembers": "{count} सक्रिय सदस्यों तक",
+    "upToStaffAccounts": "{count} स्टाफ खातों तक"
   }
 }

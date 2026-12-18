@@ -29,7 +29,8 @@
       "billing": "बिलिंग",
       "amount": "राशि",
       "status": "स्थिति",
-      "actions": "कार्रवाइयाँ"
+      "actions": "कार्रवाइयाँ",
+      "manageSubscriptionPlans": "सदस्यता प्लान प्रबंधित करें"
     },
     "admin_subscriptions_main": {
       "text_440a9f2ca1": "वर्तमान प्लान",

@@ -7,6 +7,7 @@ import type { Staff } from '@/app/frontend_admin/admin_hr/hr_staff_management/ty
 import { staffFormSchema } from '@/app/frontend_admin/admin_hr/hr_staff_management/schemas/AdminHrStaffManagementSchemas';
 import type { AdminHrJsonObject } from '@/app/frontend_admin/admin_hr/hr_staff_management/types/AdminHrStaffManagementMockHandlerTypes';
 import { STAFF_SORT_KEY_VALUES } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementConstants';
+import { ADMIN_HR_STAFF_MANAGEMENT_API } from '@/app/frontend_admin/admin_hr/hr_staff_management/config/admin_hr_staff_management.url_config';
 import { adminHrStaffMockPositiveInteger } from '@/app/frontend_admin/admin_hr/hr_staff_management/utils/AdminHrStaffManagementMockPagination';
 
 const clone = <T>(value: T): T => structuredClone(value);
@@ -34,7 +35,7 @@ function buildStaff(input: AdminHrJsonObject): Staff {
 export function resetAdminHrStaffMockState(): void { staffState = clone(MOCK_ADMIN_STAFF_EXPANDED); }
 
 export const adminHrMockHandlers = [
-  http.get('*/admin/hr/staff', ({ request }) => {
+  http.get(`*${ADMIN_HR_STAFF_MANAGEMENT_API.staffBase}`, ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
     const role = url.searchParams.get('role');
@@ -61,15 +62,15 @@ export const adminHrMockHandlers = [
     const start = (page - 1) * limit;
     return HttpResponse.json({ success: true, message: 'Success', data: { staff: sorted.slice(start, start + limit), total: sorted.length }, meta: { total: sorted.length, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 }, requestId: globalThis.crypto.randomUUID() });
   }),
-  http.get('*/admin/hr/staff/:id', ({ params }) => { const staff = staffState.find((item) => item.id === String(params.id)); return staff ? ok(staff) : notFound('Staff member not found'); }),
-  http.post('*/admin/hr/staff', async ({ request }) => {
+  http.get(`*${ADMIN_HR_STAFF_MANAGEMENT_API.staffBase}/:id`, ({ params }) => { const staff = staffState.find((item) => item.id === String(params.id)); return staff ? ok(staff) : notFound('Staff member not found'); }),
+  http.post(`*${ADMIN_HR_STAFF_MANAGEMENT_API.staffBase}`, async ({ request }) => {
     const parsed = staffFormSchema.safeParse(await parseBody(request));
     if (!parsed.success) return HttpResponse.json({ success: false, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, message: 'Invalid staff form values', requestId: globalThis.crypto.randomUUID() }, { status: StatusCodes.BAD_REQUEST });
     const created = buildStaff(parsed.data as AdminHrJsonObject);
     staffState.unshift(created);
     return ok(created, 'Staff member created');
   }),
-  http.patch('*/admin/hr/staff/:id', async ({ request, params }) => {
+  http.patch(`*${ADMIN_HR_STAFF_MANAGEMENT_API.staffBase}/:id`, async ({ request, params }) => {
     const index = staffState.findIndex((item) => item.id === String(params.id));
     if (index < 0) return notFound('Staff member not found');
     // Accept only fields from the HR edit form. Never let a mock update mutate Finance-owned
@@ -86,7 +87,7 @@ export const adminHrMockHandlers = [
     staffState[index] = { ...staffState[index]!, ...parsed.data } as Staff;
     return ok(staffState[index], 'Staff member updated');
   }),
-  http.delete('*/admin/hr/staff/:id', ({ params }) => { const index = staffState.findIndex((item) => item.id === String(params.id)); if (index < 0) return notFound('Staff member not found'); staffState.splice(index, 1); return ok(null, 'Staff member removed'); }),
-  http.post('*/admin/hr/staff/bulk-deactivate', async ({ request }) => { const body = await parseBody(request); const ids = Array.isArray(body.ids) ? body.ids.map(String) : []; staffState = staffState.map((staff) => ids.includes(staff.id) ? { ...staff, isActive: false } : staff); return ok(null, 'Staff deactivated'); }),
+  http.delete(`*${ADMIN_HR_STAFF_MANAGEMENT_API.staffBase}/:id`, ({ params }) => { const index = staffState.findIndex((item) => item.id === String(params.id)); if (index < 0) return notFound('Staff member not found'); staffState.splice(index, 1); return ok(null, 'Staff member removed'); }),
+  http.post(`*${ADMIN_HR_STAFF_MANAGEMENT_API.bulkDeactivate}`, async ({ request }) => { const body = await parseBody(request); const ids = Array.isArray(body.ids) ? body.ids.map(String) : []; staffState = staffState.map((staff) => ids.includes(staff.id) ? { ...staff, isActive: false } : staff); return ok(null, 'Staff deactivated'); }),
   http.head('*/admin/hr/__mock-reset', () => { resetAdminHrStaffMockState(); return new HttpResponse(null, { status: StatusCodes.NO_CONTENT }); }),
 ];

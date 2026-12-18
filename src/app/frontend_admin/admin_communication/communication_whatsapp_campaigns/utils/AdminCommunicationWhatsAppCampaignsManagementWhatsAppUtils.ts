@@ -7,7 +7,7 @@
  * @edge-case Preserves null/empty/error inputs according to the feature contract and does not own server state.
  */
 import type { AdminCampaignsRecipient } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/types/AdminCommunicationWhatsAppCampaignsManagementTypes';
-import { ADMIN_CAMPAIGNS_EXTERNAL_URLS } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/config/admin_communication_whatsapp_campaigns.url_config';
+import { ADMIN_CAMPAIGNS_ROUTES } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/config/admin_communication_whatsapp_campaigns.url_config';
 
 /** Replaces `{name}` variables in the message with the recipient's details. @description Implements replaceAdminCampaignVariables for the owning feature’s explicitly typed data. @param body - Input used by this utility as declared by the signature. @param recipient - Input used by this utility as declared by the signature. @returns The typed result declared by the function signature. */
 export function replaceAdminCampaignVariables(body: string, recipient: AdminCampaignsRecipient): string {
@@ -33,5 +33,5 @@ function sanitizePhone(phone: string): string {
 export function buildAdminWhatsAppLink(phone: string, text: string): string {
   const cleanPhone = sanitizePhone(phone);
   if (!cleanPhone) return '';
-  return `${ADMIN_CAMPAIGNS_EXTERNAL_URLS.whatsappWeb}/${cleanPhone}?text=${encodeURIComponent(text.trim())}`;
+  return `${ADMIN_CAMPAIGNS_ROUTES.whatsappWeb}/${cleanPhone}?text=${encodeURIComponent(text.trim())}`;
 }

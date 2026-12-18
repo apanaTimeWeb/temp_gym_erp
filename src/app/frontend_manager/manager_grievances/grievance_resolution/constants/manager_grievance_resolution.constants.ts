@@ -6,10 +6,31 @@
 export const MANAGER_GRIEVANCE_RESOLUTION_SEARCH_QUERY_PARAM = 'search' as const;
 
 export const GRIEVANCE_CATEGORIES = [
-  { value: 'HYGIENE', label: 'Hygiene / Cleanliness' },
-  { value: 'STAFF_BEHAVIOUR', label: 'Staff Behaviour' },
-  { value: 'EQUIPMENT', label: 'Equipment Issue' },
-  { value: 'OTHER', label: 'Other' },
+  { value: 'HYGIENE', label: 'Hygiene / Cleanliness', labelKey: 'COPY_CATEGORY_HYGIENE' },
+  { value: 'STAFF_BEHAVIOUR', label: 'Staff Behaviour', labelKey: 'COPY_CATEGORY_STAFF_BEHAVIOUR' },
+  { value: 'EQUIPMENT', label: 'Equipment Issue', labelKey: 'COPY_CATEGORY_EQUIPMENT' },
+  { value: 'OTHER', label: 'Other', labelKey: 'COPY_CATEGORY_OTHER' },
+] as const;
+
+export const GRIEVANCE_CATEGORY_LABEL_KEYS = {
+  HYGIENE: 'COPY_CATEGORY_HYGIENE',
+  STAFF_BEHAVIOUR: 'COPY_CATEGORY_STAFF_BEHAVIOUR',
+  EQUIPMENT: 'COPY_CATEGORY_EQUIPMENT',
+  OTHER: 'COPY_CATEGORY_OTHER',
+} as const;
+
+export const GRIEVANCE_STATUS_FILTER_OPTIONS = [
+  { value: 'ALL', labelKey: 'COPY_STATUS_ALL' },
+  { value: 'OPEN', labelKey: 'COPY_STATUS_OPEN' },
+  { value: 'RESOLVING', labelKey: 'COPY_STATUS_RESOLVING' },
+  { value: 'CLOSED', labelKey: 'COPY_STATUS_CLOSED' },
+] as const;
+
+export const GRIEVANCE_DATE_FILTER_OPTIONS = [
+  { value: 'all', labelKey: 'COPY_DATE_ALL_TIME' },
+  { value: 'this_month', labelKey: 'COPY_DATE_THIS_MONTH' },
+  { value: 'last_month', labelKey: 'COPY_DATE_LAST_MONTH' },
+  { value: 'this_year', labelKey: 'COPY_DATE_THIS_YEAR' },
 ] as const;
 
 

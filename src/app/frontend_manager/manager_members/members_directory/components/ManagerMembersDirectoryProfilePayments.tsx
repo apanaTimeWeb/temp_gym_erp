@@ -47,42 +47,42 @@ export default function ManagerMembersDirectoryProfilePayments() {
   </div>
   </div>
   <div className="flex flex-wrap justify-end mb-4 gap-3">
-    <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "px-4 py-2 border border-primary text-primary rounded-lg text-sm font-semibold hover:bg-primary-subtle motion-safe:transition-all shadow-card motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_members-member-profile-payments-button-add-payment" onClick={() => setShowPaymentModal(true)}  type="button">{t("COPY_RECORD_PAYMENT_3")}</button>
+    <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 px-4 py-2 border border-primary text-primary-text rounded-lg text-sm font-semibold hover:bg-primary-subtle motion-safe:transition-colors motion-safe:transition-transform shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-payments-button-add-payment" onClick={() => setShowPaymentModal(true)} type="button">{t("COPY_RECORD_PAYMENT_3")}</button>
   </div>
   <div className="space-y-3">
   {sortedPayments.length === 0 && (
   <p className="text-center text-text-secondary text-sm py-4">{t("COPY_NO_PAYMENT_RECORDS_FOUND")}</p>
   )}
   {sortedPayments.map((p, mapIndex) => (
-  <div key={p.id} className="flex items-center justify-between p-3 border border-border rounded-lg bg-card motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:hover:-translate-y-1">
+  <div key={p.id} className="flex items-center justify-between p-3 border border-border rounded-lg bg-card motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:hover:-translate-y-1">
   <div>
   <p className="text-sm font-medium text-text-primary">{p.invoiceNumber}</p>
-  <p className="text-xs text-text-secondary">{t(({ UPI: 'COPY_UPI', CARD: 'COPY_CARD', CASH: 'COPY_CASH', NET_BANKING: 'COPY_NET_BANKING', NetBanking: 'COPY_NET_BANKING', Card: 'COPY_CARD', Cash: 'COPY_CASH' } as Record<string, string>)[p.method] || 'COPY_PAYMENT_METHOD_1')} · {ManagerMembersDirectoryFormatDate(p.paidAt)}</p>
+  <p className="text-xs text-text-secondary">{t(({ UPI: 'COPY_UPI', CARD: 'COPY_CARD', CASH: 'COPY_CASH', NET_BANKING: 'COPY_NET_BANKING', NetBanking: 'COPY_NET_BANKING', Card: 'COPY_CARD', Cash: 'COPY_CASH' } as Record<string, string>)[p.method] || 'COPY_PAYMENT_METHOD_1')} · {ManagerMembersDirectoryFormatDate(p.paidAt, locale)}</p>
  </div>
  <div className="flex items-center gap-3">
- <div className="text-right">
+ <div className="text-end">
  <p className="text-sm font-bold text-success-text">{ManagerMembersDirectoryFormatCurrency(p.amount, ManagerEnvConfig.currencyCode, locale)}</p>
  <span className={`text-xs px-2 py-0.5 rounded-full ${
- p.status === MANAGER_MEMBERS_DIRECTORY_PAYMENT_STATUS_PAID ? 'bg-success text-on-success' 
+ p.status === MANAGER_MEMBERS_DIRECTORY_PAYMENT_STATUS_PAID ? 'bg-success text-on-success'
  : 'bg-danger text-on-danger'
  }`} data-testid="manager_members-managermembersprofilepayments-status-badge-1">
  {t(({ PAID: 'COPY_PAID', PENDING: 'COPY_PENDING', DUE: 'COPY_PENDING_DUES', PARTIAL: 'COPY_PARTIAL', REFUNDED: 'COPY_REFUNDED' } as Record<string, string>)[p.status] || 'COPY_STATUS')}
  </span>
  </div>
  <div className="flex items-center gap-2">
- <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "p-2 rounded-lg bg-input hover:bg-success-bg text-text-secondary hover:text-success-text motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_members-members-managerprofilepayments-button-share-via-whatsapp-${mapIndex}`} 
- onClick={() => handleSharePaymentWhatsApp(p)} 
- 
+ <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg bg-input hover:bg-success-bg text-text-secondary hover:text-success-text motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid={`manager_members-members-managerprofilepayments-button-share-via-whatsapp-${mapIndex}`}
+ onClick={() => handleSharePaymentWhatsApp(p)}
  title={t("COPY_SHARE_VIA_WHATSAPP")}
+ aria-label={t("COPY_SHARE_VIA_WHATSAPP")}
   type="button">
- <MessageCircle size={18} strokeWidth={2}/>
+ <MessageCircle size={18} strokeWidth={2} aria-hidden="true"/>
  </button>
- <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "p-2 rounded-lg bg-input hover:bg-primary-subtle text-text-secondary motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_members-members-managerprofilepayments-button-print-receipt-${mapIndex}`} 
- onClick={() => handlePrint(p)} 
- 
+ <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg bg-input hover:bg-primary-subtle text-text-secondary hover:text-primary-text motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid={`manager_members-members-managerprofilepayments-button-print-receipt-${mapIndex}`}
+ onClick={() => handlePrint(p)}
  title={t("COPY_PRINT_RECEIPT")}
+ aria-label={t("COPY_PRINT_RECEIPT")}
   type="button">
- <Printer size={18} strokeWidth={2}/>
+ <Printer size={18} strokeWidth={2} aria-hidden="true"/>
  </button>
  </div>
  </div>

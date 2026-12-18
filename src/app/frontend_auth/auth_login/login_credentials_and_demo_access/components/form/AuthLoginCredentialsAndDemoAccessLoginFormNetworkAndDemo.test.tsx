@@ -24,9 +24,10 @@ import { AuthMockBrowserScenarioHandlers } from '@/app/frontend_auth/auth_login/
 
 import { AuthMockBrowserHandlers } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/mocks/handlers/AuthLoginCredentialsAndDemoAccessMockBrowserHandlers';
 
-import { AuthTestEnvironmentConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/tests/AuthLoginCredentialsAndDemoAccessTestEnvironmentConstants';
-
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
+import {
+  AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API,
+  AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES,
+} from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 import AuthLoginForm from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/form/AuthLoginCredentialsAndDemoAccessLoginForm';
 
@@ -102,12 +103,12 @@ describe('AuthLoginForm', () => {
     await user.type(screen.getByTestId('auth_login-form-email'), AuthMockPublicFixtures.USERS.ADMIN.email);
     await user.type(screen.getByTestId('auth_login-form-password'), 'demo123');
     await user.click(screen.getByTestId('auth_login-form-submit'));
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AuthUrlConfig.PAGES.ADMIN_DASHBOARD));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.ADMIN_DASHBOARD));
     expect(screen.queryByTestId('auth_login-form-error')).not.toBeInTheDocument();
   });
   it('shows an observable loading state while the real AuthApi request is pending', async () => {
     let resolveLogin: ((response: Response) => void) | undefined;
-    server.use(http.post(AuthUrlConfig.PROXY_API.SESSION, async () => new Promise<Response>((resolve) => { resolveLogin = resolve; })));
+    server.use(http.post(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_SESSION, async () => new Promise<Response>((resolve) => { resolveLogin = resolve; })));
     const user = userEvent.setup();
     renderLogin();
     await user.type(screen.getByTestId('auth_login-form-email'), AuthMockPublicFixtures.USERS.ADMIN.email);
@@ -122,7 +123,7 @@ describe('AuthLoginForm', () => {
       message: AuthResponseMessages.LOGIN_SUCCESS,
       data: { id: 'mock-admin', name: 'Demo Admin', email: 'admin@gymsmart.com', role: 'ADMIN', tenantId: 'tenant-demo' },
     }));
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AuthUrlConfig.PAGES.ADMIN_DASHBOARD));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.ADMIN_DASHBOARD));
   });
   it('surfaces a module-owned MSW error scenario without exposing technical details', async () => {
     server.use(AuthMockBrowserScenarioHandlers.unavailableLogin);
@@ -137,7 +138,7 @@ describe('AuthLoginForm', () => {
   it('reuses the same idempotency key when the same real user intent is retried after failure', async () => {
     let attempt = 0;
     const seenKeys: string[] = [];
-    server.use(http.post(AuthUrlConfig.PROXY_API.SESSION, async ({ request }) => {
+    server.use(http.post(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_SESSION, async ({ request }) => {
       seenKeys.push(request.headers.get(AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY) ?? '');
       attempt += 1;
       if (attempt === 1) {
@@ -160,7 +161,7 @@ describe('AuthLoginForm', () => {
     await user.click(screen.getByTestId('auth_login-form-submit'));
     expect(await screen.findByTestId('auth_login-form-error')).toHaveTextContent(AuthErrorConstants.MESSAGE.INVALID_CREDENTIALS);
     await user.click(screen.getByTestId('auth_login-form-submit'));
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AuthUrlConfig.PAGES.ADMIN_DASHBOARD));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.ADMIN_DASHBOARD));
     expect(seenKeys).toHaveLength(2);
     expect(seenKeys[0]).toBeTruthy();
     expect(seenKeys[0]).toBe(seenKeys[1]);
@@ -178,11 +179,11 @@ describe('AuthLoginForm', () => {
     authEnv.NEXT_PUBLIC_AUTH_DEMO_MODE = 'true';
     renderLogin();
     await user.click(screen.getByTestId('auth_login-demo-manager'));
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AuthUrlConfig.PAGES.MANAGER_DASHBOARD));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.MANAGER_DASHBOARD));
   });
   it('shows a stable loading state on the active demo button while the demo request is pending', async () => {
     let resolveDemo: ((response: Response) => void) | undefined;
-    server.use(http.post(AuthUrlConfig.PROXY_API.DEMO_LOGIN, async () => new Promise<Response>((resolve) => { resolveDemo = resolve; })));
+    server.use(http.post(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_DEMO_LOGIN, async () => new Promise<Response>((resolve) => { resolveDemo = resolve; })));
     const user = userEvent.setup();
     authEnv.NEXT_PUBLIC_AUTH_DEMO_MODE = 'true';
     renderLogin();
@@ -197,7 +198,7 @@ describe('AuthLoginForm', () => {
       message: AuthResponseMessages.LOGIN_SUCCESS,
       data: { id: 'mock-admin', name: 'Demo Admin', email: 'admin@gymsmart.com', role: 'ADMIN', tenantId: 'tenant-demo' },
     }));
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AuthUrlConfig.PAGES.ADMIN_DASHBOARD));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.ADMIN_DASHBOARD));
   });
 });
 

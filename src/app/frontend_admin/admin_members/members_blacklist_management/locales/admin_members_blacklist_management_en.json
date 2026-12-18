@@ -140,5 +140,9 @@
       "loadingSummary": "Loading blacklist summary…",
       "retry": "Retry"
     }
+  },
+  "admin_members_blacklist_management_links": {
+    "viewMemberDirectory": "View in Member Directory",
+    "copyMemberId": "Copy ID"
   }
 }

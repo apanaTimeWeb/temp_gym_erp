@@ -8,6 +8,7 @@ export type ManagerStaffPayrollAndAttendanceLedgerEntryType = 'Salary Generated'
 
 export interface HrInitialData {
   staff: Staff[];
+  total?: number;
   payrolls: Payroll[];
   summary: HrSummary | null;
 }

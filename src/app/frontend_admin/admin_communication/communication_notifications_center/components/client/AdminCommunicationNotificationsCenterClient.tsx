@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useAdminNotificationsPage } from '@/app/frontend_admin/admin_communication/communication_notifications_center/hooks/useAdminCommunicationNotificationsCenterPage';
 import AdminNotificationsList from '@/app/frontend_admin/admin_communication/communication_notifications_center/components/list/AdminCommunicationNotificationsCenterList';
 import AdminNotificationsListSkeleton from '@/app/frontend_admin/admin_communication/communication_notifications_center/components/list_skeleton/AdminCommunicationNotificationsCenterListSkeleton';
-import { CheckCheck } from 'lucide-react';
+import { CheckCheck, Loader2 } from 'lucide-react';
 
 /**
  * AdminCommunicationNotificationsCenterClient renders the admin notifications client UI surface and coordinates only the state or handlers required by its owning module.
@@ -22,9 +22,9 @@ export default function AdminCommunicationNotificationsCenterClient() {
   const unreadCount = notifications.filter(n => n.unread).length;
 
   return (
-    <div className="relative overflow-hidden bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] border border-border dark:border-amber-500/30 rounded-2xl shadow-card">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#38BDF8] via-[#F59E0B] to-[#10B981]" />
-      <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-card/80 dark:bg-[#0E1526]/90">
+    <div className="relative overflow-hidden bg-card border border-border rounded-2xl shadow-card">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 sm:p-5 border-b border-border bg-card">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-text-primary">{t('notifications.admin_notifications_client.text_215ed57ea0')}</span>
           {unreadCount > 0 && (
@@ -33,23 +33,23 @@ export default function AdminCommunicationNotificationsCenterClient() {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" 
+          <button type="button"
             onClick={() => void markAllAsRead()}
             disabled={unreadCount === 0 || isMarkAllPending}
             aria-busy={isMarkAllPending}
-            className="flex items-center gap-2 text-sm text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-base disabled:cursor-not-allowed disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="flex items-center justify-center gap-2 text-sm text-secondary hover:text-primary-text disabled:cursor-not-allowed disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 px-2 rounded-lg motion-safe:active:scale-95"
            data-testid="admin_notifications-admin_notifications-client-control">
-            <CheckCheck size={18} aria-hidden="true"  strokeWidth={2}/> {t('notifications.admin_notifications_client.text_8958e22c23')}</button>
+            {isMarkAllPending ? <Loader2 size={18} aria-hidden="true" className="motion-safe:animate-spin" strokeWidth={2} /> : <CheckCheck size={18} aria-hidden="true" strokeWidth={2} />} {t('notifications.admin_notifications_client.text_8958e22c23')}</button>
 
         </div>
       </div>
-      
+
       <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {status === 'success' ? t('notifications.AdminRepair.unreadCount', { count: unreadCount }) : ''}
         {isMarkAllPending ? ` ${t('notifications.AdminRepair.markingAll')}` : ''}
       </p>
       {status === 'pending' && <AdminNotificationsListSkeleton />}
-      {isError && <div className="flex items-center justify-between gap-4 border-b border-border bg-danger-bg p-6 text-sm text-danger"><span>{t('notifications.admin_notifications_client.text_b75e7880cd')}</span><button type="button" onClick={() => void retry()} className="motion-safe:transition-all motion-safe:duration-base ease-in-out rounded-lg px-3 py-2 font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95" data-testid="admin_notifications-admin_notifications-client-control-2">{t('notifications.admin_notifications_client.text_9f5cd8a2e8')}</button></div>}
+      {isError && <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border bg-danger-bg p-4 sm:p-6 text-sm text-danger-text"><span>{t('notifications.admin_notifications_client.text_b75e7880cd')}</span><button type="button" onClick={() => void retry()} className="motion-safe:transition-all motion-safe:duration-base ease-in-out rounded-lg px-3 py-2 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95 self-start sm:self-auto" data-testid="admin_notifications-admin_notifications-client-control-2">{t('notifications.admin_notifications_client.text_9f5cd8a2e8')}</button></div>}
       {status === 'success' && <AdminNotificationsList 
         notifications={notifications} 
         onMarkAsRead={markAsRead}

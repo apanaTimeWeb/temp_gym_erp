@@ -12,4 +12,6 @@ export const ADMIN_PROFILE_QUERY_KEYS = {
   details: () => [...ADMIN_PROFILE_QUERY_KEYS.all, 'detail'] as const,
   detail: (id: string) => [...ADMIN_PROFILE_QUERY_KEYS.details(), id] as const,
   key: (...segments: readonly unknown[]) => [...ADMIN_PROFILE_QUERY_KEYS.all, ...segments] as const,
+  scopedKey: (scope: unknown, ...segments: readonly unknown[]) =>
+    [...ADMIN_PROFILE_QUERY_KEYS.all, scope, ...segments] as const,
 };

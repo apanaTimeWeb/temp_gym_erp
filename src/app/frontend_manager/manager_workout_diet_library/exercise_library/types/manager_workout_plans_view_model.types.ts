@@ -10,6 +10,7 @@ export interface ManagerWorkoutPlansViewModel {
   setSearch: (value: string) => void;
   levelFilter: string;
   setLevelFilter: (value: string) => void;
+  clearFilters?: () => void;
   currentPage: number;
   setCurrentPage: (value: number) => void;
   showWkModal: boolean;

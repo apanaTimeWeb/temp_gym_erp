@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { setupServer } from 'msw/node';
 import { env } from '@/config/env';
-import { TRAINER_WORKOUT_URLS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/trainer_coaching_workout_plans.url_config';
+import { TRAINER_COACHING_WORKOUT_PLANS_API } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/trainer_coaching_workout_plans.url_config';
 import { TrainerWorkoutMockHandlers, resetTrainerWorkoutMockData } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/mocks/handlers/TrainerCoachingWorkoutPlansMockHandlers';
 
 const server = setupServer(...TrainerWorkoutMockHandlers);
@@ -14,7 +14,7 @@ beforeEach(() => { resetTrainerWorkoutMockData(); server.resetHandlers(); });
 describe('Trainer workout mock mutation contracts', () => {
   it('replays a workout create for the same idempotency key', async () => {
     const payload = { name: 'RBG idempotent plan', level: 'Beginner', days: 3, exercises: 1, focus: 'Strength', duration: '45 mins', tags: 'strength', workoutExercises: [{ name: 'Squat', sets: 3, reps: '10' }] };
-    const url = `${base}${TRAINER_WORKOUT_URLS.API.WORKOUTS}`;
+    const url = `${base}${TRAINER_COACHING_WORKOUT_PLANS_API.WORKOUTS}`;
     const request = () => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'rbg-workout-create' }, body: JSON.stringify(payload) });
     const first = await (await request()).json();
     const replay = await (await request()).json();
@@ -23,15 +23,15 @@ describe('Trainer workout mock mutation contracts', () => {
     expect(list.data.total).toBe(4);
   });
   it('rejects immutable/unknown PATCH fields without changing the record', async () => {
-    const url = `${base}${TRAINER_WORKOUT_URLS.API.WORKOUTS}/wk-1`;
+    const url = `${base}${TRAINER_COACHING_WORKOUT_PLANS_API.WORKOUT('wk-1')}`;
     const invalid = await fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'overwritten', status: 'disabled' }) });
     expect(invalid.status).toBe(422);
-    const fetched = await (await fetch(`${base}${TRAINER_WORKOUT_URLS.API.WORKOUTS}?page=1&limit=10`)).json();
+    const fetched = await (await fetch(`${base}${TRAINER_COACHING_WORKOUT_PLANS_API.WORKOUTS}?page=1&limit=10`)).json();
     expect(fetched.data.workouts.some((item: { id: string }) => item.id === 'wk-1')).toBe(true);
     expect(fetched.data.workouts.some((item: { id: string }) => item.id === 'overwritten')).toBe(false);
   });
   it('replays exercise creation for the same idempotency key and keeps distinct keys independent', async () => {
-    const url = `${base}${TRAINER_WORKOUT_URLS.API.EXERCISES}`;
+    const url = `${base}${TRAINER_COACHING_WORKOUT_PLANS_API.EXERCISES}`;
     const request = (key: string) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify({ name: 'RBG test exercise', muscle: 'Legs', difficulty: 'Beginner' }) });
     const first = await (await request('exercise-create-replay')).json();
     const replay = await (await request('exercise-create-replay')).json();
@@ -42,7 +42,7 @@ describe('Trainer workout mock mutation contracts', () => {
     expect(list.data.total).toBe(2);
   });
   it('rejects invalid PATCH date values and reversed ranges without mutating the workout', async () => {
-    const url = `${base}${TRAINER_WORKOUT_URLS.API.WORKOUTS}/wk-1`;
+    const url = `${base}${TRAINER_COACHING_WORKOUT_PLANS_API.WORKOUT('wk-1')}`;
     const invalidDates = [
       { startDate: '2026-02-31' },
       { startDate: '2026-06-02', endDate: '2026-06-01' },
@@ -55,7 +55,7 @@ describe('Trainer workout mock mutation contracts', () => {
       });
       expect(response.status).toBe(422);
     }
-    const fetched = await (await fetch(`${base}${TRAINER_WORKOUT_URLS.API.WORKOUTS}?page=1&limit=10`)).json();
+    const fetched = await (await fetch(`${base}${TRAINER_COACHING_WORKOUT_PLANS_API.WORKOUTS}?page=1&limit=10`)).json();
     const original = fetched.data.workouts.find((item: { id: string }) => item.id === 'wk-1');
     expect(original).toBeDefined();
     expect(original.startDate).toBeUndefined();
@@ -63,11 +63,36 @@ describe('Trainer workout mock mutation contracts', () => {
   });
 
   it('rejects invalid exercise PATCH fields without changing the record', async () => {
-    const url = `${base}${TRAINER_WORKOUT_URLS.API.EXERCISES}/ex-1`;
+    const url = `${base}${TRAINER_COACHING_WORKOUT_PLANS_API.EXERCISE('ex-1')}`;
     const invalid = await fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: 'overwritten', isActive: false }) });
     expect(invalid.status).toBe(422);
-    const fetched = await (await fetch(`${base}${TRAINER_WORKOUT_URLS.API.EXERCISES}?page=1&limit=10`)).json();
+    const fetched = await (await fetch(`${base}${TRAINER_COACHING_WORKOUT_PLANS_API.EXERCISES}?page=1&limit=10`)).json();
     expect(fetched.data.exercises.some((item: { id: string }) => item.id === 'ex-1')).toBe(true);
     expect(fetched.data.exercises.some((item: { id: string }) => item.id === 'overwritten')).toBe(false);
+  });
+
+  it('returns assigned members and validates + replays workout assignment mutations', async () => {
+    const membersRes = await (await fetch(`${base}${TRAINER_COACHING_WORKOUT_PLANS_API.ASSIGNED_MEMBERS}`)).json();
+    expect(membersRes.success).toBe(true);
+    expect(membersRes.data.length).toBeGreaterThan(0);
+
+    const assignUrl = `${base}${TRAINER_COACHING_WORKOUT_PLANS_API.ASSIGN_WORKOUT('wk-1')}`;
+    const invalid = await fetch(assignUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ memberIds: [] }),
+    });
+    expect(invalid.status).toBe(422);
+
+    const assignReq = () => fetch(assignUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'assign-wk1-replay' },
+      body: JSON.stringify({ memberIds: ['m-1', 'm-2'] }),
+    });
+    const first = await (await assignReq()).json();
+    const replay = await (await assignReq()).json();
+    expect(first.success).toBe(true);
+    expect(first.data).toEqual({ workoutPlanId: 'wk-1', assignedMemberIds: ['m-1', 'm-2'] });
+    expect(replay).toEqual(first);
   });
 });

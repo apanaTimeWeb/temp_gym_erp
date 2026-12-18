@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFetch } from '@/lib/api';
 import { AdminFinancePayoutsManagementApiResponseError, adminPayoutsManagementApiFetch, applyAdminFinancePayoutsManagementApiValidationErrors } from '@/app/frontend_admin/admin_finance/finance_payouts_management/utils/AdminFinancePayoutsManagementApiResponse';
@@ -107,4 +108,24 @@ describe('AdminFinancePayoutsManagement API envelope contract', () => {
     });
   });
 
+  it('rejects response payloads that fail dataSchema runtime Zod validation', async () => {
+    vi.mocked(apiFetch).mockResolvedValue({
+      success: true,
+      requestId: 'bad-schema-payload',
+      message: 'Loaded',
+      data: { totalNetProfit: 'invalid' },
+    } as never);
+
+    await expect(
+      adminPayoutsManagementApiFetch('/admin/test', {
+        method: 'GET',
+        dataSchema: z.object({ totalNetProfit: z.number() }),
+      }),
+    ).rejects.toMatchObject({
+      name: 'AdminFinancePayoutsManagementApiResponseError',
+      errorCode: 'INVALID_API_ENVELOPE',
+      statusCode: 502,
+      requestId: 'bad-schema-payload',
+    });
+  });
 });

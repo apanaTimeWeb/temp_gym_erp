@@ -1,6 +1,6 @@
 'use client';
 // DATA FLOW: Form dirty state → module navigation-guard store → browser/router interception → confirm action → navigation or retained draft.
-import type { GuardNavigateEvent, GuardNavigation } from '../types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
+import type { GuardNavigateEvent, GuardNavigation } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
 // RESPONSIBILITY: Protect local profile drafts at document, link, Navigation API and history boundaries.
 import { useCallback, useEffect, useId, useRef } from 'react';
 import { useTranslations } from 'next-intl';
@@ -110,4 +110,4 @@ export function useTrainerInfrastructureUnsavedChangesGuard(isDirty: boolean) {
 }
 
 
-export type { GuardNavigateEvent, GuardNavigation } from '../types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
+export type { GuardNavigateEvent, GuardNavigation } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';

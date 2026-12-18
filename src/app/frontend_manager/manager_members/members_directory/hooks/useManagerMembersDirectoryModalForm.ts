@@ -1,5 +1,6 @@
 // DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
 'use client';
+import type { BaseSyntheticEvent } from 'react';
 import { useEffect, useRef } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,12 +13,20 @@ import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_mana
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalFromMinorUnits';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalIdempotency';
 
+import { buildMemberMutationPayload } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryBuildMemberPayload';
+import { mapMemberValidationError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryMapValidationError';
 import { ManagerMembersDirectoryNormalizeEditData } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryNormalizeEditData';
 import { ManagerMembersDirectoryCalculatePriceForCycle as getPriceForCycle } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryCalculatePriceForCycle';
 import { managerMembersFormSchema } from '@/app/frontend_manager/manager_members/members_directory/schemas/manager_members_directory_form.schemas';
 import { ManagerMembersDirectoryCalculateMemberExpiryDate } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryCalculateMemberExpiryDate';
 import type { MemberFormValues } from '@/app/frontend_manager/manager_members/members_directory/schemas/manager_members_directory_form.schemas';
 import type { PlanWithCustom } from '@/app/frontend_manager/manager_members/members_directory/types/manager_members_directory.types';
+const MEMBER_MODAL_FORM_FIELDS = new Set<keyof MemberFormValues>([
+  'name', 'email', 'phone', 'address', 'aadhaar', 'gender', 'billingCycle',
+  'customDays', 'planId', 'totalAmount', 'paidAmount', 'joinDate', 'expiryDate',
+  'medicalHistory', 'status', 'paymentMethod',
+]);
+
 /**
  * @description useManagerMembersDirectoryModalForm owns the members feature-level flow described by the module contract.
  * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
@@ -46,8 +55,10 @@ export function useManagerMembersDirectoryModalForm(
     handleSubmit,
     reset,
     setValue,
+    setError,
+    clearErrors,
     control,
-    formState: { errors, isDirty }
+    formState: { errors, isDirty, isSubmitting }
   } = useFormReturn;
 
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(showAddModal && isDirty);
@@ -85,23 +96,8 @@ export function useManagerMembersDirectoryModalForm(
   }, [watchJoinDate, watchBillingCycle, watchCustomDays, setValue]);
 
   const onSubmit = async (data: MemberFormValues) => {
-    let payload: Partial<MemberFormValues> & { pendingAmount?: number, advanceAmount?: number } = { ...data };
-    if (!editId) {
-      const total = data.totalAmount || 0;
-      const paid = data.paidAmount || 0;
-      if (paid <= total) {
-        payload.pendingAmount = total - paid;
-        payload.advanceAmount = 0;
-      } else {
-        payload.pendingAmount = 0;
-        payload.advanceAmount = paid - total;
-      }
-    } else {
-      // Remove fields that should not be updated during edit
-      (['totalAmount', 'paidAmount', 'pendingAmount', 'joinDate', 'expiryDate', 'planId', 'billingCycle', 'customDays', 'paymentMethod'] as const).forEach(
-        (field) => delete payload[field]
-      );
-    }
+    clearErrors('root');
+    const payload = buildMemberMutationPayload(data, editId);
     const requiresPaymentConfirmation = !editId && Number(data.paidAmount) > 0;
     if (requiresPaymentConfirmation) {
       const confirmed = await confirm({
@@ -122,17 +118,22 @@ export function useManagerMembersDirectoryModalForm(
     }
     const submissionKey = idempotencyKeyRef.current ?? ManagerInfrastructureIdempotency();
     idempotencyKeyRef.current = submissionKey;
-    await saveMember(payload as MemberFormValues, submissionKey);
-    idempotencyKeyRef.current = null;
-    idempotencyPayloadRef.current = null;
+    try {
+      await saveMember(payload as MemberFormValues, submissionKey);
+      idempotencyKeyRef.current = null;
+      idempotencyPayloadRef.current = null;
+    } catch (error) {
+      mapMemberValidationError(error, MEMBER_MODAL_FORM_FIELDS, setError, t('TEXT_GENERIC_ERROR'));
+    }
   };
 
   const selectedPlan = plans.find(p => p.id.toString() === watchPlanId?.toString()) as PlanWithCustom | undefined;
+  const handleFormSubmit = (event?: BaseSyntheticEvent) => handleSubmit(onSubmit)(event);
 
   return {
     useFormReturn,
     register,
-    handleSubmit: handleSubmit(onSubmit),
+    handleSubmit: handleFormSubmit,
     errors,
     isDirty,
     watchPlanId,
@@ -140,5 +141,6 @@ export function useManagerMembersDirectoryModalForm(
     watchCustomDays,
     selectedPlan,
     handleClose,
-    isSubmitting: useFormReturn.formState.isSubmitting };
+    isSubmitting,
+  };
 }

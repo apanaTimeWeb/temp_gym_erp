@@ -1,23 +1,16 @@
 import { z } from 'zod';
-
-import { apiFetch } from '@/lib/api';
+import { apiFetch, type ApiResponse } from '@/lib/api';
 
 import { TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceConstants';
-
-import { TrainerAttendanceMemberBasicSchema } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/schemas/TrainerOperationsMemberAttendanceAttendanceDomainSchemas';
-
-import { TrainerAttendanceRecordSchema } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/schemas/TrainerOperationsMemberAttendanceAttendanceDomainSchemas';
-
-import { TrainerAttendanceStatsSchema } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/schemas/TrainerOperationsMemberAttendanceAttendanceDomainSchemas';
-
-import { TRAINER_ATTENDANCE_URLS } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/config/trainer_operations_member_attendance.url_config';
-
+import {
+  TrainerAttendanceMemberBasicSchema,
+  TrainerAttendanceRecordSchema,
+  TrainerAttendanceStatsSchema,
+} from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/schemas/TrainerOperationsMemberAttendanceAttendanceDomainSchemas';
+import { TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/config/trainer_operations_member_attendance.url_config';
 import { TrainerInfrastructureApiResponseSchema } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/schemas/TrainerOperationsMemberAttendanceTrainerInfrastructureApiResponseSchema';
-
 import type { TrainerAttendanceFetchParams } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsMemberAttendanceAttendanceInteractionTypes';
-
 import type { TrainerAttendanceListResult } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsMemberAttendanceAttendanceListResult';
-
 import type {
   TrainerAttendanceRecord,
   TrainerAttendanceStats,
@@ -25,37 +18,25 @@ import type {
   TrainerAttendanceCreateDto,
 } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsMemberAttendanceAttendanceTypes';
 
-import type { ApiResponse } from '@/lib/api';
-
-/**
- * @description Owns fetchTrainerAttendanceRecords behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
+/** Fetches paginated member/staff attendance records. */
 export async function fetchTrainerAttendanceRecords(params: TrainerAttendanceFetchParams): Promise<TrainerAttendanceListResult> {
   const queryParams = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
     if (value !== undefined) queryParams.set(key, String(value));
   });
   const q = queryParams.toString();
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_ATTENDANCE_URLS.API.BASE}?${q}`);
-  const response = TrainerInfrastructureApiResponseSchema(z.object({ attendance: z.array(TrainerAttendanceRecordSchema), total: z.number(), page: z.number(), limit: z.number() })).parse(raw);
-  if (!response.data) throw new Error(response.message);
+  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE}?${q}`);
+  const response = TrainerInfrastructureApiResponseSchema(
+    z.object({ attendance: z.array(TrainerAttendanceRecordSchema), total: z.number(), page: z.number(), limit: z.number() }),
+  ).parse(raw);
+  if (!response.success || !response.data) throw new Error(response.message);
   if (response.data.page !== params.page || response.data.limit !== params.limit) {
     throw new Error('Attendance returned unexpected pagination metadata. Refresh and retry.');
   }
   return { records: response.data.attendance, total: response.data.total, page: response.data.page, limit: response.data.limit };
 }
 
-/**
- * @description Owns fetchTrainerAttendanceStats behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
-/**
- * Fetches all pages for an authoritative trainer-scoped history view.
- * Uses only the existing page/limit/total API contract; it does not invent a calendar endpoint.
- */
+/** Fetches all pages for an authoritative trainer-scoped history view. */
 export async function fetchAllTrainerAttendanceRecords(
   params: Omit<TrainerAttendanceFetchParams, 'page' | 'limit'>,
 ): Promise<TrainerAttendanceRecord[]> {
@@ -95,68 +76,51 @@ export async function fetchAllTrainerAttendanceRecords(
 }
 
 export async function fetchTrainerAttendanceStats(date?: string): Promise<TrainerAttendanceStats> {
-  const url = date && date !== 'ALL_TIME' ? `${TRAINER_ATTENDANCE_URLS.API.STATS}?date=${encodeURIComponent(date)}` : TRAINER_ATTENDANCE_URLS.API.STATS;
+  const url = date && date !== 'ALL_TIME'
+    ? `${TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.STATS}?date=${encodeURIComponent(date)}`
+    : TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.STATS;
   const raw = await apiFetch<ApiResponse<unknown>>(url);
   const response = TrainerInfrastructureApiResponseSchema(TrainerAttendanceStatsSchema).parse(raw);
-  if (!response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throw new Error(response.message);
   return response.data;
 }
 
-/**
- * @description Owns fetchTrainerAttendanceMembersBasic behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
 export async function fetchTrainerAttendanceMembersBasic(): Promise<TrainerAttendanceMemberBasic[]> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_ATTENDANCE_URLS.API.MEMBERS_BASIC);
+  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.MEMBERS_BASIC);
   const response = TrainerInfrastructureApiResponseSchema(z.array(TrainerAttendanceMemberBasicSchema)).parse(raw);
-  if (!response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throw new Error(response.message);
   return response.data;
 }
 
-/**
- * @description Owns createTrainerAttendanceRecord behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
 export async function createTrainerAttendanceRecord(dto: TrainerAttendanceCreateDto, idempotencyKey: string): Promise<{ data: TrainerAttendanceRecord; message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_ATTENDANCE_URLS.API.BASE}`, {
+  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE, {
     method: 'POST',
     body: JSON.stringify(dto),
     headers: { 'Idempotency-Key': idempotencyKey },
   });
   const response = TrainerInfrastructureApiResponseSchema(TrainerAttendanceRecordSchema).parse(raw);
-  if (!response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throw new Error(response.message);
   return { data: response.data, message: response.message };
 }
 
-/**
- * @description Owns checkOutTrainerAttendance behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
-export async function checkOutTrainerAttendance(staffId: string, checkOutTime: string, idempotencyKey: string): Promise<{ message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_ATTENDANCE_URLS.API.CHECKOUT(staffId)}`, {
+export async function checkOutTrainerAttendance(targetId: string, checkOutTime: string, idempotencyKey: string): Promise<{ message: string }> {
+  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.CHECKOUT(targetId), {
     method: 'POST',
     body: JSON.stringify({ checkOutTime }),
     headers: { 'Idempotency-Key': idempotencyKey },
   });
   const response = TrainerInfrastructureApiResponseSchema(z.unknown()).parse(raw);
+  if (!response.success) throw new Error(response.message);
   return { message: response.message };
 }
 
-/**
- * @description Owns selfCheckInTrainerAttendance behavior in the Trainer module.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
- */
 export async function selfCheckInTrainerAttendance(staffId: string, idempotencyKey: string): Promise<{ message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_ATTENDANCE_URLS.API.BASE}`, {
+  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE, {
     method: 'POST',
     body: JSON.stringify({ staffId, isSelfCheckIn: true }),
     headers: { 'Idempotency-Key': idempotencyKey },
   });
   const response = TrainerInfrastructureApiResponseSchema(z.unknown()).parse(raw);
+  if (!response.success) throw new Error(response.message);
   return { message: response.message };
 }
-

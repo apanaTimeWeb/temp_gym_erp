@@ -1,4 +1,6 @@
 // RESPONSIBILITY: Centralized static UI configuration for Trainer TrainerWorkoutWorkout. Domain values are stable identifiers; labels are localized at render time.
+export const TRAINER_WORKOUT_VIEW_QUERY_PARAM = 'view' as const;
+export const TRAINER_WORKOUT_SCREEN_VIEW_VALUES = ['plans', 'exercises'] as const;
 export const TRAINER_WORKOUT_WORKOUT_LEVEL_OPTIONS = [
   { value: 'Beginner', labelKey: 'TEXT_BEGINNER' },
   { value: 'Intermediate', labelKey: 'TEXT_INTERMEDIATE' },

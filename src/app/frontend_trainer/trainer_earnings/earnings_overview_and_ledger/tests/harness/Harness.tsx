@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import type { TrainerEarningsEarningsOverviewAndLedgerHarnessProps, TrainerEarningsEarningsOverviewAndLedgerScenarioKey } from '../../types/TrainerEarningsEarningsOverviewAndLedgerMockScenarioTypes';
+import type { TrainerEarningsEarningsOverviewAndLedgerHarnessProps, TrainerEarningsEarningsOverviewAndLedgerScenarioKey } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsEarningsOverviewAndLedgerMockScenarioTypes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { startTrainerEarningsEarningsOverviewAndLedgerMockHarness } from './bootstrap';
-import TrainerEarningsEarningsOverviewAndLedgerScenarioSelector from './ScenarioSelector';
+import { startTrainerEarningsEarningsOverviewAndLedgerMockHarness } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/tests/harness/bootstrap';
+import TrainerEarningsEarningsOverviewAndLedgerScenarioSelector from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/tests/harness/ScenarioSelector';
 
 /** Isolated feature harness: local query cache, module providers, scenario switching, and injectable host session/theme adapters. */
 export default function TrainerEarningsEarningsOverviewAndLedgerHarness<TData>({
@@ -25,7 +25,6 @@ export default function TrainerEarningsEarningsOverviewAndLedgerHarness<TData>({
 
   useEffect(() => {
     let cancelled = false;
-    setWorkerStatus('starting');
     void startTrainerEarningsEarningsOverviewAndLedgerMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current)
       .then((harness) => {
         if (cancelled) { harness.stop(); return; }

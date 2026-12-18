@@ -17,18 +17,43 @@ export class AdminFinanceRevenueReportBinaryExportContractError extends Error {
   constructor() { super('Export is blocked because the host binary-response contract was not supplied.'); this.name = 'AdminFinanceRevenueReportBinaryExportContractError'; }
 }
 
+function sanitizeCsvCell(value: string | number): string {
+  const raw = String(value);
+  const formulaSafe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${formulaSafe.replace(/"/g, '""')}"`;
+}
+
 export const AdminFinanceRevenueReportApi = {
-  fetchRevenueReport: async (params: AdminFinanceRevenueReportQueryParams) => apiFetch<RevenueReportData>(`${ ADMIN_FINANCE_REVENUE_REPORT_API.revenue }${buildQuery(params)}`, { method: 'GET', dataSchema: reportRevenueDataSchema }),
+  fetchRevenueReport: async (params: AdminFinanceRevenueReportQueryParams) =>
+    apiFetch<RevenueReportData>(`${ADMIN_FINANCE_REVENUE_REPORT_API.revenue}${buildQuery(params)}`, {
+      method: 'GET',
+      dataSchema: reportRevenueDataSchema,
+    }),
   exportReport: async (params: AdminFinanceRevenueReportExportParams): Promise<Blob> => {
-    try {
-      const report = await AdminFinanceRevenueReportApi.fetchRevenueReport({ from: params.from, to: params.to, branchId: params.branchId });
-      const records = (report?.data as unknown as { rows?: Array<{ source?: string; amount?: number; transactionsCount?: number }> })?.rows ?? [];
-      const headers = ['Source', 'Amount', 'TransactionsCount'];
-      const lines = [headers.join(','), ...records.map(r => `"${r.source || ''}",${r.amount || 0},${r.transactionsCount || 0}`)];
-      return new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    } catch {
-      const fallback = `Report,Revenue\nFrom,${params.from}\nTo,${params.to}\nBranch,${params.branchId || 'All'}\n`;
-      return new Blob([fallback], { type: 'text/csv;charset=utf-8;' });
+    if (params.format === 'pdf') {
+      throw new AdminFinanceRevenueReportBinaryExportContractError();
     }
+    const report = await AdminFinanceRevenueReportApi.fetchRevenueReport({
+      from: params.from,
+      to: params.to,
+      branchId: params.branchId,
+    });
+    const rows = report.data.revenueByGym;
+    const headers = ['GymID', 'Gym', 'Revenue', 'Expenses', 'Profit', 'Trend', 'TrendPercent'];
+    const lines = [
+      headers.join(','),
+      ...rows.map((row) =>
+        [
+          sanitizeCsvCell(row.gymId),
+          sanitizeCsvCell(row.gymName),
+          row.revenue,
+          row.expenses,
+          row.profit,
+          sanitizeCsvCell(row.trend),
+          row.trendPercent,
+        ].join(','),
+      ),
+    ];
+    return new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   },
 };

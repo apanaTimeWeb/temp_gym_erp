@@ -5,7 +5,7 @@ import { PUBLIC_LANDING_MOCK_HTTP_STATUS } from '@/app/frontend_public/public_la
 import { PublicLandingContactApiPayloadSchema } from '@/app/frontend_public/public_landing/landing_contact/schemas/PublicLandingContactSchema';
 import { hasPublicLandingMutationKey, isPublicLandingMutationConflict, landingMockState, nextPublicLandingMockId, rememberPublicLandingMutationKey } from '@/app/frontend_public/public_landing/landing_contact/mocks/fixtures/PublicLandingContactMockFixtures';
 import { getPublicLandingContactMockScenario, PUBLIC_LANDING_CONTACT_MOCK_SCENARIOS } from '@/app/frontend_public/public_landing/landing_contact/mocks/scenarios/public_landing_contact.scenarios';
-import { PublicLandingUrlConfig } from '@/app/frontend_public/public_landing/landing_contact/config/public_landing_contact.url_config';
+import { PUBLIC_LANDING_CONTACT_API } from '@/app/frontend_public/public_landing/landing_contact/config/public_landing_contact.url_config';
 
 const uuidV4Pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -20,7 +20,7 @@ function mockFailure(statusCode: number, errorCode: string, message: string): Re
 
 /** Existing optional wire fields remain unchanged in production schema; mocks emit a stricter local envelope. */
 export const landingHandlers = [
-  http.post(`*${PublicLandingUrlConfig.BACKEND_API.CONTACT}`, async ({ request }) => {
+  http.post(`*${PUBLIC_LANDING_CONTACT_API.CONTACT}`, async ({ request }) => {
     const key = request.headers.get('Idempotency-Key');
     if (!key) return mockFailure(PUBLIC_LANDING_MOCK_HTTP_STATUS.BAD_REQUEST,
       'IDEMPOTENCY_KEY_REQUIRED', 'A request idempotency key is required.');

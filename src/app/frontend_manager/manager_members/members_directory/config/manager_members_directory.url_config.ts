@@ -8,6 +8,7 @@ const managerMemberPathId = (id: string): string => id.startsWith(':') ? id : en
 
 const MANAGER_MEMBERS_DIRECTORY_PAGES_LIST_URL = '/frontend_manager/manager_members/members_directory';
 const MANAGER_MEMBERS_DIRECTORY_PAGES_ADD_URL = '/frontend_manager/manager_members/members_directory';
+const MANAGER_MEMBERS_DIRECTORY_UI_STAFF_DIRECTORY_URL = '/frontend_manager/manager_staff_hr/staff_directory';
 const MANAGER_MEMBERS_DIRECTORY_BACKEND_API_BASE_URL = '/api/v1/manager/members';
 const MANAGER_MEMBERS_DIRECTORY_BACKEND_API_STATS_URL = '/api/v1/manager/members/stats';
 const MANAGER_MEMBERS_DIRECTORY_BACKEND_API_PLANS_SNAPSHOT_URL = '/api/v1/manager/members/plans';
@@ -27,6 +28,9 @@ export const MANAGER_MEMBERS_DIRECTORY_ROUTES = {
   PAGES: {
     LIST: MANAGER_MEMBERS_DIRECTORY_PAGES_LIST_URL,
     ADD: MANAGER_MEMBERS_DIRECTORY_PAGES_ADD_URL
+  },
+  UI: {
+    STAFF_DIRECTORY: MANAGER_MEMBERS_DIRECTORY_UI_STAFF_DIRECTORY_URL,
   },
   PATHS: { ROOT_COMPATIBILITY: '/frontend_manager/manager_members' as const, LEAF: '/frontend_manager/manager_members/members_directory' as const }
 } as const;

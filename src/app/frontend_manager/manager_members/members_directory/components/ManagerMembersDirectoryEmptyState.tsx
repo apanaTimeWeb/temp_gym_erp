@@ -16,14 +16,26 @@ import { useManagerMembersDirectoryLogic } from '@/app/frontend_manager/manager_
  */
 export default function ManagerMembersDirectoryEmptyState() {
   const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
-  const { search, statusFilter } = useManagerMembersDirectoryLogic();
-  const filtered = Boolean(search || statusFilter !== MANAGER_MEMBERS_DIRECTORY_STATUS_VALUES.ALL_STATUS_FILTER);
+  const { search, statusFilter, hasActiveFilters, clearFilters } = useManagerMembersDirectoryLogic();
+  const filtered = Boolean(hasActiveFilters || search || statusFilter !== MANAGER_MEMBERS_DIRECTORY_STATUS_VALUES.ALL_STATUS_FILTER);
   return (
     <ManagerEmptyState
       dataTestId="manager_members-members-empty-state"
-      icon={<Users size={18} strokeWidth={2} />}
+      icon={<Users size={18} strokeWidth={2} aria-hidden="true" />}
       title={filtered ? t('COPY_NO_MEMBERS_FOUND') : t('COPY_NO_MEMBERS_YET')}
       subtitle={filtered ? t('COPY_TRY_ADJUSTING_FILTERS') : t('COPY_ADD_FIRST_MEMBER_GET_STARTED')}
+      action={
+        filtered && clearFilters ? (
+          <button
+            type="button"
+            onClick={clearFilters}
+            data-testid="manager_members-empty-clear-filters"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-border-input bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          >
+            {t('COPY_CLEAR_FILTERS')}
+          </button>
+        ) : undefined
+      }
     />
   );
 }

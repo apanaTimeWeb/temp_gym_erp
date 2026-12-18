@@ -4,7 +4,7 @@
 import ManagerStoreOrderManagementEmptyState from '@/app/frontend_manager/manager_sales_billing/store_order_management/components/ManagerStoreOrderManagementEmptyState';
 import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
 import { MANAGER_STORE_PRODUCTS_API } from '@/app/frontend_manager/manager_sales_billing/store_order_management/config/manager_sales_billing_store_order_management.url_config';
-import { Printer, MessageCircle } from 'lucide-react';
+import { Printer, MessageCircle, RefreshCw } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 
@@ -31,13 +31,18 @@ import { STORE_PENDING_ORDER_STATUS } from '@/app/frontend_manager/manager_sales
  */
 const STORE_ORDER_COLUMN_COUNT = 6;
 
+function formatOrderItemName(product?: { name?: string; unit?: string } | null): string {
+  if (!product?.name) return '';
+  return product.unit ? `${product.name} (${product.unit})` : product.name;
+}
+
 /** @description Renders the ManagerStoreOrderManagementOrderTable component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (9 documented module/import dependencies).. @edge-case Preserves error state. */
 export default function ManagerStoreOrderManagementOrderTable() {
   const t = useTranslations('MANAGER_STORE_PRODUCTS');
   const locale = useLocale();
 
   const { 
-    orders, totalOrders, isPending, isError, errorMessage, currentPage, setCurrentPage, setPrintData, printData, search, setSearch
+    orders, totalOrders, isPending, isError, errorMessage, loadAll, currentPage, setCurrentPage, setPrintData, printData, search, setSearch, hasActiveFilters, clearFilters
   } = useManagerStoreProductsLogic();
 
   const handlePrint = (o: Order) => {
@@ -45,11 +50,11 @@ export default function ManagerStoreOrderManagementOrderTable() {
       gymName: GYM_DETAILS.name, 
       gymPhone: GYM_DETAILS.phone, 
       receiptNo: `ORD-${o.id}`, 
-      date: ManagerStoreProductsFormatDate(o.createdAt), 
+      date: ManagerStoreProductsFormatDate(o.createdAt, locale), 
       customerName: t('COPY_CUSTOMER'), 
       items: (o.items || []).map((i) => ({ 
         qty: i.qty,
-        name: (() => { if (i.product?.name) { return (i.product?.unit ? `${i.product.name} (${i.product.unit})` : i.product.name); } return ''; })(), 
+        name: formatOrderItemName(i.product), 
         price: i.price, 
         amount: i.price * i.qty 
       })), 
@@ -73,11 +78,11 @@ export default function ManagerStoreOrderManagementOrderTable() {
 
   const handleWhatsApp = (o: Order) => {
     const itemsText = (o.items || []).map(i => {
-      const name = (() => { if (i.product?.name) { return (i.product?.unit ? `${i.product.name} (${i.product.unit})` : i.product.name); } return ''; })();
+      const name = formatOrderItemName(i.product);
       return `- ${name}\n  ${i.qty} x ${ManagerStoreProductsFormatCurrency(i.price, ManagerEnvConfig.currencyCode, locale)} = ${ManagerStoreProductsFormatCurrency(i.qty * i.price, ManagerEnvConfig.currencyCode, locale)}`;
     }).join('\n');
 
-    const text = `*${GYM_DETAILS.name.toUpperCase()}*\nPh: ${GYM_DETAILS.phone}\n\n*PAYMENT RECEIPT*\nReceipt No: ORD-${o.id}\nDate: ${ManagerStoreProductsFormatDate(o.createdAt)}\n\n*ITEMS:*\n${itemsText}\n\n*TOTAL: ${ManagerStoreProductsFormatCurrency(o.total, ManagerEnvConfig.currencyCode, locale)}*\nPaid via: ${o.method}\n\nThank You!`;
+    const text = `*${GYM_DETAILS.name.toUpperCase()}*\n${t('COPY_PH')} ${GYM_DETAILS.phone}\n\n*${t('COPY_PAYMENT_RECEIPT')}*\n${t('COPY_RECEIPT_NO')} ORD-${o.id}\n${t('COPY_DATE_1')} ${ManagerStoreProductsFormatDate(o.createdAt, locale)}\n\n${itemsText}\n\n*${t('COPY_TOTAL_2')} ${ManagerStoreProductsFormatCurrency(o.total, ManagerEnvConfig.currencyCode, locale)}*\n${t('COPY_PAID_VIA')} ${o.method}\n\n${t('COPY_THANK_YOU')}`;
     const url = `${MANAGER_STORE_PRODUCTS_API.INTEGRATIONS.WHATSAPP_WEB_BASE}/?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -87,7 +92,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
 
   if (isPending) {
     return (
-      <div className="motion-safe:animate-pulse bg-card rounded-xl border border-border mt-4">
+      <div role="status" aria-busy="true" aria-label={t('COPY_ORDERS')} className="motion-safe:animate-pulse bg-card rounded-xl border border-border mt-4">
         {[...Array(5)].map((_, i) => (
           <div key={`skeleton-${i}`} className="h-16 border-b border-border flex items-center px-4 gap-4">
             <div className="h-4 bg-input rounded w-16"></div>
@@ -103,9 +108,17 @@ export default function ManagerStoreOrderManagementOrderTable() {
 
   if (isError) {
     return (
-      <div className="text-center py-16 bg-card rounded-2xl border border-danger mt-4">
+      <div role="alert" data-testid="manager_store-orders-error" className="flex flex-col items-center justify-center gap-3 text-center py-16 px-4 bg-danger-bg rounded-2xl border border-danger mt-4">
         <p className="text-danger-text font-medium">{errorMessage || t("TEXT_GENERIC_ERROR")}</p>
-        <span className="text-sm text-text-secondary">{t("COPY_RETRY_REQUEST_2")}</span>
+        <button
+          type="button"
+          data-testid="manager_store-orders-retry"
+          onClick={() => void loadAll()}
+          className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+        >
+          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
+          <span>{t('COPY_RETRY')}</span>
+        </button>
       </div>
     );
   }
@@ -114,19 +127,18 @@ export default function ManagerStoreOrderManagementOrderTable() {
     <>
     <div className="flex flex-col h-full min-h-96 print:hidden gap-3">
       <label htmlFor="manager-store-orders-search" className="sr-only">{t('COPY_SEARCH')}</label>
-      <input id="manager-store-orders-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('COPY_SEARCH')} className="min-h-11 w-full max-w-sm rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
-      <div className="relative rounded-2xl border border-border dark:border-amber-500/30 bg-card dark:bg-gradient-to-b dark:from-[#121B2F] dark:to-[#0C1220] shadow-card overflow-hidden">
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#F59E0B] via-[#EC4899] to-[#FF5A1F] z-30" />
-        <div className="max-h-[640px] overflow-auto">
+      <input id="manager-store-orders-search" type="search" maxLength={120} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('COPY_SEARCH')} className="min-h-11 w-full max-w-sm rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+      <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+        <div role="region" tabIndex={0} aria-label={t('COPY_ORDERS')} className="max-h-96 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
           <ManagerInfrastructureResponsiveTable labels={[t('COPY_ORDER_ID'), t('COPY_TOTAL_1'), t('COPY_METHOD'), t('COPY_STATUS'), t('COPY_DATE_2'), t('COPY_RECEIPT')]}>
-            <table className="w-full text-left border-collapse">
-              <thead className="sticky top-0 z-20 bg-slate-100 dark:bg-[#152038] border-b border-border dark:border-white/10">
+            <table className="w-full text-start border-collapse">
+              <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                 <tr>
                   {[t('COPY_ORDER_ID'), t('COPY_TOTAL_1'), t('COPY_METHOD'), t('COPY_STATUS'), t('COPY_DATE_2'), t('COPY_RECEIPT')].map((h, idx) => (
                     <th
                       key={h}
-                      className={`text-left text-xs font-bold text-text-secondary dark:text-slate-300 uppercase tracking-wider px-4 py-3.5 whitespace-nowrap ${
-                        idx === 0 ? 'sticky start-0 z-30 bg-slate-100 dark:bg-[#152038] border-e border-border dark:border-white/10' : ''
+                      className={`text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-4 py-3.5 whitespace-nowrap ${
+                        idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                       }`}
                     >
                       {h}
@@ -141,7 +153,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
                     <tr
                       data-testid={`manager_store-store-managerstoreordertable-row-${o.id}`}
                       key={o.id} 
-                      className="hover:bg-surface-hover transition-colors group"
+                      className="hover:bg-surface-hover motion-safe:transition-colors group"
                     >
                       <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-mono text-text-primary whitespace-nowrap">
                         <div className="flex items-center gap-2">
@@ -161,29 +173,35 @@ export default function ManagerStoreOrderManagementOrderTable() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm text-text-secondary whitespace-nowrap">
-                        {ManagerStoreProductsFormatDate(o.createdAt)}
+                        {ManagerStoreProductsFormatDate(o.createdAt, locale)}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-success text-on-success hover:bg-success motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_store-store-managerstoreordertable-button-whatsapp-receipt-${mapIndex}`} 
+                          <button
+                            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-success text-on-success hover:opacity-90 motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+                            data-testid={`manager_store-store-managerstoreordertable-button-whatsapp-receipt-${mapIndex}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               handleWhatsApp(o);
                             }}
                             aria-label={t("TEXT_WHATSAPP_RECEIPT_ORDER", { value: `ORD-${o.id}` })}
                             title={t("COPY_SEND_VIA_WHATSAPP")}
-                           type="button">
-                            <MessageCircle size={18} strokeWidth={2}/>
+                            type="button"
+                          >
+                            <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
                           </button>
-                          <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-input text-text-secondary hover:text-primary motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_store-store-managerstoreordertable-button-print-receipt-${mapIndex}`} 
+                          <button
+                            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-input text-text-secondary hover:text-primary-text motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+                            data-testid={`manager_store-store-managerstoreordertable-button-print-receipt-${mapIndex}`}
                             onClick={(e) => {
                               e.stopPropagation();
                               handlePrint(o);
                             }}
                             aria-label={t("TEXT_PRINT_RECEIPT_ORDER", { value: `ORD-${o.id}` })}
                             title={t("COPY_PRINT_RECEIPT")}
-                           type="button">
-                            <Printer size={18} strokeWidth={2}/>
+                            type="button"
+                          >
+                            <Printer size={18} strokeWidth={2} aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -193,7 +211,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
                 {orders.length === 0 && (
                   <tr>
                     <td colSpan={STORE_ORDER_COLUMN_COUNT} className="p-8 text-center">
-                      <ManagerStoreOrderManagementEmptyState message={t("COPY_NO_ORDERS_FOUND")} />
+                      <ManagerStoreOrderManagementEmptyState message={t("COPY_NO_ORDERS_FOUND")} actionLabel={hasActiveFilters ? t('COPY_CLEAR_FILTERS') : undefined} onAction={clearFilters} />
                     </td>
                   </tr>
                 )}
@@ -213,7 +231,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
       </div>
     </div>
     {printData && (
-      <section id="store-order-print-receipt" aria-label={t('COPY_PAYMENT_RECEIPT')} className="hidden print:block mx-auto w-full max-w-[80mm] bg-page p-4 font-mono text-sm text-text-primary">
+      <section id="store-order-print-receipt" aria-label={t('COPY_PAYMENT_RECEIPT')} className="hidden print:block mx-auto w-full max-w-xs bg-page p-4 font-mono text-sm text-text-primary">
         <header className="mb-3 border-b border-border pb-3 text-center">
           <h1 className="text-lg font-bold uppercase">{printData.gymName}</h1>
           <p className="text-xs">{t('COPY_PH')}{printData.gymPhone}</p>
@@ -225,8 +243,8 @@ export default function ManagerStoreOrderManagementOrderTable() {
           <p><strong>{t('COPY_MEMBER')}</strong> {printData.customerName}</p>
         </div>
         <table className="mb-3 w-full text-xs">
-          <thead><tr><th className="py-1 text-left">{t('COPY_DESCRIPTION_1')}</th><th className="py-1 text-right">{t('COPY_AMOUNT')}</th></tr></thead>
-          <tbody>{printData.items.map((item, index) => <tr key={`${item.name}-${item.price}-${index}`}><td className="py-1 pr-2">{item.name}{item.qty && item.qty > 1 ? <span className="block">{item.qty}{t('COPY_X')}{ManagerStoreProductsFormatCurrency(item.price, ManagerEnvConfig.currencyCode, locale)}</span> : null}</td><td className="py-1 text-right">{ManagerStoreProductsFormatCurrency(item.amount, ManagerEnvConfig.currencyCode, locale)}</td></tr>)}</tbody>
+          <thead><tr><th className="py-1 text-start">{t('COPY_DESCRIPTION_1')}</th><th className="py-1 text-end">{t('COPY_AMOUNT')}</th></tr></thead>
+          <tbody>{printData.items.map((item, index) => <tr key={`${item.name}-${item.price}-${index}`}><td className="py-1 pe-2">{item.name}{item.qty && item.qty > 1 ? <span className="block">{item.qty}{t('COPY_X')}{ManagerStoreProductsFormatCurrency(item.price, ManagerEnvConfig.currencyCode, locale)}</span> : null}</td><td className="py-1 text-end">{ManagerStoreProductsFormatCurrency(item.amount, ManagerEnvConfig.currencyCode, locale)}</td></tr>)}</tbody>
         </table>
         <div className="mb-3 flex justify-between border-t border-border pt-2 font-bold"><span>{t('COPY_TOTAL_2')}</span><span>{ManagerStoreProductsFormatCurrency(printData.total, ManagerEnvConfig.currencyCode, locale)}</span></div>
         <p className="text-xs"><strong>{t('COPY_PAID_VIA')}</strong> {printData.paymentMethod}</p>

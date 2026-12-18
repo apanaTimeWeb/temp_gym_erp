@@ -2,6 +2,7 @@
 // DATA FLOW: URL/API schema and module state → typed contracts → feature API/hooks/components/tests (admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementTypes.ts)
 
 import type { QueryStatus } from '@tanstack/react-query';
+import type { AdminFinanceStaffLedgerQueryTenantScope } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/constants/AdminFinanceStaffLedgerManagementQueryKeys';
 import type { AdminToastType } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementToastTypes';
 
 import type { AdminFinanceStaffLedgerManagementSortDirection } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementSortTypes';
@@ -75,6 +76,7 @@ export interface FinanceStaffLedgerServerState {
   retrySummary: () => Promise<unknown>;
   saving: boolean;
   loadAll: () => Promise<void>;
+  tenantScope?: AdminFinanceStaffLedgerQueryTenantScope;
 }
 
 export type FinanceStaffLedgerContextType = FinanceStaffLedgerUiContextType & FinanceStaffLedgerServerState;

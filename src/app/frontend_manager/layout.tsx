@@ -8,8 +8,6 @@ import { ManagerConfirmProvider } from '@/components/ui/manager_confirm_provider
 import { ManagerInfrastructureQueryProvider } from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureQueryProvider';
 import { ManagerInfrastructureDataDensityProvider } from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureDataDensityProvider';
 
-import { ManagerMocksMswBrowserBootstrap } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswBrowserBootstrap';
-
 import ManagerNavigationLayout from '@/app/frontend_manager/manager_navigation/components/ManagerNavigationLayout';
 import ManagerNavigationRouteProgress from '@/app/frontend_manager/manager_navigation/components/ManagerNavigationRouteProgress';
 import type { ManagerRoleLayoutProps } from '@/app/frontend_manager/manager_navigation/types/ManagerNavigationLayoutPropsTypes';

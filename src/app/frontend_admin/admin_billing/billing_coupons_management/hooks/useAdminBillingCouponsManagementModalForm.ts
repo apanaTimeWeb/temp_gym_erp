@@ -8,7 +8,7 @@
  * @edge-case Preserves validation, cancel, and failed-submit recovery without leaking business state.
  */
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAdminCouponsLogic } from '@/app/frontend_admin/admin_billing/billing_coupons_management/hooks/useAdminBillingCouponsManagementLogic';
@@ -19,9 +19,12 @@ import { applyAdminBillingCouponsManagementApiValidationErrors } from '@/app/fro
 
 /** Owns the coupon modal form lifecycle and exposes gym-selection state to the view. */
 export function useAdminCouponsModalForm() {
-  const { showModal, setShowModal, editId, form: storeForm, saveCoupon, saving, clearIntentKey } = useAdminCouponsLogic();
-  const form = useForm<CouponFormValues>({ resolver: zodResolver(couponFormSchema), defaultValues: storeForm });
-  const { register, handleSubmit, reset, setValue, control, formState: { errors, isDirty } } = form;
+  const { showModal, setShowModal, editId, form: storeForm, saveCoupon, saving, clearIntentKey, branchOptions, branchOptionsStatus, retryBranchOptions } = useAdminCouponsLogic();
+  const { register, handleSubmit, reset, setValue, getValues, setError, setFocus, control, formState: { errors, isDirty } } = useForm<CouponFormValues>({
+    resolver: zodResolver(couponFormSchema),
+    defaultValues: storeForm,
+    shouldFocusError: true,
+  });
   const { confirmDiscardIfDirty } = useAdminBillingCouponsManagementUnsavedChangesGuard(isDirty);
 
   // EFFECT: Rehydrates create/edit values whenever the modal opens or the selected record changes.
@@ -30,7 +33,10 @@ export function useAdminCouponsModalForm() {
   }, [reset, showModal, storeForm]);
 
   const formValues = useWatch({ control });
-  const selectedGyms = formValues.assignedGyms ?? storeForm.assignedGyms ?? [];
+  const selectedGyms = useMemo(
+    () => formValues.assignedGyms ?? storeForm.assignedGyms ?? [],
+    [formValues.assignedGyms, storeForm.assignedGyms],
+  );
 
   const toggleGym = useCallback((value: string) => {
     if (value === 'all') {
@@ -50,8 +56,30 @@ export function useAdminCouponsModalForm() {
   }, [clearIntentKey, confirmDiscardIfDirty, editId, saving, setShowModal]);
 
   const saveCouponWithValidation = useCallback((data: CouponFormValues) => {
-    return saveCoupon(data, (error) => { applyAdminBillingCouponsManagementApiValidationErrors(error, form.getValues(), form.setError); });
-  }, [form.getValues, form.setError, saveCoupon]);
+    return saveCoupon(data, (error) => {
+      if (applyAdminBillingCouponsManagementApiValidationErrors(error, getValues(), setError)) {
+        const firstField = (error as { validationErrors?: Array<{ field: string }> })?.validationErrors?.[0]?.field;
+        if (firstField && Object.prototype.hasOwnProperty.call(getValues(), firstField)) {
+          setFocus(firstField as keyof CouponFormValues);
+        }
+      }
+    });
+  }, [getValues, saveCoupon, setError, setFocus]);
 
-  return { showModal, editId, saving, register, handleSubmit, control, errors, selectedGyms, toggleGym, handleClose, saveCoupon: saveCouponWithValidation };
+  return {
+    showModal,
+    editId,
+    saving,
+    register,
+    handleSubmit,
+    control,
+    errors,
+    selectedGyms,
+    toggleGym,
+    branchOptions: branchOptions ?? [],
+    branchOptionsStatus,
+    retryBranchOptions,
+    handleClose,
+    saveCoupon: saveCouponWithValidation,
+  };
 }

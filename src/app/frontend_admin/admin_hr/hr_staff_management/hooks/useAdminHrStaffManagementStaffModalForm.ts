@@ -8,7 +8,7 @@
  * @edge-case Preserves validation, cancel, and failed-submit recovery without leaking business state.
  */
 
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -30,12 +30,13 @@ export function useAdminHrStaffModalForm() {
     resolver: zodResolver(staffFormSchema) as unknown as Resolver<StaffFormValues>,
     defaultValues: (editData as StaffFormValues) || EMPTY_STAFF,
   });
-  const { register, handleSubmit, reset, setValue, control, formState: { errors, isDirty } } = form;
+  const { register, handleSubmit, reset, setValue, getValues, setError, control, formState: { errors, isDirty } } = form;
   const { confirmDiscardIfDirty } = useAdminHrUnsavedChangesGuard(isDirty);
   const formValues = useWatch({ control });
   const selectedRole = formValues.role ?? (editData as StaffFormValues)?.role;
   const isManager = selectedRole === 'Manager';
-  const assignedBranches = formValues.assignedBranches ?? (editData as StaffFormValues)?.assignedBranches ?? [];
+  const rawAssignedBranches = formValues.assignedBranches ?? (editData as StaffFormValues)?.assignedBranches;
+  const assignedBranches = useMemo(() => rawAssignedBranches ?? [], [rawAssignedBranches]);
 
   // EFFECT: Rehydrates the staff form when the create/edit modal opens with the current record.
   useEffect(() => {
@@ -68,8 +69,8 @@ export function useAdminHrStaffModalForm() {
   const togglePasswordVisibility = useCallback(() => setShowPassword((current) => !current), []);
 
   const saveStaffWithValidation = useCallback(async (values: StaffFormValues) => {
-    try { await saveStaff(values); } catch (error) { applyAdminHrManagementApiValidationErrors(error, form.getValues(), form.setError); }
-  }, [form.getValues, form.setError, saveStaff]);
+    try { await saveStaff(values); } catch (error) { applyAdminHrManagementApiValidationErrors(error, getValues(), setError); }
+  }, [getValues, saveStaff, setError]);
 
   return { showModal, setShowModal, editId, editData, saveStaff: saveStaffWithValidation, saving, branches: branches as AdminHrBranchReference[], showPassword, togglePasswordVisibility, register, handleSubmit, control, errors, isManager, assignedBranches, getBranchLabel, toggleAssignedBranch, handleClose, STAFF_MODAL_FIELDS, setValue };
 }

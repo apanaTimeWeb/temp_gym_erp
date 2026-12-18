@@ -1,7 +1,7 @@
 "use client";
 // RESPONSIBILITY: Renders the repeatable exercise rows inside the Trainer workout form with Day-Wise Splits.
 // DATA FLOW: React Hook Form field array → TrainerWorkoutExerciseFields → form inputs.
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Trash2, Dumbbell, Calendar, Layers } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useFieldArray } from 'react-hook-form';
@@ -33,25 +33,25 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
   const t = useTranslations('TRAINER_WORKOUT');
   const { fields, append, remove } = useFieldArray({ control, name: 'workoutExercises' });
   const { confirm } = useTrainerInfrastructureConfirm();
+  const defaultDayLabel = t('TEXT_WP_DAY_DEFAULT');
 
-  // Collect existing unique days from exercise records plus user-added day splits without stale cache
   const initialDays = useMemo(() => {
     const rawFields = fields as Array<{ day?: string }>;
-    const collected = Array.from(new Set(rawFields.map((f) => f.day || 'Day 1')));
-    return collected.length > 0 ? collected : ['Day 1'];
-  }, [fields]);
+    const collected = Array.from(new Set(rawFields.map((f) => f.day || defaultDayLabel)));
+    return collected.length > 0 ? collected : [defaultDayLabel];
+  }, [fields, defaultDayLabel]);
 
   const [customDays, setCustomDays] = useState<string[]>([]);
-  const [selectedDay, setSelectedDay] = useState<string>('Day 1');
+  const [selectedDay, setSelectedDay] = useState<string>(defaultDayLabel);
   const daysList = useMemo(
     () => Array.from(new Set([...initialDays, ...customDays])),
-    [initialDays, customDays]
+    [initialDays, customDays],
   );
-  const activeDay = daysList.includes(selectedDay) ? selectedDay : (daysList[0] ?? 'Day 1');
+  const activeDay = daysList.includes(selectedDay) ? selectedDay : (daysList[0] ?? defaultDayLabel);
 
   const handleAddDay = () => {
     const nextDayNumber = daysList.length + 1;
-    const newDayName = `Day ${nextDayNumber}`;
+    const newDayName = t('TEXT_WP_DAY_NUMBER', { number: nextDayNumber });
     if (!daysList.includes(newDayName)) {
       setCustomDays((prev) => [...prev, newDayName]);
     }
@@ -76,64 +76,61 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
     if (approved) remove(index);
   };
 
-  // Find exercises matching the active day
   const activeDayExercises = fields
     .map((field, index) => ({ field, index }))
-    .filter(({ field }: { field: { day?: string } }) => (field.day || 'Day 1') === activeDay);
+    .filter(({ field }: { field: { day?: string } }) => (field.day || defaultDayLabel) === activeDay);
 
   return (
     <div className="pt-4 border-t border-border mt-4">
-      {/* Header and Day Splits Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
         <div>
           <label className="block text-sm font-bold text-text-primary flex items-center gap-1.5">
-            <Layers size={18} className="text-text-primary" />
-            {t("TEXT_WORKOUT_EXERCISES")} (Day-Wise Split)
+            <Layers size={18} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
+            {t('TEXT_WORKOUT_EXERCISES')} ({t('TEXT_WP_DAY_WISE_SPLIT')})
           </label>
           <p className="text-xs text-secondary mt-0.5">
-            Organize exercises into daily routines (Push, Pull, Legs, etc.)
+            {t('TEXT_WP_DAY_SPLITS_HINT')}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleAddDay}
-            className="min-h-9 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border text-secondary hover:text-primary hover:bg-input flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border text-secondary hover:text-primary hover:bg-input flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_workout-add-day-split"
           >
-            <Calendar size={14} />
-            + Add Day Split
+            <Calendar size={16} strokeWidth={2} aria-hidden="true" />
+            {t('TEXT_WP_ADD_DAY_SPLIT')}
           </button>
           <button
             type="button"
             onClick={handleAppend}
-            className="min-h-9 text-xs font-semibold text-on-primary bg-primary px-3 py-1.5 rounded-lg flex items-center gap-1 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 text-xs font-semibold text-on-primary bg-primary px-3 py-1.5 rounded-lg flex items-center gap-1.5 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_workout-trainerworkoutexercisefields-button_1"
           >
-            <Plus size={16} strokeWidth={2} />
-            {t("TEXT_ADD_EXERCISE")}
+            <Plus size={18} strokeWidth={2} aria-hidden="true" />
+            {t('TEXT_ADD_EXERCISE')}
           </button>
         </div>
       </div>
 
-      {/* Day Split Tabs Bar */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-border mb-3 custom-scrollbar">
         {daysList.map((day) => {
-          const count = fields.filter((f: { day?: string }) => (f.day || 'Day 1') === day).length;
+          const count = fields.filter((f: { day?: string }) => (f.day || defaultDayLabel) === day).length;
           const isActive = activeDay === day;
           return (
             <button
               key={day}
               type="button"
               onClick={() => setSelectedDay(day)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg border shrink-0 motion-safe:transition-all cursor-pointer ${
+              className={`min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg border shrink-0 motion-safe:transition-all cursor-pointer ${
                 isActive
                   ? 'bg-primary-subtle border-focus text-primary font-semibold'
                   : 'bg-card border-transparent text-secondary hover:bg-input hover:text-primary'
               } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
             >
               <span>{day}</span>
-              <span className="ms-1.5 px-1.5 py-0.2 rounded-full bg-input text-[10px] opacity-80">
+              <span className="ms-1.5 px-1.5 py-0.2 rounded-full bg-input text-xs opacity-80 tabular-nums">
                 {count}
               </span>
             </button>
@@ -141,14 +138,12 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
         })}
       </div>
 
-      {/* Exercise Rows for Active Day */}
       <div className="space-y-3">
         {activeDayExercises.map(({ field, index }) => (
           <div
             key={field.id}
             className="bg-floating border border-border rounded-xl p-3 grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end"
           >
-            {/* Hidden day field */}
             <input type="hidden" {...register(`workoutExercises.${index}.day`)} value={activeDay} />
 
             <div className="col-span-2 sm:col-span-5">
@@ -157,17 +152,17 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                   htmlFor={`trainer-workout-exercise-${index}-name`}
                   className="block text-xs uppercase font-bold text-secondary"
                 >
-                  {t("TEXT_EXERCISE_NAME_4622A0")}
+                  {t('TEXT_EXERCISE_NAME_4622A0')}
                 </label>
-                <span className="text-[10px] text-secondary font-medium">Library Integrated</span>
+                <span className="text-xs text-secondary font-medium">{t('TEXT_WP_LIBRARY_INTEGRATED')}</span>
               </div>
               <input
                 id={`trainer-workout-exercise-${index}-name`}
                 type="text"
                 list="trainer-workout-exercise-library-list"
-                placeholder="e.g. Barbell Bench Press"
+                placeholder={t('TEXT_WP_EXERCISE_PLACEHOLDER')}
                 {...register(`workoutExercises.${index}.name`)}
-                className="w-full min-h-9 px-2.5 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2.5 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-name-${field.id}`}
               />
             </div>
@@ -176,7 +171,7 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 htmlFor={`trainer-workout-exercise-${index}-sets`}
                 className="block text-xs uppercase font-bold text-secondary mb-1"
               >
-                {t("TEXT_SETS")}
+                {t('TEXT_SETS')}
               </label>
               <input
                 id={`trainer-workout-exercise-${index}-sets`}
@@ -185,7 +180,7 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 max="20"
                 step="1"
                 {...register(`workoutExercises.${index}.sets`, { valueAsNumber: true })}
-                className="w-full min-h-9 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-sets-${field.id}`}
               />
             </div>
@@ -194,14 +189,14 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 htmlFor={`trainer-workout-exercise-${index}-reps`}
                 className="block text-xs uppercase font-bold text-secondary mb-1"
               >
-                {t("TEXT_REPS")}
+                {t('TEXT_REPS')}
               </label>
               <input
                 id={`trainer-workout-exercise-${index}-reps`}
                 type="text"
-                placeholder="10-12"
+                placeholder={t('TEXT_WP_REPS_PLACEHOLDER')}
                 {...register(`workoutExercises.${index}.reps`)}
-                className="w-full min-h-9 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-reps-${field.id}`}
               />
             </div>
@@ -210,14 +205,14 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 htmlFor={`trainer-workout-exercise-${index}-weight`}
                 className="block text-xs uppercase font-bold text-secondary mb-1"
               >
-                {t("TEXT_WEIGHT")}
+                {t('TEXT_WEIGHT')}
               </label>
               <input
                 id={`trainer-workout-exercise-${index}-weight`}
                 type="text"
-                placeholder="e.g. 50kg"
+                placeholder={t('TEXT_WP_WEIGHT_PLACEHOLDER')}
                 {...register(`workoutExercises.${index}.weight`)}
-                className="w-full min-h-9 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-weight-${field.id}`}
               />
             </div>
@@ -226,26 +221,26 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 htmlFor={`trainer-workout-exercise-${index}-rest`}
                 className="block text-xs uppercase font-bold text-secondary mb-1"
               >
-                {t("TEXT_REST")}
+                {t('TEXT_REST')}
               </label>
               <input
                 id={`trainer-workout-exercise-${index}-rest`}
                 type="text"
-                placeholder="60s"
+                placeholder={t('TEXT_WP_REST_PLACEHOLDER')}
                 {...register(`workoutExercises.${index}.restTime`)}
-                className="w-full min-h-9 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-rest-${field.id}`}
               />
             </div>
             <div className="col-span-2 sm:col-span-1 flex justify-end items-end">
               <button
                 type="button"
-                aria-label={t("TEXT_REMOVE_EXERCISE")}
+                aria-label={t('TEXT_REMOVE_EXERCISE')}
                 onClick={() => void handleRemove(index)}
-                className="min-w-9 min-h-9 inline-flex items-center justify-center p-2 text-danger hover:bg-danger-bg rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-danger hover:bg-danger-bg rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 data-testid={`trainer_workout-exercise-fields-remove-${field.id}`}
               >
-                <Trash2 size={16} strokeWidth={2} />
+                <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -253,8 +248,8 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
 
         {activeDayExercises.length === 0 && (
           <div className="text-center py-6 border border-dashed border-border rounded-xl text-secondary text-sm">
-            <Dumbbell size={18} className="mx-auto mb-2 opacity-50" strokeWidth={2} />
-            No exercises added for {activeDay} yet. Click &ldquo;+ Add Exercise&rdquo; above.
+            <Dumbbell size={18} className="mx-auto mb-2 opacity-50" strokeWidth={2} aria-hidden="true" />
+            {t('TEXT_WP_NO_DAY_EXERCISES', { day: activeDay })}
           </div>
         )}
       </div>
@@ -262,7 +257,7 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
       <datalist id="trainer-workout-exercise-library-list">
         {TRAINER_WORKOUT_EXERCISE_LIBRARY.map((ex) => (
           <option key={ex.name} value={ex.name}>
-            {ex.category} · {ex.muscle} ({ex.equipment})
+            {t('TEXT_WP_EXERCISE_LIB_OPTION', { category: ex.category, muscle: ex.muscle, equipment: ex.equipment })}
           </option>
         ))}
       </datalist>

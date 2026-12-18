@@ -218,7 +218,7 @@
     "CONFIRM_ADVANCE_TITLE": "अग्रिम भुगतान की पुष्टि करें",
     "CONFIRM_ADVANCE_MESSAGE": "यह स्टाफ अग्रिम भुगतान रिकॉर्ड बनाएगा। जारी रखें?",
     "CONFIRM_ADVANCE": "भुगतान की पुष्टि करें",
-    "TEXT_GENERIC_ERROR": "Request poora nahi ho saka. Kripya dobara prayas karein.",
+    "TEXT_GENERIC_ERROR": "अनुरोध पूरा नहीं हो सका। कृपया फिर से प्रयास करें।",
     "TEXT_CONFIRM_SALARY_PAYMENT_MESSAGE": "क्या {staff} के लिए {value} वेतन भुगतान दर्ज करें?",
     "COPY_PROCESSING": "प्रक्रिया जारी है...",
     "COPY_GIVE_ADVANCE": "अग्रिम दें",
@@ -232,6 +232,14 @@
     "TEXT_STAFF_ATTENDANCE_HEADING": "स्टाफ उपस्थिति",
     "TEXT_PAYROLL_AND_LEDGER_HEADING": "पेरोल और स्टाफ लेजर",
     "TEXT_PAYROLL_TAB": "पेरोल",
-    "TEXT_PAYROLL_LEDGER_VIEWS_LABEL": "पेरोल और लेजर दृश्य"
+    "TEXT_PAYROLL_LEDGER_VIEWS_LABEL": "पेरोल और लेजर दृश्य",
+    "TEXT_ADVANCE_OPTION_BALANCE": "अग्रिम: {amount}",
+    "TEXT_DUE_OPTION_AMOUNT": "बकाया: {amount}",
+    "TEXT_PRINT_PAYSLIP_CTA": "पेस्लिप",
+    "TEXT_PRINT_PAYSLIP_ARIA": "{name} के लिए पेस्लिप प्रिंट करें",
+    "TEXT_STAFF_LABEL_FALLBACK": "स्टाफ #{id}",
+    "TEXT_PAYROLL_ERROR_TITLE": "पेरोल और स्टाफ लेजर लोड करने में असमर्थ",
+    "TEXT_PAYROLL_LOADING": "पेरोल और स्टाफ लेजर लोड हो रहा है…",
+    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें"
   }
 }

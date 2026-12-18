@@ -6,12 +6,17 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
 import { useAdminBranchesLogic } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/hooks/useAdminGymsBranchesDirectoryLogic';
+import type { Branch } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/types/AdminGymsBranchesDirectoryTypes';
 
 const store = {
   timeRange: 'this_month', startDate: '2026-10-01', endDate: '2026-10-05', search: 'alpha', statusFilter: 'all', selectedBranchId: null, detailView: null,
   setSearch: vi.fn(), setStatusFilter: vi.fn(), setTimeRange: vi.fn(), setStartDate: vi.fn(), setEndDate: vi.fn(), setSelectedBranchId: vi.fn(), setDetailView: vi.fn(),
 };
-const listQuery = { data: { data: [{ id: 'b1', name: 'Alpha Gym', location: 'Noida', branchCode: 'A1', status: BRANCH_STATUS.ACTIVE }, { id: 'b2', name: 'Beta Gym', location: 'Delhi', branchCode: 'B1', status: BRANCH_STATUS.INACTIVE }] }, isPending: false, isError: false, refetch: vi.fn(), status: 'success' };
+const sampleBranches: Branch[] = [
+  { id: 'b1', name: 'Alpha Gym', location: 'Noida', branchCode: 'A1', status: BRANCH_STATUS.ACTIVE, revenue: 1000, expenses: 400, studentsCount: 50, staffCount: 5 },
+  { id: 'b2', name: 'Beta Gym', location: 'Delhi', branchCode: 'B1', status: BRANCH_STATUS.INACTIVE, revenue: 500, expenses: 300, studentsCount: 20, staffCount: 3 },
+];
+const listQuery = { data: { data: sampleBranches }, isPending: false, isError: false, refetch: vi.fn(), status: 'success' };
 const detailQuery = { data: undefined, isPending: false, isError: false, refetch: vi.fn(), status: 'idle', error: null };
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
@@ -27,9 +32,9 @@ describe('useAdminBranchesLogic', () => {
   it('filters branch rows from the module store and opens/closes the selected detail', () => {
     const { result } = renderHook(() => useAdminBranchesLogic());
     expect(result.current.branches.map((branch) => branch.id)).toEqual(['b1']);
-    act(() => result.current.openDetail(listQuery.data.data[0] as any, 'overview' as never));
+    act(() => result.current.openDetail(sampleBranches[0], 'revenue'));
     expect(store.setSelectedBranchId).toHaveBeenCalledWith('b1');
-    expect(store.setDetailView).toHaveBeenCalledWith('overview');
+    expect(store.setDetailView).toHaveBeenCalledWith('revenue');
     act(() => result.current.closeDetail());
     expect(store.setSelectedBranchId).toHaveBeenCalledWith(null);
     expect(store.setDetailView).toHaveBeenCalledWith(null);

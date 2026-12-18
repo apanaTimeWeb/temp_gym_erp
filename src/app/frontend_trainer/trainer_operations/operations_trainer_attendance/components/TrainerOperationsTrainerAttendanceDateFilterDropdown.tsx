@@ -104,7 +104,7 @@ export default function TrainerOperationsTrainerAttendanceDateFilterDropdown() {
           id="trainer-attendance-range"
           value={currentRange}
           onChange={handleRangeChange}
-          className="h-11 min-h-11 w-full ps-9 pe-8 text-sm font-medium bg-white dark:bg-[#0F172A] dark:[color-scheme:dark] border border-border rounded-xl text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring appearance-none cursor-pointer"
+          className="h-11 min-h-11 w-full ps-9 pe-8 text-sm font-medium bg-input border border-border rounded-xl text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring appearance-none cursor-pointer"
           data-testid="trainer_attendance-date_range_select"
         >
           {TRAINER_ATTENDANCE_DATE_RANGE_OPTIONS.map((option) => (

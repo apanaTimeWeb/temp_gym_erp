@@ -1,8 +1,9 @@
+import { StatusCodes } from 'http-status-codes';
 import type { PublicLandingApiResponse, PublicLandingBookingApiPayload, PublicLandingBookingFormValues } from '@/app/frontend_public/public_landing/landing_booking/types/PublicLandingBookingTypes';
 // RESPONSIBILITY: Owns PublicLanding HTTP request construction, runtime response validation, and safe transport-error normalization.
 import { apiFetch } from '@/lib/api';
 import { LANDING_API_ERROR_CODES } from '@/app/frontend_public/public_landing/landing_booking/constants/PublicLandingBookingApiErrorConstants';
-import { PublicLandingUrlConfig } from '@/app/frontend_public/public_landing/landing_booking/config/public_landing_booking.url_config';
+import { PUBLIC_LANDING_BOOKING_API } from '@/app/frontend_public/public_landing/landing_booking/config/public_landing_booking.url_config';
 import { PublicLandingBookingApiPayloadSchema, PublicLandingBookingSchema, PublicLandingBookingIdempotencyKeySchema } from '@/app/frontend_public/public_landing/landing_booking/schemas/PublicLandingBookingSchema';
 import { PublicLandingNullApiResponseSchema } from '@/app/frontend_public/public_landing/landing_booking/schemas/PublicLandingBookingApiResponseSchema';
 import { serializePublicLandingDateToUtc } from '@/app/frontend_public/public_landing/landing_booking/utils/PublicLandingBookingDateUtils';
@@ -21,7 +22,7 @@ function parsePublicLandingApiResponse(value: unknown): PublicLandingApiResponse
   const requestId = response.requestId ?? `client:${crypto.randomUUID()}`;
   if (response.success) return { ...response, requestId };
   return { ...response, requestId, errorCode: response.errorCode ?? 'UNKNOWN_ERROR',
-    statusCode: response.statusCode ?? 500 };
+    statusCode: response.statusCode ?? StatusCodes.INTERNAL_SERVER_ERROR };
 }
 
 function resolvePublicLandingFailure(response: PublicLandingApiResponse<null>): PublicLandingApiResponse<null> {
@@ -60,7 +61,7 @@ export async function createPublicLandingBooking(values: PublicLandingBookingFor
   }
 
   try {
-    const response = await apiFetch<unknown>(PublicLandingUrlConfig.BACKEND_API.BOOKING, {
+    const response = await apiFetch<unknown>(PUBLIC_LANDING_BOOKING_API.BOOKING, {
       method: 'POST',
       auth: false,
       body: JSON.stringify(payload),

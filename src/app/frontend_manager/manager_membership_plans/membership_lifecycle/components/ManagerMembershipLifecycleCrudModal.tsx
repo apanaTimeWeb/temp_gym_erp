@@ -39,30 +39,35 @@ export default function ManagerMembershipLifecycleCrudModal() {
     tierOptions.unshift({ value: crudModalPlan.tier });
   }
   const errorText = (message?: string) => message || t('TEXT_GENERIC_ERROR');
-  const fieldClassName = 'mt-1 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page';
+  const fieldClassName = 'mt-1 min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page';
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop p-4 overflow-y-auto" data-testid="manager_plans-managerplanscrudmodal-backdrop" role="presentation">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manager-plans-crud-title" data-testid="manager_plans-managerplanscrudmodal-dialog" className="my-auto flex max-h-dialog-desktop w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-overlay shadow-dialog">
+    <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4 overflow-y-auto" data-testid="manager_plans-managerplanscrudmodal-backdrop" role="presentation">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="manager-plans-crud-title" data-testid="manager_plans-managerplanscrudmodal-dialog" className="my-auto flex max-h-dialog-desktop w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-overlay shadow-dialog">
         <div className="flex items-center justify-between gap-3 border-b border-border p-6 pb-4 shrink-0 bg-overlay">
           <div>
             <h2 id="manager-plans-crud-title" className="text-lg font-bold text-text-primary">
               {t(crudModalPlan ? 'CRUD_EDIT_PLAN_TITLE' : 'CRUD_ADD_PLAN_TITLE')}
             </h2>
             <p className="text-xs text-text-secondary mt-0.5">
-              Master Plan Policy: Plan templates are governed by Organization Admin. Edits will sync across branches upon admin confirmation.
+              {t('CRUD_MASTER_PLAN_POLICY')}
             </p>
           </div>
-          <button type="button" onClick={close} aria-label={t('CRUD_CLOSE_PLAN_FORM')} data-testid="manager_plans-managerplanscrudmodal-button-close" className="min-h-11 min-w-11 rounded-lg text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+          <button type="button" onClick={close} aria-label={t('CRUD_CLOSE_PLAN_FORM')} data-testid="manager_plans-managerplanscrudmodal-button-close" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
         <form onSubmit={submit} className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6 pt-4 custom-scrollbar" data-testid="manager_plans-managerplanscrudmodal-form">
+          {errors.root?.message && (
+            <p role="alert" data-testid="manager_plans-crud-modal-root-error" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
+              {String(errors.root.message)}
+            </p>
+          )}
           <div>
             <label htmlFor="manager-plans-crud-name" className="block text-sm font-medium text-text-secondary">{t('CRUD_PLAN_NAME')}</label>
-            <input id="manager-plans-crud-name" {...register('name')} data-testid="manager_plans-managerplanscrudmodal-input-name" autoComplete="off" aria-invalid={errors.name ? 'true' : undefined} aria-describedby={errors.name ? 'manager-plans-crud-name-error' : undefined} className={fieldClassName} />
-            {errors.name && <p id="manager-plans-crud-name-error" role="alert" className="mt-1 text-xs text-danger-text">{errorText(errors.name.message)}</p>}
+            <input id="manager-plans-crud-name" maxLength={120} {...register('name')} data-testid="manager_plans-managerplanscrudmodal-input-name" autoComplete="off" aria-invalid={errors.name ? 'true' : undefined} aria-describedby={errors.name ? 'manager-plans-crud-name-error' : undefined} className={fieldClassName} />
+            {errors.name && <p id="manager-plans-crud-name-error" data-testid="manager_plans-crud-modal-name-error" role="alert" className="mt-1 text-xs text-danger-text">{errorText(errors.name.message)}</p>}
           </div>
 
           <div>
@@ -93,26 +98,26 @@ export default function ManagerMembershipLifecycleCrudModal() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label htmlFor="manager-plans-crud-joiningFee" className="block text-sm font-medium text-text-secondary">Admission Fee ({ManagerEnvConfig.currencyCode})</label>
+              <label htmlFor="manager-plans-crud-joiningFee" className="block text-sm font-medium text-text-secondary">{t('CRUD_ADMISSION_FEE')} ({ManagerEnvConfig.currencyCode})</label>
               <input id="manager-plans-crud-joiningFee" type="number" min="0" step="0.01" {...register('joiningFee', { valueAsNumber: true })} className={fieldClassName} />
             </div>
             <div>
-              <label htmlFor="manager-plans-crud-priceCustom" className="block text-sm font-medium text-text-secondary">Custom Daily Rate ({ManagerEnvConfig.currencyCode})</label>
+              <label htmlFor="manager-plans-crud-priceCustom" className="block text-sm font-medium text-text-secondary">{t('CRUD_CUSTOM_DAILY_RATE')} ({ManagerEnvConfig.currencyCode})</label>
               <input id="manager-plans-crud-priceCustom" type="number" min="0" step="0.01" {...register('priceCustom', { valueAsNumber: true })} className={fieldClassName} />
             </div>
             <div>
-              <label htmlFor="manager-plans-crud-taxRate" className="block text-sm font-medium text-text-secondary">Tax / GST (%)</label>
-              <input id="manager-plans-crud-taxRate" type="number" min="0" max="100" step="0.1" {...register('taxRate', { valueAsNumber: true })} placeholder="e.g. 18" className={fieldClassName} />
+              <label htmlFor="manager-plans-crud-taxRate" className="block text-sm font-medium text-text-secondary">{t('CRUD_TAX_GST_PERCENT')}</label>
+              <input id="manager-plans-crud-taxRate" type="number" min="0" max="100" step="0.1" {...register('taxRate', { valueAsNumber: true })} placeholder={t('CRUD_TAX_GST_PLACEHOLDER')} className={fieldClassName} />
             </div>
             <div>
-              <label htmlFor="manager-plans-crud-ptSessions" className="block text-sm font-medium text-text-secondary">PT Sessions Included</label>
+              <label htmlFor="manager-plans-crud-ptSessions" className="block text-sm font-medium text-text-secondary">{t('CRUD_PT_SESSIONS_INCLUDED')}</label>
               <input id="manager-plans-crud-ptSessions" type="number" min="0" step="1" {...register('ptSessionsIncluded', { valueAsNumber: true })} className={fieldClassName} />
             </div>
           </div>
 
           <div>
             <label htmlFor="manager-plans-crud-features" className="block text-sm font-medium text-text-secondary">{t('CRUD_PLAN_FEATURES')}</label>
-            <textarea id="manager-plans-crud-features" {...register('featuresText')} rows={4} data-testid="manager_plans-managerplanscrudmodal-textarea-features" aria-invalid={errors.featuresText ? 'true' : undefined} aria-describedby={errors.featuresText ? 'manager-plans-crud-features-error' : undefined} placeholder={t('CRUD_PLAN_FEATURES_PLACEHOLDER')} className={fieldClassName} />
+            <textarea id="manager-plans-crud-features" maxLength={1000} {...register('featuresText')} rows={4} data-testid="manager_plans-managerplanscrudmodal-textarea-features" aria-invalid={errors.featuresText ? 'true' : undefined} aria-describedby={errors.featuresText ? 'manager-plans-crud-features-error' : undefined} placeholder={t('CRUD_PLAN_FEATURES_PLACEHOLDER')} className={fieldClassName} />
             <p className="mt-1 text-xs text-text-secondary">{t('CRUD_PLAN_FEATURES_HELP')}</p>
             {errors.featuresText && <p id="manager-plans-crud-features-error" role="alert" className="mt-1 text-xs text-danger-text">{errorText(errors.featuresText.message)}</p>}
           </div>
@@ -124,13 +129,13 @@ export default function ManagerMembershipLifecycleCrudModal() {
             </label>
             <label htmlFor="manager-plans-crud-freeze" className="flex min-h-11 items-center gap-3 text-sm text-text-primary">
               <input id="manager-plans-crud-freeze" type="checkbox" {...register('freezeAllowed')} className="h-4 w-4 rounded border-border text-primary focus-visible:ring-2 focus-visible:ring-focus-ring" />
-              Permit Membership Freeze
+              {t('CRUD_PERMIT_MEMBERSHIP_FREEZE')}
             </label>
           </div>
 
           <div className="sticky bottom-0 bg-overlay flex flex-wrap justify-end gap-3 border-t border-border pt-4 shrink-0">
-            <button type="button" onClick={close} disabled={submitPending} data-testid="manager_plans-managerplanscrudmodal-button-cancel" className="min-h-11 rounded-lg border border-border px-4 py-2 text-sm font-medium text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60">{t('COPY_CANCEL')}</button>
-            <button type="submit" disabled={submitPending} data-testid="manager_plans-managerplanscrudmodal-button-submit" className="inline-flex min-h-11 min-w-36 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="button" onClick={close} disabled={submitPending} data-testid="manager_plans-managerplanscrudmodal-button-cancel" className="min-h-11 rounded-lg border border-border-input px-4 py-2 text-sm font-medium text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer">{t('COPY_CANCEL')}</button>
+            <button type="submit" disabled={submitPending} aria-busy={submitPending} data-testid="manager_plans-managerplanscrudmodal-button-submit" className="inline-flex min-h-11 min-w-36 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer">
               {submitPending && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
               {submitPending ? t('CRUD_SAVING_PLAN') : t('CRUD_SAVE_PLAN')}
             </button>

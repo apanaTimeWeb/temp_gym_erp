@@ -10,6 +10,7 @@ import { StatusCodes } from 'http-status-codes';
 import { MOCK_ADMIN_MEMBERS_EXPANDED } from '@/app/frontend_admin/admin_members/members_directory/mocks/fixtures/AdminMembersDirectoryMockFixtures';
 import type { AdminMember, AdminMembersSummary } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryTypes';
 import { AdminMembersCreateExportCsv } from '@/app/frontend_admin/admin_members/members_directory/utils/AdminMembersDirectoryCreateExportCsv';
+import { ADMIN_MEMBERS_DIRECTORY_API } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
 
 
 const membersState = structuredClone(MOCK_ADMIN_MEMBERS_EXPANDED);
@@ -79,8 +80,8 @@ export const adminMembersMockHandlers = [
       meta: { total: filtered.length, page: safePage, limit, totalPages, hasNextPage: safePage < totalPages, hasPrevPage: safePage > 1 },
      requestId: globalThis.crypto.randomUUID() });
   }),
-  http.get('*/admin/members/summary', () => response(computeSummary())),
-  http.get('*/admin/members/export', ({ request }) => {
+  http.get(`*${ADMIN_MEMBERS_DIRECTORY_API.summary}`, () => response(computeSummary())),
+  http.get(`*${ADMIN_MEMBERS_DIRECTORY_API.export}`, ({ request }) => {
     const csv = AdminMembersCreateExportCsv(filterMembersForRequest(new URL(request.url)));
     return HttpResponse.json({ success: true, message: 'Member export ready', data: csv , requestId: globalThis.crypto.randomUUID() });
   }),
@@ -90,7 +91,7 @@ export const adminMembersMockHandlers = [
       ? response(member)
       : HttpResponse.json({ errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Member not found', data: null }, { status: StatusCodes.NOT_FOUND });
   }),
-  http.get('*/admin/members/list', ({ request }) => {
+  http.get(`*${ADMIN_MEMBERS_DIRECTORY_API.list}`, ({ request }) => {
     const url = new URL(request.url);
     const page = normalizeAdminMembersDirectoryMockPagination(url.searchParams.get('page'), 1);
     const limit = normalizeAdminMembersDirectoryMockPagination(url.searchParams.get('limit'), 10, 100);

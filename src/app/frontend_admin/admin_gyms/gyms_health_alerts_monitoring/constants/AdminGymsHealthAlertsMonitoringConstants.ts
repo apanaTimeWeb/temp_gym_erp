@@ -18,9 +18,9 @@ export const GYM_HEALTH_ALERT_SEVERITY_LABEL_KEYS: Record<AlertSeverity, string>
 };
 
 export const GYM_HEALTH_ALERT_SEVERITY_STYLES: Record<AlertSeverity, string> = {
-  critical: 'text-danger bg-danger-bg border-border',
-  warning: 'text-warning bg-warning-bg border-border',
-  info: 'text-info bg-info-bg border-border',
+  critical: 'text-danger-text bg-danger-bg border-border',
+  warning: 'text-warning-text bg-warning-bg border-border',
+  info: 'text-info-text bg-info-bg border-border',
 };
 
 export const GYM_HEALTH_ITEMS_PER_PAGE = 10;

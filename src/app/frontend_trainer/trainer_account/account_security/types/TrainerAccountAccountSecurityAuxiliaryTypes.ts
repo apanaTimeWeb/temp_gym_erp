@@ -2,8 +2,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import type { TrainerAccountSecurityTrainerPasswordFormValues } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountSecurityProfileTypes';
-import type { TRAINER_ACCOUNT_SECURITY_PROFILE_TABS } from '../utils/TrainerAccountSecurityProfileConstants';
-import type { TRAINER_ACCOUNT_SECURITY_SCREEN_VIEWS } from '@/app/frontend_trainer/trainer_account/account_security/config/trainer_account_security.url_config';
+import type { TRAINER_ACCOUNT_SECURITY_PROFILE_TABS, TRAINER_ACCOUNT_SECURITY_SCREEN_VIEWS } from '@/app/frontend_trainer/trainer_account/account_security/utils/TrainerAccountSecurityProfileConstants';
 
 export type TrainerAccountSecurityPasswordVisibility = Record<'current' | 'next' | 'confirm', boolean>;
 

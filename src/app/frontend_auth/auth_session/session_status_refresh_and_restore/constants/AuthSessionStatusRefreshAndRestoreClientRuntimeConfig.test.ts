@@ -14,15 +14,21 @@ const authTestEnv = vi.hoisted(() => ({
 vi.mock('@/config/env', () => ({ env: authTestEnv }));
 
 describe('AuthClientRuntimeConfig', () => {
-  afterEach(() => vi.unstubAllEnvs());
+    afterEach(() => {
+    vi.unstubAllEnvs();
+    authTestEnv.NODE_ENV = 'test';
+    authTestEnv.NEXT_PUBLIC_AUTH_DEMO_MODE = 'false';
+  });
   it('enables demo presentation only for non-production runtime with the explicit public gate', () => {
     vi.stubEnv('NODE_ENV', 'test');
+    authTestEnv.NODE_ENV = 'test';
     authTestEnv.NEXT_PUBLIC_AUTH_DEMO_MODE = 'true';
     expect(AuthClientRuntimeConfig.isLoginDemoEnabled()).toBe(true);
   });
 
   it('disables demo presentation in production even when the public flag is true', () => {
     vi.stubEnv('NODE_ENV', 'production');
+    authTestEnv.NODE_ENV = 'production';
     authTestEnv.NEXT_PUBLIC_AUTH_DEMO_MODE = 'true';
     expect(AuthClientRuntimeConfig.isLoginDemoEnabled()).toBe(false);
   });

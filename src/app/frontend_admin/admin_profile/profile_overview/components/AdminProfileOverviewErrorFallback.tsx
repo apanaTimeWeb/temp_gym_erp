@@ -4,7 +4,7 @@
 
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { ADMIN_DASHBOARD_URL } from '@/app/frontend_admin/admin_profile/profile_overview/config/admin_profile_overview.url_config';
+import { ADMIN_PROFILE_OVERVIEW_ROUTES } from '@/app/frontend_admin/admin_profile/profile_overview/config/admin_profile_overview.url_config';
 // Distinguishes between 403 Forbidden (permission denied) and generic errors.
 // Never expose raw error messages or stack traces to the user.
 
@@ -43,7 +43,7 @@ export default function AdminNavigationLayoutErrorFallback({ error, reset, modul
     return (
       <div className="flex flex-col items-center justify-center min-h-screen gap-5 p-6 text-center">
         <div className="w-16 h-16 rounded-full bg-warning-bg flex items-center justify-center" data-testid="admin_navigation-adminshared-status-1">
-          <ShieldOff size={18} className="text-warning"  strokeWidth={2}/>
+          <ShieldOff size={18} className="text-warning-text" strokeWidth={2} aria-hidden="true" />
         </div>
         <div className="space-y-1">
           <p className="text-lg font-bold text-text-primary">{t('admin_layout.AdminNavigationLayoutErrorFallback.text_1647b9db6c')}</p>
@@ -51,10 +51,10 @@ export default function AdminNavigationLayoutErrorFallback({ error, reset, modul
             {t('admin_layout.AdminNavigationLayoutErrorFallback.text_f329d9bd73')} {t('admin_layout.AdminNavigationLayoutErrorFallback.text_1807102ea0')}</p>
         </div>
         <Link data-testid="admin_navigation-admin-error-fallback-back"
-          href={ADMIN_DASHBOARD_URL}
-          className="flex items-center gap-2 px-5 py-2.5 bg-card border border-border rounded-xl text-sm font-medium text-text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          href={ADMIN_PROFILE_OVERVIEW_ROUTES.dashboard}
+          className="min-h-11 min-w-11 flex items-center justify-center gap-2 px-5 py-2.5 bg-card border border-border rounded-xl text-sm font-medium text-text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         >
-          <LayoutDashboard size={18}  strokeWidth={2}/> {t('admin_layout.AdminNavigationLayoutErrorFallback.text_8fb719081e')}</Link>
+          <LayoutDashboard size={18} strokeWidth={2} aria-hidden="true" /> {t('admin_layout.AdminNavigationLayoutErrorFallback.text_8fb719081e')}</Link>
       </div>
     );
   }
@@ -66,9 +66,9 @@ export default function AdminNavigationLayoutErrorFallback({ error, reset, modul
         {t('admin_layout.AdminNavigationLayoutErrorFallback.text_5440beb3f9')}</p>
       <button type="button"
         onClick={reset}
-        className="flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary font-semibold rounded-xl text-sm hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+        className="flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-on-primary font-semibold rounded-xl text-sm hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95"
        data-testid="admin_navigation-admin-error-fallback-back-2">
-        <RefreshCw size={18}  strokeWidth={2}/> {t('admin_layout.AdminNavigationLayoutErrorFallback.text_cef2fe093b')}</button>
+        <RefreshCw size={18} strokeWidth={2} aria-hidden="true" /> {t('admin_layout.AdminNavigationLayoutErrorFallback.text_cef2fe093b')}</button>
     </div>
   );
 }

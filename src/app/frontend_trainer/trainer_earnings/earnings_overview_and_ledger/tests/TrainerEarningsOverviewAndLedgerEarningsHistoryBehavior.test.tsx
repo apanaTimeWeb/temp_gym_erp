@@ -11,7 +11,15 @@ vi.mock('@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/ho
 vi.mock('@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/components/TrainerEarningsOverviewAndLedgerEarningsEmptyState', () => ({ default: () => <div data-testid="empty-state" /> }));
 vi.mock('@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/components/TrainerEarningsOverviewAndLedgerTrainerInfrastructureTooltip', () => ({ default: ({ children }: { children: ReactNode }) => <>{children}</> }));
 vi.mock('@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/components/TrainerEarningsOverviewAndLedgerTrainerInfrastructureSkeletonBlock', () => ({ default: () => <div /> }));
-vi.mock('@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsDisplayFormatters', () => ({ TrainerEarningsFormatDate: (value: string) => value, TrainerEarningsFormatNumber: (value: number) => String(value) }));
+vi.mock('@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsDisplayFormatters', () => ({
+  TrainerEarningsFormatDate: (value: string) => value,
+  TrainerEarningsFormatNumber: (value: number) => String(value),
+  TrainerEarningsSanitizeCsvCell: (value: unknown) => `"${String(value ?? '')}"`,
+  TrainerEarningsResolveRowLocaleKeys: (status: string, type: string, hasKnownStatus: boolean) => ({
+    statusKey: hasKnownStatus ? `TEXT_STATUS_${status.toUpperCase()}` : 'TEXT_STATUS_UNKNOWN',
+    typeKey: `TEXT_TYPE_${type.toUpperCase()}`,
+  }),
+}));
 vi.mock('@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsFormatCurrency', () => ({ TrainerEarningsFormatCurrency: (value: number) => String(value) }));
 vi.mock('@/lib/display_value', () => ({ displayValue: (value: unknown) => String(value ?? '—') }));
 

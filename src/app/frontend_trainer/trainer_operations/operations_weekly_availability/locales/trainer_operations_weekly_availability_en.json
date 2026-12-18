@@ -66,7 +66,8 @@
     "DAY_THURSDAY": "Thursday",
     "DAY_FRIDAY": "Friday",
     "DAY_SATURDAY": "Saturday",
-    "DAY_SUNDAY": "Sunday"
+    "DAY_SUNDAY": "Sunday",
+    "TEXT_WA_SUBTITLE": "Configure recurring weekly coaching slots, break windows, and shift hours for client bookings."
   },
   "TEXT_RETRYING": "Retrying…",
   "TEXT_SICK_LEAVE": "Sick Leave",

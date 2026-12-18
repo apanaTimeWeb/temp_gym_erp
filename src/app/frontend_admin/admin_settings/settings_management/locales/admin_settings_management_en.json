@@ -263,5 +263,8 @@
   },
   "admin_settings_notifications": {
     "auto_toggle": "Toggle {control} for {event}"
+  },
+  "settings_management": {
+    "managePermissions": "Manage Permissions"
   }
 }

@@ -4,6 +4,7 @@
 
 import AdminUsageAlert from '@/app/frontend_admin/admin_billing/billing_usage_analytics/components/alert/AdminBillingUsageAnalyticsAlert';
 import { useLocale, useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import { formatDate } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/utils/AdminBillingUsageAnalyticsFormatters';
 
 import { useRef } from 'react';
@@ -28,7 +29,7 @@ export default function AdminBillingUsageAnalyticsMain() {
   const { data, metrics, planTiers, refresh, status, isFetching, error, requestUpgrade, pendingUpgradePlan } = useAdminUsageLogic();
   const planCardRef = useRef<HTMLDivElement>(null);
 
-  if (status === 'error' && !data) return <section role="alert" className="rounded-xl border border-border bg-card p-6"><p className="text-sm text-danger">{error || t('usage.admin_usage_main.loadError')}</p><button type="button" onClick={() => void refresh()} className="mt-3 min-h-11 rounded-lg border border-border px-4" data-testid="usage-analytics-usage-analytics-main-refresh">{t('usage.admin_usage_main.retry')}</button></section>;
+  if (status === 'error' && !data) return <section role="alert" className="rounded-xl border border-border bg-card p-6"><p className="text-sm text-danger-text">{error || t('usage.admin_usage_main.loadError')}</p><button type="button" onClick={() => void refresh()} className="mt-3 min-h-11 min-w-11 rounded-lg border border-border px-4 text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="usage-analytics-usage-analytics-main-refresh">{t('usage.admin_usage_main.retry')}</button></section>;
 
   const handleUpgrade = () => {
     planCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -46,31 +47,31 @@ export default function AdminBillingUsageAnalyticsMain() {
         ) : null}
 
         {/* Current Plan Banner */}
-        <div className="relative overflow-hidden bg-card dark:bg-gradient-to-br dark:from-[#2B1513] dark:via-[#141B2D] dark:to-[#0C1220] rounded-2xl border border-orange-500/35 p-5 sm:p-6 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#FF5A1F] via-[#F59E0B] to-transparent" />
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-primary-subtle rounded-xl">
-              <CreditCard size={18} className="text-primary" strokeWidth={2} />
+        <div className="relative overflow-hidden bg-card rounded-2xl border border-border p-5 sm:p-6 shadow-card flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-primary via-warning to-transparent" />
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="p-3 bg-primary-subtle rounded-xl shrink-0">
+              <CreditCard size={18} className="text-primary-text" aria-hidden="true" strokeWidth={2} />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs text-secondary uppercase tracking-wider font-semibold">{t('usage.admin_usage_main.text_440a9f2ca1')}</p>
-              <p className="text-xl font-bold text-text-primary">{data?.planName}</p>
-              <p className="text-sm text-secondary mt-0.5">{data ? AdminUsageFormatCurrency(data.monthlyPrice, undefined, locale) : '—'} {t('usage.admin_usage_main.text_f7fa5df80f')}</p>
+              <p className="text-xl font-bold text-text-primary truncate">{displayValue(data?.planName)}</p>
+              <p className="text-sm text-secondary mt-0.5 tabular-nums">{data ? AdminUsageFormatCurrency(data.monthlyPrice, undefined, locale) : '—'} {t('usage.admin_usage_main.text_f7fa5df80f')}</p>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
             <div className="flex items-center gap-2 text-sm text-secondary">
-              <Calendar size={18} className="text-warning"  strokeWidth={2}/>
-              <span>{t('usage.admin_usage_main.text_78906379a6')}<span className="font-semibold text-text-primary">{data?.billingCycleEnd ? formatDate(data.billingCycleEnd, locale) : t('usage.admin_usage_main.auto_bde13e461c')}</span></span>
+              <Calendar size={18} className="text-warning-text shrink-0" aria-hidden="true" strokeWidth={2} />
+              <span>{t('usage.admin_usage_main.text_78906379a6')} <span className="font-semibold text-text-primary">{data?.billingCycleEnd ? formatDate(data.billingCycleEnd, locale) : t('usage.admin_usage_main.auto_bde13e461c')}</span></span>
             </div>
             <button type="button"
               onClick={() => void refresh()}
               disabled={isFetching}
-              className="flex items-center gap-2 px-4 py-2 border border-border rounded-xl text-sm font-medium text-secondary hover:text-primary hover:bg-input motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11"
+              className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 border border-border rounded-xl text-sm font-medium text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11"
              data-testid="admin_usage-admin_usage-main-click">
-              <RefreshCw size={18} className={isFetching ? 'motion-safe:animate-spin' : ''}  strokeWidth={2}/>
+              <RefreshCw size={18} className={isFetching ? 'motion-safe:animate-spin' : ''} aria-hidden="true" strokeWidth={2} />
               {t('usage.admin_usage_main.text_56e3badc4e')}</button>
-            {status === 'error' && data && <p role="alert" className="text-xs text-danger">{error || t('usage.admin_usage_main.loadError')}</p>}
+            {status === 'error' && data && <p role="alert" className="text-xs text-danger-text">{error || t('usage.admin_usage_main.loadError')}</p>}
           </div>
         </div>
 

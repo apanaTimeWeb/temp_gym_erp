@@ -20,13 +20,22 @@ export function resetManagerAssignedWorkoutPlansMockState(): void {
   mockWorkoutIdCounter = 1000;
 }
 
+function nextRequestId(): string {
+  return crypto.randomUUID();
+}
+
+function successEnvelope<T>(data: T, message = 'Success') {
+  return { success: true as const, message, data, requestId: nextRequestId() };
+}
+
 export const managerWorkoutHandlers = [
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_WORKOUT_PLANS_API.ASSIGNMENTS), () => HttpResponse.json({ success: true, message: 'Assignments fetched', data: MOCK_WORKOUT_ASSIGNMENTS })),
+  http.get(ManagerInfrastructureMockApiUrl(MANAGER_WORKOUT_PLANS_API.ASSIGNMENTS), () =>
+    HttpResponse.json(successEnvelope(MOCK_WORKOUT_ASSIGNMENTS, 'Assignments fetched'))),
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_WORKOUT_PLANS_API.EXERCISES_BASE), ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').toLowerCase();
     const filtered = search ? MOCK_MANAGER_ASSIGNED_EXERCISES.filter((exercise) => exercise.name.toLowerCase().includes(search)) : MOCK_MANAGER_ASSIGNED_EXERCISES;
-    return HttpResponse.json({ success: true, message: 'Success', data: { exercises: filtered, total: filtered.length } });
+    return HttpResponse.json(successEnvelope({ exercises: filtered, total: filtered.length }));
   }),
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_WORKOUT_PLANS_API.WORKOUTS_BASE), ({ request }) => {
     const url = new URL(request.url);
@@ -53,7 +62,8 @@ export const managerWorkoutHandlers = [
       success: true,
       message: 'Workouts fetched',
       data: { workouts: paginated, total },
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) }
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+      requestId: nextRequestId(),
     });
   })
 ];

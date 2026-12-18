@@ -42,10 +42,11 @@ describe('useAdminSubscriptionsLogic', () => {
     expect(upgradeMutation.mutateAsync).toHaveBeenCalledWith({ planId: 'plan-pro', idempotencyKey: 'idem:upgrade-plan:plan-pro' });
   });
 
-  it('does not mutate when destructive confirmation is declined', async () => {
+  it('requires typed confirmation and does not mutate when declined', async () => {
     confirm.mockResolvedValue(false);
     const { result } = renderHook(() => useAdminSubscriptionsLogic());
     await result.current.handleRemovePaymentMethod('pm-1');
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ type: 'danger', requireTyping: true, confirmationPhrase: 'REMOVE' }));
     expect(removePMMutation.mutateAsync).not.toHaveBeenCalled();
     expect(clearIntentKey).toHaveBeenCalledWith('remove-payment-method:pm-1');
   });

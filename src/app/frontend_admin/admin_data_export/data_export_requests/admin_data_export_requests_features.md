@@ -36,21 +36,22 @@ The Admin Data Export module is the designated administrative entry point for re
 ## 3. Navigation Contract
 
 - **Canonical leaf:** `frontend_admin/admin_data_export/data_export_requests/`
-- **URL config:** `config/admin_data_export_requests.url_config.ts`
+- **URL config:** `config/admin_data_export_requests.url_config.ts` (exports strictly `ADMIN_DATA_EXPORT_ROUTES` and `ADMIN_DATA_EXPORT_API`)
 - **Canonical route from config:** `/frontend_admin/admin_data_export/data_export_requests`
 - **Main view imported by page.tsx:** `admin_data_export/data_export_requests/components/main_view/AdminDataExportRequestsMain.tsx`.
-- **URL literals in config:** `/frontend_admin/admin_data_export/data_export_requests`
+- **URL literals in config:** `/frontend_admin/admin_data_export/data_export_requests`, `/frontend_admin/admin_dashboard/dashboard_overview`, `/admin/data-export/requests`
 
 ## 4. API Contract
 
 **API client files:**
-- No feature-local API client file is present; do not invent endpoint contracts.
+- `api/admin_data_export_requests_api.ts` — `AdminDataExportApi.createExportRequest` calling `ADMIN_DATA_EXPORT_API.requests` via `@/lib/api` with `Idempotency-Key`.
+- `utils/AdminDataExportRequestsApiResponse.ts` — canonical envelope and Zod response validation.
 
 **Exported API operations detected:**
-- No exported operation function was detected in the feature API client.
+- `createExportRequest`
 
 **Endpoint literals in the feature URL config:**
-- No API endpoint literal was detected in this leaf URL config. Verify before adding an endpoint.
+- `/admin/data-export/requests`
 
 **Request/response authority:** use the API client, Zod schemas, TypeScript DTOs and local MSW handlers together. The host API transport implementation is absent; no response envelope, Blob handling, or auth behavior beyond local source evidence is certified here.
 
@@ -84,7 +85,7 @@ Role and tenant authorization must be enforced by the backend; frontend visibili
 ## 8. State Ownership
 
 **Local state and data-flow hooks:**
-- No state/hook files were detected in the leaf.
+- `hooks/useAdminDataExportRequestsLogic.ts`
 
 **Persistent module store files:**
 - No module-owned Zustand store was detected.
@@ -106,7 +107,7 @@ Do not report offline support as implemented unless the relevant banner/blocker 
 - Do not treat client-side permission checks as backend authorization or tenant isolation.
 
 **Feature-local schemas:**
-- No feature Zod schema file was detected; runtime validation coverage is NOT_VERIFIED.
+- `schemas/AdminDataExportRequestsSchemas.ts` (`adminDataExportRequestSchema`, `adminDataExportResponseSchema`)
 
 ## 11. Accessibility Requirements
 

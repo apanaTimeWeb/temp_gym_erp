@@ -146,6 +146,11 @@
     "TEXT_LOGOUT_CONFIRM_DESC": "Are you sure you want to end your current manager session?",
     "TEXT_ROLE_LABEL": "Role:",
     "TEXT_STATUS_LABEL": "Status:",
-    "TEXT_STATUS_ONLINE": "Online"
+    "TEXT_STATUS_ONLINE": "Online",
+    "COPY_SKIP_TO_MAIN_CONTENT": "Skip to main content",
+    "COPY_CLOSE_NAVIGATION_MENU": "Close navigation menu",
+    "COPY_CLEAR_MENU_SEARCH": "Clear menu search",
+    "TEXT_NO_NOTIFICATIONS": "No unread notifications.",
+    "TEXT_NOTIFICATIONS_DROPDOWN": "Notifications Dropdown"
   }
 }

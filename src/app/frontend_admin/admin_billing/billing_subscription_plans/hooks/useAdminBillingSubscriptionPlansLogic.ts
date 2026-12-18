@@ -2,7 +2,6 @@
 // RESPONSIBILITY: Business logic hook for Subscriptions — queries and mutations.
 // DATA FLOW: feature API/schema → hook/context → useAdminSubscriptionsLogic consumers.
 
-import { ADMIN_SUBSCRIPTIONS_QUERY_KEYS } from '@/app/frontend_admin/admin_billing/billing_subscription_plans/constants/AdminBillingSubscriptionPlansQueryKeys';
 import { useTranslations } from 'next-intl';
 
 
@@ -76,6 +75,8 @@ export function useAdminSubscriptionsLogic() {
       message: t('subscriptions.AdminSubscriptionsConfirm.removeMessage'),
       confirmText: t('subscriptions.AdminSubscriptionsConfirm.removeConfirm'),
       type: 'danger',
+      requireTyping: true,
+      confirmationPhrase: 'REMOVE',
     }, (key) => removePMMutation.mutateAsync({ id, idempotencyKey: key }));
   };
 

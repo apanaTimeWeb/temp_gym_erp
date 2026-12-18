@@ -1,32 +1,30 @@
 "use client";
-// RESPONSIBILITY: Owns Finance URL filter state and TanStack Query server-state orchestration for read-only finance analytics.
-// DATA FLOW: URL state -> query parameters/query keys -> Admin Finance API -> Zod-validated response -> read-only views.
+// RESPONSIBILITY: Owns Finance Expenses URL filter state and tenant-scoped TanStack Query server-state orchestration.
+// DATA FLOW: URL state + tenant scope -> query parameters/query keys -> Admin Finance Expenses API -> Zod-validated response -> UI views.
 
-import { ADMIN_FINANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_expenses/constants/AdminFinanceExpensesQueryKeys';
 import { useCallback, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { AdminFinanceApi } from '@/app/frontend_admin/admin_finance/finance_expenses/api/admin_finance_expenses_api';
+import { EXPENSE_CATEGORIES, FINANCE_DATE_FILTER_PRESETS, FINANCE_EXPENSE_ITEMS_PER_PAGE, FINANCE_PAYMENT_STATUSES } from '@/app/frontend_admin/admin_finance/finance_expenses/constants/AdminFinanceExpensesConstants';
+import { ADMIN_FINANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_expenses/constants/AdminFinanceExpensesQueryKeys';
 import { useAdminFinanceDebounce } from '@/app/frontend_admin/admin_finance/finance_expenses/hooks/useAdminFinanceExpensesDebounce';
+import { useAdminFinanceExpensesUrlCommit } from '@/app/frontend_admin/admin_finance/finance_expenses/hooks/useAdminFinanceExpensesUrlCommit';
 import type { AdminFinanceExpenseUrlParamKey } from '@/app/frontend_admin/admin_finance/finance_expenses/types/AdminFinanceExpensesTypes';
-import { EXPENSE_CATEGORIES, FINANCE_DATE_FILTER_PRESETS, FINANCE_EXPENSE_ITEMS_PER_PAGE, FINANCE_ITEMS_PER_PAGE, FINANCE_PAYMENT_METHODS, FINANCE_PAYMENT_STATUSES } from '@/app/frontend_admin/admin_finance/finance_expenses/constants/AdminFinanceExpensesConstants';
 import { isValidAdminFinanceDateRange } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesDateRangeUtils';
 import { normalizeAdminFinanceExpensesPage } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesNormalizePage';
-import { useAdminFinanceExpensesUrlCommit } from './useAdminFinanceExpensesUrlCommit';
-
-const ADMIN_FINANCE_LEAF_SCOPE: string = 'expenses';
 
 export function useAdminFinanceLogic() {
   const t = useTranslations();
+  const { user } = usePermissions();
+  const tenantScope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
   const { commitUrl, searchParams } = useAdminFinanceExpensesUrlCommit();
   const selectedBranchId = searchParams.get('branchId') || 'all';
 
   const search = searchParams.get('search') ?? '';
-  const requestedMethod = searchParams.get('method') ?? 'All';
-  const methodFilter = requestedMethod === 'All' || (FINANCE_PAYMENT_METHODS as readonly string[]).includes(requestedMethod) ? requestedMethod : 'All';
   const requestedStatus = searchParams.get('status') ?? 'All';
   const statusFilter = requestedStatus === 'All' || (FINANCE_PAYMENT_STATUSES as readonly string[]).includes(requestedStatus) ? requestedStatus : 'All';
-  const currentPage = normalizeAdminFinanceExpensesPage(searchParams.get('page'));
   const requestedRange = searchParams.get('range') ?? 'this_month';
   const range = (FINANCE_DATE_FILTER_PRESETS as readonly string[]).includes(requestedRange) ? requestedRange : 'this_month';
   const startDate = searchParams.get('startDate') ?? '';
@@ -35,50 +33,37 @@ export function useAdminFinanceLogic() {
   const summaryDateRange = range === 'custom' ? { startDate, endDate } : undefined;
   const debouncedSearch = useAdminFinanceDebounce(search, 300);
 
-  const setUrlParam = useCallback((key: string, value: string | null) => {
-    commitUrl((next) => {
-      if (value) next.set(key, value); else next.delete(key);
-      if (key !== 'page') next.set('page', '1');
-    });
-  }, [commitUrl]);
-
   const requestedExpenseCategory = searchParams.get('expenseCategory') ?? 'All';
   const expenseCategory = (EXPENSE_CATEGORIES as readonly string[]).includes(requestedExpenseCategory) ? requestedExpenseCategory : 'All';
   const expensePage = normalizeAdminFinanceExpensesPage(searchParams.get('expensePage'));
 
-  const setSearch = useCallback((value: string) => setUrlParam('search', value || null), [setUrlParam]);
-  const setCurrentPage = useCallback((value: number) => setUrlParam('page', String(normalizeAdminFinanceExpensesPage(value))), [setUrlParam]);
-  const setMethodFilter = useCallback((value: string) => setUrlParam('method', value === 'All' ? null : value), [setUrlParam]);
-  const setStatusFilter = useCallback((value: string) => setUrlParam('status', value === 'All' ? null : value), [setUrlParam]);
-  const setRange = useCallback((value: string) => setUrlParam('range', value === 'this_month' ? null : value), [setUrlParam]);
+  const setUrlParam = useCallback((key: string, value: string | null) => {
+    commitUrl((next) => {
+      if (value) next.set(key, value);
+      else next.delete(key);
+      if (key !== 'page') next.set('page', '1');
+    });
+  }, [commitUrl]);
+
   const setExpenseUrlParam = useCallback((key: AdminFinanceExpenseUrlParamKey, value: string | null) => {
     commitUrl((next) => {
-      if (value) next.set(key, value); else next.delete(key);
+      if (value) next.set(key, value);
+      else next.delete(key);
       if (key === 'expenseCategory') next.set('expensePage', '1');
     });
   }, [commitUrl]);
+
+  const setSearch = useCallback((value: string) => setUrlParam('search', value || null), [setUrlParam]);
+  const setStatusFilter = useCallback((value: string) => setUrlParam('status', value === 'All' ? null : value), [setUrlParam]);
+  const setRange = useCallback((value: string) => setUrlParam('range', value === 'this_month' ? null : value), [setUrlParam]);
   const setExpenseCategory = useCallback((value: string) => setExpenseUrlParam('expenseCategory', value === 'All' ? null : value), [setExpenseUrlParam]);
   const setExpensePage = useCallback((value: number) => setExpenseUrlParam('expensePage', String(normalizeAdminFinanceExpensesPage(value))), [setExpenseUrlParam]);
 
-  const queryParams = {
-    limit: String(FINANCE_ITEMS_PER_PAGE),
-    page: String(currentPage),
-    branchId: selectedBranchId,
-    ...(debouncedSearch ? { search: debouncedSearch } : {}),
-    ...(methodFilter !== 'All' ? { method: methodFilter } : {}),
-    ...(statusFilter !== 'All' ? { status: statusFilter } : {}),
-  };
-
-  const paymentsQuery = useQuery({
-    queryKey: ADMIN_FINANCE_QUERY_KEYS.key('payments', queryParams),
-    queryFn: () => AdminFinanceApi.fetchPayments(queryParams),
-    enabled: ADMIN_FINANCE_LEAF_SCOPE === 'payments',
-  });
-
   const summaryQuery = useQuery({
-    queryKey: ADMIN_FINANCE_QUERY_KEYS.key('summary', selectedBranchId, range, startDate, endDate),
+    queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId, range, startDate, endDate),
     queryFn: () => AdminFinanceApi.fetchSummary(selectedBranchId, range, summaryDateRange),
     enabled: !customRangeInvalid,
+    placeholderData: (previousData) => previousData,
   });
 
   const expenseParams = {
@@ -88,53 +73,41 @@ export function useAdminFinanceLogic() {
     ...(debouncedSearch ? { search: debouncedSearch } : {}),
     ...(expenseCategory !== 'All' ? { category: expenseCategory } : {}),
   };
+
   const expensesQuery = useQuery({
-    queryKey: ADMIN_FINANCE_QUERY_KEYS.key('expenses', expenseParams),
+    queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'expenses', expenseParams),
     queryFn: () => AdminFinanceApi.fetchExpenses(expenseParams),
-    enabled: ADMIN_FINANCE_LEAF_SCOPE === 'expenses',
+    placeholderData: (previousData) => previousData,
   });
 
   const expenseTotal = expensesQuery.data?.data?.total;
+  // EFFECT: Clamps URL pagination back within the server-reported page bounds after filtered total shrinks.
   useEffect(() => {
     if (expensesQuery.status !== 'success' || expensesQuery.isFetching || expenseTotal === undefined) return;
     const lastPage = Math.max(1, Math.ceil(expenseTotal / FINANCE_EXPENSE_ITEMS_PER_PAGE));
     if (expensePage > lastPage) setExpensePage(lastPage);
   }, [expensePage, expenseTotal, expensesQuery.isFetching, expensesQuery.status, setExpensePage]);
 
-  const activeEntityQuery = ADMIN_FINANCE_LEAF_SCOPE === 'payments' ? paymentsQuery : ADMIN_FINANCE_LEAF_SCOPE === 'expenses' ? expensesQuery : summaryQuery;
-  const isError = activeEntityQuery.isError || summaryQuery.isError;
-  const status = activeEntityQuery.status;
-
+  const isError = expensesQuery.isError || summaryQuery.isError;
   const loadAll = useCallback(async () => {
-    const refetches: Array<Promise<unknown>> = [];
-    if (ADMIN_FINANCE_LEAF_SCOPE === 'payments') refetches.push(paymentsQuery.refetch());
-    if (ADMIN_FINANCE_LEAF_SCOPE === 'expenses') refetches.push(expensesQuery.refetch());
+    const refetches: Array<Promise<unknown>> = [expensesQuery.refetch()];
     if (!customRangeInvalid) refetches.push(summaryQuery.refetch());
     await Promise.all(refetches);
-  }, [customRangeInvalid, expensesQuery, paymentsQuery, summaryQuery]);
+  }, [customRangeInvalid, expensesQuery, summaryQuery]);
 
   return {
-    payments: paymentsQuery.data?.data?.payments ?? [],
     expenses: expensesQuery.data?.data?.expenses ?? [],
     totalExpenses: expensesQuery.data?.data?.total ?? 0,
     totalExpenseAmount: expensesQuery.data?.data?.totalAmount ?? 0,
     expenseCategory, expensePage,
-    totalPayments: paymentsQuery.data?.data?.total ?? 0,
     summary: summaryQuery.data?.data ?? null,
-    status,
-    paymentsStatus: paymentsQuery.status, paymentsError: paymentsQuery.error,
-    summaryStatus: customRangeInvalid ? 'error' : summaryQuery.status, summaryError: summaryQuery.error,
-    expensesStatus: expensesQuery.status, expensesError: expensesQuery.error,
+    status: expensesQuery.status,
+    summaryStatus: customRangeInvalid ? 'error' : summaryQuery.status,
+    summaryError: summaryQuery.error,
+    expensesStatus: expensesQuery.status,
+    expensesError: expensesQuery.error,
     isError,
-    error: customRangeInvalid
-      ? t('finance.AdminFinanceDateFilterDropdown.customRangeInvalid')
-      : isError ? t('finance.AdminFinanceLogic.genericError') : '',
-    loadAll,
-    search, setSearch,
-    currentPage, setCurrentPage,
-    methodFilter, setMethodFilter,
-    statusFilter, setStatusFilter,
-    range, setRange,
-    setExpenseCategory, setExpensePage,
+    error: customRangeInvalid ? t('finance.AdminFinanceDateFilterDropdown.customRangeInvalid') : isError ? t('finance.AdminFinanceLogic.genericError') : '',
+    loadAll, search, setSearch, statusFilter, setStatusFilter, range, setRange, setExpenseCategory, setExpensePage,
   };
 }

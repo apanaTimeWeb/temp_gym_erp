@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import Link from 'next/link';
 
-import { TRAINER_MEMBERS_PAGE_DASHBOARD } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_ROUTES } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
 
 
 
@@ -32,9 +32,11 @@ export function TrainerMembersNotFoundView() {
       </div>
       <h2 className="text-section-title font-bold text-text-primary mb-2">{t("TEXT_PAGE_NOT_FOUND")}</h2>
       <p className="text-secondary max-w-md mb-6">{t("TEXT_PAGE_NOT_FOUND_DESCRIPTION")}</p>
-      <Link 
-        href={TRAINER_MEMBERS_PAGE_DASHBOARD}
-        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page px-6 py-2 bg-primary text-on-primary font-semibold rounded-lg hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base" data-testid="trainer_members-members-not_found_back">
+      <Link
+        href={TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_ROUTES.DASHBOARD}
+        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page inline-flex min-h-11 items-center justify-center px-6 py-2 bg-primary text-on-primary font-semibold rounded-lg hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base"
+        data-testid="trainer_members-members-not_found_back"
+      >
         {t("TEXT_RETURN_TO_DASHBOARD")}
       </Link>
     </div>

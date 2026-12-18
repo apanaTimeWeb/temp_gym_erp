@@ -16,4 +16,15 @@ describe('trainer notes verified backend contract', () => {
   await TrainerMembersTrainerNotesApi.detail('MEM-001');
   expect(apiFetch).toHaveBeenCalledWith('/trainer/trainer_members/MEM-001');
  });
+ it('PATCH and DELETE forward Idempotency-Key headers cleanly', async () => {
+  vi.mocked(apiFetch).mockResolvedValue({success:true,requestId:'req-notes-mut',message:'OK',data:{id:'MEM-001',name:'Rahul Sharma',trainerNotes:[]}});
+  await TrainerMembersTrainerNotesApi.update('MEM-001', 'note-1', 'Updated note', 'patch-idem-key');
+  expect(apiFetch).toHaveBeenCalledWith('/trainer/trainer_members/MEM-001/notes/note-1', expect.objectContaining({
+   method:'PATCH', headers: {'Idempotency-Key':'patch-idem-key'}, body: JSON.stringify({text:'Updated note'}),
+  }));
+  await TrainerMembersTrainerNotesApi.remove('MEM-001', 'note-1', 'delete-idem-key');
+  expect(apiFetch).toHaveBeenCalledWith('/trainer/trainer_members/MEM-001/notes/note-1', expect.objectContaining({
+   method:'DELETE', headers: {'Idempotency-Key':'delete-idem-key'},
+  }));
+ });
 });

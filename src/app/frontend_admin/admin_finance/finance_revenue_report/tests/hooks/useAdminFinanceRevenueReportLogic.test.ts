@@ -11,6 +11,7 @@ const fixture = { revenueByGym: [], revenueByMethod: [], revenueByPlan: [], mont
 const testState = vi.hoisted(() => ({ search: 'range=this_month' }));
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(testState.search), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => '' }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1' } }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/api/admin_finance_revenue_report_api', () => ({ AdminFinanceRevenueReportApi: { fetchRevenueReport: vi.fn(), exportReport: vi.fn() } }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/state/useAdminFinanceRevenueReportStore', () => ({ useAdminFinanceRevenueReportStore: () => ({ selectedGymId: 'b1' }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/hooks/useAdminFinanceRevenueReportMutations', () => ({ useAdminFinanceRevenueReportMutations: () => ({ exportMutation: { status: 'idle' }, exportReport }) }));

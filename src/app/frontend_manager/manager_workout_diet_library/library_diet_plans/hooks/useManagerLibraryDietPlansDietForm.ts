@@ -3,9 +3,11 @@
 import { useEffect } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansLocalUnsavedChangesGuard';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/utils/ManagerLibraryDietPlansLocalGetErrorMessage';
 
 import { EMPTY_DIET_FORM } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/constants/manager_library_diet_plans_diet_form_defaults.constants';
 import { useManagerLibraryDietPlansLogic } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansLogic';
@@ -27,11 +29,13 @@ import type { DietFormInput, DietFormValues } from '@/app/frontend_manager/manag
  * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
  */
 export function useManagerLibraryDietPlansDietForm() {
-  const { showDietModal, setShowDietModal, editDietId, editDietData, saving, saveDietPlan } = useManagerLibraryDietPlansLogic();
+  const t = useTranslations('MANAGER_LIBRARY_DIET_PLANS');
+  const { showDietModal, setShowDietModal, editDietId, editDietData, saving, saveDietPlan, clearDietIntentKey } = useManagerLibraryDietPlansLogic();
   const form = useForm<DietFormInput, unknown, DietFormValues>({ resolver: zodResolver(managerLibraryDietFormSchema), defaultValues: EMPTY_DIET_FORM });
 
 // EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
   useEffect(() => {
+    clearDietIntentKey?.();
     if (!showDietModal) return;
     const mealsText = editDietData?.meals?.map((meal: unknown) => {
       if (typeof meal === 'string') return meal;
@@ -45,14 +49,21 @@ export function useManagerLibraryDietPlansDietForm() {
       name: editDietData.name, goal: editDietData.goal, calories: editDietData.calories, protein: editDietData.protein,
       carbs: editDietData.carbs, fats: editDietData.fats, description: editDietData.description ?? '', meals: mealsText,
     } : EMPTY_DIET_FORM);
-  }, [editDietData, form, showDietModal]);
+  }, [clearDietIntentKey, editDietData, form, showDietModal]);
 
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(showDietModal && form.formState.isDirty);
-  const handleClose = () => { void confirmAndClose(() => setShowDietModal(false)); };
+  const handleClose = () => {
+    if (saving || form.formState.isSubmitting) return;
+    void confirmAndClose(() => setShowDietModal(false));
+  };
   const submit = form.handleSubmit(async (values) => {
     const meals = values.meals?.split(/\r?\n/).map((meal: string) => meal.trim()).filter(Boolean) ?? [];
-    await saveDietPlan({ ...values, meals });
-    form.reset(values);
+    try {
+      await saveDietPlan({ ...values, meals });
+      form.reset(values);
+    } catch (error) {
+      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+    }
   });
 
   return { form, showDietModal, editDietId, saving, handleClose, submit };

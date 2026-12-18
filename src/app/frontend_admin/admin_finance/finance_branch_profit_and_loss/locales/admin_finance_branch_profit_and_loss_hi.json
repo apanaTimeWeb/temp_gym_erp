@@ -66,7 +66,11 @@
       "text_b25928c699": "कुल",
       "text_a0c2a342bf": "संयुक्त शुद्ध राशि",
       "expandBranch": "शाखा का विवरण खोलें",
-      "collapseBranch": "शाखा का विवरण बंद करें"
+      "collapseBranch": "शाखा का विवरण बंद करें",
+      "viewInDirectory": "शाखा निर्देशिका में {branch} देखें"
+    },
+    "AdminFinancePnlKPIs": {
+      "marginSuffix": "{pct}% मार्जिन"
     },
     "admin_finance_revenue_summary": {
       "text_ad2e428a29": "मासिक राजस्व (पिछले 6 महीने)",

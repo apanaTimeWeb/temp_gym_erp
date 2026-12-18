@@ -27,7 +27,14 @@ export const MOCK_FINANCE_SUMMARY: FinanceSummary = {
     { month: 'Mar', revenue: 12000000 },
     { month: 'Apr', revenue: 11800000 },
     { month: 'May', revenue: 12500000 },
-  ] };
+  ],
+  defaulters: [
+    { id: 'def-1', memberId: 'mem-102', memberName: 'Karan Malhotra', memberPhone: '9876543210', planName: 'Gold Annual Membership', dueAmount: 500000, dueDate: '2026-10-25', daysOverdue: 16, lastReminderSent: '2026-11-05' },
+    { id: 'def-2', memberId: 'mem-108', memberName: 'Sneha Nair', memberPhone: '9823456789', planName: 'Silver Quarterly Membership', dueAmount: 350000, dueDate: '2026-11-01', daysOverdue: 9, lastReminderSent: '2026-11-07' },
+    { id: 'def-3', memberId: 'mem-114', memberName: 'Amit Verma', memberPhone: '9811122334', planName: 'Basic Monthly Plan', dueAmount: 150000, dueDate: '2026-11-05', daysOverdue: 5 },
+    { id: 'def-4', memberId: 'mem-121', memberName: 'Pooja Iyer', memberPhone: '9988776655', planName: 'Personal Training Add-on', dueAmount: 400000, dueDate: '2026-10-28', daysOverdue: 13 },
+  ],
+};
 
 export const MOCK_PAYMENTS: Payment[] = [
   {

@@ -14,7 +14,7 @@ export function useAdminFinanceStaffLedgerManagementViewModel(): FinanceStaffLed
   const ui = useAdminFinanceStaffLedgerManagementStore();
   const urlState = useAdminFinanceStaffLedgerManagementUrlState();
   const { showToast } = useAdminNavigationLayoutToastStore();
-  const serverState = useAdminFinanceStaffLedgerManagementLogic({ editId: ui.editId, setShowModal: ui.setShowModal, setShowPayrollModal: ui.setShowPayrollModal });
+  const serverState = useAdminFinanceStaffLedgerManagementLogic();
   const selectedStaff = ui.editId ? serverState.staff.find((staff: Staff) => staff.id === ui.editId) ?? null : null;
   const editData = ui.showModal ? (selectedStaff ? { ...selectedStaff, joinDate: (isValid(parseISO(selectedStaff.joinDate)) ? format(parseISO(selectedStaff.joinDate), 'yyyy-MM-dd') : '') } : { ...EMPTY_STAFF }) : null;
   const viewProfileData = ui.showProfileModal ? selectedStaff : null;

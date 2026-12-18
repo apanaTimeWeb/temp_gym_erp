@@ -8,6 +8,7 @@ const { invalidateQueries, api } = vi.hoisted(() => ({
   api: {
     createWorkout: vi.fn().mockResolvedValue({ message: 'created' }),
     updateWorkout: vi.fn().mockResolvedValue({ message: 'updated' }),
+    assignWorkout: vi.fn().mockResolvedValue({ message: 'assigned' }),
     deleteWorkout: vi.fn().mockResolvedValue({ message: 'deleted' }),
     createExercise: vi.fn().mockResolvedValue({ message: 'created' }),
     updateExercise: vi.fn().mockResolvedValue({ message: 'updated' }),
@@ -47,5 +48,13 @@ describe('useTrainerWorkoutMutations', () => {
     await act(async () => { await result.current.createExercise({ dto, idempotencyKey: 'create-exercise-1' }); });
     expect(api.createExercise).toHaveBeenCalledWith(dto, 'create-exercise-1');
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_workout', 'exercises'] });
+  });
+
+  it('assigns a workout plan with the supplied idempotency key and invalidates plans and assigned members', async () => {
+    const { result } = renderHook(() => useTrainerWorkoutMutations());
+    await act(async () => { await result.current.assignWorkout({ id: 'wk-1', memberIds: ['m-1', 'm-2'], idempotencyKey: 'assign-1' }); });
+    expect(api.assignWorkout).toHaveBeenCalledWith('wk-1', ['m-1', 'm-2'], 'assign-1');
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_workout', 'plans'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_workout', 'assigned-members'] });
   });
 });

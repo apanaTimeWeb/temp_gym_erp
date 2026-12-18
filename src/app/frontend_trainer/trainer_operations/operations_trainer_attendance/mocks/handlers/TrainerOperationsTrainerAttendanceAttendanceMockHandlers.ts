@@ -1,4 +1,4 @@
-import { replayTrainerMockMutation } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/mocks/utils/TrainerOperationsTrainerAttendanceIdempotentMockResponse';
+import { replayTrainerMockMutation, resetTrainerMockMutationReplays } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/mocks/utils/TrainerOperationsTrainerAttendanceIdempotentMockResponse';
 
 import { env } from '@/config/env';
 
@@ -10,7 +10,7 @@ import { TRAINER_ATTENDANCE_MOCK_RECORDS, TRAINER_ATTENDANCE_MOCK_MEMBERS } from
 
 import { TrainerAttendanceCreateDtoSchema } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/schemas/TrainerOperationsTrainerAttendanceAttendanceDomainSchemas';
 
-import { TRAINER_ATTENDANCE_URLS } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/config/trainer_operations_trainer_attendance.url_config';
+import { TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/config/trainer_operations_trainer_attendance.url_config';
 
 ;
 
@@ -38,11 +38,12 @@ let attendanceDB = [...TRAINER_ATTENDANCE_MOCK_RECORDS];
 /** Reset mutable mock state between tests so failed mutations can be verified as non-mutating. */
 export function resetTrainerAttendanceMockData(): void {
   attendanceDB = [...TRAINER_ATTENDANCE_MOCK_RECORDS];
+  resetTrainerMockMutationReplays();
 }
 
 const todayIsoDate = () => new Date().toISOString().slice(0, 10);
 export const TrainerAttendanceMockHandlers = [
-  http.get(`${BASE}${TRAINER_ATTENDANCE_URLS.API.BASE}`, async ({ request }) => {
+  http.get(`${BASE}${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.BASE}`, async ({ request }) => {
     await delay(MOCK_FAST_DELAY_MS); const url = new URL(request.url); const type = url.searchParams.get('type'); const staffId = url.searchParams.get('staffId'); const search = url.searchParams.get('search')?.toLowerCase() || ''; const date = url.searchParams.get('date'); const page = Number(url.searchParams.get('page') ?? '1'); const limit = Number(url.searchParams.get('limit') ?? '10');
     if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
       return trainerMockJson({success:false,message:'Invalid pagination values.',data:null},{status:400});
@@ -62,9 +63,9 @@ export const TrainerAttendanceMockHandlers = [
     const start = (page-1)*limit; const totalPages = Math.ceil(filtered.length / limit) || 1;
     return trainerMockJson({ success: true, message: 'Attendance records fetched successfully', data: { attendance: filtered.slice(start,start+limit), total: filtered.length, page, limit }, meta: { total: filtered.length, page, limit, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 } });
   }),
-  http.get(`${BASE}${TRAINER_ATTENDANCE_URLS.API.STATS}`, async () => { await delay(MOCK_SHORT_DELAY_MS); const todaysRecords = attendanceDB.filter((record) => record.date === todayIsoDate()); const data = { totalCheckIns: todaysRecords.length, memberCheckIns: todaysRecords.filter((record) => record.type === 'MEMBER').length, staffCheckIns: todaysRecords.filter((record) => record.type === 'STAFF').length }; return trainerMockJson({ success: true, message: 'Attendance stats fetched successfully', data }); }),
-  http.get(`${BASE}${TRAINER_ATTENDANCE_URLS.API.MEMBERS_BASIC}`, async () => { await delay(MOCK_SHORT_DELAY_MS); return trainerMockJson({ success: true, message: 'Attendance members fetched successfully', data: TRAINER_ATTENDANCE_MOCK_MEMBERS }); }),
-  http.post(`${BASE}${TRAINER_ATTENDANCE_URLS.API.BASE}`, async ({ request }) => {
+  http.get(`${BASE}${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.STATS}`, async () => { await delay(MOCK_SHORT_DELAY_MS); const todaysRecords = attendanceDB.filter((record) => record.date === todayIsoDate()); const data = { totalCheckIns: todaysRecords.length, memberCheckIns: todaysRecords.filter((record) => record.type === 'MEMBER').length, staffCheckIns: todaysRecords.filter((record) => record.type === 'STAFF').length }; return trainerMockJson({ success: true, message: 'Attendance stats fetched successfully', data }); }),
+  http.get(`${BASE}${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.MEMBERS_BASIC}`, async () => { await delay(MOCK_SHORT_DELAY_MS); return trainerMockJson({ success: true, message: 'Attendance members fetched successfully', data: TRAINER_ATTENDANCE_MOCK_MEMBERS }); }),
+  http.post(`${BASE}${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.BASE}`, async ({ request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(MOCK_DELAY_MS); const parsedBody = TrainerAttendanceCreateDtoSchema.safeParse(await request.json()); if (!parsedBody.success) return trainerMockJson({ success: false, message: 'Invalid attendance payload.', data: null }, { status: TRAINER_ATTENDANCE_HTTP_STATUS_CODES.UNPROCESSABLE_ENTITY }); const body = parsedBody.data;
     if (body.isSelfCheckIn) {
@@ -81,7 +82,7 @@ export const TrainerAttendanceMockHandlers = [
   
     });
   }),
-  http.post(`${BASE}${TRAINER_ATTENDANCE_URLS.API.CHECKOUT(':staffId')}`, async ({ params, request }) => {
+  http.post(`${BASE}${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.CHECKOUT(':staffId').replace('%3AstaffId', ':staffId')}`, async ({ params, request }) => {
     return replayTrainerMockMutation(request, async () => {
     await delay(MOCK_FAST_DELAY_MS); const index = attendanceDB.findIndex(r => r.staffId === params.staffId && r.type === 'STAFF' && !r.checkOut); if (index === -1) return trainerMockJson({ success: false, message: 'No open attendance found.', data: null }, { status: TRAINER_ATTENDANCE_HTTP_STATUS_CODES.NOT_FOUND }); const body = await request.json() as { checkOutTime?: unknown }; const checkOut = typeof body.checkOutTime === 'string' ? body.checkOutTime : new Date().toISOString(); attendanceDB[index] = { ...attendanceDB[index]!, checkOut }; return trainerMockJson({ success: true, message: 'Check-out recorded.', data: null });
   

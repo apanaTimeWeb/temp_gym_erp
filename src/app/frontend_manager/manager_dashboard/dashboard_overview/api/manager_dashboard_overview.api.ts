@@ -1,7 +1,7 @@
 import { apiFetch } from '@/lib/api';
 import type { ApiResponse } from '@/lib/api';
 
-import { MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';;
+import { MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
 
 import { managerDashboardOverviewStatsSchema } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/schemas/manager_dashboard_overview.schemas';
 import type { ManagerDashboardOverviewStats } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/manager_dashboard_overview.types';

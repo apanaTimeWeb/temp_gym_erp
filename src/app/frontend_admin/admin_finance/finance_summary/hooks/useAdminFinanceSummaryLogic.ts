@@ -3,10 +3,11 @@
 // DATA FLOW: URL state -> query parameters/query keys -> Admin Finance API -> Zod-validated response -> read-only views.
 
 import { ADMIN_FINANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_summary/constants/AdminFinanceSummaryQueryKeys';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { usePermissions } from '@/lib/usePermissions';
 import { AdminFinanceApi } from '@/app/frontend_admin/admin_finance/finance_summary/api/admin_finance_summary_api';
 import { normalizeAdminFinanceSummaryPage } from '@/app/frontend_admin/admin_finance/finance_summary/utils/AdminFinanceSummaryNormalizePage';
 import { useAdminFinanceDebounce } from '@/app/frontend_admin/admin_finance/finance_summary/hooks/useAdminFinanceSummaryDebounce';
@@ -17,11 +18,16 @@ import { isValidAdminFinanceDateRange } from '@/app/frontend_admin/admin_finance
 const ADMIN_FINANCE_LEAF_SCOPE: 'summary' | 'payments' | 'expenses' = 'summary';
 
 export function useAdminFinanceLogic() {
+  const { user } = usePermissions();
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
+    [user?.tenantId, selectedBranchId, user?.role],
+  );
 
   const search = searchParams.get('search') ?? '';
   const requestedMethod = searchParams.get('method') ?? 'All';
@@ -74,15 +80,17 @@ export function useAdminFinanceLogic() {
   };
 
   const paymentsQuery = useQuery({
-    queryKey: ADMIN_FINANCE_QUERY_KEYS.key('payments', queryParams),
+    queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'payments', queryParams),
     queryFn: () => AdminFinanceApi.fetchPayments(queryParams),
     enabled: ADMIN_FINANCE_LEAF_SCOPE === 'payments',
+    placeholderData: (previousData) => previousData,
   });
 
   const summaryQuery = useQuery({
-    queryKey: ADMIN_FINANCE_QUERY_KEYS.key('summary', selectedBranchId, range, startDate, endDate),
+    queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId, range, startDate, endDate),
     queryFn: () => AdminFinanceApi.fetchSummary(selectedBranchId, range, summaryDateRange),
     enabled: !customRangeInvalid,
+    placeholderData: (previousData) => previousData,
   });
 
   const expenseParams = {
@@ -92,9 +100,10 @@ export function useAdminFinanceLogic() {
     ...(expenseCategory !== 'All' ? { category: expenseCategory } : {}),
   };
   const expensesQuery = useQuery({
-    queryKey: ADMIN_FINANCE_QUERY_KEYS.key('expenses', expenseParams),
+    queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'expenses', expenseParams),
     queryFn: () => AdminFinanceApi.fetchExpenses(expenseParams),
     enabled: ADMIN_FINANCE_LEAF_SCOPE === 'expenses',
+    placeholderData: (previousData) => previousData,
   });
 
   const activeEntityQuery = ADMIN_FINANCE_LEAF_SCOPE === 'payments' ? paymentsQuery : ADMIN_FINANCE_LEAF_SCOPE === 'expenses' ? expensesQuery : summaryQuery;
@@ -112,8 +121,7 @@ export function useAdminFinanceLogic() {
     expenses: expensesQuery.data?.data?.expenses ?? [],
     totalExpenses: expensesQuery.data?.data?.total ?? 0,
     totalExpenseAmount: expensesQuery.data?.data?.totalAmount ?? 0,
-    expenseCategory,
-    expensePage,
+    expenseCategory, expensePage,
     totalPayments: paymentsQuery.data?.data?.total ?? 0,
     summary: summaryQuery.data?.data ?? null,
     status,
@@ -124,23 +132,10 @@ export function useAdminFinanceLogic() {
     expensesStatus: expensesQuery.status,
     expensesError: expensesQuery.error,
     isError,
-    error: customRangeInvalid
-      ? t('finance.AdminFinanceDateFilterDropdown.customRangeInvalid')
-      : isError
-        ? t('finance.AdminFinanceLogic.genericError')
-        : '',
+    error: customRangeInvalid ? t('finance.AdminFinanceDateFilterDropdown.customRangeInvalid') : isError ? t('finance.AdminFinanceLogic.genericError') : '',
     loadAll,
-    search,
-    setSearch,
-    currentPage,
-    setCurrentPage,
-    methodFilter,
-    setMethodFilter,
-    statusFilter,
-    setStatusFilter,
-    range,
-    setRange,
-    setExpenseCategory,
-    setExpensePage,
+    search, setSearch, currentPage, setCurrentPage,
+    methodFilter, setMethodFilter, statusFilter, setStatusFilter,
+    range, setRange, setExpenseCategory, setExpensePage,
   };
 }

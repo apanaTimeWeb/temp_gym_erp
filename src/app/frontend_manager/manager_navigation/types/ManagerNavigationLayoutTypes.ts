@@ -7,10 +7,24 @@ export interface ManagerNavigationSidebarProps {
   setIsMobileOpen?: (v: boolean) => void;
 }
 
+export interface ManagerHeaderNotificationItem {
+  id: string;
+  title: string;
+  description: string;
+  time: string;
+  category: string;
+  priority: 'high' | 'medium' | 'info';
+  read: boolean;
+  branch?: string;
+}
+
 export interface ManagerNavigationHeaderProps {
   title?: string;
   subtitle?: string;
   branchName?: string;
+  notifications?: ManagerHeaderNotificationItem[];
+  onMarkNotificationRead?: (id: string) => void;
+  onMarkAllNotificationsRead?: () => void;
   isSidebarCollapsed?: boolean;
   isMobileSidebarOpen?: boolean;
   isMobileViewport?: boolean;

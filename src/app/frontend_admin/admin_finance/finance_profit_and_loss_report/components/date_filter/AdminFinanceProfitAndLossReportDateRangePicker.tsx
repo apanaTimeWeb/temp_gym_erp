@@ -23,6 +23,7 @@ export default function AdminFinanceProfitAndLossReportDateRangePicker({ startDa
   const [open, setOpen] = useState(false);
   const [viewDate, setViewDate] = useState(() => fromDateKey(startDate) ?? new Date());
   const [focusedDate, setFocusedDate] = useState(() => startDate || toDateKey(new Date()));
+  const [pendingStart, setPendingStart] = useState<string | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   // Preserve a first click while the Next.js URL replacement is still pending.
@@ -77,6 +78,7 @@ export default function AdminFinanceProfitAndLossReportDateRangePicker({ startDa
       setViewDate(new Date(initialDate.getFullYear(), initialDate.getMonth(), 1));
       setFocusedDate(toDateKey(initialDate));
       pendingStartRef.current = null;
+      setPendingStart(null);
       focusCalendarDayRef.current = true;
     }
     setOpen(!open);
@@ -119,12 +121,14 @@ export default function AdminFinanceProfitAndLossReportDateRangePicker({ startDa
     const activeStart = pendingStart ?? (fromDateKey(startDate) ? startDate : '');
     if (!activeStart || (pendingStart === null && endDate) || key < activeStart) {
       pendingStartRef.current = key;
+      setPendingStart(key);
       onChange(key, '');
       setFocusedDate(key);
       setViewDate(new Date(day.getFullYear(), day.getMonth(), 1));
       return;
     }
     pendingStartRef.current = null;
+    setPendingStart(null);
     onChange(activeStart, key);
     setOpen(false);
     triggerRef.current?.focus();
@@ -139,14 +143,14 @@ export default function AdminFinanceProfitAndLossReportDateRangePicker({ startDa
 
   return (
     <div className="relative w-full" data-testid="admin-finance-pnl-date-range-picker">
-      <button ref={triggerRef} type="button" className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-border bg-input px-3 py-2.5 text-left text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t('reports.admin_reports_main.chooseDateRange')} aria-haspopup="dialog" aria-expanded={open} aria-describedby="admin-reports-custom-range-help" onClick={toggleOpen} data-testid="admin-finance-pnl-date-range-trigger">
+      <button ref={triggerRef} type="button" className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-border bg-input px-3 py-2.5 text-start text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('reports.admin_reports_main.chooseDateRange')} aria-haspopup="dialog" aria-expanded={open} aria-describedby="admin-reports-custom-range-help" onClick={toggleOpen} data-testid="admin-finance-pnl-date-range-trigger">
         <span>{triggerText}</span><CalendarDays size={18} aria-hidden="true" className="shrink-0 text-secondary" />
       </button>
-      {open && <div ref={dialogRef} role="dialog" aria-label={t('reports.admin_reports_main.calendarDialogLabel')} className="absolute left-0 top-full z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-border bg-popover p-3 shadow-dialog" data-testid="admin-finance-pnl-date-range-calendar">
+      {open && <div ref={dialogRef} role="dialog" aria-label={t('reports.admin_reports_main.calendarDialogLabel')} className="absolute start-0 top-full z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-border bg-popover p-3 shadow-dialog" data-testid="admin-finance-pnl-date-range-calendar">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t('reports.admin_reports_main.previousMonth')} onClick={() => navigateMonth(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
+          <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('reports.admin_reports_main.previousMonth')} onClick={() => navigateMonth(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
           <h3 className="text-sm font-semibold text-text-primary" aria-live="polite">{monthLabel}</h3>
-          <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={t('reports.admin_reports_main.nextMonth')} onClick={() => navigateMonth(1)}><ChevronRight size={18} aria-hidden="true" /></button>
+          <button type="button" className="flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('reports.admin_reports_main.nextMonth')} onClick={() => navigateMonth(1)}><ChevronRight size={18} aria-hidden="true" /></button>
         </div>
         <div className="overflow-x-auto"><div role="grid" aria-label={monthLabel} className="min-w-[21rem] space-y-1">
           <div role="row" className="grid grid-cols-7 gap-1">
@@ -158,12 +162,12 @@ export default function AdminFinanceProfitAndLossReportDateRangePicker({ startDa
               const inMonth = day.getMonth() === viewDate.getMonth();
               const inRange = Boolean(startDate && endDate && key >= startDate && key <= endDate);
               const selected = key === startDate || key === endDate;
-              return <div key={key} role="gridcell" aria-selected={selected} className="min-w-0"><button type="button" tabIndex={key === focusedDate ? 0 : -1} aria-label={new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(day)} aria-pressed={selected} onFocus={() => setFocusedDate(key)} onKeyDown={(event: ReactKeyboardEvent<HTMLButtonElement>) => moveFocus(event, day)} onClick={() => chooseDay(day)} className={`min-h-11 min-w-11 w-full rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${selected ? 'bg-primary text-on-primary' : inRange ? 'bg-primary-subtle text-primary' : inMonth ? 'text-primary hover:bg-surface-hover' : 'text-disabled hover:bg-surface-hover'}`} data-testid={`admin-finance-pnl-calendar-day-${key}`}>{day.getDate()}</button></div>;
+              return <div key={key} role="gridcell" aria-selected={selected} className="min-w-0"><button type="button" tabIndex={key === focusedDate ? 0 : -1} aria-label={new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(day)} aria-pressed={selected} onFocus={() => setFocusedDate(key)} onKeyDown={(event: ReactKeyboardEvent<HTMLButtonElement>) => moveFocus(event, day)} onClick={() => chooseDay(day)} className={`min-h-11 min-w-11 w-full rounded-md text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${selected ? 'bg-primary text-on-primary' : inRange ? 'bg-primary-subtle text-text-primary' : inMonth ? 'text-text-primary hover:bg-surface-hover' : 'text-disabled hover:bg-surface-hover'}`} data-testid={`admin-finance-pnl-calendar-day-${key}`}>{day.getDate()}</button></div>;
             })}
           </div>)}
         </div>
         </div>
-        <p className="mt-3 text-xs text-secondary" role="status">{(pendingStartRef.current || (validStartDate && !validEndDate)) ? t('reports.admin_reports_main.selectEndDate') : t('reports.admin_reports_main.customRangeHelp')}</p>
+        <p className="mt-3 text-xs text-secondary" role="status">{(pendingStart || (validStartDate && !validEndDate)) ? t('reports.admin_reports_main.selectEndDate') : t('reports.admin_reports_main.customRangeHelp')}</p>
       </div>}
     </div>
   );

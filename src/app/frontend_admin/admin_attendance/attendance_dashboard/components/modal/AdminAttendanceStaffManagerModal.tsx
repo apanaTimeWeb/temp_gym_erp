@@ -1,207 +1,223 @@
 "use client";
-// RESPONSIBILITY: Modal dialog for recording or adjusting staff & manager daily attendance.
-import { useState, useEffect } from 'react';
-import { UserCheck, X } from 'lucide-react';
-import { StaffAttendanceRecord, PREDEFINED_STAFF_MEMBERS } from '../../types/AdminAttendanceStaffManagerTypes';
+// RESPONSIBILITY: RHF v7 + Zod dialog wrapper for recording or adjusting staff & manager attendance punches.
+// DATA FLOW: modal props & API reference options → RHF validation → onSubmit DTO → mutation & confirmation hooks.
 
-interface AdminAttendanceStaffManagerModalProps {
-  isOpen: boolean;
-  editingRecord: StaffAttendanceRecord | null;
-  onClose: () => void;
-  onSave: (record: Omit<StaffAttendanceRecord, 'id' | 'duration'> & { id?: string }) => void;
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Loader2, UserCheck, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef } from 'react';
+import { useForm, useWatch, type FieldErrors, type SubmitHandler } from 'react-hook-form';
+import AdminAttendanceStaffFormFields from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/modal/AdminAttendanceStaffFormFields';
+import {
+  staffAttendanceFormSchema,
+  type StaffAttendanceFormValues,
+} from '@/app/frontend_admin/admin_attendance/attendance_dashboard/schemas/AdminAttendanceDashboardSchemas';
+import type {
+  AdminAttendanceStaffManagerModalProps,
+  CreateStaffAttendanceDto,
+  StaffAttendanceRecord,
+} from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceStaffManagerTypes';
+
+function getInitialFormValues(editingRecord: StaffAttendanceRecord | null): StaffAttendanceFormValues {
+  const todayIso = new Date().toISOString().split('T')[0] ?? '';
+  if (editingRecord) {
+    return {
+      staffId: editingRecord.staffId,
+      name: editingRecord.name,
+      role: editingRecord.role,
+      branchName: editingRecord.branchName,
+      shift: editingRecord.shift,
+      date: editingRecord.date,
+      status: editingRecord.status,
+      checkInTime: editingRecord.checkInTime === '—' ? '' : editingRecord.checkInTime,
+      checkOutTime: editingRecord.checkOutTime ?? '',
+      adminNotes: editingRecord.adminNotes ?? '',
+    };
+  }
+  return {
+    staffId: undefined,
+    name: '',
+    role: 'Manager',
+    branchName: '',
+    shift: 'Morning (06:00 - 15:00)',
+    date: todayIso,
+    status: 'present',
+    checkInTime: '',
+    checkOutTime: '',
+    adminNotes: '',
+  };
 }
 
-export default function AdminAttendanceStaffManagerModal({
-  isOpen,
+function StaffAttendanceFormDialog({
   editingRecord,
+  staffOptions,
+  staffOptionsPending,
+  branches,
+  isSubmitting,
+  serverError,
   onClose,
-  onSave,
-}: AdminAttendanceStaffManagerModalProps) {
-  const [selectedPreset, setSelectedPreset] = useState<string>('Rohit Mehta');
-  const [name, setName] = useState('Rohit Mehta');
-  const [role, setRole] = useState<'Manager' | 'Senior Trainer' | 'Trainer' | 'Front Desk' | 'Maintenance'>('Manager');
-  const [branch, setBranch] = useState('Andheri East');
-  const [shift, setShift] = useState<'Morning (06:00 - 15:00)' | 'Evening (14:00 - 23:00)' | 'General (09:00 - 18:00)'>('Morning (06:00 - 15:00)');
-  const [date, setDate] = useState('2026-11-14');
-  const [checkInTime, setCheckInTime] = useState('06:00 AM');
-  const [checkOutTime, setCheckOutTime] = useState('03:00 PM');
-  const [status, setStatus] = useState<'present' | 'late' | 'on-leave'>('present');
-  const [adminNotes, setAdminNotes] = useState('');
-  const [formError, setFormError] = useState('');
+  onSubmit,
+}: Omit<AdminAttendanceStaffManagerModalProps, 'isOpen'>) {
+  const t = useTranslations();
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
+  const {
+    control,
+    register,
+    handleSubmit,
+    setValue,
+    setFocus,
+    formState: { errors, isDirty },
+  } = useForm<StaffAttendanceFormValues>({
+    resolver: zodResolver(staffAttendanceFormSchema),
+    defaultValues: getInitialFormValues(editingRecord),
+  });
+
+  const activeStatus = useWatch({ control, name: 'status' });
+  const selectedStaffId = useWatch({ control, name: 'staffId' }) ?? '';
+
+  // EFFECT: Capture trigger element, restore focus on close, and handle Escape key cancel.
   useEffect(() => {
-    if (editingRecord) {
-      setSelectedPreset(editingRecord.name);
-      setName(editingRecord.name);
-      setRole(editingRecord.role);
-      setBranch(editingRecord.branchName);
-      setShift(editingRecord.shift);
-      setDate(editingRecord.date);
-      setCheckInTime(editingRecord.checkInTime === '—' ? '06:00 AM' : editingRecord.checkInTime);
-      setCheckOutTime(editingRecord.checkOutTime || '');
-      setStatus(editingRecord.status);
-      setAdminNotes(editingRecord.adminNotes || 'Admin manual punch adjustment');
-    } else {
-      const defaultStaff = PREDEFINED_STAFF_MEMBERS[0];
-      setSelectedPreset(defaultStaff.name);
-      setName(defaultStaff.name);
-      setRole(defaultStaff.role);
-      setBranch(defaultStaff.branch);
-      setShift(defaultStaff.shift);
-      setDate(new Date().toISOString().split('T')[0] || '2026-11-14');
-      setCheckInTime('06:00 AM');
-      setCheckOutTime('03:00 PM');
-      setStatus('present');
-      setAdminNotes('Admin manual check-in entry');
-    }
-    setFormError('');
-  }, [editingRecord, isOpen]);
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isSubmitting) {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [isSubmitting, onClose]);
 
-  if (!isOpen) return null;
+  // EFFECT: Guard browser unload when unsaved manual attendance edits exist.
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
 
-  const handlePresetChange = (staffName: string) => {
-    setSelectedPreset(staffName);
-    const found = PREDEFINED_STAFF_MEMBERS.find(s => s.name === staffName);
+  const handleStaffPresetChange = (staffIdValue: string) => {
+    const found = staffOptions.find((option) => option.id === staffIdValue);
+    setValue('staffId', staffIdValue || undefined, { shouldDirty: true, shouldValidate: true });
     if (found) {
-      setName(found.name);
-      setRole(found.role);
-      setBranch(found.branch);
-      setShift(found.shift);
+      setValue('name', found.name, { shouldDirty: true, shouldValidate: true });
+      setValue('role', found.role, { shouldDirty: true, shouldValidate: true });
+      setValue('branchName', found.branchName, { shouldDirty: true, shouldValidate: true });
+      setValue('shift', found.shift, { shouldDirty: true, shouldValidate: true });
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim()) {
-      setFormError('Please select or specify a staff member name.');
-      return;
-    }
-    onSave({
-      id: editingRecord?.id,
-      name: name.trim(),
-      role,
-      branchName: branch,
-      shift,
-      checkInTime: status === 'on-leave' ? '—' : (checkInTime.trim() || '06:00 AM'),
-      checkOutTime: status === 'on-leave' ? null : (checkOutTime.trim() || null),
-      status,
-      date,
-      adminNotes: adminNotes.trim(),
-    });
+  const onValidSubmit: SubmitHandler<StaffAttendanceFormValues> = async (values) => {
+    const dto: CreateStaffAttendanceDto = {
+      staffId: values.staffId,
+      name: values.name.trim(),
+      role: values.role,
+      branchName: values.branchName.trim(),
+      shift: values.shift,
+      date: values.date,
+      status: values.status,
+      checkInTime: values.status === 'on-leave' ? '—' : values.checkInTime.trim(),
+      checkOutTime: values.status === 'on-leave' ? null : (values.checkOutTime?.trim() || null),
+      adminNotes: values.adminNotes?.trim() || undefined,
+    };
+    await onSubmit(dto, editingRecord?.id);
   };
+
+  const onInvalidSubmit = (fieldErrors: FieldErrors<StaffAttendanceFormValues>) => {
+    const firstKey = Object.keys(fieldErrors)[0] as keyof StaffAttendanceFormValues | undefined;
+    if (!firstKey) return;
+    setFocus(firstKey);
+    document.getElementById(`staff-attendance-field-${String(firstKey)}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  };
+
+  const branchChoices = Array.from(new Set([...branches, editingRecord?.branchName ?? ''].filter(Boolean)));
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="manual-attendance-modal-title" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm animate-in fade-in">
-      <div className="bg-card w-full max-w-lg rounded-2xl border border-border shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="manual-attendance-modal-title"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop"
+      data-testid="admin_attendance_dashboard-staff-modal"
+    >
+      <div className="bg-overlay w-full max-w-lg rounded-2xl border border-border shadow-dialog overflow-hidden flex flex-col max-h-[90vh]">
         <div className="flex items-center justify-between p-5 border-b border-border bg-surface-highlight">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary-subtle text-primary flex items-center justify-center">
-              <UserCheck size={18} />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center shrink-0">
+              <UserCheck size={18} strokeWidth={2} aria-hidden="true" />
             </div>
-            <div>
-              <h2 id="manual-attendance-modal-title" className="text-base font-bold text-text-primary">
-                {editingRecord ? 'Adjust Staff / Manager Attendance' : 'Mark Manual Attendance (Admin Override)'}
+            <div className="min-w-0">
+              <h2 id="manual-attendance-modal-title" className="text-section-title font-bold text-text-primary truncate">
+                {editingRecord ? t('attendance.staff.modal.editTitle') : t('attendance.staff.modal.createTitle')}
               </h2>
-              <p className="text-xs text-secondary mt-0.5">Record or adjust daily check-in/out timestamps and presence</p>
+              <p className="text-xs text-secondary mt-0.5">{t('attendance.staff.modal.subtitle')}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="text-secondary hover:text-primary p-1.5 rounded-lg hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="Close dialog">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="min-h-11 min-w-11 inline-flex items-center justify-center text-secondary hover:text-primary rounded-lg hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+            aria-label={t('attendance.staff.modal.closeAria')}
+          >
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">
-          {formError && (
+        <form onSubmit={handleSubmit(onValidSubmit, onInvalidSubmit)} className="p-5 space-y-4 overflow-y-auto" noValidate>
+          {serverError ? (
             <div role="alert" className="p-3 bg-danger-bg border border-danger rounded-xl text-danger-text text-xs font-semibold">
-              {formError}
+              {serverError}
             </div>
-          )}
+          ) : null}
 
-          <div>
-            <label htmlFor="staff-preset-select" className="block text-xs font-bold text-text-primary mb-1">Staff Member / Manager *</label>
-            {!editingRecord ? (
-              <select id="staff-preset-select" value={selectedPreset} onChange={(e) => handlePresetChange(e.target.value)} className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                {PREDEFINED_STAFF_MEMBERS.map(s => (
-                  <option key={s.name} value={s.name}>{s.name} — {s.role} ({s.branch})</option>
-                ))}
-              </select>
-            ) : (
-              <input type="text" id="staff-preset-select" value={name} onChange={(e) => setName(e.target.value)} className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            )}
-          </div>
+          <AdminAttendanceStaffFormFields
+            isEditing={Boolean(editingRecord)}
+            selectedStaffId={selectedStaffId}
+            activeStatus={activeStatus}
+            staffOptions={staffOptions}
+            staffOptionsPending={staffOptionsPending}
+            branchChoices={branchChoices}
+            errors={errors}
+            register={register}
+            setValue={setValue}
+            onSelectStaffPreset={handleStaffPresetChange}
+          />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="attendance-role-select" className="block text-xs font-bold text-text-primary mb-1">Role *</label>
-              <select id="attendance-role-select" value={role} onChange={(e) => setRole(e.target.value as any)} className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <option value="Manager">Manager</option>
-                <option value="Senior Trainer">Senior Trainer</option>
-                <option value="Trainer">Trainer</option>
-                <option value="Front Desk">Front Desk</option>
-                <option value="Maintenance">Maintenance</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="attendance-branch-select" className="block text-xs font-bold text-text-primary mb-1">Gym Branch *</label>
-              <select id="attendance-branch-select" value={branch} onChange={(e) => setBranch(e.target.value)} className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <option value="Andheri East">Andheri East</option>
-                <option value="Bandra West">Bandra West</option>
-                <option value="Powai">Powai</option>
-                <option value="Thane">Thane</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="attendance-date-input" className="block text-xs font-bold text-text-primary mb-1">Date *</label>
-              <input type="date" id="attendance-date-input" value={date} onChange={(e) => setDate(e.target.value)} className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-            </div>
-            <div>
-              <label htmlFor="attendance-shift-select" className="block text-xs font-bold text-text-primary mb-1">Assigned Shift *</label>
-              <select id="attendance-shift-select" value={shift} onChange={(e) => setShift(e.target.value as any)} className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                <option value="Morning (06:00 - 15:00)">Morning (06:00 - 15:00)</option>
-                <option value="Evening (14:00 - 23:00)">Evening (14:00 - 23:00)</option>
-                <option value="General (09:00 - 18:00)">General (09:00 - 18:00)</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-text-primary mb-1">Attendance Status *</label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button type="button" onClick={() => setStatus('present')} className={`py-2 px-3 rounded-xl text-xs font-bold border motion-safe:transition-colors ${status === 'present' ? 'bg-success-bg border-success text-success-text shadow-xs' : 'bg-card border-border text-secondary hover:text-primary'}`}>Present</button>
-              <button type="button" onClick={() => setStatus('late')} className={`py-2 px-3 rounded-xl text-xs font-bold border motion-safe:transition-colors ${status === 'late' ? 'bg-warning-bg border-warning text-warning shadow-xs' : 'bg-card border-border text-secondary hover:text-primary'}`}>Late Arrival</button>
-              <button type="button" onClick={() => setStatus('on-leave')} className={`py-2 px-3 rounded-xl text-xs font-bold border motion-safe:transition-colors ${status === 'on-leave' ? 'bg-surface-highlight border-primary text-text-primary shadow-xs' : 'bg-card border-border text-secondary hover:text-primary'}`}>On Leave</button>
-            </div>
-          </div>
-
-          {status !== 'on-leave' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="attendance-checkin-input" className="block text-xs font-bold text-text-primary mb-1">Check-In Time *</label>
-                <input type="text" id="attendance-checkin-input" value={checkInTime} onChange={(e) => setCheckInTime(e.target.value)} placeholder="e.g. 06:00 AM" className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-              </div>
-              <div>
-                <label htmlFor="attendance-checkout-input" className="block text-xs font-bold text-text-primary mb-1">Check-Out Time (Optional)</label>
-                <input type="text" id="attendance-checkout-input" value={checkOutTime} onChange={(e) => setCheckOutTime(e.target.value)} placeholder="e.g. 03:00 PM" className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-              </div>
-            </div>
-          )}
-
-          <div>
-            <label htmlFor="attendance-notes-input" className="block text-xs font-bold text-text-primary mb-1">Reason / Audit Justification</label>
-            <input type="text" id="attendance-notes-input" value={adminNotes} onChange={(e) => setAdminNotes(e.target.value)} placeholder="e.g. Biometric scanner offline, on-duty approval" className="w-full min-h-11 rounded-xl border border-border bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-          </div>
-
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
-            <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl border border-border bg-card hover:bg-surface-highlight text-secondary hover:text-primary text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Cancel</button>
-            <button type="submit" className="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold shadow-sm hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-              {editingRecord ? 'Update Punch Record' : 'Save Attendance Record'}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-border">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="min-h-11 px-4 py-2.5 rounded-xl border border-border-input bg-card hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+            >
+              {t('attendance.staff.modal.cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              data-testid="admin_attendance_dashboard-staff-modal-submit"
+              className="min-h-11 min-w-44 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60"
+            >
+              {isSubmitting ? <Loader2 size={16} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : null}
+              <span>{editingRecord ? t('attendance.staff.modal.submitUpdate') : t('attendance.staff.modal.submitCreate')}</span>
             </button>
           </div>
         </form>
       </div>
     </div>
   );
+}
+
+/** @description Keyed dialog wrapper that initializes RHF cleanly without cascading effect state resets. */
+export default function AdminAttendanceStaffManagerModal({ isOpen, editingRecord, ...rest }: AdminAttendanceStaffManagerModalProps) {
+  if (!isOpen) return null;
+  return <StaffAttendanceFormDialog key={editingRecord?.id ?? 'create'} editingRecord={editingRecord} {...rest} />;
 }

@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import type { TrainerAccountAccountNotificationsHarnessProps, TrainerAccountAccountNotificationsScenarioKey } from '../../types/TrainerAccountAccountNotificationsMockScenarioTypes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { startTrainerAccountAccountNotificationsMockHarness } from './bootstrap';
-import TrainerAccountAccountNotificationsScenarioSelector from './ScenarioSelector';
+
 import LocalProviders from '@/app/frontend_trainer/trainer_account/account_notifications/components/TrainerAccountNotificationsLocalProviders';
+import { startTrainerAccountAccountNotificationsMockHarness } from '@/app/frontend_trainer/trainer_account/account_notifications/tests/harness/bootstrap';
+import TrainerAccountAccountNotificationsScenarioSelector from '@/app/frontend_trainer/trainer_account/account_notifications/tests/harness/ScenarioSelector';
+import type {
+  TrainerAccountAccountNotificationsHarnessProps,
+  TrainerAccountAccountNotificationsScenarioKey,
+} from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountAccountNotificationsMockScenarioTypes';
 
 /** Isolated feature harness: local query cache, module providers, scenario switching, and injectable host session/theme adapters. */
 export default function TrainerAccountAccountNotificationsHarness<TData>({
@@ -16,30 +20,45 @@ export default function TrainerAccountAccountNotificationsHarness<TData>({
   sessionProvider,
   themeProvider,
 }: TrainerAccountAccountNotificationsHarnessProps<TData>) {
-  const [queryClient] = useState(() => new QueryClient({
-    defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
-  }));
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
+      }),
+  );
   const [scenario, setScenario] = useState<TrainerAccountAccountNotificationsScenarioKey>('ACTIVE_RECORDS');
   const scenarioRef = useRef(scenario);
   const harnessRef = useRef<Awaited<ReturnType<typeof startTrainerAccountAccountNotificationsMockHarness>> | null>(null);
-  const [workerStatus, setWorkerStatus] = useState<'starting' | 'ready' | 'failed'>('starting');
+  const [workerResult, setWorkerResult] = useState<{ key: string; status: 'ready' | 'failed' } | null>(null);
+  const harnessKey = `${endpoint}:${baseHandlers.length}`;
 
   useEffect(() => {
     let cancelled = false;
-    setWorkerStatus('starting');
-    void startTrainerAccountAccountNotificationsMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current)
+    void startTrainerAccountAccountNotificationsMockHarness(
+      baseHandlers,
+      endpoint,
+      activeData,
+      scenarioRef.current,
+    )
       .then((harness) => {
-        if (cancelled) { harness.stop(); return; }
+        if (cancelled) {
+          harness.stop();
+          return;
+        }
         harnessRef.current = harness;
-        setWorkerStatus('ready');
+        setWorkerResult({ key: harnessKey, status: 'ready' });
       })
-      .catch(() => { if (!cancelled) setWorkerStatus('failed'); });
+      .catch(() => {
+        if (!cancelled) setWorkerResult({ key: harnessKey, status: 'failed' });
+      });
     return () => {
       cancelled = true;
       harnessRef.current?.stop();
       harnessRef.current = null;
     };
-  }, [baseHandlers, endpoint, activeData]);
+  }, [activeData, baseHandlers, endpoint, harnessKey]);
+
+  const workerStatus = workerResult?.key === harnessKey ? workerResult.status : 'starting';
 
   const handleScenarioChange = (nextScenario: TrainerAccountAccountNotificationsScenarioKey) => {
     scenarioRef.current = nextScenario;
@@ -57,8 +76,12 @@ export default function TrainerAccountAccountNotificationsHarness<TData>({
       <div className="space-y-3" data-testid="trainer_account_account_notifications-isolated-harness">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
           <TrainerAccountAccountNotificationsScenarioSelector value={scenario} onChange={handleScenarioChange} />
-          <span role={workerStatus === 'failed' ? 'alert' : 'status'} className="text-xs text-secondary">
-            {workerStatus === 'ready' ? 'Mock worker ready' : workerStatus === 'failed' ? 'Mock worker could not start; check the host MSW browser adapter.' : 'Starting mock worker…'}
+          <span role={workerStatus === 'failed' ? 'alert' : 'status'} className="text-xs text-text-secondary">
+            {workerStatus === 'ready'
+              ? 'Mock worker ready'
+              : workerStatus === 'failed'
+                ? 'Mock worker could not start; check the host MSW browser adapter.'
+                : 'Starting mock worker…'}
           </span>
         </div>
         {sessionContent}

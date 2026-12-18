@@ -9,7 +9,11 @@
       "text_8d437dbf95": "Expenses",
       "text_fcfac3efb6": "Members",
       "text_a4730a22cf": "Staff",
-      "text_d789a1e992": "ID:"
+      "text_d789a1e992": "ID:",
+      "health_alerts_label": "Health Alerts",
+      "health_alerts_title": "View Branch Health Alerts",
+      "compare_label": "Compare",
+      "compare_title": "Compare with Other Branches"
     },
     "admin_branches_detail_drawer": {
       "text_cf7fcd62b8": "Close branch details",

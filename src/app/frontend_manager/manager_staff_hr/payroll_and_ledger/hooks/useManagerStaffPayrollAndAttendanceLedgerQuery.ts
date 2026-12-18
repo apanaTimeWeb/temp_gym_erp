@@ -1,25 +1,35 @@
 // DATA FLOW: Module API → TanStack Query or typed query result → consuming module-owned UI.
 'use client';
+
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
+import { getUser } from '@/lib/api';
+
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerStaffPayrollAndAttendanceApi } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/api/manager_staff_hr_payroll_and_ledger.api';
 import { ManagerStaffPayrollAndAttendanceQueryKeys } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/api/manager_staff_hr_payroll_and_ledger.query_keys';
-/** Loads the selected staff ledger through the Manager HR API contract. */
+
+const LEDGER_STALE_TIME_MS = 60_000;
+const LEDGER_GC_TIME_MS = 300_000;
+
 /**
- * @description Coordinates hr feature state and its documented UI/API boundary through useManagerStaffPayrollAndAttendanceLedgerQuery.
- * @dependencies Uses ManagerStaffPayrollAndAttendanceApi.
- * @edge-case preserves documented empty, retry, and boundary states for this module.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerStaffPayrollAndAttendanceLedgerQuery owns the hr feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Loads the selected staff ledger through the tenant/user-scoped Manager HR API contract.
+ * @edge-case Throws ManagerInfrastructureDomainError when the backend response fails.
  */
 export function useManagerStaffPayrollAndAttendanceLedgerQuery(staffId: string) {
+  const user = getUser();
+  const scope = useMemo(() => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }), [user?.tenantId, user?.id]);
+
   return useQuery({
-    queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.ledger(staffId),
-    queryFn: () => ManagerStaffPayrollAndAttendanceApi.fetchLedger(staffId),
-    enabled: Boolean(staffId) });
+    queryKey: ManagerStaffPayrollAndAttendanceQueryKeys.ledger(staffId, undefined, scope),
+    queryFn: async () => {
+      const response = await ManagerStaffPayrollAndAttendanceApi.fetchLedger(staffId);
+      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      return response;
+    },
+    enabled: Boolean(staffId),
+    staleTime: LEDGER_STALE_TIME_MS,
+    gcTime: LEDGER_GC_TIME_MS,
+  });
 }

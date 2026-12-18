@@ -45,6 +45,7 @@ export function usePublicLandingNavbar(): PublicLandingNavbarController {
   useEffect(() => {
     if (!menuOpen) return undefined;
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const triggerElement = menuTriggerRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
@@ -57,7 +58,7 @@ export function usePublicLandingNavbar(): PublicLandingNavbarController {
     return () => {
       window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
-      const focusTarget = previouslyFocused?.isConnected ? previouslyFocused : menuTriggerRef.current;
+      const focusTarget = previouslyFocused?.isConnected ? previouslyFocused : triggerElement;
       focusTarget?.focus();
     };
   }, [menuOpen]);

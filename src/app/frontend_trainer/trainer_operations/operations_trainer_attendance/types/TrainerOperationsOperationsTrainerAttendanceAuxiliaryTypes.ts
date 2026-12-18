@@ -1,6 +1,6 @@
 /** Module-owned auxiliary types extracted from implementation files for strict type isolation. */
 import type { TrainerAttendanceViewMode } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsTrainerAttendanceAttendanceInteractionTypes';
-import type { TRAINER_ATTENDANCE_SCREEN_VIEWS } from '../utils/TrainerOperationsTrainerAttendanceAttendanceViewUrlUtils';
+import type { TRAINER_ATTENDANCE_SCREEN_VIEW_VALUES } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceAttendanceConstants';
 
 export interface TrainerAttendanceStore {
   showModal: boolean;
@@ -11,4 +11,4 @@ export interface TrainerAttendanceStore {
   setViewMode: (viewMode: TrainerAttendanceViewMode) => void;
 }
 
-export type TrainerAttendanceScreenView = (typeof TRAINER_ATTENDANCE_SCREEN_VIEWS)[number];
+export type TrainerAttendanceScreenView = (typeof TRAINER_ATTENDANCE_SCREEN_VIEW_VALUES)[number];

@@ -97,7 +97,7 @@ export const AuthCookieUtilities = {
       if (validatedUser) {
         response.cookies.set(AuthSessionConstants.COOKIES.USER, JSON.stringify(validatedUser), {
           ...getSecureCookieBase(),
-              maxAge: AuthSessionConstants.MAX_AGE_SECONDS.REFRESH_TOKEN,
+          maxAge: AuthSessionConstants.MAX_AGE_SECONDS.REFRESH_TOKEN,
         });
       }
     }

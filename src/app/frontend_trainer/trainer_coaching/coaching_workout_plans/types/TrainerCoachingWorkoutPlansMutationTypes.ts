@@ -6,3 +6,4 @@ export interface TrainerWorkoutDeleteMutationVariables { id: string; idempotency
 export interface TrainerWorkoutCreateExerciseMutationVariables { dto: TrainerWorkoutCreateExerciseDto; idempotencyKey: string; }
 export interface TrainerWorkoutUpdateExerciseMutationVariables { id: string; dto: TrainerWorkoutCreateExerciseDto; idempotencyKey: string; }
 export interface TrainerWorkoutDeleteExerciseMutationVariables { id: string; idempotencyKey: string; }
+export interface TrainerWorkoutAssignMutationVariables { id: string; memberIds: string[]; idempotencyKey: string; }

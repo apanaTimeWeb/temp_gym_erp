@@ -41,12 +41,13 @@ portability_score: "NOT_VERIFIED"
 - `payrollsBase` — `/admin/hr/payrolls`.
 - `payrollUpdate` — `/admin/hr/payrolls/${id}`.
 - `summary` — `/admin/hr/summary`.
+- `config/admin_finance_payroll_management.url_config.ts` exports strictly `ADMIN_FINANCE_PAYROLL_ROUTES` and `ADMIN_FINANCE_PAYROLL_API`.
 
-The API client exposes only operations consumed by this Finance leaf. Existing backend endpoint literals, HTTP methods and request bodies remain source-derived; external behavior not documented in supplied contracts is not inferred.
+The API client exposes only operations consumed by this Finance leaf with runtime Zod validation in `AdminFinancePayrollManagementApiResponse.ts`.
 
 ## 5. Query Key Registry
 
-Query keys remain module-prefixed and are defined in this leaf’s `constants/` category. Only the scoped workflow query is enabled by this leaf-local logic; shared summary/current-context queries are explicitly called out in the implementation. Verify exact keys from the listed `*QueryKeys.ts` file.
+Query keys use `ADMIN_FINANCE_PAYROLL_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, ...)` with `{ tenantId, userId }` from `usePermissions()`, plus `placeholderData: (prev) => prev`.
 
 ## 6. Mutation Inventory
 
@@ -54,7 +55,7 @@ Mutation methods and their payloads are copied from the source module only where
 
 ## 7. Permissions and Role Rules
 
-Permission and role checks are inherited from the source components/hooks and are not expanded by this move. If the source ZIP does not contain a permission contract for a control, that contract remains `NOT_VERIFIED`; this document does not invent a permission matrix.
+`usePermissions()` supplies `tenantId` & `userId` for cache key isolation in `hooks/useAdminFinancePayrollManagementLogic.ts`; UI visibility/controls are never security boundaries, and all role/tenant enforcement remains server-side.
 
 ## 8. State Ownership
 

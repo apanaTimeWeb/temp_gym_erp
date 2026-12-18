@@ -1,7 +1,7 @@
 // AUTONOMOUS COPY: Module-local, WET-isolated copy of original trainer-infrastructure primitive.
 "use client";
 // RESPONSIBILITY: Renders the accessible Trainer-wide confirmation dialog. It owns only presentation and keyboard/focus behavior; mutation ownership remains in the caller.
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { AlertTriangle, X } from 'lucide-react';
 
@@ -52,12 +52,19 @@ export default function TrainerInfrastructureConfirmModal({
   const confirmationInputRef = useRef<HTMLInputElement>(null);
   const [typedConfirmation, setTypedConfirmation] = useState('');
 
+  const handleCancel = useCallback(() => {
+    setTypedConfirmation('');
+    onCancel();
+  }, [onCancel]);
+
+  const handleConfirm = useCallback(() => {
+    setTypedConfirmation('');
+    onConfirm();
+  }, [onConfirm]);
+
 // Effect contract: focus the confirmation dialog and keep Escape behavior aligned with the current open state.
   useEffect(() => {
-    if (!isOpen) {
-      setTypedConfirmation('');
-      return;
-    }
+    if (!isOpen) return undefined;
     const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (requireTypedConfirmation) confirmationInputRef.current?.focus();
     else cancelButtonRef.current?.focus();
@@ -65,7 +72,7 @@ export default function TrainerInfrastructureConfirmModal({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onCancel();
+        handleCancel();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -89,7 +96,7 @@ export default function TrainerInfrastructureConfirmModal({
       document.removeEventListener('keydown', handleKeyDown);
       previouslyFocused?.focus();
     };
-  }, [isOpen, onCancel, requireTypedConfirmation]);
+  }, [handleCancel, isOpen, requireTypedConfirmation]);
 
   if (!isOpen) return null;
 
@@ -101,17 +108,17 @@ export default function TrainerInfrastructureConfirmModal({
     type === 'danger'
       ? 'bg-danger text-on-danger'
       : type === 'warning'
-        ? 'bg-warning-bg text-warning border border-border'
+        ? 'bg-warning-bg text-warning-text border border-border'
         : 'bg-info text-on-info';
   const iconClass =
     type === 'danger'
-      ? 'bg-danger-bg text-danger'
+      ? 'bg-danger-bg text-danger-text'
       : type === 'warning'
-        ? 'bg-warning-bg text-warning'
-        : 'bg-info-bg text-info';
+        ? 'bg-warning-bg text-warning-text'
+        : 'bg-info-bg text-info-text';
 
   return (
-    <div className="fixed inset-0 z-40 flex items-start sm:items-center justify-center overflow-y-auto bg-overlay-backdrop p-3 sm:p-4 " onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }} data-testid="trainer_infrastructure-trainerinfrastructureconfirmmodal-div_1">
+    <div className="fixed inset-0 z-30 flex items-start sm:items-center justify-center overflow-y-auto bg-overlay-backdrop p-3 sm:p-4 " onMouseDown={(event) => { if (event.target === event.currentTarget) handleCancel(); }} data-testid="trainer_infrastructure-trainerinfrastructureconfirmmodal-div_1">
       <div
         ref={dialogRef}
         role="dialog"
@@ -130,7 +137,7 @@ export default function TrainerInfrastructureConfirmModal({
           <button
             type="button"
             aria-label={t("TEXT_CLOSE_CONFIRMATION_DIALOG")}
-            onClick={onCancel}
+            onClick={handleCancel}
             className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95"
            data-testid="trainer_infrastructure-trainerinfrastructureconfirmmodal-button_2">
             <X size={18} strokeWidth={2} aria-hidden="true" />
@@ -156,14 +163,14 @@ export default function TrainerInfrastructureConfirmModal({
             <button
               ref={cancelButtonRef}
               type="button"
-              onClick={onCancel}
+              onClick={handleCancel}
               className="min-h-11 px-4 border border-border rounded-md text-sm font-semibold text-text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95"
              data-testid="trainer_infrastructure-trainerinfrastructureconfirmmodal-button_4">
               {resolvedCancelText}
             </button>
             <button
               type="button"
-              onClick={onConfirm}
+              onClick={handleConfirm}
               disabled={requireTypedConfirmation && typedConfirmation !== resolvedConfirmationPhrase}
               className={`min-h-11 px-4 rounded-md text-sm font-semibold motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${confirmClass} motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95`}
              data-testid="trainer_infrastructure-trainerinfrastructureconfirmmodal-button_5">

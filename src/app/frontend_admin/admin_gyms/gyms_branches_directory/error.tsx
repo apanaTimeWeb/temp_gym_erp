@@ -3,7 +3,7 @@
 // DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_branches/branches_directory/error.tsx)
 
 import { useTranslations } from 'next-intl';
-import { ADMIN_BRANCHES_ROUTES } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/config/admin_gyms_branches_directory.url_config';
+import { ADMIN_GYMS_BRANCHES_DIRECTORY_ROUTES } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/config/admin_gyms_branches_directory.url_config';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
@@ -27,9 +27,9 @@ export default function AdminBranchesError({ error, reset }: AdminBranchesErrorP
   if ((error as unknown as { status?: number }).status === StatusCodes.FORBIDDEN) {
     return (
       <div className="min-h-full flex flex-col items-center justify-center p-8 text-center">
-        <h2 className="text-2xl font-bold mb-4 text-danger">{t('branches.AdminBranchesError.text_1647b9db6c')}</h2>
+        <h2 className="text-2xl font-bold mb-4 text-danger-text">{t('branches.AdminBranchesError.text_1647b9db6c')}</h2>
         <p className="text-secondary mb-6">{t('branches.AdminBranchesError.text_1879a51e18')}</p>
-        <Link data-testid="admin_branches-error-state" href={ADMIN_BRANCHES_ROUTES.dashboard} className="inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-md bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+        <Link data-testid="admin_branches-error-state" href={ADMIN_GYMS_BRANCHES_DIRECTORY_ROUTES.dashboard} className="inline-flex min-h-11 min-w-11 items-center justify-center px-4 py-2 rounded-md bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">
           {t('branches.AdminBranchesError.text_cdac261089')}</Link>
       </div>
     );
@@ -37,12 +37,12 @@ export default function AdminBranchesError({ error, reset }: AdminBranchesErrorP
 
   return (
     <div className="min-h-96 flex flex-col items-center justify-center text-center p-6 bg-card rounded-2xl border border-border mt-4">
-      <AlertTriangle className="  text-danger mb-4"  size={18} strokeWidth={2}/>
+      <AlertTriangle className="text-danger-text mb-4" size={18} strokeWidth={2}/>
       <h3 className="text-lg font-bold text-text-primary mb-2">{t('branches.AdminBranchesError.text_8d886c0ba6')}</h3>
       <p className="text-secondary">{t('branches.AdminBranchesError.text_f10af425f9')}</p>
       <button type="button"
         onClick={() => reset()}
-        className="px-4 py-2 mt-4 bg-primary text-on-primary rounded-lg hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+        className="px-4 py-2 mt-4 bg-primary text-on-primary rounded-lg hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95"
        data-testid="admin_branches-error-state-2">
         {t('branches.AdminBranchesError.text_042c862e44')}</button>
     </div>

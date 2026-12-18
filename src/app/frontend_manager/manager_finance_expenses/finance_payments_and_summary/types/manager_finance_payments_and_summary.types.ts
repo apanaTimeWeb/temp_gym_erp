@@ -62,6 +62,19 @@ export interface Payment {
   member?: { name: string; email: string; phone: string; plan?: { name: string } };
 }
 
+// ─── Finance Defaulter ────────────────────────────────────────────────────────
+export interface FinanceDefaulterRecord {
+  id: string;
+  memberId: string;
+  memberName: string;
+  memberPhone: string;
+  planName: string;
+  dueAmount: number;
+  dueDate: string;
+  daysOverdue: number;
+  lastReminderSent?: string;
+}
+
 // ─── Finance Summary ──────────────────────────────────────────────────────────
 export interface FinanceSummary {
   totalRevenue: number;
@@ -74,6 +87,7 @@ export interface FinanceSummary {
   netRevenue: number;
   revenueByMethod: Record<PaymentMethod, number>;
   monthlyData: { month: string; revenue: number; expenses?: number }[];
+  defaulters?: FinanceDefaulterRecord[];
 }
 
 export type ManagerFinancePaymentsAndSummaryDateRange = 'this_month' | 'last_month' | 'last_3_months' | 'last_6_months' | 'this_year' | 'monthly' | 'yearly' | 'custom';

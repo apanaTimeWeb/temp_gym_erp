@@ -1,13 +1,12 @@
 // DATA FLOW: User action → ManagerNotificationsInboxMutations → ManagerNotificationsInboxApi → TanStack Query invalidation → Notifications UI.
 'use client';
-import { useRef } from 'react';
-import { useCallback } from 'react';
-
+import { useCallback, useRef } from 'react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
 import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
@@ -17,9 +16,9 @@ import { ManagerNotificationsInboxQueryKeys } from '@/app/frontend_manager/manag
 import { MANAGER_NOTIFICATION_DELETE_ACTION } from '@/app/frontend_manager/manager_communications/notifications_inbox/constants/manager_notifications_inbox_shared.constants';
 
 /**
- * @description Owns notification read/delete mutations, confirmation, idempotency lifecycle, and cache invalidation for user-triggered notification actions.
+ * @description Owns notification read/delete mutations, confirmation, idempotency lifecycle, and cache reconciliation.
  * @dependencies Uses ManagerNotificationsInboxApi, ManagerNotificationsInboxQueryKeys, confirmation/toast infrastructure, and module translations.
- * @edge-case Destructive deletion is confirmed before key generation; failed requests retain the existing cache and expose the backend error through the approved toast layer.
+ * @edge-case Throws ManagerInfrastructureDomainError on !response.success so failed requests keep existing cache and trigger error toasts cleanly.
  */
 export function useManagerNotificationsInboxMutations() {
   const t = useTranslations('MANAGER_NOTIFICATIONS_INBOX');
@@ -29,19 +28,57 @@ export function useManagerNotificationsInboxMutations() {
   const invalidate = useCallback(() => queryClient.invalidateQueries({ queryKey: ManagerNotificationsInboxQueryKeys.all }), [queryClient]);
 
   const readMutation = useMutation({
-    mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => ManagerNotificationsInboxApi.markNotificationRead(id, idempotencyKey),
-    onSuccess: (response, variables) => { ManagerInfrastructureShowSuccessToast(response.message, `manager-notifications-mark-read-${variables.id}`); if (intentKeysRef.current.get(`read:${variables.id}`) === variables.idempotencyKey) intentKeysRef.current.delete(`read:${variables.id}`); void invalidate(); },
-    onError: (error, id) => { ManagerInfrastructureShowErrorToast(error, `manager-notifications-mark-read-${id}`); },
+    mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => {
+      const response = await ManagerNotificationsInboxApi.markNotificationRead(id, idempotencyKey);
+      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      return response;
+    },
+    onSuccess: (response, variables) => {
+      ManagerInfrastructureShowSuccessToast(response.message, `manager-notifications-mark-read-${variables.id}`);
+      if (intentKeysRef.current.get(`read:${variables.id}`) === variables.idempotencyKey) {
+        intentKeysRef.current.delete(`read:${variables.id}`);
+      }
+      void invalidate();
+    },
+    onError: (error, variables) => {
+      ManagerInfrastructureShowErrorToast(error, `manager-notifications-mark-read-${variables.id}`);
+    },
   });
+
   const readAllMutation = useMutation({
-    mutationFn: ({ idempotencyKey }: { idempotencyKey: string }) => ManagerNotificationsInboxApi.markAllNotificationsRead(idempotencyKey),
-    onSuccess: (response, variables) => { ManagerInfrastructureShowSuccessToast(response.message, 'manager-notifications-mark-all-read'); if (intentKeysRef.current.get('read-all') === variables.idempotencyKey) intentKeysRef.current.delete('read-all'); void invalidate(); },
-    onError: (error) => { ManagerInfrastructureShowErrorToast(error, 'manager-notifications-mark-all-read'); },
+    mutationFn: async ({ idempotencyKey }: { idempotencyKey: string }) => {
+      const response = await ManagerNotificationsInboxApi.markAllNotificationsRead(idempotencyKey);
+      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      return response;
+    },
+    onSuccess: (response, variables) => {
+      ManagerInfrastructureShowSuccessToast(response.message, 'manager-notifications-mark-all-read');
+      if (intentKeysRef.current.get('read-all') === variables.idempotencyKey) {
+        intentKeysRef.current.delete('read-all');
+      }
+      void invalidate();
+    },
+    onError: (error) => {
+      ManagerInfrastructureShowErrorToast(error, 'manager-notifications-mark-all-read');
+    },
   });
+
   const deleteMutation = useMutation({
-    mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => ManagerNotificationsInboxApi.deleteNotification(id, idempotencyKey),
-    onSuccess: (response, variables) => { ManagerInfrastructureShowSuccessToast(response.message, `manager-notifications-delete-${variables.id}`); if (intentKeysRef.current.get(`delete:${variables.id}`) === variables.idempotencyKey) intentKeysRef.current.delete(`delete:${variables.id}`); void invalidate(); },
-    onError: (error, id) => { ManagerInfrastructureShowErrorToast(error, `manager-notifications-delete-${id}`); },
+    mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => {
+      const response = await ManagerNotificationsInboxApi.deleteNotification(id, idempotencyKey);
+      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      return response;
+    },
+    onSuccess: (response, variables) => {
+      ManagerInfrastructureShowSuccessToast(response.message, `manager-notifications-delete-${variables.id}`);
+      if (intentKeysRef.current.get(`delete:${variables.id}`) === variables.idempotencyKey) {
+        intentKeysRef.current.delete(`delete:${variables.id}`);
+      }
+      void invalidate();
+    },
+    onError: (error, variables) => {
+      ManagerInfrastructureShowErrorToast(error, `manager-notifications-delete-${variables.id}`);
+    },
   });
 
   const handleDelete = useCallback(async (id: string) => {
@@ -52,15 +89,34 @@ export function useManagerNotificationsInboxMutations() {
       cancelText: t('KEEP_NOTIFICATION'),
       type: 'danger',
     });
-    if (confirmed) { const idempotencyKey = intentKeysRef.current.get(`delete:${id}`) ?? ManagerInfrastructureIdempotency(); intentKeysRef.current.set(`delete:${id}`, idempotencyKey); await deleteMutation.mutateAsync({ id, idempotencyKey }); }
+    if (!confirmed) return;
+    const idempotencyKey = intentKeysRef.current.get(`delete:${id}`) ?? ManagerInfrastructureIdempotency();
+    intentKeysRef.current.set(`delete:${id}`, idempotencyKey);
+    try {
+      await deleteMutation.mutateAsync({ id, idempotencyKey });
+    } catch {
+      // Surface error exclusively through onError toast while retaining intentKey for retry.
+    }
   }, [confirm, deleteMutation, t]);
 
   const handleMarkRead = useCallback(async (id: string) => {
-    const idempotencyKey = intentKeysRef.current.get(`read:${id}`) ?? ManagerInfrastructureIdempotency(); intentKeysRef.current.set(`read:${id}`, idempotencyKey); await readMutation.mutateAsync({ id, idempotencyKey });
+    const idempotencyKey = intentKeysRef.current.get(`read:${id}`) ?? ManagerInfrastructureIdempotency();
+    intentKeysRef.current.set(`read:${id}`, idempotencyKey);
+    try {
+      await readMutation.mutateAsync({ id, idempotencyKey });
+    } catch {
+      // Surface error exclusively through onError toast while retaining intentKey for retry.
+    }
   }, [readMutation]);
 
   const handleMarkAllRead = useCallback(async () => {
-    const idempotencyKey = intentKeysRef.current.get('read-all') ?? ManagerInfrastructureIdempotency(); intentKeysRef.current.set('read-all', idempotencyKey); await readAllMutation.mutateAsync({ idempotencyKey });
+    const idempotencyKey = intentKeysRef.current.get('read-all') ?? ManagerInfrastructureIdempotency();
+    intentKeysRef.current.set('read-all', idempotencyKey);
+    try {
+      await readAllMutation.mutateAsync({ idempotencyKey });
+    } catch {
+      // Surface error exclusively through onError toast while retaining intentKey for retry.
+    }
   }, [readAllMutation]);
 
   return {

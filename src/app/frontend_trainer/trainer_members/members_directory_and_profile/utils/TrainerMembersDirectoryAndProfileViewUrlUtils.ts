@@ -1,4 +1,4 @@
-import type { TrainerMembersRouteView, TrainerMembersResolvedViewState } from '../types/TrainerMembersMembersDirectoryAndProfileAuxiliaryTypes';
+import type { TrainerMembersRouteView, TrainerMembersResolvedViewState } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersMembersDirectoryAndProfileAuxiliaryTypes';
 // RESPONSIBILITY: Canonical URL-state contract for Members list/profile screens.
 // DATA FLOW: location search -> validated view/id state -> canonical query string.
 import type { TrainerMembersProfileTab } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileProfileTypes';
@@ -8,7 +8,7 @@ import {
   TRAINER_MEMBERS_PROFILE_VIEW_VALUES,
   TRAINER_MEMBERS_QUERY_MEMBER_ID,
   TRAINER_MEMBERS_QUERY_VIEW,
-} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileConstants';
 
 
 
@@ -83,4 +83,4 @@ export function TrainerMembersBuildViewSearch(
 }
 
 
-export type { TrainerMembersRouteView, TrainerMembersResolvedViewState } from '../types/TrainerMembersMembersDirectoryAndProfileAuxiliaryTypes';
+export type { TrainerMembersRouteView, TrainerMembersResolvedViewState } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersMembersDirectoryAndProfileAuxiliaryTypes';

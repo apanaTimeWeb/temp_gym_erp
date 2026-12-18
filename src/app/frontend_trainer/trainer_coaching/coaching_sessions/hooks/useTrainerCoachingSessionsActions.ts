@@ -9,7 +9,7 @@ import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer
 import { useTrainerInfrastructureIdempotencyKey } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/TrainerCoachingSessionsuseTrainerInfrastructureIdempotencyKey';
 
 import { useTrainerSessionsMutations } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/useTrainerCoachingSessionsMutations';
-import { TrainerMembersBuildWhatsAppUrl } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileBuildWhatsAppUrl';
+import { buildSessionWhatsAppUrl } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/utils/TrainerCoachingSessionsBuildWhatsAppUrl';
 
 import type { TrainerSessionsActionStateSetters } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/types/TrainerCoachingSessionsActionStateTypes';
 
@@ -75,17 +75,19 @@ export function useTrainerSessionsActions({ setShowScheduleModal, setAttendanceS
       // WhatsApp handoff for personal training session
       if (dto.type === 'PT' || dto.memberId) {
         const selectedMember = members.find((m) => m.id === dto.memberId);
-        const memberName = selectedMember?.name || response.data.member || 'Member';
-        const memberPhone = selectedMember?.phone || '9876543210';
-        const msg = `Hi ${memberName}, your Personal Training session has been confirmed for ${dto.date} at ${dto.time} (${dto.duration}). See you at GymSmart!`;
-        const whatsappUrl = TrainerMembersBuildWhatsAppUrl(memberPhone, msg);
-        if (whatsappUrl && typeof window !== 'undefined') {
-          const popup = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-          if (popup) {
-            try {
-              popup.opener = null;
-            } catch {
-              // ignore restricted environments
+        const memberName = selectedMember?.name || response.data.member;
+        const memberPhone = selectedMember?.phone;
+        if (memberName && memberPhone) {
+          const msg = `Hi ${memberName}, your Personal Training session has been confirmed for ${dto.date} at ${dto.time} (${dto.duration}). See you at GymSmart!`;
+          const whatsappUrl = buildSessionWhatsAppUrl(memberPhone, msg);
+          if (whatsappUrl && typeof window !== 'undefined') {
+            const popup = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+            if (popup) {
+              try {
+                popup.opener = null;
+              } catch {
+                // ignore restricted environments
+              }
             }
           }
         }

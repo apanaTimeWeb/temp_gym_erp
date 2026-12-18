@@ -6,20 +6,13 @@ import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 import type { AdminBlacklistJsonObject, BlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist_management/types/AdminMembersBlacklistManagementMockHandlerTypes';
+import { ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_API } from '@/app/frontend_admin/admin_members/members_blacklist_management/config/admin_members_blacklist_management.url_config';
 /**
  * parseRequestBody is the primary function implementation owned by this Admin module.
  * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
  */
 async function parseRequestBody(request: Request): Promise<unknown> {
   try { return await request.clone().json(); } catch { return undefined; }
-}
-
-/**
- * asRecord is the primary function implementation owned by this Admin module.
- * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
- */
-function asRecord(value: unknown): AdminBlacklistJsonObject {
-  return value && typeof value === 'object' && !Array.isArray(value) ? value as AdminBlacklistJsonObject : {};
 }
 
 const ok = <T>(data: T, message = 'Success') =>
@@ -34,7 +27,6 @@ const paged = <T>(data: T[], page: number, limit: number, message = 'Success') =
   return HttpResponse.json({ success: true, message, data: pageData, meta: { total: data.length, page: safePage, limit: safeLimit, totalPages, hasNextPage: safePage < totalPages, hasPrevPage: safePage > 1 }  , requestId: globalThis.crypto.randomUUID()});
 };
 
-import type { BlacklistedMember } from '@/app/frontend_admin/admin_members/members_blacklist_management/types/AdminMembersBlacklistManagementTypes';
 import { getAdminBlacklistMockState } from '@/app/frontend_admin/admin_members/members_blacklist_management/mocks/fixtures/AdminMembersBlacklistManagementMockState';
 import { blacklistFormSchema } from '@/app/frontend_admin/admin_members/members_blacklist_management/schemas/AdminMembersBlacklistManagementSchemas';
 
@@ -87,14 +79,14 @@ export function getAdminBlacklistResourceIdFromPathname(pathname: string): strin
 }
 
 export const adminBlacklistMockHandlers = [
-  http.get('*/admin/blacklist', ({ request }) => { const url = new URL(request.url); const search=(url.searchParams.get('search')??'').trim().toLowerCase(); const active=url.searchParams.get('isActive'); const scope=url.searchParams.get('scope'); const gymId=url.searchParams.get('gymId'); const all=getAdminBlacklistMockState().filter(x => (!search || `${x.memberName} ${x.memberEmail} ${x.memberPhone} ${x.memberId}`.toLowerCase().includes(search)) && (!active || active === 'all' || String(x.isActive) === active) && (!scope || scope === 'all' || x.scope === scope) && (!gymId || gymId === 'all' || x.assignedGyms.includes(gymId) || x.scope === 'global')); const page=readMockPositiveInteger(url.searchParams.get('page'), 1), limit=readMockPositiveInteger(url.searchParams.get('limit'), 10); return paged(all,page,limit); }),
-  http.get('*/admin/blacklist/kpis', () => ok({
+  http.get(`*${ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_API.base}`, ({ request }) => { const url = new URL(request.url); const search=(url.searchParams.get('search')??'').trim().toLowerCase(); const active=url.searchParams.get('isActive'); const scope=url.searchParams.get('scope'); const gymId=url.searchParams.get('gymId'); const all=getAdminBlacklistMockState().filter(x => (!search || `${x.memberName} ${x.memberEmail} ${x.memberPhone} ${x.memberId}`.toLowerCase().includes(search)) && (!active || active === 'all' || String(x.isActive) === active) && (!scope || scope === 'all' || x.scope === scope) && (!gymId || gymId === 'all' || x.assignedGyms.includes(gymId) || x.scope === 'global')); const page=readMockPositiveInteger(url.searchParams.get('page'), 1), limit=readMockPositiveInteger(url.searchParams.get('limit'), 10); return paged(all,page,limit); }),
+  http.get(`*${ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_API.kpis}`, () => ok({
     totalBlacklisted: getAdminBlacklistMockState().filter((entry) => entry.isActive).length,
     globalBans: getAdminBlacklistMockState().filter((entry) => entry.isActive && entry.scope === 'global').length,
     gymSpecificBans: getAdminBlacklistMockState().filter((entry) => entry.isActive && entry.scope === 'specific').length,
     addedThisMonth: getAdminBlacklistMockState().filter((entry) => entry.blacklistedAt.startsWith(format(new Date(), 'yyyy-MM'))).length,
   })),
-  http.post('*/admin/blacklist', async ({ request }) => {
+  http.post(`*${ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_API.base}`, async ({ request }) => {
     const raw = await parseRequestBody(request);
     const parsed = blacklistFormSchema.safeParse(raw);
     if (!parsed.success) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Invalid blacklist payload' }, { status: StatusCodes.BAD_REQUEST });
@@ -103,21 +95,21 @@ export const adminBlacklistMockHandlers = [
     getAdminBlacklistMockState().unshift(record);
     return ok(record, 'Member added to blacklist');
   }),
-  http.delete('*/admin/blacklist/:id/remove', ({ request }) => {
+  http.delete(`*${ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_API.base}/:id/remove`, ({ request }) => {
     const id = getAdminBlacklistResourceIdFromPathname(new URL(request.url).pathname);
     const index = getAdminBlacklistMockState().findIndex((entry) => entry.id === id);
     if (index === -1) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Blacklist entry not found' }, { status: StatusCodes.NOT_FOUND });
     getAdminBlacklistMockState().splice(index, 1);
     return ok(null, 'Member removed from blacklist');
   }),
-  http.patch('*/admin/blacklist/:id', ({ request }) => {
+  http.patch(`*${ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_API.base}/:id`, ({ request }) => {
     const id = getAdminBlacklistResourceIdFromPathname(new URL(request.url).pathname);
     const record = getAdminBlacklistMockState().find((entry) => entry.id === id);
     if (!record) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Blacklist entry not found' }, { status: StatusCodes.NOT_FOUND });
     record.isActive = !record.isActive;
     return ok(record, 'Blacklist status updated');
   }),
-  http.patch('*/admin/blacklist/:id/propagate', ({ request }) => {
+  http.patch(`*${ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_API.base}/:id/propagate`, ({ request }) => {
     const id = getAdminBlacklistResourceIdFromPathname(new URL(request.url).pathname);
     const record = getAdminBlacklistMockState().find((entry) => entry.id === id);
     if (!record) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Blacklist entry not found' }, { status: StatusCodes.NOT_FOUND });

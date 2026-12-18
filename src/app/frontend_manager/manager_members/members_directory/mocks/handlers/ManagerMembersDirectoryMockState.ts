@@ -18,6 +18,7 @@ export const managerMembersMockState = {
   dietPlanIdCounter: 1000,
   workoutPlanIdCounter: 1000,
   members: [...MOCK_MEMBERS],
+  idempotencyRecords: new Map<string, { fingerprint: string; responseBody: unknown }>(),
 };
 
 /** @description Resets all Manager Members mock state so tests and manual demo flows start from deterministic fixtures. */
@@ -28,4 +29,5 @@ export function resetManagerMembersDirectoryMockState(): void {
   managerMembersMockState.dietPlanIdCounter = 1000;
   managerMembersMockState.workoutPlanIdCounter = 1000;
   managerMembersMockState.members = [...MOCK_MEMBERS];
+  managerMembersMockState.idempotencyRecords.clear();
 }

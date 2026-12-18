@@ -40,18 +40,18 @@ export default function ManagerStorePointOfSalePosModal() {
     if (!code) return;
     if (code === 'WELCOME10') {
       const discount = Math.round(orderTotal * 0.1);
-      setAppliedCoupon('WELCOME10 (10% OFF)');
+      setAppliedCoupon(`WELCOME10 (${t('TEXT_COUPON_OFF_PERCENT', { percent: 10 })})`);
       setCouponDiscount(discount);
     } else if (code === 'FIT20') {
       const discount = Math.round(orderTotal * 0.2);
-      setAppliedCoupon('FIT20 (20% OFF)');
+      setAppliedCoupon(`FIT20 (${t('TEXT_COUPON_OFF_PERCENT', { percent: 20 })})`);
       setCouponDiscount(discount);
     } else if (code === 'FLAT500') {
       const discount = Math.min(orderTotal, 50000);
-      setAppliedCoupon('FLAT500 (₹500 OFF)');
+      setAppliedCoupon(`FLAT500 (${t('TEXT_COUPON_OFF_FLAT', { amount: ManagerStoreProductsFormatCurrency(50000, ManagerEnvConfig.currencyCode, locale) })})`);
       setCouponDiscount(discount);
     } else {
-      setCouponError('Invalid coupon. Try WELCOME10, FIT20, or FLAT500');
+      setCouponError(t('TEXT_COUPON_INVALID'));
     }
   };
 
@@ -64,20 +64,21 @@ export default function ManagerStorePointOfSalePosModal() {
 
   const finalTotal = Math.max(0, orderTotal - couponDiscount);
   const dialogRef = useRef<HTMLDivElement>(null);
-  useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen: showOrderModal, onClose: closeOrderModal });
+  useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen: showOrderModal, onClose: () => { if (!saving) closeOrderModal(); } });
 
   if (!showOrderModal) return null;
 
  return (
- <div className="fixed inset-0 bg-overlay-backdrop z-40 flex items-center justify-center p-4 overflow-y-auto">
+ <div className="fixed inset-0 bg-overlay-backdrop z-30 flex items-center justify-center p-4 overflow-y-auto">
  <div ref={dialogRef} tabIndex={-1} className="my-auto bg-overlay rounded-2xl shadow-dialog w-full max-w-2xl max-h-dialog-desktop flex flex-col overflow-hidden border-2 border-warning" role="dialog" aria-modal="true" aria-labelledby="managerstoreposmodal-dialog-title">
  <div className="shrink-0 bg-overlay px-6 py-4 border-b border-border flex items-center justify-between">
  <h3 className="text-lg font-bold text-text-primary" id="managerstoreposmodal-dialog-title">{t("COPY_NEW_SALE_POS")}</h3>
  <button data-testid="manager_store-manager-store-pos-modal-order-modal" 
  type="button"
  aria-label={t("COPY_CLOSE_POINT_SALE")}
+ disabled={saving}
  onClick={closeOrderModal} 
- className="min-h-11 min-w-11 flex items-center justify-center p-2 rounded-lg hover:bg-primary-subtle text-text-secondary motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 hover:brightness-110"
+ className="min-h-11 min-w-11 flex items-center justify-center p-2 rounded-lg hover:bg-primary-subtle text-text-secondary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
  >
  <X size={18} strokeWidth={2} aria-hidden="true"/>
  </button>
@@ -95,7 +96,7 @@ export default function ManagerStorePointOfSalePosModal() {
         if (p) addToOrder(p);
       }}
       options={products.filter(p => p.stock > 0).map(p => ({ 
-        label: `${p.name} ${p.unit ? `(${p.unit})` : ''} - ${ManagerStoreProductsFormatCurrency(p.price, ManagerEnvConfig.currencyCode, locale)} (Stock: ${p.stock})`, 
+        label: `${p.name} ${p.unit ? `(${p.unit})` : ''} - ${ManagerStoreProductsFormatCurrency(p.price, ManagerEnvConfig.currencyCode, locale)} (${p.stock} ${t("COPY_STOCK_1")})`, 
         value: String(p.id) 
       }))}
       placeholder={t("COPY_SEARCH_SELECT_PRODUCTS")}
@@ -118,14 +119,14 @@ export default function ManagerStorePointOfSalePosModal() {
  </div>
  <div className="flex flex-wrap items-center gap-2">
    <div className="flex items-center bg-overlay rounded border border-border">
-     <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-text-secondary hover:text-primary motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_store-store-managerstoreposmodal-button-decrease-quantity-for-${mapIndex}`} type="button" aria-label={t("TEXT_DECREASE_QTY", { value: i.name })}
+     <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-text-secondary hover:text-primary-text cursor-pointer motion-safe:transition-colors" data-testid={`manager_store-store-managerstoreposmodal-button-decrease-quantity-for-${mapIndex}`} type="button" aria-label={t("TEXT_DECREASE_QTY", { value: i.name })}
        onClick={() => updateOrderQty(i.productId, i.qty - 1)}
        
      >
        <Minus size={18} strokeWidth={2} aria-hidden="true"/>
      </button>
      <span className="text-xs font-medium w-6 text-center">{i.qty}</span>
-     <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-text-secondary hover:text-primary disabled:opacity-50 motion-safe:transition-all motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_store-store-managerstoreposmodal-button-increase-quantity-for-${mapIndex}`} type="button" aria-label={t("TEXT_INCREASE_QTY", { value: i.name })}
+     <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-text-secondary hover:text-primary-text cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors" data-testid={`manager_store-store-managerstoreposmodal-button-increase-quantity-for-${mapIndex}`} type="button" aria-label={t("TEXT_INCREASE_QTY", { value: i.name })}
        onClick={() => {
          const product = products.find(p => p.id === i.productId);
          if (product && i.qty < product.stock) {
@@ -138,8 +139,8 @@ export default function ManagerStorePointOfSalePosModal() {
        <Plus size={18} strokeWidth={2} aria-hidden="true"/>
      </button>
    </div>
-   <p className="text-xs font-bold text-text-primary w-16 text-right">{ManagerStoreProductsFormatCurrency(i.price * i.qty, ManagerEnvConfig.currencyCode, locale)}</p>
-   <button className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-danger-text hover:text-danger-text motion-safe:transition-all ml-1 motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110"].filter((value) => Boolean(value)).join(' ') } data-testid={`manager_store-store-managerstoreposmodal-button-remove-from-order-${mapIndex}`} type="button" aria-label={t("TEXT_REMOVE_FROM_ORDER", { value: i.name })}
+   <p className="text-xs font-bold text-text-primary w-16 text-end">{ManagerStoreProductsFormatCurrency(i.price * i.qty, ManagerEnvConfig.currencyCode, locale)}</p>
+   <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 inline-flex items-center justify-center p-1 text-danger-text hover:text-danger-text cursor-pointer motion-safe:transition-colors ms-1" data-testid={`manager_store-store-managerstoreposmodal-button-remove-from-order-${mapIndex}`} type="button" aria-label={t("TEXT_REMOVE_FROM_ORDER", { value: i.name })}
      onClick={() => removeFromOrder(i.productId)} 
      
    >
@@ -153,44 +154,46 @@ export default function ManagerStorePointOfSalePosModal() {
  {/* Coupon Code Section */}
  <div className="mt-4 pt-3 border-t border-border space-y-2">
    <div className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary uppercase">
-     <Tag size={13} className="text-primary" />
-     <span>Apply Coupon Code</span>
+     <Tag size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
+     <span>{t('TEXT_COUPON_SECTION_TITLE')}</span>
    </div>
    {!appliedCoupon ? (
      <div className="flex gap-2">
        <input
          type="text"
+         maxLength={32}
          value={couponCode}
          onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-         placeholder="WELCOME10, FIT20, FLAT500"
-         className="flex-1 px-3 py-1.5 text-xs bg-input border border-border rounded-lg text-text-primary uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+         placeholder={t('TEXT_COUPON_PLACEHOLDER')}
+         aria-label={t('TEXT_COUPON_SECTION_TITLE')}
+         className="min-h-11 flex-1 px-3 py-2 text-xs bg-input border border-border-input rounded-lg text-text-primary uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
        />
        <button
          type="button"
          onClick={handleApplyCoupon}
          disabled={!couponCode.trim()}
-         className="px-3 py-1.5 text-xs font-semibold bg-primary text-on-primary rounded-lg hover:brightness-110 disabled:opacity-50 transition-all"
+         className="min-h-11 px-4 py-2 text-xs font-semibold bg-primary text-on-primary rounded-lg hover:bg-primary-hover cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
        >
-         Apply
+         {t('TEXT_COUPON_APPLY')}
        </button>
      </div>
    ) : (
      <div className="flex items-center justify-between p-2 bg-success-bg border border-success rounded-lg text-xs">
        <div className="flex items-center gap-1.5 text-success-text font-semibold">
-         <Check size={14} />
+         <Check size={18} strokeWidth={2} aria-hidden="true" />
          <span>{appliedCoupon}</span>
        </div>
        <button
          type="button"
          onClick={handleRemoveCoupon}
-         className="text-text-secondary hover:text-danger-text text-xs underline"
+         className="min-h-11 px-2 text-text-secondary hover:text-danger-text text-xs underline rounded-md cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
        >
-         Remove
+         {t('TEXT_COUPON_REMOVE')}
        </button>
      </div>
    )}
    {couponError && (
-     <p className="text-[11px] text-danger-text">{couponError}</p>
+     <p className="text-xs text-danger-text" role="alert">{couponError}</p>
    )}
  </div>
 
@@ -198,11 +201,11 @@ export default function ManagerStorePointOfSalePosModal() {
  {couponDiscount > 0 && (
    <>
      <div className="flex justify-between text-xs text-text-secondary">
-       <span>Subtotal</span>
+       <span>{t('TEXT_COUPON_SUBTOTAL')}</span>
        <span>{ManagerStoreProductsFormatCurrency(orderTotal, ManagerEnvConfig.currencyCode, locale)}</span>
      </div>
      <div className="flex justify-between text-xs text-success-text font-semibold">
-       <span>Coupon Discount</span>
+       <span>{t('TEXT_COUPON_DISCOUNT')}</span>
        <span>-{ManagerStoreProductsFormatCurrency(couponDiscount, ManagerEnvConfig.currencyCode, locale)}</span>
      </div>
    </>
@@ -219,7 +222,7 @@ export default function ManagerStorePointOfSalePosModal() {
  options={PAYMENT_METHODS.map(m => ({ label: m, value: m }))}
   data-testid="manager_store-managerstoreposmodal-searchable-dropdown-2"/>
 
- <label className="flex items-center gap-2 mb-3 cursor-pointer text-sm text-text-primary font-medium">
+ <label className="min-h-11 flex items-center gap-2 mb-3 cursor-pointer text-sm text-text-primary font-medium">
    <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "w-4 h-4 rounded border-border accent-primary"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_store-manager-store-pos-modal-input-checkbox-toggle" 
      type="checkbox" 
      checked={sendViaWhatsapp}
@@ -228,7 +231,7 @@ export default function ManagerStorePointOfSalePosModal() {
    />{t("COPY_WHATSAPP_BILL")}</label>
 
  {sendViaWhatsapp && (
-   <input className={ ["focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page", "w-full border border-border rounded-xl px-4 py-2.5 text-sm mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warning bg-input text-text-primary"].filter((value) => Boolean(value)).join(' ') } data-testid="manager_store-manager-store-pos-modal-input-value" 
+   <input className="w-full min-h-11 border border-border-input rounded-xl px-4 py-2.5 text-sm mb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary" data-testid="manager_store-manager-store-pos-modal-input-value" 
      type="tel" maxLength={10} onKeyDown={(e) => { if (!/[0-9]|Backspace|Tab|Enter|Delete|Arrow/.test(e.key)) e.preventDefault(); }}
      placeholder={t("COPY_10_DIGIT_WHATSAPP_NUMBER")}
      value={customerPhone}
@@ -239,10 +242,11 @@ export default function ManagerStorePointOfSalePosModal() {
 
  <button data-testid="manager_store-manager-store-pos-modal-place-order" 
  onClick={placeOrder} 
+ aria-busy={saving}
  disabled={saving || orderItems.length === 0 || (sendViaWhatsapp && customerPhone.length !== 10)} 
- className="min-w-32 w-full py-3 rounded-xl text-sm font-bold text-on-primary flex items-center justify-center gap-2 disabled:opacity-70 motion-safe:transition-all bg-primary hover:bg-primary-hover motion-safe:duration-200 ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none hover:brightness-110" 
+ className="min-h-11 min-w-32 w-full py-3 rounded-xl text-sm font-bold text-on-primary flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors bg-primary hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none" 
   type="button">
- {(() => { if (saving) { return <Loader2 size={18} strokeWidth={2} className="text-on-primary motion-safe:animate-spin" />; } return (sendViaWhatsapp ? <><Send size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_SEND_WHATSAPP")}</> : <><Printer size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_PRINT_BILL")}</>); })()}
+ {(() => { if (saving) { return <Loader2 size={18} strokeWidth={2} className="text-on-primary motion-safe:animate-spin" aria-hidden="true" />; } return (sendViaWhatsapp ? <><Send size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_SEND_WHATSAPP")}</> : <><Printer size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_PRINT_BILL")}</>); })()}
  </button>
  </div>
  </div>

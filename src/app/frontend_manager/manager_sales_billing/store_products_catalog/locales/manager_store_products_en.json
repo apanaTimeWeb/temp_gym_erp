@@ -105,7 +105,13 @@
     "TEXT_WALK_IN": "Walk-in",
     "TEXT_PENDING": "PENDING",
     "COPY_CUSTOMER": "Customer",
-    "COPY_RETRY": "Retry"
-  },
-  "COPY_OTHERS": "Others"
+    "COPY_RETRY": "Retry",
+    "COPY_STORE_PRODUCT_CATALOGUE": "Store Product Catalogue",
+    "COPY_CATALOG_LOADING": "Loading store product catalogue…",
+    "COPY_CATALOG_ERROR_TITLE": "Unable to load Store Product Catalogue",
+    "COPY_DISMISS_NOTIFICATION": "Dismiss notification",
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "TEXT_NO_PRODUCTS_FOUND_MATCHING": "No products found matching \"{value}\".",
+    "COPY_OTHERS": "Others"
+  }
 }

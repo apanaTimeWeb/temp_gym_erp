@@ -1,6 +1,6 @@
 "use client";
 
-import type { TrainerOperationsOperationsWeeklyAvailabilityScenarioSelectorProps, TrainerOperationsOperationsWeeklyAvailabilityScenarioKey } from '../../types/TrainerOperationsOperationsWeeklyAvailabilityMockScenarioTypes';
+import type { TrainerOperationsOperationsWeeklyAvailabilityScenarioSelectorProps, TrainerOperationsOperationsWeeklyAvailabilityScenarioKey } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/types/TrainerOperationsOperationsWeeklyAvailabilityMockScenarioTypes';
 
 const SCENARIOS: readonly { value: TrainerOperationsOperationsWeeklyAvailabilityScenarioKey; label: string }[] = [
   { value: 'ACTIVE_RECORDS', label: 'Active records' },
@@ -18,7 +18,7 @@ export default function TrainerOperationsOperationsWeeklyAvailabilityScenarioSel
       <span>Mock scenario</span>
       <select
         aria-label="Mock scenario"
-        className="min-h-10 rounded-md border border-border bg-card px-3 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="min-h-11 rounded-md border border-border bg-card px-3 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         value={value}
         onChange={(event) => onChange(event.currentTarget.value as TrainerOperationsOperationsWeeklyAvailabilityScenarioKey)}
       >

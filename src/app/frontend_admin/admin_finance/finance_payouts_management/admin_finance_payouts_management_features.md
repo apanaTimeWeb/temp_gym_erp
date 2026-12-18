@@ -67,12 +67,10 @@ The Admin Payouts module gives administrators a read-oriented view of gym payout
 
 **Named keys/properties detected:**
 - `ADMIN_PAYOUTS_QUERY_KEYS`
-- `all`
-- `lists`
-- `list`
-- `details`
-- `detail`
-- `key`
+- `all`, `lists`, `list`, `details`, `detail`, `key`, `scopedKey(scope: AdminFinancePayoutsQueryTenantScope, ...)` — tenant/user isolated via `usePermissions()`.
+
+**Config exports (`url_config.ts`):**
+- Exports strictly `ADMIN_PAYOUTS_ROUTES` and `ADMIN_PAYOUTS_API`.
 
 ## 6. Mutation Inventory
 
@@ -87,7 +85,7 @@ The Admin Payouts module gives administrators a read-oriented view of gym payout
 ## 7. Permissions and Role Rules
 
 - **Role container:** `frontend_admin/` → Admin role surface.
-- **Frontend permission evidence:** No module-local `usePermissions` reference was found; frontend authorization remains an approved application-infrastructure boundary, and backend authorization is outside this supplied scope.
+- **Frontend permission evidence:** `hooks/useAdminFinancePayoutsManagementLogic.ts` reads `usePermissions()` for tenant/user query cache isolation (`tenantId`, `userId`); server authorization remains backend-enforced.
 - **Destructive/financial UI:** must remain behind the module’s documented confirmation/permission flow; backend authorization is not evaluated in this role-only audit.
 - **Sensitive data:** list/detail masking behavior must remain feature-owned; no role-independent global business masking layer is introduced.
 

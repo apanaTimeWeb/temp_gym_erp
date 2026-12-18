@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import type { TrainerMembersMembersDirectoryAndProfileHarnessProps, TrainerMembersMembersDirectoryAndProfileScenarioKey } from '../../types/TrainerMembersMembersDirectoryAndProfileMockScenarioTypes';
+import type { TrainerMembersMembersDirectoryAndProfileHarnessProps, TrainerMembersMembersDirectoryAndProfileScenarioKey } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersMembersDirectoryAndProfileMockScenarioTypes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { startTrainerMembersMembersDirectoryAndProfileMockHarness } from './bootstrap';
-import TrainerMembersMembersDirectoryAndProfileScenarioSelector from './ScenarioSelector';
+import { startTrainerMembersMembersDirectoryAndProfileMockHarness } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/tests/harness/bootstrap';
+import TrainerMembersMembersDirectoryAndProfileScenarioSelector from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/tests/harness/ScenarioSelector';
 import LocalProviders from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/components/TrainerMembersDirectoryAndProfileLocalProviders';
 
 /** Isolated feature harness: local query cache, module providers, scenario switching, and injectable host session/theme adapters. */
@@ -26,7 +26,6 @@ export default function TrainerMembersMembersDirectoryAndProfileHarness<TData>({
 
   useEffect(() => {
     let cancelled = false;
-    setWorkerStatus('starting');
     void startTrainerMembersMembersDirectoryAndProfileMockHarness(baseHandlers, endpoint, activeData, scenarioRef.current)
       .then((harness) => {
         if (cancelled) { harness.stop(); return; }

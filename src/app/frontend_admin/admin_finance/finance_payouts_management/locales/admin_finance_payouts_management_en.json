@@ -12,7 +12,8 @@
       "text_6b308de777": "All Status",
       "text_f79b0cb03e": "No payout records found",
       "auto_76a79e50dc": "No payout records match the current filters.",
-      "auto_94f2f2b4e4": "paid"
+      "auto_94f2f2b4e4": "paid",
+      "viewGymDirectory": "View {gym} in Branches Directory"
     },
     "admin_payouts_main": {
       "auto_bb0fa27be3": "summary"

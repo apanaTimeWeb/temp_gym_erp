@@ -1,9 +1,9 @@
-export { trainerCoachingExerciseManagementMockHandlers, resetTrainerCoachingExerciseManagementMocks } from '../../mocks/handlers/TrainerCoachingExerciseManagementMockHandlers';
+export { trainerCoachingExerciseManagementMockHandlers, resetTrainerCoachingExerciseManagementMocks } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/mocks/handlers/TrainerCoachingExerciseManagementMockHandlers';
 
 import { setupWorker } from 'msw/browser';
 import type { RequestHandler } from 'msw';
-import { createTrainerCoachingCoachingExerciseManagementScenarioRegistry } from '../../mocks/scenarios/trainer_coaching_coaching_exercise_management.scenarios';
-import type { TrainerCoachingCoachingExerciseManagementScenarioKey } from '../../types/TrainerCoachingCoachingExerciseManagementMockScenarioTypes';
+import { createTrainerCoachingCoachingExerciseManagementScenarioRegistry } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/mocks/scenarios/trainer_coaching_coaching_exercise_management.scenarios';
+import type { TrainerCoachingCoachingExerciseManagementScenarioKey } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/types/TrainerCoachingCoachingExerciseManagementMockScenarioTypes';
 
 export { createTrainerCoachingCoachingExerciseManagementScenarioRegistry };
 
@@ -33,5 +33,5 @@ export async function startTrainerCoachingCoachingExerciseManagementMockHarness<
     },
   };
 }
-export { default as TrainerCoachingCoachingExerciseManagementScenarioSelector } from './ScenarioSelector';
-export { default as TrainerCoachingCoachingExerciseManagementHarness } from './Harness';
+export { default as TrainerCoachingCoachingExerciseManagementScenarioSelector } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/tests/harness/ScenarioSelector';
+export { default as TrainerCoachingCoachingExerciseManagementHarness } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/tests/harness/Harness';

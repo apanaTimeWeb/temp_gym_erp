@@ -26,6 +26,8 @@ export interface ManagerFinancePaymentsAndSummaryViewModel {
   isPending: boolean;
   isError: boolean;
   errorMessage: string;
+  summaryPending?: boolean;
+  summaryError?: string;
   reload: () => void;
   exportCSV: () => void;
   exportPDF: () => void;

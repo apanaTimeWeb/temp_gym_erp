@@ -9,19 +9,23 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--bg-card`
 - `--bg-input`
 - `--bg-overlay`
+- `--bg-page`
 - `--border`
-- `--border-focus`
+- `--border-input`
 - `--danger-bg`
 - `--danger-text`
+- `--focus-ring`
 - `--info-bg`
 - `--info-text`
 - `--primary`
 - `--primary-subtle`
+- `--primary-text`
+- `--shadow-card`
 - `--shadow-dialog`
 - `--skeleton-base`
 - `--success-bg`
 - `--success-text`
-- `--surface-highlight`
+- `--surface-hover`
 - `--text-disabled`
 - `--text-on-primary`
 - `--text-primary`
@@ -36,6 +40,7 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 
 ## Motion Duration Tokens Used
 - `--animate-duration-base`
+- `--animate-duration-fast`
 
 ## Required Rules
 - Feature JSX MUST use the canonical Tailwind semantic token classes mapped by `WEB_FRONTEND_UI_UX_DESIGN.md`.

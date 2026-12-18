@@ -1,7 +1,11 @@
 import { delay, http, HttpResponse } from 'msw';
+import { StatusCodes } from 'http-status-codes';
 
 /** Canonical deterministic MSW scenarios for account_notifications. */
-import type { TrainerAccountAccountNotificationsFailureEnvelope, TrainerAccountAccountNotificationsScenarioKey, TrainerAccountAccountNotificationsSuccessEnvelope } from '../../types/TrainerAccountAccountNotificationsMockScenarioTypes';
+import type {
+  TrainerAccountAccountNotificationsFailureEnvelope,
+  TrainerAccountAccountNotificationsSuccessEnvelope,
+} from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountAccountNotificationsMockScenarioTypes';
 
 const emptyCollections = <TData,>(value: TData): TData => {
   if (Array.isArray(value)) return [] as unknown as TData;
@@ -20,7 +24,11 @@ const emptyCollections = <TData,>(value: TData): TData => {
   return emptyValue as TData;
 };
 
-const successEnvelope = <TData,>(data: TData, message: string, requestId: string): TrainerAccountAccountNotificationsSuccessEnvelope<TData> => ({
+const successEnvelope = <TData,>(
+  data: TData,
+  message: string,
+  requestId: string,
+): TrainerAccountAccountNotificationsSuccessEnvelope<TData> => ({
   success: true,
   message,
   data,
@@ -42,42 +50,59 @@ const failureEnvelope = (
 });
 
 /**
- * Creates module-scoped handlers for the five canonical mock states.
- * Pass the existing feature-owned GET endpoint and its schema-shaped fixture data;
- * no endpoint, DTO field, or backend behavior is invented by this registry.
- * Apply one returned handler with `server.use(registry.EMPTY_DATA)`, etc.
+ * Creates module-scoped handlers for the canonical mock states.
  */
 export function createTrainerAccountAccountNotificationsScenarioRegistry<TData>(endpoint: string, activeData: TData) {
   return {
     ACTIVE_RECORDS: http.get(endpoint, () =>
-      HttpResponse.json(successEnvelope(activeData, 'Active fixture records loaded.', 'trainer_account_account_notifications-active')),
+      HttpResponse.json(successEnvelope(activeData, 'Active fixture records loaded.', crypto.randomUUID())),
     ),
     EMPTY_DATA: http.get(endpoint, () =>
-      HttpResponse.json(successEnvelope(emptyCollections(activeData), 'No records found.', 'trainer_account_account_notifications-empty')),
+      HttpResponse.json(successEnvelope(emptyCollections(activeData), 'No records found.', crypto.randomUUID())),
     ),
     SERVER_500_ERROR: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock server returned an internal error.', 'MOCK_SERVER_500', 500, 'trainer_account_account_notifications-server-500'),
-        { status: 500 },
+        failureEnvelope(
+          'The mock server returned an internal error.',
+          'MOCK_SERVER_500',
+          StatusCodes.INTERNAL_SERVER_ERROR,
+          crypto.randomUUID(),
+        ),
+        { status: StatusCodes.INTERNAL_SERVER_ERROR },
       ),
     ),
     NETWORK_TIMEOUT: http.get(endpoint, async () => {
       await delay(15000);
       return HttpResponse.json(
-        failureEnvelope('The mock request timed out.', 'MOCK_NETWORK_TIMEOUT', 504, 'trainer_account_account_notifications-timeout'),
-        { status: 504 },
+        failureEnvelope(
+          'The mock request timed out.',
+          'MOCK_NETWORK_TIMEOUT',
+          StatusCodes.GATEWAY_TIMEOUT,
+          crypto.randomUUID(),
+        ),
+        { status: StatusCodes.GATEWAY_TIMEOUT },
       );
     }),
     UNAUTHORIZED_401: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock session has expired.', 'MOCK_UNAUTHORIZED', 401, 'trainer_account_account_notifications-unauthorized'),
-        { status: 401 },
+        failureEnvelope(
+          'The mock session has expired.',
+          'MOCK_UNAUTHORIZED',
+          StatusCodes.UNAUTHORIZED,
+          crypto.randomUUID(),
+        ),
+        { status: StatusCodes.UNAUTHORIZED },
       ),
     ),
     FORBIDDEN_403: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock user does not have permission.', 'MOCK_FORBIDDEN', 403, 'trainer_account_account_notifications-forbidden'),
-        { status: 403 },
+        failureEnvelope(
+          'The mock user does not have permission.',
+          'MOCK_FORBIDDEN',
+          StatusCodes.FORBIDDEN,
+          crypto.randomUUID(),
+        ),
+        { status: StatusCodes.FORBIDDEN },
       ),
     ),
   } as const;

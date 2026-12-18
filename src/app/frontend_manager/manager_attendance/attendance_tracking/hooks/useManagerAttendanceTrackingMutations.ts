@@ -1,12 +1,13 @@
 // DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
 'use client';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import type { ManagerToastType } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/ManagerAttendanceTrackingLocalToastTypes';
 
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalDomainError';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalIdempotency';
 
@@ -16,33 +17,24 @@ import { EMPTY_ATTENDANCE_FORM } from '@/app/frontend_manager/manager_attendance
 import { ManagerAttendanceTrackingQueryKeys } from '@/app/frontend_manager/manager_attendance/attendance_tracking/api/manager_attendance_tracking.query_keys';
 import type { AttendanceFormValues } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking_form.types';
 import type { MemberSnapshot, StaffSnapshot } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking_snapshot.types';
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
-/**
- * @description Coordinates attendance feature state and its documented UI/API boundary through useManagerAttendanceTrackingMutations.
- * @dependencies Uses ManagerIdempotency, ManagerAttendanceTrackingApi, ManagerAttendanceTrackingFormTypes, ManagerAttendanceTrackingSnapshotTypes.
- * @edge-case reuses the caller-provided idempotency key for the same mutation intent; refreshes affected TanStack Query server state after successful mutations.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerAttendanceTrackingMutations owns the attendance feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
- */
+
 export function useManagerAttendanceTrackingMutations(
   members: MemberSnapshot[],
   staff: StaffSnapshot[],
   setSaving: (s: boolean) => void,
   setShowModal: (s: boolean) => void,
   setForm: (f: typeof EMPTY_ATTENDANCE_FORM) => void,
-  showToast: (msg: string, t: ManagerToastType) => void
+  showToast: (msg: string, t: ManagerToastType) => void,
 ) {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
   const queryClient = useQueryClient();
   const markAttendanceKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const checkOutKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const [checkingOutId, setCheckingOutId] = useState<string | null>(null);
+
   const markAttendanceMutation = useMutation({
     mutationFn: async (data: AttendanceFormValues) => {
-      const payloads: { memberId?: string; staffId?: string; date: string; checkIn?: string | Date; type: string; status?: string; }[] = [];
+      const payloads: { memberId?: string; staffId?: string; date: string; checkIn?: string | Date; type: string; status?: string }[] = [];
       const startDate = new Date(data.date);
       const endDate = (data.status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE && data.endDate) ? new Date(data.endDate) : startDate;
 
@@ -66,13 +58,20 @@ export function useManagerAttendanceTrackingMutations(
           const staffMember = data.staffId ? staff.find((item) => String(item.id) === data.staffId) : undefined;
           if (staffMember?.name) payload.staff = { name: staffMember.name };
         }
-        payloads.push(payload as { memberId?: string; staffId?: string; date: string; checkIn?: string | Date; type: string; status?: string; });
+        payloads.push(payload as { memberId?: string; staffId?: string; date: string; checkIn?: string | Date; type: string; status?: string });
       }
 
-      const idempotencyKey = markAttendanceKeyRef.current?.key ?? ManagerInfrastructureIdempotency();
+      const fingerprint = JSON.stringify(data);
+      if (markAttendanceKeyRef.current?.fingerprint !== fingerprint) {
+        markAttendanceKeyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
+      }
+      const idempotencyKey = markAttendanceKeyRef.current.key;
       let responseMessage = '';
       for (const payload of payloads) {
         const response = await ManagerAttendanceTrackingApi.markAttendance(payload, `${idempotencyKey}:${payload.date}`);
+        if (!response.success) {
+          throw new ManagerInfrastructureDomainError(response.message || t('TEXT_GENERIC_ERROR'));
+        }
         responseMessage = response.message;
       }
       return responseMessage;
@@ -89,11 +88,36 @@ export function useManagerAttendanceTrackingMutations(
     onSettled: () => setSaving(false),
   });
 
+  const checkOutMutation = useMutation({
+    mutationFn: async (id: string) => {
+      if (checkOutKeyRef.current?.id !== id) {
+        checkOutKeyRef.current = { id, key: ManagerInfrastructureIdempotency() };
+      }
+      const response = await ManagerAttendanceTrackingApi.checkOutAttendance(id, checkOutKeyRef.current.key);
+      if (!response.success) {
+        throw new ManagerInfrastructureDomainError(response.message || t('TEXT_GENERIC_ERROR'));
+      }
+      return response.message;
+    },
+    onMutate: (id) => setCheckingOutId(id),
+    onSuccess: (message) => {
+      checkOutKeyRef.current = null;
+      if (message) showToast(message, 'success');
+      void queryClient.invalidateQueries({ queryKey: ManagerAttendanceTrackingQueryKeys.all });
+    },
+    onError: (error) => { showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error'); },
+    onSettled: () => setCheckingOutId(null),
+  });
+
   const markAttendance = async (data: AttendanceFormValues) => {
     const fingerprint = JSON.stringify(data);
     if (markAttendanceKeyRef.current?.fingerprint !== fingerprint) markAttendanceKeyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
     await markAttendanceMutation.mutateAsync(data);
   };
 
-  return { markAttendance };
+  const checkOutAttendance = async (id: string) => {
+    await checkOutMutation.mutateAsync(id);
+  };
+
+  return { markAttendance, checkOutAttendance, checkingOutId };
 }
