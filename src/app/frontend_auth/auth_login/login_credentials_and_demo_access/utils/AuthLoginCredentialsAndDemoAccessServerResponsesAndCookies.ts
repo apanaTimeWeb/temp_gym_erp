@@ -2,8 +2,8 @@
 import { StatusCodes } from 'http-status-codes';
 import { NextResponse } from 'next/server';
 import type { ValidationErrorItem, ApiResponse } from '@/lib/api';
-import { AuthLoginServerRuntimeConfig, AuthLoginSessionConstants } from '../constants/AuthLoginCredentialsAndDemoAccessServerConstants';
-import type { AuthLoginServerUser } from '../types/AuthLoginCredentialsAndDemoAccessServerTypes';
+import { AuthLoginServerRuntimeConfig, AuthLoginSessionConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessServerConstants';
+import type { AuthLoginServerUser } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessServerTypes';
 const NO_STORE_HEADERS = {'Cache-Control':'private, no-store'};
 export const AuthLoginResponseUtilities = {
   success<T>(message:string,data:T) {

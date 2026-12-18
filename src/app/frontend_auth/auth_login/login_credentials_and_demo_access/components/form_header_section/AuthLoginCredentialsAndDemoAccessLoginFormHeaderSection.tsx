@@ -21,10 +21,10 @@ export default function AuthLoginFormHeaderSection({ backToHomeLabel, backToHome
           <Link
             href={landingRoute}
             data-testid="auth_login-form-back_home"
-            className="group inline-flex min-h-8 items-center gap-1 text-xs font-medium text-secondary transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="group inline-flex min-h-11 cursor-pointer items-center gap-1 text-xs font-medium text-text-secondary motion-safe:transition-colors motion-safe:duration-base hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             aria-label={backToHomeAriaLabel}
           >
-            <ChevronLeft size={14} strokeWidth={2.2} aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5" />
+            <ChevronLeft size={14} strokeWidth={2.2} aria-hidden="true" className="motion-safe:transition-transform motion-safe:duration-base group-hover:-translate-x-0.5" />
             <span>{backToHomeLabel}</span>
           </Link>
         </div>
@@ -32,14 +32,14 @@ export default function AuthLoginFormHeaderSection({ backToHomeLabel, backToHome
 
       <div>
         {eyebrow && (
-          <p className="text-[12px] font-bold uppercase tracking-[0.09em] text-secondary dark:text-[#a8b0bf]">
+          <p className="text-xs font-bold uppercase tracking-wider text-text-secondary">
             {eyebrow}
           </p>
         )}
-        <h1 className="mt-3 text-[34px] font-extrabold leading-[1.13] tracking-[-0.045em] text-text-primary dark:text-[#f5f5f7] sm:text-[40px] 2xl:text-[44px]">
+        <h1 className="mt-3 text-page-title font-extrabold tracking-tight text-text-primary sm:text-4xl">
           {title}
         </h1>
-        <p className="mt-1.5 text-[15px] text-secondary dark:text-[#a8b0bf] 2xl:text-[16px]">
+        <p className="mt-1.5 text-sm text-text-secondary sm:text-base">
           {subtitle}
         </p>
       </div>

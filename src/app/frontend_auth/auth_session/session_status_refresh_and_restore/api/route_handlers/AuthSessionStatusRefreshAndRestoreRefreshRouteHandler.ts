@@ -18,7 +18,7 @@ import { AuthMockTokenConstants } from '@/app/frontend_auth/auth_session/session
 
 import { AuthBackendRefreshResponseSchema } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/schemas/AuthSessionStatusRefreshAndRestoreSchema';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
+import { AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
 
 import { AuthApiResponseUtilities } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/utils/AuthSessionStatusRefreshAndRestoreApiResponseUtilities';
 
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
       [AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY]: idempotencyKey,
     };
     const { response: backendResponse, payload } = await AuthBackendTransport.post(
-      AuthUrlConfig.BACKEND_API.REFRESH,
+      AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.BACKEND_REFRESH,
       undefined,
       headers,
     );
@@ -161,7 +161,7 @@ export async function POST(request: NextRequest) {
     return response;
   } catch {
     logger.error('Auth backend refresh request failed', {
-      route: AuthUrlConfig.PROXY_API.REFRESH,
+      route: AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.PROXY_REFRESH,
       module: 'auth/refresh',
       timestamp: new Date().toISOString(),
     });

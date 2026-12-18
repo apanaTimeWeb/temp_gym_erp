@@ -11,7 +11,7 @@ import { AuthMockTokenConstants } from '@/app/frontend_auth/auth_session/session
 
 import { AuthBackendUserResponseSchema } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/schemas/AuthSessionStatusRefreshAndRestoreSchema';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
+import { AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
 
 import type { AuthUser } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/types/AuthSessionStatusRefreshAndRestoreContracts';
 
@@ -36,13 +36,13 @@ export const AuthSessionServerUtilities = {
 
     try {
       const { response, payload } = await AuthBackendTransport.get(
-        AuthUrlConfig.BACKEND_API.ME,
+        AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.BACKEND_ME,
         { [AuthSessionConstants.HEADERS.AUTHORIZATION]: `${AuthSessionConstants.AUTHORIZATION_PREFIX}${accessToken}` },
       );
       const parsed = AuthBackendUserResponseSchema.safeParse(payload);
       if (!response.ok || !parsed.success || !parsed.data.success || !parsed.data.data) {
         logger.error('Auth session verification contract rejected', {
-          route: AuthUrlConfig.BACKEND_API.ME,
+          route: AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.BACKEND_ME,
           module: 'auth/session',
           statusCode: response.status,
           timestamp: new Date().toISOString(),
@@ -52,7 +52,7 @@ export const AuthSessionServerUtilities = {
       return parsed.data.data;
     } catch {
       logger.error('Auth session verification request failed', {
-        route: AuthUrlConfig.BACKEND_API.ME,
+        route: AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.BACKEND_ME,
         module: 'auth/session',
         timestamp: new Date().toISOString(),
       });

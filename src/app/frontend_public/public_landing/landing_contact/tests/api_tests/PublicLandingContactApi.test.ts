@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PublicLandingUrlConfig } from '@/app/frontend_public/public_landing/landing_contact/config/public_landing_contact.url_config';
+import { PUBLIC_LANDING_CONTACT_API } from '@/app/frontend_public/public_landing/landing_contact/config/public_landing_contact.url_config';
 import { createPublicLandingContactMessage } from '@/app/frontend_public/public_landing/landing_contact/api/PublicLandingContactApi';
-import { getPublicLandingDateInputValueDaysFromToday } from '@/app/frontend_public/public_landing/landing_contact/utils/PublicLandingContactDateUtils';
 
 const { apiFetchMock } = vi.hoisted(() => ({ apiFetchMock: vi.fn() }));
 vi.mock('@/lib/api', () => ({ apiFetch: apiFetchMock }));
@@ -13,7 +12,7 @@ describe('PublicLanding contact API client', () => {
   it('uses the contact endpoint and idempotency key without exposing the backend transport', async () => {
     apiFetchMock.mockResolvedValue({ success: true, message: 'ok', data: null });
     await createPublicLandingContactMessage({ name: 'Member One', email: 'member@example.org', message: 'hello' }, '00000000-0000-4000-8000-000000000003');
-    expect(apiFetchMock).toHaveBeenCalledWith(PublicLandingUrlConfig.BACKEND_API.CONTACT, expect.objectContaining({ method: 'POST', headers: { 'Idempotency-Key': '00000000-0000-4000-8000-000000000003' } }));
+    expect(apiFetchMock).toHaveBeenCalledWith(PUBLIC_LANDING_CONTACT_API.CONTACT, expect.objectContaining({ method: 'POST', headers: { 'Idempotency-Key': '00000000-0000-4000-8000-000000000003' } }));
   });
   it('normalizes invalid contact input into a safe module error without issuing a request', async () => {
     await expect(createPublicLandingContactMessage({ name: ' ', email: 'not-an-email', message: '' }, 'intent-contact-invalid'))

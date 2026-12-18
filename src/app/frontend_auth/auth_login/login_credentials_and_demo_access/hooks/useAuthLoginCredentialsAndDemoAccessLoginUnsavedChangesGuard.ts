@@ -4,8 +4,6 @@
 
 import { useEffect } from 'react';
 
-import { AuthLoginConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessLoginConstants';
-
 
 
 /**

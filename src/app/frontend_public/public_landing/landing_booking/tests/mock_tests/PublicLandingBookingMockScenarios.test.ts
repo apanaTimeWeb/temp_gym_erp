@@ -2,9 +2,9 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { landingMockState } from '@/app/frontend_public/public_landing/landing_booking/mocks/fixtures/PublicLandingBookingMockFixtures';
 import { mockServer, resetMockServer, useMockScenario } from '@/app/frontend_public/public_landing/landing_booking/tests/harness/bootstrap';
-import { PublicLandingUrlConfig } from '@/app/frontend_public/public_landing/landing_booking/config/public_landing_booking.url_config';
+import { PUBLIC_LANDING_BOOKING_API } from '@/app/frontend_public/public_landing/landing_booking/config/public_landing_booking.url_config';
 
-const endpoint = `http://localhost${PublicLandingUrlConfig.BACKEND_API.BOOKING}`;
+const endpoint = `http://localhost${PUBLIC_LANDING_BOOKING_API.BOOKING}`;
 const payload = { name: 'Member One', email: 'member@example.org', phone: '9876543210', date: '2027-01-12T00:00:00.000Z', type: 'trial' };
 const validKey = '00000000-0000-4000-8000-000000000001';
 const otherKey = '00000000-0000-4000-8000-000000000002';

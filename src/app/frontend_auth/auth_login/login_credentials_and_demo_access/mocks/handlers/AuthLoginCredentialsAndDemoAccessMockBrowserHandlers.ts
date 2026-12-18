@@ -3,13 +3,13 @@ import { http, HttpResponse } from 'msw';
 import { AuthErrorConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessErrorConstants';
 import { AuthResponseMessages } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessResponseMessages';
 import { AuthMockPublicFixtures } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/mocks/fixtures/AuthLoginCredentialsAndDemoAccessMockPublicFixtures';
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
+import { AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 // RESPONSIBILITY: Declares the browser-proxy MSW boundary for Auth component tests.
 // DATA FLOW: Form component -> apiFetch -> browser MSW handlers -> sanitized AuthUser result.
 
 export const AuthMockBrowserHandlers = [
-  http.post(`*${AuthUrlConfig.PROXY_API.SESSION}`, async ({ request }) => {
+  http.post(`*${AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_SESSION}`, async ({ request }) => {
     const raw = (await request.json().catch(() => ({}))) as { email?: string; password?: string };
     const user = Object.values(AuthMockPublicFixtures.USERS).find((u) => u.email === raw.email);
     if (!user || raw.password !== 'demo123') {
@@ -34,7 +34,7 @@ export const AuthMockBrowserHandlers = [
     });
   }),
 
-  http.post(`*${AuthUrlConfig.PROXY_API.DEMO_LOGIN}`, async ({ request }) => {
+  http.post(`*${AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_DEMO_LOGIN}`, async ({ request }) => {
     const raw = (await request.json().catch(() => ({}))) as { role?: keyof typeof AuthMockPublicFixtures.USERS };
     const user = raw.role ? AuthMockPublicFixtures.USERS[raw.role] : null;
     if (!user) {

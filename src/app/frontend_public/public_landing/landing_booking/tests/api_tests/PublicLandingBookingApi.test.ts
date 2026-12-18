@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PublicLandingUrlConfig } from '@/app/frontend_public/public_landing/landing_booking/config/public_landing_booking.url_config';
+import { PUBLIC_LANDING_BOOKING_API } from '@/app/frontend_public/public_landing/landing_booking/config/public_landing_booking.url_config';
 import { createPublicLandingBooking } from '@/app/frontend_public/public_landing/landing_booking/api/PublicLandingBookingApi';
 import { getPublicLandingDateInputValueDaysFromToday } from '@/app/frontend_public/public_landing/landing_booking/utils/PublicLandingBookingDateUtils';
 
@@ -14,7 +14,7 @@ describe('PublicLanding booking API client', () => {
     apiFetchMock.mockResolvedValue({ success: true, message: 'ok', data: null });
     const bookingDate = getPublicLandingDateInputValueDaysFromToday(7);
     await createPublicLandingBooking({ name: 'Member One', email: 'member@example.org', phone: '9876543210', date: bookingDate, type: 'trial' }, '00000000-0000-4000-8000-000000000001');
-    expect(apiFetchMock).toHaveBeenCalledWith(PublicLandingUrlConfig.BACKEND_API.BOOKING, expect.objectContaining({ method: 'POST', headers: { 'Idempotency-Key': '00000000-0000-4000-8000-000000000001' } }));
+    expect(apiFetchMock).toHaveBeenCalledWith(PUBLIC_LANDING_BOOKING_API.BOOKING, expect.objectContaining({ method: 'POST', headers: { 'Idempotency-Key': '00000000-0000-4000-8000-000000000001' } }));
     const [, options] = apiFetchMock.mock.calls[0];
     expect(JSON.parse(options.body).date).toBe(`${bookingDate}T00:00:00.000Z`);
   });

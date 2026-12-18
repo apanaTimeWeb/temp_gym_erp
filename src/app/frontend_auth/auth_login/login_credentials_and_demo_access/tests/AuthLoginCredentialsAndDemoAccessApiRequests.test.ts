@@ -8,7 +8,7 @@ import { AuthResponseMessages } from '@/app/frontend_auth/auth_login/login_crede
 
 import { AuthSessionConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessSessionConstants';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
+import { AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 
 
@@ -35,7 +35,7 @@ describe('AuthApi', () => {
 
     const user = await AuthApi.login({ email: 'admin@example.com', password: 'demo123' }, '325142be-9eee-413b-8b55-da92ccbc48a3');
 
-    expect(apiFetchMock).toHaveBeenCalledWith(AuthUrlConfig.PROXY_API.SESSION, {
+    expect(apiFetchMock).toHaveBeenCalledWith(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_SESSION, {
       method: 'POST',
       headers: {
         [AuthSessionConstants.HEADERS.CONTENT_TYPE]: AuthSessionConstants.HEADERS.CONTENT_TYPE_JSON,
@@ -57,7 +57,7 @@ describe('AuthApi', () => {
 
     const user = await AuthApi.loginDemo('MANAGER', 'f9ee1418-91c1-438d-8e98-fdea88599e6c');
 
-    expect(apiFetchMock).toHaveBeenCalledWith(AuthUrlConfig.PROXY_API.DEMO_LOGIN, {
+    expect(apiFetchMock).toHaveBeenCalledWith(AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.PROXY_DEMO_LOGIN, {
       method: 'POST',
       headers: {
         [AuthSessionConstants.HEADERS.CONTENT_TYPE]: AuthSessionConstants.HEADERS.CONTENT_TYPE_JSON,

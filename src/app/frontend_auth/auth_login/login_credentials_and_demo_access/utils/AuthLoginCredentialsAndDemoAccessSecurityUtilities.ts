@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Login-only request idempotency, intent fingerprint and Zod error normalization.
 import type { ZodIssue } from 'zod';
 import type { ValidationErrorItem } from '@/lib/api';
-import { AuthLoginSessionConstants } from '../constants/AuthLoginCredentialsAndDemoAccessServerConstants';
-import type { AuthLoginServerCredentials, AuthLoginServerRole } from '../types/AuthLoginCredentialsAndDemoAccessServerTypes';
+import { AuthLoginSessionConstants } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessServerConstants';
+import type { AuthLoginServerCredentials, AuthLoginServerRole } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessServerTypes';
 export const AuthLoginRequestHeaderUtilities = {
   getIdempotencyKey(request:Pick<Request,'headers'>):string|null {
     const key=request.headers.get(AuthLoginSessionConstants.HEADERS.IDEMPOTENCY_KEY)?.trim();

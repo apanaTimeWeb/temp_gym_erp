@@ -24,7 +24,7 @@ export function makeGhostRestoreRequest(
     : undefined;
   return new NextRequest(new URL(route, 'http://localhost:3000'), {
     method: 'POST',
-    headers: { ...(key === null ? {} : { 'Idempotency-Key': key }), ...(cookies ? { cookie: cookies } : {}) },
+    headers: { ...(key === null ? {} : { [AuthSessionConstants.HEADERS.IDEMPOTENCY_KEY]: key }), ...(cookies ? { cookie: cookies } : {}) },
   });
 }
 export async function runGhostRestoreScenario(scenario: GhostRestoreScenario, options?: { alias?: boolean; idempotencyKey?: string | null }) {

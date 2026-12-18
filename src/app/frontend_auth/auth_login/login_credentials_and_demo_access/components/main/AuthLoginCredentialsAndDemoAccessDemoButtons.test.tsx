@@ -11,7 +11,9 @@ vi.mock('@/components/ThemeToggle', () => ({
 }));
 
 vi.mock('next/image', () => ({
-  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => <img alt={props.alt ?? ''} {...props} />,
+  default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
+    <span role="img" aria-label={props.alt ?? ''} data-src={typeof props.src === 'string' ? props.src : ''} className={props.className} />
+  ),
 }));
 
 describe('GymSmartLogin demo role buttons & mounted server demo_login contract', () => {

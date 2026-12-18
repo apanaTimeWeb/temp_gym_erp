@@ -7,7 +7,7 @@ import { AuthApiError } from '@/app/frontend_auth/auth_session/session_status_re
 /**
  * Isolated, no-store server transport for auth endpoints that require the original
  * HTTP status and raw Response. Does not rely on undocumented host apiFetch semantics.
- * @param endpoint Verified backend API path from AuthUrlConfig.
+ * @param endpoint Verified backend API path from AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.
  * @param options Request method, headers and optional JSON body from the route handler.
  */
 export async function authServerHttpRequest(endpoint: string, options: RequestInit): Promise<{ response: Response; payload: unknown }> {

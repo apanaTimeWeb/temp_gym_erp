@@ -11,7 +11,7 @@ import { AuthMockTokenConstants } from '@/app/frontend_auth/auth_login/login_cre
 
 import { AuthBackendUserResponseSchema } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/schemas/AuthLoginCredentialsAndDemoAccessSchema';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
+import { AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 import type { AuthUser } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessContracts';
 
@@ -29,18 +29,21 @@ export const AuthSessionServerUtilities = {
 
     // Demo mode is a capability gate, not a switch that reclassifies genuine backend tokens.
     if (accessToken.startsWith(`${AuthMockTokenConstants.ACCESS_PREFIX}_`) || accessToken.startsWith('token_demo_')) {
+      if (AuthServerRuntimeConfig.isProduction() || !AuthServerRuntimeConfig.isLoginDemoEnabled()) {
+        return null;
+      }
       return AuthMockFixturesApi.resolveUserByAccessToken(accessToken);
     }
 
     try {
       const { response, payload } = await AuthBackendTransport.get(
-        AuthUrlConfig.BACKEND_API.ME,
+        AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.BACKEND_ME,
         { [AuthSessionConstants.HEADERS.AUTHORIZATION]: `${AuthSessionConstants.AUTHORIZATION_PREFIX}${accessToken}` },
       );
       const parsed = AuthBackendUserResponseSchema.safeParse(payload);
       if (!response.ok || !parsed.success || !parsed.data.success || !parsed.data.data) {
         logger.error('Auth session verification contract rejected', {
-          route: AuthUrlConfig.BACKEND_API.ME,
+          route: AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.BACKEND_ME,
           module: 'auth/session',
           statusCode: response.status,
           timestamp: new Date().toISOString(),
@@ -50,7 +53,7 @@ export const AuthSessionServerUtilities = {
       return parsed.data.data;
     } catch {
       logger.error('Auth session verification request failed', {
-        route: AuthUrlConfig.BACKEND_API.ME,
+        route: AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_API.BACKEND_ME,
         module: 'auth/session',
         timestamp: new Date().toISOString(),
       });

@@ -3,7 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
-import { PublicLandingUrlConfig } from '@/app/frontend_public/public_landing/landing_experience/config/public_landing_experience.url_config';
+import { PUBLIC_LANDING_EXPERIENCE_ROUTES } from '@/app/frontend_public/public_landing/landing_experience/config/public_landing_experience.url_config';
+import { LANDING_HERO_IMAGE_ASSET } from '@/app/frontend_public/public_landing/landing_experience/constants/PublicLandingHeroConstants';
 
 export default async function PublicLandingHero() {
   const t = await getTranslations('LANDING');
@@ -16,12 +17,12 @@ export default async function PublicLandingHero() {
           <h1>{t('hero.transformBody')} <span>{t('hero.buildConfidence')}</span></h1>
           <p className="landing-member-description">{t('hero.description')}</p>
           <div className="landing-member-actions">
-            <Link href={PublicLandingUrlConfig.ANCHORS.PLANS} data-testid="public_landing-hero-start-journey" className="landing-member-primary">{t('hero.startJourney')} <ArrowRight size={17} aria-hidden="true" /></Link>
-            <Link href={PublicLandingUrlConfig.ANCHORS.BOOKING} data-testid="public_landing-hero-book-trial" className="landing-member-secondary">{t('hero.bookTrial')}</Link>
+            <Link href={PUBLIC_LANDING_EXPERIENCE_ROUTES.ANCHORS.PLANS} data-testid="public_landing-hero-start-journey" className="landing-member-primary">{t('hero.startJourney')} <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link href={PUBLIC_LANDING_EXPERIENCE_ROUTES.ANCHORS.BOOKING} data-testid="public_landing-hero-book-trial" className="landing-member-secondary">{t('hero.bookTrial')}</Link>
           </div>
         </div>
         <div className="landing-member-visual" aria-hidden="true">
-          <Image src={PublicLandingUrlConfig.ASSETS.HERO} alt="" fill priority sizes="(max-width: 900px) 100vw, 50vw" className="object-cover" />
+          <Image src={LANDING_HERO_IMAGE_ASSET} alt="" fill priority sizes="(max-width: 900px) 100vw, 50vw" className="object-cover" />
         </div>
       </div>
     </section>

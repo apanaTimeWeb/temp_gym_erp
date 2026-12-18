@@ -12,7 +12,7 @@ import { AuthSessionConstants } from '@/app/frontend_auth/auth_session/session_s
 
 import { AuthMockFixturesApi } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/mocks/fixtures/AuthSessionStatusRefreshAndRestoreMockFixturesApi';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
+import { AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
 
 // RESPONSIBILITY: Owns the module-owned upstream session, refresh, and logout MSW handlers used by Auth lifecycle tests.
 
@@ -26,7 +26,7 @@ function getBearerToken(request: Request): string | null {
 }
 
 export const AuthMockBackendSessionHandlers = [
-  http.get(`${env.NEXT_PUBLIC_API_URL}${AuthUrlConfig.BACKEND_API.ME}`, ({ request }) => {
+  http.get(`${env.NEXT_PUBLIC_API_URL}${AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.BACKEND_ME}`, ({ request }) => {
     const token = getBearerToken(request);
     const user = token ? AuthMockFixturesApi.resolveUserByAccessToken(token) : null;
     if (!user) {
@@ -44,7 +44,7 @@ export const AuthMockBackendSessionHandlers = [
     }
     return HttpResponse.json({ success: true, message: AuthResponseMessages.SESSION_IDENTITY, data: user });
   }),
-  http.post(`${env.NEXT_PUBLIC_API_URL}${AuthUrlConfig.BACKEND_API.REFRESH}`, ({ request }) => {
+  http.post(`${env.NEXT_PUBLIC_API_URL}${AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.BACKEND_REFRESH}`, ({ request }) => {
     const refreshToken = getBearerToken(request);
     if (!refreshToken) {
       return HttpResponse.json(
@@ -89,10 +89,5 @@ export const AuthMockBackendSessionHandlers = [
       );
     }
     return HttpResponse.json({ success: true, message: AuthResponseMessages.REFRESH_SUCCESS, data: tokens });
-  }),
-  http.post(`${env.NEXT_PUBLIC_API_URL}${AuthUrlConfig.BACKEND_API.LOGOUT}`, ({ request }) => {
-    const accessToken = getBearerToken(request);
-    AuthMockFixturesApi.revokeSession(accessToken ?? undefined, undefined);
-    return HttpResponse.json({ success: true, message: AuthResponseMessages.LOGOUT_SUCCESS, data: null });
   }),
 ] as const;

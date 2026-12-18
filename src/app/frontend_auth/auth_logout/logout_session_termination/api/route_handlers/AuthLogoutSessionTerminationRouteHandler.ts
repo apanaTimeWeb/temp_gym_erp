@@ -14,7 +14,7 @@ import { AuthMockTokenConstants } from '@/app/frontend_auth/auth_logout/logout_s
 
 import { AuthBackendLogoutResponseSchema } from '@/app/frontend_auth/auth_logout/logout_session_termination/schemas/AuthLogoutSessionTerminationSchema';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_logout/logout_session_termination/config/auth_logout_session_termination.url_config';
+import { AUTH_LOGOUT_SESSION_TERMINATION_API } from '@/app/frontend_auth/auth_logout/logout_session_termination/config/auth_logout_session_termination.url_config';
 
 import { AuthApiResponseUtilities } from '@/app/frontend_auth/auth_logout/logout_session_termination/utils/AuthLogoutSessionTerminationApiResponseUtilities';
 
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   } else if (accessToken) {
     try {
       const { response: backendResponse, payload } = await AuthBackendTransport.post(
-        AuthUrlConfig.BACKEND_API.LOGOUT,
+        AUTH_LOGOUT_SESSION_TERMINATION_API.BACKEND_LOGOUT,
         undefined,
         {
           [AuthSessionConstants.HEADERS.AUTHORIZATION]: `${AuthSessionConstants.AUTHORIZATION_PREFIX}${accessToken}`,
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
       const parsedBackend = AuthBackendLogoutResponseSchema.safeParse(payload);
       if (!parsedBackend.success || parsedBackend.data.success !== backendResponse.ok || (!backendResponse.ok && parsedBackend.data.statusCode !== backendResponse.status)) {
         logger.error('Auth backend logout contract mismatch', {
-          route: AuthUrlConfig.PROXY_API.LOGOUT,
+          route: AUTH_LOGOUT_SESSION_TERMINATION_API.PROXY_LOGOUT,
           module: 'auth/logout',
           statusCode: backendResponse.status,
           timestamp: new Date().toISOString(),
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       }
     } catch {
       logger.error('Auth backend logout request failed', {
-        route: AuthUrlConfig.PROXY_API.LOGOUT,
+        route: AUTH_LOGOUT_SESSION_TERMINATION_API.PROXY_LOGOUT,
         module: 'auth/logout',
         timestamp: new Date().toISOString(),
       });

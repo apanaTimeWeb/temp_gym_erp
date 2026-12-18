@@ -3,7 +3,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
+import { AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/config/auth_login_credentials_and_demo_access.url_config';
 
 import AuthLoginCredentialFields from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/components/credential_fields/AuthLoginCredentialsAndDemoAccessLoginCredentialFields';
 
@@ -33,11 +33,11 @@ export default function AuthLoginForm({ showHeaderBackLink = true }: { showHeade
   const { form } = state;
   const formError = form.formState.errors.root?.message;
   return (
-    <div className="flex w-full max-w-[490px] flex-col">
+    <div className="flex w-full max-w-lg flex-col">
       <AuthLoginFormHeaderSection
         backToHomeLabel={t('BACK_TO_HOME')}
         backToHomeAriaLabel={t('BACK_TO_HOME_ARIA')}
-        landingRoute={AuthUrlConfig.PAGES.LANDING}
+        landingRoute={AUTH_LOGIN_CREDENTIALS_AND_DEMO_ACCESS_ROUTES.LANDING}
         brand={t('BRAND')}
         logoSource={AuthLoginConstants.ASSETS.LOGO}
         eyebrow={t('FORM_EYEBROW')}
@@ -47,7 +47,7 @@ export default function AuthLoginForm({ showHeaderBackLink = true }: { showHeade
       />
 
       <form data-testid="auth_login-form-root" aria-describedby={formError ? 'login-form-error' : undefined} onSubmit={form.handleSubmit(state.handleLoginSubmit)} className="mt-6 space-y-5" noValidate>
-        {state.isOffline && <div data-testid="auth_login-form-offline" className="rounded-xl border border-warning/30 bg-warning-bg p-3 text-sm text-warning-text" role="status" aria-live="polite">{t('OFFLINE')}</div>}
+        {state.isOffline && <div data-testid="auth_login-form-offline" className="rounded-xl border border-warning bg-warning-bg p-3 text-sm text-warning-text" role="status" aria-live="polite">{t('OFFLINE')}</div>}
         <AuthLoginCredentialFields form={form} isSubmitting={state.isSubmitting} showPassword={state.showPassword} onTogglePassword={state.handleTogglePassword} />
         <AuthLoginFormError message={formError} />
         <div>

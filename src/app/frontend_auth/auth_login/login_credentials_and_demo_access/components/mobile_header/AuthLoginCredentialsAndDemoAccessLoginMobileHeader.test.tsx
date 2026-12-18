@@ -11,6 +11,7 @@ vi.mock('next-intl', () => ({
 }));
 
 vi.mock('next/image', () => ({
+  // eslint-disable-next-line @next/next/no-img-element
   default: ({ alt }: { src: string; alt?: string }) => <img alt={alt ?? ''} />,
 }));
 

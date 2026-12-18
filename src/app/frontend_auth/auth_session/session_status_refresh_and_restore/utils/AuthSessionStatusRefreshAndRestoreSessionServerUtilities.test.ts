@@ -8,7 +8,7 @@ import { AuthSessionConstants } from '@/app/frontend_auth/auth_session/session_s
 
 import { AuthMockFixturesApi } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/mocks/fixtures/AuthSessionStatusRefreshAndRestoreMockFixturesApi';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
+import { AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
 
 import { AuthSessionServerUtilities } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/utils/AuthSessionStatusRefreshAndRestoreSessionServerUtilities';
 
@@ -59,7 +59,7 @@ describe('AuthSessionServerUtilities', () => {
 
     const user = await AuthSessionServerUtilities.resolveUser('valid-access');
 
-    expect(AuthBackendTransport.get).toHaveBeenCalledWith(AuthUrlConfig.BACKEND_API.ME, { Authorization: `${AuthSessionConstants.AUTHORIZATION_PREFIX}valid-access` });
+    expect(AuthBackendTransport.get).toHaveBeenCalledWith(AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.BACKEND_ME, { Authorization: `${AuthSessionConstants.AUTHORIZATION_PREFIX}valid-access` });
     expect(user?.id).toBe('u1');
     expect(user?.role).toBe('ADMIN');
   });
@@ -104,9 +104,11 @@ describe('AuthSessionServerUtilities', () => {
   });
 
   it('rejects even issued demo tokens in production', async () => {
+    const issued = AuthMockFixturesApi.issueSession(AuthMockFixturesApi.findByRole('ADMIN').user);
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('AUTH_DEMO_MODE', 'true');
-    const issued = AuthMockFixturesApi.issueSession(AuthMockFixturesApi.findByRole('ADMIN').user);
+    authTestEnv.NODE_ENV = 'production';
+    authTestEnv.AUTH_DEMO_MODE = 'true';
     expect(await AuthSessionServerUtilities.resolveUser(issued.accessToken)).toBeNull();
     expect(AuthBackendTransport.get).not.toHaveBeenCalled();
   });

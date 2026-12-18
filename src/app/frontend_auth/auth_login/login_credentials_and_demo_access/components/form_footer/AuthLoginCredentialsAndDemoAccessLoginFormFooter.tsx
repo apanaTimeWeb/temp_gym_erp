@@ -13,8 +13,8 @@ import type { AuthLoginFormFooterProps } from '@/app/frontend_auth/auth_login/lo
  */
 export default function AuthLoginFormFooter({ label }: AuthLoginFormFooterProps) {
   return (
-    <p className="mt-7 flex items-center gap-2.5 text-[13px] text-secondary dark:text-[#a8b0bf]">
-      <Lock size={17} strokeWidth={1.65} aria-hidden="true" className="shrink-0 opacity-85" />
+    <p className="mt-7 flex items-center gap-2.5 text-xs text-text-secondary">
+      <Lock size={17} strokeWidth={1.65} aria-hidden="true" className="shrink-0" />
       <span>{label}</span>
     </p>
   );

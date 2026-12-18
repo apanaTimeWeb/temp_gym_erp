@@ -4,12 +4,12 @@ import { http, HttpResponse } from 'msw';
 
 import { AuthErrorConstants } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/constants/AuthSessionStatusRefreshAndRestoreErrorConstants';
 
-import { AuthUrlConfig } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
+import { AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
 
-// RESPONSIBILITY: Owns deterministic browser-facing Auth MSW error/scenario handlers used to exercise Login recovery flows.
+// RESPONSIBILITY: Owns deterministic browser-facing Auth MSW error/scenario handlers used to exercise session recovery flows.
 
 export const AuthMockBrowserScenarioHandlers = {
-  unavailableLogin: http.post(`*${AuthUrlConfig.PROXY_API.SESSION}`, () => HttpResponse.json(
+  unavailableRefresh: http.post(`*${AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API.PROXY_REFRESH}`, () => HttpResponse.json(
     {
       success: false,
       message: AuthErrorConstants.MESSAGE.UPSTREAM_UNAVAILABLE,
