@@ -103,7 +103,7 @@ Internal source symbols copied/renamed under Strict WET; no sibling imports.
   - Locale fix: HI `"saving": "सहेजा जा रहा है..."` → `"सहेजा जा रहा है…"`.
   - Tests & harnesses: `text-primary` → `text-text-primary` (`DevelopmentHarness.tsx`), magic HTTP → `StatusCodes` (`Main.test.tsx`, `DevelopmentScenarios.test.ts`), mocked `@/lib/usePermissions` to eliminate unhandled `/frontend_auth/auth/token` MSW errors, added `SuperadminPlatformConfigurationReleaseNotesSafety.test.tsx`.
 - **Open gaps:**
-  - **Shared locale namespace overlap (`B27` ↔ `B30`):** `locales/platform_configuration_release_notes_{en,hi}.json` is registered in host `src/i18n/messages.ts:141` under the shared namespace `superadmin_platform_configuration_features` alongside B27. Not renamed here to avoid breaking host `messages.ts` / `i18n:merge`.
+  - **Shared locale namespace (`B27` ↔ `B30`):** RESOLVED in `B40` — `locales/platform_configuration_release_notes_{en,hi}.json` and all 7 `useTranslations` call sites now use the dedicated namespace `superadmin_platform_configuration_release_notes`.
   - **Combined read schema:** `GET /superadmin/release-notes` still expects `{ flags, notes }` via `SuperadminPlatformConfigurationFeaturesListDataSchema`; preserved until live backend/OpenAPI contract is supplied.
   - Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`).
 

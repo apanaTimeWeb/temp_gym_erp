@@ -1,8 +1,8 @@
 {
-  "superadmin_platform_configuration_features": {
+  "superadmin_platform_configuration_release_notes": {
     "module": {
       "name": "Module Purpose",
-      "namespace": "superadmin_platform_configuration_features",
+      "namespace": "superadmin_platform_configuration_release_notes",
       "ui": {
         "a11y_toggle_feature": "Toggle {name}",
         "a11y_feature_tier": "{feature} {status} on {tier}",

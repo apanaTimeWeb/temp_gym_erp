@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { SUPERADMIN_PLATFORM_CONFIGURATION_RELEASE_NOTES_ROUTES } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_release_notes/config/superadmin_platform_configuration_release_notes.url_config';
 
 export default function SuperadminPlatformConfigurationReleaseNotesNotFound() {
-  const t = useTranslations('superadmin_platform_configuration_features');
+  const t = useTranslations('superadmin_platform_configuration_release_notes');
   return (
     <div
       className="flex min-h-80 flex-col items-center justify-center gap-4 rounded-xl border border-border bg-card p-8 text-center shadow-card"

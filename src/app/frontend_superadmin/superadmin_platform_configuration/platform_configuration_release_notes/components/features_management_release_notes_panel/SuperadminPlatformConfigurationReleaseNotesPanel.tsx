@@ -16,7 +16,7 @@ import type { SuperadminPlatformConfigurationFeaturesReleaseNotesPanelProps } fr
  * @edge-case Failed submissions preserve the form values, while successful publication is controlled by the parent mutation lifecycle.
  */
 export default function SuperadminPlatformConfigurationReleaseNotesPanel({ notes, isPublishing, register, handleSubmit, errors, onPublishNote, onDeleteNote, deletingNoteId }: SuperadminPlatformConfigurationFeaturesReleaseNotesPanelProps) {
-  const t = useTranslations('superadmin_platform_configuration_features');
+  const t = useTranslations('superadmin_platform_configuration_release_notes');
 
   return (
     <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">

@@ -9,3 +9,4 @@ export function resolveAppLocale(value: string | undefined): AppLocale {
 }
 
 export const appLocale = resolveAppLocale(process.env.NEXT_PUBLIC_APP_LOCALE);
+export const appTimeZone = 'Asia/Kolkata' as const;

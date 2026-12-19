@@ -1244,3 +1244,16 @@ Actual CI https://github.com/apanaTimeWeb/temp_gym_erp/actions/runs/49228281321 
   - `19` cohesive `biz > 25` submodules retained intact without destructive splits (Rule 01).
   - Standard host UI primitives (`Pagination`, `CopyButton`, `Tooltip`, `SearchableDropdown`, `Panel`, `ProgressBar`, `MetricCard`, `EmptyState`) consumed directly outside the `7`-contract core stub cap.
 - **Status:** `FRONTEND SUPERADMIN COMPLETE — ALL SAFE IN-SCOPE FIXES, LINT, TYPECHECK, I18N, BUILD, AND 483/483 VITEST FILES GREEN`.
+
+
+### B40 — Approved Host Cleanups (`ENVIRONMENT_FALLBACK` + `B27`/`B30` Namespace Split, `features` branch, 2026-12-20)
+
+- **User-approved host changes:**
+  1. **`src/i18n/locale.ts`, `src/i18n/request.ts`, `src/providers/IntlProvider.tsx`:** Exported `appTimeZone = 'Asia/Kolkata' as const` and wired `timeZone={appTimeZone}` into both `getRequestConfig` and `NextIntlClientProvider`, completely eliminating the `next-intl` `ENVIRONMENT_FALLBACK` warning from `src/providers/QueryProvider.tsx:15` during `next build`.
+  2. **`B30` (`platform_configuration_release_notes`) dedicated locale namespace:** Verified `0` B30-only keys used by `B27` (`platform_configuration_features_management`), then moved `locales/platform_configuration_release_notes_{en,hi}.json` and all 7 `useTranslations` call sites to `superadmin_platform_configuration_release_notes` (`data-testid` attributes preserved for selector compatibility). Updated `superadmin_platform_configuration_release_notes_features.md`.
+- **Verification results (real runs):**
+  - `npm run i18n:merge`: exit `0` (`5/5` tests, `8` owners `0` violations, `143` sources `0` collisions).
+  - `npx eslint src/i18n/locale.ts src/i18n/request.ts src/providers/IntlProvider.tsx src/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_release_notes`: exit `0` (`0` errors, `0` warnings).
+  - `npx vitest run` (`B27` + `B30`): exit `0` (**`29/29` files, `63/63` tests**, `30.09s`, zero stderr).
+  - `npm run build` (`next build`, Next.js 16.4.5 Turbopack): exit `0` (`Compiled in 34.7s`, `TypeScript in 118s`, `192/192` static pages in `37.9s`, **ZERO `ENVIRONMENT_FALLBACK` warnings/errors**).
+- **Status:** `ALL FRONTEND SUPERADMIN + APPROVED HOST CLEANUPS 100% GREEN. Only external backend/OpenAPI specs, waived browser verification, and git commit remain.`

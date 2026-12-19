@@ -8,7 +8,7 @@ import { SuperadminPlatformConfigurationReleaseNotesSectionErrorBoundary } from 
 import { useSuperadminPlatformConfigurationReleaseNotesPage } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_release_notes/hooks/useSuperadminPlatformConfigurationReleaseNotesPage';
 
 export function SuperadminPlatformConfigurationReleaseNotesMain() {
-  const t = useTranslations('superadmin_platform_configuration_features');
+  const t = useTranslations('superadmin_platform_configuration_release_notes');
   const { form, query, isPublishing, deletingNoteId, publishNote, deleteNote } = useSuperadminPlatformConfigurationReleaseNotesPage();
   const { register, handleSubmit, formState: { errors } } = form;
 

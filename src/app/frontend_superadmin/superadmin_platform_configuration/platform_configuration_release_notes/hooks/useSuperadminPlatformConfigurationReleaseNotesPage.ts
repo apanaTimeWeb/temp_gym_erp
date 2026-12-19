@@ -32,7 +32,7 @@ import type { ReleaseNoteFormValues } from '@/app/frontend_superadmin/superadmin
 
 /** Isolated release-note lifecycle: scoped GET release notes + idempotent POST/DELETE mutations. */
 export function useSuperadminPlatformConfigurationReleaseNotesPage() {
-  const t = useTranslations('superadmin_platform_configuration_features');
+  const t = useTranslations('superadmin_platform_configuration_release_notes');
   const { user } = usePermissions();
   const scope = useMemo(
     () => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null, role: user?.role ?? null }),

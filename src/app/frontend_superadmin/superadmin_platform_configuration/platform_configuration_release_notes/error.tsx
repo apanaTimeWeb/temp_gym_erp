@@ -11,7 +11,7 @@ import { logger } from '@/lib/logger';
 import type { SuperadminPlatformConfigurationReleaseNotesRouteErrorProps } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_release_notes/types/superadmin_platform_configuration_release_notes_route_error.types';
 
 export default function Error({ error, reset }: SuperadminPlatformConfigurationReleaseNotesRouteErrorProps) {
-  const t = useTranslations('superadmin_platform_configuration_features');
+  const t = useTranslations('superadmin_platform_configuration_release_notes');
 
   // EFFECT INTENT: Emit sanitized route error telemetry without forwarding user or backend message strings.
   useEffect(() => {

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 /** Accessible, layout-stable loading indicator scoped to platform_configuration_release_notes. */
 export default function SuperadminPlatformConfigurationReleaseNotesPageSuspenseSkeleton() {
-  const t = useTranslations('superadmin_platform_configuration_features');
+  const t = useTranslations('superadmin_platform_configuration_release_notes');
   return (
     <section
       role="status"

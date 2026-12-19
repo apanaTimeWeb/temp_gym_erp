@@ -15,7 +15,7 @@ interface SectionErrorBoundaryFallbackProps {
 }
 
 function SectionErrorBoundaryFallback({ onRetry }: SectionErrorBoundaryFallbackProps) {
-  const t = useTranslations('superadmin_platform_configuration_features');
+  const t = useTranslations('superadmin_platform_configuration_release_notes');
   const titleId = useId();
   return (
     <div
