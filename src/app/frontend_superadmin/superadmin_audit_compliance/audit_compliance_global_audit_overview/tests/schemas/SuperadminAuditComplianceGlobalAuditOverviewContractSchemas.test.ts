@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -13,8 +14,8 @@ describe('Global Audit response contracts', () => {
   it('requires valid pagination metadata rather than accepting a partial page envelope', () => {
     const schema = SuperadminAuditComplianceGlobalAuditListResponseSchema(z.array(AuditLogSchema));
     expect(schema.safeParse({ success: true, message: 'ok', data: [log], requestId: 'req-1' }).success).toBe(false);
-    expect(schema.safeParse({ success: false, message: 'service unavailable', data: null, errorCode: 'DOWN', statusCode: 503, requestId: 'req-1' }).success).toBe(true);
-    expect(schema.safeParse({ success: false, message: 'failure', data: [log], errorCode: 'DOWN', statusCode: 500, requestId: 'req-1' }).success).toBe(false);
+    expect(schema.safeParse({ success: false, message: 'service unavailable', data: null, errorCode: 'DOWN', statusCode: StatusCodes.SERVICE_UNAVAILABLE, requestId: 'req-1' }).success).toBe(true);
+    expect(schema.safeParse({ success: false, message: 'failure', data: [log], errorCode: 'DOWN', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: 'req-1' }).success).toBe(false);
     expect(schema.safeParse({ success: true, message: 'ok', data: [log], meta: { total: 1, page: 1, limit: 20, totalPages: 1, hasNextPage: false, hasPrevPage: false }, requestId: 'req-1' }).success).toBe(true);
     expect(schema.safeParse({ success: true, message: 'ok', data: [log], meta: { total: 100, page: 1, limit: 20, totalPages: 1, hasNextPage: true, hasPrevPage: false }, requestId: 'req-1' }).success).toBe(false);
     expect(schema.safeParse({ success: true, message: 'ok', data: [log], meta: { total: 1, page: 2, limit: 20, totalPages: 1, hasNextPage: false, hasPrevPage: true }, requestId: 'req-1' }).success).toBe(false);
@@ -25,10 +26,10 @@ describe('Global Audit generic API response envelope', () => {
   const schema = SuperadminAuditComplianceGlobalAuditApiResponseSchema(z.object({ id: z.string() }));
   it('accepts the success branch and a failure without data', () => {
     expect(schema.safeParse({ success: true, message: 'ok', data: { id: 'a' }, requestId: 'req-1' }).success).toBe(true);
-    expect(schema.safeParse({ success: false, message: 'unavailable', data: null, errorCode: 'DOWN', statusCode: 503, requestId: 'req-1' }).success).toBe(true);
+    expect(schema.safeParse({ success: false, message: 'unavailable', data: null, errorCode: 'DOWN', statusCode: StatusCodes.SERVICE_UNAVAILABLE, requestId: 'req-1' }).success).toBe(true);
   });
   it('rejects branch/data mismatches', () => {
     expect(schema.safeParse({ success: true, message: 'missing data' }).success).toBe(false);
-    expect(schema.safeParse({ success: false, message: 'failure', data: { id: 'a' }, errorCode: 'DOWN', statusCode: 500, requestId: 'req-1' }).success).toBe(false);
+    expect(schema.safeParse({ success: false, message: 'failure', data: { id: 'a' }, errorCode: 'DOWN', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: 'req-1' }).success).toBe(false);
   });
 });

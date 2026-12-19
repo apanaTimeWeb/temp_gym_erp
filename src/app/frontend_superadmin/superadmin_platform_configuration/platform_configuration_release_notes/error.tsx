@@ -23,7 +23,7 @@ export default function Error({ error, reset }: SuperadminPlatformConfigurationR
 
   return (
     <div className="flex min-h-80 items-center justify-center p-4" data-testid="platform_configuration_release_notes-route-error">
-      <div role="alert" className="w-full max-w-md rounded-xl border border-danger-border bg-danger-bg p-6 text-center shadow-card">
+      <div role="alert" className="w-full max-w-md rounded-xl border border-border bg-danger-bg p-6 text-center shadow-card">
         <div className="mx-auto mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-card text-danger-text">
           <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
         </div>
@@ -31,7 +31,7 @@ export default function Error({ error, reset }: SuperadminPlatformConfigurationR
         <button
           type="button"
           onClick={reset}
-          className="mt-4 min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors"
+          className="mt-4 min-h-11 min-w-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors"
         >
           {t('ui.try_again_94b8c58')}
         </button>

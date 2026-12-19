@@ -15,3 +15,9 @@
 ## Isolation Contract
 
 Owning leaf: `frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/`. Internal code stays inside this leaf's canonical folders. Its domain parent may contain only approved route shell/redirect entries, the domain documentation trio, and sibling leaf directories. The leaf root may contain only Next.js route-entry files, its URL config under `config/`, and its feature documentation trio.
+
+### B03 shell & token restrictions
+- Do not use undefined Tailwind tokens (`border-info-border`, `border-success-border`, `border-warning-border`, `border-danger-border`, `hover:bg-danger-hover`, `placeholder:text-text-muted`); use verified `globals.css` tokens (`border-border`, `border-info`, `border-success`, `border-warning`, `border-danger`, `placeholder:text-text-secondary`).
+- Keep mobile drawer at `z-index: 30` and backdrop at `z-index: 29` (below `z-40` popovers and `z-50` toasts).
+- Do not duplicate `declare module` blocks in `contracts/host-stubs.d.ts` or hardcode English UI text in `Main`/`NotFound`.
+- Keep `<main>` using `overflow-x-clip` (never `overflow-x-hidden`, which breaks `position: sticky`).

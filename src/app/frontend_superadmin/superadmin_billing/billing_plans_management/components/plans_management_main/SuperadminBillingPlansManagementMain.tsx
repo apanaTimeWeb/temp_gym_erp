@@ -16,8 +16,8 @@ export default function SuperadminBillingPlansManagementMain() {
     <div className="space-y-6" data-testid="superadmin_billing_plans-superadmin-plans-main-page">
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-text-primary">{t('ui.subscription_plans_220d816e')}</h1>
-          <p className="text-secondary text-sm mt-1">{t('ui.manage_pricing_tiers_and_limits_for_gyms_b565ab9a')}</p>
+          <h1 className="text-page-title font-bold text-text-primary">{t('ui.subscription_plans_220d816e')}</h1>
+          <p className="text-text-secondary text-sm mt-1">{t('ui.manage_pricing_tiers_and_limits_for_gyms_b565ab9a')}</p>
         </div>
         <button
           type="button"

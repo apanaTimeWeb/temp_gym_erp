@@ -25,10 +25,10 @@ describe('SuperadminAccountSecurityForm', () => {
     name: 'Aarav Sharma',
     email: 'aarav@gym.test',
     phone: '+919999999999',
-    role: 'SUPER_ADMIN',
+    role: 'SUPERADMIN',
     twoFactorEnabled: false,
+    lastLoginAt: '2026-01-01T00:00:00.000Z',
     createdAt: '2025-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
   };
 
   beforeEach(() => {
@@ -157,5 +157,27 @@ describe('SuperadminAccountSecurityForm', () => {
         password: 'CurrentPassword123!',
       });
     });
+  });
+
+  it('fails closed when disabling 2FA confirmation dialog rejects', async () => {
+    const user = userEvent.setup();
+    const onToggle2FA = vi.fn().mockResolvedValue(undefined);
+
+    render(
+      <SuperadminAccountSecurityForm
+        profile={{ ...baseProfile, twoFactorEnabled: true }}
+        isSavingPassword={false}
+        isTogglingTwoFA={false}
+        onSavePassword={vi.fn()}
+        onToggle2FA={onToggle2FA}
+      />,
+    );
+
+    await user.type(screen.getByTestId('superadmin_account_security-2fa-password-input'), 'CurrentPassword123!');
+    mockConfirm.mockRejectedValueOnce(new Error('dialog failed'));
+    await user.click(screen.getByTestId('superadmin_account_security-2fa-submit'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('ui.action_failed_retry');
+    expect(onToggle2FA).not.toHaveBeenCalled();
   });
 });

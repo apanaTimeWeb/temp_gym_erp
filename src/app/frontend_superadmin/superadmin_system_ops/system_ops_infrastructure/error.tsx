@@ -12,9 +12,12 @@ import { logger } from '@/lib/logger';
 export default function SystemOpsInfrastructureError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = useTranslations('superadmin_system_ops_infrastructure');
 
-  // EFFECT INTENT: Log route-level render exception once while presenting localized recovery actions.
+  // EFFECT INTENT: Emit sanitized route error telemetry without forwarding raw error message or stack.
   useEffect(() => {
-    logger.error('Infrastructure route error', error);
+    logger.error('Superadmin infrastructure route error boundary triggered', {
+      name: error.name,
+      digest: error.digest,
+    });
   }, [error]);
 
   return (
@@ -25,7 +28,7 @@ export default function SystemOpsInfrastructureError({ error, reset }: { error: 
       <h2 className="text-lg font-semibold text-text-primary">{t('ui.route_error_title')}</h2>
       <p className="max-w-md text-sm text-text-secondary">{t('ui.route_error_description')}</p>
       <button
-        className="min-h-11 inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+        className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         type="button"
         onClick={reset}
       >

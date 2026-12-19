@@ -27,9 +27,9 @@ export function getSuperadminCouponToggleClass(status: CouponStatus): string {
     return 'opacity-30 cursor-not-allowed bg-input';
   }
   if (status === SUPERADMIN_COUPON_STATUS_CODES.ACTIVE) {
-    return 'text-success hover:text-success bg-input hover:bg-success-bg';
+    return 'text-success-text hover:text-success-text bg-input hover:bg-success-bg';
   }
-  return 'text-secondary hover:text-primary bg-input hover:bg-surface-hover';
+  return 'text-text-secondary hover:text-primary-text bg-input hover:bg-surface-hover';
 }
 
 /** Builds and opens a sanitized WhatsApp share intent for the coupon. */

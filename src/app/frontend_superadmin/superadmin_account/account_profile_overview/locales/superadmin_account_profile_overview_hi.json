@@ -1,7 +1,7 @@
 {
   "superadmin_account_profile_overview": {
     "module": {
-      "name": "superadmin_account_profile_overview",
+      "name": "मेरी प्रोफ़ाइल",
       "namespace": "superadmin_account_profile_overview",
       "ui": {
         "wed": "बुध",
@@ -10,7 +10,7 @@
         "email": "ईमेल",
         "enabled": "सक्षम",
         "disabled": "अक्षम",
-        "updating": "अपडेट किया जा रहा है...",
+        "updating": "अपडेट किया जा रहा है…",
         "description": "विवरण",
         "target": "लक्ष्य"
       }
@@ -65,7 +65,7 @@
       "enabled": "सक्षम",
       "saving": "सहेजा जा रहा है…",
       "updating": "अपडेट किया जा रहा है…",
-      "action_failed_retry": "कार्रवाई विफल हुई। कृपया फिर प्रयास करें.",
+      "action_failed_retry": "कार्रवाई विफल हुई। कृपया फिर प्रयास करें।",
       "page_not_found_title_v3": "पेज नहीं मिला।",
       "page_not_found_message_v3": "इस Superadmin मॉड्यूल में अनुरोधित पेज नहीं मिला।",
       "back_to_module_v3": "मॉड्यूल पर वापस जाएँ",
@@ -84,7 +84,8 @@
       "profile_could_not_be_loaded": "प्रोफ़ाइल लोड नहीं हो सकी।",
       "retry_profile": "फिर प्रयास करें",
       "profile_sections": "प्रोफ़ाइल अनुभाग",
-      "profile_name_min_length": "नाम में कम से कम 2 गैर-रिक्त अक्षर होने चाहिए.",
+      "profile_name_min_length": "नाम में कम से कम 2 गैर-रिक्त अक्षर होने चाहिए।",
+      "profile_name_max_length": "नाम 120 अक्षरों या उससे कम होना चाहिए।",
       "profile_phone_invalid": "10 से 15 अंकों वाला फ़ोन नंबर दर्ज करें।",
       "profile_avatar_alt": "{name} की प्रोफ़ाइल तस्वीर",
       "language_english": "अंग्रेज़ी",

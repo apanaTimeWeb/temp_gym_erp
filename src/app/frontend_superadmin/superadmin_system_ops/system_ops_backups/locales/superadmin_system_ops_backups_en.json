@@ -102,8 +102,8 @@
       "0_2_ec5427e": "0 2 * * *",
       "unable_to_load_backup_schedule_6d5a8a1": "Unable to load the backup schedule.",
       "retry_a65e1d6": "Retry",
-      "a11y_download_backup": "Download backup",
-      "a11y_restore_backup": "Restore backup",
+      "a11y_download_backup": "Download backup {id}",
+      "a11y_restore_backup": "Restore backup {id}",
       "mobile_age": "age",
       "mobile_gym": "gym",
       "mobile_status": "status",
@@ -153,7 +153,8 @@
       "boundary_retry": "Try again",
       "clear_search_query": "Clear search query",
       "showing_range": "Showing {start}–{end} of {total} backups",
-      "a11y_copy_backup_id": "Copy backup ID {id}"
+      "a11y_copy_backup_id": "Copy backup ID {id}",
+      "filter_by_status_label": "Filter backups by status"
     }
   }
 }

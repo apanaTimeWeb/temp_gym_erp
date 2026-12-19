@@ -34,7 +34,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
     }
     if (query.isError) {
       return (
-        <div role="alert" className="rounded-lg border border-danger-border bg-danger-bg p-4 text-sm text-danger-text" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-history-modal-feature-history-modal-history">
+        <div role="alert" className="rounded-lg border border-border bg-danger-bg p-4 text-sm text-danger-text" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-history-modal-feature-history-modal-history">
           {t('ui.unable_to_load_feature_history_cd86345')}
           <button type="button" onClick={() => void query.refetch()} className="min-h-11 ms-1 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95" data-testid="superadmin_platform_configuration_features-superadmin-features-feature-history-modal-feature-history-modal-retry">
             {t('ui.retry_3a73ca1')}
@@ -81,7 +81,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto p-6">
           {renderHistoryBody()}
         </div>
       </div>

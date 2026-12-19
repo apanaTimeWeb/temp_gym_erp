@@ -1,5 +1,6 @@
-/** Surfaces verified domain feedback while hiding infrastructure exception details. */
+import { getSafeSuperadminGymsDirectoryErrorMessage } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryFormApiErrors';
+
+/** Surfaces verified safe domain feedback while masking 5xx and infrastructure exception details. */
 export function resolveSuperadminGymsDirectoryFeedback(error: unknown, fallback: string): string {
- if (error instanceof Error && error.name.endsWith('FormApiError') && error.message.trim()) return error.message;
- return fallback;
+  return getSafeSuperadminGymsDirectoryErrorMessage(error, fallback);
 }

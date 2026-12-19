@@ -1,16 +1,16 @@
 {
   "superadmin_billing_usage_meters": {
     "module": {
-      "name": "superadmin_billing_usage_meters",
+      "name": "उपयोग मीटर",
       "namespace": "superadmin_billing_usage_meters"
     },
     "ui": {
-      "failed_to_load_view_f0191174": "लोड करने में विफल देखें",
+      "failed_to_load_view_f0191174": "दृश्य लोड नहीं हो सका",
       "an_unexpected_error_occurred_while_rendering_1a97607b": "इस मॉड्यूल को दिखाते समय अप्रत्याशित त्रुटि हुई। कृपया फिर से प्रयास करें या समस्या बनी रहने पर सहायता टीम से संपर्क करें।",
       "try_again_d876a9fe": "फिर से प्रयास करें",
       "usage_meters_83ceafa1": "उपयोग मीटर",
       "monitor_gym_resource_consumption_and_billing_c0c9399b": "जिम के संसाधन उपयोग और बिलिंग सीमाओं की निगरानी करें।",
-      "to_01b6e203": "को",
+      "to_01b6e203": "तक",
       "total_sms_sent_1742d971": "भेजे गए कुल SMS",
       "limit_9917a4b3": "सीमा:",
       "total_storage_gb_d4a44fab": "कुल स्टोरेज (GB)",

@@ -58,7 +58,7 @@ export default function SuperadminSupportTicketsManagementHeader({
     <div className="space-y-5">
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-text-primary">{t('ui.support_tickets_1dc2590')}</h1>
+          <h1 className="text-page-title font-bold text-text-primary break-words">{t('ui.support_tickets_1dc2590')}</h1>
           <p className="text-text-secondary text-sm mt-1">{t('ui.manage_incoming_issues_from_superadmin_gyms_03b8d95')}</p>
         </div>
       </section>
@@ -73,7 +73,7 @@ export default function SuperadminSupportTicketsManagementHeader({
             id="superadmin_support_tickets-search"
             type="text"
             placeholder={t('ui.search_tickets_or_superadmin_gyms_bf66cf1')}
-            className="min-h-11 w-full ps-9 pe-11 py-2 bg-input border border-border-input rounded-xl text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus motion-safe:transition-all motion-safe:duration-base ease-in-out"
+            className="min-h-11 w-full ps-9 pe-11 py-2 bg-input border border-border-input rounded-xl text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus motion-safe:transition-all motion-safe:duration-base ease-in-out"
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);

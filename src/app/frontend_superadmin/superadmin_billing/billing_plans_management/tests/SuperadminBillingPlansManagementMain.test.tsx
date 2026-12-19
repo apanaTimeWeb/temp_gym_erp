@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmProvider } from '@/components/ui/Feedback/ConfirmProvider';
@@ -21,6 +22,13 @@ vi.mock('@/hooks/useUrlState', () => ({
     getParam: (_key: string, fallback: string) => fallback,
     setParam: vi.fn(),
   })),
+}));
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => true,
+    user: { id: 'sa-1', name: 'Super Admin', email: 'sa@example.com', role: 'SUPERADMIN', tenantId: 'tenant-1' },
+  }),
 }));
 
 vi.mock('@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management.api', () => ({
@@ -52,12 +60,12 @@ const SAMPLE_PLAN = {
   isArchived: false,
 };
 
-function renderMain() {
+function renderMain(locale: 'en' | 'hi' = 'en') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: 0, gcTime: 0 }, mutations: { retry: false } },
   });
   return render(
-    <SuperadminBillingPlansManagementHarness queryClient={client}>
+    <SuperadminBillingPlansManagementHarness queryClient={client} locale={locale}>
       <ConfirmProvider>
         <SuperadminBillingPlansManagementMain />
       </ConfirmProvider>
@@ -104,21 +112,36 @@ describe('SuperadminBillingPlansManagementMain behavioral flow', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('surfaces backend domain error and recovers cleanly via retry button', async () => {
+  it('masks 5xx backend error, preserves recovery via retry, and surfaces safe 4xx domain messages', async () => {
     vi.mocked(plansApi.fetchPlans)
-      .mockRejectedValueOnce(createSuperadminBillingPlansFormApiError({ message: 'Plans catalog unavailable', statusCode: 503 }))
+      .mockRejectedValueOnce(createSuperadminBillingPlansFormApiError({ message: 'Internal SQL crash', statusCode: StatusCodes.SERVICE_UNAVAILABLE }))
       .mockResolvedValueOnce({
         success: true,
         message: 'Recovered',
         data: [SAMPLE_PLAN],
-        requestId: 'req-plans-2',
+        requestId: '00000000-0000-4000-8000-000000000012',
       });
 
     renderMain();
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Plans catalog unavailable');
+    expect(alert).toHaveTextContent('The request could not be completed. Please try again.');
+    expect(alert).not.toHaveTextContent('Internal SQL crash');
 
     fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     await waitFor(() => expect(screen.getByText('Pro Tier')).toBeInTheDocument());
+  });
+
+  it('renders localized Hindi headings and CTA labels', async () => {
+    vi.mocked(plansApi.fetchPlans).mockResolvedValue({
+      success: true,
+      message: 'Loaded',
+      data: [SAMPLE_PLAN],
+      requestId: '00000000-0000-4000-8000-000000000013',
+    });
+
+    renderMain('hi');
+    expect(screen.getByRole('heading', { name: 'सदस्यता योजनाएँ' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Pro Tier')).toBeInTheDocument());
+    expect(screen.getByText('12 जिम सक्रिय')).toBeInTheDocument();
   });
 });

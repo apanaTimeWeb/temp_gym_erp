@@ -29,6 +29,7 @@
       "page_not_found_message": "The requested page is unavailable or no longer exists in this Superadmin area.",
       "back_to_module": "Back to module",
       "setting_value_invalid": "Enter a valid value for this setting type.",
+      "setting_save_success": "Setting saved successfully.",
       "setting_save_failed": "The setting could not be saved. Please retry.",
       "category_system": "System",
       "category_limits": "Limits",

@@ -277,7 +277,8 @@
       "boundary_title": "Unable to load this section",
       "boundary_retry": "Try again",
       "clear_search": "Clear search",
-      "selected_tenant_unavailable": "The selected tenant is no longer available. Refresh the tenant list and try again."
+      "selected_tenant_unavailable": "The selected tenant is no longer available. Refresh the tenant list and try again.",
+      "action_succeeded": "Message sent successfully."
     }
   }
 }

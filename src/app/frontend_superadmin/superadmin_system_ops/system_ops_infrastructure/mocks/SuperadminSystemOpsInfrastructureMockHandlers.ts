@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse, delay } from 'msw';
 
 import { SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API, SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API as SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API_HEALTH_URL_CONTRACT } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/config/superadmin_system_ops_infrastructure.url_config';
@@ -21,7 +22,7 @@ import { SUPERADMIN_INFRASTRUCTURE_API_HEALTH_MOCK_FIXTURE } from '@/app/fronten
 export const superadminInfrastructureHandlers = [
     http.get(`*${SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API_HEALTH_URL_CONTRACT.SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API_HEALTH.BACKEND_API.BASE}`, async () => {
       const scenario = getSuperadminSystemOpsInfrastructureScenario();
-      if (scenario === 'server_error') return HttpResponse.json({ success: false, message: 'Infrastructure API health unavailable.', data: null, errorCode: 'INFRASTRUCTURE_HEALTH_MOCK_FAILURE', statusCode: 500, requestId: crypto.randomUUID() }, { status: 500 });
+      if (scenario === 'server_error') return HttpResponse.json({ success: false, message: 'Infrastructure API health unavailable.', data: null, errorCode: 'INFRASTRUCTURE_HEALTH_MOCK_FAILURE', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
       if (scenario === 'slow') await delay(1200);
       const data = scenario === 'empty' ? { ...SUPERADMIN_INFRASTRUCTURE_API_HEALTH_MOCK_FIXTURE, endpoints: [], incidents: [] } : SUPERADMIN_INFRASTRUCTURE_API_HEALTH_MOCK_FIXTURE;
       return HttpResponse.json({ success: true, message: 'Infrastructure API health loaded', data, requestId: crypto.randomUUID() });

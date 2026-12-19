@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -17,6 +18,9 @@ vi.mock(
   '@/app/frontend_superadmin/superadmin_account/account_security/api/superadmin_account_security.api',
   () => ({ superadminProfileApi: { updateTwoFactor: vi.fn() } }),
 );
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'sa_1', tenantId: 'tenant_1' } }),
+}));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -31,23 +35,24 @@ function createWrapper() {
 }
 
 describe('useSuperadminAccountSecurityToggleTwoFactorMutation', () => {
+  const scopedKey = SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.scoped({ tenantId: 'tenant_1', userId: 'sa_1' });
   const payload: Toggle2FAPayload = { enabled: true, password: 'CurrentPassword123!' };
   const authoritativeProfile: SuperadminAccountProfileData = {
     id: 'sa-1',
     name: 'Aarav Sharma',
     email: 'aarav@gym.test',
     phone: '+919999999999',
-    role: 'SUPER_ADMIN',
+    role: 'SUPERADMIN',
     twoFactorEnabled: true,
+    lastLoginAt: '2026-01-01T00:00:00.000Z',
     createdAt: '2025-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
   };
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('reconciles authoritative res.data into query cache, invalidates queries, and shows success toast', async () => {
+  it('reconciles authoritative res.data into scoped query cache, invalidates queries, and shows success toast', async () => {
     vi.mocked(superadminProfileApi.updateTwoFactor).mockResolvedValue({
       success: true,
       message: 'Two-factor authentication enabled',
@@ -60,8 +65,8 @@ describe('useSuperadminAccountSecurityToggleTwoFactorMutation', () => {
     await result.current.mutateAsync({ payload, idempotencyKey: 'idem-2fa-1' });
 
     expect(superadminProfileApi.updateTwoFactor).toHaveBeenCalledWith(payload, 'idem-2fa-1');
-    expect(setQueryDataSpy).toHaveBeenCalledWith(SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.all, authoritativeProfile);
-    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.all });
+    expect(setQueryDataSpy).toHaveBeenCalledWith(scopedKey, authoritativeProfile);
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: scopedKey });
     expect(toast.success).toHaveBeenCalledWith('Two-factor authentication enabled', {
       id: 'superadmin-security-2fa-success',
     });
@@ -71,7 +76,7 @@ describe('useSuperadminAccountSecurityToggleTwoFactorMutation', () => {
     vi.mocked(superadminProfileApi.updateTwoFactor).mockResolvedValue({
       success: false,
       data: null,
-      statusCode: 403,
+      statusCode: StatusCodes.FORBIDDEN,
       errorCode: 'INVALID_PASSWORD',
       message: 'Password verification failed',
       requestId: 'req-2',
@@ -85,6 +90,28 @@ describe('useSuperadminAccountSecurityToggleTwoFactorMutation', () => {
     });
 
     expect(toast.error).toHaveBeenCalledWith('Password verification failed', {
+      id: 'superadmin-security-2fa-error',
+    });
+  });
+
+  it('masks raw 500 server messages with a localized fallback toast', async () => {
+    vi.mocked(superadminProfileApi.updateTwoFactor).mockResolvedValue({
+      success: false,
+      data: null,
+      statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+      errorCode: 'INTERNAL_SERVER_ERROR',
+      message: 'TypeError: Cannot read properties of null',
+      requestId: 'req-500',
+    });
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useSuperadminAccountSecurityToggleTwoFactorMutation(), { wrapper });
+
+    await expect(result.current.mutateAsync({ payload, idempotencyKey: 'idem-2fa-3' })).rejects.toMatchObject({
+      name: 'SuperadminAccountSecurityFormApiError',
+      message: 'ui.two_factor_update_failed',
+    });
+
+    expect(toast.error).toHaveBeenCalledWith('ui.two_factor_update_failed', {
       id: 'superadmin-security-2fa-error',
     });
   });

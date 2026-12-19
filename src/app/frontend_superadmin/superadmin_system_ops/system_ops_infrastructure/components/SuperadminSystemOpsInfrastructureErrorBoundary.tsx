@@ -1,24 +1,33 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminSystemOpsInfrastructureErrorBoundary within its owning Superadmin feature module; no direct backend implementation.
+// RESPONSIBILITY: Renders recoverable render error boundary for system_ops_infrastructure with sanitized telemetry.
 'use client';
-// RESPONSIBILITY: Renders the Superadmin module error fallback and exposes the documented recovery action without leaking internal error details.
-
-
-import { Component } from 'react';
+import { Component, useId } from 'react';
 
 import { useTranslations } from 'next-intl';
 
-import type { ReactNode } from 'react';
+import { logger } from '@/lib/logger';
+
+import type { ErrorInfo, ReactNode } from 'react';
 
 type LocalErrorBoundaryVariant = 'default' | 'inline';
 interface LocalErrorBoundaryProps { children: ReactNode; variant?: LocalErrorBoundaryVariant; testId?: string; }
 interface LocalErrorBoundaryState { hasError: boolean; }
-interface LocalErrorBoundaryCopy { title: string; retry: string; }
+interface LocalErrorBoundaryCopy { title: string; retry: string; headingId: string; }
 
 class SuperadminSystemOpsInfrastructureErrorBoundaryInner extends Component<LocalErrorBoundaryProps & LocalErrorBoundaryCopy, LocalErrorBoundaryState> {
   state: LocalErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): LocalErrorBoundaryState {
     return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    const componentStackDepth = info.componentStack
+      ? info.componentStack.split('\n').filter((line) => line.trim().length > 0).length
+      : 0;
+    logger.error('Superadmin infrastructure boundary caught render error', {
+      name: error.name,
+      componentStackDepth,
+    });
   }
 
   handleRetry = (): void => {
@@ -29,12 +38,17 @@ class SuperadminSystemOpsInfrastructureErrorBoundaryInner extends Component<Loca
     if (!this.state.hasError) return this.props.children;
     const compact = this.props.variant === 'inline';
     return (
-      <section className={compact ? 'rounded-xl border border-border bg-card p-6 text-center' : 'min-h-64 rounded-xl border border-border bg-card p-8 text-center'} role="alert" data-testid={this.props.testId ?? 'SuperadminSystemOpsOverview-error-boundary-SuperadminPlatformShellLayoutStyles-error-boundary-state'}>
-        <h2 className="text-base font-semibold text-text-primary" data-testid="SuperadminSystemOpsInfrastructureErrorBoundary-error-message">{this.props.title}</h2>
+      <section
+        className={compact ? 'rounded-xl border border-border bg-card p-6 text-center' : 'min-h-64 rounded-xl border border-border bg-card p-8 text-center'}
+        role="alert"
+        aria-labelledby={this.props.headingId}
+        data-testid={this.props.testId ?? 'SuperadminSystemOpsInfrastructureErrorBoundary-state'}
+      >
+        <h2 id={this.props.headingId} className="text-base font-semibold text-text-primary" data-testid="SuperadminSystemOpsInfrastructureErrorBoundary-error-message">{this.props.title}</h2>
         <button
           type="button"
           onClick={this.handleRetry}
-          className="mt-4 min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+          className="mt-4 min-h-11 min-w-11 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
           data-testid="SuperadminSystemOpsInfrastructureErrorBoundary-retry"
         >
           {this.props.retry}
@@ -44,20 +58,18 @@ class SuperadminSystemOpsInfrastructureErrorBoundaryInner extends Component<Loca
   }
 }
 
-/**
- * @description Catches render-time errors at page or inline feature boundaries and exposes a safe retry state.
- * @dependencies Uses next-intl for localized fallback copy and React's class error-boundary lifecycle.
- * @edge-case Reset is local to the boundary and never exposes raw exception messages to end users.
- */
+/** Catches render-time errors at page or inline feature boundaries and exposes a safe localized retry state. */
 export function SuperadminSystemOpsInfrastructureErrorBoundary({ children, variant = 'default' }: LocalErrorBoundaryProps) {
-  const t = useTranslations('superadmin_system_ops');
+  const t = useTranslations('superadmin_system_ops_infrastructure');
+  const headingId = useId();
   return (
     <SuperadminSystemOpsInfrastructureErrorBoundaryInner
       variant={variant}
+      headingId={headingId}
       testId="SuperadminSystemOpsInfrastructureErrorBoundary-state"
       title={t('ui.error_title')}
       retry={t('ui.retry')}
->
+    >
       {children}
     </SuperadminSystemOpsInfrastructureErrorBoundaryInner>
   );

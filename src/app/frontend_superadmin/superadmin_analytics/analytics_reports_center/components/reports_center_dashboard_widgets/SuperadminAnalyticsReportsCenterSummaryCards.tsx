@@ -30,7 +30,7 @@ export function SuperadminAnalyticsReportsCenterSummaryCards({
             {t('ui.current_monthly_income_f5480af1')}
             {suffix}
           </span>
-          <span className="shrink-0 rounded-xl border border-border bg-primary-subtle p-2 text-primary">
+          <span className="shrink-0 rounded-xl border border-border bg-primary-subtle p-2 text-primary-text">
             <Coins size={18} strokeWidth={2} aria-hidden="true" />
           </span>
         </div>
@@ -52,7 +52,7 @@ export function SuperadminAnalyticsReportsCenterSummaryCards({
             {t('ui.lost_income_4be3f735')}
             {suffix}
           </span>
-          <span className="shrink-0 rounded-xl border border-border bg-danger-bg p-2 text-danger">
+          <span className="shrink-0 rounded-xl border border-border bg-danger-bg p-2 text-danger-text">
             <TrendingDown size={18} strokeWidth={2} aria-hidden="true" />
           </span>
         </div>
@@ -70,7 +70,7 @@ export function SuperadminAnalyticsReportsCenterSummaryCards({
             {t('ui.avg_health_score_368517c1')}
             {suffix}
           </span>
-          <span className="shrink-0 rounded-xl border border-border bg-success-bg p-2 text-success">
+          <span className="shrink-0 rounded-xl border border-border bg-success-bg p-2 text-success-text">
             <HeartPulse size={18} strokeWidth={2} aria-hidden="true" />
           </span>
         </div>

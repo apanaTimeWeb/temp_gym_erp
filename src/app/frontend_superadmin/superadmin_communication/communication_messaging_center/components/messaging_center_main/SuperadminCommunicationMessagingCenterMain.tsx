@@ -72,11 +72,11 @@ export default function SuperadminCommunicationMessagingCenterMain() {
   };
 
   return (
-    <section className="space-y-5" data-testid="superadmin_communication_messaging-superadmin-messaging-main-page-ready">
+    <section className="min-w-0 space-y-5" data-testid="superadmin_communication_messaging-superadmin-messaging-main-page-ready">
       <header className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-text-primary">{t('ui.tenant_messaging_f8491d5')}</h1>
-          <p className="mt-1 text-sm text-text-secondary">{t('ui.direct_tenant_owner_admin_manager_email_or_sms_a_9edccc0')}</p>
+          <h1 className="text-page-title font-bold text-text-primary break-words">{t('ui.tenant_messaging_f8491d5')}</h1>
+          <p className="mt-1 text-sm text-text-secondary break-words">{t('ui.direct_tenant_owner_admin_manager_email_or_sms_a_9edccc0')}</p>
         </div>
         <button
           type="button"

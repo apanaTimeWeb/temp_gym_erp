@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { setupServer } from 'msw/node';
 import { expect, beforeEach, beforeAll, afterAll, describe, it } from 'vitest';
 
@@ -82,7 +83,7 @@ describe('Superadmin Broadcasts MSW integration', () => {
     const list = toRecord(await readJson(await fetch(`${baseUrl}?search=System%20Maintenance`)));
     expect(list.data).toEqual([]);
     const missing = await fetch(`${baseUrl}/not-a-real-broadcast`, { method: 'DELETE' });
-    expect(missing.status).toBe(404);
+    expect(missing.status).toBe(StatusCodes.NOT_FOUND);
   });
 
   it('returns not-found for updates to an unknown broadcast', async () => {
@@ -90,7 +91,7 @@ describe('Superadmin Broadcasts MSW integration', () => {
       method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'unknown-edit' },
       body: JSON.stringify({ title: 'Not valid' }),
     });
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(StatusCodes.NOT_FOUND);
     expect(toRecord(await readJson(response)).success).toBe(false);
   });
 
@@ -98,7 +99,7 @@ describe('Superadmin Broadcasts MSW integration', () => {
     const response = await fetch(`${baseUrl}/b1/deliveries/t5`, {
       method: 'POST', headers: { 'Idempotency-Key': 'bad-recipient-intent' },
     });
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(StatusCodes.BAD_REQUEST);
     expect(toRecord(await readJson(response)).success).toBe(false);
   });
 

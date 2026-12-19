@@ -15,7 +15,7 @@ export const SUPERADMIN_AUDIT_ACTOR_OPTIONS = ['ALL', 'SUPERADMIN', 'SYSTEM', 'T
 export const SUPERADMIN_AUDIT_SEVERITY_BADGE_CLASSES = {
   CRITICAL: 'bg-danger text-on-danger',
   WARNING: 'bg-warning text-on-warning',
-  INFO: 'bg-primary-subtle text-primary',
+  INFO: 'bg-primary-subtle text-primary-text',
 } as const;
 
 export const SUPERADMIN_AUDIT_FILTER_ALL = 'ALL' as const;

@@ -1,8 +1,7 @@
 // Ambient host contracts required by the isolated feature ZIP guarantee.
-// These declarations mirror the normative frontend architecture contract only;
-// they are not substitutes for runtime implementations in the host application.
+// Kept 1:1 with host src/lib/* and src/components/ui/* public signatures.
 declare module '@/lib/api' {
-export interface ApiSuccess<T> {
+  export interface ApiSuccess<T> {
     success: true;
     message: string;
     data: T;
@@ -15,8 +14,9 @@ export interface ApiSuccess<T> {
       hasPrevPage: boolean;
     };
     requestId: string;
+    statusCode?: number;
   }
-export interface ApiFailure {
+  export interface ApiFailure {
     success: false;
     message: string;
     data: null;
@@ -26,21 +26,50 @@ export interface ApiFailure {
     requestId: string;
     validationErrors?: Array<{ field: string; message: string }>;
   }
-export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-export interface ApiFetchSchemaLike {
-    parse(value: unknown): unknown;
+  export type ApiResponse<T> = (ApiSuccess<T> | ApiFailure) & {
+    status?: number;
+    ok?: boolean;
+    json?: () => Promise<unknown>;
+    text?: () => Promise<string>;
+  };
+  export interface ApiFetchSchemaLike {
+    safeParse(value: unknown): { success: true; data: unknown } | { success: false; error?: unknown };
   }
-export interface ApiFetchOptions extends RequestInit {
+  export interface ApiFetchOptions extends RequestInit {
     dataSchema?: ApiFetchSchemaLike;
     responseSchema?: ApiFetchSchemaLike;
+    schema?: ApiFetchSchemaLike;
   }
-export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
-export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string } | null;
-export function logout(): Promise<void>;
+  export interface VerifiedSessionUser {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    tenantId?: string;
+  }
+  export function apiFetch<T = unknown>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+  export function getVerifiedSessionUser(signal?: AbortSignal): Promise<VerifiedSessionUser | null>;
+  export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string; tenantId?: string } | null;
+  export function logout(): Promise<void>;
+}
+
+declare module '@/lib/usePermissions' {
+  export interface UserSessionData {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    tenantId?: string;
+  }
+  export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+  export default usePermissions;
 }
 
 declare module '@/lib/logger' {
-export const logger: {
+  export const logger: {
     info: (message: string, ...args: unknown[]) => void;
     error: (message: string, ...args: unknown[]) => void;
     warn: (message: string, ...args: unknown[]) => void;
@@ -48,53 +77,26 @@ export const logger: {
   };
 }
 
-declare module '@/lib/socket' {
-export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-export const socket: unknown
-}
-
-declare module '@/lib/display_value' {
-export function displayValue(value: unknown, fallback?: string): string
-}
-
-declare module '@/components/ui/*' {
-import type React from 'react';
-export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-const Component: import('react').ComponentType<Record<string, unknown>>;
-export default Component;
-export const Button: React.FC<StubComponentProps>;
-export const Dialog: React.FC<StubComponentProps>;
-export const Input: React.FC<StubComponentProps>;
-export const Card: React.FC<StubComponentProps>;
-}
-
-// Additional isolated-host declarations required by this feature's actual imports.
-// These ambient types describe the host boundary only; runtime implementations
-// remain owned by the host application and are not bundled in this role ZIP.
-
 declare module '@/components/ui/Feedback/ConfirmProvider' {
-export const ConfirmProvider: import('react').ComponentType<import('react').PropsWithChildren>;
-export interface ConfirmOptions {
+  export const ConfirmProvider: import('react').ComponentType<import('react').PropsWithChildren>;
+  export interface ConfirmOptions {
     title: string;
     message: string;
-    type?: 'warning' | 'danger' | 'info' | 'success';
+    type?: 'warning' | 'danger' | 'info' | 'success' | 'default';
     confirmText?: string;
     cancelText?: string;
   }
-export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
+  export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
 }
 
 declare module '@/components/ui/SearchableDropdown' {
-import type React from 'react';
-export interface SearchableDropdownOption<T extends string | number = string> {
+  import type React from 'react';
+  export interface SearchableDropdownOption<T extends string | number = string> {
     label: string;
     value: T;
     disabled?: boolean;
   }
-export type SearchableDropdownProps<T extends string | number = string> = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> & {
+  export type SearchableDropdownProps<T extends string | number = string> = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> & {
     options: readonly SearchableDropdownOption<T>[];
     value?: T;
     onChange: (value: T) => void;
@@ -106,9 +108,32 @@ export type SearchableDropdownProps<T extends string | number = string> = Omit<R
     'aria-describedby'?: string;
     'data-testid'?: string;
   };
-export function SearchableDropdown<T extends string | number = string>(props: SearchableDropdownProps<T>): React.ReactElement | null;
+  export function SearchableDropdown<T extends string | number = string>(props: SearchableDropdownProps<T>): React.ReactElement | null;
 }
 
+declare module '@/components/ui/Pagination' {
+  import type React from 'react';
+  export interface PaginationProps {
+    currentPage: number;
+    totalPages: number;
+    totalItems?: number;
+    itemsPerPage?: number;
+    onPageChange: (page: number) => void;
+    className?: string;
+    'data-testid'?: string;
+  }
+  export function Pagination(props: PaginationProps): React.ReactElement | null;
+  export default Pagination;
+}
 
-
-
+declare module '@/components/ui/Tooltip' {
+  import type React from 'react';
+  export interface TooltipProps {
+    content: React.ReactNode;
+    children: React.ReactNode;
+    className?: string;
+    side?: 'top' | 'bottom' | 'left' | 'right';
+  }
+  export function Tooltip(props: TooltipProps): React.ReactElement;
+  export default Tooltip;
+}

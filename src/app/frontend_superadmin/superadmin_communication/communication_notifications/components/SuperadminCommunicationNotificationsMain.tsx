@@ -14,8 +14,10 @@ export default function SuperadminCommunicationNotificationsMain() {
   const data = useSuperadminCommunicationNotifications();
 
   const handleMarkRead = async (id: string) => {
+    if (data.isMarkingRead) return;
     try {
-      await data.markRead(id);
+      const result = await data.markRead(id);
+      if (result === null) return;
       toast.success(t('ui.notification_marked_read'), { id: `notification-read-${id}` });
     } catch {
       toast.error(t('ui.action_failed_retry'), { id: `notification-read-failed-${id}` });
@@ -23,8 +25,10 @@ export default function SuperadminCommunicationNotificationsMain() {
   };
 
   const handleMarkAllRead = async () => {
+    if (data.isMarkingAllRead) return;
     try {
-      await data.markAllRead();
+      const result = await data.markAllRead();
+      if (result === null) return;
       toast.success(t('ui.notifications_marked_read'), { id: 'notifications-read-all' });
     } catch {
       toast.error(t('ui.action_failed_retry'), { id: 'notifications-read-all-failed' });
@@ -68,17 +72,18 @@ export default function SuperadminCommunicationNotificationsMain() {
   };
 
   return (
-    <section className="space-y-5" data-testid="superadmin-communication-notifications-page">
+    <section className="min-w-0 space-y-5" data-testid="superadmin-communication-notifications-page">
       <header className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-text-primary">{t('ui.notifications')}</h1>
-          <p className="mt-1 text-sm text-text-secondary">{t('ui.notifications_subtitle')}</p>
+          <h1 className="text-page-title font-bold text-text-primary break-words">{t('ui.notifications')}</h1>
+          <p className="mt-1 text-sm text-text-secondary break-words">{t('ui.notifications_subtitle')}</p>
         </div>
         {data.unreadCount > 0 && (
           <button
             type="button"
             onClick={() => { void handleMarkAllRead(); }}
             disabled={data.isMarkingAllRead}
+            aria-busy={data.isMarkingAllRead}
             className="min-h-11 min-w-36 inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-sm font-semibold text-on-primary shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer"
           >
             {data.isMarkingAllRead ? (

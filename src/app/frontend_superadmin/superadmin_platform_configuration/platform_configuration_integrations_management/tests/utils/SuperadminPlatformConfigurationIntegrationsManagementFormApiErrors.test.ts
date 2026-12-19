@@ -11,7 +11,7 @@ describe('SuperadminPlatformConfigurationIntegrationsManagementFormApiErrors', (
       validationErrors: [{ field: 'label', message: 'Server rejected this field' }],
     });
 
-    const mapped = applySuperadminPlatformConfigurationIntegrationsManagementFormApiErrors(error, setError, ['label'] as never);
+    const mapped = applySuperadminPlatformConfigurationIntegrationsManagementFormApiErrors(error, setError, ['label']);
 
     expect(mapped).toBe(1);
     expect(setError).toHaveBeenCalledWith('label', { type: 'server', message: 'Server rejected this field' });
@@ -23,7 +23,7 @@ describe('SuperadminPlatformConfigurationIntegrationsManagementFormApiErrors', (
       validationErrors: [{ field: '__proto__.constructor', message: 'Untrusted path' }],
     });
 
-    const mapped = applySuperadminPlatformConfigurationIntegrationsManagementFormApiErrors(error, setError, ['label'] as never);
+    const mapped = applySuperadminPlatformConfigurationIntegrationsManagementFormApiErrors(error, setError, ['label']);
 
     expect(mapped).toBe(0);
     expect(setError).toHaveBeenCalledWith('root.server', { type: 'server', message: 'Validation failed' });

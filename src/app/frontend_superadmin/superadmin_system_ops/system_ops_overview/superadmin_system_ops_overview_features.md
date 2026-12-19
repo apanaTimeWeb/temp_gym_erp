@@ -62,7 +62,7 @@ Validation schemas: `schemas/superadmin_system_ops_overview_api_response.schema.
 The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 3 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
 
 ## 5. Query Key Registry & Server State
-Local key registry: `api/superadmin_system_ops_overview.query_keys.ts`, export `SUPERADMIN_SYSTEM_OPS_OVERVIEW_QUERY_KEYS`. Summary cache identity remains `['superadmin_system_ops', 'system-ops', 'summary']`.
+Local key registry: `api/superadmin_system_ops_overview.query_keys.ts`, export `SUPERADMIN_SYSTEM_OPS_OVERVIEW_QUERY_KEYS` with `SuperadminSystemOpsOverviewScope`, `buildSuperadminSystemOpsOverviewScopeKey`, `scopedAll`, and `scopedSummary` wired via `usePermissions().user` in `hooks/useSuperadminSystemOpsOverviewSummary.ts`. Legacy `summary` key retained for compatibility.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 No mutations are owned by Overview. Cards navigate to destination routes only.
@@ -95,7 +95,19 @@ Overview is read-only in this slice. Existing cache keys remain unchanged in val
 The canonical Overview route renders the leaf-owned summary screen directly. The legacy module-root remains a compatibility entry. Route aliases can be rolled back without API/backend changes.
 
 ## 16. Test Coverage Map & Quality Gates
-Moved tests: `tests/SuperadminSystemOpsOverview.test.tsx` and `tests/useSuperadminSystemOpsOverviewSummary.test.tsx`. They preserve the prior loading/error/retry/success expectations; execution is deferred without the host test runner.
+**B31 current inventory:** **49** total files, **20** executable business source files (`components/hooks/api/state/types/schemas/constants/utils`, within `5–20` target — **NO SPLIT**), **10** Vitest spec files (**22/22** tests), **117/117** EN/HI locale keys.
+- `tests/SuperadminSystemOpsOverview.test.tsx`
+- `tests/SuperadminSystemOpsOverviewContract.test.ts`
+- `tests/SuperadminSystemOpsOverviewDevelopmentScenarios.test.ts`
+- `tests/SuperadminSystemOpsOverviewErrorBoundary.test.tsx`
+- `tests/SuperadminSystemOpsOverviewFormatDateTime.test.ts`
+- `tests/SuperadminSystemOpsOverviewPageSuspenseSkeleton.test.tsx`
+- `tests/SuperadminSystemOpsOverviewRouteConfig.test.ts`
+- `tests/SuperadminSystemOpsOverviewSafety.test.tsx` *(added in B31: ErrorBoundary `aria-labelledby` + sanitized `logger.error` in HI, `error.tsx` sanitized logger, 5xx/SQL/ORM masking)*
+- `tests/useSuperadminSystemOpsOverviewSummary.test.tsx`
+- `tests/hooks/useSuperadminSystemOpsOverviewUnsavedChangesGuard.test.tsx`
+
+Live browser/Playwright checks were waived by the user; backend/OpenAPI specs remain absent (`NOT_VERIFIED`).
 
 ## 17. Architecture Exceptions (ADRs)
 The summary type/schema, query keys, API client, mocks, tests and URL config are local to this leaf. The role navigation registry is route-path-only; it is not a shared business contract.
@@ -109,6 +121,22 @@ The summary type/schema, query keys, API client, mocks, tests and URL config are
 - Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
 
 ## 18. Known Contract Gaps & Bug Log
+### B31 Fresh Audit & Source Repair Log (`features` branch, `59275dfa`, 2026-12-20)
+- **Inventory:** `49` total files, `20` executable business source files (`5–20` target — **NO SPLIT**), `10` Vitest spec files (`22/22` tests passed), `117/117` EN/HI locale keys (`0` Hindi ASCII `...`; `currency.locale = "hi-IN"` is an approved BCP-47 tag).
+- **Host stub contract (`contracts/host-stubs.d.ts`):** trimmed from `8` modules (`> 7` cap) and synced strictly **1:1 (`5/7`, `extraHost: []`)** (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/components/ui/Feedback/ConfirmProvider`, `@/components/ui/Tooltip` matching real `src/components/ui/Tooltip.tsx`).
+- **Fixed in B31:**
+  - `api_fetch.api.ts`: typed with explicit `ApiFetchOptions`.
+  - `utils/SuperadminSystemOpsOverviewFeedback.ts` *(new)*, `api/superadmin_system_ops_overview.query_keys.ts`, `hooks/useSuperadminSystemOpsOverviewSummary.ts`: added `scopedAll`/`scopedSummary` wired via `usePermissions().user` and `StatusCodes`/`UNSAFE_ERROR_PATTERN` masking for `5xx`/SQL/ORM/stack leaks.
+  - `hooks/useSuperadminSystemOpsOverviewUnsavedChangesGuard.ts`: added SSR guards (`typeof window`/`typeof document`), `parseSafeUrl`, and fail-closed `confirm().catch(() => false)`.
+  - `error.tsx`: fixed raw `logger.error('Module Error:', error)` leak → sanitized `{ name: error.name, digest: error.digest }`, added `role="alert"` and `min-w-11`.
+  - `SuperadminSystemOpsOverviewErrorBoundary.tsx`: added sanitized `componentDidCatch` `logger.error({ name, componentStackDepth })`, `useId()` `aria-labelledby`, and `min-w-11`.
+  - `SuperadminSystemOpsOverview.tsx`, `PageSuspenseSkeleton.tsx`, `Skeleton.tsx`, `not-found.tsx`: fixed `superadmin-page-title` → `text-page-title font-bold`, `min-w-0`/`break-words` on card headings, `role="status"` + `min-w-0 max-w-full overflow-x-hidden` + `max-w-full` on skeletons, `min-w-11` on back link.
+  - `locales/superadmin_system_ops_hi.json`: fixed `"saving": "सहेजा जा रहा है..."` → `"सहेजा जा रहा है…"`.
+  - Mocks & tests: replaced magic HTTP numbers with `StatusCodes` across `MockHandlers.ts`, `development.scenarios.ts`, `Contract.test.ts`, `DevelopmentScenarios.test.ts`, `useSummary.test.tsx`; removed all `as never` casts across `Overview.test.tsx` & `useSummary.test.tsx`; fixed `text-primary` → `text-text-primary` in `DevelopmentHarness.tsx`; added `locale?: 'en' | 'hi'` to `Harness.tsx`; added `SuperadminSystemOpsOverviewSafety.test.tsx`.
+- **Open gaps:**
+  - `url_config.ts` retains legacy route path strings for sibling System Ops destinations (`infrastructure`, `cache_management`, `jobs`, `backups`, `migrations`) to support `?view=` redirects and Overview card navigation (no sibling code imports).
+  - Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`).
+
 The supplied ZIP excludes host app/package configuration; integrated Next route rewrite and runtime behavior remain `NOT_VERIFIED`. Static import graph confirms no sibling-leaf business import.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)

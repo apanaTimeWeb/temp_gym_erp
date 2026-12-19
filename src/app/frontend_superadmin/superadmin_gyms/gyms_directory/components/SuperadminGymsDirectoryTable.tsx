@@ -11,7 +11,7 @@ import {
   useChangeAccessStatus,
   useDeleteTenant,
 } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuperadminGymsDirectoryTenantQueries';
-import { PLANS_MASTER } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/constants/SuperadminGymsDirectoryPlans';
+import { resolveSuperadminGymsDirectoryFeedback } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryFeedback';
 import { SuperadminGymsDirectoryEmptyState as EmptyState } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryEmptyState';
 import { SuperadminGymsDirectoryErrorState as ErrorState } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/tenant/SuperadminGymsDirectoryErrorState';
 import type { Tenant, ListParams } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
@@ -68,7 +68,7 @@ export default function SuperadminGymsDirectoryTable() {
 
   const changeStatusMutation = useChangeAccessStatus();
   const deleteMutation = useDeleteTenant();
-  const { data: plansMaster = PLANS_MASTER } = usePlans();
+  const { data: plansMaster = [] } = usePlans();
 
   useSuperadminGymsDirectoryDropdownListeners({ columnDropdownRef, kebabRef, setIsColumnDropdownOpen, setActiveKebabId });
 
@@ -147,7 +147,7 @@ export default function SuperadminGymsDirectoryTable() {
       setConfirmStatusTenant(null);
       void refetch();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update access status');
+      toast.error(resolveSuperadminGymsDirectoryFeedback(err, 'Failed to update access status'), { id: 'superadmin-gyms-status-error' });
     }
   };
 
@@ -159,7 +159,7 @@ export default function SuperadminGymsDirectoryTable() {
       setConfirmDeleteTenant(null);
       void refetch();
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete gym');
+      toast.error(resolveSuperadminGymsDirectoryFeedback(err, 'Failed to delete gym'), { id: 'superadmin-gyms-delete-error' });
     }
   };
 
@@ -213,7 +213,7 @@ export default function SuperadminGymsDirectoryTable() {
 
         {isError && (
           <div className="p-8">
-            <ErrorState title="Failed to load gyms" message={error instanceof Error ? error.message : 'Server error occurred.'} onRetry={() => void refetch()} />
+            <ErrorState title="Failed to load gyms" message={resolveSuperadminGymsDirectoryFeedback(error, 'Server error occurred.')} onRetry={() => void refetch()} />
           </div>
         )}
 

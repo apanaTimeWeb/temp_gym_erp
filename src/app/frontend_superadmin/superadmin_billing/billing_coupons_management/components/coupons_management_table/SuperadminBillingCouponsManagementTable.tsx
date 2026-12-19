@@ -109,14 +109,14 @@ export default function SuperadminBillingCouponsManagementTable({
           <caption className="sr-only">{t('ui.table_caption')}</caption>
           <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border shadow-card">
             <tr className="bg-surface-zebra border-b border-border">
-              <th scope="col" className="sticky start-0 z-10 bg-surface-zebra border-b border-e border-border px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">
+              <th scope="col" className="sticky start-0 z-10 bg-surface-zebra border-b border-e border-border px-6 py-4 text-xs font-bold text-text-secondary uppercase tracking-wider text-start">
                 {t('ui.code_ca0dbad9')}
               </th>
-              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">{t('ui.discount_104d9898')}</th>
-              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">{t('ui.usage_c6451870')}</th>
-              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">{t('ui.status_ec53a8c4')}</th>
-              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-start">{t('ui.expiry_date_5abc7a3a')}</th>
-              <th scope="col" className="px-6 py-4 text-xs font-bold text-secondary uppercase tracking-wider text-end">{t('ui.actions_06df3300')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-text-secondary uppercase tracking-wider text-start">{t('ui.discount_104d9898')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-text-secondary uppercase tracking-wider text-start">{t('ui.usage_c6451870')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-text-secondary uppercase tracking-wider text-start">{t('ui.status_ec53a8c4')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-text-secondary uppercase tracking-wider text-start">{t('ui.expiry_date_5abc7a3a')}</th>
+              <th scope="col" className="px-6 py-4 text-xs font-bold text-text-secondary uppercase tracking-wider text-end">{t('ui.actions_06df3300')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -142,11 +142,11 @@ export default function SuperadminBillingCouponsManagementTable({
         </table>
       </div>
       <div className="flex flex-col gap-3 border-t border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-secondary" aria-live="polite">
+        <p className="text-xs text-text-secondary" aria-live="polite">
           {t('ui.pagination_summary', { start: formatCount(resultStart), end: formatCount(resultEnd), total: formatCount(coupons.length) })}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-          <label htmlFor="superadmin-coupons-page-size" className="text-xs font-medium text-secondary">{t('ui.rows_per_page')}</label>
+          <label htmlFor="superadmin-coupons-page-size" className="text-xs font-medium text-text-secondary">{t('ui.rows_per_page')}</label>
           <select id="superadmin-coupons-page-size" value={currentPageSize} onChange={(event) => changePageSize(Number(event.target.value))} className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_coupons-table-page-size-select">
             {SUPERADMIN_BILLING_COUPONS_TABLE_PAGE_SIZE_OPTIONS.map((size) => <option key={size} value={size}>{size}</option>)}
           </select>

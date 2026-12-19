@@ -50,7 +50,7 @@ export default function SuperadminGymsDirectoryGymWhatsappModal() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="min-h-0 flex-1 flex flex-col" data-testid="superadmin_gyms-superadmingymsgymwhatsappmodal-form-1">
-          <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar space-y-4 pe-1">
+          <div className="min-h-0 flex-1 overflow-y-auto space-y-4 pe-1">
             <div>
               <label htmlFor="superadmin-gym-whatsapp-subject" className="block text-sm font-bold text-text-secondary mb-1">{t('ui.subject_c7892ebb')}<span className="text-danger-text">{t('ui.text_3389dae3')}</span></label>
               <input id="superadmin-gym-whatsapp-subject" type="text" aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? "superadmin-gym-whatsapp-subject-error" : undefined} {...register('subject')} className="w-full bg-input border border-border rounded-lg px-4 py-2.5 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors min-h-11" placeholder={t('ui.e_g_important_update_about_your_subscription_375abb7e')} data-testid="superadmin_gyms-superadmin-gyms-gym-whatsapp-modal-gym-whatsapp-modal-text"/>

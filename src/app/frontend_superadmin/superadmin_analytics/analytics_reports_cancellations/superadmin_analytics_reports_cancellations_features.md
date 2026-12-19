@@ -23,12 +23,13 @@ Exports strictly `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES` and `SUPERA
 - Non-owning endpoints (`/revenue`, `/health`, `/export-data`) removed per Rule 11.
 
 ## 5. Server State, Query Keys & Cache Reconciliation
-- `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_QUERY_KEYS` (`all`, `scoped`, `lists`, `list(queryParams)`).
-- Uses TanStack Query v5 `placeholderData: keepPreviousData`.
+- `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_QUERY_KEYS` (`all`, `scoped`, `lists`, `list`, `scopedList(scope, queryParams)`).
+- Actor/tenant scope built from `usePermissions().user` (`tenantId`, `userId`, `role`) via `buildSuperadminAnalyticsReportsCancellationsScopeKey`.
+- TanStack Query v5 `placeholderData` retains previous rows only when `previousQuery?.queryKey[2] === scopeKey` (zero cross-scope data leakage).
 
 ## 6. Mutation Idempotency & Error Handling Lifecycle
 - Read-only reporting sub-module.
-- Layered error reporting: backend `ApiFailure.message` surfaces on API errors; localized `errors.network` / `errors.unexpected` surfaces on transport failures.
+- Layered error reporting via `sanitizeSuperadminAnalyticsReportsCancellationsMessage` (`utils/SuperadminAnalyticsReportsCancellationsFeedback.ts`): masks `5xx` (`StatusCodes.INTERNAL_SERVER_ERROR`), empty, and SQL/ORM/stack-trace strings with localized `ui.reports_could_not_be_loaded_56a2a15d`; preserves safe `4xx` domain messages; uses localized `errors.network` / `errors.unexpected` for transport failures.
 
 ## 7. Forms, Validation & Guards
 - Filter inputs sanitize calendar bounds (`/^\d{4}-\d{2}-\d{2}$/`) and search strings (`trim().slice(0, 200)`) before querying API.
@@ -65,7 +66,9 @@ Exports strictly `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES` and `SUPERA
 - Single `<h1>`, `scope="col"` on all 6 headers, `44px` minimum touch targets (`min-h-11`, `min-w-11`), localized `title` and `aria-label` descriptions.
 
 ## 16. Localization (i18n)
-- Co-located `analytics_reports_cancellations_en.json` and `analytics_reports_cancellations_hi.json` collision-free in `npm run i18n:merge`. Zero hardcoded English UI strings.
+- Co-located `analytics_reports_cancellations_en.json` and `analytics_reports_cancellations_hi.json` (`109/109` keys, `0` collisions in `npm run i18n:merge`).
+- HI `exporting_6cf5a1d2` uses typographic ellipsis (`निर्यात हो रहा है…`) matching sibling `analytics_reports_center`.
+- Shared namespace note: `superadmin_analytics_reports` is shared with siblings `analytics_reports_center` (B17) and `analytics_reports_health` (B19); `module.name` stays aligned until a coordinated sibling rename.
 
 ## 17. Logging & Telemetry Privacy
 - Non-PII `{ name, digest }` logged only in `error.tsx`.
@@ -77,12 +80,15 @@ Exports strictly `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES` and `SUPERA
 - Dynamic `react-apexcharts` (`ssr: false`), `lucide-react` (`size={18} strokeWidth={2}`), TanStack Query v5, Zod, `date-fns`, `next-intl`.
 
 ## 20. Verification, Run & Test Harness
-- Vitest + RTL: `npx vitest run src/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations`
-- Harness: `tests/harness/SuperadminAnalyticsReportsCancellationsDevelopmentHarness.tsx`
-- E2E: `playwright_E2E/frontend_superadmin_e2e/superadmin_analytics/superadmin_analytics_reports_cancellations_e2e.spec.ts`
+- Inventory: `39` total files, `18` business source files (`components/hooks/api/constants/types/schemas/utils`; `5–20` Goldilocks target — **NO SPLIT**), `5` Vitest test files (`14/14` tests).
+- Vitest + RTL: `npx vitest run src/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/tests`
+- Harness: `tests/harness/SuperadminAnalyticsReportsCancellationsDevelopmentHarness.tsx` (supports `locale?: 'en' | 'hi'`)
+- E2E: `playwright_E2E/frontend_superadmin_e2e/superadmin_analytics/superadmin_analytics_reports_cancellations_e2e.spec.ts` (browser verification waived by user)
 
 ## 21. Portability & Host Decoupling
 - Strict `@/` paths, zero barrels, zero relative imports.
 
 ## 22. Known Constraints & Audit Sign-Off
 - Requires live `GET /superadmin/reports/cancellations` returning `ApiResponse<CancellationsRecord[]>`. Zero mock fallback in production.
+- Backend repo / OpenAPI specs are absent from this workspace; live API ownership and runtime browser verification remain open (`X = 0/35`).
+- Shared `superadmin_analytics_reports` locale namespace with B17 (`analytics_reports_center`) and B19 (`analytics_reports_health`).

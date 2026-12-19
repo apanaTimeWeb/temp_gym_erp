@@ -1,6 +1,6 @@
 // RESPONSIBILITY: React ErrorBoundary isolating Tenant Health panel runtime faults with non-PII logging.
 'use client';
-import { Component, type ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 import { logger } from '@/lib/logger';
 
@@ -25,8 +25,11 @@ export default class SuperadminAnalyticsReportsHealthSectionErrorBoundary extend
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error): void {
-    logger.error('Tenant Health panel render failure', { name: error.name });
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    logger.error('Tenant Health panel render failure', {
+      name: error.name,
+      hasStack: Boolean(info.componentStack),
+    });
   }
 
   private handleReset = (): void => {

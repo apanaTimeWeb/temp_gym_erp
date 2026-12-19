@@ -18,7 +18,10 @@ import { useSuperadminSystemOpsBackupsDialogA11y } from '@/app/frontend_superadm
 import { useSuperadminSystemOpsBackupsSchedule } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/hooks/useSuperadminSystemOpsBackupsSchedule';
 import { useSuperadminSystemOpsBackupsUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/hooks/useSuperadminSystemOpsBackupsUnsavedChangesGuard';
 import { SuperadminBackupsScheduleInputSchema } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/schemas/superadmin_system_ops_backups_schedule.schemas';
-import { applySuperadminSystemOpsBackupsFormApiErrors } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/utils/SuperadminSystemOpsBackupsFormApiErrors';
+import {
+  applySuperadminSystemOpsBackupsFormApiErrors,
+  sanitizeSuperadminBackupsMessage,
+} from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/utils/SuperadminSystemOpsBackupsFormApiErrors';
 
 import type { SuperadminBackupsScheduleInput } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/types/superadmin_system_ops_backups_schedule.types';
 import type { SuperadminBackupsScheduleModalProps } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/types/superadmin_system_ops_backups_schedule_modal.types';
@@ -54,16 +57,17 @@ export default function SuperadminSystemOpsBackupsScheduleModal({ isOpen, onClos
   if (!isOpen) return null;
 
   const handleSave = async (input: SuperadminBackupsScheduleInput) => {
+    if (isSaving) return;
     try {
       const response = await saveSchedule(input);
-      toast.success(response.message, { id: 'superadmin-backups-schedule-save' });
+      toast.success(sanitizeSuperadminBackupsMessage(response.message, t('state.success')), { id: 'superadmin-backups-schedule-save' });
       reset({
         cronExpression: response.data?.cronExpression ?? input.cronExpression,
         retentionDays: response.data?.retentionDays ?? input.retentionDays,
       });
       onClose();
     } catch (error: unknown) {
-      applySuperadminSystemOpsBackupsFormApiErrors(error, setError, ['cronExpression', 'retentionDays']);
+      applySuperadminSystemOpsBackupsFormApiErrors(error, setError, ['cronExpression', 'retentionDays'], t('ui.action_failed_retry'));
       toast.error(t('ui.action_failed_retry'), { id: 'superadmin-backups-schedule-save' });
     }
   };
@@ -73,6 +77,9 @@ export default function SuperadminSystemOpsBackupsScheduleModal({ isOpen, onClos
       return (
         <div
           className="space-y-4"
+          role="status"
+          aria-busy="true"
+          aria-label={t('ui.route_loading')}
           data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-schedule-modal-backups-schedule-modal-back"
           aria-live="polite"
         >
@@ -111,11 +118,12 @@ export default function SuperadminSystemOpsBackupsScheduleModal({ isOpen, onClos
     return (
       <form
         noValidate
+        aria-busy={isSaving}
         onSubmit={handleSubmit(handleSave)}
         className="flex min-h-0 flex-1 flex-col"
         data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-schedule-modal-superadmin_system_ops_backups-superadminbackupsschedulemodal-form-submit"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar space-y-4 pe-1">
+        <div className="min-h-0 flex-1 overflow-y-auto space-y-4 pe-1">
           {errors.root?.server?.message ? (
             <p role="alert" className="rounded-md border border-danger bg-danger-bg p-3 text-sm text-danger-text">
               {errors.root.server.message}
@@ -131,7 +139,7 @@ export default function SuperadminSystemOpsBackupsScheduleModal({ isOpen, onClos
               type="text"
               {...register('cronExpression')}
               aria-invalid={Boolean(errors.cronExpression)}
-              aria-describedby="superadmin-backups-cron-help superadmin-backups-cron-error"
+              aria-describedby={errors.cronExpression ? 'superadmin-backups-cron-help superadmin-backups-cron-error' : 'superadmin-backups-cron-help'}
               className="min-h-11 w-full px-3 py-2 bg-input border border-border-input rounded-md text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-all motion-safe:duration-base"
               placeholder={t('ui.0_2_ec5427e')}
               data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-schedule-modal-schedule-modal-back-2"
@@ -158,7 +166,7 @@ export default function SuperadminSystemOpsBackupsScheduleModal({ isOpen, onClos
               step={1}
               {...register('retentionDays', { valueAsNumber: true })}
               aria-invalid={Boolean(errors.retentionDays)}
-              aria-describedby="superadmin-backups-retention-error"
+              aria-describedby={errors.retentionDays ? 'superadmin-backups-retention-error' : undefined}
               className="min-h-11 w-full px-3 py-2 bg-input border border-border-input rounded-md text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-all motion-safe:duration-base"
               data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-schedule-modal-schedule-modal-back-3"
             />

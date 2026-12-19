@@ -32,18 +32,19 @@ describe('useSuperadminGymsDirectoryGymMutations', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.confirm.mockResolvedValue(true);
-    vi.mocked(gymsApi.updateGymStatus).mockResolvedValue({ success: true, message: 'Suspended', data: { id: 'gym-1' } , requestId: 'test-request-id'} as never);
+    vi.mocked(gymsApi.updateGymStatus).mockResolvedValue({ success: true, message: 'Suspended', data: { id: 'gym-1' }, requestId: 'test-request-id' } as unknown as Awaited<ReturnType<typeof gymsApi.updateGymStatus>>);
   });
 
   it('does not mutate status when the suspension confirmation is cancelled', async () => {
     mocks.confirm.mockResolvedValue(false);
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const sampleGyms = [{ id: 'gym-1', name: 'Gym Alpha', status: SUPERADMIN_GYM_STATUS_CODES.ACTIVE }] as unknown as Parameters<typeof useSuperadminGymsDirectoryGymMutations>[0];
     const { result } = renderHook(
-      () => useSuperadminGymsDirectoryGymMutations([{ id: 'gym-1', name: 'Gym Alpha', status: SUPERADMIN_GYM_STATUS_CODES.ACTIVE }] as never),
+      () => useSuperadminGymsDirectoryGymMutations(sampleGyms),
       { wrapper },
     );
-    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as never;
+    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as React.MouseEvent;
 
     await result.current.onSuspendClick(event, 'gym-1', 'Gym Alpha', SUPERADMIN_GYM_STATUS_CODES.ACTIVE);
 
@@ -59,11 +60,12 @@ describe('useSuperadminGymsDirectoryGymMutations', () => {
   it('confirms suspension and forwards the tenant ID and canonical status to the API', async () => {
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const sampleGyms = [{ id: 'gym-1', name: 'Gym Alpha', status: SUPERADMIN_GYM_STATUS_CODES.ACTIVE }] as unknown as Parameters<typeof useSuperadminGymsDirectoryGymMutations>[0];
     const { result } = renderHook(
-      () => useSuperadminGymsDirectoryGymMutations([{ id: 'gym-1', name: 'Gym Alpha', status: SUPERADMIN_GYM_STATUS_CODES.ACTIVE }] as never),
+      () => useSuperadminGymsDirectoryGymMutations(sampleGyms),
       { wrapper },
     );
-    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as never;
+    const event = { preventDefault: vi.fn(), stopPropagation: vi.fn() } as unknown as React.MouseEvent;
 
     await result.current.onSuspendClick(event, 'gym-1', 'Gym Alpha', SUPERADMIN_GYM_STATUS_CODES.ACTIVE);
 

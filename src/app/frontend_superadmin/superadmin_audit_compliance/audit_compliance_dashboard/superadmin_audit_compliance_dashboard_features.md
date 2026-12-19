@@ -143,31 +143,38 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 
 ```typescript
 /**
- * @description Central query-key registry for Compliance.
- * @dependencies None.
- * @edge-case Stable keys preserve cache identity across retry and mutation recovery.
+ * @description Central actor/tenant-scoped query-key registry for Audit & Compliance Dashboard.
+ * @invariant Stable scoped keys isolate cache across session/tenant switches.
  */
+export interface SuperadminAuditComplianceScope {
+  tenantId?: string | null;
+  userId?: string | null;
+  role?: string | null;
+}
+
+export function buildSuperadminAuditComplianceScopeKey(
+  scope?: SuperadminAuditComplianceScope | string | null,
+): string {
+  if (typeof scope === 'string') return scope.trim() || 'anonymous';
+  const tenantId = scope?.tenantId?.trim() || 'global';
+  const userId = scope?.userId?.trim() || 'anonymous';
+  const role = scope?.role?.trim() || 'unverified';
+  return `${tenantId}:${userId}:${role}`;
+}
+
 export const SUPERADMIN_AUDIT_COMPLIANCE_QUERY_KEYS = {
-  all: ["superadmin_audit_compliance"] as const,
-  overview: ["superadmin_audit_compliance", "overview"] as const,
+  all: ['superadmin_audit_compliance'] as const,
+  overview: ['superadmin_audit_compliance', 'overview'] as const,
+  scopedOverview: (scope?: SuperadminAuditComplianceScope | string | null) =>
+    [
+      'superadmin_audit_compliance',
+      buildSuperadminAuditComplianceScopeKey(scope),
+      'overview',
+    ] as const,
 } as const;
 ```
 
-### `api/superadmin_audit_compliance_dashboard.query_keys.ts`
-
-```typescript
-/**
- * @description Central query-key registry for Compliance.
- * @dependencies None.
- * @edge-case Stable keys preserve cache identity across retry and mutation recovery.
- */
-export const SUPERADMIN_AUDIT_COMPLIANCE_QUERY_KEYS = {
-  all: ["superadmin_audit_compliance"] as const,
-  overview: ["superadmin_audit_compliance", "overview"] as const,
-} as const;
-```
-
-This read-only dashboard uses its registered TanStack Query key for the feature-owned data request; live query/cache behavior remains a host-runtime verification gate.
+This read-only dashboard uses its actor/tenant-scoped TanStack Query key (`scopedOverview`) wired via `usePermissions().user` with a scope-safe `placeholderData` guard (`previousQuery?.queryKey[1] === scopeKey`). Live query/cache behavior remains a host-runtime verification gate.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -270,14 +277,19 @@ The supplied API surface is read-only; no mutation-driven optimistic cache updat
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 4
+**Leaf inventory (2026-12-20, B24 audit):** `51` total files, `22` executable business source files (`components/hooks/api/state/types/schemas/constants/utils`, `<= 25` — **NO SPLIT**), `9` Vitest test files, `57/57` EN/HI locale keys (`0` Hindi ASCII ellipses).
 
 - `tests/SuperadminAuditComplianceDashboardBasic.test.tsx`
+- `tests/SuperadminAuditComplianceDashboardDevelopmentScenarios.test.ts`
+- `tests/SuperadminAuditComplianceDashboardFormatters.test.ts`
 - `tests/SuperadminAuditComplianceDashboardMockHandlers.test.ts`
+- `tests/SuperadminAuditComplianceDashboardSafety.test.tsx`
+- `tests/SuperadminAuditComplianceDashboardUrlContract.test.ts`
 - `tests/constants/SuperadminAuditComplianceDashboardStatusBadgeConfig.test.ts`
 - `tests/hooks/useSuperadminAuditComplianceDashboardPage.test.tsx`
+- `tests/mocks/scenarios/SuperadminAuditComplianceDashboardMockScenarios.test.ts`
 
-Tests are inventoried, not asserted to pass. Vitest/RTL execution and MSW scenario coverage are assigned to RBG3; host runtime and browser E2E remain separately reported as `DEFERRED_TO_HOST_RUNTIME` where unavailable.
+Unit/hook/safety/scenario tests run under Vitest + RTL (`npx vitest run src/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/tests`). Live backend integration, OpenAPI contract checks, and Playwright browser E2E remain open (real-time browser verification waived by user).
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -295,7 +307,10 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-_No matching source evidence was found in this supplied sub-module; see the verification status._
+- **Backend / OpenAPI contract gap:** Backend repo and OpenAPI specs are absent from this frontend-only workspace; `/superadmin/compliance` envelope, error codes, and server-side RBAC enforcement remain `NOT_VERIFIED` against a live backend.
+- **Host UI primitives outside `contracts/host-stubs.d.ts` (`4/7` core infra stubs):** `contracts/host-stubs.d.ts` declares `4/7` approved core contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`). Standard host UI primitives imported directly by components/dev harness outside the `7`-contract stub budget: `@/components/ui/EmptyState`, `@/components/ui/MetricCard`, `@/components/ui/Panel`, `@/components/ui/ProgressBar`, `@/components/ui/Tooltip`, and `@/components/ui/Feedback/ConfirmProvider` (`tests/harness/SuperadminAuditComplianceDashboardDevelopmentHarness.tsx` only).
+- **Dev harness locale:** `tests/harness/SuperadminAuditComplianceDashboardDevelopmentHarness.tsx` currently hardcodes `locale="en"` (test/dev harness only; production inherits host `NextIntlClientProvider`).
+- **Scope/isolation verification:** Real-time browser/Playwright verification is waived by the user; static checks, Vitest, ESLint, `i18n:merge`, and `tsc --noEmit` cover source and unit boundaries only.
 
 Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
 

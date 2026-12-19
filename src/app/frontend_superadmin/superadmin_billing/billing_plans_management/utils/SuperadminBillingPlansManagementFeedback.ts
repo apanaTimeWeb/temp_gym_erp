@@ -1,6 +1,11 @@
-/** Surfaces verified domain feedback while hiding infrastructure exception details. */
+import { sanitizeSuperadminBillingPlansMessage } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/utils/SuperadminBillingPlansManagementFormApiErrors';
+
+/** Surfaces verified domain feedback while hiding 5xx and infrastructure exception details. */
 export function resolveSuperadminBillingPlansManagementFeedback(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.name.endsWith('FormApiError') && error.message.trim()) return error.message;
+  if (error instanceof Error && error.name.endsWith('FormApiError')) {
+    const statusCode = (error as { statusCode?: number }).statusCode;
+    return sanitizeSuperadminBillingPlansMessage(error.message, statusCode, fallback);
+  }
   return fallback;
 }
 

@@ -25,13 +25,13 @@
 - `bg-surface-highlight` -> `--surface-highlight` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-surface-hover` -> `--surface-hover` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `bg-warning-bg` -> `--warning-bg` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-border` -> `--border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-border-focus` -> `--border-focus` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-border-input` -> `--border-input` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-danger-border` -> `--danger-border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-info-border` -> `--info-border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-success-border` -> `--success-border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-warning-border` -> `--warning-border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `border-border` -> `--border` (verified in host `globals.css`)
+- `border-border-focus` -> `--border-focus` (verified in host `globals.css`)
+- `border-border-input` -> `--border-input` (verified in host `globals.css`)
+- `border-danger` -> `--danger` (replaced undefined `border-danger-border`)
+- `border-info` -> `--info` (replaced undefined `border-info-border`)
+- `border-success` -> `--success` (replaced undefined `border-success-border`)
+- `border-warning` -> `--warning` (replaced undefined `border-warning-border`)
 - `ring-focus-ring` -> `--focus-ring` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `shadow-card` -> `--shadow-card` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `shadow-dialog` -> `--shadow-dialog` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
@@ -40,11 +40,11 @@
 - `text-on-danger` -> `--text-on-danger` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `text-on-primary` -> `--text-on-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `text-primary-text` -> `--primary-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-success-text` -> `--success-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-text-muted` -> `--text-muted` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-text-primary` -> `--text-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-text-secondary` -> `--text-secondary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-warning-text` -> `--warning-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `text-success-text` -> `--success-text` (verified in host `globals.css`)
+- `text-text-primary` -> `--text-primary` (verified in host `globals.css`)
+- `text-text-secondary` -> `--text-secondary` (replaced undefined `placeholder:text-text-muted`)
+- `text-warning-text` -> `--warning-text` (verified in host `globals.css`)
+- `motion-safe:group-hover:scale-105`, `motion-safe:duration-fast`, `motion-safe:duration-base` (reduced-motion safe)
 
 ## Responsive contract
 - Observed responsive breakpoints: `md`, `sm`.

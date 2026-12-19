@@ -149,9 +149,7 @@ export default function SuperadminAccountSecurityForm({
                   >
                     {fieldError.type === 'server'
                       ? String(fieldError.message)
-                      : fieldError.message
-                        ? t(String(fieldError.message))
-                        : ''}
+                      : t(fieldError.message ? String(fieldError.message) : 'validation.invalid')}
                   </p>
                 )}
               </div>
@@ -162,7 +160,8 @@ export default function SuperadminAccountSecurityForm({
             <button
               type="submit"
               disabled={isPasswordPending}
-              className="min-h-11 min-w-36 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm rounded-lg motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 cursor-pointer"
+              aria-busy={isPasswordPending}
+              className="min-h-11 min-w-36 max-w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm rounded-lg motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 cursor-pointer"
               data-testid="superadmin_account_security-password-submit"
             >
               {isPasswordPending && (
@@ -268,7 +267,8 @@ export default function SuperadminAccountSecurityForm({
             type="button"
             onClick={() => void handleToggle2FA()}
             disabled={isTogglingTwoFA}
-            className={`min-h-11 min-w-36 inline-flex items-center justify-center gap-2 px-5 py-2.5 font-semibold text-sm rounded-lg motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 cursor-pointer ${
+            aria-busy={isTogglingTwoFA}
+            className={`min-h-11 min-w-36 max-w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 font-semibold text-sm rounded-lg motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 cursor-pointer ${
               profile.twoFactorEnabled ? 'bg-danger text-on-danger' : 'bg-success text-on-success'
             }`}
             data-testid="superadmin_account_security-2fa-submit"

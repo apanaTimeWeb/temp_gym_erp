@@ -22,11 +22,11 @@ vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/api/superadmin
 describe('useSuperadminGymsDirectoryAddGymFormSubmit', () => {
   it('requires confirmation and provisions the gym through the feature API before navigating', async () => {
     confirm.mockResolvedValue(true);
-    vi.mocked(gymsApi.provisionGym).mockResolvedValue({ success: true, message: 'Provisioned', data: { id: 'gym-1', name: 'Gym Alpha' } , requestId: 'test-request-id'} as never);
+    vi.mocked(gymsApi.provisionGym).mockResolvedValue({ success: true, message: 'Provisioned', data: { id: 'gym-1', name: 'Gym Alpha' }, requestId: 'test-request-id' } as unknown as Awaited<ReturnType<typeof gymsApi.provisionGym>>);
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
     const { result } = renderHook(() => useSuperadminGymsDirectoryAddGymFormSubmit(), { wrapper });
-    const form = { gymName: 'Gym Alpha', ownerName: 'Owner', adminEmail: 'owner@example.com', phone: '9876543210', plan: 'pro', temporaryPassword: 'Password123' } as never;
+    const form = { gymName: 'Gym Alpha', ownerName: 'Owner', adminEmail: 'owner@example.com', phone: '9876543210', plan: 'pro', temporaryPassword: 'Password123' } as unknown as Parameters<typeof result.current.onSubmit>[0];
     await act(async () => { await result.current.onSubmit(form); });
     await waitFor(() => expect(gymsApi.provisionGym).toHaveBeenCalledTimes(1));
     expect(confirm).toHaveBeenCalledTimes(1);

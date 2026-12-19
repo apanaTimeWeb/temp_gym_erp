@@ -57,7 +57,7 @@ export function SuperadminGymsDirectoryAddGymConsole({
                 <XCircle size={18} className="text-danger-text" />
               )}
               {s.status === 'pending' && (
-                <div className="w-4 h-4 rounded-full border border-disabled flex items-center justify-center text-xs text-text-muted">
+                <div className="w-4 h-4 rounded-full border border-disabled flex items-center justify-center text-xs text-text-secondary">
                   {index + 1}
                 </div>
               )}
@@ -71,7 +71,7 @@ export function SuperadminGymsDirectoryAddGymConsole({
                       ? 'text-success-text'
                       : s.status === 'failed'
                         ? 'text-danger-text'
-                        : 'text-text-muted'
+                        : 'text-text-secondary'
                 }`}
               >
                 {s.label}
@@ -84,11 +84,11 @@ export function SuperadminGymsDirectoryAddGymConsole({
       {/* Terminal Logs Output */}
       <div className="bg-card rounded-lg p-3 font-mono text-xs text-text-secondary h-48 overflow-y-auto space-y-1 border border-border">
         {consoleLogs.length === 0 ? (
-          <p className="text-text-muted italic">Awaiting submit...</p>
+          <p className="text-text-secondary italic">Awaiting submit...</p>
         ) : (
           consoleLogs.map((log, i) => (
             <p key={i} className="leading-tight">
-              <span className="text-text-muted me-1.5">&gt;</span>
+              <span className="text-text-secondary me-1.5">&gt;</span>
               {log}
             </p>
           ))

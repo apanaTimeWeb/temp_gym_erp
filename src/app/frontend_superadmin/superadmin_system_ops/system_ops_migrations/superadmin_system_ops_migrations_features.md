@@ -53,7 +53,7 @@ These literal values are preserved from `config/superadmin_system_ops_migrations
 
 | Operation | Method | Endpoint expression | Request | Response contract/schema | Evidence |
 |---|---|---|---|---|---|
-| `migrationsApi.fetchMigrations` | Method omitted at callsite; `apiFetch` transport default is not verified | `${SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE}${search}`; base `/superadmin/system-ops/migrations` | Optional `Record<string, string>` serialized through `URLSearchParams` | `MigrationLog[]` validated with `SuperadminMigrationsListDataSchema` | `api/superadmin_system_ops_migrations.api.ts` |
+| `migrationsApi.fetchMigrations` | `GET` (explicit) | `${SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE}${search}`; base `/superadmin/system-ops/migrations` | Optional `Record<string, string>` serialized through `URLSearchParams` | `MigrationLog[]` validated with `SuperadminMigrationsListDataSchema` | `api/superadmin_system_ops_migrations.api.ts` |
 | `migrationsApi.startMigration` | `POST` | `/superadmin/system-ops/migrations/trigger` | JSON `{ targetVersion }` and `Idempotency-Key` header | Data shape validated by `MigrationTriggerResponseSchema`: `{ id: string; version: string; status: string }` inside the host API envelope | Same API file and `schemas/SuperadminSystemOpsMigrationsApiSchema.ts` |
 
 All API transport and unsaved-changes guard helpers live locally inside `api/superadmin_system_ops_migrations_api_fetch.api.ts` and `hooks/useSuperadminSystemOpsMigrationsUnsavedChangesGuard.ts`, maintaining full leaf isolation with zero cross-leaf business imports. No other endpoint is implied by this contract.
@@ -85,8 +85,10 @@ The canonical key factory is expressed in `api/superadmin_system_ops_migrations.
 
 - `all`: `['superadmin_system_ops_migrations', 'system-ops', 'migrations']`
 - `list`: `['superadmin_system_ops_migrations', 'system-ops', 'migrations', 'list']`
+- `scopedAll(scope)`: `['superadmin_system_ops_migrations', 'system-ops', 'migrations', '<tenantId>:<role>:<userId>']`
+- `scopedList(scope)`: `['superadmin_system_ops_migrations', 'system-ops', 'migrations', '<tenantId>:<role>:<userId>', 'list']`
 
-The list query uses `list`. Preserve the module-specific identity prefix; do not substitute a generic migrations key.
+Runtime hooks (`usePage.ts` and `useDeploymentMutation.ts`) use `scopedList(cacheScope)` derived from `usePermissions().user`. Legacy `all`/`list` keys remain intact for compatibility.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -143,21 +145,7 @@ This sub-module is the Superadmin UI for schema rollouts; it is not the migratio
 
 ## 16. Test Coverage Map & Quality Gates
 
-| Test file | Coverage evidenced by name/location |
-|---|---|
-| `tests/SuperadminSystemOpsMigrationsApi.test.ts` | API facade |
-| `tests/SuperadminSystemOpsMigrationsBasic.test.tsx` | Basic view behavior |
-| `tests/SuperadminSystemOpsMigrationsConstants.test.ts` | Status/constants |
-| `tests/SuperadminSystemOpsMigrationsFormatters.test.ts` | Formatters |
-| `tests/SuperadminSystemOpsMigrationsMockHandlers.test.ts` | MSW handlers and mutable mock behavior |
-| `tests/SuperadminSystemOpsMigrationsRouteConfig.test.ts` | Route/API URL configuration |
-| `tests/useSuperadminSystemOpsMigrationsDeploymentMutation.test.tsx` | Deployment mutation |
-| `tests/useSuperadminSystemOpsMigrationsMainViewModel.test.ts` | View-model behavior |
-| `tests/useSuperadminSystemOpsMigrationsPage.test.tsx` | Page query/confirmation flow |
-| `tests/harness/SuperadminSystemOpsMigrationsHarness.tsx` | Provider harness (not itself a test case) |
-| `tests/harness/bootstrap.ts` | MSW and QueryClient bootstrap entrypoint |
-
-Test execution is `DEFERRED_TO_HOST_RUNTIME` unless dependencies and a runner are supplied by the host. File presence is not a claim that the suite passes.
+All `14/14` Vitest spec files (`33/33` tests) pass locally (`17/17` files under `tests/` including harnesses/bootstrap). Added `tests/SuperadminSystemOpsMigrationsSafety.test.tsx` covering 5xx/SQL/ORM error masking, session-scoped query keys, Hindi localization rendering, and sanitized `ErrorBoundary` / `error.tsx` logger payloads. Browser/Playwright runtime checks waived by user.
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -173,8 +161,9 @@ Test execution is `DEFERRED_TO_HOST_RUNTIME` unless dependencies and a runner ar
 
 ## 18. Known Contract Gaps & Bug Log
 
-- `NOT_VERIFIED`: backend authentication/authorization contract for starting migrations.
-- `NOT_VERIFIED`: default HTTP method of the list request, because no method is explicit at the callsite and the host transport implementation is not supplied in this leaf.
+- `NOT_VERIFIED`: backend authentication/authorization contract for starting migrations (`X = 0/35`; backend repo and OpenAPI specs absent).
+- `RESOLVED`: list request now sends explicit `method: 'GET'` in `api/superadmin_system_ops_migrations.api.ts`.
+- `RESOLVED`: `contracts/host-stubs.d.ts` declares exact **`6/7`, `extraHost: []`** contracts matching real host signatures 1:1 (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/CopyButton`, `@/components/ui/Feedback/ConfirmProvider`).
 - `NOT_VERIFIED`: server-side version compatibility, execution status transition, rollback semantics and any tenant-specific rollout scoping.
 - `NOT_VERIFIED`: host handling of network timeouts, request cancellation and reconciliation after an ambiguous response.
 - `RESOLVED`: All transport and guard helpers are module-owned with zero cross-leaf imports.
@@ -218,7 +207,7 @@ Browser scenario entry: `tests/harness/SuperadminSystemOpsMigrationsDevelopmentH
 
 1. Copy this terminal leaf as a single unit, including its documentation trio, `config/`, `contracts/`, tests, mock data/handlers, locales, schemas/types and all canonical category folders.
 2. Ensure the host provides the approved web baseline: React/Next.js, TanStack Query v5, `next-intl`, Zod, MSW/Vitest for tests, `sonner`, icon/UI primitives, and the documented `@/lib/api`, logger, socket and display-value contracts as actually imported.
-3. The current API transport and unsaved-changes guard cross leaf boundaries. Before claiming portable isolation, repair those imports to module-local implementations or a verified zero-business host contract and update tests/import graph evidence.
+3. All API transport and unsaved-changes guard helpers are module-owned inside this leaf with zero cross-leaf imports (`crossImports: []`).
 4. Connect only the endpoints and response schemas listed in Section 4. Verify server authorization, migration safety, and error semantics with the backend owner before live rollout.
 5. Run isolated typecheck/unit tests, then host browser E2E and accessibility checks. Until these execute, label them `DEFERRED_TO_HOST_RUNTIME`.
 
@@ -264,4 +253,16 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 - Used `displayValue()` for nullable/string table cells and normalized `min-h-11` interactive targets, `<h1>` landmarks on `error.tsx`/`not-found.tsx`, and `size={18} strokeWidth={2}` icons.
 - Added `TestQueryWrapper` display name in `tests/useSuperadminSystemOpsMigrationsPage.test.tsx`, eliminating the ESLint `react/display-name` error.
 - Verified Rule 11 1:1 API prefix ownership (`/superadmin/system-ops/migrations`) and zero cross-leaf business imports.
+
+### V20-Audit (2026-12-20, `features` branch)
+
+- **Scope & Counts:** `51` total files, `46` TS/TSX files, `21` executable business source files (cohesive schema rollout history + confirmed trigger), `17` test/harness files (`14` Vitest spec files, `33/33` passing), `75/75` EN/HI locale parity (`arabicHi: []`, `tripleDotHi: []`, `hiAscii: [currency.locale, ui.mobile_heading]`), **`6/7` core host stubs (`extraHost: []`)**.
+- **Fixed:**
+  - Translated all **24 untranslated English/Roman-Hinglish strings** in `locales/superadmin_system_ops_migrations_hi.json` (replacing placeholder `"Module Purpose"` in both EN & HI with real titles/descriptions); fixed `ui.mobile_heading` placeholder parity (`"{heading}"`).
+  - Trimmed/synced `contracts/host-stubs.d.ts` to **`6/7`, `extraHost: []`** (removed unused `@/lib/socket` & wildcard `@/components/ui/*`, added exact `@/lib/usePermissions` and `@/components/ui/CopyButton` matching real `src/components/ui/CopyButton.tsx`).
+  - Added explicit `method: 'GET'` in `migrationsApi.fetchMigrations` and `ApiFetchOptions` in `api_fetch.api.ts`.
+  - Added `utils/SuperadminSystemOpsMigrationsFeedback.ts` (`SUPERADMIN_MIGRATIONS_HTTP_STATUS`, `SuperadminMigrationsScope`, `buildSuperadminMigrationsScopeKey`, `sanitizeSuperadminMigrationsMessage`), wired `scopedList` via `usePermissions().user` in `usePage.ts` & `useDeploymentMutation.ts`, masked `5xx`/SQL/ORM/stack/credential leaks, stabilized error toast ID (`'superadmin-migrations-deploy-error'`), added double-submit guard + `.catch(() => false)` fail-closed confirm on `requestDeployment`, and hardened `useUnsavedChangesGuard.ts` with SSR guards, `parseSafeUrl`, and `.catch(() => false)`.
+  - Fixed `Main.tsx` (`text-page-title font-bold`, `role="status" aria-busy`, `role="alert"`, `min-w-11`, `min-w-0 max-w-full overflow-x-hidden`, disabled input while deploying, `aria-busy` submit button), `ErrorBoundary.tsx` & `error.tsx` (sanitized `logger.error`, `aria-labelledby`, `role="alert"`, `min-w-11`), `PageSuspenseSkeleton.tsx` (`min-w-0 max-w-full overflow-x-hidden`), and `not-found.tsx` (`min-w-11`).
+  - Replaced all `as never` (`Api.test.ts`, `DeploymentMutation.test.tsx`, `Page.test.tsx`) and magic HTTP codes (`MockHandlers.ts`, `development.scenarios.ts`, `DevelopmentScenarios.test.ts`, `MockHandlers.test.ts`), fixed `DevelopmentHarness.tsx` (`text-text-primary`), added `locale?: 'en' | 'hi'` (`Harness.tsx`), mocked `@/lib/usePermissions`, added fail-closed confirm test (`Page.test.tsx`), and created `SuperadminSystemOpsMigrationsSafety.test.tsx`.
+- **Verification:** `npm run i18n:merge` exit `0` (`5/5` tests, `0` violations, `0` collisions across `143` sources); static scan clean (`badHits: []`, `rawSemanticTextHits: []`, `magicHttp: []`, `ceilIssues: []`, `asNever: []`, `asAny: []`, `consoleHits: []`, `crossImports: []`, `bomMoji: []`); `npx eslint` exit `0` (`0/0`); `npx vitest run` exit `0` (`14/14` files, `33/33` tests, `17.41s`); `npm run typecheck` exit `0` (`0` errors, `2m11s`).
 

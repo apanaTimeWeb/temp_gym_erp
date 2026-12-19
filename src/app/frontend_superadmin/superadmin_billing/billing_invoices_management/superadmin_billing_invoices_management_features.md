@@ -384,9 +384,17 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-_No matching source evidence was found in this supplied sub-module; see the verification status._
-
-Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
+- **Gate 3 / #11 (Size & Split Decision — NO SPLIT):** Total `96` files, `50` counted business source files (>25 heuristic). **NO SPLIT required:** the list/filter/sort table, derived Aging Report tab, Manual Payment modal, and `recovery-center` API helper all share the single `invoices` backend entity lifecycle, route `/frontend_superadmin/superadmin_billing/billing_invoices_management`, and query cache.
+- **B11 Audit Repairs Applied:**
+  - Synced `contracts/host-stubs.d.ts` **1:1** (`7/7` approved contracts; reduced from `8`, removed unused `@/lib/socket`, `@/lib/display_value`, `@/lib/formatters`, added `@/lib/usePermissions`, `safeParse()`, `getVerifiedSessionUser`, `ConfirmOptions` `'default'`).
+  - Typed `superadminInvoicesManagementApiFetch` with `ApiFetchOptions`.
+  - Added `SuperadminBillingInvoicesScope` (`scoped`, `scopedList`, `scopedTenants`) wired via `usePermissions().user` across `usePage`, `useInvoiceActions`, and `useManualPayment` with scope-safe `placeholderData` guard.
+  - Added `StatusCodes` + `UNSAFE_ERROR_PATTERN` + `sanitizeSuperadminBillingInvoicesMessage` masking `5xx`/internal errors across `FormApiErrors.ts`, `usePage` (`error`), `useInvoiceActions` (`resend`/`export`/`download`), `useManualPayment` (`onError`), and `useManualPaymentForm`.
+  - Trimmed `useSuperadminBillingInvoicesManagementPage.ts` from `151` lines to `116` lines (≤150-line hook ceiling).
+  - Added `isPending` re-entry guards across `export`/`download`/`resend`/`handleLogManualPayment`, fail-closed `try/catch` confirm on manual payment, empty `response.message` toast fallbacks + 4 EN/HI keys, and `parseSafeHttpUrl`/SSR/`.catch()` fail-closed handling in `useUnsavedChangesGuard`.
+  - Replaced cross-module `.superadmin-page-title` with `text-page-title font-bold` in `Header.tsx`; added `useId()` `aria-labelledby` in `SectionErrorBoundary.tsx`; added `aria-busy` on modal submit & row/card action buttons; added `max-w-full` guards on skeletons, header export CTA, and modal submit button.
+  - Replaced magic HTTP numbers with `StatusCodes` in mock scenarios; fixed EN/HI `module.name` and 3 Hindi ellipses (`155/155` parity); upgraded tests (removed all `12` `as never` casts, mocked `usePermissions`, added `scopedKey`, `5xx`/raw error masking, and HI rendering tests).
+- **External / Host Gaps (`NOT_VERIFIED`):** Backend repo / OpenAPI types / `TENANTS` composite ownership endpoint, `scrollbar-thin` / `custom-scrollbar` / `custom-date-input` helper classes not defined in host `globals.css`, hardcoded Zod validation messages in `manual_payment_form.schemas.ts`, and `node_modules` absent (`tsc`/`eslint`/`vitest`/`next build` unexecuted; browser verification waived by user). Do not guess backend contracts.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 

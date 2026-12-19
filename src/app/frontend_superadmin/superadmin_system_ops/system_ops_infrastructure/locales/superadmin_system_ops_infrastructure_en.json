@@ -138,7 +138,12 @@
       "redis_telemetry_unavailable": "Redis telemetry is currently unavailable.",
       "no_tenants_available": "No tenants are available.",
       "route_loading": "Loading page",
-      "redis_cache_telemetry": "Redis cache management"
+      "redis_cache_telemetry": "Redis cache management",
+      "filter_by_status_label": "Filter nodes by status",
+      "unsaved_changes_title": "Unsaved changes",
+      "unsaved_changes_message": "You have unsaved changes. Leave this page and discard them?",
+      "leave_page": "Leave page",
+      "stay_on_page": "Stay on page"
     }
   }
 }

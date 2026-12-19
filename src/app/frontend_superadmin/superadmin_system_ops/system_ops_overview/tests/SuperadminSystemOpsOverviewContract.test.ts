@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -15,11 +16,11 @@ describe('Superadmin System Ops API response envelope', () => {
   const schema = SuperadminSystemOpsOverviewApiResponseSchema(z.object({ id: z.string() }));
   it('accepts success data and a failure envelope without success data', () => {
     expect(schema.safeParse({ success: true, message: 'ok', data: { id: 'n1' }, requestId: 'req-1' }).success).toBe(true);
-    expect(schema.safeParse({ success: false, message: 'unavailable', data: null, errorCode: 'DOWN', statusCode: 503, requestId: 'req-2' }).success).toBe(true);
+    expect(schema.safeParse({ success: false, message: 'unavailable', data: null, errorCode: 'DOWN', statusCode: StatusCodes.SERVICE_UNAVAILABLE, requestId: 'req-2' }).success).toBe(true);
   });
   it('rejects success without data and failure carrying success-shaped data', () => {
     expect(schema.safeParse({ success: true, message: 'missing data', requestId: 'req-4' }).success).toBe(false);
     expect(schema.safeParse({ success: true, message: 'missing request id', data: { id: 'n1' } }).success).toBe(false);
-    expect(schema.safeParse({ success: false, message: 'failure', data: { id: 'n1' }, errorCode: 'DOWN', statusCode: 500, requestId: 'req-3' }).success).toBe(false);
+    expect(schema.safeParse({ success: false, message: 'failure', data: { id: 'n1' }, errorCode: 'DOWN', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: 'req-3' }).success).toBe(false);
   });
 });

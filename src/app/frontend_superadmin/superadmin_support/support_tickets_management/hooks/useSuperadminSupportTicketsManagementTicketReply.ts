@@ -7,10 +7,12 @@
  */
 
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { replyToTicket } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/api/superadmin_support_tickets_management_api_crud.api';
 import { SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/api/superadmin_support_tickets_management.query_keys';
@@ -36,8 +38,17 @@ interface SuperadminSupportTicketsReplyMutationInput {
  * @edge-case Preserves documented loading, error, retry, repeated-action, and empty-state behavior where applicable.
  */
 export function useSuperadminSupportTicketsManagementTicketReply() {
+  const { user } = usePermissions();
   const queryClient = useQueryClient();
   const t = useTranslations('superadmin_support_tickets');
+  const scope = useMemo(
+    () => ({
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      role: user?.role ?? null,
+    }),
+    [user?.id, user?.role, user?.tenantId],
+  );
   // Only the currently active reply intent is retained: same ticket + same normalized
   // text reuses its key on retry; changing either field starts a new intent.
   const idempotencyKeyRef = useRef<SuperadminSupportTicketsReplyIntent | null>(null);
@@ -72,8 +83,8 @@ export function useSuperadminSupportTicketsManagementTicketReply() {
       // A confirmed server success must not be reported as a failed reply merely because
       // one cache refresh failed. Query errors remain observable through the query layer.
       await Promise.allSettled([
-        queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.all }),
-        queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.detail(variables.id) }),
+        queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.scopedAll(scope) }),
+        queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.scopedDetail(scope, variables.id) }),
       ]);
     },
   });

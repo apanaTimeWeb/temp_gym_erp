@@ -16,6 +16,17 @@ vi.mock(
 
 const mockedUseMain = vi.mocked(useSuperadminPlatformConfigurationSettingsGeneralMain);
 
+type MainVm = ReturnType<typeof useSuperadminPlatformConfigurationSettingsGeneralMain>;
+
+function createQueryStub(overrides: Partial<MainVm['query']>): MainVm['query'] {
+  return {
+    isPending: false,
+    isError: false,
+    refetch: vi.fn<MainVm['query']['refetch']>(),
+    ...overrides,
+  } as MainVm['query'];
+}
+
 function renderWithIntl(ui: React.ReactElement) {
   return render(
     <NextIntlClientProvider locale="en" messages={messages}>
@@ -34,9 +45,9 @@ describe('SuperadminPlatformConfigurationSettingsGeneralMain', () => {
   });
 
   it('renders loading and retryable error states', () => {
-    const refetch = vi.fn();
+    const refetch = vi.fn<MainVm['query']['refetch']>();
     mockedUseMain.mockReturnValue({
-      query: { isPending: true, isError: false, refetch } as never,
+      query: createQueryStub({ isPending: true, isError: false, refetch }),
       isUpdating: false,
       variables: undefined,
       settings: [],
@@ -56,7 +67,7 @@ describe('SuperadminPlatformConfigurationSettingsGeneralMain', () => {
     unmount();
 
     mockedUseMain.mockReturnValue({
-      query: { isPending: false, isError: true, refetch } as never,
+      query: createQueryStub({ isPending: false, isError: true, refetch }),
       isUpdating: false,
       variables: undefined,
       settings: [],
@@ -77,7 +88,7 @@ describe('SuperadminPlatformConfigurationSettingsGeneralMain', () => {
     const handleSave = vi.fn().mockResolvedValue(undefined);
     const setEditedValues = vi.fn();
     mockedUseMain.mockReturnValue({
-      query: { isPending: false, isError: false, refetch: vi.fn() } as never,
+      query: createQueryStub({ isPending: false, isError: false }),
       isUpdating: false,
       variables: undefined,
       settings: [],
@@ -118,7 +129,7 @@ describe('SuperadminPlatformConfigurationSettingsGeneralMain', () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const onRetry = vi.fn();
     mockedUseMain.mockReturnValue({
-      query: { isPending: false, isError: false, refetch: vi.fn() } as never,
+      query: createQueryStub({ isPending: false, isError: false }),
       isUpdating: false,
       variables: undefined,
       settings: [],

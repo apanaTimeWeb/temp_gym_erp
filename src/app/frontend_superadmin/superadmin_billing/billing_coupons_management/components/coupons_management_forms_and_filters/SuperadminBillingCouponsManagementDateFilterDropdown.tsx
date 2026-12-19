@@ -77,7 +77,7 @@ export function SuperadminBillingCouponsManagementDateFilterDropdown() {
 
       {value === 'custom' && (<div className="flex flex-wrap items-center gap-2 bg-input border border-border rounded-lg shadow-card px-3 py-2 w-full sm:w-auto">
           <label className="sr-only" htmlFor="superadmin-coupons-start-date">{t('ui.custom_start_date')}</label><input id="superadmin-coupons-start-date" aria-label={t('ui.custom_start_date')} type="date" value={currentStartDate} onChange={(e) => handleCustomDateChange('start', e.target.value)} className="bg-transparent text-sm text-text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_coupons-superadmin-coupons-date-filter-dropdown-date-filter-dropdown-date"/>
-          <span className="text-secondary text-sm font-medium">{t('ui.to_01b6e203')}</span>
+          <span className="text-text-secondary text-sm font-medium">{t('ui.to_01b6e203')}</span>
           <label className="sr-only" htmlFor="superadmin-coupons-end-date">{t('ui.custom_end_date')}</label><input id="superadmin-coupons-end-date" aria-label={t('ui.custom_end_date')} type="date" value={currentEndDate} onChange={(e) => handleCustomDateChange('end', e.target.value)} className="bg-transparent text-sm text-text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input min-h-11" data-testid="superadmin_coupons-superadmin-coupons-date-filter-dropdown-filter-dropdown-date-2"/>
         </div>)}
     </div>);

@@ -1,6 +1,7 @@
 'use client';
 
-
+// RESPONSIBILITY: Blocks browser and in-app navigation while Superadmin feature forms have unsaved changes.
+// DATA FLOW: formState.isDirty -> guard -> ConfirmContext fail-closed confirmation -> continued or cancelled navigation.
 
 import { useContext, useEffect, useRef } from 'react';
 
@@ -9,13 +10,18 @@ import { useRouter } from 'next/navigation';
 
 import { ConfirmContext } from '@/components/ui/Feedback/ConfirmProvider';
 
-// RESPONSIBILITY: Blocks browser and in-app navigation while Superadmin feature forms have unsaved changes.
-// DATA FLOW: formState.isDirty -> guard -> design-system confirmation -> continued or cancelled navigation.
+function parseSafeUrl(rawHref: string, base?: string): URL | null {
+  try {
+    return base ? new URL(rawHref, base) : new URL(rawHref);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * @description Guards dirty-form browser exits and same-origin route links; legacy popstate handling is best-effort, not complete traversal protection.
- * @dependencies Uses the approved ConfirmProvider for in-app navigation and the browser beforeunload contract for full-page exits.
- * @edge-case beforeunload must use the browser-native prompt because custom dialogs cannot intercept a tab/window close; in-app navigation uses the design-system dialog.
+ * @dependencies Uses ConfirmContext directly (fail-closed when provider is missing) and the browser beforeunload contract for full-page exits.
+ * @edge-case beforeunload uses the browser-native prompt; malformed anchor hrefs are ignored safely without throwing.
  */
 export function useSuperadminPlatformShellLayoutUnsavedChangesGuard(
   isDirty: boolean,
@@ -31,12 +37,14 @@ export function useSuperadminPlatformShellLayoutUnsavedChangesGuard(
   const popStateInFlightRef = useRef(false);
   const confirmationInFlightRef = useRef(false);
 
-// EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
+  // EFFECT INTENT: Record the initial URL as the last accepted location before dirty transitions occur.
+  // EFFECT DEPENDENCIES: Empty array intentionally captures mount location once.
   useEffect(() => {
     acceptedHrefRef.current = window.location.href;
   }, []);
 
-// EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
+  // EFFECT INTENT: Register beforeunload, anchor click, and popstate guards while isDirty is true and clean up all listeners on unmount/clean state.
+  // EFFECT DEPENDENCIES: Re-registers when dirty flag, confirm handler, localized message, router, or translator changes.
   useEffect(() => {
     if (!isDirty) return;
     let disposed = false;
@@ -61,8 +69,9 @@ export function useSuperadminPlatformShellLayoutUnsavedChangesGuard(
       if (!(target instanceof HTMLAnchorElement)) return;
       if (target.target && target.target !== '_self') return;
       if (target.hasAttribute('download')) return;
-      const url = new URL(target.href, window.location.href);
-      const current = new URL(window.location.href);
+      const url = parseSafeUrl(target.href, window.location.href);
+      const current = parseSafeUrl(window.location.href);
+      if (!url || !current) return;
       if (url.origin !== current.origin || url.href === current.href) return;
       // Hash-only changes retain the current document and form; preserve native anchor behavior.
       if (url.pathname === current.pathname && url.search === current.search) return;
@@ -87,9 +96,9 @@ export function useSuperadminPlatformShellLayoutUnsavedChangesGuard(
       const currentHref = acceptedHrefRef.current;
       // A same-document fragment change does not discard the form.
       if (currentHref) {
-        const targetUrl = new URL(targetHref);
-        const currentUrl = new URL(currentHref);
-        if (targetUrl.href !== currentUrl.href && targetUrl.origin === currentUrl.origin && targetUrl.pathname === currentUrl.pathname && targetUrl.search === currentUrl.search) {
+        const targetUrl = parseSafeUrl(targetHref);
+        const currentUrl = parseSafeUrl(currentHref);
+        if (targetUrl && currentUrl && targetUrl.href !== currentUrl.href && targetUrl.origin === currentUrl.origin && targetUrl.pathname === currentUrl.pathname && targetUrl.search === currentUrl.search) {
           acceptedHrefRef.current = targetHref;
           popStateInFlightRef.current = false;
           return;
@@ -101,7 +110,8 @@ export function useSuperadminPlatformShellLayoutUnsavedChangesGuard(
       void confirmNavigation().then((approved) => {
         if (disposed) return;
         if (!approved) { if (currentHref) acceptedHrefRef.current = currentHref; return; }
-        const targetUrl = new URL(targetHref, window.location.origin);
+        const targetUrl = parseSafeUrl(targetHref, window.location.origin);
+        if (!targetUrl) return;
         acceptedHrefRef.current = targetHref;
         router.push(`${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`);
       }).catch(() => { /* Failed confirmation must never navigate. */ }).finally(() => {

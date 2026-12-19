@@ -11,17 +11,11 @@ function isTopDialog(dialog: HTMLDivElement): boolean {
 }
 
 /**
- * Keeps an open Superadmin dialog keyboard-safe and restores focus when it closes.
- * @description Traps Tab focus inside the dialog, closes dismissible dialogs with Escape, and locks page scrolling.
+ * @description Keeps an open Superadmin dialog keyboard-safe (Tab trap, Escape dismissal, scroll lock) and restores focus on close.
  * @dependencies Uses only browser focus APIs and React refs; no feature business state is owned here.
- * @edge-case Ignores disabled/unfocusable controls, restores the previously focused trigger, and safely handles an unmounted dialog.
+ * @edge-case Ignores disabled, aria-disabled, hidden, inert, and aria-hidden controls; only the topmost registered dialog owns focus and scroll lock.
  */
-// DATA FLOW: Feature/API/query inputs → useSuperadminPlatformShellLayoutDialogA11y → owning feature view/components.
-/**
- * @description Owns the feature-local superadmin layout dialog a11y responsibility and keeps implementation state outside presentation components.
- * @dependencies Uses only approved feature-owned APIs/hooks/state plus explicitly approved application infrastructure.
- * @edge-case Preserves loading, error, retry, cancellation, and repeated-action behavior without leaking business state into sibling modules.
- */
+// DATA FLOW: Dialog open/onClose props -> useSuperadminPlatformShellLayoutDialogA11y -> owning dialog element ref.
 export function useSuperadminPlatformShellLayoutDialogA11y(
   open: boolean,
   onClose?: () => void,
@@ -30,13 +24,14 @@ export function useSuperadminPlatformShellLayoutDialogA11y(
   const onCloseRef = useRef(onClose);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  // EFFECT INTENT: Install and remove dialog keyboard/focus listeners while the owning dialog is open.
-// EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
-useEffect(() => {
+  // EFFECT INTENT: Keep latest onClose callback without restarting focus trap/scroll lock lifecycle.
+  // EFFECT DEPENDENCIES: Re-runs only when the caller changes onClose identity.
+  useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
-// EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
+  // EFFECT INTENT: Register topmost dialog focus trap, Escape listener, and body scroll lock while open; restore safely on close.
+  // EFFECT DEPENDENCIES: Re-runs only when open transitions between false and true.
   useEffect(() => {
     if (!open) return;
 
@@ -52,7 +47,12 @@ useEffect(() => {
     const getFocusable = (): HTMLElement[] => Array.from(dialog.querySelectorAll<HTMLElement>(
       'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
     )).filter((element) => {
-      if (element.tabIndex < 0 || element.matches(':disabled') || element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+      if (
+        element.tabIndex < 0 ||
+        element.matches(':disabled') ||
+        element.getAttribute('aria-disabled') === 'true' ||
+        element.closest('[hidden], [inert], [aria-hidden="true"]')
+      ) return false;
       const style = window.getComputedStyle(element);
       return style.display !== 'none' && style.visibility !== 'hidden';
     });

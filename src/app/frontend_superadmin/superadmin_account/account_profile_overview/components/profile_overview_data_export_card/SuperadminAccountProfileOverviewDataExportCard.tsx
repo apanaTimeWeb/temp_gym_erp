@@ -67,7 +67,8 @@ export default function SuperadminAccountProfileOverviewDataExportCard({
           type="button"
           onClick={() => void onRequestExport()}
           disabled={isRequesting}
-          className="min-h-11 min-w-48 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-95 cursor-pointer"
+          aria-busy={isRequesting}
+          className="min-h-11 min-w-48 max-w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-95 cursor-pointer"
           data-testid="superadmin_account_profile-superadmin-profile-data-export-card-superadmin_account_profile-data-export-request"
         >
           {isRequesting && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}

@@ -3,5 +3,5 @@
 import { useTranslations } from 'next-intl';
 export default function SuperadminSystemOpsInfrastructurePageSuspenseSkeleton() {
  const t = useTranslations('superadmin_system_ops_infrastructure');
- return <section role="status" aria-label={t('ui.route_loading')} aria-busy="true" data-testid="system_ops_infrastructure-route-loading" className="min-h-64 rounded-xl border border-border bg-card p-6 motion-safe:animate-pulse" />;
+ return <section role="status" aria-label={t('ui.route_loading')} aria-busy="true" data-testid="system_ops_infrastructure-route-loading" className="min-h-64 min-w-0 max-w-full overflow-x-hidden rounded-xl border border-border bg-card p-6 motion-safe:animate-pulse" />;
 }

@@ -21,7 +21,7 @@ vi.mock('@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center
   useSuperadminAnalyticsReportsCenterMain: vi.fn(),
 }));
 
-const createMockVm = () => ({
+const createMockVm = (): ReturnType<typeof useSuperadminAnalyticsReportsCenterMain> => ({
   tab: 'revenue' as const,
   setTab: vi.fn(),
   datePreset: 'THIS_MONTH',
@@ -41,9 +41,9 @@ const createMockVm = () => ({
   avgHealthScore: 88,
   incomeChangePercent: 6.9,
   avgDaysActive: 40,
-  revenueQuery: { isPending: false, isError: false, refetch: vi.fn() },
-  cancellationsQuery: { isPending: false, isError: false, refetch: vi.fn() },
-  healthQuery: { isPending: false, isError: false, refetch: vi.fn() },
+  revenueQuery: { isPending: false, isError: false, refetch: vi.fn() } as unknown as ReturnType<typeof useSuperadminAnalyticsReportsCenterMain>['revenueQuery'],
+  cancellationsQuery: { isPending: false, isError: false, refetch: vi.fn() } as unknown as ReturnType<typeof useSuperadminAnalyticsReportsCenterMain>['cancellationsQuery'],
+  healthQuery: { isPending: false, isError: false, refetch: vi.fn() } as unknown as ReturnType<typeof useSuperadminAnalyticsReportsCenterMain>['healthQuery'],
   isPending: false,
   isError: false,
   retryRevenue: vi.fn(),
@@ -61,7 +61,7 @@ describe('SuperadminAnalyticsReportsCenterMain', () => {
   });
 
   it('renders heading, KPI cards, filter controls, navigation links, and revenue breakdown table', () => {
-    vi.mocked(useSuperadminAnalyticsReportsCenterMain).mockReturnValue(createMockVm() as never);
+    vi.mocked(useSuperadminAnalyticsReportsCenterMain).mockReturnValue(createMockVm());
 
     render(
       <SuperadminAnalyticsReportsCenterHarness>
@@ -77,10 +77,23 @@ describe('SuperadminAnalyticsReportsCenterMain', () => {
     expect(screen.getByRole('table')).toBeInTheDocument();
   });
 
+  it('renders localized Hindi heading and tab labels', () => {
+    vi.mocked(useSuperadminAnalyticsReportsCenterMain).mockReturnValue(createMockVm());
+
+    render(
+      <SuperadminAnalyticsReportsCenterHarness locale="hi">
+        <SuperadminAnalyticsReportsCenterMain />
+      </SuperadminAnalyticsReportsCenterHarness>,
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: 'रिपोर्ट और निर्यात' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'राजस्व' })).toHaveAttribute('aria-current', 'page');
+  });
+
   it('renders retry alert on revenue query failure and invokes retry callback', () => {
     const vm = createMockVm();
-    vm.revenueQuery = { isPending: false, isError: true, refetch: vi.fn() };
-    vi.mocked(useSuperadminAnalyticsReportsCenterMain).mockReturnValue(vm as never);
+    vm.revenueQuery = { isPending: false, isError: true, refetch: vi.fn() } as unknown as ReturnType<typeof useSuperadminAnalyticsReportsCenterMain>['revenueQuery'];
+    vi.mocked(useSuperadminAnalyticsReportsCenterMain).mockReturnValue(vm);
 
     render(
       <SuperadminAnalyticsReportsCenterHarness>
@@ -96,7 +109,7 @@ describe('SuperadminAnalyticsReportsCenterMain', () => {
   it('renders accessible empty state when revenue rows are empty', () => {
     const vm = createMockVm();
     vm.revenueData = [];
-    vi.mocked(useSuperadminAnalyticsReportsCenterMain).mockReturnValue(vm as never);
+    vi.mocked(useSuperadminAnalyticsReportsCenterMain).mockReturnValue(vm);
 
     render(
       <SuperadminAnalyticsReportsCenterHarness>

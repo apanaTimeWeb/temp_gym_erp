@@ -86,7 +86,7 @@ export function SuperadminGymsDirectoryTableRow({
         <p className="font-bold text-text-primary truncate" title={gymDisplayName}>
           {gymDisplayName}
         </p>
-        <div className="flex items-center justify-center gap-1.5 mt-0.5 text-xs text-text-muted">
+        <div className="flex items-center justify-center gap-1.5 mt-0.5 text-xs text-text-secondary">
           <span className="font-mono">{gym.code || gym.id}</span>
           <CopyButton
             value={gym.code || gym.id}
@@ -102,7 +102,7 @@ export function SuperadminGymsDirectoryTableRow({
           <p className="text-text-primary font-medium truncate" title={ownerDisplayName}>
             {ownerDisplayName}
           </p>
-          <p className="text-xs text-text-muted truncate mt-0.5" title={maskedEmailVal}>
+          <p className="text-xs text-text-secondary truncate mt-0.5" title={maskedEmailVal}>
             {maskedEmailVal}
           </p>
         </td>
@@ -133,7 +133,7 @@ export function SuperadminGymsDirectoryTableRow({
       {isColVisible('members') && (
         <td className="p-3.5 border-b border-border text-end w-[110px] min-w-[105px] font-mono tabular-nums hidden md:table-cell">
           <span className="font-semibold text-text-primary">{gym.memberCount ?? 0}</span>
-          <span className="text-text-muted text-xs"> / {planObj?.memberLimit ?? '∞'}</span>
+          <span className="text-text-secondary text-xs"> / {planObj?.memberLimit ?? '∞'}</span>
         </td>
       )}
 
@@ -174,7 +174,7 @@ export function SuperadminGymsDirectoryTableRow({
           <span title={formatIstFullDateTime(gym.lastStatusChangedAt)}>
             {formatIstDate(gym.lastStatusChangedAt)}
           </span>
-          <span className="text-text-muted block text-xs truncate max-w-40">
+          <span className="text-text-secondary block text-xs truncate max-w-40">
             {gym.lastStatusChangedBy}
           </span>
         </td>

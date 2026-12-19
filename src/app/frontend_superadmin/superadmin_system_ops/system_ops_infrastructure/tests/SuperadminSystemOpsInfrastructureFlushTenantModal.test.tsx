@@ -6,28 +6,39 @@ import { useSuperadminSystemOpsInfrastructureFlushTenantMutation } from '@/app/f
 import { useSuperadminSystemOpsInfrastructureTenants } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/hooks/useSuperadminSystemOpsInfrastructureTenants';
 import { MOCK_SUPERADMIN_INFRASTRUCTURE_TENANTS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/mocks/SuperadminSystemOpsInfrastructureMockFixtures';
 
-
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string, values?: Record<string, unknown>) => values ? `${key} ${Object.values(values).join(' ')}` : key }));
 vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm: vi.fn().mockResolvedValue(true) }) }));
 vi.mock('@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/hooks/useSuperadminSystemOpsInfrastructureDialogA11y', () => ({ useSuperadminSystemOpsInfrastructureDialogA11y: () => ({ current: null }) }));
 vi.mock('@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/hooks/useSuperadminSystemOpsInfrastructureUnsavedChangesGuard', () => ({ useSuperadminSystemOpsInfrastructureUnsavedChangesGuard: vi.fn() }));
 vi.mock('@/components/ui/Tooltip', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
-vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/hooks/useSuperadminSystemOpsInfrastructureTenants", () => ({ useSuperadminSystemOpsInfrastructureTenants: vi.fn() }));
-vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/hooks/useSuperadminSystemOpsInfrastructureFlushTenantMutation", () => ({ useSuperadminSystemOpsInfrastructureFlushTenantMutation: vi.fn() }));
+vi.mock('@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/hooks/useSuperadminSystemOpsInfrastructureTenants', () => ({ useSuperadminSystemOpsInfrastructureTenants: vi.fn() }));
+vi.mock('@/app/frontend_superadmin/superadmin_system_ops/system_ops_infrastructure/hooks/useSuperadminSystemOpsInfrastructureFlushTenantMutation', () => ({ useSuperadminSystemOpsInfrastructureFlushTenantMutation: vi.fn() }));
 
 const tenantQuery = vi.mocked(useSuperadminSystemOpsInfrastructureTenants);
 const flushMutation = vi.mocked(useSuperadminSystemOpsInfrastructureFlushTenantMutation);
+type TenantQueryResult = ReturnType<typeof useSuperadminSystemOpsInfrastructureTenants>;
+type FlushMutationResult = ReturnType<typeof useSuperadminSystemOpsInfrastructureFlushTenantMutation>;
+
+const buildTenantState = (overrides: { isPending: boolean; isError: boolean; data: TenantQueryResult['data']; refetch: ReturnType<typeof vi.fn> }): TenantQueryResult =>
+  overrides as unknown as TenantQueryResult;
+const buildFlushState = (overrides: { isPending: boolean; mutateAsync: ReturnType<typeof vi.fn> }): FlushMutationResult =>
+  overrides as unknown as FlushMutationResult;
 
 describe('SuperadminSystemOpsInfrastructureFlushTenantModal', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    tenantQuery.mockReturnValue({ isPending: false, isError: false, data: { success: true, message: 'ok', data: MOCK_SUPERADMIN_INFRASTRUCTURE_TENANTS }, refetch: vi.fn() , requestId: 'test-request-id'} as never);
-    flushMutation.mockReturnValue({ isPending: false, mutateAsync: vi.fn().mockResolvedValue(true) } as never);
+    tenantQuery.mockReturnValue(buildTenantState({
+      isPending: false,
+      isError: false,
+      data: { success: true, message: 'ok', data: MOCK_SUPERADMIN_INFRASTRUCTURE_TENANTS, requestId: 'test-request-id' },
+      refetch: vi.fn(),
+    }));
+    flushMutation.mockReturnValue(buildFlushState({ isPending: false, mutateAsync: vi.fn().mockResolvedValue(true) }));
   });
 
   it('filters tenants, selects visible tenants, and enables a real flush action', () => {
     const mutateAsync = vi.fn().mockResolvedValue(true);
-    flushMutation.mockReturnValue({ isPending: false, mutateAsync } as never);
+    flushMutation.mockReturnValue(buildFlushState({ isPending: false, mutateAsync }));
     render(<SuperadminSystemOpsInfrastructureFlushTenantModal isOpen onClose={vi.fn()} onFlush={vi.fn()} />);
     fireEvent.change(screen.getByRole('searchbox', { name: 'ui.search_tenants_512d7ce' }), { target: { value: 'Iron' } });
     expect(screen.getByText('Iron Paradise')).toBeInTheDocument();
@@ -41,7 +52,7 @@ describe('SuperadminSystemOpsInfrastructureFlushTenantModal', () => {
 
   it('shows a retryable tenant-load error', () => {
     const refetch = vi.fn();
-    tenantQuery.mockReturnValue({ isPending: false, isError: true, data: undefined, refetch } as never);
+    tenantQuery.mockReturnValue(buildTenantState({ isPending: false, isError: true, data: undefined, refetch }));
     render(<SuperadminSystemOpsInfrastructureFlushTenantModal isOpen onClose={vi.fn()} onFlush={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'ui.retry_9dfd4ea' }));
     expect(refetch).toHaveBeenCalledTimes(1);

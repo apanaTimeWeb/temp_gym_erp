@@ -68,7 +68,7 @@ export default function SuperadminAnalyticsReportsCenterMain() {
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+            <h1 className="text-page-title font-bold text-text-primary">
               {t('ui.reports_center_title')}
             </h1>
             <p className="mt-1 text-sm text-text-secondary">
@@ -140,6 +140,7 @@ export default function SuperadminAnalyticsReportsCenterMain() {
           </div>
           <div className="w-full sm:w-44">
             <SearchableDropdown
+              aria-label={t('ui.plan_all')}
               data-testid="superadmin_analytics_reports-superadmin-reports-main-plan-filter"
               value={vm.planFilter}
               onChange={(value) => vm.setPlanFilter(String(value))}
@@ -159,7 +160,7 @@ export default function SuperadminAnalyticsReportsCenterMain() {
         <Link
           href={SUPERADMIN_ANALYTICS_REPORTS_CENTER_ROUTES.MAIN}
           aria-current="page"
-          className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-4 text-xs font-semibold text-primary sm:text-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-4 text-xs font-semibold text-primary-text sm:text-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           {t('ui.reports_tab_revenue')}
         </Link>

@@ -1,19 +1,19 @@
 'use client';
 
 // DATA FLOW: SuperadminAccountSecurityForm props → useSuperadminAccountSecurityForm → SuperadminAccountSecurityForm view.
-// RESPONSIBILITY: Owns RHF v7 + Zod password form state, first-invalid focus, unsaved-changes guard, 2FA validation, and disable-2FA double confirmation.
+// RESPONSIBILITY: Owns RHF v7 + Zod password form state, first-invalid focus, unsaved-changes guard, and composes 2FA form controls.
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import type { FieldErrors } from 'react-hook-form';
 
+import { useSuperadminAccountSecurityTwoFactorForm } from '@/app/frontend_superadmin/superadmin_account/account_security/hooks/useSuperadminAccountSecurityTwoFactorForm';
 import { useSuperadminAccountSecurityUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_account/account_security/hooks/useSuperadminAccountSecurityUnsavedChangesGuard';
 import { passwordSchema } from '@/app/frontend_superadmin/superadmin_account/account_security/schemas/superadmin_account_security_security_form.schemas';
 import { applySuperadminAccountSecurityFormApiErrors } from '@/app/frontend_superadmin/superadmin_account/account_security/utils/SuperadminAccountSecurityFormApiErrors';
-import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
 
 import type {
   SuperadminAccountProfileSecurityFormProps,
@@ -23,9 +23,9 @@ import type {
 const PASSWORD_FIELDS = ['currentPassword', 'newPassword', 'confirmPassword'] as const;
 
 /**
- * @description Manages password-change RHF v7 + Zod validation and 2FA password-confirmed toggle with Rule 71 confirmation on disable.
- * @dependencies Uses zodResolver, passwordSchema, useConfirm(), useUnsavedChangesGuard, and FormApiErrors mapper.
- * @edge-case Focuses and scrolls to topmost invalid field on submit; confirms via useConfirm() before disabling 2FA.
+ * @description Manages password-change RHF v7 + Zod validation and composes 2FA controls for SuperadminAccountSecurityForm.
+ * @dependencies Uses zodResolver, passwordSchema, useUnsavedChangesGuard, useSuperadminAccountSecurityTwoFactorForm, and FormApiErrors mapper.
+ * @edge-case Focuses and scrolls to topmost invalid field on submit; delegates disable-2FA confirmation to useSuperadminAccountSecurityTwoFactorForm.
  */
 export function useSuperadminAccountSecurityForm({
   profile,
@@ -33,16 +33,9 @@ export function useSuperadminAccountSecurityForm({
   onToggle2FA,
 }: Pick<SuperadminAccountProfileSecurityFormProps, 'profile' | 'onSavePassword' | 'onToggle2FA'>) {
   const t = useTranslations('superadmin_account_security');
-  const { confirm } = useConfirm();
-
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [twoFAPassword, setTwoFAPassword] = useState('');
-  const [showTwoFAPassword, setShowTwoFAPassword] = useState(false);
-  const [twoFAFieldError, setTwoFAFieldError] = useState<string | null>(null);
-  const [twoFAServerError, setTwoFAServerError] = useState<string | null>(null);
-  const twoFAInputRef = useRef<HTMLInputElement | null>(null);
 
   const {
     register,
@@ -57,6 +50,7 @@ export function useSuperadminAccountSecurityForm({
   });
 
   useSuperadminAccountSecurityUnsavedChangesGuard(isDirty, t('ui.unsaved_password_changes_leave'));
+  const twoFactor = useSuperadminAccountSecurityTwoFactorForm({ profile, onToggle2FA });
 
   const handlePasswordSubmit = async (values: SuperadminAccountProfileSecurityFormValues): Promise<void> => {
     try {
@@ -81,47 +75,6 @@ export function useSuperadminAccountSecurityForm({
     }
   };
 
-  const handleTwoFAPasswordChange = (value: string): void => {
-    setTwoFAPassword(value);
-    if (twoFAFieldError && value.trim()) setTwoFAFieldError(null);
-    if (twoFAServerError) setTwoFAServerError(null);
-  };
-
-  const handleToggle2FA = async (): Promise<void> => {
-    if (!twoFAPassword.trim()) {
-      setTwoFAFieldError(t('ui.2fa_password_required'));
-      twoFAInputRef.current?.focus();
-      if (twoFAInputRef.current && typeof twoFAInputRef.current.scrollIntoView === 'function') {
-        twoFAInputRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }
-      return;
-    }
-    setTwoFAFieldError(null);
-    setTwoFAServerError(null);
-
-    if (profile.twoFactorEnabled) {
-      const confirmed = await confirm({
-        title: t('ui.disable_2fa_confirm_title'),
-        message: t('ui.disable_2fa_confirm_message'),
-        type: 'danger',
-        confirmText: t('ui.disable_2fa_dc13dc6'),
-        cancelText: t('actions.cancel'),
-      });
-      if (!confirmed) return;
-    }
-
-    try {
-      await onToggle2FA({ enabled: !profile.twoFactorEnabled, password: twoFAPassword });
-      setTwoFAPassword('');
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error && error.name === 'SuperadminAccountSecurityFormApiError' && error.message.trim()
-          ? error.message
-          : t('ui.action_failed_retry');
-      setTwoFAServerError(message);
-    }
-  };
-
   return {
     register,
     errors,
@@ -133,13 +86,6 @@ export function useSuperadminAccountSecurityForm({
     toggleShowNew: () => setShowNew((v) => !v),
     showConfirm,
     toggleShowConfirm: () => setShowConfirm((v) => !v),
-    twoFAPassword,
-    handleTwoFAPasswordChange,
-    showTwoFAPassword,
-    toggleShowTwoFAPassword: () => setShowTwoFAPassword((v) => !v),
-    twoFAFieldError,
-    twoFAServerError,
-    twoFAInputRef,
-    handleToggle2FA,
+    ...twoFactor,
   };
 }

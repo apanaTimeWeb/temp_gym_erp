@@ -58,7 +58,7 @@ export function SuperadminGymsDirectoryTableToolbar({
           <Search
             size={18}
             strokeWidth={2}
-            className="absolute start-3 top-1/2 -translate-y-1/2 text-text-muted"
+            className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary"
             aria-hidden="true"
           />
           <input
@@ -67,7 +67,7 @@ export function SuperadminGymsDirectoryTableToolbar({
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder={t('ui.search_gyms_placeholder')}
             aria-label={t('ui.search_gyms_a5d3597f')}
-            className="min-h-11 w-full bg-input border border-border text-text-primary rounded-lg ps-9 pe-3.5 py-1.5 text-xs sm:text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="min-h-11 w-full bg-input border border-border text-text-primary rounded-lg ps-9 pe-3.5 py-1.5 text-xs sm:text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           />
         </div>
 

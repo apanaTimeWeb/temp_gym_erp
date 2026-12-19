@@ -12,7 +12,7 @@ export default function SuperadminSystemOpsCacheManagementMain() {
   return (
     <section className="space-y-5">
       <header className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
-        <h1 className="superadmin-page-title text-text-primary">{vm.t('ui.redis_cache_telemetry')}</h1>
+        <h1 className="text-page-title font-bold text-text-primary">{vm.t('ui.redis_cache_telemetry')}</h1>
       </header>
       <RedisTelemetry
         isPending={vm.isPendingRedis}

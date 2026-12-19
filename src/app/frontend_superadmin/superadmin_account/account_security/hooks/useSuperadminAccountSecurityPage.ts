@@ -13,6 +13,7 @@ import { SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS } from '@/app/frontend_superadmi
 import { useSuperadminAccountSecurityToggleTwoFactorMutation } from '@/app/frontend_superadmin/superadmin_account/account_security/hooks/useSuperadminAccountSecurityToggleTwoFactorMutation';
 import { useSuperadminAccountSecurityUpdatePasswordMutation } from '@/app/frontend_superadmin/superadmin_account/account_security/hooks/useSuperadminAccountSecurityUpdatePasswordMutation';
 import { createSuperadminAccountSecurityFormApiError } from '@/app/frontend_superadmin/superadmin_account/account_security/utils/SuperadminAccountSecurityFormApiErrors';
+import { usePermissions } from '@/lib/usePermissions';
 
 import type {
   Toggle2FAPayload,
@@ -36,6 +37,11 @@ function computeSaltedFingerprint(salt: string, input: string): string {
  */
 export function useSuperadminAccountSecurityPage() {
   const t = useTranslations('superadmin_account_security');
+  const { user } = usePermissions();
+  const queryKey = SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.scoped({
+    tenantId: user?.tenantId,
+    userId: user?.id,
+  });
   const keys = useRef(new Map<string, { fingerprint: string; key: string }>());
   const salt = useRef<string | null>(null);
 
@@ -63,7 +69,7 @@ export function useSuperadminAccountSecurityPage() {
     isError: profileError,
     refetch: refetchProfile,
   } = useQuery({
-    queryKey: SUPERADMIN_ACCOUNT_SECURITY_QUERY_KEYS.all,
+    queryKey,
     queryFn: async () => {
       const response = await superadminProfileApi.fetchProfile();
       if (!response.success) {

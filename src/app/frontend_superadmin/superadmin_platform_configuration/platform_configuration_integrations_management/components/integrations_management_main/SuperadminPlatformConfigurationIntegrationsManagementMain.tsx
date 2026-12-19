@@ -22,13 +22,13 @@ export default function SuperadminPlatformConfigurationIntegrationsManagementMai
     // DATA FLOW: API → useSuperadminPlatformConfigurationIntegrationsManagementPage → focused child views.
     const { data, isPending, isError, refetch } = useSuperadminPlatformConfigurationIntegrationsManagementPage();
     if (isPending) {
-        return (<div className="space-y-4" aria-busy="true" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-page">
-        <div className="h-32 rounded-xl bg-skeleton-base motion-safe:animate-pulse"/>
-        <div className="h-96 rounded-xl bg-skeleton-base motion-safe:animate-pulse"/>
+        return (<div role="status" aria-busy="true" className="min-w-0 max-w-full space-y-4 overflow-x-hidden" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-page">
+        <div aria-hidden="true" className="h-32 rounded-xl bg-skeleton-base motion-safe:animate-pulse"/>
+        <div aria-hidden="true" className="h-96 rounded-xl bg-skeleton-base motion-safe:animate-pulse"/>
       </div>);
     }
     if (isError || !data) {
-        return (<div className="rounded-xl border border-danger-border bg-danger-bg p-5 shadow-card" role="alert" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-integrations-integrations-client-alert">
+        return (<div className="rounded-xl border border-border bg-danger-bg p-5 shadow-card" role="alert" data-testid="superadmin_platform_configuration_integrations-superadmin-integrations-main-integrations-integrations-client-alert">
   <p className="font-semibold text-danger-text">
     
     {t('ui.integrations_data_could_not_be_loaded_4722b09')}

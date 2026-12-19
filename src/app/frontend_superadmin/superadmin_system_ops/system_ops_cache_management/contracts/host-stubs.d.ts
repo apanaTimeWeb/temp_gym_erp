@@ -1,6 +1,7 @@
-/** Ambient declarations for host-only dependencies used by the standalone System Ops overview slice. */
+// Ambient declarations for host-only dependencies used by the standalone System Ops cache management slice.
+// Kept 1:1 with host src/lib/* and approved infra signatures (7/7 core stubs; extraHost: []).
 declare module '@/lib/api' {
-export interface ApiSuccess<T> {
+  export interface ApiSuccess<T> {
     success: true;
     message: string;
     data: T;
@@ -13,8 +14,9 @@ export interface ApiSuccess<T> {
       hasPrevPage: boolean;
     };
     requestId: string;
+    statusCode?: number;
   }
-export interface ApiFailure {
+  export interface ApiFailure {
     success: false;
     message: string;
     data: null;
@@ -24,85 +26,94 @@ export interface ApiFailure {
     requestId: string;
     validationErrors?: Array<{ field: string; message: string }>;
   }
-export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-export interface ApiFetchSchemaLike {
-    parse(value: unknown): unknown;
+  export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
+  export interface ApiFetchSchemaLike {
+    safeParse(value: unknown): { success: true; data: unknown } | { success: false; error?: unknown };
   }
-export interface ApiFetchOptions extends RequestInit {
+  export interface ApiFetchOptions extends RequestInit {
     dataSchema?: ApiFetchSchemaLike;
     responseSchema?: ApiFetchSchemaLike;
+    schema?: ApiFetchSchemaLike;
   }
-export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
-export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string } | null;
-export function logout(): Promise<void>;
+  export interface VerifiedSessionUser {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    tenantId?: string;
+  }
+  export function apiFetch<T = unknown>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+  export function getVerifiedSessionUser(signal?: AbortSignal): Promise<VerifiedSessionUser | null>;
+  export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string; tenantId?: string } | null;
+  export function logout(): Promise<void>;
 }
+
+declare module '@/lib/usePermissions' {
+  export interface UserSessionData {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    tenantId?: string;
+  }
+  export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+  export default usePermissions;
+}
+
 declare module '@/lib/logger' {
-export const logger: {
+  export const logger: {
     info: (message: string, ...args: unknown[]) => void;
     error: (message: string, ...args: unknown[]) => void;
     warn: (message: string, ...args: unknown[]) => void;
     debug: (message: string, ...args: unknown[]) => void;
   };
 }
-declare module '@/lib/socket' {
-export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-export const socket: unknown
-}
-declare module '@/lib/display_value' {
-export function displayValue(value: unknown, fallback?: string): string
-}
-declare module '@/components/ui/*' {
-import type React from 'react';
-export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-const Component: import('react').ComponentType<Record<string, unknown>>;
-export default Component;
-export const Button: React.FC<StubComponentProps>;
-export const Dialog: React.FC<StubComponentProps>;
-export const Input: React.FC<StubComponentProps>;
-export const Card: React.FC<StubComponentProps>;
-}
-
-// Additional isolated-host declarations required by this feature's actual imports.
-// These types describe host boundaries; implementations remain in the host app.
 
 declare module '@/components/ui/Feedback/ConfirmProvider' {
-export const ConfirmProvider: import('react').ComponentType<import('react').PropsWithChildren>;
-export interface ConfirmOptions {
+  export const ConfirmProvider: import('react').ComponentType<import('react').PropsWithChildren>;
+  export interface ConfirmOptions {
     title: string;
     message: string;
-    type?: 'warning' | 'danger' | 'info' | 'success';
+    type?: 'default' | 'warning' | 'danger' | 'info' | 'success';
     confirmText?: string;
     cancelText?: string;
   }
-export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
+  export function useConfirm(): { confirm: (options: ConfirmOptions) => Promise<boolean> };
 }
+
 declare module '@/hooks/useUrlState' {
-export function useUrlState(): {
+  export function useUrlState(): {
     getParam: (key: string, fallback?: string) => string;
     setParam: (key: string, value: string) => void;
   };
+  export default useUrlState;
 }
-declare module '@/components/ui/SearchableDropdown' {
-import type React from 'react';
-export interface SearchableDropdownOption<T extends string | number = string> {
-    label: string;
-    value: T;
-    disabled?: boolean;
+
+declare module '@/components/ui/Tooltip' {
+  import type React from 'react';
+  export interface TooltipProps {
+    content: React.ReactNode;
+    children: React.ReactNode;
+    className?: string;
+    side?: 'top' | 'bottom' | 'left' | 'right';
   }
-export type SearchableDropdownProps<T extends string | number = string> = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> & {
-    options: readonly SearchableDropdownOption<T>[];
-    value?: T;
-    onChange: (value: T) => void;
-    placeholder?: string;
-    disabled?: boolean;
-    'aria-label'?: string;
-    'aria-labelledby'?: string;
-    'aria-invalid'?: boolean | 'true' | 'false';
-    'aria-describedby'?: string;
+  export function Tooltip(props: TooltipProps): React.ReactElement;
+  export default Tooltip;
+}
+
+declare module '@/components/ui/ProgressBar' {
+  import type React from 'react';
+  export interface ProgressBarProps {
+    value: number;
+    max?: number;
+    label?: string;
+    tone?: 'primary' | 'success' | 'warning' | 'danger' | 'info';
+    className?: string;
     'data-testid'?: string;
-  };
-export function SearchableDropdown<T extends string | number = string>(props: SearchableDropdownProps<T>): React.ReactElement | null;
+  }
+  export function ProgressBar(props: ProgressBarProps): React.ReactElement;
+  export default ProgressBar;
 }

@@ -35,7 +35,7 @@ export default function SuperadminBillingUsageMetersDashboardCard({
     <article className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-card hover:border-primary motion-safe:hover:-translate-y-0.5 motion-safe:transition-all motion-safe:duration-base">
       <h2 className="mb-4 truncate text-lg font-bold text-text-primary" title={tenantDisplayName}>
         <Link
-          href={`${SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_ROUTES.CROSS_LINK_GYMS_DETAIL}/${meter.tenantId}`}
+          href={`${SUPERADMIN_BILLING_USAGE_METERS_DASHBOARD_ROUTES.CROSS_LINK_GYMS_DETAIL}/${encodeURIComponent(meter.tenantId)}`}
           className="inline-flex min-h-11 items-center rounded-sm hover:text-primary-text hover:underline motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           title={t('ui.view_gym_detail', { name: tenantDisplayName })}
         >

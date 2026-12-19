@@ -23,7 +23,7 @@ export default function ErrorBoundary({ error, reset }: SuperadminPlatformConfig
     useEffect(() => {
         logger.error('Module Error:', { name: error.name, digest: error.digest });
     }, [error]);
-    return (<div className="flex flex-col items-center justify-center min-h-96 p-8 bg-card border border-border rounded-xl shadow-card" data-testid="superadmin_platform_configuration_features-error-superadmin-features-error-error">
+    return (<div role="alert" className="flex flex-col items-center justify-center min-h-96 p-8 bg-card border border-border rounded-xl shadow-card" data-testid="superadmin_platform_configuration_features-error-superadmin-features-error-error">
       <div className="w-16 h-16 bg-danger-bg rounded-full flex items-center justify-center mb-4">
         <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true"/>
       </div>

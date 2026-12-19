@@ -60,7 +60,7 @@ export default function SuperadminAuditComplianceGlobalAuditOverviewFilters(
           <button
             type="button"
             onClick={() => props.setSearch('')}
-            className="absolute end-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="absolute end-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:text-primary-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             aria-label={t('ui.clear_search')}
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />

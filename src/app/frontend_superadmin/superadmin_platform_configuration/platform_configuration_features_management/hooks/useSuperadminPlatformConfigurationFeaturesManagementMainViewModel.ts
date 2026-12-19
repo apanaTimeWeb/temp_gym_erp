@@ -38,11 +38,14 @@ export function useSuperadminPlatformConfigurationFeaturesManagementMainViewMode
   const filteredFlags = useSuperadminPlatformConfigurationFeaturesManagementFilteredFlags(dataState.data?.flags ?? [], searchQuery);
 
 
-  const actions = useSuperadminPlatformConfigurationFeaturesManagementActions({
-    updateFeatureFlagStatus: dataState.updateFeatureFlagStatus,
-    updateFlag: dataState.updateFlag,
-    rolloutFlag,
-  }, (key, values) => t(key as never, values as never));
+  const actions = useSuperadminPlatformConfigurationFeaturesManagementActions(
+    {
+      updateFeatureFlagStatus: dataState.updateFeatureFlagStatus,
+      updateFlag: dataState.updateFlag,
+      rolloutFlag,
+    },
+    (key, values) => t(key as Parameters<typeof t>[0], values),
+  );
 
   const handleSaveMetadata = async (id: string, name: string, description: string) => {
     const fingerprint = `${id}\u0000${name.trim()}\u0000${description.trim()}`;

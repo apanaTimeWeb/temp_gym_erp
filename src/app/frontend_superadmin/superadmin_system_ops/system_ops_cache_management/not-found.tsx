@@ -18,7 +18,7 @@ export default function SystemOpsCacheManagementNotFound() {
       <h1 className="text-xl font-bold text-text-primary">{t('ui.not_found_title')}</h1>
       <p className="max-w-md text-sm text-text-secondary">{t('ui.not_found_description')}</p>
       <Link
-        className="mt-2 inline-flex min-h-11 items-center rounded-md bg-primary px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
+        className="mt-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-primary px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
         href={SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_ROUTES.MAIN}
       >
         {t('ui.back_to_module')}

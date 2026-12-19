@@ -6,12 +6,12 @@
  */
 export default function Loading() {
     return (<div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <div className="h-8 w-64 bg-skeleton-base motion-safe:animate-pulse rounded mb-2"></div>
-          <div className="h-4 w-96 bg-skeleton-base motion-safe:animate-pulse rounded"></div>
+      <div className="flex flex-wrap justify-between items-center gap-3">
+        <div className="min-w-0 max-w-full">
+          <div className="h-8 w-64 max-w-full bg-skeleton-base motion-safe:animate-pulse rounded mb-2"></div>
+          <div className="h-4 w-96 max-w-full bg-skeleton-base motion-safe:animate-pulse rounded"></div>
         </div>
-        <div className="h-10 w-32 bg-skeleton-base motion-safe:animate-pulse rounded-lg"></div>
+        <div className="h-10 w-32 max-w-full bg-skeleton-base motion-safe:animate-pulse rounded-lg"></div>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">

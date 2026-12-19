@@ -81,7 +81,7 @@ export default function SuperadminSystemOpsInfrastructureUptimeChart() {
     xaxis: {
       type: 'datetime',
       labels: {
-        style: { colors: 'var(--text-secondary)' },
+        style: { colors: 'var(--text-text-secondary)' },
         formatter: (value, timestamp) => typeof timestamp === 'number' ? dateFormatter.format(new Date(timestamp)) : String(value),
       },
     },
@@ -90,7 +90,7 @@ export default function SuperadminSystemOpsInfrastructureUptimeChart() {
       max: 100,
       tickAmount: 5,
       labels: {
-        style: { colors: 'var(--text-secondary)' },
+        style: { colors: 'var(--text-text-secondary)' },
         formatter: (value) => formatDecimal(value, 2),
       },
     },

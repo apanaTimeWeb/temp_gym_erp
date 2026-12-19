@@ -32,14 +32,14 @@ export default function SuperadminSystemOpsJobsJobInspectModal({ job, onClose }:
       className="fixed inset-0 bg-overlay-backdrop z-30 flex items-center justify-center p-4 backdrop-blur-sm motion-safe:animate-in motion-safe:fade-in"
     >
       <div className="bg-overlay border border-border rounded-xl w-full max-w-2xl shadow-dialog overflow-hidden flex flex-col max-h-dialog-desktop">
-        <div className="flex items-center justify-between px-6 py-5 border-b border-border bg-card shrink-0">
-          <div>
-            <h2 className="text-xl font-bold text-text-primary flex items-center gap-2">
-              <Eye size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
+        <div className="flex items-center justify-between gap-3 px-6 py-5 border-b border-border bg-card shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold text-text-primary flex flex-wrap items-center gap-2 break-words">
+              <Eye size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />
               <span>{t('ui.inspect_job_f693aa6')}</span>
-              <span className="font-mono text-sm text-text-secondary ms-1">{job.id}</span>
+              <span className="font-mono text-sm text-text-secondary ms-1 break-all">{job.id}</span>
             </h2>
-            <p className="text-sm text-text-secondary mt-1">
+            <p className="text-sm text-text-secondary mt-1 break-words">
               {t('ui.queue_78d0b4b')} <span className="text-text-primary font-medium">{displayValue(job.queueName)}</span>{' '}
               {t('ui.bull_task_d98c331')} {displayValue(job.jobName)}
             </p>
@@ -56,7 +56,7 @@ export default function SuperadminSystemOpsJobsJobInspectModal({ job, onClose }:
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-6">
+        <div className="p-6 overflow-y-auto flex-1 space-y-6">
           <div>
             <h3 className="text-xs font-semibold text-text-secondary mb-3 uppercase tracking-wider">
               {t('ui.status_amp_timing_bb09a35')}

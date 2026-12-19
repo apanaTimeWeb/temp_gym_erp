@@ -171,33 +171,61 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 
 ```typescript
 /**
- * @description Canonical TanStack Query key registry for the Superadmin Features feature.
- * @invariant Query identity preserves feature-flag and rollout-tenant resource identity.
+ * @description Canonical actor/tenant-scoped TanStack Query key registry for Superadmin Features.
+ * @invariant Query identity isolates cache across session/tenant switches and preserves resource identity.
  */
+export interface SuperadminPlatformConfigurationFeaturesScope {
+  tenantId?: string | null;
+  userId?: string | null;
+  role?: string | null;
+}
+
+export function buildSuperadminPlatformConfigurationFeaturesScopeKey(
+  scope?: SuperadminPlatformConfigurationFeaturesScope | string | null,
+): string {
+  if (typeof scope === 'string') return scope.trim() || 'anonymous';
+  const tenantId = scope?.tenantId?.trim() || 'global';
+  const userId = scope?.userId?.trim() || 'anonymous';
+  const role = scope?.role?.trim() || 'unverified';
+  return `${tenantId}:${userId}:${role}`;
+}
+
 export const SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS = {
   all: ['superadmin_platform_configuration_features', 'features'] as const,
   history: (flagId: string) => ['superadmin_platform_configuration_features', 'features', 'history', flagId] as const,
   tenants: ['superadmin_platform_configuration_features', 'features', 'tenants'] as const,
   rolloutInsights: ['superadmin_platform_configuration_features', 'features_rollout_insights'] as const,
+  scopedAll: (scope?: SuperadminPlatformConfigurationFeaturesScope | string | null) =>
+    [
+      'superadmin_platform_configuration_features',
+      buildSuperadminPlatformConfigurationFeaturesScopeKey(scope),
+      'features',
+    ] as const,
+  scopedHistory: (scope: SuperadminPlatformConfigurationFeaturesScope | string | null | undefined, flagId: string) =>
+    [
+      'superadmin_platform_configuration_features',
+      buildSuperadminPlatformConfigurationFeaturesScopeKey(scope),
+      'features',
+      'history',
+      flagId,
+    ] as const,
+  scopedTenants: (scope?: SuperadminPlatformConfigurationFeaturesScope | string | null) =>
+    [
+      'superadmin_platform_configuration_features',
+      buildSuperadminPlatformConfigurationFeaturesScopeKey(scope),
+      'features',
+      'tenants',
+    ] as const,
+  scopedRolloutInsights: (scope?: SuperadminPlatformConfigurationFeaturesScope | string | null) =>
+    [
+      'superadmin_platform_configuration_features',
+      buildSuperadminPlatformConfigurationFeaturesScopeKey(scope),
+      'features_rollout_insights',
+    ] as const,
 } as const;
 ```
 
-### `api/superadmin_platform_configuration_features_management.query_keys.ts`
-
-```typescript
-/**
- * @description Canonical TanStack Query key registry for the Superadmin Features feature.
- * @invariant Query identity preserves feature-flag and rollout-tenant resource identity.
- */
-export const SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS = {
-  all: ['superadmin_platform_configuration_features', 'features'] as const,
-  history: (flagId: string) => ['superadmin_platform_configuration_features', 'features', 'history', flagId] as const,
-  tenants: ['superadmin_platform_configuration_features', 'features', 'tenants'] as const,
-  rolloutInsights: ['superadmin_platform_configuration_features', 'features_rollout_insights'] as const,
-} as const;
-```
-
-Query-cache invalidation and key consistency are not treated as verified merely because a key file exists. The operation-by-operation audit is assigned to RBG2.
+All reads (`useData`, `useFeatureHistory`, `useFeatureRolloutData`) and all 4 mutations (`StatusMutation`, `UpdateMutation`, `ReleaseNoteCreateMutation`, `ReleaseNoteDeleteMutation`) use actor/tenant-scoped keys wired via `usePermissions().user`. Live cache/invalidation behavior remains a host-runtime verification gate.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -443,10 +471,15 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 16
+**Leaf inventory (2026-12-20, B27 audit):** `91` total files, `46` executable business source files (`> 25` heuristic — **NO SPLIT** inside B27 pending backend contract review with sibling B30 `release_notes`), `25` Vitest test files, `184/184` EN/HI locale keys (`0` Hindi ASCII `...`), **`5/7`** core infra stubs (`extraHost: []`).
 
 - `tests/SuperadminPlatformConfigurationFeaturesManagementBasic.test.tsx`
+- `tests/SuperadminPlatformConfigurationFeaturesManagementDevelopmentScenarios.test.ts`
+- `tests/SuperadminPlatformConfigurationFeaturesManagementFeatureRolloutVirtualization.test.tsx`
+- `tests/SuperadminPlatformConfigurationFeaturesManagementPageSuspenseSkeleton.test.tsx`
+- `tests/SuperadminPlatformConfigurationFeaturesManagementSafety.test.tsx`
 - `tests/api/SuperadminPlatformConfigurationFeaturesManagementUrlConfig.test.ts`
+- `tests/components/SuperadminPlatformConfigurationFeaturesManagementSectionErrorBoundary.test.tsx`
 - `tests/constants/SuperadminPlatformConfigurationFeaturesManagementTierMatrixConstants.test.ts`
 - `tests/hooks/useSuperadminPlatformConfigurationFeaturesManagementActions.test.ts`
 - `tests/hooks/useSuperadminPlatformConfigurationFeaturesManagementData.test.tsx`
@@ -459,10 +492,14 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 - `tests/hooks/useSuperadminPlatformConfigurationFeaturesManagementMainViewModel.test.ts`
 - `tests/hooks/useSuperadminPlatformConfigurationFeaturesManagementReleaseNoteCreateMutation.test.tsx`
 - `tests/hooks/useSuperadminPlatformConfigurationFeaturesManagementReleaseNoteDeleteMutation.test.tsx`
+- `tests/hooks/useSuperadminPlatformConfigurationFeaturesManagementUnsavedChangesGuard.test.tsx`
+- `tests/mocks/scenarios/SuperadminPlatformConfigurationFeaturesManagementMockScenarios.test.ts`
+- `tests/schemas/SuperadminPlatformConfigurationFeaturesManagementFeatureMetadataSchema.test.ts`
 - `tests/utils/SuperadminPlatformConfigurationFeaturesManagementDateUtils.test.ts`
+- `tests/utils/SuperadminPlatformConfigurationFeaturesManagementFormApiErrors.test.ts`
 - `tests/utils/SuperadminPlatformConfigurationFeaturesManagementFormatters.test.ts`
 
-Tests are inventoried, not asserted to pass. Vitest/RTL execution and MSW scenario coverage are assigned to RBG3; host runtime and browser E2E remain separately reported as `DEFERRED_TO_HOST_RUNTIME` where unavailable.
+Unit/hook/safety/virtualization/scenario tests run under Vitest + RTL (`npx vitest run src/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/tests`). Live backend integration, OpenAPI contract checks, and Playwright browser E2E remain open (real-time browser verification waived by user).
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -480,7 +517,12 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-_No matching source evidence was found in this supplied sub-module; see the verification status._
+- **Backend / OpenAPI contract gap:** Backend repo and OpenAPI specs are absent from this frontend-only workspace; `/superadmin/features`, `/flags/*`, `/tenants`, `/notes/*`, error envelopes, and server-side RBAC enforcement remain `NOT_VERIFIED` against a live backend.
+- **>25 file split decision & `release_notes` overlap:** Leaf has `46` business source files (`> 25` heuristic). All feature-flag CRUD, history, rollout, tier matrix, and notes routes currently live under `/superadmin/features` with a single query-key invalidation family; sibling `B30` (`platform_configuration_release_notes`) owns the dedicated `NOTES` destination route (`DESTINATION_1`). **NO SPLIT** performed inside B27 — confirm whether inline `ReleaseNotesPanel`/note mutations should be retired or decoupled once backend OpenAPI contracts are verified.
+- **Host stubs (`5/7` strictly 1:1):** `contracts/host-stubs.d.ts` declares `@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/components/ui/Feedback/ConfirmProvider`, and `@/components/ui/Tooltip` with `extraHost: []`.
+- **Dynamic virtualizer inline style:** `FeatureRolloutModal.tsx` uses inline `transform`/`height` strictly for `@tanstack/react-virtual` measured geometry (explicitly allowed in Section 17).
+- **Dev harness locale:** `tests/harness/SuperadminPlatformConfigurationFeaturesManagementDevelopmentHarness.tsx` hardcodes `locale="en"` (test/dev harness only; production inherits host `NextIntlClientProvider`).
+- **Scope/isolation verification:** Real-time browser/Playwright verification is waived by the user; static checks, Vitest, ESLint, `i18n:merge`, and `tsc --noEmit` cover source and unit boundaries only.
 
 Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
 

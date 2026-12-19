@@ -50,7 +50,7 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
             onBlur={() => handleBlur('gymName')}
             placeholder="e.g. Titan Strength Club"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           {touched.gymName && errors.gymName && (
             <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
@@ -62,7 +62,7 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
         {/* Workspace Slug */}
         <div>
           <label htmlFor="provision-tenant-slug" className="block text-sm font-semibold text-text-secondary mb-1">
-            Tenant Subdomain / Slug <span className="text-xs font-normal text-text-muted">(Optional)</span>
+            Tenant Subdomain / Slug <span className="text-xs font-normal text-text-secondary">(Optional)</span>
           </label>
           <div className="flex rounded-lg border border-border bg-card overflow-hidden focus-within:ring-2 focus-within:ring-focus-ring">
             <input
@@ -73,9 +73,9 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
               onBlur={() => handleBlur('tenantSlug')}
               placeholder="e.g. titancore"
               disabled={isProvisioning || provisioningDone}
-              className="flex-1 min-h-11 bg-transparent px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none font-mono"
+              className="flex-1 min-h-11 bg-transparent px-4 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none font-mono"
             />
-            <span className="bg-muted px-3 py-2 text-xs text-text-muted flex items-center border-s border-border select-none font-mono">
+            <span className="bg-surface-highlight px-3 py-2 text-xs text-text-secondary flex items-center border-s border-border select-none font-mono">
               .gymsmart360.com
             </span>
           </div>
@@ -100,7 +100,7 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
             onBlur={() => handleBlur('ownerName')}
             placeholder="e.g. John Doe"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           {touched.ownerName && errors.ownerName && (
             <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
@@ -124,10 +124,10 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
               onBlur={() => handleBlur('adminEmail')}
               placeholder="admin@titangym.com"
               disabled={isProvisioning || provisioningDone}
-              className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             {isCheckingEmail && (
-              <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs text-text-muted">
+              <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs text-text-secondary">
                 Checking...
               </span>
             )}
@@ -158,7 +158,7 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
             onBlur={() => handleBlur('phone')}
             placeholder="+91 98765 43210"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           {touched.phone && errors.phone && (
             <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
@@ -170,7 +170,7 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
         {/* Aadhaar Number (Optional) */}
         <div>
           <label htmlFor="provision-aadhaar" className="block text-sm font-semibold text-text-secondary mb-1">
-            Aadhaar Number <span className="font-normal text-text-muted">(Optional)</span>
+            Aadhaar Number <span className="font-normal text-text-secondary">(Optional)</span>
           </label>
           <input
             ref={aadhaarInputRef}
@@ -185,7 +185,7 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
             placeholder="XXXX XXXX XXXX"
             maxLength={14}
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
           />
           {touched.rawAadhaar && errors.rawAadhaar && (
             <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
@@ -219,7 +219,7 @@ export function SuperadminGymsDirectoryAddGymCoreSection({
               onBlur={() => handleBlur('temporaryPassword')}
               placeholder="Min 10 chars (upper, lower, num, sym)"
               disabled={isProvisioning || provisioningDone}
-              className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 pe-20 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
+              className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 pe-20 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
             />
             <div className="absolute end-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
               {temporaryPassword && (

@@ -59,7 +59,7 @@ export function SuperadminDashboardOverviewRecentOnboards({ recentOnboards }: Su
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${planClass}`}>
                     {planUpper}
                   </span>
-                  <p className="text-xs text-text-muted tabular-nums mt-2">{formatDate(tenant.createdAt, locale)}</p>
+                  <p className="text-xs text-text-secondary tabular-nums mt-2">{formatDate(tenant.createdAt, locale)}</p>
                 </div>
               </button>
             );

@@ -1,6 +1,7 @@
 /** Leaf-owned browser scenarios; resolves original local handlers without making network requests. */
 import { delay, getResponse, http, HttpResponse, matchRequestUrl } from 'msw';
 import { superadminJobsHandlers } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/mocks/SuperadminSystemOpsJobsMockHandlers';
+import { SUPERADMIN_JOBS_HTTP_STATUS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/utils/SuperadminSystemOpsJobsFeedback';
 export type SuperadminSystemOpsJobsDevelopmentScenario = 'ACTIVE' | 'EMPTY' | 'SERVER_500' | 'TIMEOUT' | 'UNAUTHORIZED';
 export const SUPERADMIN_SYSTEM_OPS_JOBS_DEVELOPMENT_SCENARIOS = ['ACTIVE', 'EMPTY', 'SERVER_500', 'TIMEOUT', 'UNAUTHORIZED'] as const;
 /** Clear response collections and derived counts while preserving singleton identity, dates and pagination constraints. */
@@ -18,8 +19,8 @@ export function createSuperadminSystemOpsJobsDevelopmentHandler(getScenario: () 
   if (!matches) return undefined;
   if (scenario === 'TIMEOUT') await delay(15000);
   if (scenario === 'SERVER_500' || scenario === 'UNAUTHORIZED') {
-   const status = scenario === 'UNAUTHORIZED' ? 401 : 500;
-   return HttpResponse.json({ success: false, message: status === 401 ? 'Authentication required.' : 'Simulated server failure.', data: null, errorCode: status === 401 ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
+   const status = scenario === 'UNAUTHORIZED' ? SUPERADMIN_JOBS_HTTP_STATUS.UNAUTHORIZED : SUPERADMIN_JOBS_HTTP_STATUS.INTERNAL_SERVER_ERROR;
+   return HttpResponse.json({ success: false, message: status === SUPERADMIN_JOBS_HTTP_STATUS.UNAUTHORIZED ? 'Authentication required.' : 'Simulated server failure.', data: null, errorCode: status === SUPERADMIN_JOBS_HTTP_STATUS.UNAUTHORIZED ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
   }
   const response = await getResponse(superadminJobsHandlers, request);
   if (!response || scenario !== 'EMPTY' || request.method !== 'GET' || !response.ok) return response;

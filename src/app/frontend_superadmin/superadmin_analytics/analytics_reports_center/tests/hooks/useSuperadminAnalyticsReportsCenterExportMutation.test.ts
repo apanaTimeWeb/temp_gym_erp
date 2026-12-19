@@ -13,6 +13,12 @@ import { useSuperadminAnalyticsReportsCenterExportMutation } from '@/app/fronten
 import type { ReactNode } from 'react';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key, useLocale: () => 'en' }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'u-1', name: 'SA', email: 'sa@example.test', role: 'SUPERADMIN', tenantId: 't-1' },
+  }),
+}));
 vi.mock('@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/api/superadmin_analytics_reports_center_export.api', () => ({
   superadminReportsExportApi: { requestExport: vi.fn() },
 }));

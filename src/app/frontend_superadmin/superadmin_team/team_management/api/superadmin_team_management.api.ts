@@ -7,7 +7,10 @@ import type { ApiResponse } from '@/lib/api';
 
 
 export async function fetchTeam(): Promise<ApiResponse<SuperadminTeamResponse>> {
-    return apiFetch<SuperadminTeamResponse>(SUPERADMIN_TEAM_MANAGEMENT_API.BASE, { dataSchema: SuperadminTeamResponseSchema });
+  return apiFetch<SuperadminTeamResponse>(SUPERADMIN_TEAM_MANAGEMENT_API.BASE, {
+    method: 'GET',
+    dataSchema: SuperadminTeamResponseSchema,
+  });
 }
 export async function updateTeamAlertPreferences(preferences: SuperadminTeamAlertPreferenceUpdate[], idempotencyKey: string): Promise<ApiResponse<null>> {
     const requestBody = SuperadminTeamAlertPreferencesUpdateRequestSchema.parse({ preferences });

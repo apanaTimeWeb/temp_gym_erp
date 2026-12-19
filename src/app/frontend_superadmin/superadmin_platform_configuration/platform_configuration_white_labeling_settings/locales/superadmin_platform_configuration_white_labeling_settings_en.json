@@ -69,7 +69,9 @@
       "open_domain_details": "Open domain details for {gymName}",
       "route_loading": "Loading page",
       "boundary_title": "Unable to load this section",
-      "boundary_retry": "Try again"
+      "boundary_retry": "Try again",
+      "copy_domain_label": "Copy domain {domain}",
+      "domain_status_updated_success": "Domain status updated successfully."
     },
     "actions": {
       "retry": "Retry",

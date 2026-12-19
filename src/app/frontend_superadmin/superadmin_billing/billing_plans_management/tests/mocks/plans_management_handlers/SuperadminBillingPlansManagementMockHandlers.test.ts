@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -36,7 +37,7 @@ describe('Superadmin Plans MSW mutation contract', () => {
     const response = await fetch(baseUrl, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(createPayload()),
     });
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(StatusCodes.BAD_REQUEST);
     expect(mockPlansList).toHaveLength(INITIAL_PLANS.length);
   });
 
@@ -59,8 +60,8 @@ describe('Superadmin Plans MSW mutation contract', () => {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'rbg6-plan-conflict-1' },
       body: JSON.stringify({ ...createPayload(), name }),
     });
-    expect((await request('First Intent Plan')).status).toBe(200);
-    expect((await request('Different Intent Plan')).status).toBe(409);
+    expect((await request('First Intent Plan')).status).toBe(StatusCodes.OK);
+    expect((await request('Different Intent Plan')).status).toBe(StatusCodes.CONFLICT);
     expect(mockPlansList.some((plan) => plan.name === 'First Intent Plan')).toBe(true);
     expect(mockPlansList.some((plan) => plan.name === 'Different Intent Plan')).toBe(false);
   });
@@ -69,7 +70,7 @@ describe('Superadmin Plans MSW mutation contract', () => {
     const response = await fetch(baseUrl, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'rbg6-plan-invalid-1' }, body: JSON.stringify({ name: '' }),
     });
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(StatusCodes.BAD_REQUEST);
     expect(mockPlansList).toHaveLength(INITIAL_PLANS.length);
   });
 });

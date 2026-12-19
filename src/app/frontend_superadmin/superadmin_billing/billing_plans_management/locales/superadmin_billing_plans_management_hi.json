@@ -1,7 +1,7 @@
 {
   "superadmin_billing_plans": {
     "module": {
-      "name": "superadmin_billing_plans",
+      "name": "सदस्यता योजनाएँ",
       "namespace": "superadmin_billing_plans"
     },
     "ui": {
@@ -67,7 +67,7 @@
       "discard_changes": "बदलाव छोड़ें",
       "stay_on_page": "यहीं रहें",
       "plan_delete_error_retry_6f1e4c2b": "प्लान हटाया नहीं जा सका। कार्रवाई फिर से करें।",
-      "plan_archive_error_retry_6f1e4c2b": "प्लान संग्रहित नहीं किया जा सका। कार्रवाई फिर से करें.",
+      "plan_archive_error_retry_6f1e4c2b": "प्लान संग्रहित नहीं किया जा सका। कार्रवाई फिर से करें।",
       "unsaved_changes_message": "आपके कुछ बदलाव सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर यह पेज छोड़ना चाहते हैं?",
       "leave_page": "पेज छोड़ें",
       "plan_filters": "प्लान फ़िल्टर",
@@ -88,7 +88,11 @@
       "currency_usd": "USD",
       "currency_aed": "AED",
       "currency_eur": "EUR",
-      "currency_sgd": "SGD"
+      "currency_sgd": "SGD",
+      "plan_created_success": "सदस्यता योजना बनाई गई।",
+      "plan_updated_success": "सदस्यता योजना अपडेट की गई।",
+      "plan_deleted_success": "सदस्यता योजना हटाई गई।",
+      "plan_archived_success": "सदस्यता योजना संग्रहित की गई।"
     },
     "actions": {
       "retry": "दोबारा प्रयास करें",

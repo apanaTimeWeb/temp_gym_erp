@@ -18,6 +18,7 @@
       "severity_007cc954": "Severity",
       "action_amp_resource_7092f2db": "Action & Resource",
       "actor_origin_ip_ba2d92b2": "Actor / Origin IP",
+      "origin_ip_label": "Origin IP",
       "no_audit_logs_match_your_search_738cf1b6": "No audit logs match your search.",
       "refreshing_3c7a1d2e": "Refreshing...",
       "refresh_5b2e9d1c": "Refresh",

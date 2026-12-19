@@ -3,18 +3,23 @@
 // DATA FLOW: Owning feature API/query/store state → useSuperadminBillingInvoicesManagementManualPayment → consuming feature component.
 
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { invoicesApi } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.api';
 import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.query_keys';
 import { SUPERADMIN_INVOICE_DEFAULT_CURRENCY } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/constants/superadmin_billing_invoices_management.constants';
-import { createSuperadminBillingInvoicesIdempotencyKey, createSuperadminBillingInvoicesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
+import {
+  createSuperadminBillingInvoicesIdempotencyKey,
+  createSuperadminBillingInvoicesManagementFormApiError,
+  sanitizeSuperadminBillingInvoicesMessage,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
 
 /**
  * @description Owns the manual invoice-payment confirmation and mutation lifecycle for Superadmin Invoices.
@@ -24,6 +29,11 @@ import { createSuperadminBillingInvoicesIdempotencyKey, createSuperadminBillingI
 export function useSuperadminBillingInvoicesManagementManualPayment() {
   const queryClient = useQueryClient();
   const t = useTranslations('superadmin_billing_invoices');
+  const { user } = usePermissions();
+  const scopedRootKey = useMemo(
+    () => SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.scoped({ tenantId: user?.tenantId, userId: user?.id }),
+    [user?.tenantId, user?.id],
+  );
   const { confirm } = useConfirm();
   const idempotencyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const mutation = useMutation({
@@ -39,14 +49,14 @@ export function useSuperadminBillingInvoicesManagementManualPayment() {
         notes: data.notes,
       }, data.idempotencyKey),
     onSuccess: async (response) => {
-      if (!response.success || !response.data) throw createSuperadminBillingInvoicesManagementFormApiError(response);
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.all });
+      if (!response.success || !response.data) throw createSuperadminBillingInvoicesManagementFormApiError(response, t('ui.manual_payment_failed_retry'));
+      await queryClient.invalidateQueries({ queryKey: scopedRootKey });
       idempotencyKeyRef.current = null;
-      toast.success(response.message, { id: 'superadmin-invoices-manual-payment-success' });
+      toast.success(response.message?.trim() || t('ui.manual_payment_recorded_success'), { id: 'superadmin-invoices-manual-payment-success' });
     },
     onError: (error: unknown) => {
-      const message = error instanceof Error && error.name === 'SuperadminBillingInvoicesManagementFormApiError' && error.message.trim()
-        ? error.message
+      const message = error instanceof Error && error.name === 'SuperadminBillingInvoicesManagementFormApiError'
+        ? sanitizeSuperadminBillingInvoicesMessage(error.message, (error as { statusCode?: number }).statusCode, t('ui.manual_payment_failed_retry'))
         : t('ui.manual_payment_failed_retry');
       toast.error(message, { id: 'superadmin-invoices-manual-payment-error' });
     },
@@ -58,13 +68,19 @@ export function useSuperadminBillingInvoicesManagementManualPayment() {
     planName: string,
     details?: { paymentMethod?: string; referenceNumber?: string; paymentDate?: string; notes?: string }
   ) => {
-    const confirmed = await confirm({
-      title: t('ui.record_manual_payment_title_repair'),
-      message: t('ui.record_manual_payment_message_repair', { amount, planName }),
-      type: 'warning',
-      confirmText: t('ui.record_payment_action_repair'),
-      cancelText: t('ui.cancel_action_repair'),
-    });
+    if (mutation.isPending) return false;
+    let confirmed = false;
+    try {
+      confirmed = await confirm({
+        title: t('ui.record_manual_payment_title_repair'),
+        message: t('ui.record_manual_payment_message_repair', { amount, planName }),
+        type: 'warning',
+        confirmText: t('ui.record_payment_action_repair'),
+        cancelText: t('ui.cancel_action_repair'),
+      });
+    } catch {
+      return false;
+    }
     if (!confirmed) return false;
     const fingerprint = JSON.stringify({ gymId, amount, planName, currency: SUPERADMIN_INVOICE_DEFAULT_CURRENCY, ...details });
     if (!idempotencyKeyRef.current || idempotencyKeyRef.current.fingerprint !== fingerprint) idempotencyKeyRef.current = { fingerprint, key: createSuperadminBillingInvoicesIdempotencyKey() };

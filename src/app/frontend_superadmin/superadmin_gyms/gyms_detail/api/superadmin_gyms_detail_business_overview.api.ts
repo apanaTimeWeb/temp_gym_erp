@@ -7,7 +7,8 @@ import type { SuperadminGymDetailData } from '@/app/frontend_superadmin/superadm
 import type { ApiResponse } from '@/lib/api';
 
 export async function fetchGymDetailBusinessOverview(gymId: string): Promise<ApiResponse<SuperadminGymDetailData>> {
-    return apiFetch<SuperadminGymDetailData>(SUPERADMIN_GYMS_MANAGEMENT_API.GYM_DETAIL.BACKEND_API.BY_GYM(gymId), {
-        dataSchema: SuperadminGymDetailDataSchema,
-    });
+  return apiFetch<SuperadminGymDetailData>(SUPERADMIN_GYMS_MANAGEMENT_API.GYM_DETAIL.BACKEND_API.BY_GYM(gymId), {
+    method: 'GET',
+    dataSchema: SuperadminGymDetailDataSchema,
+  });
 }

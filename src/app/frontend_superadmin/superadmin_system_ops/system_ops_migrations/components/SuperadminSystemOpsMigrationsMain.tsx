@@ -35,8 +35,10 @@ export default function SuperadminSystemOpsMigrationsMain() {
   if (vm.isPending) {
     return (
       <div
-        className="space-y-4"
+        role="status"
         aria-busy="true"
+        aria-label={vm.t('ui.loading_schema_rollouts_9804507')}
+        className="space-y-4 min-w-0 max-w-full overflow-x-hidden"
         data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-main-page"
       >
         {[0, 1, 2].map((row) => (
@@ -48,13 +50,13 @@ export default function SuperadminSystemOpsMigrationsMain() {
 
   if (vm.isError) {
     return (
-      <div className="rounded-xl border border-border bg-card p-8 text-center">
+      <div role="alert" className="rounded-xl border border-border bg-card p-8 text-center">
         <AlertTriangle size={18} strokeWidth={2} className="mx-auto mb-3 text-danger-text" aria-hidden="true" />
         <p className="font-semibold text-text-primary">{vm.t('ui.schema_rollout_history_could_not_be_loaded_dea6d68')}</p>
         <button
           type="button"
           onClick={() => void vm.refetch()}
-          className="min-h-11 mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95"
+          className="min-h-11 min-w-11 mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95"
           data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-main-superadmin_system_ops_migrations-migrations-main-retry"
         >
           {vm.t('ui.retry_72295fa')}
@@ -64,10 +66,10 @@ export default function SuperadminSystemOpsMigrationsMain() {
   }
 
   return (
-    <div className="space-y-5 w-full">
+    <div className="space-y-5 w-full min-w-0 max-w-full overflow-x-hidden">
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-text-primary">{vm.t('ui.schema_rollouts_af7888a')}</h1>
+          <h1 className="text-page-title font-bold text-text-primary">{vm.t('ui.schema_rollouts_af7888a')}</h1>
           <p className="text-text-secondary text-sm mt-1">
             {vm.t('ui.manage_and_track_database_schema_migrations_across_a_e149a61')}
           </p>
@@ -85,6 +87,7 @@ export default function SuperadminSystemOpsMigrationsMain() {
               placeholder={vm.t('ui.e_g_v1_6_0_b356f2d')}
               aria-invalid={Boolean(vm.validationMessage)}
               aria-describedby={vm.validationMessage ? 'superadmin-migration-version-error' : undefined}
+              disabled={vm.isDeploying}
               className="min-h-11 w-full sm:w-44 px-3 py-2 bg-input border border-border-input focus:border-border-focus rounded-xl text-sm text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base"
               data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-main-superadmin_system_ops_migrations-migrations-main-version"
             />
@@ -103,6 +106,7 @@ export default function SuperadminSystemOpsMigrationsMain() {
             type="button"
             onClick={() => void vm.handleRollout()}
             disabled={vm.isDeploying}
+            aria-busy={vm.isDeploying}
             className="min-h-11 flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 rounded-xl text-sm font-semibold shadow-card disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95 cursor-pointer"
             data-testid="superadmin_system_ops_migrations-superadmin-system-ops-migrations-main-migrations-main-action-1"
           >

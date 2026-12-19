@@ -10,7 +10,7 @@ export default function SuperadminAnalyticsReportsHealthPageSuspenseSkeleton() {
       role="status"
       aria-busy="true"
       aria-label={t('ui.route_loading')}
-      className="space-y-6 p-4 sm:p-6 motion-safe:animate-pulse"
+      className="min-w-0 max-w-full overflow-x-hidden space-y-6 p-4 sm:p-6 motion-safe:animate-pulse"
       data-testid="analytics_reports_health-route-loading"
     >
       <div aria-hidden="true" className="h-20 rounded-2xl border border-border bg-skeleton-base" />

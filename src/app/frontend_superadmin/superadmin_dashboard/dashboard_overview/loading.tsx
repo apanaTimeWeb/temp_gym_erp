@@ -9,10 +9,10 @@ export default function Loading() {
       {/* Header skeleton */}
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
         <div>
-          <div className="h-8 w-48 bg-skeleton-base motion-safe:animate-pulse rounded mb-2"/>
-          <div className="h-4 w-80 bg-skeleton-base motion-safe:animate-pulse rounded"/>
+          <div className="h-8 w-48 max-w-full bg-skeleton-base motion-safe:animate-pulse rounded mb-2"/>
+          <div className="h-4 w-80 max-w-full bg-skeleton-base motion-safe:animate-pulse rounded"/>
         </div>
-        <div className="h-10 w-48 bg-skeleton-base motion-safe:animate-pulse rounded-lg"/>
+        <div className="h-10 w-48 max-w-full bg-skeleton-base motion-safe:animate-pulse rounded-lg"/>
       </div>
 
       {/* 10 KPI card skeletons */}

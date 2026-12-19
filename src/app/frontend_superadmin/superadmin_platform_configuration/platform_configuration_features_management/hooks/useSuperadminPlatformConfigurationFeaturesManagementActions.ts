@@ -39,7 +39,7 @@ export function useSuperadminPlatformConfigurationFeaturesManagementActions(conf
       type: 'warning',
       confirmText: nextEnabledState ? translate('ui.enable_action') : translate('ui.suspend_action'),
       cancelText: translate('ui.cancel_action'),
-    });
+    }).catch(() => false);
     if (!confirmed) return;
     try {
       const fingerprint = JSON.stringify({ id: flag.id, enabled: nextEnabledState });
@@ -50,7 +50,7 @@ export function useSuperadminPlatformConfigurationFeaturesManagementActions(conf
       const response = await config.updateFeatureFlagStatus({ id: flag.id, enabled: nextEnabledState, idempotencyKey });
       if (!response.success) throw createSuperadminPlatformConfigurationFeaturesManagementFormApiError(response);
       flagKeysRef.current.delete(flag.id);
-      toast.success(response.message, { id: `feature-flag-status-${flag.id}` });
+      toast.success(response.message || translate('ui.feature_metadata_saved'), { id: `feature-flag-status-${flag.id}` });
     } catch {
       toast.error(translate('ui.action_failed_retry'), { id: `feature-flag-status-error-${flag.id}` });
     }
@@ -61,7 +61,7 @@ export function useSuperadminPlatformConfigurationFeaturesManagementActions(conf
     try {
       const response = await config.updateFlag({ id: config.rolloutFlag.id, body: { enabledTenantIds: tenantIds }, idempotencyKey });
       if (!response.success) throw createSuperadminPlatformConfigurationFeaturesManagementFormApiError(response);
-      toast.success(response.message, { id: 'canary-rollout-updated-successfully' });
+      toast.success(response.message || translate('ui.feature_metadata_saved'), { id: 'canary-rollout-updated-successfully' });
     } catch (error: unknown) {
       toast.error(translate('ui.action_failed_retry'), { id: 'failed-to-update-canary-rollout' });
       throw error;

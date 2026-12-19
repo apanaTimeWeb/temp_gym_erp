@@ -68,7 +68,7 @@ export function SuperadminAnalyticsDashboardDateFilterDropdown() {
     [pathname, router, searchParams],
   );
 
-  const dateInputClass = `min-h-11 w-full sm:w-auto px-2.5 bg-input border rounded-lg text-sm text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page custom-date-input motion-safe:transition-colors motion-safe:duration-base ${
+  const dateInputClass = `min-h-11 w-full sm:w-auto px-2.5 bg-input border rounded-lg text-sm text-text-primary focus:outline-none focus:border-border-focus focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base ${
     customRangeInvalid ? 'border-danger-text' : 'border-border-input'
   }`;
 

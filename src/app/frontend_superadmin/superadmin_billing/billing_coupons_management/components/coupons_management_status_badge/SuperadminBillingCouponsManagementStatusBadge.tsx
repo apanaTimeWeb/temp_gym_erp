@@ -26,13 +26,13 @@ export default function SuperadminBillingCouponsManagementStatusBadge({ status }
   const t = useTranslations('superadmin_coupons');
     switch (status) {
         case SUPERADMIN_COUPON_STATUS_CODES.ACTIVE:
-            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success" data-testid="superadmin_coupons-superadmin-coupons-status-badge-coupons-status-badge-status">{t('ui.active_18ff74f4')}</span>;
+            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text" data-testid="superadmin_coupons-superadmin-coupons-status-badge-coupons-status-badge-status">{t('ui.active_18ff74f4')}</span>;
         case SUPERADMIN_COUPON_STATUS_CODES.INACTIVE:
-            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-input text-secondary" data-testid="superadmin_coupons-couponsstatusbadge-state">{t('ui.inactive_6b273343')}</span>;
+            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-input text-text-secondary" data-testid="superadmin_coupons-couponsstatusbadge-state">{t('ui.inactive_6b273343')}</span>;
         case SUPERADMIN_COUPON_STATUS_CODES.EXPIRED:
-            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-input text-secondary">{t('ui.expired_38afd7ae')}</span>;
+            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-input text-text-secondary">{t('ui.expired_38afd7ae')}</span>;
         case SUPERADMIN_COUPON_STATUS_CODES.DEPLETED:
-            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-bg text-warning">{t('ui.depleted_e3b87190')}</span>;
+            return <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-bg text-warning-text">{t('ui.depleted_e3b87190')}</span>;
         default:
             return null;
     }

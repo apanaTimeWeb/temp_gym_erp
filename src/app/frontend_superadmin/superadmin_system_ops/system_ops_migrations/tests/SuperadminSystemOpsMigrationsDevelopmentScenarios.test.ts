@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createSuperadminSystemOpsMigrationsDevelopmentHandler } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/mocks/scenarios/superadmin_system_ops_migrations_development.scenarios';
 import { superadminMigrationsHandlers } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/mocks/SuperadminSystemOpsMigrationsMockHandlers';
+import { SUPERADMIN_MIGRATIONS_HTTP_STATUS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/utils/SuperadminSystemOpsMigrationsFeedback';
 
 import type { SuperadminSystemOpsMigrationsDevelopmentScenario } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/mocks/scenarios/superadmin_system_ops_migrations_development.scenarios';
 
@@ -20,7 +21,7 @@ describe('SuperadminSystemOpsMigrations isolated development scenarios', () => {
  it('resolves the same local read contract as the original feature handler', async () => {
   expect(read).toBeDefined();
   const original = await getResponse(superadminMigrationsHandlers, request());
-  expect(original?.status).toBe(200);
+  expect(original?.status).toBe(SUPERADMIN_MIGRATIONS_HTTP_STATUS.OK);
   const active = await response('ACTIVE');
   expect(active?.status).toBe(original?.status);
   const originalBody = await original?.json();
@@ -38,10 +39,10 @@ describe('SuperadminSystemOpsMigrations isolated development scenarios', () => {
  });
  it('returns canonical server and authorization failures without executing the underlying handler', async () => {
   const server = await response('SERVER_500');
-  expect(server?.status).toBe(500);
-  expect(await server?.json()).toMatchObject({ success: false, data: null, statusCode: 500, errorCode: 'INTERNAL_SERVER_ERROR' });
+  expect(server?.status).toBe(SUPERADMIN_MIGRATIONS_HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  expect(await server?.json()).toMatchObject({ success: false, data: null, statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.INTERNAL_SERVER_ERROR, errorCode: 'INTERNAL_SERVER_ERROR' });
   const denied = await response('UNAUTHORIZED');
-  expect(denied?.status).toBe(401);
-  expect(await denied?.json()).toMatchObject({ success: false, data: null, statusCode: 401, errorCode: 'UNAUTHORIZED' });
+  expect(denied?.status).toBe(SUPERADMIN_MIGRATIONS_HTTP_STATUS.UNAUTHORIZED);
+  expect(await denied?.json()).toMatchObject({ success: false, data: null, statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.UNAUTHORIZED, errorCode: 'UNAUTHORIZED' });
  });
 });

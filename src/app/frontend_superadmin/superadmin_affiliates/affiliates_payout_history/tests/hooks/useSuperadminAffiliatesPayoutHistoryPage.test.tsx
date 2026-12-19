@@ -2,12 +2,14 @@ import { createElement, type ReactNode } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { affiliatesPayoutHistoryApi } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/api/superadmin_affiliates_payout_history.api';
 import { SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/api/superadmin_affiliates_payout_history.query_keys';
 import { SUPERADMIN_AFFILIATE_PAYOUT_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/constants/superadmin_affiliates_payout_history.constants';
 import { useSuperadminAffiliatesPayoutHistoryPage } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/hooks/useSuperadminAffiliatesPayoutHistoryPage';
+import { SuperadminAffiliatesFormatCurrency } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/utils/SuperadminAffiliatesPayoutHistoryFormatCurrency';
 
 let params: Record<string, string> = {};
 const setParamMock = vi.fn();
@@ -22,6 +24,12 @@ vi.mock('@/hooks/useUrlState', () => ({
   }),
 }));
 vi.mock('@/hooks/useDebouncedValue', () => ({ useDebouncedValue: (val: string) => val }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'u-1', name: 'SA', email: 'sa@example.test', role: 'SUPERADMIN', tenantId: 't-1' },
+  }),
+}));
 vi.mock(
   '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/api/superadmin_affiliates_payout_history.api',
   () => ({
@@ -80,9 +88,15 @@ describe('useSuperadminAffiliatesPayoutHistoryPage', () => {
       status: 'COMPLETED',
     };
     expect(affiliatesPayoutHistoryApi.fetchPayoutHistory).toHaveBeenCalledWith(expectedParams);
-    expect(SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS.list(expectedParams)).toEqual([
+    expect(
+      SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS.scopedList(
+        { tenantId: 't-1', userId: 'u-1' },
+        expectedParams,
+      ),
+    ).toEqual([
       'superadmin_affiliates_payout_history',
       'payout_history',
+      { tenantId: 't-1', userId: 'u-1' },
       'list',
       expectedParams,
     ]);
@@ -95,17 +109,23 @@ describe('useSuperadminAffiliatesPayoutHistoryPage', () => {
     expect(setParamMock).toHaveBeenCalledWith('page', '1');
   });
 
-  it('surfaces backend error state when !response.success without returning fake records', async () => {
+  it('surfaces masked error state on 5xx !response.success without returning fake records or leaking SQL details', async () => {
     vi.mocked(affiliatesPayoutHistoryApi.fetchPayoutHistory).mockResolvedValueOnce({
       success: false,
       data: null,
-      statusCode: 500,
+      statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
       errorCode: 'INTERNAL_SERVER_ERROR',
-      message: 'Failed to load payouts',
+      message: 'PrismaClientKnownRequestError: SQL failure',
       requestId: 'req-err',
     });
     const { result } = renderHook(() => useSuperadminAffiliatesPayoutHistoryPage(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.payouts).toEqual([]);
+    expect(result.current.error?.message).toBe('The request could not be completed.');
+  });
+
+  it('guards non-finite currency amounts with en-dash and normalizes lowercase ISO currency', () => {
+    expect(SuperadminAffiliatesFormatCurrency(Number.NaN, 'INR', 'en-IN')).toBe('—');
+    expect(SuperadminAffiliatesFormatCurrency(1250, ' inr ', 'en-IN')).toContain('12.50');
   });
 });

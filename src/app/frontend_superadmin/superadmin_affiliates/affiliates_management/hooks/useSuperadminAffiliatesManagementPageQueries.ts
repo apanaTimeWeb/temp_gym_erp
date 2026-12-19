@@ -5,7 +5,9 @@
 
 import { useMemo } from 'react';
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { affiliatesApi } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/api/superadmin_affiliates_management.api';
 import { SUPERADMIN_AFFILIATES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/api/superadmin_affiliates_management.query_keys';
@@ -18,9 +20,9 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/types/superadmin_affiliates_management.types';
 
 /**
- * @description Executes paginated, filtered affiliate list queries with TanStack Query v5 keepPreviousData.
- * @dependencies Uses affiliatesApi.fetchAffiliates and SUPERADMIN_AFFILIATES_QUERY_KEYS.
- * @edge-case Throws structured FormApiError when !response.success rather than falling back to mock fixtures.
+ * @description Executes paginated, filtered affiliate list queries with scope-safe TanStack Query v5 placeholderData.
+ * @dependencies Uses usePermissions, affiliatesApi.fetchAffiliates, and SUPERADMIN_AFFILIATES_QUERY_KEYS.
+ * @edge-case Prevents previous tenant/user rows from flashing when session scope changes.
  */
 export function useSuperadminAffiliatesManagementPageQueries({
   searchQuery,
@@ -37,6 +39,11 @@ export function useSuperadminAffiliatesManagementPageQueries({
   currentPage: number;
   pageLimit: number;
 }) {
+  const { user } = usePermissions();
+  const scope = useMemo(
+    () => ({ tenantId: user?.tenantId, userId: user?.id }),
+    [user?.tenantId, user?.id],
+  );
   const queryParams = useMemo(
     () =>
       buildSuperadminAffiliatesQueryParams({
@@ -49,11 +56,21 @@ export function useSuperadminAffiliatesManagementPageQueries({
       }),
     [searchQuery, statusFilter, startDate, endDate, currentPage, pageLimit],
   );
-  const queryKey = useMemo(() => SUPERADMIN_AFFILIATES_QUERY_KEYS.list(queryParams), [queryParams]);
+  const queryKey = useMemo(
+    () => SUPERADMIN_AFFILIATES_QUERY_KEYS.scopedList(scope, queryParams),
+    [scope, queryParams],
+  );
 
   const affiliatesQuery = useQuery({
     queryKey,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) => {
+      const prevScope = previousQuery?.queryKey?.[2] as { tenantId?: string; userId?: string } | undefined;
+      const nextScope = queryKey[2];
+      if (!prevScope || prevScope.tenantId !== nextScope.tenantId || prevScope.userId !== nextScope.userId) {
+        return undefined;
+      }
+      return previousData;
+    },
     queryFn: async () => {
       const response = await affiliatesApi.fetchAffiliates(queryParams);
       if (!response.success) {

@@ -20,3 +20,6 @@ Owning leaf: `frontend_superadmin/superadmin_platform_shell/platform_shell_layou
 - Do not reconnect or dispatch realtime events after host session invalidation until a fresh authenticated shell mount.
 - Only the topmost dialog registered with the layout hook may own keyboard/focus trapping; do not release body scroll lock while another registered dialog remains.
 - Do not treat the existence of an unsaved-change hook as proof of complete router/history interception or assume missing confirmation provider means consent.
+- Do not raise `.superadmin-header` above `z-index: 20` (modals/dialogs sit at `z-30`, popovers at `z-40`, toasts at `z-50`).
+- Do not reintroduce `!important` overrides inside `SuperadminPlatformShellLayoutStyles.css` or ignore caller-supplied `testId` on `SuperadminPlatformShellLayoutErrorBoundary`.
+- Do not point `SUPERADMIN_PLATFORM_SHELL_LAYOUT_ROUTES.MAIN` to an unrouted alias like `'/superadmin'`; use verified `'/frontend_superadmin'`.

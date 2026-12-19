@@ -1,13 +1,4 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminPlatformShellNavigationSaaSBillingNavigation within its owning Superadmin feature module; no direct backend implementation.
 'use client';
-/**
- * RESPONSIBILITY: React component SuperadminPlatformShellNavigationSaaSBillingNavigation owned by the SuperadminPlatformShellLayoutStyles feature boundary.
- * INTENT: Keep this file’s presentation, logic, and state responsibility isolated from unrelated business modules.
- * STATE DEPENDENCIES: usePathname, useRouter
- * MODULE DEPENDENCIES: next/navigation, next-intl, @/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/constants/superadmin_platform_shell_navigation_saa_s_billing.constants
- * EDGE CASES: Preserve implemented loading, empty, error, disabled, cancellation, retry, and repeated-action behavior.
- * REPAIR CONSTRAINT: Cross-feature business dependencies require explicit documentation; do not move business logic into global UI infrastructure.
- */
 // RESPONSIBILITY: Renders the Superadmin SaaS Billing sub-navigation and performs client-side route transitions only.
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
@@ -35,7 +26,7 @@ export default function SuperadminPlatformShellNavigationSaaSBillingNavigation()
             type="button"
             onClick={() => router.push(href)}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${active ? 'border-border-focus text-primary-text' : 'border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary'}`}
+            className={`flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${active ? 'border-border-focus text-primary-text' : 'border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary'}`}
            data-testid={`SuperadminPlatformShellLayoutStyles-saas-billing-navigation-${nameKey}` }>
             <Icon size={18} strokeWidth={2} aria-hidden="true" />
             {t(`navigation.${nameKey}`)}

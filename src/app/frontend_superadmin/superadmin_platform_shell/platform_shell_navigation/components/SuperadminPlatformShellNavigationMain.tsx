@@ -1,7 +1,8 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminPlatformShellNavigationMain within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 // RESPONSIBILITY: Root Superadmin shell. Owns only sidebar collapse, persistent header, global Superadmin feedback, and shell-level alerts.
 import { Suspense, useEffect, useState } from 'react';
+
+import { useTranslations } from 'next-intl';
 
 import SuperadminPlatformShellNavigationHeader from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationHeader';
 import SuperadminPlatformShellNavigationSidebar from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationSidebar';
@@ -11,6 +12,7 @@ import type { SuperadminPlatformShellLayoutProps } from '@/app/frontend_superadm
 
 /** @description Provides the authenticated Superadmin shell composition around role-owned feature content matching Trainer shell geometry and Obsidian Aurora canvas. @dependencies Uses role layout infrastructure and zero-business UI primitives only. @edge-case Preserves responsive sidebar/header behavior across collapsed, tablet, and mobile states. */
 export default function SuperadminPlatformShellNavigationMain({ children }: SuperadminPlatformShellLayoutProps) {
+  const t = useTranslations('SuperadminPlatformShellLayoutStyles');
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
@@ -57,7 +59,7 @@ export default function SuperadminPlatformShellNavigationMain({ children }: Supe
           href="#superadmin-main-content"
           className="sr-only focus:not-sr-only focus:inline-flex focus:fixed focus:start-3 focus:top-3 focus:z-skip-link focus:min-h-11 focus:items-center focus:rounded-md focus:bg-primary focus:px-4 focus:font-semibold focus:text-on-primary focus:outline-none focus:ring-2 focus:ring-focus-ring focus:ring-offset-2 focus:ring-offset-page"
         >
-          Skip to main content
+          {t('ui.skip_to_main_content')}
         </a>
         <Suspense fallback={<div className="h-16 border-b border-border bg-header" />}>
           <SuperadminPlatformShellNavigationHeader
@@ -78,7 +80,7 @@ export default function SuperadminPlatformShellNavigationMain({ children }: Supe
         <main
           id="superadmin-main-content"
           tabIndex={-1}
-          className={`min-h-screen min-w-0 overflow-x-hidden pt-16 superadmin-shell-scrollbar overflow-y-auto motion-safe:transition-all motion-safe:duration-base motion-reduce:transition-none ${
+          className={`min-h-screen min-w-0 overflow-x-clip pt-16 superadmin-shell-scrollbar overflow-y-auto motion-safe:transition-all motion-safe:duration-base motion-reduce:transition-none ${
             isCollapsed ? 'superadmin-shell-content-offset-collapsed' : 'superadmin-shell-content-offset'
           }`}
         >

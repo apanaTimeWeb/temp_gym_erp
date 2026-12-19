@@ -53,7 +53,7 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setAddress(e.target.value)}
             placeholder="e.g. 101 Fitness Boulevard, Andheri West"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -68,7 +68,7 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setCity(e.target.value)}
             placeholder="e.g. Mumbai"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -83,7 +83,7 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setState(e.target.value)}
             placeholder="e.g. Maharashtra"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
 
@@ -98,7 +98,7 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setPostalCode(e.target.value.replace(/[^0-9a-zA-Z -]/g, '').slice(0, 10))}
             placeholder="e.g. 400053"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono"
           />
         </div>
 
@@ -113,7 +113,7 @@ export function SuperadminGymsDirectoryAddGymTaxSection({
             onChange={(e) => setGstNumber(e.target.value.toUpperCase())}
             placeholder="27ABCDE1234F1Z5"
             disabled={isProvisioning || provisioningDone}
-            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring uppercase font-mono"
+            className="w-full min-h-11 bg-card border border-border text-text-primary rounded-lg px-4 py-2 text-sm placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring uppercase font-mono"
           />
         </div>
       </div>

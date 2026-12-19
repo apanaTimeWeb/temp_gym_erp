@@ -12,8 +12,8 @@ import type { SaaSInvoice } from '@/app/frontend_superadmin/superadmin_billing/b
 type TranslateFn = (key: string, values?: Record<string, string | number>) => string;
 
 export const INVOICE_STATUS_BADGE_CLASSES: Record<SaaSInvoice['status'], string> = {
-  PAID: 'text-success bg-success-bg',
-  PENDING: 'text-warning bg-warning-bg',
+  PAID: 'text-success-text bg-success-bg',
+  PENDING: 'text-warning-text bg-warning-bg',
   FAILED: 'text-danger-text bg-danger-bg',
   OVERDUE: 'text-danger-text bg-danger-bg',
 };

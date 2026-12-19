@@ -28,6 +28,12 @@ vi.mock('@/hooks/useUrlState', () => ({
   })),
 }));
 vi.mock('@/hooks/useDebouncedValue', () => ({ useDebouncedValue: vi.fn((value: string) => value) }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'u-1', name: 'SA', email: 'sa@example.test', role: 'SUPERADMIN', tenantId: 't-1' },
+  }),
+}));
 vi.mock(
   '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/hooks/useSuperadminAffiliatesManagementUnsavedChangesGuard',
   () => ({ useSuperadminAffiliatesManagementUnsavedChangesGuard: vi.fn() }),
@@ -106,15 +112,19 @@ describe('useSuperadminAffiliatesManagementPage', () => {
       limit: '10',
     });
     expect(
-      SUPERADMIN_AFFILIATES_QUERY_KEYS.list({
-        search: 'fitness',
-        status: SUPERADMIN_AFFILIATE_STATUS_CODES.ACTIVE,
-        page: '2',
-        limit: '10',
-      }),
+      SUPERADMIN_AFFILIATES_QUERY_KEYS.scopedList(
+        { tenantId: 't-1', userId: 'u-1' },
+        {
+          search: 'fitness',
+          status: SUPERADMIN_AFFILIATE_STATUS_CODES.ACTIVE,
+          page: '2',
+          limit: '10',
+        },
+      ),
     ).toEqual([
       'superadmin_affiliates',
       'affiliates',
+      { tenantId: 't-1', userId: 'u-1' },
       'list',
       { search: 'fitness', status: SUPERADMIN_AFFILIATE_STATUS_CODES.ACTIVE, page: '2', limit: '10' },
     ]);

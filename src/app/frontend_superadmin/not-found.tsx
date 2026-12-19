@@ -18,7 +18,7 @@ export default function SuperadminRoleNotFound() {
       <span className="text-lg font-bold text-text-secondary" aria-hidden="true">404</span>
       <h1 className="text-xl font-bold text-text-primary">{t('ui.page_not_found_title_v3')}</h1>
       <p className="max-w-md text-sm text-text-secondary">{t('ui.page_not_found_message_v3')}</p>
-      <Link href={FRONTEND_SUPERADMIN_PUBLIC_ROUTES.DASHBOARD} data-testid="frontend-superadmin-not-found-back" className="min-h-11 min-w-11 max-w-full inline-flex items-center justify-center rounded-md border border-text-secondary bg-card px-4 py-2 text-center text-sm font-semibold break-words text-text-primary hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text-primary">{t('ui.back_to_dashboard_v3')}</Link>
+      <Link href={FRONTEND_SUPERADMIN_PUBLIC_ROUTES.DASHBOARD} data-testid="frontend-superadmin-not-found-back" className="min-h-11 min-w-11 max-w-full inline-flex items-center justify-center rounded-md border border-text-text-secondary bg-card px-4 py-2 text-center text-sm font-semibold break-words text-text-primary hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text-primary-text">{t('ui.back_to_dashboard_v3')}</Link>
     </div>
   );
 }

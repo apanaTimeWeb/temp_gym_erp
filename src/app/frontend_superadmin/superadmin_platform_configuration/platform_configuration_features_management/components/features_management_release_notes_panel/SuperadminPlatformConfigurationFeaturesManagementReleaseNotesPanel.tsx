@@ -42,7 +42,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementRelease
               </div>
             </div>
             <p className="mb-4 text-sm leading-relaxed text-text-secondary">{note.content}</p>
-            <div className="text-xs font-medium text-text-muted">
+            <div className="text-xs font-medium text-text-secondary">
               {note.isPublished ? t('ui.published_on_date', { date: formatDate(note.date) }) : t('ui.not_visible_to_superadmin_gyms_yet_4b6fc17')}
             </div>
           </article>

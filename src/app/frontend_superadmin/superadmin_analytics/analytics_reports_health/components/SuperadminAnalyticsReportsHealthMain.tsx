@@ -48,19 +48,19 @@ export function SuperadminAnalyticsReportsHealthMain() {
 
   return (
     <section
-      className="space-y-5"
+      className="min-w-0 space-y-5"
       data-testid="superadmin_analytics_reports_health-main-ready"
     >
       <header className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-card sm:flex-row sm:items-center sm:p-6">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          <h1 className="text-page-title font-bold text-text-primary break-words">
             {t('ui.reports_tab_health')}
           </h1>
-          <p className="mt-1 text-sm text-text-secondary">{t('ui.health_table_caption')}</p>
+          <p className="mt-1 text-sm text-text-secondary break-words">{t('ui.health_table_caption')}</p>
         </div>
         <Link
           href={SUPERADMIN_ANALYTICS_REPORTS_HEALTH_ROUTES.REPORTS_CENTER}
-          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-border bg-input px-4 py-2 text-xs font-semibold text-primary hover:bg-surface-hover sm:text-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-border bg-input px-4 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover sm:text-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <ArrowLeft size={18} strokeWidth={2} aria-hidden="true" />
           {t('ui.back_to_reports_center')}

@@ -2,6 +2,7 @@
 // DATA FLOW: tenantService → gymsApi → apiFetch → backend. No mock database is reachable here.
 
 import { gymsApi } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/api/superadmin_gyms_directory.api';
+import { createSuperadminGymsDirectoryFormApiError } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryFormApiErrors';
 
 import type { ApiResponse, ApiSuccess } from '@/lib/api';
 import {
@@ -40,7 +41,9 @@ function toListQuery(params?: ListParams): Record<string, string> {
 }
 
 function assertSuccess<T>(response: ApiResponse<T>): asserts response is ApiSuccess<T> {
-  if (!response.success) throw new Error(response.message || 'The request failed. Please retry.');
+  if (!response.success) {
+    throw createSuperadminGymsDirectoryFormApiError(response, 'The request failed. Please retry.');
+  }
 }
 
 function newIdempotencyKey(): string {

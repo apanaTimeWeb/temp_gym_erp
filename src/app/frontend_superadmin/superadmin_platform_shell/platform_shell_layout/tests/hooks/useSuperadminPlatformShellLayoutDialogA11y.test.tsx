@@ -89,4 +89,15 @@ describe('useSuperadminPlatformShellLayoutDialogA11y', () => {
     screen.getByTestId('trigger').focus();
     await waitFor(() => expect(screen.getByTestId('first')).toHaveFocus());
   });
+
+  it('skips aria-disabled controls when focusing initial dialog element', async () => {
+    function AriaDisabledHarness() {
+      const ref = useSuperadminPlatformShellLayoutDialogA11y(true);
+      return createElement('div', { ref, role: 'dialog', 'aria-modal': 'true' },
+        createElement('button', { type: 'button', 'aria-disabled': 'true', 'data-testid': 'aria-disabled-btn' }, 'Unavailable'),
+        createElement('button', { type: 'button', 'data-testid': 'enabled-btn' }, 'Available'));
+    }
+    render(createElement(AriaDisabledHarness));
+    await waitFor(() => expect(screen.getByTestId('enabled-btn')).toHaveFocus());
+  });
 });

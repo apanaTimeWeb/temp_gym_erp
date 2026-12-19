@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { delay, http, HttpResponse } from 'msw';
 import { SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/config/superadmin_audit_compliance_global_audit_overview.url_config';
 import { MOCK_SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/mocks/fixtures/SuperadminAuditComplianceGlobalAuditOverviewMockFixtures';
@@ -9,8 +10,8 @@ export const superadminGlobalAuditHandlers = [
     await delay(120);
     const url = new URL(request.url);
     const scenario = url.searchParams.get('__mockScenario');
-    if (scenario === 'permission-denied') return HttpResponse.json({ success: false, message: 'Access denied.', data: null, errorCode: 'FORBIDDEN', statusCode: 403, requestId: crypto.randomUUID()}, { status: 403 });
-    if (scenario === 'error') return HttpResponse.json({ success: false, message: 'Audit logs unavailable.', data: null, errorCode: 'SERVICE_UNAVAILABLE', statusCode: 503, requestId: crypto.randomUUID()}, { status: 503 });
+    if (scenario === 'permission-denied') return HttpResponse.json({ success: false, message: 'Access denied.', data: null, errorCode: 'FORBIDDEN', statusCode: StatusCodes.FORBIDDEN, requestId: crypto.randomUUID()}, { status: StatusCodes.FORBIDDEN });
+    if (scenario === 'error') return HttpResponse.json({ success: false, message: 'Audit logs unavailable.', data: null, errorCode: 'SERVICE_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE, requestId: crypto.randomUUID()}, { status: StatusCodes.SERVICE_UNAVAILABLE });
     const empty = scenario === 'empty';
     const requestedPage = Math.max(Number(url.searchParams.get('page')) || 1, 1);
     const limit = Math.max(Number(url.searchParams.get('limit')) || 20, 1);
@@ -32,8 +33,8 @@ export const superadminGlobalAuditHandlers = [
   http.post('*' + SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API.EXPORT, async ({ request }) => {
     await delay(80);
     const url = new URL(request.url);
-    if (url.searchParams.get('__mockScenario') === 'error') return HttpResponse.json({ success: false, message: 'Export unavailable.', data: null, errorCode: 'SERVICE_UNAVAILABLE', statusCode: 503, requestId: crypto.randomUUID()}, { status: 503 });
-    if (!request.headers.get('Idempotency-Key')) return HttpResponse.json({ success: false, message: 'Idempotency-Key is required.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: 400, requestId: crypto.randomUUID()}, { status: 400 });
+    if (url.searchParams.get('__mockScenario') === 'error') return HttpResponse.json({ success: false, message: 'Export unavailable.', data: null, errorCode: 'SERVICE_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE, requestId: crypto.randomUUID()}, { status: StatusCodes.SERVICE_UNAVAILABLE });
+    if (!request.headers.get('Idempotency-Key')) return HttpResponse.json({ success: false, message: 'Idempotency-Key is required.', data: null, errorCode: 'VALIDATION_ERROR', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID()}, { status: StatusCodes.BAD_REQUEST });
     return HttpResponse.json<ApiResponse<null>>({ success: true, message: 'Export request accepted.', data: null, requestId: crypto.randomUUID()});
   }),
 ];

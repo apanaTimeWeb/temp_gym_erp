@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import {describe, expect, it, beforeEach} from 'vitest';
 
 import { SUPERADMIN_BILLING_PLANS_BUSINESS_CONTROLS_MOCK_FIXTURE } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/mocks/fixtures/SuperadminBillingPlansManagementV1MockFixtures';
@@ -18,7 +19,7 @@ describe('Plan Comparison & Pricing Control contract', () => {
 describe('Billing Plans V1 response discriminant', () => {
   it('accepts the complete success fixture and failure without data', () => {
     expect(SuperadminBillingPlansV1ResponseSchema.safeParse({ success: true, message: 'ok', data: SUPERADMIN_BILLING_PLANS_BUSINESS_CONTROLS_MOCK_FIXTURE, requestId: 'test-request' }).success).toBe(true);
-    expect(SuperadminBillingPlansV1ResponseSchema.safeParse({ success: false, message: 'unavailable', data: null, errorCode: 'UNAVAILABLE', requestId: 'test-request', statusCode: 503 }).success).toBe(true);
+    expect(SuperadminBillingPlansV1ResponseSchema.safeParse({ success: false, message: 'unavailable', data: null, errorCode: 'UNAVAILABLE', requestId: 'test-request', statusCode: StatusCodes.SERVICE_UNAVAILABLE }).success).toBe(true);
   });
   it('rejects a success branch without data and failure with object data', () => {
     expect(SuperadminBillingPlansV1ResponseSchema.safeParse({ success: true, message: 'missing data' }).success).toBe(false);

@@ -27,7 +27,7 @@ export default function SuperadminSystemOpsCacheManagementHarness() {
  if (error) return <p role="alert">The local mock worker could not start. Serve mockServiceWorker.js in this development host.</p>;
  if (!ready) return <div role="status" className="h-64 bg-skeleton-base motion-safe:animate-pulse">Starting isolated mock workspace…</div>;
  return <NextIntlClientProvider locale="en" messages={messages}><QueryClientProvider client={client}><ConfirmProvider>
-  <label className="block text-primary">Mock scenario<select className="min-h-11 bg-input text-primary" onChange={event => { setSuperadminSystemOpsCacheManagementScenario(event.target.value as SuperadminSystemOpsCacheManagementScenario); void client.invalidateQueries(); }}>
+  <label className="block text-text-primary">Mock scenario<select className="min-h-11 bg-input text-text-primary" onChange={event => { setSuperadminSystemOpsCacheManagementScenario(event.target.value as SuperadminSystemOpsCacheManagementScenario); void client.invalidateQueries(); }}>
    {SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_SCENARIOS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
   </select></label><Main />
  </ConfirmProvider></QueryClientProvider></NextIntlClientProvider>;

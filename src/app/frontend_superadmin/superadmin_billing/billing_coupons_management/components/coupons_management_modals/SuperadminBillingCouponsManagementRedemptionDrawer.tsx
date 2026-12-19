@@ -47,7 +47,7 @@ export default function SuperadminBillingCouponsManagementRedemptionDrawer({ cou
   const renderRedemptionsContent = () => {
     if (query.isPending) {
       return (
-        <div className="flex min-h-48 items-center justify-center gap-2 text-secondary" aria-busy="true" data-testid="superadmin_coupons-redemption-drawer-loading-state">
+        <div className="flex min-h-48 items-center justify-center gap-2 text-text-secondary" aria-busy="true" data-testid="superadmin_coupons-redemption-drawer-loading-state">
           <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
           <span>{t('ui.loading_redemptions_b65cc1b0')}</span>
         </div>
@@ -66,9 +66,9 @@ export default function SuperadminBillingCouponsManagementRedemptionDrawer({ cou
     if (redemptions.length === 0) {
       return (
         <div className="rounded-lg border border-border bg-input p-8 text-center">
-          <History size={18} strokeWidth={2} className="mx-auto mb-3 text-secondary" aria-hidden="true" />
+          <History size={18} strokeWidth={2} className="mx-auto mb-3 text-text-secondary" aria-hidden="true" />
           <p className="font-medium text-text-primary">{t('ui.no_redemptions_yet_465fe9ce')}</p>
-          <p className="mt-1 text-sm text-secondary">{t('ui.this_coupon_has_not_been_used_by_a_gym_c8e776d1')}</p>
+          <p className="mt-1 text-sm text-text-secondary">{t('ui.this_coupon_has_not_been_used_by_a_gym_c8e776d1')}</p>
         </div>
       );
     }
@@ -85,7 +85,7 @@ export default function SuperadminBillingCouponsManagementRedemptionDrawer({ cou
                 >
                   {displayValue(redemption.tenantName)}
                 </Link>
-                <p className="mt-1 text-xs text-secondary">
+                <p className="mt-1 text-xs text-text-secondary">
                   <Link
                     href={`${SUPERADMIN_BILLING_COUPONS_MANAGEMENT_ROUTES.CROSS_LINK_BILLING_PLANS}?search=${encodeURIComponent(redemption.planName)}`}
                     className="hover:underline hover:text-primary-text motion-safe:transition-colors"
@@ -95,11 +95,11 @@ export default function SuperadminBillingCouponsManagementRedemptionDrawer({ cou
                   </Link>
                 </p>
               </div>
-              <p className="font-semibold text-success tabular-nums">
+              <p className="font-semibold text-success-text tabular-nums">
                 {SuperadminBillingCouponsFormatCurrency(redemption.discountApplied, redemption.currency || SUPERADMIN_COUPON_DEFAULT_CURRENCY, locale)}
               </p>
             </div>
-            <time className="mt-3 block text-xs text-secondary">
+            <time className="mt-3 block text-xs text-text-secondary">
               {t('ui.redeemed_d182bd3c')}{' '}
               {formatSuperadminBillingCouponsDisplayDate(redemption.redeemedAt, locale)}
             </time>
@@ -118,12 +118,12 @@ export default function SuperadminBillingCouponsManagementRedemptionDrawer({ cou
             <div className="mb-1 flex items-center gap-3"><h2 className="text-xl font-bold text-text-primary">{t('ui.redemption_history_b5003d96')}</h2><SuperadminBillingCouponsStatusBadge status={coupon.status} /></div>
             <p className="text-sm font-mono text-text-primary">{displayValue(coupon.code)}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('ui.close_redemption_history_4e217641')} className="min-h-11 min-w-11 rounded-lg p-2 text-secondary hover:bg-input hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="superadmin_coupons-superadmin-coupons-redemption-drawer-drawer-close-redemption-history"><X size={18} strokeWidth={2}/></button>
+          <button type="button" onClick={onClose} aria-label={t('ui.close_redemption_history_4e217641')} className="min-h-11 min-w-11 rounded-lg p-2 text-text-secondary hover:bg-input hover:text-primary-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="superadmin_coupons-superadmin-coupons-redemption-drawer-drawer-close-redemption-history"><X size={18} strokeWidth={2}/></button>
         </div>
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
+        <div className="flex-1 overflow-y-auto p-6">
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="rounded-lg border border-border bg-input p-3"><p className="text-xs text-secondary">{t('ui.redemptions_a1be0b61')}</p><p className="mt-1 text-lg font-bold text-text-primary tabular-nums">{redemptions.length}</p></div>
-            <div className="rounded-lg border border-border bg-input p-3"><p className="text-xs text-secondary">{t('ui.discount_applied_d89d5239')}</p><p className="mt-1 text-lg font-bold text-text-primary tabular-nums">{SuperadminBillingCouponsFormatCurrency(totalDiscount, SUPERADMIN_COUPON_DEFAULT_CURRENCY, locale)}</p></div>
+            <div className="rounded-lg border border-border bg-input p-3"><p className="text-xs text-text-secondary">{t('ui.redemptions_a1be0b61')}</p><p className="mt-1 text-lg font-bold text-text-primary tabular-nums">{redemptions.length}</p></div>
+            <div className="rounded-lg border border-border bg-input p-3"><p className="text-xs text-text-secondary">{t('ui.discount_applied_d89d5239')}</p><p className="mt-1 text-lg font-bold text-text-primary tabular-nums">{SuperadminBillingCouponsFormatCurrency(totalDiscount, SUPERADMIN_COUPON_DEFAULT_CURRENCY, locale)}</p></div>
           </div>
           {renderRedemptionsContent()}
         </div>

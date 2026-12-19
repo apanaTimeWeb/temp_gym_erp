@@ -5,8 +5,10 @@
 import { useCallback, useEffect, useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { useUrlState } from '@/hooks/useUrlState';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { jobsApi } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/api/superadmin_system_ops_jobs.api';
 import { SUPERADMIN_JOBS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/api/superadmin_system_ops_jobs.query_keys';
@@ -22,6 +24,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/constants/superadmin_system_ops_jobs_filter_options.constants';
 import { useSuperadminSystemOpsJobsMutations } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/hooks/useSuperadminSystemOpsJobsMutations';
 import { useSuperadminSystemOpsJobsSelection } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/hooks/useSuperadminSystemOpsJobsSelection';
+import { sanitizeSuperadminJobsMessage } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/utils/SuperadminSystemOpsJobsFeedback';
 
 import type {
   SuperadminSystemOpsJobsBackgroundJob,
@@ -30,13 +33,12 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/types/superadmin_system_ops_jobs.types';
 import type { SuperadminSystemOpsJobsPageReturn } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/types/superadmin_system_ops_jobs_page.types';
 
-/**
- * @description Logic hook for the Background Jobs page exposing job data, URL-synced filters, pagination, selection, and actions.
- * @dependencies Consumes feature-local API, query keys, selection, and mutation hooks plus URL state infrastructure.
- * @edge-case Clamps out-of-range page params once loaded and computes 24h metrics deterministically via captured reference timestamp.
- */
+/** Logic hook for the Background Jobs page: URL-synced filters, scoped query caching, pagination, selection, and actions. */
 export function useSuperadminSystemOpsJobsPage(): SuperadminSystemOpsJobsPageReturn {
+  const t = useTranslations('superadmin_system_ops_jobs');
+  const { user } = usePermissions();
   const { getParam, setParam } = useUrlState();
+  const cacheScope = useMemo(() => ({ userId: user?.id, role: user?.role, tenantId: user?.tenantId }), [user?.id, user?.role, user?.tenantId]);
   const requestedStatusFilter = getParam('statusFilter', SUPERADMIN_JOBS_FILTER_STATUS_CODES.ALL);
   const requestedQueueFilter = getParam('queueFilter', SUPERADMIN_JOBS_FILTER_QUEUE_CODES.ALL);
   const statusFilter = SUPERADMIN_JOBS_STATUS_FILTER_OPTIONS.some((option) => option.value === requestedStatusFilter)
@@ -84,10 +86,10 @@ export function useSuperadminSystemOpsJobsPage(): SuperadminSystemOpsJobsPageRet
   };
 
   const { data: fetchPayload, isPending, isError, refetch } = useQuery({
-    queryKey: SUPERADMIN_JOBS_QUERY_KEYS.list(queryParams),
+    queryKey: SUPERADMIN_JOBS_QUERY_KEYS.scopedList(cacheScope, queryParams),
     queryFn: async () => {
       const response = await jobsApi.fetchJobs(queryParams);
-      if (!response.success) throw new Error(response.message);
+      if (!response.success) throw new Error(sanitizeSuperadminJobsMessage(response.message, t('ui.error_loading_jobs_please_try_again_e2a0e60'), response.statusCode));
       return { response, fetchedAtMs: Date.now() };
     },
   });

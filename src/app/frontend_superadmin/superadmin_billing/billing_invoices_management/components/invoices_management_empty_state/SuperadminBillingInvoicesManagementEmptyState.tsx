@@ -25,10 +25,10 @@ export default function SuperadminBillingInvoicesManagementEmptyState({ onLogPay
   const t = useTranslations('superadmin_billing_invoices');
     return (<div className="flex flex-col items-center justify-center py-16 text-center px-4" data-testid="superadmin_billing_invoices-superadmin-invoices-empty-state-invoices-empty-state-empty">
       <div className="w-16 h-16 rounded-full bg-card border border-border flex items-center justify-center mb-4" aria-hidden="true" data-testid="superadmin_billing_invoices-invoicesemptystate-state">
-        <Receipt size={18} strokeWidth={2} className="text-secondary"/>
+        <Receipt size={18} strokeWidth={2} className="text-text-secondary"/>
       </div>
       <h2 className="text-base font-semibold text-text-primary">{t('ui.no_invoices_yet_741a477d')}</h2>
-      <p className="text-sm text-secondary mt-1 max-w-xs">{t('ui.no_payment_records_found_log_a_manual_paymen_866f00a4')}</p>
+      <p className="text-sm text-text-secondary mt-1 max-w-xs">{t('ui.no_payment_records_found_log_a_manual_paymen_866f00a4')}</p>
       <button type="button" onClick={onLogPaymentClick} className="mt-4 px-4 py-2 bg-primary hover:bg-primary-hover text-on-primary text-sm font-medium rounded-lg motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11" data-testid="superadmin_billing_invoices-superadmin-invoices-empty-state-state-log-manual-payment">
         {t('ui.log_manual_payment_e15e5207')}</button>
     </div>);

@@ -56,10 +56,10 @@ Validation schemas: `schemas/superadmin_communication_notifications.schema.ts`.
 The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 12 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
 
 ## 5. Query Key Registry & Server State
-Local `SUPERADMIN_COMMUNICATION_NOTIFICATIONS_QUERY_KEYS.notifications` and independently owned query invalidation.
+Actor/tenant-scoped `SUPERADMIN_COMMUNICATION_NOTIFICATIONS_QUERY_KEYS.scoped(scope)` (`SuperadminCommunicationNotificationsScope` via `usePermissions().user`) and `placeholderData` scope guard (`previousQuery?.queryKey[1] === scopeKey`) to prevent cross-scope data leakage.
 
 ## 6. Mutation Inventory & Lifecycle Operations
-Mark individual/read-all PATCH actions require local UUIDv4 Idempotency-Key per original API.
+Mark individual/read-all `PATCH` actions require local UUIDv4 `Idempotency-Key` per original API, now include `isPending` re-entry guards, and reconcile/invalidate strictly under the active scoped query key.
 
 ## 7. Permissions and Role Rules
 Superadmin user only; backend permission enforcement not established by ZIP.
@@ -89,7 +89,8 @@ Original mark-read invalidations now scoped to this independent notifications qu
 Standalone route added; legacy `?tab=notifications` redirects to new canonical URL.
 
 ## 16. Test Coverage Map & Quality Gates
-Former notification hooks tests moved; isolated MSW handler and harness added.
+- Inventory: `42` total files, `18` business source files (`components/hooks/api/constants/types/schemas/utils`; `5–20` Goldilocks target — **NO SPLIT**), `8` Vitest test files (`16/16` tests).
+- Former notification hooks tests migrated and expanded: `scoped(scope)` query key, cross-scope `placeholderData` isolation, UUIDv4 idempotency + scoped reconciliation, `5xx`/SQL masking, `SectionErrorBoundary` `aria-labelledby`, HI rendering (`सूचनाएँ`, `जिम खोजें…`), and `StatusCodes` in MSW scenario tests.
 
 ## 17. Architecture Exceptions (ADRs)
 Local copies of host adapter and formatters follow strict WET. No imports from sibling Messaging Center.
@@ -129,6 +130,7 @@ Integrate leaf into existing host under same communication domain, mount local l
 | Approved host file |
 |---|
 | @/lib/api |
+| @/lib/usePermissions |
 | @/lib/logger |
 | @/lib/socket |
 

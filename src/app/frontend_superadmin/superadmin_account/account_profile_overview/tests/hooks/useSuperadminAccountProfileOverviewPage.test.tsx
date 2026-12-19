@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { superadminProfileApi } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview.api';
@@ -27,6 +28,9 @@ vi.mock('@/app/frontend_superadmin/superadmin_account/account_profile_overview/a
     updateProfile: vi.fn(),
   },
 }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'sa_1', tenantId: 'tenant_1' } }),
+}));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -48,7 +52,7 @@ describe('useSuperadminAccountProfileOverviewPage hook', () => {
         message: 'Validation failed',
         data: null,
         errorCode: 'VALIDATION_ERROR',
-        statusCode: 400,
+        statusCode: StatusCodes.BAD_REQUEST,
         requestId: 'req-err',
         validationErrors: [{ field: 'name', message: 'Too short' }],
       })

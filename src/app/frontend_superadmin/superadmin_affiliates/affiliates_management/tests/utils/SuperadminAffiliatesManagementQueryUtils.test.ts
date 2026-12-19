@@ -1,16 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
+import {
+  SUPERADMIN_AFFILIATE_ALL_FILTER,
+  SUPERADMIN_AFFILIATE_STATUS_CODES,
+} from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/constants/superadmin_affiliates_management.constants';
 import { buildSuperadminAffiliatesQueryParams, normalizeSuperadminAffiliatesUrlState } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_management/utils/SuperadminAffiliatesManagementQueryUtils';
 
 
 
 describe('buildSuperadminAffiliatesQueryParams', () => {
   it('includes pagination and active filters explicitly', () => {
-    expect(buildSuperadminAffiliatesQueryParams({ searchQuery: 'fit', statusFilter: 'ACTIVE' as never, startDate: '2026-10-01', endDate: '2026-10-02', currentPage: 2, pageLimit: 25 })).toEqual({ page: '2', limit: '25', search: 'fit', status: 'ACTIVE', startDate: '2026-10-01', endDate: '2026-10-02' });
+    expect(buildSuperadminAffiliatesQueryParams({ searchQuery: 'fit', statusFilter: SUPERADMIN_AFFILIATE_STATUS_CODES.ACTIVE, startDate: '2026-10-01', endDate: '2026-10-02', currentPage: 2, pageLimit: 25 })).toEqual({ page: '2', limit: '25', search: 'fit', status: 'ACTIVE', startDate: '2026-10-01', endDate: '2026-10-02' });
   });
 
   it('omits the canonical ALL status filter', () => {
-    expect(buildSuperadminAffiliatesQueryParams({ searchQuery: '', statusFilter: 'ALL' as never, startDate: '', endDate: '', currentPage: 1, pageLimit: 20 })).toEqual({ page: '1', limit: '20' });
+    expect(buildSuperadminAffiliatesQueryParams({ searchQuery: '', statusFilter: SUPERADMIN_AFFILIATE_ALL_FILTER, startDate: '', endDate: '', currentPage: 1, pageLimit: 20 })).toEqual({ page: '1', limit: '20' });
   });
 });
 

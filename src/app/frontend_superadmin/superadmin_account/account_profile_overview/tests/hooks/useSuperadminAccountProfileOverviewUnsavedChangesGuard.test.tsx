@@ -44,4 +44,31 @@ describe('useSuperadminAccountProfileOverviewUnsavedChangesGuard', () => {
     unmount();
     forwardSpy.mockRestore();
   });
+
+  it('ignores non-http links and fails closed when confirm rejects', async () => {
+    mocks.confirm.mockRejectedValueOnce(new Error('dialog failed'));
+    const { unmount } = renderHook(() => useSuperadminAccountProfileOverviewUnsavedChangesGuard(true, 'Unsaved changes'));
+
+    const mailLink = document.createElement('a');
+    mailLink.setAttribute('href', 'mailto:test@example.com');
+    document.body.appendChild(mailLink);
+    act(() => {
+      mailLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    });
+    expect(mocks.confirm).not.toHaveBeenCalled();
+    mailLink.remove();
+
+    const safeLink = document.createElement('a');
+    safeLink.setAttribute('href', '/frontend_superadmin/superadmin_account/account_security');
+    document.body.appendChild(safeLink);
+    await act(async () => {
+      safeLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      await Promise.resolve();
+    });
+    expect(mocks.confirm).toHaveBeenCalledTimes(1);
+    expect(mocks.push).not.toHaveBeenCalled();
+    safeLink.remove();
+
+    unmount();
+  });
 });

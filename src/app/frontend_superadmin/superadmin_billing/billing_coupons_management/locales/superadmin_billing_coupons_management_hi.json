@@ -1,7 +1,7 @@
 {
   "superadmin_coupons": {
     "module": {
-      "name": "superadmin_coupons",
+      "name": "प्रचार कूपन",
       "namespace": "superadmin_coupons"
     },
     "ui": {

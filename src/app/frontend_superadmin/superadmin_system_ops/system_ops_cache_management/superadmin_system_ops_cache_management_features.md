@@ -39,36 +39,20 @@ Independent secondary destination: /frontend_superadmin/superadmin_system_ops/sy
 
 ## 4. API Contract & UI Data Requirements
 
-GET /superadmin/system-ops/infrastructure/redis; GET /superadmin/gyms; POST /superadmin/system-ops/infrastructure/redis/flush-global; POST /superadmin/system-ops/infrastructure/redis/flush-tenant with { tenantIds }. See the local URL/API/types/schema contracts. Mutations require Idempotency-Key.
-
-
-### v18 source-derived transport map
-
-Expressions below reference the leaf URL configuration; no endpoint is inferred from a UI label. Runtime backend compatibility remains unverified.
-
-
-| API source and line | Method | Endpoint expression | Runtime data schema |
-|---|---|---|---|
-| api/superadmin_system_ops_cache_management.api.ts:24 | GET | `${SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_API.BASE}${q}` | Present |
-| api/superadmin_system_ops_cache_management.api.ts:26 | GET | SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_API.REDIS_TELEMETRY | Present |
-| api/superadmin_system_ops_cache_management.api.ts:27 | GET | SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_API.UPTIME_HISTORY | Present |
-| api/superadmin_system_ops_cache_management.api.ts:28 | POST | SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_API.REDIS_FLUSH_GLOBAL | Present |
-| api/superadmin_system_ops_cache_management.api.ts:29 | POST | SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_API.REDIS_FLUSH_TENANT | Present |
-| api/superadmin_system_ops_cache_management.api.ts:30 | GET | SUPERADMIN_SYSTEM_OPS_CACHE_MANAGEMENT_API.TENANTS | Present |
-| api/superadmin_system_ops_cache_management_api_fetch.api.ts:11 | GET | url | See API wrapper validation |
+Owned endpoints under `config/superadmin_system_ops_cache_management.url_config.ts` (`/superadmin/system-ops/infrastructure*`):
+- `GET /superadmin/system-ops/infrastructure/redis`
+- `GET /superadmin/system-ops/infrastructure/tenants`
+- `POST /superadmin/system-ops/infrastructure/redis/flush-global` (`Idempotency-Key`)
+- `POST /superadmin/system-ops/infrastructure/redis/flush-tenant` (`{ tenantIds }`, `Idempotency-Key`)
+- *(Note: `BASE`, `UPTIME_HISTORY`, and `API_HEALTH` remain declared in `url_config.ts` / `api.ts` for compatibility; `Main.tsx` invokes Redis telemetry & flush endpoints only.)*
 
 Response types: `types/superadmin_system_ops_cache_management.types.ts`, `types/superadmin_system_ops_cache_management_flush_tenant_modal.types.ts`, `types/superadmin_system_ops_cache_management_flush_tenant_modal_footer.types.ts`, `types/superadmin_system_ops_cache_management_flush_tenant_modal_header.types.ts`, `types/superadmin_system_ops_cache_management_flush_tenant_modal_selection_controls.types.ts`, `types/superadmin_system_ops_cache_management_flush_tenant_modal_tenant_list.types.ts`, `types/superadmin_system_ops_cache_management_mutation.types.ts`, `types/superadmin_system_ops_cache_management_redis_controls.types.ts`, `types/superadmin_system_ops_cache_management_redis_telemetry.types.ts`, `types/superadmin_system_ops_cache_management_redis_telemetry_section.types.ts`, `types/superadmin_system_ops_cache_management_uptime.types.ts`.
 
 Validation schemas: `schemas/superadmin_system_ops_cache_management.schemas.ts`, `schemas/superadmin_system_ops_cache_management_api.schemas.ts`, `schemas/superadmin_system_ops_cache_management_uptime.schemas.ts`.
 
-
-### Typed UI data-consumer evidence (v18)
-
-The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 15 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
-
 ## 5. Query Key Registry & Server State
 
-api/superadmin_system_ops_cache_management.query_keys.ts namespaces cache reads under superadmin_system_ops_cache_management. Resource queries do not import or invalidate sibling state.
+`api/superadmin_system_ops_cache_management.query_keys.ts` exports `SuperadminCacheManagementScope`, `buildSuperadminCacheManagementScopeKey`, `scopedAll`, `scopedRedis`, and `scopedTenants` wired via `usePermissions().user` across `useData.ts`, `useTenants.ts`, `useActions.ts`, and `useFlushTenantMutation.ts`. Legacy keys retained for compatibility.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -112,7 +96,12 @@ Restore the previous archive for rollback. Existing node monitoring route remain
 
 ## 16. Test Coverage Map & Quality Gates
 
-tests/SuperadminSystemOpsCacheManagementApi.test.ts exercises actual local API functions via MSW. Existing infrastructure behavior remains covered by its own tests.
+**B33 current inventory:** **60** total files, **38** executable business source files (`> 25` heuristic — cohesive Redis telemetry + global/tenant flush workflow, **NO SPLIT**), **3** Vitest spec files (**9/9** tests passed, zero stderr), **128/128** EN/HI locale keys.
+- `tests/SuperadminSystemOpsCacheManagementApi.test.ts`
+- `tests/SuperadminSystemOpsCacheManagementMain.test.tsx`
+- `tests/SuperadminSystemOpsCacheManagementSafety.test.tsx` *(added in B33: HI localized `<ProgressBar>` labels, `error.tsx` sanitized logger, `5xx`/SQL/ORM masking, scoped query keys)*
+
+Live browser/Playwright checks were waived by the user; backend/OpenAPI specs remain absent (`NOT_VERIFIED`).
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -127,6 +116,19 @@ Five-gate decision: independent secondary route; independent cache read/mutation
 - Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
 
 ## 18. Known Contract Gaps & Bug Log
+
+### B33 Fresh Audit & Source Repair Log (`features` branch, `59275dfa`, 2026-12-20)
+- **Inventory:** `60` total files, `38` executable business source files (`> 25` heuristic — cohesive single operational workflow: Redis cache telemetry + global/tenant flush modal; **NO SPLIT**), `3` Vitest spec files (`9/9` tests passed, zero stderr), `128/128` EN/HI locale keys (`hiAscii`: approved `currency.locale` + `ms_c4ff4a7 = "ms"`).
+- **Host stub contract (`contracts/host-stubs.d.ts`):** trimmed from `8` (`> 7` cap) and synced strictly **1:1 (`7/7`, `extraHost: []`)** (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useUrlState`, `@/components/ui/Tooltip`, `@/components/ui/ProgressBar`).
+- **Fixed in B33:**
+  - `api_fetch.api.ts`: typed with explicit `ApiFetchOptions`.
+  - `utils/SuperadminSystemOpsCacheManagementFeedback.ts` *(new)*, `query_keys.ts`, `useData.ts`, `useTenants.ts`, `useActions.ts`, `useFlushTenantMutation.ts`: wired `scopedAll`/`scopedRedis`/`scopedTenants` via `usePermissions().user` + `StatusCodes`/`UNSAFE_ERROR_PATTERN` error masking.
+  - `useUnsavedChangesGuard.ts`: fixed **wrong translation namespace** (`superadmin_system_ops` → `superadmin_system_ops_cache_management`), SSR guards, `parseSafeUrl`, `.catch(() => false)`.
+  - `useMainViewModel.ts`: added `isFlushingGlobal` double-submit guard, `.catch(() => false)` fail-closed `confirm()`, and `response.message || t('state.success')` toast fallbacks.
+  - `error.tsx`, `not-found.tsx`, `Main.tsx`, `PageSuspenseSkeleton.tsx`, `FlushTenantModal.tsx`, `SelectionControls.tsx`, `RedisTelemetry.tsx`, `RedisTelemetrySection.tsx`: fixed raw `logger.error` leak → `{ name, digest }`, `superadmin-page-title` → `text-page-title font-bold`, removed `custom-scrollbar`, replaced `placeholder:text-text-muted` → `placeholder:text-text-secondary` and `border-danger` → `border-border`, fixed empty `<ProgressBar label="">` → localized labels, added `.catch(() => false)` on modal confirm, `min-w-11` / `min-w-0 max-w-full overflow-x-hidden`.
+  - Locales (`en`/`hi`): added `unsaved_changes_title`, `unsaved_changes_message`, `leave_page`, `stay_on_page` (`128/128` parity).
+  - Tests & harness: fixed `text-primary` → `text-text-primary` (`Harness.tsx`), magic HTTP `409`/`401` → `StatusCodes` (`Api.test.ts`), mocked `@/lib/usePermissions` (`Main.test.tsx`), added `SuperadminSystemOpsCacheManagementSafety.test.tsx`.
+- **Open gaps:** Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`). Also note `url_config.ts` retains `/superadmin/system-ops/infrastructure*` endpoint prefix shared conceptually with `B32` until backend confirms dedicated `/cache` routes.
 
 Host build, authenticated browser execution and backend enforcement remain outside supplied evidence. Other role-wide audit findings are tracked in the root result; this leaf does not certify them.
 

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { useSuperadminSystemOpsBackupsActions } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/hooks/useSuperadminSystemOpsBackupsActions';
 import { useSuperadminSystemOpsBackupsDialogA11y } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/hooks/useSuperadminSystemOpsBackupsDialogA11y';
+import { sanitizeSuperadminBackupsMessage } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/utils/SuperadminSystemOpsBackupsFormApiErrors';
 
 import type { SuperadminBackupsTriggerModalProps } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/types/superadmin_system_ops_backups_trigger_modal.types';
 
@@ -26,10 +27,10 @@ export default function SuperadminSystemOpsBackupsTriggerModal({ isOpen, onClose
     if (isTriggering) return;
     try {
       const response = await triggerBackup();
-      toast.success(response.message, { id: 'superadmin-backups-trigger-result' });
+      toast.success(sanitizeSuperadminBackupsMessage(response.message, t('state.success')), { id: 'superadmin-backups-trigger-result' });
       onClose();
-    } catch {
-      toast.error(t('ui.action_failed_retry'), { id: 'superadmin-backups-trigger-error' });
+    } catch (error: unknown) {
+      toast.error(sanitizeSuperadminBackupsMessage(error instanceof Error ? error.message : undefined, t('ui.action_failed_retry')), { id: 'superadmin-backups-trigger-error' });
     }
   };
 
@@ -44,7 +45,7 @@ export default function SuperadminSystemOpsBackupsTriggerModal({ isOpen, onClose
     >
       <div className="my-auto flex max-h-dialog-desktop w-full max-w-md flex-col overflow-hidden rounded-xl border border-border bg-overlay shadow-dialog">
         <div className="flex min-h-0 flex-1 flex-col p-6">
-          <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar pe-1">
+          <div className="min-h-0 flex-1 overflow-y-auto pe-1">
             <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text" aria-hidden="true">
               <DatabaseBackup size={18} strokeWidth={2} />
             </div>

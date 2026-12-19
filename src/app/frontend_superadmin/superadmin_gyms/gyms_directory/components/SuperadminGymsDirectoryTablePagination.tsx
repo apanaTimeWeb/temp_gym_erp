@@ -69,7 +69,7 @@ export function SuperadminGymsDirectoryTablePagination({
           {pageNumbers.map((p, idx) => {
             if (p === '...') {
               return (
-                <span key={`ellipsis-${idx}`} className="px-2 text-text-muted font-mono">
+                <span key={`ellipsis-${idx}`} className="px-2 text-text-secondary font-mono">
                   …
                 </span>
               );

@@ -1,7 +1,7 @@
 {
   "superadmin_billing_usage_meters": {
     "module": {
-      "name": "superadmin_billing_usage_meters",
+      "name": "Usage Meters",
       "namespace": "superadmin_billing_usage_meters"
     },
     "ui": {

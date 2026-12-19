@@ -1,4 +1,7 @@
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key, useLocale: () => 'en' }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => false, user: { id: 'sa-1', name: 'Root', email: 'r@t.com', role: 'SUPERADMIN', tenantId: 'platform' } }),
+}));
 import { createElement } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -9,15 +12,16 @@ import { useSuperadminCommunicationBroadcastsCampaignsMutations } from '@/app/fr
 
 import type { BroadcastFormData, SuperadminCommunicationBroadcastsTenant } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/types/superadmin_communication_broadcasts_campaigns.types';
 import type { ReactNode } from 'react';
+import type { UseFormReturn } from 'react-hook-form';
 
 const mocks = vi.hoisted(() => ({ createBroadcast: vi.fn(), updateBroadcast: vi.fn(), deleteBroadcast: vi.fn(), fetchBroadcasts: vi.fn(), fetchTenants: vi.fn(), fetchRecipientCount: vi.fn() }));
 vi.mock('@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/api/superadmin_communication_broadcasts_campaigns.api', () => ({ broadcastsApi: mocks }));
 
-const gyms = [
-  { id: 'gym-1', name: 'Gym One', plan: 'Pro', ownerName: 'Owner One', phone: '900000001' },
-  { id: 'gym-2', name: 'Gym Two', plan: 'Starter', ownerName: 'Owner Two', phone: '900000002' },
-] as SuperadminCommunicationBroadcastsTenant[];
-const form = { reset: vi.fn() } as never;
+const gyms: SuperadminCommunicationBroadcastsTenant[] = [
+  { id: 'gym-1', name: 'Gym One', ownerName: 'Owner One', phone: '900000001' },
+  { id: 'gym-2', name: 'Gym Two', ownerName: 'Owner Two', phone: '900000002' },
+];
+const form = { reset: vi.fn(), setError: vi.fn() } as unknown as UseFormReturn<BroadcastFormData>;
 const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client: new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }) }, children);
 
 beforeEach(() => { vi.clearAllMocks(); });

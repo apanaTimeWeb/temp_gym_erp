@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Section-level React Error Boundary isolating render failures inside account_security sections.
 'use client';
 
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, useId, type ErrorInfo, type ReactNode } from 'react';
 
 import { AlertTriangle, RefreshCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -14,6 +14,7 @@ interface SectionErrorBoundaryProps {
 }
 
 interface SectionErrorBoundaryInnerProps extends SectionErrorBoundaryProps {
+  headingId: string;
   title: string;
   retryLabel: string;
 }
@@ -47,14 +48,17 @@ class SectionErrorBoundaryInner extends Component<SectionErrorBoundaryInnerProps
     return (
       <div
         role="alert"
+        aria-labelledby={this.props.headingId}
         className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-danger-text bg-danger-bg p-6 text-center"
       >
         <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
-        <p className="text-sm font-semibold text-danger-text">{this.props.title}</p>
+        <p id={this.props.headingId} className="text-sm font-semibold text-danger-text">
+          {this.props.title}
+        </p>
         <button
           type="button"
           onClick={this.handleReset}
-          className="min-h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-danger-text bg-card px-4 py-2 text-sm font-medium text-danger-text hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="min-h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-danger-text bg-card px-4 py-2 text-sm font-medium text-danger-text hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
         >
           <RefreshCcw size={18} strokeWidth={2} aria-hidden="true" />
           {this.props.retryLabel}
@@ -74,8 +78,10 @@ export default function SuperadminAccountSecuritySectionErrorBoundary({
   sectionName,
 }: SectionErrorBoundaryProps) {
   const t = useTranslations('superadmin_account_security');
+  const headingId = useId();
   return (
     <SectionErrorBoundaryInner
+      headingId={headingId}
       sectionName={sectionName}
       title={t('ui.boundary_title')}
       retryLabel={t('ui.boundary_retry')}

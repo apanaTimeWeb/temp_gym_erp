@@ -11,7 +11,7 @@ export function SuperadminAnalyticsReportsHealthEmptyState() {
       className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card p-8 text-center shadow-card"
       role="status"
     >
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-primary-subtle text-primary">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-primary-subtle text-primary-text">
         <HeartPulse size={18} strokeWidth={2} aria-hidden="true" />
       </div>
       <h2 className="text-base font-semibold text-text-primary">{t('ui.no_report_data_title')}</h2>

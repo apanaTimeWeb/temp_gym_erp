@@ -1,23 +1,41 @@
 'use client';
 
-
 import { useMemo } from 'react';
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { superadminMessagingApi } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/api/superadmin_communication_messaging_center.api';
-import { SUPERADMIN_COMMUNICATION_MESSAGING_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/api/superadmin_communication_messaging_center.query_keys';
+import {
+  buildSuperadminCommunicationMessagingScopeKey,
+  SUPERADMIN_COMMUNICATION_MESSAGING_QUERY_KEYS,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/api/superadmin_communication_messaging_center.query_keys';
 import { SUPERADMIN_COMMUNICATION_MESSAGING_ALL_FILTER, ITEMS_PER_PAGE, SUPERADMIN_COMMUNICATION_MESSAGING_CHANNELS, SUPERADMIN_COMMUNICATION_MESSAGING_TABS } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/constants/superadmin_communication_messaging_center.constants';
 import { useSuperadminCommunicationMessagingCenterDebouncedValue } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/hooks/useSuperadminCommunicationMessagingCenterDebouncedValue';
 import { useSuperadminCommunicationMessagingCenterSendMutation } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/hooks/useSuperadminCommunicationMessagingCenterSendMutation';
 import { useSuperadminCommunicationMessagingCenterUrlState } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/hooks/useSuperadminCommunicationMessagingCenterUrlState';
+import { sanitizeSuperadminCommunicationMessagingMessage } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/utils/SuperadminCommunicationMessagingCenterFormApiErrors';
 
 import type { MessageChannel, MessagingTab } from '@/app/frontend_superadmin/superadmin_communication/communication_messaging_center/types/superadmin_communication_messaging_center.types';
 
-
-/** Owns the message and tenant query contracts; notification state is owned by useSuperadminCommunicationMessagingCenterNotifications. */
+/** Owns actor/tenant-scoped message and tenant query contracts for Messaging Center. */
 export function useSuperadminCommunicationMessagingCenter() {
+  const { user } = usePermissions();
   const { getParam, setParams } = useSuperadminCommunicationMessagingCenterUrlState();
+  const scope = useMemo(
+    () => ({
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      role: user?.role ?? null,
+    }),
+    [user?.id, user?.role, user?.tenantId],
+  );
+  const scopeKey = useMemo(
+    () => buildSuperadminCommunicationMessagingScopeKey(scope),
+    [scope],
+  );
+
   const rawTab = getParam('tab', 'messages');
   const tab = SUPERADMIN_COMMUNICATION_MESSAGING_TABS.includes(rawTab as MessagingTab) ? rawTab as MessagingTab : 'messages';
   const search = getParam('search', '');
@@ -39,17 +57,41 @@ export function useSuperadminCommunicationMessagingCenter() {
     return params;
   }, [channel, currentPage, debouncedSearch, endDate, startDate]);
 
-  const messagesQuery = useQuery({ queryKey: SUPERADMIN_COMMUNICATION_MESSAGING_QUERY_KEYS.messagesList(queryParams), queryFn: async () => {
-    const response = await superadminMessagingApi.fetchMessages(queryParams);
-    if (!response.success) throw new Error(response.message || 'Failed to load messages');
-    return response;
-  }, placeholderData: keepPreviousData });
-  const tenantsQuery = useQuery({ queryKey: SUPERADMIN_COMMUNICATION_MESSAGING_QUERY_KEYS.tenants, queryFn: async () => {
-    const response = await superadminMessagingApi.fetchTenants();
-    if (!response.success) throw new Error(response.message || 'Failed to load tenants');
-    return response;
-  } });
-  const sendMessageMutation = useSuperadminCommunicationMessagingCenterSendMutation();
+  const messagesQuery = useQuery({
+    queryKey: SUPERADMIN_COMMUNICATION_MESSAGING_QUERY_KEYS.scopedMessagesList(scope, queryParams),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[2] === scopeKey ? previousData : undefined,
+    queryFn: async () => {
+      const response = await superadminMessagingApi.fetchMessages(queryParams);
+      if (!response.success) {
+        throw new Error(
+          sanitizeSuperadminCommunicationMessagingMessage(
+            response.message,
+            response.statusCode,
+            'Failed to load messages',
+          ),
+        );
+      }
+      return response;
+    },
+  });
+  const tenantsQuery = useQuery({
+    queryKey: SUPERADMIN_COMMUNICATION_MESSAGING_QUERY_KEYS.scopedTenants(scope),
+    queryFn: async () => {
+      const response = await superadminMessagingApi.fetchTenants();
+      if (!response.success) {
+        throw new Error(
+          sanitizeSuperadminCommunicationMessagingMessage(
+            response.message,
+            response.statusCode,
+            'Failed to load tenants',
+          ),
+        );
+      }
+      return response;
+    },
+  });
+  const sendMessageMutation = useSuperadminCommunicationMessagingCenterSendMutation(scope);
   const messages = messagesQuery.data?.data ?? [];
   const totalItems = messagesQuery.data?.meta?.total ?? messages.length;
   const totalPages = Math.max(1, messagesQuery.data?.meta?.totalPages ?? Math.ceil(totalItems / ITEMS_PER_PAGE));

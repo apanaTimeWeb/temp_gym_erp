@@ -19,7 +19,7 @@ import type { MigrationLog } from '@/app/frontend_superadmin/superadmin_system_o
 export const migrationsApi = {
     fetchMigrations: (params?: Record<string, string>) => {
         const search = params ? `?${new URLSearchParams(params).toString()}` : '';
-        return apiFetch<MigrationLog[]>(`${SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE}${search}`, { dataSchema: SuperadminMigrationsListDataSchema });
+        return apiFetch<MigrationLog[]>(`${SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.BASE}${search}`, { method: 'GET', dataSchema: SuperadminMigrationsListDataSchema });
     },
     startMigration: (targetVersion: string, idempotencyKey: string) => apiFetch<{ id: string; version: string; status: string }>(SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API.TRIGGER, {
         method: 'POST',

@@ -57,7 +57,7 @@ export function SuperadminAuditComplianceGlobalAuditOverviewMobileCard({
           </dd>
         </div>
         <div>
-          <dt className="text-text-secondary">{t('ui.timestamp_a3d5de3e')}</dt>
+          <dt className="text-text-secondary">{t('ui.origin_ip_label')}</dt>
           <dd className="mt-0.5 flex items-center gap-1.5 font-mono text-text-secondary">
             <span>{displayValue(log.ipAddress)}</span>
             {log.ipAddress ? (

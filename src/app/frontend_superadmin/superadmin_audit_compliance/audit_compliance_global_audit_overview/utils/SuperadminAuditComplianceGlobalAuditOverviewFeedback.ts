@@ -1,3 +1,23 @@
+import { StatusCodes } from 'http-status-codes';
+
+const UNSAFE_ERROR_PATTERN =
+  /(\bselect\b|\binsert\b|\bupdate\b|\bdelete\b|\bfrom\b|\bwhere\b|prisma|sequelize|postgres|mongodb|sqlite|sqlstate|econn|enotfound|etimedout|stack|at\s+\w+\s*\(|typeerror|referenceerror|syntaxerror|internal server error|exception|traceback|undefined\s+is\s+not|cannot\s+read\s+propert)/i;
+
+/** Masks 5xx, empty, or SQL/ORM/stack error strings while preserving verified safe 4xx messages. */
+export function sanitizeSuperadminAuditComplianceGlobalAuditMessage(
+  message: unknown,
+  statusCode?: number,
+  fallback = '',
+): string {
+  if (typeof statusCode === 'number' && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) {
+    return fallback;
+  }
+  if (typeof message !== 'string') return fallback;
+  const trimmed = message.trim();
+  if (!trimmed || UNSAFE_ERROR_PATTERN.test(trimmed)) return fallback;
+  return trimmed;
+}
+
 /** Domain error class and UUIDv4 idempotency helper for Global Audit Overview. */
 export class SuperadminAuditComplianceGlobalAuditOverviewDomainError extends Error {
   readonly statusCode: number;
@@ -9,16 +29,13 @@ export class SuperadminAuditComplianceGlobalAuditOverviewDomainError extends Err
   }
 }
 
-/** Surfaces verified 4xx domain errors cleanly while mapping 5xx/infra faults to localized fallback. */
+/** Surfaces verified safe 4xx domain errors cleanly while mapping 5xx/infra/unsafe faults to localized fallback. */
 export function resolveSuperadminAuditComplianceGlobalAuditOverviewFeedback(
   error: unknown,
   fallback: string,
 ): string {
-  if (
-    error instanceof SuperadminAuditComplianceGlobalAuditOverviewDomainError &&
-    error.message.trim()
-  ) {
-    return error.message.trim();
+  if (error instanceof SuperadminAuditComplianceGlobalAuditOverviewDomainError) {
+    return sanitizeSuperadminAuditComplianceGlobalAuditMessage(error.message, error.statusCode, fallback);
   }
   return fallback;
 }

@@ -1,46 +1,65 @@
 'use client';
-// DATA FLOW: SuperadminCommunicationBroadcastsBroadcastModal → useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData → Broadcasts API → TanStack Query cache.
+// DATA FLOW: SuperadminCommunicationBroadcastsBroadcastModal -> scoped TanStack Query -> Broadcasts API.
+import { useMemo } from 'react';
+
 import { useQuery } from '@tanstack/react-query';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { broadcastsApi } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/api/superadmin_communication_broadcasts_campaigns.api';
 import { SUPERADMIN_COMMUNICATION_BROADCASTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/api/superadmin_communication_broadcasts_campaigns.query_keys';
+import { sanitizeSuperadminCommunicationBroadcastsMessage } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/utils/SuperadminCommunicationBroadcastsCampaignsFormApiErrors';
 
 import type { SuperadminCommunicationBroadcastsTenant } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/types/superadmin_communication_broadcasts_campaigns.types';
 
+/**
+ * Owns actor/tenant-scoped server-state reads required by the Broadcast create/edit modal.
+ */
+export function useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(
+  enabled: boolean,
+  shouldLoadRecipientCount: boolean,
+) {
+  const { user } = usePermissions();
+  const scope = useMemo(
+    () => ({
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      role: user?.role ?? null,
+    }),
+    [user?.id, user?.role, user?.tenantId],
+  );
 
-
-/**
- * Purpose: Owns server-state reads required by the Broadcast create/edit modal.
- * Input: enabled flag controlled by modal visibility and no business state.
- * Output: tenant options, loading/error state, and recipient-count preview data.
- */
-/**
- * @description Manages broadcasts state, queries, and UI interactions for useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData.
- * @dependencies Consumes only owning-module state/API contracts and approved global infrastructure.
- * @edge-case Preserves loading, error, cancellation, retry, and repeated-action behavior.
- */
-// DATA FLOW: Module API/query/store state → useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData → consuming feature component.
-/**
- * @description Coordinates the use Superadmin broadcasts broadcast modal data concern within its owning Superadmin feature.
- * @dependencies Uses the typed arguments and module-local API, query-key, schema, and utility imports declared in this file; it must not depend on sibling business modules.
- * @edge-case Keep null or empty inputs safe, preserve pending/error/retry/cancellation behavior where applicable, and avoid stale or duplicate mutation effects.
- */
-export function useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(enabled: boolean, shouldLoadRecipientCount: boolean) {
   const tenantsQuery = useQuery({
-    queryKey: SUPERADMIN_COMMUNICATION_BROADCASTS_QUERY_KEYS.modalTenants,
+    queryKey: SUPERADMIN_COMMUNICATION_BROADCASTS_QUERY_KEYS.scopedModalTenants(scope),
     queryFn: async () => {
       const response = await broadcastsApi.fetchTenants();
-      if (!response.success) throw new Error(response.message || 'Failed to load broadcast tenants');
+      if (!response.success) {
+        throw new Error(
+          sanitizeSuperadminCommunicationBroadcastsMessage(
+            response.message,
+            response.statusCode,
+            'Failed to load broadcast tenants',
+          ),
+        );
+      }
       return response;
     },
     enabled,
   });
 
   const recipientCountQuery = useQuery({
-    queryKey: SUPERADMIN_COMMUNICATION_BROADCASTS_QUERY_KEYS.modalRecipientCount,
+    queryKey: SUPERADMIN_COMMUNICATION_BROADCASTS_QUERY_KEYS.scopedModalRecipientCount(scope),
     queryFn: async () => {
       const response = await broadcastsApi.fetchRecipientCount();
-      if (!response.success) throw new Error(response.message || 'Failed to load recipient count');
+      if (!response.success) {
+        throw new Error(
+          sanitizeSuperadminCommunicationBroadcastsMessage(
+            response.message,
+            response.statusCode,
+            'Failed to load recipient count',
+          ),
+        );
+      }
       return response;
     },
     enabled: enabled && shouldLoadRecipientCount,

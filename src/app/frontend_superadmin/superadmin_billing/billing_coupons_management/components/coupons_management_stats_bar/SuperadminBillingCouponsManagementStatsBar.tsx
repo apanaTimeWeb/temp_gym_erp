@@ -26,7 +26,7 @@ export default function SuperadminBillingCouponsManagementStatsBar({ activeCoupo
         data-testid="superadmin_coupons-superadmin-coupons-stats-bar-coupons-stats-bar-button"
       >
         <div className="flex items-center justify-between gap-3 mb-2">
-          <span className="text-xs font-semibold text-secondary uppercase tracking-wider truncate">{t('ui.total_coupons_73002288')}{dateSuffix}</span>
+          <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">{t('ui.total_coupons_73002288')}{dateSuffix}</span>
           <div className="w-9 h-9 rounded-xl bg-info-bg border border-border flex items-center justify-center shrink-0" aria-hidden="true">
             <Ticket size={18} strokeWidth={2} className="text-info" />
           </div>
@@ -42,7 +42,7 @@ export default function SuperadminBillingCouponsManagementStatsBar({ activeCoupo
         data-testid="superadmin_coupons-stats-bar-active-kpi"
       >
         <div className="flex items-center justify-between gap-3 mb-2">
-          <span className="text-xs font-semibold text-secondary uppercase tracking-wider truncate">{t('ui.active_coupons_772fd036')}{dateSuffix}</span>
+          <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">{t('ui.active_coupons_772fd036')}{dateSuffix}</span>
           <div className="w-9 h-9 rounded-xl bg-primary-subtle border border-border flex items-center justify-center shrink-0" aria-hidden="true">
             <CheckCircle2 size={18} strokeWidth={2} className="text-primary-text" />
           </div>
@@ -58,9 +58,9 @@ export default function SuperadminBillingCouponsManagementStatsBar({ activeCoupo
         data-testid="superadmin_coupons-stats-bar-redeemed-kpi"
       >
         <div className="flex items-center justify-between gap-3 mb-2">
-          <span className="text-xs font-semibold text-secondary uppercase tracking-wider truncate">{t('ui.total_redeemed_77063424')}{dateSuffix}</span>
+          <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">{t('ui.total_redeemed_77063424')}{dateSuffix}</span>
           <div className="w-9 h-9 rounded-xl bg-success-bg border border-border flex items-center justify-center shrink-0" aria-hidden="true">
-            <Tag size={18} strokeWidth={2} className="text-success" />
+            <Tag size={18} strokeWidth={2} className="text-success-text" />
           </div>
         </div>
         <div className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{formatNumber(totalRedeemed, formatterLocale)}</div>

@@ -22,7 +22,7 @@ export default function SuperadminPlatformConfigurationReleaseNotesNotFound() {
       </div>
       <Link
         href={SUPERADMIN_PLATFORM_CONFIGURATION_RELEASE_NOTES_ROUTES.MAIN}
-        className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors"
       >
         {t('ui.back_to_module')}
       </Link>

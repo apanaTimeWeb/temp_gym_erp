@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 
 
 
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => false, user: { id: 'sa-1', role: 'SUPERADMIN', tenantId: 'global' } }) }));
 vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/api/superadmin_system_ops_backups.api", () => ({ createBackupSnapshot: vi.fn(), restoreBackupSnapshot: vi.fn(), fetchBackupDownloadUrl: vi.fn() }));
 
 describe('useSuperadminSystemOpsBackupsActions', () => {
@@ -23,7 +24,8 @@ describe('useSuperadminSystemOpsBackupsActions', () => {
     randomUUID.mockRestore();
   });
   it('reuses the same restore idempotency key after a rejected attempt', async () => {
-    vi.mocked(restoreBackupSnapshot).mockRejectedValueOnce(new Error('temporary failure')).mockResolvedValueOnce({ success: true, message: 'Restored', data: null } as never);
+    const restoreSuccess: Awaited<ReturnType<typeof restoreBackupSnapshot>> = { success: true, message: 'Restored', data: null, requestId: 'req-restore-1' };
+    vi.mocked(restoreBackupSnapshot).mockRejectedValueOnce(new Error('temporary failure')).mockResolvedValueOnce(restoreSuccess);
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
     const randomUUID = vi.spyOn(crypto, 'randomUUID').mockReturnValue('restore-key');

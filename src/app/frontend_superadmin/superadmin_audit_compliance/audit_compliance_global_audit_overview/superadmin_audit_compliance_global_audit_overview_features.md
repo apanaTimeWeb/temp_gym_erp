@@ -154,26 +154,46 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 ### `api/superadmin_audit_compliance_global_audit_overview.query_keys.ts`
 
 ```typescript
-/** Canonical query keys for the Global Audit feature. */
+/** Canonical actor/tenant-scoped query keys for the Global Audit feature. */
+export interface SuperadminAuditComplianceGlobalAuditScope {
+  tenantId?: string | null;
+  userId?: string | null;
+  role?: string | null;
+}
+
+export function buildSuperadminAuditComplianceGlobalAuditScopeKey(
+  scope?: SuperadminAuditComplianceGlobalAuditScope | string | null,
+): string {
+  if (typeof scope === 'string') return scope.trim() || 'anonymous';
+  const tenantId = scope?.tenantId?.trim() || 'global';
+  const userId = scope?.userId?.trim() || 'anonymous';
+  const role = scope?.role?.trim() || 'unverified';
+  return `${tenantId}:${userId}:${role}`;
+}
+
 export const SUPERADMIN_AUDIT_QUERY_KEYS = {
   all: ['superadmin_audit_compliance_global_audit'] as const,
   lists: () => ['superadmin_audit_compliance_global_audit', 'list'] as const,
   list: (params: Record<string, string>) => ['superadmin_audit_compliance_global_audit', 'list', params] as const,
+  scopedAll: (scope?: SuperadminAuditComplianceGlobalAuditScope | string | null) =>
+    [
+      'superadmin_audit_compliance_global_audit',
+      buildSuperadminAuditComplianceGlobalAuditScopeKey(scope),
+    ] as const,
+  scopedList: (
+    scope: SuperadminAuditComplianceGlobalAuditScope | string | null | undefined,
+    params: Record<string, string>,
+  ) =>
+    [
+      'superadmin_audit_compliance_global_audit',
+      buildSuperadminAuditComplianceGlobalAuditScopeKey(scope),
+      'list',
+      params,
+    ] as const,
 };
 ```
 
-### `api/superadmin_audit_compliance_global_audit_overview.query_keys.ts`
-
-```typescript
-/** Canonical query keys for the Global Audit feature. */
-export const SUPERADMIN_AUDIT_QUERY_KEYS = {
-  all: ['superadmin_audit_compliance_global_audit'] as const,
-  lists: () => ['superadmin_audit_compliance_global_audit', 'list'] as const,
-  list: (params: Record<string, string>) => ['superadmin_audit_compliance_global_audit', 'list', params] as const,
-};
-```
-
-Historical v11 note: query-cache invalidation and key consistency were not verified merely because a key file existed. This v12 group did not change cache keys; host tests are still required for runtime invalidation behavior.
+Paginated list reads use `scopedList(scope, queryParams)` wired via `usePermissions().user` with a scope-safe `placeholderData` guard (`previousQuery?.queryKey[1] === scopeKey`). Export mutation invalidates `scopedAll(scope)` and guards against double-submit while `isPending`. Live cache/invalidation behavior remains a host-runtime verification gate.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -312,16 +332,20 @@ Historical RBG1 note: query-key/cache behavior was not changed during that migra
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 6
+**Leaf inventory (2026-12-20, B25 audit):** `54` total files, `24` executable business source files (`components/hooks/api/state/types/schemas/constants/utils`, `<= 25` — **NO SPLIT**), `10` Vitest test files, `55/55` EN/HI locale keys (`0` Hindi ASCII `...`).
 
 - `tests/SuperadminAuditComplianceGlobalAuditOverviewBasic.test.tsx`
+- `tests/SuperadminAuditComplianceGlobalAuditOverviewDevelopmentScenarios.test.ts`
+- `tests/SuperadminAuditComplianceGlobalAuditOverviewSafety.test.tsx`
+- `tests/components/SuperadminAuditComplianceGlobalAuditOverviewMain.test.tsx`
 - `tests/constants/SuperadminAuditComplianceGlobalAuditOverviewConstants.test.ts`
 - `tests/hooks/useSuperadminAuditComplianceGlobalAuditOverviewData.test.tsx`
 - `tests/hooks/useSuperadminAuditComplianceGlobalAuditOverviewExportMutation.test.ts`
 - `tests/hooks/useSuperadminAuditComplianceGlobalAuditOverviewMain.test.ts`
+- `tests/mocks/scenarios/SuperadminAuditComplianceGlobalAuditOverviewMockScenarios.test.ts`
 - `tests/schemas/SuperadminAuditComplianceGlobalAuditOverviewContractSchemas.test.ts`
 
-Tests are inventoried, not asserted to pass. Vitest/RTL and MSW execution remain `DEFERRED_TO_HOST_RUNTIME` because the supplied role ZIP does not include the host package manifest or installed dependencies.
+Unit/hook/safety/scenario tests run under Vitest + RTL (`npx vitest run src/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/tests`). Live backend integration, OpenAPI contract checks, and Playwright browser E2E remain open (real-time browser verification waived by user).
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -339,7 +363,11 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-_No matching source evidence was found in this supplied sub-module; see the verification status._
+- **Backend / OpenAPI contract gap:** Backend repo and OpenAPI specs are absent from this frontend-only workspace; `/superadmin/audit-logs`, `/export-data` (canonical Extended Rule 21 export endpoint), error envelopes, and server-side RBAC enforcement remain `NOT_VERIFIED` against a live backend.
+- **Host UI primitives outside `contracts/host-stubs.d.ts` (`6/7` core infra stubs):** `contracts/host-stubs.d.ts` declares `6/7` approved core contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/hooks/useUrlState`, `@/components/ui/SearchableDropdown`). Standard host UI primitives imported directly outside the `7`-contract stub budget: `@/components/ui/CopyButton`, `@/components/ui/Pagination`, plus `@/components/ui/Feedback/ConfirmProvider` (`tests/harness/SuperadminAuditComplianceGlobalAuditOverviewDevelopmentHarness.tsx` only).
+- **Fixed in B25:** Mobile card (`SuperadminAuditComplianceGlobalAuditOverviewMobileCard.tsx`) previously labeled `ipAddress` as `"Timestamp"` (`ui.timestamp_a3d5de3e`); replaced with localized `ui.origin_ip_label` (`"Origin IP"` / `"स्रोत IP"`).
+- **Dev harness locale:** `tests/harness/SuperadminAuditComplianceGlobalAuditOverviewDevelopmentHarness.tsx` hardcodes `locale="en"` (test/dev harness only; production inherits host `NextIntlClientProvider`).
+- **Scope/isolation verification:** Real-time browser/Playwright verification is waived by the user; static checks, Vitest, ESLint, `i18n:merge`, and `tsc --noEmit` cover source and unit boundaries only.
 
 Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
 

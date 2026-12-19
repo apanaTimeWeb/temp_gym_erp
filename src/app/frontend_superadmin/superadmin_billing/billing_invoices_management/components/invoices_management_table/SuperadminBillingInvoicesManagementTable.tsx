@@ -67,33 +67,33 @@ export default function SuperadminBillingInvoicesManagementTable({
           <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border shadow-card">
             <tr className="border-b border-border text-sm">
               {/* 1. Frozen Sticky Invoice ID (Sticky Start-0) */}
-              <th scope="col" className="sticky start-0 z-10 px-4 py-3.5 text-start font-bold text-secondary text-xs uppercase tracking-wider bg-surface-zebra border-b border-e border-border">
+              <th scope="col" className="sticky start-0 z-10 px-4 py-3.5 text-start font-bold text-text-secondary text-xs uppercase tracking-wider bg-surface-zebra border-b border-e border-border">
                 {t('ui.invoice_id_9c5c7edf')}
               </th>
 
               {/* 3. Gym */}
-              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.gym_3372bcee')}</th>
+              <th scope="col" className="p-4 font-semibold text-text-secondary text-xs uppercase tracking-wider">{t('ui.gym_3372bcee')}</th>
 
               {/* 4. Tax ID */}
-              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.tax_id_5616e5b0')}</th>
+              <th scope="col" className="p-4 font-semibold text-text-secondary text-xs uppercase tracking-wider">{t('ui.tax_id_5616e5b0')}</th>
 
               {/* 5. Plan */}
-              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.plan_0b6cbdf7')}</th>
+              <th scope="col" className="p-4 font-semibold text-text-secondary text-xs uppercase tracking-wider">{t('ui.plan_0b6cbdf7')}</th>
 
               {/* 6. Type */}
-              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.type_a1fa2777')}</th>
+              <th scope="col" className="p-4 font-semibold text-text-secondary text-xs uppercase tracking-wider">{t('ui.type_a1fa2777')}</th>
 
               {/* 7. Amount */}
-              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.amount_b2f40690')}</th>
+              <th scope="col" className="p-4 font-semibold text-text-secondary text-xs uppercase tracking-wider">{t('ui.amount_b2f40690')}</th>
 
               {/* 8. Status */}
-              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.status_ec53a8c4')}</th>
+              <th scope="col" className="p-4 font-semibold text-text-secondary text-xs uppercase tracking-wider">{t('ui.status_ec53a8c4')}</th>
 
               {/* 9. Date */}
-              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider">{t('ui.date_44749712')}</th>
+              <th scope="col" className="p-4 font-semibold text-text-secondary text-xs uppercase tracking-wider">{t('ui.date_44749712')}</th>
 
               {/* 10. Actions (Right-aligned) */}
-              <th scope="col" className="p-4 font-semibold text-secondary text-xs uppercase tracking-wider text-end">{t('ui.actions_06df3300')}</th>
+              <th scope="col" className="p-4 font-semibold text-text-secondary text-xs uppercase tracking-wider text-end">{t('ui.actions_06df3300')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -117,7 +117,7 @@ export default function SuperadminBillingInvoicesManagementTable({
 
       {/* In-Card Bottom-Pinned Pagination Bar */}
       <div className="border-t border-border px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between bg-card">
-        <p className="text-xs text-secondary" aria-live="polite">
+        <p className="text-xs text-text-secondary" aria-live="polite">
           {t('ui.pagination_summary', {
             start: formatCount(startRow),
             end: formatCount(endRow),
@@ -127,7 +127,7 @@ export default function SuperadminBillingInvoicesManagementTable({
 
         <div className="flex flex-wrap items-center gap-3">
           {onPageSizeChange && (
-            <div className="flex items-center gap-2 text-xs text-secondary">
+            <div className="flex items-center gap-2 text-xs text-text-secondary">
               <label htmlFor={pageSizeSelectId} className="font-medium">{t('ui.rows_per_page')}</label>
               <select
                 id={pageSizeSelectId}

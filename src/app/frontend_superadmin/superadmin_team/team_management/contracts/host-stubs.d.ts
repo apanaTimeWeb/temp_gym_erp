@@ -1,8 +1,7 @@
 // Ambient host contracts required by the isolated feature ZIP guarantee.
-// These declarations mirror the normative frontend architecture contract only;
-// they are not substitutes for runtime implementations in the host application.
+// Kept 1:1 with host src/lib/* and src/components/ui/* public signatures.
 declare module '@/lib/api' {
-export interface ApiSuccess<T> {
+  export interface ApiSuccess<T> {
     success: true;
     message: string;
     data: T;
@@ -15,8 +14,9 @@ export interface ApiSuccess<T> {
       hasPrevPage: boolean;
     };
     requestId: string;
+    statusCode?: number;
   }
-export interface ApiFailure {
+  export interface ApiFailure {
     success: false;
     message: string;
     data: null;
@@ -26,21 +26,30 @@ export interface ApiFailure {
     requestId: string;
     validationErrors?: Array<{ field: string; message: string }>;
   }
-export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-export interface ApiFetchSchemaLike {
-    parse(value: unknown): unknown;
+  export type ApiResponse<T> = (ApiSuccess<T> | ApiFailure) & {
+    status?: number;
+    ok?: boolean;
+    json?: () => Promise<unknown>;
+    text?: () => Promise<string>;
+  };
+  export interface ApiFetchSchemaLike {
+    safeParse(value: unknown): { success: boolean; data?: unknown };
   }
-export interface ApiFetchOptions extends RequestInit {
+  export interface ApiFetchOptions extends RequestInit {
     dataSchema?: ApiFetchSchemaLike;
     responseSchema?: ApiFetchSchemaLike;
+    schema?: ApiFetchSchemaLike;
   }
-export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
-export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string } | null;
-export function logout(): Promise<void>;
+  export function apiFetch<T = unknown>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+  export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string } | null;
+  export function getVerifiedSessionUser(
+    signal?: AbortSignal,
+  ): Promise<{ name?: string; email?: string; role?: string; avatar?: string; id?: string } | null>;
+  export function logout(): Promise<void>;
 }
 
 declare module '@/lib/logger' {
-export const logger: {
+  export const logger: {
     info: (message: string, ...args: unknown[]) => void;
     error: (message: string, ...args: unknown[]) => void;
     warn: (message: string, ...args: unknown[]) => void;
@@ -48,38 +57,44 @@ export const logger: {
   };
 }
 
-declare module '@/lib/socket' {
-export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-export const socket: unknown
-}
-
 declare module '@/lib/display_value' {
-export function displayValue(value: unknown, fallback?: string): string
+  export function displayValue(value: unknown): string;
 }
-
-declare module '@/components/ui/*' {
-import type React from 'react';
-export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-const Component: import('react').ComponentType<Record<string, unknown>>;
-export default Component;
-export const Button: React.FC<StubComponentProps>;
-export const Dialog: React.FC<StubComponentProps>;
-export const Input: React.FC<StubComponentProps>;
-export const Card: React.FC<StubComponentProps>;
-}
-
-// Additional isolated-host declarations required by this feature's actual imports.
-// These types describe host boundaries; implementations remain in the host app.
 
 declare module '@/lib/formatters' {
-export function formatDecimal(value: number, fractionDigits?: number): string;
-export function formatKPI(value: number): string;
-export function formatNumber(value: number): string;
-export function displayValue(value: unknown): string;
-export function formatDate(value: string | Date | null | undefined): string;
-export function formatDateTime(value: string | Date | null | undefined): string;
-export function maskSensitiveData(value: string | null | undefined, kind?: string): string;
+  export function maskSensitiveData(value: string | null | undefined, kind?: string): string;
+  const formatters: { maskSensitiveData: typeof maskSensitiveData };
+  export default formatters;
+}
+
+declare module '@/lib/usePermissions' {
+  export interface UserSessionData {
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    permissions?: string[];
+    tenantId?: string;
+    branchId?: string;
+  }
+  export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+  export default usePermissions;
+}
+
+declare module '@/components/ui/Feedback/ConfirmProvider' {
+export interface ConfirmOptions {
+    title: string;
+    message: string;
+    confirmText?: string;
+    cancelText?: string;
+    type?: 'danger' | 'warning' | 'info' | 'default';
+  }
+export interface ConfirmContextValue {
+    confirm: (options: ConfirmOptions) => Promise<boolean>;
+  }
+export const ConfirmProvider: import('react').ComponentType<{ children: import('react').ReactNode }>;
+export function useConfirm(): ConfirmContextValue;
 }

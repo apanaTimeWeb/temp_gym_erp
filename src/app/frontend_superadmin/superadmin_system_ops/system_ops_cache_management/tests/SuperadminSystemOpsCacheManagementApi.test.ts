@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { beforeAll, afterAll, afterEach, describe, expect, it } from 'vitest';
 
 import { infrastructureApi } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_cache_management/api/superadmin_system_ops_cache_management.api';
@@ -23,7 +24,7 @@ describe('isolated cache API transport and mutable MSW state', () => {
   expect((await infrastructureApi.flushGlobalCache('')).success).toBe(false);
   const key = crypto.randomUUID(); await infrastructureApi.flushGlobalCache(key);
   const result = await infrastructureApi.flushTenantCache(['tenant-1'], key);
-  expect(result.success).toBe(false); if (!result.success) expect(result.statusCode).toBe(409);
+  expect(result.success).toBe(false); if (!result.success) expect(result.statusCode).toBe(StatusCodes.CONFLICT);
  });
  it('requires a tenant selection without reporting a fake success', async () => {
   expect((await infrastructureApi.flushTenantCache([], crypto.randomUUID())).success).toBe(false);
@@ -36,6 +37,6 @@ describe('isolated cache API transport and mutable MSW state', () => {
   expect((await infrastructureApi.fetchRedisTelemetry()).success).toBe(false);
   setSuperadminSystemOpsCacheManagementScenario('unauthorized');
   const denied = await infrastructureApi.fetchRedisTelemetry(); expect(denied.success).toBe(false);
-  if (!denied.success) expect(denied.statusCode).toBe(401);
+  if (!denied.success) expect(denied.statusCode).toBe(StatusCodes.UNAUTHORIZED);
  });
 });

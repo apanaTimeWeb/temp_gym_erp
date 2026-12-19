@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -44,7 +45,7 @@ describe('Superadmin invoices MSW idempotency and reset', () => {
   it('rejects reusing an idempotency key for a different payment intent', async () => {
     await createManualPayment('manual-payment-intent-conflict');
     const response = await createManualPayment('manual-payment-intent-conflict', { ...paymentBody, amount: 2000 });
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(StatusCodes.CONFLICT);
   });
 
   it('resets mutable invoice data and idempotency records to the fixtures', async () => {

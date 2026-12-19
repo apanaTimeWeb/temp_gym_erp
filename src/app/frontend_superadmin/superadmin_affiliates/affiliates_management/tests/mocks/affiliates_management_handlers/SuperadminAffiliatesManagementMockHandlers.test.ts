@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { setupServer } from 'msw/node';
 import { expect, beforeEach, beforeAll, afterAll, describe, it } from 'vitest';
 
@@ -61,7 +62,7 @@ describe('Superadmin Affiliates MSW integration', () => {
     });
     const result = await response.json();
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(StatusCodes.BAD_REQUEST);
     expect(result.success).toBe(false);
 
     const listResponse = await fetch(`http://localhost${SUPERADMIN_AFFILIATES_MANAGEMENT_API.BASE}?search=John%20Doe`);
@@ -73,7 +74,7 @@ describe('Superadmin Affiliates MSW integration', () => {
     const response = await fetch(`http://localhost${SUPERADMIN_AFFILIATES_MANAGEMENT_API.BASE}/missing-affiliate`, { method: 'DELETE' });
     const result = await response.json();
 
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(StatusCodes.NOT_FOUND);
     expect(result).toMatchObject({ success: false, data: null });
   });
 
@@ -81,7 +82,7 @@ describe('Superadmin Affiliates MSW integration', () => {
     const response = await fetch(`http://localhost${SUPERADMIN_AFFILIATES_MANAGEMENT_API.BASE}/a2/pay`, { method: 'POST' });
     const result = await response.json();
 
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(StatusCodes.CONFLICT);
     expect(result).toMatchObject({ success: false, data: null });
   });
 

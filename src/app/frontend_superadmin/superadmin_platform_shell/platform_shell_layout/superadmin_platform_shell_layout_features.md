@@ -1,12 +1,12 @@
 ---
 feature: "superadmin_platform_shell_layout"
 owner_role: "superadmin"
-module_version: 18
-api_contract_source: "current v12 role source; host API definitions unavailable; shell translation contract verified locally"
-last_verified_date: "2026-10-30"
-last_verified_commit: "not-present-in-supplied-zip"
-documentation_status: "v12-source-static-audited; host-runtime-deferred"
-portability_score: "NOT_VERIFIED"
+module_version: 19
+api_contract_source: "host src/lib/api.ts verified statically; backend endpoints N/A (shell-only leaf)"
+last_verified_date: "2026-12-19"
+last_verified_commit: "59275dfa (branch: features)"
+documentation_status: "static-audited-repaired; host-runtime-deferred"
+portability_score: "NOT_VERIFIED (node_modules absent in local checkout; runtime/tests deferred)"
 ---
 
 # Superadmin Layout Shell — Autonomous Sub-Module Contract
@@ -23,54 +23,40 @@ Approved zero-business role shell presentation, route suspense styling and provi
 
 ## 2. Screen Inventory & Component Responsibility Map
 
-No business screen route is owned by this leaf. The supplied layout domain documentation identifies this as host-configured role-shell infrastructure; the effective public path/rewrite remains `NOT_VERIFIED` without host routing files.
+No standalone business entity route is owned by this leaf. It provides the role-level provider shell, suspense skeleton, route error recovery surface, error boundary, 404 fallback (`not-found.tsx`), dialog focus-trap hook, unsaved-changes guard hook, and generic transport delegate.
 
-No standalone business screen is declared for this leaf unless an actual route-entry file is present. A runtime URL alias is `NOT_VERIFIED` without host routing configuration.
-
-
-### v18 physical component inventory
-
-
-| Owned component | Source responsibility |
+| Owned file | Source responsibility |
 |---|---|
-| components/SuperadminPlatformShellLayoutMain.tsx | Renders/orchestrates SuperadminPlatformShellLayoutMain within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellLayoutPageSuspenseSkeleton.tsx | Renders/orchestrates SuperadminPlatformShellLayoutPageSuspenseSkeleton within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellLayoutRouteError.tsx | Renders/orchestrates SuperadminPlatformShellLayoutRouteError within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellLayoutSocketProvider.tsx | Renders/orchestrates SuperadminPlatformShellLayoutSocketProvider within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellLayoutThemeProvider.tsx | Renders/orchestrates SuperadminPlatformShellLayoutThemeProvider within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellLayoutTopLoader.tsx | Renders/orchestrates SuperadminPlatformShellLayoutTopLoader within its owning Superadmin feature module; no direct backend implementation. |
-| components/error_boundary/SuperadminPlatformShellLayoutErrorBoundary.tsx | Renders/orchestrates SuperadminPlatformShellLayoutErrorBoundary within its owning Superadmin feature module; no direct backend implementation. |
+| `not-found.tsx` | Branded module-local 404 fallback (`SuperadminPlatformShellLayoutNotFound`) linking to `SUPERADMIN_PLATFORM_SHELL_LAYOUT_ROUTES.MAIN` (`/frontend_superadmin`). |
+| `components/SuperadminPlatformShellLayoutMain.tsx` | Composes `SuperadminPlatformShellLayoutThemeProvider` and `SuperadminPlatformShellLayoutSocketProvider` and imports `SuperadminPlatformShellLayoutStyles.css`. |
+| `components/SuperadminPlatformShellLayoutPageSuspenseSkeleton.tsx` | Localized route-level loading skeleton (`role="status"`, `aria-busy="true"`, `motion-safe:animate-pulse`). |
+| `components/SuperadminPlatformShellLayoutRouteError.tsx` | Localized App Router route error fallback; logs sanitized `{ name, hasDigest }` via `@/lib/logger` and calls `reset()`. |
+| `components/SuperadminPlatformShellLayoutSocketProvider.tsx` | Owns single websocket-only Socket.IO connection; disconnects on `subscribeSessionInvalidated`; stabilizes `useSuperadminSocketEvent` handler ref. |
+| `components/SuperadminPlatformShellLayoutThemeProvider.tsx` | Observes `document.documentElement.classList.contains('dark')` via `useSyncExternalStore` and `MutationObserver`. |
+| `components/SuperadminPlatformShellLayoutTopLoader.tsx` | `nextjs-toploader` wrapper using `var(--primary)`. Preserved (role shell currently mounts navigation-owned loader in sibling `platform_shell_navigation`). |
+| `components/error_boundary/SuperadminPlatformShellLayoutErrorBoundary.tsx` | React class error boundary (`default` / `inline`), logs sanitized `{ name, componentStackDepth }`, honors caller `testId`, and resets cleanly on retry. |
 
 ## 3. Navigation Contract & User Flows
 
-The existing `SUPERADMIN_PLATFORM_SHELL_LAYOUT_ROUTES.MAIN` constant is `/superadmin`. This leaf does not own business feature routes or an autonomous business workflow.
+`SUPERADMIN_PLATFORM_SHELL_LAYOUT_ROUTES.MAIN` is `'/frontend_superadmin'` (verified existing entry `src/app/frontend_superadmin/page.tsx`, redirecting to the Superadmin dashboard). Previous `'/superadmin'` had no route or redirect in `next.config.ts` and caused a broken 404 link.
 
-Canonical route entries now live beside their owning feature under `frontend_superadmin/`; alias-only entries are removed and documented in the route-preservation matrix. This leaf's route/navigation metadata is sourced from the existing typed URL constants and consuming shell components; do not invent new public paths.
+- **5-Gate Submodule Qualification:**
+  - (a) Route/navigation entry: infrastructure shell (`not-found.tsx`, providers consumed by `frontend_superadmin/layout.tsx`).
+  - (b) Independent state/lifecycle: Yes (socket lifecycle, theme observer, dialog stack, unsaved-changes guard).
+  - (c) Executable business source files (excluding route stub, docs, config, contracts, locales, tests, CSS): **14 files** (`api/` 1, `components/` 7, `constants/` 1, `hooks/` 2, `schemas/` 1, `types/` 2) — within Goldilocks 5–20 range; no split required.
+  - (d) Standalone testability: Yes (`tests/harness/bootstrap.ts` + `SuperadminPlatformShellLayoutHarness.tsx` with EN/HI support).
+  - (e) Backend entity lifecycle / 1:1 API: Shell-only (`SUPERADMIN_PLATFORM_SHELL_LAYOUT_API = {}`).
 
 ## 4. API Contract & UI Data Requirements
 
-The leaf contains `api/superadmin_platform_shell_layout_api_fetch.api.ts`, a generic wrapper around host `apiFetch` that forwards typed URL/options to the canonical host transport, which owns the default Accept-Language header. It does not declare business endpoint paths or response entity fields.
-
-No business endpoint, payload field, response field, or HTTP method may be introduced on the basis of this leaf alone. Host-provided transport behavior remains subject to the actual `@/lib/api` contract.
-
-
-### v18 source-derived transport map
-
-Expressions below reference the leaf URL configuration; no endpoint is inferred from a UI label. Runtime backend compatibility remains unverified.
-
+`api/superadmin_platform_shell_layout_api_fetch.api.ts:12` delegates typed requests directly to host `@/lib/api` `apiFetch<T>` without double-wrapping `ApiResponse<T>` or declaring business endpoints.
 
 | API source and line | Method | Endpoint expression | Runtime data schema |
 |---|---|---|---|
-| api/superadmin_platform_shell_layout_api_fetch.api.ts:19 | GET | url | See API wrapper validation |
+| `api/superadmin_platform_shell_layout_api_fetch.api.ts:12` | Forwarded (`options.method`) | `url` (caller-provided) | `schemas/superadmin_platform_shell_layout_api_response.schemas.ts` |
 
-Response types: `types/superadmin_platform_shell_layout_infrastructure.types.ts`, `types/superadmin_platform_shell_layout_props.types.ts`.
-
-Validation schemas: `schemas/superadmin_platform_shell_layout_api_response.schemas.ts`.
-
-
-### Typed UI data-consumer evidence (v18)
-
-The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 6 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
+- **Schema note (`CONTRACT_CONFLICT`):** Host `src/lib/api.ts:25` declares `ApiFailure.error?: string` (optional), matching `SuperadminPlatformShellLayoutApiResponseSchema`, whereas Architecture Rule 59 marks `error: string` mandatory. Schema mirrors the actual host transport contract; align centrally in host when backend contract is confirmed.
+- `statusCode` failure range uses `StatusCodes.BAD_REQUEST` (`http-status-codes`) to `MAX_HTTP_ERROR_STATUS` (`599`).
 
 ## 5. Query Key Registry & Server State
 
@@ -121,12 +107,21 @@ RBG-1 removes the seven artificial category parents and promotes domain roots to
 
 ## 16. Test Coverage Map & Quality Gates
 
-Current leaf test files:
+Current leaf test files (10 specs + 2 harness files):
+- `tests/SuperadminPlatformShellLayoutApiResponse.test.ts`
+- `tests/SuperadminPlatformShellLayoutEnvironmentConfig.test.ts`
+- `tests/SuperadminPlatformShellLayoutNotFound.test.tsx`
+- `tests/SuperadminPlatformShellLayoutPageSuspenseSkeleton.test.tsx`
 - `tests/SuperadminPlatformShellLayoutRouteContract.test.ts`
+- `tests/components/SuperadminPlatformShellLayoutErrorBoundary.test.tsx`
+- `tests/components/SuperadminPlatformShellLayoutSocketProvider.test.tsx`
+- `tests/components/SuperadminPlatformShellLayoutThemeProvider.test.tsx`
 - `tests/hooks/useSuperadminPlatformShellLayoutDialogA11y.test.tsx`
 - `tests/hooks/useSuperadminPlatformShellLayoutUnsavedChangesGuard.test.ts`
+- `tests/harness/bootstrap.ts`
+- `tests/harness/SuperadminPlatformShellLayoutHarness.tsx` (supports `locale?: 'en' | 'hi'`)
 
-Test availability is not test success. Tests must be run with the host-supported runner when available; results not executed in this archive environment must remain `DEFERRED_TO_HOST_RUNTIME`.
+Local execution status: `node_modules` is not installed in this checkout (`Test-Path node_modules` = `False`). `npm run i18n:merge` executed and passed (5/5 Node tests, 0 migration violations, 0 collisions across 143 registered sources). Vitest, `tsc --noEmit`, ESLint, `next build`, and Playwright are `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -142,9 +137,14 @@ No new architecture exception is introduced by RBG-1. The existing role-shell tr
 
 ## 18. Known Contract Gaps & Bug Log
 
-- Host package scripts, TypeScript configuration, root Tailwind tokens, and application routing rewrites are not included in the supplied archive.
-- Public route reachability cannot be verified from filesystem entries alone.
-- External backend behavior not recorded in source contracts is `CONTRACT_MISSING`.
+- `CONTRACT_MISSING` (Socket): `SuperadminPlatformShellLayoutSocketProvider` uses `socket.io-client` directly because host `src/lib/socket.ts` exports a stub without a verified production connection/auth/event contract.
+- `CONTRACT_MISSING` (Navigation guard): `useSuperadminPlatformShellLayoutUnsavedChangesGuard` uses legacy `window.history.forward()` compensation on `popstate`; full Back/Forward direction and programmatic `router.push()` interception require a host navigation contract.
+- `CONTRACT_MISSING` (Env doc): Root `.env.example` does not exist; `NEXT_PUBLIC_SUPERADMIN_WS_URL` needs documentation in host `.env.example` and `src/config/env.ts` when host changes are authorized.
+- `CONTRACT_CONFLICT` (ApiFailure.error): Host `src/lib/api.ts:25` declares `error?: string` (optional) vs Rule 59 mandatory `error: string`.
+- `BLOCKED_BY_SUPPLIED_SCOPE` (i18n namespace): Root locale namespace `"SuperadminPlatformShellLayoutStyles"` is intentionally shared with sibling `platform_shell_navigation` and domain `layout.tsx` files; renaming requires cross-submodule migration outside B02.
+- `DEFERRED_TO_HOST_RUNTIME` (Dialog portal focus): `useSuperadminPlatformShellLayoutDialogA11y` `focusin` trap does not yet exempt `z-40` portaled menus/comboboxes in `document.body`; requires a shared portal marker attribute convention.
+- `DEFERRED_TO_HOST_RUNTIME`: `node_modules` absent locally; `tsc --noEmit`, ESLint, Vitest, `next build`, and Playwright require installed host dependencies.
+- `SuperadminPlatformShellLayoutStyles.css` preserves 0-hit legacy classes (`superadmin-section-title`, `superadmin-kpi-number`, `modal-scroll-area`) for zero feature eviction; header `z-index` fixed from `32` to `20` and `!important` removed from `.superadmin-shell-scrollbar`.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 
@@ -169,16 +169,16 @@ The root `isolated-validation` adapter supplies documented host primitives for s
 Imports use the `@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_layout/...` alias convention. The host must resolve `@/features` to the feature source root and supply approved zero-business UI, API, logger, socket and display-value infrastructure. The required `contracts/host-stubs.d.ts` portability boundary is present in this leaf and statically inventoried. Standalone semantic typechecking still depends on the host TypeScript/dependency environment and is not claimed as executed here. No root host files are requested or changed as part of this role-module repair.
 
 
-### v18 external dependency manifest
+### Approved External Host Infrastructure Dependencies (4 / 7 max budget)
 
+| Approved host file | Contract synced in `contracts/host-stubs.d.ts` |
+|---|---|
+| `@/lib/api` | Yes (1:1 with `src/lib/api.ts` + `session_identity.ts`) |
+| `@/lib/logger` | Yes |
+| `@/lib/session_events` | Yes (all 4 exports) |
+| `@/components/ui/Feedback/ConfirmProvider` | Yes (1:1 with `ConfirmProvider.tsx`, `'default'` option type) |
 
-| Approved host file |
-|---|
-| @/lib/api |
-| @/lib/logger |
-| @/components/ui/Feedback/ConfirmProvider |
-
-Deleting this leaf requires removing its route registration/navigation entry only; no sibling business source imports it. Framework libraries are pinned by the isolated validation lockfile.
+Deleting this leaf requires removing its imports from `src/app/frontend_superadmin/layout.tsx` and the i18n registries (`src/i18n/messages.ts`, `src/i18n/messages-hi.ts`); no sibling business source imports it.
 
 ## 22. Deliverables & Version History (8/8 Portability Score)
 

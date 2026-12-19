@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Verifies the public utility contract of the owning feature utility module.
 
 
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it } from 'vitest';
 
 import { subscriptionPlanSchema } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/schemas/superadmin_billing_plans_management_aliases.schemas';
@@ -20,6 +21,12 @@ describe('planFormSchema required text fields', () => {
   it('rejects whitespace-only plan names and feature labels', () => {
     expect(planFormSchema.shape.name.safeParse('   ').success).toBe(false);
     expect(planFormSchema.shape.features.element.shape.value.safeParse('   ').success).toBe(false);
+  });
+
+  it('rejects non-integer maxMembers, maxStaff, and maxBranches values', () => {
+    expect(planFormSchema.shape.maxMembers.safeParse(10.5).success).toBe(false);
+    expect(planFormSchema.shape.maxStaff.safeParse(2.2).success).toBe(false);
+    expect(planFormSchema.shape.maxBranches.safeParse(1.5).success).toBe(false);
   });
 });
 
@@ -46,7 +53,7 @@ describe('Plans V1 canonical response envelope', () => {
     expect(SuperadminBillingPlansV1ResponseSchema.safeParse({ success: true, message: 'ok', data }).success).toBe(false);
     expect(SuperadminBillingPlansV1ResponseSchema.safeParse({ success: true, message: 'ok', data, requestId: 'req-1' }).success).toBe(true);
     expect(SuperadminBillingPlansV1ResponseSchema.safeParse({ success: false, message: 'failed', data: null }).success).toBe(false);
-    expect(SuperadminBillingPlansV1ResponseSchema.safeParse({ success: false, message: 'failed', data: null, errorCode: 'FAILED', statusCode: 500, requestId: 'req-2' }).success).toBe(true);
+    expect(SuperadminBillingPlansV1ResponseSchema.safeParse({ success: false, message: 'failed', data: null, errorCode: 'FAILED', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: 'req-2' }).success).toBe(true);
   });
 });
 

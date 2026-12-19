@@ -16,10 +16,12 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminGymsDirectoryGymDeleteModal', () => {
   it('requires the exact DELETE confirmation before calling the delete API', async () => {
-    vi.mocked(gymsApi.deleteGym).mockResolvedValue({ success: true, message: 'Deleted', data: null , requestId: 'test-request-id'} as never);
+    const okDelete: Awaited<ReturnType<typeof gymsApi.deleteGym>> = { success: true, message: 'Deleted', data: null, requestId: 'test-request-id' };
+    vi.mocked(gymsApi.deleteGym).mockResolvedValue(okDelete);
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-    useSuperadminGymsDirectoryStore.getState().openDeleteModal?.({ id: 'gym-1', name: 'Gym Alpha' } as never);
+    const openDeleteModal = useSuperadminGymsDirectoryStore.getState().openDeleteModal;
+    openDeleteModal?.({ id: 'gym-1', name: 'Gym Alpha' } as unknown as Parameters<NonNullable<typeof openDeleteModal>>[0]);
     const { result } = renderHook(() => useSuperadminGymsDirectoryGymDeleteModal(), { wrapper });
     act(() => result.current.setConfirmText('NOPE'));
     act(() => result.current.handleConfirmDelete());

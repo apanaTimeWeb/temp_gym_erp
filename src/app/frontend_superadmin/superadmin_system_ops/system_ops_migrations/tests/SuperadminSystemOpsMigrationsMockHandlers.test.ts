@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import { SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/config/superadmin_system_ops_migrations.url_config';
 import { resetSuperadminSystemOpsMigrationsMockState, superadminMigrationsHandlers } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/mocks/SuperadminSystemOpsMigrationsMockHandlers';
+import { SUPERADMIN_MIGRATIONS_HTTP_STATUS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/utils/SuperadminSystemOpsMigrationsFeedback';
 
 
 const server = setupServer(...superadminMigrationsHandlers);
@@ -26,7 +27,7 @@ describe('migrations MSW mutable state and idempotency', () => {
     const key = 'migration-intent-conflict';
     await fetch(triggerUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify({ targetVersion: 'v1.6.0' }) });
     const response = await fetch(triggerUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify({ targetVersion: 'v1.7.0' }) });
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(SUPERADMIN_MIGRATIONS_HTTP_STATUS.CONFLICT);
   });
   it('restores fixtures and clears idempotency state between tests', async () => {
     const before = await (await fetch(listUrl)).json() as { data: Array<{ id: string }> };

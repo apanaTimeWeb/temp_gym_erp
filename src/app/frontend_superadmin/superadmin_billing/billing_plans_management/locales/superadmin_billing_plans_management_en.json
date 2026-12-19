@@ -1,7 +1,7 @@
 {
   "superadmin_billing_plans": {
     "module": {
-      "name": "superadmin_billing_plans",
+      "name": "Subscription Plans",
       "namespace": "superadmin_billing_plans"
     },
     "ui": {
@@ -88,7 +88,11 @@
       "currency_usd": "USD",
       "currency_aed": "AED",
       "currency_eur": "EUR",
-      "currency_sgd": "SGD"
+      "currency_sgd": "SGD",
+      "plan_created_success": "Subscription plan created.",
+      "plan_updated_success": "Subscription plan updated.",
+      "plan_deleted_success": "Subscription plan deleted.",
+      "plan_archived_success": "Subscription plan archived."
     },
     "actions": {
       "retry": "Retry",

@@ -29,7 +29,7 @@ export function SuperadminGymsDirectoryPasswordStrengthBar({
         {[1, 2, 3, 4].map((step) => (
           <div
             key={step}
-            className={`h-full flex-1 rounded-full transition-colors ${
+            className={`h-full flex-1 rounded-full motion-safe:transition-colors motion-safe:duration-base ${
               passwordResult.score >= step
                 ? step === 4
                   ? 'bg-success'

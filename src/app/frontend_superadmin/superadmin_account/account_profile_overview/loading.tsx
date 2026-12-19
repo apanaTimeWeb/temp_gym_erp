@@ -14,7 +14,7 @@ export default function SuperadminAccountProfileOverviewLoading() {
       aria-busy="true"
     >
       <div className="space-y-2">
-        <div className="h-8 w-40 rounded bg-skeleton-base motion-safe:animate-pulse" />
+        <div className="h-8 w-40 max-w-full rounded bg-skeleton-base motion-safe:animate-pulse" />
         <div className="h-4 w-72 max-w-full rounded bg-skeleton-base motion-safe:animate-pulse" />
       </div>
 
@@ -22,10 +22,10 @@ export default function SuperadminAccountProfileOverviewLoading() {
         <div className="lg:col-span-1 bg-card border border-border rounded-xl p-6 flex flex-col items-center gap-4 shadow-card">
           <div className="h-20 w-20 rounded-full bg-skeleton-base motion-safe:animate-pulse" />
           <div className="space-y-2 w-full text-center">
-            <div className="h-5 w-32 rounded bg-skeleton-base motion-safe:animate-pulse mx-auto" />
+            <div className="h-5 w-32 max-w-full rounded bg-skeleton-base motion-safe:animate-pulse mx-auto" />
             <div className="h-4 w-44 max-w-full rounded bg-skeleton-base motion-safe:animate-pulse mx-auto" />
           </div>
-          <div className="h-7 w-28 rounded-full bg-skeleton-base motion-safe:animate-pulse" />
+          <div className="h-7 w-28 max-w-full rounded-full bg-skeleton-base motion-safe:animate-pulse" />
           <div className="w-full border-t border-border pt-4 space-y-3">
             {[1, 2, 3].map((row) => (
               <div key={`skeleton-${row}`} className="flex justify-between gap-2">
@@ -45,7 +45,7 @@ export default function SuperadminAccountProfileOverviewLoading() {
               </div>
             ))}
             <div className="flex justify-end pt-2">
-              <div className="h-11 w-36 rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
+              <div className="h-11 w-36 max-w-full rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
             </div>
           </div>
         </div>

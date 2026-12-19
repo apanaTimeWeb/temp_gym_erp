@@ -51,3 +51,5 @@ When a violation is found, repair the owning module rather than broadening the b
 - Do not import business implementation from sibling feature leaves or create parent `common/` / `shared/` folders to share business behavior. Duplicate feature-specific behavior locally when needed.
 - Approved zero-business host dependencies must be declared with exact shapes in `superadmin_dashboard_overview_features.md`. Role-shell imports currently recorded as `BLOCKED_BY_SUPPLIED_CONTRACT` must not be hidden by fabricated global modules.
 - Preserve URL config endpoint values, authorization gates, query keys, permission-masked fields, and request/response contracts unless verified source evidence authorizes a correction.
+- Never omit `QueryTenantScope` (`tenantId`, `branchId`, `userId`) from `SUPERADMIN_DASHBOARD_QUERY_KEYS.byRange` or allow `placeholderData` across different tenant/user scopes.
+- Never use undefined `text-text-muted` or render-time `setState` in `useSuperadminDashboardOverviewDateFilter`.

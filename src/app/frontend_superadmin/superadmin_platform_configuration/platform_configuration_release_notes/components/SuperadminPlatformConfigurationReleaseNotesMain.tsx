@@ -18,13 +18,13 @@ export function SuperadminPlatformConfigurationReleaseNotesMain() {
         <div
           role="status"
           aria-busy="true"
-          className="h-64 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse"
+          className="h-64 min-w-0 max-w-full rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse"
         />
       );
     }
     if (query.isError) {
       return (
-        <div role="alert" className="rounded-2xl border border-danger-border bg-danger-bg p-6 text-danger-text shadow-card">
+        <div role="alert" className="rounded-2xl border border-border bg-danger-bg p-6 text-danger-text shadow-card">
           <p>{t('ui.feature_data_could_not_be_loaded_2c1bc05')}</p>
           <button
             type="button"
@@ -53,7 +53,7 @@ export function SuperadminPlatformConfigurationReleaseNotesMain() {
   return (
     <section className="space-y-5" data-testid="platform_configuration_release_notes-main-ready">
       <header className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
-        <h1 className="superadmin-page-title text-text-primary">{t('ui.release_notes_6cba0c4')}</h1>
+        <h1 className="text-page-title font-bold text-text-primary">{t('ui.release_notes_6cba0c4')}</h1>
       </header>
       <SuperadminPlatformConfigurationReleaseNotesSectionErrorBoundary onRetry={() => void query.refetch()}>
         {renderPanel()}

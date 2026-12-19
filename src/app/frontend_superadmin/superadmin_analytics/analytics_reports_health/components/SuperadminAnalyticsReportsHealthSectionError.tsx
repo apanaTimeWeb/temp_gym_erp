@@ -25,7 +25,7 @@ export default function SuperadminAnalyticsReportsHealthSectionError({
       className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-danger-bg p-6 text-center shadow-card"
       role="alert"
     >
-      <div className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-danger">
+      <div className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-danger-text">
         <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
       </div>
       <p className="font-medium text-danger-text">{message}</p>

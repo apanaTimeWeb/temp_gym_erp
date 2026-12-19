@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { setupServer } from 'msw/node';
 import { expect, beforeEach, beforeAll, afterAll, describe, it } from 'vitest';
 
@@ -36,7 +37,7 @@ describe('Superadmin Gyms MSW integration', () => {
     expect(ascBody.data.map((gym: { id: string }) => gym.id)).toEqual(['t3', 't15']);
 
     const missing = await fetch(`http://localhost${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}/does-not-exist`);
-    expect(missing.status).toBe(404);
+    expect(missing.status).toBe(StatusCodes.NOT_FOUND);
   });
 
   it('requires idempotency keys and replays identical gym create requests', async () => {
@@ -44,7 +45,7 @@ describe('Superadmin Gyms MSW integration', () => {
     const missingKey = await fetch(`http://localhost${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
     });
-    expect(missingKey.status).toBe(400);
+    expect(missingKey.status).toBe(StatusCodes.BAD_REQUEST);
 
     const create = () => fetch(`http://localhost${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'rbg6-gym-create-1' }, body: JSON.stringify(payload),
@@ -67,8 +68,8 @@ describe('Superadmin Gyms MSW integration', () => {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'rbg6-gym-conflict-1' },
       body: JSON.stringify({ name, ownerName: 'Conflict Owner', adminEmail: 'conflict@example.com', phone: '9876543210', plan: 'Starter' }),
     });
-    expect((await createWith('First Intent Gym')).status).toBe(200);
-    expect((await createWith('Different Intent Gym')).status).toBe(409);
+    expect((await createWith('First Intent Gym')).status).toBe(StatusCodes.OK);
+    expect((await createWith('Different Intent Gym')).status).toBe(StatusCodes.CONFLICT);
     const listResponse = await fetch(`http://localhost${SUPERADMIN_GYMS_MANAGEMENT_API.BASE}?search=Intent%20Gym&page=1&limit=20`);
     const listBody = await listResponse.json();
     expect(listBody.meta.total).toBe(1);

@@ -365,7 +365,16 @@ The role-level layout/navigation dependencies remain visible in imports because 
 - Form-library `register` attribute spreads target primitive HTML inputs; no blind business-component prop forwarding is allowed.
 - Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
 
-## 18. Known Contract Gaps & Bug Log
+## 18. Known Contract Gaps, Bug Log & 5-Gate Split Assessment
+
+- **5-Gate Qualification (2026-12-19):** Total files = `72`, counted executable business files = `37` (`>25` heuristic — reviewed below), Vitest test files = `16`.
+  - (a) Independent navigation URL: Yes (`/frontend_superadmin/superadmin_analytics/analytics_reports_center`).
+  - (b) Independent state & lifecycle: Yes (Revenue tab + summary KPI projections + async `/export-data` trigger).
+  - (c) Counted business files: `37`.
+  - (d) Independently testable: Yes (16 Vitest test files + isolated MSW harness).
+  - (e) Backend entity lifecycle & 1:1 API: Yes (`REVENUE`, `CANCELLATIONS_SUMMARY`, `HEALTH_SUMMARY`, and canonical Extended Rule 21 `POST /export-data`). Cancellations & Health full browsable tables already live in sibling submodules (`analytics_reports_cancellations`, `analytics_reports_health`).
+- **Split Decision:** **NO SPLIT**.
+- **Updated scope note (2026-12-19):** `host-stubs.d.ts` trimmed to `7/7` approved contracts; `SuperadminAnalyticsReportsScope` wired via `usePermissions().user` across queries and export invalidation; `5xx`/SQL error masking added to `Feedback.ts`; `as never` removed from tests. Root namespace `superadmin_analytics_reports` is shared with sibling B18/B19 (`module.name` kept matching siblings for `0` merge collisions; namespace split flagged for coordinated sibling pass).
 
 | Finding | Severity | Known gap | Closure evidence required |
 | --- | --- | --- | --- |

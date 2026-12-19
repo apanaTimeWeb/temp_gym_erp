@@ -12,20 +12,13 @@ export function useSuperadminBillingPlansManagementSearchDebounce(
   committedSearch: string,
   setParam: SetUrlParam,
 ) {
-  const [search, setSearchState] = useState(committedSearch);
+  const [draft, setDraft] = useState<{ base: string; value: string } | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingCommitRef = useRef<string | null>(null);
+  const search = draft !== null && draft.base === committedSearch ? draft.value : committedSearch;
 
   useEffect(() => {
-    if (pendingCommitRef.current === committedSearch) {
-      pendingCommitRef.current = null;
-      return;
-    }
-
-    setSearchState(committedSearch);
     if (timerRef.current !== null) clearTimeout(timerRef.current);
     timerRef.current = null;
-    pendingCommitRef.current = null;
   }, [committedSearch]);
 
   useEffect(() => () => {
@@ -33,15 +26,14 @@ export function useSuperadminBillingPlansManagementSearchDebounce(
   }, []);
 
   const setSearch = useCallback((value: string) => {
-    setSearchState(value);
+    setDraft({ base: committedSearch, value });
     if (timerRef.current !== null) clearTimeout(timerRef.current);
     timerRef.current = null;
 
-    if (value === committedSearch && pendingCommitRef.current === null) return;
+    if (value === committedSearch) return;
 
     timerRef.current = setTimeout(() => {
       timerRef.current = null;
-      pendingCommitRef.current = value;
       setParam('search', value);
     }, 300);
   }, [committedSearch, setParam]);

@@ -362,10 +362,12 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 | Finding | Severity | Known gap | Closure evidence required |
 | --- | --- | --- | --- |
-| SA-004 | P1 | URL configuration files are in domain roots and export extra alias registries | All URL configs in canonical config folders and only approved route/API exports remain, with all public paths and endpoint strings preserved. |
-| SA-005 | P1 | Server-backed text searches are not debounced to the required 300 ms | All server-backed text searches in the role have a verified >=300ms debounce; local-only search remains appropriately local. |
+| SA-004 | P1 | URL config placement & exports | Resolved: `config/superadmin_billing_coupons_management.url_config.ts` exports only `_ROUTES` and `_API`. |
+| SA-005 | P1 | Server-backed search debounce | Resolved: `hooks/useSuperadminBillingCouponsManagementSearchDebounce.ts` debounces search by 300ms. |
+| B12-SPLIT | Info | Gate 3 / #11 (`92` total / `50` biz files) | **NO SPLIT:** list/stats/table, create/edit modals, and redemption history drawer all share the single `coupons` backend entity lifecycle, route `/frontend_superadmin/superadmin_billing/billing_coupons_management`, and query cache. |
+| B12-REPAIRS | P0/P1 | Audit repairs applied | Synced `contracts/host-stubs.d.ts` **1:1** (`7/7`, down from `8`, removed unused `socket` & `formatters`, added `usePermissions`, `safeParse()`, `getVerifiedSessionUser`, `ConfirmOptions` `'default'`); typed `api_fetch.api.ts` with `ApiFetchOptions`; added `SuperadminBillingCouponsScope` (`scoped`, `scopedList`, `scopedRedemptions`) wired via `usePermissions().user` + scope-safe `placeholderData`; added `StatusCodes` + `UNSAFE_ERROR_PATTERN` masking in `FormApiErrors.ts`, `useCoupons`, `useMutation`, `CouponEditModal`; added `isMutating` re-entry guards in `useMutations`; added `parseSafeHttpUrl`/SSR/`.catch()` in `useUnsavedChangesGuard`; replaced `.superadmin-page-title` with `text-page-title font-bold`; added `useId()` `aria-labelledby`, `max-w-full` guards, `StatusCodes` in mock scenarios, EN/HI `module.name`; removed all 11 `as never` casts & added `5xx` masking, `scopedKey`, and HI rendering tests. |
 
-Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
+Backend repo / generated OpenAPI types and live backend authorization enforcement remain `NOT_VERIFIED` (browser verification waived by user). Do not guess backend contracts.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 

@@ -18,6 +18,12 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
   usePathname: () => '/frontend_superadmin/superadmin_system_ops/system_ops_cache_management',
 }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => true,
+    user: { id: 'sa-1', name: 'Super Admin', email: 'sa@example.com', role: 'superadmin', tenantId: 'tenant-1' },
+  }),
+}));
 vi.mock('@/hooks/useUrlState', () => ({
   useUrlState: () => ({ getParam: (_key: string, fallback: string) => fallback, setParam: vi.fn() }),
 }));

@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 
 import { SUPERADMIN_DASHBOARD_TIME_RANGES } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/superadmin_dashboard_overview_date_range.constants';
@@ -15,16 +15,17 @@ import { formatDate } from '@/app/frontend_superadmin/superadmin_dashboard/dashb
 export function useSuperadminDashboardOverviewDateRangeSuffix(upperCase = true): string {
   const searchParams = useSearchParams();
   const t = useTranslations('superadmin_dashboard');
+  const locale = useLocale();
   const requested = searchParams.get('range') ?? 'this_month';
   const range = (SUPERADMIN_DASHBOARD_TIME_RANGES as readonly string[]).includes(requested) ? requested as keyof typeof DASHBOARD_TIME_RANGE_LABEL_KEYS : 'this_month';
   const startDate = searchParams.get('startDate');
   const endDate = searchParams.get('endDate');
   let suffix = '';
   if (range === 'custom' && startDate && endDate && endDate >= startDate) {
-    suffix = `${t('ui.from_ad82f63')} ${formatDate(startDate)} ${t('ui.to_ad82f63')} ${formatDate(endDate)}`;
+    suffix = `${t('ui.from_ad82f63')} ${formatDate(startDate, locale)} ${t('ui.to_ad82f63')} ${formatDate(endDate, locale)}`;
   } else {
     suffix = t(DASHBOARD_TIME_RANGE_LABEL_KEYS[range]);
   }
   if (!suffix) return '';
-  return upperCase ? ` ${suffix.toLocaleUpperCase()}` : ` ${suffix}`;
+  return upperCase ? ` ${suffix.toLocaleUpperCase(locale)}` : ` ${suffix}`;
 }

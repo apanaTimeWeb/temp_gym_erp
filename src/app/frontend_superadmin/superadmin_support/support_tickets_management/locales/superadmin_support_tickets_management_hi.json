@@ -4,13 +4,13 @@
       "name": "superadmin_support_tickets",
       "namespace": "superadmin_support_tickets",
       "ui": {
-      "select_all_tickets": "सभी टिकट चुनें",
-      "showing_page": "पृष्ठ {page} / {total}",
-      "loading_tickets": "सपोर्ट टिकट लोड हो रहे हैं…",
-        "a11y_open_ticket": "Ticket {id} open karein",
-        "a11y_reply_ticket": "Ticket {id} ka reply karein",
-        "saving": "सहेजा जा रहा है...",
-        "sending": "भेजा जा रहा है...",
+        "select_all_tickets": "सभी टिकट चुनें",
+        "showing_page": "पृष्ठ {page} / {total}",
+        "loading_tickets": "सपोर्ट टिकट लोड हो रहे हैं…",
+        "a11y_open_ticket": "टिकट {id} खोलें",
+        "a11y_reply_ticket": "टिकट {id} का उत्तर दें",
+        "saving": "सहेजा जा रहा है…",
+        "sending": "भेजा जा रहा है…",
         "mon": "सोम",
         "sat": "शनि",
         "all": "सभी",
@@ -18,7 +18,7 @@
         "send": "भेजें",
         "email": "ईमेल",
         "disabled": "अक्षम",
-        "updating": "अपडेट किया जा रहा है...",
+        "updating": "अपडेट किया जा रहा है…",
         "gym": "जिम",
         "tickets": "टिकट",
         "gyms": "जिम",
@@ -126,7 +126,7 @@
       "mobile_status": "स्थिति",
       "mobile_subject": "विषय",
       "mobile_response_time": "प्रतिक्रिया समय",
-      "action_failed_retry": "Action fail hua. Dobara koshish karein.",
+      "action_failed_retry": "कार्रवाई विफल हुई। कृपया फिर से प्रयास करें।",
       "unsent_ticket_reply_leave": "Aapka ticket reply abhi send nahi hua hai. Kya aap leave karna chahte hain?",
       "internal_note": "आंतरिक नोट (केवल सुपरएडमिन टीम को दिखाई देगा, जिम को नहीं)",
       "update_status_on_reply": "जवाब पर स्थिति अपडेट करें",
@@ -198,21 +198,21 @@
       "description": "Superadmin कार्यक्षेत्र में सहायता टिकट प्रबंधित करें।"
     },
     "state": {
-      "loading": "Load ho raha hai…",
-      "empty": "Koi record nahi mila",
-      "error": "Kuch galat ho gaya",
-      "success": "Safalta se poora hua",
+      "loading": "लोड हो रहा है…",
+      "empty": "कोई रिकॉर्ड नहीं मिला",
+      "error": "कुछ गलत हो गया",
+      "success": "सफलतापूर्वक पूरा हुआ",
       "loading_tickets": "सपोर्ट टिकट लोड हो रहे हैं…"
     },
     "accessibility": {
-      "openMenu": "Menu kholen",
-      "closeMenu": "Menu band karein",
-      "previousPage": "Pichhla page",
-      "nextPage": "Agla page"
+      "openMenu": "मेनू खोलें",
+      "closeMenu": "मेनू बंद करें",
+      "previousPage": "पिछला पृष्ठ",
+      "nextPage": "अगला पृष्ठ"
     },
     "validation": {
-      "required": "Yeh field zaroori hai",
-      "invalid": "Sahi value enter karein"
+      "required": "यह फ़ील्ड आवश्यक है",
+      "invalid": "कृपया सही मान दर्ज करें"
     },
     "currency": {
       "locale": "hi-IN"

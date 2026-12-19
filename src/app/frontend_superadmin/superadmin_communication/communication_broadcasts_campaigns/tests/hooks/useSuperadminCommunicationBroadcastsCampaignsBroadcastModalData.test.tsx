@@ -9,6 +9,9 @@ import { useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData } from 
 
 import type { ReactNode } from 'react';
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => false, user: { id: 'sa-1', name: 'Root', email: 'r@t.com', role: 'SUPERADMIN', tenantId: 'platform' } }),
+}));
 vi.mock('@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/api/superadmin_communication_broadcasts_campaigns.api', () => ({
   broadcastsApi: { fetchTenants: vi.fn(), fetchRecipientCount: vi.fn() },
 }));
@@ -24,8 +27,18 @@ describe('useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData', () =
   beforeEach(() => vi.clearAllMocks());
 
   it('returns tenant options and recipient count from the current API object contract', async () => {
-    vi.mocked(broadcastsApi.fetchTenants).mockResolvedValue({ success: true, message: 'ok', data: [{ id: 'gym-1', name: 'Gym One', plan: 'Pro' }] } as never);
-    vi.mocked(broadcastsApi.fetchRecipientCount).mockResolvedValue({ success: true, message: 'ok', data: { count: 12 } } as never);
+    vi.mocked(broadcastsApi.fetchTenants).mockResolvedValue({
+      success: true,
+      message: 'ok',
+      requestId: 'req-1',
+      data: [{ id: 'gym-1', name: 'Gym One', plan: 'Pro', ownerName: 'Owner', phone: '9000000001' }],
+    });
+    vi.mocked(broadcastsApi.fetchRecipientCount).mockResolvedValue({
+      success: true,
+      message: 'ok',
+      requestId: 'req-2',
+      data: { count: 12 },
+    });
     const { result } = renderHook(() => useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(true, true), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.gyms).toHaveLength(1));
     await waitFor(() => expect(result.current.recipientCount).toBe(12));
@@ -34,7 +47,12 @@ describe('useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData', () =
   });
 
   it('preserves a real empty tenant result instead of fabricating options', async () => {
-    vi.mocked(broadcastsApi.fetchTenants).mockResolvedValue({ success: true, message: 'ok', data: [] } as never);
+    vi.mocked(broadcastsApi.fetchTenants).mockResolvedValue({
+      success: true,
+      message: 'ok',
+      requestId: 'req-3',
+      data: [],
+    });
     const { result } = renderHook(() => useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(true, false), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.isPendingGyms).toBe(false));
     expect(result.current.gyms).toEqual([]);

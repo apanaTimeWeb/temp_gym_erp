@@ -90,7 +90,7 @@ export default function SuperadminPlatformConfigurationWhiteLabelingSettingsTabl
                         <Tooltip content={domain.domain}>
                           <span className="block max-w-60 truncate font-mono text-sm text-text-primary">{domain.domain}</span>
                         </Tooltip>
-                        <CopyButton value={domain.domain} label={`Copy domain ${domain.domain}`} />
+                        <CopyButton value={domain.domain} label={t('ui.copy_domain_label', { domain: domain.domain })} />
                       </div>
                     </td>
                     <td className="border-b border-border p-4">
@@ -118,7 +118,7 @@ export default function SuperadminPlatformConfigurationWhiteLabelingSettingsTabl
             <button key={domain.id} type="button" onClick={() => openDomain(domain.id)} className="block min-h-11 w-full rounded-2xl border border-border bg-card p-4 text-start shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="superadmin_platform_configuration_white_labeling-superadmin-white-labeling-table-white-labeling-table-button">
               <div className="flex items-start justify-between gap-3"><span className="min-w-0 truncate font-semibold text-text-primary">{domain.gymName}</span><SuperadminPlatformConfigurationWhiteLabelingStatusBadge status={domain.status} /></div>
               <p className="mt-2 truncate font-mono text-sm text-text-secondary">{domain.domain}</p>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-text-secondary"><div><span className="block text-text-muted">{t('ui.ssl_ea52c362')}</span><SuperadminPlatformConfigurationWhiteLabelingStatusBadge status={domain.sslStatus} /></div><div><span className="block text-text-muted">{t('ui.added_f29ddbfb')}</span><span>{formatWhiteLabelingDate(domain.createdAt, locale)}</span></div></div>
+              <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-text-secondary"><div><span className="block text-text-secondary">{t('ui.ssl_ea52c362')}</span><SuperadminPlatformConfigurationWhiteLabelingStatusBadge status={domain.sslStatus} /></div><div><span className="block text-text-secondary">{t('ui.added_f29ddbfb')}</span><span>{formatWhiteLabelingDate(domain.createdAt, locale)}</span></div></div>
             </button>
           ))
         )}

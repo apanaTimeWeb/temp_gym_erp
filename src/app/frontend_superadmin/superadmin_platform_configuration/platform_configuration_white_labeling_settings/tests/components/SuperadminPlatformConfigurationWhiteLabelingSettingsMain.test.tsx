@@ -43,6 +43,17 @@ function ThrowingSection() {
   throw new Error('Synthetic white-labeling table crash');
 }
 
+type DomainsQueryResult = ReturnType<typeof useSuperadminPlatformConfigurationWhiteLabelingSettingsDomains>;
+
+function buildDomainsQueryState(overrides: {
+  isPending: boolean;
+  isError: boolean;
+  data: DomainsQueryResult['data'];
+  refetch: ReturnType<typeof vi.fn>;
+}): DomainsQueryResult {
+  return overrides as unknown as DomainsQueryResult;
+}
+
 describe('SuperadminPlatformConfigurationWhiteLabelingSettingsMain', () => {
   beforeEach(() => {
     mockedUseDomains.mockReset();
@@ -56,23 +67,23 @@ describe('SuperadminPlatformConfigurationWhiteLabelingSettingsMain', () => {
 
   it('renders loading and retryable error states', () => {
     const refetch = vi.fn();
-    mockedUseDomains.mockReturnValue({
+    mockedUseDomains.mockReturnValue(buildDomainsQueryState({
       isPending: true,
       isError: false,
       data: undefined,
       refetch,
-    } as never);
+    }));
 
     const { unmount } = renderWithProviders(<SuperadminPlatformConfigurationWhiteLabelingSettingsMain />);
     expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
     unmount();
 
-    mockedUseDomains.mockReturnValue({
+    mockedUseDomains.mockReturnValue(buildDomainsQueryState({
       isPending: false,
       isError: true,
       data: undefined,
       refetch,
-    } as never);
+    }));
     renderWithProviders(<SuperadminPlatformConfigurationWhiteLabelingSettingsMain />);
     expect(screen.getByRole('alert')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('superadmin_platform_configuration_white_labeling-superadmin-white-labeling-error-state-error-state-try-again'));
@@ -82,12 +93,12 @@ describe('SuperadminPlatformConfigurationWhiteLabelingSettingsMain', () => {
   it('renders domain rows, syncs search filters, and isolates section crashes', () => {
     const setState = vi.fn();
     mockedUseUrlState.mockReturnValue({ search: '', status: 'all', setState });
-    mockedUseDomains.mockReturnValue({
+    mockedUseDomains.mockReturnValue(buildDomainsQueryState({
       isPending: false,
       isError: false,
       data: { success: true, message: 'OK', data: mockWhiteLabelDomains, requestId: 'req-1' },
       refetch: vi.fn(),
-    } as never);
+    }));
 
     renderWithProviders(<SuperadminPlatformConfigurationWhiteLabelingSettingsMain />);
     expect(screen.getByTestId('superadmin_platform_configuration_white_labeling-superadmin-white-labeling-main-page-ready')).toBeInTheDocument();

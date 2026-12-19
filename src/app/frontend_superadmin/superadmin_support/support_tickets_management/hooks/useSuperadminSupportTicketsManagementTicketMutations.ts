@@ -3,9 +3,11 @@
 // DATA FLOW: Inputs enter useSuperadminSupportTicketsManagementTicketMutations, flow through its feature-owned state/API dependencies, and return typed UI state/actions to the owning Superadmin feature.
 // RESPONSIBILITY: Owns Superadmin ticket close and assignment mutations; UI components consume only typed mutation actions.
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { ticketsApi } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/api/superadmin_support_tickets_management_api_crud.api';
 import { SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/api/superadmin_support_tickets_management.query_keys';
@@ -20,20 +22,29 @@ import type { TicketAssigneeInput } from '@/app/frontend_superadmin/superadmin_s
  * @edge-case Reconciles the module's list/detail Query cache only after authoritative success; preserves idempotency key on retry.
  */
 export function useSuperadminSupportTicketsManagementTicketMutations() {
+  const { user } = usePermissions();
   const queryClient = useQueryClient();
+  const scope = useMemo(
+    () => ({
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      role: user?.role ?? null,
+    }),
+    [user?.id, user?.role, user?.tenantId],
+  );
   const idempotencyKeysRef = useRef(new Map<string, string>());
-  const getKey = (scope: string) =>
-    idempotencyKeysRef.current.get(scope) ??
+  const getKey = (keyScope: string) =>
+    idempotencyKeysRef.current.get(keyScope) ??
     (() => {
       const key = crypto.randomUUID();
-      idempotencyKeysRef.current.set(scope, key);
+      idempotencyKeysRef.current.set(keyScope, key);
       return key;
     })();
-  const clearKey = (scope: string) => idempotencyKeysRef.current.delete(scope);
+  const clearKey = (keyScope: string) => idempotencyKeysRef.current.delete(keyScope);
 
   const reconcile = async (ticketId: string) => {
-    await queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.all });
-    await queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.detail(ticketId) });
+    await queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.scopedAll(scope) });
+    await queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.scopedDetail(scope, ticketId) });
   };
 
   const closeMutation = useMutation({

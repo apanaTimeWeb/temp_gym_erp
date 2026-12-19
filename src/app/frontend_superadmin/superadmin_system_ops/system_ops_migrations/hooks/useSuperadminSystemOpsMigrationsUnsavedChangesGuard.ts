@@ -16,6 +16,14 @@ import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
  * @dependencies Uses the approved ConfirmProvider for in-app navigation and the browser beforeunload contract for full-page exits.
  * @edge-case beforeunload must use the browser-native prompt because custom dialogs cannot intercept a tab/window close; in-app navigation uses the design-system dialog.
  */
+function parseSafeUrl(rawHref: string, baseHref: string): URL | null {
+  try {
+    return new URL(rawHref, baseHref);
+  } catch {
+    return null;
+  }
+}
+
 export function useSuperadminSystemOpsMigrationsUnsavedChangesGuard(
   isDirty: boolean,
   message?: string,
@@ -27,14 +35,15 @@ export function useSuperadminSystemOpsMigrationsUnsavedChangesGuard(
   const acceptedHrefRef = useRef<string | null>(null);
   const handlingPopStateRef = useRef(false);
 
-// EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
+// EFFECT: Synchronizes accepted href on mount with SSR guard.
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     acceptedHrefRef.current = window.location.href;
   }, []);
 
-// EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
+// EFFECT: Guards tab exit, link navigation, and back/forward navigation while dirty.
   useEffect(() => {
-    if (!isDirty) return;
+    if (!isDirty || typeof window === 'undefined' || typeof document === 'undefined') return;
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -47,7 +56,7 @@ export function useSuperadminSystemOpsMigrationsUnsavedChangesGuard(
       type: 'warning',
       confirmText: t('ui.leave_page'),
       cancelText: t('ui.stay_on_page'),
-    });
+    }).catch(() => false);
 
     const handleAnchorClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -55,21 +64,18 @@ export function useSuperadminSystemOpsMigrationsUnsavedChangesGuard(
       if (!(target instanceof HTMLAnchorElement)) return;
       if (target.target && target.target !== '_self') return;
       if (target.hasAttribute('download')) return;
-      const url = new URL(target.href, window.location.href);
-      if (url.origin !== window.location.origin || url.href === window.location.href) return;
+      const url = parseSafeUrl(target.href, window.location.href);
+      if (!url || url.origin !== window.location.origin || url.href === window.location.href) return;
       event.preventDefault();
       event.stopPropagation();
       void confirmNavigation().then((approved) => {
         if (!approved) return;
-        const destination = `${url.pathname}${url.search}${url.hash}`;
         acceptedHrefRef.current = url.href;
-        router.push(destination);
+        router.push(`${url.pathname}${url.search}${url.hash}`);
       });
     };
 
     const handlePopState = () => {
-      // A history.forward() issued here can emit a second popstate. Keep this
-      // feature-local single-flight guard active until the user decision settles.
       if (handlingPopStateRef.current) return;
       handlingPopStateRef.current = true;
       const targetHref = window.location.href;
@@ -77,7 +83,8 @@ export function useSuperadminSystemOpsMigrationsUnsavedChangesGuard(
       window.history.forward();
       void confirmNavigation().then((approved) => {
         if (approved) {
-          const targetUrl = new URL(targetHref, window.location.origin);
+          const targetUrl = parseSafeUrl(targetHref, window.location.origin);
+          if (!targetUrl || targetUrl.origin !== window.location.origin) return;
           acceptedHrefRef.current = targetHref;
           router.push(`${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`);
         } else if (currentHref) {

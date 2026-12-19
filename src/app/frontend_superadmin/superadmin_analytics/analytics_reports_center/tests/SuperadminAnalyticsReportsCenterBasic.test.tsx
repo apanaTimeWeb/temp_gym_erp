@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -30,7 +31,7 @@ describe('Analytics Reports API response envelope', () => {
   const schema = SuperadminAnalyticsReportsCenterApiResponseSchema(z.object({ id: z.string() }));
   it('accepts success data and failure without success payload', () => {
     expect(schema.safeParse({ success: true, message: 'ok', data: { id: 'report-1' }, requestId: 'req-1' }).success).toBe(true);
-    expect(schema.safeParse({ success: false, message: 'unavailable', data: null, errorCode: 'SERVICE_UNAVAILABLE', statusCode: 503, requestId: 'req-1', error: 'service-down' }).success).toBe(true);
+    expect(schema.safeParse({ success: false, message: 'unavailable', data: null, errorCode: 'SERVICE_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE, requestId: 'req-1', error: 'service-down' }).success).toBe(true);
   });
   it('rejects invalid success and failure payload combinations', () => {
     expect(schema.safeParse({ success: true, message: 'missing data' }).success).toBe(false);

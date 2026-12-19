@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Section-level React ErrorBoundary isolating dashboard panel runtime failures with non-PII logging.
 'use client';
-import { Component, type ReactNode } from 'react';
+import { Component, useId, type ErrorInfo, type ReactNode } from 'react';
 
 import { RefreshCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -18,9 +18,17 @@ interface SectionErrorBoundaryState {
 
 function SectionFallback({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations('superadmin_audit_compliance');
+  const titleId = useId();
   return (
-    <div className="rounded-2xl border border-border bg-danger-bg p-6 text-center shadow-card" role="alert">
-      <p className="font-semibold text-danger-text">{t('ui.compliance_data_could_not_be_loaded_3c341c06')}</p>
+    <div
+      className="rounded-2xl border border-border bg-danger-bg p-6 text-center shadow-card"
+      role="alert"
+      aria-labelledby={titleId}
+      data-testid="superadmin_audit_compliance-section-error-boundary"
+    >
+      <p id={titleId} className="font-semibold text-danger-text">
+        {t('ui.compliance_data_could_not_be_loaded_3c341c06')}
+      </p>
       <button
         type="button"
         onClick={onRetry}
@@ -43,8 +51,11 @@ export default class SuperadminAuditComplianceDashboardSectionErrorBoundary exte
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error): void {
-    logger.error('Compliance Dashboard section render failure', { name: error.name });
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    logger.error('Compliance Dashboard section render failure', {
+      name: error.name,
+      hasStack: Boolean(info.componentStack),
+    });
   }
 
   private handleReset = (): void => {

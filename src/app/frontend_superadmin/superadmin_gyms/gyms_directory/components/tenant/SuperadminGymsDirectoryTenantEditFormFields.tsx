@@ -97,7 +97,7 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           onChange={(e) => setGymName(e.target.value)}
           onBlur={() => validateField('gymName')}
           required
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {touched.gymName && errors.gymName && (
           <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
@@ -118,7 +118,7 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           onChange={(e) => setOwnerName(e.target.value)}
           onBlur={() => validateField('ownerName')}
           required
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {touched.ownerName && errors.ownerName && (
           <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
@@ -139,7 +139,7 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           onChange={(e) => setAdminEmail(e.target.value)}
           onBlur={() => validateField('adminEmail')}
           required
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring whitespace-nowrap overflow-x-auto"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring whitespace-nowrap overflow-x-auto"
         />
         {touched.adminEmail && errors.adminEmail && (
           <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
@@ -161,7 +161,7 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
           onBlur={() => validateField('phone')}
           placeholder="+91 98765 43210"
           required
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {touched.phone && errors.phone && (
           <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
@@ -200,7 +200,7 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
             readOnly
             disabled
             value={selectedPlan ? `${selectedPlan.memberLimit} members` : '—'}
-            className="w-full min-h-11 bg-page border border-border rounded-lg px-4 py-2 text-sm font-medium text-text-muted cursor-not-allowed"
+            className="w-full min-h-11 bg-page border border-border rounded-lg px-4 py-2 text-sm font-medium text-text-secondary cursor-not-allowed"
           />
         </div>
       </div>
@@ -248,7 +248,7 @@ export function SuperadminGymsDirectoryTenantEditFormFields({
               onBlur={() => validateField('accessStatus')}
               placeholder="e.g. Terms violation, payment dispute, scheduled maintenance..."
               required
-              className="w-full min-h-11 bg-input border border-border rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="w-full min-h-11 bg-input border border-border rounded-lg px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             {touched.accessStatus && errors.statusReason && (
               <p className="text-xs text-danger-text">{errors.statusReason}</p>

@@ -31,24 +31,24 @@ Personal profile and avatar updates, with a single full-data-export action; pass
 | `error.tsx` | `/frontend_superadmin/superadmin_account/account_profile_overview` | Canonical route entry present in owning feature module; host alias redirects are specified separately |
 | `not-found.tsx` | `/frontend_superadmin/superadmin_account/account_profile_overview` | Canonical route entry present in owning feature module; host alias redirects are specified separately |
 
-**Current v12 repair snapshot:** `63` files total in this leaf, including the documentation trio and route entries. Route entries: `error.tsx, loading.tsx, not-found.tsx, page.tsx`. Counts above are recomputed from the supplied v11 baseline plus the approved RBG-01–03 repair changes; browser/runtime routing remains host-dependent.
+**Current repair snapshot:** `63` files total in this leaf (`28` executable business source files), including the documentation trio and route entries. Route entries: `error.tsx, loading.tsx, not-found.tsx, page.tsx`. **Gate 3 / #11 split decision:** **NO SPLIT** — although `28` > `25` counted files, this leaf owns only **2** actions (personal profile read/edit with avatar summary + single async full-data-export trigger), NOT 3+ distinct operational workflows. Password and 2FA are already split into sibling `account_security`.
 
 ### Leaf-owned artifact inventory
 
 | Category | File count | Representative source paths (relative to this leaf) |
 | --- | ---: | --- |
-| `components/` | 6 | `components/SuperadminAccountProfileOverviewSectionErrorBoundary.tsx`, `components/profile_overview_avatar_card/SuperadminAccountProfileOverviewAvatarCard.tsx`, `components/profile_overview_data_export_card/SuperadminAccountProfileOverviewDataExportCard.tsx`, `components/profile_overview_main/SuperadminAccountProfileOverviewMain.tsx`, `components/profile_overview_personal_form/SuperadminAccountProfileOverviewPersonalForm.tsx` |
+| `components/` | 6 | `components/SuperadminAccountProfileOverviewPageSuspenseSkeleton.tsx`, `components/SuperadminAccountProfileOverviewSectionErrorBoundary.tsx`, `components/profile_overview_avatar_card/SuperadminAccountProfileOverviewAvatarCard.tsx`, `components/profile_overview_data_export_card/SuperadminAccountProfileOverviewDataExportCard.tsx`, `components/profile_overview_main/SuperadminAccountProfileOverviewMain.tsx`, `components/profile_overview_personal_form/SuperadminAccountProfileOverviewPersonalForm.tsx` |
 | `hooks/` | 6 | `hooks/useSuperadminAccountProfileOverviewDataExportMutation.ts`, `hooks/useSuperadminAccountProfileOverviewPage.ts`, `hooks/useSuperadminAccountProfileOverviewPersonalForm.ts`, `hooks/useSuperadminAccountProfileOverviewSocketEvent.ts`, `hooks/useSuperadminAccountProfileOverviewUnsavedChangesGuard.ts`, `hooks/useSuperadminAccountProfileOverviewUpdateProfileMutation.ts` |
 | `api/` | 4 | `api/superadmin_account_profile_overview.api.ts`, `api/superadmin_account_profile_overview.query_keys.ts`, `api/superadmin_account_profile_overview_api_fetch.api.ts`, `api/superadmin_account_profile_overview_data_export.api.ts` |
 | `types/` | 5 | `types/superadmin_account_profile_overview.types.ts`, `types/superadmin_account_profile_overview_avatar_card.types.ts`, `types/superadmin_account_profile_overview_data_export.types.ts`, `types/superadmin_account_profile_overview_next_error_props.types.ts`, `types/superadmin_account_profile_overview_personal_form.types.ts` |
 | `schemas/` | 4 | `schemas/superadmin_account_profile_overview_api_response.schema.ts`, `schemas/superadmin_account_profile_overview_data_export.schemas.ts`, `schemas/superadmin_account_profile_overview_personal_form.schemas.ts`, `schemas/superadmin_account_profile_overview_types.schemas.ts` |
-| `utils/` | 2 | `utils/SuperadminAccountProfileOverviewFormatters.ts` |
-| `mocks/` | 3 | `mocks/fixtures/SuperadminAccountProfileOverviewMockFixtures.ts`, `mocks/handlers/SuperadminAccountProfileOverviewMockHandlers.ts` |
-| `tests/` | 18 | `tests/SuperadminAccountProfileOverviewBasic.test.tsx`, `tests/components/profile_overview_main/SuperadminAccountProfileOverviewMain.test.tsx`, `tests/constants/SuperadminAccountProfileOverviewConstants.test.ts` |
-| `config/` | 3 | `config/superadmin_account_profile_overview.url_config.ts` |
+| `utils/` | 2 | `utils/SuperadminAccountProfileOverviewFormatters.ts`, `utils/SuperadminAccountProfileOverviewFormApiErrors.ts` |
+| `mocks/` | 4 | `mocks/fixtures/SuperadminAccountProfileOverviewMockFixtures.ts`, `mocks/handlers/SuperadminAccountProfileOverviewMockHandlers.ts`, `mocks/scenarios/superadmin_account_profile_overview.scenarios.ts`, `mocks/scenarios/superadmin_account_profile_overview_development.scenarios.ts` |
+| `tests/` | 20 | `tests/SuperadminAccountProfileOverviewBasic.test.tsx`, `tests/components/profile_overview_main/SuperadminAccountProfileOverviewMain.test.tsx`, `tests/harness/SuperadminAccountProfileOverviewHarness.tsx` (16 test files + 4 harness files) |
+| `config/` | 1 | `config/superadmin_account_profile_overview.url_config.ts` |
 | `contracts/` | 1 | `contracts/host-stubs.d.ts` |
 | `locales/` | 2 | `locales/superadmin_account_profile_overview_en.json`, `locales/superadmin_account_profile_overview_hi.json` |
-| `constants/` | 2 | `constants/superadmin_account_profile_overview.constants.ts`, `api/superadmin_account_profile_overview.query_keys.ts` |
+| `constants/` | 1 | `constants/superadmin_account_profile_overview.constants.ts` |
 
 ### Direct leaf-root files
 
@@ -145,28 +145,19 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 ### `api/superadmin_account_profile_overview.query_keys.ts`
 
 ```typescript
-/**
- * @description Canonical TanStack Query key registry for the superadmin profile feature.
- * @invariant Query identity must preserve the owning resource and all request-shaping parameters.
- */
+export interface SuperadminAccountProfileOverviewScope {
+  tenantId?: string;
+  userId?: string;
+}
+
 export const SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS = {
-  all: ['superadmin_account_profile', 'profile'] as const,
+  all: ['superadmin_account_profile_overview', 'profile'] as const,
+  scoped: (scope: SuperadminAccountProfileOverviewScope) =>
+    ['superadmin_account_profile_overview', scope.tenantId ?? 'platform', scope.userId ?? 'self', 'profile'] as const,
 } as const;
 ```
 
-### `api/superadmin_account_profile_overview.query_keys.ts`
-
-```typescript
-/**
- * @description Canonical TanStack Query key registry for the superadmin profile feature.
- * @invariant Query identity must preserve the owning resource and all request-shaping parameters.
- */
-export const SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS = {
-  all: ['superadmin_account_profile', 'profile'] as const,
-} as const;
-```
-
-Query-cache invalidation and key consistency are not treated as verified merely because a key file exists. The operation-by-operation audit is assigned to RBG2.
+All reads (`useSuperadminAccountProfileOverviewPage`), profile cache writes/invalidations (`useSuperadminAccountProfileOverviewUpdateProfileMutation`), and export invalidations (`useSuperadminAccountProfileOverviewDataExportMutation`) use `SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.scoped({ tenantId: user?.tenantId, userId: user?.id })` sourced from `usePermissions().user`.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -256,62 +247,13 @@ When a violation is found, repair the owning module rather than broadening the b
 - Do not bypass the module URL config, runtime validation, query-key ownership, cache invalidation, or mutation idempotency requirements.
 - Do not hardcode feature UI copy, business status labels, currency symbols, raw theme colors, or arbitrary Tailwind values.
 
-### Implementation evidence scan
+### Implementation evidence scan (reconciled B05 audit)
 
-| File | Line | Source evidence |
-| --- | --- | --- |
-| api/superadmin_account_profile_overview.api.ts | 2 | import { SuperadminAccountProfilePasswordResponseDataSchema } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/schemas/superadmin_account_profile_overview_api.schemas'; |
-| api/superadmin_account_profile_overview.api.ts | 15 | import type { SuperadminAccountProfileData, UpdateSuperadminAccountProfilePayload, UpdateSuperadminPasswordPayload, Toggle2FAPayload, } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/types/superadmin_account_profile_overv |
-| api/superadmin_account_profile_overview.api.ts | 25 | headers: { 'Idempotency-Key': idempotencyKey }, |
-| api/superadmin_account_profile_overview.api.ts | 28 | updatePassword: (payload: UpdateSuperadminPasswordPayload, idempotencyKey: string) => apiFetch<ApiResponse<null>>(SUPERADMIN_ACCOUNT_PROFILE_OVERVIEW_API.PASSWORD, { |
-| api/superadmin_account_profile_overview.api.ts | 31 | headers: { 'Idempotency-Key': idempotencyKey }, |
-| api/superadmin_account_profile_overview.api.ts | 32 | dataSchema: SuperadminAccountProfilePasswordResponseDataSchema |
-| api/superadmin_account_profile_overview.api.ts | 37 | headers: { 'Idempotency-Key': idempotencyKey }, |
-| api/superadmin_account_profile_overview_data_export.api.ts | 23 | headers: { 'Idempotency-Key': idempotencyKey }, |
-| components/profile_overview_main/SuperadminAccountProfileOverviewMain.tsx | 24 | const { activeTab, setActiveTab, profile, profileLoading, profileError, refetchProfile, personalState, passwordState, twoFAState, updatePersonalProfile, updatePassword, toggleTwoFactor, requestFullDataExport, isRequestin |
-| components/profile_overview_main/SuperadminAccountProfileOverviewMain.tsx | 69 | {activeTab === 'security' && (<SuperadminAccountProfileSecurityForm profile={profile} isSavingPassword={passwordState === 'loading'} isTogglingTwoFA={twoFAState === 'loading'} onSavePassword={updatePassword} onToggle2FA={toggle |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 3 | // RESPONSIBILITY: Security settings form — change password and toggle 2FA. |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 12 | import { passwordSchema } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/schemas/superadmin_account_profile_overview_security_form.schemas'; |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 15 | import type { SuperadminAccountProfileData, UpdateSuperadminPasswordPayload, Toggle2FAPayload, } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/types/superadmin_account_profile_overview.types'; |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 20 | * @description Security settings form — change password and toggle 2FA. |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 24 | export default function SuperadminAccountProfileSecurityForm({ profile, isSavingPassword, isTogglingTwoFA, onSavePassword, onToggle2FA, }: SuperadminAccountProfileSecurityFormProps) { |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 29 | const [twoFAPassword, setTwoFAPassword] = useState(''); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 30 | const [passwordSaveError, setPasswordSaveError] = useState(false); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 32 | const [showTwoFAPassword, setShowTwoFAPassword] = useState(false); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 33 | const { register, handleSubmit, reset, formState: { errors, isDirty }, } = useForm<SuperadminAccountProfileSecurityFormValues>({ resolver: zodResolver(passwordSchema) }); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 34 | useSuperadminPlatformShellLayoutUnsavedChangesGuard(isDirty, t('ui.unsaved_password_changes_leave')); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 35 | async function handlePasswordSubmit(values: SuperadminAccountProfileSecurityFormValues) { |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 36 | setPasswordSaveError(false); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 38 | const { currentPassword, newPassword } = values; |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 40 | await onSavePassword({ currentPassword, newPassword }); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 43 | setPasswordSaveError(true); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 47 | if (!twoFAPassword.trim()) return; |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 50 | await onToggle2FA({ enabled: !profile.twoFactorEnabled, password: twoFAPassword }); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 51 | setTwoFAPassword(''); |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 58 | {/* Change Password */} |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 60 | <h3 className="text-base font-semibold text-primary mb-4">{t('ui.change_password_a006714')}</h3> |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 61 | <form onSubmit={handleSubmit(handlePasswordSubmit)} className="space-y-4" data-testid="superadmin_account_profile-superadmin-profile-security-form-superadmin_account_profile-superadminprofilesecurityform-form-submit"> |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 63 | { id: 'currentPassword', label: t('ui.current_password_6c0a4d8'), show: showCurrent, toggle: () => setShowCurrent((v) => !v) }, |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 64 | { id: 'newPassword', label: t('ui.new_password_054361c'), show: showNew, toggle: () => setShowNew((v) => !v) }, |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 65 | { id: 'confirmPassword', label: t('ui.confirm_new_password_0cd5102'), show: showConfirm, toggle: () => setShowConfirm((v) => !v) }, |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 71 | <input id={`superadmin_account_profile-${id}`} {...register(id as keyof SuperadminAccountProfileSecurityFormValues)} type={show ? 'text' : 'password'} className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-prima |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 72 | <button type="button" onClick={toggle} aria-label={show ? t('ui.hide_password_db87709') : t('ui.show_password_636b860')} className="min-w-11 min-h-11 absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-pr |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 81 | {passwordSaveError && <p className="text-sm text-danger" role="alert">{t('ui.action_failed_retry')}</p>} |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 83 | <button type="submit" disabled={isSavingPassword \|\| !isDirty} className="min-h-11 min-w-36 flex items-center gap-2 px-5 py-2.5 bg-primary-subtle hover:bg-primary-hover text-primary hover:text-on-primary font-semibold tex |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 84 | {isSavingPassword && <Loader2 size={18} className="motion-safe:animate-spin" strokeWidth={2}/>} |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 85 | {isSavingPassword ? t('ui.updating') : t('ui.update_password_e103e58')} |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 111 | <label htmlFor="superadmin_account_profile-2fa-password" className="block text-sm font-medium text-secondary mb-1.5"> |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 113 | {t('ui.confirm_with_your_password_88e3b2f')} <span className="text-danger">{t('ui.text_3389dae3')}</span> |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 116 | <input  id="superadmin_account_profile-2fa-password" type={showTwoFAPassword ? 'text' : 'password'} value={twoFAPassword} onChange={(e) => setTwoFAPassword(e.target.value)} placeholder={t('ui.enter_your_current_password_057aa0c' |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 117 | <button  type="button" onClick={() => setShowTwoFAPassword((v) => !v)} aria-label={showTwoFAPassword ? t('ui.hide_password_db87709') : t('ui.show_password_636b860')} className="min-w-11 min-h-11 absolute right-3 top-1/2  |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 118 | {showTwoFAPassword ? <EyeOff size={18} strokeWidth={2}/> : <Eye size={18} strokeWidth={2}/>} |
-| components/profile_overview_security_form/SuperadminAccountProfileOverviewSecurityForm.tsx | 123 | <button type="button" onClick={handleToggle2FA} disabled={isTogglingTwoFA \|\| !twoFAPassword.trim()} className={`min-h-11 min-w-36 flex items-center gap-2 px-5 py-2.5 font-semibold text-sm rounded-lg motion-safe:transitio |
-| config/superadmin_account_profile_overview.url_config.ts | 11 | PASSWORD: '/superadmin/profile/password', |
-| config/superadmin_account_profile_overview.url_config.ts | 12 | CHANGE_CREDENTIALS: '/superadmin/profile/password', |
-| error.tsx | 17 | * @dependencies Uses the existing module logger and approved semantic design tokens; no feature business data is owned here. |
-| hooks/useSuperadminAccountProfileOverviewPage.ts | 12 | import { useSuperadminAccountProfileOverviewUpdatePasswordMutation } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/hooks/useSuperadminAccountProfileOverviewUpdatePasswordMutation'; |
-
-The RBG1 operation changed file locations and import specifiers, not payload schemas or endpoint literals. A clean security assessment is not claimed until RBG2/RBG3 verify storage, logging, authorization boundaries, mutation keys and user-safe error handling.
+- Password and 2FA endpoints (`/superadmin/profile/password`, `/superadmin/profile/2fa`) and `SuperadminAccountProfileOverviewSecurityForm.tsx` were moved to sibling `account_security` and are NOT present in `account_profile_overview`.
+- Remaining `Idempotency-Key` mutation callsites: `api/superadmin_account_profile_overview.api.ts` (`PATCH /superadmin/profile`) and `api/superadmin_account_profile_overview_data_export.api.ts` (`POST /api/v1/superadmin/export-data`).
+- `utils/SuperadminAccountProfileOverviewFormApiErrors.ts` masks `5xx` messages and stack/internal error strings via `sanitizeServerMessage` and `getSafeSuperadminAccountProfileOverviewErrorMessage` before displaying toasts or `root.server` alerts.
+- `hooks/useSuperadminAccountProfileOverviewUnsavedChangesGuard.ts` validates anchor/popstate URLs with `parseSafeHttpUrl` (http/https only) and fails closed on rejected `confirm()`.
+- Zero `localStorage`/`sessionStorage`, zero `any`/`as any`, zero `console.*`, zero `window.alert`/`confirm`, zero hardcoded hex/RGB or semantic opacity hacks in production source.
 
 ## 11. Accessibility Requirements (A11y)
 
@@ -340,8 +282,8 @@ If no flag source is found, that means the provided module source did not expose
 
 | File | Source evidence |
 | --- | --- |
-| `hooks/useSuperadminAccountProfileOverviewDataExportMutation.ts` | `void queryClient.invalidateQueries({ queryKey: SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all });` |
-| `hooks/useSuperadminAccountProfileOverviewUpdateProfileMutation.ts` | `queryClient.setQueryData(SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all, response); await queryClient.invalidateQueries({ queryKey: SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all });` |
+| `hooks/useSuperadminAccountProfileOverviewDataExportMutation.ts` | `void queryClient.invalidateQueries({ queryKey: scopedKey });` |
+| `hooks/useSuperadminAccountProfileOverviewUpdateProfileMutation.ts` | `queryClient.setQueryData(scopedKey, response); await queryClient.invalidateQueries({ queryKey: scopedKey });` |
 
 RBG2 must verify each mutation’s invalidated key family, optimistic update/rollback behavior, and list/detail consistency against the existing query-key registry. No cache key was invented during RBG1.
 
@@ -355,7 +297,7 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 15
+**Test files in leaf:** 16 (+ 4 harness files = 20 files under `tests/`)
 
 - `tests/SuperadminAccountProfileOverviewBasic.test.tsx`
 - `tests/SuperadminAccountProfileOverviewDevelopmentScenarios.test.ts`
@@ -403,7 +345,7 @@ The following 35 checks describe the status at this RBG1 checkpoint. `NOT_VERIFI
 | # | Control | Status | Evidence / next verification |
 | --- | --- | --- | --- |
 | 1 | Domain root quarantine | PASS | Root page is compatibility redirect; master trio retained. |
-| 2 | Canonical leaf name | PASS | `profile_overview/` is the terminal feature leaf. |
+| 2 | Canonical leaf name | PASS | `account_profile_overview/` is the terminal feature leaf. |
 | 3 | Canonical category names | PASS | Mapped to standard category directory names in migration manifest. |
 | 4 | Centralized URL config location | PASS | config/superadmin_account_profile_overview.url_config.ts |
 | 5 | Feature documentation trio present | PASS | Generated under this leaf at RBG1. |
@@ -446,10 +388,10 @@ The following 35 checks describe the status at this RBG1 checkpoint. `NOT_VERIFI
 
 | Artifact | Evidence / status |
 | --- | --- |
-| Vitest/RTL test source | `14` TypeScript/TSX test files are present; execution is `NOT_VERIFIED_IN_SCOPE` because the supplied archive has no host root package manifest, installed Vitest, or host TypeScript config. |
+| Vitest/RTL test source | `16` TypeScript/TSX test files are present (+ 4 harness files); execution is `DEFERRED_TO_HOST_RUNTIME` because `node_modules` is absent in this workspace. |
 | Module-owned MSW handlers | `1` handler file(s) present in this leaf. |
 | Module-owned fixtures/data | `1` fixture/data file(s) present in this leaf. |
-| Harness wrapper | `tests/harness/SuperadminAccountProfileOverviewHarness.tsx` — local `NextIntlClientProvider` and `QueryClientProvider` wrapper. |
+| Harness wrapper | `tests/harness/SuperadminAccountProfileOverviewHarness.tsx` — local `NextIntlClientProvider` (EN/HI `locale` prop) and `QueryClientProvider` wrapper. |
 | Harness/bootstrap | `tests/harness/SuperadminAccountProfileOverviewHarnessBootstrap.ts` — registers the owning leaf's handlers and exposes start/reset/stop plus isolated QueryClient functions. |
 | Scenario contract | `mocks/scenarios/superadmin_account_profile_overview.scenarios.ts` — explicit ACTIVE, EMPTY, SERVER_500, TIMEOUT, UNAUTHORIZED response scenarios; ACTIVE/EMPTY payloads are passed from this leaf's fixtures rather than invented here. |
 | Scenario regression tests | `1` focused file(s) under `tests/mocks/scenarios/`; source-authored, runner execution not verified. |
@@ -489,15 +431,17 @@ Browser scenario entry: `tests/harness/SuperadminAccountProfileOverviewDevelopme
 
 
 
-### v18 external dependency manifest
-
+### External dependency manifest (7/7 approved infra contracts in `contracts/host-stubs.d.ts`)
 
 | Approved host file |
 |---|
-| @/lib/api |
-| @/lib/logger |
-| @/lib/socket |
-| @/components/ui/Feedback/ConfirmProvider |
+| `@/lib/api` |
+| `@/lib/logger` |
+| `@/lib/socket` |
+| `@/lib/display_value` |
+| `@/lib/usePermissions` |
+| `@/components/ui/*` |
+| `@/components/ui/Feedback/ConfirmProvider` |
 
 Deleting this leaf requires removing its route registration/navigation entry only; no sibling business source imports it. Framework libraries are pinned by the isolated validation lockfile.
 

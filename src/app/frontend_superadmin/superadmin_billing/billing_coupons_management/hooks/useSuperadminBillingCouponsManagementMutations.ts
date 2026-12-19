@@ -37,6 +37,7 @@ export function useSuperadminBillingCouponsManagementMutations(setIsModalOpen: (
     const getKey = (scope: string, intent: unknown) => { const fingerprint = JSON.stringify(intent); const previous = idempotencyKeysRef.current.get(scope); if (previous?.fingerprint === fingerprint) return previous.key; const key = createSuperadminBillingCouponsIdempotencyKey(); idempotencyKeysRef.current.set(scope, { fingerprint, key }); return key; };
     const clearKey = (scope: string) => idempotencyKeysRef.current.delete(scope);
     const handleCreateCoupon = useCallback(async (data: CouponFormData) => {
+        if (isMutating) return;
         const keyScope = 'create';
         const idempotencyKey = getKey(keyScope, data);
         await mutate(() => couponsApi.createCoupon(data, idempotencyKey), {
@@ -48,9 +49,9 @@ export function useSuperadminBillingCouponsManagementMutations(setIsModalOpen: (
                 form.reset();
             },
         });
-    }, [form, mutate, setIsModalOpen]);
+    }, [form, isMutating, mutate, setIsModalOpen]);
     const handleUpdateCoupon = useCallback(async (id: string, data: Partial<CouponFormData>) => {
-        if (!selectedCoupon) return;
+        if (isMutating || !selectedCoupon) return;
         const keyScope = `update:${id}`;
         const idempotencyKey = getKey(keyScope, data);
         await mutate(() => couponsApi.updateCoupon(id, data, idempotencyKey), {
@@ -61,24 +62,27 @@ export function useSuperadminBillingCouponsManagementMutations(setIsModalOpen: (
                 setSelectedCoupon(null);
             },
         });
-    }, [selectedCoupon, mutate, setIsEditModalOpen, setSelectedCoupon]);
+    }, [isMutating, selectedCoupon, mutate, setIsEditModalOpen, setSelectedCoupon]);
     const handleDeleteCoupon = useCallback(async (id: string) => {
+        if (isMutating) return;
         const keyScope = `delete:${id}`;
         const idempotencyKey = getKey(keyScope, { id, action: keyScope });
         await mutate(() => couponsApi.deleteCoupon(id, idempotencyKey), {
             toastId: `superadmin-coupon-delete-${id}`,
             onSuccess: () => { clearKey(keyScope); },
         });
-    }, [mutate]);
+    }, [isMutating, mutate]);
     const handleToggleRestore = useCallback(async (id: string) => {
+        if (isMutating) return;
         const keyScope = `restore:${id}`;
         const idempotencyKey = getKey(keyScope, { id, action: 'restore' });
         await mutate(() => couponsApi.restoreCoupon(id, idempotencyKey), {
             toastId: `superadmin-coupon-restore-${id}`,
             onSuccess: () => { clearKey(keyScope); },
         });
-    }, [mutate]);
+    }, [isMutating, mutate]);
     const handleToggleStatus = useCallback(async (id: string, currentStatus: CouponStatus) => {
+        if (isMutating) return;
         if (currentStatus !== SUPERADMIN_COUPON_STATUS_CODES.ACTIVE && currentStatus !== SUPERADMIN_COUPON_STATUS_CODES.INACTIVE) return;
         const newStatus: CouponStatus = currentStatus === SUPERADMIN_COUPON_STATUS_CODES.ACTIVE ? SUPERADMIN_COUPON_STATUS_CODES.INACTIVE : SUPERADMIN_COUPON_STATUS_CODES.ACTIVE;
         const keyScope = `status:${id}`;
@@ -87,7 +91,7 @@ export function useSuperadminBillingCouponsManagementMutations(setIsModalOpen: (
             toastId: `superadmin-coupon-status-${id}`,
             onSuccess: () => { clearKey(keyScope); },
         });
-    }, [mutate]);
+    }, [isMutating, mutate]);
     return {
         isMutating,
         handleCreateCoupon,

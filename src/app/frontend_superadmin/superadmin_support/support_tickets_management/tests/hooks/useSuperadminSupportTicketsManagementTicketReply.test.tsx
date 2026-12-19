@@ -2,13 +2,18 @@ import { createElement } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, act, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { replyToTicket } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/api/superadmin_support_tickets_management_api_crud.api';
 import { useSuperadminSupportTicketsManagementTicketReply } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/hooks/useSuperadminSupportTicketsManagementTicketReply';
+import { MOCK_TICKETS } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/mocks/fixtures/SuperadminSupportTicketsManagementMockData';
 
 import type { ReactNode } from 'react';
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => false, user: { id: 'sa-1', name: 'Root', email: 'r@t.com', role: 'SUPERADMIN', tenantId: 'platform' } }),
+}));
 vi.mock('@/app/frontend_superadmin/superadmin_support/support_tickets_management/api/superadmin_support_tickets_management_api_crud.api', () => ({ replyToTicket: vi.fn() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
@@ -23,7 +28,7 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('useSuperadminSupportTicketsManagementTicketReply', () => {
   it('validates reply data, sends the mutation, and reconciles ticket queries', async () => {
-    vi.mocked(replyToTicket).mockResolvedValue({ success: true, message: 'Replied', data: { id: 'reply-1' } } as never);
+    vi.mocked(replyToTicket).mockResolvedValue({ success: true, message: 'Replied', data: MOCK_TICKETS[0]!, requestId: 'req-1' });
     const { result } = renderHook(() => useSuperadminSupportTicketsManagementTicketReply(), { wrapper: createWrapper() });
     await act(async () => {
       await result.current.sendReply({ id: 'ticket-1', values: { replyText: 'Thanks for contacting support.' } });
@@ -33,8 +38,8 @@ describe('useSuperadminSupportTicketsManagementTicketReply', () => {
 
   it('reuses the idempotency key for a retry of the same ticket and message', async () => {
     vi.mocked(replyToTicket)
-      .mockResolvedValueOnce({ success: false, message: 'Retry this reply', data: null } as never)
-      .mockResolvedValueOnce({ success: true, message: 'Replied', data: { id: 'reply-2' } } as never);
+      .mockResolvedValueOnce({ success: false, message: 'Retry this reply', data: null, errorCode: 'RETRY', statusCode: StatusCodes.BAD_REQUEST, requestId: 'req-f1' })
+      .mockResolvedValueOnce({ success: true, message: 'Replied', data: MOCK_TICKETS[0]!, requestId: 'req-2' });
     const { result } = renderHook(() => useSuperadminSupportTicketsManagementTicketReply(), { wrapper: createWrapper() });
     const input = { id: 'ticket-1', values: { replyText: 'The fix is deployed.' } };
 
@@ -53,9 +58,9 @@ describe('useSuperadminSupportTicketsManagementTicketReply', () => {
 
   it('starts a new idempotency intent when the ticket or reply text changes', async () => {
     vi.mocked(replyToTicket)
-      .mockResolvedValueOnce({ success: false, message: 'Retry this reply', data: null } as never)
-      .mockResolvedValueOnce({ success: false, message: 'Retry edited reply', data: null } as never)
-      .mockResolvedValueOnce({ success: true, message: 'Replied', data: { id: 'reply-3' } } as never);
+      .mockResolvedValueOnce({ success: false, message: 'Retry this reply', data: null, errorCode: 'RETRY', statusCode: StatusCodes.BAD_REQUEST, requestId: 'req-f1' })
+      .mockResolvedValueOnce({ success: false, message: 'Retry edited reply', data: null, errorCode: 'RETRY', statusCode: StatusCodes.BAD_REQUEST, requestId: 'req-f2' })
+      .mockResolvedValueOnce({ success: true, message: 'Replied', data: MOCK_TICKETS[0]!, requestId: 'req-3' });
     const { result } = renderHook(() => useSuperadminSupportTicketsManagementTicketReply(), { wrapper: createWrapper() });
 
     await act(async () => {

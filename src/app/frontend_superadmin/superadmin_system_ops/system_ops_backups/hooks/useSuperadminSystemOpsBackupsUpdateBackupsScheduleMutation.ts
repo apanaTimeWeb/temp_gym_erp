@@ -7,6 +7,8 @@ import { useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { usePermissions } from '@/lib/usePermissions';
+
 import { updateBackupSchedule } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/api/superadmin_system_ops_backups.api';
 import { SUPERADMIN_BACKUPS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/api/superadmin_system_ops_backups.query_keys';
 import { SuperadminBackupsScheduleInputSchema } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/schemas/superadmin_system_ops_backups_schedule.schemas';
@@ -14,9 +16,11 @@ import { createSuperadminSystemOpsBackupsFormApiError } from '@/app/frontend_sup
 
 import type { SuperadminBackupsScheduleInput } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/types/superadmin_system_ops_backups_schedule.types';
 
-/** @description Persists a validated backup schedule and reconciles the canonical query cache. */
+/** @description Persists a validated backup schedule and reconciles the session-scoped query cache. */
 export function useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation() {
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const cacheScope = { userId: user?.id, role: user?.role, tenantId: user?.tenantId };
   const idempotencyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
 
   return useMutation({
@@ -32,8 +36,9 @@ export function useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation() {
     },
     onSuccess: async (response) => {
       idempotencyKeyRef.current = null;
-      queryClient.setQueryData(SUPERADMIN_BACKUPS_QUERY_KEYS.schedule, response);
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_BACKUPS_QUERY_KEYS.schedule });
+      const scheduleKey = SUPERADMIN_BACKUPS_QUERY_KEYS.scopedSchedule(cacheScope);
+      queryClient.setQueryData(scheduleKey, response);
+      await queryClient.invalidateQueries({ queryKey: scheduleKey });
     },
   });
 }

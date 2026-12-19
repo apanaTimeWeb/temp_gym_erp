@@ -16,7 +16,8 @@ vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/hooks/useSuper
 
 describe('useSuperadminGymsDirectoryGymEditModal', () => {
   it('loads subscription plans through the owning API and exposes a completed query state', async () => {
-    vi.mocked(gymsApi.fetchSubscriptionPlans).mockResolvedValue({ success: true, message: 'ok', data: [] , requestId: 'test-request-id'} as never);
+    const emptyPlans: Awaited<ReturnType<typeof gymsApi.fetchSubscriptionPlans>> = { success: true, message: 'ok', data: [], requestId: 'test-request-id' };
+    vi.mocked(gymsApi.fetchSubscriptionPlans).mockResolvedValue(emptyPlans);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
     const { result } = renderHook(() => useSuperadminGymsDirectoryGymEditModal(), { wrapper });

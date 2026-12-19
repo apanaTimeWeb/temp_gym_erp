@@ -63,7 +63,7 @@ export function SuperadminCommunicationNotificationsList({
               )}
             </div>
             <p className="mt-0.5 text-xs text-text-secondary">{superadminMessagingDisplayValue(notification.body)}</p>
-            <p className="mt-1 text-xs text-text-muted tabular-nums">
+            <p className="mt-1 text-xs text-text-secondary tabular-nums">
               {formatDateTime(notification.createdAt, locale)}
             </p>
           </div>

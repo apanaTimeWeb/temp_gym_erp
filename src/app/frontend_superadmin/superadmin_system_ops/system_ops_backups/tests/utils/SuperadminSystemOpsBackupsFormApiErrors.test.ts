@@ -11,7 +11,8 @@ describe('SuperadminSystemOpsBackupsFormApiErrors', () => {
       validationErrors: [{ field: 'retentionDays', message: 'Server rejected this field' }],
     });
 
-    const mapped = applySuperadminSystemOpsBackupsFormApiErrors(error, setError, ['retentionDays'] as never);
+    const allowedFields: readonly string[] = ['retentionDays'];
+    const mapped = applySuperadminSystemOpsBackupsFormApiErrors(error, setError, allowedFields);
 
     expect(mapped).toBe(1);
     expect(setError).toHaveBeenCalledWith('retentionDays', { type: 'server', message: 'Server rejected this field' });
@@ -23,7 +24,8 @@ describe('SuperadminSystemOpsBackupsFormApiErrors', () => {
       validationErrors: [{ field: '__proto__.constructor', message: 'Untrusted path' }],
     });
 
-    const mapped = applySuperadminSystemOpsBackupsFormApiErrors(error, setError, ['retentionDays'] as never);
+    const allowedFields: readonly string[] = ['retentionDays'];
+    const mapped = applySuperadminSystemOpsBackupsFormApiErrors(error, setError, allowedFields);
 
     expect(mapped).toBe(0);
     expect(setError).toHaveBeenCalledWith('root.server', { type: 'server', message: 'Validation failed' });

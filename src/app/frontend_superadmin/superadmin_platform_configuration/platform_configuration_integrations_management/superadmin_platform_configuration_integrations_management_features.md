@@ -148,29 +148,39 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 
 ```typescript
 /**
- * @description Canonical TanStack Query key registry for the superadmin integrations feature.
- * @invariant Query identity must preserve the owning resource and all request-shaping parameters.
+ * @description Canonical actor/tenant-scoped TanStack Query key registry for Superadmin Integrations.
+ * @invariant Query identity isolates cache across session/tenant switches and preserves resource identity.
  */
+export interface SuperadminPlatformConfigurationIntegrationsScope {
+  tenantId?: string | null;
+  userId?: string | null;
+  role?: string | null;
+}
+
+export function buildSuperadminPlatformConfigurationIntegrationsScopeKey(
+  scope?: SuperadminPlatformConfigurationIntegrationsScope | string | null,
+): string {
+  if (typeof scope === 'string') return scope.trim() || 'anonymous';
+  const tenantId = scope?.tenantId?.trim() || 'global';
+  const userId = scope?.userId?.trim() || 'anonymous';
+  const role = scope?.role?.trim() || 'unverified';
+  return `${tenantId}:${userId}:${role}`;
+}
+
 export const SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_QUERY_KEYS = {
   all: ['superadmin_platform_configuration_integrations', 'integrations'] as const,
   overview: ['superadmin_platform_configuration_integrations', 'integrations', 'overview'] as const,
+  scopedOverview: (scope?: SuperadminPlatformConfigurationIntegrationsScope | string | null) =>
+    [
+      'superadmin_platform_configuration_integrations',
+      buildSuperadminPlatformConfigurationIntegrationsScopeKey(scope),
+      'integrations',
+      'overview',
+    ] as const,
 } as const;
 ```
 
-### `api/superadmin_platform_configuration_integrations_management.query_keys.ts`
-
-```typescript
-/**
- * @description Canonical TanStack Query key registry for the superadmin integrations feature.
- * @invariant Query identity must preserve the owning resource and all request-shaping parameters.
- */
-export const SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_QUERY_KEYS = {
-  all: ['superadmin_platform_configuration_integrations', 'integrations'] as const,
-  overview: ['superadmin_platform_configuration_integrations', 'integrations', 'overview'] as const,
-} as const;
-```
-
-Query-cache invalidation and key consistency are not treated as verified merely because a key file exists. The operation-by-operation audit is assigned to RBG2.
+Overview reads (`usePage`) and API-key generation mutation invalidations (`useGenerateApiKey`) use `scopedOverview(scope)` wired via `usePermissions().user`. Live cache/invalidation behavior remains a host-runtime verification gate.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -290,18 +300,26 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 8
+**Leaf inventory (2026-12-20, B28 audit):** `65` total files, `29` executable business source files (`> 25` heuristic — **NO SPLIT**, single cohesive integrations overview + API key generation modal under `/superadmin/integrations`), `16` Vitest test files, `123/123` EN/HI locale keys (`0` Hindi ASCII `...`), `5/7` core infra stubs (`EmptyState`/`MetricCard`/`Panel`/`Tooltip` standard host UI primitives outside stub budget).
 
 - `tests/SuperadminPlatformConfigurationIntegrationsManagementBasic.test.tsx`
+- `tests/SuperadminPlatformConfigurationIntegrationsManagementDevelopmentScenarios.test.ts`
 - `tests/SuperadminPlatformConfigurationIntegrationsManagementGenerateApiKeyContract.test.ts`
+- `tests/SuperadminPlatformConfigurationIntegrationsManagementPageSuspenseSkeleton.test.tsx`
+- `tests/SuperadminPlatformConfigurationIntegrationsManagementSafety.test.tsx`
+- `tests/api/SuperadminPlatformConfigurationIntegrationsManagementUrlConfig.test.ts`
+- `tests/components/SuperadminPlatformConfigurationIntegrationsManagementSectionErrorBoundary.test.tsx`
 - `tests/constants/SuperadminPlatformConfigurationIntegrationsManagementConstants.test.ts`
 - `tests/constants/SuperadminPlatformConfigurationIntegrationsManagementStatusBadgeConfig.test.ts`
 - `tests/hooks/useSuperadminPlatformConfigurationIntegrationsManagementGenerateApiKey.test.tsx`
 - `tests/hooks/useSuperadminPlatformConfigurationIntegrationsManagementGenerateApiKeyForm.test.ts`
 - `tests/hooks/useSuperadminPlatformConfigurationIntegrationsManagementPage.test.tsx`
+- `tests/mocks/SuperadminPlatformConfigurationIntegrationsScaleFixtures.test.ts`
+- `tests/mocks/scenarios/SuperadminPlatformConfigurationIntegrationsManagementMockScenarios.test.ts`
+- `tests/utils/SuperadminPlatformConfigurationIntegrationsManagementFormApiErrors.test.ts`
 - `tests/utils/SuperadminPlatformConfigurationIntegrationsManagementFormatters.test.ts`
 
-Tests are inventoried, not asserted to pass. Vitest/RTL execution and MSW scenario coverage are assigned to RBG3; host runtime and browser E2E remain separately reported as `DEFERRED_TO_HOST_RUNTIME` where unavailable.
+Unit/hook/safety/scenario tests run under Vitest + RTL (`npx vitest run src/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/tests`). Live backend integration, OpenAPI contract checks, and Playwright browser E2E remain open (real-time browser verification waived by user).
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -319,7 +337,10 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-_No matching source evidence was found in this supplied sub-module; see the verification status._
+- **Backend / OpenAPI contract gap:** Backend repo and OpenAPI specs are absent from this frontend-only workspace; `/superadmin/integrations`, `/superadmin/integrations/keys`, error envelopes, and server-side RBAC enforcement remain `NOT_VERIFIED` against a live backend.
+- **Host UI primitives outside `contracts/host-stubs.d.ts` (`5/7` core infra stubs):** `contracts/host-stubs.d.ts` declares `5/7` approved core contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/components/ui/Feedback/ConfirmProvider`, `@/components/ui/SearchableDropdown`). Standard host UI primitives imported directly outside the `7`-contract stub budget: `@/components/ui/EmptyState`, `@/components/ui/MetricCard`, `@/components/ui/Panel`, and `@/components/ui/Tooltip`.
+- **Dev harness locale:** `tests/harness/SuperadminPlatformConfigurationIntegrationsManagementDevelopmentHarness.tsx` hardcodes `locale="en"` (test/dev harness only; production inherits host `NextIntlClientProvider`).
+- **Scope/isolation verification:** Real-time browser/Playwright verification is waived by the user; static checks, Vitest, ESLint, `i18n:merge`, and `tsc --noEmit` cover source and unit boundaries only.
 
 Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
 

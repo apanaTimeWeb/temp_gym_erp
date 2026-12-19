@@ -25,7 +25,7 @@ export function SuperadminGymsDirectoryTenantEditPasswordFields({
   return (
     <div>
       <label htmlFor="edit-password" className="block text-sm font-semibold text-text-secondary mb-1">
-        Reset Password <span className="font-normal text-text-muted">(Optional)</span>
+        Reset Password <span className="font-normal text-text-secondary">(Optional)</span>
       </label>
       <div className="relative">
         <input
@@ -35,7 +35,7 @@ export function SuperadminGymsDirectoryTenantEditPasswordFields({
           onChange={(e) => setPassword(e.target.value)}
           onBlur={() => validateField('password')}
           placeholder="Leave blank to keep current password"
-          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 pe-11 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="w-full min-h-11 bg-input border border-border rounded-lg px-4 py-2 pe-11 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         <button
           type="button"

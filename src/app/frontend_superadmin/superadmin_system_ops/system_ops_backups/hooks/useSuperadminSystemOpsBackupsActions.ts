@@ -6,7 +6,9 @@
 
 import { useRef } from 'react';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useMutation } from '@tanstack/react-query';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { createBackupSnapshot, restoreBackupSnapshot, fetchBackupDownloadUrl } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/api/superadmin_system_ops_backups.api';
 import { SUPERADMIN_BACKUPS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/api/superadmin_system_ops_backups.query_keys';
@@ -31,10 +33,12 @@ import { createSuperadminSystemOpsBackupsFormApiError } from '@/app/frontend_sup
  */
 export function useSuperadminSystemOpsBackupsActions() {
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const cacheScope = { userId: user?.id, role: user?.role, tenantId: user?.tenantId };
   const triggerIdempotencyKeyRef = useRef<string | null>(null);
   const restoreIdempotencyKeysRef = useRef(new Map<string, string>());
   const refreshBackups = async () => {
-    await queryClient.invalidateQueries({ queryKey: SUPERADMIN_BACKUPS_QUERY_KEYS.all });
+    await queryClient.invalidateQueries({ queryKey: SUPERADMIN_BACKUPS_QUERY_KEYS.scopedAll(cacheScope) });
   };
   const triggerMutation = useMutation({
     mutationFn: async (idempotencyKey: string) => {

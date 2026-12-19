@@ -23,7 +23,7 @@ export default function SuperadminAccountSecurityNotFound() {
         <span className="text-2xl font-bold text-text-secondary">{t('ui.404_4f4adcbf')}</span>
       </div>
       <div>
-        <h2 className="text-section-title font-semibold text-text-primary">{t('ui.page_not_found_title')}</h2>
+        <h1 className="text-page-title font-semibold text-text-primary">{t('ui.page_not_found_title')}</h1>
         <p className="mt-1 max-w-md text-sm text-text-secondary">{t('ui.page_not_found_message')}</p>
       </div>
       <Link

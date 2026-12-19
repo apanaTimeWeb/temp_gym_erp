@@ -58,4 +58,15 @@ describe('SuperadminPlatformShellNavigationHeader', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('region', { name: 'Notifications Dropdown' })).not.toBeInTheDocument();
   });
+
+  it('renders Hindi header labels without missing translation keys', () => {
+    render(
+      <SuperadminPlatformShellNavigationHarness locale="hi">
+        <SuperadminPlatformShellNavigationHeader isSidebarCollapsed={false} onToggleSidebar={vi.fn()} />
+      </SuperadminPlatformShellNavigationHarness>,
+    );
+
+    expect(screen.getByText('प्लेटफ़ॉर्म मुख्यालय')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'सूचनाएँ खोलें' })).toBeInTheDocument();
+  });
 });

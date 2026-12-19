@@ -29,6 +29,7 @@
       "page_not_found_message": "मांगा गया पेज उपलब्ध नहीं है या इस Superadmin क्षेत्र में मौजूद नहीं है।",
       "back_to_module": "मॉड्यूल पर वापस जाएँ",
       "setting_value_invalid": "इस सेटिंग के प्रकार के अनुसार मान्य मान दर्ज करें।",
+      "setting_save_success": "सेटिंग सफलतापूर्वक सहेजी गई।",
       "setting_save_failed": "सेटिंग सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।",
       "category_system": "सिस्टम",
       "category_limits": "सीमाएँ",

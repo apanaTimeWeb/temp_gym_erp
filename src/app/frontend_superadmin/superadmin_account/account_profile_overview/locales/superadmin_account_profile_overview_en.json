@@ -125,6 +125,7 @@
       "retry_profile": "Retry",
       "profile_sections": "Profile sections",
       "profile_name_min_length": "Name must contain at least 2 non-space characters.",
+      "profile_name_max_length": "Name must be 120 characters or fewer.",
       "profile_phone_invalid": "Enter a phone number containing 10 to 15 digits.",
       "profile_avatar_alt": "{name} profile avatar",
       "language_english": "English",

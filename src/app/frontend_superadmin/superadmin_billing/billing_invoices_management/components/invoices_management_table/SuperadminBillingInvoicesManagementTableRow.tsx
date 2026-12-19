@@ -60,7 +60,7 @@ export default function SuperadminBillingInvoicesManagementTableRow({ invoice: i
       </td>
 
       {/* 4. Tax ID */}
-      <td className="p-4 text-sm text-secondary font-mono border-b border-border">
+      <td className="p-4 text-sm text-text-secondary font-mono border-b border-border">
         <div className="flex items-center gap-1">
           <span>{displaySuperadminInvoiceValue(inv.taxId)}</span>
           {inv.taxId ? <CopyButton value={inv.taxId} label={t('ui.copy_tax_id', { id: inv.taxId })} /> : null}
@@ -68,12 +68,12 @@ export default function SuperadminBillingInvoicesManagementTableRow({ invoice: i
       </td>
 
       {/* 5. Plan */}
-      <td className="p-4 text-sm text-secondary border-b border-border">
+      <td className="p-4 text-sm text-text-secondary border-b border-border">
         {inv.planName ? (
           <Link
             href={`${SUPERADMIN_BILLING_INVOICES_MANAGEMENT_ROUTES.CROSS_LINK_BILLING_PLANS}?search=${encodeURIComponent(inv.planName)}`}
             onClick={(e) => e.stopPropagation()}
-            className="text-secondary hover:text-primary-text hover:underline motion-safe:transition-colors"
+            className="text-text-secondary hover:text-primary-text hover:underline motion-safe:transition-colors"
             title={t('ui.view_plan', { name: inv.planName })}
           >
             {displaySuperadminInvoiceValue(inv.planName)}
@@ -84,31 +84,31 @@ export default function SuperadminBillingInvoicesManagementTableRow({ invoice: i
       </td>
 
       {/* 6. Invoice Type */}
-      <td className="p-4 text-sm text-secondary capitalize border-b border-border">{inv.invoiceType ? t(`ui.invoice_type_${String(inv.invoiceType).toLowerCase()}`) : '—'}</td>
+      <td className="p-4 text-sm text-text-secondary capitalize border-b border-border">{inv.invoiceType ? t(`ui.invoice_type_${String(inv.invoiceType).toLowerCase()}`) : '—'}</td>
 
       {/* 7. Amount */}
       <td className="p-4 text-sm font-bold text-text-primary border-b border-border tabular-nums">{SuperadminBillingInvoicesFormatCurrency(inv.amount, inv.currency, locale)}</td>
 
       {/* 8. Status */}
       <td className="p-4 border-b border-border">
-        <span className={`px-2.5 py-1 rounded-md text-xs font-bold ${INVOICE_STATUS_BADGE_CLASSES[inv.status] || 'bg-surface-highlight text-secondary'}`}>
+        <span className={`px-2.5 py-1 rounded-md text-xs font-bold ${INVOICE_STATUS_BADGE_CLASSES[inv.status] || 'bg-surface-highlight text-text-secondary'}`}>
           {t(`ui.status_${String(inv.status || 'unknown').toLowerCase()}`)}
         </span>
       </td>
 
       {/* 9. Issued Date */}
-      <td className="p-4 text-sm text-secondary border-b border-border">{inv.issuedAt ? formatSuperadminInvoiceDate(inv.issuedAt, locale) : '—'}</td>
+      <td className="p-4 text-sm text-text-secondary border-b border-border">{inv.issuedAt ? formatSuperadminInvoiceDate(inv.issuedAt, locale) : '—'}</td>
 
       {/* 10. Actions (Rule 64 Desktop Hover Reveal) */}
       <td className="p-4 text-end border-b border-border whitespace-nowrap">
         <div className="flex items-center justify-end gap-1.5 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity">
-          <button type="button" title={t('ui.resend_to_email_737e04cb')} onClick={handleResendEmail} disabled={isResending} className="text-secondary hover:text-primary motion-safe:transition-colors p-1.5 bg-input hover:bg-surface-hover rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 flex items-center justify-center cursor-pointer" aria-label={t('ui.resend_invoice_aria', { id: inv.id })} data-testid="superadmin_billing_invoices-superadmin-invoices-table-row-row-resend-to-email">
+          <button type="button" title={t('ui.resend_to_email_737e04cb')} onClick={handleResendEmail} disabled={isResending} aria-busy={isResending} className="text-text-secondary hover:text-primary-text motion-safe:transition-colors p-1.5 bg-input hover:bg-surface-hover rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 flex items-center justify-center cursor-pointer" aria-label={t('ui.resend_invoice_aria', { id: inv.id })} data-testid="superadmin_billing_invoices-superadmin-invoices-table-row-row-resend-to-email">
             <Mail size={18} strokeWidth={2}/>
           </button>
-          <button type="button" title={t('ui.share_via_whatsapp_3c1a812c')} onClick={handleShareWhatsApp} className="text-secondary hover:text-success motion-safe:transition-colors p-1.5 bg-input hover:bg-success-bg rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 flex items-center justify-center cursor-pointer" aria-label={t('ui.share_invoice_whatsapp_aria', { id: inv.id })} data-testid="superadmin_billing_invoices-superadmin-invoices-table-row-share-via-whats-app">
+          <button type="button" title={t('ui.share_via_whatsapp_3c1a812c')} onClick={handleShareWhatsApp} className="text-text-secondary hover:text-success-text motion-safe:transition-colors p-1.5 bg-input hover:bg-success-bg rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 min-w-11 flex items-center justify-center cursor-pointer" aria-label={t('ui.share_invoice_whatsapp_aria', { id: inv.id })} data-testid="superadmin_billing_invoices-superadmin-invoices-table-row-share-via-whats-app">
             <MessageCircle size={18} strokeWidth={2}/>
           </button>
-          <button type="button" onClick={handleDownload} disabled={isDownloading} className="text-xs font-semibold text-text-primary hover:bg-surface-hover border border-border px-2.5 py-1.5 rounded-md flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 cursor-pointer motion-safe:transition-colors" aria-label={t('ui.download_invoice_pdf_aria', { id: inv.id })} data-testid="superadmin_billing_invoices-superadmin-invoices-table-row-table-row-download-pdf">
+          <button type="button" onClick={handleDownload} disabled={isDownloading} aria-busy={isDownloading} className="text-xs font-semibold text-text-primary hover:bg-surface-hover border border-border px-2.5 py-1.5 rounded-md flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11 cursor-pointer motion-safe:transition-colors" aria-label={t('ui.download_invoice_pdf_aria', { id: inv.id })} data-testid="superadmin_billing_invoices-superadmin-invoices-table-row-table-row-download-pdf">
             <Receipt size={18} strokeWidth={2}/> <span>{t('ui.download_pdf_26072986')}</span>
           </button>
         </div>

@@ -55,7 +55,7 @@ export default function SuperadminSystemOpsInfrastructureFlushTenantModal({
         confirmText: t('ui.flush_cache_action'),
         cancelText: t('ui.cancel_action'),
         type: 'warning',
-      }),
+      }).catch(() => false),
     (completed) => {
       idempotencyIntentRef.current = null;
       if (!completed) return;
@@ -110,7 +110,7 @@ export default function SuperadminSystemOpsInfrastructureFlushTenantModal({
             onClear={() => setSelectedTenantIds([])}
           />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar px-6 pb-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
           <SuperadminSystemOpsInfrastructureFlushTenantModalTenantList
             isPending={tenantsQuery.isPending}
             isError={tenantsQuery.isError}

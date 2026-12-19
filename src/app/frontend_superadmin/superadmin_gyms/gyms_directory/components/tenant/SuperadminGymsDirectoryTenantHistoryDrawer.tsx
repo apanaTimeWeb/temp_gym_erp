@@ -88,7 +88,7 @@ function TenantHistoryDrawerContent({
           <div className="p-6 border-b border-border bg-page flex items-start justify-between shrink-0">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold text-text-muted bg-card px-2 py-0.5 rounded border border-border">
+                <span className="text-xs font-mono font-bold text-text-secondary bg-card px-2 py-0.5 rounded border border-border">
                   {tenant.code || tenant.id}
                 </span>
                 <CopyButton

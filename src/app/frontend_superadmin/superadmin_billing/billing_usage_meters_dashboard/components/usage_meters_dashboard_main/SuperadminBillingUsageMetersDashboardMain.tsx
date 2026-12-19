@@ -111,7 +111,7 @@ export default function SuperadminBillingUsageMetersDashboardMain() {
       <SuperadminBillingUsageMetersDashboardSectionErrorBoundary>
         <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-card lg:flex-row lg:items-center">
           <div className="min-w-0">
-            <h1 className="superadmin-page-title text-text-primary">{t('ui.usage_meters_83ceafa1')}</h1>
+            <h1 className="text-page-title font-bold text-text-primary">{t('ui.usage_meters_83ceafa1')}</h1>
             <p className="mt-1 text-sm text-text-secondary">
               {t('ui.monitor_gym_resource_consumption_and_billing_c0c9399b')}
             </p>

@@ -62,14 +62,14 @@ export function SuperadminGymsDirectoryTenantSubscriptionTab({
 
       {/* MRR & Financial Summary */}
       <div className="bg-page border border-border rounded-xl p-5 space-y-4">
-        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">
+        <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider">
           Revenue & Renewal Metrics
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div>
             <span className="text-text-secondary text-xs block">Recognized MRR</span>
             <span className="text-xl font-bold text-success-text tabular-nums">{formatCurrency(mrr)}</span>
-            <p className="text-xs text-text-muted mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               {tenant.accessStatus === 'INACTIVE'
                 ? 'Zeroed (Access is Inactive)'
                 : ['TRIAL', 'EXPIRED', 'CANCELLED'].includes(tenant.subscriptionState)

@@ -22,11 +22,12 @@ export default function Error({ error, reset }: SuperadminAuditComplianceRouteEr
 
   return (
     <div
+      role="alert"
       className="flex min-h-80 items-center justify-center p-4"
       data-testid="superadmin_audit_compliance-error-compliance-error-error"
     >
       <div className="max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-card sm:p-8">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger-text">
           <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
         </div>
         <h1 className="text-lg font-semibold text-text-primary">

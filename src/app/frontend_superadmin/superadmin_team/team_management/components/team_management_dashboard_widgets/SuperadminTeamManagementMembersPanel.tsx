@@ -9,7 +9,10 @@ import { displayValue } from '@/lib/display_value';
 import { maskSensitiveData } from '@/lib/formatters';
 
 import SuperadminTeamMembersEmptyState from '@/app/frontend_superadmin/superadmin_team/team_management/components/team_management_states_and_feedback/SuperadminTeamManagementMembersEmptyState';
-import { getSuperadminTeamStatusBadgeClasses } from '@/app/frontend_superadmin/superadmin_team/team_management/constants/superadmin_team_management_status_badge_config.constants';
+import {
+  getSuperadminTeamStatusBadgeClasses,
+  SUPERADMIN_TEAM_STATUS_CODES,
+} from '@/app/frontend_superadmin/superadmin_team/team_management/constants/superadmin_team_management_status_badge_config.constants';
 import { formatDateTime } from '@/app/frontend_superadmin/superadmin_team/team_management/utils/SuperadminTeamManagementPresentationFormatters';
 
 import type { SuperadminTeamSectionProps } from '@/app/frontend_superadmin/superadmin_team/team_management/types/superadmin_team_management.types';
@@ -42,7 +45,7 @@ export default function SuperadminTeamManagementMembersPanel({ data }: Superadmi
         <table className={MOBILE_CARD_TABLE_CLASSES}>
           <thead>
             <tr className="border-b border-border bg-floating text-start text-xs uppercase tracking-wider text-text-secondary">
-              <th scope="col" className="sticky start-0 z-20 bg-floating border-e border-border px-4 py-3 text-start font-bold">
+              <th scope="col" className="sticky start-0 z-10 bg-floating border-e border-border px-4 py-3 text-start font-bold">
                 {t('ui.name_49ee3087')}
               </th>
               <th scope="col" className="border-b border-border px-4 py-3 text-start font-bold">
@@ -104,8 +107,8 @@ export default function SuperadminTeamManagementMembersPanel({ data }: Superadmi
                   <td className="px-4 py-3" data-mobile-label={t('ui.status_ec53a8c4')}>
                     <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${getSuperadminTeamStatusBadgeClasses(user.status)}`}>
                       {(() => {
-                        if (user.status === 'ACTIVE') return t('ui.status_active');
-                        if (user.status === 'DISABLED') return t('ui.status_disabled');
+                        if (user.status === SUPERADMIN_TEAM_STATUS_CODES.ACTIVE) return t('ui.status_active');
+                        if (user.status === SUPERADMIN_TEAM_STATUS_CODES.DISABLED) return t('ui.status_disabled');
                         return t('ui.status_unknown');
                       })()}
                     </span>

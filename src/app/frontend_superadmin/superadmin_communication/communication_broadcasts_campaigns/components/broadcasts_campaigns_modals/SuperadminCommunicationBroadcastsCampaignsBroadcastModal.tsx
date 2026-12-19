@@ -67,13 +67,12 @@ function BroadcastModalDialogBody({
   const requestClose = async () => {
     if (isMutating) return;
     if (form.formState.isDirty) {
-      const confirmed = await confirm({
-        title: t('ui.discard_broadcast_changes_title'),
-        message: t('ui.discard_broadcast_changes_message'),
-        type: 'warning',
-        confirmText: t('ui.discard_changes_action'),
-        cancelText: t('actions.cancel'),
-      });
+      let confirmed = false;
+      try {
+        confirmed = await confirm({ title: t('ui.discard_broadcast_changes_title'), message: t('ui.discard_broadcast_changes_message'), type: 'warning', confirmText: t('ui.discard_changes_action'), cancelText: t('actions.cancel') });
+      } catch {
+        confirmed = false;
+      }
       if (!confirmed) return;
     }
     onClose();
@@ -108,18 +107,9 @@ function BroadcastModalDialogBody({
   };
 
   const {
-    gyms,
-    isPendingGyms,
-    recipientCount,
-    gymsError,
-    retryGyms,
-    isRecipientCountLoading,
-    recipientCountError,
-    retryRecipientCount,
-  } = useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(
-    true,
-    status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT,
-  );
+    gyms, isPendingGyms, recipientCount, gymsError, retryGyms,
+    isRecipientCountLoading, recipientCountError, retryRecipientCount,
+  } = useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(true, status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT);
   const allGymIds = gyms.map((g) => g.id);
 
   const scheduleErrorMessage = (() => {
@@ -135,12 +125,7 @@ function BroadcastModalDialogBody({
     isMutating ||
     (!isAllGymsMode && targetGymIds.length === 0) ||
     (status === SUPERADMIN_BROADCAST_STATUS_CODES.SENT &&
-      (confirmationPhrase !== 'SEND' ||
-        isPendingGyms ||
-        Boolean(gymsError) ||
-        gyms.length === 0 ||
-        isRecipientCountLoading ||
-        Boolean(recipientCountError)));
+      (confirmationPhrase !== 'SEND' || isPendingGyms || Boolean(gymsError) || gyms.length === 0 || isRecipientCountLoading || Boolean(recipientCountError)));
 
   const renderSubmitLabel = () => {
     if (isMutating) {
@@ -196,7 +181,7 @@ function BroadcastModalDialogBody({
           className="flex min-h-0 flex-1 flex-col"
           data-testid="superadmin_communication_broadcasts-superadminbroadcastsbroadcastmodal-form-1"
         >
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto custom-scrollbar p-5 sm:p-7">
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-7">
             {errors.root?.server?.message ? (
               <p role="alert" className="rounded-md border border-danger bg-danger-bg p-3 text-sm text-danger-text">
                 {String(errors.root.server.message)}
@@ -280,6 +265,7 @@ function BroadcastModalDialogBody({
             <button
               type="submit"
               disabled={isSubmitDisabled}
+              aria-busy={isMutating}
               className="flex min-h-11 min-w-32 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-50"
               data-testid="superadmin_communication_broadcasts-superadmin-broadcasts-broadcast-modal-superadmin-broadcast-modal-submit"
             >
@@ -292,18 +278,10 @@ function BroadcastModalDialogBody({
   );
 }
 
-/** @description Renders the broadcast create/edit form modal and delegates mutation orchestration to the owning hook. @dependencies Consumes React Hook Form state, feature translation strings, and mutation callbacks. @edge-case Preserves form values after failed submission and disables duplicate submission while pending. */
+/** Renders broadcast create/edit modal; mutations remain in owning hook. */
 export const SuperadminCommunicationBroadcastsBroadcastModal: React.FC<
   SuperadminCommunicationBroadcastsBroadcastModalProps
 > = ({ isOpen, onClose, form, onSubmit, isEditMode = false, isMutating = false }) => {
   if (!isOpen) return null;
-  return (
-    <BroadcastModalDialogBody
-      onClose={onClose}
-      form={form}
-      onSubmit={onSubmit}
-      isEditMode={isEditMode}
-      isMutating={isMutating}
-    />
-  );
+  return <BroadcastModalDialogBody onClose={onClose} form={form} onSubmit={onSubmit} isEditMode={isEditMode} isMutating={isMutating} />;
 };

@@ -16,8 +16,8 @@ export default function SuperadminBillingInvoicesManagementHeader({ onLogPayment
   return (
     <section className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-card flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
       <div className="min-w-0">
-        <h1 className="superadmin-page-title text-text-primary">{t('ui.saas_revenue_amp_invoices_658922fe')}</h1>
-        <p className="mt-1 text-sm text-secondary">{t('ui.track_actual_payments_from_gym_owners_via_st_74241b46')}</p>
+        <h1 className="text-page-title font-bold text-text-primary">{t('ui.saas_revenue_amp_invoices_658922fe')}</h1>
+        <p className="mt-1 text-sm text-text-secondary">{t('ui.track_actual_payments_from_gym_owners_via_st_74241b46')}</p>
       </div>
       <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
         <SuperadminBillingInvoicesManagementDateFilterDropdown />
@@ -35,7 +35,7 @@ export default function SuperadminBillingInvoicesManagementHeader({ onLogPayment
           onClick={() => void handleExportCSV()}
           disabled={isExporting}
           aria-busy={isExporting}
-          className="flex min-h-11 min-w-36 items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-xs sm:text-sm font-semibold text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer w-full sm:w-auto"
+          className="flex min-h-11 min-w-36 max-w-full items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-xs sm:text-sm font-semibold text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer w-full sm:w-auto"
           data-testid="superadmin_billing_invoices-superadmin-invoices-header-superadmin-invoices-header-button"
         >
           <ArrowUpRight size={18} strokeWidth={2} aria-hidden="true" />

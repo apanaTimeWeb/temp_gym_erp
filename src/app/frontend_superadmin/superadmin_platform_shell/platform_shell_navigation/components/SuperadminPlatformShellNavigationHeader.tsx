@@ -1,4 +1,3 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminPlatformShellNavigationHeader within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 // RESPONSIBILITY: Renders the single persistent fixed Superadmin shell header with notifications navigation trigger, theme toggle, and profile dropdown.
 import { Suspense, useEffect, useRef, useState } from 'react';
@@ -24,7 +23,7 @@ function SuperadminHeaderTitle() {
           <Building2 size={18} strokeWidth={2} />
         </span>
         <span className="text-sm sm:text-base font-semibold tracking-tight text-text-primary truncate">{t('ui.gymsmart_8e4d6efe')}</span>
-        <span className="hidden sm:inline-flex items-center rounded-md border border-info-border bg-info-bg px-2 py-0.5 text-xs font-semibold text-info-text shrink-0">
+        <span className="hidden sm:inline-flex items-center rounded-md border border-border bg-info-bg px-2 py-0.5 text-xs font-semibold text-info-text shrink-0">
           {t('ui.platform_hq_badge')}
         </span>
       </div>
@@ -42,8 +41,10 @@ export default function SuperadminPlatformShellNavigationHeader({
   const t = useTranslations('SuperadminPlatformShellLayoutStyles');
   const [showNotifications, setShowNotifications] = useState(false);
   const notificationsRef = useRef<HTMLDivElement>(null);
+  const notificationsTriggerRef = useRef<HTMLAnchorElement>(null);
 
-  // EFFECT INTENT: Close the notifications shortcut popover cleanly on outside pointer press or Escape.
+  // EFFECT INTENT: Close the notifications shortcut popover cleanly on outside pointer press or Escape and restore focus if inside.
+  // EFFECT DEPENDENCIES: Empty array registers once for the header lifetime and cleans up on unmount.
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
@@ -51,7 +52,10 @@ export default function SuperadminPlatformShellNavigationHeader({
       }
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowNotifications(false);
+      if (event.key !== 'Escape') return;
+      const focusInside = Boolean(notificationsRef.current?.contains(document.activeElement));
+      setShowNotifications(false);
+      if (focusInside) notificationsTriggerRef.current?.focus();
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
@@ -104,17 +108,17 @@ export default function SuperadminPlatformShellNavigationHeader({
           onMouseLeave={() => setShowNotifications(false)}
         >
           <Link
+            ref={notificationsTriggerRef}
             href={notificationsHref}
             aria-label={t('ui.open_notifications')}
             aria-expanded={showNotifications}
-            aria-haspopup="true"
             onClick={(event) => {
               if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                 event.preventDefault();
                 setShowNotifications((prev) => !prev);
               }
             }}
-            className="relative min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-info-border bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card"
+            className="relative min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-border bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card"
           >
             <Bell size={18} strokeWidth={2} aria-hidden="true" />
           </Link>

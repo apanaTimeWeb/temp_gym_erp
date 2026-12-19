@@ -37,7 +37,6 @@ export const SUPERADMIN_GYMS_DETAIL_API = {
   EXPORT: '/superadmin/gyms/export',
   STATS: '/superadmin/gyms/stats',
   PROVISION: '/superadmin/gyms/provision',
-  SUBSCRIPTION_PLANS: '/frontend_superadmin/superadmin_billing/billing_plans_management',
   GHOST_LOGIN: {
     SET_COOKIE_PROXY: '/auth/set-cookie',
     EXIT_GHOST_LOGIN_PROXY: '/auth/exit-ghost-login',

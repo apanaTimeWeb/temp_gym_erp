@@ -10,6 +10,7 @@ import { gymsApi } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/a
 import { SUPERADMIN_GYMS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/api/superadmin_gyms_detail.query_keys';
 import { SUPERADMIN_GYMS_DETAIL_ROUTES as SUPERADMIN_GYMS_MANAGEMENT_ROUTES } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/config/superadmin_gyms_detail.url_config';
 import { useSuperadminGymsDetailGymGhostLoginStore } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/state/useSuperadminGymsDetailGymGhostLoginStore';
+import { createSuperadminGymsDetailFormApiError } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/utils/SuperadminGymsDetailFeedback';
 
 /**
  * @description Exits the active Ghost Login session through the feature API, then clears local UI state and redirects to the Gyms page.
@@ -23,7 +24,9 @@ export function useSuperadminGymsDetailExitGhostLogin() {
   const mutation = useMutation({
     mutationFn: async (idempotencyKey: string) => {
       const response = await gymsApi.exitGhostLogin(idempotencyKey);
-      if (!response.success) throw new Error(response.message);
+      if (!response.success) {
+        throw createSuperadminGymsDetailFormApiError(response, 'Unable to exit ghost login session.');
+      }
       return response;
     },
     onSuccess: async () => {

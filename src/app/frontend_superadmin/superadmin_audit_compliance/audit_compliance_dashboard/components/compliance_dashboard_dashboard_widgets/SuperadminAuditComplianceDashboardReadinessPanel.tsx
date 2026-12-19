@@ -21,7 +21,7 @@ export default function SuperadminAuditComplianceDashboardReadinessPanel({
             {t('ui.tax_configuration_and_registration_data_shou_3fbdbc7f')}
           </p>
         </div>
-        <ShieldCheck size={18} strokeWidth={2} className="shrink-0 text-success" aria-hidden="true" />
+        <ShieldCheck size={18} strokeWidth={2} className="shrink-0 text-success-text" aria-hidden="true" />
       </div>
     </div>
   );

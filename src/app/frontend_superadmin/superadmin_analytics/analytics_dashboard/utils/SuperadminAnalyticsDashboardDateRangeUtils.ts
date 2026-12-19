@@ -1,8 +1,28 @@
-// RESPONSIBILITY: Calculates analytics date preset boundaries for URL/API query values. No JSX or network calls.
+// RESPONSIBILITY: Calculates analytics date preset boundaries and sanitizes API error messages. No JSX or network calls.
 import { format, startOfMonth, endOfMonth, subMonths, startOfYear, endOfYear } from 'date-fns';
+import { StatusCodes } from 'http-status-codes';
+
 import { SUPERADMIN_ANALYTICS_DATE_RANGES } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/constants/superadmin_analytics_dashboard_date_range.constants';
 
 import type { SuperadminAnalyticsDateRange } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/types/superadmin_analytics_dashboard_date_filter.types';
+
+const UNSAFE_ERROR_PATTERN =
+  /(?:stack|trace|sql|prisma|postgres|mongodb|mongoose|sequelize|syntaxerror|typeerror|referenceerror|econnrefused|etimedout|enotfound|internal server|exception|at\s+\S+\s*\()/i;
+
+/** Masks 5xx and internal infrastructure error messages before rendering in UI. */
+export function sanitizeSuperadminAnalyticsMessage(
+  message: unknown,
+  statusCode: number | undefined,
+  fallback: string,
+): string {
+  if (typeof statusCode === 'number' && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) {
+    return fallback;
+  }
+  if (typeof message !== 'string') return fallback;
+  const trimmed = message.trim();
+  if (!trimmed || UNSAFE_ERROR_PATTERN.test(trimmed)) return fallback;
+  return trimmed;
+}
 
 /** Returns YYYY-MM-DD bounds for an analytics preset using date-fns and the current local calendar. */
 /**

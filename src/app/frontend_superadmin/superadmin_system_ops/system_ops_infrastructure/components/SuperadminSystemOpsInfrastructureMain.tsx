@@ -35,8 +35,8 @@ export default function SuperadminSystemOpsInfrastructureMain() {
 
   if (vm.isPendingNodes && vm.nodes.length === 0) {
     return (
-      <div className="space-y-6" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-superadmin_system_ops_infrastructure-infrastructure-main-loading">
-        <div className="h-10 w-64 rounded-xl bg-skeleton-base motion-safe:animate-pulse" />
+      <div role="status" aria-busy="true" className="min-w-0 max-w-full space-y-6 overflow-x-hidden" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-superadmin_system_ops_infrastructure-infrastructure-main-loading">
+        <div className="h-10 w-64 max-w-full rounded-xl bg-skeleton-base motion-safe:animate-pulse" />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {[1, 2, 3].map((item) => <div key={`skeleton-${item}`} className="h-40 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" />)}
         </div>
@@ -46,9 +46,9 @@ export default function SuperadminSystemOpsInfrastructureMain() {
 
   if (vm.isErrorNodes) {
     return (
-      <div className="flex h-96 flex-col items-center justify-center gap-4 text-danger-text" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-superadmin_system_ops_infrastructure-infrastructure-error">
+      <div role="alert" className="flex h-96 flex-col items-center justify-center gap-4 text-danger-text" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-superadmin_system_ops_infrastructure-infrastructure-error">
         <p className="font-medium">{vm.t('ui.unable_to_load_infrastructure')}</p>
-        <button type="button" onClick={() => void vm.refetchNodes()} className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-superadmin_system_ops_infrastructure-infrastructure-retry">{vm.t('ui.retry')}</button>
+        <button type="button" onClick={() => void vm.refetchNodes()} className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-4 py-2 font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-superadmin_system_ops_infrastructure-infrastructure-retry">{vm.t('ui.retry')}</button>
       </div>
     );
   }

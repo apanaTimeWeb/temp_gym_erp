@@ -29,7 +29,7 @@ export default function SuperadminSystemOpsJobsHeader({
     <div className="space-y-5">
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-text-primary">{t('ui.background_jobs_d2258b3')}</h1>
+          <h1 className="text-page-title font-bold text-text-primary">{t('ui.background_jobs_d2258b3')}</h1>
           <p className="text-text-secondary mt-1 text-sm">{t('ui.monitor_async_queues_inspect_payloads_and_manage_tas_bb2b26c')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -61,6 +61,7 @@ export default function SuperadminSystemOpsJobsHeader({
             <div className="w-40 bg-floating border border-border rounded-xl">
               <SearchableDropdown
                 data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-header-superadmin_system_ops_jobs-header-SearchableDropdown-50"
+                aria-label={t('ui.filter_by_status_label')}
                 value={statusFilter}
                 onChange={(val) => {
                   const option = SUPERADMIN_JOBS_STATUS_FILTER_OPTIONS.find((item) => item.value === String(val));
@@ -75,6 +76,7 @@ export default function SuperadminSystemOpsJobsHeader({
           <div className="w-40 bg-floating border border-border rounded-xl">
             <SearchableDropdown
               data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-header-superadmin_system_ops_jobs-header-SearchableDropdown-54"
+              aria-label={t('ui.filter_by_queue_label')}
               value={queueFilter}
               onChange={(val) => {
                 const option = SUPERADMIN_JOBS_QUEUE_FILTER_OPTIONS.find((item) => item.value === String(val));

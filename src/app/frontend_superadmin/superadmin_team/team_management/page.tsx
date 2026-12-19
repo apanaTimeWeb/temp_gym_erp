@@ -1,16 +1,25 @@
-// RESPONSIBILITY: Renders/orchestrates page within its owning Superadmin feature module; no direct backend implementation.
+// RESPONSIBILITY: Pure Server Component entry point for /frontend_superadmin/superadmin_team/team_management.
 import { Suspense } from 'react';
+
+import type { Metadata } from 'next';
+
 import SuperadminTeamManagementPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_team/team_management/components/SuperadminTeamManagementPageSuspenseSkeleton';
-// RESPONSIBILITY: Framework route artifact for team.
 import SuperadminTeamMain from '@/app/frontend_superadmin/superadmin_team/team_management/components/team_management_main/SuperadminTeamManagementMain';
+
+export const metadata: Metadata = {
+  title: 'Platform Team | Superadmin | GymSmart',
+  description: 'Review internal platform operators, role groups, and alert preferences.',
+};
+
 /**
- * @description Framework route artifact for team.
- * @dependencies Delegates domain behavior to the feature-local dependencies imported by this file.
- * @state Keeps server state in TanStack Query and module UI state in the owning feature state layer where applicable.
- * @edge-cases Preserves documented loading, empty, error, disabled, cancellation, retry, and repeated-action behavior.
+ * @description Server Component route entry for the Superadmin team_management leaf.
+ * @dependencies Renders SuperadminTeamMain wrapped in a layout-matched Suspense fallback.
+ * @edge-cases Streams non-blocking skeleton immediately while client team query hydrates.
  */
 export default function SuperadminTeamPage() {
-    return <Suspense fallback={<SuperadminTeamManagementPageSuspenseSkeleton />}>
-        <SuperadminTeamMain />
-      </Suspense>;
+  return (
+    <Suspense fallback={<SuperadminTeamManagementPageSuspenseSkeleton />}>
+      <SuperadminTeamMain />
+    </Suspense>
+  );
 }

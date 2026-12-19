@@ -1,9 +1,11 @@
 // RESPONSIBILITY: Section-level React ErrorBoundary isolating affiliates_management runtime render errors.
 'use client';
 
-import { Component } from 'react';
+import { Component, useId } from 'react';
 
 import { useTranslations } from 'next-intl';
+
+import { logger } from '@/lib/logger';
 
 import type { ReactNode } from 'react';
 
@@ -22,6 +24,7 @@ interface LocalErrorBoundaryState {
 interface LocalErrorBoundaryCopy {
   title: string;
   retry: string;
+  headingId: string;
 }
 
 class SuperadminAffiliatesManagementErrorBoundaryInner extends Component<
@@ -32,6 +35,13 @@ class SuperadminAffiliatesManagementErrorBoundaryInner extends Component<
 
   static getDerivedStateFromError(): LocalErrorBoundaryState {
     return { hasError: true };
+  }
+
+  componentDidCatch(error: Error): void {
+    logger.error('affiliates_management section error boundary caught render failure', {
+      name: error.name,
+      hasStack: Boolean(error.stack),
+    });
   }
 
   handleRetry = (): void => {
@@ -49,9 +59,11 @@ class SuperadminAffiliatesManagementErrorBoundaryInner extends Component<
             : 'min-h-64 rounded-2xl border border-border bg-card p-8 text-center shadow-card'
         }
         role="alert"
+        aria-labelledby={this.props.headingId}
         data-testid={this.props.testId ?? 'SuperadminAffiliatesManagementErrorBoundary-state'}
       >
         <h2
+          id={this.props.headingId}
           className="text-base font-semibold text-text-primary"
           data-testid="SuperadminAffiliatesManagementErrorBoundary-error-message"
         >
@@ -72,18 +84,21 @@ class SuperadminAffiliatesManagementErrorBoundaryInner extends Component<
 
 /**
  * @description Catches render-time errors at page or inline section boundaries and exposes a safe retry state.
- * @dependencies Uses next-intl for localized fallback copy and React's class error-boundary lifecycle.
+ * @dependencies Uses next-intl for localized fallback copy, logger for non-PII diagnostics, and React's class error-boundary lifecycle.
  * @edge-case Reset is local to the boundary and never exposes raw exception messages to end users.
  */
 export function SuperadminAffiliatesManagementErrorBoundary({
   children,
   variant = 'default',
-}: Omit<LocalErrorBoundaryProps, 'testId'>) {
+  testId,
+}: LocalErrorBoundaryProps) {
   const t = useTranslations('superadmin_affiliates');
+  const headingId = useId();
   return (
     <SuperadminAffiliatesManagementErrorBoundaryInner
       variant={variant}
-      testId="SuperadminAffiliatesManagementErrorBoundary-state"
+      testId={testId ?? 'SuperadminAffiliatesManagementErrorBoundary-state'}
+      headingId={headingId}
       title={t('ui.error_boundary_title')}
       retry={t('ui.retry')}
     >

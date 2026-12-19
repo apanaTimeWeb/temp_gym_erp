@@ -1,20 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ticketsApi } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/api/superadmin_support_tickets_management_api_crud.api';
 import { useSuperadminSupportTicketsManagementTicketMutations } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/hooks/useSuperadminSupportTicketsManagementTicketMutations';
+import { MOCK_TICKETS } from '@/app/frontend_superadmin/superadmin_support/support_tickets_management/mocks/fixtures/SuperadminSupportTicketsManagementMockData';
 
 import type { ReactNode } from 'react';
 
-
-
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => false, user: { id: 'sa-1', name: 'Root', email: 'r@t.com', role: 'SUPERADMIN', tenantId: 'platform' } }),
+}));
 vi.mock('@/app/frontend_superadmin/superadmin_support/support_tickets_management/api/superadmin_support_tickets_management_api_crud.api', () => ({ ticketsApi: { closeTicket: vi.fn(), assignTicket: vi.fn() } }));
 
 describe('useSuperadminSupportTicketsManagementTicketMutations', () => {
-
   it('uses a distinct idempotency key when the assignee payload changes', async () => {
-    vi.mocked(ticketsApi.assignTicket).mockResolvedValue({ success: true, message: 'Assigned', data: { id: 'ticket-1' } } as never);
+    vi.mocked(ticketsApi.assignTicket).mockResolvedValue({ success: true, message: 'Assigned', data: MOCK_TICKETS[0]!, requestId: 'req-1' });
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
     const { result } = renderHook(() => useSuperadminSupportTicketsManagementTicketMutations(), { wrapper });
@@ -28,7 +30,7 @@ describe('useSuperadminSupportTicketsManagementTicketMutations', () => {
   });
 
   it('closes a ticket through the API with a stable idempotency key', async () => {
-    vi.mocked(ticketsApi.closeTicket).mockResolvedValue({ success: true, message: 'Closed', data: { id: 'ticket-1' } } as never);
+    vi.mocked(ticketsApi.closeTicket).mockResolvedValue({ success: true, message: 'Closed', data: MOCK_TICKETS[0]!, requestId: 'req-2' });
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
     const { result } = renderHook(() => useSuperadminSupportTicketsManagementTicketMutations(), { wrapper });
@@ -43,9 +45,9 @@ describe('useSuperadminSupportTicketsManagementTicketMutations', () => {
       message: 'Cannot close locked ticket',
       data: null,
       errorCode: 'TICKET_LOCKED',
-      statusCode: 409,
+      statusCode: StatusCodes.CONFLICT,
       requestId: 'req-lock-1',
-    } as never);
+    });
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
     const { result } = renderHook(() => useSuperadminSupportTicketsManagementTicketMutations(), { wrapper });

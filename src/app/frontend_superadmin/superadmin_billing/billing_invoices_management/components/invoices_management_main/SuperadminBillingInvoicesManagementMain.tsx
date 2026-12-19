@@ -63,21 +63,21 @@ export default function SuperadminBillingInvoicesManagementMain() {
       <div className="relative bg-card border border-border rounded-2xl shadow-card overflow-hidden flex flex-col">
         <div className="flex flex-col items-center justify-between gap-4 border-b border-border bg-surface-zebra p-4 md:flex-row">
           <div className="flex w-full rounded-xl border border-border bg-input p-1 md:w-auto gap-1">
-            <button type="button" onClick={() => setActiveTab(SUPERADMIN_BILLING_INVOICES_TAB_CODES.ALL)} aria-current={activeTab === SUPERADMIN_BILLING_INVOICES_TAB_CODES.ALL ? 'page' : undefined} className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium motion-safe:transition-all md:flex-none cursor-pointer ${activeTab === SUPERADMIN_BILLING_INVOICES_TAB_CODES.ALL ? 'bg-primary-subtle text-primary-text border border-primary font-semibold shadow-card' : 'border border-transparent text-secondary hover:bg-surface-hover hover:text-text-primary'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11`} data-testid="superadmin_billing_invoices-superadmin-invoices-main-invoices-main-all-invoices">{t('ui.all_invoices_cf44752e')}</button>
-            <button type="button" onClick={() => setActiveTab(SUPERADMIN_BILLING_INVOICES_TAB_CODES.AGING)} aria-current={activeTab === SUPERADMIN_BILLING_INVOICES_TAB_CODES.AGING ? 'page' : undefined} className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium motion-safe:transition-all md:flex-none cursor-pointer ${activeTab === SUPERADMIN_BILLING_INVOICES_TAB_CODES.AGING ? 'bg-primary-subtle text-primary-text border border-primary font-semibold shadow-card' : 'border border-transparent text-secondary hover:bg-surface-hover hover:text-text-primary'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11`} data-testid="superadmin_billing_invoices-superadmin-invoices-main-invoices-main-aging-report">{t('ui.aging_report_76e9c1a4')}</button>
+            <button type="button" onClick={() => setActiveTab(SUPERADMIN_BILLING_INVOICES_TAB_CODES.ALL)} aria-current={activeTab === SUPERADMIN_BILLING_INVOICES_TAB_CODES.ALL ? 'page' : undefined} className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium motion-safe:transition-all md:flex-none cursor-pointer ${activeTab === SUPERADMIN_BILLING_INVOICES_TAB_CODES.ALL ? 'bg-primary-subtle text-primary-text border border-primary font-semibold shadow-card' : 'border border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11`} data-testid="superadmin_billing_invoices-superadmin-invoices-main-invoices-main-all-invoices">{t('ui.all_invoices_cf44752e')}</button>
+            <button type="button" onClick={() => setActiveTab(SUPERADMIN_BILLING_INVOICES_TAB_CODES.AGING)} aria-current={activeTab === SUPERADMIN_BILLING_INVOICES_TAB_CODES.AGING ? 'page' : undefined} className={`flex-1 rounded-lg px-4 py-2 text-sm font-medium motion-safe:transition-all md:flex-none cursor-pointer ${activeTab === SUPERADMIN_BILLING_INVOICES_TAB_CODES.AGING ? 'bg-primary-subtle text-primary-text border border-primary font-semibold shadow-card' : 'border border-transparent text-text-secondary hover:bg-surface-hover hover:text-text-primary'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11`} data-testid="superadmin_billing_invoices-superadmin-invoices-main-invoices-main-aging-report">{t('ui.aging_report_76e9c1a4')}</button>
           </div>
         </div>
         {activeTab === SUPERADMIN_BILLING_INVOICES_TAB_CODES.AGING ? <SuperadminBillingInvoicesAgingReport invoices={invoices}/> : <>
           <div className="p-4 border-b border-border bg-card flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:flex-wrap flex-1 min-w-0">
               <div className="relative w-full sm:w-72 min-w-0">
-                <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" aria-hidden="true"/>
+                <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true"/>
                 <label htmlFor="superadmin-invoices-search" className="sr-only">{t('ui.search_by_invoice_id_or_gym_name_26bd2806')}</label>
                 <input
                   id="superadmin-invoices-search"
                   type="search"
                   placeholder={t('ui.search_by_invoice_id_or_gym_name_50f3a18b')}
-                  className="w-full ps-10 pe-10 py-2 bg-input border border-border-input rounded-xl text-xs sm:text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus min-h-11"
+                  className="w-full ps-10 pe-10 py-2 bg-input border border-border-input rounded-xl text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus min-h-11"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   data-testid="superadmin_billing_invoices-superadmin-invoices-main-main-superadmin-invoices-search"
@@ -86,7 +86,7 @@ export default function SuperadminBillingInvoicesManagementMain() {
                   <button
                     type="button"
                     onClick={() => setSearch('')}
-                    className="absolute end-1 top-1/2 -translate-y-1/2 text-secondary hover:text-primary min-h-11 min-w-11 inline-flex items-center justify-center rounded-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="absolute end-1 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary-text min-h-11 min-w-11 inline-flex items-center justify-center rounded-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     aria-label={t('ui.clear_search')}
                   >
                     <X size={18} strokeWidth={2} />
@@ -109,7 +109,7 @@ export default function SuperadminBillingInvoicesManagementMain() {
                     setSearch('');
                     setStatusFilter(null);
                   }}
-                  className="min-h-11 text-xs text-secondary hover:text-danger font-semibold px-3 py-2 rounded-lg border border-border hover:bg-input motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="min-h-11 text-xs text-text-secondary hover:text-danger-text font-semibold px-3 py-2 rounded-lg border border-border hover:bg-input motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   {t('ui.clear_all_filters')}
                 </button>

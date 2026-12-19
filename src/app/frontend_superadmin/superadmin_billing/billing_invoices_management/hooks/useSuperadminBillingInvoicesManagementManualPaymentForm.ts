@@ -1,6 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 
@@ -23,6 +24,7 @@ export function useSuperadminBillingInvoicesManagementManualPaymentForm(
   onSave: (amount: number, details?: { paymentMethod?: string; referenceNumber?: string; paymentDate?: string; notes?: string }) => Promise<boolean>,
   unsavedChangesMessage = 'Unsaved manual payment changes'
 ) {
+  const t = useTranslations('superadmin_billing_invoices');
   const form = useForm<SuperadminBillingInvoicesManualPaymentFormInput, unknown, SuperadminBillingInvoicesManualPaymentFormValues>({
     resolver: zodResolver(SuperadminBillingInvoicesManualPaymentFormSchema),
     defaultValues: {
@@ -46,7 +48,7 @@ export function useSuperadminBillingInvoicesManagementManualPaymentForm(
       });
       if (recorded) form.reset();
     } catch (error: unknown) {
-      applySuperadminBillingInvoicesManagementFormApiErrors(error, form.setError, ['amount', 'paymentMethod', 'referenceNumber', 'paymentDate', 'notes']);
+      applySuperadminBillingInvoicesManagementFormApiErrors(error, form.setError, ['amount', 'paymentMethod', 'referenceNumber', 'paymentDate', 'notes'], t('ui.manual_payment_failed_retry'));
     }
   });
 

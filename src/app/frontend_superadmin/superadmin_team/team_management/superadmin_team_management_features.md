@@ -97,14 +97,14 @@ The table below records feature operations that call the leaf-local transport ad
 
 | Operation property | Method | Endpoint expression | Generic response data type | Runtime schema option | Idempotency key present | Source file |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fetchTeam` | `OMITTED_AT_CALLSITE` | `SUPERADMIN_TEAM_MANAGEMENT_API.BASE` | `SuperadminTeamResponse` | dataSchema | no / not evidenced in this call | `superadmin_team_management.api.ts` |
+| `fetchTeam` | `"GET"` | `SUPERADMIN_TEAM_MANAGEMENT_API.BASE` | `SuperadminTeamResponse` | dataSchema | no (read) | `superadmin_team_management.api.ts` |
 | `updateTeamAlertPreferences` | `"PATCH"` | `SUPERADMIN_TEAM_MANAGEMENT_API.ALERT_PREFERENCES` | `null` | dataSchema | yes | `superadmin_team_management.api.ts` |
 
 ### Canonical URL configuration values observed in source
 
 | Config symbol / property | Declared value |
 | --- | --- |
-| `SUPERADMIN_TEAM_MANAGEMENT_API[BASE]` | `"/frontend_superadmin/superadmin_team"` |
+| `SUPERADMIN_TEAM_MANAGEMENT_API[BASE]` | `"/superadmin/team"` |
 | `SUPERADMIN_TEAM_MANAGEMENT_API[ALERT_PREFERENCES]` | `"/superadmin/team/alerts"` |
 
 ### Route config and contract boundaries
@@ -140,80 +140,24 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 ### `api/superadmin_team_management.query_keys.ts`
 
 ```typescript
-/**
- * @description Canonical TanStack Query identity registry for the Team overview feature.
- * @dependencies None.
- * @edge-case Query keys are the sole cache identity source for this feature.
- */
+export interface SuperadminTeamManagementScope {
+  tenantId?: string;
+  userId?: string;
+}
+
 export const SUPERADMIN_TEAM_QUERY_KEYS = {
   all: ['superadmin_team'] as const,
   overview: ['superadmin_team', 'overview'] as const,
+  scopedOverview: (scope: SuperadminTeamManagementScope) =>
+    ['superadmin_team', scope.tenantId ?? 'platform', scope.userId ?? 'self', 'overview'] as const,
 } as const;
 ```
 
-### `constants/superadmin_team_management_alert_translation_keys.constants.ts`
+Both `useSuperadminTeamManagementPage` (read) and `useSuperadminTeamManagementAlertPreferences` (mutation invalidation) use `SUPERADMIN_TEAM_QUERY_KEYS.scopedOverview({ tenantId: user?.tenantId, userId: user?.id })` from `usePermissions().user`. Alert preference drafts track operator overrides directly without `setState`-in-`useEffect`. Error messages are sanitized (`5xx` and stack/internal strings masked).
 
-```typescript
-/** Whitelists server-provided alert metadata before constructing translation lookups. */
-const CHANNEL_KEYS: Readonly<Record<string, string>> = Object.freeze({
-  IN_APP: 'ui.channel_in_app',
-  EMAIL: 'ui.channel_email',
-  IN_APP_EMAIL: 'ui.channel_in_app_email',
-});
-const THRESHOLD_KEYS: Readonly<Record<string, string>> = Object.freeze({
-  ANY_FAILURE: 'ui.threshold_any_failure',
-  ANY_TENANT_FAILURE: 'ui.threshold_any_tenant_failure',
-  CRITICAL_ONLY: 'ui.threshold_critical_only',
-  ABOVE_90: 'ui.threshold_above_90',
-});
-const normalize = (value: string): string => value.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
-export function getSuperadminTeamAlertTranslationKeys(channel: string, threshold: string) {
-  return {
-    channel: CHANNEL_KEYS[normalize(channel)] ?? 'ui.channel_unknown',
-    threshold: THRESHOLD_KEYS[normalize(threshold)] ?? 'ui.threshold_unknown',
-  } as const;
-}
-```
-
-### `api/superadmin_team_management.query_keys.ts`
-
-```typescript
-/**
- * @description Canonical TanStack Query identity registry for the Team overview feature.
- * @dependencies None.
- * @edge-case Query keys are the sole cache identity source for this feature.
- */
-export const SUPERADMIN_TEAM_QUERY_KEYS = {
-  all: ['superadmin_team'] as const,
-  overview: ['superadmin_team', 'overview'] as const,
-} as const;
-```
-
-### `constants/superadmin_team_management_alert_translation_keys.constants.ts`
-
-```typescript
-/** Whitelists server-provided alert metadata before constructing translation lookups. */
-const CHANNEL_KEYS: Readonly<Record<string, string>> = Object.freeze({
-  IN_APP: 'ui.channel_in_app',
-  EMAIL: 'ui.channel_email',
-  IN_APP_EMAIL: 'ui.channel_in_app_email',
-});
-const THRESHOLD_KEYS: Readonly<Record<string, string>> = Object.freeze({
-  ANY_FAILURE: 'ui.threshold_any_failure',
-  ANY_TENANT_FAILURE: 'ui.threshold_any_tenant_failure',
-  CRITICAL_ONLY: 'ui.threshold_critical_only',
-  ABOVE_90: 'ui.threshold_above_90',
-});
-const normalize = (value: string): string => value.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
-export function getSuperadminTeamAlertTranslationKeys(channel: string, threshold: string) {
-  return {
-    channel: CHANNEL_KEYS[normalize(channel)] ?? 'ui.channel_unknown',
-    threshold: THRESHOLD_KEYS[normalize(threshold)] ?? 'ui.threshold_unknown',
-  } as const;
-}
-```
-
-Query-cache invalidation and key consistency are not treated as verified merely because a key file exists. The operation-by-operation audit is assigned to RBG2.
+**Gate 3 / #11 split decision:** **21** executable business files (excl. Gitkeep placeholders), **2** operations only (team directory read + alert preferences PATCH) → **NO SPLIT**.
+**Host stubs (`contracts/host-stubs.d.ts`):** **6/7** approved infra contracts kept 1:1 with real host `src/lib/*` (`@/lib/api` with `safeParse` & `getVerifiedSessionUser`, `@/lib/logger`, `@/lib/display_value` 1-arg, `@/lib/formatters` `maskSensitiveData` only, `@/lib/usePermissions`, `@/components/ui/*`).
+**Section isolation:** `SuperadminTeamManagementSectionErrorBoundary.tsx` (`useId()` `aria-labelledby`, sanitized `logger.error`) wraps Summary Cards, Members Panel, and Roles/Alert Preferences Panel independently.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 

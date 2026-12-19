@@ -1,7 +1,7 @@
 {
   "superadmin_team": {
     "module": {
-      "name": "superadmin_team",
+      "name": "प्लेटफ़ॉर्म टीम",
       "namespace": "superadmin_team"
     },
     "ui": {
@@ -75,6 +75,13 @@
       "create": "बनाएँ",
       "export": "निर्यात करें",
       "search": "खोजें"
+    },
+    "state": {
+      "success": "सफलतापूर्वक पूरा हुआ"
+    },
+    "errors": {
+      "network": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट जांचें।",
+      "unexpected": "एक अनपेक्षित त्रुटि हुई।"
     }
   }
 }

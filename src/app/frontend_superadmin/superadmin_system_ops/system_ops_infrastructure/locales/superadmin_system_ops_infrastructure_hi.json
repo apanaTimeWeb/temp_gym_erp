@@ -138,7 +138,12 @@
       "redis_telemetry_unavailable": "Redis टेलीमेट्री अभी उपलब्ध नहीं है।",
       "no_tenants_available": "कोई टेनेंट उपलब्ध नहीं है।",
       "route_loading": "पृष्ठ लोड हो रहा है",
-      "redis_cache_telemetry": "Redis कैश प्रबंधन"
+      "redis_cache_telemetry": "Redis कैश प्रबंधन",
+      "filter_by_status_label": "स्थिति के अनुसार नोड फ़िल्टर करें",
+      "unsaved_changes_title": "बिना सहेजे बदलाव",
+      "unsaved_changes_message": "आपके कुछ बदलाव सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर यह पेज छोड़ना चाहते हैं?",
+      "leave_page": "पेज छोड़ें",
+      "stay_on_page": "यहीं रहें"
     }
   }
 }

@@ -140,15 +140,20 @@ export default function SuperadminAffiliatesManagementTableRow({
               type="button"
               onClick={async (e) => {
                 e.stopPropagation();
-                const ok = await confirm({
-                  title: t('ui.confirm_pay_commission_title'),
-                  message: t('ui.confirm_pay_commission_message', {
-                    amount: SuperadminAffiliatesFormatCurrency(aff.pendingPayout || 0, aff.currency || 'INR', locale),
-                    name: aff.name,
-                  }),
-                  type: 'warning',
-                  confirmText: t('ui.pay_now_action'),
-                });
+                let ok = false;
+                try {
+                  ok = await confirm({
+                    title: t('ui.confirm_pay_commission_title'),
+                    message: t('ui.confirm_pay_commission_message', {
+                      amount: SuperadminAffiliatesFormatCurrency(aff.pendingPayout || 0, aff.currency || 'INR', locale),
+                      name: aff.name,
+                    }),
+                    type: 'warning',
+                    confirmText: t('ui.pay_now_action'),
+                  });
+                } catch {
+                  return;
+                }
                 if (ok) onPayCommission(aff);
               }}
               className={`${iconButtonBase} hover:text-success-text`}

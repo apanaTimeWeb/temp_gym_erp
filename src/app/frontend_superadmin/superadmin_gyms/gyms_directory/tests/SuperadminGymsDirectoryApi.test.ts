@@ -8,7 +8,8 @@ describe('gymsApi.setGhostLoginCookie', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('sends only the server-issued token and idempotency key, never synthesized identity claims', async () => {
-    vi.mocked(apiFetch).mockResolvedValue({ success: true, data: null , requestId: 'test-request-id'} as never);
+    const okResponse: Awaited<ReturnType<typeof apiFetch>> = { success: true, message: 'ok', data: null, requestId: 'test-request-id' };
+    vi.mocked(apiFetch).mockResolvedValue(okResponse);
 
     await gymsApi.setGhostLoginCookie('server-issued-token', 'cookie-intent-key');
 

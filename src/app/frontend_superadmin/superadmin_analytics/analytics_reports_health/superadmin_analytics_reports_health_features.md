@@ -46,9 +46,9 @@ Transport uses `superadminReportsCenterApiFetch` delegating to `@/lib/api` (`api
 
 ## 5. Query Key Registry & Server State
 
-- Registry: `api/superadmin_analytics_reports_health.query_keys.ts` (`SUPERADMIN_ANALYTICS_REPORTS_HEALTH_QUERY_KEYS`).
-- Cache identity: `['superadmin_analytics', 'analytics_reports_health', params]`.
-- `useQuery` configures `placeholderData: keepPreviousData` (TanStack Query v5) for smooth filter transitions.
+- Registry: `api/superadmin_analytics_reports_health.query_keys.ts` (`SUPERADMIN_ANALYTICS_REPORTS_HEALTH_QUERY_KEYS`, `SuperadminAnalyticsReportsHealthScope`, `buildSuperadminAnalyticsReportsHealthScopeKey`).
+- Cache identity: `scopedList(scope, params)` → `['superadmin_analytics', 'analytics_reports_health', '<tenantId>:<userId>:<role>', 'list', params]`, wired from `usePermissions().user`.
+- `useQuery` `placeholderData` retains previous rows only when `previousQuery?.queryKey[2] === scopeKey` (zero cross-scope data leakage).
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -67,7 +67,7 @@ Unidirectional data flow: `page.tsx` (`Suspense`) -> `SuperadminAnalyticsReports
 
 - **Route loading:** `loading.tsx` and `SuperadminAnalyticsReportsHealthPageSuspenseSkeleton.tsx` render semantic `bg-skeleton-base` placeholders (`aria-busy="true"`).
 - **Empty state:** `SuperadminAnalyticsReportsHealthEmptyState` (`role="status"`).
-- **Query & runtime errors:** `useSuperadminAnalyticsReportsHealthPage` throws `SuperadminAnalyticsReportsHealthDomainError` for 4xx responses (surfaced cleanly in `SectionError`) and generic `Error` for 5xx/network failures (mapped to localized `ui.reports_could_not_be_loaded_56a2a15d`).
+- **Query & runtime errors:** `useSuperadminAnalyticsReportsHealthPage` throws `SuperadminAnalyticsReportsHealthDomainError` for `4xx` responses; `sanitizeSuperadminAnalyticsReportsHealthMessage` / `resolveSuperadminAnalyticsReportsHealthFeedback` masks `5xx`, empty, and SQL/ORM/stack-trace strings with localized `ui.reports_could_not_be_loaded_56a2a15d` while preserving safe `4xx` domain messages.
 
 ## 10. Security and PII Rules (Data Masking & Guards)
 
@@ -103,18 +103,19 @@ Filter/date changes produce deterministic `SUPERADMIN_ANALYTICS_REPORTS_HEALTH_Q
 
 ## 16. Test Coverage Map & Quality Gates
 
+- Inventory: `45` total files, `24` business source files (`components/hooks/api/constants/types/schemas/utils`; `<= 25`, **NO SPLIT**), `4` Vitest test files (`12/12` tests).
 - `tests/SuperadminAnalyticsReportsHealthMainContract.test.ts` — verifies strict 1:1 `REPORT: '/superadmin/reports/health'` and zero sibling API keys (Rule 11).
-- `tests/hooks/useSuperadminAnalyticsReportsHealthPage.test.tsx` — verifies URL parameter pass-through, ascending sort immutability, 4xx vs 5xx error classification, and 300ms search debounce.
-- `tests/components/SuperadminAnalyticsReportsHealthMain.test.tsx` — verifies heading, navigation link, filter controls, loading, layered error retry, and empty state.
-- `tests/SuperadminAnalyticsReportsHealthDevelopmentScenarios.test.ts` — verifies MSW `ACTIVE`, `EMPTY`, `SERVER_500`, `UNAUTHORIZED` handlers.
+- `tests/hooks/useSuperadminAnalyticsReportsHealthPage.test.tsx` — verifies URL parameter pass-through, `scopedList` query key, cross-scope `placeholderData` isolation, ascending sort immutability, 4xx vs 5xx error classification, and 300ms search debounce.
+- `tests/components/SuperadminAnalyticsReportsHealthMain.test.tsx` — verifies heading, navigation link, filter controls, loading, safe 4xx vs masked SQL/5xx retry, empty state, and localized Hindi rendering (`स्वास्थ्य`, `रिपोर्ट केंद्र`, `निर्यात हो रहा है…`).
+- `tests/SuperadminAnalyticsReportsHealthDevelopmentScenarios.test.ts` — verifies MSW `ACTIVE`, `EMPTY`, `SERVER_500`, `UNAUTHORIZED` handlers using `StatusCodes`.
 
 ## 17. Architecture Exceptions (ADRs)
 
-Zero cross-submodule exceptions. Host dependencies are limited to `@/lib/api`, `@/lib/logger`, `@/lib/display_value`, `@/hooks/useUrlState`, and `@/components/ui/SearchableDropdown`, all declared in `contracts/host-stubs.d.ts` (`<= 7` budget).
+Zero cross-submodule exceptions. Host dependencies are limited to `@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/hooks/useUrlState`, and `@/components/ui/SearchableDropdown`, all declared 1:1 in `contracts/host-stubs.d.ts` (`6/7` budget).
 
 ## 18. Known Contract Gaps & Bug Log
 
-Host runtime browser authentication (cookies/CSRF) and live backend `/superadmin/reports/health` data assertions require an authenticated runtime server (`playwright_E2E` runs when `E2E_STORAGE_STATE` or `E2E_AUTH_SETUP=true` is provided).
+Host runtime browser authentication (cookies/CSRF), OpenAPI specs, and live backend `/superadmin/reports/health` data assertions remain absent/open (browser verification waived by user; `X = 0/35`). Shared `superadmin_analytics_reports` locale namespace with B17 (`analytics_reports_center`) and B18 (`analytics_reports_cancellations`) remains aligned until a coordinated sibling rename.
 
 ## 19. Rule Compliance Checklist
 

@@ -1,4 +1,6 @@
-/** Ambient host contracts for the System Ops Jobs presentation leaf. */
+/** Ambient host contracts (7/7 cap) for the System Ops Jobs presentation leaf.
+ *  Standard host UI primitives (@/components/ui/CopyButton, @/components/ui/Pagination, @/components/ui/Tooltip)
+ *  are consumed directly from the host app outside this 7-contract manifest. */
 declare module '@/lib/api' {
 export interface ApiSuccess<T> {
     success: true;
@@ -36,6 +38,21 @@ export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promis
 export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string } | null;
 export function logout(): Promise<void>;
 }
+declare module '@/lib/usePermissions' {
+export interface UserSessionData {
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    tenantId?: string;
+    permissions?: string[];
+  }
+export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+export default usePermissions;
+}
 declare module '@/lib/logger' {
 export const logger: {
     info: (message: string, ...args: unknown[]) => void;
@@ -44,30 +61,9 @@ export const logger: {
     debug: (message: string, ...args: unknown[]) => void;
   };
 }
-declare module '@/lib/socket' {
-export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-export const socket: unknown
-}
 declare module '@/lib/display_value' {
-export function displayValue(value: unknown, fallback?: string): string
+export function displayValue(value: unknown, fallback?: string): string;
 }
-declare module '@/components/ui/*' {
-import type React from 'react';
-export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-const Component: import('react').ComponentType<Record<string, unknown>>;
-export default Component;
-export const Button: React.FC<StubComponentProps>;
-export const Dialog: React.FC<StubComponentProps>;
-export const Input: React.FC<StubComponentProps>;
-export const Card: React.FC<StubComponentProps>;
-}
-
-// Additional isolated-host declarations required by this feature's actual imports.
-// These types describe host boundaries; implementations remain in the host app.
-
 declare module '@/components/ui/Feedback/ConfirmProvider' {
 export const ConfirmProvider: import('react').ComponentType<import('react').PropsWithChildren>;
 export interface ConfirmOptions {
@@ -84,6 +80,7 @@ export function useUrlState(): {
     getParam: (key: string, fallback?: string) => string;
     setParam: (key: string, value: string) => void;
   };
+export default useUrlState;
 }
 declare module '@/components/ui/SearchableDropdown' {
 import type React from 'react';
@@ -91,6 +88,8 @@ export interface SearchableDropdownOption<T extends string | number = string> {
     label: string;
     value: T;
     disabled?: boolean;
+    description?: string;
+    badge?: string;
   }
 export type SearchableDropdownProps<T extends string | number = string> = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> & {
     options: readonly SearchableDropdownOption<T>[];
@@ -98,6 +97,7 @@ export type SearchableDropdownProps<T extends string | number = string> = Omit<R
     onChange: (value: T) => void;
     placeholder?: string;
     disabled?: boolean;
+    triggerId?: string;
     'aria-label'?: string;
     'aria-labelledby'?: string;
     'aria-invalid'?: boolean | 'true' | 'false';

@@ -30,9 +30,9 @@ export default function SuperadminGymsDirectoryAddGymForm() {
         input:-webkit-autofill:focus,
         input:-webkit-autofill:active {
           -webkit-box-shadow: 0 0 0 1000px var(--color-input, var(--bg-input)) inset !important;
-          -webkit-text-fill-color: var(--color-text-primary, var(--text-primary)) !important;
+          -webkit-text-fill-color: var(--color-text-primary-text, var(--text-primary-text)) !important;
           transition: background-color 5000s ease-in-out 0s;
-          caret-color: var(--color-text-primary, var(--text-primary)) !important;
+          caret-color: var(--color-text-primary-text, var(--text-primary-text)) !important;
         }
       `}</style>
       {/* Header Bar */}
@@ -46,7 +46,7 @@ export default function SuperadminGymsDirectoryAddGymForm() {
               >
                 Gyms & Tenants
               </Link>
-              <ChevronRight size={18} className="text-text-muted shrink-0" aria-hidden="true" />
+              <ChevronRight size={18} className="text-text-secondary shrink-0" aria-hidden="true" />
               <h1 className="text-text-primary font-bold inline">Provision New Gym</h1>
             </div>
             <p className="text-text-secondary text-xs sm:text-sm mt-0.5 font-normal">

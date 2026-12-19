@@ -3,6 +3,7 @@ import { http, HttpResponse, delay } from 'msw';
 import { SUPERADMIN_SYSTEM_OPS_MIGRATIONS_API } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/config/superadmin_system_ops_migrations.url_config';
 import { SUPERADMIN_MIGRATION_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/constants/superadmin_system_ops_migrations.constants';
 import { MOCK_MIGRATIONS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/mocks/SuperadminSystemOpsMigrationsMockData';
+import { SUPERADMIN_MIGRATIONS_HTTP_STATUS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/utils/SuperadminSystemOpsMigrationsFeedback';
 
 import type { MigrationLog } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/types/superadmin_system_ops_migrations.types';
 import type { ApiResponse } from '@/lib/api';
@@ -43,12 +44,12 @@ export const superadminMigrationsHandlers = [
         const targetVersion = typeof body.targetVersion === 'string' ? body.targetVersion.trim() : '';
         const idempotencyKey = request.headers.get('Idempotency-Key')?.trim();
         if (!idempotencyKey || !targetVersion) {
-            return HttpResponse.json({ success: false, message: !idempotencyKey ? 'An idempotency key is required.' : 'A target version is required.', errorCode: 'VALIDATION_ERROR', statusCode: 400, requestId: crypto.randomUUID(), data: null}, { status: 400 });
+            return HttpResponse.json({ success: false, message: !idempotencyKey ? 'An idempotency key is required.' : 'A target version is required.', errorCode: 'VALIDATION_ERROR', statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.BAD_REQUEST, requestId: crypto.randomUUID(), data: null}, { status: SUPERADMIN_MIGRATIONS_HTTP_STATUS.BAD_REQUEST });
         }
         const previous = responsesByIdempotencyKey.get(idempotencyKey);
         if (previous) {
             if (previous.targetVersion !== targetVersion) {
-                return HttpResponse.json({ success: false, message: 'This idempotency key was already used for a different target version.', errorCode: 'CONFLICT', statusCode: 409, requestId: crypto.randomUUID(), data: null}, { status: 409 });
+                return HttpResponse.json({ success: false, message: 'This idempotency key was already used for a different target version.', errorCode: 'CONFLICT', statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.CONFLICT, requestId: crypto.randomUUID(), data: null}, { status: SUPERADMIN_MIGRATIONS_HTTP_STATUS.CONFLICT });
             }
             return HttpResponse.json<ApiResponse<MigrationLog>>({ success: true, message: 'Migration already triggered for this intent', data: previous.response, requestId: crypto.randomUUID()});
         }

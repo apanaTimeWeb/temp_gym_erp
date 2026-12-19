@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -35,7 +36,7 @@ describe('white-labeling MSW contract', () => {
     expect(first.ok).toBe(true);
     expect(replay.ok).toBe(true);
     expect(replayBody.data).toMatchObject(firstBody.data);
-    expect((await update(id, 'white-label-intent-1', 'failed')).status).toBe(409);
+    expect((await update(id, 'white-label-intent-1', 'failed')).status).toBe(StatusCodes.CONFLICT);
   });
 
   it('requires idempotency keys and resets mutable state', async () => {
@@ -43,7 +44,7 @@ describe('white-labeling MSW contract', () => {
     const missingKey = await fetch(`http://localhost${SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_SETTINGS_API.UPDATE_STATUS(id)}`, {
       method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'active' }),
     });
-    expect(missingKey.status).toBe(400);
+    expect(missingKey.status).toBe(StatusCodes.BAD_REQUEST);
     await update(id, 'white-label-reset-intent', 'active');
     resetSuperadminPlatformConfigurationWhiteLabelingMockState();
     const response = await fetch(baseUrl);

@@ -4,7 +4,11 @@
 // RESPONSIBILITY: Owns feature flag/release-note server-state query and composes isolated mutation contracts.
 
 
+import { useMemo } from 'react';
+
 import { useQuery } from '@tanstack/react-query';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { featuresApi } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/api/superadmin_platform_configuration_features_management.api';
 import { SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/api/superadmin_platform_configuration_features_management.query_keys';
@@ -12,22 +16,18 @@ import { useSuperadminPlatformConfigurationFeaturesManagementFeatureFlagStatusMu
 import { useSuperadminPlatformConfigurationFeaturesManagementFeatureFlagUpdateMutation } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/hooks/useSuperadminPlatformConfigurationFeaturesManagementFeatureFlagUpdateMutation';
 import { createSuperadminPlatformConfigurationFeaturesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/utils/SuperadminPlatformConfigurationFeaturesManagementFormApiErrors';
 
-/**
- * Purpose: Centralizes Features server-state fetching and exposes dedicated mutation contracts.
- * Inputs: none.
- * Output: typed feature/release-note query state plus mutation actions.
- * Side effects: query fetches and mutation cache reconciliation owned by dedicated hooks.
- * Invariant: this data hook never instantiates TanStack mutations directly.
- */
-/**
- * @description Owns feature-flag, release-note, tenant, and history server-state queries plus their mutation contracts.
- * @dependencies Uses TanStack Query, the feature API facade, query-key registry, and Zod-validated API responses.
- * @edge-case Keeps cache identity aligned with feature IDs and leaves mutation confirmation to the owning action hook.
- */
-
 export function useSuperadminPlatformConfigurationFeaturesManagementData() {
+  const { user } = usePermissions();
+  const scope = useMemo(
+    () => ({
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      role: user?.role ?? null,
+    }),
+    [user?.tenantId, user?.id, user?.role],
+  );
   const query = useQuery({
-    queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS.all,
+    queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS.scopedAll(scope),
     queryFn: async () => {
       const response = await featuresApi.fetchFeatures();
       if (!response.success) throw createSuperadminPlatformConfigurationFeaturesManagementFormApiError(response);

@@ -6,9 +6,12 @@ import { useUpdateTenant } from '@/app/frontend_superadmin/superadmin_gyms/gyms_
 import {
   computeTenantChanges,
   buildSensitiveComparison,
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantDiff';
+import {
   validateTenantEditField,
   checkTenantEditFormValid,
-} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantDiff';
+} from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryTenantEditValidators';
+import { resolveSuperadminGymsDirectoryFeedback } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryFeedback';
 import type { Tenant, Plan, UpdateTenantInput } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/types/SuperadminGymsDirectoryTenantTypes';
 
 export interface UseSuperadminGymsDirectoryTenantEditFormProps {
@@ -113,8 +116,8 @@ export function useSuperadminGymsDirectoryTenantEditForm({
       onSuccess?.();
       onClose();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update gym details';
-      toast.error(msg);
+      const msg = resolveSuperadminGymsDirectoryFeedback(err, 'Failed to update gym details');
+      toast.error(msg, { id: 'superadmin-gyms-edit-error' });
     }
   };
 

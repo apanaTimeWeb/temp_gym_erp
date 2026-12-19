@@ -31,9 +31,9 @@
 - `text-primary-text` → `--primary-text` (source-derived from leaf JSX/constants; value mapping must remain in the global theme stylesheet).
 - `text-purple-text` → `--purple-text` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
 - `text-success-text` → `--success-text` (source-derived from leaf JSX/constants; value mapping must remain in the global theme stylesheet).
-- `text-text-muted` → `--text-muted` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-text-primary` → `--text-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-text-secondary` → `--text-secondary` (source-derived from leaf JSX/constants; value mapping must remain in the global theme stylesheet).
+- `text-text-primary` → `--text-primary` (verified in host `globals.css`)
+- `text-text-secondary` → `--text-secondary` (replaced undefined `text-text-muted`)
+- `text-page-title` → semantic page title typography utility (verified in host `globals.css`)
 - `text-warning-text` → `--warning-text` (source-derived from leaf JSX/constants; value mapping must remain in the global theme stylesheet).
 
 ## Responsive contract

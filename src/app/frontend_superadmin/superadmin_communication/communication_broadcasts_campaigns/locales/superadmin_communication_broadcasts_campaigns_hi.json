@@ -132,7 +132,9 @@
       "boundary_retry": "पुनः प्रयास करें",
       "clear_search": "खोज साफ़ करें",
       "clear_filters": "फ़िल्टर साफ़ करें",
-      "id_label": "ID"
+      "id_label": "ID",
+      "broadcast_saved_success": "ब्रॉडकास्ट सफलतापूर्वक सहेजा गया।",
+      "broadcast_deleted_success": "ब्रॉडकास्ट सफलतापूर्वक हटाया गया।"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

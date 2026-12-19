@@ -13,6 +13,9 @@ describe('SuperadminAuditComplianceGlobalAuditConstants', () => {
   it('defines every selectable severity with semantic badge classes', () => {
     expect(SUPERADMIN_AUDIT_SEVERITY_OPTIONS).toEqual(['ALL', 'INFO', 'WARNING', 'CRITICAL']);
     expect(Object.keys(SUPERADMIN_AUDIT_SEVERITY_BADGE_CLASSES).sort()).toEqual(['CRITICAL', 'INFO', 'WARNING']);
+    expect(SUPERADMIN_AUDIT_SEVERITY_BADGE_CLASSES.INFO).toContain('text-primary-text');
+    expect(SUPERADMIN_AUDIT_SEVERITY_BADGE_CLASSES.CRITICAL).toContain('text-on-danger');
+    expect(SUPERADMIN_AUDIT_SEVERITY_BADGE_CLASSES.WARNING).toContain('text-on-warning');
   });
   it('defines actor options with the expected tenant/system scopes', () => {
     expect(SUPERADMIN_AUDIT_ACTOR_OPTIONS).toEqual(['ALL', 'SUPERADMIN', 'SYSTEM', 'TENANT']);

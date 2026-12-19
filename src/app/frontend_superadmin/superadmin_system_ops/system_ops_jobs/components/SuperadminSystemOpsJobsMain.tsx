@@ -58,10 +58,16 @@ export default function SuperadminSystemOpsJobsMain() {
 
   if (isPending) {
     return (
-      <div className="space-y-6" data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-main-page">
-        <div className="flex justify-between items-center">
-          <div className="h-8 w-48 bg-skeleton-base motion-safe:animate-pulse rounded" />
-          <div className="h-8 w-64 bg-skeleton-base motion-safe:animate-pulse rounded" />
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t('ui.route_loading')}
+        className="space-y-6 min-w-0 max-w-full overflow-x-hidden"
+        data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-main-page"
+      >
+        <div className="flex flex-wrap justify-between items-center gap-3">
+          <div className="h-8 w-48 max-w-full bg-skeleton-base motion-safe:animate-pulse rounded" />
+          <div className="h-8 w-64 max-w-full bg-skeleton-base motion-safe:animate-pulse rounded" />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
           {SKELETON_STAT_KEYS.map((key) => (
@@ -84,7 +90,7 @@ export default function SuperadminSystemOpsJobsMain() {
         <button
           type="button"
           onClick={() => void refetch()}
-          className="mx-auto min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+          className="mx-auto min-h-11 min-w-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
           data-testid="superadmin_system_ops_jobs-superadmin-system-ops-jobs-main-jobs-view-error-retry"
         >
           {t('ui.try_again_cb12d14')}

@@ -60,7 +60,7 @@ export default function SuperadminGymsDirectoryGymEditModal() {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="min-h-0 flex-1 flex flex-col" data-testid="superadmin_gyms-superadmingymsgymeditmodal-form-1">
-          <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar space-y-4 pe-1">
+          <div className="min-h-0 flex-1 overflow-y-auto space-y-4 pe-1">
           {errors.root?.server?.message ? <p role="alert" className="rounded-md border border-danger bg-danger-bg p-3 text-sm text-danger-text">{String(errors.root.server.message)}</p> : null}
           <div>
             <label htmlFor="superadmin-gyms-edit-name" className="block text-sm font-bold text-text-secondary mb-1">{t('ui.gym_name_4ad76c40')}<span className="text-danger-text">{t('ui.text_3389dae3')}</span></label>

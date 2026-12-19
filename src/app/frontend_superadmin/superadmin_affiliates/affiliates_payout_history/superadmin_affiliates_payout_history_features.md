@@ -23,9 +23,9 @@ Exports strictly `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES` and `SUPERADMIN_A
 - Sibling `/superadmin/affiliates*` CRUD/mutation endpoints are excluded per Rule 11.
 
 ## 5. Server State, Query Keys & Cache Reconciliation
-- `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS` in `api/superadmin_affiliates_payout_history.query_keys.ts` (`all`, `scoped`, `lists`, `list(queryParams)`).
-- Uses TanStack Query v5 (`placeholderData: keepPreviousData`, `isPending`).
-- Throws structured `Error` on `!response.success`; never returns mock fixtures in production.
+- `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS` in `api/superadmin_affiliates_payout_history.query_keys.ts` (`all`, `scoped(scope?)`, `lists`, `list(queryParams)`, `scopedList(scope?, queryParams)`).
+- Uses TanStack Query v5 (`isPending`) with `usePermissions().user` `{ tenantId, userId }` scope and scope-safe `placeholderData` guard (no stale cross-tenant/cross-user row flash).
+- Throws sanitized `Error` via `sanitizeSuperadminAffiliatesPayoutHistoryMessage` on `!response.success` (masking 5xx/SQL internals); never returns mock fixtures in production.
 
 ## 6. Mutation Idempotency & Error Handling Lifecycle
 - Read-only ledger sub-module (mutations reside strictly in `affiliates_management`).
@@ -68,13 +68,21 @@ Exports strictly `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES` and `SUPERADMIN_A
 - Table `th` cells use `scope="col"`, empty/loading/error rows preserve `colSpan === 6`, status pills pair semantic icons (`CheckCircle2`/`Clock`) with localized text, icon actions meet `44x44px`.
 
 ## 16. Localization (i18n)
-- Co-located `affiliates_payout_history_en.json` and `affiliates_payout_history_hi.json` verified collision-free via `npm run i18n:merge`. Zero hardcoded UI strings.
+- Co-located `affiliates_payout_history_en.json` and `affiliates_payout_history_hi.json` (`192/192` parity) verified collision-free via `npm run i18n:merge`. Zero hardcoded UI strings.
+- **Known shared-namespace note:** Both `affiliates_management` (B14) and `affiliates_payout_history` (B15) currently share root namespace `superadmin_affiliates`. Splitting into dedicated per-submodule namespaces requires updating both siblings together in a separate authorized pass.
 
 ## 17. Logging & Telemetry Privacy
 - Non-PII error metadata logged only via `@/lib/logger` in `error.tsx`.
 
-## 18. Data Tables & Empty States
+## 18. Data Tables, Empty States & 5-Gate Split Assessment
 - Dedicated `SuperadminAffiliatesPayoutHistoryEmptyState.tsx`, server pagination with `Pagination` primitive, `aria-live="polite"` summary, and page-size selector (`10`, `25`, `50`, `100`).
+- **5-Gate Qualification (2026-12-19):** Total files = `38`, counted executable business files = `18` (within 5–20 Goldilocks target).
+  - (a) Independent navigation URL: Yes (`/frontend_superadmin/superadmin_affiliates/affiliates_payout_history`).
+  - (b) Independent state & lifecycle: Yes (read-only payout history ledger).
+  - (c) Counted business files: `18` (`5–20` target).
+  - (d) Independently testable: Yes (4 Vitest test files + isolated MSW dev harness).
+  - (e) Backend entity lifecycle & 1:1 API: Yes (`GET /superadmin/affiliates/payout-history` only).
+- **Split Decision:** **NO SPLIT**.
 
 ## 19. Dependencies & Host Compatibility
 - Approved libs only; external host signatures isolated in `contracts/host-stubs.d.ts`.

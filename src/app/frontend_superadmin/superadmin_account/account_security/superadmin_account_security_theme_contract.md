@@ -12,6 +12,7 @@ Preserves the application's Electric Orange primary (`#FF5A1F`) and Deep Obsidia
 - **Loading Skeletons:** `bg-skeleton-base motion-safe:animate-pulse`
 
 ## Touch Targets, Icons & Motion
-- **Interactive Heights:** Primary buttons & form inputs enforce `min-h-11` (`44px`); visibility toggle icon buttons enforce `min-w-11 min-h-11` (`44x44px`).
+- **Interactive Heights:** Primary buttons & form inputs enforce `min-h-11` (`44px`) and `max-w-full`; visibility toggle icon buttons enforce `min-w-11 min-h-11` (`44x44px`); submit buttons expose `aria-busy`.
+- **Landmarks & Recovery:** `<h1>` (`text-page-title`) on `page`, `error`, and `not-found` routes; `useId()` `aria-labelledby` on section error boundary; `max-w-full` guards on fixed-width skeleton bars.
 - **Icons (`lucide-react`):** `AlertTriangle`, `RefreshCcw`, `Eye`, `EyeOff`, `Loader2`, `ShieldCheck`, `ShieldOff` standardized at `size={18} strokeWidth={2}` with `aria-hidden="true"` inside labeled controls.
 - **Motion:** Transitions and animations strictly guarded with `motion-safe:` (`motion-safe:duration-base`, `motion-safe:animate-spin`, `motion-safe:animate-pulse`, `motion-safe:active:scale-95`).

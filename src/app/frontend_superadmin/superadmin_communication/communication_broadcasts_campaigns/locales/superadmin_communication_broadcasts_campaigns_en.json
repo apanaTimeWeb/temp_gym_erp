@@ -132,7 +132,9 @@
       "boundary_retry": "Try again",
       "clear_search": "Clear search",
       "clear_filters": "Clear filters",
-      "id_label": "ID"
+      "id_label": "ID",
+      "broadcast_saved_success": "Broadcast saved successfully.",
+      "broadcast_deleted_success": "Broadcast deleted successfully."
     },
     "actions": {
       "retry": "Retry",

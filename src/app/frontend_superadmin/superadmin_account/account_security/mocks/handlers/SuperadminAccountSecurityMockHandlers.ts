@@ -35,7 +35,7 @@ export const superadminProfileHandlers = [
   http.patch(SUPERADMIN_ACCOUNT_SECURITY_API.TWO_FACTOR, async ({ request }) => {
     await delay(500);
     const body = (await request.json()) as Record<string, unknown>;
-    mockProfile.twoFactorEnabled = Boolean(body.enabled);
+    mockProfile = { ...mockProfile, twoFactorEnabled: Boolean(body.enabled) };
     return HttpResponse.json<ApiResponse<SuperadminAccountProfileData>>({
       success: true,
       message: '2FA toggled',

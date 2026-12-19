@@ -60,8 +60,8 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
           </button>
         </header>
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 custom-scrollbar">
-            {errors.root?.server?.message ? <p role="alert" className="rounded-md border border-danger-border bg-danger-bg p-3 text-sm text-danger-text">{errors.root.server.message}</p> : null}
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
+            {errors.root?.server?.message ? <p role="alert" className="rounded-md border border-border bg-danger-bg p-3 text-sm text-danger-text">{errors.root.server.message}</p> : null}
             <div>
               <label htmlFor="superadmin-feature-metadata-name" className="mb-1 block text-sm font-medium text-text-secondary">{t('ui.feature_name')}</label>
               <input id="superadmin-feature-metadata-name" {...register('name')} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'superadmin-feature-metadata-name-error' : undefined} disabled={pending} className="min-h-11 w-full rounded-md border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />

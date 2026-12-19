@@ -1,12 +1,12 @@
 {
   "superadmin_system_ops_migrations": {
     "module": {
-      "name": "Module Purpose",
+      "name": "Schema Migrations",
       "namespace": "superadmin_system_ops_migrations"
     },
     "page": {
-      "title": "Module Purpose",
-      "description": "Module Purpose workspace."
+      "title": "Schema Migrations",
+      "description": "Manage and track database schema rollouts across gym instances."
     },
     "actions": {
       "retry": "Retry",

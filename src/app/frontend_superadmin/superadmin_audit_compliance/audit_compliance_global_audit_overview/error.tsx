@@ -25,10 +25,11 @@ export default function ErrorBoundary({ error, reset }: ErrorBoundaryProps) {
 
   return (
     <div
+      role="alert"
       className="flex min-h-96 flex-col items-center justify-center rounded-2xl border border-border bg-card p-6 text-center shadow-card sm:p-8"
       data-testid="superadmin_audit_compliance_global_audit-error-global-audit-error-error"
     >
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-danger-bg text-danger">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-danger-bg text-danger-text">
         <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
       </div>
       <h1 className="mb-2 text-xl font-bold text-text-primary">{t('ui.failed_to_load_view_f0191174')}</h1>

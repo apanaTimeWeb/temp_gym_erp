@@ -103,10 +103,10 @@
       "no_jobs_available_ad0e724": "No jobs available",
       "try_adjusting_your_filters_to_find_the_jobs_you_are__ba29596": "Try adjusting your filters to find the jobs you are looking for.",
       "background_jobs_and_tasks_will_be_listed_here_when_s_59d3915": "Background jobs and tasks will be listed here when scheduled.",
-      "a11y_cancel_job": "Cancel job",
-      "a11y_delete_job": "Delete job",
-      "a11y_inspect_job": "Inspect job",
-      "a11y_retry_job": "Retry job",
+      "a11y_cancel_job": "Cancel job {id}",
+      "a11y_delete_job": "Delete job {id}",
+      "a11y_inspect_job": "Inspect job {id}",
+      "a11y_retry_job": "Retry job {id}",
       "a11y_select_job": "Select job",
       "mobile_actions": "actions",
       "mobile_queue": "queue",
@@ -161,7 +161,9 @@
       "boundary_title": "Unable to load this section",
       "boundary_retry": "Try again",
       "showing_range": "Showing {start}–{end} of {total} jobs",
-      "a11y_copy_job_id": "Copy job ID {id}"
+      "a11y_copy_job_id": "Copy job ID {id}",
+      "filter_by_status_label": "Filter jobs by status",
+      "filter_by_queue_label": "Filter jobs by queue"
     }
   }
 }

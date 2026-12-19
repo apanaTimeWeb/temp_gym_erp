@@ -13,6 +13,7 @@ import { SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS } from '@/app/frontend_superadmin
 import { useSuperadminAccountProfileOverviewDataExportMutation } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/hooks/useSuperadminAccountProfileOverviewDataExportMutation';
 import { useSuperadminAccountProfileOverviewUpdateProfileMutation } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/hooks/useSuperadminAccountProfileOverviewUpdateProfileMutation';
 import { createSuperadminAccountProfileOverviewFormApiError } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/utils/SuperadminAccountProfileOverviewFormApiErrors';
+import { usePermissions } from '@/lib/usePermissions';
 
 import type { UpdateSuperadminAccountProfilePayload } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/types/superadmin_account_profile_overview.types';
 
@@ -33,6 +34,11 @@ function computeSaltedFingerprint(salt: string, input: string): string {
  */
 export function useSuperadminAccountProfileOverviewPage() {
   const t = useTranslations('superadmin_account_profile_overview');
+  const { user } = usePermissions();
+  const queryKey = SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.scoped({
+    tenantId: user?.tenantId,
+    userId: user?.id,
+  });
   const idempotencyKeysRef = useRef(new Map<string, { fingerprint: string; key: string }>());
   const intentFingerprintSaltRef = useRef<string | null>(null);
 
@@ -63,7 +69,7 @@ export function useSuperadminAccountProfileOverviewPage() {
     isError: profileError,
     refetch: refetchProfile,
   } = useQuery({
-    queryKey: SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all,
+    queryKey,
     queryFn: async () => {
       const response = await superadminProfileApi.fetchProfile();
       if (!response.success) {

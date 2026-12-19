@@ -29,13 +29,13 @@ Exports strictly `SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES` and `SUPERADMIN_AFFIL
 - Sibling `/superadmin/affiliates/payout-history` endpoint is excluded per Rule 11.
 
 ## 5. Server State, Query Keys & Cache Reconciliation
-- `SUPERADMIN_AFFILIATES_QUERY_KEYS` in `api/superadmin_affiliates_management.query_keys.ts` (`all`, `scoped`, `lists`, `list(queryParams)`).
-- Uses TanStack Query v5 (`placeholderData: keepPreviousData`, `isPending` / `status === 'pending'`).
-- Mutations invalidate `SUPERADMIN_AFFILIATES_QUERY_KEYS.all` on success with zero retained speculative writes on financial/destructive operations.
+- `SUPERADMIN_AFFILIATES_QUERY_KEYS` in `api/superadmin_affiliates_management.query_keys.ts` (`all`, `scoped(scope?)`, `lists`, `list(queryParams)`, `scopedList(scope?, queryParams)`).
+- Uses TanStack Query v5 (`isPending` / `status === 'pending'`) with `usePermissions().user` `{ tenantId, userId }` scope and scope-safe `placeholderData` guard (no stale cross-tenant/cross-user row flash).
+- Mutations invalidate `SUPERADMIN_AFFILIATES_QUERY_KEYS.scoped(scope)` on success with zero retained speculative writes on financial/destructive operations.
 
 ## 6. Mutation Idempotency & Error Handling Lifecycle
-- `useSuperadminAffiliatesManagementMutations` generates UUIDv4 idempotency keys per intent (`create`, `update:id`, `status:id`, `delete:id`, `pay:id`), reusing on identical retries and clearing on success.
-- `useSuperadminAffiliatesManagementMutation` applies layered error feedback: backend `ApiFailure.message` shown for `SuperadminAffiliatesFormApiError`; localized `errors.network` / `errors.unexpected` shown for transport/runtime errors.
+- `useSuperadminAffiliatesManagementMutations` generates UUIDv4 idempotency keys per intent (`create`, `update:id`, `status:id`, `delete:id`, `pay:id`), reusing on identical retries and clearing on success. Guards all 5 actions with `if (isMutating) return null;` and fail-closed `try/catch` around `confirm()`.
+- `useSuperadminAffiliatesManagementMutation` applies layered error feedback via `sanitizeSuperadminAffiliatesMessage`: masks 5xx and SQL/stack patterns, surfaces safe 4xx domain `res.message`, falls back to localized `state.success` when `response.message` is empty, and shows `errors.network` / `errors.unexpected` for transport/runtime errors.
 
 ## 7. Forms, Validation & Guards
 - `SuperadminAffiliatesManagementAffiliateModal` binds RHF v7 + `zodResolver(AffiliateSchema)`.
@@ -86,8 +86,15 @@ Exports strictly `SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES` and `SUPERADMIN_AFFIL
 ## 17. Logging & Telemetry Privacy
 - Only `error.tsx` emits non-PII metadata (`{ name, digest }`) to `@/lib/logger`; zero `console.*` calls in production code.
 
-## 18. Data Tables & Empty States
+## 18. Data Tables, Empty States & 5-Gate Split Assessment
 - Server-side search/filter/pagination with `SuperadminAffiliatesManagementEmptyState`, `Pagination` primitive, `aria-live="polite"` pagination summary, and rows-per-page selector (`10`, `25`, `50`, `100`).
+- **5-Gate Qualification (2026-12-19):** Total files = `75`, counted executable business files = `38` (excludes route stubs, docs, config, contracts, locales, mocks, tests).
+  - (a) Independent navigation URL: Yes (`/frontend_superadmin/superadmin_affiliates/affiliates_management`).
+  - (b) Independent state & lifecycle: Yes (single `affiliates` CRUD + status + pay-commission lifecycle).
+  - (c) Counted business files: `38` (`>25` heuristic — reviewed below).
+  - (d) Independently testable: Yes (22 Vitest test files + isolated MSW harness).
+  - (e) Backend entity lifecycle & 1:1 API: Yes (`/superadmin/affiliates*` only; payout history already split to sibling `affiliates_payout_history`).
+- **Split Decision:** **NO SPLIT** — all actions belong to one cohesive `affiliates` entity lifecycle; payout history is already separated in `affiliates_payout_history`.
 
 ## 19. Dependencies & Host Compatibility
 - Approved libs only (`next`, `react`, `@tanstack/react-query`, `react-hook-form`, `zod`, `next-intl`, `lucide-react`, `sonner`, `date-fns`, `http-status-codes`); host stubs scoped within `contracts/host-stubs.d.ts`.

@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw';
+import { StatusCodes } from 'http-status-codes';
 import { SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/config/superadmin_audit_compliance_dashboard.url_config';
 import { SUPERADMIN_AUDIT_COMPLIANCE_MOCK_FIXTURE } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/mocks/fixtures/SuperadminAuditComplianceDashboardMockFixtures';
 import type { SuperadminAuditComplianceResponse } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_dashboard/types/superadmin_audit_compliance_dashboard.types';
@@ -16,8 +17,8 @@ export function getSuperadminAuditComplianceMockBody(scenario: SuperadminAuditCo
 export const superadminComplianceHandlers = [
   http.get('*' + SUPERADMIN_AUDIT_COMPLIANCE_DASHBOARD_API.BASE, ({ request }) => {
     const scenario = new URL(request.url).searchParams.get('__mockScenario') as SuperadminAuditComplianceMockScenario | null;
-    if (scenario === 'permission-denied') return HttpResponse.json({ success: false, message: 'Access denied.', data: null, errorCode: 'FORBIDDEN', statusCode: 403, requestId: crypto.randomUUID()}, { status: 403 });
-    if (scenario === 'error') return HttpResponse.json({ success: false, message: 'Compliance service unavailable.', data: null, errorCode: 'SERVICE_UNAVAILABLE', statusCode: 503, requestId: crypto.randomUUID()}, { status: 503 });
+    if (scenario === 'permission-denied') return HttpResponse.json({ success: false, message: 'Access denied.', data: null, errorCode: 'FORBIDDEN', statusCode: StatusCodes.FORBIDDEN, requestId: crypto.randomUUID()}, { status: StatusCodes.FORBIDDEN });
+    if (scenario === 'error') return HttpResponse.json({ success: false, message: 'Compliance service unavailable.', data: null, errorCode: 'SERVICE_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE, requestId: crypto.randomUUID()}, { status: StatusCodes.SERVICE_UNAVAILABLE });
     return HttpResponse.json(getSuperadminAuditComplianceMockBody(scenario === 'empty' ? 'empty' : 'success'));
   }),
 ];

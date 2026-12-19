@@ -69,7 +69,9 @@
       "open_domain_details": "{gymName} के डोमेन का विवरण खोलें",
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
-      "boundary_retry": "पुनः प्रयास करें"
+      "boundary_retry": "पुनः प्रयास करें",
+      "copy_domain_label": "डोमेन {domain} कॉपी करें",
+      "domain_status_updated_success": "डोमेन की स्थिति सफलतापूर्वक अपडेट हो गई।"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

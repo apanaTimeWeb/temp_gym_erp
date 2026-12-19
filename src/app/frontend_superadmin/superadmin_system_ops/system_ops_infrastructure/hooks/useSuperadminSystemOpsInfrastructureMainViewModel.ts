@@ -57,12 +57,13 @@ export function useSuperadminSystemOpsInfrastructureMainViewModel() {
   const statusOptions = SUPERADMIN_INFRASTRUCTURE_STATUS_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }));
 
   const handleFlushAll = async (): Promise<void> => {
-    const confirmed = await confirm({ title: t('ui.confirm_flush_global_title'), message: t('ui.confirm_flush_global_message'), confirmText: t('ui.flush_all_action'), type: 'warning' });
+    if (isFlushingGlobal) return;
+    const confirmed = await confirm({ title: t('ui.confirm_flush_global_title'), message: t('ui.confirm_flush_global_message'), confirmText: t('ui.flush_all_action'), type: 'warning' }).catch(() => false);
     if (!confirmed) return;
     try {
       globalFlushIdempotencyKeyRef.current ??= crypto.randomUUID();
       const response = await flushGlobalCache(globalFlushIdempotencyKeyRef.current);
-      toast.success(response.message, { id: 'superadmin-infrastructure-flush-global' });
+      toast.success(response.message || t('state.success'), { id: 'superadmin-infrastructure-flush-global' });
       globalFlushIdempotencyKeyRef.current = null;
     } catch {
       toast.error(t('ui.action_failed_retry'), { id: 'superadmin-infrastructure-flush-global-error' });
@@ -72,7 +73,7 @@ export function useSuperadminSystemOpsInfrastructureMainViewModel() {
   const handleFlushSpecific = async (tenantIds: string[], idempotencyKey: string): Promise<void> => {
     try {
       const response = await flushTenantCache({ tenantIds, idempotencyKey });
-      toast.success(response.message, { id: 'superadmin-infrastructure-flush-tenant' });
+      toast.success(response.message || t('state.success'), { id: 'superadmin-infrastructure-flush-tenant' });
     } catch (error: unknown) {
       toast.error(t('ui.action_failed_retry'), { id: 'superadmin-infrastructure-flush-tenant-error' });
       throw error;

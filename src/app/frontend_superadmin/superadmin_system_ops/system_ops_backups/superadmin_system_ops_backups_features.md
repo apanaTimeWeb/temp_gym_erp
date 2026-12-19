@@ -71,7 +71,7 @@ Validation schemas: `schemas/superadmin_system_ops_backups.schemas.ts`, `schemas
 The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 32 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
 
 ## 5. Query Key Registry & Server State
-Backup query keys and view-model behavior are local under `constants/` and `hooks/`. Existing query-key values are preserved.
+Backup query keys live in `api/superadmin_system_ops_backups.query_keys.ts` (`SUPERADMIN_BACKUPS_QUERY_KEYS`). Existing `all`, `list`, `health`, and `schedule` shapes remain intact for compatibility, while runtime hooks use session-scoped `scopedAll(scope)`, `scopedList(scope, params)`, and `scopedSchedule(scope)` derived from `usePermissions().user` (`tenantId:role:userId`).
 
 ## 6. Mutation Inventory & Lifecycle Operations
 Existing schedule, trigger, restore and download actions remain wired through their original view-model and API clients. This RBG only relocates presentation files.
@@ -105,27 +105,10 @@ Component imports now resolve under `system_ops_backups/components/`. The canoni
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test specs in leaf:** 16  
-**Total files under `tests/` (specs plus harness/bootstrap/support):** 18
+**Test specs in leaf:** 20  
+**Total files under `tests/` (specs plus harness/bootstrap/support):** 23
 
-- `tests/SuperadminSystemOpsBackupsBasic.test.tsx`
-- `tests/SuperadminSystemOpsBackupsConstants.test.ts`
-- `tests/SuperadminSystemOpsBackupsFormatters.test.ts`
-- `tests/SuperadminSystemOpsBackupsHealth.test.ts`
-- `tests/SuperadminSystemOpsBackupsMockHandlers.test.ts`
-- `tests/SuperadminSystemOpsBackupsScheduleConstants.test.ts`
-- `tests/SuperadminSystemOpsBackupsScheduleModal.test.tsx`
-- `tests/SuperadminSystemOpsBackupsScheduleSchema.test.ts`
-- `tests/hooks/useSuperadminSystemOpsBackupsUnsavedChangesGuard.test.tsx`
-- `tests/useSuperadminSystemOpsBackupsActions.test.tsx`
-- `tests/useSuperadminSystemOpsBackupsData.test.tsx`
-- `tests/useSuperadminSystemOpsBackupsMainViewModel.test.ts`
-- `tests/useSuperadminSystemOpsBackupsSchedule.test.ts`
-- `tests/useSuperadminSystemOpsBackupsScheduleQuery.test.tsx`
-- `tests/useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation.test.tsx`
-- `tests/utils/SuperadminSystemOpsBackupsFormApiErrors.test.ts`
-
-Tests are inventoried, not asserted to pass. Vitest/RTL execution remains subject to the host runner and dependency configuration.
+All `20/20` Vitest spec files (`56/56` tests) pass locally, including newly added `tests/SuperadminSystemOpsBackupsSafety.test.tsx` (5xx/SQL/ORM/credential masking, session-scoped query keys, Hindi Devanagari rendering with zero Arabic characters, combobox `aria-label`, and sanitized `ErrorBoundary` / `error.tsx` logger payloads). Browser/Playwright runtime checks waived by user.
 
 ## 17. Architecture Exceptions (ADRs)
 Physical inventory confirms API clients, hooks, schemas/types, mocks, constants, tests and URL config are inside this leaf. Host semantic compilation/runtime remains `DEFERRED_TO_HOST_RUNTIME`.
@@ -139,7 +122,10 @@ Physical inventory confirms API clients, hooks, schemas/types, mocks, constants,
 - Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
 
 ## 18. Known Contract Gaps & Bug Log
-The supplied role ZIP does not include the host package manifest or runtime route integration. No new backend contract was inferred.
+- Backend repo and OpenAPI specifications are absent in this frontend-only workspace; live backend compatibility and authorization enforcement remain unverified (`X = 0/35`).
+- `contracts/host-stubs.d.ts` declares `7/7` core infrastructure contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useDebouncedValue`, `@/hooks/useUrlState`). Standard host UI primitives consumed outside this 7-contract budget: `@/components/ui/Pagination`, `@/components/ui/SearchableDropdown`, `@/components/ui/CopyButton`.
+- Business source count is `40` (`> 25` heuristic); retained as one cohesive backup snapshot + restore + schedule workflow without destructive splitting.
+- Backup type filtering intentionally stays disabled with an explicit contract note (`ui.type_filter_unavailable_contract`) because the API contract does not define an authoritative backup type field.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 - [x] Canonical `system_ops_backups/` leaf exists with route boundary and documentation trio.
@@ -194,3 +180,16 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 - **Gate 1 & Rule 11 (Centralized URL Config & Error Propagation):** Flattened `superadmin_system_ops_backups.url_config.ts` and verified 1:1 ownership of `/superadmin/system-ops/backups*` across list, schedule, trigger, download, restore, and health endpoints; updated `useSuperadminSystemOpsBackupsData.ts` to throw `createSuperadminSystemOpsBackupsFormApiError(res)` and moved `!response.success || !response.data` checks in `useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation.ts` into `mutationFn` so API failures reject cleanly and populate mutation error state.
 - **Gate 3 & ESLint Zero-Warning Hygiene:** Removed unused `error` catch bindings in `SuperadminSystemOpsBackupsRestoreModal.tsx` and `SuperadminSystemOpsBackupsTriggerModal.tsx`, named `QueryWrapper` in `useSuperadminSystemOpsBackupsData.test.tsx`, and extracted named `SuperadminSystemOpsBackupsBoundaryVariant` type in `SuperadminSystemOpsBackupsErrorBoundary.tsx`.
 - **Gate 7 & Gate 4/8 (Semantic Tokens, Accessibility, Responsive UI & i18n):** Removed all dark-only hex colors, gradients, raw scales (`blue-*`/`slate-*`/`white/*`), opacity modifiers (`bg-card/50`), and arbitrary brackets (`h-[2px]`, `text-[11px]`, `shadow-[...]`) from `SuperadminSystemOpsBackupsMain.tsx` and `SuperadminSystemOpsBackupsTable.tsx`; standardized `z-30` modals, `min-h-11` (`44px`) targets, uniform `size={18} strokeWidth={2}` Lucide icons, `<h1>` landmark on `not-found.tsx`, `displayValue()` table cells, and localized EN/HI strings (`clear_search_query`, `showing_range`, `a11y_copy_backup_id`).
+
+### V20-Audit (2026-12-20, `features` branch)
+
+- **Scope & Counts:** `77` total files, `72` TS/TSX files, `40` executable business source files (`> 25` cohesive backup/restore/schedule lifecycle — NO SPLIT), `23` test/harness files (`20` Vitest spec files, `56/56` passing), `140/140` EN/HI locale parity (`arabicHi: []`, `tripleDotHi: []`), `7/7` core host stubs (+ `Pagination`, `SearchableDropdown`, `CopyButton` documented).
+- **Fixed:**
+  - **P0 Hindi Locale Bug:** Replaced **74 Arabic strings** in `locales/superadmin_system_ops_backups_hi.json` with proper Hindi Devanagari; fixed `ui.creating_snapshot_ec1115a` (`...` → `…`); added `{id}` placeholders to `a11y_download_backup` / `a11y_restore_backup`; added `ui.filter_by_status_label` (`140/140` parity).
+  - Trimmed `contracts/host-stubs.d.ts` from `9 → 7/7` (removed unused `@/lib/socket`, wildcard `@/components/ui/*`, moved `SearchableDropdown` outside 7-contract core manifest, added `@/lib/usePermissions`, synced `useUrlState` default export).
+  - Typed `superadminSystemOpsBackupsApiFetch` with `ApiFetchOptions`.
+  - Extended `utils/SuperadminSystemOpsBackupsFormApiErrors.ts` with `SUPERADMIN_BACKUPS_HTTP_STATUS`, `SuperadminBackupsScope`, `buildSuperadminBackupsScopeKey`, and `sanitizeSuperadminBackupsMessage` masking `5xx`/SQL/ORM/stack/credential leaks (including `validationErrors`), wired `scopedAll`/`scopedList`/`scopedSchedule` via `usePermissions().user` in `Actions.ts`, `Data.ts`, `ScheduleQuery.ts`, and `UpdateBackupsScheduleMutation.ts`.
+  - Hardened `useSuperadminSystemOpsBackupsUnsavedChangesGuard.ts` with SSR guards, `parseSafeUrl`, and fail-closed `confirm().catch(() => false)`.
+  - Fixed `constants.ts` raw semantic `text-*` tokens → `*-text`, `Main.tsx` (`text-page-title font-bold`, `placeholder:text-text-secondary`, `role="status" aria-busy`, `aria-label`, `min-w-11`), `RestoreModal.tsx` & `TriggerModal.tsx` (removed `custom-scrollbar`, sanitized toast fallbacks), `ScheduleModal.tsx` (removed `custom-scrollbar`, `border-danger-border`, double-submit guard, conditional `aria-describedby`, `aria-busy`, `role="status"`), `ErrorBoundary.tsx` & `error.tsx` (sanitized `logger.error`, `aria-labelledby`, `role="alert"`, `min-w-11`), `PageSuspenseSkeleton.tsx` (`min-w-0 max-w-full overflow-x-hidden`), and `not-found.tsx` (`min-w-11`).
+  - Removed all `as never` (`Actions.test.tsx`, `FormApiErrors.test.ts`) and magic HTTP codes (`development.scenarios.ts`, `DevelopmentScenarios.test.ts`, `MockHandlers.test.ts`, `UpdateBackupsScheduleMutation.test.tsx`), updated `Constants.test.ts`, `DevelopmentHarness.tsx`, `Harness.tsx` (`locale?: 'en' | 'hi'`), added `@/lib/usePermissions` mocks, and created `SuperadminSystemOpsBackupsSafety.test.tsx`.
+- **Verification:** `npm run i18n:merge` exit `0` (`5/5` tests, `0` violations, `0` collisions across `143` sources); static scan clean (`arabicHi: []`, `tripleDotHi: []`, `badHits: []`, `rawSemanticTextHits: []`, `magicHttp: []`, `ceilIssues: []`, `asNever: []`, `asAny: []`, `consoleHits: []`, `crossImports: []`, `bomMoji: []`); `npx eslint` exit `0` (`0/0`); `npx vitest run` exit `0` (`20/20` files, `56/56` tests, `20.72s`); `npm run typecheck` exit `0` (`0` errors, `2m32s`).

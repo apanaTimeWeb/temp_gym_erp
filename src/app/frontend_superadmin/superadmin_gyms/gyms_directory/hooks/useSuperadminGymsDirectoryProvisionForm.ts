@@ -7,6 +7,7 @@ import { tenantService } from '@/app/frontend_superadmin/superadmin_gyms/gyms_di
 import { validateEmail, validatePassword, generateStrongPassword } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryValidators';
 import { computeAddGymExpiryDate, validateAddGymField, buildCreateTenantPayload } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryAddGymValidation';
 import { INITIAL_PROVISION_STEPS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/components/SuperadminGymsDirectoryAddGymConsole';
+import { resolveSuperadminGymsDirectoryFeedback } from '@/app/frontend_superadmin/superadmin_gyms/gyms_directory/utils/SuperadminGymsDirectoryFeedback';
 
 export function useSuperadminGymsDirectoryProvisionForm() {
   const [gymName, setGymName] = useState(''), [tenantSlug, setTenantSlug] = useState(''), [ownerName, setOwnerName] = useState('');
@@ -121,10 +122,10 @@ export function useSuperadminGymsDirectoryProvisionForm() {
       setConsoleLogs((prev) => [...prev, `[SUCCESS] Tenant provisioning completed! Isolated tenant database online.`]);
       toast.success(`Gym "${payload.gymName}" provisioned successfully!`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Provisioning failed';
+      const msg = resolveSuperadminGymsDirectoryFeedback(err, 'Provisioning failed');
       setProvisioningFailed(true);
       setConsoleLogs((prev) => [...prev, `[ERROR] ${msg}`]);
-      toast.error(msg);
+      toast.error(msg, { id: 'superadmin-gyms-provision-error' });
     } finally {
       setIsProvisioning(false);
     }

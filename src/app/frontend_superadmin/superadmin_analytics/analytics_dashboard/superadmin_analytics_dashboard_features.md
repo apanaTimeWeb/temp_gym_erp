@@ -23,13 +23,14 @@ Exports strictly `SUPERADMIN_ANALYTICS_DASHBOARD_ROUTES` and `SUPERADMIN_ANALYTI
 - `GET /superadmin/analytics` (`BASE`) — Fetches platform revenue metrics (`metrics`) and monthly series (`monthly`) validated at boundary by `AnalyticsApiDataSchema`.
 
 ## 5. Server State, Query Keys & Cache Reconciliation
-- `SUPERADMIN_ANALYTICS_QUERY_KEYS` (`all`, `scoped`, `byRange(timeRange, customStart, customEnd)`).
+- `SUPERADMIN_ANALYTICS_QUERY_KEYS` (`all`, `scoped(scope?)`, `byRange`, `scopedByRange(scope?, timeRange, customStart, customEnd)`).
+- Wired via `usePermissions().user` `{ tenantId, userId }` to prevent cross-tenant/cross-user stale cache reads.
 - Non-owning sibling keys (`retentionInsights`) removed.
 - Disables API query execution when `timeRange === 'custom'` has missing/inverted dates.
 
 ## 6. Mutation Idempotency & Error Handling Lifecycle
 - Read-only analytics dashboard.
-- Layered error policy in `useSuperadminAnalyticsDashboardPage`: backend domain `ApiFailure.message` surfaces on API errors; transport/runtime failures surface localized `errors.network` or `errors.unexpected`.
+- Layered error policy in `useSuperadminAnalyticsDashboardPage` via `sanitizeSuperadminAnalyticsMessage`: masks 5xx and SQL/stack patterns, surfaces safe 4xx domain `ApiFailure.message`, and shows localized `errors.network` / `errors.unexpected` for transport/runtime failures.
 
 ## 7. Forms, Validation & Guards
 - `SuperadminAnalyticsDashboardDateFilterDropdown` validates custom start/end dates via `hasValidAnalyticsCustomRange`, marking invalid inputs with `aria-invalid` and announcing via `role="alert"`.
@@ -71,8 +72,15 @@ Exports strictly `SUPERADMIN_ANALYTICS_DASHBOARD_ROUTES` and `SUPERADMIN_ANALYTI
 ## 17. Logging & Telemetry Privacy
 - `error.tsx` emits non-PII `{ name, digest }` only to `@/lib/logger`; zero `console.*` in source.
 
-## 18. Data Tables & Empty States
+## 18. Data Tables, Empty States & 5-Gate Split Assessment
 - Dedicated `SuperadminAnalyticsDashboardChartEmptyState.tsx` renders accessible fallback when `monthly[]` is empty.
+- **5-Gate Qualification (2026-12-19):** Total files = `77`, counted executable business files = `38` (`>25` heuristic — reviewed below).
+  - (a) Independent navigation URL: Yes (`/frontend_superadmin/superadmin_analytics/analytics_dashboard`).
+  - (b) Independent state & lifecycle: Yes (single read-only `/superadmin/analytics` query).
+  - (c) Counted business files: `38`.
+  - (d) Independently testable: Yes (20 Vitest test files + isolated MSW harness).
+  - (e) Backend entity lifecycle & 1:1 API: Yes (`GET /superadmin/analytics` only; reports already live in sibling submodules).
+- **Split Decision:** **NO SPLIT** — all KPI cards, 2 charts, LTV/CAC cards, and date filter consume one cohesive API call and single read-only view.
 
 ## 19. Dependencies & Host Compatibility
 - Dynamic `react-apexcharts` (`ssr: false`), `lucide-react` (`size={18} strokeWidth={2}`), `date-fns`, TanStack Query v5, Zod, `next-intl`.

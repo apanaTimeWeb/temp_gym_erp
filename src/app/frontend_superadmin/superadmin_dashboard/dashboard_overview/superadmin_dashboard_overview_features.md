@@ -1,12 +1,12 @@
 ---
 feature: "superadmin_dashboard_overview"
 owner_role: "superadmin"
-module_version: 18
-api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-30"
-last_verified_commit: "host-unavailable"
-documentation_status: "v12-source-static-audited; host-runtime-deferred"
-portability_score: "NOT_YET_VERIFIED (target 8/8)"
+module_version: 19
+api_contract_source: "src/lib/superadminMockHandlers.ts verified statically (/superadmin/dashboard, /superadmin/dashboard/metrics); live backend absent"
+last_verified_date: "2026-12-19"
+last_verified_commit: "59275dfa (branch: features)"
+documentation_status: "static-audited-repaired; host-tooling-deferred; browser-waived-by-user"
+portability_score: "NOT_VERIFIED (node_modules absent locally)"
 ---
 
 # Superadmin Dashboard Overview — Autonomous Sub-Module Contract
@@ -16,6 +16,27 @@ This specification was generated from the supplied Superadmin web ZIP and the or
 ## 1. Scope and Non-Scope (Module Purpose, System Context & Dependencies)
 
 Read-only platform KPI dashboard, growth charts and recent tenant onboarding projected for one selected date range. Superadmins use this workspace within the existing server-provided role scope. Components, contracts, API calls, query state, mocks and tests remain owned by this leaf. Backend permission enforcement and host runtime integration are outside this source-only evidence boundary.
+
+### 5-Gate Submodule Qualification & >25 File Decision (Gate 3/11)
+- **(a) Navigation/URL:** Single canonical route `/frontend_superadmin/superadmin_dashboard/dashboard_overview`.
+- **(b) State/Lifecycle:** Single cohesive read-only dashboard query keyed by `QueryTenantScope` (`tenantId`, `branchId`, `userId`) + URL date range (`range`, `startDate`, `endDate`). Zero mutations.
+- **(c) Executable business source files:** **30 files** (`api/` 3, `components/` 14, `constants/` 3, `hooks/` 3, `schemas/` 1, `types/` 3, `utils/` 3 — excluding route stubs, docs, config, contracts, locales, mocks, tests, `.gitkeep`).
+  - **Split Decision:** **NO SPLIT** — despite 30 files (>25 heuristic), there is only **1 cohesive read-only operational workflow** (platform overview metrics/charts/recent onboards). Splitting a single read-only screen into artificial nano-modules is forbidden per Gate 3/11.
+- **(d) Standalone testability:** Yes (`tests/harness/` with EN/HI support + 5 canonical MSW scenarios).
+- **(e) Backend entity lifecycle / 1:1 API:** `GET /superadmin/dashboard` & `GET /superadmin/dashboard/metrics` (matched to `src/lib/superadminMockHandlers.ts:107`; live backend OpenAPI prefix `CONTRACT_MISSING`).
+
+### B04 Fresh Static Repair Summary (2026-12-19)
+- Fixed undefined token `text-text-muted` -> `text-text-secondary` in `SuperadminDashboardOverviewRecentOnboards.tsx`.
+- Added `QueryTenantScope` (`tenantId`, `branchId`, `userId`) to `superadmin_dashboard_overview.query_keys.ts` and scope-safe `placeholderData` guard in `useSuperadminDashboardOverviewMain.ts` (zero cross-tenant leak).
+- Replaced render-time `setState` in `useSuperadminDashboardOverviewDateFilter.ts` with `syncKey`-bound `draft` state.
+- Passed `useLocale()` into `formatDate(startDate, locale)` and `toLocaleUpperCase(locale)` in `useSuperadminDashboardOverviewDateRangeSuffix.ts`.
+- Replaced `!` non-null assertions with narrowed `previousMonth`/`currentMonth`, formatted integer KPIs via `formatNumber()`, and added `title={card.label}` in `SuperadminDashboardOverviewKpiGrid.tsx`.
+- Added CLS-safe skeleton `loading` fallbacks on all 4 `next/dynamic` ApexCharts imports, `max-w-full` on skeleton headers, `text-page-title` on `error.tsx`, inner circle contrast fix on `Main.tsx`, sanitized `logger.error` + `aria-labelledby` on `SuperadminDashboardOverviewErrorBoundary.tsx`.
+- Removed `as Parameters<typeof apiFetch>[1]` cast in `superadmin_dashboard_overview_api_fetch.api.ts`.
+- Synced `contracts/host-stubs.d.ts` 1:1 with real host `api.ts`, `socket.ts`, `display_value.ts`, `usePermissions.ts`, `Tooltip.tsx`, `SearchableDropdown.tsx` (6/7 infra deps).
+- Updated `useSuperadminDashboardOverviewMain.test.ts` (mock `usePermissions`, canonical UUIDv4 `requestId`, removed `as never`), `ErrorBoundary.test.tsx` (sanitized logger check), and `Harness` (`locale?: 'en' | 'hi'`).
+- Host note (outside B04): `src/components/ui/Tooltip.tsx` uses `z-50` & `text-primary` instead of `z-40` & `text-text-primary`.
+- Verification: `npm run i18n:merge` PASS; EN/HI 132/132 keys parity; `tsc`/`eslint`/`vitest`/`next build` deferred (`node_modules` absent); browser check waived by user.
 
 ## 2. Screen Inventory & Component Responsibility Map
 

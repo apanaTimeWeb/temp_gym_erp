@@ -25,12 +25,12 @@ export default function SuperadminSystemOpsCacheManagementRedisTelemetrySection(
   }
   if (isError) {
     return (
-      <section className="flex flex-col items-start gap-3 rounded-xl border border-danger bg-danger-bg p-6 shadow-card" role="alert">
+      <section className="flex flex-col items-start gap-3 rounded-xl border border-border bg-danger-bg p-6 shadow-card" role="alert">
         <h2 className="font-semibold text-danger-text">{t('ui.redis_telemetry_error')}</h2>
         <button
           type="button"
           onClick={onRetry}
-          className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+          className="min-h-11 min-w-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
         >
           {t('ui.retry')}
         </button>

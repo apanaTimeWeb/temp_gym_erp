@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { useSuperadminPlatformConfigurationSettingsGeneralPage } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/hooks/useSuperadminPlatformConfigurationSettingsGeneralPage';
 import { useSuperadminPlatformConfigurationSettingsGeneralUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/hooks/useSuperadminPlatformConfigurationSettingsGeneralUnsavedChangesGuard';
 import { isSuperadminSettingValueValid } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/schemas/superadmin_platform_configuration_settings_general_contract.schemas';
+import { resolveSuperadminPlatformConfigurationSettingsFeedback } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/utils/SuperadminPlatformConfigurationSettingsGeneralFeedback';
 
 import type { PlatformSetting } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/types/superadmin_platform_configuration_settings_general.types';
 
@@ -43,10 +44,14 @@ export function useSuperadminPlatformConfigurationSettingsGeneralMain() {
     }
     try {
       const response = await page.updateSetting({ id, value });
-      toast.success(response.message, { id: `superadmin-setting-save-${id}` });
+      if (!response) return;
+      toast.success(response.message || t('ui.setting_save_success'), { id: `superadmin-setting-save-${id}` });
       setEditedValues((previous) => { const next = { ...previous }; delete next[id]; return next; });
-    } catch {
-      toast.error(t('ui.setting_save_failed'), { id: `superadmin-setting-save-error-${id}` });
+    } catch (error) {
+      toast.error(
+        resolveSuperadminPlatformConfigurationSettingsFeedback(error, t('ui.setting_save_failed')),
+        { id: `superadmin-setting-save-error-${id}` },
+      );
     }
   };
   return { ...page, settings, groupedSettings, editedValues, setEditedValues, handleSave };

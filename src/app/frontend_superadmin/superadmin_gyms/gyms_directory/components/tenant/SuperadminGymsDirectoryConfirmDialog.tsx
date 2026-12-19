@@ -149,7 +149,7 @@ function ConfirmDialogContent({
                   <div key={idx} className="py-1.5 flex items-center justify-between gap-2">
                     <span className="font-medium text-text-secondary">{item.field}:</span>
                     <div className="flex items-center gap-2">
-                      <span className="line-through text-text-muted">{item.from}</span>
+                      <span className="line-through text-text-secondary">{item.from}</span>
                       <span className="text-text-secondary font-bold">→</span>
                       <span className="text-text-primary font-semibold">{item.to}</span>
                     </div>
@@ -202,7 +202,7 @@ function ConfirmDialogContent({
               placeholder="Add internal audit or operational details..."
               rows={3}
               required={requireNote}
-              className="w-full bg-input border border-border rounded-lg p-3 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="w-full bg-input border border-border rounded-lg p-3 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
 

@@ -1,7 +1,7 @@
 {
   "superadmin_billing_invoices": {
     "module": {
-      "name": "superadmin_billing_invoices",
+      "name": "SaaS राजस्व और चालान",
       "namespace": "superadmin_billing_invoices"
     },
     "ui": {
@@ -13,7 +13,7 @@
       "all_invoices_cf44752e": "सभी चालान",
       "aging_report_76e9c1a4": "बकाया अवधि रिपोर्ट",
       "search_by_invoice_id_or_gym_name_26bd2806": "चालान आईडी या जिम के नाम से खोजें",
-      "search_by_invoice_id_or_gym_name_50f3a18b": "चालान आईडी या जिम के नाम से खोजें...",
+      "search_by_invoice_id_or_gym_name_50f3a18b": "चालान आईडी या जिम के नाम से खोजें…",
       "accounts_receivable_aging_8ae68da4": "प्राप्य खातों की बकाया अवधि",
       "total_outstanding_f85ec2ae": "कुल बकाया",
       "invoices_56deca22": "चालान",
@@ -29,7 +29,7 @@
       "text_af398179": "▼",
       "gym_options_7fcc88ec": "जिम विकल्प",
       "search_gym_by_name_00953b4c": "जिम का नाम लिखकर खोजें",
-      "search_gym_by_name_ee344db0": "जिम का नाम लिखकर खोजें...",
+      "search_gym_by_name_ee344db0": "जिम का नाम लिखकर खोजें…",
       "text_84c40473": "(",
       "text_9371d7a2": ")",
       "no_gyms_found_ce3950ee": "कोई जिम नहीं मिला",
@@ -65,7 +65,7 @@
       "share_invoice_whatsapp_aria": "चालान {id} को WhatsApp पर साझा करें",
       "download_invoice_pdf_aria": "चालान {id} की PDF डाउनलोड करें",
       "invoice_export_error_retry_7c4e1b8d": "चालान निर्यात शुरू नहीं हो सका। कृपया फिर से प्रयास करें।",
-      "exporting_6cf5a1d2": "निर्यात हो रहा है...",
+      "exporting_6cf5a1d2": "निर्यात हो रहा है…",
       "export_csv_0e36f4bc": "CSV निर्यात करें",
       "invoice_download_error_retry_1c4a8e2d": "चालान डाउनलोड पूरा नहीं हो सका। कृपया फिर से प्रयास करें।",
       "invoice_email_error_retry_4e5d7b3a": "चालान ईमेल नहीं भेजा जा सका। कृपया फिर से प्रयास करें।",
@@ -144,7 +144,11 @@
       "copy_invoice_id": "चालान आईडी {id} कॉपी करें",
       "copy_tax_id": "कर आईडी {id} कॉपी करें",
       "view_gym_details": "{name} का विवरण देखें",
-      "view_plan": "योजना {name} देखें"
+      "view_plan": "योजना {name} देखें",
+      "manual_payment_recorded_success": "मैन्युअल भुगतान दर्ज किया गया।",
+      "invoice_resent_success": "चालान ईमेल फिर से भेजा गया।",
+      "invoice_export_ready_success": "चालान रिपोर्ट तैयार है।",
+      "invoice_download_ready_success": "चालान PDF तैयार है।"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

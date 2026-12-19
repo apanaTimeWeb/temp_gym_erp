@@ -85,7 +85,7 @@ export default function SuperadminCommunicationBroadcastsCampaignsSendNowConfirm
         aria-describedby="superadmin-broadcast-send-now-description"
         className="my-auto flex max-h-dialog-desktop w-full max-w-lg flex-col rounded-xl border border-border bg-overlay shadow-dialog"
       >
-        <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-5 sm:p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
           <div className="mb-4 flex items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-warning-bg text-warning-text">
               <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
@@ -134,6 +134,7 @@ export default function SuperadminCommunicationBroadcastsCampaignsSendNowConfirm
           <button
             type="button"
             disabled={!canSend}
+            aria-busy={isPending}
             onClick={() => void onConfirm(phrase)}
             className="flex min-h-11 min-w-40 items-center justify-center gap-2 rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50"
             data-testid="superadmin_communication_broadcasts-send-now-submit"

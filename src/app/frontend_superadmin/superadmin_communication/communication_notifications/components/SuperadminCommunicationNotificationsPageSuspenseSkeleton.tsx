@@ -11,7 +11,7 @@ export default function SuperadminCommunicationNotificationsPageSuspenseSkeleton
       aria-label={t('ui.route_loading')}
       aria-busy="true"
       data-testid="communication_notifications-route-loading"
-      className="min-h-64 rounded-xl border border-border bg-skeleton-base p-6 motion-safe:animate-pulse"
+      className="min-w-0 max-w-full overflow-x-hidden min-h-64 rounded-xl border border-border bg-skeleton-base p-6 motion-safe:animate-pulse"
     />
   );
 }

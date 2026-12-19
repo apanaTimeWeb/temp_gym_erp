@@ -3,8 +3,23 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useSuperadminCommunicationBroadcastsCampaignsSendAction } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/hooks/useSuperadminCommunicationBroadcastsCampaignsSendAction';
 
-const broadcasts = [{ id: 'broadcast-1', title: 'Monthly update', targetGymIds: ['gym-1'], status: 'DRAFT', content: 'hello', scheduledDate: null }] as never;
-const gyms = [{ id: 'gym-1', name: 'Gym One', ownerName: 'Owner', phone: '900000001' }] as never;
+import type { Broadcast, SuperadminCommunicationBroadcastsTenant } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/types/superadmin_communication_broadcasts_campaigns.types';
+
+const broadcasts: Broadcast[] = [{
+  id: 'broadcast-1',
+  title: 'Monthly update',
+  targetGymIds: ['gym-1'],
+  status: 'DRAFT',
+  content: 'hello',
+  scheduledDate: null,
+  createdAt: '2026-09-01T00:00:00Z',
+  totalRecipients: 1,
+  deliveredCount: 0,
+  failedCount: 0,
+}];
+const gyms: SuperadminCommunicationBroadcastsTenant[] = [
+  { id: 'gym-1', name: 'Gym One', ownerName: 'Owner', phone: '900000001' },
+];
 
 beforeEach(() => { vi.clearAllMocks(); });
 
@@ -57,5 +72,4 @@ describe('useSuperadminCommunicationBroadcastsCampaignsSendAction', () => {
     expect(updateBroadcast).not.toHaveBeenCalled();
     expect(notifyBlocked).toHaveBeenCalledTimes(1);
   });
-
 });

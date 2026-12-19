@@ -3,7 +3,7 @@
 export default function SuperadminAuditComplianceDashboardLoadingSkeleton() {
   return (
     <div
-      className="space-y-6"
+      className="min-w-0 max-w-full overflow-x-hidden space-y-6"
       role="status"
       aria-busy="true"
       aria-label="Loading tax and compliance overview"

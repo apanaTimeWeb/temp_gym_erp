@@ -7,13 +7,13 @@ import type { SuperadminBillingInvoicesStatsBarProps } from '@/app/frontend_supe
 
 const STAT_TONES = {
   success: {
-    iconBox: 'bg-success-bg border border-border text-success',
+    iconBox: 'bg-success-bg border border-border text-success-text',
   },
   warning: {
-    iconBox: 'bg-warning-bg border border-border text-warning',
+    iconBox: 'bg-warning-bg border border-border text-warning-text',
   },
   danger: {
-    iconBox: 'bg-danger-bg border border-border text-danger',
+    iconBox: 'bg-danger-bg border border-border text-danger-text',
   },
 } as const;
 
@@ -33,7 +33,7 @@ export default function SuperadminBillingInvoicesManagementStatsBar({ totalsByCu
 
   return (
     <section aria-label={t('ui.current_page_summary')}>
-      <p className="mb-2.5 text-xs text-secondary">{t('ui.current_page_summary_note')}</p>
+      <p className="mb-2.5 text-xs text-text-secondary">{t('ui.current_page_summary_note')}</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(({ label, value, tone, Icon }) => {
           const style = STAT_TONES[tone];
@@ -46,7 +46,7 @@ export default function SuperadminBillingInvoicesManagementStatsBar({ totalsByCu
                 <Icon size={18} strokeWidth={2} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wider text-secondary truncate">{label}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary truncate">{label}</p>
                 <p className="mt-1.5 break-words text-lg sm:text-xl font-extrabold text-text-primary tabular-nums">{value}</p>
               </div>
             </div>

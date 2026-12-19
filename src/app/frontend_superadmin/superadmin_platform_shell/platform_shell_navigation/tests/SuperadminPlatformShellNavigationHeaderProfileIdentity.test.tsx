@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SuperadminPlatformShellNavigationHeaderProfile } from '@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/components/SuperadminPlatformShellNavigationHeaderProfile';
+import { logout } from '@/lib/api';
 import { usePermissions } from '@/lib/usePermissions';
 import { displayValue } from '@/lib/display_value';
 
@@ -53,5 +54,32 @@ describe('SH01 Superadmin header identity compatibility', () => {
     rerender(<SuperadminPlatformShellNavigationHeaderProfile />);
     expect(within(menu).queryByText('SUPERADMIN')).not.toBeInTheDocument();
     expect(within(menu).queryByText('profile@example.test')).not.toBeInTheDocument();
+  });
+
+  it('traps focus in logout modal, locks body scroll, restores focus on Escape, and calls logout on confirm', () => {
+    vi.mocked(usePermissions).mockReturnValue({
+      user: { id: 'session-user', name: 'Verified Session Profile', email: 'profile@example.test', role: 'SUPERADMIN' },
+      can: deny,
+    });
+    render(<SuperadminPlatformShellNavigationHeaderProfile />);
+    const trigger = screen.getByRole('button', { name: 'ui.profile_menu_36eb56ac' });
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByTestId('SuperadminPlatformShellLayoutStyles-superadmin-header-profile-header-profile-log-out'));
+
+    const dialog = screen.getByRole('dialog');
+    expect(document.body.style.overflow).toBe('hidden');
+    const buttons = within(dialog).getAllByRole('button');
+    expect(buttons[0]).toHaveFocus();
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    expect(buttons[buttons.length - 1]).toHaveFocus();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('');
+    expect(trigger).toHaveFocus();
+
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByTestId('SuperadminPlatformShellLayoutStyles-superadmin-header-profile-header-profile-log-out'));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'ui.log_out_4394c8d8' }));
+    expect(logout).toHaveBeenCalledTimes(1);
   });
 });

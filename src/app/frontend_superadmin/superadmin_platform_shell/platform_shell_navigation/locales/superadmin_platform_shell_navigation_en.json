@@ -52,7 +52,8 @@
       "logout_confirm_prompt": "Are you sure you want to end your current superadmin session?",
       "cancel_action": "Cancel",
       "clear_menu_search": "Clear menu search",
-      "superadmin_workspace_status": "Superadmin Workspace"
+      "superadmin_workspace_status": "Superadmin Workspace",
+      "skip_to_main_content": "Skip to main content"
     },
     "navigation": {
       "subscriptions_and_tiers": "Subscriptions & Tiers",

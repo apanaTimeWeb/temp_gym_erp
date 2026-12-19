@@ -4,41 +4,39 @@
 // RESPONSIBILITY: Owns invoice export/download/email actions for Superadmin invoice surfaces.
 
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
+import { usePermissions } from '@/lib/usePermissions';
+
 import { invoicesApi } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.api';
 import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.query_keys';
-import { createSuperadminBillingInvoicesIdempotencyKey, createSuperadminBillingInvoicesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
+import {
+  createSuperadminBillingInvoicesIdempotencyKey,
+  createSuperadminBillingInvoicesManagementFormApiError,
+  sanitizeSuperadminBillingInvoicesMessage,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
 
-/**
- * Purpose: Encapsulates asynchronous invoice actions so table/header views remain presentation-focused.
- * Inputs: invoice identifier or optional export parameters.
- * Output: feature action functions and pending flags.
- * Side effects: validates API responses, opens approved URLs, invalidates queries, and owns localized action feedback.
- * Invariant: invoice components do not import the API service directly.
- */
-/**
- * @description Manages invoices state, queries, and UI interactions for useSuperadminBillingInvoicesManagementInvoiceActions.
- * @dependencies Consumes only owning-module state/API contracts and approved global infrastructure.
- * @edge-case Preserves loading, error, cancellation, retry, and repeated-action behavior.
- */
-// DATA FLOW: Module API/query/store state → useSuperadminBillingInvoicesManagementInvoiceActions → consuming feature component.
 export class SuperadminBillingInvoicesDomainActionError extends Error {
-  constructor(message: string) { super(message); this.name = 'SuperadminBillingInvoicesDomainActionError'; }
+  statusCode?: number;
+  constructor(message: string, statusCode?: number) {
+    super(message);
+    this.name = 'SuperadminBillingInvoicesDomainActionError';
+    this.statusCode = statusCode;
+  }
 }
 
-/**
- * @description Coordinates the use Superadmin invoices invoice actions concern within its owning Superadmin feature.
- * @dependencies Uses the typed arguments and module-local API, query-key, schema, and utility imports declared in this file; it must not depend on sibling business modules.
- * @edge-case Keep null or empty inputs safe, preserve pending/error/retry/cancellation behavior where applicable, and avoid stale or duplicate mutation effects.
- */
 export function useSuperadminBillingInvoicesManagementInvoiceActions() {
   const queryClient = useQueryClient();
   const t = useTranslations('superadmin_billing_invoices');
+  const { user } = usePermissions();
+  const scopedRootKey = useMemo(
+    () => SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.scoped({ tenantId: user?.tenantId, userId: user?.id }),
+    [user?.tenantId, user?.id],
+  );
   const resendKeysRef = useRef(new Map<string, string>());
   const exportMutation = useMutation({
     mutationFn: (params?: Record<string, string>) => invoicesApi.exportInvoiceReport(params),
@@ -49,28 +47,40 @@ export function useSuperadminBillingInvoicesManagementInvoiceActions() {
   const resendMutation = useMutation({
     mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => {
       const response = await invoicesApi.resendInvoiceEmail(id, idempotencyKey);
-      if (!response.success) throw new SuperadminBillingInvoicesDomainActionError(response.message);
+      if (!response.success) {
+        const safeMessage = sanitizeSuperadminBillingInvoicesMessage(response.message, response.statusCode, t('ui.invoice_email_error_retry_4e5d7b3a'));
+        throw new SuperadminBillingInvoicesDomainActionError(safeMessage, response.statusCode);
+      }
       return response;
     },
     onSuccess: async (response, variables) => {
       resendKeysRef.current.delete(variables.id);
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.all });
-      toast.success(response.message, { id: `resend-${variables.id}` });
+      await queryClient.invalidateQueries({ queryKey: scopedRootKey });
+      toast.success(response.message?.trim() || t('ui.invoice_resent_success'), { id: `resend-${variables.id}` });
     },
   });
   const safeActionErrorMessage = (error: unknown, fallback: string): string => {
-    if (error instanceof SuperadminBillingInvoicesDomainActionError && error.message.trim()) return error.message;
-    if (error instanceof Error && error.name === 'SuperadminBillingInvoicesManagementFormApiError' && error.message.trim()) return error.message;
+    if (error instanceof SuperadminBillingInvoicesDomainActionError) {
+      return sanitizeSuperadminBillingInvoicesMessage(error.message, error.statusCode, fallback);
+    }
+    if (error instanceof Error && error.name === 'SuperadminBillingInvoicesManagementFormApiError') {
+      return sanitizeSuperadminBillingInvoicesMessage(error.message, (error as { statusCode?: number }).statusCode, fallback);
+    }
     return fallback;
   };
+  const openSafeUrl = (rawUrl: string) => {
+    if (typeof window === 'undefined') return;
+    const downloadUrl = new URL(rawUrl, window.location.origin);
+    if (downloadUrl.protocol !== 'https:' && downloadUrl.protocol !== 'http:') throw new Error('invalid download URL');
+    window.open(downloadUrl.toString(), '_blank', 'noopener,noreferrer');
+  };
   const exportInvoices = async (params?: Record<string, string>) => {
+    if (exportMutation.isPending) return null;
     try {
       const response = await exportMutation.mutateAsync(params);
-      if (!response.success || !response.data?.downloadUrl) throw createSuperadminBillingInvoicesManagementFormApiError(response);
-      const downloadUrl = new URL(response.data.downloadUrl, window.location.origin);
-      if (downloadUrl.protocol !== 'https:' && downloadUrl.protocol !== 'http:') throw new Error('invalid download URL');
-      window.open(downloadUrl.toString(), '_blank', 'noopener,noreferrer');
-      toast.success(response.message, { id: 'invoice-export' });
+      if (!response.success || !response.data?.downloadUrl) throw createSuperadminBillingInvoicesManagementFormApiError(response, t('ui.invoice_export_error_retry_7c4e1b8d'));
+      openSafeUrl(response.data.downloadUrl);
+      toast.success(response.message?.trim() || t('ui.invoice_export_ready_success'), { id: 'invoice-export' });
       return response;
     } catch (error: unknown) {
       toast.error(safeActionErrorMessage(error, t('ui.invoice_export_error_retry_7c4e1b8d')), { id: 'invoice-export' });
@@ -78,13 +88,12 @@ export function useSuperadminBillingInvoicesManagementInvoiceActions() {
     }
   };
   const downloadInvoice = async (id: string) => {
+    if (downloadMutation.isPending) return null;
     try {
       const response = await downloadMutation.mutateAsync(id);
-      if (!response.success || !response.data?.downloadUrl) throw createSuperadminBillingInvoicesManagementFormApiError(response);
-      const downloadUrl = new URL(response.data.downloadUrl, window.location.origin);
-      if (downloadUrl.protocol !== 'https:' && downloadUrl.protocol !== 'http:') throw new Error('invalid download URL');
-      window.open(downloadUrl.toString(), '_blank', 'noopener,noreferrer');
-      toast.success(response.message, { id: `dl-${id}` });
+      if (!response.success || !response.data?.downloadUrl) throw createSuperadminBillingInvoicesManagementFormApiError(response, t('ui.invoice_download_error_retry_1c4a8e2d'));
+      openSafeUrl(response.data.downloadUrl);
+      toast.success(response.message?.trim() || t('ui.invoice_download_ready_success'), { id: `dl-${id}` });
       return response;
     } catch (error: unknown) {
       toast.error(safeActionErrorMessage(error, t('ui.invoice_download_error_retry_1c4a8e2d')), { id: `dl-${id}` });
@@ -92,6 +101,7 @@ export function useSuperadminBillingInvoicesManagementInvoiceActions() {
     }
   };
   const resendInvoice = async (id: string) => {
+    if (resendMutation.isPending) return null;
     try {
       const existingKey = resendKeysRef.current.get(id);
       const idempotencyKey = existingKey ?? createSuperadminBillingInvoicesIdempotencyKey();

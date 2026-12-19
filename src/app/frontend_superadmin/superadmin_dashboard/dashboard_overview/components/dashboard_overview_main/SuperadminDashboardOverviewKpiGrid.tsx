@@ -37,8 +37,10 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
 
   const dateSuffix = useSuperadminDashboardOverviewDateRangeSuffix();
   const lastTwoMonths = revenueChartData.length >= 2 ? revenueChartData.slice(-2) : [];
-  const mrrTrendNum = lastTwoMonths.length === 2 && lastTwoMonths[0]!.mrr > 0
-    ? Math.round(((lastTwoMonths[1]!.mrr - lastTwoMonths[0]!.mrr) / lastTwoMonths[0]!.mrr) * 100)
+  const previousMonth = lastTwoMonths[0];
+  const currentMonth = lastTwoMonths[1];
+  const mrrTrendNum = previousMonth && currentMonth && previousMonth.mrr > 0
+    ? Math.round(((currentMonth.mrr - previousMonth.mrr) / previousMonth.mrr) * 100)
     : 0;
   const mrrTrendStr = mrrTrendNum ? `${mrrTrendNum > 0 ? '+' : ''}${mrrTrendNum}% ${t('ui.vs_last_month')}` : undefined;
   const healthScore = metrics.platformHealthScore;
@@ -61,7 +63,7 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
     {
       id: 'total-gyms',
       label: t('ui.kpi_total_gyms'),
-      value: String(metrics.totalGyms),
+      value: formatNumber(metrics.totalGyms),
       trend: undefined,
       trendUp: true,
       icon: Building2,
@@ -71,7 +73,7 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
     {
       id: 'active-gyms',
       label: t('ui.kpi_active_gyms'),
-      value: String(metrics.activeGyms),
+      value: formatNumber(metrics.activeGyms),
       trend: undefined,
       trendUp: true,
       icon: Activity,
@@ -101,7 +103,7 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
     {
       id: 'trial-gyms',
       label: t('ui.kpi_trial_gyms'),
-      value: String(metrics.trialGyms || 0),
+      value: formatNumber(metrics.trialGyms || 0),
       trend: undefined,
       trendUp: true,
       icon: Clock,
@@ -111,7 +113,7 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
     {
       id: 'overdue-invoices',
       label: t('ui.kpi_overdue_invoices'),
-      value: String(metrics.overdueInvoicesCount || 0),
+      value: formatNumber(metrics.overdueInvoicesCount || 0),
       trend: undefined,
       trendUp: false,
       icon: AlertCircle,
@@ -141,7 +143,7 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
     {
       id: 'trials-expiring-seven-days',
       label: t('ui.kpi_trials_expiring_7d'),
-      value: String(metrics.trialsExpiringIn7Days || 0),
+      value: formatNumber(metrics.trialsExpiringIn7Days || 0),
       trend: undefined,
       trendUp: false,
       icon: AlertCircle,
@@ -164,7 +166,7 @@ export function SuperadminDashboardOverviewKpiGrid({ metrics, revenueChartData, 
           >
             <div className="relative flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <span className="block text-text-secondary font-semibold text-xs uppercase tracking-wider truncate">{card.label}</span>
+                <span className="block text-text-secondary font-semibold text-xs uppercase tracking-wider truncate" title={card.label}>{card.label}</span>
                 <div className="text-2xl font-extrabold text-text-primary tabular-nums mt-2 truncate">{card.value}</div>
               </div>
               <div className={`p-2.5 rounded-xl border border-border flex items-center justify-center shrink-0 ${accent.badge}`}>

@@ -289,9 +289,15 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-_No matching source evidence was found in this supplied sub-module; see the verification status._
-
-Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
+- **Gate 3 / #11 (Size & Split Decision — NO SPLIT):** `52` total files, **`19` executable business source files** (inside the 5–20 target; single read-only Usage Meters view).
+- **B13 Audit Repairs Applied:**
+  - Synced `contracts/host-stubs.d.ts` **1:1** (`6/7` approved contracts; removed unused `@/lib/socket` & `@/lib/formatters`, added `@/lib/usePermissions`, `safeParse()`, `getVerifiedSessionUser`, 1-arg `displayValue`, `useUrlState` default export).
+  - Typed `superadminUsageMetersDashboardApiFetch` with `ApiFetchOptions`.
+  - Added `SuperadminBillingUsageMetersScope` (`scoped`, `scopedList`) wired via `usePermissions().user` + scope-safe `placeholderData` guard + `StatusCodes` / `UNSAFE_ERROR_PATTERN` masking in `useSuperadminBillingUsageMetersDashboardPage.ts`.
+  - Replaced cross-module `.superadmin-page-title` with `text-page-title font-bold` in `Main.tsx`; encoded `meter.tenantId` with `encodeURIComponent` in `Card.tsx`; added `useId()` `aria-labelledby` in `SectionErrorBoundary.tsx`; added `max-w-full` on `PageSuspenseSkeleton.tsx`.
+  - Fixed EN/HI `module.name` (`Usage Meters` / `उपयोग मीटर`), Hindi `failed_to_load_view_f0191174` (`दृश्य लोड नहीं हो सका`), and Hindi `to_01b6e203` (`तक`).
+  - Updated `Harness` (`locale?: 'en' | 'hi'`), removed all 7 `as never` casts, mocked `usePermissions`, added `scopedKey`, `500` masking, and HI rendering tests.
+- **External Gaps (`NOT_VERIFIED`):** Backend repo / generated OpenAPI types and live backend authorization enforcement remain `NOT_VERIFIED` (browser verification waived by user). Do not guess backend contracts.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 

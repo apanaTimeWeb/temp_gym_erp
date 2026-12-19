@@ -11,7 +11,7 @@ export default function SuperadminAnalyticsReportsCancellationsPageSuspenseSkele
       role="status"
       aria-busy="true"
       aria-label={t('ui.route_loading')}
-      className="min-w-0 space-y-5"
+      className="min-w-0 max-w-full overflow-x-hidden space-y-5"
       data-testid="analytics_reports_cancellations-route-loading"
     >
       <div aria-hidden="true" className="min-h-24 h-24 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />

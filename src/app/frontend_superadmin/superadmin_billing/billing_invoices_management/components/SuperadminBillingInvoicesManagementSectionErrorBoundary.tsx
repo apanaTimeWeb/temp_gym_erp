@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Isolates unexpected runtime errors within individual Invoices UI sections.
 'use client';
 
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, useId, type ErrorInfo, type ReactNode } from 'react';
 
 import { AlertTriangle, RefreshCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -14,14 +14,16 @@ interface SectionErrorFallbackProps {
 
 function SectionErrorFallback({ onRetry }: SectionErrorFallbackProps) {
   const t = useTranslations('superadmin_billing_invoices');
+  const titleId = useId();
   return (
     <div
       role="alert"
+      aria-labelledby={titleId}
       className="flex flex-col items-center justify-center gap-3 rounded-xl border border-danger bg-danger-bg p-6 text-center"
       data-testid="superadmin_billing_invoices-section-error-boundary"
     >
-      <AlertTriangle size={18} strokeWidth={2} className="text-danger" aria-hidden="true" />
-      <p className="text-sm font-semibold text-danger-text">{t('ui.boundary_title')}</p>
+      <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
+      <p id={titleId} className="text-sm font-semibold text-danger-text">{t('ui.boundary_title')}</p>
       <button
         type="button"
         onClick={onRetry}

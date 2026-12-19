@@ -1,24 +1,53 @@
 'use client';
 // DATA FLOW: Owning feature API/query/store state → useSuperadminPlatformConfigurationSettingsGeneralPage → consuming feature component.
+import { useMemo } from 'react';
+
 import { useQuery } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { settingsApi } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/api/superadmin_platform_configuration_settings_general.api';
 import { SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/api/superadmin_platform_configuration_settings_general.query_keys';
 import { useSuperadminPlatformConfigurationSettingsGeneralUpdateMutation } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/hooks/useSuperadminPlatformConfigurationSettingsGeneralUpdateMutation';
 import { redactSensitivePlatformSettingValues } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/schemas/superadmin_platform_configuration_settings_general_contract.schemas';
-
+import {
+  sanitizeSuperadminPlatformConfigurationSettingsMessage,
+  SuperadminPlatformConfigurationSettingsDomainError,
+} from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/utils/SuperadminPlatformConfigurationSettingsGeneralFeedback';
 
 /**
- * @description Owns platform settings query state and delegates persistence to the dedicated mutation hook.
+ * @description Owns actor/tenant-scoped platform settings query state and delegates persistence to the mutation hook.
  * @dependencies Uses the module query-key registry, API read contract, and module-owned update mutation.
- * @edge-case Keeps server state in TanStack Query and reuses a single idempotency key across retries for one save intent.
+ * @edge-case Keeps server state in TanStack Query, redacts secret values, and reuses one idempotency key per save intent.
  */
 export function useSuperadminPlatformConfigurationSettingsGeneralPage() {
+  const { user } = usePermissions();
+  const scope = useMemo(
+    () => ({
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      role: user?.role ?? null,
+    }),
+    [user?.tenantId, user?.id, user?.role],
+  );
   const query = useQuery({
-    queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_QUERY_KEYS.all,
+    queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_QUERY_KEYS.scopedAll(scope),
     queryFn: async () => {
       const response = await settingsApi.fetchSettings();
-      if (!response.success) throw new Error(response.message || 'Failed to load platform settings');
+      if (!response.success) {
+        if (typeof response.statusCode === 'number' && response.statusCode < StatusCodes.INTERNAL_SERVER_ERROR) {
+          throw new SuperadminPlatformConfigurationSettingsDomainError(
+            sanitizeSuperadminPlatformConfigurationSettingsMessage(
+              response.message,
+              response.statusCode,
+              'Failed to load platform settings',
+            ),
+            response.statusCode,
+          );
+        }
+        throw new Error('Failed to load platform settings');
+      }
       if (!Array.isArray(response.data)) throw new Error('Invalid platform settings response');
       // Redact secret-bearing values before TanStack Query caches the response.
       return { ...response, data: redactSensitivePlatformSettingValues(response.data) };

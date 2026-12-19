@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Feature-local client ErrorBoundary isolating dashboard/panel render crashes with safe retry and sanitized telemetry.
 'use client';
 
-import React, { Component } from 'react';
+import React, { Component, useId } from 'react';
 
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -16,14 +16,16 @@ interface SectionErrorBoundaryFallbackProps {
 
 function SectionErrorBoundaryFallback({ onRetry }: SectionErrorBoundaryFallbackProps) {
   const t = useTranslations('superadmin_platform_configuration_integrations');
+  const titleId = useId();
   return (
     <div
       role="alert"
+      aria-labelledby={titleId}
       data-testid="superadmin_platform_configuration_integrations-section-error-boundary"
-      className="flex flex-col items-center justify-center gap-3 rounded-xl border border-danger-border bg-danger-bg p-6 text-center shadow-card"
+      className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-danger-bg p-6 text-center shadow-card"
     >
       <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
-      <p className="text-sm font-semibold text-danger-text">{t('ui.boundary_title')}</p>
+      <h2 id={titleId} className="text-sm font-semibold text-danger-text">{t('ui.boundary_title')}</h2>
       <button
         type="button"
         onClick={onRetry}

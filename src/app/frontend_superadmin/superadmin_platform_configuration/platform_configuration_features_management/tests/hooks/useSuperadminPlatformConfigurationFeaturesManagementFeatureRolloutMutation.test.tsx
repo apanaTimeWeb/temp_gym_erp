@@ -10,28 +10,27 @@ import type { ReactNode } from 'react';
 
 describe('useSuperadminPlatformConfigurationFeaturesManagementFeatureRolloutMutation', () => {
   it('calls the supplied rollout handler with the selected tenants and idempotency key', async () => {
-    const onSaveRollout = vi.fn().mockResolvedValue({ success: true, message: 'Saved', data: { ok: true } });
+    const onSaveRollout = vi.fn<(tenantIds: string[], idempotencyKey: string) => Promise<void>>().mockResolvedValue(undefined);
     const keyRef = { current: null as string | null };
     const onSuccess = vi.fn();
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-    const { result } = renderHook(() => useSuperadminPlatformConfigurationFeaturesManagementFeatureRolloutMutation(onSaveRollout as never, ['tenant-1'], keyRef, onSuccess), { wrapper });
+    const { result } = renderHook(() => useSuperadminPlatformConfigurationFeaturesManagementFeatureRolloutMutation(onSaveRollout, ['tenant-1'], keyRef, onSuccess), { wrapper });
     await act(async () => { await result.current.mutateAsync(); });
     expect(onSaveRollout).toHaveBeenCalledWith(['tenant-1'], expect.any(String));
     expect(onSuccess).toHaveBeenCalledTimes(1);
     expect(keyRef.current).toBeNull();
   });
 
-
   it('keeps a failed rollout visible to the modal and reuses the idempotency key on retry', async () => {
-    const onSaveRollout = vi.fn()
+    const onSaveRollout = vi.fn<(tenantIds: string[], idempotencyKey: string) => Promise<void>>()
       .mockRejectedValueOnce(new Error('Temporary failure'))
-      .mockResolvedValueOnce({ success: true, message: 'Saved', data: { ok: true } });
+      .mockResolvedValueOnce(undefined);
     const keyRef = { current: null as string | null };
     const onSuccess = vi.fn();
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-    const { result } = renderHook(() => useSuperadminPlatformConfigurationFeaturesManagementFeatureRolloutMutation(onSaveRollout as never, ['tenant-1'], keyRef, onSuccess), { wrapper });
+    const { result } = renderHook(() => useSuperadminPlatformConfigurationFeaturesManagementFeatureRolloutMutation(onSaveRollout, ['tenant-1'], keyRef, onSuccess), { wrapper });
 
     await act(async () => { await expect(result.current.mutateAsync()).rejects.toThrow('Temporary failure'); });
     await waitFor(() => expect(result.current.isError).toBe(true));

@@ -4,11 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { updateBackupSchedule } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/api/superadmin_system_ops_backups.api';
 import { useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/hooks/useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation';
+import { SUPERADMIN_BACKUPS_HTTP_STATUS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/utils/SuperadminSystemOpsBackupsFormApiErrors';
 
 import type { ReactNode } from 'react';
 
 
 
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => false, user: { id: 'sa-1', role: 'SUPERADMIN', tenantId: 'global' } }) }));
 vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/api/superadmin_system_ops_backups.api", () => ({ fetchBackupSchedule: vi.fn(), updateBackupSchedule: vi.fn() }));
 
 describe('useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation', () => {
@@ -28,7 +30,7 @@ describe('useSuperadminSystemOpsBackupsUpdateBackupsScheduleMutation', () => {
       message: 'Invalid maintenance window',
       data: null,
       errorCode: 'SCHEDULE_INVALID',
-      statusCode: 400,
+      statusCode: SUPERADMIN_BACKUPS_HTTP_STATUS.BAD_REQUEST,
       requestId: 'req-sched-1',
     });
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });

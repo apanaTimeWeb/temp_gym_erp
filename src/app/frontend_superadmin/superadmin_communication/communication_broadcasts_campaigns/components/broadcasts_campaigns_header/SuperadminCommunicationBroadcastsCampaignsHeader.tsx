@@ -27,7 +27,7 @@ export default function SuperadminCommunicationBroadcastsCampaignsHeader({
   return (
     <section className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-card lg:flex-row lg:items-center">
       <div className="min-w-0">
-        <h1 className="superadmin-page-title flex items-center gap-2.5 text-text-primary">
+        <h1 className="text-page-title font-bold flex items-center gap-2.5 text-text-primary">
           <span
             className="shrink-0 rounded-xl border border-border bg-primary-subtle p-2 text-primary-text"
             aria-hidden="true"
@@ -55,14 +55,14 @@ export default function SuperadminCommunicationBroadcastsCampaignsHeader({
             placeholder={t('ui.search_broadcasts_d23d02d2')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="min-h-11 w-full rounded-xl border border-border-input bg-input pe-10 ps-9 py-2 text-sm text-text-primary motion-safe:transition-colors focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full rounded-xl border border-border-input bg-input pe-12 ps-9 py-2 text-sm text-text-primary motion-safe:transition-colors focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             data-testid="superadmin_communication_broadcasts-superadmin-broadcasts-header-superadmin-broadcasts-header-text"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute end-1 top-1/2 inline-flex min-h-9 min-w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-text-secondary hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="absolute end-0.5 top-1/2 inline-flex min-h-11 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-text-secondary hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               aria-label={t('ui.clear_search')}
             >
               <X size={18} strokeWidth={2} aria-hidden="true" />

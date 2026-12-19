@@ -28,7 +28,7 @@ export default function SuperadminSystemOpsCacheManagementFlushTenantModalSelect
           placeholder={t('ui.search_by_tenant_name_or_id_f410e3a')}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          className="min-h-11 w-full rounded-lg border border-border-input bg-input py-2.5 ps-10 pe-4 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-all motion-safe:duration-base"
+          className="min-h-11 w-full rounded-lg border border-border-input bg-input py-2.5 ps-10 pe-4 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-all motion-safe:duration-base"
           data-testid="superadmin_system_ops_cache_management-superadmin-system-ops-infrastructure-flush-tenant-modal-flush-tenant-modal-search"
         />
       </div>

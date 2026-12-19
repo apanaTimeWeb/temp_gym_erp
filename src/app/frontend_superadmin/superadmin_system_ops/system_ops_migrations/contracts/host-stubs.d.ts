@@ -1,6 +1,6 @@
 /**
- * Ambient host contracts for isolated Superadmin leaf compilation.
- * These declarations mirror the documented web host contract surface and use no raw `any`.
+ * Ambient host contracts (6/7 cap, extraHost: []) for isolated Superadmin migrations compilation.
+ * Declarations match actual host signatures 1:1 with no raw `any`.
  */
 declare module '@/lib/api' {
 export interface ApiSuccess<T> {
@@ -40,6 +40,22 @@ export function getUser(): { name?: string; email?: string; role?: string; avata
 export function logout(): Promise<void>;
 }
 
+declare module '@/lib/usePermissions' {
+export interface UserSessionData {
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    tenantId?: string;
+    permissions?: string[];
+  }
+export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+export default usePermissions;
+}
+
 declare module '@/lib/logger' {
 export const logger: {
     info: (message: string, ...args: unknown[]) => void;
@@ -49,31 +65,21 @@ export const logger: {
   };
 }
 
-declare module '@/lib/socket' {
-export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-export const socket: unknown
-}
-
 declare module '@/lib/display_value' {
-export function displayValue(value: unknown, fallback?: string): string
+export function displayValue(value: unknown, fallback?: string): string;
 }
 
-declare module '@/components/ui/*' {
-import type React from 'react';
-export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-const Component: import('react').ComponentType<Record<string, unknown>>;
-export default Component;
-export const Button: React.FC<StubComponentProps>;
-export const Dialog: React.FC<StubComponentProps>;
-export const Input: React.FC<StubComponentProps>;
-export const Card: React.FC<StubComponentProps>;
+declare module '@/components/ui/CopyButton' {
+export interface CopyButtonProps {
+    value?: string;
+    text?: string;
+    label?: string;
+    className?: string;
+    'data-testid'?: string;
+  }
+export function CopyButton(props: CopyButtonProps): import('react').ReactElement;
+export default CopyButton;
 }
-
-// Additional isolated-host declarations required by this feature's actual imports.
-// These types describe host boundaries; implementations remain in the host app.
 
 declare module '@/components/ui/Feedback/ConfirmProvider' {
 export const ConfirmProvider: import('react').ComponentType<import('react').PropsWithChildren>;

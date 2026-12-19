@@ -43,7 +43,7 @@
       "active_tenants_cf945827": "सक्रिय टेनेंट",
       "no_prior_period_comparison_7c3a1d5e": "पिछली अवधि से तुलना उपलब्ध नहीं",
       "vs_prior_month_2a7c9e1d": "↑ पिछले महीने की तुलना में {percent}%",
-      "exporting_6cf5a1d2": "निर्यात हो रहा है...",
+      "exporting_6cf5a1d2": "निर्यात हो रहा है…",
       "export_csv_0e36f4bc": "CSV निर्यात करें",
       "page_not_found_title": "पेज नहीं मिला",
       "page_not_found_message": "मांगा गया पेज उपलब्ध नहीं है या इस Superadmin क्षेत्र में मौजूद नहीं है।",

@@ -89,7 +89,7 @@ function TenantEditModalContent({
             <div>
               <div className="flex items-center gap-1.5 text-base sm:text-lg font-bold">
                 <span className="text-text-secondary">Gyms & Tenants</span>
-                <ChevronRight size={16} className="text-text-muted shrink-0" aria-hidden="true" />
+                <ChevronRight size={16} className="text-text-secondary shrink-0" aria-hidden="true" />
                 <h2 id="edit-gym-modal-title" className="text-text-primary font-bold inline">
                   Edit Gym Details
                 </h2>

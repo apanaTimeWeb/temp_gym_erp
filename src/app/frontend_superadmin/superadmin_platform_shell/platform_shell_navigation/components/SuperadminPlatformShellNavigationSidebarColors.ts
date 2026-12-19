@@ -15,31 +15,31 @@ const PRIMARY_SPEC: SuperadminNavColorSpec = {
 };
 
 const INFO_SPEC: SuperadminNavColorSpec = {
-  badgeClasses: 'border border-info-border bg-info-bg text-info-text',
-  activeBadgeClasses: 'border border-info-border bg-info-bg text-info-text shadow-card',
+  badgeClasses: 'border border-border bg-info-bg text-info-text',
+  activeBadgeClasses: 'border border-info bg-info-bg text-info-text shadow-card',
   textClasses: 'text-info-text',
-  activeLinkClasses: 'border-info-border bg-info-bg text-text-primary shadow-card',
+  activeLinkClasses: 'border-info bg-info-bg text-text-primary shadow-card',
 };
 
 const SUCCESS_SPEC: SuperadminNavColorSpec = {
-  badgeClasses: 'border border-success-border bg-success-bg text-success-text',
-  activeBadgeClasses: 'border border-success-border bg-success-bg text-success-text shadow-card',
+  badgeClasses: 'border border-border bg-success-bg text-success-text',
+  activeBadgeClasses: 'border border-success bg-success-bg text-success-text shadow-card',
   textClasses: 'text-success-text',
-  activeLinkClasses: 'border-success-border bg-success-bg text-text-primary shadow-card',
+  activeLinkClasses: 'border-success bg-success-bg text-text-primary shadow-card',
 };
 
 const WARNING_SPEC: SuperadminNavColorSpec = {
-  badgeClasses: 'border border-warning-border bg-warning-bg text-warning-text',
-  activeBadgeClasses: 'border border-warning-border bg-warning-bg text-warning-text shadow-card',
+  badgeClasses: 'border border-border bg-warning-bg text-warning-text',
+  activeBadgeClasses: 'border border-warning bg-warning-bg text-warning-text shadow-card',
   textClasses: 'text-warning-text',
-  activeLinkClasses: 'border-warning-border bg-warning-bg text-text-primary shadow-card',
+  activeLinkClasses: 'border-warning bg-warning-bg text-text-primary shadow-card',
 };
 
 const DANGER_SPEC: SuperadminNavColorSpec = {
-  badgeClasses: 'border border-danger-border bg-danger-bg text-danger-text',
-  activeBadgeClasses: 'border border-danger-border bg-danger-bg text-danger-text shadow-card',
+  badgeClasses: 'border border-border bg-danger-bg text-danger-text',
+  activeBadgeClasses: 'border border-danger bg-danger-bg text-danger-text shadow-card',
   textClasses: 'text-danger-text',
-  activeLinkClasses: 'border-danger-border bg-danger-bg text-text-primary shadow-card',
+  activeLinkClasses: 'border-danger bg-danger-bg text-text-primary shadow-card',
 };
 
 export const DEFAULT_SUPERADMIN_NAV_COLOR: SuperadminNavColorSpec = PRIMARY_SPEC;

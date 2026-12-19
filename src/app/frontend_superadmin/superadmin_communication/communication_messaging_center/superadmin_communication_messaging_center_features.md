@@ -408,7 +408,7 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 16
+**Test files in leaf:** 23 (`58/58` tests PASS) | **Inventory:** `82` total files, `39` business source files (`components/hooks/api/constants/types/schemas/utils`; >25 heuristic, **NO SPLIT** — single cohesive `messages` entity lifecycle; Notifications live in B20, WhatsApp campaigns live in B22).
 
 - `tests/SuperadminCommunicationMessagingCenterBasic.test.tsx`
 - `tests/SuperadminCommunicationMessagingCenterDateRangeUtils.testBehavior.testBehavior.ts`
@@ -447,7 +447,7 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-_No matching source evidence was found in this supplied sub-module; see the verification status._
+Backend repository, OpenAPI specs, and live server RBAC enforcement are absent from this workspace (browser verification waived by user; `X = 0/35`). `host-stubs.d.ts` is synced `7/7` strictly 1:1 with host imports (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `ConfirmProvider`, `SearchableDropdown`, `Pagination`, `Tooltip`).
 
 Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
 

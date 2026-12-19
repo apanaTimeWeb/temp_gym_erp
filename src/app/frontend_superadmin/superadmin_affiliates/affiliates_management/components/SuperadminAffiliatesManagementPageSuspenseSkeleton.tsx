@@ -11,7 +11,7 @@ export default function SuperadminAffiliatesManagementPageSuspenseSkeleton() {
       role="status"
       aria-busy="true"
       aria-label={t('ui.route_loading')}
-      className="min-w-0 space-y-6"
+      className="min-w-0 max-w-full space-y-6 overflow-x-hidden"
       data-testid="affiliates_management-route-loading"
     >
       <div aria-hidden="true" className="min-h-24 h-24 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />

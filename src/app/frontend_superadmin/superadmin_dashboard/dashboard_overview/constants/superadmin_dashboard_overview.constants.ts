@@ -19,7 +19,7 @@ export const SUPERADMIN_DASHBOARD_CHART_COLORS = {
     SUCCESS: 'var(--chart-success)',
     WARNING: 'var(--chart-warning)',
     DANGER: 'var(--chart-danger)',
-    TEXT_SECONDARY: 'var(--text-secondary)',
+    TEXT_SECONDARY: 'var(--text-text-secondary)',
     BORDER: 'var(--border)',
     GRID: 'var(--chart-grid)',
     SECONDARY: 'var(--chart-secondary)',

@@ -1,12 +1,12 @@
 ---
 feature: "superadmin_platform_shell_navigation"
 owner_role: "superadmin"
-module_version: 18
-api_contract_source: "supplied-superadmin-web-zip"
-last_verified_date: "2026-10-27"
-last_verified_commit: "not-present-in-supplied-zip"
-documentation_status: "v12-source-static-audited; host-runtime-deferred"
-portability_score: "NOT_VERIFIED"
+module_version: 19
+api_contract_source: "host src/lib/* verified statically; backend endpoints N/A (navigation shell only)"
+last_verified_date: "2026-12-19"
+last_verified_commit: "59275dfa (branch: features)"
+documentation_status: "static-audited-repaired; host-tooling-deferred; browser-waived-by-user"
+portability_score: "NOT_VERIFIED (node_modules absent locally)"
 ---
 
 # Superadmin Navigation Shell — Autonomous Sub-Module Contract
@@ -19,23 +19,27 @@ Approved role navigation/header presentation and public route destinations; no s
 
 ## 2. Screen Inventory & Component Responsibility Map
 
-Navigation metadata is in `constants/SuperadminPlatformShellNavigationConfig.ts`; role-owned public recovery/navigation URL is `/superadmin/dashboard` in the leaf URL config. The role-owned `SUPERADMIN_PLATFORM_SHELL_NAVIGATION_DESTINATION_ROUTES` registry holds copied, source-verified navigation hrefs to preserve the zero-cross-leaf-import rule. Actual host route reachability and rewrites remain `NOT_VERIFIED`.
+Navigation metadata lives in `constants/superadmin_platform_shell_navigation_config.constants.ts` (11 primary business domains) and `config/superadmin_platform_shell_navigation.url_config.ts` (39 verified on-disk destination routes). All 39 routes were checked against `src/app/` with 0 missing paths.
 
-No standalone business screen is declared for this leaf unless an actual route-entry file is present. A runtime URL alias is `NOT_VERIFIED` without host routing configuration.
+- **5-Gate Submodule Qualification:**
+  - (a) Route/navigation entry: Role navigation shell mounted by `src/app/frontend_superadmin/layout.tsx`.
+  - (b) Independent state/lifecycle: Yes (sidebar collapse, mobile drawer focus trap, header notifications/profile menus, logout confirmation modal).
+  - (c) Executable business source files (excluding CSS, docs, config, contracts, locales, tests): **16 files** (`components/` 10, `constants/` 4, `types/` 2) — within Goldilocks 5–20 range; no split required.
+  - (d) Standalone testability: Yes (`tests/harness/bootstrap.ts` + `SuperadminPlatformShellNavigationHarness.tsx` with `locale?: 'en' | 'hi'`).
+  - (e) Backend entity lifecycle / 1:1 API: Navigation-only (`SUPERADMIN_PLATFORM_SHELL_NAVIGATION_API = {}`).
 
-
-### v18 physical component inventory
-
-
-| Owned component | Source responsibility |
+| Owned file | Source responsibility |
 |---|---|
-| components/SuperadminPlatformShellNavigationHeader.tsx | Renders/orchestrates SuperadminPlatformShellNavigationHeader within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellNavigationHeaderProfile.tsx | Renders/orchestrates SuperadminPlatformShellNavigationHeaderProfile within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellNavigationMain.tsx | Renders/orchestrates SuperadminPlatformShellNavigationMain within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellNavigationNotFound.tsx | Renders/orchestrates SuperadminPlatformShellNavigationNotFound within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellNavigationSaaSBillingNavigation.tsx | Renders/orchestrates SuperadminPlatformShellNavigationSaaSBillingNavigation within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellNavigationSidebar.tsx | Renders/orchestrates SuperadminPlatformShellNavigationSidebar within its owning Superadmin feature module; no direct backend implementation. |
-| components/SuperadminPlatformShellNavigationTopLoader.tsx | Renders/orchestrates SuperadminPlatformShellNavigationTopLoader within its owning Superadmin feature module; no direct backend implementation. |
+| `components/SuperadminPlatformShellNavigationBrandIcon.tsx` | Geometric GymSmart SVG emblem (primitive SVG spread exception per Rule 50). |
+| `components/SuperadminPlatformShellNavigationHeader.tsx` | Persistent fixed header with mobile toggle, branding, theme toggle, notifications shortcut popover (Escape focus restore), and profile trigger. |
+| `components/SuperadminPlatformShellNavigationHeaderProfile.tsx` | Reactive profile dropdown (`usePermissions`, `displayValue`) and focus-trapped logout confirmation modal (`void logout()`). |
+| `components/SuperadminPlatformShellNavigationMain.tsx` | Root shell orchestrator with localized skip link, `overflow-x-clip` main landmark, TopLoader, Header, and Sidebar. |
+| `components/SuperadminPlatformShellNavigationNotFound.tsx` | Localized reusable 404 fallback component (EN/HI defaults). |
+| `components/SuperadminPlatformShellNavigationSaaSBillingNavigation.tsx` | Contextual secondary tab bar for the 4 billing leaves. |
+| `components/SuperadminPlatformShellNavigationSidebar.tsx` | Responsive desktop/tablet/mobile sidebar with search across primary + secondary module keys (298 lines). |
+| `components/SuperadminPlatformShellNavigationSidebarColors.ts` | Semantic Tailwind token specs using verified `globals.css` tokens. |
+| `components/SuperadminPlatformShellNavigationSidebarGroup.tsx` | Collapsible domain group and navigation links with `motion-safe:` guards. |
+| `components/SuperadminPlatformShellNavigationTopLoader.tsx` | `nextjs-toploader` wrapper using `var(--primary)`. |
 
 ## 3. Navigation Contract & User Flows
 
@@ -117,11 +121,17 @@ RBG-1 removes the seven artificial category parents and promotes domain roots to
 
 ## 16. Test Coverage Map & Quality Gates
 
-Current leaf test files:
+Current leaf test files (6 specs + 2 harness files):
+- `tests/SuperadminPlatformShellNavigationFixes.test.tsx`
+- `tests/SuperadminPlatformShellNavigationHeader.test.tsx` (EN + HI)
+- `tests/SuperadminPlatformShellNavigationHeaderProfileIdentity.test.tsx` (identity + logout modal focus trap/Escape)
+- `tests/SuperadminPlatformShellNavigationNotFound.test.tsx` (EN + HI)
 - `tests/SuperadminPlatformShellNavigationOneToOneMapping.test.ts`
 - `tests/SuperadminPlatformShellNavigationSaaSBilling.test.ts`
+- `tests/harness/bootstrap.ts`
+- `tests/harness/SuperadminPlatformShellNavigationHarness.tsx` (supports `locale?: 'en' | 'hi'`)
 
-Test availability is not test success. Tests must be run with the host-supported runner when available; results not executed in this archive environment must remain `DEFERRED_TO_HOST_RUNTIME`.
+Local execution status: `npm run i18n:merge` PASS (5/5 Node tests, 0 migration violations, 0 collisions / 143 sources). Real-time browser verification waived by user. `node_modules` absent locally so `tsc --noEmit`, ESLint, Vitest, and `next build` are `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -137,9 +147,10 @@ No new architecture exception is introduced by RBG-1. The existing role-shell tr
 
 ## 18. Known Contract Gaps & Bug Log
 
-- Host package scripts, TypeScript configuration, root Tailwind tokens, and application routing rewrites are not included in the supplied archive.
-- Public route reachability cannot be verified from filesystem entries alone.
-- External backend behavior not recorded in source contracts is `CONTRACT_MISSING`.
+- `CONTRACT_MISSING` (E2E selector drift, outside B03 leaf): `playwright_E2E/frontend_superadmin_e2e/superadmin_layout/superadmin_platform_shell_layout_e2e.spec.ts:8` references `...-superadmin-sidebar-tablet-search`, while `Sidebar.tsx` exposes `...-superadmin-sidebar-search-menu`.
+- `CONTRACT_MISSING` (Presence/status): Profile dropdown renders `displayValue(undefined)` (`—`) because no verified online-presence endpoint/contract exists.
+- `BLOCKED_BY_SUPPLIED_SCOPE` (Shared i18n namespace): `"SuperadminPlatformShellLayoutStyles"` is shared with `platform_shell_layout` and domain `layout.tsx` files.
+- `DEFERRED_TO_HOST_RUNTIME`: `node_modules` absent locally (`tsc --noEmit`, ESLint, Vitest, `next build` not executed). Real-time browser verification explicitly waived by user.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 
@@ -164,13 +175,14 @@ The root `isolated-validation` adapter supplies documented host primitives for s
 Imports use the `@/app/frontend_superadmin/superadmin_platform_shell/platform_shell_navigation/...` alias convention. The host must resolve `@/features` to the feature source root and supply approved zero-business UI, API, logger, socket and display-value infrastructure. The required `contracts/host-stubs.d.ts` portability boundary is present in this leaf and is statically inventoried. No root host files are requested or changed as part of this role-module repair.
 
 
-### v18 external dependency manifest
+### Approved External Host Infrastructure Dependencies (4 / 7 max budget)
 
-
-| Approved host file |
-|---|
-| @/components/ThemeToggle |
-| @/lib/api |
+| Approved host file | Contract synced in `contracts/host-stubs.d.ts` |
+|---|---|
+| `@/components/ThemeToggle` | Yes |
+| `@/lib/api` | Yes (duplicate removed; 1:1 with `src/lib/api.ts`) |
+| `@/lib/display_value` | Yes (1-arg signature synced) |
+| `@/lib/usePermissions` | Yes (1:1 with `src/lib/usePermissions.ts`) |
 
 Deleting this leaf requires removing its route registration/navigation entry only; no sibling business source imports it. Framework libraries are pinned by the isolated validation lockfile.
 

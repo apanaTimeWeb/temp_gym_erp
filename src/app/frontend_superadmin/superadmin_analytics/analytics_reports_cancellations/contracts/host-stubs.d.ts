@@ -1,5 +1,5 @@
 // Ambient host contracts required by the isolated feature ZIP guarantee.
-// Kept 1:1 with host src/lib/* public signatures.
+// Kept 1:1 with host src/lib/*, src/hooks/*, and src/components/ui/* public signatures.
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
     success: true;
@@ -33,16 +33,39 @@ declare module '@/lib/api' {
     text?: () => Promise<string>;
   };
   export interface ApiFetchSchemaLike {
-    safeParse(value: unknown): { success: boolean; data?: unknown };
+    safeParse(value: unknown): { success: true; data: unknown } | { success: false; error?: unknown };
   }
   export interface ApiFetchOptions extends RequestInit {
     dataSchema?: ApiFetchSchemaLike;
     responseSchema?: ApiFetchSchemaLike;
     schema?: ApiFetchSchemaLike;
   }
+  export interface VerifiedSessionUser {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    tenantId?: string;
+  }
   export function apiFetch<T = unknown>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
-  export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string } | null;
+  export function getVerifiedSessionUser(signal?: AbortSignal): Promise<VerifiedSessionUser | null>;
+  export function getUser(): { name?: string; email?: string; role?: string; avatar?: string; id?: string; tenantId?: string } | null;
   export function logout(): Promise<void>;
+}
+
+declare module '@/lib/usePermissions' {
+  export interface UserSessionData {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    tenantId?: string;
+  }
+  export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+  export default usePermissions;
 }
 
 declare module '@/lib/logger' {
@@ -58,18 +81,12 @@ declare module '@/lib/display_value' {
   export function displayValue(value: unknown, fallback?: string): string;
 }
 
-declare module '@/components/ui/*' {
-  import type React from 'react';
-  export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-  const Component: import('react').ComponentType<Record<string, unknown>>;
-  export default Component;
-}
-
 declare module '@/hooks/useUrlState' {
   export function useUrlState(): {
     getParam: (key: string, fallback?: string) => string;
     setParam: (key: string, value: string) => void;
   };
+  export default useUrlState;
 }
 
 declare module '@/hooks/useDebouncedValue' {

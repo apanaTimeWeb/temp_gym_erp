@@ -14,10 +14,12 @@ vi.mock('@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_
 
 const mockedUseMain = vi.mocked(useSuperadminAuditComplianceGlobalAuditOverviewMain);
 
-const createMockVm = () => ({
+type MainVm = ReturnType<typeof useSuperadminAuditComplianceGlobalAuditOverviewMain>;
+
+const createMockVm = (): MainVm => ({
   search: '',
-  severityFilter: 'ALL' as const,
-  actorTypeFilter: 'ALL' as const,
+  severityFilter: 'ALL',
+  actorTypeFilter: 'ALL',
   currentPage: 1,
   severityOptions: [
     { value: 'ALL', label: 'All Severities' },
@@ -31,21 +33,26 @@ const createMockVm = () => ({
     { value: 'SYSTEM', label: 'System' },
     { value: 'TENANT', label: 'Tenant' },
   ],
-  setSearch: vi.fn(),
-  setSeverityFilter: vi.fn(),
-  setActorTypeFilter: vi.fn(),
-  setCurrentPage: vi.fn(),
+  setSearch: vi.fn<MainVm['setSearch']>(),
+  setSeverityFilter: vi.fn<MainVm['setSeverityFilter']>(),
+  setActorTypeFilter: vi.fn<MainVm['setActorTypeFilter']>(),
+  setCurrentPage: vi.fn<MainVm['setCurrentPage']>(),
   logs: MOCK_SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT.slice(0, 3),
   total: 3,
   totalPages: 1,
   isPending: false,
   isFetching: false,
   queryError: null,
-  refetch: vi.fn(),
-  requestExport: vi.fn().mockResolvedValue({ success: true }),
+  refetch: vi.fn<MainVm['refetch']>(),
+  requestExport: vi.fn<MainVm['requestExport']>().mockResolvedValue({
+    success: true,
+    message: 'Accepted',
+    data: null,
+    requestId: 'req-export-1',
+  }),
   isExporting: false,
   exportError: null,
-  resetExportError: vi.fn(),
+  resetExportError: vi.fn<MainVm['resetExportError']>(),
 });
 
 describe('SuperadminAuditComplianceGlobalAuditOverviewMain', () => {
@@ -55,7 +62,7 @@ describe('SuperadminAuditComplianceGlobalAuditOverviewMain', () => {
 
   it('renders heading, localized pagination range, ledger rows, and export/refresh triggers', () => {
     const vm = createMockVm();
-    mockedUseMain.mockReturnValue(vm as never);
+    mockedUseMain.mockReturnValue(vm);
 
     render(
       <SuperadminAuditComplianceGlobalAuditOverviewHarness>
@@ -77,7 +84,7 @@ describe('SuperadminAuditComplianceGlobalAuditOverviewMain', () => {
   it('renders loading skeleton while pending', () => {
     const vm = createMockVm();
     vm.isPending = true;
-    mockedUseMain.mockReturnValue(vm as never);
+    mockedUseMain.mockReturnValue(vm);
 
     render(
       <SuperadminAuditComplianceGlobalAuditOverviewHarness>
@@ -90,11 +97,11 @@ describe('SuperadminAuditComplianceGlobalAuditOverviewMain', () => {
 
   it('surfaces layered 4xx/5xx query errors and retries cleanly', () => {
     const vm = createMockVm();
-    (vm as { queryError: unknown }).queryError = new SuperadminAuditComplianceGlobalAuditOverviewDomainError(
+    vm.queryError = new SuperadminAuditComplianceGlobalAuditOverviewDomainError(
       'Invalid audit date filter',
       StatusCodes.BAD_REQUEST,
     );
-    mockedUseMain.mockReturnValue(vm as never);
+    mockedUseMain.mockReturnValue(vm);
 
     render(
       <SuperadminAuditComplianceGlobalAuditOverviewHarness>
@@ -107,12 +114,29 @@ describe('SuperadminAuditComplianceGlobalAuditOverviewMain', () => {
     expect(vm.refetch).toHaveBeenCalledTimes(1);
   });
 
+  it('masks unsafe SQL strings in query errors', () => {
+    const vm = createMockVm();
+    vm.queryError = new SuperadminAuditComplianceGlobalAuditOverviewDomainError(
+      'SELECT * FROM audit_logs WHERE id = 1',
+      StatusCodes.BAD_REQUEST,
+    );
+    mockedUseMain.mockReturnValue(vm);
+
+    render(
+      <SuperadminAuditComplianceGlobalAuditOverviewHarness>
+        <SuperadminAuditComplianceGlobalAuditOverviewMain />
+      </SuperadminAuditComplianceGlobalAuditOverviewHarness>,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Global audit logs could not be loaded.');
+  });
+
   it('renders empty state and reset-filters trigger cleanly when search yields zero logs', () => {
     const vm = createMockVm();
     vm.logs = [];
     vm.total = 0;
     vm.search = 'DELETED_NONE';
-    mockedUseMain.mockReturnValue(vm as never);
+    mockedUseMain.mockReturnValue(vm);
 
     render(
       <SuperadminAuditComplianceGlobalAuditOverviewHarness>

@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Renders the Create/Edit Affiliate modal form with RHF v7 validation, unsaved-changes guard, and dialog a11y.
 'use client';
 
+import { useId } from 'react';
+
 import { Loader2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { FieldErrors } from 'react-hook-form';
@@ -28,6 +30,7 @@ export function SuperadminAffiliatesAffiliateModal({
   isMutating = false,
 }: SuperadminAffiliatesAffiliateModalProps) {
   const t = useTranslations('superadmin_affiliates');
+  const titleId = useId();
   const { confirm } = useConfirm();
   const {
     register,
@@ -44,13 +47,8 @@ export function SuperadminAffiliatesAffiliateModal({
   const requestClose = async () => {
     if (isMutating || isSubmitting) return;
     if (isDirty) {
-      const approved = await confirm({
-        title: t('ui.discard_affiliate_changes_title'),
-        message: t('ui.unsaved_affiliate_changes'),
-        type: 'warning',
-        confirmText: t('ui.discard_changes'),
-        cancelText: t('ui.cancel_1821b90'),
-      });
+      let approved = false;
+      try { approved = await confirm({ title: t('ui.discard_affiliate_changes_title'), message: t('ui.unsaved_affiliate_changes'), type: 'warning', confirmText: t('ui.discard_changes'), cancelText: t('ui.cancel_1821b90') }); } catch { return; }
       if (!approved) return;
     }
     onClose();
@@ -88,13 +86,13 @@ export function SuperadminAffiliatesAffiliateModal({
       className="fixed inset-0 bg-overlay-backdrop z-30 flex items-center justify-center overflow-y-auto p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="superadmin-affiliate-modal-title"
+      aria-labelledby={titleId}
       data-testid="superadmin_affiliates-superadmin-affiliates-affiliate-modal-affiliates-affiliate-modal-dialog"
       ref={dialogRef}
     >
       <div className="bg-overlay border border-border rounded-xl w-full max-w-md shadow-dialog my-auto max-h-dialog-desktop flex flex-col">
         <div className="flex shrink-0 items-center justify-between px-6 py-5 border-b border-border">
-          <h2 id="superadmin-affiliate-modal-title" className="text-section-title font-bold text-text-primary">
+          <h2 id={titleId} className="text-section-title font-bold text-text-primary">
             {isEdit ? t('ui.edit_affiliate_partner_9e771fe') : t('ui.add_affiliate_partner_4c94707')}
           </h2>
           <button
@@ -111,10 +109,11 @@ export function SuperadminAffiliatesAffiliateModal({
         <form
           onSubmit={handleSubmit(onSubmit, handleInvalidSubmit)}
           noValidate
+          aria-busy={isBusy}
           className="min-h-0 flex-1 flex flex-col"
           data-testid="superadmin_affiliates-superadmin-affiliates-affiliate-modal-superadmin_affiliates-superadminaffiliatemodal-form-submit"
         >
-          <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-6 space-y-5">
+          <div className="min-h-0 flex-1 overflow-y-auto p-6 space-y-5">
             {errors.root?.server?.message ? (
               <p role="alert" className="rounded-md border border-danger-text bg-danger-bg p-3 text-sm text-danger-text">
                 {String(errors.root.server.message)}

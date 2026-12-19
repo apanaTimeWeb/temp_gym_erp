@@ -25,7 +25,7 @@ vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_directory/api/superadmin
 
 describe('useSuperadminGymsDirectoryTable', () => {
   it('passes URL-backed pagination and sort parameters to the API and returns the response rows', async () => {
-    vi.mocked(gymsApi.fetchGyms).mockResolvedValue({ success: true, message: 'Loaded', data: [{ id: 'gym-1', name: 'Gym Alpha' }], meta: { total: 1 } , requestId: 'test-request-id'} as never);
+    vi.mocked(gymsApi.fetchGyms).mockResolvedValue({ success: true, message: 'Loaded', data: [{ id: 'gym-1', name: 'Gym Alpha' }], meta: { total: 1 }, requestId: 'test-request-id' } as unknown as Awaited<ReturnType<typeof gymsApi.fetchGyms>>);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
     const { result } = renderHook(() => useSuperadminGymsDirectoryTable(), { wrapper });
@@ -39,15 +39,16 @@ describe('useSuperadminGymsDirectoryTable', () => {
 
 
 it('guards programmatic row navigation when a form has unsaved changes', async () => {
-  vi.mocked(gymsApi.fetchGyms).mockResolvedValue({ success: true, message: 'Loaded', data: [{ id: 'gym-2', name: 'Gym Beta' }], meta: { total: 1 } , requestId: 'test-request-id'} as never);
+  vi.mocked(gymsApi.fetchGyms).mockResolvedValue({ success: true, message: 'Loaded', data: [{ id: 'gym-2', name: 'Gym Beta' }], meta: { total: 1 }, requestId: 'test-request-id' } as unknown as Awaited<ReturnType<typeof gymsApi.fetchGyms>>);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
   const { result } = renderHook(() => useSuperadminGymsDirectoryTable(), { wrapper });
   await waitFor(() => expect(result.current.isPending).toBe(false));
+  const row = { id: 'gym-2', name: 'Gym Beta' } as unknown as Parameters<typeof result.current.handleRowClick>[0];
   confirmProgrammaticNavigation.mockResolvedValueOnce(false);
-  await act(async () => { await result.current.handleRowClick({ id: 'gym-2', name: 'Gym Beta' } as never); });
+  await act(async () => { await result.current.handleRowClick(row); });
   expect(routerPush).not.toHaveBeenCalled();
   confirmProgrammaticNavigation.mockResolvedValueOnce(true);
-  await act(async () => { await result.current.handleRowClick({ id: 'gym-2', name: 'Gym Beta' } as never); });
+  await act(async () => { await result.current.handleRowClick(row); });
   expect(routerPush).toHaveBeenCalledWith(expect.stringContaining('gym-2'));
 });

@@ -1,4 +1,3 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminPlatformShellNavigationHeaderProfile within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 // RESPONSIBILITY: Renders the Superadmin profile trigger, dropdown menu, and centered logout modal using semantic design tokens.
 
@@ -32,6 +31,7 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
   const [hour, setHour] = useState<number>(-1);
   const profileRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const logoutDialogRef = useRef<HTMLDivElement>(null);
   const menuId = 'superadmin-profile-menu';
   const { user } = usePermissions();
 
@@ -81,18 +81,40 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [showProfile]);
 
-  // EFFECT INTENT: Close the logout confirmation modal on Escape and restore focus to the profile trigger.
+  // EFFECT INTENT: Trap focus, lock body scroll, handle Escape dismissal, and restore trigger focus for the logout confirmation modal.
+  // EFFECT DEPENDENCIES: Re-runs when showLogoutModal toggles.
   useEffect(() => {
     if (!showLogoutModal) return;
+    const triggerEl = triggerRef.current;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const focusables = () => Array.from(logoutDialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])') ?? []);
+    focusables()[0]?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         setShowLogoutModal(false);
-        triggerRef.current?.focus();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0]!;
+      const last = items[items.length - 1]!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      triggerEl?.focus();
+    };
   }, [showLogoutModal]);
 
   // EFFECT INTENT: Close profile dropdown when clicking outside the trigger/menu container.
@@ -189,7 +211,7 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
               <button
                 type="button"
                 role="menuitem"
-                className="w-full flex items-center gap-2 min-h-11 px-2.5 py-2 rounded-lg text-xs text-danger-text border border-danger-border bg-danger-bg hover:bg-surface-hover font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="w-full flex items-center gap-2 min-h-11 px-2.5 py-2 rounded-lg text-xs text-danger-text border border-danger bg-danger-bg hover:bg-surface-hover font-semibold motion-safe:transition-all motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 onClick={() => {
                   setShowProfile(false);
                   setShowLogoutModal(true);
@@ -218,9 +240,9 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
                 onClick={() => setShowLogoutModal(false)}
                 aria-hidden="true"
               />
-              <div className="relative z-10 w-full max-w-sm rounded-2xl border border-danger-border bg-overlay p-6 text-text-primary shadow-dialog focus:outline-none">
+              <div ref={logoutDialogRef} className="relative z-10 w-full max-w-sm rounded-2xl border border-danger bg-overlay p-6 text-text-primary shadow-dialog focus:outline-none">
                 <div className="flex flex-col items-center text-center">
-                  <div className="w-12 h-12 rounded-xl bg-danger-bg border border-danger-border text-danger-text flex items-center justify-center mb-3 shadow-card">
+                  <div className="w-12 h-12 rounded-xl bg-danger-bg border border-danger text-danger-text flex items-center justify-center mb-3 shadow-card">
                     <LogOut size={18} strokeWidth={2} aria-hidden="true" />
                   </div>
                   <h2 id="superadmin-logout-title" className="text-text-primary text-lg font-bold text-center">
@@ -239,7 +261,7 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
                     <p className="text-xs font-semibold text-text-primary truncate">{displayUserName}</p>
                     <p className="text-xs text-text-secondary truncate">{displayUserEmail}</p>
                   </div>
-                  <span className="text-xs font-bold uppercase text-warning-text bg-warning-bg border border-warning-border rounded px-1.5 py-0.5 shrink-0">
+                  <span className="text-xs font-bold uppercase text-warning-text bg-warning-bg border border-warning rounded px-1.5 py-0.5 shrink-0">
                     {displayUserRole}
                   </span>
                 </div>
@@ -256,9 +278,9 @@ export function SuperadminPlatformShellNavigationHeaderProfile() {
                     type="button"
                     onClick={() => {
                       setShowLogoutModal(false);
-                      logout();
+                      void logout();
                     }}
-                    className="min-h-11 bg-danger text-on-danger rounded-xl px-4 py-2 text-sm font-semibold hover:bg-danger-hover motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="min-h-11 bg-danger text-on-danger rounded-xl px-4 py-2 text-sm font-semibold hover:brightness-95 motion-safe:transition-all motion-safe:duration-base cursor-pointer flex items-center gap-1.5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <LogOut size={18} strokeWidth={2} aria-hidden="true" />
                     <span>{t('ui.log_out_4394c8d8')}</span>

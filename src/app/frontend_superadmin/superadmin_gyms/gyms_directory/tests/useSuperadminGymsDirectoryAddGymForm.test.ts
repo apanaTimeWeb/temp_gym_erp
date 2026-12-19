@@ -36,7 +36,8 @@ describe('useSuperadminGymsDirectoryAddGymForm', () => {
             success: true,
             message: 'Plans loaded',
             data: [{ id: 'plan-1', name: 'Premium' }],
-        } as never);
+            requestId: 'test-request-id',
+        } as unknown as Awaited<ReturnType<typeof gymsApi.fetchSubscriptionPlans>>);
     });
 
     it('loads subscription plans through the real TanStack Query path', async () => {

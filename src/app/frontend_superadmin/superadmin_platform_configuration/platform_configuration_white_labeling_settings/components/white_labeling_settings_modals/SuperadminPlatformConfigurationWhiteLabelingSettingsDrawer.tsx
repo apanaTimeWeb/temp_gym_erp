@@ -74,15 +74,15 @@ export default function SuperadminPlatformConfigurationWhiteLabelingSettingsDraw
 
   const markFailed = async () => {
     try {
-      const confirmed = await confirm({ title: t('ui.confirm_mark_domain_failed_title_repair'), message: t('ui.confirm_mark_domain_failed_message_repair', { domain: domain.domain }), type: 'danger', confirmText: t('ui.mark_failed_action_repair') });
-      if (confirmed) { await updateStatus({ id: domain.id, dto: { status: 'failed' } }); setSelectedDomainId(null); }
+      const confirmed = await confirm({ title: t('ui.confirm_mark_domain_failed_title_repair'), message: t('ui.confirm_mark_domain_failed_message_repair', { domain: domain.domain }), type: 'danger', confirmText: t('ui.mark_failed_action_repair') }).catch(() => false);
+      if (confirmed) { const res = await updateStatus({ id: domain.id, dto: { status: 'failed' } }); if (res) setSelectedDomainId(null); }
     } catch {
       // The mutation hook owns user-visible error feedback; consume rejection at the event boundary.
     }
   };
 
   const markVerified = async () => {
-    try { await updateStatus({ id: domain.id, dto: { status: 'active' } }); setSelectedDomainId(null); }
+    try { const res = await updateStatus({ id: domain.id, dto: { status: 'active' } }); if (res) setSelectedDomainId(null); }
     catch { /* The mutation hook owns user-visible error feedback. */ }
   };
 
@@ -100,7 +100,7 @@ export default function SuperadminPlatformConfigurationWhiteLabelingSettingsDraw
           </button>
         </div>
 
-        <div className="flex-1 space-y-8 overflow-y-auto p-6 custom-scrollbar">
+        <div className="flex-1 space-y-8 overflow-y-auto p-6">
           <section className="space-y-4">
             <h3 className="text-sm font-semibold uppercase tracking-wider text-text-primary">{t('ui.domain_configuration_0b20d625')}</h3>
             <div className="space-y-3 rounded-xl border border-border bg-input p-4 text-sm">
@@ -153,7 +153,7 @@ export default function SuperadminPlatformConfigurationWhiteLabelingSettingsDraw
                 <p>{t('ui.name_4e140ba7')}{SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_DNS_GUIDANCE.recordName}</p>
                 <p>{t('ui.value_acdb802b')}{SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_DNS_GUIDANCE.recordValue}</p>
               </div>
-              <p className="text-xs text-text-muted">{t('ui.dns_propagation_guidance')}</p>
+              <p className="text-xs text-text-secondary">{t('ui.dns_propagation_guidance')}</p>
             </div>
           </section>
         </div>

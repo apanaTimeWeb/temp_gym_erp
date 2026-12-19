@@ -74,7 +74,9 @@ export default function SuperadminAccountProfileOverviewPersonalForm({
             id="superadmin_account_profile-full-name-error"
             data-testid="superadmin_account_profile-superadmin-profile-personal-form-personal-form-alert-1"
           >
-            {errors.name.type === 'server' ? String(errors.name.message) : t(String(errors.name.message))}
+            {errors.name.type === 'server'
+              ? String(errors.name.message)
+              : t(errors.name.message ? String(errors.name.message) : 'validation.invalid')}
           </p>
         )}
       </div>
@@ -131,7 +133,9 @@ export default function SuperadminAccountProfileOverviewPersonalForm({
             id="superadmin_account_profile-phone-error"
             data-testid="superadmin_account_profile-superadmin-profile-personal-form-form-alert-2-1"
           >
-            {errors.phone.type === 'server' ? String(errors.phone.message) : t(String(errors.phone.message))}
+            {errors.phone.type === 'server'
+              ? String(errors.phone.message)
+              : t(errors.phone.message ? String(errors.phone.message) : 'validation.invalid')}
           </p>
         )}
       </div>
@@ -147,6 +151,11 @@ export default function SuperadminAccountProfileOverviewPersonalForm({
           id="superadmin_account_profile-timezone"
           {...register('timezone')}
           aria-invalid={Boolean(errors.timezone)}
+          aria-describedby={
+            errors.timezone
+              ? 'superadmin_account_profile-timezone-error'
+              : 'superadmin_account_profile-timezone-hint'
+          }
           className={`${baseInputClass} ${errors.timezone ? 'border-danger-text' : 'border-border-input'}`}
           data-testid="superadmin_account_profile-superadmin-profile-personal-form-form-control-4-1"
         >
@@ -160,7 +169,14 @@ export default function SuperadminAccountProfileOverviewPersonalForm({
             </option>
           ))}
         </select>
-        <p className="mt-1 text-xs text-text-secondary">
+        {errors.timezone && (
+          <p id="superadmin_account_profile-timezone-error" role="alert" className="mt-1 text-xs text-danger-text">
+            {errors.timezone.type === 'server'
+              ? String(errors.timezone.message)
+              : t(errors.timezone.message ? String(errors.timezone.message) : 'validation.invalid')}
+          </p>
+        )}
+        <p id="superadmin_account_profile-timezone-hint" className="mt-1 text-xs text-text-secondary">
           {t('ui.used_for_scheduling_and_date_display_across_the__1eec78e')}
         </p>
       </div>
@@ -176,6 +192,7 @@ export default function SuperadminAccountProfileOverviewPersonalForm({
           id="superadmin_account_profile-language"
           {...register('language')}
           aria-invalid={Boolean(errors.language)}
+          aria-describedby={errors.language ? 'superadmin_account_profile-language-error' : undefined}
           className={`${baseInputClass} ${errors.language ? 'border-danger-text' : 'border-border-input'}`}
           data-testid="superadmin_account_profile-superadmin-profile-personal-form-form-control-5-1"
         >
@@ -189,6 +206,13 @@ export default function SuperadminAccountProfileOverviewPersonalForm({
             </option>
           ))}
         </select>
+        {errors.language && (
+          <p id="superadmin_account_profile-language-error" role="alert" className="mt-1 text-xs text-danger-text">
+            {errors.language.type === 'server'
+              ? String(errors.language.message)
+              : t(errors.language.message ? String(errors.language.message) : 'validation.invalid')}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap justify-end pt-2">

@@ -1,9 +1,11 @@
 // RESPONSIBILITY: Section-level ErrorBoundary isolating table render errors inside affiliates_payout_history.
 'use client';
 
-import { Component } from 'react';
+import { Component, useId } from 'react';
 
 import { useTranslations } from 'next-intl';
+
+import { logger } from '@/lib/logger';
 
 import type { ReactNode } from 'react';
 
@@ -14,6 +16,7 @@ interface SectionErrorBoundaryProps {
 interface SectionErrorBoundaryInnerProps extends SectionErrorBoundaryProps {
   title: string;
   retryLabel: string;
+  headingId: string;
 }
 
 interface SectionErrorBoundaryState {
@@ -27,6 +30,13 @@ class SectionErrorBoundaryInner extends Component<SectionErrorBoundaryInnerProps
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error): void {
+    logger.error('affiliates_payout_history section error boundary caught render failure', {
+      name: error.name,
+      hasStack: Boolean(error.stack),
+    });
+  }
+
   handleRetry = (): void => {
     this.setState({ hasError: false });
   };
@@ -36,10 +46,11 @@ class SectionErrorBoundaryInner extends Component<SectionErrorBoundaryInnerProps
     return (
       <section
         role="alert"
+        aria-labelledby={this.props.headingId}
         className="rounded-2xl border border-danger-text bg-danger-bg p-6 text-center shadow-card"
         data-testid="affiliates_payout_history-section-error-boundary"
       >
-        <h2 className="text-base font-semibold text-text-primary">{this.props.title}</h2>
+        <h2 id={this.props.headingId} className="text-base font-semibold text-text-primary">{this.props.title}</h2>
         <button
           type="button"
           onClick={this.handleRetry}
@@ -55,8 +66,9 @@ class SectionErrorBoundaryInner extends Component<SectionErrorBoundaryInnerProps
 /** Isolates table rendering failures and provides localized one-click recovery. */
 export function SuperadminAffiliatesPayoutHistorySectionErrorBoundary({ children }: SectionErrorBoundaryProps) {
   const t = useTranslations('superadmin_affiliates');
+  const headingId = useId();
   return (
-    <SectionErrorBoundaryInner title={t('ui.boundary_title')} retryLabel={t('ui.boundary_retry')}>
+    <SectionErrorBoundaryInner headingId={headingId} title={t('ui.boundary_title')} retryLabel={t('ui.boundary_retry')}>
       {children}
     </SectionErrorBoundaryInner>
   );

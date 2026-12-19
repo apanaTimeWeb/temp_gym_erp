@@ -36,6 +36,6 @@
 - `duration-base` → `200ms` (always paired with `motion-safe:`)
 
 ## Responsive & Accessibility contract
-- Verified responsive breakpoints in layout: mobile-first `<768px` (320px/375px/425px), `sm` (640px), `lg` (1024px+ 4-col grid), `min-w-0` flex/grid children, `break-words` / `break-all` for narrow viewports.
-- All interactive buttons/links enforce `min-h-11` (>= 44px touch target), `focus-visible:ring-2 focus-visible:ring-focus-ring`, and `motion-safe:` animation guards.
+- Verified responsive breakpoints in layout: mobile-first `<768px` (320px/375px/425px), `sm` (640px), `lg` (1024px+ 4-col grid), `min-w-0` flex/grid children, `max-w-full` skeleton/button guards, `break-words` / `break-all` for narrow viewports.
+- All interactive buttons/links enforce `min-h-11` (>= 44px touch target), `focus-visible:ring-2 focus-visible:ring-focus-ring`, `aria-busy` on pending export action, `<h1>` landmarks on `page`, `error`, and `not-found` routes, `aria-labelledby` on section error boundaries, and `motion-safe:` animation guards.
 - Zero inline `style={{...}}`, zero raw hex/RGB values, zero semantic opacity modifiers (`bg-success/10`), zero ERP dashboard hero gradients.

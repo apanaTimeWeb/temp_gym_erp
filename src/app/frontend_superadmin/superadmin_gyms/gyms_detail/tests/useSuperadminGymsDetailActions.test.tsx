@@ -1,4 +1,5 @@
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key, useLocale: () => 'en-IN' }));
+import { StatusCodes } from 'http-status-codes';
 import { createElement } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -19,7 +20,8 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 describe('useSuperadminGymsDetailActions', () => {
   beforeEach(() => { vi.clearAllMocks(); });
   it('reuses the same two-step idempotency keys when a ghost-login intent is retried after failure', async () => {
-    vi.mocked(gymsApi.impersonateTenant).mockResolvedValue({ success: false, message: 'Temporary failure', data: null , errorCode: 'TEST_FAILURE', statusCode: 500, requestId: 'test-request-id'} as never);
+    const failResponse: Awaited<ReturnType<typeof gymsApi.impersonateTenant>> = { success: false, message: 'Temporary failure', data: null, errorCode: 'TEST_FAILURE', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: 'test-request-id' };
+    vi.mocked(gymsApi.impersonateTenant).mockResolvedValue(failResponse);
     const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
     const { result } = renderHook(() => useSuperadminGymsDetailActions(), { wrapper });

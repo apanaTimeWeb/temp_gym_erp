@@ -1,7 +1,7 @@
 {
   "superadmin_billing_invoices": {
     "module": {
-      "name": "superadmin_billing_invoices",
+      "name": "SaaS Revenue & Invoices",
       "namespace": "superadmin_billing_invoices"
     },
     "ui": {
@@ -144,7 +144,11 @@
       "copy_invoice_id": "Copy invoice ID {id}",
       "copy_tax_id": "Copy Tax ID {id}",
       "view_gym_details": "View {name} details",
-      "view_plan": "View plan {name}"
+      "view_plan": "View plan {name}",
+      "manual_payment_recorded_success": "Manual payment recorded.",
+      "invoice_resent_success": "Invoice email resent.",
+      "invoice_export_ready_success": "Invoice report is ready.",
+      "invoice_download_ready_success": "Invoice PDF is ready."
     },
     "actions": {
       "retry": "Retry",

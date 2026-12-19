@@ -14,19 +14,19 @@ export const SUPERADMIN_JOBS_STATUS_CODES = Object.freeze({
 } as const);
 
 export const SUPERADMIN_JOBS_STATUS_STYLES: Record<keyof typeof SUPERADMIN_JOBS_STATUS_CODES, string> = {
-  ACTIVE: 'text-primary bg-primary-subtle',
-  COMPLETED: 'text-success bg-success-bg',
-  FAILED: 'text-danger bg-danger-bg',
-  DELAYED: 'text-warning bg-warning-bg',
-  CANCELLED: 'text-secondary bg-surface-highlight',
+  ACTIVE: 'text-primary-text bg-primary-subtle',
+  COMPLETED: 'text-success-text bg-success-bg',
+  FAILED: 'text-danger-text bg-danger-bg',
+  DELAYED: 'text-warning-text bg-warning-bg',
+  CANCELLED: 'text-text-secondary bg-surface-highlight',
 };
 
 export const SUPERADMIN_JOBS_STATUS_TEXT_COLORS: Record<keyof typeof SUPERADMIN_JOBS_STATUS_CODES, string> = {
-  ACTIVE: 'text-primary',
-  COMPLETED: 'text-success',
-  FAILED: 'text-danger',
-  DELAYED: 'text-warning',
-  CANCELLED: 'text-secondary',
+  ACTIVE: 'text-primary-text',
+  COMPLETED: 'text-success-text',
+  FAILED: 'text-danger-text',
+  DELAYED: 'text-warning-text',
+  CANCELLED: 'text-text-secondary',
 };
 
 /** Canonical business/status literals for this feature. */

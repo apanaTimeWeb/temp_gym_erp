@@ -4,11 +4,16 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { ApiResponse } from '@/lib/api';
+
 import { migrationsApi } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/api/superadmin_system_ops_migrations.api';
 import { useSuperadminSystemOpsMigrationsPage } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/hooks/useSuperadminSystemOpsMigrationsPage';
+import { SUPERADMIN_MIGRATIONS_HTTP_STATUS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/utils/SuperadminSystemOpsMigrationsFeedback';
 
+import type { MigrationLog } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/types/superadmin_system_ops_migrations.types';
 import type { ReactNode } from 'react';
 
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => false, user: { id: 'sa-1', role: 'SUPERADMIN', tenantId: 'global' } }) }));
 vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_migrations/api/superadmin_system_ops_migrations.api", () => ({ migrationsApi: { fetchMigrations: vi.fn(), startMigration: vi.fn() } }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string, values?: Record<string, string>) => values ? `${key} ${values.version}` : key }));
 const confirmMock = vi.hoisted(() => vi.fn().mockResolvedValue(true));
@@ -23,11 +28,27 @@ function createWrapper() {
   return TestQueryWrapper;
 }
 
+const emptyList: ApiResponse<MigrationLog[]> = { success: true, message: 'ok', data: [], requestId: 'req-mig-empty' };
+const deployOk: ApiResponse<{ id: string; version: string; status: string }> = {
+  success: true,
+  message: 'Migration triggered',
+  data: { id: 'migration-1', version: 'v2.0', status: 'pending' },
+  requestId: 'req-mig-ok',
+};
+const deployFail: ApiResponse<{ id: string; version: string; status: string }> = {
+  success: false,
+  message: 'Deployment failed',
+  data: null,
+  errorCode: 'DEPLOY_FAILED',
+  statusCode: SUPERADMIN_MIGRATIONS_HTTP_STATUS.BAD_REQUEST,
+  requestId: 'req-mig-fail',
+};
+
 beforeEach(() => { vi.clearAllMocks(); confirmMock.mockResolvedValue(true); });
 
 describe('useSuperadminSystemOpsMigrationsPage', () => {
   it('executes the API query contract and reaches a successful query state', async () => {
-    vi.mocked(migrationsApi.fetchMigrations).mockResolvedValue({ success: true, message: 'ok', data: [] } as never);
+    vi.mocked(migrationsApi.fetchMigrations).mockResolvedValue(emptyList);
     const { result } = renderHook(() => useSuperadminSystemOpsMigrationsPage(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isPending).toBe(false));
     expect(result.current.isError).toBe(false);
@@ -35,8 +56,8 @@ describe('useSuperadminSystemOpsMigrationsPage', () => {
   });
 
   it('requires an explicit warning acknowledgement before sending an all-tenant irreversible rollout', async () => {
-    vi.mocked(migrationsApi.fetchMigrations).mockResolvedValue({ success: true, message: 'ok', data: [] } as never);
-    vi.mocked(migrationsApi.startMigration).mockResolvedValue({ success: true, message: 'Migration triggered', data: { id: 'migration-1', version: 'v2.0', status: 'pending' } } as never);
+    vi.mocked(migrationsApi.fetchMigrations).mockResolvedValue(emptyList);
+    vi.mocked(migrationsApi.startMigration).mockResolvedValue(deployOk);
     const { result } = renderHook(() => useSuperadminSystemOpsMigrationsPage(), { wrapper: createWrapper() });
 
     await act(async () => { await result.current.requestDeployment('v2.0'); });
@@ -51,11 +72,11 @@ describe('useSuperadminSystemOpsMigrationsPage', () => {
   });
 
   it('retains a failed deployment key for the same version and rotates it for a different version', async () => {
-    vi.mocked(migrationsApi.fetchMigrations).mockResolvedValue({ success: true, message: 'ok', data: [] } as never);
+    vi.mocked(migrationsApi.fetchMigrations).mockResolvedValue(emptyList);
     vi.mocked(migrationsApi.startMigration)
-      .mockResolvedValueOnce({ success: false, message: 'Deployment failed', data: null } as never)
-      .mockResolvedValueOnce({ success: false, message: 'Deployment failed', data: null } as never)
-      .mockResolvedValueOnce({ success: true, message: 'Migration triggered', data: { id: 'migration-1', version: 'v2.0', status: 'pending' } } as never);
+      .mockResolvedValueOnce(deployFail)
+      .mockResolvedValueOnce(deployFail)
+      .mockResolvedValueOnce(deployOk);
     const { result } = renderHook(() => useSuperadminSystemOpsMigrationsPage(), { wrapper: createWrapper() });
 
     let firstResult = false;
@@ -71,5 +92,16 @@ describe('useSuperadminSystemOpsMigrationsPage', () => {
     const calls = vi.mocked(migrationsApi.startMigration).mock.calls;
     expect(calls[0]?.[1]).not.toBe(calls[1]?.[1]);
     expect(calls[1]?.[1]).toBe(calls[2]?.[1]);
+  });
+
+  it('fails closed when confirm rejects instead of triggering an irreversible rollout', async () => {
+    vi.mocked(migrationsApi.fetchMigrations).mockResolvedValue(emptyList);
+    confirmMock.mockRejectedValueOnce(new Error('dialog unmounted'));
+    const { result } = renderHook(() => useSuperadminSystemOpsMigrationsPage(), { wrapper: createWrapper() });
+
+    let outcome = true;
+    await act(async () => { outcome = await result.current.requestDeployment('v3.0'); });
+    expect(outcome).toBe(false);
+    expect(migrationsApi.startMigration).not.toHaveBeenCalled();
   });
 });

@@ -58,7 +58,7 @@ export default function SuperadminPlatformConfigurationWhiteLabelingSettingsMain
     <div className="space-y-5" data-testid="superadmin_platform_configuration_white_labeling-superadmin-white-labeling-main-page-ready">
       <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="min-w-0">
-          <h1 className="flex items-center gap-2.5 superadmin-page-title text-text-primary">
+          <h1 className="flex items-center gap-2.5 text-page-title font-bold text-text-primary">
             <span className="p-2 rounded-xl border border-border bg-primary-subtle text-primary-text shrink-0" aria-hidden="true"><Globe size={18} strokeWidth={2} /></span>
             <span className="truncate">{t('ui.white_labeling_amp_domains_742e46bf')}</span>
           </h1>

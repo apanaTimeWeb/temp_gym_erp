@@ -38,7 +38,7 @@ export default function SuperadminAccountProfileOverviewError({
       <div className="w-16 h-16 bg-danger-bg rounded-full flex items-center justify-center mb-4">
         <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
       </div>
-      <h2 className="text-section-title font-bold text-text-primary mb-2">{t('ui.failed_to_load_view_4dcd10b')}</h2>
+      <h1 className="text-page-title font-bold text-text-primary mb-2">{t('ui.failed_to_load_view_4dcd10b')}</h1>
       <p className="text-text-secondary text-sm max-w-md mb-6">
         {t('ui.an_unexpected_error_occurred_while_rendering_thi_699ec80')}
       </p>

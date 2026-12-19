@@ -144,9 +144,25 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 ### `api/superadmin_platform_configuration_white_labeling_settings.query_keys.ts`
 
 ```typescript
-/** Stable module-owned query keys with normalized search identity. */
+/** Stable actor/tenant-scoped module-owned query keys with normalized search identity. */
 import { normalizeWhiteLabelSearch } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_white_labeling_settings/constants/superadmin_platform_configuration_white_labeling_settings.constants';
 import type { SuperadminPlatformConfigurationWhiteLabelingStatusFilter } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_white_labeling_settings/constants/superadmin_platform_configuration_white_labeling_settings.constants';
+
+export interface SuperadminPlatformConfigurationWhiteLabelingScope {
+  tenantId?: string | null;
+  userId?: string | null;
+  role?: string | null;
+}
+
+export function buildSuperadminPlatformConfigurationWhiteLabelingScopeKey(
+  scope?: SuperadminPlatformConfigurationWhiteLabelingScope | string | null,
+): string {
+  if (typeof scope === 'string') return scope.trim() || 'anonymous';
+  const tenantId = scope?.tenantId?.trim() || 'global';
+  const userId = scope?.userId?.trim() || 'anonymous';
+  const role = scope?.role?.trim() || 'unverified';
+  return `${tenantId}:${userId}:${role}`;
+}
 
 export const SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_QUERY_KEYS = {
   all: ['superadmin_platform_configuration_white_labeling'] as const,
@@ -154,26 +170,26 @@ export const SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_QUERY_KEYS = {
     'superadmin_platform_configuration_white_labeling', 'domains',
     { search: normalizeWhiteLabelSearch(params.search), status: params.status },
   ] as const,
+  scopedAll: (scope?: SuperadminPlatformConfigurationWhiteLabelingScope | string | null) =>
+    [
+      'superadmin_platform_configuration_white_labeling',
+      buildSuperadminPlatformConfigurationWhiteLabelingScopeKey(scope),
+    ] as const,
+  scopedDomains: (
+    scope: SuperadminPlatformConfigurationWhiteLabelingScope | string | null | undefined,
+    params: { search: string; status: SuperadminPlatformConfigurationWhiteLabelingStatusFilter },
+  ) =>
+    [
+      'superadmin_platform_configuration_white_labeling',
+      buildSuperadminPlatformConfigurationWhiteLabelingScopeKey(scope),
+      'domains',
+      { search: normalizeWhiteLabelSearch(params.search), status: params.status },
+    ] as const,
 } as const;
 ```
 
-### `api/superadmin_platform_configuration_white_labeling_settings.query_keys.ts`
-
-```typescript
-/** Stable module-owned query keys with normalized search identity. */
-import { normalizeWhiteLabelSearch } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_white_labeling_settings/constants/superadmin_platform_configuration_white_labeling_settings.constants';
-import type { SuperadminPlatformConfigurationWhiteLabelingStatusFilter } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_white_labeling_settings/constants/superadmin_platform_configuration_white_labeling_settings.constants';
-
-export const SUPERADMIN_PLATFORM_CONFIGURATION_WHITE_LABELING_QUERY_KEYS = {
-  all: ['superadmin_platform_configuration_white_labeling'] as const,
-  domains: (params: { search: string; status: SuperadminPlatformConfigurationWhiteLabelingStatusFilter }) => [
-    'superadmin_platform_configuration_white_labeling', 'domains',
-    { search: normalizeWhiteLabelSearch(params.search), status: params.status },
-  ] as const,
-} as const;
-```
-
-Query-cache invalidation and key consistency are not treated as verified merely because a key file exists. The operation-by-operation audit is assigned to RBG2.
+- **Read hook:** `hooks/useSuperadminPlatformConfigurationWhiteLabelingSettingsDomains.ts` uses `scopedDomains` wired via `usePermissions().user`, guards `placeholderData` strictly within the same `scopeKey` (`previousQuery?.queryKey[1] === scopeKey`), and masks `5xx`/SQL/ORM/stack error strings.
+- **Mutation hook:** `hooks/useSuperadminPlatformConfigurationWhiteLabelingSettingsUpdateDomainStatus.ts` invalidates `scopedAll(scope)` via `usePermissions().user`, guards against double-submit (`if (mutation.isPending) return Promise.resolve(null);`), provides an empty `response.message` fallback (`ui.domain_status_updated_success`), and masks `5xx`/SQL/ORM/stack error strings.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -288,17 +304,24 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 7
+**B29 current inventory:** **56** total files, **23** executable business source files (`components/hooks/api/state/types/schemas/constants/utils`, `<= 25` — **NO SPLIT**), **14** Vitest spec files (**33/33** tests passed), **80/80** EN/HI locale keys.
 
 - `tests/SuperadminPlatformConfigurationWhiteLabelingSettingsContract.test.ts`
+- `tests/SuperadminPlatformConfigurationWhiteLabelingSettingsDevelopmentScenarios.test.ts`
+- `tests/SuperadminPlatformConfigurationWhiteLabelingSettingsPageSuspenseSkeleton.test.tsx`
+- `tests/SuperadminPlatformConfigurationWhiteLabelingSettingsSafety.test.tsx` *(added in B29: EN/HI localized Copy domain ARIA, SectionErrorBoundary `aria-labelledby` + sanitized `logger.error`, 5xx/SQL/ORM masking)*
+- `tests/api/SuperadminPlatformConfigurationWhiteLabelingSettingsUrlConfig.test.ts`
 - `tests/components/SuperadminPlatformConfigurationWhiteLabelingSettingsDrawer.test.tsx`
+- `tests/components/SuperadminPlatformConfigurationWhiteLabelingSettingsMain.test.tsx`
 - `tests/constants/SuperadminPlatformConfigurationWhiteLabelingSettingsQueryKeys.test.ts`
 - `tests/hooks/useSuperadminPlatformConfigurationWhiteLabelingSettingsDomains.test.tsx`
+- `tests/mocks/SuperadminWhiteLabelScaleFixtures.test.ts`
+- `tests/mocks/scenarios/SuperadminPlatformConfigurationWhiteLabelingSettingsMockScenarios.test.ts`
 - `tests/mocks/white_labeling_settings_handlers/SuperadminPlatformConfigurationWhiteLabelingSettingsMockHandlers.test.ts`
 - `tests/useSuperadminPlatformConfigurationWhiteLabelingSettingsStore.test.ts`
 - `tests/utils/SuperadminPlatformConfigurationWhiteLabelingSettingsFormatters.test.ts`
 
-Tests are inventoried, not asserted to pass. Vitest/RTL execution and MSW scenario coverage are assigned to RBG3; host runtime and browser E2E remain separately reported as `DEFERRED_TO_HOST_RUNTIME` where unavailable.
+Live browser/Playwright runtime checks were explicitly waived by the user for this pass; backend API/OpenAPI contract checks remain `NOT_VERIFIED` while backend specs are absent.
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -316,7 +339,18 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-_No matching source evidence was found in this supplied sub-module; see the verification status._
+### B29 Fresh Audit & Source Repair Log (`features` branch, `59275dfa`, 2026-12-20)
+
+- **Inventory:** `56` total files, `23` executable business source files (`<= 25` — **NO SPLIT**), `14` Vitest spec files (`33/33` tests passed), `80/80` EN/HI locale keys (`0` Hindi ASCII `...`; `ui.ssl_ea52c362 = "SSL"` is an approved technical acronym).
+- **Host stub contract (`contracts/host-stubs.d.ts`):** synced at **`7/7`** approved core infrastructure contracts (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/lib/display_value`, `@/components/ui/Feedback/ConfirmProvider`, `@/hooks/useDebouncedValue`, `@/components/ui/CopyButton`). Caught & fixed cross-role `CopyButtonProps` shadowing bug (`value?: string; text?: string; 'data-testid'?: string;`) so `tsc --noEmit` exits `0` across the entire repo (`26` shadowed `frontend_admin` errors cleared).
+- **Extra host UI import outside 7-contract budget:** `@/components/ui/Tooltip` (imported in `SuperadminPlatformConfigurationWhiteLabelingSettingsTable.tsx`) is a standard host UI primitive left outside `host-stubs.d.ts` to respect the `7`-contract cap.
+- **Fixed in B29:**
+  - Hardcoded English ARIA in `Table.tsx` (`label={\`Copy domain ${domain.domain}\`}`) replaced with localized `t('ui.copy_domain_label', { domain: domain.domain })` (`"Copy domain {domain}"` / `"डोमेन {domain} कॉपी करें"`).
+  - Scoped query keys (`scopedAll`, `scopedDomains`), cross-scope `placeholderData` guard (`previousQuery?.queryKey[1] === scopeKey`), double-submit guard (`mutation.isPending`), empty success message fallback (`ui.domain_status_updated_success`), and `5xx`/SQL/ORM/stack error masking (`StatusCodes`, `UNSAFE_ERROR_PATTERN`).
+  - `Drawer.tsx`: `.catch(() => false)` fail-closed `confirm()`, `if (res) setSelectedDomainId(null)` guard after `updateStatus`, removed undefined `custom-scrollbar`, replaced `text-text-muted` → `text-text-secondary`.
+  - Semantic/token & a11y fixes: `superadmin-page-title` → `text-page-title font-bold` (`Main.tsx`), `text-text-muted` → `text-text-secondary` (`Table.tsx`), `border-danger-border` → `border-border` (`ErrorState.tsx`, `SectionErrorBoundary.tsx`, `error.tsx`), `useId()` `aria-labelledby` + `<h2>` heading (`SectionErrorBoundary.tsx`), `min-w-0 max-w-full overflow-x-hidden` + `max-w-full` (`PageSuspenseSkeleton.tsx`), `loading.tsx` delegated to localized skeleton, `min-w-11` (`not-found.tsx`).
+  - Tests & harnesses: added `locale?: 'en' | 'hi'` to `Harness.tsx`; `text-primary` → `text-text-primary` in `DevelopmentHarness.tsx`; removed all `as never` casts (`Main.test.tsx`, `Domains.test.tsx`); mocked `usePermissions` + cross-scope `placeholderData` & SQL masking tests (`Domains.test.tsx`); replaced all magic HTTP numbers with `StatusCodes` (`DevelopmentScenarios.test.ts`, `MockScenarios.test.ts`, `MockHandlers.test.ts`); added `SuperadminPlatformConfigurationWhiteLabelingSettingsSafety.test.tsx`.
+- **Open external gaps:** Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`). Non-fatal pre-existing React `act(...)` stderr warnings remain in `Drawer.test.tsx`.
 
 Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
 

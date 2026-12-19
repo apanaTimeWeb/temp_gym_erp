@@ -38,7 +38,7 @@ export default function SuperadminSystemOpsCacheManagementRedisTelemetry({
         <div className="h-2 w-full overflow-hidden rounded-full bg-floating">
           <ProgressBar
             value={telemetry.memoryUsagePercent}
-            label=""
+            label={t('ui.redis_memory_305ac31')}
             data-testid="superadmin-system-ops-superadmin-system-ops-infrastructure-redis-telemetry-progress-bar-1"
           />
         </div>
@@ -59,7 +59,7 @@ export default function SuperadminSystemOpsCacheManagementRedisTelemetry({
         <div className="h-2 w-full overflow-hidden rounded-full bg-floating">
           <ProgressBar
             value={telemetry.hitRatioPercent}
-            label=""
+            label={t('ui.cache_hit_ratio_a08888e')}
             data-testid="superadmin-system-ops-superadmin-system-ops-infrastructure-redis-telemetry-progress-bar-2"
           />
         </div>

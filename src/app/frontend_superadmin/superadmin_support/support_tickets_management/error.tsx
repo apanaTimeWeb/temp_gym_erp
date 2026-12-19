@@ -20,11 +20,12 @@ export default function ErrorBoundary({ error, reset }: SuperadminSupportTickets
 
   // EFFECT INTENT: Log route-level render exception once per failure event without exposing internal error text in the UI.
   useEffect(() => {
-    logger.error('Module Error:', error);
+    logger.error('Module Error:', { name: error.name, digest: error.digest });
   }, [error]);
 
   return (
     <div
+      role="alert"
       className="flex flex-col items-center justify-center min-h-96 p-8 bg-card border border-border rounded-xl shadow-card"
       data-testid="superadmin_support_tickets-error-superadmin-tickets-error-error"
     >

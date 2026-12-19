@@ -44,7 +44,7 @@ export default function SuperadminGymsDirectoryGymDeleteModal() {
           <h2 id="superadmin-gyms-delete-dialog-title" className="text-lg font-bold text-text-primary">{t('ui.delete_gym_326630c6')}</h2>
         </div>
         
-        <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar mb-6">
+        <div className="min-h-0 flex-1 overflow-y-auto mb-6">
           <p className="text-sm text-text-secondary mb-4">
             {t('ui.you_are_about_to_permanently_delete_44bf7cd2')}<strong>{gymToDelete.name}</strong> {t('ui.and_all_associated_data_this_action_cannot_b_f581a485')}</p>
 

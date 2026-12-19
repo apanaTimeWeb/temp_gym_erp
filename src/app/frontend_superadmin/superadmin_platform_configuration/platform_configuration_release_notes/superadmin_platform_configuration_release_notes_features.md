@@ -28,39 +28,18 @@ One independently routable screen: platform_configuration_release_notes
 Canonical `/frontend_superadmin/superadmin_platform_configuration/platform_configuration_release_notes`; legacy tab URLs are handled in previous leaf.
 
 ## 4. API Contract & UI Data Requirements
-Source-verified endpoints only: {"FETCH_COMBINED": "/superadmin/features", "NOTES": "/superadmin/features/notes", "NOTE": "/superadmin/features/notes/:id"}
+Source-verified endpoints owned strictly by `config/superadmin_platform_configuration_release_notes.url_config.ts`:
+- `SUPERADMIN_PLATFORM_CONFIGURATION_RELEASE_NOTES_API.BASE` = `'/superadmin/release-notes'` (`GET`, `POST`)
+- `SUPERADMIN_PLATFORM_CONFIGURATION_RELEASE_NOTES_API.NOTE(id)` = `` `/superadmin/release-notes/${encodeURIComponent(id)}` `` (`PATCH`, `DELETE`)
 
-
-### v18 source-derived transport map
-
-Expressions below reference the leaf URL configuration; no endpoint is inferred from a UI label. Runtime backend compatibility remains unverified.
-
-
-| API source and line | Method | Endpoint expression | Runtime data schema |
-|---|---|---|---|
-| api/superadmin_platform_configuration_release_notes.api.ts:12 | GET | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.TENANTS | Present |
-| api/superadmin_platform_configuration_release_notes.api.ts:13 | GET | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.BASE | Present |
-| api/superadmin_platform_configuration_release_notes.api.ts:20 | GET | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.FLAG_HISTORY(id) | Present |
-| api/superadmin_platform_configuration_release_notes.api.ts:23 | POST | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.FLAGS | Present |
-| api/superadmin_platform_configuration_release_notes.api.ts:29 | PATCH | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.FLAG(id) | Present |
-| api/superadmin_platform_configuration_release_notes.api.ts:35 | POST | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.FLAG_TOGGLE(id) | Present |
-| api/superadmin_platform_configuration_release_notes.api.ts:40 | DELETE | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.FLAG(id) | Present |
-| api/superadmin_platform_configuration_release_notes.api.ts:45 | POST | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.NOTES | Present |
-| api/superadmin_platform_configuration_release_notes.api.ts:51 | PATCH | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.NOTE(id) | Present |
-| api/superadmin_platform_configuration_release_notes.api.ts:57 | DELETE | SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_MANAGEMENT_API.NOTE(id) | Present |
-| api/superadmin_platform_configuration_release_notes_api_fetch.api.ts:11 | GET | url | See API wrapper validation |
+*(Replaces stale v18 documentation table that previously referenced `/superadmin/features/*`.)*
 
 Response types: `types/superadmin_platform_configuration_release_notes.types.ts`, `types/superadmin_platform_configuration_release_notes_release_notes_panel.types.ts`, `types/superadmin_platform_configuration_release_notes_ui.types.ts`.
 
 Validation schemas: `schemas/superadmin_platform_configuration_release_notes_api.schemas.ts`, `schemas/superadmin_platform_configuration_release_notes_types.schemas.ts`, `schemas/superadmin_platform_configuration_release_notes_ui.schemas.ts`.
 
-
-### Typed UI data-consumer evidence (v18)
-
-The component-to-contract property map is recorded in `validation-evidence/ui-data-map.json` at delivery root. This leaf has 20 typed property reads with source and declaration line numbers. This is source linkage evidence; live API/OpenAPI and browser rendering remain separate checks.
-
 ## 5. Query Key Registry & Server State
-`api/superadmin_platform_configuration_release_notes.query_keys.ts`; isolated from sibling cache ownership.
+`api/superadmin_platform_configuration_release_notes.query_keys.ts` exports `SuperadminPlatformConfigurationReleaseNotesScope`, `buildSuperadminPlatformConfigurationReleaseNotesScopeKey`, `scopedAll`, and `scopedNotes` wired via `usePermissions().user` in `hooks/useSuperadminPlatformConfigurationReleaseNotesPage.ts`. Isolated from sibling cache ownership.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 Existing operations only. Any state-changing action must use original method and UUIDv4 Idempotency-Key.
@@ -93,7 +72,13 @@ Local mutation hooks invalidate their local query identity; host verification de
 Original v14 ZIP is immutable; new sibling routes are additive with legacy compatibility.
 
 ## 16. Test Coverage Map & Quality Gates
-Local tests and harness must assert route, API contract, and separate loading/error/empty success paths.
+**B30 current inventory:** **40** total files, **20** executable business source files (`components/hooks/api/state/types/schemas/constants/utils`, within `5–20` target — **NO SPLIT**), **4** Vitest spec files (**14/14** tests), **183/183** EN/HI locale keys.
+- `tests/SuperadminPlatformConfigurationReleaseNotesMainContract.test.ts`
+- `tests/SuperadminPlatformConfigurationReleaseNotesDevelopmentScenarios.test.ts`
+- `tests/SuperadminPlatformConfigurationReleaseNotesSafety.test.tsx` *(added in B30: HI localized Zod validation errors, SectionErrorBoundary `aria-labelledby` + sanitized `logger.error`, 5xx/SQL/ORM masking, scoped query keys)*
+- `tests/components/SuperadminPlatformConfigurationReleaseNotesMain.test.tsx`
+
+Live browser/Playwright checks were waived by the user; backend/OpenAPI specs remain absent (`NOT_VERIFIED`).
 
 ## 17. Architecture Exceptions (ADRs)
 Internal source symbols copied/renamed under Strict WET; no sibling imports.
@@ -107,7 +92,20 @@ Internal source symbols copied/renamed under Strict WET; no sibling imports.
 - Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
 
 ## 18. Known Contract Gaps & Bug Log
-Live server contract and host authorization outside supplied role ZIP.
+### B30 Fresh Audit & Source Repair Log (`features` branch, `59275dfa`, 2026-12-20)
+- **Inventory:** `40` total files, `20` executable business source files (`5–20` target — **NO SPLIT**), `4` Vitest spec files, `183/183` EN/HI locale keys (`0` Hindi ASCII `...`; `currency.locale = "hi-IN"` is an approved BCP-47 tag).
+- **Host stub contract (`contracts/host-stubs.d.ts`):** trimmed/synced strictly **1:1 (`4/7`, `extraHost: []`)** (`@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/components/ui/Feedback/ConfirmProvider`).
+- **Fixed in B30:**
+  - `api_fetch.api.ts`: typed with explicit `ApiFetchOptions`.
+  - `FormApiErrors.ts`: added `StatusCodes`, `UNSAFE_ERROR_PATTERN`, and `sanitizeSuperadminPlatformConfigurationReleaseNotesMessage` masking `5xx`/empty/SQL/ORM/stack leaks in both `create...FormApiError` and `apply...FormApiErrors` (including per-field `validationErrors`).
+  - `query_keys.ts` & `usePage.ts`: added `scopedAll`/`scopedNotes` via `usePermissions().user`, localized RHF `zodResolver` validation messages in EN/HI (previously hardcoded English!), extracted `useSuperadminPlatformConfigurationReleaseNotesUnsavedGuard.ts` (`beforeunload` protection for dirty drafts, bringing `usePage.ts` to `145/150` lines), added double-submit guards (`isPending`/`deletingNoteId`), fail-closed `confirm().catch(() => false)`, empty `response.message` toast fallbacks, and sanitized query error messages.
+  - UI/Token/A11y fixes: `superadmin-page-title` → `text-page-title font-bold` (`Main.tsx`), `border-danger-border` → `border-border` (`Main.tsx`, `SectionErrorBoundary.tsx`, `error.tsx`), `text-text-muted` → `text-text-secondary` + conditional `aria-describedby` + `aria-busy` + `lg:sticky lg:top-24` + `min-w-0`/`break-words` (`ReleaseNotesPanel.tsx`), `useId()` `aria-labelledby` + `<h2>` (`SectionErrorBoundary.tsx`), `min-w-0 max-w-full overflow-x-hidden` (`PageSuspenseSkeleton.tsx`), `min-w-11` (`error.tsx`, `not-found.tsx`).
+  - Locale fix: HI `"saving": "सहेजा जा रहा है..."` → `"सहेजा जा रहा है…"`.
+  - Tests & harnesses: `text-primary` → `text-text-primary` (`DevelopmentHarness.tsx`), magic HTTP → `StatusCodes` (`Main.test.tsx`, `DevelopmentScenarios.test.ts`), mocked `@/lib/usePermissions` to eliminate unhandled `/frontend_auth/auth/token` MSW errors, added `SuperadminPlatformConfigurationReleaseNotesSafety.test.tsx`.
+- **Open gaps:**
+  - **Shared locale namespace overlap (`B27` ↔ `B30`):** `locales/platform_configuration_release_notes_{en,hi}.json` is registered in host `src/i18n/messages.ts:141` under the shared namespace `superadmin_platform_configuration_features` alongside B27. Not renamed here to avoid breaking host `messages.ts` / `i18n:merge`.
+  - **Combined read schema:** `GET /superadmin/release-notes` still expects `{ flags, notes }` via `SuperadminPlatformConfigurationFeaturesListDataSchema`; preserved until live backend/OpenAPI contract is supplied.
+  - Backend API/OpenAPI specification is absent from this frontend-only repo (`NOT_VERIFIED`).
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 Full source graph, file ceilings, URL config, docs, locales and harness checked before delivery.

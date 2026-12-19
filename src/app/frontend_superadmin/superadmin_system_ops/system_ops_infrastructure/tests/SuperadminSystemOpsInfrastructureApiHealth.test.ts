@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -24,7 +25,7 @@ describe('Platform API Health contract', () => {
 
 it('serves the API-health endpoint with the canonical success envelope', async () => {
   const response = await fetch(`http://localhost${SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API_HEALTH_URL_CONTRACT.SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API_HEALTH.BACKEND_API.BASE}`);
-  expect(response.status).toBe(200);
+  expect(response.status).toBe(StatusCodes.OK);
   const body = await response.json();
   expect(body).toMatchObject({ success: true, message: expect.any(String), data: SUPERADMIN_INFRASTRUCTURE_API_HEALTH_MOCK_FIXTURE, requestId: expect.any(String) });
 });
@@ -33,7 +34,7 @@ it('serves the API-health endpoint with the canonical success envelope', async (
 it('returns the canonical failure envelope when the selected MSW scenario is API failure', async () => {
   setSuperadminSystemOpsInfrastructureScenario('server_error');
   const response = await fetch(`http://localhost${SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API_HEALTH_URL_CONTRACT.SUPERADMIN_SYSTEM_OPS_INFRASTRUCTURE_API_HEALTH.BACKEND_API.BASE}`);
-  expect(response.status).toBe(500);
+  expect(response.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
   const body = await response.json();
-  expect(body).toMatchObject({ success: false, message: expect.any(String), data: null, errorCode: expect.any(String), statusCode: 500, requestId: expect.any(String) });
+  expect(body).toMatchObject({ success: false, message: expect.any(String), data: null, errorCode: expect.any(String), statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: expect.any(String) });
 });

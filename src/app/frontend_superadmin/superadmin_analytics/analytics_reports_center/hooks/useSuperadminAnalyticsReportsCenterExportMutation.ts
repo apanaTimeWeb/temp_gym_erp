@@ -1,12 +1,14 @@
 'use client';
 // DATA FLOW: Reports export control -> mutation -> feature export API -> authoritative cache invalidation & toast.
 // RESPONSIBILITY: Owns export-request lifecycle and single-intent UUIDv4 idempotency for Reports Center.
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
 import { useTranslations as useFeedbackTranslations } from 'next-intl';
 import { toast } from 'sonner';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { superadminReportsExportApi } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/api/superadmin_analytics_reports_center_export.api';
 import { SUPERADMIN_ANALYTICS_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_center/api/superadmin_analytics_reports_center.query_keys';
@@ -23,6 +25,11 @@ import {
 export function useSuperadminAnalyticsReportsCenterExportMutation() {
   const feedback = useFeedbackTranslations('superadmin_analytics_reports');
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const scopedRootKey = useMemo(
+    () => SUPERADMIN_ANALYTICS_REPORTS_QUERY_KEYS.scoped({ tenantId: user?.tenantId, userId: user?.id }),
+    [user?.tenantId, user?.id],
+  );
   const idempotencyKeyRef = useRef<string | null>(null);
 
   const mutation = useMutation({
@@ -37,8 +44,10 @@ export function useSuperadminAnalyticsReportsCenterExportMutation() {
       return response;
     },
     onSuccess: (response) => {
-      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_ANALYTICS_REPORTS_QUERY_KEYS.all });
-      toast.success(response.message, { id: SUPERADMIN_REPORTS_CENTER_TOAST_IDS.EXPORT });
+      void queryClient.invalidateQueries({ queryKey: scopedRootKey });
+      if (response.message?.trim()) {
+        toast.success(response.message, { id: SUPERADMIN_REPORTS_CENTER_TOAST_IDS.EXPORT });
+      }
       idempotencyKeyRef.current = null;
     },
     onError: (error: unknown) => {
@@ -49,6 +58,7 @@ export function useSuperadminAnalyticsReportsCenterExportMutation() {
   });
 
   const requestExport = () => {
+    if (mutation.isPending) return Promise.resolve(null);
     idempotencyKeyRef.current ??= createSuperadminAnalyticsReportsCenterIdempotencyKey();
     return mutation.mutateAsync(idempotencyKeyRef.current);
   };

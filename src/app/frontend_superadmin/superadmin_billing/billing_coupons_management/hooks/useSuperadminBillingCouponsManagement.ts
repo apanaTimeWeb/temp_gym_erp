@@ -7,9 +7,11 @@
 import { useState, useMemo } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { couponsApi } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/api/superadmin_billing_coupons_management.api';
 import { SUPERADMIN_BILLING_COUPONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/api/superadmin_billing_coupons_management.query_keys';
@@ -19,7 +21,7 @@ import { useSuperadminBillingCouponsManagementSearchDebounce } from '@/app/front
 import { useSuperadminBillingCouponsManagementUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/hooks/useSuperadminBillingCouponsManagementUnsavedChangesGuard';
 import { useSuperadminBillingCouponsManagementUrlState } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/hooks/useSuperadminBillingCouponsManagementUrlState';
 import { createSuperadminBillingCouponsFormSchema } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/schemas/superadmin_billing_coupons_management_contract.schemas';
-import { createSuperadminBillingCouponsFormApiError } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/utils/SuperadminBillingCouponsManagementFormApiErrors';
+import { createSuperadminBillingCouponsFormApiError, sanitizeSuperadminBillingCouponsMessage } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/utils/SuperadminBillingCouponsManagementFormApiErrors';
 
 import type { Coupon, CouponKpiFilter, CouponFormData } from '@/app/frontend_superadmin/superadmin_billing/billing_coupons_management/types/superadmin_billing_coupons_management.types';
 
@@ -44,6 +46,8 @@ import type { Coupon, CouponKpiFilter, CouponFormData } from '@/app/frontend_sup
  */
 export const useSuperadminBillingCouponsManagement = () => {
     const t = useTranslations('superadmin_coupons');
+    const { user } = usePermissions();
+    const scope = useMemo(() => ({ tenantId: user?.tenantId, userId: user?.id }), [user?.tenantId, user?.id]);
     const { getParam, setParam } = useSuperadminBillingCouponsManagementUrlState();
     const committedSearchQuery = getParam('search', '');
     const { searchQuery, setSearchQuery } = useSuperadminBillingCouponsManagementSearchDebounce(committedSearchQuery, setParam);
@@ -69,20 +73,24 @@ export const useSuperadminBillingCouponsManagement = () => {
             params.endDate = endDate;
         return params;
     }, [committedSearchQuery, statusFilter, activeKpi, startDate, endDate, range]);
-    const queryKey = useMemo(() => SUPERADMIN_BILLING_COUPONS_QUERY_KEYS.list(queryParams), [queryParams]);
+    const queryKey = useMemo(() => SUPERADMIN_BILLING_COUPONS_QUERY_KEYS.scopedList(scope, queryParams), [scope, queryParams]);
     const { data: fetchRes, status, error: queryError, refetch } = useQuery({
         queryKey,
-        placeholderData: keepPreviousData,
+        placeholderData: (previousData, previousQuery) => {
+            const prevScope = previousQuery?.queryKey?.[1] as { tenantId?: string; userId?: string } | undefined;
+            if (prevScope?.tenantId !== (scope.tenantId ?? 'global') || prevScope?.userId !== (scope.userId ?? 'anonymous')) return undefined;
+            return previousData;
+        },
         queryFn: async () => {
             const response = await couponsApi.fetchCoupons(queryParams);
-            if (!response.success) throw createSuperadminBillingCouponsFormApiError(response);
+            if (!response.success) throw createSuperadminBillingCouponsFormApiError(response, t('ui.coupons_load_error'));
             return response;
         },
     });
     const coupons = fetchRes?.data ?? [];
     const error = queryError
-        ? (queryError instanceof Error && queryError.name === 'SuperadminBillingCouponsFormApiError' && queryError.message.trim()
-            ? queryError.message
+        ? (queryError instanceof Error && queryError.name === 'SuperadminBillingCouponsFormApiError'
+            ? sanitizeSuperadminBillingCouponsMessage(queryError.message, (queryError as { statusCode?: number }).statusCode, t('ui.coupons_load_error'))
             : t('ui.coupons_load_error'))
         : null;
     const [isModalOpen, setIsModalOpen] = useState(false);

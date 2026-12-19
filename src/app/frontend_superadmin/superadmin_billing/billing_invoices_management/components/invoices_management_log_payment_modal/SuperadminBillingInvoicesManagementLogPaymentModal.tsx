@@ -99,30 +99,30 @@ export default function SuperadminBillingInvoicesManagementLogPaymentModal({
         <div className="flex shrink-0 items-center justify-between border-b border-border p-5">
           <div>
             <h2 id="superadmin-invoices-log-payment-title" className="text-xl font-bold text-text-primary">{t('ui.log_manual_payment_e15e5207')}</h2>
-            <p className="mt-1 text-xs text-secondary">{t('ui.record_the_amount_for_the_selected_gym_ed2152aa')}</p>
+            <p className="mt-1 text-xs text-text-secondary">{t('ui.record_the_amount_for_the_selected_gym_ed2152aa')}</p>
           </div>
-          <button type="button" onClick={() => { void requestClose(); }} className="min-h-11 min-w-11 rounded-lg text-secondary hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('ui.close_modal_a2071564')} data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-payment-modal-close-modal">
+          <button type="button" onClick={() => { void requestClose(); }} className="min-h-11 min-w-11 rounded-lg text-text-secondary hover:text-primary-text motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('ui.close_modal_a2071564')} data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-payment-modal-close-modal">
             <X size={18} strokeWidth={2} className="mx-auto" aria-hidden="true"/>
           </button>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="min-h-0 flex-1 flex flex-col" data-testid="superadmin_billing_invoices-superadmininvoiceslogpaymentmodal-form-1">
-          <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar space-y-4 p-5">
+          <div className="min-h-0 flex-1 overflow-y-auto space-y-4 p-5">
             {errors.root?.server?.message ? <p role="alert" className="rounded-md border border-danger bg-danger-bg p-3 text-sm text-danger-text">{String(errors.root.server.message)}</p> : null}
             <div className="relative">
-              <label htmlFor="superadmin-invoices-gym" className="mb-1.5 block text-sm font-medium text-secondary">{t('ui.select_gym_e1eeb492')}</label>
+              <label htmlFor="superadmin-invoices-gym" className="mb-1.5 block text-sm font-medium text-text-secondary">{t('ui.select_gym_e1eeb492')}</label>
               <button ref={gymTriggerRef} id="superadmin-invoices-gym" type="button" aria-expanded={isGymDropdownOpen} aria-haspopup="listbox" className="flex min-h-11 w-full items-center justify-between rounded-lg border border-border-input bg-input px-4 py-2.5 text-start text-sm text-text-primary hover:border-border-focus motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => setIsGymDropdownOpen(!isGymDropdownOpen)} aria-controls={gymOptionsId} data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-modal-superadmin-invoices-gym">
-                <span className={selectedGym ? 'text-text-primary' : 'text-secondary'}>
+                <span className={selectedGym ? 'text-text-primary' : 'text-text-secondary'}>
                   {selectedGym ? `${selectedGym.name} (${selectedGym.plan})` : t('ui.choose_gym_repair')}
                 </span>
-                <span className="text-secondary text-xs" aria-hidden="true">{t('ui.text_af398179')}</span>
+                <span className="text-text-secondary text-xs" aria-hidden="true">{t('ui.text_af398179')}</span>
               </button>
               {isGymDropdownOpen && (
                 <div className="absolute start-0 end-0 top-full z-40 mt-1 flex max-h-64 flex-col overflow-hidden rounded-lg border border-border bg-overlay shadow-popover motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-fast" data-testid="superadmin_billing_invoices-log-payment-gym-options">
                   <div className="border-b border-border bg-header p-2">
                     <label htmlFor="superadmin-invoices-gym-search" className="sr-only">{t('ui.search_gym_by_name_00953b4c')}</label>
                     <div className="relative">
-                      <Search size={18} strokeWidth={2} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-secondary" aria-hidden="true"/>
+                      <Search size={18} strokeWidth={2} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true"/>
                       <input id="superadmin-invoices-gym-search" type="text" role="combobox" aria-autocomplete="list" aria-expanded={isGymDropdownOpen} aria-controls={gymOptionsId} aria-activedescendant={activeGymIndex >= 0 ? `superadmin-invoices-gym-option-${activeGymIndex}` : undefined} onKeyDown={handleGymSearchKeyDown} placeholder={t('ui.search_gym_by_name_ee344db0')} className="min-h-11 w-full rounded border border-border-input bg-input py-1.5 ps-8 pe-3 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" value={gymSearchTerm} onChange={(event) => setGymSearchTerm(event.target.value)} autoFocus data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-superadmin-invoices-gym-search"/>
                     </div>
                   </div>
@@ -130,7 +130,7 @@ export default function SuperadminBillingInvoicesManagementLogPaymentModal({
                     {filteredTenantsForDropdown.map((tenant, index) => (
                       <button id={`superadmin-invoices-gym-option-${index}`} type="button" role="option" tabIndex={-1} aria-selected={selectedGym?.id === tenant.id} data-active={activeGymIndex === index} key={tenant.id} className={`min-h-11 w-full rounded-md px-3 py-2.5 text-start text-sm text-text-primary hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${activeGymIndex === index ? 'bg-input' : ''}`} onClick={() => handleSelectGym(tenant.id)} data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-log-payment-modal-button">
                         <span className="font-bold">{tenant.name}</span>
-                        <span className="ms-1 text-xs text-secondary">{t('ui.text_84c40473')}{tenant.plan}{t('ui.text_9371d7a2')}</span>
+                        <span className="ms-1 text-xs text-text-secondary">{t('ui.text_84c40473')}{tenant.plan}{t('ui.text_9371d7a2')}</span>
                       </button>
                     ))}
                     {filteredTenantsForDropdown.length === 0 && (<div className="px-3 py-6 text-center text-sm font-medium text-disabled">{t('ui.no_gyms_found_ce3950ee')}</div>)}
@@ -140,18 +140,18 @@ export default function SuperadminBillingInvoicesManagementLogPaymentModal({
             </div>
 
             <div>
-              <label htmlFor="superadmin-invoices-payment-amount" className="mb-1.5 block text-sm font-medium text-secondary">{t('ui.amount_inr')}<span className="text-danger" aria-hidden="true">{t('ui.text_3389dae3')}</span></label>
+              <label htmlFor="superadmin-invoices-payment-amount" className="mb-1.5 block text-sm font-medium text-text-secondary">{t('ui.amount_inr')}<span className="text-danger-text" aria-hidden="true">{t('ui.text_3389dae3')}</span></label>
               <div className="relative">
-                <Coins size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary" aria-hidden="true"/>
+                <Coins size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true"/>
                 <input id="superadmin-invoices-payment-amount" type="number" min="0" step="0.01" inputMode="decimal" {...register('amount')} aria-invalid={Boolean(errors.amount)} aria-describedby={errors.amount ? 'superadmin-invoices-payment-amount-error' : undefined} className="min-h-11 w-full rounded-lg border border-border-input bg-input py-2.5 ps-10 pe-4 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" placeholder={t('ui.e_g_4999_895d4ec7')} data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-superadmin-invoices-payment-amount"/>
               </div>
-              {errors.amount?.message && <p id="superadmin-invoices-payment-amount-error" className="mt-1 text-xs text-danger" role="alert" data-testid="superadmin_billing_invoices-log-payment-amount-error">{errors.amount.message}</p>}
-              {!selectedGym && <p className="mt-1 text-xs text-danger" role="status" data-testid="superadmin_billing_invoices-log-payment-gym-required">{t('ui.select_a_gym_before_saving_the_payment_ceab5dc8')}</p>}
+              {errors.amount?.message && <p id="superadmin-invoices-payment-amount-error" className="mt-1 text-xs text-danger-text" role="alert" data-testid="superadmin_billing_invoices-log-payment-amount-error">{errors.amount.message}</p>}
+              {!selectedGym && <p className="mt-1 text-xs text-danger-text" role="status" data-testid="superadmin_billing_invoices-log-payment-gym-required">{t('ui.select_a_gym_before_saving_the_payment_ceab5dc8')}</p>}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="superadmin-invoices-payment-method" className="mb-1.5 block text-sm font-medium text-secondary">{t('ui.payment_method')}</label>
+                <label htmlFor="superadmin-invoices-payment-method" className="mb-1.5 block text-sm font-medium text-text-secondary">{t('ui.payment_method')}</label>
                 <select id="superadmin-invoices-payment-method" {...register('paymentMethod')} className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
                   <option value="BANK_TRANSFER">{t('ui.payment_method_bank')}</option>
                   <option value="UPI">{t('ui.payment_method_upi')}</option>
@@ -162,18 +162,18 @@ export default function SuperadminBillingInvoicesManagementLogPaymentModal({
               </div>
 
               <div>
-                <label htmlFor="superadmin-invoices-payment-date" className="mb-1.5 block text-sm font-medium text-secondary">{t('ui.payment_date')}</label>
+                <label htmlFor="superadmin-invoices-payment-date" className="mb-1.5 block text-sm font-medium text-text-secondary">{t('ui.payment_date')}</label>
                 <input id="superadmin-invoices-payment-date" type="date" {...register('paymentDate')} className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
               </div>
             </div>
 
             <div>
-              <label htmlFor="superadmin-invoices-reference-number" className="mb-1.5 block text-sm font-medium text-secondary">{t('ui.reference_number')}</label>
+              <label htmlFor="superadmin-invoices-reference-number" className="mb-1.5 block text-sm font-medium text-text-secondary">{t('ui.reference_number')}</label>
               <input id="superadmin-invoices-reference-number" type="text" {...register('referenceNumber')} placeholder={t('ui.reference_placeholder')} className="min-h-11 w-full rounded-lg border border-border-input bg-input px-4 py-2.5 text-sm text-text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring font-mono" />
             </div>
 
             <div>
-              <label htmlFor="superadmin-invoices-notes" className="mb-1.5 block text-sm font-medium text-secondary">{t('ui.payment_notes')}</label>
+              <label htmlFor="superadmin-invoices-notes" className="mb-1.5 block text-sm font-medium text-text-secondary">{t('ui.payment_notes')}</label>
               <input id="superadmin-invoices-notes" type="text" {...register('notes')} placeholder={t('ui.payment_notes_placeholder')} className="min-h-11 w-full rounded-lg border border-border-input bg-input px-4 py-2.5 text-sm text-text-primary placeholder:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
             </div>
           </div>
@@ -181,7 +181,7 @@ export default function SuperadminBillingInvoicesManagementLogPaymentModal({
           <div className="flex flex-col-reverse sm:flex-row shrink-0 justify-end gap-3 border-t border-border bg-header p-5">
             <button type="button" onClick={() => { void requestClose(); }} disabled={isSaving} className="min-h-11 rounded-lg border border-border bg-input px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50" data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-log-payment-modal-cancel">
               {t('ui.cancel_ea478870')}</button>
-            <button type="submit" disabled={submitDisabled} className="flex min-h-11 min-w-36 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50" data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-log-payment-modal-submit">
+            <button type="submit" disabled={submitDisabled} aria-busy={isSaving || isSubmitting} className="flex min-h-11 min-w-36 max-w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50" data-testid="superadmin_billing_invoices-superadmin-invoices-log-payment-modal-log-payment-modal-submit">
               {(isSaving || isSubmitting) && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true"/>}
               {isSaving || isSubmitting ? t('ui.saving_payment_repair') : t('ui.save_payment_repair')}
             </button>

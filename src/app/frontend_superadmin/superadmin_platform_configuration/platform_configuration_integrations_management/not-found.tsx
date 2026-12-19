@@ -25,7 +25,7 @@ export default function SuperadminPlatformConfigurationIntegrationsNotFound() {
         <h1 className="text-lg font-semibold text-text-primary">{t('ui.page_not_found_title_v3')}</h1>
         <p className="mt-1 max-w-md text-sm text-text-secondary">{t('ui.page_not_found_message_v3')}</p>
       </div>
-      <Link href={SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_MANAGEMENT_ROUTES.MAIN} data-testid="superadmin_platform_configuration_integrations-not-found-superadmin_platform_configuration_integrations-not-found-back" className="min-h-11 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('ui.back_to_module_v3')}</Link>
+      <Link href={SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_MANAGEMENT_ROUTES.MAIN} data-testid="superadmin_platform_configuration_integrations-not-found-superadmin_platform_configuration_integrations-not-found-back" className="min-h-11 min-w-11 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('ui.back_to_module_v3')}</Link>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -21,7 +22,7 @@ describe('ticket reply idempotency', () => {
   it('rejects reuse of a key for a different reply payload', async () => {
     const ticketId = MOCK_TICKETS[0]!.id;
     const send = (replyText: string) => fetch(`${base}/${encodeURIComponent(ticketId)}/reply`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': 'reply-intent-2' }, body: JSON.stringify({ replyText }) });
-    expect((await send('First reply')).status).toBe(200);
-    expect((await send('Different reply')).status).toBe(409);
+    expect((await send('First reply')).status).toBe(StatusCodes.OK);
+    expect((await send('Different reply')).status).toBe(StatusCodes.CONFLICT);
   });
 });

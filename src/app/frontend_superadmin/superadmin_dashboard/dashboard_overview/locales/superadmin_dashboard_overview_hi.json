@@ -138,14 +138,14 @@
       "success": "सफलतापूर्वक पूरा हुआ"
     },
     "accessibility": {
-      "openMenu": "Menu kholen",
-      "closeMenu": "Menu band karein",
-      "previousPage": "Pichhla page",
-      "nextPage": "Agla page"
+      "openMenu": "मेनू खोलें",
+      "closeMenu": "मेनू बंद करें",
+      "previousPage": "पिछला पृष्ठ",
+      "nextPage": "अगला पृष्ठ"
     },
     "validation": {
-      "required": "Yeh field zaroori hai",
-      "invalid": "Sahi value enter karein"
+      "required": "यह फ़ील्ड आवश्यक है",
+      "invalid": "कृपया सही मान दर्ज करें"
     },
     "currency": {
       "locale": "hi-IN"

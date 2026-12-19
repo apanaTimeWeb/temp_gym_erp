@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Isolates unexpected runtime errors within the Superadmin Features Management sections.
 'use client';
 
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, useId, type ErrorInfo, type ReactNode } from 'react';
 
 import { AlertTriangle, RefreshCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -14,15 +14,17 @@ interface FeaturesSectionFallbackProps {
 
 function FeaturesSectionFallback({ onRetry }: FeaturesSectionFallbackProps) {
   const t = useTranslations('superadmin_platform_configuration_features');
+  const titleId = useId();
 
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center gap-3 rounded-xl border border-danger bg-danger-bg p-6 text-center"
+      aria-labelledby={titleId}
+      className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-danger-bg p-6 text-center"
       data-testid="superadmin_platform_configuration_features-section-error-boundary"
     >
       <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
-      <p className="text-sm font-semibold text-danger-text">{t('ui.boundary_title')}</p>
+      <h2 id={titleId} className="text-sm font-semibold text-danger-text">{t('ui.boundary_title')}</h2>
       <button
         type="button"
         onClick={onRetry}

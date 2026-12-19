@@ -46,34 +46,41 @@ export function useSuperadminAffiliatesManagementMutations(
   }, []);
 
   const handleAddAffiliate = useCallback(async (data: AffiliateFormData) => {
+    if (isMutating) return null;
     const createKey = getKey('create', data);
     return mutate<Affiliate>(() => affiliatesApi.createAffiliate(data, createKey), {
       toastId: 'superadmin-affiliate-create',
-      onError: (err) => { applySuperadminAffiliatesManagementFormApiErrors(err, form.setError, [...SUPERADMIN_AFFILIATE_MODAL_FIELDS]); },
+      onError: (err) => { applySuperadminAffiliatesManagementFormApiErrors(err, form.setError, [...SUPERADMIN_AFFILIATE_MODAL_FIELDS], t('ui.action_failed_retry')); },
       onSuccess: () => { clearKey('create'); setIsModalOpen(false); form.reset(); },
     });
-  }, [clearKey, form, getKey, mutate, setIsModalOpen]);
+  }, [clearKey, form, getKey, isMutating, mutate, setIsModalOpen, t]);
 
   const handleEditAffiliate = useCallback(async (data: AffiliateFormData) => {
-    if (!editingAffiliate) return null;
+    if (!editingAffiliate || isMutating) return null;
     const scope = `update:${editingAffiliate.id}`;
     const updateKey = getKey(scope, data);
     return mutate<Affiliate>(() => affiliatesApi.updateAffiliate(editingAffiliate.id, data, updateKey), {
       toastId: `superadmin-affiliate-update-${editingAffiliate.id}`,
-      onError: (err) => { applySuperadminAffiliatesManagementFormApiErrors(err, form.setError, [...SUPERADMIN_AFFILIATE_MODAL_FIELDS]); },
+      onError: (err) => { applySuperadminAffiliatesManagementFormApiErrors(err, form.setError, [...SUPERADMIN_AFFILIATE_MODAL_FIELDS], t('ui.action_failed_retry')); },
       onSuccess: () => { clearKey(scope); setIsModalOpen(false); setEditingAffiliate(null); form.reset(); },
     });
-  }, [clearKey, editingAffiliate, form, getKey, mutate, setEditingAffiliate, setIsModalOpen]);
+  }, [clearKey, editingAffiliate, form, getKey, isMutating, mutate, setEditingAffiliate, setIsModalOpen, t]);
 
   const handleToggleAffiliateStatus = useCallback(async (id: string, currentStatus: AffiliateStatus) => {
+    if (isMutating) return null;
     const isActive = currentStatus === SUPERADMIN_AFFILIATE_STATUS_CODES.ACTIVE;
-    const confirmed = await confirm({
-      title: isActive ? t('ui.confirm_suspend_affiliate_title') : t('ui.confirm_activate_affiliate_title'),
-      message: isActive ? t('ui.suspend_affiliate_mutation_message') : t('ui.activate_affiliate_mutation_message'),
-      type: isActive ? 'danger' : 'info',
-      confirmText: isActive ? t('ui.suspend_affiliate_action') : t('ui.activate_affiliate_action'),
-      cancelText: t('ui.cancel_action'),
-    });
+    let confirmed = false;
+    try {
+      confirmed = await confirm({
+        title: isActive ? t('ui.confirm_suspend_affiliate_title') : t('ui.confirm_activate_affiliate_title'),
+        message: isActive ? t('ui.suspend_affiliate_mutation_message') : t('ui.activate_affiliate_mutation_message'),
+        type: isActive ? 'danger' : 'info',
+        confirmText: isActive ? t('ui.suspend_affiliate_action') : t('ui.activate_affiliate_action'),
+        cancelText: t('ui.cancel_action'),
+      });
+    } catch {
+      return null;
+    }
     if (!confirmed) return null;
     const newStatus: AffiliateStatus = isActive ? SUPERADMIN_AFFILIATE_STATUS_CODES.INACTIVE : SUPERADMIN_AFFILIATE_STATUS_CODES.ACTIVE;
     const scope = `status:${id}`;
@@ -82,16 +89,22 @@ export function useSuperadminAffiliatesManagementMutations(
       toastId: `superadmin-affiliate-status-${id}`,
       onSuccess: () => clearKey(scope),
     });
-  }, [clearKey, confirm, getKey, mutate, t]);
+  }, [clearKey, confirm, getKey, isMutating, mutate, t]);
 
   const handleDeleteAffiliate = useCallback(async (id: string) => {
-    const confirmed = await confirm({
-      title: t('ui.confirm_delete_affiliate_title'),
-      message: t('ui.delete_affiliate_short_message'),
-      type: 'danger',
-      confirmText: t('ui.delete_action'),
-      cancelText: t('ui.cancel_action'),
-    });
+    if (isMutating) return null;
+    let confirmed = false;
+    try {
+      confirmed = await confirm({
+        title: t('ui.confirm_delete_affiliate_title'),
+        message: t('ui.delete_affiliate_short_message'),
+        type: 'danger',
+        confirmText: t('ui.delete_action'),
+        cancelText: t('ui.cancel_action'),
+      });
+    } catch {
+      return null;
+    }
     if (!confirmed) return null;
     const scope = `delete:${id}`;
     const deleteKey = getKey(scope, { id, action: 'delete' });
@@ -99,16 +112,17 @@ export function useSuperadminAffiliatesManagementMutations(
       toastId: `superadmin-affiliate-delete-${id}`,
       onSuccess: () => clearKey(scope),
     });
-  }, [clearKey, confirm, getKey, mutate, t]);
+  }, [clearKey, confirm, getKey, isMutating, mutate, t]);
 
   const handlePayCommission = useCallback(async (affiliate: Affiliate) => {
+    if (isMutating) return null;
     const scope = `pay:${affiliate.id}`;
     const payKey = getKey(scope, { id: affiliate.id, amount: affiliate.pendingPayout, currency: affiliate.currency, action: 'pay' });
     return mutate<Affiliate>(() => affiliatesApi.payAffiliateCommission(affiliate.id, payKey), {
       toastId: `superadmin-affiliate-pay-${affiliate.id}`,
       onSuccess: () => clearKey(scope),
     });
-  }, [clearKey, getKey, mutate]);
+  }, [clearKey, getKey, isMutating, mutate]);
 
   return { isMutating, handleAddAffiliate, handleEditAffiliate, handleToggleAffiliateStatus, handleDeleteAffiliate, handlePayCommission };
 }

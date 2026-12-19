@@ -15,6 +15,13 @@ vi.mock('next/navigation', () => ({
   useSearchParams: vi.fn(() => new URLSearchParams()),
 }));
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => true,
+    user: { id: 'sa-1', name: 'Super Admin', email: 'sa@example.com', role: 'SUPERADMIN', tenantId: 'tenant-1' },
+  }),
+}));
+
 vi.mock('@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.api', () => ({
   invoicesApi: {
     fetchInvoices: vi.fn(),
@@ -40,12 +47,12 @@ const SAMPLE_INVOICE = {
   taxId: '29ABCDE1234F1Z5',
 };
 
-function renderMain() {
+function renderMain(locale: 'en' | 'hi' = 'en') {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: 0, gcTime: 0 }, mutations: { retry: false } },
   });
   return render(
-    <SuperadminBillingInvoicesManagementHarness queryClient={client}>
+    <SuperadminBillingInvoicesManagementHarness queryClient={client} locale={locale}>
       <ConfirmProvider>
         <SuperadminBillingInvoicesManagementMain />
       </ConfirmProvider>
@@ -133,5 +140,20 @@ describe('SuperadminBillingInvoicesManagementMain behavioral flow', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('superadmin_billing_invoices-superadmin-invoices-log-payment-modal-log-payment-modal-cancel'));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('renders localized Hindi heading and tab labels', async () => {
+    vi.mocked(invoicesApi.fetchInvoices).mockResolvedValue({
+      success: true,
+      message: 'Loaded',
+      data: [SAMPLE_INVOICE],
+      meta: { total: 1, page: 1, limit: 10, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+      requestId: '00000000-0000-4000-8000-000000000014',
+    });
+
+    renderMain('hi');
+    await waitFor(() => expect(screen.getByTestId('superadmin_billing_invoices-superadmin-invoices-main-page-ready')).toBeInTheDocument());
+    expect(screen.getByRole('heading', { name: 'SaaS राजस्व और चालान' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'बकाया अवधि रिपोर्ट' })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StatusCodes } from 'http-status-codes';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -66,7 +67,7 @@ describe('SuperadminAccountProfileOverviewPersonalForm', () => {
     const onSave = vi.fn().mockRejectedValue(
       createSuperadminAccountProfileOverviewFormApiError({
         message: 'Validation failed',
-        statusCode: 400,
+        statusCode: StatusCodes.BAD_REQUEST,
         validationErrors: [{ field: 'phone', message: 'Phone number already in use' }],
       }),
     );

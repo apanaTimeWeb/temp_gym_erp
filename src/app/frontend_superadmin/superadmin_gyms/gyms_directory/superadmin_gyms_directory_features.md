@@ -131,7 +131,13 @@ The canonical physical layout places `superadmin_gyms/` directly under `frontend
 - Next.js active navigation shells may use a client boundary for `usePathname`; ownership and mutable business state remain inside the feature leaf.
 
 ## 18. Known Contract Gaps & Bug Log
-The host's public URL rewrite/middleware configuration and backend-authoritative Gym status vocabulary are not included in this role-only bundle; these remain `NOT_VERIFIED`. Do not infer them from the physical directory layout.
+- **GATE 3 / #11 PENDING SUBMODULE SPLIT (P0):** `gyms_directory` currently contains **155 total files / 101 executable business files** (4× over the `>25` threshold) across **3 distinct operational workflows**: (1) Directory list/CRUD/actions/ghost-login, (2) Add/Provision Gym wizard (`AddGym*`, `VerhoeffValidators`, `useProvisionForm`), and (3) Tenant Edit/History Drawer/Service (`components/tenant/*`, non-canonical `services/` folder, `useTenantQueries`, `TenantDiff`). Formal split into sibling submodules under `superadmin_gyms/` requires explicit user approval (changes parent routes & `Y = 35` scope).
+- **GATE 6 / #24 PASSWORD CLIPBOARD COPY:** `useSuperadminGymsDirectoryProvisionForm.ts:76` copies `temporaryPassword` via `navigator.clipboard.writeText(...)` — product/security review required before removing user-facing copy action.
+- **GATE 2 / #05–#06 MISSING BACKEND ENDPOINTS:** `TenantService.getEvents` and `checkEmailExists` fail loudly because no backend endpoints are supplied; host rewrite/middleware configuration and backend-authoritative Gym status vocabulary remain `NOT_VERIFIED`.
+- **GATE 8 / #29 REMAINING POLISH:** `AddGymForm.tsx` inline `<style>` uses 3 `!important` autofill overrides; `TableRow.tsx`, `AddGymForm.tsx`, `Main.tsx`, and `TenantEditModal.tsx` retain 13 arbitrary bracket classes (`w-[210px]`, `h-[calc(...)]`, `max-h-[85vh]`); modals/drawers mix `z-30`/`z-40`/`z-50` layering; hardcoded English UI strings exist in `AddGym*` and `Table.tsx` pending full localization migration.
+- **GATE 5 / #18 QUERY SCOPE:** `superadmin_gyms_directory.query_keys.ts` now defines `SuperadminGymsDirectoryScope` + scoped builders; full migration of legacy `TENANT_QUERY_KEYS` (and removal of module-level `fallbackQueryClient`) is pending alongside the approved submodule split.
+- **Host stubs (`contracts/host-stubs.d.ts`):** Synced **1:1** with real host `src/lib/*` (**7/7** infra contracts: `api` with `safeParse` & `getVerifiedSessionUser`, `logger`, `formatters` `maskSensitiveData` only, `usePermissions`, `ConfirmProvider` `'default'`, `SearchableDropdown`, `@/components/ui/*`).
+- **Route boundaries:** Added localized `not-found.tsx` (`<h1>` `text-page-title`); added `max-w-full` skeleton guards on `loading.tsx`.
 
 ## 19. Rule Compliance Checklist (35+ Verification Items)
 - [x] Directory source has local components, hooks, API, state, types, schemas, mocks, tests, URL config, host stubs and documentation trio.

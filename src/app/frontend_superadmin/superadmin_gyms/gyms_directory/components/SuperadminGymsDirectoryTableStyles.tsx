@@ -16,7 +16,7 @@ export function SuperadminGymsDirectoryTableStyles() {
         --table-bg-normal: var(--bg-card);
         --table-bg-hover: var(--surface-hover);
         --table-header-bg: var(--surface-highlight);
-        --table-header-text: var(--text-secondary);
+        --table-header-text: var(--text-text-secondary);
         --table-header-border: var(--border);
       }
       .gym-row {

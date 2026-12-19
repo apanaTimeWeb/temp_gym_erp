@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import SuperadminAnalyticsMain from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/components/analytics_dashboard_main/SuperadminAnalyticsDashboardMain';
 import { useSuperadminAnalyticsDashboardPage } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/hooks/useSuperadminAnalyticsDashboardPage';
+import type { SuperadminAnalyticsPageReturn } from '@/app/frontend_superadmin/superadmin_analytics/analytics_dashboard/types/superadmin_analytics_dashboard_page.types';
 
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
@@ -50,11 +51,11 @@ const metrics = {
 const monthlyData = [{ month: 'Jan', mrr: 10000000, tenantCount: 100, cancelledCount: 2 }];
 const refetch = vi.fn();
 
-function setPageState(overrides: Partial<ReturnType<typeof makePageState>> = {}) {
-  vi.mocked(useSuperadminAnalyticsDashboardPage).mockReturnValue({ ...makePageState(), ...overrides } as never);
+function setPageState(overrides: Partial<SuperadminAnalyticsPageReturn> = {}) {
+  vi.mocked(useSuperadminAnalyticsDashboardPage).mockReturnValue({ ...makePageState(), ...overrides });
 }
 
-function makePageState() {
+function makePageState(): SuperadminAnalyticsPageReturn {
   return {
     metrics,
     monthlyData,

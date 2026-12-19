@@ -27,7 +27,7 @@ export default function SuperadminPlatformConfigurationWhiteLabelingError({ erro
   }, [error]);
 
   return (
-    <section className="flex min-h-96 flex-col items-center justify-center space-y-4 rounded-xl border border-danger-border bg-card p-6 text-center shadow-card" role="alert" aria-labelledby="superadmin-white-labeling-error-title" data-testid="superadmin_platform_configuration_white_labeling-error-white-labeling-error-error">
+    <section className="flex min-h-96 flex-col items-center justify-center space-y-4 rounded-xl border border-border bg-card p-6 text-center shadow-card" role="alert" aria-labelledby="superadmin-white-labeling-error-title" data-testid="superadmin_platform_configuration_white_labeling-error-white-labeling-error-error">
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-danger-bg">
         <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
       </div>

@@ -17,7 +17,7 @@ export function SuperadminGymsDirectoryTenantOverviewTab({
   return (
     <div className="space-y-6 motion-safe:animate-fade-in">
       <div className="bg-page border border-border rounded-xl p-4 space-y-3">
-        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">
+        <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider">
           Basic Facility Details
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -49,7 +49,7 @@ export function SuperadminGymsDirectoryTenantOverviewTab({
       </div>
 
       <div className="bg-page border border-border rounded-xl p-4 space-y-3">
-        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">
+        <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider">
           Administrative Contact
         </h3>
         <div className="space-y-2 text-sm">
@@ -78,7 +78,7 @@ export function SuperadminGymsDirectoryTenantOverviewTab({
       </div>
 
       <div className="bg-page border border-border rounded-xl p-4 space-y-3">
-        <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">
+        <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider">
           Capacity & Timestamps
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">

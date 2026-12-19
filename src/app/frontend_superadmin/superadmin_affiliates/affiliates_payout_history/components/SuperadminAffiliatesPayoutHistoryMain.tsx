@@ -41,7 +41,7 @@ export function SuperadminAffiliatesPayoutHistoryMain() {
         <div className="min-w-0">
           <h1 className="text-page-title font-bold text-text-primary flex items-center gap-2.5">
             <span
-              className="p-2 rounded-xl border border-border bg-primary-tint text-primary-text shrink-0"
+              className="p-2 rounded-xl border border-border bg-primary-subtle text-primary-text shrink-0"
               aria-hidden="true"
             >
               <History size={18} strokeWidth={2} />

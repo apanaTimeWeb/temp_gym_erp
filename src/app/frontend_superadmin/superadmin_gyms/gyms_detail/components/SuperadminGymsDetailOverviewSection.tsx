@@ -31,10 +31,10 @@ import type { SuperadminGymsGymDetailOverviewSectionProps } from '@/app/frontend
 export default function SuperadminGymsDetailOverviewSection({ gym, locale }: SuperadminGymsGymDetailOverviewSectionProps) {
   const t = useTranslations('superadmin_gyms');
   const cards = [
-    { label: t('ui.members_ef53538a'), value: formatSuperadminGymsNumber(gym.memberCount, locale), icon: User, tone: 'bg-primary-subtle text-primary' },
-    { label: t('ui.monthly_revenue'), value: SuperadminGymsFormatCurrency(gym.monthlyRevenue, gym.currency, locale), icon: CreditCard, tone: 'bg-success-bg text-success' },
+    { label: t('ui.members_ef53538a'), value: formatSuperadminGymsNumber(gym.memberCount, locale), icon: User, tone: 'bg-primary-subtle text-primary-text' },
+    { label: t('ui.monthly_revenue'), value: SuperadminGymsFormatCurrency(gym.monthlyRevenue, gym.currency, locale), icon: CreditCard, tone: 'bg-success-bg text-success-text' },
     { label: t('ui.plan_0b6cbdf7'), value: displayValue(gym.plan).toUpperCase(), icon: Activity, tone: 'bg-purple-bg text-purple-text' },
-    { label: t('ui.database_version'), value: displayValue(gym.databaseVersion), icon: Clock, tone: 'bg-warning-bg text-warning' },
+    { label: t('ui.database_version'), value: displayValue(gym.databaseVersion), icon: Clock, tone: 'bg-warning-bg text-warning-text' },
   ];
   return (
     <div className="space-y-6">
@@ -45,7 +45,7 @@ export default function SuperadminGymsDetailOverviewSection({ gym, locale }: Sup
               <Icon size={18} strokeWidth={2} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs uppercase tracking-wider text-secondary">{label}</p>
+              <p className="text-xs uppercase tracking-wider text-text-secondary">{label}</p>
               <p className="truncate text-2xl font-bold text-text-primary">{value}</p>
             </div>
           </div>
@@ -67,7 +67,7 @@ export default function SuperadminGymsDetailOverviewSection({ gym, locale }: Sup
               <>
                 <a
                   href={`tel:${gym.phone.replace(/[^0-9+]/g, '')}`}
-                  className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-input border border-border text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-input border border-border text-primary-text hover:bg-surface-hover motion-safe:transition-colors"
                 >
                   <Phone size={18} strokeWidth={2} aria-hidden="true" /> {t('ui.call_action')}
                 </a>
@@ -75,7 +75,7 @@ export default function SuperadminGymsDetailOverviewSection({ gym, locale }: Sup
                   href={`https://wa.me/${gym.phone.replace(/[^0-9]/g, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success-bg text-success border border-success hover:underline motion-safe:transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success-bg text-success-text border border-success hover:underline motion-safe:transition-colors"
                 >
                   <MessageCircle size={18} strokeWidth={2} aria-hidden="true" /> {t('ui.whatsapp_action')}
                 </a>
@@ -84,7 +84,7 @@ export default function SuperadminGymsDetailOverviewSection({ gym, locale }: Sup
             {gym.adminEmail ? (
               <a
                 href={`mailto:${gym.adminEmail}`}
-                className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-subtle text-primary border border-primary hover:underline motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary-subtle text-primary-text border border-primary hover:underline motion-safe:transition-colors"
               >
                 <Mail size={18} strokeWidth={2} aria-hidden="true" /> {t('ui.email_action')}
               </a>

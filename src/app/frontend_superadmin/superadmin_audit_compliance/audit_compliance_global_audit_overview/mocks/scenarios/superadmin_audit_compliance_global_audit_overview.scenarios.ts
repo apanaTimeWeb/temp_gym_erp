@@ -3,6 +3,7 @@
  * ACTIVE and EMPTY payloads are supplied by the owning module's own fixtures;
  * this file deliberately does not invent business response fields.
  */
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 export type GlobalAuditOverviewScenarioName = 'ACTIVE' | 'EMPTY' | 'SERVER_500' | 'TIMEOUT' | 'UNAUTHORIZED';
@@ -43,9 +44,9 @@ export function createGlobalAuditOverviewScenarioHandler(
           message: 'Simulated server failure.',
           data: null,
           errorCode: 'INTERNAL_SERVER_ERROR',
-          statusCode: 500,
+          statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
           requestId: crypto.randomUUID(),
-        }, { status: 500 });
+        }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
       case 'TIMEOUT':
         return HttpResponse.error();
       case 'UNAUTHORIZED':
@@ -54,18 +55,18 @@ export function createGlobalAuditOverviewScenarioHandler(
           message: 'Authentication is required for this scenario.',
           data: null,
           errorCode: 'UNAUTHORIZED',
-          statusCode: 401,
+          statusCode: StatusCodes.UNAUTHORIZED,
           requestId: crypto.randomUUID(),
-        }, { status: 401 });
+        }, { status: StatusCodes.UNAUTHORIZED });
       default:
         return HttpResponse.json({
           success: false,
           message: 'Unknown mock scenario.',
           data: null,
           errorCode: 'VALIDATION_ERROR',
-          statusCode: 400,
+          statusCode: StatusCodes.BAD_REQUEST,
           requestId: crypto.randomUUID(),
-        }, { status: 400 });
+        }, { status: StatusCodes.BAD_REQUEST });
     }
   });
 }

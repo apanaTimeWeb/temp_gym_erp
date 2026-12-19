@@ -43,7 +43,14 @@ export default function SuperadminSystemOpsBackupsMain() {
   const renderTableContent = () => {
     if (vm.isPending) {
       return (
-        <div className="space-y-3 p-6" aria-live="polite" data-testid="superadmin_system_ops_backups-list-loading">
+        <div
+          className="space-y-3 p-6"
+          role="status"
+          aria-busy="true"
+          aria-label={t('ui.route_loading')}
+          aria-live="polite"
+          data-testid="superadmin_system_ops_backups-list-loading"
+        >
           <div className="h-10 rounded-md bg-skeleton-base motion-safe:animate-pulse" />
           <div className="h-10 rounded-md bg-skeleton-base motion-safe:animate-pulse" />
           <div className="h-10 rounded-md bg-skeleton-base motion-safe:animate-pulse" />
@@ -58,7 +65,7 @@ export default function SuperadminSystemOpsBackupsMain() {
           <button
             type="button"
             onClick={() => { void vm.refetch(); }}
-            className="min-h-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 min-w-11 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {t('ui.retry')}
           </button>
@@ -80,7 +87,7 @@ export default function SuperadminSystemOpsBackupsMain() {
     <div className="space-y-5" data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-main-page">
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="superadmin-page-title text-text-primary">{t('ui.tenant_database_backups_7312f67')}</h1>
+          <h1 className="text-page-title font-bold text-text-primary">{t('ui.tenant_database_backups_7312f67')}</h1>
           <p className="text-text-secondary mt-1 text-sm">{t('ui.manage_automated_pg_dump_snapshots_for_all_isolated__5fd1a3d')}</p>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
@@ -118,7 +125,7 @@ export default function SuperadminSystemOpsBackupsMain() {
                 id="superadmin-backups-search"
                 type="text"
                 placeholder={t('ui.search_by_gym_name_or_database_d36489b')}
-                className="min-h-11 w-full ps-9 pe-11 py-2 bg-input border border-border-input rounded-lg text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-all motion-safe:duration-base"
+                className="min-h-11 w-full ps-9 pe-11 py-2 bg-input border border-border-input rounded-lg text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-all motion-safe:duration-base"
                 value={vm.search}
                 onChange={(event) => vm.setSearch(event.target.value)}
                 data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-main-superadmin_system_ops_backups-main-search"
@@ -138,6 +145,7 @@ export default function SuperadminSystemOpsBackupsMain() {
               <div className="w-40 bg-floating border border-border rounded-lg">
                 <SearchableDropdown
                   data-testid="superadmin_system_ops_backups-superadmin-system-ops-backups-main-superadmin_system_ops_backups-main-status-filter"
+                  aria-label={t('ui.filter_by_status_label')}
                   value={vm.statusFilter}
                   onChange={(value) => vm.setStatusFilter(String(value))}
                   options={SUPERADMIN_BACKUPS_STATUS_FILTER_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey) }))}

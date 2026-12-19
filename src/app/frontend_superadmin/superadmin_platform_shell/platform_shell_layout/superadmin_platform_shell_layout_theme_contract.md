@@ -6,17 +6,27 @@
 - Security/privacy and verified API contracts precede visual preference; WCAG 2.2 AA and keyboard/screen-reader safety are mandatory.
 
 ## Exact semantic token utilities detected in leaf UI source
-- `bg-card` → `--bg-card` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-overlay` → `--bg-overlay` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-primary` → `--primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `bg-skeleton-base` → `--skeleton-base` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `border-border` → `--border` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `ring-focus-ring` → `--focus-ring` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `shadow-card` → `--shadow-card` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `shadow-dialog` → `--shadow-dialog` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-on-primary` → `--text-on-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-text-primary` → `--text-primary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
-- `text-text-secondary` → `--text-secondary` (source-derived from leaf JSX; value mapping must remain in the global theme stylesheet).
+- `bg-card` → `--bg-card`
+- `bg-floating` → `--bg-floating`
+- `bg-overlay` → `--bg-overlay`
+- `bg-primary` → `--primary` (used via `var(--primary)` in `SuperadminPlatformShellLayoutTopLoader`)
+- `bg-skeleton-base` → `--skeleton-base`
+- `border-border` → `--border`
+- `hover:bg-surface-hover` → `--surface-hover`
+- `ring-focus-ring` → `--focus-ring`
+- `shadow-card` → `--shadow-card`
+- `shadow-dialog` → `--shadow-dialog`
+- `text-page-title` → semantic page title typography utility (verified in host `globals.css`)
+- `text-section-title` → semantic section title typography utility (verified in host `globals.css`)
+- `text-sm` → `14px` body scale (host `globals.css` does not yet define `@utility text-body`)
+- `text-text-primary` → `--text-primary`
+- `text-text-secondary` → `--text-secondary`
+- `motion-safe:duration-base` / `motion-safe:animate-pulse` / `motion-safe:active:scale-95` → reduced-motion-safe interaction utilities (verified in host `globals.css`)
+
+## Z-index & palette note
+- `.superadmin-header` uses `z-index: 20` (Design §12 & §30 navbar layer, below `z-30` modals, `z-40` popovers, and `z-50` toasts).
+- Host uses the user-approved electric-orange palette in `globals.css` (`:root` + `.dark`); this leaf consumes semantic tokens only.
+- `globals.css` gap logged: `--text-body`, `--text-badge`, `--text-table-header`, `--text-caption` `@utility`/`@theme inline` mappings are absent in host `globals.css` (host change requires separate authorization).
 
 ## Responsive contract
 - Observed responsive breakpoints: `md`, `xl`.

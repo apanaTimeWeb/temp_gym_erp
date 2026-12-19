@@ -1,8 +1,7 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminPlatformShellLayoutPageSuspenseSkeleton within its owning Superadmin feature module; no direct backend implementation.
 'use client';
+// RESPONSIBILITY: Renders the shared Superadmin route suspense skeleton used while module content is loading.
 import { useTranslations } from 'next-intl';
 
-// RESPONSIBILITY: Renders the shared Superadmin route suspense skeleton used while module content is loading.
 /**
  * @description Provides the shared Superadmin route-level Suspense loading skeleton.
  * @dependencies Uses semantic design tokens only; it owns no business state.

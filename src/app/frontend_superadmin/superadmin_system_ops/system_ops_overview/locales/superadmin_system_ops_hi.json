@@ -4,7 +4,7 @@
       "name": "superadmin_system_ops",
       "namespace": "superadmin_system_ops",
       "ui": {
-        "saving": "सहेजा जा रहा है...",
+        "saving": "सहेजा जा रहा है…",
         "mon": "सोम",
         "wed": "बुध",
         "all": "सभी",

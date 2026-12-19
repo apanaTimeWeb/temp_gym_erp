@@ -7,7 +7,7 @@ export default function SuperadminAccountProfileOverviewPageSuspenseSkeleton() {
   const t = useTranslations('superadmin_account_profile_overview');
   return (
     <section role="status" aria-busy="true" aria-label={t('ui.route_loading')} className="space-y-6 p-6" data-testid="account_profile_overview-route-loading">
-      <div aria-hidden="true" className="h-8 w-48 rounded bg-skeleton-base motion-safe:animate-pulse" />
+      <div aria-hidden="true" className="h-8 w-48 max-w-full rounded bg-skeleton-base motion-safe:animate-pulse" />
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((item) => <div key={item} aria-hidden="true" className="h-24 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" />)}
       </div>

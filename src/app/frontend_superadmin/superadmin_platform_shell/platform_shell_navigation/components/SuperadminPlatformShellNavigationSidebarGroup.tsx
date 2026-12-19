@@ -80,7 +80,7 @@ export default function SuperadminPlatformShellNavigationSidebarGroup({
             size={18}
             strokeWidth={2}
             aria-hidden="true"
-            className={`shrink-0 text-text-secondary motion-safe:transition-transform ${showChildren ? 'rotate-180' : ''}`}
+            className={`shrink-0 text-text-secondary motion-safe:transition-transform motion-safe:duration-fast ${showChildren ? 'rotate-180' : ''}`}
           />
         </button>
       )}
@@ -121,7 +121,7 @@ export default function SuperadminPlatformShellNavigationSidebarGroup({
               data-testid={`SuperadminPlatformShellLayoutStyles-superadmin-sidebar-link-${item.href.replace(/[^a-zA-Z0-9_-]/g, '-')}`}
             >
               <span
-                className={`w-7 h-7 rounded-lg border inline-flex items-center justify-center shrink-0 motion-safe:transition-all motion-safe:duration-fast group-hover:scale-105 ${
+                className={`w-7 h-7 rounded-lg border inline-flex items-center justify-center shrink-0 motion-safe:transition-all motion-safe:duration-fast motion-safe:group-hover:scale-105 ${
                   active ? itemColor.activeBadgeClasses : itemColor.badgeClasses
                 }`}
                 aria-hidden="true"

@@ -1,6 +1,9 @@
 // RESPONSIBILITY: Unique bespoke geometric gym brand emblem (Hex-Plate + Kinetic Barbell Crest) matching the Trainer shell.
 import type { SVGProps } from 'react';
 
+/**
+ * @description Renders the geometric GymSmart emblem SVG. Primitive SVG attribute forwarding is an approved Rule 50 wrapper exception.
+ */
 export function SuperadminPlatformShellNavigationBrandIcon({ className = '', ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg

@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -22,22 +23,22 @@ describe('global_audit_overview mock scenarios', () => {
   it('returns the fixture-shaped active success envelope', async () => {
     const response = await requestScenario('ACTIVE');
     const body = await response.json();
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(StatusCodes.OK);
     expect(body).toMatchObject({ success: true, data: activeData, meta: { total: activeData.length, page: 1, limit: 20, totalPages: 1, hasNextPage: false, hasPrevPage: false }, requestId: expect.any(String) });
   });
 
   it('returns an empty payload derived from the owning fixture without inventing fields', async () => {
     const response = await requestScenario('EMPTY');
     const body = await response.json();
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(StatusCodes.OK);
     expect(body).toMatchObject({ success: true, data: emptyData, meta: { total: 0, page: 1, limit: 20, totalPages: 1, hasNextPage: false, hasPrevPage: false }, requestId: expect.any(String) });
   });
 
   it('returns the canonical server-failure envelope', async () => {
     const response = await requestScenario('SERVER_500');
     const body = await response.json();
-    expect(response.status).toBe(500);
-    expect(body).toMatchObject({ success: false, data: null, errorCode: 'INTERNAL_SERVER_ERROR', statusCode: 500, requestId: expect.any(String) });
+    expect(response.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+    expect(body).toMatchObject({ success: false, data: null, errorCode: 'INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: expect.any(String) });
   });
 
   it('simulates a network timeout/failure', async () => {
@@ -47,7 +48,7 @@ describe('global_audit_overview mock scenarios', () => {
   it('returns the canonical unauthorized envelope', async () => {
     const response = await requestScenario('UNAUTHORIZED');
     const body = await response.json();
-    expect(response.status).toBe(401);
-    expect(body).toMatchObject({ success: false, data: null, errorCode: 'UNAUTHORIZED', statusCode: 401, requestId: expect.any(String) });
+    expect(response.status).toBe(StatusCodes.UNAUTHORIZED);
+    expect(body).toMatchObject({ success: false, data: null, errorCode: 'UNAUTHORIZED', statusCode: StatusCodes.UNAUTHORIZED, requestId: expect.any(String) });
   });
 });

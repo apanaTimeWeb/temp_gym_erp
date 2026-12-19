@@ -28,7 +28,7 @@ export default function Error({ error, reset }: SuperadminPlatformConfigurationI
   }, [error]);
 
   return (
-    <div className="flex min-h-80 items-center justify-center" data-testid="superadmin_platform_configuration_integrations-error-superadmin-integrations-error-error">
+    <div role="alert" className="flex min-h-80 items-center justify-center" data-testid="superadmin_platform_configuration_integrations-error-superadmin-integrations-error-error">
       <div className="max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-card">
         <h1 className="text-lg font-semibold text-text-primary">{t('ui.this_superadmin_page_needs_another_try_27b0a20')}</h1>
         <p className="mt-2 text-sm text-text-secondary">{t('ui.the_platform_could_not_load_this_section_safely_f44cc21')}</p>

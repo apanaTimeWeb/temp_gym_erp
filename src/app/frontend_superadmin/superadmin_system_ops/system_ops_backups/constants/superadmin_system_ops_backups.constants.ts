@@ -10,10 +10,10 @@ export const SUPERADMIN_BACKUPS_STATUS_CODES = Object.freeze({
 } as const);
 
 export const SUPERADMIN_BACKUPS_STATUS_COLORS = Object.freeze({
-  SUCCESS: 'text-success bg-success-bg',
-  HEALTHY: 'text-success bg-success-bg',
-  IN_PROGRESS: 'text-primary bg-primary-subtle',
-  FAILED: 'text-danger bg-danger-bg',
+  SUCCESS: 'text-success-text bg-success-bg',
+  HEALTHY: 'text-success-text bg-success-bg',
+  IN_PROGRESS: 'text-primary-text bg-primary-subtle',
+  FAILED: 'text-danger-text bg-danger-bg',
 } as const);
 
 /** Canonical business/status literals for this feature. */

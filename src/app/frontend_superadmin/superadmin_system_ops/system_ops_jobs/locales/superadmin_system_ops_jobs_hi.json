@@ -9,7 +9,7 @@
       "description": "बैकग्राउंड जॉब की निगरानी, निरीक्षण और कार्रवाई प्रबंधित करें।"
     },
     "actions": {
-      "retry": "Dobara try karein",
+      "retry": "पुनः प्रयास करें",
       "cancel": "रद्द करें",
       "save": "सहेजें",
       "close": "बंद करें",
@@ -21,20 +21,20 @@
       "search": "खोजें"
     },
     "state": {
-      "loading": "Load ho raha hai…",
-      "empty": "Koi record nahi mila",
-      "error": "Kuch galat ho gaya",
-      "success": "Safalta se poora hua"
+      "loading": "लोड हो रहा है…",
+      "empty": "कोई रिकॉर्ड नहीं मिला",
+      "error": "कुछ गलत हो गया",
+      "success": "सफलतापूर्वक पूरा हुआ"
     },
     "accessibility": {
-      "openMenu": "Menu kholen",
-      "closeMenu": "Menu band karein",
-      "previousPage": "Pichhla page",
-      "nextPage": "Agla page"
+      "openMenu": "मेनू खोलें",
+      "closeMenu": "मेनू बंद करें",
+      "previousPage": "पिछला पृष्ठ",
+      "nextPage": "अगला पृष्ठ"
     },
     "validation": {
-      "required": "Yeh field zaroori hai",
-      "invalid": "Sahi value enter karein"
+      "required": "यह फ़ील्ड आवश्यक है",
+      "invalid": "कृपया सही मान दर्ज करें"
     },
     "currency": {
       "locale": "hi-IN"
@@ -103,10 +103,10 @@
       "no_jobs_available_ad0e724": "कोई जॉब उपलब्ध नहीं है",
       "try_adjusting_your_filters_to_find_the_jobs_you_are__ba29596": "जॉब खोजने के लिए अपने फ़िल्टर बदलकर देखें।",
       "background_jobs_and_tasks_will_be_listed_here_when_s_59d3915": "शेड्यूल होने पर बैकग्राउंड जॉब्स और टास्क यहाँ दिखाई देंगे।",
-      "a11y_cancel_job": "जॉब रद्द करें",
-      "a11y_delete_job": "जॉब हटाएँ",
-      "a11y_inspect_job": "जॉब की जाँच करें",
-      "a11y_retry_job": "जॉब फिर से चलाएँ",
+      "a11y_cancel_job": "जॉब {id} रद्द करें",
+      "a11y_delete_job": "जॉब {id} हटाएँ",
+      "a11y_inspect_job": "जॉब {id} की जाँच करें",
+      "a11y_retry_job": "जॉब {id} फिर से चलाएँ",
       "a11y_select_job": "जॉब चुनें",
       "mobile_actions": "क्रियाएँ",
       "mobile_queue": "क्यू",
@@ -121,21 +121,21 @@
       "mobile_field_1": "नाम",
       "mobile_waiting": "प्रतीक्षा में",
       "active_jobs": "सक्रिय जॉब",
-      "completed_24h": "Complete (24 ghante)",
-      "failed_24h": "Failed (24 ghante)",
-      "delayed": "Der se",
-      "filter_all_statuses": "Sabhi Status",
+      "completed_24h": "पूर्ण (24 घंटे)",
+      "failed_24h": "विफल (24 घंटे)",
+      "delayed": "विलंबित",
+      "filter_all_statuses": "सभी स्थितियाँ",
       "filter_failed": "विफल",
       "filter_active": "सक्रिय",
       "filter_completed": "पूर्ण",
-      "filter_delayed": "Der se",
+      "filter_delayed": "विलंबित",
       "filter_cancelled": "रद्द",
-      "filter_all_queues": "Sabhi Queues",
+      "filter_all_queues": "सभी कतारें",
       "queue_billing": "बिलिंग",
       "queue_email": "ईमेल",
       "queue_webhook": "वेबहुक",
       "queue_database": "डेटाबेस",
-      "action_failed_retry": "Action fail hua. Dobara koshish karein.",
+      "action_failed_retry": "कार्रवाई विफल हुई। कृपया फिर से प्रयास करें।",
       "ui_kpi_helper_queued_jobs_v3": "कतार में जॉब",
       "ui_kpi_helper_in_progress_v3": "प्रगति में",
       "ui_kpi_helper_last_24_hours_v3": "पिछले 24 घंटे",
@@ -161,7 +161,9 @@
       "boundary_title": "अनुभाग लोड नहीं हो सका",
       "boundary_retry": "पुनः प्रयास करें",
       "showing_range": "{total} में से {start}–{end} जॉब दिखाए जा रहे हैं",
-      "a11y_copy_job_id": "जॉब ID {id} कॉपी करें"
+      "a11y_copy_job_id": "जॉब ID {id} कॉपी करें",
+      "filter_by_status_label": "स्थिति के अनुसार जॉब फ़िल्टर करें",
+      "filter_by_queue_label": "कतार के अनुसार जॉब फ़िल्टर करें"
     }
   }
 }

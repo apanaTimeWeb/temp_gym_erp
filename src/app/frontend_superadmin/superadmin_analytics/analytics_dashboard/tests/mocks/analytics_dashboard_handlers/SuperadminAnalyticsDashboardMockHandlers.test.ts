@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -37,10 +38,10 @@ describe('Superadmin Analytics MSW contract', () => {
   });
 
   it('supports a recoverable error response for query error-state tests', async () => {
-    server.use(http.get(pathMatcher, () => HttpResponse.json({ success: false, message: 'Analytics unavailable', data: null }, { status: 503 })));
+    server.use(http.get(pathMatcher, () => HttpResponse.json({ success: false, message: 'Analytics unavailable', data: null }, { status: StatusCodes.SERVICE_UNAVAILABLE })));
     const response = await fetch(requestUrl);
     const body = await response.json();
-    expect(response.status).toBe(503);
+    expect(response.status).toBe(StatusCodes.SERVICE_UNAVAILABLE);
     expect(body.success).toBe(false);
     expect(body.message).toBe('Analytics unavailable');
   });

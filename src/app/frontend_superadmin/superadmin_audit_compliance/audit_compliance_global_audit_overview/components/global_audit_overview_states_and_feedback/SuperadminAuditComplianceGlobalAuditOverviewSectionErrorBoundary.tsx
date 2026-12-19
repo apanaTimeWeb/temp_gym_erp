@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Section-level React ErrorBoundary isolating Global Audit filters/table failures safely.
 'use client';
-import { Component, type ReactNode } from 'react';
+import { Component, useId, type ReactNode } from 'react';
 
 import { RefreshCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -18,10 +18,17 @@ interface SectionErrorBoundaryState {
 
 function SectionFallback({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations('superadmin_audit_compliance_global_audit');
+  const titleId = useId();
 
   return (
-    <div className="rounded-2xl border border-border bg-danger-bg p-6 text-center shadow-card" role="alert">
-      <p className="font-medium text-danger-text">{t('ui.global_audit_logs_could_not_be_loaded_a4731105')}</p>
+    <div
+      className="rounded-2xl border border-border bg-danger-bg p-6 text-center shadow-card"
+      role="alert"
+      aria-labelledby={titleId}
+    >
+      <h2 id={titleId} className="font-medium text-danger-text">
+        {t('ui.global_audit_logs_could_not_be_loaded_a4731105')}
+      </h2>
       <button
         type="button"
         onClick={onRetry}

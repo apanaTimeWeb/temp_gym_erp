@@ -2,6 +2,7 @@ import React from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -19,6 +20,13 @@ import {
   startSuperadminPlatformConfigurationReleaseNotesMainMocks,
   stopSuperadminPlatformConfigurationReleaseNotesMainMocks,
 } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_release_notes/tests/harness/bootstrap';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => true,
+    user: { id: 'sa-1', name: 'Super Admin', email: 'sa@example.com', role: 'superadmin', tenantId: 'global' },
+  }),
+}));
 
 function renderWithProviders(ui: React.ReactElement) {
   const queryClient = new QueryClient({
@@ -53,7 +61,18 @@ describe('SuperadminPlatformConfigurationReleaseNotesMain', () => {
   it('renders error fallback and retries cleanly', async () => {
     platform_configuration_release_notesMockServer.use(
       http.get(`*${SUPERADMIN_PLATFORM_CONFIGURATION_RELEASE_NOTES_API.BASE}`, () =>
-        HttpResponse.json({ success: false, message: 'Failed', data: null }, { status: 500 }),
+        HttpResponse.json(
+          {
+            success: false,
+            message: 'Failed',
+            data: null,
+            error: 'Failed',
+            errorCode: 'INTERNAL_SERVER_ERROR',
+            statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+            requestId: crypto.randomUUID(),
+          },
+          { status: StatusCodes.INTERNAL_SERVER_ERROR },
+        ),
       ),
     );
     renderWithProviders(<SuperadminPlatformConfigurationReleaseNotesMain />);

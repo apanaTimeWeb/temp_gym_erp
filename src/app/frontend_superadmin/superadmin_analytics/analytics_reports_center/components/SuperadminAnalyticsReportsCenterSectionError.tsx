@@ -15,7 +15,7 @@ export default function SuperadminAnalyticsReportsCenterSectionError({
       className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-danger-bg p-6 text-center shadow-card"
       role="alert"
     >
-      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-card text-danger border border-border">
+      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-card text-danger-text border border-border">
         <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
       </div>
       <p className="font-medium text-danger-text">{t('ui.reports_could_not_be_loaded_56a2a15d')}</p>

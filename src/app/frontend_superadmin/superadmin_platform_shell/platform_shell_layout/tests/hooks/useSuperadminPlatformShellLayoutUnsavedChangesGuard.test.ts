@@ -76,4 +76,33 @@ describe('dirty navigation confirmation authority', () => {
       view.unmount();
     }
   });
+
+  it('stays on page when confirmation resolves false and ignores hash-only or malformed hrefs', async () => {
+    navigation.push.mockClear();
+    const confirm = vi.fn().mockResolvedValue(false);
+    const wrapper = ({ children }: { children: ReactNode }) => createElement(ConfirmContext.Provider, { value: { confirm } }, children);
+    const view = renderHook(() => useSuperadminPlatformShellLayoutUnsavedChangesGuard(true, 'Unsaved'), { wrapper });
+    const routeAnchor = createRouteAnchor();
+    const hashAnchor = document.createElement('a');
+    hashAnchor.setAttribute('href', '#section-2');
+    const malformedAnchor = document.createElement('a');
+    malformedAnchor.setAttribute('href', 'http://[invalid');
+    document.body.append(hashAnchor, malformedAnchor);
+    try {
+      await act(async () => { routeAnchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })); });
+      expect(confirm).toHaveBeenCalledTimes(1);
+      expect(navigation.push).not.toHaveBeenCalled();
+
+      await act(async () => {
+        hashAnchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+        malformedAnchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+      });
+      expect(confirm).toHaveBeenCalledTimes(1);
+    } finally {
+      routeAnchor.remove();
+      hashAnchor.remove();
+      malformedAnchor.remove();
+      view.unmount();
+    }
+  });
 });

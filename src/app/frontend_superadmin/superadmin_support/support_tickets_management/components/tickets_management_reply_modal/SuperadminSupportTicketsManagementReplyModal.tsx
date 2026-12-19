@@ -53,6 +53,7 @@ export default function SuperadminSupportTicketsManagementReplyModal({
   if (!isOpen || !ticketId) return null;
 
   const handleSubmitForm = async (values: SuperadminSupportTicketsReplyFormValues) => {
+    if (isSending) return;
     try {
       const payloadValues: SuperadminSupportTicketsReplyFormValues = {
         replyText: values.replyText,
@@ -60,7 +61,7 @@ export default function SuperadminSupportTicketsManagementReplyModal({
         ...(values.statusOnReply ? { statusOnReply: values.statusOnReply } : {}),
       };
       const response = await sendReply({ id: ticketId, values: payloadValues });
-      toast.success(response.message, { id: `superadmin-ticket-reply-${ticketId}` });
+      toast.success(response.message?.trim() || t('ui.send_reply_ea329ca'), { id: `superadmin-ticket-reply-${ticketId}` });
       abandonReplyIntent();
       reset();
       onClose();
@@ -94,7 +95,7 @@ export default function SuperadminSupportTicketsManagementReplyModal({
           className="min-h-0 flex-1 flex flex-col"
           data-testid="superadmin_support_tickets-superadmin-tickets-reply-modal-superadmin_support_tickets-superadminticketsreplymodal-form-submit"
         >
-          <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-6 space-y-4">
             {errors.root?.server?.message ? (
               <p role="alert" className="rounded-md border border-danger bg-danger-bg p-3 text-sm text-danger-text">
                 {errors.root.server.message}
@@ -169,6 +170,7 @@ export default function SuperadminSupportTicketsManagementReplyModal({
             <button
               type="submit"
               disabled={isSending || !isDirty}
+              aria-busy={isSending}
               className="min-h-11 min-w-32 px-4 py-2 rounded-md font-medium bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 disabled:opacity-50 inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               data-testid="superadmin_support_tickets-superadmin-tickets-reply-modal-reply-modal-reply-2"
             >

@@ -150,7 +150,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
           </button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6 custom-scrollbar">
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
           <div className="relative shrink-0">
             <label htmlFor="superadmin-feature-rollout-search" className="sr-only">{t('ui.search_by_gym_name_or_id_1d26f03')}</label>
             <Search size={18} strokeWidth={2} aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
@@ -171,7 +171,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementFeature
         </div>
 
         {rolloutMutation.isError ? (
-          <div role="alert" aria-live="assertive" className="mx-6 mt-4 shrink-0 rounded-lg border border-danger-border bg-danger-bg px-4 py-3 text-sm text-danger-text" data-testid="superadmin_platform_configuration_features-feature-rollout-save-error">
+          <div role="alert" aria-live="assertive" className="mx-6 mt-4 shrink-0 rounded-lg border border-border bg-danger-bg px-4 py-3 text-sm text-danger-text" data-testid="superadmin_platform_configuration_features-feature-rollout-save-error">
             {t('ui.action_failed_retry')}
           </div>
         ) : null}

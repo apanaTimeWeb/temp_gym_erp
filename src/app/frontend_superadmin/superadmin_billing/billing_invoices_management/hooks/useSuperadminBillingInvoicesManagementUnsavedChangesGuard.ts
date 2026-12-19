@@ -16,6 +16,16 @@ import { useConfirm } from '@/components/ui/Feedback/ConfirmProvider';
  * @dependencies Uses the approved ConfirmProvider for in-app navigation and the browser beforeunload contract for full-page exits.
  * @edge-case beforeunload must use the browser-native prompt because custom dialogs cannot intercept a tab/window close; in-app navigation uses the design-system dialog.
  */
+function parseSafeHttpUrl(rawHref: string, baseHref: string): URL | null {
+  try {
+    const parsed = new URL(rawHref, baseHref);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 export function useSuperadminBillingInvoicesManagementUnsavedChangesGuard(
   isDirty: boolean,
   message?: string,
@@ -27,14 +37,13 @@ export function useSuperadminBillingInvoicesManagementUnsavedChangesGuard(
   const acceptedHrefRef = useRef<string | null>(null);
   const handlingPopStateRef = useRef(false);
 
-// EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
   useEffect(() => {
+    if (typeof window === 'undefined') return;
     acceptedHrefRef.current = window.location.href;
   }, []);
 
-// EFFECT: Synchronizes the component state/effect side effect with its declared dependencies and cleans up the subscription or listener when the owner unmounts or dependencies change.
   useEffect(() => {
-    if (!isDirty) return;
+    if (!isDirty || typeof window === 'undefined') return;
 
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
@@ -55,35 +64,41 @@ export function useSuperadminBillingInvoicesManagementUnsavedChangesGuard(
       if (!(target instanceof HTMLAnchorElement)) return;
       if (target.target && target.target !== '_self') return;
       if (target.hasAttribute('download')) return;
-      const url = new URL(target.href, window.location.href);
-      if (url.origin !== window.location.origin || url.href === window.location.href) return;
+      const url = parseSafeHttpUrl(target.href, window.location.href);
+      if (!url || url.origin !== window.location.origin || url.href === window.location.href) return;
       event.preventDefault();
       event.stopPropagation();
-      void confirmNavigation().then((approved) => {
-        if (!approved) return;
-        const destination = `${url.pathname}${url.search}${url.hash}`;
-        acceptedHrefRef.current = url.href;
-        router.push(destination);
-      });
+      void confirmNavigation()
+        .then((approved) => {
+          if (!approved) return;
+          const destination = `${url.pathname}${url.search}${url.hash}`;
+          acceptedHrefRef.current = url.href;
+          router.push(destination);
+        })
+        .catch(() => { /* fail closed when confirmation rejects */ });
     };
 
     const handlePopState = () => {
-      // A history.forward() issued here can emit a second popstate. Keep this
-      // feature-local single-flight guard active until the user decision settles.
       if (handlingPopStateRef.current) return;
       handlingPopStateRef.current = true;
       const targetHref = window.location.href;
       const currentHref = acceptedHrefRef.current;
       window.history.forward();
-      void confirmNavigation().then((approved) => {
-        if (approved) {
-          const targetUrl = new URL(targetHref, window.location.origin);
-          acceptedHrefRef.current = targetHref;
-          router.push(`${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`);
-        } else if (currentHref) {
-          acceptedHrefRef.current = currentHref;
-        }
-      }).finally(() => { handlingPopStateRef.current = false; });
+      void confirmNavigation()
+        .then((approved) => {
+          if (approved) {
+            const targetUrl = parseSafeHttpUrl(targetHref, window.location.origin);
+            if (!targetUrl) return;
+            acceptedHrefRef.current = targetHref;
+            router.push(`${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`);
+          } else if (currentHref) {
+            acceptedHrefRef.current = currentHref;
+          }
+        })
+        .catch(() => {
+          if (currentHref) acceptedHrefRef.current = currentHref;
+        })
+        .finally(() => { handlingPopStateRef.current = false; });
     };
 
     window.addEventListener('beforeunload', handleBeforeUnload);

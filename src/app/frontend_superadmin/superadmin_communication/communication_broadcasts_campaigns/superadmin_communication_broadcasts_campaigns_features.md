@@ -431,7 +431,7 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 16
+**Test files in leaf:** 24 (`71/71` tests PASS) | **Inventory:** `93` total files, `49` business source files (`components/hooks/api/constants/types/schemas/utils`; >25 heuristic, **NO SPLIT** — single cohesive `broadcasts` campaign lifecycle including draft/schedule/send/deliveries; Notifications live in B20, Messaging lives in B21).
 
 - `tests/SuperadminCommunicationBroadcastsCampaignsBasic.test.tsx`
 - `tests/SuperadminCommunicationBroadcastsCampaignsBroadcastModal.test.tsx`

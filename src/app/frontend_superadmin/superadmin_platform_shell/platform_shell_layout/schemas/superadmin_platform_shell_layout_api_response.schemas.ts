@@ -1,4 +1,7 @@
+import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod';
+
+const MAX_HTTP_ERROR_STATUS = 599;
 
 /** Matches the existing canonical host response envelope without declaring business endpoints. */
 export function SuperadminPlatformShellLayoutApiResponseSchema<T extends z.ZodType>(dataSchema: T) {
@@ -24,7 +27,7 @@ export function SuperadminPlatformShellLayoutApiResponseSchema<T extends z.ZodTy
       data: z.null(),
       errorCode: z.string(),
       error: z.string().optional(),
-      statusCode: z.number().int().min(400).max(599),
+      statusCode: z.number().int().min(StatusCodes.BAD_REQUEST).max(MAX_HTTP_ERROR_STATUS),
       validationErrors: z.array(z.object({ field: z.string(), message: z.string() })).optional(),
     }).passthrough(),
   ]);

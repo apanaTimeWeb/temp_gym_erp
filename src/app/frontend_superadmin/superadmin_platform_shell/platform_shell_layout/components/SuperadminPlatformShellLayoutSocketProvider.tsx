@@ -1,4 +1,3 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminPlatformShellLayoutSocketProvider within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 // RESPONSIBILITY: Provides the shared Superadmin WebSocket lifecycle context using socket.io-client and websocket-only transport.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
@@ -110,7 +109,15 @@ export function useSuperadminSocket(): SuperadminSocketContextValue {
  */
 export function useSuperadminSocketEvent(event: string, handler: SuperadminSocketHandler): void {
   const { subscribe } = useSuperadminSocket();
-  // EFFECT INTENT: Subscribe the feature handler and automatically remove it when the event or handler identity changes.
-  // EFFECT DEPENDENCIES: Event, handler, and subscribe are all required for correct subscription ownership.
-  useEffect(() => subscribe(event, handler), [event, handler, subscribe]);
+  const handlerRef = useRef(handler);
+
+  // EFFECT INTENT: Keep the latest event handler ref without tearing down the socket subscription on every render.
+  // EFFECT DEPENDENCIES: Updates strictly when the caller supplies a new handler identity.
+  useEffect(() => {
+    handlerRef.current = handler;
+  }, [handler]);
+
+  // EFFECT INTENT: Subscribe once per event name and automatically clean up on event change or unmount.
+  // EFFECT DEPENDENCIES: Event name and subscribe callback control subscription ownership.
+  useEffect(() => subscribe(event, (payload) => handlerRef.current(payload)), [event, subscribe]);
 }

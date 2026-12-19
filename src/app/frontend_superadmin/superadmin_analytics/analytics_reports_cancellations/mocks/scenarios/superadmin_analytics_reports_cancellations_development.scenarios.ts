@@ -1,4 +1,5 @@
 /** Leaf-owned browser scenarios; resolves original local handlers without making network requests. */
+import { StatusCodes } from 'http-status-codes';
 import { delay, getResponse, http, HttpResponse, matchRequestUrl } from 'msw';
 import { superadminReportsHandlers } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/mocks/handlers/SuperadminAnalyticsReportsCancellationsMockHandlers';
 export type SuperadminAnalyticsReportsCancellationsDevelopmentScenario = 'ACTIVE' | 'EMPTY' | 'SERVER_500' | 'TIMEOUT' | 'UNAUTHORIZED';
@@ -18,8 +19,8 @@ export function createSuperadminAnalyticsReportsCancellationsDevelopmentHandler(
   if (!matches) return undefined;
   if (scenario === 'TIMEOUT') await delay(15000);
   if (scenario === 'SERVER_500' || scenario === 'UNAUTHORIZED') {
-   const status = scenario === 'UNAUTHORIZED' ? 401 : 500;
-   return HttpResponse.json({ success: false, message: status === 401 ? 'Authentication required.' : 'Simulated server failure.', data: null, errorCode: status === 401 ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
+   const status = scenario === 'UNAUTHORIZED' ? StatusCodes.UNAUTHORIZED : StatusCodes.INTERNAL_SERVER_ERROR;
+   return HttpResponse.json({ success: false, message: status === StatusCodes.UNAUTHORIZED ? 'Authentication required.' : 'Simulated server failure.', data: null, errorCode: status === StatusCodes.UNAUTHORIZED ? 'UNAUTHORIZED' : 'INTERNAL_SERVER_ERROR', statusCode: status, requestId: crypto.randomUUID() }, { status });
   }
   const response = await getResponse(superadminReportsHandlers, request);
   if (!response || scenario !== 'EMPTY' || request.method !== 'GET' || !response.ok) return response;

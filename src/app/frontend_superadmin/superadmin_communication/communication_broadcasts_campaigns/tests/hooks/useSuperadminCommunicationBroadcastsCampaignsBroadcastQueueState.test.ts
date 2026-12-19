@@ -3,8 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 import { useSuperadminCommunicationBroadcastsCampaignsBroadcastQueueState } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/hooks/useSuperadminCommunicationBroadcastsCampaignsBroadcastQueueState';
 
-
-
 describe('useSuperadminCommunicationBroadcastsCampaignsBroadcastQueueState', () => {
   it('keeps queue modal, recipients, broadcast identity, and title as local UI state', () => {
     const { result } = renderHook(() => useSuperadminCommunicationBroadcastsCampaignsBroadcastQueueState());
@@ -12,7 +10,7 @@ describe('useSuperadminCommunicationBroadcastsCampaignsBroadcastQueueState', () 
       result.current.setQueueModalOpen(true);
       result.current.setQueueBroadcastId('b-1');
       result.current.setQueueTitle('April campaign');
-      result.current.setQueueRecipients([{ id: 'r-1', tenantId: 'gym-1', status: 'PENDING' }] as never);
+      result.current.setQueueRecipients([{ id: 'r-1', name: 'Gym One', phone: '9000000001' }]);
     });
     expect(result.current.queueModalOpen).toBe(true);
     expect(result.current.queueBroadcastId).toBe('b-1');

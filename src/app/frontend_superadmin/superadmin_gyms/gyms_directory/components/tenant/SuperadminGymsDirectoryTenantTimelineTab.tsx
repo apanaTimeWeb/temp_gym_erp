@@ -134,7 +134,7 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
                     {evt.eventType.replace(/_/g, ' ')}
                   </span>
                   <span
-                    className="text-text-muted font-mono text-xs"
+                    className="text-text-secondary font-mono text-xs"
                     title={formatIstFullDateTime(evt.createdAt)}
                   >
                     {formatIstFullDateTime(evt.createdAt)}
@@ -145,7 +145,7 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
                 {evt.fromValue && (
                   <div className="flex items-center gap-2 p-2 bg-card rounded-md font-mono text-xs">
                     <span className="text-text-secondary line-through">{evt.fromValue}</span>
-                    <ArrowRight size={12} className="text-text-muted shrink-0" />
+                    <ArrowRight size={12} className="text-text-secondary shrink-0" />
                     <span className="text-text-primary font-bold">{evt.toValue}</span>
                   </div>
                 )}
@@ -159,7 +159,7 @@ export function SuperadminGymsDirectoryTenantTimelineTab({
 
                 {evt.note && <p className="text-text-secondary italic">{evt.note}</p>}
 
-                <div className="pt-2 border-t border-border flex items-center justify-between text-text-muted text-xs">
+                <div className="pt-2 border-t border-border flex items-center justify-between text-text-secondary text-xs">
                   <span>Actor: {evt.actorName}</span>
                   <span className="font-mono">ID: {evt.id.slice(0, 10)}</span>
                 </div>

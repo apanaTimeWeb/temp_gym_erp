@@ -29,6 +29,14 @@ vi.mock('next/navigation', () => ({
     useSearchParams: vi.fn(() => new URLSearchParams()),
 }));
 
+vi.mock('next-intl', () => ({
+    useTranslations: () => (key: string) => key,
+}));
+
+vi.mock('@/lib/usePermissions', () => ({
+    usePermissions: () => ({ can: () => false, user: { id: 'sa-1', role: 'SUPERADMIN', tenantId: 'global' } }),
+}));
+
 vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/api/superadmin_system_ops_jobs.api", () => ({
     jobsApi: {
         fetchJobs: vi.fn(),
@@ -167,6 +175,12 @@ describe('useSuperadminSystemOpsJobsPage', () => {
         expect(SUPERADMIN_JOBS_QUERY_KEYS.list({ page: '1', limit: '10' })).toEqual([
             'superadmin_system_ops_jobs',
             'jobs',
+            { page: '1', limit: '10' },
+        ]);
+        expect(SUPERADMIN_JOBS_QUERY_KEYS.scopedList({ userId: 'sa-1', role: 'SUPERADMIN', tenantId: 'global' }, { page: '1', limit: '10' })).toEqual([
+            'superadmin_system_ops_jobs',
+            'jobs',
+            'global:SUPERADMIN:sa-1',
             { page: '1', limit: '10' },
         ]);
     });

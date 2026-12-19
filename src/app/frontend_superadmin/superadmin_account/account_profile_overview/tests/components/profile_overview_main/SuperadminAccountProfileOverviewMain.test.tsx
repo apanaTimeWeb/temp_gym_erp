@@ -4,6 +4,7 @@ import { expect, vi, beforeEach, describe, it } from 'vitest';
 import SuperadminAccountProfileOverviewMain from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/components/profile_overview_main/SuperadminAccountProfileOverviewMain';
 import { useSuperadminAccountProfileOverviewPage } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/hooks/useSuperadminAccountProfileOverviewPage';
 import { resetSuperadminAccountProfileMockState } from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/mocks/handlers/SuperadminAccountProfileOverviewMockHandlers';
+import SuperadminAccountProfileOverviewHarness from '@/app/frontend_superadmin/superadmin_account/account_profile_overview/tests/harness/SuperadminAccountProfileOverviewHarness';
 
 import type { Mock } from 'vitest';
 
@@ -79,5 +80,16 @@ describe('SuperadminAccountProfileOverviewMain', () => {
       'href',
       '/frontend_superadmin/superadmin_account/account_security',
     );
+  });
+
+  it('renders localized Hindi headings and actions through the module harness', () => {
+    render(
+      <SuperadminAccountProfileOverviewHarness locale="hi">
+        <SuperadminAccountProfileOverviewMain />
+      </SuperadminAccountProfileOverviewHarness>,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'मेरी प्रोफ़ाइल' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'सुरक्षा' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'पूरा डेटा एक्सपोर्ट अनुरोध करें' })).toBeInTheDocument();
   });
 });

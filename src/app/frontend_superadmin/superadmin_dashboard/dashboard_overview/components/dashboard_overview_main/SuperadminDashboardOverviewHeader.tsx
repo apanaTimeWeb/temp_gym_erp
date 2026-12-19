@@ -19,7 +19,7 @@ export function SuperadminDashboardOverviewHeader() {
             <span className="h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden="true" />
             {t('ui.platform_ops_badge')}
           </span>
-          <h1 className="superadmin-page-title text-text-primary">{t('ui.saas_overview_f778888')}</h1>
+          <h1 className="text-page-title font-bold text-text-primary">{t('ui.saas_overview_f778888')}</h1>
           <p className="text-text-secondary text-sm">
             {t('ui.monitor_the_health_and_growth_of_your_multi_tena_2604f3c')}
           </p>

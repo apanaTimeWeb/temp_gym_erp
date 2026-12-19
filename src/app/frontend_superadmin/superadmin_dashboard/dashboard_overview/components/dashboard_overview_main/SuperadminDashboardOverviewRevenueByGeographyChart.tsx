@@ -9,7 +9,10 @@ import { SuperadminDashboardFormatCurrency } from '@/app/frontend_superadmin/sup
 
 import type { SaaSDashboardMetrics } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/superadmin_dashboard_overview.types';
 
-const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
+const Chart = dynamic(() => import('react-apexcharts'), {
+  ssr: false,
+  loading: () => <div className="h-80 w-full rounded-lg bg-skeleton-base motion-safe:animate-pulse" aria-hidden="true" />,
+});
 
 export default function SuperadminDashboardOverviewRevenueByGeographyChart({ metrics, multiplier }: { metrics: SaaSDashboardMetrics; multiplier: number }) {
   const t = useTranslations('superadmin_dashboard');

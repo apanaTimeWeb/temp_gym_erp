@@ -45,35 +45,30 @@ export function useSuperadminDashboardOverviewDateFilter() {
     const currentStartDate = normalizeDate(searchParams.get('startDate'));
     const currentEndCandidate = normalizeDate(searchParams.get('endDate'));
     const currentEndDate = currentStartDate && currentEndCandidate >= currentStartDate ? currentEndCandidate : '';
-    const [customStart, setCustomStart] = useState(currentStartDate);
-    const [customEnd, setCustomEnd] = useState(currentEndDate);
     const syncKey = `${value}:${currentStartDate}:${currentEndDate}`;
-    const [prevSyncKey, setPrevSyncKey] = useState(syncKey);
-    if (prevSyncKey !== syncKey) {
-        setPrevSyncKey(syncKey);
-        if (value === 'custom') {
-            setCustomStart(currentStartDate);
-            setCustomEnd(currentEndDate);
-        }
-    }
+    const [draft, setDraft] = useState<{ syncKey: string; start: string; end: string } | null>(null);
+    const customStart = draft?.syncKey === syncKey ? draft.start : currentStartDate;
+    const customEnd = draft?.syncKey === syncKey ? draft.end : currentEndDate;
     const handleCustomDateChange = useCallback((type: SuperadminDashboardCustomDateField, val: string) => {
         const params = new URLSearchParams(searchParams.toString());
         if (val && !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
         if (val) { const d = new Date(`${val}T00:00:00.000Z`); if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== val) return; }
         params.set('range', 'custom');
         if (type === 'start') {
-            setCustomStart(val);
             if (val) params.set('startDate', val); else params.delete('startDate');
             const end = params.get('endDate');
-            if (val && end && end < val) { params.delete('endDate'); setCustomEnd(''); }
+            const nextEnd = val && end && end < val ? '' : (end ?? '');
+            if (val && end && end < val) params.delete('endDate');
+            setDraft({ syncKey, start: val, end: nextEnd });
         } else {
-            setCustomEnd(val);
             if (val) params.set('endDate', val); else params.delete('endDate');
             const start = params.get('startDate');
-            if (val && start && val < start) { params.delete('startDate'); setCustomStart(''); }
+            const nextStart = val && start && val < start ? '' : (start ?? '');
+            if (val && start && val < start) params.delete('startDate');
+            setDraft({ syncKey, start: nextStart, end: val });
         }
         router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-    }, [router, searchParams, pathname]);
+    }, [router, searchParams, pathname, syncKey]);
     const handlePresetChange = useCallback((preset: string) => {
         if (!(SUPERADMIN_DASHBOARD_TIME_RANGES as readonly string[]).includes(preset)) return;
         const { from, to } = getSuperadminDashboardPresetRange(preset);

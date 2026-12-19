@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminPlatformShellNavigationSidebar within its owning Superadmin feature module; no direct backend implementation.
 'use client';
+// RESPONSIBILITY: Renders the Superadmin sidebar navigation shell with responsive desktop/tablet collapse, mobile drawer, and subpage search.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -183,7 +183,7 @@ export default function SuperadminPlatformShellNavigationSidebar({
               className="flex items-center gap-2.5 min-w-0 flex-1 group no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-lg"
             >
               <span
-                className="w-9 h-9 rounded-xl bg-primary border border-border text-on-primary flex items-center justify-center shrink-0 shadow-card motion-safe:transition-transform motion-safe:duration-base group-hover:scale-105"
+                className="w-9 h-9 rounded-xl bg-primary border border-border text-on-primary flex items-center justify-center shrink-0 shadow-card motion-safe:transition-transform motion-safe:duration-base motion-safe:group-hover:scale-105"
                 aria-hidden="true"
               >
                 <SuperadminPlatformShellNavigationBrandIcon className="w-5 h-5" />
@@ -220,7 +220,7 @@ export default function SuperadminPlatformShellNavigationSidebar({
                 placeholder={t('ui.search_menu_97ecae35')}
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                className="block w-full min-h-11 ps-9 pe-11 py-2 border border-border-input hover:border-border-focus rounded-xl bg-input text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-colors motion-safe:duration-base"
+                className="block w-full min-h-11 ps-9 pe-11 py-2 border border-border-input hover:border-border-focus rounded-xl bg-input text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:border-border-focus motion-safe:transition-colors motion-safe:duration-base"
                 data-testid="SuperadminPlatformShellLayoutStyles-superadmin-sidebar-layout-superadmin-sidebar-text"
               />
               {searchQuery && (

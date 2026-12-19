@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { SUPERADMIN_GYM_DETAIL_BUSINESS_OVERVIEW_MOCK_FIXTURES } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/mocks/SuperadminGymsDetailMockFixtures';
 import { getResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -21,7 +22,7 @@ describe('SuperadminGymsDetail isolated development scenarios', () => {
  it('resolves the same local read contract as the original feature handler', async () => {
   expect(read).toBeDefined();
   const original = await getResponse(superadminGymDetailHandlers, request());
-  expect(original?.status).toBe(200);
+  expect(original?.status).toBe(StatusCodes.OK);
   const active = await response('ACTIVE');
   expect(active?.status).toBe(original?.status);
   const originalBody = await original?.json();
@@ -39,10 +40,10 @@ describe('SuperadminGymsDetail isolated development scenarios', () => {
  });
  it('returns canonical server and authorization failures without executing the underlying handler', async () => {
   const server = await response('SERVER_500');
-  expect(server?.status).toBe(500);
-  expect(await server?.json()).toMatchObject({ success: false, data: null, statusCode: 500, errorCode: 'INTERNAL_SERVER_ERROR' });
+  expect(server?.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+  expect(await server?.json()).toMatchObject({ success: false, data: null, statusCode: StatusCodes.INTERNAL_SERVER_ERROR, errorCode: 'INTERNAL_SERVER_ERROR' });
   const denied = await response('UNAUTHORIZED');
-  expect(denied?.status).toBe(401);
-  expect(await denied?.json()).toMatchObject({ success: false, data: null, statusCode: 401, errorCode: 'UNAUTHORIZED' });
+  expect(denied?.status).toBe(StatusCodes.UNAUTHORIZED);
+  expect(await denied?.json()).toMatchObject({ success: false, data: null, statusCode: StatusCodes.UNAUTHORIZED, errorCode: 'UNAUTHORIZED' });
  });
 });

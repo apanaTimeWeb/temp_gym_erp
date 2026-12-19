@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 
 
 
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => false, user: { id: 'sa-1', role: 'SUPERADMIN', tenantId: 'global' } }) }));
 vi.mock("@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/api/superadmin_system_ops_backups.api", () => ({ fetchBackupSchedule: vi.fn() }));
 
 describe('useSuperadminSystemOpsBackupsScheduleQuery', () => {

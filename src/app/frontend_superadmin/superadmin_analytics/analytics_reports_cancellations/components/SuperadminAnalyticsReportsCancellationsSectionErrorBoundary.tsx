@@ -1,17 +1,20 @@
 // RESPONSIBILITY: Section-level ErrorBoundary isolating chart and table crashes in cancellations reports.
 'use client';
 
-import { Component } from 'react';
+import { Component, useId } from 'react';
 
 import { useTranslations } from 'next-intl';
 
-import type { ReactNode } from 'react';
+import { logger } from '@/lib/logger';
+
+import type { ErrorInfo, ReactNode } from 'react';
 
 interface SectionErrorBoundaryProps {
   children: ReactNode;
 }
 
 interface SectionErrorBoundaryInnerProps extends SectionErrorBoundaryProps {
+  headingId: string;
   title: string;
   retryLabel: string;
 }
@@ -27,6 +30,13 @@ class SectionErrorBoundaryInner extends Component<SectionErrorBoundaryInnerProps
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    logger.error('analytics_reports_cancellations section error boundary caught error', {
+      name: error.name,
+      hasStack: Boolean(info.componentStack),
+    });
+  }
+
   handleRetry = (): void => {
     this.setState({ hasError: false });
   };
@@ -36,10 +46,13 @@ class SectionErrorBoundaryInner extends Component<SectionErrorBoundaryInnerProps
     return (
       <section
         role="alert"
+        aria-labelledby={this.props.headingId}
         className="rounded-2xl border border-danger-text bg-danger-bg p-6 text-center shadow-card"
         data-testid="analytics_reports_cancellations-section-error-boundary"
       >
-        <h2 className="text-base font-semibold text-text-primary">{this.props.title}</h2>
+        <h2 id={this.props.headingId} className="text-base font-semibold text-text-primary">
+          {this.props.title}
+        </h2>
         <button
           type="button"
           onClick={this.handleRetry}
@@ -52,13 +65,18 @@ class SectionErrorBoundaryInner extends Component<SectionErrorBoundaryInnerProps
   }
 }
 
-/** Isolates runtime chart/table rendering errors with localized recovery. */
+/** Isolates runtime chart/table rendering errors with accessible localized recovery. */
 export function SuperadminAnalyticsReportsCancellationsSectionErrorBoundary({
   children,
 }: SectionErrorBoundaryProps) {
   const t = useTranslations('superadmin_analytics_reports');
+  const headingId = useId();
   return (
-    <SectionErrorBoundaryInner title={t('ui.boundary_title')} retryLabel={t('ui.boundary_retry')}>
+    <SectionErrorBoundaryInner
+      headingId={headingId}
+      title={t('ui.boundary_title')}
+      retryLabel={t('ui.boundary_retry')}
+    >
       {children}
     </SectionErrorBoundaryInner>
   );

@@ -4,7 +4,7 @@
 import { Bell, CheckCircle, Loader2, Phone, RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { maskSensitiveData } from '@/lib/formatters';
+import { maskBroadcastPhoneDisplay } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/utils/SuperadminCommunicationBroadcastsCampaignsFeedback';
 
 import { SUPERADMIN_BROADCAST_QUEUE_STATE_CODES } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/constants/superadmin_communication_broadcasts_campaigns_broadcast.constants';
 import { useSuperadminCommunicationBroadcastsCampaignsBroadcastQueue } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/hooks/useSuperadminCommunicationBroadcastsCampaignsBroadcastQueue';
@@ -82,7 +82,7 @@ export default function SuperadminCommunicationBroadcastsCampaignsBroadcastQueue
         </div>
 
         <div
-          className="min-h-0 flex-1 space-y-3 overflow-y-auto custom-scrollbar p-5 sm:p-6"
+          className="min-h-0 flex-1 space-y-3 overflow-y-auto p-5 sm:p-6"
           aria-live="polite"
           data-testid="superadmin_communication_broadcasts-broadcast-queue-list"
         >
@@ -113,7 +113,7 @@ export default function SuperadminCommunicationBroadcastsCampaignsBroadcastQueue
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-text-primary">{recipient.name}</p>
                   <p className="mt-0.5 truncate font-mono text-xs text-text-secondary">
-                    {maskSensitiveData(recipient.phone, 'phone')}
+                    {maskBroadcastPhoneDisplay(recipient.phone)}
                   </p>
                   {isFailed ? (
                     <p

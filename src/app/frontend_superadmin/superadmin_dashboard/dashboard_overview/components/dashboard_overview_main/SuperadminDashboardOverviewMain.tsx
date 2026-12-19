@@ -42,7 +42,7 @@ export default function SuperadminDashboardOverviewMain() {
     return (
       <div className="p-4 sm:p-8 text-center text-danger-text font-medium" role="alert">
         <div className="flex flex-col items-center justify-center p-6 sm:p-10 bg-danger-bg border border-danger rounded-2xl">
-          <div className="w-12 h-12 rounded-full bg-danger-bg flex items-center justify-center mb-4">
+          <div className="w-12 h-12 rounded-full bg-card border border-danger flex items-center justify-center mb-4">
             <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
           </div>
           <h2 className="text-lg font-semibold text-text-primary mb-2">{t('ui.failed_to_load_dashboard_ba720cf')}</h2>

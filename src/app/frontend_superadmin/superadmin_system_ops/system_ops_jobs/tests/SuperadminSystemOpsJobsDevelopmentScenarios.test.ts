@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createSuperadminSystemOpsJobsDevelopmentHandler } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/mocks/scenarios/superadmin_system_ops_jobs_development.scenarios';
 import { superadminJobsHandlers } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/mocks/SuperadminSystemOpsJobsMockHandlers';
+import { SUPERADMIN_JOBS_HTTP_STATUS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/utils/SuperadminSystemOpsJobsFeedback';
 
 import type { SuperadminSystemOpsJobsDevelopmentScenario } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_jobs/mocks/scenarios/superadmin_system_ops_jobs_development.scenarios';
 
@@ -20,7 +21,7 @@ describe('SuperadminSystemOpsJobs isolated development scenarios', () => {
  it('resolves the same local read contract as the original feature handler', async () => {
   expect(read).toBeDefined();
   const original = await getResponse(superadminJobsHandlers, request());
-  expect(original?.status).toBe(200);
+  expect(original?.status).toBe(SUPERADMIN_JOBS_HTTP_STATUS.OK);
   const active = await response('ACTIVE');
   expect(active?.status).toBe(original?.status);
   const originalBody = await original?.json();
@@ -38,10 +39,10 @@ describe('SuperadminSystemOpsJobs isolated development scenarios', () => {
  });
  it('returns canonical server and authorization failures without executing the underlying handler', async () => {
   const server = await response('SERVER_500');
-  expect(server?.status).toBe(500);
-  expect(await server?.json()).toMatchObject({ success: false, data: null, statusCode: 500, errorCode: 'INTERNAL_SERVER_ERROR' });
+  expect(server?.status).toBe(SUPERADMIN_JOBS_HTTP_STATUS.INTERNAL_SERVER_ERROR);
+  expect(await server?.json()).toMatchObject({ success: false, data: null, statusCode: SUPERADMIN_JOBS_HTTP_STATUS.INTERNAL_SERVER_ERROR, errorCode: 'INTERNAL_SERVER_ERROR' });
   const denied = await response('UNAUTHORIZED');
-  expect(denied?.status).toBe(401);
-  expect(await denied?.json()).toMatchObject({ success: false, data: null, statusCode: 401, errorCode: 'UNAUTHORIZED' });
+  expect(denied?.status).toBe(SUPERADMIN_JOBS_HTTP_STATUS.UNAUTHORIZED);
+  expect(await denied?.json()).toMatchObject({ success: false, data: null, statusCode: SUPERADMIN_JOBS_HTTP_STATUS.UNAUTHORIZED, errorCode: 'UNAUTHORIZED' });
  });
 });

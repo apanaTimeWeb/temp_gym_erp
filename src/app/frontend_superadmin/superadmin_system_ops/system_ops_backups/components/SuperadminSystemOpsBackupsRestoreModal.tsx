@@ -9,6 +9,7 @@ import { SUPERADMIN_BACKUPS_RESTORE_CONFIRMATION_PHRASE } from '@/app/frontend_s
 import { useSuperadminSystemOpsBackupsActions } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/hooks/useSuperadminSystemOpsBackupsActions';
 import { useSuperadminSystemOpsBackupsDialogA11y } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/hooks/useSuperadminSystemOpsBackupsDialogA11y';
 import { formatDateTime } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/utils/SuperadminSystemOpsBackupsFormatters';
+import { sanitizeSuperadminBackupsMessage } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/utils/SuperadminSystemOpsBackupsFormApiErrors';
 
 import type { SuperadminBackupsRestoreModalProps } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_backups/types/superadmin_system_ops_backups_restore_modal.types';
 
@@ -34,11 +35,11 @@ export default function SuperadminSystemOpsBackupsRestoreModal({
     if (restoreConfirmText !== SUPERADMIN_BACKUPS_RESTORE_CONFIRMATION_PHRASE || isRestoring) return;
     try {
       const response = await restoreBackup(selectedBackup.id);
-      toast.success(response.message, { id: 'superadmin-backups-restore-result' });
+      toast.success(sanitizeSuperadminBackupsMessage(response.message, t('state.success')), { id: 'superadmin-backups-restore-result' });
       setRestoreConfirmText('');
       onClose();
-    } catch {
-      toast.error(t('ui.action_failed_retry'), { id: 'superadmin-backups-restore-error' });
+    } catch (error: unknown) {
+      toast.error(sanitizeSuperadminBackupsMessage(error instanceof Error ? error.message : undefined, t('ui.action_failed_retry')), { id: 'superadmin-backups-restore-error' });
     }
   };
 
@@ -56,7 +57,7 @@ export default function SuperadminSystemOpsBackupsRestoreModal({
           <div className="shrink-0 mb-4 flex size-12 items-center justify-center rounded-full bg-danger-bg text-danger-text" aria-hidden="true">
             <RotateCcw size={18} strokeWidth={2} />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar pe-1">
+          <div className="min-h-0 flex-1 overflow-y-auto pe-1">
             <h2 id="superadmin-backups-restore-title" className="mb-2 text-lg font-bold text-text-primary">
               {t('ui.restore_database_snapshot_f0d36ab')}
             </h2>

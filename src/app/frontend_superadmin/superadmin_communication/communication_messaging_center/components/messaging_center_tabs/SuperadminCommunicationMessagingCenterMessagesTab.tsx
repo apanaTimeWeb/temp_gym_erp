@@ -71,14 +71,14 @@ export function SuperadminCommunicationMessagingCenterMessagesTab({ search, setS
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('ui.search_tenant_subject_or_message_502b55e')}
-            className="min-h-11 w-full rounded-lg border border-border-input bg-input py-2 ps-10 pe-10 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base ease-in-out"
+            className="min-h-11 w-full rounded-lg border border-border-input bg-input py-2 ps-10 pe-12 text-sm text-text-primary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base ease-in-out"
             data-testid="superadmin_communication_messaging-superadmin-messaging-messages-tab-messaging-messages-tab-control"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute end-1.5 top-1/2 -translate-y-1/2 min-h-9 min-w-9 inline-flex items-center justify-center rounded-md p-1.5 text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring transition-colors"
+              className="absolute end-0.5 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-md p-1.5 text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
               aria-label={t('ui.clear_search')}
             >
               <X size={18} strokeWidth={2} aria-hidden="true" />

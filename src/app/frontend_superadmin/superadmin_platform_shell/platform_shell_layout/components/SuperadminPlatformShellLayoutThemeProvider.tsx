@@ -1,4 +1,3 @@
-// RESPONSIBILITY: Renders/orchestrates SuperadminPlatformShellLayoutThemeProvider within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 // RESPONSIBILITY: Provides the application theme state and theme-mode presentation contract without owning module business data.
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';

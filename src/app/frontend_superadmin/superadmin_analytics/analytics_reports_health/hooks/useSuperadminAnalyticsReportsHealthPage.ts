@@ -1,13 +1,19 @@
 'use client';
-// DATA FLOW: URL searchParams -> TanStack Query fetchHealthReports -> filtered/sorted health rows + URL filter handlers.
-// RESPONSIBILITY: Owns Tenant Health server state, URL parameter synchronization, and error classification.
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+// DATA FLOW: URL searchParams & session scope -> TanStack Query fetchHealthReports -> filtered/sorted health rows + URL filter handlers.
+// RESPONSIBILITY: Owns Tenant Health actor/tenant-scoped server state, URL parameter synchronization, and safe error classification.
+import { useMemo } from 'react';
+
+import { useQuery } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
 
 import { useUrlState } from '@/hooks/useUrlState';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { superadminReportsHealthApi } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/api/superadmin_analytics_reports_health.api';
-import { SUPERADMIN_ANALYTICS_REPORTS_HEALTH_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/api/superadmin_analytics_reports_health.query_keys';
+import {
+  buildSuperadminAnalyticsReportsHealthScopeKey,
+  SUPERADMIN_ANALYTICS_REPORTS_HEALTH_QUERY_KEYS,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_health/api/superadmin_analytics_reports_health.query_keys';
 import {
   SUPERADMIN_ANALYTICS_REPORTS_DATE_PRESET_OPTIONS,
   SUPERADMIN_REPORT_FILTER_ALL,
@@ -27,10 +33,24 @@ import type {
 import type { ChangeEvent } from 'react';
 
 /**
- * Coordinates Tenant Health URL filters, 300ms debounced search, and TanStack Query lifecycle.
+ * Coordinates Tenant Health URL filters, 300ms debounced search, and actor/tenant-scoped TanStack Query lifecycle.
  */
 export function useSuperadminAnalyticsReportsHealthPage() {
+  const { user } = usePermissions();
   const { getParam, setParam } = useUrlState();
+  const scope = useMemo(
+    () => ({
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      role: user?.role ?? null,
+    }),
+    [user?.id, user?.role, user?.tenantId],
+  );
+  const scopeKey = useMemo(
+    () => buildSuperadminAnalyticsReportsHealthScopeKey(scope),
+    [scope],
+  );
+
   const requestedPreset = getParam('preset', 'THIS_MONTH');
   const datePreset = (
     SUPERADMIN_ANALYTICS_REPORTS_DATE_PRESET_OPTIONS.some((opt) => opt.value === requestedPreset)
@@ -69,8 +89,9 @@ export function useSuperadminAnalyticsReportsHealthPage() {
   if (planFilter !== SUPERADMIN_REPORT_FILTER_ALL) params.plan = planFilter;
 
   const query = useQuery({
-    queryKey: SUPERADMIN_ANALYTICS_REPORTS_HEALTH_QUERY_KEYS.list(params),
-    placeholderData: keepPreviousData,
+    queryKey: SUPERADMIN_ANALYTICS_REPORTS_HEALTH_QUERY_KEYS.scopedList(scope, params),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[2] === scopeKey ? previousData : undefined,
     queryFn: async () => {
       const response = await superadminReportsHealthApi.fetchHealthReports(params);
       if (!response.success) {

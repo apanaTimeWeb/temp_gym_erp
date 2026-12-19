@@ -33,14 +33,20 @@ export default function SuperadminPlatformConfigurationSettingsGeneralMain() {
 
   if (query.isPending) {
     return (
-      <div className="space-y-6" aria-busy="true" aria-label={t('ui.loading_platform_settings_056ed69b')} data-testid="superadmin_platform_configuration_settings-superadmin-settings-main-page">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t('ui.loading_platform_settings_056ed69b')}
+        className="min-w-0 max-w-full space-y-6 overflow-x-hidden"
+        data-testid="superadmin_platform_configuration_settings-superadmin-settings-main-page"
+      >
         <div>
-          <div className="h-8 w-48 rounded bg-skeleton-base motion-safe:animate-pulse" />
-          <div className="mt-2 h-4 w-96 max-w-full rounded bg-skeleton-base motion-safe:animate-pulse" />
+          <div aria-hidden="true" className="h-8 w-48 max-w-full rounded bg-skeleton-base motion-safe:animate-pulse" />
+          <div aria-hidden="true" className="mt-2 h-4 w-96 max-w-full rounded bg-skeleton-base motion-safe:animate-pulse" />
         </div>
         <div className="max-w-4xl space-y-6">
           {[1, 2].map((item) => (
-            <div key={`settings-skeleton-${item}`} className="h-48 rounded-xl border border-border bg-skeleton-base p-6 motion-safe:animate-pulse" />
+            <div key={`settings-skeleton-${item}`} aria-hidden="true" className="h-48 rounded-xl border border-border bg-skeleton-base p-6 motion-safe:animate-pulse" />
           ))}
         </div>
       </div>
@@ -49,7 +55,7 @@ export default function SuperadminPlatformConfigurationSettingsGeneralMain() {
 
   if (query.isError) {
     return (
-      <div className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border border-danger-border bg-danger-bg p-6 text-center shadow-card" role="alert" data-testid="superadmin_platform_configuration_settings-main-error-state">
+      <div className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-danger-bg p-6 text-center shadow-card" role="alert" data-testid="superadmin_platform_configuration_settings-main-error-state">
         <p className="font-medium text-danger-text">{t('ui.platform_settings_could_not_be_loaded_00f9abd2')}</p>
         <button
           type="button"
@@ -70,7 +76,7 @@ export default function SuperadminPlatformConfigurationSettingsGeneralMain() {
   return (
     <div className="space-y-6" data-testid="superadmin_platform_configuration_settings-superadmin-settings-main-page-ready">
       <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
-        <h1 className="superadmin-page-title text-text-primary">{t('ui.platform_settings_bc7aef6e')}</h1>
+        <h1 className="text-page-title font-bold text-text-primary">{t('ui.platform_settings_bc7aef6e')}</h1>
         <p className="mt-1 text-sm text-text-secondary">{t('ui.configure_global_saas_limits_master_credenti_246230e0')}</p>
       </section>
 
@@ -102,6 +108,7 @@ export default function SuperadminPlatformConfigurationSettingsGeneralMain() {
                       <div className="flex flex-wrap items-center gap-2">
                         {setting.dataType === 'boolean' && !isSensitive ? (
                           <SearchableDropdown
+                            aria-label={setting.key}
                             data-testid={`superadmin_platform_configuration_settings-superadmin-settings-main-${setting.id}-value`}
                             value={String(currentValue)}
                             onChange={(value) => setEditedValues((previous) => ({ ...previous, [setting.id]: String(value) }))}
@@ -165,7 +172,7 @@ export default function SuperadminPlatformConfigurationSettingsGeneralMain() {
 
           <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
             <div className="mb-4 flex items-center gap-2.5 border-b border-border pb-4">
-              <span className="rounded-xl border border-info-border bg-info-bg p-2 text-info-text" aria-hidden="true">
+              <span className="rounded-xl border border-border bg-info-bg p-2 text-info-text" aria-hidden="true">
                 <FileText size={18} strokeWidth={2} />
               </span>
               <h2 className="text-base sm:text-lg font-bold uppercase text-text-primary">{t('ui.changelog_c49182dc')}</h2>

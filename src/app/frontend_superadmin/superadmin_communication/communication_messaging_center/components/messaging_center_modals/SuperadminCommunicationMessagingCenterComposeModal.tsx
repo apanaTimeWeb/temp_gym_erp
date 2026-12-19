@@ -48,13 +48,19 @@ export function SuperadminCommunicationMessagingCenterComposeModal({ tenants, is
   const requestClose = async () => {
     if (isSubmitting) return;
     if (isDirty) {
-      const approved = await confirm({ title: t('ui.discard_message_changes_title'), message: t('ui.unsaved_message_changes'), type: 'warning', confirmText: t('ui.discard_changes_action'), cancelText: t('ui.cancel_4b64e1c') });
+      let approved = false;
+      try {
+        approved = await confirm({ title: t('ui.discard_message_changes_title'), message: t('ui.unsaved_message_changes'), type: 'warning', confirmText: t('ui.discard_changes_action'), cancelText: t('ui.cancel_4b64e1c') });
+      } catch {
+        approved = false;
+      }
       if (!approved) return;
     }
     onClose();
   };
   const dialogRef = useSuperadminCommunicationMessagingCenterDialogA11y(true, requestClose);
   const handleSend = async (values: SuperadminCommunicationMessagingComposeValues) => {
+    if (isSubmitting) return;
     try {
       await onSend(values);
     } catch (error: unknown) {
@@ -73,7 +79,7 @@ export function SuperadminCommunicationMessagingCenterComposeModal({ tenants, is
         </div>
 
         <form onSubmit={handleSubmit(handleSend)} className="min-h-0 flex-1 flex flex-col" data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-superadmin_communication_messaging-superadminmessagingcomposemodal-form-submit">
-          <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-6 space-y-4">
             {errors.root?.server?.message ? <p role="alert" className="rounded-lg border border-danger bg-danger-bg p-3 text-sm text-danger-text">{String(errors.root.server.message)}</p> : null}
             <div>
               <label htmlFor="superadmin_communication_messaging-tenant-trigger" className="mb-1 block text-xs font-medium uppercase tracking-wider text-text-secondary">{t('ui.tenant_recipient_1e35201')}</label>
@@ -119,7 +125,7 @@ export function SuperadminCommunicationMessagingCenterComposeModal({ tenants, is
 
           <div className="flex shrink-0 flex-wrap justify-end gap-3 p-5 border-t border-border">
             <button type="button" onClick={() => { void requestClose(); }} disabled={isSubmitting} className="min-h-11 rounded-lg bg-transparent px-4 py-2 text-sm text-text-secondary motion-safe:transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 motion-safe:active:scale-95" data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-messaging-compose-modal-cancel">{t('ui.cancel_4b64e1c')}</button>
-            <button type="submit" disabled={isSubmitting} className="min-h-11 flex min-w-24 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60 motion-safe:active:scale-95" data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-messaging-compose-modal-action4">
+            <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting} className="min-h-11 flex min-w-24 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60 motion-safe:active:scale-95" data-testid="superadmin_communication_messaging-superadmin-messaging-compose-modal-messaging-compose-modal-action4">
               {isSubmitting ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true"/> : <Send size={18} strokeWidth={2} aria-hidden="true"/>} {isSubmitting ? t('ui.sending') : t('ui.send')}
             </button>
           </div>

@@ -5,10 +5,11 @@
 
 import { useCallback, useMemo } from 'react';
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useUrlState } from '@/hooks/useUrlState';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { affiliatesPayoutHistoryApi } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/api/superadmin_affiliates_payout_history.api';
 import { SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/api/superadmin_affiliates_payout_history.query_keys';
@@ -16,16 +17,22 @@ import { SUPERADMIN_AFFILIATE_PAYOUT_ALL_FILTER } from '@/app/frontend_superadmi
 import {
   buildPayoutHistoryQueryParams,
   normalizePayoutHistoryUrlState,
+  sanitizeSuperadminAffiliatesPayoutHistoryMessage,
 } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/utils/SuperadminAffiliatesPayoutHistoryQueryUtils';
 
 import type { AffiliatePayoutStatusFilter } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/types/superadmin_affiliates_payout_history.types';
 
 /**
- * @description Executes URL-synced, debounced payout history queries with TanStack Query v5 keepPreviousData.
- * @dependencies Uses useUrlState, useDebouncedValue (300ms), affiliatesPayoutHistoryApi, and query keys.
- * @edge-case Supports both meta-paginated backend responses and full-array responses gracefully without mock fallbacks.
+ * @description Executes URL-synced, debounced payout history queries with scope-safe TanStack Query v5 placeholderData.
+ * @dependencies Uses usePermissions, useUrlState, useDebouncedValue (300ms), affiliatesPayoutHistoryApi, and query keys.
+ * @edge-case Prevents previous tenant/user rows from flashing on scope changes and masks 5xx/internal error messages.
  */
 export function useSuperadminAffiliatesPayoutHistoryPage() {
+  const { user } = usePermissions();
+  const scope = useMemo(
+    () => ({ tenantId: user?.tenantId, userId: user?.id }),
+    [user?.tenantId, user?.id],
+  );
   const { getParam, setParam } = useUrlState();
   const searchQuery = getParam('search', '');
   const { statusFilter, currentPage, pageLimit } = normalizePayoutHistoryUrlState({
@@ -78,15 +85,30 @@ export function useSuperadminAffiliatesPayoutHistoryPage() {
     [debouncedSearch, statusFilter, currentPage, pageLimit],
   );
 
-  const queryKey = useMemo(() => SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS.list(queryParams), [queryParams]);
+  const queryKey = useMemo(
+    () => SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_QUERY_KEYS.scopedList(scope, queryParams),
+    [scope, queryParams],
+  );
 
   const query = useQuery({
     queryKey,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) => {
+      const prevScope = previousQuery?.queryKey?.[2] as { tenantId?: string; userId?: string } | undefined;
+      const nextScope = queryKey[2];
+      if (!prevScope || prevScope.tenantId !== nextScope.tenantId || prevScope.userId !== nextScope.userId) {
+        return undefined;
+      }
+      return previousData;
+    },
     queryFn: async () => {
       const response = await affiliatesPayoutHistoryApi.fetchPayoutHistory(queryParams);
       if (!response.success) {
-        const err = new Error(response.message);
+        const safeMessage = sanitizeSuperadminAffiliatesPayoutHistoryMessage(
+          response.message,
+          response.statusCode,
+          'The request could not be completed.',
+        );
+        const err = new Error(safeMessage);
         err.name = 'SuperadminAffiliatesPayoutHistoryApiError';
         throw err;
       }

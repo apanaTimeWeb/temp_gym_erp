@@ -3,14 +3,22 @@
 // RESPONSIBILITY: Owns server-state audit log query with keepPreviousData and layered error classification.
 import { useMemo } from 'react';
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 
+import { usePermissions } from '@/lib/usePermissions';
+
 import { auditLogsApi } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/api/superadmin_audit_compliance_global_audit_overview.api';
-import { SUPERADMIN_AUDIT_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/api/superadmin_audit_compliance_global_audit_overview.query_keys';
+import {
+  buildSuperadminAuditComplianceGlobalAuditScopeKey,
+  SUPERADMIN_AUDIT_QUERY_KEYS,
+} from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/api/superadmin_audit_compliance_global_audit_overview.query_keys';
 import { SUPERADMIN_AUDIT_FILTER_ALL } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/constants/superadmin_audit_compliance_global_audit_overview.constants';
-import { SuperadminAuditComplianceGlobalAuditOverviewDomainError } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/utils/SuperadminAuditComplianceGlobalAuditOverviewFeedback';
+import {
+  sanitizeSuperadminAuditComplianceGlobalAuditMessage,
+  SuperadminAuditComplianceGlobalAuditOverviewDomainError,
+} from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/utils/SuperadminAuditComplianceGlobalAuditOverviewFeedback';
 
 import type { AuditLog } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/types/superadmin_audit_compliance_global_audit_overview.types';
 import type {
@@ -19,7 +27,7 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_audit_compliance/audit_compliance_global_audit_overview/types/superadmin_audit_compliance_global_audit_overview_filter.types';
 
 /**
- * Fetches paginated audit logs from `/superadmin/audit-logs` with smooth keepPreviousData transitions.
+ * Fetches paginated audit logs from `/superadmin/audit-logs` with actor/tenant-scoped cache isolation.
  */
 export function useSuperadminAuditComplianceGlobalAuditOverviewData(
   search: string,
@@ -29,6 +37,16 @@ export function useSuperadminAuditComplianceGlobalAuditOverviewData(
   pageSize: number,
 ) {
   const t = useTranslations('superadmin_audit_compliance_global_audit');
+  const { user } = usePermissions();
+  const scope = useMemo(
+    () => ({
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      role: user?.role ?? null,
+    }),
+    [user?.tenantId, user?.id, user?.role],
+  );
+  const scopeKey = buildSuperadminAuditComplianceGlobalAuditScopeKey(scope);
 
   const queryParams = useMemo(
     () => ({
@@ -42,8 +60,9 @@ export function useSuperadminAuditComplianceGlobalAuditOverviewData(
   );
 
   const query = useQuery({
-    queryKey: SUPERADMIN_AUDIT_QUERY_KEYS.list(queryParams),
-    placeholderData: keepPreviousData,
+    queryKey: SUPERADMIN_AUDIT_QUERY_KEYS.scopedList(scope, queryParams),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === scopeKey ? previousData : undefined,
     queryFn: async () => {
       const response = await auditLogsApi.fetchGlobalLogs(queryParams);
       if (!response.success || !response.data) {
@@ -53,7 +72,11 @@ export function useSuperadminAuditComplianceGlobalAuditOverviewData(
           response.statusCode < StatusCodes.INTERNAL_SERVER_ERROR
         ) {
           throw new SuperadminAuditComplianceGlobalAuditOverviewDomainError(
-            response.message,
+            sanitizeSuperadminAuditComplianceGlobalAuditMessage(
+              response.message,
+              response.statusCode,
+              t('ui.global_audit_logs_unavailable_repair'),
+            ),
             response.statusCode,
           );
         }

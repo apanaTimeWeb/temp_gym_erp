@@ -1,5 +1,10 @@
 /** Leaf-local typed preservation and safe mapping for backend 400 validation envelopes. */
+import { StatusCodes } from 'http-status-codes';
+
 import type { FieldPath, FieldValues, UseFormSetError } from 'react-hook-form';
+
+const UNSAFE_ERROR_PATTERN =
+  /\b(TypeError|ReferenceError|SyntaxError|RangeError|ECONNREFUSED|ENOTFOUND|ETIMEDOUT|SQLSTATE|stack\s*trace)\b|\bat\s+\S+\s*\(/i;
 
 export interface SuperadminAccountSecurityValidationItem {
   field: string;
@@ -12,12 +17,30 @@ export interface SuperadminAccountSecurityFormApiError extends Error {
   requestId?: string;
 }
 
+function sanitizeServerMessage(rawMessage: unknown, statusCode: number | undefined, fallbackMessage: string): string {
+  if (typeof rawMessage !== 'string') return fallbackMessage;
+  const trimmed = rawMessage.trim();
+  if (!trimmed) return fallbackMessage;
+  if (typeof statusCode === 'number' && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) return fallbackMessage;
+  if (UNSAFE_ERROR_PATTERN.test(trimmed)) return fallbackMessage;
+  return trimmed;
+}
+
+export function getSafeSuperadminAccountSecurityErrorMessage(error: unknown, fallbackMessage: string): string {
+  if (error instanceof Error && error.name === 'SuperadminAccountSecurityFormApiError') {
+    const candidate = error as SuperadminAccountSecurityFormApiError;
+    return sanitizeServerMessage(candidate.message, candidate.statusCode, fallbackMessage);
+  }
+  return fallbackMessage;
+}
+
 export function createSuperadminAccountSecurityFormApiError(
   response: unknown,
   fallbackMessage = 'The request could not be completed.',
 ): SuperadminAccountSecurityFormApiError {
   const record = response !== null && typeof response === 'object' ? (response as Record<string, unknown>) : {};
-  const message = typeof record.message === 'string' && record.message.trim() ? record.message : fallbackMessage;
+  const statusCode = typeof record.statusCode === 'number' ? record.statusCode : undefined;
+  const message = sanitizeServerMessage(record.message, statusCode, fallbackMessage);
   const validationErrors = Array.isArray(record.validationErrors)
     ? record.validationErrors.filter(
         (item): item is SuperadminAccountSecurityValidationItem =>
@@ -32,7 +55,7 @@ export function createSuperadminAccountSecurityFormApiError(
   const error = new Error(message) as SuperadminAccountSecurityFormApiError;
   error.name = 'SuperadminAccountSecurityFormApiError';
   error.validationErrors = validationErrors;
-  error.statusCode = typeof record.statusCode === 'number' ? record.statusCode : undefined;
+  error.statusCode = statusCode;
   error.requestId = typeof record.requestId === 'string' ? record.requestId : undefined;
   return error;
 }
@@ -50,14 +73,12 @@ export function applySuperadminAccountSecurityFormApiErrors<T extends FieldValue
   for (const item of items) {
     if (!item || typeof item.field !== 'string' || typeof item.message !== 'string') continue;
     if (!(allowedFields as readonly string[]).includes(item.field)) continue;
-    setError(item.field as FieldPath<T>, { type: 'server', message: item.message });
+    const safeFieldMessage = sanitizeServerMessage(item.message, candidate.statusCode, fallbackMessage);
+    setError(item.field as FieldPath<T>, { type: 'server', message: safeFieldMessage });
     mapped += 1;
   }
   if (mapped === 0) {
-    const message =
-      error instanceof Error && error.name === 'SuperadminAccountSecurityFormApiError' && error.message.trim()
-        ? error.message
-        : fallbackMessage;
+    const message = getSafeSuperadminAccountSecurityErrorMessage(error, fallbackMessage);
     setError('root.server' as FieldPath<T>, { type: 'server', message });
   }
   return mapped;

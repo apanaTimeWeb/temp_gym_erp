@@ -67,3 +67,22 @@ Rules 25 and 58: no grants inferred from mock catalog or browser profile; known 
 ## B01 consolidated scope checkpoint — a97d8e7bff46a113361e9d0f0a76d56dccec8084
 
 User explicitly requested completing a batch without repeated package approvals; treat SH01–SH08 as one bounded B01 source-repair scope, not authorization for unrelated role business rewrites. Actual implementation commits c35c556 and a97d8e7. B01 remains IN_PROGRESS (not release-ready), B02–B37 not started. SH01 effective capability contract and residual consumers unresolved; SH02 canonical envelope repaired, verified CSRF/tenant/refresh integration missing; SH03 logout/401/login cache source repairs, feature store and scope transitions incomplete; SH04 production simulation disabled, shared live socket contract missing; SH05 actual axe engine, nullable display and shared token changes, browser pending; SH06 lint script/security headers source changes, strict flags/approved dependencies/CI gates incomplete; SH07 active registry collision checker added, Hindi runtime and namespace repairs incomplete; SH08 new test cases authored, no full execution. Actual GitHub read-back and diff evidence only. Local git network DNS failure persists. No formal closure or ZIP. Do not turn source repairs into runtime PASS.
+
+
+## B37–B39 Consolidated Frontend Re-Audit Result (`features` branch, 2026-12-20)
+
+| Check / Gate | Result | Evidence |
+|---|---|---|
+| Submodules audited & source-repaired | 35/35 (`B02`–`B36`) | All 13 domains covered; `B37`–`B39` consolidated sweep complete |
+| Doc trios (`_features`, `_forbidden`, `_theme_contract`) | 35/35 (`missingDocs: 0`) | Present and synced |
+| Route boundaries (`gyms_detail`) | VERIFIED | `[id]/{page,loading,error,not-found}.tsx` present |
+| Cross-role / cross-submodule imports | `0` | Static scan across `2,064` TS/TSX files |
+| Unsafe types / raw transport / console / TODO | `0` | `asAny: 0`, `asNeverSubs: 0`, `rawFetch: 0`, `axios: 0`, `windowAlertConfirm: 0`, `tsSuppress: 0`, `consoleHits: 0`, `todoComments: 0` |
+| Semantic CSS & undefined classes | `0` | `borderDangerBorder: 0`, `superadminPageTitle: 0`, `customScrollbar: 0`, `textTextMuted: 0`, `rawSemanticTextSubs: 0` |
+| Magic HTTP literals | `0` | All replaced with `StatusCodes` (`http-status-codes`) or local `HTTP_STATUS` constants |
+| EN/HI i18n parity & script purity | `0` defects | `onlyEn: 0`, `onlyHi: 0`, `tripleDotHi: 0`, `arabicHi: 0`, `romanHinglishHi: 0`, `i18n:merge` exit `0` (`143` sources, `0` collisions) |
+| Host stubs (`<= 7`, no wildcards, no unused socket) | VERIFIED | `stubOver7Subs: 0`, `wildcardStubSubs: 0`, `unusedSocketStubSubs: 0`; 10 missing `ConfirmProvider` stubs synced 1:1 |
+| ESLint (`src/app/frontend_superadmin`) | `0` errors / `0` warnings | Full-tree run verified (`B38`) |
+| TypeScript (`npm run typecheck`) | `0` errors | Full-repo run verified (`B38`; re-verify after `ConfirmProvider` stub sync in `B39`) |
+| Production build (`npm run build`) | Exit `0` | `192/192` static pages (`B37`); non-fatal host warning in `src/providers/QueryProvider.tsx:15` |
+| Live backend / OpenAPI / Playwright runtime | OPEN / WAIVED | Backend/OpenAPI absent (`0/35` formally release-closed); browser verification waived by user |

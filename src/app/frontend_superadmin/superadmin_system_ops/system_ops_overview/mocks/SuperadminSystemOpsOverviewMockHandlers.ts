@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 import { SUPERADMIN_SYSTEM_OPS_OVERVIEW_API as SUPERADMIN_SYSTEM_OPS_API } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_overview/config/superadmin_system_ops_overview.url_config';
@@ -28,7 +29,7 @@ export function resetSuperadminSystemOpsMockState(): void {
 export const superadminSystemOpsHandlers = [
   http.get(`*${SUPERADMIN_SYSTEM_OPS_API.SUMMARY}`, async () => {
     const scenario = getSuperadminSystemOpsOverviewScenario();
-    if (scenario === 'server_error') return HttpResponse.json({ success: false, message: 'System Ops summary unavailable.', data: null, errorCode: 'SYSTEM_OPS_MOCK_FAILURE', statusCode: 500, requestId: crypto.randomUUID() }, { status: 500 });
+    if (scenario === 'server_error') return HttpResponse.json({ success: false, message: 'System Ops summary unavailable.', data: null, errorCode: 'SYSTEM_OPS_MOCK_FAILURE', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
     if (scenario === 'slow') await new Promise((resolve) => setTimeout(resolve, 1200));
     const data = scenario === 'empty' ? { ...summaryState, pendingJobs: 0 } : summaryState;
     return HttpResponse.json({ success: true, message: 'System Ops summary loaded.', data, requestId: crypto.randomUUID() });

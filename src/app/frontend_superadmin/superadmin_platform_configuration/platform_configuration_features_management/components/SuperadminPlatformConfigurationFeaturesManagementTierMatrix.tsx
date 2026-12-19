@@ -51,7 +51,7 @@ export default function SuperadminPlatformConfigurationFeaturesManagementTierMat
                     const enabled = SUPERADMIN_FEATURE_TIER_MATRIX[feature.id][tier.id];
                     return (
                       <td key={tier.id} className="border-e border-border p-4 text-center last:border-e-0" data-mobile-label={t('ui.mobile_feature')}>
-                        <span data-testid={`superadmin_platform_configuration_features-tier-${feature.id}-${tier.id}`} className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border ${enabled ? 'border-success-border bg-success-bg text-success-text' : 'border-border bg-surface-highlight text-text-muted'}`} aria-label={t('ui.a11y_feature_tier', { feature: t(feature.labelKey), status: enabled ? t('ui.available') : t('ui.not_available'), tier: t(tier.labelKey) })}>
+                        <span data-testid={`superadmin_platform_configuration_features-tier-${feature.id}-${tier.id}`} className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border ${enabled ? 'border-border bg-success-bg text-success-text' : 'border-border bg-surface-highlight text-text-secondary'}`} aria-label={t('ui.a11y_feature_tier', { feature: t(feature.labelKey), status: enabled ? t('ui.available') : t('ui.not_available'), tier: t(tier.labelKey) })}>
                           {enabled ? <Check size={18} strokeWidth={2} aria-hidden="true" /> : <Minus size={18} strokeWidth={2} aria-hidden="true" />}
                         </span>
                       </td>

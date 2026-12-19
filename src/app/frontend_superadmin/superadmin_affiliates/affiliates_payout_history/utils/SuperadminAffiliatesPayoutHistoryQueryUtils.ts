@@ -1,9 +1,29 @@
+import { StatusCodes } from 'http-status-codes';
+
 import {
   SUPERADMIN_AFFILIATE_PAYOUT_ALL_FILTER,
   SUPERADMIN_AFFILIATE_PAYOUT_STATUS_FILTERS,
 } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/constants/superadmin_affiliates_payout_history.constants';
 
 import type { AffiliatePayoutStatusFilter } from '@/app/frontend_superadmin/superadmin_affiliates/affiliates_payout_history/types/superadmin_affiliates_payout_history.types';
+
+const UNSAFE_ERROR_PATTERN =
+  /(?:stack|trace|sql|prisma|postgres|mongodb|mongoose|sequelize|syntaxerror|typeerror|referenceerror|econnrefused|etimedout|enotfound|internal server|exception|at\s+\S+\s*\()/i;
+
+/** Masks 5xx and internal infrastructure error messages before surfacing them in errors or UI. */
+export function sanitizeSuperadminAffiliatesPayoutHistoryMessage(
+  message: unknown,
+  statusCode: number | undefined,
+  fallback: string,
+): string {
+  if (typeof statusCode === 'number' && statusCode >= StatusCodes.INTERNAL_SERVER_ERROR) {
+    return fallback;
+  }
+  if (typeof message !== 'string') return fallback;
+  const trimmed = message.trim();
+  if (!trimmed || UNSAFE_ERROR_PATTERN.test(trimmed)) return fallback;
+  return trimmed;
+}
 
 export interface PayoutHistoryRawUrlState {
   status: string;

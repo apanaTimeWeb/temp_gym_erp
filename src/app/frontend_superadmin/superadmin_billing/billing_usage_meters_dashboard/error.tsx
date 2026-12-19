@@ -27,7 +27,7 @@ export default function ErrorBoundary({ error, reset }: {
     }, [error]);
     return (<div className="flex flex-col items-center justify-center min-h-96 p-8 bg-card border border-border rounded-xl shadow-card" data-testid="superadmin_billing_usage_meters-error-usage-meters-error-error">
       <div className="w-16 h-16 bg-danger-bg rounded-full flex items-center justify-center mb-4">
-        <AlertTriangle size={18} strokeWidth={2} className="text-danger" aria-hidden="true"/>
+        <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true"/>
       </div>
       <h1 className="text-xl font-bold text-text-primary mb-2">{t('ui.failed_to_load_view_f0191174')}</h1>
       <p className="text-text-secondary text-sm max-w-md text-center mb-6">

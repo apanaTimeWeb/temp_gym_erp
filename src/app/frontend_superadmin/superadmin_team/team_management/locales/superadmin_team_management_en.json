@@ -1,7 +1,7 @@
 {
   "superadmin_team": {
     "module": {
-      "name": "superadmin_team",
+      "name": "Platform Team",
       "namespace": "superadmin_team"
     },
     "ui": {
@@ -31,7 +31,7 @@
       "my_alert_preferences_a765856f": "My Alert Preferences",
       "choose_which_platform_alerts_the_current_ope_fa28563e": "Choose which platform alerts the current operator receives.",
       "text_176848af": "·",
-      "saving_575f5f86": "Saving...",
+      "saving_575f5f86": "Saving…",
       "active_access_7e4b57f7": "Active Access",
       "alerts_on_c47046a0": "Alerts On",
       "platform_operators_97a8ff63": "Platform operators",
@@ -75,6 +75,13 @@
       "create": "Create",
       "export": "Export",
       "search": "Search"
+    },
+    "state": {
+      "success": "Completed successfully"
+    },
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "unexpected": "An unexpected error occurred."
     }
   }
 }

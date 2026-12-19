@@ -1,19 +1,24 @@
 'use client';
 
-// DATA FLOW: URL search params & superadminReportsCancellationsApi -> useSuperadminAnalyticsReportsCancellationsPage -> Main.
-// RESPONSIBILITY: Owns URL-synced filter state, TanStack Query v5 server state, and layered error messaging.
+// DATA FLOW: URL search params, session scope & superadminReportsCancellationsApi -> useSuperadminAnalyticsReportsCancellationsPage -> Main.
+// RESPONSIBILITY: Owns URL-synced filter state, actor/tenant-scoped TanStack Query v5 server state, and sanitized error messaging.
 
 import { useCallback, useMemo } from 'react';
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useUrlState } from '@/hooks/useUrlState';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { superadminReportsCancellationsApi } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/api/superadmin_analytics_reports_cancellations.api';
-import { SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/api/superadmin_analytics_reports_cancellations.query_keys';
+import {
+  buildSuperadminAnalyticsReportsCancellationsScopeKey,
+  SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_QUERY_KEYS,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/api/superadmin_analytics_reports_cancellations.query_keys';
 import { SUPERADMIN_REPORT_FILTER_ALL } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/constants/superadmin_analytics_reports_cancellations.constants';
+import { sanitizeSuperadminAnalyticsReportsCancellationsMessage } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/utils/SuperadminAnalyticsReportsCancellationsFeedback';
 
 function createCancellationsApiError(message: string): Error {
   const err = new Error(message);
@@ -22,12 +27,13 @@ function createCancellationsApiError(message: string): Error {
 }
 
 /**
- * @description Coordinates URL search/plan/date filters and server-backed cancellations report queries.
- * @dependencies Uses useUrlState, useDebouncedValue (300ms), superadminReportsCancellationsApi, and query keys.
- * @edge-case Preserves previous data across filter changes and distinguishes API domain errors from network errors.
+ * @description Coordinates URL search/plan/date filters and scoped server-backed cancellations report queries.
+ * @dependencies Uses usePermissions, useUrlState, useDebouncedValue (300ms), superadminReportsCancellationsApi, and query keys.
+ * @edge-case Retains previous rows only within the same actor/tenant scope and masks 5xx/SQL/stack failure messages.
  */
 export function useSuperadminAnalyticsReportsCancellationsPage() {
   const t = useTranslations('superadmin_analytics_reports');
+  const { user } = usePermissions();
   const { getParam, setParam } = useUrlState();
   const searchQuery = getParam('search', '');
   const planFilter = getParam('planFilter', SUPERADMIN_REPORT_FILTER_ALL);
@@ -35,6 +41,19 @@ export function useSuperadminAnalyticsReportsCancellationsPage() {
   const startDate = getParam('startDate', '');
   const endDate = getParam('endDate', '');
   const debouncedSearch = useDebouncedValue(searchQuery.trim().slice(0, 200), 300);
+
+  const scope = useMemo(
+    () => ({
+      tenantId: user?.tenantId ?? null,
+      userId: user?.id ?? null,
+      role: user?.role ?? null,
+    }),
+    [user?.id, user?.role, user?.tenantId],
+  );
+  const scopeKey = useMemo(
+    () => buildSuperadminAnalyticsReportsCancellationsScopeKey(scope),
+    [scope],
+  );
 
   const setSearchQuery = useCallback((value: string) => setParam('search', value), [setParam]);
   const setPlanFilter = useCallback((value: string) => setParam('planFilter', value), [setParam]);
@@ -55,12 +74,18 @@ export function useSuperadminAnalyticsReportsCancellationsPage() {
   }, [debouncedSearch, endDate, planFilter, preset, startDate]);
 
   const query = useQuery({
-    queryKey: SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_QUERY_KEYS.list(queryParams),
-    placeholderData: keepPreviousData,
+    queryKey: SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_QUERY_KEYS.scopedList(scope, queryParams),
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[2] === scopeKey ? previousData : undefined,
     queryFn: async () => {
       const response = await superadminReportsCancellationsApi.fetchCancellationsData(queryParams);
       if (!response.success) {
-        throw createCancellationsApiError(response.message || t('ui.reports_could_not_be_loaded_56a2a15d'));
+        const safeMessage = sanitizeSuperadminAnalyticsReportsCancellationsMessage(
+          response.message,
+          response.statusCode,
+          t('ui.reports_could_not_be_loaded_56a2a15d'),
+        );
+        throw createCancellationsApiError(safeMessage);
       }
       return response.data;
     },

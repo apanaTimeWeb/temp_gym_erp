@@ -2,8 +2,10 @@
 // DATA FLOW: Superadmin UI → useSuperadminDashboardOverviewMain → Superadmin module API/state → consuming component
 // DATA FLOW: URL search params → useSuperadminDashboardOverviewMain.ts → TanStack Query → SuperadminDashboardMain → Dashboard child components
 // RESPONSIBILITY: Custom hook managing the data fetching for the Dashboard view using TanStack Query.
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import { superadminDashboardApi } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/api/superadmin_dashboard_overview.api';
 import { SUPERADMIN_DASHBOARD_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/api/superadmin_dashboard_overview.query_keys';
@@ -31,6 +33,8 @@ import type { TimeRange } from '@/app/frontend_superadmin/superadmin_dashboard/d
  */
 export function useSuperadminDashboardOverviewMain() {
     const searchParams = useSearchParams();
+    const { user } = usePermissions();
+    const tenantScope = { tenantId: user?.tenantId, userId: user?.id };
     const requestedRange = searchParams.get('range') ?? 'this_month';
     const timeRange: TimeRange = (SUPERADMIN_DASHBOARD_TIME_RANGES as readonly string[]).includes(requestedRange)
         ? requestedRange as TimeRange
@@ -44,9 +48,16 @@ export function useSuperadminDashboardOverviewMain() {
     const requestedEndDate = normalizeDate(searchParams.get('endDate'));
     const startDate = timeRange === 'custom' ? requestedStartDate : '';
     const endDate = timeRange === 'custom' && (!startDate || !requestedEndDate || requestedEndDate >= startDate) ? requestedEndDate : '';
+    const scopedPrefix = SUPERADMIN_DASHBOARD_QUERY_KEYS.scopedAll(tenantScope);
     const { data: fetchRes, isPending, isError, refetch } = useQuery({
-        queryKey: SUPERADMIN_DASHBOARD_QUERY_KEYS.byRange(timeRange, startDate, endDate),
-        placeholderData: keepPreviousData,
+        queryKey: SUPERADMIN_DASHBOARD_QUERY_KEYS.byRange(timeRange, startDate, endDate, tenantScope),
+        placeholderData: (previousData, previousQuery) => {
+            const prevKey = previousQuery?.queryKey;
+            if (!Array.isArray(prevKey)) return undefined;
+            return prevKey[2] === scopedPrefix[2] && prevKey[3] === scopedPrefix[3] && prevKey[4] === scopedPrefix[4]
+                ? previousData
+                : undefined;
+        },
         queryFn: async () => {
             const params: Record<string, string> = { range: timeRange };
             if (timeRange === 'custom') {

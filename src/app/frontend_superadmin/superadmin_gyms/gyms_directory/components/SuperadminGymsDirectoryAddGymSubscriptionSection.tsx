@@ -234,7 +234,7 @@ export function SuperadminGymsDirectoryAddGymSubscriptionSection({
             readOnly
             disabled
             value={expiryDate}
-            className="w-full min-h-11 bg-input border border-border text-text-muted rounded-lg px-4 py-2 text-sm cursor-not-allowed"
+            className="w-full min-h-11 bg-input border border-border text-text-secondary rounded-lg px-4 py-2 text-sm cursor-not-allowed"
           />
         </div>
       </div>

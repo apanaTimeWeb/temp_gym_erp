@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,15 +13,20 @@ import type { ReactNode } from 'react';
 vi.mock('@/app/frontend_superadmin/superadmin_account/account_profile_overview/api/superadmin_account_profile_overview.api', () => ({
   superadminProfileApi: { updateProfile: vi.fn() },
 }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => true, user: { id: 'sa_1', tenantId: 'tenant_1' } }),
+}));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe('useSuperadminAccountProfileOverviewUpdateProfileMutation', () => {
+  const scopedKey = SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.scoped({ tenantId: 'tenant_1', userId: 'sa_1' });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('reconciles query cache and shows backend message on success', async () => {
+  it('reconciles scoped query cache and shows backend message on success', async () => {
     const successResponse = {
       success: true as const,
       message: 'Updated from backend',
@@ -47,7 +53,7 @@ describe('useSuperadminAccountProfileOverviewUpdateProfileMutation', () => {
     await result.current.mutateAsync(input);
 
     expect(superadminProfileApi.updateProfile).toHaveBeenCalledWith(input.payload, 'key-1');
-    expect(client.getQueryData(SUPERADMIN_ACCOUNT_PROFILE_QUERY_KEYS.all)).toEqual(successResponse);
+    expect(client.getQueryData(scopedKey)).toEqual(successResponse);
     expect(toast.success).toHaveBeenCalledWith('Updated from backend', { id: 'superadmin-profile-update-success' });
   });
 
@@ -57,7 +63,7 @@ describe('useSuperadminAccountProfileOverviewUpdateProfileMutation', () => {
       message: 'Phone format rejected by server',
       data: null,
       errorCode: 'VALIDATION_ERROR',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       requestId: 'req-400',
       validationErrors: [{ field: 'phone', message: 'Invalid phone' }],
     });
@@ -77,5 +83,31 @@ describe('useSuperadminAccountProfileOverviewUpdateProfileMutation', () => {
     });
 
     expect(toast.error).toHaveBeenCalledWith('Phone format rejected by server', { id: 'superadmin-profile-update-error' });
+  });
+
+  it('masks raw 500 server messages with a safe localized fallback toast', async () => {
+    vi.mocked(superadminProfileApi.updateProfile).mockResolvedValue({
+      success: false,
+      message: 'TypeError: internal db pool exhausted',
+      data: null,
+      errorCode: 'INTERNAL_SERVER_ERROR',
+      statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+      requestId: 'req-500',
+    });
+
+    const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useSuperadminAccountProfileOverviewUpdateProfileMutation(), { wrapper });
+
+    await expect(
+      result.current.mutateAsync({ payload: { name: 'Satya', phone: '+91 9876543210' }, idempotencyKey: 'key-3' }),
+    ).rejects.toMatchObject({
+      name: 'SuperadminAccountProfileOverviewFormApiError',
+      message: 'ui.profile_update_failed',
+    });
+
+    expect(toast.error).toHaveBeenCalledWith('ui.profile_update_failed', { id: 'superadmin-profile-update-error' });
   });
 });

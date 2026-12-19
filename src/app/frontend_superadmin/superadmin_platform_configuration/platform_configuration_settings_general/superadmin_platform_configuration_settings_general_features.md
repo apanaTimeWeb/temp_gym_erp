@@ -142,40 +142,41 @@ The component-to-contract property map is recorded in `validation-evidence/ui-da
 ### `api/superadmin_platform_configuration_settings_general.query_keys.ts`
 
 ```typescript
-/**
- * RESPONSIBILITY: Module-owned TypeScript module SuperadminPlatformConfigurationSettingsQueryKeys owned by the superadmin_platform_configuration_settings feature boundary.
- * INTENT: Keep this file’s presentation, logic, and state responsibility isolated from unrelated business modules.
- * STATE DEPENDENCIES: No React/client state primitive detected.
- * MODULE DEPENDENCIES: No explicit module import dependencies.
- * EDGE CASES: Preserve implemented loading, empty, error, disabled, cancellation, retry, and repeated-action behavior.
- * REPAIR CONSTRAINT: Cross-feature business dependencies require explicit documentation; do not move business logic into global UI infrastructure.
- */
-// RESPONSIBILITY: Defines the canonical TanStack Query keys for the settings feature.
+// RESPONSIBILITY: Defines the canonical actor/tenant-scoped TanStack Query keys for the settings feature.
+export interface SuperadminPlatformConfigurationSettingsScope {
+  tenantId?: string | null;
+  userId?: string | null;
+  role?: string | null;
+}
+
+export function buildSuperadminPlatformConfigurationSettingsScopeKey(
+  scope?: SuperadminPlatformConfigurationSettingsScope | string | null,
+): string {
+  if (typeof scope === 'string') return scope.trim() || 'anonymous';
+  const tenantId = scope?.tenantId?.trim() || 'global';
+  const userId = scope?.userId?.trim() || 'anonymous';
+  const role = scope?.role?.trim() || 'unverified';
+  return `${tenantId}:${userId}:${role}`;
+}
+
 export const SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_QUERY_KEYS = {
   all: ['superadmin_platform_configuration_settings'] as const,
   governance: ['superadmin_platform_configuration_settings', 'governance'] as const,
+  scopedAll: (scope?: SuperadminPlatformConfigurationSettingsScope | string | null) =>
+    [
+      'superadmin_platform_configuration_settings',
+      buildSuperadminPlatformConfigurationSettingsScopeKey(scope),
+    ] as const,
+  scopedGovernance: (scope?: SuperadminPlatformConfigurationSettingsScope | string | null) =>
+    [
+      'superadmin_platform_configuration_settings',
+      buildSuperadminPlatformConfigurationSettingsScopeKey(scope),
+      'governance',
+    ] as const,
 };
 ```
 
-### `api/superadmin_platform_configuration_settings_general.query_keys.ts`
-
-```typescript
-/**
- * RESPONSIBILITY: Module-owned TypeScript module SuperadminPlatformConfigurationSettingsQueryKeys owned by the superadmin_platform_configuration_settings feature boundary.
- * INTENT: Keep this file’s presentation, logic, and state responsibility isolated from unrelated business modules.
- * STATE DEPENDENCIES: No React/client state primitive detected.
- * MODULE DEPENDENCIES: No explicit module import dependencies.
- * EDGE CASES: Preserve implemented loading, empty, error, disabled, cancellation, retry, and repeated-action behavior.
- * REPAIR CONSTRAINT: Cross-feature business dependencies require explicit documentation; do not move business logic into global UI infrastructure.
- */
-// RESPONSIBILITY: Defines the canonical TanStack Query keys for the settings feature.
-export const SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_QUERY_KEYS = {
-  all: ['superadmin_platform_configuration_settings'] as const,
-  governance: ['superadmin_platform_configuration_settings', 'governance'] as const,
-};
-```
-
-Query-cache invalidation and key consistency are not treated as verified merely because a key file exists. The operation-by-operation audit is assigned to RBG2.
+Settings reads use `scopedAll(scope)` wired via `usePermissions().user`, redact secret-bearing values prior to caching, and mutations invalidate `scopedAll(scope)` with per-`id` in-flight guards and per-`(id, value)` UUIDv4 idempotency keys. Live cache/invalidation behavior remains a host-runtime verification gate.
 
 ## 6. Mutation Inventory & Lifecycle Operations
 
@@ -322,17 +323,24 @@ RBG2 must verify each mutation’s invalidated key family, optimistic update/rol
 
 ## 16. Test Coverage Map & Quality Gates
 
-**Test files in leaf:** 7
+**Leaf inventory (2026-12-20, B26 audit):** `53` total files, `17` executable business source files (`components/hooks/api/state/types/schemas/constants/utils`, within `5–20` target — **NO SPLIT**), `14` Vitest test files, `56/56` EN/HI locale keys (`0` Hindi ASCII `...`), **`5/7`** core infra stubs (`extraHost: []`).
 
 - `tests/SuperadminPlatformConfigurationSettingsGeneralBasic.test.tsx`
+- `tests/SuperadminPlatformConfigurationSettingsGeneralDevelopmentScenarios.test.ts`
 - `tests/SuperadminPlatformConfigurationSettingsGeneralGovernance.test.ts`
+- `tests/SuperadminPlatformConfigurationSettingsGeneralPageSuspenseSkeleton.test.tsx`
+- `tests/SuperadminPlatformConfigurationSettingsGeneralSafety.test.tsx`
+- `tests/api/SuperadminPlatformConfigurationSettingsGeneralUrlConfig.test.ts`
+- `tests/components/SuperadminPlatformConfigurationSettingsGeneralMain.test.tsx`
 - `tests/hooks/useSuperadminPlatformConfigurationSettingsGeneralMain.test.ts`
 - `tests/hooks/useSuperadminPlatformConfigurationSettingsGeneralPage.test.tsx`
 - `tests/hooks/useSuperadminPlatformConfigurationSettingsGeneralUpdateMutation.test.ts`
+- `tests/mocks/SuperadminSettingsGovernanceScaleFixtures.test.ts`
+- `tests/mocks/scenarios/SuperadminPlatformConfigurationSettingsGeneralMockScenarios.test.ts`
 - `tests/schemas/SuperadminPlatformConfigurationSettingsGeneralContractSchemas.test.ts`
 - `tests/schemas/SuperadminPlatformConfigurationSettingsGeneralSchemas.test.ts`
 
-Tests are inventoried, not asserted to pass. Vitest/RTL execution and MSW scenario coverage are assigned to RBG3; host runtime and browser E2E remain separately reported as `DEFERRED_TO_HOST_RUNTIME` where unavailable.
+Unit/hook/safety/scenario tests run under Vitest + RTL (`npx vitest run src/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/tests`). Live backend integration, OpenAPI contract checks, and Playwright browser E2E remain open (real-time browser verification waived by user).
 
 ## 17. Architecture Exceptions (ADRs)
 
@@ -350,7 +358,11 @@ The role-level layout/navigation dependencies remain visible in imports because 
 
 ## 18. Known Contract Gaps & Bug Log
 
-_No matching source evidence was found in this supplied sub-module; see the verification status._
+- **Backend / OpenAPI contract gap:** Backend repo and OpenAPI specs are absent from this frontend-only workspace; `/superadmin/settings`, `/superadmin/settings/:id`, `/superadmin/settings/governance` (retained source metadata), error envelopes, and server-side RBAC enforcement remain `NOT_VERIFIED` against a live backend.
+- **Host stubs (`5/7` strictly 1:1):** `contracts/host-stubs.d.ts` declares `@/lib/api`, `@/lib/usePermissions`, `@/lib/logger`, `@/components/ui/SearchableDropdown`, and `@/components/ui/Feedback/ConfirmProvider` with `extraHost: []`.
+- **Static changelog copy:** `Main.tsx` renders localized historical changelog entries from EN/HI locale JSON (`v2.4.1`/`v2.4.0`); confirm whether changelog should come from a live API (`release_notes` sibling B30) in future product review.
+- **Dev harness locale:** `tests/harness/SuperadminPlatformConfigurationSettingsGeneralDevelopmentHarness.tsx` hardcodes `locale="en"` (test/dev harness only; production inherits host `NextIntlClientProvider`).
+- **Scope/isolation verification:** Real-time browser/Playwright verification is waived by the user; static checks, Vitest, ESLint, `i18n:merge`, and `tsc --noEmit` cover source and unit boundaries only.
 
 Any endpoint, DTO field, response envelope, permission, flag or mutation behavior not evidenced in the actual URL config, API facade, Zod schema, TypeScript types, feature specification or mock fixtures must remain `NOT_VERIFIED`. The structural migration did not invent such contracts.
 
