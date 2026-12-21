@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import type { AdminAttendanceReportsSectionStateProps } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsSectionStatePropsTypes';
 
 /** @description Renders section-scoped loading skeleton banner or non-technical Retry error recovery block. */
-export default function AdminAttendanceReportsSectionState({ status, onRetry }: AdminAttendanceReportsSectionStateProps) {
+export default function AdminAttendanceReportsSectionState({ status, errorMessage, onRetry }: AdminAttendanceReportsSectionStateProps) {
   const t = useTranslations();
   if (status === 'success') return null;
   if (status === 'pending') {
@@ -24,7 +24,7 @@ export default function AdminAttendanceReportsSectionState({ status, onRetry }: 
   }
   return (
     <section className="space-y-3 rounded-xl border border-danger bg-danger-bg p-4" role="alert">
-      <p className="text-sm text-danger-text">{t('reports.admin_reports_main.loadError')}</p>
+      <p className="text-sm text-danger-text">{errorMessage || t('reports.admin_reports_main.loadError')}</p>
       <button
         type="button"
         onClick={() => void onRetry()}

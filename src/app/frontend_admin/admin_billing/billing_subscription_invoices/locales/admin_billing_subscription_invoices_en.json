@@ -74,7 +74,10 @@
       "auto_totalInvoices": "Total Invoices{suffix}",
       "auto_nextBilling": "Next Billing{suffix}",
       "auto_daysToRenewal": "Days to Renewal{suffix}",
-      "auto_saveAnnual": "Save with Annual{suffix}"
+      "auto_saveAnnual": "Save with Annual{suffix}",
+      "auto_allTime": "all time",
+      "auto_daysRemaining": "days remaining",
+      "auto_vsMonthlyBilling": "vs monthly billing"
     },
     "AdminSubscriptionsConfirm": {
       "upgradeTitle": "Upgrade to {planName}",
@@ -105,6 +108,39 @@
     },
     "AdminRepair": {
       "requestFailed": "The request could not be completed. Please try again."
+    },
+    "shared": {
+      "toast": {
+        "dismiss": "Dismiss notification"
+      },
+      "sectionError": {
+        "title": "This section could not be loaded",
+        "description": "Please try again. Other sections remain available.",
+        "retry": "Retry"
+      },
+      "confirmModal": {
+        "defaultCancel": "Cancel",
+        "defaultConfirm": "Confirm",
+        "typePrefix": "Type",
+        "typeSuffix": "to continue",
+        "typeToConfirm": "Type {phrase} to confirm"
+      },
+      "notFound": {
+        "title": "Page Not Found",
+        "description": "The page you are looking for doesn't exist or has been moved.",
+        "returnToDashboard": "Return to Dashboard"
+      },
+      "pagination": {
+        "ariaLabel": "Pagination",
+        "showing": "Showing",
+        "to": "to",
+        "of": "of",
+        "results": "results",
+        "page": "Page",
+        "previousPage": "Previous page",
+        "nextPage": "Next page",
+        "goToPage": "Go to page {page}"
+      }
     }
   },
   "admin_subscriptions_kpis": {

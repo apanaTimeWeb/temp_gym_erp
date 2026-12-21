@@ -133,7 +133,7 @@
     }
   },
   "admin_sales_membership_report": {
-    "auto_sortBy": "{header} के अनुसार क्रमबद्ध करें"
+    "auto_sortBy": "{label} के अनुसार क्रमबद्ध करें"
   },
   "AdminAuditRepair": {
     "financialAmountHidden": "सूची में प्रति-रिकॉर्ड वित्तीय राशि छिपाई गई है।",

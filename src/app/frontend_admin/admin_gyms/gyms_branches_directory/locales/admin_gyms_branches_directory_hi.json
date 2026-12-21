@@ -88,5 +88,19 @@
     "loading": "शाखाएँ लोड हो रही हैं…",
     "error": "शाखा सूची लोड नहीं हो सकी।",
     "retry": "पुनः प्रयास करें"
+  },
+  "admin_gyms_branches_directory": {
+    "pageTitle": "शाखाएँ | एडमिन | GymSmart",
+    "pageDescription": "सभी जिम स्थानों का अवलोकन।",
+    "loadingPage": "शाखा निर्देशिका लोड हो रही है...",
+    "sectionErrorTitle": "यह अनुभाग प्रदर्शित नहीं हो सका",
+    "sectionErrorDescription": "इस अनुभाग को रेंडर करते समय कोई त्रुटि हुई। कृपया पुनः प्रयास करें।",
+    "retry": "पुनः प्रयास करें",
+    "searchAriaLabel": "विकल्प खोजें",
+    "searchPlaceholder": "खोजें...",
+    "noOptionsFound": "कोई मेल खाने वाला विकल्प नहीं मिला।",
+    "notFoundTitle": "पृष्ठ नहीं मिला",
+    "notFoundDescription": "अनुरोधित शाखा पृष्ठ नहीं मिला।",
+    "returnToDashboard": "डैशबोर्ड पर वापस जाएँ"
   }
 }

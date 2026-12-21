@@ -11,8 +11,10 @@ const store = {
   setActorFilter: vi.fn(), setActionFilter: vi.fn(), setEntityFilter: vi.fn(), setDateFrom: vi.fn(), setDateTo: vi.fn(), setCurrentPage: vi.fn(), setSelectedLogId: vi.fn(),
 };
 const exportMutation = { isPending: false, mutate: vi.fn() };
-vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { id: 'admin-1', email: 'admin@example.com' } }) }));
-vi.mock('@tanstack/react-query', () => ({ keepPreviousData: vi.fn(), useQuery: vi.fn(), useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ user: { id: 'admin-1', email: 'admin@example.com', tenantId: 'tenant-1', role: 'ADMIN' } }),
+}));
+vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn(), useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
 vi.mock('@/app/frontend_admin/admin_security/security_audit_logs_explorer/state/useAdminSecurityAuditLogsExplorerStore', () => ({ useAdminAuditLogsStore: () => store }));
 vi.mock('@/app/frontend_admin/admin_security/security_audit_logs_explorer/hooks/useAdminSecurityAuditLogsExplorerUrlQuerySync', () => ({ useAdminNavigationLayoutUrlQuerySync: vi.fn() }));
 vi.mock('@/app/frontend_admin/admin_security/security_audit_logs_explorer/hooks/useAdminSecurityAuditLogsExplorerMutations', () => ({ useAdminAuditLogsMutations: () => ({ exportMutation }) }));
@@ -34,5 +36,28 @@ describe('useAdminAuditLogsLogic', () => {
     expect(result.current.totalPages).toBeGreaterThan(1);
     result.current.exportAuditLogs();
     expect(exportMutation.mutate).toHaveBeenCalledWith({ actor: 'admin', action: undefined, from: '2026-10-01', to: '2026-10-05', entityType: 'member' });
+  });
+
+  it('scopes query keys by tenant/role/user and guards placeholderData across scope changes', () => {
+    renderHook(() => useAdminAuditLogsLogic());
+    const logsOptions = vi.mocked(useQuery).mock.calls[0]?.[0] as {
+      queryKey: readonly unknown[];
+      placeholderData: (prev: unknown, prevQuery?: { queryKey?: readonly unknown[] }) => unknown;
+    };
+    const expectedScope = { tenantId: 'tenant-1', branchId: undefined, role: 'ADMIN', userId: 'admin-1' };
+    expect(logsOptions.queryKey[1]).toEqual(expectedScope);
+
+    const sentinel = { data: [{ id: 'prev' }] };
+    expect(logsOptions.placeholderData(sentinel, { queryKey: ['admin_audit_logs', expectedScope, 'list'] })).toBe(sentinel);
+    expect(
+      logsOptions.placeholderData(sentinel, {
+        queryKey: ['admin_audit_logs', { ...expectedScope, tenantId: 'tenant-2' }, 'list'],
+      }),
+    ).toBeUndefined();
+    expect(
+      logsOptions.placeholderData(sentinel, {
+        queryKey: ['admin_audit_logs', { ...expectedScope, userId: 'admin-2' }, 'list'],
+      }),
+    ).toBeUndefined();
   });
 });

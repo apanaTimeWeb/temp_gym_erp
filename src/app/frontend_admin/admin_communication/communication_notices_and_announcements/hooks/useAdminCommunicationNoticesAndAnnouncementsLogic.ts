@@ -18,6 +18,16 @@ import { useAdminAnnouncementsDebounce } from '@/app/frontend_admin/admin_commun
 import { adminAnnouncementLocalDateTimeToUtc, adminAnnouncementUtcToLocalDateTime } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsDateTime';
 import { adminAnnouncementPinIntent } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsPinIntent';
 import { normalizeAdminAnnouncementsPage } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsPageBoundary';
+function isSameAnnouncementsTenantScope(
+  previousKey: readonly unknown[] | undefined,
+  currentScope: AdminAnnouncementsQueryTenantScope,
+): boolean {
+  const prevScope = previousKey?.[1];
+  if (!prevScope || typeof prevScope !== 'object') return false;
+  const candidate = prevScope as AdminAnnouncementsQueryTenantScope;
+  return (candidate.tenantId ?? null) === (currentScope.tenantId ?? null) && (candidate.userId ?? null) === (currentScope.userId ?? null);
+}
+
 /** @description useAdminAnnouncementsLogic: Coordinates Admin Announcements query/mutation state, URL-shareable filters, and pagination. @dependencies Consumes AdminAnnouncementsQueryKeys, AdminAnnouncementsApi, useAdminAnnouncementsStore, useAdminNavigationLayoutConfirm, useAdminNavigationLayoutUrlQuerySync, AdminAnnouncementsConstants. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminAnnouncementsLogic() {
   const { user } = usePermissions();
@@ -45,7 +55,8 @@ export function useAdminAnnouncementsLogic() {
   const announcementsQuery = useQuery({
     queryKey: ADMIN_ANNOUNCEMENTS_QUERY_KEYS.scopedKey(tenantScope, 'list', queryParams),
     queryFn: () => AdminAnnouncementsApi.fetchAnnouncements(queryParams),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameAnnouncementsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     staleTime: 1000 * 60 * 2,
   });
   const kpisQuery = useQuery({

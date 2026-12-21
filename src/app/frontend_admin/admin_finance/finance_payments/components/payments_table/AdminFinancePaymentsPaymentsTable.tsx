@@ -63,7 +63,7 @@ export default function AdminFinanceOverviewPaymentsTable() {
   const totalPages = Math.max(1, Math.ceil(totalPayments / FINANCE_ITEMS_PER_PAGE));
 
   const renderTableHeader = (testIdPrefix: string) => (
-    <thead className="sticky top-0 z-20 bg-sidebar text-secondary">
+    <thead className="sticky top-0 z-10 bg-sidebar text-secondary">
       <tr className="border-b border-border">
         {PAYMENTS_TABLE_HEADERS.map((header, index) => {
           const key = PAYMENT_SORT_KEYS[index];
@@ -74,7 +74,7 @@ export default function AdminFinanceOverviewPaymentsTable() {
               scope="col"
               aria-sort={key ? (sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
               className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider whitespace-nowrap ${
-                index === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border text-start' : index === 2 ? 'text-end' : 'text-start'
+                index === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border text-start' : index === 2 ? 'text-end' : 'text-start'
               }`}
             >
               {label}
@@ -109,11 +109,11 @@ export default function AdminFinanceOverviewPaymentsTable() {
     return (
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
         <div
-          className="overflow-x-auto max-h-160 overflow-auto"
+          className="max-h-160 overflow-auto"
           aria-busy="true"
           aria-label={t('finance.admin_finance_payments_table.text_bc48c55226')}
         >
-          <table className="w-full border-collapse">
+          <table className="w-full min-w-200 border-collapse">
             {renderTableHeader('admin_finance-admin_finance-payments-table-click-map40')}
             <tbody className="divide-y divide-border">
               {['payment-s1', 'payment-s2', 'payment-s3', 'payment-s4', 'payment-s5'].map((rowKey) => (
@@ -154,8 +154,8 @@ export default function AdminFinanceOverviewPaymentsTable() {
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-      <div className="overflow-x-auto max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full border-collapse">
+      <div className="max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full min-w-200 border-collapse">
           {renderTableHeader('admin_finance-admin_finance-payments-table-click-2-map63')}
           <tbody className="divide-y divide-border">
             {payments.length === 0 ? (

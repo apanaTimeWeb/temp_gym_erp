@@ -19,6 +19,7 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--primary`
 - `--primary-hover`
 - `--primary-subtle`
+- `--primary-text`
 - `--shadow-card`
 - `--shadow-popover`
 - `--skeleton-base`

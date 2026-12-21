@@ -63,7 +63,11 @@
     },
     "AdminGymHealthAlertsTable": {
       "auto_dismiss": "{title} को खारिज करें"
-    }
+    },
+    "loading_page": "जिम स्वास्थ्य अलर्ट लोड हो रहे हैं…",
+    "page_heading": "जिम स्वास्थ्य अलर्ट",
+    "section_error_title": "यह अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
+    "section_error_description": "इस अनुभाग में एक अप्रत्याशित समस्या आई। आप पेज पुनः लोड किए बिना पुनः प्रयास कर सकते हैं।"
   },
   "admin_gym_health_alerts_table": {
     "retry": "फिर से कोशिश करें",

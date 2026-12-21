@@ -1,10 +1,10 @@
 "use client";
 // RESPONSIBILITY: Fetches tenant-scoped membership growth report analytics owned by this leaf.
 import { useCallback, useMemo } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/constants/AdminSalesMembershipGrowthReportQueryKeys';
+import { ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_QUERY_KEYS, isSameGrowthReportTenantScope } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/constants/AdminSalesMembershipGrowthReportQueryKeys';
 import { AdminSalesMembershipGrowthReportApi } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/api/admin_sales_membership_growth_report_api';
 import { useAdminSalesMembershipGrowthReportMutations } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/hooks/useAdminSalesMembershipGrowthReportMutations';
 import { useAdminSalesMembershipGrowthReportStore } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/state/useAdminSalesMembershipGrowthReportStore';
@@ -33,8 +33,8 @@ export function useAdminSalesMembershipGrowthReportLogic() {
   const isDateRangeValid = isValidAdminSalesMembershipGrowthReportDateRange(dateBounds.startDate, dateBounds.endDate);
   const { selectedGymId } = useAdminSalesMembershipGrowthReportStore();
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedGymId, role: user?.role }),
-    [selectedGymId, user?.role, user?.tenantId],
+    () => ({ tenantId: user?.tenantId, branchId: selectedGymId, role: user?.role, userId: user?.id }),
+    [selectedGymId, user?.id, user?.role, user?.tenantId],
   );
   const params = useMemo(
     () => ({ from: dateBounds.startDate, to: dateBounds.endDate, branchId: selectedGymId === 'all' ? undefined : selectedGymId }),
@@ -56,7 +56,8 @@ export function useAdminSalesMembershipGrowthReportLogic() {
       return response.data;
     },
     enabled: isDateRangeValid,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameGrowthReportTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     staleTime: 300_000,
     gcTime: 900_000,
   });

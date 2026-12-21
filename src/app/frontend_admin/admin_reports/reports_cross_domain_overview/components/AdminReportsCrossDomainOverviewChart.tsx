@@ -29,7 +29,7 @@ export default function AdminReportsCrossDomainOverviewChart({
   currencyCode,
   monthlyTrends,
 }: AdminReportsCrossDomainOverviewChartProps) {
-  const t = useTranslations('reports_cross_domain_overview.chart');
+  const t = useTranslations('reports_cross_domain_overview');
   const locale = useLocale();
   const chartMode = useAdminReportsCrossDomainOverviewChartMode();
 
@@ -37,30 +37,30 @@ export default function AdminReportsCrossDomainOverviewChart({
 
   const headerTitle =
     activeChartTab === 'financial'
-      ? t('financialTitle')
+      ? t('chart.financialTitle')
       : activeChartTab === 'attendance'
-        ? t('attendanceTitle')
-        : t('growthTitle');
+        ? t('chart.attendanceTitle')
+        : t('chart.growthTitle');
 
   const headerSubtitle =
     activeChartTab === 'financial'
-      ? t('financialSubtitle')
+      ? t('chart.financialSubtitle')
       : activeChartTab === 'attendance'
-        ? t('attendanceSubtitle')
-        : t('growthSubtitle');
+        ? t('chart.attendanceSubtitle')
+        : t('chart.growthSubtitle');
 
   const series =
     activeChartTab === 'financial'
       ? [
-          { name: t('seriesRevenue'), data: monthlyTrends.map((item) => Math.round(item.revenueMinor / 100)) },
-          { name: t('seriesExpenses'), data: monthlyTrends.map((item) => Math.round(item.expensesMinor / 100)) },
-          { name: t('seriesProfit'), data: monthlyTrends.map((item) => Math.round(item.profitMinor / 100)) },
+          { name: t('chart.seriesRevenue'), data: monthlyTrends.map((item) => Math.round(item.revenueMinor / 100)) },
+          { name: t('chart.seriesExpenses'), data: monthlyTrends.map((item) => Math.round(item.expensesMinor / 100)) },
+          { name: t('chart.seriesProfit'), data: monthlyTrends.map((item) => Math.round(item.profitMinor / 100)) },
         ]
       : activeChartTab === 'attendance'
-        ? [{ name: t('seriesCheckIns'), data: monthlyTrends.map((item) => item.checkIns) }]
+        ? [{ name: t('chart.seriesCheckIns'), data: monthlyTrends.map((item) => item.checkIns) }]
         : [
-            { name: t('seriesNewEnrolls'), data: monthlyTrends.map((item) => item.newMembers) },
-            { name: t('seriesNetGrowth'), data: monthlyTrends.map((item) => item.netGrowth) },
+            { name: t('chart.seriesNewEnrolls'), data: monthlyTrends.map((item) => item.newMembers) },
+            { name: t('chart.seriesNetGrowth'), data: monthlyTrends.map((item) => item.netGrowth) },
           ];
 
   const colors =
@@ -124,7 +124,7 @@ export default function AdminReportsCrossDomainOverviewChart({
       </div>
       {monthlyTrends.length === 0 ? (
         <div className="flex min-h-56 items-center justify-center text-sm text-secondary" role="status">
-          {t('emptyChart')}
+          {t('chart.emptyChart')}
         </div>
       ) : (
         <ReactApexChart options={options} series={series} type="bar" height={240} />

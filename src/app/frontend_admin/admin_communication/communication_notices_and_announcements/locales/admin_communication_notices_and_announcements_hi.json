@@ -132,11 +132,53 @@
     },
     "AdminRepair": {
       "requestFailed": "अनुरोध पूरा नहीं हो सका। कृपया दोबारा कोशिश करें।"
+    },
+    "validation": {
+      "titleRequired": "शीर्षक आवश्यक है।",
+      "titleTooLong": "शीर्षक 160 अक्षरों से अधिक नहीं हो सकता।",
+      "bodyRequired": "संदेश का मुख्य भाग आवश्यक है।",
+      "bodyTooLong": "संदेश 5,000 अक्षरों से अधिक नहीं हो सकता।",
+      "invalidPublishedAt": "मान्य प्रकाशन तिथि और समय दर्ज करें।",
+      "invalidExpiresAt": "मान्य समाप्ति तिथि और समय दर्ज करें।",
+      "publishedAtRequired": "प्रकाशन तिथि और समय आवश्यक है।",
+      "expiresAtRequired": "समाप्ति तिथि और समय आवश्यक है।",
+      "expiryBeforePublish": "समाप्ति तिथि प्रकाशन तिथि के बाद होनी चाहिए।",
+      "audienceRequired": "कम से कम एक लक्षित दर्शक चुनें।",
+      "invalidAudience": "चयनित दर्शक समूह की अनुमति नहीं है।",
+      "gymRequired": "कम से कम एक लक्षित शाखा चुनें।"
     }
   },
   "admin_communication_notices_and_announcements": {
+    "pageTitle": "घोषणाएँ और सूचनाएँ",
+    "loadingTable": "घोषणा तालिका लोड हो रही है",
     "platformBadge": "प्लेटफ़ॉर्म",
     "managedByPlatform": "प्लेटफ़ॉर्म द्वारा प्रबंधित",
-    "countSummary": "{count} घोषणाएँ"
+    "countSummary": "{count} घोषणाएँ",
+    "notFound": {
+      "title": "पेज नहीं मिला",
+      "description": "अनुरोधित घोषणाएँ पेज उपलब्ध नहीं है।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "पहुँच प्रतिबंधित है",
+      "forbiddenDescription": "आपको घोषणाएँ देखने की अनुमति नहीं है। पहुँच के लिए अपने एडमिनिस्ट्रेटर से संपर्क करें।",
+      "backToDashboard": "डैशबोर्ड पर वापस जाएँ",
+      "genericTitle": "कुछ गलत हो गया",
+      "genericDescription": "अभी घोषणाएँ प्रदर्शित नहीं की जा सकीं। कृपया पुनः प्रयास करें।",
+      "retry": "फिर से प्रयास करें"
+    },
+    "sectionError": {
+      "title": "यह अनुभाग प्रदर्शित नहीं किया जा सका।",
+      "retry": "फिर से प्रयास करें"
+    },
+    "toast": {
+      "dismiss": "सूचना बंद करें"
+    },
+    "unsavedGuard": {
+      "title": "बिना सहेजे गए बदलाव हटाएँ?",
+      "message": "आपके पास बिना सहेजे गए घोषणा बदलाव हैं। अभी छोड़ने पर आपके संपादन खो जाएँगे।",
+      "discard": "बदलाव हटाएँ",
+      "leave": "पेज छोड़ें"
+    }
   }
 }

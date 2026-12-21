@@ -9,6 +9,7 @@ import { AdminPlansApi } from '@/app/frontend_admin/admin_billing/billing_plans_
 import { useAdminPlansMutations } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/hooks/useAdminBillingPlansCatalogMutations';
 
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/state/useAdminBillingPlansCatalogToastStore';
+import { AdminBillingPlansCatalogApiResponseError } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogApiResponse';
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_plans_catalog/state/useAdminBillingPlansCatalogToastStore', () => ({ useAdminNavigationLayoutToastStore: vi.fn(() => ({ showToast: vi.fn() })) }));
 
@@ -43,5 +44,36 @@ describe('useAdminPlansMutations', () => {
     await act(async () => { await expect(result.current.createMutation.mutateAsync({ payload: { name: 'Pro' }, idempotencyKey: 'plan-private' } as never)).rejects.toThrow(rawMessage); });
     await waitFor(() => expect(toast).toHaveBeenCalledWith('plans.AdminRepair.requestFailed', 'error', 'plans-create-error'));
     expect(JSON.stringify(toast.mock.calls)).not.toContain('private plan ledger');
+  });
+
+  it('surfaces safe 4xx domain messages while hiding unsafe 5xx internals', async () => {
+    const toast = vi.fn();
+    vi.mocked(useAdminNavigationLayoutToastStore).mockReturnValue({ showToast: toast } as never);
+    vi.mocked(AdminPlansApi.updatePlan).mockRejectedValueOnce(new AdminBillingPlansCatalogApiResponseError({
+      success: false,
+      message: 'Plan name already exists',
+      data: null,
+      errorCode: 'ADMIN_API_CONFLICT',
+      statusCode: 409,
+      requestId: '11111111-1111-4111-8111-111111111111',
+    }));
+    const { result } = renderHook(() => useAdminPlansMutations(), { wrapper });
+    await act(async () => {
+      await expect(result.current.updateMutation.mutateAsync({ id: 'p1', payload: { name: 'Dup' }, idempotencyKey: 'k1' })).rejects.toThrow('Plan name already exists');
+    });
+    await waitFor(() => expect(toast).toHaveBeenCalledWith('Plan name already exists', 'error', 'plans-update-error'));
+
+    vi.mocked(AdminPlansApi.deletePlan).mockRejectedValueOnce(new AdminBillingPlansCatalogApiResponseError({
+      success: false,
+      message: 'SELECT * FROM plans secret',
+      data: null,
+      errorCode: 'ERR_INTERNAL',
+      statusCode: 500,
+      requestId: '22222222-2222-4222-8222-222222222222',
+    }));
+    await act(async () => {
+      await expect(result.current.deleteMutation.mutateAsync({ id: 'p1', idempotencyKey: 'k2' })).rejects.toThrow();
+    });
+    await waitFor(() => expect(toast).toHaveBeenCalledWith('plans.AdminRepair.requestFailed', 'error', 'plans-delete-error'));
   });
 });

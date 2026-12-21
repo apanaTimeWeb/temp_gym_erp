@@ -6,7 +6,10 @@ import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_PERMISSIONS_QUERY_KEYS } from '@/app/frontend_admin/admin_security/security_permissions_management/constants/AdminSecurityPermissionsManagementQueryKeys';
+import {
+  ADMIN_PERMISSIONS_QUERY_KEYS,
+  type AdminSecurityPermissionsManagementTenantScope,
+} from '@/app/frontend_admin/admin_security/security_permissions_management/constants/AdminSecurityPermissionsManagementQueryKeys';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_security/security_permissions_management/hooks/useAdminSecurityPermissionsManagementConfirm';
 import { AdminPermissionsApi } from '@/app/frontend_admin/admin_security/security_permissions_management/api/admin_security_permissions_management_api';
 import { useAdminPermissionsStore } from '@/app/frontend_admin/admin_security/security_permissions_management/state/useAdminSecurityPermissionsManagementStore';
@@ -19,20 +22,23 @@ import { adminPermissionsChangeIntentId, adminPermissionsResetIntentId } from '@
 export function useAdminPermissionsLogic() {
   const t = useTranslations();
   const { user } = usePermissions();
-  const scopeId = user?.id ?? user?.email ?? 'session';
+  const tenantScope = useMemo<AdminSecurityPermissionsManagementTenantScope>(
+    () => ({ tenantId: user?.tenantId, branchId: undefined, role: user?.role, userId: user?.id ?? user?.email }),
+    [user?.tenantId, user?.role, user?.id, user?.email],
+  );
   const { confirm } = useAdminNavigationLayoutConfirm();
   const { activeRole, staffSearch, pendingStaffOperations, tryBeginStaffOperation, endStaffOperation, setActiveRole, setStaffSearch, setEditingStaffId } = useAdminPermissionsStore();
   // The guard lives in the module-scoped Zustand store because this hook is mounted in multiple components.
   // Check-and-set is synchronous across all instances for the whole confirm → API settlement window.
   const permissionsQuery = useQuery({
-    queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(scopeId, 'permissions'),
+    queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(tenantScope, 'permissions'),
     queryFn: () => AdminPermissionsApi.fetchPermissions(),
     staleTime: 300_000,
     gcTime: 5 * 60_000,
     retry: 2,
   });
   const overridesQuery = useQuery({
-    queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(scopeId, 'overrides'),
+    queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(tenantScope, 'overrides'),
     queryFn: () => AdminPermissionsApi.fetchOverrides(),
     staleTime: 300_000,
     gcTime: 5 * 60_000,

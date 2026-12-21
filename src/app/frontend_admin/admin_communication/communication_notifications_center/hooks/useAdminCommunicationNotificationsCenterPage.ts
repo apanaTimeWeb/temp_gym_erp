@@ -12,6 +12,14 @@ import { useAdminNavigationLayoutWebSocketEvent } from '@/app/frontend_admin/adm
 import { mapAdminNotificationToItem } from '@/app/frontend_admin/admin_communication/communication_notifications_center/utils/AdminCommunicationNotificationsCenterFormatters';
 import { usePermissions } from '@/lib/usePermissions';
 
+function isSameNotificationsTenantScope(
+  previousKey: readonly unknown[] | undefined,
+  currentScope: AdminNotificationsQueryTenantScope,
+): boolean {
+  if (!previousKey || previousKey[1] !== 'scope') return false;
+  return previousKey[2] === (currentScope.tenantId ?? 'default') && previousKey[3] === (currentScope.userId ?? 'anonymous');
+}
+
 /** @description useAdminNotificationsPage: Owns TanStack Query state and notification mutations for the Admin notification page. @dependencies Consumes AdminNotificationsQueryKeys, AdminNotificationsApi, useAdminNotificationsMutations, AdminNotificationsTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export const useAdminNotificationsPage = () => {
   const locale = useLocale();
@@ -26,7 +34,8 @@ export const useAdminNotificationsPage = () => {
     queryKey: ADMIN_NOTIFICATIONS_QUERY_KEYS.scopedKey(tenantScope, 'list'),
     queryFn: () => AdminNotificationsApi.fetchNotifications(),
     staleTime: 1000 * 60,
-    placeholderData: (prev) => prev,
+    placeholderData: (prev, previousQuery) =>
+      isSameNotificationsTenantScope(previousQuery?.queryKey, tenantScope) ? prev : undefined,
   });
 
   const handleSocketNotification = useCallback(() => {

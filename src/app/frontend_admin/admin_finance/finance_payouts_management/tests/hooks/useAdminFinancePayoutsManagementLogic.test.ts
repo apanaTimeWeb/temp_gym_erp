@@ -4,7 +4,10 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
-import { useAdminPayoutsLogic } from '@/app/frontend_admin/admin_finance/finance_payouts_management/hooks/useAdminFinancePayoutsManagementLogic';
+import {
+  isSamePayoutsTenantScope,
+  useAdminPayoutsLogic,
+} from '@/app/frontend_admin/admin_finance/finance_payouts_management/hooks/useAdminFinancePayoutsManagementLogic';
 
 const store = { activeTab: 'payouts', setActiveTab: vi.fn(), monthFilter: '2026-10', setMonthFilter: vi.fn(), gymFilter: 'all', setGymFilter: vi.fn(), statusFilter: 'all', setStatusFilter: vi.fn(), currentPage: 1, setCurrentPage: vi.fn(), getState: () => store };
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
@@ -35,5 +38,30 @@ describe('useAdminPayoutsLogic', () => {
     act(() => result.current.onPayoutSort('month'));
     expect(result.current.payoutSortDir).toBe('asc');
     expect(store.setCurrentPage).toHaveBeenCalledWith(1);
+  });
+});
+
+describe('isSamePayoutsTenantScope', () => {
+  it('allows placeholder reuse only when tenantId and userId match queryKey[1]', () => {
+    expect(
+      isSamePayoutsTenantScope(
+        ['admin_payouts', { tenantId: 'tenant-1', userId: 'admin-1' }, 'list'],
+        { tenantId: 'tenant-1', userId: 'admin-1' },
+      ),
+    ).toBe(true);
+    expect(
+      isSamePayoutsTenantScope(
+        ['admin_payouts', { tenantId: 'tenant-1', userId: 'admin-1' }, 'list'],
+        { tenantId: 'tenant-2', userId: 'admin-1' },
+      ),
+    ).toBe(false);
+    expect(
+      isSamePayoutsTenantScope(
+        ['admin_payouts', { tenantId: 'tenant-1', userId: 'admin-1' }, 'pnl'],
+        { tenantId: 'tenant-1', userId: 'admin-2' },
+      ),
+    ).toBe(false);
+    expect(isSamePayoutsTenantScope(['admin_payouts'], { tenantId: 'tenant-1', userId: 'admin-1' })).toBe(false);
+    expect(isSamePayoutsTenantScope(undefined, { tenantId: 'tenant-1', userId: 'admin-1' })).toBe(false);
   });
 });

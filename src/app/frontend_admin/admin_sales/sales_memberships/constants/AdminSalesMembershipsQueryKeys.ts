@@ -1,5 +1,28 @@
-// RESPONSIBILITY: Canonical TanStack Query key registry for the AdminSales Admin feature.
-// DATA FLOW: feature hook/API/component → stable feature constants → requests, cache keys, and UI behavior (admin_sales/sales_memberships/constants/AdminSalesAnalyticsQueryKeys.ts)
+// RESPONSIBILITY: Canonical TanStack Query key registry and tenant/user scope guard for sales_memberships.
+// DATA FLOW: feature hook/API/component → stable scoped cache keys → isolated cache & placeholderData guard.
+
+export interface AdminSalesMembershipsTenantScope {
+  readonly tenantId?: string;
+  readonly branchId?: string;
+  readonly role?: string;
+  readonly userId?: string;
+}
+
+export function isSameMembershipsTenantScope(
+  previousQueryKey: readonly unknown[] | undefined,
+  currentScope: AdminSalesMembershipsTenantScope,
+): boolean {
+  if (!Array.isArray(previousQueryKey) || previousQueryKey.length < 2) return false;
+  const prevScope = previousQueryKey[1];
+  if (typeof prevScope !== 'object' || prevScope === null) return false;
+  const candidate = prevScope as Partial<AdminSalesMembershipsTenantScope>;
+  return (
+    candidate.tenantId === currentScope.tenantId &&
+    candidate.branchId === currentScope.branchId &&
+    candidate.role === currentScope.role &&
+    candidate.userId === currentScope.userId
+  );
+}
 
 /**
  * Provides one stable cache-key construction surface with explicit list/detail/resource identity boundaries.
@@ -12,6 +35,6 @@ export const ADMIN_SALES_QUERY_KEYS = {
   details: () => [...ADMIN_SALES_QUERY_KEYS.all, 'detail'] as const,
   detail: (id: string) => [...ADMIN_SALES_QUERY_KEYS.details(), id] as const,
   key: (...segments: readonly unknown[]) => [...ADMIN_SALES_QUERY_KEYS.all, ...segments] as const,
-  scopedKey: (scope: unknown, ...segments: readonly unknown[]) =>
+  scopedKey: (scope: AdminSalesMembershipsTenantScope, ...segments: readonly unknown[]) =>
     [...ADMIN_SALES_QUERY_KEYS.all, scope, ...segments] as const,
 };

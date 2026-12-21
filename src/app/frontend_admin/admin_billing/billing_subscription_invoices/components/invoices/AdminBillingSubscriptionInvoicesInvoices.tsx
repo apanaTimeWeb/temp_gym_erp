@@ -49,7 +49,7 @@ export default function AdminSubscriptionsManagementInvoices() {
         <span className="text-xs text-secondary tabular-nums">{invoiceTotal} {t('subscriptions.admin_billing_subscription_invoices.text_c3e815afba')}</span>
       </div>
       {invoicesStatus === 'pending' ? (
-        <div className="p-8 text-center text-sm text-secondary" role="status" data-testid="subscriptions-management-subscriptions-management-invoices-status-region">
+        <div className="p-8 text-center text-sm text-secondary" role="status" aria-live="polite" aria-busy="true" data-testid="subscriptions-management-subscriptions-management-invoices-status-region">
           {t('subscriptions.AdminSubscriptionsError.loadingInvoices')}
         </div>
       ) : invoicesStatus === 'error' ? (
@@ -71,9 +71,9 @@ export default function AdminSubscriptionsManagementInvoices() {
         />
       ) : (
         <>
-          <div className="max-h-[640px] overflow-auto">
+          <div className="max-h-160 overflow-auto">
             <table data-admin-responsive-table className="w-full text-start border-collapse">
-              <thead className="sticky top-0 z-20 bg-surface-zebra border-b border-border">
+              <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border">
                 <tr>
                   {[
                     'subscriptions.admin_billing_subscription_invoices.invoice',
@@ -88,7 +88,7 @@ export default function AdminSubscriptionsManagementInvoices() {
                       key={header || 'actions'}
                       scope="col"
                       className={`whitespace-nowrap px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary ${
-                        idx === 0 ? 'sticky start-0 z-30 bg-surface-zebra border-e border-border' : ''
+                        idx === 0 ? 'sticky start-0 z-20 bg-surface-zebra border-e border-border' : ''
                       } ${idx === 6 ? 'text-end' : ''}`}
                     >
                       {header ? t(header) : <span className="sr-only">{t('subscriptions.admin_billing_subscription_invoices.actions')}</span>}
@@ -128,7 +128,7 @@ export default function AdminSubscriptionsManagementInvoices() {
                       <td className="px-4 py-3">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-semibold ${statusStyle.backgroundClass} ${statusStyle.textClass}`}
-                          data-testid="subscriptions-management-subscriptions-management-invoices-status-badge-2"
+                          data-testid={`subscriptions-management-subscriptions-management-invoices-status-badge-${invoice.id}`}
                         >
                           {renderInvoiceStatusIcon(invoice.status)}
                           {t(statusStyle.labelKey)}

@@ -1,9 +1,9 @@
 ---
 feature: "admin_billing_subscription_invoices"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-21"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -170,3 +170,26 @@ Invoice `page` URL reads and UI page writes require full canonical positive deci
 - Financial actions serialized within this hook instance; confirmation cancellation clears key, mutation rejection preserves retry key, success clears through existing mutation callbacks; server idempotency and RBAC remain external and unverified.
 - URL invoice pagination recovers an obsolete deep link when successful API metadata reports an earlier last page; request errors are not masked.
 - RBG130 repository-native Vitest/RTL and host Playwright tests are authored but not executed in this archive-only runtime.
+
+## Unit 05 Source Audit & Repair (2026-12-21, v2)
+- **Business source file count (Rule 11c):** **49** counted `.ts`/`.tsx` files (excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Subscription Invoice History**: paginated list, safe same-origin PDF view, status/amount display); count is elevated by pre-split subscription helpers/types retained for contract stability.
+- **Confirmed source defects fixed:**
+  - Extracted `"use client"` `page.tsx` into thin Server Component `page.tsx` (`generateMetadata`) + `components/main_view/AdminBillingSubscriptionInvoicesMain.tsx`.
+  - Wrapped `Invoices` inside `components/shell/AdminBillingSubscriptionInvoicesSectionErrorBoundary.tsx` and mounted module-local `components/feedback/AdminBillingSubscriptionInvoicesToastViewport.tsx` (`z-50`) in `Main` so toasts actually render visibly.
+  - Scope-aware `placeholderData` in `hooks/useAdminBillingSubscriptionInvoicesQueries.ts` (prevents tenant/user leak on `visibilitychange`/scope switch).
+  - Normalized optional `scope` on `ADMIN_SUBSCRIPTIONS_QUERY_KEYS` (`lists`/`details`/`detail`) and scoped mutation invalidations in `hooks/useAdminBillingSubscriptionInvoicesMutations.ts`.
+  - Safe 4xx domain message passthrough via `utils/AdminBillingSubscriptionInvoicesSafeError.ts` while hiding raw `Error`/5xx/SQL/secrets/internals.
+  - Fail-closed `useAdminNavigationLayoutConfirm()` fallback (`async () => false` instead of `async () => true`).
+  - `loading.tsx`: added `role="status" aria-live="polite" aria-busy="true"` and localized `sr-only` loading label.
+  - `Invoices`: `max-h-[640px]` -> `max-h-160`, `thead` `z-10` / sticky corner `th` `z-20`, `aria-live="polite"` on loading, unique status badge `data-testid`.
+  - `ConfirmModal`: `z-50`, `max-h-dialog-mobile md:max-h-dialog-desktop`, explicit props instead of `{...props}`, dead `animate-in`/`fade-in` removed.
+  - Fixed missing/mis-cased EN/HI locale keys (`subscriptions.admin_subscriptions_main.auto_tab*` typo in constants, `subscriptions.admin_subscriptions_kpis.auto_*` keys, and standalone `subscriptions.shared.*`).
+  - `utils/AdminBillingSubscriptionInvoicesApiResponse.ts` tightened to `<= 120` lines.
+  - `contracts/host-stubs.d.ts` aligned 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`.
+  - `mocks/scenarios/admin_billing_subscription_invoices.scenarios.ts`: UUIDv4 `requestId` on `EMPTY` and `error` field on failure envelopes.
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - `components/feedback/AdminBillingSubscriptionInvoicesConfirmProvider.tsx` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and invoices share one confirmation queue.
+  - Pre-split sibling subscription endpoints/methods (`/fetchPlans`, `/upgradePlan`, `/toggleAutoRenew`, `/setDefaultPaymentMethod`, `/removePaymentMethod`) remain present until backend ownership is confirmed; not deleted to respect Rule 01/03.
+  - Open `ISSUE-038`: API monetary DTOs lack explicit ISO-4217 currency code (`Invoices` displays `'INR'`); backend/product contract required.
+  - `src/components/ui/CopyButton.tsx` (host primitive, read-only) is below 44×44px target.
+  - Backend RBAC/401/403 enforcement and browser/Playwright runtime checks remain `⚠️`.

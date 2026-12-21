@@ -8,22 +8,33 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 
 - `--bg-card`
 - `--bg-input`
+- `--bg-overlay`
 - `--bg-page`
 - `--border`
+- `--danger`
+- `--danger-bg`
 - `--danger-text`
 - `--focus-ring`
+- `--info`
+- `--overlay-backdrop`
 - `--primary`
 - `--primary-subtle`
+- `--primary-text`
 - `--shadow-card`
+- `--shadow-dialog`
 - `--skeleton-base`
 - `--success-bg`
 - `--success-text`
 - `--surface-highlight`
 - `--surface-hover`
 - `--text-disabled`
+- `--text-on-danger`
+- `--text-on-info`
 - `--text-on-primary`
 - `--text-primary`
 - `--text-secondary`
+- `--warning-bg`
+- `--warning-text`
 
 ## Radius Tokens Used
 - `--radius-full`

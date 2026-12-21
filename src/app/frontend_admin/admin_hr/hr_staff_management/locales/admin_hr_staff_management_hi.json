@@ -361,6 +361,10 @@
     "advanceLabel": "अग्रिम",
     "viewLedgerTitle": "स्टाफ लेजर देखें",
     "ledgerLabel": "लेजर",
-    "panLabel": "PAN"
+    "panLabel": "PAN",
+    "loading_page": "HR स्टाफ निर्देशिका लोड हो रही है…",
+    "close_modal": "संवाद बंद करें",
+    "section_error_title": "यह अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
+    "section_error_description": "इस अनुभाग में एक अप्रत्याशित समस्या आई। आप पेज पुनः लोड किए बिना पुनः प्रयास कर सकते हैं।"
   }
 }

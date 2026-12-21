@@ -2,7 +2,8 @@
 // RESPONSIBILITY: Coordinates live server queries, filters, pagination, and confirmation state for staff & manager attendance.
 // DATA FLOW: filter state & debounced search → TanStack Query / staff mutation hook → Staff table & RHF modal.
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { AdminAttendanceApi } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/api/admin_attendance_dashboard_api';
@@ -18,7 +19,20 @@ import type {
   StaffAttendanceRoleFilter,
   StaffAttendanceStatusFilter,
 } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceStaffManagerTypes';
+import { AdminAttendanceDashboardApiResponseError } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardApiResponse';
 import { usePermissions } from '@/lib/usePermissions';
+
+function resolveStaffQueryError(error: unknown, fallback: string): string {
+  if (!error) return '';
+  if (
+    error instanceof AdminAttendanceDashboardApiResponseError &&
+    error.statusCode >= StatusCodes.BAD_REQUEST &&
+    error.statusCode < StatusCodes.INTERNAL_SERVER_ERROR
+  ) {
+    return error.message;
+  }
+  return fallback;
+}
 
 interface PendingAdjustmentConfirmation {
   editingId: string;
@@ -55,7 +69,16 @@ export function useAdminAttendanceDashboardStaffManager() {
     status: statusFilter === 'all' ? undefined : statusFilter,
   };
 
-  const staffQuery = useQuery({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.staffList(queryParams, tenantScope), queryFn: () => AdminAttendanceApi.fetchStaffAttendanceRecords(queryParams), placeholderData: keepPreviousData });
+  const activeScopeKey = ADMIN_ATTENDANCE_QUERY_KEYS.scopedAll(tenantScope);
+  const staffQuery = useQuery({
+    queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.staffList(queryParams, tenantScope),
+    queryFn: () => AdminAttendanceApi.fetchStaffAttendanceRecords(queryParams),
+    placeholderData: (previousData, previousQuery) => {
+      const prevKey = previousQuery?.queryKey;
+      if (!Array.isArray(prevKey)) return undefined;
+      return activeScopeKey.every((segment, index) => prevKey[index] === segment) ? previousData : undefined;
+    },
+  });
   const staffOptionsQuery = useQuery({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.staffOptions(tenantScope), queryFn: () => AdminAttendanceApi.fetchStaffAttendanceOptions(), staleTime: 300_000 });
   const branchesQuery = useAdminAttendanceBranchReference();
 
@@ -77,7 +100,7 @@ export function useAdminAttendanceDashboardStaffManager() {
   }, [submitWithIdempotency]);
 
   const handleConfirmAdjustment = useCallback(async () => { if (pendingConfirm) await submitWithIdempotency(pendingConfirm.dto, pendingConfirm.editingId); }, [pendingConfirm, submitWithIdempotency]);
-  const handleCancelAdjustment = useCallback(() => { if (!isSubmitting) setPendingConfirm(null); }, [isSubmitting]);
+  const handleCancelAdjustment = useCallback(() => { if (!isSubmitting) { resetIdempotencyIntent(); setPendingConfirm(null); } }, [isSubmitting, resetIdempotencyIntent]);
 
   const records = staffQuery.data?.data?.items ?? [];
   const counts = staffQuery.data?.data?.counts ?? { total: 0, present: 0, late: 0, onLeave: 0 };
@@ -86,9 +109,11 @@ export function useAdminAttendanceDashboardStaffManager() {
 
   return {
     records, counts, totalItems, totalPages, currentPage, setCurrentPage,
-    status: staffQuery.status, errorMessage: staffQuery.error ? t('attendance.staff.errors.loadFailed') : '', refetchStaff: staffQuery.refetch,
+    status: staffQuery.status, errorMessage: resolveStaffQueryError(staffQuery.error, t('attendance.staff.errors.loadFailed')), refetchStaff: staffQuery.refetch,
     staffOptions: staffOptionsQuery.data?.data ?? [], staffOptionsPending: staffOptionsQuery.isPending,
+    staffOptionsError: staffOptionsQuery.isError, retryStaffOptions: staffOptionsQuery.refetch,
     branchNames: (branchesQuery.data ?? []).map((b) => b.name),
+    branchPending: branchesQuery.isPending, branchError: branchesQuery.isError, retryBranches: branchesQuery.refetch,
     search, setSearch: (val: string) => { setSearchState(val); setCurrentPage(1); },
     roleFilter, setRoleFilter: (val: StaffAttendanceRoleFilter) => { setRoleFilterState(val); setCurrentPage(1); },
     branchFilter, setBranchFilter: (val: string) => { setBranchFilterState(val); setCurrentPage(1); },

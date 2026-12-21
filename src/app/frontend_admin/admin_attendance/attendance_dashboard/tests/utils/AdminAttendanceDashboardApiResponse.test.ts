@@ -93,4 +93,32 @@ describe('AdminAttendanceDashboard API envelope contract', () => {
     expect(applyAdminAttendanceDashboardApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
     expect(setError).not.toHaveBeenCalled();
   });
+
+  it('rejects null or undefined data on success envelopes while preserving valid falsy payloads', async () => {
+    for (const invalidData of [null, undefined]) {
+      vi.mocked(apiFetch).mockResolvedValueOnce({
+        success: true,
+        requestId: 'test-null-data',
+        message: 'Loaded',
+        data: invalidData,
+      } as never);
+      await expect(adminAttendanceDashboardApiFetch('/admin/test', { method: 'GET' })).rejects.toMatchObject({
+        errorCode: 'INVALID_API_ENVELOPE',
+        statusCode: 502,
+      });
+    }
+
+    for (const validFalsy of [0, false, '', []]) {
+      vi.mocked(apiFetch).mockResolvedValueOnce({
+        success: true,
+        requestId: 'test-falsy-data',
+        message: 'Loaded',
+        data: validFalsy,
+      } as never);
+      await expect(adminAttendanceDashboardApiFetch('/admin/test', { method: 'GET' })).resolves.toMatchObject({
+        success: true,
+        data: validFalsy,
+      });
+    }
+  });
 });

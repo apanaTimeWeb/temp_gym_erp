@@ -52,22 +52,12 @@ export default function AdminHrManagementStaffProfileModal() {
   if (!showProfileModal || !editData) return null;
 
   return (
-    <div data-admin-dialog="true" role="dialog" aria-modal="true" aria-labelledby="admin-hr-staff-profile-title" tabIndex={-1} className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm overflow-y-auto" data-testid="admin_hr-admin_hr-staff-profile-modal-control">
+    <div data-admin-dialog="true" role="dialog" aria-modal="true" aria-labelledby="admin-hr-staff-profile-title" tabIndex={-1} className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm overflow-y-auto" data-testid="admin_hr-admin_hr-staff-profile-modal-control">
       <div className="my-auto bg-overlay w-full max-w-md rounded-2xl shadow-dialog border border-border overflow-hidden flex flex-col max-h-dialog-desktop">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-input shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary-subtle text-primary rounded-xl">
-              <User size={18}  strokeWidth={2}/>
-            </div>
-            <h2 id="admin-hr-staff-profile-title" className="text-lg font-bold text-text-primary">{t('hr.admin_hr_staff_profile_modal.text_42ce83274d')}</h2>
-          </div>
-          <button type="button" 
-            onClick={() => setShowProfileModal(false)}
-            className="p-2 rounded-full hover:bg-input motion-safe:transition-colors text-secondary hover:text-primary motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
-           data-testid="admin_hr-admin_hr-staff-profile-modal-control-2">
-            <X size={18}  strokeWidth={2}/>
-          </button>
+          <div className="flex items-center gap-3"><div className="p-2 bg-primary-subtle text-primary rounded-xl"><User size={18} strokeWidth={2} aria-hidden="true" /></div><h2 id="admin-hr-staff-profile-title" className="text-lg font-bold text-text-primary">{t('hr.admin_hr_staff_profile_modal.text_42ce83274d')}</h2></div>
+          <button type="button" onClick={() => setShowProfileModal(false)} aria-label={t('admin_hr_staff_management_profile.close_modal')} className="p-2 rounded-full hover:bg-input motion-safe:transition-colors text-secondary hover:text-primary motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95" data-testid="admin_hr-admin_hr-staff-profile-modal-control-2"><X size={18} strokeWidth={2} aria-hidden="true" /></button>
         </div>
 
         {/* Content */}
@@ -81,7 +71,7 @@ export default function AdminHrManagementStaffProfileModal() {
             <div className="flex-1 space-y-4 w-full">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-bold text-text-primary leading-tight">{editData.name}</h1>
+                  <h3 className="text-2xl font-bold text-text-primary leading-tight">{editData.name}</h3>
                   <p className="text-sm font-medium text-text-primary mt-1">{editData.role} {t('hr.admin_hr_staff_profile_modal.text_71905e33f0')}{editData.id?.toUpperCase()}</p>
                 </div>
                 {isManager && (
@@ -225,7 +215,7 @@ export default function AdminHrManagementStaffProfileModal() {
             <div className="border border-border rounded-xl overflow-hidden shadow-card">
               <div className="max-h-60 overflow-auto">
                 <table data-admin-responsive-table className="w-full text-start border-collapse">
-                  <thead className="sticky top-0 z-20 bg-surface-highlight">
+                  <thead className="sticky top-0 z-10 bg-surface-highlight">
                     <tr className="border-b border-border">
                       <th className="sticky start-0 z-20 bg-surface-highlight border-e border-border px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider" aria-sort={branchSortDirection === 'asc' ? 'ascending' : 'descending'}><button type="button" onClick={() => setBranchSortDirection((current) => current === 'asc' ? 'desc' : 'asc')} className="flex min-h-11 min-w-11 items-center gap-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="admin_hr-admin_hr-staff-profile-modal-control-4">{t('hr.admin_hr_staff_profile_modal.text_1627510b24')}{branchSortDirection === 'asc' ? <ChevronUp size={18} className="text-text-primary" strokeWidth={2}/> : <ChevronDown size={18} className="text-text-primary" strokeWidth={2}/>}</button></th>
                       <th className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider">{t('hr.admin_hr_staff_profile_modal.text_d219c68101')}</th>
@@ -271,7 +261,7 @@ export default function AdminHrManagementStaffProfileModal() {
                       <tr><td colSpan={PROFILE_BRANCHES_COLUMN_COUNT} className="px-4 py-8 text-center text-secondary text-sm">{t('hr.admin_hr_staff_profile_modal.text_f0f39b3dc6')}</td></tr>
                     )}
                     {branchQuery.status === 'error' && (
-                      <tr><td colSpan={PROFILE_BRANCHES_COLUMN_COUNT} className="px-4 py-8 text-center text-secondary text-sm">{t('hr.admin_hr_staff_profile_modal.text_438638b969')}</td></tr>
+                      <tr><td colSpan={PROFILE_BRANCHES_COLUMN_COUNT} role="alert" className="px-4 py-8 text-center text-danger-text text-sm space-y-2"><p>{t('hr.admin_hr_staff_profile_modal.text_438638b969')}</p><button type="button" onClick={() => void branchQuery.refetch()} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{t('hr.HrError.text_042c862e44')}</button></td></tr>
                     )}
                     {!branchesToRender.length && branchQuery.status === 'success' && (
                       <tr><td colSpan={PROFILE_BRANCHES_COLUMN_COUNT}><AdminHrEmptyState title={t('hr.admin_hr_staff_profile_modal.text_a1a004a8e5')} description={t('hr.admin_hr_staff_profile_modal.auto_c85fbfab94')} /></td></tr>

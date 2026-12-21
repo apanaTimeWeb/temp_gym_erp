@@ -79,7 +79,7 @@ export default function AdminSalesMembershipGrowthReportAnalyticsMembership() {
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <Link
                       href={ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_ROUTES.branchDirectorySearch(row.gymName)}
-                      className="inline-flex min-h-11 items-center text-xs font-bold text-text-primary truncate hover:underline hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded motion-safe:transition-colors motion-safe:duration-base"
+                      className="inline-flex min-h-11 items-center text-xs font-bold text-text-primary truncate hover:underline hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded motion-safe:transition-colors motion-safe:duration-base"
                       title={t('sales_membership_growth_report.viewBranchTitle', { name: row.gymName })}
                     >
                       {displayValue(row.gymName)}
@@ -126,16 +126,16 @@ export default function AdminSalesMembershipGrowthReportAnalyticsMembership() {
           <h2 className="text-base font-semibold text-text-primary">{t('reports.admin_reports_membership.text_fd05c3efa5')}</h2>
           <p className="text-xs text-secondary mt-0.5">{t('reports.admin_reports_membership.text_e044ab4747')}</p>
         </div>
-        <div className="max-h-screen overflow-x-auto overflow-y-auto">
-          <table data-admin-responsive-table className="w-full text-sm">
+        <div className="max-h-160 overflow-x-auto overflow-y-auto">
+          <table data-admin-responsive-table className="w-full min-w-200 text-sm">
             <thead>
-              <tr className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+              <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                 {TABLE_HEADERS.map((headingKey, headingIndex) => (
                   <th
                     key={headingKey}
                     scope="col"
                     className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      headingIndex === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                      headingIndex === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {t(headingKey)}
@@ -160,7 +160,7 @@ export default function AdminSalesMembershipGrowthReportAnalyticsMembership() {
                       <div className="flex items-center gap-2">
                         <Link
                           href={ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_ROUTES.branchDirectorySearch(row.gymName)}
-                          className="inline-flex min-h-11 items-center hover:underline hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded motion-safe:transition-colors motion-safe:duration-base"
+                          className="inline-flex min-h-11 items-center hover:underline hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded motion-safe:transition-colors motion-safe:duration-base"
                           title={t('sales_membership_growth_report.viewBranchTitle', { name: row.gymName })}
                         >
                           {displayValue(row.gymName)}
@@ -168,7 +168,7 @@ export default function AdminSalesMembershipGrowthReportAnalyticsMembership() {
                         <CopyButton text={row.gymName} label={t('sales_membership_growth_report.copyGymName')} />
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-sm text-text-primary whitespace-nowrap">{formatNumber(row.activeMembers, locale)}</td>
+                    <td className="px-5 py-4 text-sm text-text-primary whitespace-nowrap tabular-nums">{formatNumber(row.activeMembers, locale)}</td>
                     <td className="px-5 py-4 whitespace-nowrap">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text" data-testid={`admin_sales-adminreportsmembership-status-1-map41-${rowIndex}-1`}>
                         +{formatNumber(row.newMembers, locale)}
@@ -198,11 +198,11 @@ export default function AdminSalesMembershipGrowthReportAnalyticsMembership() {
                 <td className="px-5 py-3 text-sm text-text-primary sticky start-0 z-10 bg-surface-highlight border-e border-border">
                   {t('reports.admin_reports_membership.text_b25928c699')}
                 </td>
-                <td className="px-5 py-3 text-sm text-text-primary whitespace-nowrap">{formatNumber(totalActive, locale)}</td>
-                <td className="px-5 py-3 text-sm text-success-text whitespace-nowrap">+{formatNumber(totalNew, locale)}</td>
-                <td className="px-5 py-3 text-sm text-info-text whitespace-nowrap">{formatNumber(totalRenewals, locale)}</td>
-                <td className="px-5 py-3 text-sm text-danger-text whitespace-nowrap">-{formatNumber(totalExits, locale)}</td>
-                <td className={`px-5 py-3 text-sm whitespace-nowrap ${totalNet >= 0 ? 'text-success-text' : 'text-danger-text'}`}>
+                <td className="px-5 py-3 text-sm text-text-primary whitespace-nowrap tabular-nums">{formatNumber(totalActive, locale)}</td>
+                <td className="px-5 py-3 text-sm text-success-text whitespace-nowrap tabular-nums">+{formatNumber(totalNew, locale)}</td>
+                <td className="px-5 py-3 text-sm text-info-text whitespace-nowrap tabular-nums">{formatNumber(totalRenewals, locale)}</td>
+                <td className="px-5 py-3 text-sm text-danger-text whitespace-nowrap tabular-nums">-{formatNumber(totalExits, locale)}</td>
+                <td className={`px-5 py-3 text-sm whitespace-nowrap tabular-nums ${totalNet >= 0 ? 'text-success-text' : 'text-danger-text'}`}>
                   {totalNet >= 0 ? '+' : ''}{formatNumber(totalNet, locale)}
                 </td>
               </tr>

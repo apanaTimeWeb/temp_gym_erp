@@ -6,7 +6,7 @@ import { ADMIN_REPORTS_OVERVIEW_ACTIVE_DATA_FIXTURE } from '@/app/frontend_admin
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
 vi.mock('@/lib/usePermissions', () => ({
-  usePermissions: () => ({ user: { tenantId: 'tenant-1', role: 'admin' } }),
+  usePermissions: () => ({ user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin' } }),
 }));
 
 describe('useAdminReportsCrossDomainOverview', () => {
@@ -27,7 +27,7 @@ describe('useAdminReportsCrossDomainOverview', () => {
 
     expect(vi.mocked(useQuery)).toHaveBeenCalledWith(
       expect.objectContaining({
-        queryKey: ['admin_reports_cross_domain_overview', 'overview', { tenantId: 'tenant-1', branchId: 'all', role: 'admin' }],
+        queryKey: ['admin_reports_cross_domain_overview', 'overview', { tenantId: 'tenant-1', branchId: 'all', role: 'admin', userId: 'user-1' }],
       }),
     );
     expect(result.current.activeChartTab).toBe('financial');

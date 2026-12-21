@@ -5,7 +5,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFinanceApi } from '@/app/frontend_admin/admin_finance/finance_expenses/api/admin_finance_expenses_api';
-import { useAdminFinanceLogic } from '@/app/frontend_admin/admin_finance/finance_expenses/hooks/useAdminFinanceExpensesLogic';
+import { isSameExpensesTenantScope, useAdminFinanceLogic } from '@/app/frontend_admin/admin_finance/finance_expenses/hooks/useAdminFinanceExpensesLogic';
 
 const push = vi.fn();
 const routeQuery = vi.hoisted(() => ({ value: 'branchId=branch-1&page=2&search=upi' }));
@@ -89,5 +89,13 @@ describe('useAdminFinanceLogic', () => {
     });
     expect(summaryRefetch).toHaveBeenCalledTimes(1);
     expect(expenseRefetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('restricts placeholderData reuse strictly to the same tenant and user scope', () => {
+    const prevKey = ['admin_finance', 'expenses', { tenantId: 'tenant-1', userId: 'admin-1' }, 'expenses', {}];
+    expect(isSameExpensesTenantScope(prevKey, { tenantId: 'tenant-1', userId: 'admin-1' })).toBe(true);
+    expect(isSameExpensesTenantScope(prevKey, { tenantId: 'tenant-2', userId: 'admin-1' })).toBe(false);
+    expect(isSameExpensesTenantScope(prevKey, { tenantId: 'tenant-1', userId: 'admin-2' })).toBe(false);
+    expect(isSameExpensesTenantScope(undefined, { tenantId: 'tenant-1', userId: 'admin-1' })).toBe(false);
   });
 });

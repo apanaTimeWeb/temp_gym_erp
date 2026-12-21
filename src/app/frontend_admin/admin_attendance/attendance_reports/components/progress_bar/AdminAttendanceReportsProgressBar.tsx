@@ -1,4 +1,4 @@
-// DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/components/progress_bar/AdminAttendanceReportsProgressBar.tsx)
+// DATA FLOW: attendance rate props → AdminAttendanceReportsProgressBar → segmented accessible progressbar (admin_attendance/attendance_reports/components/progress_bar/AdminAttendanceReportsProgressBar.tsx)
 // RESPONSIBILITY: Renders a zero-business, accessible progress indicator using only canonical semantic Tailwind tokens.
 import type { AdminProgressBarProps } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsProgressBarTypes';
 

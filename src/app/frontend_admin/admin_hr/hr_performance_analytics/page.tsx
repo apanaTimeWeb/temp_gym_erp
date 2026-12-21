@@ -6,8 +6,8 @@ import { getTranslations } from 'next-intl/server';
 import AdminHrPerformance from '@/app/frontend_admin/admin_hr/hr_performance_analytics/components/main_view/AdminHrPerformanceAnalytics';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('hr.metadata');
-  return { title: t('title'), description: t('description') };
+  const t = await getTranslations('hr');
+  return { title: t('metadata.title'), description: t('metadata.description') };
 }
 
 /**

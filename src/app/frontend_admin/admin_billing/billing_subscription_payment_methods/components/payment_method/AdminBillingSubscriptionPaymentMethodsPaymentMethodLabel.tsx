@@ -19,7 +19,7 @@ import { maskAdminSubscriptionsUpiIdentifier } from '@/app/frontend_admin/admin_
 export default function AdminSubscriptionsManagementPaymentMethodLabel({ paymentMethod }: AdminSubscriptionsPaymentMethodLabelProps) {
   const t = useTranslations();
 
-  if (paymentMethod.type === 'upi') return <span className="text-sm font-semibold text-text-primary break-all" aria-label={t('subscriptions.AdminSubscriptionsPaymentMethodLabel.text_5871b8d86f')}>{maskAdminSubscriptionsUpiIdentifier(paymentMethod.upiId)}</span>;
+  if (paymentMethod.type === 'upi') return <span className="text-sm font-semibold text-text-primary break-all" aria-label={t('subscriptions.AdminSubscriptionsPaymentMethodLabel.upiAriaLabel')}>{maskAdminSubscriptionsUpiIdentifier(paymentMethod.upiId)}</span>;
   if (paymentMethod.type === 'netbanking') return <span className="text-sm font-semibold text-text-primary break-words">{displayValue(paymentMethod.bankName)} {t('subscriptions.AdminSubscriptionsPaymentMethodLabel.text_3f2b426323')}</span>;
   return (
     <span className="text-sm font-semibold text-text-primary flex flex-wrap items-baseline gap-x-2">

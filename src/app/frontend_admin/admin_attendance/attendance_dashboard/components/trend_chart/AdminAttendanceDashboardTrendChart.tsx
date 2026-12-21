@@ -29,6 +29,10 @@ export default function AdminAttendanceDashboardTrendChart() {
     );
   }
 
+  if (trendStatus === 'error' && trend.length === 0) {
+    return null;
+  }
+
   const options: ApexCharts.ApexOptions = {
     theme: { mode: chartMode },
     chart: {

@@ -32,4 +32,5 @@ export interface AdminGymsComparisonQueryTenantScope {
   tenantId?: string;
   branchId?: string;
   role?: string;
+  userId?: string;
 }

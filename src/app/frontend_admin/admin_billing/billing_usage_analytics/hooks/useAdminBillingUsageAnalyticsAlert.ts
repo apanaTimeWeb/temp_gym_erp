@@ -15,6 +15,13 @@ import { AdminUsageApi } from '@/app/frontend_admin/admin_billing/billing_usage_
 import { USAGE_WARNING_THRESHOLD } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/constants/AdminBillingUsageAnalyticsConstants';
 import type { AdminUsageData } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/types/AdminBillingUsageAnalyticsTypes';
 
+function isSameUsageTenantScope(previousKey: readonly unknown[] | undefined, scope: AdminUsageQueryTenantScope): boolean {
+  const prevScope = previousKey?.[1];
+  if (!prevScope || typeof prevScope !== 'object') return false;
+  const candidate = prevScope as AdminUsageQueryTenantScope;
+  return (candidate.tenantId ?? null) === (scope.tenantId ?? null) && (candidate.userId ?? null) === (scope.userId ?? null);
+}
+
 /** Coordinates UsageAlert state, data flow, and feature behavior. */
 export function useAdminUsageAlert() {
   const [isVisible, setIsVisible] = useState(true);
@@ -23,7 +30,8 @@ export function useAdminUsageAlert() {
   const query = useQuery({
     queryKey: ADMIN_USAGE_QUERY_KEYS.scopedKey(tenantScope, 'current'),
     queryFn: async () => (await AdminUsageApi.fetchMyUsage()).data,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameUsageTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     staleTime: 60_000,
   });
 

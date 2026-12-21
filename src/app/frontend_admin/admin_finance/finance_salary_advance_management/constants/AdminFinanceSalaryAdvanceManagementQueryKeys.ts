@@ -20,3 +20,17 @@ export const ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_QUERY_KEYS = {
   scopedKey: (scope: AdminFinanceSalaryAdvanceQueryTenantScope, ...segments: readonly unknown[]) =>
     [...ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_QUERY_KEYS.all, { tenantId: scope.tenantId ?? 'anonymous', userId: scope.userId ?? 'anonymous' }, ...segments] as const,
 };
+
+/** Guards placeholderData so previous-tenant cache entries never flash across tenant or user switches. */
+export function isSameSalaryAdvanceTenantScope(
+  previousQueryKey: readonly unknown[] | undefined,
+  currentScope: AdminFinanceSalaryAdvanceQueryTenantScope,
+): boolean {
+  if (!Array.isArray(previousQueryKey) || previousQueryKey.length < 2) return false;
+  const previousScope = previousQueryKey[1];
+  if (!previousScope || typeof previousScope !== 'object') return false;
+  const scope = previousScope as { tenantId?: unknown; userId?: unknown };
+  const expectedTenantId = currentScope.tenantId ?? 'anonymous';
+  const expectedUserId = currentScope.userId ?? 'anonymous';
+  return scope.tenantId === expectedTenantId && scope.userId === expectedUserId;
+}

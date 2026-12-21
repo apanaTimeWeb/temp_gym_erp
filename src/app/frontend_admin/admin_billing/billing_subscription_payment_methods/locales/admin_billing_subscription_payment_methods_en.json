@@ -54,7 +54,8 @@
     },
     "AdminSubscriptionsPaymentMethodLabel": {
       "text_3f2b426323": "Net Banking",
-      "text_5871b8d86f": "Exp"
+      "text_5871b8d86f": "Exp",
+      "upiAriaLabel": "UPI payment method"
     },
     "AdminSubscriptionsPlanCard": {
       "text_385b4b232f": "Most Popular",
@@ -101,6 +102,28 @@
     },
     "AdminAuditRepair": {
       "invoicePdfUnavailable": "Invoice PDF is unavailable because its URL is not an approved same-origin path."
+    },
+    "shared": {
+      "toast": {
+        "dismiss": "Dismiss notification"
+      },
+      "sectionError": {
+        "title": "This section could not be loaded",
+        "description": "Please try again. Other sections remain available.",
+        "retry": "Retry"
+      },
+      "confirmModal": {
+        "defaultCancel": "Cancel",
+        "defaultConfirm": "Confirm",
+        "typePrefix": "Type",
+        "typeSuffix": "to continue",
+        "typeToConfirm": "Type {phrase} to confirm"
+      },
+      "notFound": {
+        "title": "Page Not Found",
+        "description": "The page you are looking for doesn't exist or has been moved.",
+        "returnToDashboard": "Return to Dashboard"
+      }
     }
   },
   "admin_subscriptions_kpis": {

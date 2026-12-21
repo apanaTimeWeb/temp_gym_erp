@@ -45,15 +45,15 @@ export default function AdminFinanceBranchProfitAndLossTable({
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
-      <div className="overflow-x-auto max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-surface-highlight">
+      <div className="max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-surface-highlight">
             <tr className="border-b border-border">
               {PNL_TABLE_HEADERS.map((h, __testIdIndex50) => (
                 <th
                   key={h.key}
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    __testIdIndex50 === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                    __testIdIndex50 === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
                   }`}
                   aria-sort={h.sortable && sortKey === h.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                  data-testid={`admin_finance-admin_finance-pnl-table-header-map50-${__testIdIndex50}`}>

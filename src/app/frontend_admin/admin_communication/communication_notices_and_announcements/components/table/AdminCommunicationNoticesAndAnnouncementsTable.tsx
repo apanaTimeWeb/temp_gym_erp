@@ -25,6 +25,7 @@ import {
 import type { AnnouncementStatus, AnnouncementPriority } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/types/AdminCommunicationNoticesAndAnnouncementsTypes';
 import AdminAnnouncementsEmptyState from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/components/empty_state/AdminCommunicationNoticesAndAnnouncementsEmptyState';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { extractSafeAnnouncementErrorMessage } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsSafeError';
 
 const TABLE_COLUMN_COUNT = 11;
 
@@ -50,7 +51,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
   const t = useTranslations();
 
   const {
-    paginated, status, retryAnnouncements, openEdit,
+    paginated, status, error, retryAnnouncements, openEdit,
     deleteAnnouncement, togglePin,
     currentPage, setCurrentPage, totalPages, totalItems,
   } = useAdminAnnouncementsLogic();
@@ -89,12 +90,18 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
 
   if (status === 'pending') return <AdminNavigationLayoutTableSkeleton rows={6} cols={TABLE_COLUMN_COUNT} />;
 
-  if (status === 'error' && !paginated.length) return (
-    <div role="alert" className="bg-danger-bg border border-border rounded-xl p-6 flex flex-wrap items-center justify-between gap-3">
-      <span className="text-sm text-danger-text font-medium">{t('announcements.admin_announcements_table.text_931dc77aed')}</span>
-      <button type="button" onClick={() => { void retryAnnouncements(); }} className="min-h-11 min-w-11 rounded-lg border border-border px-3 font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="announcements-management-announcements-management-table-retry-announcements">{t('announcements.admin_announcements_table.retry')}</button>
-    </div>
-  );
+  if (status === 'error' && !paginated.length) {
+    const safeDetail = extractSafeAnnouncementErrorMessage(error, '');
+    return (
+      <div role="alert" className="bg-danger-bg border border-border rounded-xl p-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <span className="text-sm text-danger-text font-medium">{t('announcements.admin_announcements_table.text_931dc77aed')}</span>
+          {safeDetail ? <p className="mt-1 text-xs text-secondary">{safeDetail}</p> : null}
+        </div>
+        <button type="button" onClick={() => { void retryAnnouncements(); }} className="min-h-11 min-w-11 rounded-lg border border-border px-3 font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="announcements-management-announcements-management-table-retry-announcements">{t('announcements.admin_announcements_table.retry')}</button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -153,8 +160,8 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
 
       {/* Table */}
       <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
-        <div className="overflow-x-auto max-h-[640px] overflow-auto">
-          <table data-admin-responsive-table className="w-full text-start border-collapse min-w-[920px] md:min-w-0">
+        <div className="overflow-x-auto max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full text-start border-collapse min-w-230 md:min-w-0">
             <thead className="sticky top-0 z-10 bg-surface-zebra">
               <tr className="border-b border-border">
                 {ANNOUNCEMENT_HEADER_KEYS.map((key, idx) => {
@@ -163,7 +170,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
                   const ariaSort = !isSorted ? 'none' : sortDirection === 'asc' ? 'ascending' : 'descending';
                   const SortIcon = !isSorted ? ArrowUpDown : sortDirection === 'asc' ? ArrowUp : ArrowDown;
                   return <th key={key} scope="col" aria-sort={field ? ariaSort : undefined} className={`p-4 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-20 bg-surface-zebra border-e border-border w-10' : ''}`}>
-                    {key === 'empty' ? '' : field ? <button type="button" onClick={() => activateSort(field)} className="inline-flex items-center gap-1.5 rounded min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t(`announcements.admin_announcements_table.header.${key}`)} data-testid="announcements-management-announcements-management-table-header-key">{t(`announcements.admin_announcements_table.header.${key}`)}<SortIcon size={18} aria-hidden="true" strokeWidth={2} /></button> : t(`announcements.admin_announcements_table.header.${key}`)}
+                    {key === 'empty' ? '' : field ? <button type="button" onClick={() => activateSort(field)} className="inline-flex items-center gap-1.5 rounded min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t(`announcements.admin_announcements_table.header.${key}`)} data-testid={`announcements-management-announcements-management-table-header-${key}`}>{t(`announcements.admin_announcements_table.header.${key}`)}<SortIcon size={18} aria-hidden="true" strokeWidth={2} /></button> : t(`announcements.admin_announcements_table.header.${key}`)}
                   </th>;
                 })}
               </tr>
@@ -196,7 +203,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
                   <td className="p-4">
                     <div className="flex flex-wrap gap-1">
                       {a.audience.map((aud: string) => (
-                        <span key={aud} className="px-2 py-0.5 bg-primary-subtle text-primary-text text-xs rounded-full font-medium capitalize" data-testid="announcements-management-announcements-management-table-status-badge">{aud}</span>
+                        <span key={aud} className="px-2 py-0.5 bg-primary-subtle text-primary-text text-xs rounded-full font-medium capitalize" data-testid={`announcements-management-announcements-management-table-audience-${a.id}-${aud}`}>{aud}</span>
                       ))}
                     </div>
                   </td>
@@ -209,13 +216,13 @@ export default function AdminCommunicationNoticesAndAnnouncementsTable() {
                   </td>
                   {/* Priority */}
                   <td className="p-4">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase ${ANNOUNCEMENT_PRIORITY_STYLES[a.priority as AnnouncementPriority]}`} data-testid="announcements-management-announcements-management-table-status-badge-2">
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase ${ANNOUNCEMENT_PRIORITY_STYLES[a.priority as AnnouncementPriority]}`} data-testid={`announcements-management-announcements-management-table-priority-${a.id}`}>
                       {t(ANNOUNCEMENT_PRIORITY_LABEL_KEYS[a.priority as AnnouncementPriority])}
                     </span>
                   </td>
                   {/* Status */}
                   <td className="p-4">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold border capitalize ${ANNOUNCEMENT_STATUS_STYLES[a.status as AnnouncementStatus]}`} data-testid="announcements-management-announcements-management-table-status-badge-3">
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold border capitalize ${ANNOUNCEMENT_STATUS_STYLES[a.status as AnnouncementStatus]}`} data-testid={`announcements-management-announcements-management-table-status-${a.id}`}>
                       {t(ANNOUNCEMENT_STATUS_LABEL_KEYS[a.status as AnnouncementStatus])}
                     </span>
                   </td>

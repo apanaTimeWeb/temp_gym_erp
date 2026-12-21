@@ -15,7 +15,16 @@ import { PLAN_TIERS, USAGE_WARNING_THRESHOLD, USAGE_CRITICAL_THRESHOLD } from '@
 import type { AdminUsageData, AdminUsageMetric } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/types/AdminBillingUsageAnalyticsTypes';
 import { useAdminUsageMutations } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/hooks/useAdminBillingUsageAnalyticsMutations';
 import { clearAdminIdempotencyKey, getAdminIdempotencyKey } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/utils/AdminBillingUsageAnalyticsIdempotencyIntentStore';
-/** @description useAdminUsageLogic: Fetches Admin usage server state and derives presentation metrics. @dependencies Consumes AdminUsageQueryKeys, AdminUsageApi, usePermissions, useAdminNavigationLayoutConfirm, useAdminNavigationLayoutToastStore, AdminNavigationLayoutBackendMessage, AdminUsageConstants. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
+import { extractSafeUsageErrorMessage } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/utils/AdminBillingUsageAnalyticsSafeError';
+
+function isSameUsageTenantScope(previousKey: readonly unknown[] | undefined, scope: AdminUsageQueryTenantScope): boolean {
+  const prevScope = previousKey?.[1];
+  if (!prevScope || typeof prevScope !== 'object') return false;
+  const candidate = prevScope as AdminUsageQueryTenantScope;
+  return (candidate.tenantId ?? null) === (scope.tenantId ?? null) && (candidate.userId ?? null) === (scope.userId ?? null);
+}
+
+/** @description useAdminUsageLogic: Fetches Admin usage server state and derives presentation metrics. @dependencies Consumes AdminUsageQueryKeys, AdminUsageApi, usePermissions, useAdminNavigationLayoutConfirm, useAdminNavigationLayoutToastStore, AdminBillingUsageAnalyticsSafeError, AdminUsageConstants. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminUsageLogic() {
   const t = useTranslations();
   const { user } = usePermissions();
@@ -26,7 +35,8 @@ export function useAdminUsageLogic() {
       const response = await AdminUsageApi.fetchMyUsage();
       return response.data;
     },
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameUsageTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     staleTime: 60_000,
   });
 
@@ -75,8 +85,8 @@ export function useAdminUsageLogic() {
       const response = await upgradeMutation.mutateAsync({ planName, idempotencyKey: getIntentKey(intentId) });
       clearIntentKey(intentId);
       showToast(response.message, 'success', `usage-upgrade-success-${planName}`);
-    } catch {
-      showToast(t('usage.admin_usage_main.upgradeError'), 'error', `usage-upgrade-error-${planName}`);
+    } catch (err) {
+      showToast(extractSafeUsageErrorMessage(err, t('usage.admin_usage_main.upgradeError')), 'error', `usage-upgrade-error-${planName}`);
       // Preserve the same intent key so an explicit retry reuses the original key.
     } finally {
       upgradeInFlightRef.current = false;
@@ -90,10 +100,10 @@ export function useAdminUsageLogic() {
     planTiers: PLAN_TIERS.map((plan) => ({ ...plan, isCurrent: plan.name === data?.planTier })),
     status: query.status,
     isFetching: query.isFetching,
-    error: query.error ? t('usage.admin_usage_main.loadError') : '',
+    error: query.error ? extractSafeUsageErrorMessage(query.error, t('usage.admin_usage_main.loadError')) : '',
     refresh: query.refetch,
     requestUpgrade,
-    upgradeError: upgradeMutation.error ? t('usage.admin_usage_main.upgradeError') : '',
+    upgradeError: upgradeMutation.error ? extractSafeUsageErrorMessage(upgradeMutation.error, t('usage.admin_usage_main.upgradeError')) : '',
     pendingUpgradePlan,
   };
 }

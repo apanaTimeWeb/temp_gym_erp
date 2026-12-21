@@ -1,7 +1,7 @@
 ---
 feature: "admin_sales_membership_report"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -126,3 +126,15 @@ Updated during Admin v45 domain-grouping and ownership reconciliation. Canonical
 ### RBG 28–30 route error safety correction
 - Forbidden-page selection now uses the explicit numeric `error.status === 403` signal only. Error-message text containing `403` does not establish authorization status.
 - The forbidden destination link has a minimum 44px hit area (`min-h-11`), preserving the existing navigation URL and approved semantic theme tokens. Backend enforcement remains authoritative and requires host verification.
+
+### v2 Audit & Hardening (Unit 39)
+- Added `components/feedback/AdminSalesMembershipReportSafeError.ts` and routed `getAdminBackendMessage` through it to mask 5xx/SQL/HTML/JS/network/stack messages.
+- Fixed Hindi locale placeholder mismatch in `locales/admin_sales_membership_report_hi.json` (`auto_sortBy`: `{header}` → `{label}`).
+- Added `AdminSalesMembershipReportTenantScope` (`userId` included) and `isSameMembershipReportTenantScope` guard for `placeholderData` in `constants/AdminSalesMembershipReportQueryKeys.ts` and `hooks/useAdminSalesMembershipReportReportingQueries.ts`.
+- Added `components/shell/AdminSalesMembershipReportSectionErrorBoundary.tsx` wrapping both filter and report sections in `page.tsx`.
+- Converted `loading.tsx` to an async Server Component using `getTranslations('sales')` with `role="status"`, `aria-busy="true"`, `aria-live="polite"`, `sr-only` text, and `h-11` skeleton rows.
+- Upgraded `AdminSalesMembershipReportSearchableDropdown.tsx` to a `document.body` portal (`fixed z-40`) with viewport clamping/auto-flip (`POPOVER_GAP`), scroll(capture)/resize listeners, and removed dead `animate-in` classes.
+- Aligned `AdminSalesMembershipReportMembershipReport.tsx` table stacking (`thead` `z-10`, corner `th` `z-20`, body/total sticky `td` `z-10`), scroll bounds (`max-h-160`, `min-w-200`), `tabular-nums`, and `hover:text-primary-text` contrast.
+- Fixed `AdminSalesMembershipReportNotFound.tsx` heading (`h3` → `h2`) and `aria-hidden="true"` on decorative icons (`NotFound`, `EmptyState` with `text-primary-text`).
+- Replaced literal HTTP status codes with `StatusCodes.*` in `mocks/scenarios/admin_sales_membership_report.scenarios.ts` (plus UUIDv4 `EMPTY` `requestId`) and `tests/utils/AdminSalesMembershipReportApiResponse.test.ts`.
+- Preserved `AdminSalesFormatCurrency(..., undefined, locale)` fail-closed behavior (backend `currencyCode` pending; never invent `'INR'`).

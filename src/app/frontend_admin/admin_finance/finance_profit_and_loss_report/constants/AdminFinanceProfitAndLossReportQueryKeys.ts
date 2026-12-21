@@ -20,3 +20,17 @@ export const ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_QUERY_KEYS = {
   scopedKey: (scope: AdminFinanceProfitAndLossReportQueryTenantScope, ...segments: readonly unknown[]) =>
     [...ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_QUERY_KEYS.all, { tenantId: scope.tenantId ?? 'anonymous', userId: scope.userId ?? 'anonymous' }, ...segments] as const,
 };
+
+export function isSamePnlReportTenantScope(
+  previousQueryKey: readonly unknown[] | undefined,
+  currentScope: AdminFinanceProfitAndLossReportQueryTenantScope,
+): boolean {
+  if (!Array.isArray(previousQueryKey) || previousQueryKey.length < 2) return false;
+  const candidate = previousQueryKey[1];
+  if (!candidate || typeof candidate !== 'object') return false;
+  const prev = candidate as { tenantId?: unknown; userId?: unknown };
+  return (
+    prev.tenantId === (currentScope.tenantId ?? 'anonymous') &&
+    prev.userId === (currentScope.userId ?? 'anonymous')
+  );
+}

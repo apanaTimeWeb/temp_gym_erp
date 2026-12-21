@@ -105,7 +105,7 @@ export default function AdminNavigationLayoutSidebar({ isCollapsed, setIsCollaps
         {showSearch && (
           <div className="px-3 py-3 border-b border-border shrink-0">
             <div className="relative">
-              <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" strokeWidth={2.2} aria-hidden="true" />
+              <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" strokeWidth={2} aria-hidden="true" />
               <input
                 type="search"
                 aria-label={t('admin_navigation.AdminNavigationLayoutSidebar.text_7994a318d8')}
@@ -122,7 +122,7 @@ export default function AdminNavigationLayoutSidebar({ isCollapsed, setIsCollaps
                   aria-label={t('admin_navigation.AdminNavigationLayoutSidebar.clearSearch')}
                   className="absolute end-1 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
-                  <X size={14} aria-hidden="true" />
+                  <X size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
               )}
             </div>

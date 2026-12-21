@@ -53,10 +53,10 @@ export function AdminSettingsManagementRoles() {
           return (
             <div key={role.role} className="border border-border rounded-xl p-5 bg-input">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-primary-subtle flex items-center justify-center text-primary"><ShieldCheck size={18} strokeWidth={2} aria-hidden="true" /></div>
+                <div className="w-10 h-10 rounded-xl bg-primary-subtle flex items-center justify-center text-primary-text"><ShieldCheck size={18} strokeWidth={2} aria-hidden="true" /></div>
                 <div>
                   <h3 className="font-semibold text-text-primary text-base capitalize">{role.role}</h3>
-                  <p className="text-xs text-secondary">{granted} {t('settings.admin_settings_roles.text_de04fa0e29')}{total} {t('settings.admin_settings_roles.text_4a93eb442a')}</p>
+                  <p className="text-xs text-secondary tabular-nums">{granted} {t('settings.admin_settings_roles.text_de04fa0e29')}{total} {t('settings.admin_settings_roles.text_4a93eb442a')}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">

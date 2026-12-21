@@ -33,17 +33,17 @@ export default function AdminSecurityPermissionsManagementRoleCard({ role }: Adm
   return (
     <div className="bg-card rounded-xl border border-border p-5 flex items-center gap-4">
       <div className="w-12 h-12 rounded-xl bg-primary-subtle flex items-center justify-center shrink-0">
-        <ShieldCheck size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+        <ShieldCheck size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold text-primary capitalize">{roleLabel}</p>
-        <p className="text-xs text-secondary mt-0.5">{enabled} {t('permissions.admin_permissions_role_card.text_de04fa0e29')}{total} {t('permissions.admin_permissions_role_card.text_4a93eb442a')}</p>
+        <p className="text-sm font-bold text-text-primary capitalize">{roleLabel}</p>
+        <p className="text-xs text-secondary mt-0.5 tabular-nums">{enabled} {t('permissions.admin_permissions_role_card.text_de04fa0e29')}{total} {t('permissions.admin_permissions_role_card.text_4a93eb442a')}</p>
         <div className="mt-2">
           <AdminNavigationLayoutProgressBar value={total ? (enabled / total) * 100 : 0} label={t('admin_permissions_role_card.auto_permissionsEnabled', { role: roleLabel })} />
         </div>
       </div>
       <div className="text-end shrink-0">
-        <p className="text-2xl font-black text-primary">{enabled}</p>
+        <p className="text-2xl font-black text-primary-text tabular-nums">{enabled}</p>
         <p className="text-xs text-secondary">{t('permissions.admin_permissions_role_card.text_3ea3f9802a')}</p>
       </div>
     </div>

@@ -7,12 +7,12 @@ import { ADMIN_FINANCE_SALARY_ADVANCE_ROUTES } from '@/app/frontend_admin/admin_
 
 import { useEffect } from "react";
 import Link from 'next/link';
-import { StatusCodes } from 'http-status-codes';
 import { logErrorToMonitoring } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/utils/AdminFinanceSalaryAdvanceManagementMonitoring';
+import { isForbiddenStatusError } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/utils/AdminFinanceSalaryAdvanceManagementSafeError';
 import type { AdminFinanceSalaryAdvanceManagementErrorProps } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/types/AdminFinanceSalaryAdvanceManagementErrorPropsTypes';
 
 /**
- * HrError is the primary function implementation owned by this Admin module.
+ * FinanceSalaryAdvanceError renders sanitized route-level error and 403 states for Salary Advance Management.
  * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
  */
 export default function FinanceSalaryAdvanceError({
@@ -21,13 +21,13 @@ export default function FinanceSalaryAdvanceError({
 }: AdminFinanceSalaryAdvanceManagementErrorProps) {
   const t = useTranslations();
 
-// EFFECT: Synchronizes this component effect with its declared React dependencies in hr/error.tsx.
+// EFFECT: Synchronizes this component effect with its declared React dependencies in finance_salary_advance_management/error.tsx.
   useEffect(() => {
     // Log the route-level error once while keeping internal error details out of the UI.
-    logErrorToMonitoring(error, { module: 'hr' });
+    logErrorToMonitoring(error, { module: 'finance_salary_advance_management' });
   }, [error]);
 
-  if ((error as unknown as { status?: number }).status === StatusCodes.FORBIDDEN) {
+  if (isForbiddenStatusError(error)) {
     return (
       <div className="min-h-full flex flex-col items-center justify-center p-8 text-center">
         <h2 className="text-2xl font-bold mb-4 text-danger-text">{t('hr.HrError.text_1647b9db6c')}</h2>

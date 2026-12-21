@@ -357,5 +357,30 @@
   },
   "AdminHrMutations": {
     "advanceRollbackFailed": "Payroll creation failed and the advance balance could not be restored automatically. Refresh HR data and reconcile the advance before retrying."
+  },
+  "admin_finance_payroll_management": {
+    "metadata": {
+      "title": "Payroll Management | Finance | Smart Gym 360",
+      "description": "Manage staff payroll runs, net payable balances, advance deductions, and payment settlements."
+    },
+    "loading": {
+      "label": "Loading payroll management"
+    },
+    "notFound": {
+      "title": "Page Not Found",
+      "description": "The requested payroll resource could not be found.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "sectionError": {
+      "title": "Section unavailable",
+      "description": "This section ran into an unexpected problem. Other payroll sections remain available.",
+      "retry": "Retry section"
+    },
+    "unsavedChangesGuard": {
+      "title": "Discard unsaved changes?",
+      "message": "You have unsaved payroll edits. Leaving now will discard them.",
+      "discard": "Discard changes",
+      "leave": "Leave page"
+    }
   }
 }

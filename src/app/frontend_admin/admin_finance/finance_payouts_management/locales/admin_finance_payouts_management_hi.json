@@ -76,5 +76,41 @@
     "auto_allGymsCombined": "सभी जिम मिलाकर",
     "auto_payrollOps": "पेरोल + संचालन",
     "auto_awaitingTransfer": "ट्रांसफर की प्रतीक्षा में"
+  },
+  "admin_finance_payouts_management": {
+    "metadata": {
+      "title": "पेआउट प्रबंधन | फाइनेंस | Smart Gym 360",
+      "description": "जिम पेआउट सारांश, KPI और कर-तैयार लाभ और हानि विवरण देखें।"
+    },
+    "main": {
+      "title": "पेआउट प्रबंधन"
+    },
+    "loading": {
+      "label": "पेआउट प्रबंधन लोड हो रहा है"
+    },
+    "notFound": {
+      "title": "पृष्ठ नहीं मिला",
+      "description": "अनुरोधित पेआउट संसाधन नहीं मिला।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "पहुँच अस्वीकृत",
+      "forbiddenDescription": "आपको यह पृष्ठ देखने की अनुमति नहीं है।",
+      "forbiddenHint": "यदि आपको पहुँच चाहिए तो अपने व्यवस्थापक से संपर्क करें।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें",
+      "genericTitle": "कुछ गलत हो गया",
+      "genericDescription": "कृपया पुनः प्रयास करें। समस्या बनी रहने पर अनुरोध समय के साथ सहायता टीम से संपर्क करें।",
+      "retry": "पुनः प्रयास करें"
+    },
+    "sectionError": {
+      "title": "यह अनुभाग उपलब्ध नहीं है",
+      "description": "इस अनुभाग में एक अनपेक्षित समस्या आई है। अन्य पेआउट दृश्य उपलब्ध रहेंगे।",
+      "retry": "अनुभाग फिर से लोड करें"
+    },
+    "searchableDropdown": {
+      "searchLabel": "विकल्प खोजें",
+      "searchPlaceholder": "खोजें...",
+      "empty": "कोई विकल्प नहीं मिला"
+    }
   }
 }

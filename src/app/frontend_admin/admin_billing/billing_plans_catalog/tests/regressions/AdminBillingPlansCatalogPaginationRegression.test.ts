@@ -1,8 +1,8 @@
 // Regression: malformed query pages/limits must never produce impossible mock response metadata.
 import { describe, expect, it } from 'vitest';
-import { normalizeAdminBillingPlansCatalogMockPagination } from '../../utils/AdminBillingPlansCatalogMockPagination';
-import { normalizeAdminBillingPlansCatalogUrlPage } from '../../utils/AdminBillingPlansCatalogUrlPage';
-import { buildAdminPlansQueryString } from '../../utils/AdminBillingPlansCatalogUrlState';
+import { normalizeAdminBillingPlansCatalogMockPagination } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogMockPagination';
+import { normalizeAdminBillingPlansCatalogUrlPage } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogUrlPage';
+import { buildAdminPlansQueryString } from '@/app/frontend_admin/admin_billing/billing_plans_catalog/utils/AdminBillingPlansCatalogUrlState';
 describe('plans pagination boundaries', () => {
   it('rejects malformed pages and noninteger input', () => {
     expect(normalizeAdminBillingPlansCatalogMockPagination('Infinity', 10)).toBe(10);

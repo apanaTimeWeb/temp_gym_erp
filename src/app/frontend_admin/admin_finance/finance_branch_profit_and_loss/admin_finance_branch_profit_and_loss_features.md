@@ -1,9 +1,9 @@
 ---
 feature: "finance_branch_profit_and_loss"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-22"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -285,3 +285,13 @@ The feature now owns a module-local, tested browser download helper. Temporary a
 
 ### RBG 92 — negative numeric CSV amounts
 Real finite numeric revenue, expenses, profit and margin cells retain their numeric CSV representation even when negative; user-controlled text still receives the prior formula-prefix neutralization (including BOM/control-prefixed formulas). CSV columns and contract formats are otherwise unchanged. Actual spreadsheet consumers remain host-test dependent.
+
+### Unit 15 Source Audit & Hardening (v25 — 2026-12-22)
+- Executable business source files: `37` (was `35` + new `AdminFinanceBranchProfitAndLossSafeError.ts` and `AdminFinanceBranchProfitAndLossSectionErrorBoundary.tsx`). All files obey hard line ceilings (`components <= 300`, `hooks <= 150`, `utils <= 120`, `schemas/types/api <= 200`).
+- Added `<main>`, standalone `<h1>` (`admin_finance_branch_profit_and_loss.header.{title,subtitle}`), `motion-reduce:hidden` spinner, safe 4xx/5xx error redaction via `AdminFinanceBranchProfitAndLossSafeError.ts`, and `AdminFinanceBranchProfitAndLossSectionErrorBoundary` wrapping KPIs, Charts, and Table.
+- Fixed `useAdminFinanceBranchProfitAndLossLogic.ts` cross-tenant `placeholderData` leak on both queries (`filteredQuery` and `aggregateQuery`) via `isSamePnlTenantScope`, memoized `rawData` + `aggregates`, and exposed `errorMessage`.
+- Fixed `page.tsx` dotted `getTranslations('finance.metadata')` -> flat `getTranslations('finance')`.
+- Fixed `loading.tsx` with `role="status" aria-live="polite" aria-busy="true"`, `sr-only` label, `bg-card` inner contrast, `z-10` sticky header skeleton, and unique React keys.
+- Fixed `AdminFinanceBranchProfitAndLossTable.tsx` (`thead z-10`, sticky corner `th z-20`, `min-w-200`, removed redundant `overflow-x-auto`) and `AdminFinanceBranchProfitAndLossCharts.tsx` (empty donut `role="status"`, distinct 5th chart color `danger`).
+- Aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`; updated `mocks/scenarios/admin_finance_branch_profit_and_loss.scenarios.ts` (`EMPTY` UUIDv4 `requestId`, mandatory `error` field) and strengthened `Scenarios.test.ts`.
+- Honest remaining gaps (`CONTRACT_AMBIGUOUS` / `CONTRACT_MISSING` / `⚠️`): `ADMIN_FINANCE_PNL_API.list` points to `/frontend_admin/admin_finance_performance/admin_finance/admin_finance_pnl` (preserved verbatim; do not invent backend URL); currency code is omitted by backend contract so `AdminFinanceFormatCurrency(..., undefined, locale)` renders `—`; `_and_` in submodule name is a pre-existing route contract; `37` business files represent one cohesive read-only P&L comparison flow; live backend/RBAC/Playwright/7-viewport checks remain `DEFERRED_TO_HOST_RUNTIME`.

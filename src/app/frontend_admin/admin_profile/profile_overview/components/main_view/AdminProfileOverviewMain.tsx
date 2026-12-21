@@ -5,6 +5,7 @@
 import { useTranslations } from 'next-intl';
 import { useAdminProfileLogic } from '@/app/frontend_admin/admin_profile/profile_overview/hooks/useAdminProfileOverviewLogic';
 import { useAdminProfilePasswordVisibility } from '@/app/frontend_admin/admin_profile/profile_overview/hooks/useAdminProfileOverviewPasswordVisibility';
+import AdminProfileOverviewSectionErrorBoundary from '@/app/frontend_admin/admin_profile/profile_overview/components/AdminProfileOverviewSectionErrorBoundary';
 import AdminProfileSummaryCard from '@/app/frontend_admin/admin_profile/profile_overview/components/summary_card/AdminProfileOverviewSummaryCard';
 import AdminProfileTabsNavigation from '@/app/frontend_admin/admin_profile/profile_overview/components/tabs_navigation/AdminProfileOverviewTabsNavigation';
 import AdminProfilePersonalForm from '@/app/frontend_admin/admin_profile/profile_overview/components/personal_form/AdminProfileOverviewPersonalForm';
@@ -25,10 +26,11 @@ export default function AdminProfileOverviewMain() {
 
   if (profileQuery.isPending) {
     return (
-      <div className="p-4 sm:p-6 space-y-6 w-full max-w-4xl" aria-busy="true" aria-label={t('profile.admin_profile_main.text_9ba8d391c5')} data-testid="admin_profile-loading-state">
-        <div className="h-8 w-full sm:w-48 rounded-lg bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
-        <div className="h-24 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
-        <div className="h-64 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
+      <div className="p-4 sm:p-6 space-y-6 w-full max-w-4xl" role="status" aria-live="polite" aria-busy="true" aria-label={t('profile.loading_page')} data-testid="admin_profile-loading-state">
+        <span className="sr-only">{t('profile.loading_page')}</span>
+        <div aria-hidden="true" className="h-11 w-full sm:w-48 rounded-lg bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
+        <div aria-hidden="true" className="h-24 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
+        <div aria-hidden="true" className="h-64 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
       </div>
     );
   }
@@ -43,24 +45,30 @@ export default function AdminProfileOverviewMain() {
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-6 w-full max-w-4xl" data-testid="admin_profile-main">
-      <AdminProfileSummaryCard profile={profile} displayInitial={displayInitial} />
+    <main className="p-4 sm:p-6 space-y-6 w-full max-w-4xl" data-testid="admin_profile-main">
+      <AdminProfileOverviewSectionErrorBoundary sectionId="summary">
+        <AdminProfileSummaryCard profile={profile} displayInitial={displayInitial} />
+      </AdminProfileOverviewSectionErrorBoundary>
       <AdminProfileTabsNavigation activeTab={activeTab} onTabChange={setActiveTab} />
       {activeTab === 'personal' ? (
-        <AdminProfilePersonalForm profile={profile} form={profileForm} isSaving={savingProfile} onSubmit={handleSaveProfile} />
+        <AdminProfileOverviewSectionErrorBoundary sectionId="personal-form">
+          <AdminProfilePersonalForm profile={profile} form={profileForm} isSaving={savingProfile} onSubmit={handleSaveProfile} />
+        </AdminProfileOverviewSectionErrorBoundary>
       ) : (
-        <AdminProfileSecurityForm
-          form={passwordForm}
-          isSaving={savingPassword}
-          showCurrent={passwordVisibility.showCurrent}
-          showNew={passwordVisibility.showNew}
-          showConfirm={passwordVisibility.showConfirm}
-          onToggleCurrent={passwordVisibility.toggleCurrent}
-          onToggleNew={passwordVisibility.toggleNew}
-          onToggleConfirm={passwordVisibility.toggleConfirm}
-          onSubmit={handleChangePassword}
-        />
+        <AdminProfileOverviewSectionErrorBoundary sectionId="security-form">
+          <AdminProfileSecurityForm
+            form={passwordForm}
+            isSaving={savingPassword}
+            showCurrent={passwordVisibility.showCurrent}
+            showNew={passwordVisibility.showNew}
+            showConfirm={passwordVisibility.showConfirm}
+            onToggleCurrent={passwordVisibility.toggleCurrent}
+            onToggleNew={passwordVisibility.toggleNew}
+            onToggleConfirm={passwordVisibility.toggleConfirm}
+            onSubmit={handleChangePassword}
+          />
+        </AdminProfileOverviewSectionErrorBoundary>
       )}
-    </div>
+    </main>
   );
 }

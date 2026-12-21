@@ -11,8 +11,9 @@ import { AdminAnnouncementsApi } from '@/app/frontend_admin/admin_communication/
 import { useAdminAnnouncementsStore } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/state/useAdminCommunicationNoticesAndAnnouncementsStore';
 import { adminToast } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/components/feedback/AdminCommunicationNoticesAndAnnouncementsToastService';
 import { clearAdminIdempotencyKey, getAdminIdempotencyKey } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsIdempotencyIntentStore';
+import { extractSafeAnnouncementErrorMessage } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/utils/AdminCommunicationNoticesAndAnnouncementsSafeError';
 import type { AnnouncementFormValues } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/types/AdminCommunicationNoticesAndAnnouncementsTypes';
-/** @description useAdminAnnouncementsMutations: Owns all TanStack Query mutations and cache updates for Admin Announcements. @dependencies Consumes AdminAnnouncementsQueryKeys, AdminAnnouncementsApi, usePermissions, useAdminAnnouncementsStore, AdminNavigationLayoutToastService, AdminNavigationLayoutBackendMessage, AdminNavigationLayoutIdempotencyIntentStore. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
+/** @description useAdminAnnouncementsMutations: Owns all TanStack Query mutations and cache updates for Admin Announcements. @dependencies Consumes AdminAnnouncementsQueryKeys, AdminAnnouncementsApi, usePermissions, useAdminAnnouncementsStore, AdminCommunicationNoticesAndAnnouncementsToastService, AdminCommunicationNoticesAndAnnouncementsSafeError, AdminCommunicationNoticesAndAnnouncementsIdempotencyIntentStore. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminAnnouncementsMutations() {
   const t = useTranslations();
   const queryClient = useQueryClient();
@@ -42,22 +43,22 @@ export function useAdminAnnouncementsMutations() {
   const createMutation = useMutation({
     mutationFn: ({ payload, idempotencyKey }: { payload: AnnouncementFormValues; idempotencyKey: string; intentId: string }) => AdminAnnouncementsApi.createAnnouncement(payload, idempotencyKey),
     onSuccess: (response, variables) => { clearIntentKey(variables.intentId); adminToast.success(response.message, 'admin-success-33383590'); store.setShowModal(false); void invalidateScopedQueries(); },
-    onError: () => adminToast.error(t('announcements.AdminRepair.requestFailed'), 'admin-error-6481815840'),
+    onError: (err) => adminToast.error(extractSafeAnnouncementErrorMessage(err, t('announcements.AdminRepair.requestFailed')), 'admin-error-6481815840'),
   });
   const updateMutation = useMutation({
     mutationFn: ({ id, payload, idempotencyKey }: { id: string; payload: AnnouncementFormValues; idempotencyKey: string; intentId: string }) => AdminAnnouncementsApi.updateAnnouncement(id, payload, idempotencyKey),
     onSuccess: (response, variables) => { clearIntentKey(variables.intentId); adminToast.success(response.message, 'admin-success-c151e3e9'); store.setShowModal(false); store.setEditingAnnouncementId(null); void invalidateScopedQueries(); },
-    onError: () => adminToast.error(t('announcements.AdminRepair.requestFailed'), 'admin-error-72b190472c'),
+    onError: (err) => adminToast.error(extractSafeAnnouncementErrorMessage(err, t('announcements.AdminRepair.requestFailed')), 'admin-error-72b190472c'),
   });
   const deleteMutation = useMutation({
     mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => AdminAnnouncementsApi.deleteAnnouncement(id, idempotencyKey),
     onSuccess: (response, variables) => { adminToast.success(response.message, 'admin-success-05945f3e'); clearIntentKey(`delete-announcement:${variables.id}`); void invalidateScopedQueries(); },
-    onError: () => adminToast.error(t('announcements.AdminRepair.requestFailed'), 'admin-error-f6f10488f8'),
+    onError: (err) => adminToast.error(extractSafeAnnouncementErrorMessage(err, t('announcements.AdminRepair.requestFailed')), 'admin-error-f6f10488f8'),
   });
   const pinMutation = useMutation({
     mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string; intentId: string }) => AdminAnnouncementsApi.togglePin(id, idempotencyKey),
     onSuccess: (response, variables) => { clearIntentKey(variables.intentId); adminToast.success(response.message, 'admin-success-d9cfd2a7'); void invalidateScopedQueries(); },
-    onError: () => adminToast.error(t('announcements.AdminRepair.requestFailed'), 'admin-error-01a0fd9c95'),
+    onError: (err) => adminToast.error(extractSafeAnnouncementErrorMessage(err, t('announcements.AdminRepair.requestFailed')), 'admin-error-01a0fd9c95'),
   });
 
   return {

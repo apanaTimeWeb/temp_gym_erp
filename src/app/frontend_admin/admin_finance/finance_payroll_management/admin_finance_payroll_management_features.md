@@ -1,7 +1,7 @@
 ---
 feature: "admin_finance_payroll_management"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -179,3 +179,13 @@ Mock-only guard rejects invalid financial mutation amounts before modifying in-m
 - Finance-owned MSW staff and payroll queries use the existing sort-key allowlists, normalize unsupported sort directions, trim whitespace search, bound page/limit inputs to 1..100, and clamp result-page metadata to available pages.
 - Leaf searchable dropdown supports Home/End, active-option scrolling, and closed/disabled ARIA state. Leaf pagination clamps display to the available page range.
 - Five co-located regression specs and one host-only Playwright spec were authored; official Vitest, real React/browser rendering, backend tenant authorization, and payroll money semantics are **NOT VERIFIED** here. Source-level controlled stand-ins are not production certification.
+
+### v2 — Audit, Fixes & Re-verification
+- Extracted thin Server Component `page.tsx` (`generateMetadata()` using standalone `admin_finance_payroll_management.metadata.*`) and client container `components/main_view/AdminFinancePayrollManagementMain.tsx` wrapping KPIs, PayrollTable, PayrollModal, and PaymentModal inside independent `AdminFinancePayrollManagementSectionErrorBoundary`s.
+- Added `isSamePayrollTenantScope` (checking `queryKey[1]` matching `ADMIN_FINANCE_PAYROLL_MANAGEMENT_QUERY_KEYS.scopedKey`) + memoized `tenantScope` across all 3 `placeholderData` guards (`staffQuery`, `payrollQuery`, `summaryQuery`).
+- Fixed dotted `useTranslations('admin_layout.AdminUnsavedChangesGuard')` in `useAdminFinancePayrollManagementUnsavedChangesGuard.ts` to standalone single-segment `useTranslations('admin_finance_payroll_management')` (`unsavedChangesGuard.*`).
+- Fixed z-index layering across the full stack: `PayrollTable` (`thead z-10`, corner `th z-20`, `min-w-220`, removed redundant `overflow-x-auto`), `PayrollModal` & `PaymentModal` (`z-30`, removed dead `animate-in`/`fade-in`/`zoom-in-95`, `motion-reduce:hidden` on spinners, `h2`), `SearchableDropdown` (`createPortal(..., document.body)` `fixed z-40` with clamp/flip/capture scroll+resize, `data-admin-dropdown-portal="true"`, dialog focus guard updated so Escape/Tab behave properly inside modals), `ConfirmModal` (`z-50`, removed dead `animate-in`/`fade-in`, `h2`).
+- Updated `loading.tsx` (`role="status"`, `aria-live="polite"`, `aria-busy="true"`, localized `sr-only`), `error.tsx` (checks both numeric `status` and `statusCode === StatusCodes.FORBIDDEN`), `AdminFinancePayrollManagementNotFound.tsx` (standalone `notFound.*` + `h2`), `contracts/host-stubs.d.ts` (1:1 parity), and `mocks/scenarios/admin_finance_payroll_management.scenarios.ts` (UUIDv4 `EMPTY` `requestId` + mandatory `error` field; GET-only preserved).
+- Added standalone EN/HI `admin_finance_payroll_management.*` keys with exact parity.
+- **Business file count:** 70 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (107 total files) — single payroll lifecycle with staff context, create/pay modals, confirm/toast, URL state. Recommended split review once backend 1:1 API ownership is finalized.
+- **Known open gaps (`⚠️`):** cross-domain `/admin/hr/*` endpoints consumed by Finance payroll (`CONTRACT_AMBIGUOUS` / backend 1:1 owner pending); currency identity `NOT_VERIFIED`; live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.

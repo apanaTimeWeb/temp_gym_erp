@@ -6,7 +6,10 @@
     "admin_coupons_empty_state": {
       "text_6511a4c55d": "कोई कूपन नहीं मिला",
       "text_0c9ea45172": "शुरू करने के लिए अपना पहला डिस्काउंट कूपन बनाएँ",
-      "text_ef780dfea9": "कूपन बनाएँ"
+      "text_ef780dfea9": "कूपन बनाएँ",
+      "filteredTitle": "कोई मिलता-जुलता कूपन नहीं मिला",
+      "filteredDescription": "उपलब्ध कूपन देखने के लिए अपनी खोज और फ़िल्टर बदलें या साफ़ करें।",
+      "clearFilters": "फ़िल्टर साफ़ करें"
     },
     "admin_coupons_kpis": {
       "text_7d485b4ab7": "कुल कूपन",
@@ -31,12 +34,12 @@
       "text_6c1c764659": "इस कूपन का संक्षिप्त विवरण",
       "text_ab547ca1cd": "छूट का प्रकार",
       "text_8dce170de2": "मान",
-      "text_56551a1daa": "e.g. 20",
+      "text_56551a1daa": "उदा. 20",
       "text_6bd88b8a35": "न्यूनतम ऑर्डर",
       "text_222c927402": "अधिकतम छूट",
       "text_0eb6dbfd2a": "0 = असीमित",
       "text_b456dc42d2": "उपयोग सीमा",
-      "text_f48d8391a9": "e.g. 100",
+      "text_f48d8391a9": "उदा. 100",
       "text_85d7edabb6": "जिम को असाइन करें",
       "text_5366942a24": "से मान्य",
       "text_a144230d85": "मान्य तिथि",
@@ -128,10 +131,70 @@
       "startRequired": "आरंभ तिथि आवश्यक है।",
       "endRequired": "समाप्ति तिथि आवश्यक है।",
       "endBeforeStart": "समाप्ति तिथि प्रारंभ तिथि के बराबर या बाद की होनी चाहिए।",
-      "allGymsExclusive": "“सभी जिम” को अलग-अलग जिम के साथ नहीं चुना जा सकता।"
+      "allGymsExclusive": "“सभी जिम” को अलग-अलग जिम के साथ नहीं चुना जा सकता।",
+      "maxTwoDecimals": "अधिकतम दो दशमलव स्थानों वाली संख्या दर्ज करें।"
     },
     "AdminCouponsModal": {
       "text_zeroPlaceholder": "0"
+    },
+    "shared": {
+      "loading": {
+        "coupons": "कूपन लोड हो रहे हैं…"
+      },
+      "toast": {
+        "dismiss": "सूचना हटाएँ"
+      },
+      "sectionError": {
+        "title": "यह अनुभाग लोड नहीं हो सका",
+        "description": "कृपया पुनः प्रयास करें। अन्य अनुभाग उपलब्ध हैं।",
+        "retry": "पुनः प्रयास करें"
+      },
+      "confirmModal": {
+        "defaultCancel": "रद्द करें",
+        "defaultConfirm": "पुष्टि करें",
+        "typePrefix": "टाइप करें",
+        "typeSuffix": "जारी रखने के लिए",
+        "typeToConfirm": "पुष्टि के लिए {phrase} टाइप करें"
+      },
+      "errorFallback": {
+        "accessDenied": "पहुँच अस्वीकृत",
+        "forbiddenPrefix": "आपको इसे देखने की अनुमति नहीं है:",
+        "forbiddenSuffix": "मॉड्यूल। यदि आपको लगता है कि यह त्रुटि है, तो अपने एडमिन से संपर्क करें।",
+        "backToDashboard": "डैशबोर्ड पर वापस जाएँ",
+        "failedToLoad": "लोड नहीं हो सका",
+        "unexpectedError": "अप्रत्याशित त्रुटि हुई। कृपया फिर प्रयास करें या समस्या बनी रहने पर सहायता टीम से संपर्क करें।",
+        "tryAgain": "फिर से प्रयास करें"
+      },
+      "notFound": {
+        "title": "पृष्ठ नहीं मिला",
+        "description": "आप जिस पृष्ठ को खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित कर दिया गया है।",
+        "returnToDashboard": "डैशबोर्ड पर लौटें"
+      },
+      "pagination": {
+        "ariaLabel": "पृष्ठांकन",
+        "showing": "दिखाया जा रहा है",
+        "to": "से",
+        "of": "में से",
+        "results": "परिणाम",
+        "page": "पृष्ठ",
+        "previousPage": "पिछला पृष्ठ",
+        "nextPage": "अगला पृष्ठ",
+        "goToPage": "पृष्ठ {page} पर जाएँ"
+      },
+      "tableSkeleton": {
+        "loading": "तालिका लोड हो रही है"
+      },
+      "unsavedChangesGuard": {
+        "title": "बिना सहेजे बदलाव",
+        "message": "आपके बदलाव सहेजे नहीं गए हैं। क्या आप जाना चाहते हैं? आपके बदलाव खो जाएंगे।",
+        "discard": "बदलाव छोड़ें",
+        "leave": "पृष्ठ छोड़ें"
+      },
+      "searchableDropdown": {
+        "searchOptions": "विकल्प खोजें",
+        "searchPlaceholder": "खोजें...",
+        "noResults": "कोई परिणाम नहीं मिला"
+      }
     }
   },
   "admin_coupons_table": {

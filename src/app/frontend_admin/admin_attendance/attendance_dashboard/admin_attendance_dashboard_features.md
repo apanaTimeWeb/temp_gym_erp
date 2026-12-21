@@ -1,11 +1,11 @@
 ---
 feature: "attendance_dashboard"
 owner_role: "admin"
-module_version: 25
+module_version: 26
 api_contract_source: "enterprise-audit-repair"
-last_verified_date: "2026-12-18"
+last_verified_date: "2026-12-21"
 documentation_status: "current"
-portability_score: "8/8 (Standalone Vitest+MSW verified; host runtime integration via app test suite)"
+portability_score: "7/8 (Standalone Vitest+MSW verified; live backend/browser E2E pending host runtime)"
 ---
 
 # Attendance Dashboard — Canonical Feature Contract
@@ -56,7 +56,7 @@ All endpoints belong strictly to the `/admin/attendance/*` backend sub-module pr
 ## 6. Mutation Inventory
 
 - `hooks/useAdminAttendanceDashboardStaffMutation.ts` — owns `createStaffAttendanceRecord` (`POST`) and `updateStaffAttendanceRecord` (`PATCH`).
-- `Idempotency-Key` (`UUIDv4`) is generated once per intent in `useRef`, reused across retries of failed attempts, cleared only upon confirmed server success or explicit modal cancellation.
+- **Idempotency Key Lifecycle:** `Idempotency-Key` (`UUIDv4`) is generated once per `(editingId, dto)` payload intent fingerprint in `useRef`, reused strictly across retries of that exact payload, rotated on payload changes, and cleared on confirmed server success or explicit modal/confirmation cancellation.
 - Authoritative server reconciliation triggers `queryClient.invalidateQueries` on `ADMIN_ATTENDANCE_QUERY_KEYS.staffLists(tenantScope)` without retaining unverified optimistic payloads.
 
 ## 7. Permissions and Role Rules
@@ -105,29 +105,35 @@ Frontend-only refactor preserving canonical route `/frontend_admin/admin_attenda
 ## 16. Test Coverage Map
 
 Co-located suites under `tests/`:
-- `tests/components/AdminAttendanceDashboardDropdown.test.tsx`
+- `tests/components/AdminAttendanceDashboardDropdown.test.tsx` (portal `z-40`, keyboard nav, disabled close)
 - `tests/components/AdminAttendanceDashboardPagination.test.tsx`
-- `tests/components/AdminAttendanceStaffManagerTable.test.tsx` (live MSW + RHF+Zod + Confirm + KPI filter + 500 Retry tests)
+- `tests/components/AdminAttendanceDashboardSectionErrorBoundary.test.tsx` (section render crash isolation & Retry)
+- `tests/components/AdminAttendanceStaffManagerTable.test.tsx` (live MSW + RHF+Zod + Confirm + KPI filter + 500 Retry + dirty discard + Hindi locale)
 - `tests/hooks/useAdminAttendanceDashboardBranchReference.test.ts`
 - `tests/hooks/useAdminAttendanceDashboardDebounce.test.ts`
-- `tests/hooks/useAdminAttendanceDashboardLogic.test.ts`
+- `tests/hooks/useAdminAttendanceDashboardLogic.test.ts` (includes scope-switch `placeholderData` non-leak test)
+- `tests/hooks/useAdminAttendanceDashboardStaffMutation.test.ts` (idempotency reuse, payload-change rotation, cancel reset)
 - `tests/hooks/useAdminAttendanceDashboardUrlSync.test.tsx`
-- `tests/scenarios/AdminAttendanceDashboardScenarios.test.ts`
+- `tests/scenarios/AdminAttendanceDashboardScenarios.test.ts` (UUID `requestId` & canonical `error` category)
 - `tests/schemas/AdminAttendanceDashboardSchemas.test.ts`
 - `tests/store/useAdminAttendanceDashboardStore.test.ts`
-- `tests/utils/*.test.ts`
+- `tests/utils/*.test.ts` (includes `null`/`undefined` rejection & valid falsy preservation)
 
 ## 17. Architecture Exceptions
 
-None (`0` active exceptions).
+None (`0` active exceptions). Note on Rule 11 file count: `attendance_dashboard` currently contains 54 executable business source files across 2 operational workflows (Member Attendance read-only monitoring + Staff & Manager Attendance CRUD/adjust), inflated by 14 small single-purpose `types/` files and copied shell helpers. Because it has 2 (not 3+) independent workflows on a single tabbed route, no forced submodule split was applied; splitting Staff Attendance into a sibling leaf under `admin_attendance/` remains an optional future architecture decision.
 
 ## 18. Known Contract Gaps
 
-Backend endpoint `/admin/attendance/branch-references`, `/admin/attendance/staff-records`, and `/admin/attendance/staff-options` require paired backend controllers during full-stack integration (`BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`).
+- Backend repository is not supplied in this workspace; `/admin/attendance/*` endpoints, server-side RBAC, tenant isolation, and `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND` cannot be runtime-verified here.
+- `playwright_E2E/frontend_admin_e2e/admin_attendance/attendance_dashboard/` does not exist yet (browser runtime E2E deferred).
+- `src/lib/adminMockHandlers.ts` imports `MOCK_ADMIN_ATTENDANCE_RECORDS_EXPANDED` and `MOCK_ADMIN_ATTENDANCE_SUMMARY` from this leaf's `mocks/fixtures/` (existing host coupling, kept intact without touching unrelated host files).
+- Legacy file naming (`AdminAttendanceDashboard*.ts` PascalCase inside `types/`, `constants/`, `schemas/`, `utils/`, and `constants/AdminAttendanceDashboardQueryKeys.ts`) preserved temporarily where renaming would churn all 80+ internal references; documented for clean-break migration.
+- Host `src/components/ui/CopyButton.tsx` uses 24px `min-h-6`/`min-w-6` and `size={13}` (outside this submodule's write boundary).
 
 ## 19. Rule Compliance Checklist
 
-All 8 Audit Gates + Rule 11 verified via `vitest`, `eslint --max-warnings=0`, `tsc --noEmit`, and `npm run i18n:merge`.
+Source-verified on 2026-12-21 via `vitest` (18 test files), `eslint`, `tsc --noEmit`, and `npm run i18n:merge`. Live browser/backend/Playwright checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Standalone Run, Mock & Test Harness
 
@@ -137,10 +143,12 @@ All 8 Audit Gates + Rule 11 verified via `vitest`, `eslint --max-warnings=0`, `t
 ## 21. Module Portability & Host Integration Guide
 
 1. Copy `frontend_admin/admin_attendance/attendance_dashboard/` standalone.
-2. Host provides `@/lib/api`, `@/lib/usePermissions`, `@/lib/display_value`, `@/components/ui/CopyButton`, `next-intl`, `@tanstack/react-query`, `sonner`, and `globals.css` semantic `@theme inline` tokens (`contracts/host-stubs.d.ts` covers isolated compilation).
+2. Host provides `@/lib/api`, `@/lib/usePermissions`, `@/lib/display_value`, `@/components/ui/CopyButton`, `next-intl`, `@tanstack/react-query`, `sonner`, and `globals.css` semantic `@theme inline` tokens (`contracts/host-stubs.d.ts` aligned 1:1 with `src/lib/api.ts`).
+3. All shared fallback/pagination/dropdown/not-found/skeleton/section-error UI strings live locally under `attendance.shared.*` inside `locales/admin_attendance_dashboard_{en,hi}.json`.
 
 ## 22. Deliverables & Version History
 
 | Version | Date | Summary |
 |---|---|---|
+| v26 | 2026-12-21 | Sequential deep audit & repair: fixed scope-leak `placeholderData`, payload-fingerprinted UUIDv4 idempotency rotation + cancel reset, `data: null/undefined` success envelope rejection, UUID `requestId` + `error` field symmetry in MSW/scenarios, summary mock `dateRange` bug, `host-stubs.d.ts` 1:1 parity with `src/lib/api.ts`, `document.body` `z-40` portal dropdown with viewport clamping/flip, modal Tab focus trap/scroll lock/restore/local date/DOM-order invalid focus/dirty discard prompt, `max-h-dialog-mobile` + explicit props, section-level Error Boundaries, standalone EN/HI `attendance.shared.*` keys, WCAG tablist keyboard navigation, `role`/`shift` error bindings, branch/roster failure retries, unique sort `data-testid`s, Clear Filters CTA, KPI `line-clamp-2`, renamed `useAdminAttendanceDashboardUrlQuerySync`, and added regression tests. |
 | v25 | 2026-12-18 | Enforced Rule 11 1:1 owned API endpoints, eliminated `PREDEFINED_STAFF_MEMBERS`/`INITIAL_STAFF_ATTENDANCE` mock leakage, wired live staff attendance queries + RHF v7/Zod modal + double confirmation + UUIDv4 idempotency + tenant-scoped query keys, replaced hardcoded hex/rgba/arbitrary tokens with `@theme inline` semantic tokens, added EN/HI locales & live MSW behavioral tests. |

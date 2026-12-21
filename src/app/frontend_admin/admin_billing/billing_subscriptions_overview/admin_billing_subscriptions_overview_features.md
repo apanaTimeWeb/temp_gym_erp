@@ -1,9 +1,9 @@
 ---
 feature: "admin_billing_subscriptions_overview"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-21"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -27,7 +27,7 @@ portability_score: "NOT_VERIFIED"
 
 - Route: `/frontend_admin/admin_billing/billing_subscriptions_overview`.
 - Main capability: `Overview`.
-- Primary view source: `components/kpis/AdminBillingSubscriptionsOverviewKPIs.tsx` (derived from the pre-split module source).
+- Primary view source: `components/main_view/AdminBillingSubscriptionsOverviewMain.tsx` -> `components/kpis/AdminBillingSubscriptionsOverviewKPIs.tsx`.
 - Loading/error/not-found route entries remain co-located.
 
 ## 3. Navigation Contract
@@ -93,11 +93,14 @@ Cache invalidation/query-key behavior is retained from the source module’s hoo
 ## 16. Test Coverage Map
 
 Co-located test sources verified in this leaf:
+- `tests/AdminBillingSubscriptionsOverviewMain.test.tsx`
 - `tests/api/AdminBillingSubscriptionsOverviewApi.test.ts`
 - `tests/api/AdminBillingSubscriptionsOverviewFeatureUrlContract.test.ts`
+- `tests/components/AdminBillingSubscriptionsOverviewSectionErrorBoundary.test.tsx`
 - `tests/hooks/useAdminBillingSubscriptionsOverviewLogic.test.ts`
 - `tests/hooks/useAdminBillingSubscriptionsOverviewMutations.test.tsx`
 - `tests/hooks/useAdminBillingSubscriptionsOverviewQueries.test.ts`
+- `tests/mocks/AdminBillingSubscriptionsOverviewMockPaginationSafety.test.ts`
 - `tests/store/useAdminBillingSubscriptionsOverviewStore.test.ts`
 - `tests/utils/AdminBillingSubscriptionsOverviewFormatCurrency.test.ts`
 - `tests/utils/AdminBillingSubscriptionsOverviewFormatters.test.ts`
@@ -143,3 +146,25 @@ The verified existing `POST /admin/subscriptions/toggleAutoRenew` endpoint and r
 ### RBG 95 — Invoice PDF URL normalization safety
 - Before URL normalization, reject raw/encoded dot segments, embedded path separators, malformed escapes and control bytes. Keep valid same-origin relative invoice paths. Reject external hosts and unsafe schemes. Do not invent external CDN allowlists.
 - Regression tests cover both accepted paths and encoded traversal in this leaf. Browser/host integration remains unverified.
+
+## Unit 08 Source Audit & Repair (2026-12-21, v2)
+- **Business source file count (Rule 11c):** **52** counted `.ts`/`.tsx` files after fixes (**48** pre-edit + **4** new: `SafeError.ts`, `SectionErrorBoundary.tsx`, `ToastViewport.tsx`, `Main.tsx`; excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Subscriptions Overview & Auto-Renew**); count is elevated by pre-split subscription helpers/types retained for contract stability.
+- **Confirmed source defects fixed:**
+  - Extracted `"use client"` `page.tsx` into thin Server Component `page.tsx` (`generateMetadata`) + `components/main_view/AdminBillingSubscriptionsOverviewMain.tsx` owning a single `useAdminSubscriptionsLogic()` instance (eliminating duplicate hook mount with `KPIs`), mounting `ConfirmProvider`, `SectionErrorBoundary`, and `ToastViewport` (`z-50`).
+  - Added `utils/AdminBillingSubscriptionsOverviewSafeError.ts` for safe plain-text 4xx domain message passthrough with raw `Error`/5xx/SQL masking across queries and mutations.
+  - Added normalized `tenantScope` invalidations on mutations and scope-aware `isSameTenantScope` `placeholderData` on `invoicesQuery`.
+  - Fixed fail-open `useAdminNavigationLayoutConfirm()` fallback (`async () => true` -> `async () => false`).
+  - Fixed `AdminBillingSubscriptionsOverviewConfirmModal.tsx`: `z-40` -> `z-50`, `max-h-dialog-mobile md:max-h-dialog-desktop`, `h3` -> `h2`, explicit props instead of `{...props}`, dead `animate-in`/`fade-in` removed.
+  - Fixed `loading.tsx`: added `role="status" aria-live="polite" aria-busy="true"` and localized `sr-only` loading label.
+  - Fixed `KPIs.tsx`: optional `logic` prop, `aria-live="polite" aria-busy="true"` loading region, safe error detail, and `displayValue()` for numeric KPIs preserving `0`.
+  - Fixed `AdminBillingSubscriptionsOverviewConstants.ts` `AdminSubscriptionsMain.auto_tab*` typo -> `admin_subscriptions_main.auto_tab*`.
+  - Fixed missing `subscriptions.admin_subscriptions_kpis.auto_{allTime,daysRemaining,vsMonthlyBilling}` EN/HI keys + added unique `admin_billing_subscriptions_overview.{notFound,sectionError,toast}` keys for standalone `NotFound`, `SectionErrorBoundary`, and `ToastViewport`.
+  - Compacted `utils/AdminBillingSubscriptionsOverviewApiResponse.ts` from **121** to **<=115** lines (within 120-line utility limit).
+  - Aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`.
+  - Updated `mocks/scenarios/admin_billing_subscriptions_overview.scenarios.ts` with UUIDv4 `requestId` and `error` field on failure envelopes.
+  - Fixed relative import in `tests/mocks/AdminBillingSubscriptionsOverviewMockPaginationSafety.test.ts`.
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - `components/feedback/AdminBillingSubscriptionsOverviewConfirmProvider.tsx:10` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and overview share one confirmation queue.
+  - Pre-split sibling subscription endpoints/methods remain present until backend ownership is confirmed; not deleted to respect Rule 01/03.
+  - Open `ISSUE-038`: API monetary DTOs lack explicit ISO-4217 currency code (`Main` and `KPIs` pass `undefined` -> non-zero prices render `'—'` until backend provides currency code).
+  - Backend RBAC/401/403 enforcement, server idempotency deduplication, and browser/Playwright runtime checks remain `⚠️`.

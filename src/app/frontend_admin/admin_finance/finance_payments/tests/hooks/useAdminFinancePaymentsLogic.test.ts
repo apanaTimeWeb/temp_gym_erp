@@ -5,7 +5,10 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFinanceApi } from '@/app/frontend_admin/admin_finance/finance_payments/api/admin_finance_payments_api';
-import { useAdminFinanceLogic } from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsLogic';
+import {
+  isSamePaymentsTenantScope,
+  useAdminFinanceLogic,
+} from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsLogic';
 
 const push = vi.fn();
 const queryResults = [
@@ -74,5 +77,30 @@ describe('useAdminFinanceLogic', () => {
     });
     expect(paymentRefetch).toHaveBeenCalledTimes(1);
     expect(summaryRefetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('isSamePaymentsTenantScope', () => {
+  it('allows placeholder reuse only when tenantId and userId match queryKey[2]', () => {
+    expect(
+      isSamePaymentsTenantScope(
+        ['admin_finance', 'payments', { tenantId: 'tenant-1', userId: 'admin-1' }, 'payments'],
+        { tenantId: 'tenant-1', userId: 'admin-1' },
+      ),
+    ).toBe(true);
+    expect(
+      isSamePaymentsTenantScope(
+        ['admin_finance', 'payments', { tenantId: 'tenant-1', userId: 'admin-1' }, 'payments'],
+        { tenantId: 'tenant-2', userId: 'admin-1' },
+      ),
+    ).toBe(false);
+    expect(
+      isSamePaymentsTenantScope(
+        ['admin_finance', 'payments', { tenantId: 'tenant-1', userId: 'admin-1' }, 'payments'],
+        { tenantId: 'tenant-1', userId: 'admin-2' },
+      ),
+    ).toBe(false);
+    expect(isSamePaymentsTenantScope(['admin_finance', 'payments'], { tenantId: 'tenant-1', userId: 'admin-1' })).toBe(false);
+    expect(isSamePaymentsTenantScope(undefined, { tenantId: 'tenant-1', userId: 'admin-1' })).toBe(false);
   });
 });

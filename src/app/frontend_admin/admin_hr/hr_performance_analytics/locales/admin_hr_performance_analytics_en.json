@@ -346,6 +346,11 @@
   },
   "admin_hr_performance_analytics": {
     "viewInStaffManagement": "View {name} in Staff Management",
-    "viewBranch": "View {branchName} branch"
+    "viewBranch": "View {branchName} branch",
+    "section_error_title": "Section temporarily unavailable",
+    "section_error_description": "This section ran into an unexpected problem. You can retry without reloading the page.",
+    "access_denied_title": "Access denied",
+    "access_denied_description": "You do not have permission to view staff performance analytics.",
+    "access_denied_return": "Return to Dashboard"
   }
 }

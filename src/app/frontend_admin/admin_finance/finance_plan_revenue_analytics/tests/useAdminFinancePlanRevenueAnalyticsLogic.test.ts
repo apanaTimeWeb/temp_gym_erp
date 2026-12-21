@@ -4,6 +4,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { isSamePlanRevenueTenantScope } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/constants/AdminFinancePlanRevenueAnalyticsQueryKeys';
 import { useAdminPlansRevenueLogic } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsLogic';
 import { useAdminPlansRevenueDebounce } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/hooks/useAdminFinancePlanRevenueAnalyticsDebounce';
 import { useQuery } from '@tanstack/react-query';
@@ -51,5 +52,30 @@ describe('useAdminPlansRevenueLogic', () => {
 
     expect(result.current.sortDir).toBe('asc');
     expect(result.current.currentPage).toBe(1);
+  });
+});
+
+describe('isSamePlanRevenueTenantScope', () => {
+  it('allows placeholder reuse only when tenantId and userId match queryKey[1]', () => {
+    expect(
+      isSamePlanRevenueTenantScope(
+        ['admin_plans_revenue', { tenantId: 'tenant-1', userId: 'user-1' }, 'revenue'],
+        { tenantId: 'tenant-1', userId: 'user-1' },
+      ),
+    ).toBe(true);
+    expect(
+      isSamePlanRevenueTenantScope(
+        ['admin_plans_revenue', { tenantId: 'tenant-1', userId: 'user-1' }, 'revenue'],
+        { tenantId: 'tenant-2', userId: 'user-1' },
+      ),
+    ).toBe(false);
+    expect(
+      isSamePlanRevenueTenantScope(
+        ['admin_plans_revenue', { tenantId: 'tenant-1', userId: 'user-1' }, 'revenue'],
+        { tenantId: 'tenant-1', userId: 'user-2' },
+      ),
+    ).toBe(false);
+    expect(isSamePlanRevenueTenantScope(['admin_plans_revenue'], { tenantId: 'tenant-1', userId: 'user-1' })).toBe(false);
+    expect(isSamePlanRevenueTenantScope(undefined, { tenantId: 'tenant-1', userId: 'user-1' })).toBe(false);
   });
 });

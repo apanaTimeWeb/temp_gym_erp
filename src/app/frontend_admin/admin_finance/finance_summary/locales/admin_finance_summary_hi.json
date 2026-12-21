@@ -201,5 +201,20 @@
   },
   "AdminAuditRepair": {
     "financialAmountHidden": "सूची में प्रति-रिकॉर्ड वित्तीय राशि छिपाई गई है।"
+  },
+  "admin_finance_summary": {
+    "pageTitle": "वित्त सारांश",
+    "pageDescription": "जिम राजस्व, भुगतान माध्यम, व्यय और शुद्ध लाभ का सारांश देखें।",
+    "loadingPage": "वित्त सारांश लोड हो रहा है...",
+    "loadingTable": "तालिका डेटा लोड हो रहा है...",
+    "sectionErrorTitle": "यह अनुभाग प्रदर्शित नहीं हो सका",
+    "sectionErrorDescription": "इस अनुभाग को रेंडर करते समय कोई त्रुटि हुई। कृपया पुनः प्रयास करें।",
+    "retry": "पुनः प्रयास करें",
+    "searchAriaLabel": "विकल्प खोजें",
+    "searchPlaceholder": "खोजें...",
+    "noOptionsFound": "कोई मेल खाने वाला विकल्प नहीं मिला।",
+    "notFoundTitle": "पृष्ठ नहीं मिला",
+    "notFoundDescription": "अनुरोधित वित्त सारांश पृष्ठ नहीं मिला।",
+    "returnToDashboard": "डैशबोर्ड पर वापस जाएँ"
   }
 }

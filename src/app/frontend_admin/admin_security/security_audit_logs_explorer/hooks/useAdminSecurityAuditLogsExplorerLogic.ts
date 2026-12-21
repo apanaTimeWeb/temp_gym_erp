@@ -2,9 +2,13 @@
 // RESPONSIBILITY: Orchestrates Audit Logs server state, shareable filters, detail loading, and CSV export.
 // DATA FLOW: module API / client state → useAdminAuditLogsLogic → consuming Admin feature component.
 
-import { ADMIN_AUDIT_LOGS_QUERY_KEYS } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/constants/AdminSecurityAuditLogsExplorerQueryKeys';
+import {
+  ADMIN_AUDIT_LOGS_QUERY_KEYS,
+  isSameAuditLogsTenantScope,
+  type AdminSecurityAuditLogsExplorerTenantScope,
+} from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/constants/AdminSecurityAuditLogsExplorerQueryKeys';
 import { useCallback, useEffect, useMemo } from 'react';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
 import { useAdminAuditLogsStore } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/state/useAdminSecurityAuditLogsExplorerStore';
 import { AdminAuditLogsApi } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/api/admin_security_audit_logs_explorer_api';
@@ -16,22 +20,13 @@ import { useAdminAuditLogsMutations } from '@/app/frontend_admin/admin_security/
 /** @description useAdminAuditLogsLogic: Orchestrates Audit Logs server state, shareable filters, detail loading, and CSV export. @dependencies Consumes AdminAuditLogsQueryKeys, useAdminAuditLogsStore, AdminAuditLogsApi, useAdminNavigationLayoutUrlQuerySync, AdminAuditLogsConstants, useAdminAuditLogsMutations. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminAuditLogsLogic() {
   const { user } = usePermissions();
-  const scopeId = user?.id ?? user?.email ?? 'session';
+  const tenantScope = useMemo<AdminSecurityAuditLogsExplorerTenantScope>(
+    () => ({ tenantId: user?.tenantId, branchId: undefined, role: user?.role, userId: user?.id ?? user?.email }),
+    [user?.tenantId, user?.role, user?.id, user?.email],
+  );
   const {
-    actorFilter,
-    actionFilter,
-    entityFilter,
-    dateFrom,
-    dateTo,
-    currentPage,
-    selectedLogId,
-    setActorFilter,
-    setActionFilter,
-    setEntityFilter,
-    setDateFrom,
-    setDateTo,
-    setCurrentPage,
-    setSelectedLogId,
+    actorFilter, actionFilter, entityFilter, dateFrom, dateTo, currentPage, selectedLogId,
+    setActorFilter, setActionFilter, setEntityFilter, setDateFrom, setDateTo, setCurrentPage, setSelectedLogId,
   } = useAdminAuditLogsStore();
   const queryClient = useQueryClient();
 
@@ -55,29 +50,30 @@ export function useAdminAuditLogsLogic() {
   }), [actionFilter, actorFilter, currentPage, dateFrom, dateTo, entityFilter]);
 
   const logsQuery = useQuery({
-    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'list', queryParams),
+    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(tenantScope, 'list', queryParams),
     queryFn: () => AdminAuditLogsApi.fetchAuditLogs(queryParams),
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameAuditLogsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     staleTime: 60_000,
     gcTime: 5 * 60_000,
     retry: 2,
   });
   const kpiQuery = useQuery({
-    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'kpis'),
+    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(tenantScope, 'kpis'),
     queryFn: () => AdminAuditLogsApi.fetchAuditKPIs(),
     staleTime: 300_000,
     gcTime: 5 * 60_000,
     retry: 2,
   });
   const actorsQuery = useQuery({
-    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'actors'),
+    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(tenantScope, 'actors'),
     queryFn: () => AdminAuditLogsApi.fetchActors(),
     staleTime: 300_000,
     gcTime: 5 * 60_000,
     retry: 2,
   });
   const detailQuery = useQuery({
-    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'detail', selectedLogId),
+    queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(tenantScope, 'detail', selectedLogId),
     queryFn: () => AdminAuditLogsApi.fetchAuditLogById(selectedLogId as string),
     enabled: Boolean(selectedLogId),
     staleTime: 60_000,
@@ -136,6 +132,6 @@ export function useAdminAuditLogsLogic() {
     totalPages: availablePages,
     isExporting: exportMutation.isPending,
     exportAuditLogs: () => exportMutation.mutate({ actor: queryParams.actor, action: queryParams.action, from: queryParams.from, to: queryParams.to, entityType: queryParams.entityType }),
-    invalidateLogs: () => queryClient.invalidateQueries({ queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(scopeId, 'list') }),
+    invalidateLogs: () => queryClient.invalidateQueries({ queryKey: ADMIN_AUDIT_LOGS_QUERY_KEYS.scopedKey(tenantScope, 'list') }),
   };
 }

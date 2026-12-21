@@ -2,22 +2,40 @@
 // RESPONSIBILITY: Owns Finance Payments URL filter state and tenant-scoped TanStack Query server-state orchestration.
 // DATA FLOW: URL state + tenant scope -> query parameters/query keys -> Admin Finance Payments API -> Zod-validated response -> UI views.
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
 import { AdminFinanceApi } from '@/app/frontend_admin/admin_finance/finance_payments/api/admin_finance_payments_api';
 import { FINANCE_DATE_FILTER_PRESETS, FINANCE_ITEMS_PER_PAGE, FINANCE_PAYMENT_METHODS, FINANCE_PAYMENT_STATUSES } from '@/app/frontend_admin/admin_finance/finance_payments/constants/AdminFinancePaymentsConstants';
-import { ADMIN_FINANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payments/constants/AdminFinancePaymentsQueryKeys';
+import { ADMIN_FINANCE_QUERY_KEYS, type AdminFinancePaymentsQueryTenantScope } from '@/app/frontend_admin/admin_finance/finance_payments/constants/AdminFinancePaymentsQueryKeys';
 import { useAdminFinanceDebounce } from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsDebounce';
 import { useAdminFinancePaymentsUrlCommit } from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsUrlCommit';
 import { isValidAdminFinanceDateRange } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsDateRangeUtils';
 import { normalizeAdminFinancePaymentsPage } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsNormalizePage';
+import { getSafeAdminFinancePaymentsErrorMessage } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsSafeError';
+
+export function isSamePaymentsTenantScope(
+  previousQueryKey: readonly unknown[] | undefined,
+  currentScope: AdminFinancePaymentsQueryTenantScope,
+): boolean {
+  if (!Array.isArray(previousQueryKey) || previousQueryKey.length < 3) return false;
+  const candidate = previousQueryKey[2];
+  if (!candidate || typeof candidate !== 'object') return false;
+  const prev = candidate as { tenantId?: unknown; userId?: unknown };
+  return (
+    prev.tenantId === (currentScope.tenantId ?? 'anonymous') &&
+    prev.userId === (currentScope.userId ?? 'anonymous')
+  );
+}
 
 export function useAdminFinanceLogic() {
   const t = useTranslations();
   const { user } = usePermissions();
-  const tenantScope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const tenantScope = useMemo<AdminFinancePaymentsQueryTenantScope>(
+    () => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }),
+    [user?.tenantId, user?.id],
+  );
   const { commitUrl, searchParams } = useAdminFinancePaymentsUrlCommit();
   const selectedBranchId = searchParams.get('branchId') || 'all';
 
@@ -61,14 +79,16 @@ export function useAdminFinanceLogic() {
   const paymentsQuery = useQuery({
     queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'payments', queryParams),
     queryFn: () => AdminFinanceApi.fetchPayments(queryParams),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSamePaymentsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const summaryQuery = useQuery({
     queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId, range, startDate, endDate),
     queryFn: () => AdminFinanceApi.fetchSummary(selectedBranchId, range, summaryDateRange),
     enabled: !customRangeInvalid,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSamePaymentsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const isError = paymentsQuery.isError || summaryQuery.isError;
@@ -77,6 +97,13 @@ export function useAdminFinanceLogic() {
     if (!customRangeInvalid) refetches.push(summaryQuery.refetch());
     await Promise.all(refetches);
   }, [customRangeInvalid, paymentsQuery, summaryQuery]);
+
+  const fallbackError = t('finance.AdminFinanceLogic.genericError');
+  const displayError = customRangeInvalid
+    ? t('finance.AdminFinanceDateFilterDropdown.customRangeInvalid')
+    : isError
+      ? getSafeAdminFinancePaymentsErrorMessage(paymentsQuery.error ?? summaryQuery.error, fallbackError)
+      : '';
 
   return {
     payments: paymentsQuery.data?.data?.payments ?? [],
@@ -88,7 +115,7 @@ export function useAdminFinanceLogic() {
     summaryStatus: customRangeInvalid ? 'error' : summaryQuery.status,
     summaryError: summaryQuery.error,
     isError,
-    error: customRangeInvalid ? t('finance.AdminFinanceDateFilterDropdown.customRangeInvalid') : isError ? t('finance.AdminFinanceLogic.genericError') : '',
+    error: displayError,
     loadAll, search, setSearch, currentPage, setCurrentPage, methodFilter, setMethodFilter, statusFilter, setStatusFilter, range, setRange,
   };
 }

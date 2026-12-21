@@ -5,6 +5,7 @@
 import { useTranslations } from 'next-intl';
 
 import { useAdminHrPerformanceLogic } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/hooks/useAdminHrPerformanceAnalyticsLogic';
+import AdminHrPerformanceAnalyticsSectionErrorBoundary from '@/app/frontend_admin/admin_hr/hr_performance_analytics/components/AdminHrPerformanceAnalyticsSectionErrorBoundary';
 import AdminHrPerformancePeriodSelector from '@/app/frontend_admin/admin_hr/hr_performance_analytics/components/period_selector/AdminHrPerformanceAnalyticsPeriodSelector';
 import AdminHrPerformanceKPIs from '@/app/frontend_admin/admin_hr/hr_performance_analytics/components/kpis/AdminHrPerformanceAnalyticsKPIs';
 import AdminHrPerformanceTable from '@/app/frontend_admin/admin_hr/hr_performance_analytics/components/table/AdminHrPerformanceAnalyticsTable';
@@ -49,8 +50,8 @@ export default function AdminHrPerformanceAnalytics() {
   }
 
   return (
-    <div className="p-4 sm:p-6 space-y-6 w-full">
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <main className="p-4 sm:p-6 space-y-6 w-full">
+      <header className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="min-w-0">
           <h1 className="text-page-title font-extrabold text-text-primary tracking-tight flex items-center gap-2.5">
             <Target className="text-primary shrink-0" size={20} strokeWidth={2} aria-hidden="true" />
@@ -62,21 +63,28 @@ export default function AdminHrPerformanceAnalytics() {
         <div className="shrink-0">
           <AdminHrPerformancePeriodSelector period={period} onPeriodChange={setPeriod} />
         </div>
-      </div>
+      </header>
 
       {isPending ? (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div role="status" aria-busy="true" aria-live="polite" className="space-y-6">
+          <span className="sr-only">{t('hr.admin_hr_performance.loadingStatus')}</span>
+          <div aria-hidden="true" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {['performance-1', 'performance-2', 'performance-3', 'performance-4'].map((id) => <div key={id} className="h-28 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />)}
           </div>
-          <div className="h-80 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
-          <AdminNavigationLayoutTableSkeleton rows={8} cols={7} />
-        </>
+          <div aria-hidden="true" className="h-80 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
+          <div aria-hidden="true">
+            <AdminNavigationLayoutTableSkeleton rows={8} cols={7} />
+          </div>
+        </div>
       ) : (
         <>
-          <AdminHrPerformanceKPIs aggregates={aggregates} />
+          <AdminHrPerformanceAnalyticsSectionErrorBoundary sectionId="kpis">
+            <AdminHrPerformanceKPIs aggregates={aggregates} />
+          </AdminHrPerformanceAnalyticsSectionErrorBoundary>
 
-          <AdminHrPerformanceCharts data={sortedData} />
+          <AdminHrPerformanceAnalyticsSectionErrorBoundary sectionId="charts">
+            <AdminHrPerformanceCharts data={sortedData} />
+          </AdminHrPerformanceAnalyticsSectionErrorBoundary>
 
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
@@ -93,15 +101,17 @@ export default function AdminHrPerformanceAnalytics() {
                  data-testid="admin_hr-admin_hr-performance-main-control"/>
               </div>
             </div>
-            <AdminHrPerformanceTable
-              data={sortedData}
-              sortKey={sortKey}
-              sortDir={sortDir}
-              onSort={handleSort}
-            />
+            <AdminHrPerformanceAnalyticsSectionErrorBoundary sectionId="table">
+              <AdminHrPerformanceTable
+                data={sortedData}
+                sortKey={sortKey}
+                sortDir={sortDir}
+                onSort={handleSort}
+              />
+            </AdminHrPerformanceAnalyticsSectionErrorBoundary>
           </div>
         </>
       )}
-    </div>
+    </main>
   );
 }

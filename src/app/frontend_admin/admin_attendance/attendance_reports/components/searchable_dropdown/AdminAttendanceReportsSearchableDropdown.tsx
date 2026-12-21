@@ -4,14 +4,26 @@
 
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type {
   AdminSearchableDropdownOption,
   AdminSearchableDropdownProps,
 } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsSearchableDropdownTypes';
 
+interface PortalPosition {
+  top: number;
+  left: number;
+  width: number;
+  openUpward: boolean;
+}
+
+const DROPDOWN_MAX_HEIGHT_PX = 312;
+const VIEWPORT_MARGIN_PX = 8;
+const MENU_OFFSET_PX = 4;
+
 /**
- * @description Accessible searchable dropdown selector using pure semantic tokens, z-40 elevation, and full keyboard navigation.
+ * @description Accessible searchable dropdown selector using pure semantic tokens, document.body portal at z-40, viewport clamping/flip, and full keyboard navigation.
  */
 export const AdminAttendanceReportsSearchableDropdown: React.FC<AdminSearchableDropdownProps> = ({
   options,
@@ -28,8 +40,10 @@ export const AdminAttendanceReportsSearchableDropdown: React.FC<AdminSearchableD
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [portalPosition, setPortalPosition] = useState<PortalPosition | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const portalRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
 
@@ -38,17 +52,48 @@ export const AdminAttendanceReportsSearchableDropdown: React.FC<AdminSearchableD
   const accessibleName =
     ariaLabel?.trim() ||
     (selectedOption ? selectedOption.label : placeholder?.trim()) ||
-    t('admin_layout.components/searchable_dropdown.text_5616c87222');
+    t('admin_attendance_reports.shared.dropdown.searchOptions');
   const filteredOptions = options.filter((opt) =>
     opt.label.toLowerCase().includes(searchTerm.trim().toLowerCase()),
   );
   const safeActiveIndex =
     filteredOptions.length > 0 ? Math.min(activeIndex, filteredOptions.length - 1) : 0;
 
-  // EFFECT: Close dropdown on outside click.
+  const updatePortalPosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom - VIEWPORT_MARGIN_PX;
+    const spaceAbove = rect.top - VIEWPORT_MARGIN_PX;
+    const openUpward = spaceBelow < DROPDOWN_MAX_HEIGHT_PX && spaceAbove > spaceBelow;
+    const width = Math.min(Math.max(rect.width, 160), window.innerWidth - VIEWPORT_MARGIN_PX * 2);
+    const maxLeft = Math.max(VIEWPORT_MARGIN_PX, window.innerWidth - width - VIEWPORT_MARGIN_PX);
+    const left = Math.min(Math.max(rect.left, VIEWPORT_MARGIN_PX), maxLeft);
+    const top = openUpward
+      ? Math.max(VIEWPORT_MARGIN_PX, rect.top - MENU_OFFSET_PX)
+      : Math.min(rect.bottom + MENU_OFFSET_PX, window.innerHeight - VIEWPORT_MARGIN_PX);
+    setPortalPosition({ top, left, width, openUpward });
+  }, []);
+
+  // EFFECT: Reposition portal popover relative to trigger on capture-phase scroll and resize.
+  useEffect(() => {
+    if (!effectiveIsOpen) return;
+    updatePortalPosition();
+    window.addEventListener('resize', updatePortalPosition);
+    window.addEventListener('scroll', updatePortalPosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePortalPosition);
+      window.removeEventListener('scroll', updatePortalPosition, true);
+    };
+  }, [effectiveIsOpen, updatePortalPosition]);
+
+  // EFFECT: Close dropdown on outside click (treating trigger and portal menu as inside).
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      const inTrigger = dropdownRef.current?.contains(target) ?? false;
+      const inPortal = portalRef.current?.contains(target) ?? false;
+      if (!inTrigger && !inPortal) {
         setIsOpen(false);
         setSearchTerm('');
       }
@@ -113,88 +158,105 @@ export const AdminAttendanceReportsSearchableDropdown: React.FC<AdminSearchableD
         <ChevronDown size={18} className="text-secondary shrink-0" aria-hidden="true" strokeWidth={2} />
       </button>
 
-      {effectiveIsOpen ? (
-        <div className="absolute z-40 w-full mt-1 bg-popover border border-border rounded-lg shadow-popover overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-base">
-          <div className="p-2 border-b border-border relative">
-            <span className="absolute inset-y-0 start-4 flex items-center">
-              <Search size={18} className="text-secondary" aria-hidden="true" strokeWidth={2} />
-            </span>
-            <label htmlFor={`${listboxId}-search`} className="sr-only">
-              {t('admin_layout.components/searchable_dropdown.text_5616c87222')}
-            </label>
-            <input
-              id={`${listboxId}-search`}
-              type="text"
-              role="combobox"
-              aria-label={accessibleName}
-              aria-autocomplete="list"
-              aria-expanded="true"
-              aria-controls={listboxId}
-              aria-activedescendant={filteredOptions[safeActiveIndex] ? `${listboxId}-option-${safeActiveIndex}` : undefined}
-              onKeyDown={(event) => {
-                if (event.key === 'ArrowDown') {
-                  event.preventDefault();
-                  setActiveIndex((index) => Math.min(index + 1, Math.max(0, filteredOptions.length - 1)));
-                } else if (event.key === 'ArrowUp') {
-                  event.preventDefault();
-                  setActiveIndex((index) => Math.max(0, index - 1));
-                } else if (event.key === 'Home') {
-                  event.preventDefault();
-                  setActiveIndex(0);
-                } else if (event.key === 'End') {
-                  event.preventDefault();
-                  setActiveIndex(Math.max(0, filteredOptions.length - 1));
-                } else if (event.key === 'Enter') {
-                  event.preventDefault();
-                  const option = filteredOptions[safeActiveIndex];
-                  if (option) handleSelect(option.value);
-                }
-              }}
-              className="w-full min-h-11 ps-8 pe-4 py-1.5 text-sm bg-input border border-border-input rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring text-text-primary placeholder:text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page"
-              placeholder={t('admin_layout.components/searchable_dropdown.text_6d7a30a931')}
-              data-testid={testId ? `${testId}-search` : undefined}
-              value={searchTerm}
-              onChange={(event) => {
-                setSearchTerm(event.target.value);
-                setActiveIndex(0);
-              }}
-              autoFocus
-            />
-          </div>
-
-          <div
-            ref={listRef}
-            id={listboxId}
-            className="max-h-60 overflow-y-auto p-1"
-            role="listbox"
-            aria-label={accessibleName}
-            data-testid="admin_navigation-admin-searchable-dropdown-search-3"
-          >
-            {filteredOptions.length > 0 ? (
-              filteredOptions.map((option: AdminSearchableDropdownOption, index) => (
-                <div
-                  key={option.value}
-                  id={`${listboxId}-option-${index}`}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  onMouseDown={(event) => event.preventDefault()}
-                  className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 flex items-center justify-between px-3 py-2 text-sm rounded-md text-start cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset ${option.value === value ? 'text-text-primary font-medium' : 'text-text-primary'} ${index === safeActiveIndex ? 'bg-surface-hover' : ''}`}
-                  onClick={() => handleSelect(option.value)}
-                  role="option"
-                  aria-selected={option.value === value}
-                  data-testid={`admin_navigation-admin-searchable-dropdown-search-4-map95-${index}-1`}
-                >
-                  <span className="truncate">{option.label}</span>
-                  {option.value === value ? <Check size={18} className="text-text-primary shrink-0" aria-hidden="true" strokeWidth={2} /> : null}
-                </div>
-              ))
-            ) : (
-              <div className="px-3 py-4 text-sm text-center text-secondary" role="status" data-testid="admin_navigation-admin-searchable-dropdown-search-5">
-                {t('admin_layout.components/searchable_dropdown.text_658e79f9dc')}
+      {effectiveIsOpen && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              ref={portalRef}
+              style={
+                portalPosition
+                  ? {
+                      position: 'fixed',
+                      top: portalPosition.top,
+                      left: portalPosition.left,
+                      width: portalPosition.width,
+                      transform: portalPosition.openUpward ? 'translateY(-100%)' : undefined,
+                    }
+                  : { position: 'fixed', top: 0, left: 0, visibility: 'hidden' }
+              }
+              className="z-40 bg-popover border border-border rounded-lg shadow-popover overflow-hidden motion-safe:transition-opacity motion-safe:duration-fast"
+            >
+              <div className="p-2 border-b border-border relative">
+                <span className="absolute inset-y-0 start-4 flex items-center">
+                  <Search size={18} className="text-secondary" aria-hidden="true" strokeWidth={2} />
+                </span>
+                <label htmlFor={`${listboxId}-search`} className="sr-only">
+                  {t('admin_attendance_reports.shared.dropdown.searchOptions')}
+                </label>
+                <input
+                  id={`${listboxId}-search`}
+                  type="text"
+                  role="combobox"
+                  aria-label={accessibleName}
+                  aria-autocomplete="list"
+                  aria-expanded="true"
+                  aria-controls={listboxId}
+                  aria-activedescendant={filteredOptions[safeActiveIndex] ? `${listboxId}-option-${safeActiveIndex}` : undefined}
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowDown') {
+                      event.preventDefault();
+                      setActiveIndex((index) => Math.min(index + 1, Math.max(0, filteredOptions.length - 1)));
+                    } else if (event.key === 'ArrowUp') {
+                      event.preventDefault();
+                      setActiveIndex((index) => Math.max(0, index - 1));
+                    } else if (event.key === 'Home') {
+                      event.preventDefault();
+                      setActiveIndex(0);
+                    } else if (event.key === 'End') {
+                      event.preventDefault();
+                      setActiveIndex(Math.max(0, filteredOptions.length - 1));
+                    } else if (event.key === 'Enter') {
+                      event.preventDefault();
+                      const option = filteredOptions[safeActiveIndex];
+                      if (option) handleSelect(option.value);
+                    }
+                  }}
+                  className="w-full min-h-11 ps-8 pe-4 py-1.5 text-sm bg-input border border-border-input rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring text-text-primary placeholder:text-secondary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                  placeholder={t('admin_attendance_reports.shared.dropdown.searchPlaceholder')}
+                  data-testid={testId ? `${testId}-search` : undefined}
+                  value={searchTerm}
+                  onChange={(event) => {
+                    setSearchTerm(event.target.value);
+                    setActiveIndex(0);
+                  }}
+                  autoFocus
+                />
               </div>
-            )}
-          </div>
-        </div>
-      ) : null}
+
+              <div
+                ref={listRef}
+                id={listboxId}
+                className="max-h-60 overflow-y-auto p-1"
+                role="listbox"
+                aria-label={accessibleName}
+                data-testid="admin_navigation-admin-searchable-dropdown-search-3"
+              >
+                {filteredOptions.length > 0 ? (
+                  filteredOptions.map((option: AdminSearchableDropdownOption, index) => (
+                    <div
+                      key={option.value}
+                      id={`${listboxId}-option-${index}`}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      onMouseDown={(event) => event.preventDefault()}
+                      className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 flex items-center justify-between px-3 py-2 text-sm rounded-md text-start cursor-pointer hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset text-text-primary ${option.value === value ? 'font-medium' : ''} ${index === safeActiveIndex ? 'bg-surface-hover' : ''}`}
+                      onClick={() => handleSelect(option.value)}
+                      role="option"
+                      aria-selected={option.value === value}
+                      data-testid={`admin_navigation-admin-searchable-dropdown-search-4-map95-${index}-1`}
+                    >
+                      <span className="truncate">{option.label}</span>
+                      {option.value === value ? <Check size={18} className="text-text-primary shrink-0" aria-hidden="true" strokeWidth={2} /> : null}
+                    </div>
+                  ))
+                ) : (
+                  <div className="px-3 py-4 text-sm text-center text-secondary" role="status" data-testid="admin_navigation-admin-searchable-dropdown-search-5">
+                    {t('admin_attendance_reports.shared.dropdown.noResults')}
+                  </div>
+                )}
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 };

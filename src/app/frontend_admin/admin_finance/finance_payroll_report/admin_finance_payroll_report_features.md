@@ -1,7 +1,7 @@
 ---
 feature: "admin_finance_payroll_report"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -136,3 +136,12 @@ The scoped report export mutation preserves existing binary transport fail-close
 - The branch/range selector restores focus after selection, supports Home/End keyboard navigation, scrolls the active option, and closes immediately if disabled during an open interaction.
 - Regression tests: `AdminFinancePayrollReportRbg122DateFilter.test.tsx`, `AdminFinancePayrollReportRbg122Calendar.test.tsx`, `AdminFinancePayrollReportRbg122Dropdown.test.tsx`, `AdminFinancePayrollReportRbg122DateUtils.test.ts`, and host-only `playwright_E2E/finance_payroll_report_rbg122.spec.ts`. The repository-native tests are **authored, not executed**, because official host dependencies are unavailable.
 - These checks do not certify backend filtering, binary export, accessibility under assistive technology, role/tenant isolation, or complete application behavior. Original API endpoints and permission boundaries are unchanged.
+
+### v2 — Audit, Fixes & Re-verification
+- Extracted thin Server Component `page.tsx` (`generateMetadata()` using standalone `admin_finance_payroll_report.metadata.*`) and client container `components/main_view/AdminFinancePayrollReportMain.tsx` wrapping `AdminFinancePayrollReportPayroll` inside `AdminFinancePayrollReportSectionErrorBoundary` (plus `motion-reduce:hidden` on export spinner).
+- Added shared `isSamePayrollReportTenantScope` in `constants/AdminFinancePayrollReportQueryKeys.ts` (checking `queryKey[1]`) and guarded `placeholderData` on both `useAdminFinancePayrollReportLogic.ts` and `useAdminFinancePayrollReportBranchReference.ts`.
+- Upgraded `AdminFinancePayrollReportSearchableDropdown.tsx` to `createPortal(..., document.body)` at `fixed z-40` with viewport clamping, auto-flip, capture `scroll`/`resize` listeners, trigger+portal outside-click check, focus restoration, removal of dead `animate-in`/`fade-in`/`zoom-in-95`, and standalone `admin_finance_payroll_report.searchableDropdown.*` keys.
+- Updated `AdminFinancePayrollReportPayroll.tsx` (`thead z-10`, corner `th z-20`, `min-w-200`, removed redundant `overflow-x-auto`) and `AdminFinancePayrollReportDateRangePicker.tsx` popover dialog (`z-30` → `z-40`).
+- Updated `loading.tsx` (`role="status"`, `aria-live="polite"`, `aria-busy="true"`, localized `sr-only`), `AdminFinancePayrollReportErrorFallback.tsx` (standalone `errorFallback.*` + `h2` + `focus-visible:ring-focus-ring`), `AdminFinancePayrollReportNotFound.tsx` (standalone `notFound.*` + `h2` + `focus-visible:ring-focus-ring`), `contracts/host-stubs.d.ts` (1:1 parity), and `mocks/scenarios/admin_finance_payroll_report.scenarios.ts` (`StatusCodes`, UUIDv4 `EMPTY` `requestId`, mandatory `error` field on failures).
+- **Business file count:** 44 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (71 total files) — single cohesive Payroll Report workflow.
+- **Known open gaps (`⚠️`):** `/admin/reports/export` binary response/download contract missing (fail-closed); `ISSUE-132` aggregate-only fixtures; `ADMIN_FINANCE_PAYROLL_REPORT_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`); cross-domain `/admin/reports/payroll` & `/admin/branches/fetchBranches` ownership pending backend confirmation; live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.

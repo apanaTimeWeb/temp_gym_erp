@@ -23,7 +23,7 @@ export function resolveAdminUrlQueryValue(
 }
 
 /** Never write an obsolete store snapshot over an externally navigated URL. */
-export function useAdminNavigationLayoutUrlQuerySync(bindings: readonly AdminUrlQueryBinding[]) {
+export function useAdminAttendanceDashboardUrlQuerySync(bindings: readonly AdminUrlQueryBinding[]) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

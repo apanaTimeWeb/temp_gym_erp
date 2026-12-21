@@ -1,7 +1,7 @@
 ---
 feature: "finance_payouts_management"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-27"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
@@ -250,14 +250,8 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 ### Approved External Dependencies
 
 **Host/application infrastructure imports found in this leaf:**
-- `@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutErrorFallback`
-- `@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutPagination`
-- `@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutStatCard`
-- `@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutTableSkeleton`
-- `@/app/frontend_admin/admin_navigation/components/searchable_dropdown/AdminNavigationLayoutSearchableDropdown`
-- `@/app/frontend_admin/admin_navigation/components/shell/AdminNavigationLayoutNotFound`
-- `@/app/frontend_admin/admin_navigation/hooks/useAdminNavigationLayoutUrlQuerySync`
-- `@/lib/api`
+- Leaf-local copies replace prior `admin_navigation` shell imports (`AdminFinancePayoutsManagementErrorFallback`, `AdminFinancePayoutsManagementPagination`, `AdminFinancePayoutsManagementStatCard`, `AdminFinancePayoutsManagementTableSkeleton`, `AdminFinancePayoutsManagementSearchableDropdown`, `AdminFinancePayoutsManagementNotFound`, `useAdminFinancePayoutsManagementUrlQuerySync`).
+- External host imports: `@/lib/api`, `@/lib/usePermissions`, `@/components/ui/CopyButton`.
 
 **Potential business-module imports outside this leaf:**
 - No cross-feature business import specifiers were detected by the literal import scan; this does not replace host ESLint boundary execution.
@@ -283,3 +277,13 @@ Mock GET pagination: page and limit reject zero, negative, fractional, exponent,
 
 ### RBG 66 — controlled pagination correctness
 Untrusted page changes from the URL synchronization adapter now accept only positive safe integer values. Invalid decimals, exponent strings, Infinity, zero and unsafe integers fall back to page one before updating leaf store; valid integer pages preserve behavior. Hook integration/host tests remain unexecuted.
+
+### v25 — Audit, Fixes & Re-verification
+- Added `generateMetadata()` in thin Server Component `page.tsx` and semantic `<main>` + `<h1>` + `AdminFinancePayoutsManagementSectionErrorBoundary` (isolating KPIs, SummaryTable, and PnLStatement independently) in `AdminFinancePayoutsManagementMain.tsx`.
+- Added `isSamePayoutsTenantScope` (checking `queryKey[1]` matching `ADMIN_PAYOUTS_QUERY_KEYS.scopedKey`) + memoized `tenantScope` across all 3 `placeholderData` guards (`payoutsQuery`, `pnlQuery`, `kpiQuery`), plus `utils/AdminFinancePayoutsManagementSafeError.ts` (safe 4xx plain-text passthrough; 5xx/raw JS/SQL/HTML masked).
+- Upgraded `AdminFinancePayoutsManagementSearchableDropdown.tsx` to `createPortal(..., document.body)` at `fixed z-40` with viewport clamping, auto-flip, capture `scroll`/`resize` listeners, trigger+portal outside-click check, focus restoration, removal of dead `animate-in`/`fade-in`/`zoom-in-95`, and standalone `admin_finance_payouts_management.searchableDropdown.*` keys.
+- Updated `SummaryTable` (`thead z-10`, corner `th z-20`, `min-w-200`, `motion-reduce:hidden` on spinner, removed redundant `overflow-x-auto`) and `PnLStatement` (`thead z-10`, corner `th z-20`, `min-w-240`, removed redundant `overflow-x-auto`).
+- Updated `loading.tsx` (`role="status"`, `aria-live="polite"`, `aria-busy="true"`, localized `sr-only`), `AdminFinancePayoutsManagementErrorFallback.tsx` (standalone `admin_finance_payouts_management.errorFallback.*` keys + `h2`), `AdminFinancePayoutsManagementNotFound.tsx` (standalone `admin_finance_payouts_management.notFound.*` keys + `h2`), `contracts/host-stubs.d.ts` (1:1 parity), and `mocks/scenarios/admin_finance_payouts_management.scenarios.ts` (UUIDv4 `EMPTY` `requestId` + mandatory `error` field on failures; GET-only handler preserved).
+- Corrected stale Section 21 imports inventory.
+- **Business file count:** 52 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (79 total files) — retains `PASS_COHESIVE_WORKFLOW_EXCEPTION` (single canonical route switching Summary & P&L views).
+- **Known open gaps (`⚠️`):** `PAYOUT_MONTH_OPTIONS` (`2026-03..2026-06`) and `PAYOUT_GYM_OPTIONS` (`g1..g4`) are static hardcoded dropdown options (`CONTRACT_MISSING` lookup endpoint); `PAYOUTS_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`); payout backend status enum ambiguous; live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.

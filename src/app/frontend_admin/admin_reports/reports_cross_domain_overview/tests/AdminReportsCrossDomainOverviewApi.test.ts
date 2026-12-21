@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiFetch } from '@/lib/api';
 import { fetchCrossDomainOverview } from '@/app/frontend_admin/admin_reports/reports_cross_domain_overview/api/admin_reports_cross_domain_overview.api';
@@ -43,7 +44,7 @@ describe('admin_reports_cross_domain_overview API client', () => {
       requestId: 'req-reports-3',
       message: 'Service temporarily unavailable',
       errorCode: 'REPORTS_UNAVAILABLE',
-      statusCode: 503,
+      statusCode: StatusCodes.SERVICE_UNAVAILABLE,
       data: null,
     } as never);
 

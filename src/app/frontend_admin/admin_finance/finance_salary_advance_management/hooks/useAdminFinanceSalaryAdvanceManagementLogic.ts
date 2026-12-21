@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/constants/AdminFinanceSalaryAdvanceManagementQueryKeys';
+import { ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_QUERY_KEYS, isSameSalaryAdvanceTenantScope } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/constants/AdminFinanceSalaryAdvanceManagementQueryKeys';
 import { AdminFinanceSalaryAdvanceManagementApi } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/api/admin_finance_salary_advance_management_api';
 import { useAdminFinanceSalaryAdvanceManagementUrlState } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/hooks/useAdminFinanceSalaryAdvanceManagementUrlState';
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/state/useAdminFinanceSalaryAdvanceManagementToastStore';
@@ -19,7 +19,7 @@ export function useAdminFinanceSalaryAdvanceManagementLogic(): FinanceSalaryAdva
   const { showToast } = useAdminNavigationLayoutToastStore();
   const { user } = usePermissions();
   const tenantScope = useMemo(() => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }), [user?.tenantId, user?.id]);
-  const errorText = useTranslations('hr.HrError')('text_22b2c820bf');
+  const errorText = useTranslations('admin_finance_salary_advance_management')('errorRetryText');
   const { debouncedSearch, roleFilter, branchFilter, currentPage, staffSortKey, staffSortDir } = useAdminFinanceSalaryAdvanceManagementUrlState();
   const selectedBranchId = useSearchParams().get('branchId') || 'all';
   const staffFilters = { search: debouncedSearch, page: currentPage, role: roleFilter, branch: branchFilter, branchId: selectedBranchId, sortKey: staffSortKey, sortDir: staffSortDir };
@@ -31,12 +31,14 @@ export function useAdminFinanceSalaryAdvanceManagementLogic(): FinanceSalaryAdva
       if (branchFilter !== 'All') params.branch = branchFilter;
       return AdminFinanceSalaryAdvanceManagementApi.fetchStaff(params);
     },
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameSalaryAdvanceTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   const summaryQuery = useQuery({
     queryKey: ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId),
     queryFn: () => AdminFinanceSalaryAdvanceManagementApi.fetchSummary(selectedBranchId),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameSalaryAdvanceTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   const mutation = useAdminFinanceSalaryAdvanceManagementAdvanceMutation(showToast);
   const staff: Staff[] = staffQuery.data?.data?.staff ?? [];

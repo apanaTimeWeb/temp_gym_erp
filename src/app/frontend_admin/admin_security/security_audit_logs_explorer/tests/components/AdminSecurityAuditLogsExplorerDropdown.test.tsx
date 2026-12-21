@@ -26,4 +26,23 @@ describe('RBG125 audit filter selector', () => {
     expect(screen.getByTestId('audit-actor')).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
+  it('portals popover into document.body at fixed z-40 without dead animate-in classes and closes on outside click', () => {
+    const onChange = vi.fn();
+    render(
+      <div>
+        <button type="button" data-testid="outside">Outside</button>
+        <AdminNavigationLayoutSearchableDropdown options={options} value="a" onChange={onChange} placeholder="Actor" testId="audit-actor" />
+      </div>,
+    );
+    fireEvent.click(screen.getByTestId('audit-actor'));
+    const listbox = screen.getByRole('listbox');
+    const portalRoot = listbox.parentElement;
+    expect(portalRoot).not.toBeNull();
+    expect(portalRoot?.parentElement).toBe(document.body);
+    expect(portalRoot?.className).toContain('fixed');
+    expect(portalRoot?.className).toContain('z-40');
+    expect(portalRoot?.className).not.toContain('animate-in');
+    fireEvent.mouseDown(screen.getByTestId('outside'));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
 });

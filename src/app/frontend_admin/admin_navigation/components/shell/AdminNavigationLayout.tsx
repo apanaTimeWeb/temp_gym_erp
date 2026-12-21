@@ -81,7 +81,7 @@ export default function AdminNavigationLayout({ children, headerContextSlot }: A
             data-testid="admin-ghost-login-banner"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <ShieldAlert size={16} className="shrink-0 text-warning-text" aria-hidden="true" />
+              <ShieldAlert size={18} strokeWidth={2} className="shrink-0 text-warning-text" aria-hidden="true" />
               <span className="truncate">
                 {t('admin_navigation.AdminNavigationLayoutHeader.ghostLoginBannerPrefix')} <strong>{ghostGymName}</strong>
               </span>
@@ -89,17 +89,17 @@ export default function AdminNavigationLayout({ children, headerContextSlot }: A
             <button
               type="button"
               onClick={handleExitGhostLogin}
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1 text-xs font-bold text-text-primary shadow-card motion-safe:transition-all hover:bg-surface-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1 text-xs font-bold text-text-primary shadow-card motion-safe:transition-all hover:bg-surface-hover motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               data-testid="admin-exit-ghost-login-btn"
             >
-              <LogOut size={14} aria-hidden="true" />
+              <LogOut size={18} strokeWidth={2} aria-hidden="true" />
               <span>{t('admin_navigation.AdminNavigationLayoutHeader.exitImpersonation')}</span>
             </button>
           </aside>
         )}
         <div data-admin-shell-header><AdminNavigationLayoutHeader headerContextSlot={headerContextSlot} isSidebarCollapsed={isCollapsed} /></div>
         <AdminNavigationLayoutSidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
-        <main data-admin-shell-main className={`min-h-screen min-w-0 overflow-x-hidden pt-16 motion-safe:transition-all motion-safe:duration-base ${isCollapsed ? 'md:ms-15' : 'md:ms-60'}`}>
+        <main data-admin-shell-main className={`min-h-screen min-w-0 overflow-x-clip pt-16 motion-safe:transition-all motion-safe:duration-base ${isCollapsed ? 'md:ms-15' : 'md:ms-60'}`}>
           {children}
         </main>
         <AdminNavigationLayoutResponsiveTableProvider />

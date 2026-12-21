@@ -1,9 +1,9 @@
 ---
 feature: "admin_billing_subscription_plans"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-21"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -27,7 +27,7 @@ portability_score: "NOT_VERIFIED"
 
 - Route: `/frontend_admin/admin_billing/billing_subscription_plans`.
 - Main capability: `Plans`.
-- Primary view source: `components/kpis/AdminBillingSubscriptionPlansKPIs.tsx` (derived from the pre-split module source).
+- Primary view source: `components/main_view/AdminBillingSubscriptionPlansMain.tsx` -> `components/plan_cards/AdminBillingSubscriptionPlansPlanCards.tsx`.
 - Loading/error/not-found route entries remain co-located.
 
 ## 3. Navigation Contract
@@ -93,8 +93,10 @@ Cache invalidation/query-key behavior is retained from the source module’s hoo
 ## 16. Test Coverage Map
 
 Co-located test sources verified in this leaf:
+- `tests/AdminBillingSubscriptionPlansMain.test.tsx`
 - `tests/api/AdminBillingSubscriptionPlansApi.test.ts`
 - `tests/api/AdminBillingSubscriptionPlansFeatureUrlContract.test.ts`
+- `tests/components/AdminBillingSubscriptionPlansSectionErrorBoundary.test.tsx`
 - `tests/hooks/useAdminBillingSubscriptionPlansLogic.test.ts`
 - `tests/hooks/useAdminBillingSubscriptionPlansMutations.test.tsx`
 - `tests/hooks/useAdminBillingSubscriptionPlansQueries.test.ts`
@@ -149,3 +151,23 @@ MSW pagination now normalizes untrusted page and limit inputs to positive safe i
 - The client refuses unsafe unknown or already-current payment methods and unknown auto-renew states; backend remains authoritative for authorization/idempotency.
 - Invoice mock and utility pagination normalize invalid or oversized limits and recover obsolete pages without fake metadata.
 - Authenticated RTL/MSW and browser regression specs remain HOST-ONLY/NOT_EXECUTED in the source archive.
+
+## Unit 07 Source Audit & Repair (2026-12-21, v2)
+- **Business source file count (Rule 11c):** **45** counted `.ts`/`.tsx` files after fixes (**41** pre-edit + **4** new: `SafeError.ts`, `SectionErrorBoundary.tsx`, `ToastViewport.tsx`, `Main.tsx`; excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Subscription Plans Upgrade & Comparison**); count is elevated by pre-split subscription helpers/types retained for contract stability.
+- **Confirmed source defects fixed:**
+  - **P0 raw error redaction:** removed raw `plansError.message` leak from `AdminBillingSubscriptionPlansPlanCards.tsx`, routing both query and mutation errors through `utils/AdminBillingSubscriptionPlansSafeError.ts` (safe 4xx plain text only; raw `Error`/5xx/SQL hidden).
+  - Extracted `"use client"` `page.tsx` into thin Server Component `page.tsx` (`generateMetadata`) + `components/main_view/AdminBillingSubscriptionPlansMain.tsx` owning a single `useAdminSubscriptionsLogic()` instance (eliminating duplicate hook mount with `PlanCards`), mounting `ConfirmProvider`, `SectionErrorBoundary`, and `ToastViewport` (`z-50`).
+  - Scope-aware `placeholderData` (`isSameScope`) across `plansQuery`, `invoicesQuery`, and `paymentMethodsQuery`.
+  - Fail-closed `useAdminNavigationLayoutConfirm()` fallback (`async () => false` instead of `async () => true`).
+  - `loading.tsx`: added `role="status" aria-live="polite" aria-busy="true"` and localized `sr-only` loading label.
+  - `PlanCard`: unique badge `data-testid`s (`-${plan.id}`) and composite feature keys (`${plan.id}-${featIdx}`).
+  - `StatCard`: replaced `h-[2px]` with standard `h-0.5`.
+  - `ConfirmModal`: `z-50`, `max-h-dialog-mobile md:max-h-dialog-desktop`, explicit props instead of `{...props}`, dead `animate-in`/`fade-in` removed.
+  - Fixed `AdminSubscriptionsMain.auto_tab*` typo in constants + added standalone `subscriptions.shared.*` EN/HI keys.
+  - `contracts/host-stubs.d.ts` aligned 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`.
+  - `mocks/scenarios/admin_billing_subscription_plans.scenarios.ts`: UUIDv4 `requestId` on `EMPTY` and `error` field on failure envelopes.
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - `components/feedback/AdminBillingSubscriptionPlansConfirmProvider.tsx` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and plans share one confirmation queue.
+  - Pre-split sibling subscription endpoints/methods remain present until backend ownership is confirmed; not deleted to respect Rule 01/03.
+  - Open `ISSUE-038`: API monetary DTOs lack explicit ISO-4217 currency code (`PlanCard` passes `undefined` -> renders `'—'` for non-zero prices until backend supplies currency code).
+  - Backend RBAC/401/403 enforcement, server idempotency deduplication, and browser/Playwright runtime checks remain `⚠️`.

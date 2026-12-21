@@ -20,11 +20,11 @@ describe('RBG130 queued billing confirmations', () => {
     const first = screen.getByRole('dialog', { name: 'First change' });
     const input = first.querySelector('input')!;
     fireEvent.change(input, { target: { value: 'REMOVE' } });
-    fireEvent.click(screen.getByRole('button', { name: 'admin_layout.AdminNavigationLayoutConfirmModal.defaultConfirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'subscriptions.shared.confirmModal.defaultConfirm' }));
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'Second change' })).toBeTruthy());
     const secondInput = screen.getByRole('dialog').querySelector('input')!;
     expect(secondInput.value).toBe('');
-    expect(screen.getByRole('button', { name: 'admin_layout.AdminNavigationLayoutConfirmModal.defaultConfirm' }).hasAttribute('disabled')).toBe(true);
+    expect(screen.getByRole('button', { name: 'subscriptions.shared.confirmModal.defaultConfirm' }).hasAttribute('disabled')).toBe(true);
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.getByTestId('response-count').textContent).toBe('2'));
   });

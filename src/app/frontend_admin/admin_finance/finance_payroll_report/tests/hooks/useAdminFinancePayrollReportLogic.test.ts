@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFinancePayrollReportApi } from '@/app/frontend_admin/admin_finance/finance_payroll_report/api/admin_finance_payroll_report_api';
+import { isSamePayrollReportTenantScope } from '@/app/frontend_admin/admin_finance/finance_payroll_report/constants/AdminFinancePayrollReportQueryKeys';
 import { useAdminFinancePayrollReportLogic } from '@/app/frontend_admin/admin_finance/finance_payroll_report/hooks/useAdminFinancePayrollReportLogic';
 
 const exportReport = vi.fn();
@@ -52,5 +53,30 @@ describe('AdminFinancePayrollReportLogic', () => {
     const { result } = renderHook(() => useAdminFinancePayrollReportLogic());
     await result.current.retryReport();
     expect(refetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('isSamePayrollReportTenantScope', () => {
+  it('allows placeholder reuse only when tenantId and userId match queryKey[1]', () => {
+    expect(
+      isSamePayrollReportTenantScope(
+        ['admin_reports', { tenantId: 'tenant-1', userId: 'user-1' }, 'report'],
+        { tenantId: 'tenant-1', userId: 'user-1' },
+      ),
+    ).toBe(true);
+    expect(
+      isSamePayrollReportTenantScope(
+        ['admin_reports', { tenantId: 'tenant-1', userId: 'user-1' }, 'report'],
+        { tenantId: 'tenant-2', userId: 'user-1' },
+      ),
+    ).toBe(false);
+    expect(
+      isSamePayrollReportTenantScope(
+        ['admin_reports', { tenantId: 'tenant-1', userId: 'user-1' }, 'branch-reference'],
+        { tenantId: 'tenant-1', userId: 'user-2' },
+      ),
+    ).toBe(false);
+    expect(isSamePayrollReportTenantScope(['admin_reports'], { tenantId: 'tenant-1', userId: 'user-1' })).toBe(false);
+    expect(isSamePayrollReportTenantScope(undefined, { tenantId: 'tenant-1', userId: 'user-1' })).toBe(false);
   });
 });

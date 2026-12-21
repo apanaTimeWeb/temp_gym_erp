@@ -56,8 +56,8 @@ function ConfirmDialogContent({ title, message, onConfirm, onCancel, confirmText
   }, [onCancel, inputId]);
 
   const canConfirm = !requireTyping || (confirmationPhrase.trim().length > 0 && typedValue.trim().toUpperCase() === confirmationPhrase.trim().toUpperCase());
-  return <div data-admin-dialog-overlay="true" className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-base overflow-y-auto" role="presentation" data-testid="admin_navigation-admin-confirm-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
-    <div ref={dialogRef} data-admin-dialog="true" tabIndex={-1} className="my-auto bg-overlay backdrop-blur-xl rounded-2xl shadow-dialog border border-border w-full max-w-md max-h-dialog-desktop flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId} data-testid="admin_navigation-admin-confirm-modal-open">
+  return <div data-admin-dialog-overlay="true" className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:transition-opacity motion-safe:duration-base overflow-y-auto" role="presentation" data-testid="admin_navigation-admin-confirm-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
+    <div ref={dialogRef} data-admin-dialog="true" tabIndex={-1} className="my-auto bg-overlay backdrop-blur-xl rounded-2xl shadow-dialog border border-border w-full max-w-md max-h-dialog-mobile md:max-h-dialog-desktop flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={messageId} data-testid="admin_navigation-admin-confirm-modal-open">
       <div className="p-6 overflow-y-auto custom-scrollbar">
         <div className="flex items-start gap-4">
           <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${type === 'danger' ? 'bg-danger text-on-danger' : type === 'warning' ? 'bg-warning-bg text-warning-text' : 'bg-info text-on-info'}`} data-testid="admin_navigation-adminfeedback-status-1"><AlertTriangle size={18} aria-hidden="true" strokeWidth={2} /></div>
@@ -74,7 +74,30 @@ function ConfirmDialogContent({ title, message, onConfirm, onCancel, confirmText
  * AdminNavigationLayoutConfirmModal renders the admin confirm modal UI surface and coordinates only the state or handlers required by its owning module.
  * @remarks Business behavior remains inside the feature module and semantic theme tokens are consumed at the JSX boundary.
  */
-export default function AdminNavigationLayoutConfirmModal({ isOpen, ...props }: AdminConfirmModalProps) {
+export default function AdminNavigationLayoutConfirmModal({
+  isOpen,
+  title,
+  message,
+  onConfirm,
+  onCancel,
+  confirmText,
+  cancelText,
+  type,
+  requireTyping,
+  confirmationPhrase,
+}: AdminConfirmModalProps) {
   if (!isOpen) return null;
-  return <ConfirmDialogContent {...props} />;
+  return (
+    <ConfirmDialogContent
+      title={title}
+      message={message}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+      confirmText={confirmText}
+      cancelText={cancelText}
+      type={type}
+      requireTyping={requireTyping}
+      confirmationPhrase={confirmationPhrase}
+    />
+  );
 }

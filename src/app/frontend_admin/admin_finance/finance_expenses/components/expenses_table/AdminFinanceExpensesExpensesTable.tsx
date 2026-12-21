@@ -23,6 +23,15 @@ import { AdminFinanceFormatCurrency } from '@/app/frontend_admin/admin_finance/f
 import { formatDate } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesFormatters';
 
 const TABLE_COLUMN_COUNT = 6;
+
+function isSafeReceiptUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl, typeof window !== 'undefined' ? window.location.origin : 'https://invalid.local');
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
 const TABLE_HEADING_KEYS = [
   'finance.admin_finance_expenses_table.date',
   'finance.admin_finance_expenses_table.category',
@@ -83,15 +92,15 @@ export default function AdminFinanceOverviewExpensesTable() {
       </div>
 
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="overflow-x-auto max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-20 bg-sidebar">
+        <div className="max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+            <thead className="sticky top-0 z-10 bg-sidebar">
               <tr className="border-b border-border">
                 {TABLE_HEADING_KEYS.map((heading, idx) => (
                   <th
                     key={heading}
                     className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border' : ''
                     } ${idx === 3 ? 'text-end' : ''}`}
                   >
                     {t(heading)}
@@ -205,7 +214,7 @@ export default function AdminFinanceOverviewExpensesTable() {
                                 {t('finance.admin_finance_expenses_table.refLabel', { ref: expense.billNumber })}
                               </span>
                             )}
-                            {expense.receiptUrl && (
+                            {expense.receiptUrl && isSafeReceiptUrl(expense.receiptUrl) && (
                               <a
                                 href={expense.receiptUrl}
                                 target="_blank"

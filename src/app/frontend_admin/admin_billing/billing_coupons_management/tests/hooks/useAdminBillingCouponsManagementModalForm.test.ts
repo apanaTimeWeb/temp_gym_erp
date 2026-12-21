@@ -18,6 +18,19 @@ describe('useAdminCouponsModalForm', () => {
     expect(store.setShowModal).toHaveBeenCalledWith(false);
   });
 
+  it('clears the active fingerprinted write intent when exposed by logic hook', async () => {
+    const clearLastWriteIntent = vi.fn();
+    (store as Record<string, unknown>).clearLastWriteIntent = clearLastWriteIntent;
+    try {
+      const { result } = renderHook(() => useAdminCouponsModalForm());
+      await act(async () => { await result.current.handleClose(); });
+      expect(clearLastWriteIntent).toHaveBeenCalledTimes(1);
+      expect(store.setShowModal).toHaveBeenCalledWith(false);
+    } finally {
+      delete (store as Record<string, unknown>).clearLastWriteIntent;
+    }
+  });
+
   it('preserves edit identity and supports gym selection with an all fallback', () => {
     const { result } = renderHook(() => useAdminCouponsModalForm());
     expect(result.current.editId).toBe('c1');

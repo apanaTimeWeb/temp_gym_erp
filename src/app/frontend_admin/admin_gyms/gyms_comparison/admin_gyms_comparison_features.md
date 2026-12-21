@@ -25,3 +25,11 @@ Side-by-side multi-branch financial and operational benchmarking across all gym 
 - `npx eslint src/app/frontend_admin/admin_gyms/gyms_comparison --max-warnings=0`
 - `npx vitest run src/app/frontend_admin/admin_gyms/gyms_comparison`
 - `npm run i18n:merge && npx tsc --noEmit`
+
+## 6. Sequential Audit Repair v2 (Unit 29)
+- **Physical Tree Note:** Exists physically at `src/app/frontend_admin/admin_gyms/gyms_comparison` (absent from legacy `MODULE_MAP.md`).
+- **Line-Ceiling & Cache Safety:** Trimmed `hooks/useAdminGymsComparisonLogic.ts` from 151 lines to <=145 lines (strictly within the 150-line hook ceiling). Added `userId?: string` (`queryKey[4]`) and `isSameGymsComparisonTenantScope` (`queryKey[1..4]`) in `constants/AdminGymsComparisonQueryKeys.ts`, replacing unguarded `keepPreviousData`.
+- **Z-Index Ladder & Responsive Matrix:** Fixed `AdminGymsComparisonTable.tsx` sticky header from `z-20`/`z-30` to canonical `z-10`/`z-20`, replaced arbitrary `max-h-[640px]` with `max-h-160`, added `min-w-200`, localized `status_active`/`status_inactive` badges, and added `tabular-nums` across `Table`, `Charts`, and `Kpis`. Replaced `sm:min-w-[180px]` in `Main.tsx` with `sm:min-w-44`.
+- **Error Isolation, Loading & 403 Safety:** Added `AdminGymsComparisonSectionErrorBoundary.tsx` wrapping `Kpis`, `Charts`, and `Table`; added shared client `AdminGymsComparisonSkeleton.tsx` (`role="status"`, `aria-busy="true"`, `aria-live="polite"`, `sr-only`) consumed safely by both `loading.tsx` and `Main.tsx`; added `AdminGymsComparisonSafeError.ts` and wired numeric `403` branch into `error.tsx`.
+- **Contracts, Tests & i18n:** Updated `contracts/host-stubs.d.ts` to 1:1 parity with `src/lib/api.ts`; updated `AdminGymsComparisonApiAndLogic.test.ts` to use `StatusCodes.SERVICE_UNAVAILABLE`; added 6 EN/HI keys (`66/66` parity); added `AdminGymsComparisonSectionErrorBoundary.test.tsx` and `AdminGymsComparisonSafeError.test.ts`.
+- **Verification Scope:** 33 total files / 28 code files / 22 business `.ts`/`.tsx` files; `overLimit: []`. Backend `/admin/gyms/comparison` OpenAPI contract, currency default (`INR`), MSW handler/scenario suite, and Playwright/browser runtime remain pending.

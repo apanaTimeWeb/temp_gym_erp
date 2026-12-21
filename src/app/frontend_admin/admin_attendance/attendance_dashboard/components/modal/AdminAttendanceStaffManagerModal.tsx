@@ -3,11 +3,13 @@
 // DATA FLOW: modal props & API reference options → RHF validation → onSubmit DTO → mutation & confirmation hooks.
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { format } from 'date-fns';
 import { Loader2, UserCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch, type FieldErrors, type SubmitHandler } from 'react-hook-form';
 import AdminAttendanceStaffFormFields from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/modal/AdminAttendanceStaffFormFields';
+import { useAdminAttendanceDashboardModalFocus } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardModalFocus';
 import {
   staffAttendanceFormSchema,
   type StaffAttendanceFormValues,
@@ -18,8 +20,20 @@ import type {
   StaffAttendanceRecord,
 } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceStaffManagerTypes';
 
+const FORM_FIELD_DOM_ORDER: ReadonlyArray<keyof StaffAttendanceFormValues> = [
+  'name',
+  'role',
+  'branchName',
+  'date',
+  'shift',
+  'status',
+  'checkInTime',
+  'checkOutTime',
+  'adminNotes',
+];
+
 function getInitialFormValues(editingRecord: StaffAttendanceRecord | null): StaffAttendanceFormValues {
-  const todayIso = new Date().toISOString().split('T')[0] ?? '';
+  const todayLocal = format(new Date(), 'yyyy-MM-dd');
   if (editingRecord) {
     return {
       staffId: editingRecord.staffId,
@@ -40,7 +54,7 @@ function getInitialFormValues(editingRecord: StaffAttendanceRecord | null): Staf
     role: 'Manager',
     branchName: '',
     shift: 'Morning (06:00 - 15:00)',
-    date: todayIso,
+    date: todayLocal,
     status: 'present',
     checkInTime: '',
     checkOutTime: '',
@@ -52,14 +66,19 @@ function StaffAttendanceFormDialog({
   editingRecord,
   staffOptions,
   staffOptionsPending,
+  staffOptionsError,
+  onRetryStaffOptions,
   branches,
+  branchError,
+  onRetryBranches,
   isSubmitting,
   serverError,
   onClose,
   onSubmit,
 }: Omit<AdminAttendanceStaffManagerModalProps, 'isOpen'>) {
   const t = useTranslations();
-  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const [showDiscardPrompt, setShowDiscardPrompt] = useState(false);
 
   const {
     control,
@@ -76,21 +95,22 @@ function StaffAttendanceFormDialog({
   const activeStatus = useWatch({ control, name: 'status' });
   const selectedStaffId = useWatch({ control, name: 'staffId' }) ?? '';
 
-  // EFFECT: Capture trigger element, restore focus on close, and handle Escape key cancel.
-  useEffect(() => {
-    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSubmitting) {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      previousFocusRef.current?.focus();
-    };
-  }, [isSubmitting, onClose]);
+  const requestClose = useCallback(() => {
+    if (isSubmitting) return;
+    if (isDirty && !showDiscardPrompt) {
+      setShowDiscardPrompt(true);
+      return;
+    }
+    setShowDiscardPrompt(false);
+    onClose();
+  }, [isDirty, isSubmitting, onClose, showDiscardPrompt]);
+
+  useAdminAttendanceDashboardModalFocus({
+    isOpen: true,
+    isSubmitting,
+    dialogRef,
+    onRequestClose: requestClose,
+  });
 
   // EFFECT: Guard browser unload when unsaved manual attendance edits exist.
   useEffect(() => {
@@ -131,7 +151,7 @@ function StaffAttendanceFormDialog({
   };
 
   const onInvalidSubmit = (fieldErrors: FieldErrors<StaffAttendanceFormValues>) => {
-    const firstKey = Object.keys(fieldErrors)[0] as keyof StaffAttendanceFormValues | undefined;
+    const firstKey = FORM_FIELD_DOM_ORDER.find((key) => Boolean(fieldErrors[key]));
     if (!firstKey) return;
     setFocus(firstKey);
     document.getElementById(`staff-attendance-field-${String(firstKey)}`)?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
@@ -147,7 +167,7 @@ function StaffAttendanceFormDialog({
       className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop"
       data-testid="admin_attendance_dashboard-staff-modal"
     >
-      <div className="bg-overlay w-full max-w-lg rounded-2xl border border-border shadow-dialog overflow-hidden flex flex-col max-h-[90vh]">
+      <div ref={dialogRef} className="bg-overlay w-full max-w-lg rounded-2xl border border-border shadow-dialog overflow-hidden flex flex-col max-h-dialog-mobile md:max-h-dialog-desktop">
         <div className="flex items-center justify-between p-5 border-b border-border bg-surface-highlight">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary-text flex items-center justify-center shrink-0">
@@ -162,7 +182,7 @@ function StaffAttendanceFormDialog({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             disabled={isSubmitting}
             className="min-h-11 min-w-11 inline-flex items-center justify-center text-secondary hover:text-primary rounded-lg hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             aria-label={t('attendance.staff.modal.closeAria')}
@@ -172,6 +192,31 @@ function StaffAttendanceFormDialog({
         </div>
 
         <form onSubmit={handleSubmit(onValidSubmit, onInvalidSubmit)} className="p-5 space-y-4 overflow-y-auto" noValidate>
+          {showDiscardPrompt ? (
+            <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 bg-warning-bg border border-warning rounded-xl text-warning-text text-xs font-semibold">
+              <span>{t('attendance.shared.unsaved.discardConfirm')}</span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowDiscardPrompt(false)}
+                  className="min-h-11 px-3 rounded-lg border border-border-input bg-card text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                >
+                  {t('attendance.staff.modal.cancel')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDiscardPrompt(false);
+                    onClose();
+                  }}
+                  className="min-h-11 px-3 rounded-lg bg-danger text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                >
+                  {t('attendance.staff.modal.closeAria')}
+                </button>
+              </div>
+            </div>
+          ) : null}
+
           {serverError ? (
             <div role="alert" className="p-3 bg-danger-bg border border-danger rounded-xl text-danger-text text-xs font-semibold">
               {serverError}
@@ -184,7 +229,11 @@ function StaffAttendanceFormDialog({
             activeStatus={activeStatus}
             staffOptions={staffOptions}
             staffOptionsPending={staffOptionsPending}
+            staffOptionsError={staffOptionsError}
+            onRetryStaffOptions={onRetryStaffOptions}
             branchChoices={branchChoices}
+            branchError={branchError}
+            onRetryBranches={onRetryBranches}
             errors={errors}
             register={register}
             setValue={setValue}
@@ -194,7 +243,7 @@ function StaffAttendanceFormDialog({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-border">
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               disabled={isSubmitting}
               className="min-h-11 px-4 py-2.5 rounded-xl border border-border-input bg-card hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
@@ -217,7 +266,37 @@ function StaffAttendanceFormDialog({
 }
 
 /** @description Keyed dialog wrapper that initializes RHF cleanly without cascading effect state resets. */
-export default function AdminAttendanceStaffManagerModal({ isOpen, editingRecord, ...rest }: AdminAttendanceStaffManagerModalProps) {
+export default function AdminAttendanceStaffManagerModal({
+  isOpen,
+  editingRecord,
+  staffOptions,
+  staffOptionsPending,
+  staffOptionsError,
+  onRetryStaffOptions,
+  branches,
+  branchError,
+  onRetryBranches,
+  isSubmitting,
+  serverError,
+  onClose,
+  onSubmit,
+}: AdminAttendanceStaffManagerModalProps) {
   if (!isOpen) return null;
-  return <StaffAttendanceFormDialog key={editingRecord?.id ?? 'create'} editingRecord={editingRecord} {...rest} />;
+  return (
+    <StaffAttendanceFormDialog
+      key={editingRecord?.id ?? 'create'}
+      editingRecord={editingRecord}
+      staffOptions={staffOptions}
+      staffOptionsPending={staffOptionsPending}
+      staffOptionsError={staffOptionsError}
+      onRetryStaffOptions={onRetryStaffOptions}
+      branches={branches}
+      branchError={branchError}
+      onRetryBranches={onRetryBranches}
+      isSubmitting={isSubmitting}
+      serverError={serverError}
+      onClose={onClose}
+      onSubmit={onSubmit}
+    />
+  );
 }

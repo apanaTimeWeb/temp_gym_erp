@@ -27,18 +27,23 @@ export function useAdminSubscriptionsQueries() {
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'plans',
     staleTime: 1000 * 60 * 10,
   });
+  const normalizedScopeKey = `${tenantScope.tenantId ?? 'null'}::${tenantScope.userId ?? 'null'}`;
+  const isSameScope = <T,>(previousData: T, previousQuery?: { queryKey: readonly unknown[] }) => {
+    const prevScope = previousQuery?.queryKey?.[1] as { tenantId?: string | null; userId?: string | null } | undefined;
+    return `${prevScope?.tenantId ?? 'null'}::${prevScope?.userId ?? 'null'}` === normalizedScopeKey ? previousData : undefined;
+  };
   const invoicesQuery = useQuery({
     queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.scopedKey(tenantScope, 'invoices', { page: currentInvoicePage, limit: ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE }),
     queryFn: () => AdminSubscriptionsApi.fetchInvoices({ page: currentInvoicePage, limit: ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE }),
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'invoices',
-    placeholderData: (previousData) => previousData,
+    placeholderData: isSameScope,
     staleTime: 1000 * 60 * 5,
   });
   const paymentMethodsQuery = useQuery({
     queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.scopedKey(tenantScope, 'payment-methods'),
     queryFn: () => AdminSubscriptionsApi.fetchPaymentMethods().then((response) => response.data ?? []),
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'payment_methods',
-    placeholderData: (previousData) => previousData,
+    placeholderData: isSameScope,
     staleTime: 1000 * 60 * 5,
   });
   const kpisQuery = useQuery({

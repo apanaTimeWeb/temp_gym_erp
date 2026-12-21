@@ -346,6 +346,11 @@
   },
   "admin_hr_performance_analytics": {
     "viewInStaffManagement": "स्टाफ प्रबंधन में {name} देखें",
-    "viewBranch": "{branchName} शाखा देखें"
+    "viewBranch": "{branchName} शाखा देखें",
+    "section_error_title": "यह अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
+    "section_error_description": "इस अनुभाग में एक अप्रत्याशित समस्या आई। आप पेज पुनः लोड किए बिना पुनः प्रयास कर सकते हैं।",
+    "access_denied_title": "पहुंच अस्वीकृत",
+    "access_denied_description": "आपको स्टाफ प्रदर्शन विश्लेषण देखने की अनुमति नहीं है।",
+    "access_denied_return": "डैशबोर्ड पर लौटें"
   }
 }

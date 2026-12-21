@@ -22,13 +22,14 @@ export function useAdminFinancePayrollManagementDialogFocus(
     const onKeyDown = (event: KeyboardEvent) => {
       if (!dialog) return;
       if (event.key === 'Escape') {
-        // The nested searchable dropdown owns its first Escape while its listbox is open.
-        if (dialog.querySelector('[role="listbox"]')) return;
+        // The nested (or document.body-portaled) searchable dropdown owns its first Escape while open.
+        if (dialog.querySelector('[role="listbox"]') || document.querySelector('[data-admin-dropdown-portal="true"] [role="listbox"]')) return;
         event.preventDefault();
         onDismissRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
+      if (document.activeElement?.closest('[data-admin-dropdown-portal="true"]')) return;
       const controls = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE))
         .filter(element => element.getClientRects().length > 0);
       if (!controls.length) { event.preventDefault(); dialog.focus(); return; }

@@ -101,11 +101,11 @@ export default function AdminNavigationLayoutHeaderProfile({ profileHref, settin
           <span className="text-xs leading-none text-warning-text font-medium">{t(`admin_navigation.AdminNavigationLayoutHeaderProfile.${greetingKey}`)}</span>
           <strong className="text-xs leading-tight font-semibold text-text-primary truncate max-w-28">{displayName}</strong>
         </span>
-        <ChevronDown size={14} className={`hidden sm:block text-secondary motion-safe:transition-transform ${showProfile ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <ChevronDown size={18} strokeWidth={2} className={`hidden sm:block text-secondary motion-safe:transition-transform ${showProfile ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
 
       {showProfile && (
-        <div className="pt-2 absolute end-0 top-full z-50">
+        <div className="pt-2 absolute end-0 top-full z-40">
           <div ref={menuRef} id={menuId} role="menu" onKeyDown={handleMenuKeyDown} aria-label={t('admin_navigation.AdminNavigationLayoutHeaderProfile.text_45a612f7ef')} className="w-64 max-w-xs bg-popover backdrop-blur-2xl rounded-2xl shadow-dialog border border-border overflow-hidden p-2 space-y-1.5 text-text-primary">
             <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-primary-subtle border border-border">
               <div className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center text-sm font-bold shrink-0 shadow-card" aria-hidden="true">{initial}</div>
@@ -131,18 +131,18 @@ export default function AdminNavigationLayoutHeaderProfile({ profileHref, settin
 
             <div className="space-y-1">
               <Link role="menuitem" tabIndex={-1} href={profileHref} onClick={closeMenu} className="min-h-11 min-w-11 flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-info-text hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:bg-surface-hover" data-testid="admin_navigation-admin-header-profile-control-2">
-                <User size={15} aria-hidden="true" strokeWidth={2} />
+                <User size={18} aria-hidden="true" strokeWidth={2} />
                 {t('admin_navigation.AdminNavigationLayoutHeaderProfile.text_9ba8d391c5')}
               </Link>
               <Link role="menuitem" tabIndex={-1} href={settingsHref} onClick={closeMenu} className="min-h-11 min-w-11 flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-success-text hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:bg-surface-hover" data-testid="admin_navigation-admin-header-profile-control-3">
-                <Settings size={15} aria-hidden="true" strokeWidth={2} />
+                <Settings size={18} aria-hidden="true" strokeWidth={2} />
                 {t('admin_navigation.AdminNavigationLayoutHeaderProfile.text_c7f73bb54d')}
               </Link>
             </div>
 
             <div className="border-t border-border pt-1.5">
               <button type="button" role="menuitem" tabIndex={-1} className="w-full flex min-h-11 min-w-11 items-center gap-2 px-2.5 py-2 rounded-lg text-xs text-danger-text border border-border bg-danger-bg hover:bg-surface-hover font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:active:scale-95 cursor-pointer" onClick={() => { setShowProfile(false); setShowLogoutModal(true); }} data-testid="admin_navigation-admin-header-profile-control-4">
-                <LogOut size={15} aria-hidden="true" strokeWidth={2} />
+                <LogOut size={18} aria-hidden="true" strokeWidth={2} />
                 {t('admin_navigation.AdminNavigationLayoutHeaderProfile.text_6e78c91f5a')}
               </button>
             </div>

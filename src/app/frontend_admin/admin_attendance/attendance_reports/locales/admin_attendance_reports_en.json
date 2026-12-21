@@ -173,6 +173,40 @@
     "auto_sortBy": "Sort by {header}"
   },
   "admin_attendance_reports": {
-    "exportContractBlocked": "PDF and CSV export are unavailable until the host API contract defines safe binary-response handling."
+    "exportContractBlocked": "PDF and CSV export are unavailable until the host API contract defines safe binary-response handling.",
+    "shared": {
+      "metadata": {
+        "title": "Attendance Reports — Admin | Smart Gym 360",
+        "description": "Review attendance summaries and day-wise heatmaps across branches."
+      },
+      "branches": {
+        "loading": "Loading branches…",
+        "failed": "Branch options could not be loaded."
+      },
+      "errorFallback": {
+        "accessDenied": "Access Denied",
+        "noPermissionPrefix": "You don't have permission to view the",
+        "noPermissionSuffix": "module. Contact your administrator if you believe this is an error.",
+        "backToDashboard": "Back to Dashboard",
+        "failedToLoad": "Failed to load",
+        "unexpected": "An unexpected error occurred. Please try again or contact support if the issue persists.",
+        "tryAgain": "Try Again"
+      },
+      "notFound": {
+        "title": "Page Not Found",
+        "description": "The page you are looking for doesn't exist or has been moved.",
+        "returnToDashboard": "Return to Dashboard"
+      },
+      "dropdown": {
+        "searchOptions": "Search options",
+        "searchPlaceholder": "Search...",
+        "noResults": "No results found"
+      },
+      "sectionError": {
+        "title": "This section could not be displayed.",
+        "description": "Other sections remain available. Please retry loading this section."
+      },
+      "sortBy": "Sort by {header}"
+    }
   }
 }

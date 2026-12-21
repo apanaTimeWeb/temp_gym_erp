@@ -26,7 +26,7 @@ export default function AdminSubscriptionsManagementPlanCard({ plan, onUpgrade, 
     <div className={`relative bg-card border rounded-xl p-5 flex flex-col gap-4 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-1 hover:shadow-card ${plan.isCurrent ? 'border-primary shadow-card' : 'border-border'}`}>
       {plan.isPopular && (
         <div className="absolute -top-3 inset-x-0 flex justify-center">
-          <span className="flex items-center gap-1 px-3 py-1 bg-primary-subtle text-primary-text text-xs font-bold rounded-full shadow-card border border-border" data-testid="subscriptions-management-subscriptions-management-plan-card-status-badge">
+          <span className="flex items-center gap-1 px-3 py-1 bg-primary-subtle text-primary-text text-xs font-bold rounded-full shadow-card border border-border" data-testid={`subscriptions-management-subscriptions-management-plan-card-popular-badge-${plan.id}`}>
             <Star size={18} fill="currentColor" aria-hidden="true" strokeWidth={2} /> {t('subscriptions.AdminSubscriptionsPlanCard.text_385b4b232f')}</span>
         </div>
       )}
@@ -37,7 +37,7 @@ export default function AdminSubscriptionsManagementPlanCard({ plan, onUpgrade, 
       )}
 
       <div>
-        <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${style?.bg ?? ''} ${style?.text ?? ''}`} data-testid="subscriptions-management-subscriptions-management-plan-card-status-badge-2">{plan.name}</span>
+        <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${style?.bg ?? ''} ${style?.text ?? ''}`} data-testid={`subscriptions-management-subscriptions-management-plan-card-tier-badge-${plan.id}`}>{plan.name}</span>
         <div className="mt-3">
           <span className="text-3xl font-bold text-text-primary tabular-nums">{fmt(plan.monthlyPrice)}</span>
           {plan.monthlyPrice > 0 && <span className="text-secondary text-sm">{t('subscriptions.AdminSubscriptionsPlanCard.text_ab0cc39294')}</span>}
@@ -66,8 +66,8 @@ export default function AdminSubscriptionsManagementPlanCard({ plan, onUpgrade, 
             <span>{t('admin_billing_subscription_plans.upToStaffAccounts', { count: plan.staffLimit })}</span>
           </li>
         )}
-        {plan.features.map(f => (
-          <li key={f} className="flex items-start gap-2 text-sm text-secondary">
+        {plan.features.map((f, featIdx) => (
+          <li key={`${plan.id}-${featIdx}`} className="flex items-start gap-2 text-sm text-secondary">
             <CheckCircle size={18} className="text-success-text shrink-0 mt-0.5" aria-hidden="true" strokeWidth={2} />
             <span>{f}</span>
           </li>

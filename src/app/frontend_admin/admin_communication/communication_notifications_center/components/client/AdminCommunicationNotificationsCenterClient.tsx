@@ -7,6 +7,7 @@ import { useAdminNotificationsPage } from '@/app/frontend_admin/admin_communicat
 import AdminNotificationsList from '@/app/frontend_admin/admin_communication/communication_notifications_center/components/list/AdminCommunicationNotificationsCenterList';
 import AdminNotificationsListSkeleton from '@/app/frontend_admin/admin_communication/communication_notifications_center/components/list_skeleton/AdminCommunicationNotificationsCenterListSkeleton';
 import { CheckCheck, Loader2 } from 'lucide-react';
+import { extractSafeNotificationErrorMessage } from '@/app/frontend_admin/admin_communication/communication_notifications_center/utils/AdminCommunicationNotificationsCenterSafeError';
 
 /**
  * AdminCommunicationNotificationsCenterClient renders the admin notifications client UI surface and coordinates only the state or handlers required by its owning module.
@@ -18,8 +19,9 @@ import { CheckCheck, Loader2 } from 'lucide-react';
 export default function AdminCommunicationNotificationsCenterClient() {
   const t = useTranslations();
 
-  const { notifications, status, isError, retry, markAllAsRead, isMarkAllPending, markAsRead } = useAdminNotificationsPage();
+  const { notifications, status, error, isError, retry, markAllAsRead, isMarkAllPending, markAsRead } = useAdminNotificationsPage();
   const unreadCount = notifications.filter(n => n.unread).length;
+  const safeErrorDetail = isError ? extractSafeNotificationErrorMessage(error, '') : '';
 
   return (
     <div className="relative overflow-hidden bg-card border border-border rounded-2xl shadow-card">
@@ -49,7 +51,7 @@ export default function AdminCommunicationNotificationsCenterClient() {
         {isMarkAllPending ? ` ${t('notifications.AdminRepair.markingAll')}` : ''}
       </p>
       {status === 'pending' && <AdminNotificationsListSkeleton />}
-      {isError && <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border bg-danger-bg p-4 sm:p-6 text-sm text-danger-text"><span>{t('notifications.admin_notifications_client.text_b75e7880cd')}</span><button type="button" onClick={() => void retry()} className="motion-safe:transition-all motion-safe:duration-base ease-in-out rounded-lg px-3 py-2 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95 self-start sm:self-auto" data-testid="admin_notifications-admin_notifications-client-control-2">{t('notifications.admin_notifications_client.text_9f5cd8a2e8')}</button></div>}
+      {isError && <div role="alert" className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border bg-danger-bg p-4 sm:p-6 text-sm text-danger-text"><div className="min-w-0"><span>{t('notifications.admin_notifications_client.text_b75e7880cd')}</span>{safeErrorDetail ? <p className="mt-1 text-xs text-secondary">{safeErrorDetail}</p> : null}</div><button type="button" onClick={() => void retry()} className="motion-safe:transition-all motion-safe:duration-base ease-in-out rounded-lg px-3 py-2 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95 self-start sm:self-auto" data-testid="admin_notifications-admin_notifications-client-control-2">{t('notifications.admin_notifications_client.text_9f5cd8a2e8')}</button></div>}
       {status === 'success' && <AdminNotificationsList 
         notifications={notifications} 
         onMarkAsRead={markAsRead}

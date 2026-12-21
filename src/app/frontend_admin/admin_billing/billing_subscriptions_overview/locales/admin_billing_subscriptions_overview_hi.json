@@ -73,7 +73,10 @@
       "auto_totalInvoices": "कुल इनवॉइस{suffix}",
       "auto_nextBilling": "अगली बिलिंग{suffix}",
       "auto_daysToRenewal": "नवीनीकरण में दिन{suffix}",
-      "auto_saveAnnual": "वार्षिक प्लान से बचत{suffix}"
+      "auto_saveAnnual": "वार्षिक प्लान से बचत{suffix}",
+      "auto_allTime": "सभी समय",
+      "auto_daysRemaining": "शेष दिन",
+      "auto_vsMonthlyBilling": "मासिक बिलिंग की तुलना में"
     },
     "AdminSubscriptionsConfirm": {
       "upgradeTitle": "{planName} पर अपग्रेड करें",
@@ -120,6 +123,18 @@
     "auto_download": "डाउनलोड {invoice}"
   },
   "admin_billing_subscriptions_overview": {
-    "financialAmountHidden": "सूची में प्रति-चालान राशि छिपाई गई है। चालान या अधिकृत विवरण खोलें।"
+    "financialAmountHidden": "सूची में प्रति-चालान राशि छिपाई गई है। चालान या अधिकृत विवरण खोलें।",
+    "notFound": {
+      "title": "पेज नहीं मिला",
+      "description": "अनुरोधित सब्सक्रिप्शन ओवरव्यू पेज उपलब्ध नहीं है।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें"
+    },
+    "sectionError": {
+      "title": "यह अनुभाग प्रदर्शित नहीं किया जा सका।",
+      "retry": "फिर से प्रयास करें"
+    },
+    "toast": {
+      "dismiss": "सूचना बंद करें"
+    }
   }
 }

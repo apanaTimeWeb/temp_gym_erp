@@ -201,5 +201,29 @@
   },
   "AdminAuditRepair": {
     "financialAmountHidden": "Per-record financial amount hidden in bulk list."
+  },
+  "admin_finance_expenses": {
+    "metadata": {
+      "title": "Finance Expenses | Smart Gym 360",
+      "description": "Monitor branch expenses, category totals, summary KPIs, and payment-method breakdown."
+    },
+    "loading": {
+      "label": "Loading finance expenses..."
+    },
+    "notFound": {
+      "title": "Expenses page not found",
+      "description": "The requested finance expenses view could not be found or is unavailable.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "sectionError": {
+      "title": "This section failed to load",
+      "description": "Other finance sections remain available. Please retry this section.",
+      "retry": "Retry section"
+    },
+    "searchableDropdown": {
+      "selectOption": "Select an option",
+      "searchPlaceholder": "Search options...",
+      "noResults": "No matching options found."
+    }
   }
 }

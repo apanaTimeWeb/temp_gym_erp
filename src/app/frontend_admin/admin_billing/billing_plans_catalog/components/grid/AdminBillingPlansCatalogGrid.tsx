@@ -14,14 +14,16 @@ export default function AdminBillingPlansCatalogGrid({ logic }: AdminPlansGridPr
   const locale = useLocale();
   const t = useTranslations();
 
-  const { plans, totalItems, totalPages, status, currentPage, setCurrentPage, openEdit, deletePlan, deletingPlanId, loadPlans } = logic;
+  const { plans, totalItems, totalPages, status, search, setSearch, tierFilter, setTierFilter, currentPage, setCurrentPage, openEdit, deletePlan, deletingPlanId, loadPlans } = logic;
   const currentData = plans;
+  const hasFilters = search.trim() !== '' || tierFilter !== 'All';
 
   if (status === 'pending') {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1" role="status" aria-busy="true">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 flex-1" role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">{t('plans.admin_plans_grid.loadingPlans')}</span>
         {['row-1', 'row-2', 'row-3'].map((i) => (
-          <div key={`plans-grid-skeleton-${i}`} className="h-96 bg-skeleton-base rounded-2xl border border-border motion-safe:animate-pulse motion-safe:duration-base" />
+          <div key={`plans-grid-skeleton-${i}`} aria-hidden="true" className="h-96 bg-skeleton-base rounded-2xl border border-border motion-safe:animate-pulse motion-safe:duration-base" />
         ))}
       </div>
     );
@@ -45,8 +47,20 @@ export default function AdminBillingPlansCatalogGrid({ logic }: AdminPlansGridPr
 
   if (plans.length === 0) {
     return (
-      <div className="text-center py-16 bg-card rounded-2xl border border-border">
-        <p className="text-secondary">{t('plans.admin_plans_grid.text_a05fc9f95b')}</p>
+      <div className="text-center py-16 px-4 bg-card rounded-2xl border border-border space-y-4" data-testid="admin_plans-empty-state">
+        <p className="text-secondary">
+          {hasFilters ? t('plans.admin_plans_grid.filteredEmpty') : t('plans.admin_plans_grid.text_a05fc9f95b')}
+        </p>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => { setSearch(''); setTierFilter('All'); }}
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-border bg-input px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            data-testid="admin_plans-clear-filters"
+          >
+            {t('plans.admin_plans_grid.clearFilters')}
+          </button>
+        )}
       </div>
     );
   }
@@ -63,7 +77,7 @@ export default function AdminBillingPlansCatalogGrid({ logic }: AdminPlansGridPr
               <div className="flex justify-between items-start gap-2 mb-4">
                 <div className="min-w-0">
                   <h3 className="text-xl font-bold text-text-primary truncate">{displayValue(p.name)}</h3>
-                  <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-input border border-border text-secondary mt-1" data-testid="plans-catalog-plans-catalog-grid-status-badge">
+                  <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-input border border-border text-secondary mt-1" data-testid={`plans-catalog-plans-catalog-grid-status-badge-${p.id}`}>
                     {displayValue(p.tier)}
                   </span>
                 </div>

@@ -12,10 +12,10 @@ export function useAdminAnnouncementsUnsavedChangesGuard(isDirty: boolean) {
   const router = useRouter();
   const pathname = usePathname();
   const { confirm } = useAdminNavigationLayoutConfirm();
-  const t = useTranslations('admin_layout.AdminUnsavedChangesGuard');
+  const t = useTranslations('admin_communication_notices_and_announcements');
   const confirmDiscardIfDirty = useCallback(async () => {
     if (!isDirty) return true;
-    return confirm({ title: t('title'), message: t('message'), confirmText: t('discard'), type: 'warning' });
+    return confirm({ title: t('unsavedGuard.title'), message: t('unsavedGuard.message'), confirmText: t('unsavedGuard.discard'), type: 'warning' });
   }, [confirm, isDirty, t]);
   const handleNavigationAttempt = useCallback(async (event: MouseEvent) => {
     if (!isDirty || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -28,14 +28,14 @@ export function useAdminAnnouncementsUnsavedChangesGuard(isDirty: boolean) {
     const url = new URL(anchor.href, window.location.href);
     if (url.origin !== window.location.origin || (url.pathname === pathname && url.search === window.location.search)) return;
     event.preventDefault();
-    const shouldLeave = await confirm({ title: t('title'), message: t('message'), confirmText: t('leave'), type: 'warning' });
+    const shouldLeave = await confirm({ title: t('unsavedGuard.title'), message: t('unsavedGuard.message'), confirmText: t('unsavedGuard.leave'), type: 'warning' });
     if (shouldLeave) router.push(`${url.pathname}${url.search}${url.hash}`);
   }, [confirm, isDirty, pathname, router, t]);
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       if (!isDirty) return;
       event.preventDefault();
-      event.returnValue = t('message');
+      event.returnValue = t('unsavedGuard.message');
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     document.addEventListener('click', handleNavigationAttempt, true);

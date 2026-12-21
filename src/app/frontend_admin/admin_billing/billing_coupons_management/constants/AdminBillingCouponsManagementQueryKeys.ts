@@ -3,13 +3,20 @@
 
 import type { AdminCouponsQueryTenantScope } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementTypes';
 
+function normalizeAdminCouponsScope(scope?: AdminCouponsQueryTenantScope): { tenantId: string; userId: string } {
+  return {
+    tenantId: scope?.tenantId ?? 'anonymous',
+    userId: scope?.userId ?? 'anonymous',
+  };
+}
+
 export const ADMIN_COUPONS_QUERY_KEYS = {
   all: ['admin', 'coupons'] as const,
-  lists: (scope?: AdminCouponsQueryTenantScope) => [...ADMIN_COUPONS_QUERY_KEYS.all, 'list', scope ?? {}] as const,
+  lists: (scope?: AdminCouponsQueryTenantScope) => [...ADMIN_COUPONS_QUERY_KEYS.all, 'list', normalizeAdminCouponsScope(scope)] as const,
   list: (scope: AdminCouponsQueryTenantScope, filters: readonly unknown[]) => [...ADMIN_COUPONS_QUERY_KEYS.lists(scope), ...filters] as const,
-  kpis: (scope?: AdminCouponsQueryTenantScope) => [...ADMIN_COUPONS_QUERY_KEYS.all, 'kpis', scope ?? {}] as const,
-  branchReferences: (scope?: AdminCouponsQueryTenantScope) => [...ADMIN_COUPONS_QUERY_KEYS.all, 'branch-references', scope ?? {}] as const,
-  details: () => [...ADMIN_COUPONS_QUERY_KEYS.all, 'detail'] as const,
-  detail: (id: string) => [...ADMIN_COUPONS_QUERY_KEYS.details(), id] as const,
+  kpis: (scope?: AdminCouponsQueryTenantScope) => [...ADMIN_COUPONS_QUERY_KEYS.all, 'kpis', normalizeAdminCouponsScope(scope)] as const,
+  branchReferences: (scope?: AdminCouponsQueryTenantScope) => [...ADMIN_COUPONS_QUERY_KEYS.all, 'branch-references', normalizeAdminCouponsScope(scope)] as const,
+  details: (scope?: AdminCouponsQueryTenantScope) => [...ADMIN_COUPONS_QUERY_KEYS.all, 'detail', normalizeAdminCouponsScope(scope)] as const,
+  detail: (id: string, scope?: AdminCouponsQueryTenantScope) => [...ADMIN_COUPONS_QUERY_KEYS.details(scope), id] as const,
   key: (...parts: readonly unknown[]) => [...ADMIN_COUPONS_QUERY_KEYS.all, ...parts] as const,
 } as const;

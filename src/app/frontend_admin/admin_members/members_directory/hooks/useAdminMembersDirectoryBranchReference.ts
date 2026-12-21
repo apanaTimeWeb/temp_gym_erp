@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Provides minimal branch options to the Admin members UI without cross-module imports.
 // DATA FLOW: AdminMembersBranchReferenceApi → TanStack Query → Admin members component.
 
-import { ADMIN_MEMBERS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/constants/AdminMembersDirectoryQueryKeys';
+import { ADMIN_MEMBERS_QUERY_KEYS, isSameMembersTenantScope } from '@/app/frontend_admin/admin_members/members_directory/constants/AdminMembersDirectoryQueryKeys';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
@@ -11,8 +11,8 @@ import { AdminMembersBranchReferenceApi } from '@/app/frontend_admin/admin_membe
 export function useAdminMembersBranchReference() {
   const { user } = usePermissions();
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: 'all', role: user?.role }),
-    [user?.tenantId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: 'all', role: user?.role, userId: user?.id }),
+    [user?.tenantId, user?.role, user?.id],
   );
   return useQuery({
     queryKey: ADMIN_MEMBERS_QUERY_KEYS.scopedKey(tenantScope, 'branch-reference'),
@@ -22,6 +22,7 @@ export function useAdminMembersBranchReference() {
       return response.data.items;
     },
     staleTime: 300000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameMembersTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 }

@@ -8,7 +8,7 @@ import { AdminSalesApi } from '@/app/frontend_admin/admin_sales/sales_membership
 import { useAdminSalesMembershipCounts } from '@/app/frontend_admin/admin_sales/sales_memberships/hooks/useAdminSalesMembershipsMembershipCounts';
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
-vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 'tenant-1', role: 'admin' } }) }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin' } }) }));
 vi.mock('@/app/frontend_admin/admin_sales/sales_memberships/api/admin_sales_memberships_api', () => ({ AdminSalesApi: { fetchAllMemberships: vi.fn() } }));
 
 const queryResult = (total: number) => ({ data: { data: { total } }, isPending: false, isError: false, refetch: vi.fn() });
@@ -36,5 +36,6 @@ describe('useAdminSalesMembershipCounts', () => {
     expect(calledParams).not.toHaveProperty('search');
     const queryKeys = vi.mocked(useQuery).mock.calls.map(([config]) => (config as { queryKey: unknown[] }).queryKey);
     expect(new Set(queryKeys.map((key) => JSON.stringify(key))).size).toBe(3);
+    expect(queryKeys[0]?.[1]).toEqual({ tenantId: 'tenant-1', branchId: 'all', role: 'admin', userId: 'user-1' });
   });
 });

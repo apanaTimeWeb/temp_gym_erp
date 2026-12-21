@@ -6,8 +6,8 @@ import { getTranslations } from 'next-intl/server';
 import AdminAuditLogsMain from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/components/main_view/AdminSecurityAuditLogsExplorerMain';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('audit_logs.metadata');
-  return { title: t('title'), description: t('description') };
+  const t = await getTranslations('audit_logs');
+  return { title: t('metadata.title'), description: t('metadata.description') };
 }
 
 /**

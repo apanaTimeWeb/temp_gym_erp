@@ -20,7 +20,7 @@ interface AdminReportsCrossDomainOverviewKpiStripProps {
 export default function AdminReportsCrossDomainOverviewKpiStrip({
   summary,
 }: AdminReportsCrossDomainOverviewKpiStripProps) {
-  const t = useTranslations('reports_cross_domain_overview.kpis');
+  const t = useTranslations('reports_cross_domain_overview');
   const locale = useLocale();
 
   return (
@@ -28,13 +28,13 @@ export default function AdminReportsCrossDomainOverviewKpiStrip({
       <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-highlight p-4">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-            {t('collectionsLabel')}
+            {t('kpis.collectionsLabel')}
           </p>
-          <p className="mt-1 text-xl font-bold text-success-text">
+          <p className="mt-1 text-xl font-bold text-success-text tabular-nums">
             {formatAdminReportsCurrency(summary.totalMonthlyCollectionsMinor, summary.currencyCode, locale)}
           </p>
-          <p className="mt-0.5 text-xs text-secondary">
-            {t('collectionsDelta', {
+          <p className="mt-0.5 text-xs text-secondary tabular-nums">
+            {t('kpis.collectionsDelta', {
               percent: formatAdminReportsPercent(summary.collectionChangePercent, locale, true),
             })}
           </p>
@@ -47,13 +47,13 @@ export default function AdminReportsCrossDomainOverviewKpiStrip({
       <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-highlight p-4">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-            {t('membersLabel')}
+            {t('kpis.membersLabel')}
           </p>
-          <p className="mt-1 text-xl font-bold text-text-primary">
-            {t('membersValue', { count: formatAdminReportsCount(summary.activeMemberCount, locale) })}
+          <p className="mt-1 text-xl font-bold text-text-primary tabular-nums">
+            {t('kpis.membersValue', { count: formatAdminReportsCount(summary.activeMemberCount, locale) })}
           </p>
-          <p className="mt-0.5 text-xs text-secondary">
-            {t('membersDelta', { count: formatAdminReportsCount(summary.netNewMemberCount, locale, true) })}
+          <p className="mt-0.5 text-xs text-secondary tabular-nums">
+            {t('kpis.membersDelta', { count: formatAdminReportsCount(summary.netNewMemberCount, locale, true) })}
           </p>
         </div>
         <span className="shrink-0 rounded-xl border border-border bg-card p-2.5 text-text-primary">
@@ -64,13 +64,13 @@ export default function AdminReportsCrossDomainOverviewKpiStrip({
       <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-highlight p-4">
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wider text-secondary">
-            {t('checkInLabel')}
+            {t('kpis.checkInLabel')}
           </p>
-          <p className="mt-1 text-xl font-bold text-text-primary">
-            {t('checkInValue', { percent: formatAdminReportsPercent(summary.avgCheckInPercent, locale) })}
+          <p className="mt-1 text-xl font-bold text-text-primary tabular-nums">
+            {t('kpis.checkInValue', { percent: formatAdminReportsPercent(summary.avgCheckInPercent, locale) })}
           </p>
           <p className="mt-0.5 text-xs text-secondary">
-            {t('peakTime', { window: displayValue(summary.peakWindowLabel) })}
+            {t('kpis.peakTime', { window: displayValue(summary.peakWindowLabel) })}
           </p>
         </div>
         <span className="shrink-0 rounded-xl border border-border bg-card p-2.5 text-info-text">

@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Owns the Branches feature query and branchId URL interaction used by the authenticated shell selector.
 // DATA FLOW: Branch selector UI → local/URL selection state → branch-reference API/query → selected branch rendered in the Admin shell.
 
-import { ADMIN_BRANCHES_QUERY_KEYS } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/constants/AdminGymsBranchesDirectoryQueryKeys';
+import { ADMIN_BRANCHES_QUERY_KEYS, isSameBranchesTenantScope } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/constants/AdminGymsBranchesDirectoryQueryKeys';
 import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -19,15 +19,16 @@ export function useAdminBranchesHeaderSelector() {
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
 
   const branchesQuery = useQuery({
     queryKey: ADMIN_BRANCHES_QUERY_KEYS.scopedKey(tenantScope, 'header-selector'),
     queryFn: () => AdminBranchesApi.fetchBranches(),
     staleTime: 5 * 60 * 1000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameBranchesTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   const branchesResponse = branchesQuery.data;
   const branchOptions = useMemo(() => {

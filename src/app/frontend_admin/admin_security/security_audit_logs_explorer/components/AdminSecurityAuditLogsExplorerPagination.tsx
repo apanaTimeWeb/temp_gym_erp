@@ -50,7 +50,7 @@ export default function AdminNavigationLayoutPagination({ currentPage, totalPage
           onClick={() => onPageChange(Math.max(1, safeCurrentPage - 1))}
           disabled={safeCurrentPage <= 1}
           aria-label={t('admin_layout.AdminNavigationLayoutPagination.text_81f547195b')}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-hover hover:text-primary motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-hover hover:text-primary-text motion-safe:transition-all motion-safe:duration-fast ease-in-out motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
          data-testid="admin_navigation-admin-pagination-click">
           <ChevronLeft size={18} aria-hidden="true" strokeWidth={2} className="rtl:rotate-180" />
         </button>
@@ -66,10 +66,10 @@ export default function AdminNavigationLayoutPagination({ currentPage, totalPage
                 onClick={() => onPageChange(page)}
                 aria-label={t('AdminNavigationLayoutPagination.auto_goToPage', { page })}
                 aria-current={safeCurrentPage === page ? 'page' : undefined}
-                className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-sm font-medium motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-sm font-medium motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                   safeCurrentPage === page
                     ? 'bg-primary text-on-primary'
-                    : 'text-secondary hover:bg-surface-hover hover:text-primary'
+                    : 'text-secondary hover:bg-surface-hover hover:text-primary-text'
                 }`}
                data-testid={`admin_navigation-admin-pagination-click-2-map56-${index}-1`}>
                 {page}
@@ -83,7 +83,7 @@ export default function AdminNavigationLayoutPagination({ currentPage, totalPage
           onClick={() => onPageChange(Math.min(safeTotalPages, safeCurrentPage + 1))}
           disabled={safeCurrentPage >= safeTotalPages}
           aria-label={t('admin_layout.AdminNavigationLayoutPagination.text_4bfc194b68')}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-hover hover:text-primary motion-safe:transition-all motion-safe:duration-fast motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-surface-hover hover:text-primary-text motion-safe:transition-all motion-safe:duration-fast ease-in-out motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
          data-testid="admin_navigation-admin-pagination-click-3">
           <ChevronRight size={18} aria-hidden="true" strokeWidth={2} className="rtl:rotate-180" />
         </button>

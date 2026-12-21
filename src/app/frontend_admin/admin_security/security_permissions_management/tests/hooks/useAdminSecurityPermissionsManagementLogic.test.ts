@@ -16,6 +16,9 @@ const getIntentKey = vi.fn((id: string) => `idem:${id}`);
 const clearIntentKey = vi.fn();
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ user: { id: 'admin-1', email: 'admin@example.com', tenantId: 'tenant-1', role: 'ADMIN' } }),
+}));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string, values?: Record<string, string>) => values ? `${key} ${Object.values(values).join(' ')}` : key }));
 vi.mock('@/app/frontend_admin/admin_security/security_permissions_management/hooks/useAdminSecurityPermissionsManagementConfirm', () => ({ useAdminNavigationLayoutConfirm: () => ({ confirm }) }));
 const activeOperations = new Set<string>();
@@ -79,6 +82,15 @@ describe('useAdminPermissionsLogic', () => {
     const { result } = renderHook(() => useAdminPermissionsLogic());
     await expect(result.current.resetToDefaults('s1', 'Riya Singh', 'manager' as never)).resolves.toBe(false);
     expect(setEditingStaffId).not.toHaveBeenCalledWith(null);
+  });
+
+  it('scopes permission and override query keys by tenant, role, and userId', () => {
+    renderHook(() => useAdminPermissionsLogic());
+    const expectedScope = { tenantId: 'tenant-1', branchId: undefined, role: 'ADMIN', userId: 'admin-1' };
+    const firstCall = vi.mocked(useQuery).mock.calls[0]?.[0] as { queryKey: readonly unknown[] };
+    const secondCall = vi.mocked(useQuery).mock.calls[1]?.[0] as { queryKey: readonly unknown[] };
+    expect(firstCall.queryKey[1]).toEqual(expectedScope);
+    expect(secondCall.queryKey[1]).toEqual(expectedScope);
   });
 
 });

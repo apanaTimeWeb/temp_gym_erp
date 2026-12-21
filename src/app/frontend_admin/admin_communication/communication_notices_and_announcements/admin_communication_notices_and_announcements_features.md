@@ -1,9 +1,9 @@
 ---
 feature: "communication_notices_and_announcements"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-21"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -317,6 +317,28 @@ All in-scope mutation failure toasts use bilingual generic retry guidance; backe
 
 ### RBG 73 — URL/MSW page safety
 - All URL-derived and mock-list pagination page/limit values require canonical positive decimal integers; malformed, scientific/hex, fractional, zero, and unsafe integers use established defaults. Frontend page cap is 100000; mock limit cap is 100. Existing API endpoints and payloads unchanged.
+
+## Unit 10 Source Audit & Repair (2026-12-21, v25)
+- **Business source file count (Rule 11c):** **53** counted `.ts`/`.tsx` files after fixes (**50** pre-edit + **3** new: `SafeError.ts`, `SectionErrorBoundary.tsx`, `ToastViewport.tsx`; excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single cohesive CRUD workflow (**Notices & Announcements**); count is elevated by copied shell helpers/types.
+- **Confirmed source defects fixed:**
+  - Added **12** missing `announcements.validation.*` EN/HI keys referenced by `announcementFormValuesSchema` and fixed `Modal.tsx` fallback typo (`gymsRequired` -> `gymRequired`).
+  - Added module-local `AdminCommunicationNoticesAndAnnouncementsToastViewport.tsx` (`z-50`, exhaustive `AdminToastType` styling, 44x44px dismiss, auto-dismiss 4s) and `AdminCommunicationNoticesAndAnnouncementsSectionErrorBoundary.tsx` isolating KPIs, Table, and Modal.
+  - Added `AdminCommunicationNoticesAndAnnouncementsSafeError.ts` for safe plain-text 4xx domain message passthrough with raw `Error`/5xx/SQL masking across KPIs, Table, and all 4 mutations.
+  - Replaced unconditional `placeholderData` in `useAdminCommunicationNoticesAndAnnouncementsLogic.ts` with `isSameAnnouncementsTenantScope`.
+  - Fixed fail-open `useAdminNavigationLayoutConfirm()` fallback (`async () => true` -> `async () => false`).
+  - Upgraded `AdminCommunicationNoticesAndAnnouncementsModal.tsx`: `z-40` -> `z-30`, `max-h-dialog-mobile md:max-h-dialog-desktop`, `h3` -> `h2`, focus save/restore + Tab trap + body scroll lock + Escape guard when `ConfirmModal` is open.
+  - Fixed `ConfirmModal.tsx`: `z-40` -> `z-50`, `max-h-dialog-mobile md:max-h-dialog-desktop`, `h3` -> `h2`, explicit props instead of `{...props}`, dead `animate-in`/`fade-in` removed.
+  - Fixed `Table.tsx`: `max-h-[640px]` -> `max-h-160`, `min-w-[920px]` -> `min-w-230`, unique `data-testid`s for headers/audience/priority/status badges, safe error detail.
+  - Fixed `StatCard.tsx` (`h-[2px]` -> `h-0.5`), `KPIs.tsx` (`role="status" aria-live="polite" aria-busy="true"` + `displayValue()`), `Main.tsx` (`<main>`, visible `<h1>`), `loading.tsx` (`role="status" aria-live="polite" aria-busy="true"` + localized `sr-only`).
+  - Replaced `admin_layout.*` keys in `NotFound.tsx`, `ErrorFallback.tsx`, `TableSkeleton.tsx`, and `useUnsavedChangesGuard.ts` (dotted `useTranslations`) with unique single-segment `admin_communication_notices_and_announcements.*` EN/HI keys.
+  - Aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`; updated `scenarios.ts` + `Scenarios.test.ts` to enforce UUIDv4 `requestId` and `error` field.
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - Folder name `communication_notices_and_announcements` contains `_and_` (Rule 11 naming note; route untouched to preserve host navigation).
+  - **OPEN `ISSUE-059`:** static branch options (`g1`–`g4`) await a verified authenticated branch-list API contract.
+  - **OPEN `ISSUE-063`:** table sorting operates on the fetched server page only (no global sort params in API contract).
+  - `ConfirmProvider.tsx:10` still imports `ConfirmContext` from `admin_navigation`.
+  - Unused `AdminCommunicationNoticesAndAnnouncementsBackendMessage.ts` has 0 callers.
+  - Backend RBAC/401/403 enforcement, server idempotency deduplication, and browser/Playwright runtime checks remain `⚠️`.
 
 
 ### RBG 79–81 repair evidence

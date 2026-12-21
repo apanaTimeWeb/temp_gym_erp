@@ -128,6 +128,10 @@
     "callEmergencyAria": "Call emergency contact {phone}",
     "medicalHistoryLabel": "Medical History",
     "manageBlacklistLabel": "Manage Blacklist Entry",
-    "blacklistMemberLabel": "Blacklist Member"
+    "blacklistMemberLabel": "Blacklist Member",
+    "loading_page": "Loading members directory…",
+    "page_heading": "Members Directory",
+    "section_error_title": "Section temporarily unavailable",
+    "section_error_description": "This section ran into an unexpected problem. You can retry without reloading the page."
   }
 }

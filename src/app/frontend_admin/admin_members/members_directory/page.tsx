@@ -6,8 +6,8 @@ import { getTranslations } from 'next-intl/server';
 import AdminMembersMain from '@/app/frontend_admin/admin_members/members_directory/components/main_view/AdminMembersDirectoryMain';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('members.metadata');
-  return { title: t('title'), description: t('description') };
+  const t = await getTranslations('members');
+  return { title: t('metadata.title'), description: t('metadata.description') };
 }
 
 /**

@@ -82,15 +82,16 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
         </div>
       </div>
       <div className="max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-surface-highlight">
+        <table data-admin-responsive-table className="w-full min-w-160 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-surface-highlight">
             <tr className="border-b border-border text-xs font-semibold text-secondary uppercase tracking-wider">
-              <th className="sticky start-0 z-30 bg-surface-highlight border-e border-border py-3 px-4 w-12">
+              <th className="sticky start-0 z-20 bg-surface-highlight border-e border-border py-3 px-4 w-12">
                 {t('dashboard.admin_dashboard_branch_leaderboard.text_dd48a11495')}
               </th>
               {(['name', 'revenue', 'activeMembers'] as const).map((key, __testIdIndex35) => (
                 <th
                   tabIndex={0}
+                  aria-sort={sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault();
@@ -129,7 +130,10 @@ export default function AdminDashboardOverviewBranchLeaderboard() {
                   tabIndex={0}
                   onClick={() => handleBranchSelect(branch.id)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') handleBranchSelect(branch.id);
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleBranchSelect(branch.id);
+                    }
                   }}
                   data-testid={`admin_dashboard-admin_dashboard-branch-leaderboard-control-2-map35-${index}-1`}
                 >

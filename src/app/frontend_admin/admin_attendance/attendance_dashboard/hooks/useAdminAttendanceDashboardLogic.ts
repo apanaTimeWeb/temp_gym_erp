@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Coordinates Attendance URL/filter state and tenant-scoped server queries for records, summary, and trend.
 // DATA FLOW: URL/Attendance store → typed query params → AdminAttendanceApi → Zod validation → TanStack Query → Attendance views.
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
@@ -10,7 +10,7 @@ import { AdminAttendanceApi } from '@/app/frontend_admin/admin_attendance/attend
 import { ATTENDANCE_ITEMS_PER_PAGE } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/constants/AdminAttendanceDashboardConstants';
 import { ADMIN_ATTENDANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/constants/AdminAttendanceDashboardQueryKeys';
 import { useAdminAttendanceDebounce } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardDebounce';
-import { useAdminNavigationLayoutUrlQuerySync } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync';
+import { useAdminAttendanceDashboardUrlQuerySync } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync';
 import { useAdminAttendanceStore } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/state/useAdminAttendanceDashboardStore';
 import type { AdminAttendanceQueryParams } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceDashboardQueryTypes';
 import type { AdminAttendanceStatusFilter, DateRangeFilter } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/types/AdminAttendanceDashboardTypes';
@@ -34,10 +34,10 @@ export function useAdminAttendanceLogic() {
   const { user } = usePermissions();
   const { search, statusFilter, branchFilter, dateRange, currentPage, setCurrentPage } = useAdminAttendanceStore();
 
-  useAdminNavigationLayoutUrlQuerySync([
-    { key: 'search', value: search, defaultValue: '', setValue: (v) => useAdminAttendanceStore.getState().setSearch(v as string) },
+  useAdminAttendanceDashboardUrlQuerySync([
+    { key: 'search', value: search, defaultValue: '', setValue: (v) => { if (typeof v === 'string') useAdminAttendanceStore.getState().setSearch(v); } },
     { key: 'status', value: statusFilter, defaultValue: 'all', setValue: (v) => { if (v === 'all' || v === 'present' || v === 'absent' || v === 'late') useAdminAttendanceStore.getState().setStatusFilter(v as AdminAttendanceStatusFilter); } },
-    { key: 'branch', value: branchFilter, defaultValue: 'all', setValue: (v) => useAdminAttendanceStore.getState().setBranchFilter(v as string) },
+    { key: 'branch', value: branchFilter, defaultValue: 'all', setValue: (v) => { if (typeof v === 'string') useAdminAttendanceStore.getState().setBranchFilter(v || 'all'); } },
     { key: 'range', value: dateRange, defaultValue: 'today', setValue: (v) => { if (typeof v === 'string' && VALID_DATE_RANGES.includes(v)) useAdminAttendanceStore.getState().setDateRange(v as DateRangeFilter); } },
     { key: 'page', value: currentPage, defaultValue: 1, setValue: (v) => setCurrentPage(normalizeAdminAttendanceDashboardUrlPage(v)) },
   ]);
@@ -58,7 +58,17 @@ export function useAdminAttendanceLogic() {
   };
   const summaryParams = { branchId: activeBranch, dateRange } as const;
 
-  const recordsQuery = useQuery({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.list(params, tenantScope), queryFn: () => AdminAttendanceApi.fetchAttendanceRecords(params), placeholderData: keepPreviousData });
+  const activeScopeKey = ADMIN_ATTENDANCE_QUERY_KEYS.scopedAll(tenantScope);
+  const recordsQuery = useQuery({
+    queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.list(params, tenantScope),
+    queryFn: () => AdminAttendanceApi.fetchAttendanceRecords(params),
+    // Never retain cached rows across tenant/branch/user scope switches.
+    placeholderData: (previousData, previousQuery) => {
+      const prevKey = previousQuery?.queryKey;
+      if (!Array.isArray(prevKey)) return undefined;
+      return activeScopeKey.every((segment, index) => prevKey[index] === segment) ? previousData : undefined;
+    },
+  });
   const summaryQuery = useQuery({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.scopedKey(tenantScope, 'summary', summaryParams), queryFn: () => AdminAttendanceApi.fetchAttendanceSummary(summaryParams) });
   const trendQuery = useQuery({ queryKey: ADMIN_ATTENDANCE_QUERY_KEYS.scopedKey(tenantScope, 'trend', summaryParams), queryFn: () => AdminAttendanceApi.fetchAttendanceTrend(summaryParams) });
 

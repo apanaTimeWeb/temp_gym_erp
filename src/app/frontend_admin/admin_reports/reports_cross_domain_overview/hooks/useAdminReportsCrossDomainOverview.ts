@@ -19,8 +19,9 @@ export function useAdminReportsCrossDomainOverview() {
       tenantId: user?.tenantId,
       branchId: 'all',
       role: user?.role,
+      userId: user?.id,
     }),
-    [user?.tenantId, user?.role],
+    [user?.tenantId, user?.role, user?.id],
   );
 
   const overviewQuery = useQuery({

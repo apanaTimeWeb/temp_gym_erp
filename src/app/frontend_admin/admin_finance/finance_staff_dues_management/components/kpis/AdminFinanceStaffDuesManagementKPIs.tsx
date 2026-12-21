@@ -24,7 +24,7 @@ export default function AdminFinanceStaffDuesManagementKPIs() {
 
 
   if (summaryStatus === 'pending') {
-    return <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-busy="true" aria-label={t('hr.AdminAuditRepair.summaryLoading')} data-testid="admin_hr-adminhrkpis-loading">{['summary-kpi-1', 'summary-kpi-2', 'summary-kpi-3', 'summary-kpi-4'].map((key) => <div key={key} className="h-28 rounded-xl border border-border bg-card motion-safe:animate-pulse" />)}</div>;
+    return <div role="status" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-busy="true" aria-label={t('hr.AdminAuditRepair.summaryLoading')} data-testid="admin_hr-adminhrkpis-loading">{['summary-kpi-1', 'summary-kpi-2', 'summary-kpi-3', 'summary-kpi-4'].map((key) => <div key={key} className="h-28 rounded-xl border border-border bg-card motion-safe:animate-pulse" />)}</div>;
   }
   if (summaryStatus === 'error' || !summary) {
     return <div className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text" role="alert" data-testid="admin_hr-adminhrkpis-error">

@@ -8,6 +8,7 @@ import { CreditCard, Star, Trash2, CheckCircle } from 'lucide-react';
 import { useAdminSubscriptionsLogic } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/hooks/useAdminBillingSubscriptionPaymentMethodsLogic';
 import AdminSubscriptionsPaymentMethodIcon from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/components/payment_method/AdminBillingSubscriptionPaymentMethodsPaymentMethodIcon';
 import AdminSubscriptionsPaymentMethodLabel from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/components/payment_method/AdminBillingSubscriptionPaymentMethodsPaymentMethodLabel';
+import { extractSafePaymentMethodErrorMessage } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/utils/AdminBillingSubscriptionPaymentMethodsSafeError';
 
 /**
  * AdminSubscriptionsManagementPaymentMethod renders the admin subscriptions payment method UI surface and coordinates only the state or handlers required by its owning module.
@@ -26,17 +27,17 @@ export default function AdminSubscriptionsManagementPaymentMethod() {
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-2 min-w-0">
           <CreditCard size={18} className="text-primary-text shrink-0" aria-hidden="true" strokeWidth={2} />
-          <h3 className="font-semibold text-text-primary text-sm truncate">{t('subscriptions.admin_subscriptions_payment_method.text_ad68e79c90')}</h3>
+          <h2 className="font-semibold text-text-primary text-sm truncate">{t('subscriptions.admin_subscriptions_payment_method.text_ad68e79c90')}</h2>
         </div>
       </div>
       <div className="divide-y divide-border">
         {paymentMethodsStatus === 'pending' ? (
-          <div className="p-8 text-center text-sm text-secondary" role="status" data-testid="subscriptions-management-subscriptions-management-payment-method-status-region">{t('subscriptions.AdminSubscriptionsError.loadingPaymentMethods')}</div>
+          <div className="p-8 text-center text-sm text-secondary" role="status" aria-live="polite" aria-busy="true" data-testid="subscriptions-management-subscriptions-management-payment-method-status-region">{t('subscriptions.AdminSubscriptionsError.loadingPaymentMethods')}</div>
         ) : paymentMethodsStatus === 'error' ? (
           <div className="p-8 text-center" role="alert">
             <p className="text-danger-text text-sm font-medium">{t('subscriptions.AdminSubscriptionsError.paymentMethodsLoadFailed')}</p>
-            {paymentMethodsError instanceof Error && paymentMethodsError.message ? (
-              <p className="mt-1 text-xs text-secondary">{paymentMethodsError.message}</p>
+            {extractSafePaymentMethodErrorMessage(paymentMethodsError, '') ? (
+              <p className="mt-1 text-xs text-secondary">{extractSafePaymentMethodErrorMessage(paymentMethodsError, '')}</p>
             ) : null}
             <button type="button" onClick={() => void retryPaymentMethods()} className="mt-3 min-h-11 min-w-11 rounded-lg border border-border px-4 text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="subscriptions-management-subscriptions-management-payment-method-retry-payment-methods">{t('subscriptions.AdminSubscriptionsError.retry')}</button>
           </div>

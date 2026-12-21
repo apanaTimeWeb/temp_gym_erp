@@ -1,6 +1,6 @@
 # Admin Navigation — Theme Contract
 
-Consumes the global Smart Gym 360 semantic tokens for page/card/header/sidebar surfaces, text hierarchy, borders, primary active state, and focus rings. Use semantic Tailwind classes (for example `bg-sidebar`, `bg-header`, `text-primary`, `text-secondary`, `border-border`, `ring-primary`, `bg-surface-hover`). Do not hardcode raw colors or use semantic background opacity modifiers. Interactive targets must meet the design system touch-size and keyboard-focus requirements.
+Consumes the global Smart Gym 360 semantic tokens for page/card/header/sidebar surfaces, text hierarchy, borders, primary active state, and focus rings. Use semantic Tailwind classes (for example `bg-sidebar`, `bg-header`, `text-primary-text`, `text-secondary`, `border-border`, `ring-focus-ring`, `bg-surface-hover`, `bg-overlay`, `bg-popover`, `text-success-text`, `text-warning-text`, `text-danger-text`, `text-info-text`). Do not hardcode raw colors or use semantic background opacity modifiers. Interactive targets must meet the design system touch-size and keyboard-focus requirements.
 
 ## Domain-first cohesive sidebar grouping presentation
 

@@ -9,11 +9,12 @@ import {
   COMPARISON_METRIC_FILTER_OPTIONS,
   COMPARISON_MIN_SELECTED_BRANCHES,
 } from '@/app/frontend_admin/admin_gyms/gyms_comparison/constants/AdminGymsComparisonConstants';
+import AdminGymsComparisonSectionErrorBoundary from '@/app/frontend_admin/admin_gyms/gyms_comparison/components/AdminGymsComparisonSectionErrorBoundary';
 import { AdminGymsComparisonKpis } from '@/app/frontend_admin/admin_gyms/gyms_comparison/components/AdminGymsComparisonKpis';
 import { AdminGymsComparisonCharts } from '@/app/frontend_admin/admin_gyms/gyms_comparison/components/AdminGymsComparisonCharts';
 import { AdminGymsComparisonTable } from '@/app/frontend_admin/admin_gyms/gyms_comparison/components/AdminGymsComparisonTable';
 import { AdminGymsComparisonEmptyState } from '@/app/frontend_admin/admin_gyms/gyms_comparison/components/AdminGymsComparisonEmptyState';
-import AdminGymsComparisonLoading from '@/app/frontend_admin/admin_gyms/gyms_comparison/loading';
+import AdminGymsComparisonSkeleton from '@/app/frontend_admin/admin_gyms/gyms_comparison/components/AdminGymsComparisonSkeleton';
 
 export default function AdminGymsComparisonMain() {
   const t = useTranslations();
@@ -39,7 +40,7 @@ export default function AdminGymsComparisonMain() {
   } = useAdminGymsComparisonLogic();
 
   if (isPending) {
-    return <AdminGymsComparisonLoading />;
+    return <AdminGymsComparisonSkeleton />;
   }
 
   if (isError) {
@@ -106,7 +107,9 @@ export default function AdminGymsComparisonMain() {
         <AdminGymsComparisonEmptyState onRetry={() => void retry()} />
       ) : (
         <>
-          <AdminGymsComparisonKpis highlights={highlights} formatCurrency={formatCurrency} />
+          <AdminGymsComparisonSectionErrorBoundary sectionId="kpis">
+            <AdminGymsComparisonKpis highlights={highlights} formatCurrency={formatCurrency} />
+          </AdminGymsComparisonSectionErrorBoundary>
 
           <section className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -123,7 +126,7 @@ export default function AdminGymsComparisonMain() {
               </div>
 
               <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-                <div className="relative w-full sm:w-auto sm:min-w-[180px]">
+                <div className="relative w-full sm:w-auto sm:min-w-44">
                   <Search size={14} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" aria-hidden="true" />
                   <label htmlFor="admin-gyms-comparison-search" className="sr-only">
                     {t('admin_gyms_comparison.search_aria')}
@@ -200,18 +203,22 @@ export default function AdminGymsComparisonMain() {
             </div>
           </section>
 
-          <AdminGymsComparisonCharts
-            branches={branches}
-            maxRevenue={maxRevenue}
-            maxMembers={maxMembers}
-            formatCurrency={formatCurrency}
-          />
+          <AdminGymsComparisonSectionErrorBoundary sectionId="charts">
+            <AdminGymsComparisonCharts
+              branches={branches}
+              maxRevenue={maxRevenue}
+              maxMembers={maxMembers}
+              formatCurrency={formatCurrency}
+            />
+          </AdminGymsComparisonSectionErrorBoundary>
 
-          <AdminGymsComparisonTable
-            branches={branches}
-            metricFilter={metricFilter}
-            formatCurrency={formatCurrency}
-          />
+          <AdminGymsComparisonSectionErrorBoundary sectionId="table">
+            <AdminGymsComparisonTable
+              branches={branches}
+              metricFilter={metricFilter}
+              formatCurrency={formatCurrency}
+            />
+          </AdminGymsComparisonSectionErrorBoundary>
         </>
       )}
     </main>

@@ -18,7 +18,8 @@ export default function FinanceError({ error, reset }: AdminFinanceErrorProps) {
     logErrorToMonitoring(error, { module: 'finance_payments', route: ADMIN_FINANCE_PAYMENTS_ROUTES.root });
   }, [error]);
 
-  if ((error as unknown as { status?: number }).status === StatusCodes.FORBIDDEN) {
+  const numericError = error as unknown as { status?: number; statusCode?: number };
+  if (numericError.status === StatusCodes.FORBIDDEN || numericError.statusCode === StatusCodes.FORBIDDEN) {
     return (
       <div className="min-h-dvh flex flex-col items-center justify-center p-6 sm:p-8 text-center">
         <h2 className="text-2xl font-bold mb-4 text-danger-text">{t('finance.FinanceError.text_1647b9db6c')}</h2>

@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Route-level orchestrator for Admin Data Export feature.
 // DATA FLOW: user controls -> AdminDataExportRequestsMain -> useAdminDataExportRequestsLogic -> AdminDataExportApi.
 
+import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import {
   AlertCircle,
@@ -20,40 +21,49 @@ import {
   ADMIN_DATA_EXPORT_TARGET_GYMS,
 } from '@/app/frontend_admin/admin_data_export/data_export_requests/constants/AdminDataExportRequestsConstants';
 import { AdminDataExportRequestsPresets } from '@/app/frontend_admin/admin_data_export/data_export_requests/components/presets/AdminDataExportRequestsPresets';
+import { AdminDataExportRequestsSectionErrorBoundary } from '@/app/frontend_admin/admin_data_export/data_export_requests/components/shell/AdminDataExportRequestsSectionErrorBoundary';
 import { useAdminDataExportRequestsLogic } from '@/app/frontend_admin/admin_data_export/data_export_requests/hooks/useAdminDataExportRequestsLogic';
 
 /** Renders live backend-connected Admin Data Export form and dataset presets. */
 export default function AdminDataExportRequestsMain() {
-  const t = useTranslations('data-export.AdminDataExportPage');
+  const t = useTranslations('data-export');
   const logic = useAdminDataExportRequestsLogic();
+  const fromDateInputRef = useRef<HTMLInputElement>(null);
+
+  const handleCustomExportClick = async () => {
+    if (!logic.isDateRangeValid) {
+      fromDateInputRef.current?.focus();
+    }
+    await logic.handleCustomExport();
+  };
 
   return (
     <main data-testid="admin_data_export-admin_data_export-main-state" className="min-h-full p-4 sm:p-6 pb-10 space-y-6">
       <header className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
-        <h1 className="relative text-page-title font-extrabold text-text-primary">{t('text_title')}</h1>
-        <p className="relative mt-1 text-sm text-secondary">{t('text_description')}</p>
+        <h1 className="relative text-page-title font-extrabold text-text-primary">{t('AdminDataExportPage.text_title')}</h1>
+        <p className="relative mt-1 text-sm text-secondary">{t('AdminDataExportPage.text_description')}</p>
       </header>
 
       <section className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-card space-y-6" aria-labelledby="new-export-heading">
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <FileSpreadsheet size={18} className="text-primary-text shrink-0" aria-hidden="true" strokeWidth={2} />
           <div>
-            <h2 id="new-export-heading" className="text-lg font-bold text-text-primary">{t('newExport')}</h2>
-            <p className="text-xs text-secondary">{t('newExportDesc')}</p>
+            <h2 id="new-export-heading" className="text-lg font-bold text-text-primary">{t('AdminDataExportPage.newExport')}</h2>
+            <p className="text-xs text-secondary">{t('AdminDataExportPage.newExportDesc')}</p>
           </div>
         </div>
 
         {logic.exportSuccess && (
-          <div role="status" className="flex items-center gap-2 rounded-xl border border-border bg-success-bg p-3.5 text-sm font-semibold text-success-text">
-            <CheckCircle size={18} aria-hidden="true" strokeWidth={2} />
+          <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-xl border border-border bg-success-bg p-3.5 text-sm font-semibold text-success-text">
+            <CheckCircle size={18} aria-hidden="true" strokeWidth={2} className="shrink-0" />
             <span>{logic.exportSuccess}</span>
           </div>
         )}
 
         {logic.exportError && (
           <div role="alert" className="flex items-center gap-2 rounded-xl border border-border bg-danger-bg p-3.5 text-sm font-semibold text-danger-text">
-            <AlertCircle size={18} aria-hidden="true" strokeWidth={2} />
+            <AlertCircle size={18} aria-hidden="true" strokeWidth={2} className="shrink-0" />
             <span>{logic.exportError}</span>
           </div>
         )}
@@ -61,7 +71,7 @@ export default function AdminDataExportRequestsMain() {
         <div className="space-y-5">
           <div>
             <p className="block text-xs font-semibold uppercase tracking-wider text-secondary mb-2">
-              {t('dataTypeLabel')} <span className="text-danger-text">*</span>
+              {t('AdminDataExportPage.dataTypeLabel')} <span className="text-danger-text">*</span>
             </p>
             <div className="flex flex-wrap gap-2">
               {ADMIN_DATA_EXPORT_DATA_TYPES.map((dt) => {
@@ -87,7 +97,7 @@ export default function AdminDataExportRequestsMain() {
 
           <div>
             <p className="block text-xs font-semibold uppercase tracking-wider text-secondary mb-2">
-              {t('exportFormatLabel')} <span className="text-danger-text">*</span>
+              {t('AdminDataExportPage.exportFormatLabel')} <span className="text-danger-text">*</span>
             </p>
             <div className="flex flex-wrap gap-2">
               {ADMIN_DATA_EXPORT_FORMATS.map((fmt) => {
@@ -116,7 +126,7 @@ export default function AdminDataExportRequestsMain() {
 
           <div>
             <p className="block text-xs font-semibold uppercase tracking-wider text-secondary mb-2">
-              {t('targetGymsLabel')} <span className="text-danger-text">*</span>
+              {t('AdminDataExportPage.targetGymsLabel')} <span className="text-danger-text">*</span>
             </p>
             <div className="flex flex-wrap gap-2">
               {ADMIN_DATA_EXPORT_TARGET_GYMS.map((gym) => {
@@ -144,21 +154,23 @@ export default function AdminDataExportRequestsMain() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="export-from-date" className="block text-xs font-semibold uppercase tracking-wider text-secondary mb-1.5">
-                {t('fromDateLabel')} <span className="text-danger-text">*</span>
+                {t('AdminDataExportPage.fromDateLabel')} <span className="text-danger-text">*</span>
               </label>
               <input
+                ref={fromDateInputRef}
                 id="export-from-date"
                 type="date"
                 value={logic.fromDate}
                 max={logic.toDate || undefined}
                 onChange={(e) => logic.setFromDate(e.target.value)}
                 aria-invalid={!logic.isDateRangeValid}
+                aria-describedby={!logic.isDateRangeValid ? 'export-date-range-error' : undefined}
                 className="w-full min-h-11 rounded-xl border border-border-input bg-input px-3.5 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
             <div>
               <label htmlFor="export-to-date" className="block text-xs font-semibold uppercase tracking-wider text-secondary mb-1.5">
-                {t('toDateLabel')} <span className="text-danger-text">*</span>
+                {t('AdminDataExportPage.toDateLabel')} <span className="text-danger-text">*</span>
               </label>
               <input
                 id="export-to-date"
@@ -167,12 +179,15 @@ export default function AdminDataExportRequestsMain() {
                 min={logic.fromDate || undefined}
                 onChange={(e) => logic.setToDate(e.target.value)}
                 aria-invalid={!logic.isDateRangeValid}
+                aria-describedby={!logic.isDateRangeValid ? 'export-date-range-error' : undefined}
                 className="w-full min-h-11 rounded-xl border border-border-input bg-input px-3.5 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           </div>
           {!logic.isDateRangeValid && (
-            <p role="alert" className="text-xs font-medium text-danger-text">{t('invalidDateRange')}</p>
+            <p id="export-date-range-error" role="alert" className="text-xs font-medium text-danger-text">
+              {t('AdminDataExportPage.invalidDateRange')}
+            </p>
           )}
         </div>
 
@@ -180,33 +195,37 @@ export default function AdminDataExportRequestsMain() {
           <button
             type="button"
             onClick={logic.handleClear}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-border-input bg-surface-highlight px-4 py-2 text-sm font-medium text-secondary hover:text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base"
+            disabled={logic.isBusy}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-border-input bg-surface-highlight px-4 py-2 text-sm font-medium text-secondary hover:text-primary-text hover:bg-surface-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base"
           >
             <RotateCcw size={18} aria-hidden="true" strokeWidth={2} />
-            <span>{t('clear')}</span>
+            <span>{t('AdminDataExportPage.clear')}</span>
           </button>
 
           <button
             type="button"
-            onClick={() => void logic.handleCustomExport()}
-            disabled={logic.isExporting || !logic.isDateRangeValid}
+            onClick={() => void handleCustomExportClick()}
+            disabled={logic.isBusy}
             aria-busy={logic.isExporting}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95"
+            className="inline-flex min-h-11 min-w-44 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95"
           >
             {logic.isExporting ? (
-              <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" strokeWidth={2} />
+              <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" strokeWidth={2} />
             ) : (
               <Download size={18} aria-hidden="true" strokeWidth={2} />
             )}
-            <span>{logic.isExporting ? t('generatingExport') : t('generateDownload', { format: logic.selectedFormat })}</span>
+            <span>{logic.isExporting ? t('AdminDataExportPage.generatingExport') : t('AdminDataExportPage.generateDownload', { format: logic.selectedFormat })}</span>
           </button>
         </div>
       </section>
 
-      <AdminDataExportRequestsPresets
-        downloadingPreset={logic.downloadingPreset}
-        onExportPreset={(presetId) => void logic.handlePresetExport(presetId)}
-      />
+      <AdminDataExportRequestsSectionErrorBoundary sectionId="presets">
+        <AdminDataExportRequestsPresets
+          downloadingPreset={logic.downloadingPreset}
+          isBusy={logic.isBusy}
+          onExportPreset={(presetId) => void logic.handlePresetExport(presetId)}
+        />
+      </AdminDataExportRequestsSectionErrorBoundary>
     </main>
   );
 }

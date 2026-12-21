@@ -10,6 +10,7 @@ export type AdminAttendanceDashboardApiFailureShape = {
   success: false;
   message: string;
   data: null;
+  error?: string;
   errorCode: string;
   statusCode: number;
   requestId: string;
@@ -71,7 +72,14 @@ export async function adminAttendanceDashboardApiFetch<T>(
     }
     throw new AdminAttendanceDashboardApiResponseError(failure as AdminAttendanceDashboardApiFailureShape);
   }
-  if (typeof response.message !== 'string' || !Object.prototype.hasOwnProperty.call(response, 'data') || typeof response.requestId !== 'string' || !response.requestId.trim()) {
+  if (
+    typeof response.message !== 'string' ||
+    !Object.prototype.hasOwnProperty.call(response, 'data') ||
+    response.data === null ||
+    response.data === undefined ||
+    typeof response.requestId !== 'string' ||
+    !response.requestId.trim()
+  ) {
     throw new AdminAttendanceDashboardApiResponseError({
       success: false, message: 'The server response does not satisfy the required success envelope.',
       data: null, errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY, requestId: 'client-invalid-envelope',

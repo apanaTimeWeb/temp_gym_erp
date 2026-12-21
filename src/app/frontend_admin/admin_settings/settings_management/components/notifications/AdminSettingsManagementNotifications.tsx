@@ -60,11 +60,11 @@ export function AdminSettingsManagementNotifications({ initialData }: AdminSetti
       </div>
 
       <div className="p-4 sm:p-6 space-y-6">
-        <div className="max-h-96 overflow-auto rounded-xl border border-border">
+        <div className="max-h-160 overflow-auto rounded-xl border border-border">
           <table data-admin-responsive-table className="w-full text-start border-collapse text-sm">
             <thead>
-              <tr className="sticky top-0 z-20 bg-input border-b border-border">
-                <th scope="col" aria-sort={eventSort === 'asc' ? 'ascending' : 'descending'} className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider sticky start-0 z-30 bg-input border-e border-border whitespace-nowrap" data-testid="admin_settings-admin_settings-notifications-control-4">
+              <tr className="sticky top-0 z-10 bg-input border-b border-border">
+                <th scope="col" aria-sort={eventSort === 'asc' ? 'ascending' : 'descending'} className="px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider sticky start-0 z-20 bg-input border-e border-border whitespace-nowrap" data-testid="admin_settings-admin_settings-notifications-control-4">
                   <button type="button" onClick={() => setEventSort((current) => current === 'asc' ? 'desc' : 'asc')} className="flex min-h-11 items-center gap-1.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="settings-management-settings-management-notifications-set-event-sort">
                     {t('settings.admin_settings_notifications.text_ad8919ace0')}
                     {eventSort === 'asc' ? <ChevronUp size={18} className="text-text-primary" aria-hidden="true" strokeWidth={2} /> : <ChevronDown size={18} className="text-text-primary" aria-hidden="true" strokeWidth={2} />}

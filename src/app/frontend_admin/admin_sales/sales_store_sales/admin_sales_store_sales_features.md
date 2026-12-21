@@ -1,7 +1,7 @@
 ---
 feature: "admin_sales_store_sales"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -139,3 +139,15 @@ The existing mock list route retains default page 1 and limit 10, rejects malfor
 
 #### RBG 69 — URL pagination boundary
 The URL page reader and outbound page setter use the same module-owned strict positive-integer guard. Malformed inputs, fractions and nonfinite values fall back to page 1, and page values above 100000 are bounded to avoid unbounded requests. API endpoints, filters, sorting, and returned query envelopes are unchanged.
+
+### v2 Audit & Hardening (Unit 43)
+- Tightened `utils/AdminSalesStoreSalesApiResponse.ts` under the 120-line utility ceiling (152 → 116 lines) and returned validated `parsed.data` when `dataSchema` is supplied.
+- Fixed Hindi locale placeholder mismatch in `locales/admin_sales_store_sales_hi.json` (`auto_sortBy`: `{header}` → `{label}`).
+- Added `components/feedback/AdminSalesStoreSalesSafeError.ts` and routed `getAdminBackendMessage` through it to mask 5xx/SQL/HTML/JS/network/stack messages.
+- Upgraded `constants/AdminSalesStoreSalesQueryKeys.ts` and `hooks/useAdminSalesStoreSalesEntityQueries.ts` from `user?.id ?? 'session'` to full `{ tenantId, branchId, role, userId }` scoping with `isSameStoreSalesTenantScope` `placeholderData` guard on `orders`.
+- Added `components/shell/AdminSalesStoreSalesSectionErrorBoundary.tsx` wrapping filters and store sales sections in `page.tsx`; replaced arbitrary `h-[2px]` with `h-0.5` and added `strokeWidth={2}` on `<Search />`.
+- Converted `loading.tsx` to an async Server Component (`getTranslations('sales')`, `role="status"`, `aria-busy="true"`, `aria-live="polite"`, `sr-only`, `h-11` bars).
+- Upgraded `AdminSalesStoreSalesSearchableDropdown.tsx` to a `document.body` portal (`fixed z-40`) with viewport clamping/auto-flip (`POPOVER_GAP`), scroll(capture)/resize listeners, and removed dead `animate-in` classes.
+- Fixed heading hierarchy (`h3` → `h2`) in `AdminSalesStoreSalesStoreSales.tsx` & `AdminSalesStoreSalesNotFound.tsx`, contrast (`text-primary-text`) in `StoreSales` & `EmptyState`, added `tabular-nums`, and removed duplicate `motion-safe:transition-all` in `error.tsx`.
+- Replaced literal HTTP status codes with `StatusCodes.*` in `mocks/scenarios/admin_sales_store_sales.scenarios.ts` (plus UUIDv4 `EMPTY` `requestId`), `AdminSalesStoreSalesApiResponse.test.ts`, and `AdminSalesStoreSalesApiResponseFieldPathSafety.test.ts`.
+- Preserved existing `'INR'` argument in `AdminSalesStoreSalesStoreSales.tsx` (Gate 1: never blank live amounts until backend supplies `currencyCode` DTO; tracked as `⚠️ CONTRACT_MISSING`).

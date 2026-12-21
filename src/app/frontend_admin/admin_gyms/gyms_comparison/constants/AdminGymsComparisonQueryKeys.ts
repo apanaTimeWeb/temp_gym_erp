@@ -10,6 +10,21 @@ export const ADMIN_GYMS_COMPARISON_QUERY_KEYS = {
     scope.tenantId ?? 'default',
     scope.branchId ?? 'all',
     scope.role ?? 'admin',
+    scope.userId ?? 'anonymous',
     ...segments,
   ] as const,
 };
+
+/** Guards placeholderData so previous tenant, branch, role, or user cache entries never flash across switches. */
+export function isSameGymsComparisonTenantScope(
+  previousQueryKey: readonly unknown[] | undefined,
+  currentScope: AdminGymsComparisonQueryTenantScope,
+): boolean {
+  if (!Array.isArray(previousQueryKey) || previousQueryKey.length < 5) return false;
+  return (
+    previousQueryKey[1] === (currentScope.tenantId ?? 'default') &&
+    previousQueryKey[2] === (currentScope.branchId ?? 'all') &&
+    previousQueryKey[3] === (currentScope.role ?? 'admin') &&
+    previousQueryKey[4] === (currentScope.userId ?? 'anonymous')
+  );
+}

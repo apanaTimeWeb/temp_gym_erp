@@ -1,7 +1,7 @@
 ---
 feature: "admin_finance_revenue_report"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -129,3 +129,12 @@ Updated during Admin v46 domain-ownership correction after review identified tha
 
 ### RBG 87 — Browser download lifecycle
 The scoped report export mutation preserves existing binary transport fail-closed behavior and localized API failure feedback. When a verified Blob is returned, the temporary anchor is mounted only for click and removed in `finally`; its object URL is always revoked. Browser click/setup failures use existing localized export error feedback without surfacing raw error text. Actual browser integration and Blob backend contract remain NOT_VERIFIED.
+
+### v2 — Audit, Fixes & Re-verification
+- Extracted thin Server Component `page.tsx` (`generateMetadata()` using standalone `admin_finance_revenue_report.metadata.*`) and client container `components/main_view/AdminFinanceRevenueReportMain.tsx` wrapping `AdminFinanceRevenueReportRevenue` inside `AdminFinanceRevenueReportSectionErrorBoundary` (plus `motion-reduce:hidden` on export spinner).
+- Added shared `isSameRevenueReportTenantScope` in `constants/AdminFinanceRevenueReportQueryKeys.ts` (checking `queryKey[1]`) and guarded `placeholderData` on both `useAdminFinanceRevenueReportLogic.ts` and `useAdminFinanceRevenueReportBranchReference.ts`.
+- Upgraded `AdminFinanceRevenueReportSearchableDropdown.tsx` to `createPortal(..., document.body)` at `fixed z-40` with viewport clamping, auto-flip, capture `scroll`/`resize` listeners, trigger+portal outside-click check, focus restoration, removal of dead `animate-in`/`fade-in`/`zoom-in-95`, and standalone `admin_finance_revenue_report.searchableDropdown.*` keys.
+- Updated `AdminFinanceRevenueReportRevenue.tsx` (both tables `thead z-10`, corner `th z-20`, `min-w-200`, removed redundant `overflow-x-auto`, memoized `methodTotal` and `planTotal` via `useMemo` instead of recomputing `.reduce()` per row) and `AdminFinanceRevenueReportDateRangePicker.tsx` popover dialog (`z-30` → `z-40`).
+- Updated `loading.tsx` (`role="status"`, `aria-live="polite"`, `aria-busy="true"`, localized `sr-only`), `AdminFinanceRevenueReportErrorFallback.tsx` (standalone `errorFallback.*` + `h2` + `focus-visible:ring-focus-ring`), `AdminFinanceRevenueReportNotFound.tsx` (standalone `notFound.*` + `h2` + `focus-visible:ring-focus-ring`), `contracts/host-stubs.d.ts` (1:1 parity), and `mocks/scenarios/admin_finance_revenue_report.scenarios.ts` (`StatusCodes`, UUIDv4 `EMPTY` `requestId`, mandatory `error` field on failures).
+- **Business file count:** 48 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (77 total files) — single cohesive Revenue Report workflow.
+- **Known open gaps (`⚠️`):** `/admin/reports/export` binary response/download contract missing (fail-closed); `ISSUE-132` aggregate-only fixtures; `ADMIN_FINANCE_REVENUE_REPORT_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`); page-local sorting on `revenueByGym` and `monthlyRevenue`; cross-domain `/admin/reports/revenue` & `/admin/branches/fetchBranches` ownership pending backend confirmation; live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.

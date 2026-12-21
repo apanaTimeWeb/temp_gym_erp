@@ -32,7 +32,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 export default function AdminAttendanceReportsTable() {
   const locale = useLocale();
   const t = useTranslations();
-  const { reportData, status, retryReport } = useAdminAttendanceReportsLogic();
+  const { reportData, status, errorMessage, retryReport } = useAdminAttendanceReportsLogic();
   const { rows, sortKey, sortDir, handleSort } = useAdminAttendanceReportsTable(reportData?.attendanceSummary);
 
   const headers: ReadonlyArray<{ key: AttendanceSortKey; label: string }> = [
@@ -54,7 +54,7 @@ export default function AdminAttendanceReportsTable() {
   } as const;
 
   if (status !== 'success') {
-    return <AdminAttendanceReportsSectionState status={status as 'pending' | 'success' | 'error'} onRetry={retryReport} />;
+    return <AdminAttendanceReportsSectionState status={status as 'pending' | 'success' | 'error'} errorMessage={errorMessage} onRetry={retryReport} />;
   }
   if (!reportData) return null;
 
@@ -83,7 +83,7 @@ export default function AdminAttendanceReportsTable() {
                         type="button"
                         onClick={() => handleSort(header.key)}
                         className="inline-flex min-h-11 items-center gap-1.5 rounded text-start select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
-                        aria-label={t('reports.admin_finance_revenue_report.auto_sortBy', { header: header.label })}
+                        aria-label={t('admin_attendance_reports.shared.sortBy', { header: header.label })}
                         data-testid={`admin_attendance-admin_attendance-attendance-control-${index}`}
                       >
                         <span>{header.label}</span>
@@ -140,7 +140,7 @@ export default function AdminAttendanceReportsTable() {
                     <td className="px-5 py-4 whitespace-nowrap">
                       <span
                         className="inline-flex items-center px-2.5 py-0.5 rounded-full text-badge font-semibold bg-primary-subtle text-primary-text border border-border"
-                        data-testid="reports-analytics-reports-analytics-attendance-status-badge"
+                        data-testid={`reports-analytics-reports-analytics-attendance-status-badge-${row.gymId}`}
                       >
                         {displayValue(dayLabels[row.peakDay as keyof typeof dayLabels] ?? row.peakDay)}
                       </span>

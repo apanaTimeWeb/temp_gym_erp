@@ -3,7 +3,7 @@ import { normalizeAdminMembersDirectoryUrlPage } from '@/app/frontend_admin/admi
 // RESPONSIBILITY: Data logic hook for Admin Members. Fetches members + summary, applies filters, manages selected member.
 // DATA FLOW: Mock API → useAdminMembersLogic → AdminMembersMain → child components
 
-import { ADMIN_MEMBERS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/constants/AdminMembersDirectoryQueryKeys';
+import { ADMIN_MEMBERS_QUERY_KEYS, isSameMembersTenantScope } from '@/app/frontend_admin/admin_members/members_directory/constants/AdminMembersDirectoryQueryKeys';
 
 import { useCallback, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
@@ -47,8 +47,8 @@ export function useAdminMembersLogic() {
   // Keep the visible toolbar selection authoritative; a stale branchId URL value must not silently override it.
   const activeBranch = branchFilter !== 'all' ? branchFilter : undefined;
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: activeBranch ?? 'all', role: user?.role }),
-    [user?.tenantId, activeBranch, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: activeBranch ?? 'all', role: user?.role, userId: user?.id }),
+    [user?.tenantId, activeBranch, user?.role, user?.id],
   );
   const selectedGender: FetchMembersParams['gender'] = genderFilter === 'all' ? undefined : (genderFilter as FetchMembersParams['gender']);
   const selectedPlan: FetchMembersParams['plan'] = planFilter === 'all' ? undefined : (planFilter as FetchMembersParams['plan']);
@@ -69,7 +69,8 @@ export function useAdminMembersLogic() {
   const membersQuery = useQuery({
     queryKey: ADMIN_MEMBERS_QUERY_KEYS.scopedKey(tenantScope, 'list', queryParams),
     queryFn: () => AdminMembersApi.fetchMembers(queryParams),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameMembersTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   
   const summaryQuery = useQuery({

@@ -54,7 +54,8 @@
     },
     "AdminSubscriptionsPaymentMethodLabel": {
       "text_3f2b426323": "नेट बैंकिंग",
-      "text_5871b8d86f": "समाप्ति"
+      "text_5871b8d86f": "समाप्ति",
+      "upiAriaLabel": "UPI भुगतान विधि"
     },
     "AdminSubscriptionsPlanCard": {
       "text_385b4b232f": "सबसे लोकप्रिय",
@@ -101,6 +102,28 @@
     },
     "AdminAuditRepair": {
       "invoicePdfUnavailable": "चालान PDF उपलब्ध नहीं है क्योंकि उसका URL स्वीकृत समान-मूल पथ नहीं है।"
+    },
+    "shared": {
+      "toast": {
+        "dismiss": "सूचना हटाएँ"
+      },
+      "sectionError": {
+        "title": "यह अनुभाग लोड नहीं हो सका",
+        "description": "कृपया पुनः प्रयास करें। अन्य अनुभाग उपलब्ध हैं।",
+        "retry": "पुनः प्रयास करें"
+      },
+      "confirmModal": {
+        "defaultCancel": "रद्द करें",
+        "defaultConfirm": "पुष्टि करें",
+        "typePrefix": "टाइप करें",
+        "typeSuffix": "जारी रखने के लिए",
+        "typeToConfirm": "पुष्टि के लिए {phrase} टाइप करें"
+      },
+      "notFound": {
+        "title": "पृष्ठ नहीं मिला",
+        "description": "आप जिस पृष्ठ को खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित कर दिया गया है।",
+        "returnToDashboard": "डैशबोर्ड पर लौटें"
+      }
     }
   },
   "admin_subscriptions_kpis": {

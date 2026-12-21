@@ -38,7 +38,7 @@ export function AdminSettingsManagementGeneral({ initialData }: AdminSettingsGen
             type="button"
             onClick={() => form.reset(GeneralSettingsFormSchema.parse(initialData))}
             disabled={!form.formState.isDirty || mutation.isPending}
-            className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-input text-secondary flex items-center gap-2 motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-input text-secondary flex items-center gap-2 motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_settings-admin_settings-general-click">
             <RefreshCw size={18} strokeWidth={2} aria-hidden="true" /> {t('settings.admin_settings_general.text_44c57abd88')}</button>
           <button
@@ -75,7 +75,7 @@ export function AdminSettingsManagementGeneral({ initialData }: AdminSettingsGen
               aria-invalid={Boolean(form.formState.errors.dateFormat)}
               aria-describedby={form.formState.errors.dateFormat ? "admin-settings-date-format-error" : undefined}
               {...form.register('dateFormat')}
-              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
              data-testid="admin_settings-admin_settings-general-control-3">
               {ADMIN_SETTINGS_DATE_FORMAT_OPTIONS.map((option, index) => (
                 <option key={option.value} value={option.value} data-testid={`admin_settings-admin_settings-general-control-${index + 4}`}>{t(option.labelKey)}</option>

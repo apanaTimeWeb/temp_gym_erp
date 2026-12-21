@@ -196,5 +196,19 @@
   },
   "AdminAuditRepair": {
     "financialAmountHidden": "Per-record financial amount hidden in bulk list."
+  },
+  "admin_finance_branch_profit_and_loss": {
+    "header": {
+      "title": "Branch Profit & Loss",
+      "subtitle": "Compare branch revenue, expenses, net profit, and margin side by side."
+    },
+    "loading": {
+      "label": "Loading branch profit and loss report..."
+    },
+    "sectionError": {
+      "title": "This section failed to load",
+      "description": "Other P&L sections remain available. Please retry this section.",
+      "retry": "Retry section"
+    }
   }
 }

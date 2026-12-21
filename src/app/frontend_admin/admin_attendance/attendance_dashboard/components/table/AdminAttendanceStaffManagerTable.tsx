@@ -45,7 +45,12 @@ export default function AdminAttendanceStaffManagerTable() {
     refetchStaff,
     staffOptions,
     staffOptionsPending,
+    staffOptionsError,
+    retryStaffOptions,
     branchNames,
+    branchPending,
+    branchError,
+    retryBranches,
     search,
     setSearch,
     roleFilter,
@@ -72,7 +77,7 @@ export default function AdminAttendanceStaffManagerTable() {
   return (
     <div className="space-y-4">
       {feedbackBanner ? (
-        <div role="status" aria-live="polite" className="flex items-center justify-between gap-3 p-3.5 bg-success-bg border border-success rounded-xl text-success-text text-xs sm:text-sm font-semibold shadow-card motion-safe:animate-in motion-safe:fade-in">
+        <div role="status" aria-live="polite" className="flex items-center justify-between gap-3 p-3.5 bg-success-bg border border-success rounded-xl text-success-text text-xs sm:text-sm font-semibold shadow-card motion-safe:transition-opacity motion-safe:duration-fast">
           <div className="flex items-center gap-2 min-w-0">
             <CheckCircle2 size={18} strokeWidth={2} className="shrink-0 text-success-text" aria-hidden="true" />
             <span className="truncate">{feedbackBanner}</span>
@@ -91,6 +96,9 @@ export default function AdminAttendanceStaffManagerTable() {
       <AdminAttendanceStaffKpisAndToolbar
         counts={counts}
         branchNames={branchNames}
+        branchPending={branchPending}
+        branchError={branchError}
+        onRetryBranches={() => void retryBranches()}
         search={search}
         onSearchChange={setSearch}
         roleFilter={roleFilter}
@@ -160,7 +168,7 @@ export default function AdminAttendanceStaffManagerTable() {
                                 </Link>
                                 <CopyButton value={record.name} label={t('attendance.staff.table.copyStaffAria')} className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100" />
                               </div>
-                              {record.adminNotes ? <p className="text-badge text-secondary font-normal italic truncate max-w-36">{record.adminNotes}</p> : null}
+                              {record.adminNotes ? <p title={record.adminNotes} className="text-badge text-secondary font-normal italic truncate max-w-36">{record.adminNotes}</p> : null}
                             </div>
                           </div>
                         </td>
@@ -203,7 +211,21 @@ export default function AdminAttendanceStaffManagerTable() {
         </div>
       )}
 
-      <AdminAttendanceStaffManagerModal isOpen={isModalOpen} editingRecord={editingRecord} staffOptions={staffOptions} staffOptionsPending={staffOptionsPending} branches={branchNames} isSubmitting={isSubmitting} serverError={serverError} onClose={handleCloseModal} onSubmit={handleFormSubmit} />
+      <AdminAttendanceStaffManagerModal
+        isOpen={isModalOpen}
+        editingRecord={editingRecord}
+        staffOptions={staffOptions}
+        staffOptionsPending={staffOptionsPending}
+        staffOptionsError={staffOptionsError}
+        onRetryStaffOptions={() => void retryStaffOptions()}
+        branches={branchNames}
+        branchError={branchError}
+        onRetryBranches={() => void retryBranches()}
+        isSubmitting={isSubmitting}
+        serverError={serverError}
+        onClose={handleCloseModal}
+        onSubmit={handleFormSubmit}
+      />
       <AdminAttendanceStaffConfirmModal isOpen={Boolean(pendingConfirm)} staffName={pendingConfirm?.dto.name ?? ''} isSubmitting={isSubmitting} onConfirm={() => void handleConfirmAdjustment()} onCancel={handleCancelAdjustment} />
     </div>
   );

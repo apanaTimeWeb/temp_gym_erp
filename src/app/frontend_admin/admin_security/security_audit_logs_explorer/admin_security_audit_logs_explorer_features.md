@@ -1,7 +1,7 @@
 ---
 feature: "audit_logs_explorer"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-27"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"

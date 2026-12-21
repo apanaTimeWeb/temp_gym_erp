@@ -40,5 +40,26 @@
       "title": "Data Export — Admin | Smart Gym 360",
       "description": "Data export settings."
     }
+  },
+  "admin_data_export_requests": {
+    "notFound": {
+      "title": "Data export page not found",
+      "description": "The requested data export view could not be found or is unavailable.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "Access Denied",
+      "forbiddenDescription": "You do not have permission to access data exports.",
+      "forbiddenGuidance": "Contact an administrator if you require export access.",
+      "genericTitle": "Something went wrong",
+      "genericDescription": "Unable to display the data export screen. Please try again.",
+      "returnToDashboard": "Return to Dashboard",
+      "retry": "Try again"
+    },
+    "sectionError": {
+      "title": "This section failed to load",
+      "description": "The export form remains available. Please retry this section.",
+      "retry": "Retry section"
+    }
   }
 }

@@ -91,10 +91,10 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
       </div>
 
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="max-h-[640px] overflow-auto">
-          <table data-admin-responsive-table className="w-full text-sm">
+        <div className="max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full min-w-200 text-sm">
             <thead>
-              <tr className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+              <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                 {HEADER_KEYS.map((h, hIdx) => {
                   const field = sortableFields[h];
                   const ariaSort = field !== sortKey ? 'none' : sortDirection === 'asc' ? 'ascending' : 'descending';
@@ -141,7 +141,7 @@ export default function AdminMembersBlacklistManagementCrossGymView() {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-secondary">{m.blacklistedBy}</td>
-                  <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap">{formatAdminBlacklistDate(m.blacklistedAt, locale)}</td>
+                  <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap tabular-nums">{formatAdminBlacklistDate(m.blacklistedAt, locale)}</td>
                   <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${m.isActive ? 'bg-success-bg text-success-text' : 'bg-surface-highlight text-secondary'}`} data-testid="blacklist-management-blacklist-management-cross-gym-view-status-badge">{m.isActive ? t('blacklist.admin_blacklist_table.auto_0aecfd61ed') : t('blacklist.admin_blacklist_table.auto_dfef94ff4f')}</span></td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 motion-safe:transition-opacity motion-safe:duration-base">

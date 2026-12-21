@@ -106,6 +106,21 @@
       "confirm": "पुष्टि करें",
       "cancel": "रद्द करें",
       "typeToConfirm": "पुष्टि के लिए {phrase} टाइप करें"
+    },
+    "shared": {
+      "toast": {
+        "dismiss": "सूचना हटाएँ"
+      },
+      "sectionError": {
+        "title": "यह अनुभाग लोड नहीं हो सका",
+        "description": "कृपया पुनः प्रयास करें। अन्य अनुभाग उपलब्ध हैं।",
+        "retry": "पुनः प्रयास करें"
+      },
+      "notFound": {
+        "title": "पृष्ठ नहीं मिला",
+        "description": "आप जिस पृष्ठ को खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित कर दिया गया है।",
+        "returnToDashboard": "डैशबोर्ड पर लौटें"
+      }
     }
   },
   "admin_subscriptions_kpis": {

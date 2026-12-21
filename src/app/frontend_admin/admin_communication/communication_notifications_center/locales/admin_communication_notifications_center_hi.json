@@ -42,5 +42,29 @@
       "markingAll": "सभी को पढ़ा हुआ चिह्नित किया जा रहा है",
       "requestFailed": "अनुरोध पूरा नहीं हो सका। कृपया दोबारा कोशिश करें।"
     }
+  },
+  "admin_communication_notifications_center": {
+    "pageTitle": "सूचना केंद्र",
+    "loadingTable": "सूचनाएँ लोड हो रही हैं",
+    "notFound": {
+      "title": "पेज नहीं मिला",
+      "description": "अनुरोधित सूचनाएँ पेज उपलब्ध नहीं है।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "पहुँच प्रतिबंधित है",
+      "forbiddenDescription": "आपको सूचनाएँ देखने की अनुमति नहीं है। पहुँच के लिए अपने एडमिनिस्ट्रेटर से संपर्क करें।",
+      "backToDashboard": "डैशबोर्ड पर वापस जाएँ",
+      "genericTitle": "कुछ गलत हो गया",
+      "genericDescription": "अभी सूचनाएँ प्रदर्शित नहीं की जा सकीं। कृपया पुनः प्रयास करें।",
+      "retry": "फिर से प्रयास करें"
+    },
+    "sectionError": {
+      "title": "यह अनुभाग प्रदर्शित नहीं किया जा सका।",
+      "retry": "फिर से प्रयास करें"
+    },
+    "toast": {
+      "dismiss": "सूचना बंद करें"
+    }
   }
 }

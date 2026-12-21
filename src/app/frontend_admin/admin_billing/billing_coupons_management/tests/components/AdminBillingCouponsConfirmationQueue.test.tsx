@@ -31,13 +31,13 @@ describe('RBG131 queued coupon authorization', () => {
     });
     const input = screen.getByRole('textbox');
     fireEvent.change(input, { target: { value: 'DELETE' } });
-    fireEvent.click(screen.getByRole('button', { name: 'admin_layout.AdminNavigationLayoutConfirmModal.defaultConfirm' }));
+    fireEvent.click(screen.getByRole('button', { name: 'coupons.shared.confirmModal.defaultConfirm' }));
     expect(await first).toBe(true);
     expect(screen.getByText('Second coupon')).toBeTruthy();
     expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('');
     const buttons = screen.getAllByRole('button');
-    expect(buttons.find((b) => b.textContent === 'admin_layout.AdminNavigationLayoutConfirmModal.defaultConfirm')?.hasAttribute('disabled')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'admin_layout.AdminNavigationLayoutConfirmModal.defaultCancel' }));
+    expect(buttons.find((b) => b.textContent === 'coupons.shared.confirmModal.defaultConfirm')?.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'coupons.shared.confirmModal.defaultCancel' }));
     expect(await second).toBe(false);
   });
 });

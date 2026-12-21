@@ -24,7 +24,10 @@
       "text_2de83657ff": "12 Months",
       "text_fc338f87a0": "Features",
       "text_7346564378": "Freeze Allowed",
-      "retry": "Retry"
+      "retry": "Retry",
+      "loadingPlans": "Loading membership plans…",
+      "filteredEmpty": "No plans match your search or tier filter.",
+      "clearFilters": "Clear Filters"
     },
     "admin_plans_modal": {
       "text_70d3a544a3": "Close modal",
@@ -126,7 +129,9 @@
       "nameRequired": "Plan name is required.",
       "validPrice": "Enter a valid non-negative price.",
       "featuresRequired": "Features are required.",
-      "maxTwoDecimals": "Enter a non-negative amount with at most two decimal places."
+      "maxTwoDecimals": "Enter a non-negative amount with at most two decimal places.",
+      "ptSessionsInvalid": "Included PT sessions must be a non-negative whole number.",
+      "taxRateRange": "Tax rate must be between 0 and 100."
     },
     "AdminPlansModal": {
       "text_fixedTier": "Tier cannot be changed while editing",
@@ -136,6 +141,53 @@
       "text_twelveMonthsPrice": "12 Months Price",
       "text_customPricePerDay": "Custom Price / Day",
       "text_zeroPlaceholder": "0"
+    },
+    "shared": {
+      "toast": {
+        "dismiss": "Dismiss notification"
+      },
+      "sectionError": {
+        "title": "This section could not be loaded",
+        "description": "Please try again. Other sections remain available.",
+        "retry": "Retry"
+      },
+      "confirmModal": {
+        "defaultCancel": "Cancel",
+        "defaultConfirm": "Confirm",
+        "typePrefix": "Type",
+        "typeSuffix": "to continue",
+        "typeToConfirm": "Type {phrase} to confirm"
+      },
+      "notFound": {
+        "title": "Page Not Found",
+        "description": "The page you are looking for doesn't exist or has been moved.",
+        "returnToDashboard": "Return to Dashboard"
+      },
+      "pagination": {
+        "ariaLabel": "Pagination",
+        "showing": "Showing",
+        "to": "to",
+        "of": "of",
+        "results": "results",
+        "page": "Page",
+        "previousPage": "Previous page",
+        "nextPage": "Next page",
+        "goToPage": "Go to page {page}"
+      },
+      "tableSkeleton": {
+        "loading": "Loading table"
+      },
+      "unsavedChangesGuard": {
+        "title": "Unsaved Changes",
+        "message": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost.",
+        "discard": "Discard Changes",
+        "leave": "Leave Page"
+      },
+      "searchableDropdown": {
+        "searchOptions": "Search options",
+        "searchPlaceholder": "Search...",
+        "noResults": "No results found"
+      }
     }
   },
   "admin_plans_grid": {

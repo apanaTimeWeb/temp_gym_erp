@@ -54,9 +54,9 @@ export default function AdminFinancePayoutsManagementPnLStatement() {
         <p className="text-sm font-semibold text-text-primary">{t('payouts.admin_payouts_pnl_statement.text_587bef7062')}</p>
         <p className="mt-0.5 text-xs text-secondary">{t('payouts.admin_payouts_pnl_statement.text_b968ad7e9b')}</p>
       </div>
-      <div className="overflow-x-auto max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-sidebar">
+      <div className="max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full min-w-240 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-sidebar">
             <tr className="border-b border-border">
               {headers.map((header, idx) => (
                 <th
@@ -64,7 +64,7 @@ export default function AdminFinancePayoutsManagementPnLStatement() {
                   scope="col"
                   aria-sort={logic.pnlSortKey === header.key ? (logic.pnlSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                   className={`whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary ${
-                    idx === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border text-start' : idx >= 2 ? 'text-end' : 'text-start'
+                    idx === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border text-start' : idx >= 2 ? 'text-end' : 'text-start'
                   }`}
                 >
                   <button

@@ -14,15 +14,15 @@ export default function AdminNavigationLayoutNotFound({
   returnLink = ADMIN_FINANCE_PAYMENTS_ROUTES.dashboard,
   returnText,
 }: AdminNavigationLayoutNotFoundProps) {
-  const t = useTranslations();
-  const resolvedTitle = title ?? t('admin_layout.AdminNavigationLayoutNotFound.title');
-  const resolvedDescription = description ?? t('admin_layout.AdminNavigationLayoutNotFound.description');
-  const resolvedReturnText = returnText ?? t('admin_layout.AdminNavigationLayoutNotFound.returnToDashboard');
+  const t = useTranslations('admin_finance_payments');
+  const resolvedTitle = title ?? t('notFound.title');
+  const resolvedDescription = description ?? t('notFound.description');
+  const resolvedReturnText = returnText ?? t('notFound.returnToDashboard');
 
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center text-center p-6 bg-card rounded-2xl border border-border mt-4">
       <AlertCircle className="text-secondary mb-4" size={18} strokeWidth={2} aria-hidden="true" />
-      <h3 className="text-lg font-bold text-text-primary mb-2">{resolvedTitle}</h3>
+      <h2 className="text-lg font-bold text-text-primary mb-2">{resolvedTitle}</h2>
       <p className="text-secondary mb-6">{resolvedDescription}</p>
       <Link
         data-testid="admin_navigation-admin-not-found-navigate"

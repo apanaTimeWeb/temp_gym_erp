@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Verifies URL search parameter hydration and updates preserve unrelated query params.
-// DATA FLOW: test setup → useAdminNavigationLayoutUrlQuerySync → router.replace assertions.
+// DATA FLOW: test setup → useAdminAttendanceDashboardUrlQuerySync → router.replace assertions.
 
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { useAdminNavigationLayoutUrlQuerySync } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync';
+import { useAdminAttendanceDashboardUrlQuerySync } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync';
 
 const env = vi.hoisted(() => ({ query: 'search=Zo&source=dashboard', replace: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -20,7 +20,7 @@ describe('AdminAttendanceDashboard URL sync round trips', () => {
     const setStatus = vi.fn();
     const { rerender } = renderHook(
       ({ search, status }) =>
-        useAdminNavigationLayoutUrlQuerySync([
+        useAdminAttendanceDashboardUrlQuerySync([
           { key: 'search', value: search, defaultValue: '', setValue: setSearch },
           { key: 'status', value: status, defaultValue: 'all', setValue: setStatus },
         ]),

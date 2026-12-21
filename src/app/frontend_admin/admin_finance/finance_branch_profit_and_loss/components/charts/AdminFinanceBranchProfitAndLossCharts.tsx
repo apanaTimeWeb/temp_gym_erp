@@ -92,7 +92,7 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
       background: 'transparent',
       fontFamily: CHART_FONT,
     },
-    colors: [ADMIN_CHART_THEME.primary, ADMIN_CHART_THEME.success, ADMIN_CHART_THEME.info, ADMIN_CHART_THEME.warning, ADMIN_CHART_THEME.warning],
+    colors: [ADMIN_CHART_THEME.primary, ADMIN_CHART_THEME.success, ADMIN_CHART_THEME.info, ADMIN_CHART_THEME.warning, ADMIN_CHART_THEME.danger],
     labels: profitLabels,
     dataLabels: {
       enabled: true,
@@ -153,7 +153,7 @@ export default function AdminFinanceBranchProfitAndLossCharts({ data }: AdminFin
       <div className="xl:col-span-2 bg-card border border-border rounded-xl p-5">
         <p className="text-sm font-semibold text-text-primary mb-4">{t('finance.AdminFinancePnlCharts.text_f2fc0d3c2b')}</p>
         {profits.length === 0 ? (
-          <div className="h-64 flex items-center justify-center text-sm text-secondary">
+          <div role="status" className="h-64 flex items-center justify-center text-sm text-secondary">
             {t('finance.AdminFinancePnlCharts.text_7c2d057fd5')}</div>
         ) : (
           <ReactApexChart

@@ -1,9 +1,9 @@
 ---
 feature: "plans_catalog"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-21"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -345,3 +345,26 @@ The URL page reader and outbound page setter use the same module-owned strict po
 Plan writes now await TanStack `mutateAsync` settlement through one mounted leaf-local single-flight guard covering both the confirmation gap and network operations. Failed API writes report field errors through the existing form mapper; no success is inferred from request initiation. The confirmation queue uniquely remounts each request, rejects blank phrases and uses accessible scoped IDs. Filter URL updates merge rapid local edits while external browser history resets the pending draft; obsolete successful list pages recover to a valid page. MSW plan pagination caps large limits and normalizes out-of-range metadata. Dropdown Home/End, scrolling, focus return and disabled-state handling and pagination summary bounds were repaired.
 
 Tests: four new feature-local Vitest/RTL regressions plus one host-only authenticated Playwright regression are **AUTHORED NOT EXECUTED**; 63 transpiled-source controlled assertions and role-wide parser/import checks were executed with explicit stand-ins. Back-end RBAC, tenant isolation, multi-tab idempotency, official host build, accessibility assistive technology and live API contracts remain unverified. External historical blockers remain open.
+
+## Unit 04 Source Audit & Repair (2026-12-21, v25)
+- **Business source file count (Rule 11c):** **53** counted `.ts`/`.tsx` files (excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Membership Plans Catalog CRUD**: search/tier filter/create/edit/delete); count is elevated by module-local self-contained primitives and fine-grained `types/`/`utils/` files. Do not artificially split one cohesive CRUD lifecycle.
+- **Confirmed source defects fixed:**
+  - Scope-aware `placeholderData` in `hooks/useAdminBillingPlansCatalogLogic.ts` (prevents tenant/user leak on `visibilitychange`/scope switch).
+  - Normalized tenant/user scope support on `ADMIN_PLANS_QUERY_KEYS` (`lists`/`details`/`detail`) and scoped mutation invalidation in `hooks/useAdminBillingPlansCatalogMutations.ts`.
+  - Safe 4xx domain message passthrough via `utils/AdminBillingPlansCatalogSafeError.ts` while masking raw `Error`/5xx/SQL/secrets/internals.
+  - Fail-closed `useAdminNavigationLayoutConfirm()` fallback (`async () => false` instead of `async () => true`).
+  - Module-local `components/feedback/AdminBillingPlansCatalogToastViewport.tsx` (`z-50`) mounted in `Main` so create/update/delete plan toasts actually render visibly.
+  - Module-local `components/shell/AdminBillingPlansCatalogSectionErrorBoundary.tsx` wrapping Toolbar, Grid, and Modal.
+  - `schemas/AdminBillingPlansCatalogSchemas.ts`: added non-negative whole-number validation for `ptSessionsIncluded` and `0–100` range validation for `taxRate`.
+  - `components/grid/AdminBillingPlansCatalogGrid.tsx`: added localized `sr-only` loading announcement + `aria-live="polite"`, filtered empty state + **Clear Filters** CTA, and unique badge `data-testid`.
+  - `components/searchable_dropdown/AdminBillingPlansCatalogSearchableDropdown.tsx`: upgraded to `createPortal(..., document.body)` at `fixed z-40` with viewport clamping, auto-flip, scroll/resize sync, and dead `animate-in` removal.
+  - Z-index & responsive modal alignment: `Modal` `z-30` (`max-h-dialog-mobile md:max-h-dialog-desktop`), portaled dropdown `z-40`, `ConfirmModal` `z-50` (`max-h-dialog-mobile md:max-h-dialog-desktop`, explicit props instead of `{...props}`, dead `animate-in` removed), `ToastViewport` `z-50`.
+  - Standalone EN/HI localization under `plans.shared.*` (zero missing local keys) + fixed relative imports in `tests/regressions/AdminBillingPlansCatalogPaginationRegression.test.ts`.
+  - `utils/AdminBillingPlansCatalogApiResponse.ts` tightened to `<= 120` lines.
+  - `contracts/host-stubs.d.ts` aligned 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`.
+  - `mocks/scenarios/admin_billing_plans_catalog.scenarios.ts`: UUIDv4 `requestId` on `EMPTY` and `error` field on failure envelopes.
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - `components/feedback/AdminBillingPlansCatalogConfirmProvider.tsx` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and plans share one confirmation queue.
+  - `src/lib/adminMockHandlers.ts` imports fixtures from this leaf (host file left read-only).
+  - Open `ISSUE-038`: API monetary DTOs do not yet carry an explicit ISO-4217 currency code (`Grid` displays `'INR'`); backend/product contract required.
+  - RPC-style backend endpoint ownership, RBAC/401/403 enforcement, and browser/Playwright runtime checks remain `⚠️`.

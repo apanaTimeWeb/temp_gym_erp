@@ -186,6 +186,9 @@
     "shortNew": "New",
     "shortRenew": "Renew",
     "shortExit": "Exit",
-    "copyGymName": "Copy gym name"
+    "copyGymName": "Copy gym name",
+    "loading_page": "Loading membership growth report...",
+    "section_error_title": "Unable to display this section",
+    "section_error_description": "An unexpected error occurred while rendering this section. Please try again."
   }
 }

@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { setupServer } from 'msw/node';
-import { adminSubscriptionsMockHandlers } from '../../mocks/handlers/AdminBillingSubscriptionsOverviewMockHandlers';
+import { adminSubscriptionsMockHandlers } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/mocks/handlers/AdminBillingSubscriptionsOverviewMockHandlers';
 
 const server = setupServer(...adminSubscriptionsMockHandlers);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

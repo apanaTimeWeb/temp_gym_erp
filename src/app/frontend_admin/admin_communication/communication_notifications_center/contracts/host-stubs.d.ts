@@ -24,8 +24,19 @@ declare module '@/lib/api' {
     requestId: string;
     validationErrors?: Array<{ field: string; message: string }>;
   }
-  export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit & { dataSchema?: unknown }): Promise<ApiResponse<T>>;
+  type SafeSchema = { safeParse(value: unknown): { success: boolean; data?: unknown } };
+  export type ApiFetchOptions = RequestInit & {
+    dataSchema?: SafeSchema;
+    responseSchema?: SafeSchema;
+    schema?: SafeSchema;
+  };
+  export type ApiResponse<T> = (ApiSuccess<T> | ApiFailure) & {
+    status?: number;
+    ok?: boolean;
+    json?: () => Promise<unknown>;
+    text?: () => Promise<string>;
+  };
+  export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
   export function getUser(): { id: string; name?: string; email?: string; role?: string } | null;
   export function logout(): Promise<void>;
 }
@@ -49,7 +60,7 @@ declare module '@/lib/socket' {
 }
 
 declare module '@/lib/display_value' {
-  export function displayValue(value: unknown, fallback?: string): string;
+  export function displayValue(value: unknown): string;
 }
 
 declare module '@/components/ui/*' {

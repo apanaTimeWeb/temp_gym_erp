@@ -59,6 +59,12 @@
     "unit_machines": "{count} Machines",
     "unit_utilization": "{pct}% utilization",
     "status_active": "active",
-    "status_inactive": "inactive"
+    "status_inactive": "inactive",
+    "loading_page": "Loading gym comparison...",
+    "section_error_title": "Unable to display this section",
+    "section_error_description": "Something went wrong while rendering this section. Try again.",
+    "access_denied_title": "Access Denied",
+    "access_denied_description": "You don't have permission to view this comparison report.",
+    "access_denied_return": "Return to Dashboard"
   }
 }

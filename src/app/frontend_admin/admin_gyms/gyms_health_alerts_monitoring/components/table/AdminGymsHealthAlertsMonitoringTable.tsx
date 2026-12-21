@@ -82,7 +82,7 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
       <th
         scope="col"
         aria-sort={active ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-        className={`px-4 py-3 ${key === 'severity' ? 'sticky start-0 z-30 bg-input border-e border-border' : ''}`}
+        className={`px-4 py-3 ${key === 'severity' ? 'sticky start-0 z-20 bg-input border-e border-border' : ''}`}
       >
         <button
           type="button"
@@ -112,9 +112,9 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
           </select>
         </label>
       </div>
-      <div className="overflow-x-auto max-h-[640px] overflow-auto">
-        <table className="w-full text-start border-collapse" data-admin-responsive-table>
-          <thead className="sticky top-0 z-20 bg-input">
+      <div className="overflow-x-auto max-h-160 overflow-auto">
+        <table className="w-full min-w-200 text-start border-collapse" data-admin-responsive-table>
+          <thead className="sticky top-0 z-10 bg-input">
             <tr className="border-b border-border text-xs uppercase tracking-wider text-secondary">
               {renderSortHeader('severity', t('gym-health-alerts.admin_gym_health_alerts_table.text_de314fa0c9'))}
               {renderSortHeader('title', t('gym-health-alerts.admin_gym_health_alerts_table.text_b969680a49'))}
@@ -149,7 +149,7 @@ export default function AdminGymsHealthAlertsMonitoringTable() {
                       {alert.gymName}
                     </Link>
                   </td>
-                  <td className="px-4 py-4 text-sm text-secondary">{formatDateTime(alert.detectedAt, locale)}</td>
+                  <td className="px-4 py-4 text-sm text-secondary tabular-nums">{formatDateTime(alert.detectedAt, locale)}</td>
                   <td className="px-4 py-4">{href ? <Link data-testid={`admin_gym_health_alerts-admin_gym_health_alerts-table-navigate-${alert.id}`} href={href} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{t('gym-health-alerts.admin_gym_health_alerts_table.text_c0ba32fc60')}</Link> : <span className="text-xs text-disabled">{t('gym-health-alerts.admin_gym_health_alerts_table.text_a42c475248')}</span>}</td>
                   <td className="px-4 py-4 text-end"><button type="button" onClick={() => dismissAlert(alert.id, alert.title)} aria-label={t('gym-health-alerts.AdminGymHealthAlertsTable.auto_dismiss', { title: alert.title })} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-secondary hover:bg-danger-bg hover:text-danger-text motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid={`admin_gym_health_alerts-admin_gym_health_alerts-table-dismiss-${alert.id}`}><X size={18} strokeWidth={2} aria-hidden="true" /></button></td>
                 </tr>

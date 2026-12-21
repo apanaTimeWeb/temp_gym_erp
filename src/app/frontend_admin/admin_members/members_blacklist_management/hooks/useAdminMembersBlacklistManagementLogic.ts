@@ -3,7 +3,7 @@ import { normalizeAdminMembersBlacklistManagementUrlPage } from '@/app/frontend_
 // RESPONSIBILITY: Business logic hook for the Blacklist module.
 // DATA FLOW: feature API/schema → hook/context → useAdminBlacklistLogic consumers.
 
-import { ADMIN_BLACKLIST_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_blacklist_management/constants/AdminMembersBlacklistManagementQueryKeys';
+import { ADMIN_BLACKLIST_QUERY_KEYS, isSameBlacklistTenantScope } from '@/app/frontend_admin/admin_members/members_blacklist_management/constants/AdminMembersBlacklistManagementQueryKeys';
 
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -27,8 +27,8 @@ export function useAdminBlacklistLogic() {
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
   const { activeTab, setActiveTab, showModal, setShowModal, form, setForm, search, scopeFilter, gymFilter, currentPage, setCurrentPage, operationPending: sharedPending } = useAdminBlacklistStore();
 
@@ -46,13 +46,15 @@ export function useAdminBlacklistLogic() {
     queryKey: ADMIN_BLACKLIST_QUERY_KEYS.scopedKey(tenantScope, 'list', queryParams),
     queryFn: () => AdminBlacklistApi.fetchBlacklist(queryParams),
     staleTime: 1000 * 60 * 2,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameBlacklistTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   const crossGymQuery = useQuery({
     queryKey: ADMIN_BLACKLIST_QUERY_KEYS.scopedKey(tenantScope, 'cross-gym', { page: currentPage, limit: BLACKLIST_ITEMS_PER_PAGE }),
     queryFn: () => AdminBlacklistApi.fetchBlacklist({ page: currentPage, limit: BLACKLIST_ITEMS_PER_PAGE, scope: 'specific' }),
     staleTime: 1000 * 60 * 2,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameBlacklistTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const kpiQuery = useQuery({

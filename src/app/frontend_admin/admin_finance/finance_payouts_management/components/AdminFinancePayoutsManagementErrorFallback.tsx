@@ -16,7 +16,7 @@ export function isAdminForbiddenError(error: Error & { status?: number; statusCo
 }
 
 export default function AdminNavigationLayoutErrorFallback({ error, reset, moduleName }: AdminErrorFallbackProps) {
-  const t = useTranslations();
+  const t = useTranslations('admin_finance_payouts_management');
 
   // EFFECT: Reports sanitized route/module context once while hiding internal stack details from the UI.
   useEffect(() => {
@@ -30,9 +30,9 @@ export default function AdminNavigationLayoutErrorFallback({ error, reset, modul
           <ShieldOff size={18} className="text-warning-text" strokeWidth={2} aria-hidden="true" />
         </div>
         <div className="space-y-1">
-          <p className="text-lg font-bold text-text-primary">{t('admin_layout.AdminNavigationLayoutErrorFallback.text_1647b9db6c')}</p>
+          <h2 className="text-lg font-bold text-text-primary">{t('errorFallback.forbiddenTitle')}</h2>
           <p className="text-sm text-secondary max-w-sm" data-testid={`admin_navigation-admin-error-fallback-${moduleName}-forbidden-error`} role="alert">
-            {t('admin_layout.AdminNavigationLayoutErrorFallback.text_f329d9bd73')} {t('admin_layout.AdminNavigationLayoutErrorFallback.text_1807102ea0')}
+            {t('errorFallback.forbiddenDescription')} {t('errorFallback.forbiddenHint')}
           </p>
         </div>
         <Link
@@ -40,7 +40,7 @@ export default function AdminNavigationLayoutErrorFallback({ error, reset, modul
           href={ADMIN_PAYOUTS_ROUTES.dashboard}
           className="inline-flex min-h-11 min-w-11 items-center gap-2 px-5 py-2.5 bg-card border border-border rounded-xl text-sm font-medium text-text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         >
-          <LayoutDashboard size={18} strokeWidth={2} aria-hidden="true" /> {t('admin_layout.AdminNavigationLayoutErrorFallback.text_8fb719081e')}
+          <LayoutDashboard size={18} strokeWidth={2} aria-hidden="true" /> {t('errorFallback.returnToDashboard')}
         </Link>
       </div>
     );
@@ -49,16 +49,16 @@ export default function AdminNavigationLayoutErrorFallback({ error, reset, modul
   return (
     <div className="flex flex-col items-center justify-center min-h-dvh gap-4 p-6 text-center">
       <p className="text-base font-semibold text-text-primary" data-testid={`admin_navigation-admin-error-fallback-${moduleName}-generic-error`} role="alert">
-        {t('admin_layout.AdminNavigationLayoutErrorFallback.text_af14db2628')}
+        {t('errorFallback.genericTitle')}
       </p>
-      <p className="text-sm text-secondary max-w-sm">{t('admin_layout.AdminNavigationLayoutErrorFallback.text_5440beb3f9')}</p>
+      <p className="text-sm text-secondary max-w-sm">{t('errorFallback.genericDescription')}</p>
       <button
         type="button"
         onClick={reset}
         className="flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary font-semibold rounded-xl text-sm hover:bg-primary-hover motion-safe:transition-all motion-safe:duration-base min-h-11 min-w-11 motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         data-testid="admin_navigation-admin-error-fallback-back-2"
       >
-        <RefreshCw size={18} strokeWidth={2} aria-hidden="true" /> {t('admin_layout.AdminNavigationLayoutErrorFallback.text_cef2fe093b')}
+        <RefreshCw size={18} strokeWidth={2} aria-hidden="true" /> {t('errorFallback.retry')}
       </button>
     </div>
   );

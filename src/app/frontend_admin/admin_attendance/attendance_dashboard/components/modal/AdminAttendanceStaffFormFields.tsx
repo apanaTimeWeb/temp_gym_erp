@@ -23,7 +23,11 @@ interface StaffAttendanceFormFieldsProps {
   activeStatus: StaffAttendanceStatus;
   staffOptions: StaffReferenceOption[];
   staffOptionsPending: boolean;
+  staffOptionsError?: boolean;
+  onRetryStaffOptions?: () => void;
   branchChoices: string[];
+  branchError?: boolean;
+  onRetryBranches?: () => void;
   errors: FieldErrors<StaffAttendanceFormValues>;
   register: UseFormRegister<StaffAttendanceFormValues>;
   setValue: UseFormSetValue<StaffAttendanceFormValues>;
@@ -45,7 +49,11 @@ export default function AdminAttendanceStaffFormFields({
   activeStatus,
   staffOptions,
   staffOptionsPending,
+  staffOptionsError,
+  onRetryStaffOptions,
   branchChoices,
+  branchError,
+  onRetryBranches,
   errors,
   register,
   setValue,
@@ -60,25 +68,36 @@ export default function AdminAttendanceStaffFormFields({
 
   return (
     <>
-      {!isEditing && staffOptions.length > 0 ? (
+      {!isEditing && (staffOptions.length > 0 || staffOptionsError) ? (
         <div>
           <label htmlFor="staff-preset-select" className="block text-xs font-bold text-text-primary mb-1">
             {t('attendance.staff.modal.staffRosterLabel')}
           </label>
-          <select
-            id="staff-preset-select"
-            value={selectedStaffId}
-            onChange={(e) => onSelectStaffPreset(e.target.value)}
-            disabled={staffOptionsPending}
-            className="w-full min-h-11 rounded-xl border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-          >
-            <option value="">{t('attendance.staff.modal.selectStaffPlaceholder')}</option>
-            {staffOptions.map((staff) => (
-              <option key={staff.id} value={staff.id}>
-                {staff.name} — {staff.role} ({staff.branchName})
-              </option>
-            ))}
-          </select>
+          {staffOptionsError ? (
+            <div role="alert" className="flex items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
+              <span>{t('attendance.staff.errors.loadFailed')}</span>
+              {onRetryStaffOptions ? (
+                <button type="button" onClick={onRetryStaffOptions} className="min-h-11 underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded">
+                  {t('AdminAttendanceError.retry')}
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            <select
+              id="staff-preset-select"
+              value={selectedStaffId}
+              onChange={(e) => onSelectStaffPreset(e.target.value)}
+              disabled={staffOptionsPending}
+              className="w-full min-h-11 rounded-xl border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <option value="">{t('attendance.staff.modal.selectStaffPlaceholder')}</option>
+              {staffOptions.map((staff) => (
+                <option key={staff.id} value={staff.id}>
+                  {staff.name} — {staff.role} ({staff.branchName})
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       ) : null}
 
@@ -109,13 +128,17 @@ export default function AdminAttendanceStaffFormFields({
           <select
             id="staff-attendance-field-role"
             aria-invalid={errors.role ? 'true' : 'false'}
+            aria-describedby={errors.role ? 'staff-attendance-err-role' : undefined}
             {...register('role')}
-            className="w-full min-h-11 rounded-xl border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="w-full min-h-11 rounded-xl border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring aria-[invalid=true]:border-danger"
           >
             {STAFF_ROLE_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{t(option.labelKey)}</option>
             ))}
           </select>
+          {errors.role ? (
+            <p id="staff-attendance-err-role" className="mt-1 text-xs text-danger-text">{resolveErrorText(errors.role.message)}</p>
+          ) : null}
         </div>
         <div>
           <label htmlFor="staff-attendance-field-branchName" className="block text-xs font-bold text-text-primary mb-1">
@@ -133,6 +156,16 @@ export default function AdminAttendanceStaffFormFields({
               <option key={branchName} value={branchName}>{branchName}</option>
             ))}
           </select>
+          {branchError ? (
+            <div role="alert" className="mt-1 flex items-center gap-2 text-xs text-danger-text">
+              <span>{t('AdminAttendanceError.branchesFailed')}</span>
+              {onRetryBranches ? (
+                <button type="button" onClick={onRetryBranches} className="underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded">
+                  {t('AdminAttendanceError.retry')}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {errors.branchName ? (
             <p id="staff-attendance-err-branch" className="mt-1 text-xs text-danger-text">{resolveErrorText(errors.branchName.message)}</p>
           ) : null}
@@ -162,13 +195,18 @@ export default function AdminAttendanceStaffFormFields({
           </label>
           <select
             id="staff-attendance-field-shift"
+            aria-invalid={errors.shift ? 'true' : 'false'}
+            aria-describedby={errors.shift ? 'staff-attendance-err-shift' : undefined}
             {...register('shift')}
-            className="w-full min-h-11 rounded-xl border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="w-full min-h-11 rounded-xl border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring aria-[invalid=true]:border-danger"
           >
             {STAFF_SHIFT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>{t(option.labelKey)}</option>
             ))}
           </select>
+          {errors.shift ? (
+            <p id="staff-attendance-err-shift" className="mt-1 text-xs text-danger-text">{resolveErrorText(errors.shift.message)}</p>
+          ) : null}
         </div>
       </div>
 

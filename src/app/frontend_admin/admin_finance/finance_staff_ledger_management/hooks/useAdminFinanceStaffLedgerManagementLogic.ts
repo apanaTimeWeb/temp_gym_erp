@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/constants/AdminFinanceStaffLedgerManagementQueryKeys';
+import { ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_QUERY_KEYS, isSameStaffLedgerTenantScope } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/constants/AdminFinanceStaffLedgerManagementQueryKeys';
 import { AdminFinanceStaffLedgerManagementApi } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/api/admin_finance_staff_ledger_management_api';
 import { useAdminFinanceStaffLedgerManagementUrlState } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/hooks/useAdminFinanceStaffLedgerManagementUrlState';
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/state/useAdminFinanceStaffLedgerManagementToastStore';
@@ -18,16 +18,17 @@ import type { FinanceStaffLedgerServerState } from '@/app/frontend_admin/admin_f
 export function useAdminFinanceStaffLedgerManagementLogic(): FinanceStaffLedgerServerState {
   const { user } = usePermissions();
   const { showToast } = useAdminNavigationLayoutToastStore();
-  const errorText = useTranslations('hr.HrError')('text_22b2c820bf');
+  const errorText = useTranslations('admin_finance_staff_ledger_management')('errorRetryText');
   const { debouncedSearch, roleFilter, branchFilter, currentPage, staffSortKey, staffSortDir, setCurrentPage } = useAdminFinanceStaffLedgerManagementUrlState();
   const selectedBranchId = useSearchParams().get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
   const staffQuery = useQuery({
     queryKey: ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, 'staff', { search: debouncedSearch, page: currentPage, role: roleFilter, branch: branchFilter, branchId: selectedBranchId, sortKey: staffSortKey, sortDir: staffSortDir }),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameStaffLedgerTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     queryFn: () => {
       const params: Record<string, string> = { search: debouncedSearch, page: String(currentPage), branchId: selectedBranchId, sortKey: staffSortKey, sortDir: staffSortDir, limit: '10' };
       if (roleFilter !== 'All') params.role = roleFilter;
@@ -42,7 +43,12 @@ export function useAdminFinanceStaffLedgerManagementLogic(): FinanceStaffLedgerS
     const lastPage = Math.max(1, Math.ceil(total / 10));
     if (currentPage > lastPage) setCurrentPage(lastPage);
   }, [staffQuery.status, staffQuery.data?.data?.total, currentPage, setCurrentPage]);
-  const summaryQuery = useQuery({ queryKey: ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId), placeholderData: (previousData) => previousData, queryFn: () => AdminFinanceStaffLedgerManagementApi.fetchSummary(selectedBranchId) });
+  const summaryQuery = useQuery({
+    queryKey: ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId),
+    placeholderData: (previousData, previousQuery) =>
+      isSameStaffLedgerTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
+    queryFn: () => AdminFinanceStaffLedgerManagementApi.fetchSummary(selectedBranchId),
+  });
   const staff: import('@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementTypes').Staff[] = staffQuery.data?.data?.staff ?? [];
   const loadAll = useCallback(async () => { await Promise.all([staffQuery.refetch(), summaryQuery.refetch()]); }, [staffQuery, summaryQuery]);
   useEffect(() => {

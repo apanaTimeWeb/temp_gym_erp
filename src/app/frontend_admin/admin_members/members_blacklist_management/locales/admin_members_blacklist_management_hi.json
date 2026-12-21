@@ -143,6 +143,10 @@
   },
   "admin_members_blacklist_management_links": {
     "viewMemberDirectory": "सदस्य निर्देशिका में देखें",
-    "copyMemberId": "ID कॉपी करें"
+    "copyMemberId": "ID कॉपी करें",
+    "loading_page": "ब्लैकलिस्ट प्रबंधन लोड हो रहा है…",
+    "page_heading": "ब्लैकलिस्ट प्रबंधन",
+    "section_error_title": "यह अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
+    "section_error_description": "इस अनुभाग में एक अप्रत्याशित समस्या आई। आप पेज पुनः लोड किए बिना पुनः प्रयास कर सकते हैं।"
   }
 }

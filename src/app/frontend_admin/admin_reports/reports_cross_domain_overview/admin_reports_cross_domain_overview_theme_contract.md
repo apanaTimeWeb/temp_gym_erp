@@ -19,6 +19,7 @@
 - `--primary`
 - `--primary-hover`
 - `--primary-subtle`
+- `--primary-text`
 - `--shadow-card`
 - `--skeleton-base`
 - `--success-bg`

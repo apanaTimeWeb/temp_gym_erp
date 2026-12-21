@@ -70,6 +70,8 @@
       "title": "Unable to load Reports",
       "description": "Try loading the report overview and catalog again.",
       "retry": "Retry"
-    }
+    },
+    "section_error_title": "Unable to display this section",
+    "section_error_description": "An unexpected error occurred while rendering this section. Please try again."
   }
 }

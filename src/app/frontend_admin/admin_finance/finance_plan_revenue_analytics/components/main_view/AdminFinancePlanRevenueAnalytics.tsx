@@ -10,6 +10,7 @@ import AdminPlansRevenuePeriodSelector from '@/app/frontend_admin/admin_finance/
 import AdminPlansRevenueKPIs from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/components/kpis/AdminFinancePlanRevenueAnalyticsKPIs';
 import AdminPlansRevenueCharts from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/components/charts/AdminFinancePlanRevenueAnalyticsCharts';
 import AdminPlansRevenueTable from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/components/table/AdminFinancePlanRevenueAnalyticsTable';
+import { AdminFinancePlanRevenueAnalyticsSectionErrorBoundary } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/components/shell/AdminFinancePlanRevenueAnalyticsSectionErrorBoundary';
 import { IndianRupee, Search } from 'lucide-react';
 import AdminNavigationLayoutTableSkeleton from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/components/AdminFinancePlanRevenueAnalyticsTableSkeleton';
 
@@ -77,8 +78,12 @@ export default function AdminFinancePlanRevenueAnalytics() {
         <>
           {aggregatesComplete ? (
             <>
-              <AdminPlansRevenueKPIs aggregates={aggregates} />
-              <AdminPlansRevenueCharts data={sortedData} />
+              <AdminFinancePlanRevenueAnalyticsSectionErrorBoundary sectionId="kpis" onRetry={() => void retry()}>
+                <AdminPlansRevenueKPIs aggregates={aggregates} />
+              </AdminFinancePlanRevenueAnalyticsSectionErrorBoundary>
+              <AdminFinancePlanRevenueAnalyticsSectionErrorBoundary sectionId="charts" onRetry={() => void retry()}>
+                <AdminPlansRevenueCharts data={sortedData} />
+              </AdminFinancePlanRevenueAnalyticsSectionErrorBoundary>
             </>
           ) : (
             <p role="status" className="rounded-lg border border-warning bg-warning-bg p-3 text-sm text-warning-text" data-testid="plans-revenue-analytics-plans-revenue-analytics-status-region">{t('plans.admin_plans_revenue.aggregateScopeUnavailable')}</p>
@@ -100,16 +105,18 @@ export default function AdminFinancePlanRevenueAnalytics() {
                  data-testid="admin_plans-admin_plans-revenue-main-control"/>
               </div>
             </div>
-            <AdminPlansRevenueTable
-              data={sortedData}
-              sortKey={sortKey}
-              sortDir={sortDir}
-              onSort={handleSort}
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={totalItems}
-              onPageChange={setCurrentPage}
-            />
+            <AdminFinancePlanRevenueAnalyticsSectionErrorBoundary sectionId="revenue-table" onRetry={() => void retry()}>
+              <AdminPlansRevenueTable
+                data={sortedData}
+                sortKey={sortKey}
+                sortDir={sortDir}
+                onSort={handleSort}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                onPageChange={setCurrentPage}
+              />
+            </AdminFinancePlanRevenueAnalyticsSectionErrorBoundary>
           </div>
         </>
       )}

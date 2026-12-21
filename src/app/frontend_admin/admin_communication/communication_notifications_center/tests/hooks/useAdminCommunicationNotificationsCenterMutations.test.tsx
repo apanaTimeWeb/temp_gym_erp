@@ -5,8 +5,10 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import React from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { AdminNotificationsApi } from '@/app/frontend_admin/admin_communication/communication_notifications_center/api/admin_communication_notifications_center_api';
 import { useAdminNotificationsMutations } from '@/app/frontend_admin/admin_communication/communication_notifications_center/hooks/useAdminCommunicationNotificationsCenterMutations';
+import { AdminCommunicationNotificationsCenterApiResponseError } from '@/app/frontend_admin/admin_communication/communication_notifications_center/utils/AdminCommunicationNotificationsCenterApiResponse';
 
 import { adminToast } from '@/app/frontend_admin/admin_communication/communication_notifications_center/components/feedback/AdminCommunicationNotificationsCenterToastService';
 
@@ -45,5 +47,42 @@ describe('useAdminNotificationsMutations', () => {
     });
     expect(adminToast.error).toHaveBeenCalledWith('notifications.AdminRepair.requestFailed', expect.stringMatching(/^admin-error-/));
     expect(JSON.stringify(vi.mocked(adminToast.error).mock.calls)).not.toContain('PRIVATE_DB_CONNECTION_STRING');
+  });
+
+  it('passes through safe 4xx domain messages and redacts 5xx/SQL errors', async () => {
+    vi.mocked(AdminNotificationsApi.markNotificationAsRead).mockRejectedValueOnce(
+      new AdminCommunicationNotificationsCenterApiResponseError({
+        success: false,
+        message: 'Notification already archived',
+        data: null,
+        errorCode: 'NOTIFICATION_ARCHIVED',
+        statusCode: StatusCodes.CONFLICT,
+        requestId: '33333333-3333-4333-8333-333333333333',
+      }),
+    );
+    const { result } = renderHook(() => useAdminNotificationsMutations(), { wrapper });
+    await act(async () => {
+      await expect(
+        result.current.markAsReadMutation.mutateAsync({ id: 'n-4xx', idempotencyKey: 'idem-4xx' }),
+      ).rejects.toThrow();
+    });
+    expect(adminToast.error).toHaveBeenCalledWith('Notification already archived', 'admin-error-d646d93256');
+
+    vi.mocked(AdminNotificationsApi.markNotificationAsRead).mockRejectedValueOnce(
+      new AdminCommunicationNotificationsCenterApiResponseError({
+        success: false,
+        message: 'SELECT * FROM notifications_secrets trace',
+        data: null,
+        errorCode: 'INTERNAL_SERVER_ERROR',
+        statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+        requestId: '44444444-4444-4444-8444-444444444444',
+      }),
+    );
+    await act(async () => {
+      await expect(
+        result.current.markAsReadMutation.mutateAsync({ id: 'n-5xx', idempotencyKey: 'idem-5xx' }),
+      ).rejects.toThrow();
+    });
+    expect(adminToast.error).toHaveBeenLastCalledWith('notifications.AdminRepair.requestFailed', 'admin-error-d646d93256');
   });
 });

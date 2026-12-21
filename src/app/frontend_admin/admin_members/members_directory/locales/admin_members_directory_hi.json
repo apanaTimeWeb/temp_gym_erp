@@ -128,6 +128,10 @@
     "callEmergencyAria": "आपातकालीन संपर्क {phone} पर कॉल करें",
     "medicalHistoryLabel": "चिकित्सा इतिहास",
     "manageBlacklistLabel": "ब्लैकलिस्ट प्रविष्टि प्रबंधित करें",
-    "blacklistMemberLabel": "सदस्य को ब्लैकलिस्ट करें"
+    "blacklistMemberLabel": "सदस्य को ब्लैकलिस्ट करें",
+    "loading_page": "सदस्य निर्देशिका लोड हो रही है…",
+    "page_heading": "सदस्य निर्देशिका",
+    "section_error_title": "यह अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
+    "section_error_description": "इस अनुभाग में एक अप्रत्याशित समस्या आई। आप पेज पुनः लोड किए बिना पुनः प्रयास कर सकते हैं।"
   }
 }

@@ -76,5 +76,41 @@
     "auto_allGymsCombined": "all gyms combined",
     "auto_payrollOps": "payroll + ops",
     "auto_awaitingTransfer": "awaiting transfer"
+  },
+  "admin_finance_payouts_management": {
+    "metadata": {
+      "title": "Payouts Management | Finance | Smart Gym 360",
+      "description": "Review gym payout summaries, KPIs, and tax-ready profit and loss statements."
+    },
+    "main": {
+      "title": "Payouts Management"
+    },
+    "loading": {
+      "label": "Loading payouts management"
+    },
+    "notFound": {
+      "title": "Page Not Found",
+      "description": "The requested payout resource could not be found.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "Access Denied",
+      "forbiddenDescription": "You don't have permission to view this page.",
+      "forbiddenHint": "Contact your administrator if you need access.",
+      "returnToDashboard": "Return to Dashboard",
+      "genericTitle": "Something went wrong",
+      "genericDescription": "Please retry. If the problem continues, contact support with the request time.",
+      "retry": "Try Again"
+    },
+    "sectionError": {
+      "title": "Section unavailable",
+      "description": "This section ran into an unexpected problem. Other payout views remain available.",
+      "retry": "Retry section"
+    },
+    "searchableDropdown": {
+      "searchLabel": "Search options",
+      "searchPlaceholder": "Search...",
+      "empty": "No options found"
+    }
   }
 }

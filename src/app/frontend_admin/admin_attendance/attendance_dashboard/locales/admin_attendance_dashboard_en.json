@@ -36,7 +36,8 @@
       "auto_c615f80782": "Attendance records will appear here once members start checking in.",
       "auto_7727fbc5ff": "Try adjusting the date range, status, or branch filter.",
       "auto_8da6855922": "No attendance records found",
-      "auto_78cd6b3dc7": "No records match your filters"
+      "auto_78cd6b3dc7": "No records match your filters",
+      "clearFilters": "Clear Filters"
     },
     "AdminAuditRepair": {
       "today": "Today",
@@ -227,6 +228,48 @@
       "errors": {
         "loadFailed": "Failed to load staff attendance records. Please retry.",
         "saveFailed": "Could not save staff attendance record. Please try again."
+      }
+    },
+    "shared": {
+      "errorFallback": {
+        "accessDenied": "Access Denied",
+        "noPermissionPrefix": "You don't have permission to view the",
+        "noPermissionSuffix": "module. Contact your administrator if you believe this is an error.",
+        "backToDashboard": "Back to Dashboard",
+        "failedToLoad": "Failed to load",
+        "unexpected": "An unexpected error occurred. Please try again or contact support if the issue persists.",
+        "tryAgain": "Try Again"
+      },
+      "pagination": {
+        "label": "Pagination",
+        "showing": "Showing",
+        "to": "to",
+        "of": "of",
+        "results": "results",
+        "page": "Page",
+        "previous": "Previous page",
+        "next": "Next page",
+        "goToPage": "Go to page {page}"
+      },
+      "notFound": {
+        "title": "Page Not Found",
+        "description": "The page you are looking for doesn't exist or has been moved.",
+        "returnToDashboard": "Return to Dashboard"
+      },
+      "tableSkeleton": {
+        "loading": "Loading table"
+      },
+      "dropdown": {
+        "searchOptions": "Search options",
+        "searchPlaceholder": "Search...",
+        "noResults": "No results found"
+      },
+      "sectionError": {
+        "title": "This section could not be displayed.",
+        "description": "Other sections remain available. Please retry loading this section."
+      },
+      "unsaved": {
+        "discardConfirm": "You have unsaved changes. Discard them and close?"
       }
     }
   },

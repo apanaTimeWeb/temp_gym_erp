@@ -9,6 +9,7 @@ import { AdminCouponsApi } from '@/app/frontend_admin/admin_billing/billing_coup
 import { useAdminCouponsMutations } from '@/app/frontend_admin/admin_billing/billing_coupons_management/hooks/useAdminBillingCouponsManagementMutations';
 
 import { adminToast } from '@/app/frontend_admin/admin_billing/billing_coupons_management/components/feedback/AdminBillingCouponsManagementToastService';
+import { AdminBillingCouponsManagementApiResponseError } from '@/app/frontend_admin/admin_billing/billing_coupons_management/utils/AdminBillingCouponsManagementApiResponse';
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'admin-1', tenantId: 'tenant-1', role: 'ADMIN' } }) }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_coupons_management/components/feedback/AdminBillingCouponsManagementToastService', () => ({ adminToast: { success: vi.fn(), error: vi.fn() } }));
@@ -44,5 +45,34 @@ describe('useAdminCouponsMutations', () => {
     await act(async () => { await expect(result.current.createMutation.mutateAsync({ payload: {}, idempotencyKey: 'coupon-private', intentId: 'create-private' } as never)).rejects.toThrow(rawMessage); });
     await waitFor(() => expect(adminToast.error).toHaveBeenCalledWith('coupons.AdminRepair.requestFailed', 'admin-error-000fe5d6ed'));
     expect(JSON.stringify(vi.mocked(adminToast.error).mock.calls)).not.toContain('private credential');
+  });
+
+  it('surfaces a safe 4xx domain message while still hiding unsafe 5xx internals', async () => {
+    vi.mocked(AdminCouponsApi.updateCoupon).mockRejectedValueOnce(new AdminBillingCouponsManagementApiResponseError({
+      success: false,
+      message: 'Expired coupons cannot be edited',
+      data: null,
+      errorCode: 'ADMIN_API_CONFLICT',
+      statusCode: 409,
+      requestId: '11111111-1111-4111-8111-111111111111',
+    }));
+    const { result } = renderHook(() => useAdminCouponsMutations(), { wrapper });
+    await act(async () => {
+      await expect(result.current.updateMutation.mutateAsync({ id: 'c1', payload: {}, idempotencyKey: 'k1', intentId: 'i1' })).rejects.toThrow('Expired coupons cannot be edited');
+    });
+    await waitFor(() => expect(adminToast.error).toHaveBeenCalledWith('Expired coupons cannot be edited', 'admin-error-1bf98dcfe1'));
+
+    vi.mocked(AdminCouponsApi.deleteCoupon).mockRejectedValueOnce(new AdminBillingCouponsManagementApiResponseError({
+      success: false,
+      message: 'SELECT * FROM secrets leaked',
+      data: null,
+      errorCode: 'ERR_INTERNAL',
+      statusCode: 500,
+      requestId: '22222222-2222-4222-8222-222222222222',
+    }));
+    await act(async () => {
+      await expect(result.current.deleteMutation.mutateAsync({ id: 'c1', idempotencyKey: 'k2' })).rejects.toThrow();
+    });
+    await waitFor(() => expect(adminToast.error).toHaveBeenCalledWith('coupons.AdminRepair.requestFailed', 'admin-error-aedbe2342a'));
   });
 });

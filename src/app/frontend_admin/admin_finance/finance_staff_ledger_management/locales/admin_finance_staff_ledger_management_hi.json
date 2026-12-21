@@ -342,5 +342,26 @@
   },
   "AdminHrMutations": {
     "advanceRollbackFailed": "पेरोल बनाते समय त्रुटि हुई और एडवांस बैलेंस अपने-आप वापस नहीं हो सका। HR डेटा रीफ़्रेश करें और दोबारा कोशिश करने से पहले एडवांस की जाँच करें।"
+  },
+  "admin_finance_staff_ledger_management": {
+    "pageTitle": "स्टाफ लेज़र",
+    "pageDescription": "जिम ब्रांचों में स्टाफ वेतन, एडवांस और बकाया लेज़र प्रविष्टियाँ देखें।",
+    "loadingPage": "स्टाफ लेज़र प्रबंधन लोड हो रहा है...",
+    "loadingTable": "तालिका डेटा लोड हो रहा है...",
+    "errorRetryText": "कृपया पुनः प्रयास करें। यदि समस्या बनी रहती है, तो वर्तमान अनुरोध समय के साथ सहायता से संपर्क करें।",
+    "sectionErrorTitle": "यह अनुभाग प्रदर्शित नहीं हो सका",
+    "sectionErrorDescription": "इस अनुभाग को रेंडर करते समय कोई त्रुटि हुई। कृपया पुनः प्रयास करें।",
+    "retry": "पुनः प्रयास करें",
+    "searchAriaLabel": "विकल्प खोजें",
+    "searchPlaceholder": "खोजें...",
+    "noOptionsFound": "कोई मेल खाने वाला विकल्प नहीं मिला।",
+    "confirmDefault": "पुष्टि करें",
+    "cancelDefault": "रद्द करें",
+    "typeInstructionBefore": "पुष्टि के लिए ",
+    "typeInstructionAfter": "लिखें:",
+    "typeToConfirmAria": "पुष्टि के लिए {phrase} लिखें",
+    "notFoundTitle": "पृष्ठ नहीं मिला",
+    "notFoundDescription": "अनुरोधित स्टाफ लेज़र पृष्ठ नहीं मिला।",
+    "returnToDashboard": "डैशबोर्ड पर वापस जाएँ"
   }
 }

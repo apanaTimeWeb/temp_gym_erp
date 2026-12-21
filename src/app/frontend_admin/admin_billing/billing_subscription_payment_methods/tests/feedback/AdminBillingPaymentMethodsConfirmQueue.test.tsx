@@ -31,7 +31,7 @@ describe('payment method confirmation FIFO', () => {
     expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('');
     const nextConfirm = screen.getAllByRole('button').at(-1);
     expect(nextConfirm).toBeDisabled();
-    const cancel = screen.getByRole('button', { name: 'admin_layout.AdminNavigationLayoutConfirmModal.defaultCancel' });
+    const cancel = screen.getByRole('button', { name: 'subscriptions.shared.confirmModal.defaultCancel' });
     fireEvent.click(cancel); expect(await second).toBe(false);
   });
 });

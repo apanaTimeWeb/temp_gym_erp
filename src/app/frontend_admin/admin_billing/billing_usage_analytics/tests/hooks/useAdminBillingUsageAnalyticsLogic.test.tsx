@@ -6,9 +6,11 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAdminUsageLogic } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/hooks/useAdminBillingUsageAnalyticsLogic';
+import { StatusCodes } from 'http-status-codes';
 import { AdminUsageApi } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/api/admin_billing_usage_analytics_api';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/hooks/useAdminBillingUsageAnalyticsConfirm';
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/state/useAdminBillingUsageAnalyticsToastStore';
+import { AdminBillingUsageAnalyticsApiResponseError } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/utils/AdminBillingUsageAnalyticsApiResponse';
 import type { AdminUsageData } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/types/AdminBillingUsageAnalyticsTypes';
 
 vi.mock('@/app/frontend_admin/admin_billing/billing_usage_analytics/api/admin_billing_usage_analytics_api', () => ({
@@ -113,6 +115,41 @@ describe('useAdminUsageLogic upgrade workflow', () => {
     expect(showToast).toHaveBeenCalledWith('usage.admin_usage_main.upgradeError', 'error', 'usage-upgrade-error-Pro');
     expect(JSON.stringify(showToast.mock.calls)).not.toContain('Upgrade service unavailable.');
     expect(result.current.pendingUpgradePlan).toBeNull();
+  });
+
+  it('passes through safe 4xx domain messages and redacts 5xx/SQL upgrade errors', async () => {
+    vi.mocked(AdminUsageApi.requestUpgrade).mockRejectedValueOnce(
+      new AdminBillingUsageAnalyticsApiResponseError({
+        success: false,
+        message: 'Upgrade request already pending review',
+        data: null,
+        errorCode: 'UPGRADE_ALREADY_PENDING',
+        statusCode: StatusCodes.CONFLICT,
+        requestId: '33333333-3333-4333-8333-333333333333',
+      }),
+    );
+    const { result } = renderHook(() => useAdminUsageLogic(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.data?.planName).toBe('Growth'));
+
+    await act(async () => {
+      await result.current.requestUpgrade('Pro');
+    });
+    expect(showToast).toHaveBeenCalledWith('Upgrade request already pending review', 'error', 'usage-upgrade-error-Pro');
+
+    vi.mocked(AdminUsageApi.requestUpgrade).mockRejectedValueOnce(
+      new AdminBillingUsageAnalyticsApiResponseError({
+        success: false,
+        message: 'SELECT * FROM billing_secrets trace',
+        data: null,
+        errorCode: 'INTERNAL_SERVER_ERROR',
+        statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+        requestId: '44444444-4444-4444-8444-444444444444',
+      }),
+    );
+    await act(async () => {
+      await result.current.requestUpgrade('Pro');
+    });
+    expect(showToast).toHaveBeenLastCalledWith('usage.admin_usage_main.upgradeError', 'error', 'usage-upgrade-error-Pro');
   });
 
   it('exports the module-owned hook for feature orchestration', () => {

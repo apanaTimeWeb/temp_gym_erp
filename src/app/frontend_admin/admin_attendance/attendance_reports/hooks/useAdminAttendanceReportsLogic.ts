@@ -3,6 +3,7 @@
 // DATA FLOW: URL range + branch filter → AdminAttendanceReportsApi → Zod validation → TanStack Query → report views.
 
 import { useQuery } from '@tanstack/react-query';
+import { StatusCodes } from 'http-status-codes';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 import { AdminAttendanceReportsApi } from '@/app/frontend_admin/admin_attendance/attendance_reports/api/admin_attendance_reports_api';
@@ -14,6 +15,7 @@ import type {
   AttendanceReportData,
   ReportDateRange,
 } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsTypes';
+import { AdminAttendanceReportsAnalyticsApiResponseError } from '@/app/frontend_admin/admin_attendance/attendance_reports/utils/AdminAttendanceReportsApiResponse';
 import {
   getAdminAttendanceReportsPresetDateRange,
   isValidAdminAttendanceReportsDateRange,
@@ -21,6 +23,17 @@ import {
 import { usePermissions } from '@/lib/usePermissions';
 
 const DATE_RANGES: readonly ReportDateRange[] = ['this_month', 'last_month', 'last_3_months', 'last_6_months', 'this_year', 'custom'];
+
+function resolveReportQueryError(error: unknown): string | undefined {
+  if (
+    error instanceof AdminAttendanceReportsAnalyticsApiResponseError &&
+    error.statusCode >= StatusCodes.BAD_REQUEST &&
+    error.statusCode < StatusCodes.INTERNAL_SERVER_ERROR
+  ) {
+    return error.message;
+  }
+  return undefined;
+}
 
 /**
  * @description Coordinates URL date bounds, branch scope, and tenant-isolated TanStack Query reads for attendance reports.
@@ -105,6 +118,7 @@ export function useAdminAttendanceReportsLogic() {
     reportData: query.data ?? null,
     status: isDateRangeValid ? query.status : 'error',
     queryError: query.error,
+    errorMessage: resolveReportQueryError(query.error),
     retryReport,
     isDateRangeValid,
     dateRange,

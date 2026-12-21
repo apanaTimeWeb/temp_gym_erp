@@ -22,10 +22,31 @@ interface StaffMutationCallbacks {
   onServerError: (message: string, error: unknown) => void;
 }
 
+interface IdempotencyIntentState {
+  fingerprint: string;
+  key: string;
+}
+
+function buildIntentFingerprint(dto: CreateStaffAttendanceDto, editingId?: string): string {
+  return JSON.stringify({
+    editingId: editingId ?? null,
+    staffId: dto.staffId ?? null,
+    name: dto.name,
+    role: dto.role,
+    branchName: dto.branchName,
+    shift: dto.shift,
+    checkInTime: dto.checkInTime,
+    checkOutTime: dto.checkOutTime ?? null,
+    status: dto.status,
+    date: dto.date,
+    adminNotes: dto.adminNotes ?? null,
+  });
+}
+
 /**
  * @description Executes create/update staff attendance punches with once-per-intent Idempotency-Key reused across retries.
  * @dependencies Consumes AdminAttendanceApi, ADMIN_ATTENDANCE_QUERY_KEYS, sonner toast with deterministic IDs.
- * @edge-case Preserves idempotencyKeyRef on failure so retries reuse the same key; clears only on success or cancel.
+ * @edge-case Reuses the key only when retrying the exact same payload intent; generates a fresh UUIDv4 on changed payload or cancel.
  */
 export function useAdminAttendanceDashboardStaffMutation({
   tenantScope,
@@ -35,7 +56,7 @@ export function useAdminAttendanceDashboardStaffMutation({
 }: StaffMutationCallbacks) {
   const t = useTranslations();
   const queryClient = useQueryClient();
-  const idempotencyKeyRef = useRef<string | null>(null);
+  const idempotencyIntentRef = useRef<IdempotencyIntentState | null>(null);
 
   const mutation = useMutation({
     mutationFn: async ({
@@ -53,7 +74,7 @@ export function useAdminAttendanceDashboardStaffMutation({
       return AdminAttendanceApi.createStaffAttendanceRecord(dto, idempotencyKey);
     },
     onSuccess: (response, variables) => {
-      idempotencyKeyRef.current = null;
+      idempotencyIntentRef.current = null;
       const bannerText = response.message?.trim()
         ? response.message
         : variables.editingId
@@ -77,18 +98,21 @@ export function useAdminAttendanceDashboardStaffMutation({
 
   const submitWithIdempotency = useCallback(
     async (dto: CreateStaffAttendanceDto, editingId?: string) => {
-      idempotencyKeyRef.current ??= crypto.randomUUID();
+      const fingerprint = buildIntentFingerprint(dto, editingId);
+      if (idempotencyIntentRef.current?.fingerprint !== fingerprint) {
+        idempotencyIntentRef.current = { fingerprint, key: crypto.randomUUID() };
+      }
       await mutation.mutateAsync({
         dto,
         editingId,
-        idempotencyKey: idempotencyKeyRef.current,
+        idempotencyKey: idempotencyIntentRef.current.key,
       });
     },
     [mutation],
   );
 
   const resetIdempotencyIntent = useCallback(() => {
-    idempotencyKeyRef.current = null;
+    idempotencyIntentRef.current = null;
   }, []);
 
   return {

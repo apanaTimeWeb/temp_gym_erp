@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { StatusCodes } from 'http-status-codes';
 import { apiFetch } from '@/lib/api';
 import { AdminFinanceOverviewApiResponseError, adminFinanceSummaryApiFetch, applyAdminFinanceOverviewApiValidationErrors } from '@/app/frontend_admin/admin_finance/finance_summary/utils/AdminFinanceSummaryApiResponse';
 
@@ -29,7 +30,7 @@ describe('AdminFinanceOverview API envelope contract', () => {
       message: 'Input is invalid',
       data: null,
       errorCode: 'ADMIN_API_VALIDATION_ERROR',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       validationErrors: [{ field: 'name', message: 'Name is required.' }],
     } as never);
 
@@ -37,7 +38,7 @@ describe('AdminFinanceOverview API envelope contract', () => {
       name: 'AdminFinanceOverviewApiResponseError',
       success: false,
       requestId: 'test-failure-request',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       validationErrors: [{ field: 'name', message: 'Name is required.' }],
     });
   });
@@ -48,14 +49,14 @@ describe('AdminFinanceOverview API envelope contract', () => {
       message: 'Missing required failure fields',
       data: null,
       errorCode: '',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       requestId: '',
     } as never);
 
     await expect(adminFinanceSummaryApiFetch('/admin/test', { method: 'POST' })).rejects.toMatchObject({
       name: 'AdminFinanceOverviewApiResponseError',
       errorCode: 'INVALID_API_ENVELOPE',
-      statusCode: 502,
+      statusCode: StatusCodes.BAD_GATEWAY,
     });
   });
 
@@ -67,7 +68,7 @@ describe('AdminFinanceOverview API envelope contract', () => {
       message: 'Validation failed',
       data: null,
       errorCode: 'ADMIN_API_VALIDATION_ERROR',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       validationErrors: [
         { field: 'name', message: 'A name is required.' },
         { field: 'unknownField', message: 'This field is not part of this form.' },
@@ -87,7 +88,7 @@ describe('AdminFinanceOverview API envelope contract', () => {
       message: 'Service unavailable',
       data: null,
       errorCode: 'ADMIN_API_UNAVAILABLE',
-      statusCode: 503,
+      statusCode: StatusCodes.SERVICE_UNAVAILABLE,
     });
 
     expect(applyAdminFinanceOverviewApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
@@ -96,7 +97,7 @@ describe('AdminFinanceOverview API envelope contract', () => {
   it.each([null, undefined])('rejects nullish success payload %s without a false success', async (badData) => {
     vi.mocked(apiFetch).mockResolvedValue({ success: true, requestId: 'nullish-data', message: 'Loaded', data: badData } as never);
     await expect(adminFinanceSummaryApiFetch('/admin/test', { method: 'GET' })).rejects.toMatchObject({
-      name: 'AdminFinanceOverviewApiResponseError', errorCode: 'INVALID_API_ENVELOPE', statusCode: 502,
+      name: 'AdminFinanceOverviewApiResponseError', errorCode: 'INVALID_API_ENVELOPE', statusCode: StatusCodes.BAD_GATEWAY,
     });
   });
 

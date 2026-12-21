@@ -1,7 +1,7 @@
 ---
 feature: "admin_finance_profit_and_loss_report"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -128,3 +128,12 @@ Updated during Admin v46 domain-ownership correction after review identified tha
 
 ### RBG 87 — Browser download lifecycle
 The scoped report export mutation preserves existing binary transport fail-closed behavior and localized API failure feedback. When a verified Blob is returned, the temporary anchor is mounted only for click and removed in `finally`; its object URL is always revoked. Browser click/setup failures use existing localized export error feedback without surfacing raw error text. Actual browser integration and Blob backend contract remain NOT_VERIFIED.
+
+### v2 — Audit, Fixes & Re-verification
+- Extracted thin Server Component `page.tsx` (`generateMetadata()` using standalone `admin_finance_profit_and_loss_report.metadata.*`) and client container `components/main_view/AdminFinanceProfitAndLossReportMain.tsx` wrapping `AdminFinanceProfitAndLossReportPnL` inside `AdminFinanceProfitAndLossReportSectionErrorBoundary` (plus `motion-reduce:hidden` on export spinner).
+- Added shared `isSamePnlReportTenantScope` in `constants/AdminFinanceProfitAndLossReportQueryKeys.ts` (checking `queryKey[1]`) and guarded `placeholderData` on both `useAdminFinanceProfitAndLossReportLogic.ts` and `useAdminFinanceProfitAndLossReportBranchReference.ts`.
+- Upgraded `AdminFinanceProfitAndLossReportSearchableDropdown.tsx` to `createPortal(..., document.body)` at `fixed z-40` with viewport clamping, auto-flip, capture `scroll`/`resize` listeners, trigger+portal outside-click check, focus restoration, removal of dead `animate-in`/`fade-in`/`zoom-in-95`, and standalone `admin_finance_profit_and_loss_report.searchableDropdown.*` keys.
+- Updated `AdminFinanceProfitAndLossReportPnL.tsx` (`thead z-10`, corner `th z-20`, `min-w-220`, removed redundant `overflow-x-auto`, memoized footer `totals` via `useMemo`) and `AdminFinanceProfitAndLossReportDateRangePicker.tsx` popover dialog (`z-30` → `z-40`).
+- Updated `loading.tsx` (`role="status"`, `aria-live="polite"`, `aria-busy="true"`, localized `sr-only`), `AdminFinanceProfitAndLossReportErrorFallback.tsx` (standalone `errorFallback.*` + `h2` + `focus-visible:ring-focus-ring`), `AdminFinanceProfitAndLossReportNotFound.tsx` (standalone `notFound.*` + `h2` + `focus-visible:ring-focus-ring`), `contracts/host-stubs.d.ts` (1:1 parity), and `mocks/scenarios/admin_finance_profit_and_loss_report.scenarios.ts` (`StatusCodes`, UUIDv4 `EMPTY` `requestId`, mandatory `error` field on failures).
+- **Business file count:** 46 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (73 total files) — single cohesive P&L Report workflow.
+- **Known open gaps (`⚠️`):** `/admin/reports/export` binary response/download contract missing (fail-closed); `ISSUE-132` aggregate-only fixtures; `ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`); cross-domain `/admin/reports/pnl` & `/admin/branches/fetchBranches` ownership pending backend confirmation; `_and_` folder name inherited from repo routing; live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.

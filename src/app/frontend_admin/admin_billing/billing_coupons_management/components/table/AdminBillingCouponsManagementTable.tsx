@@ -17,7 +17,7 @@ import AdminNavigationLayoutPagination from '@/app/frontend_admin/admin_billing/
 import AdminNavigationLayoutTableSkeleton from '@/app/frontend_admin/admin_billing/billing_coupons_management/components/AdminBillingCouponsManagementTableSkeleton';
 import { adminToast } from '@/app/frontend_admin/admin_billing/billing_coupons_management/components/feedback/AdminBillingCouponsManagementToastService';
 import type { Coupon } from '@/app/frontend_admin/admin_billing/billing_coupons_management/types/AdminBillingCouponsManagementTypes';
-import { COUPON_STATUS, COUPON_STATUS_STYLES, COUPON_STATUS_LABEL_KEYS, COUPON_TABLE_HEADER_KEYS } from '@/app/frontend_admin/admin_billing/billing_coupons_management/constants/AdminBillingCouponsManagementConstants';
+import { COUPON_STATUS, COUPON_STATUS_STYLES, COUPON_STATUS_LABEL_KEYS, COUPON_TABLE_HEADER_KEYS, COUPONS_ITEMS_PER_PAGE } from '@/app/frontend_admin/admin_billing/billing_coupons_management/constants/AdminBillingCouponsManagementConstants';
 
 const TABLE_COLUMN_COUNT = 7;
 
@@ -66,9 +66,9 @@ export default function AdminBillingCouponsManagementTable() {
 
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-      <div className="max-h-[640px] overflow-auto">
+      <div className="max-h-160 overflow-auto">
         <table data-admin-responsive-table className="w-full text-start border-collapse text-xs sm:text-sm">
-          <thead className="sticky top-0 z-20 bg-surface-zebra border-b border-border">
+          <thead className="sticky top-0 z-10 bg-surface-zebra border-b border-border">
             <tr className="bg-surface-highlight">
               {COUPON_TABLE_HEADER_KEYS.map((key, index) => {
                 const isFirst = index === 0;
@@ -77,7 +77,7 @@ export default function AdminBillingCouponsManagementTable() {
                     key={key}
                     scope="col"
                     className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      isFirst ? 'sticky start-0 z-30 bg-surface-zebra border-e border-border' : ''
+                      isFirst ? 'sticky start-0 z-20 bg-surface-zebra border-e border-border' : ''
                     }`}
                   >
                     {t(key)}
@@ -132,7 +132,7 @@ export default function AdminBillingCouponsManagementTable() {
                   <td className="px-5 py-4 text-sm text-text-primary">
                     <div className="flex flex-wrap gap-1">
                       {coupon.assignedGymNames.length === 0 ? '—' : coupon.assignedGymNames.map((gymName, gIdx) => (
-                        <span key={`${gymName}-${gIdx}`}>
+                        <span key={`${coupon.id}-${gymName}-${gIdx}`}>
                           {gymName.toLowerCase().includes('all') ? (
                             gymName
                           ) : (
@@ -168,7 +168,7 @@ export default function AdminBillingCouponsManagementTable() {
                   <td className="px-5 py-4">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${COUPON_STATUS_STYLES[coupon.status] ?? 'bg-input text-secondary border border-border'}`}
-                      data-testid="coupons-management-coupons-management-table-status-badge"
+                      data-testid={`coupons-management-coupons-management-table-status-badge-${coupon.id}`}
                     >
                       {t(COUPON_STATUS_LABEL_KEYS[coupon.status] as string)}
                     </span>
@@ -218,7 +218,7 @@ export default function AdminBillingCouponsManagementTable() {
           totalPages={totalPages}
           onPageChange={setCurrentPage}
           totalItems={totalItems}
-          itemsPerPage={10}
+          itemsPerPage={COUPONS_ITEMS_PER_PAGE}
         />
       </div>
     </div>

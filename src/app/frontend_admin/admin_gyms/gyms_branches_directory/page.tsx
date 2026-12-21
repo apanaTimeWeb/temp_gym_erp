@@ -6,8 +6,8 @@ import { getTranslations } from 'next-intl/server';
 import AdminBranchesMain from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/components/main_view/AdminGymsBranchesDirectoryMain';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('branches.metadata');
-  return { title: t('title'), description: t('description') };
+  const t = await getTranslations('admin_gyms_branches_directory');
+  return { title: t('pageTitle'), description: t('pageDescription') };
 }
 
 /**

@@ -4,7 +4,10 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
-import { useAdminFinancePayrollManagementLogic } from '@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementLogic';
+import {
+  isSamePayrollTenantScope,
+  useAdminFinancePayrollManagementLogic,
+} from '@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementLogic';
 
 const searchParams = new URLSearchParams('branchId=b2');
 const showToast = vi.fn();
@@ -41,5 +44,30 @@ describe('useAdminFinancePayrollManagementLogic', () => {
     expect(staffOptions.queryKey).toContainEqual({ tenantId: 'tenant-1', userId: 'admin-1' });
     expect(result.current).not.toHaveProperty('saveStaff');
     expect(result.current.savePayroll).toBe(payrollMutations.savePayroll);
+  });
+});
+
+describe('isSamePayrollTenantScope', () => {
+  it('allows placeholder reuse only when tenantId and userId match queryKey[1]', () => {
+    expect(
+      isSamePayrollTenantScope(
+        ['admin_hr', { tenantId: 'tenant-1', userId: 'admin-1' }, 'payroll'],
+        { tenantId: 'tenant-1', userId: 'admin-1' },
+      ),
+    ).toBe(true);
+    expect(
+      isSamePayrollTenantScope(
+        ['admin_hr', { tenantId: 'tenant-1', userId: 'admin-1' }, 'payroll'],
+        { tenantId: 'tenant-2', userId: 'admin-1' },
+      ),
+    ).toBe(false);
+    expect(
+      isSamePayrollTenantScope(
+        ['admin_hr', { tenantId: 'tenant-1', userId: 'admin-1' }, 'staff'],
+        { tenantId: 'tenant-1', userId: 'admin-2' },
+      ),
+    ).toBe(false);
+    expect(isSamePayrollTenantScope(['admin_hr'], { tenantId: 'tenant-1', userId: 'admin-1' })).toBe(false);
+    expect(isSamePayrollTenantScope(undefined, { tenantId: 'tenant-1', userId: 'admin-1' })).toBe(false);
   });
 });

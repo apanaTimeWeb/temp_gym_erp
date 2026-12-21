@@ -2,20 +2,37 @@
 // RESPONSIBILITY: Business logic hook for the Payouts module with tenant-scoped cache isolation.
 // DATA FLOW: URL/store state + tenant scope → TanStack Query + AdminPayoutsApi → presentation components
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
 import { AdminPayoutsApi } from '@/app/frontend_admin/admin_finance/finance_payouts_management/api/admin_finance_payouts_management_api';
 import { PAYOUTS_ITEMS_PER_PAGE } from '@/app/frontend_admin/admin_finance/finance_payouts_management/constants/AdminFinancePayoutsManagementConstants';
-import { ADMIN_PAYOUTS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payouts_management/constants/AdminFinancePayoutsManagementQueryKeys';
+import { ADMIN_PAYOUTS_QUERY_KEYS, type AdminFinancePayoutsQueryTenantScope } from '@/app/frontend_admin/admin_finance/finance_payouts_management/constants/AdminFinancePayoutsManagementQueryKeys';
 import { useAdminNavigationLayoutUrlQuerySync } from '@/app/frontend_admin/admin_finance/finance_payouts_management/hooks/useAdminFinancePayoutsManagementUrlQuerySync';
 import { useAdminPayoutsStore } from '@/app/frontend_admin/admin_finance/finance_payouts_management/state/useAdminFinancePayoutsManagementStore';
 import type { PayoutSortDirection, PayoutSortKey, PnlSortDirection, PnlSortKey } from '@/app/frontend_admin/admin_finance/finance_payouts_management/types/AdminFinancePayoutsManagementTypes';
 import { normalizeAdminFinancePayoutsManagementUrlPage } from '@/app/frontend_admin/admin_finance/finance_payouts_management/utils/AdminFinancePayoutsManagementUrlPage';
 
+export function isSamePayoutsTenantScope(
+  previousQueryKey: readonly unknown[] | undefined,
+  currentScope: AdminFinancePayoutsQueryTenantScope,
+): boolean {
+  if (!Array.isArray(previousQueryKey) || previousQueryKey.length < 2) return false;
+  const candidate = previousQueryKey[1];
+  if (!candidate || typeof candidate !== 'object') return false;
+  const prev = candidate as { tenantId?: unknown; userId?: unknown };
+  return (
+    prev.tenantId === (currentScope.tenantId ?? 'anonymous') &&
+    prev.userId === (currentScope.userId ?? 'anonymous')
+  );
+}
+
 export function useAdminPayoutsLogic() {
   const { user } = usePermissions();
-  const tenantScope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const tenantScope = useMemo<AdminFinancePayoutsQueryTenantScope>(
+    () => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }),
+    [user?.tenantId, user?.id],
+  );
   const { activeTab, setActiveTab, monthFilter, setMonthFilter, gymFilter, setGymFilter, statusFilter, setStatusFilter, currentPage, setCurrentPage } = useAdminPayoutsStore();
   const [payoutSortKey, setPayoutSortKey] = useState<PayoutSortKey>('month');
   const [payoutSortDir, setPayoutSortDir] = useState<PayoutSortDirection>('desc');
@@ -34,7 +51,8 @@ export function useAdminPayoutsLogic() {
     queryKey: ADMIN_PAYOUTS_QUERY_KEYS.scopedKey(tenantScope, 'list', listFilters),
     queryFn: () => AdminPayoutsApi.fetchPayouts(listFilters),
     staleTime: 1000 * 60 * 5,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSamePayoutsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const pnlFilters = { month: monthFilter, gymId: gymFilter, sortKey: pnlSortKey, sortDir: pnlSortDir };
@@ -42,7 +60,8 @@ export function useAdminPayoutsLogic() {
     queryKey: ADMIN_PAYOUTS_QUERY_KEYS.scopedKey(tenantScope, 'pnl', pnlFilters),
     queryFn: () => AdminPayoutsApi.fetchPnL(pnlFilters).then((r) => r.data),
     staleTime: 1000 * 60 * 5,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSamePayoutsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const kpiFilters = { month: monthFilter, gymId: gymFilter };
@@ -50,7 +69,8 @@ export function useAdminPayoutsLogic() {
     queryKey: ADMIN_PAYOUTS_QUERY_KEYS.scopedKey(tenantScope, 'kpis', kpiFilters),
     queryFn: () => AdminPayoutsApi.fetchKPIs(kpiFilters).then((r) => r.data),
     staleTime: 1000 * 60 * 5,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSamePayoutsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const payoutsResponse = payoutsQuery.data;

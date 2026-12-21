@@ -110,8 +110,8 @@ export default function AdminNavigationLayoutSidebarNavigation({
                     </span>
                   </span>
                   <ChevronDown
-                    size={14}
-                    strokeWidth={2.2}
+                    size={18}
+                    strokeWidth={2}
                     aria-hidden="true"
                     className={`shrink-0 text-secondary motion-safe:transition-transform ${showChildren ? 'rotate-180' : ''}`}
                   />
@@ -155,12 +155,12 @@ export default function AdminNavigationLayoutSidebarNavigation({
                       }`}
                     >
                       <span
-                        className={`w-7 h-7 rounded-lg border inline-flex items-center justify-center shrink-0 motion-safe:transition-all motion-safe:duration-fast group-hover:scale-105 ${
+                        className={`w-7 h-7 rounded-lg border inline-flex items-center justify-center shrink-0 motion-safe:transition-all motion-safe:duration-fast motion-safe:group-hover:scale-105 ${
                           active ? itemColor.activeBadgeClass : `${itemColor.badgeBgClass} ${itemColor.iconClass}`
                         }`}
                         aria-hidden="true"
                       >
-                        <Icon size={15} strokeWidth={2.2} />
+                        <Icon size={18} strokeWidth={2} />
                       </span>
                       {showLabel && (
                         <span className="truncate">{label}</span>

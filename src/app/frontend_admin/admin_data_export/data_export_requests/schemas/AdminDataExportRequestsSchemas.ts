@@ -10,12 +10,20 @@ import {
 
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
 
+function isRealCalendarDate(value: string): boolean {
+  if (!isoDatePattern.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+const isoCalendarDateSchema = z.string().refine(isRealCalendarDate, 'Invalid date');
+
 export const adminDataExportRequestSchema = z.object({
   dataType: z.enum(ADMIN_DATA_EXPORT_DATA_TYPES),
   format: z.enum(ADMIN_DATA_EXPORT_FORMATS),
   targetGym: z.enum(ADMIN_DATA_EXPORT_TARGET_GYMS),
-  fromDate: z.string().regex(isoDatePattern, 'Invalid start date'),
-  toDate: z.string().regex(isoDatePattern, 'Invalid end date'),
+  fromDate: isoCalendarDateSchema,
+  toDate: isoCalendarDateSchema,
   presetId: z.string().min(1).optional(),
 });
 

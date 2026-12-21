@@ -2,6 +2,7 @@
 // DATA FLOW: Test harness -> AdminGymsComparisonApi & formatComparisonCurrency -> contract assertions.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { StatusCodes } from 'http-status-codes';
 import { apiFetch } from '@/lib/api';
 import { AdminGymsComparisonApi } from '@/app/frontend_admin/admin_gyms/gyms_comparison/api/admin_gyms_comparison.api';
 import {
@@ -73,13 +74,13 @@ describe('gyms_comparison API & KPI derivation contracts', () => {
       message: 'Upstream unavailable',
       data: null,
       errorCode: 'ERR_UPSTREAM',
-      statusCode: 503,
+      statusCode: StatusCodes.SERVICE_UNAVAILABLE,
     } as never);
 
     await expect(AdminGymsComparisonApi.fetchComparisonBranches()).rejects.toMatchObject({
       name: 'AdminGymsComparisonApiResponseError',
       message: 'Upstream unavailable',
-      statusCode: 503,
+      statusCode: StatusCodes.SERVICE_UNAVAILABLE,
     });
   });
 

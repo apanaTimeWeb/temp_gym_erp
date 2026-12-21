@@ -1,9 +1,9 @@
 ---
 feature: "usage_analytics"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-21"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -148,6 +148,8 @@ No database migration or backend schema migration is owned in this frontend leaf
 ## 16. Test Coverage Map
 
 Co-located test sources verified in this leaf:
+- `tests/AdminBillingUsageAnalyticsMain.test.tsx`
+- `tests/components/AdminBillingUsageAnalyticsSectionErrorBoundary.test.tsx`
 - `tests/hooks/useAdminBillingUsageAnalyticsAlert.test.ts`
 - `tests/hooks/useAdminBillingUsageAnalyticsLogic.test.tsx`
 - `tests/hooks/useAdminBillingUsageAnalyticsMutations.test.tsx`
@@ -266,3 +268,25 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 - Upgrade-request mock IDs use UUID identity. The module-owned `resetAdminUsageMockState()` clears local idempotency replay state, latest request and error scenario; the standalone harness calls it during reset. Existing route/mutation schema and backend API paths remain unchanged.
 - User-facing failed queries/upgrades show existing localized load guidance or new EN/HI `upgradeError` guidance instead of untrusted backend exception text. Confirmed success feedback remains unchanged.
 - Tests: `tests/mocks/AdminBillingUsageAnalyticsUpgradeState.test.ts` plus existing usage hook tests. Full React/Vitest and authenticated integration are `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 09 Source Audit & Repair (2026-12-21, v25)
+- **Business source file count (Rule 11c):** **42** counted `.ts`/`.tsx` files after fixes (**39** pre-edit + **3** new: `SafeError.ts`, `SectionErrorBoundary.tsx`, `ToastViewport.tsx`; excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single cohesive workflow (**Usage Analytics & Upgrade Request**); count is elevated by copied shell helpers/types.
+- **Confirmed source defects fixed:**
+  - Added module-local `AdminBillingUsageAnalyticsToastViewport.tsx` (`z-50`, exhaustive `AdminToastType` styling, 44x44px dismiss, auto-dismiss 4s) so upgrade success/error toasts are visible standalone and in-app.
+  - Added `AdminBillingUsageAnalyticsSectionErrorBoundary.tsx` isolating Alert, Metrics Grid, and Plan Comparison sections.
+  - Added `AdminBillingUsageAnalyticsSafeError.ts` for safe plain-text 4xx domain message passthrough with raw `Error`/5xx/SQL masking across usage query and upgrade request errors.
+  - Replaced unconditional `placeholderData: (previousData) => previousData` in `useAdminBillingUsageAnalyticsLogic.ts` and `useAdminBillingUsageAnalyticsAlert.ts` with `isSameUsageTenantScope`.
+  - Fixed fail-open `useAdminNavigationLayoutConfirm()` fallback (`async () => true` -> `async () => false`).
+  - Fixed `AdminBillingUsageAnalyticsConfirmModal.tsx`: `z-40` -> `z-50`, `max-h-dialog-mobile md:max-h-dialog-desktop`, `h3` -> `h2`, explicit props instead of `{...props}`, dead `animate-in`/`fade-in` removed.
+  - Fixed `AdminBillingUsageAnalyticsMain.tsx`: added visible semantic `<h1>`, replaced `h-[2px]` with `h-0.5`, added `aria-live="polite" aria-busy="true"` on loading skeleton, mounted `SectionErrorBoundary` + `ToastViewport` (including error state).
+  - Fixed `loading.tsx`: added `role="status" aria-live="polite" aria-busy="true"` and localized `sr-only` loading label.
+  - Localized `NotFound.tsx` and `ErrorFallback.tsx` with unique standalone `admin_billing_usage_analytics.{notFound,errorFallback}` EN/HI keys (using single-segment `useTranslations('admin_billing_usage_analytics')` compatible with both real `next-intl` and `src/test/setup.ts`).
+  - Aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`.
+  - Updated `mocks/scenarios/admin_billing_usage_analytics.scenarios.ts` with UUIDv4 `requestId` and `error` field on failure envelopes.
+  - Cleaned stale `AdminNavigationLayoutBackendMessage` JSDoc reference in `useAdminBillingUsageAnalyticsLogic.ts`.
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - `AdminBillingUsageAnalyticsConfirmProvider.tsx:10` still imports `ConfirmContext` from `admin_navigation`.
+  - Open `ISSUE-038`: API monetary DTOs lack explicit ISO-4217 currency code (`Main` and `PlanCard` pass `undefined` -> non-zero prices render `'—'`).
+  - `PLAN_TIERS` in constants keeps hardcoded starter/growth/pro prices (`1999`/`4999`/`9999`) pending an authoritative billing-plans catalog contract for this view.
+  - Unused `AdminBillingUsageAnalyticsBackendMessage.ts` has 0 callers.
+  - Backend RBAC/401/403 enforcement, server idempotency deduplication, and browser/Playwright runtime checks remain `⚠️`.

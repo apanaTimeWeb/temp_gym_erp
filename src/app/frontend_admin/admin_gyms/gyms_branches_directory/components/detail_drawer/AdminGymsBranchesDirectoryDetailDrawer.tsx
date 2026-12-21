@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Building2, TrendingDown, X, RefreshCw } from 'lucide-react';
 import { useAdminBranchesLogic } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/hooks/useAdminGymsBranchesDirectoryLogic';
 import { BRANCH_DETAIL_TITLES } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/constants/AdminGymsBranchesDirectoryConstants';
+import { getSafeBranchesDirectoryErrorMessage } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/utils/AdminGymsBranchesDirectorySafeError';
 import { useAdminBranchesDetailDrawerKeyboard } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/hooks/useAdminGymsBranchesDirectoryDetailDrawerKeyboard';
 
 import AdminBranchesDetailContent from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/components/detail_content/AdminGymsBranchesDirectoryDetailContent';
@@ -36,8 +37,8 @@ export default function AdminGymsBranchesDirectoryDetailDrawer() {
 
   return (
     <>
-      <button type="button" aria-label={t('branches.admin_branches_detail_drawer.text_cf7fcd62b8')} className="min-h-11 min-w-11 motion-safe:transition-colors motion-safe:duration-base fixed inset-0 z-40 cursor-default bg-overlay-backdrop backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" onClick={closeDetail} data-testid="admin_branches-admin_branches-detail-drawer-control"/>
-      <aside role="dialog" aria-modal="true" aria-labelledby="admin_branches-detail-title" className="fixed end-0 top-0 z-40 flex h-full w-full max-w-lg flex-col border-s border-border bg-overlay shadow-dialog" data-testid="admin_branches-admin_branches-detail-drawer-control-2">
+      <button type="button" aria-label={t('branches.admin_branches_detail_drawer.text_cf7fcd62b8')} className="min-h-11 min-w-11 motion-safe:transition-colors motion-safe:duration-base fixed inset-0 z-30 cursor-default bg-overlay-backdrop backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" onClick={closeDetail} data-testid="admin_branches-admin_branches-detail-drawer-control"/>
+      <aside role="dialog" aria-modal="true" aria-labelledby="admin_branches-detail-title" className="fixed end-0 top-0 z-30 flex h-full w-full max-w-lg flex-col border-s border-border bg-overlay shadow-dialog" data-testid="admin_branches-admin_branches-detail-drawer-control-2">
         <div className="shrink-0 flex items-center justify-between gap-3 border-b border-border p-4 sm:p-5">
           <div className="min-w-0">
             <h2 id="admin_branches-detail-title" className="text-lg font-bold text-text-primary">{t(BRANCH_DETAIL_TITLES[detailView].labelKey)}</h2>
@@ -51,10 +52,10 @@ export default function AdminGymsBranchesDirectoryDetailDrawer() {
         <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-5">
           {detailStatus === 'pending' && <AdminBranchesDetailLoading />}
           {detailStatus === 'error' && (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-input px-6 py-12 text-center">
+            <div role="alert" className="flex flex-col items-center justify-center rounded-xl border border-border bg-input px-6 py-12 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg" data-testid="admin_branches-adminbranchesdetaildrawer-status-1"><TrendingDown size={18} className="text-danger-text" aria-hidden="true" strokeWidth={2}/></div>
               <h3 className="mt-4 text-sm font-semibold text-text-primary">{t('branches.admin_branches_detail_drawer.text_c43f7b7c3a')}</h3>
-              <p className="mt-1 text-xs text-secondary">{detailError instanceof Error && detailError.message ? detailError.message : t('branches.admin_branches_detail_drawer.auto_c531903b50')}</p>
+              <p className="mt-1 text-xs text-secondary">{getSafeBranchesDirectoryErrorMessage(detailError, t('branches.admin_branches_detail_drawer.auto_c531903b50'))}</p>
               <button type="button" onClick={() => void retryDetail()} className="motion-safe:transition-colors motion-safe:duration-base mt-4 inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" data-testid="admin_branches-admin_branches-detail-drawer-control-4">
                 <RefreshCw size={18} aria-hidden="true" strokeWidth={2}/> {t('branches.admin_branches_detail_drawer.text_9f5cd8a2e8')}</button>
             </div>

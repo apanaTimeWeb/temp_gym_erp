@@ -6,8 +6,8 @@ import { getTranslations } from 'next-intl/server';
 import AdminDataExportMain from '@/app/frontend_admin/admin_data_export/data_export_requests/components/main_view/AdminDataExportRequestsMain';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('data-export.metadata');
-  return { title: t('title'), description: t('description') };
+  const t = await getTranslations('data-export');
+  return { title: t('metadata.title'), description: t('metadata.description') };
 }
 
 /** AdminDataExportPage owns route metadata and module layout assembly only. */

@@ -1,7 +1,7 @@
 ---
 feature: "admin_finance_payments"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -138,3 +138,13 @@ Display errors use existing localized generic finance message instead of raw ser
 
 ### RBG 63 — source-verified repair
 MSW pagination now normalizes untrusted page and limit inputs to positive safe integers; missing values keep existing endpoint defaults, while malformed decimals/exponents/Infinity and unsafe numbers fall back without changing production endpoint URLs or fixture contracts. Integration and real MSW/Vitest test execution pending.
+
+### v2 — Audit, Fixes & Re-verification
+- Extracted thin Server Component `page.tsx` (`generateMetadata()` using standalone `admin_finance_payments.metadata.*`) and client container `components/main_view/AdminFinancePaymentsMain.tsx` wrapping KPIs, RevenueByMethod, and PaymentsTable inside `AdminFinancePaymentsSectionErrorBoundary`.
+- Added `isSamePaymentsTenantScope` on both `paymentsQuery` and `summaryQuery` `placeholderData` guards (checking `queryKey[2]`), memoized `tenantScope`, and added `utils/AdminFinancePaymentsSafeError.ts` (safe 4xx plain-text passthrough; 5xx/raw JS/SQL/HTML masked).
+- Upgraded `AdminFinancePaymentsSearchableDropdown.tsx` to `createPortal(..., document.body)` at `fixed z-40` with viewport clamping, auto-flip, capture `scroll`/`resize` listeners, trigger+portal outside-click check, focus restoration, removal of dead `animate-in`/`fade-in`/`zoom-in-95`, and standalone `admin_finance_payments.searchableDropdown.*` keys.
+- Updated `AdminFinancePaymentsPaymentsTable.tsx` sticky header stack (`thead z-10`, corner `th z-20`), added `min-w-200` on both pending and main tables, and removed redundant `overflow-x-auto`.
+- Updated `loading.tsx` (`role="status"`, `aria-live="polite"`, `aria-busy="true"`, localized `sr-only` label), `error.tsx` (checks both numeric `status` and `statusCode === StatusCodes.FORBIDDEN`), `AdminFinancePaymentsNotFound.tsx` (standalone `admin_finance_payments.notFound.*` keys + `h2`), `contracts/host-stubs.d.ts` (1:1 parity with `src/lib/api.ts` and `src/lib/display_value.ts`), and `mocks/scenarios/admin_finance_payments.scenarios.ts` (UUIDv4 `EMPTY` `requestId` + mandatory `error` field on failures).
+- Added standalone EN/HI `admin_finance_payments.*` locale keys with exact parity.
+- **Business file count:** 45 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (71 total files including tests, mocks, locales, contracts, and docs) — cohesive single Payments workflow.
+- **Known open gaps (`⚠️`):** `FINANCE_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`), page-local sorting in `AdminFinancePaymentsPaymentsTable.tsx` (server-side sort contract not verified), pre-split URL literal `/admin/finance/payments/fetchPayments` pending backend confirmation, live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.

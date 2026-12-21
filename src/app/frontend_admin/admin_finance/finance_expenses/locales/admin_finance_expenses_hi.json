@@ -201,5 +201,29 @@
   },
   "AdminAuditRepair": {
     "financialAmountHidden": "सूची में प्रति-रिकॉर्ड वित्तीय राशि छिपाई गई है।"
+  },
+  "admin_finance_expenses": {
+    "metadata": {
+      "title": "वित्तीय खर्च | Smart Gym 360",
+      "description": "शाखा खर्च, श्रेणी योग, सारांश KPI और भुगतान माध्यम विवरण की निगरानी करें।"
+    },
+    "loading": {
+      "label": "वित्तीय खर्च लोड हो रहे हैं..."
+    },
+    "notFound": {
+      "title": "खर्च पृष्ठ नहीं मिला",
+      "description": "अनुरोधित वित्तीय खर्च दृश्य नहीं मिला या उपलब्ध नहीं है।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें"
+    },
+    "sectionError": {
+      "title": "यह अनुभाग लोड नहीं हो सका",
+      "description": "अन्य वित्तीय अनुभाग उपलब्ध हैं। कृपया इस अनुभाग को पुनः प्रयास करें।",
+      "retry": "अनुभाग पुनः प्रयास करें"
+    },
+    "searchableDropdown": {
+      "selectOption": "एक विकल्प चुनें",
+      "searchPlaceholder": "विकल्प खोजें...",
+      "noResults": "कोई मिलता हुआ विकल्प नहीं मिला।"
+    }
   }
 }

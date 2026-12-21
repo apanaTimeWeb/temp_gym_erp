@@ -1,16 +1,17 @@
 "use client";
-// RESPONSIBILITY: Renders an accessible searchable popover selector for Admin feature filters and entity selectors.
-// DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/components/searchable_dropdown/AdminNavigationLayoutSearchableDropdown.tsx)
+// RESPONSIBILITY: Renders an accessible portaled searchable popover selector for Admin feature filters.
+// DATA FLOW: Trigger button → document.body portal popover (z-40) → keyboard/mouse selection callback.
 
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Search, ChevronDown, Check } from 'lucide-react';
 import type { AdminSearchableDropdownOption, AdminSearchableDropdownProps } from '@/app/frontend_admin/admin_sales/sales_pending_payments/types/AdminSalesPendingPaymentsSearchableDropdownTypes';
 
-/**
- * AdminNavigationLayoutSearchableDropdown renders the admin searchable dropdown UI surface and coordinates only the state or handlers required by its owning module.
- * @remarks Business behavior remains inside the feature module and semantic theme tokens are consumed at the JSX boundary.
- */
+const POPOVER_GAP = 4;
+const VIEWPORT_MARGIN = 8;
+const MAX_POPOVER_HEIGHT = 312;
+
 export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDropdownProps> = ({
   options,
   value,
@@ -26,8 +27,14 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [popoverCoords, setPopoverCoords] = useState<{ top: number; left: number; width: number }>({
+    top: 0,
+    left: 0,
+    width: 0,
+  });
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const activeOptionRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
 
@@ -37,9 +44,43 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
   const effectiveOpen = isOpen && !disabled;
   const safeActiveIndex = filteredOptions.length > 0 ? Math.min(activeIndex, filteredOptions.length - 1) : 0;
 
+  const updatePosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const popoverHeight = popoverRef.current?.offsetHeight || MAX_POPOVER_HEIGHT;
+    const spaceBelow = window.innerHeight - rect.bottom - POPOVER_GAP - VIEWPORT_MARGIN;
+    const shouldFlip = spaceBelow < Math.min(popoverHeight, 220) && rect.top - POPOVER_GAP - VIEWPORT_MARGIN > spaceBelow;
+    const rawTop = shouldFlip ? rect.top - popoverHeight - POPOVER_GAP : rect.bottom + POPOVER_GAP;
+    const top = Math.max(VIEWPORT_MARGIN, Math.min(rawTop, Math.max(VIEWPORT_MARGIN, window.innerHeight - popoverHeight - VIEWPORT_MARGIN)));
+    const width = Math.max(rect.width, 160);
+    const left = Math.max(VIEWPORT_MARGIN, Math.min(rect.left, Math.max(VIEWPORT_MARGIN, window.innerWidth - width - VIEWPORT_MARGIN)));
+    setPopoverCoords({ top, left, width });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!effectiveOpen) return;
+    updatePosition();
+  }, [effectiveOpen, filteredOptions.length, updatePosition]);
+
+  useEffect(() => {
+    if (!effectiveOpen) return;
+    const handleReposition = () => updatePosition();
+    window.addEventListener('scroll', handleReposition, true);
+    window.addEventListener('resize', handleReposition);
+    return () => {
+      window.removeEventListener('scroll', handleReposition, true);
+      window.removeEventListener('resize', handleReposition);
+    };
+  }, [effectiveOpen, updatePosition]);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        dropdownRef.current && !dropdownRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
+      ) {
         setIsOpen(false);
         setSearchTerm('');
       }
@@ -48,7 +89,6 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // The combobox retains focus as the user navigates; scroll the active option into view.
   useEffect(() => {
     if (effectiveOpen) activeOptionRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [effectiveOpen, safeActiveIndex, searchTerm, filteredOptions.length]);
@@ -100,8 +140,12 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
         <ChevronDown size={18} className="text-secondary shrink-0" aria-hidden="true" strokeWidth={2} />
       </button>
 
-      {effectiveOpen && (
-        <div className="absolute z-30 w-full mt-1 bg-popover border border-border rounded-lg shadow-popover overflow-hidden motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-base">
+      {effectiveOpen && typeof document !== 'undefined' && createPortal(
+        <div
+          ref={popoverRef}
+          style={{ top: popoverCoords.top, left: popoverCoords.left, width: popoverCoords.width }}
+          className="fixed z-40 bg-popover border border-border rounded-lg shadow-popover overflow-hidden"
+        >
           <div className="p-2 border-b border-border relative">
             <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center">
               <Search size={18} className="text-secondary" aria-hidden="true" strokeWidth={2} />
@@ -134,19 +178,19 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
 
           <div id={listboxId} className="max-h-60 overflow-y-auto p-1 custom-scrollbar" role="listbox" aria-label={accessibleName} data-testid="admin_navigation-admin-searchable-dropdown-search-3">
             {filteredOptions.length > 0 ? (
-              filteredOptions.map((option: AdminSearchableDropdownOption, __testIdIndex95) => (
+              filteredOptions.map((option: AdminSearchableDropdownOption, index) => (
                 <div
                   key={option.value}
-                  ref={__testIdIndex95 === safeActiveIndex ? activeOptionRef : undefined}
-                  id={`${listboxId}-option-${__testIdIndex95}`}
-                  onMouseEnter={() => setActiveIndex(__testIdIndex95)}
-                  className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 flex items-center justify-between px-3 py-2 text-sm rounded-md text-start cursor-pointer hover:bg-surface-hover text-text-primary ${option.value === value ? 'font-medium' : ''} ${__testIdIndex95 === safeActiveIndex ? 'bg-surface-hover' : ''}`}
+                  ref={index === safeActiveIndex ? activeOptionRef : undefined}
+                  id={`${listboxId}-option-${index}`}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-11 motion-safe:active:scale-95 motion-safe:transition-all motion-safe:duration-base ease-in-out w-full min-h-11 flex items-center justify-between px-3 py-2 text-sm rounded-md text-start cursor-pointer hover:bg-surface-hover text-text-primary ${option.value === value ? 'font-medium' : ''} ${index === safeActiveIndex ? 'bg-surface-hover' : ''}`}
                   onClick={() => handleSelect(option.value)}
                   tabIndex={-1}
                   onMouseDown={(event: React.MouseEvent<HTMLDivElement>) => event.preventDefault()}
                   role="option"
                   aria-selected={option.value === value}
-                  data-testid={`admin_navigation-admin-searchable-dropdown-search-4-map95-${__testIdIndex95}-1`}
+                  data-testid={`admin_navigation-admin-searchable-dropdown-search-4-map95-${index}-1`}
                 >
                   <span className="truncate">{option.label}</span>
                   {option.value === value && <Check size={18} className="text-text-primary shrink-0" aria-hidden="true" strokeWidth={2} />}
@@ -158,7 +202,8 @@ export const AdminNavigationLayoutSearchableDropdown: React.FC<AdminSearchableDr
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

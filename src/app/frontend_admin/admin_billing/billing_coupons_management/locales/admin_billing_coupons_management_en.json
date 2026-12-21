@@ -6,7 +6,10 @@
     "admin_coupons_empty_state": {
       "text_6511a4c55d": "No coupons found",
       "text_0c9ea45172": "Create your first discount coupon to get started",
-      "text_ef780dfea9": "Create Coupon"
+      "text_ef780dfea9": "Create Coupon",
+      "filteredTitle": "No matching coupons found",
+      "filteredDescription": "Try adjusting or clearing your search and filters to see available coupons.",
+      "clearFilters": "Clear Filters"
     },
     "admin_coupons_kpis": {
       "text_7d485b4ab7": "Total Coupons",
@@ -128,10 +131,70 @@
       "startRequired": "Start date is required.",
       "endRequired": "End date is required.",
       "endBeforeStart": "End date must be on or after start date.",
-      "allGymsExclusive": "“All Gyms” cannot be combined with individual gyms."
+      "allGymsExclusive": "“All Gyms” cannot be combined with individual gyms.",
+      "maxTwoDecimals": "Enter a number with at most two decimal places."
     },
     "AdminCouponsModal": {
       "text_zeroPlaceholder": "0"
+    },
+    "shared": {
+      "loading": {
+        "coupons": "Loading coupons…"
+      },
+      "toast": {
+        "dismiss": "Dismiss notification"
+      },
+      "sectionError": {
+        "title": "This section could not be loaded",
+        "description": "Please try again. Other sections remain available.",
+        "retry": "Retry"
+      },
+      "confirmModal": {
+        "defaultCancel": "Cancel",
+        "defaultConfirm": "Confirm",
+        "typePrefix": "Type",
+        "typeSuffix": "to continue",
+        "typeToConfirm": "Type {phrase} to confirm"
+      },
+      "errorFallback": {
+        "accessDenied": "Access Denied",
+        "forbiddenPrefix": "You don't have permission to view the",
+        "forbiddenSuffix": "module. Contact your administrator if you believe this is an error.",
+        "backToDashboard": "Back to Dashboard",
+        "failedToLoad": "Failed to load",
+        "unexpectedError": "An unexpected error occurred. Please try again or contact support if the issue persists.",
+        "tryAgain": "Try Again"
+      },
+      "notFound": {
+        "title": "Page Not Found",
+        "description": "The page you are looking for doesn't exist or has been moved.",
+        "returnToDashboard": "Return to Dashboard"
+      },
+      "pagination": {
+        "ariaLabel": "Pagination",
+        "showing": "Showing",
+        "to": "to",
+        "of": "of",
+        "results": "results",
+        "page": "Page",
+        "previousPage": "Previous page",
+        "nextPage": "Next page",
+        "goToPage": "Go to page {page}"
+      },
+      "tableSkeleton": {
+        "loading": "Loading table"
+      },
+      "unsavedChangesGuard": {
+        "title": "Unsaved Changes",
+        "message": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost.",
+        "discard": "Discard Changes",
+        "leave": "Leave Page"
+      },
+      "searchableDropdown": {
+        "searchOptions": "Search options",
+        "searchPlaceholder": "Search...",
+        "noResults": "No results found"
+      }
     }
   },
   "admin_coupons_table": {

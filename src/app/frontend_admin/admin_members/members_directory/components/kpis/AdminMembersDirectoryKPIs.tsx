@@ -26,14 +26,23 @@ export default function AdminMembersDirectoryKPIs() {
   const { summary, summaryStatus, retrySummary } = useAdminMembersLogic();
   const { statusFilter, expiryFilter, setStatusFilter, setExpiryFilter } = useAdminMembersStore();
   if (summaryStatus === 'pending') {
-    return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true" aria-label={t('members.AdminAuditRepair.summaryLoading')}>
-      {['total-members', 'active-members', 'expiring-members', 'outstanding-members'].map((key) => <div key={key} className="h-28 rounded-xl border border-border bg-card p-5"><div className="h-3 w-24 motion-safe:animate-pulse rounded bg-skeleton-base"/><div className="mt-4 h-7 w-16 motion-safe:animate-pulse rounded bg-skeleton-base"/><div className="mt-3 h-3 w-32 motion-safe:animate-pulse rounded bg-skeleton-base"/></div>)}
-    </div>;
+    return (
+      <div role="status" aria-live="polite" aria-busy="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={t('members.AdminAuditRepair.summaryLoading')}>
+        <span className="sr-only">{t('members.AdminAuditRepair.summaryLoading')}</span>
+        {['total-members', 'active-members', 'expiring-members', 'outstanding-members'].map((key) => (
+          <div key={key} aria-hidden="true" className="h-28 rounded-xl border border-border bg-card p-5">
+            <div className="h-3 w-24 motion-safe:animate-pulse rounded bg-skeleton-base"/>
+            <div className="mt-4 h-7 w-16 motion-safe:animate-pulse rounded bg-skeleton-base"/>
+            <div className="mt-3 h-3 w-32 motion-safe:animate-pulse rounded bg-skeleton-base"/>
+          </div>
+        ))}
+      </div>
+    );
   }
   if (summaryStatus === 'error') {
     return <div className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text" role="alert" data-testid="admin_members-adminmemberskpis-error">
       <p>{t('members.AdminAuditRepair.summaryFailed')}</p>
-      <button type="button" onClick={() => void retrySummary()} className="mt-2 min-h-11 min-w-11 rounded-lg px-3 font-semibold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="members-directory-members-directory-kp-is-retry-summary">{t('members.AdminAuditRepair.retrySummary')}</button>
+      <button type="button" onClick={() => void retrySummary()} className="mt-2 min-h-11 min-w-11 rounded-lg px-3 font-semibold text-primary-text underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="members-directory-members-directory-kp-is-retry-summary">{t('members.AdminAuditRepair.retrySummary')}</button>
     </div>;
   }
   if (!summary) return null;

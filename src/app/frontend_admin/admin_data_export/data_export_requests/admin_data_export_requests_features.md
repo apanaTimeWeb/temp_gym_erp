@@ -1,9 +1,9 @@
 ---
 feature: "data_export_requests"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-22"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -244,3 +244,12 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 | v34-audit | 2026-10-27 | Replaced unresolved documentation template expressions with source-derived import inventories; completed deeper static rule and repair evidence review. | Source-level review only; portability score **NOT_VERIFIED** until host compile/test/browser checks and all eight portability gates pass. |
 
 **Portability score:** `NOT_VERIFIED` (not 8/8). The eight gates—ZIP self-sufficiency, zero cross-module imports, complete mutable mock scenarios, standalone harness, token integrity, all three async states, mutation safety, and responsive viewport coverage—must each be independently evidenced before an 8/8 claim is valid.
+
+### Unit 14 Source Audit & Hardening (v25 — 2026-12-22)
+- Executable business source files: `18` (was `16` + new `AdminDataExportRequestsSafeError.ts` and `AdminDataExportRequestsSectionErrorBoundary.tsx`). Right inside the Goldilocks `5–20` target; all files obey hard line ceilings (`components <= 300`, `hooks <= 150`, `utils <= 120`, `schemas/types/api <= 200`).
+- Fixed intent-scoped `Idempotency-Key` lifecycle in `useAdminDataExportRequestsLogic.ts`: key is tied to canonical payload signature, reused on retry of the same payload, regenerated on changed payload/intent, cleared on success/`clearForm()`, and guarded by `inFlightRef`/`isBusy` across custom and preset exports.
+- Added `utils/AdminDataExportRequestsSafeError.ts` so only safe plain-text 4xx domain messages surface in `role="alert"`; 5xx, raw JS `Error`, HTML, and SQL/secret/token messages fall back to localized copy.
+- Converted dotted `useTranslations('data-export.AdminDataExportPage')` / `getTranslations('data-export.metadata')` in `page.tsx`, `useAdminDataExportRequestsLogic.ts`, `AdminDataExportRequestsMain.tsx`, and `AdminDataExportRequestsPresets.tsx` to flat single-segment namespaces, and moved `ErrorFallback` / `NotFound` / `SectionErrorBoundary` onto standalone `admin_data_export_requests` EN/HI keys (`h3 -> h2`, `p -> h2`).
+- Upgraded `loading.tsx` with `role="status" aria-live="polite" aria-busy="true"`, `sr-only` label, and `bg-card` inner card contrast; added `aria-describedby` + clickable submit focus on `#export-from-date` + `min-w-44` + `motion-reduce:hidden` spinners + `AdminDataExportRequestsSectionErrorBoundary` around presets.
+- Hardened `AdminDataExportRequestsSchemas.ts` with real calendar-date refinement, `AdminDataExportRequestsApiResponse.ts` with strict `statusCode >= 400` and optional `error` field, and aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`.
+- Honest remaining gaps (`CONTRACT_MISSING` / `⚠️`): `ADMIN_DATA_EXPORT_TARGET_GYMS` (`Andheri East`, `Bandra West`, `Powai`, `Thane`) remains hardcoded because no owning gyms lookup endpoint exists in `config/admin_data_export_requests.url_config.ts` (Rule 11 forbids sibling `admin_gyms` API smuggling); export-job history, WebSocket `EXPORT.DATA.COMPLETED` recovery, `EMPTY`/`SERVER_500`/`TIMEOUT`/`UNAUTHORIZED` MSW scenarios, live backend contract/RBAC, Playwright E2E, and 7-viewport visual checks remain `BLOCKED_BY_SUPPLIED_CONTRACT` / `DEFERRED_TO_HOST_RUNTIME`.

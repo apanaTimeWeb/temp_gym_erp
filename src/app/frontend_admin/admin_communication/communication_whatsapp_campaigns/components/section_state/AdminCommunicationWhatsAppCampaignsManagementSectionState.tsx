@@ -18,7 +18,8 @@ export default function AdminCommunicationWhatsAppCampaignsManagementSectionStat
   const t = useTranslations();
 
   return (
-    <section className="rounded-xl border border-border bg-card p-5" aria-busy={loading} aria-live="polite" data-testid="admin_campaigns-admin_campaigns-section-state-state">
+    <section className="rounded-xl border border-border bg-card p-5" role={loading ? 'status' : undefined} aria-busy={loading} aria-live="polite" data-testid="admin_campaigns-admin_campaigns-section-state-state">
+      {loading ? <span className="sr-only">{message}</span> : null}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {loading ? [1, 2, 3, 4].map((item) => <div key={`campaigns-section-skeleton-${item}`} className="h-20 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" aria-hidden="true" />) : (
           <div className="sm:col-span-2 lg:col-span-4 text-center">

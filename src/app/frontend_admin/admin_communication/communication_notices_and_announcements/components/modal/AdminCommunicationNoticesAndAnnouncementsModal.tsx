@@ -4,6 +4,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { useEffect, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 import { X, Loader2, Megaphone } from 'lucide-react';
 import { useAdminAnnouncementsModalForm } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsModalForm';
@@ -20,15 +21,52 @@ export default function AdminCommunicationNoticesAndAnnouncementsModal() {
   const t = useTranslations();
 
   const { showModal, saving, register, handleSubmit, control, errors, handleClose, saveAnnouncement, toggleArrayValue, isEdit } = useAdminAnnouncementsModalForm();
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showModal) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const dialog = dialogRef.current;
+    dialog?.querySelector<HTMLElement>('input, textarea, select, button')?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (document.querySelector('[data-admin-dialog-overlay="true"]')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        void handleClose();
+      } else if (event.key === 'Tab' && dialog) {
+        const controls = Array.from(dialog.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        )).filter((el) => el.getClientRects().length > 0);
+        if (!controls.length) return;
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [showModal, handleClose]);
 
   if (!showModal) return null;
 
-
   return (
     <>
-      <div aria-hidden="true" className="fixed inset-0 bg-overlay-backdrop backdrop-blur-sm z-40" onClick={() => void handleClose()} data-testid="admin_announcements-admin_announcements-modal-click"/>
-      <div data-admin-dialog="true" role="dialog" aria-modal="true" aria-labelledby="admin-announcements-dialog-title" tabIndex={-1} onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); void handleClose(); } }} onMouseDown={(event) => { if (event.target === event.currentTarget) void handleClose(); }} className="fixed inset-0 z-40 flex items-center justify-center p-4 overflow-y-auto">
-        <div className="my-auto bg-overlay border border-border rounded-2xl shadow-dialog w-full max-w-md max-h-dialog-desktop flex flex-col overflow-hidden">
+      <div aria-hidden="true" className="fixed inset-0 bg-overlay-backdrop backdrop-blur-sm z-30" onClick={() => void handleClose()} data-testid="admin_announcements-admin_announcements-modal-click"/>
+      <div data-admin-dialog="true" role="dialog" aria-modal="true" aria-labelledby="admin-announcements-dialog-title" tabIndex={-1} onMouseDown={(event) => { if (event.target === event.currentTarget) void handleClose(); }} className="fixed inset-0 z-30 flex items-center justify-center p-4 overflow-y-auto">
+        <div ref={dialogRef} className="my-auto bg-overlay border border-border rounded-2xl shadow-dialog w-full max-w-md max-h-dialog-mobile md:max-h-dialog-desktop flex flex-col overflow-hidden">
 
           {/* Header */}
           <div className="flex items-center justify-between p-5 border-b border-border shrink-0">
@@ -37,7 +75,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsModal() {
                 <Megaphone size={18} className="text-primary-text" aria-hidden="true" strokeWidth={2} />
               </div>
               <div className="min-w-0">
-                <h3 id="admin-announcements-dialog-title" className="font-bold text-text-primary">{isEdit ? t('announcements.admin_announcements_modal.auto_b07da8e396') : t('announcements.admin_announcements_modal.auto_721b86aeda')}</h3>
+                <h2 id="admin-announcements-dialog-title" className="font-bold text-text-primary">{isEdit ? t('announcements.admin_announcements_modal.auto_b07da8e396') : t('announcements.admin_announcements_modal.auto_721b86aeda')}</h2>
                 <p className="text-xs text-secondary">{isEdit ? t('announcements.admin_announcements_modal.auto_20f51762b1') : t('announcements.admin_announcements_modal.auto_a2deb25a6b')}</p>
               </div>
             </div>
@@ -163,7 +201,7 @@ export default function AdminCommunicationNoticesAndAnnouncementsModal() {
                   </div>
                 )}
               />
-              {errors.gymIds && <p id="admin-announcement-gyms-error" role="alert" className="text-xs text-danger-text mt-1">{t(errors.gymIds.message ?? 'announcements.validation.gymsRequired')}</p>}
+              {errors.gymIds && <p id="admin-announcement-gyms-error" role="alert" className="text-xs text-danger-text mt-1">{t(errors.gymIds.message ?? 'announcements.validation.gymRequired')}</p>}
               </fieldset>
             </div>
 

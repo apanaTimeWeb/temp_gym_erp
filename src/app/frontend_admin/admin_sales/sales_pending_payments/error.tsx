@@ -44,7 +44,7 @@ export default function SalesError({
         <p className="font-medium text-danger-text">{t('sales.SalesError.text_2dc9d37464')}</p>        <p className="text-sm mt-1 text-secondary">{t('sales.SalesError.text_22b2c820bf')}</p>
         <button type="button"
           onClick={() => reset()}
-          className="mt-4 px-4 py-2 rounded-md font-medium text-on-primary bg-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+          className="mt-4 px-4 py-2 rounded-md font-medium text-on-primary bg-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
          data-testid="admin_sales-error-state-2">
           {t('sales.SalesError.text_042c862e44')}</button>
       </div>

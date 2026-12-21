@@ -5,6 +5,7 @@ export interface AdminGymsHealthAlertsMonitoringQueryTenantScope {
   tenantId?: string;
   branchId?: string;
   role?: string;
+  userId?: string;
 }
 
 /**
@@ -23,6 +24,21 @@ export const ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS = {
     scope.tenantId ?? 'default',
     scope.branchId ?? 'all',
     scope.role ?? 'admin',
+    scope.userId ?? 'anonymous',
     ...segments,
   ] as const,
 };
+
+/** Guards placeholderData so previous tenant, branch, role, or user cache entries never leak across switches. */
+export function isSameHealthAlertsTenantScope(
+  previousQueryKey: readonly unknown[] | undefined,
+  currentScope: AdminGymsHealthAlertsMonitoringQueryTenantScope,
+): boolean {
+  if (!Array.isArray(previousQueryKey) || previousQueryKey.length < 5) return false;
+  return (
+    previousQueryKey[1] === (currentScope.tenantId ?? 'default') &&
+    previousQueryKey[2] === (currentScope.branchId ?? 'all') &&
+    previousQueryKey[3] === (currentScope.role ?? 'admin') &&
+    previousQueryKey[4] === (currentScope.userId ?? 'anonymous')
+  );
+}

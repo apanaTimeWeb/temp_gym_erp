@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_HR_QUERY_KEYS } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementQueryKeys';
+import { ADMIN_HR_QUERY_KEYS, isSameHrStaffTenantScope } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementQueryKeys';
 import type { AdminHrLogicUiInputs } from '@/app/frontend_admin/admin_hr/hr_staff_management/types/AdminHrStaffManagementLogicUiInputsTypes';
 import { AdminHrApi } from '@/app/frontend_admin/admin_hr/hr_staff_management/api/admin_hr_staff_management_api';
 import { useAdminHrStaffMutations } from '@/app/frontend_admin/admin_hr/hr_staff_management/hooks/useAdminHrStaffManagementStaffMutations';
@@ -23,8 +23,8 @@ export function useAdminHrLogic(uiInputs: AdminHrLogicUiInputs): HrServerState {
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
   const { editId, setShowModal } = uiInputs;
 
@@ -36,7 +36,8 @@ export function useAdminHrLogic(uiInputs: AdminHrLogicUiInputs): HrServerState {
       if (branchFilter !== 'All') params.branch = branchFilter;
       return AdminHrApi.fetchStaff(params);
     },
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameHrStaffTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const staff = staffQuery.data?.data?.staff ?? [];

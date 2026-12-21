@@ -27,8 +27,8 @@ export function useAdminProfileLogic() {
   const [activeTab, setActiveTab] = useState<ProfileTab>('personal');
   const { user } = usePermissions();
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: 'all', role: user?.role }),
-    [user?.tenantId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: 'all', role: user?.role, userId: user?.id }),
+    [user?.tenantId, user?.role, user?.id],
   );
   const profileQuery = useQuery({
     queryKey: ADMIN_PROFILE_QUERY_KEYS.scopedKey(tenantScope, 'detail'),

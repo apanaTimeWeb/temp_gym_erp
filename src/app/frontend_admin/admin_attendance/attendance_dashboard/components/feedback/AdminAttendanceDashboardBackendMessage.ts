@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Extracts an already-provided backend/application message without inventing user-facing copy.
-// DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/components/feedback/AdminNavigationLayoutBackendMessage.ts)
+// DATA FLOW: caught error envelope → getAdminBackendMessage → verified safe domain message string or null (admin_attendance/attendance_dashboard/components/feedback/AdminAttendanceDashboardBackendMessage.ts)
 
 export function getAdminBackendMessage(error: unknown): string | null {
   if (error instanceof Error && error.message.trim()) return error.message;

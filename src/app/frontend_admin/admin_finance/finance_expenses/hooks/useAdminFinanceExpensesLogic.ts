@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Owns Finance Expenses URL filter state and tenant-scoped TanStack Query server-state orchestration.
 // DATA FLOW: URL state + tenant scope -> query parameters/query keys -> Admin Finance Expenses API -> Zod-validated response -> UI views.
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
@@ -14,11 +14,29 @@ import { useAdminFinanceExpensesUrlCommit } from '@/app/frontend_admin/admin_fin
 import type { AdminFinanceExpenseUrlParamKey } from '@/app/frontend_admin/admin_finance/finance_expenses/types/AdminFinanceExpensesTypes';
 import { isValidAdminFinanceDateRange } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesDateRangeUtils';
 import { normalizeAdminFinanceExpensesPage } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesNormalizePage';
+import { resolveAdminFinanceExpensesSafeErrorMessage } from '@/app/frontend_admin/admin_finance/finance_expenses/utils/AdminFinanceExpensesSafeError';
+
+/** Prevents leaking stale finance expenses or summary across tenant or user scope changes during refetch. */
+export function isSameExpensesTenantScope(
+  previousKey: readonly unknown[] | undefined,
+  tenantScope: { tenantId: string | null; userId: string | null },
+): boolean {
+  const scopeSegment = previousKey?.[2];
+  if (!scopeSegment || typeof scopeSegment !== 'object') return false;
+  const candidate = scopeSegment as { tenantId?: unknown; userId?: unknown };
+  return (
+    candidate.tenantId === (tenantScope.tenantId ?? 'anonymous') &&
+    candidate.userId === (tenantScope.userId ?? 'anonymous')
+  );
+}
 
 export function useAdminFinanceLogic() {
   const t = useTranslations();
   const { user } = usePermissions();
-  const tenantScope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const tenantScope = useMemo(
+    () => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }),
+    [user?.tenantId, user?.id],
+  );
   const { commitUrl, searchParams } = useAdminFinanceExpensesUrlCommit();
   const selectedBranchId = searchParams.get('branchId') || 'all';
 
@@ -63,7 +81,8 @@ export function useAdminFinanceLogic() {
     queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId, range, startDate, endDate),
     queryFn: () => AdminFinanceApi.fetchSummary(selectedBranchId, range, summaryDateRange),
     enabled: !customRangeInvalid,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameExpensesTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const expenseParams = {
@@ -77,7 +96,8 @@ export function useAdminFinanceLogic() {
   const expensesQuery = useQuery({
     queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'expenses', expenseParams),
     queryFn: () => AdminFinanceApi.fetchExpenses(expenseParams),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameExpensesTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const expenseTotal = expensesQuery.data?.data?.total;
@@ -107,7 +127,11 @@ export function useAdminFinanceLogic() {
     expensesStatus: expensesQuery.status,
     expensesError: expensesQuery.error,
     isError,
-    error: customRangeInvalid ? t('finance.AdminFinanceDateFilterDropdown.customRangeInvalid') : isError ? t('finance.AdminFinanceLogic.genericError') : '',
+    error: customRangeInvalid
+      ? t('finance.AdminFinanceDateFilterDropdown.customRangeInvalid')
+      : isError
+        ? resolveAdminFinanceExpensesSafeErrorMessage(expensesQuery.error ?? summaryQuery.error, t('finance.AdminFinanceLogic.genericError'))
+        : '',
     loadAll, search, setSearch, statusFilter, setStatusFilter, range, setRange, setExpenseCategory, setExpensePage,
   };
 }

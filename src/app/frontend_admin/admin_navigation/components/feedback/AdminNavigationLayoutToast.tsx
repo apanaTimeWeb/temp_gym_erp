@@ -47,12 +47,12 @@ export default function AdminNavigationLayoutToast({ id, message, type, onClose 
   if (!visible) return null;
 
   const config: Record<AdminToastType, { icon: React.ReactNode; borderClass: string; colorClass: string; shadow: string }> = {
-    success: { icon: <CheckCircle size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-success', shadow: 'shadow-card' },
-    error: { icon: <XCircle size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-danger', shadow: 'shadow-card' },
-    whatsapp: { icon: <MessageCircle size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-success', shadow: 'shadow-card' },
-    email: { icon: <Mail size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-info', shadow: 'shadow-card' },
-    info: { icon: <Info size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-info', shadow: 'shadow-card' },
-    warning: { icon: <AlertTriangle size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-warning', shadow: 'shadow-card' },
+    success: { icon: <CheckCircle size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-success-text', shadow: 'shadow-card' },
+    error: { icon: <XCircle size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-danger-text', shadow: 'shadow-card' },
+    whatsapp: { icon: <MessageCircle size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-success-text', shadow: 'shadow-card' },
+    email: { icon: <Mail size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-info-text', shadow: 'shadow-card' },
+    info: { icon: <Info size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-info-text', shadow: 'shadow-card' },
+    warning: { icon: <AlertTriangle size={18} strokeWidth={2} />, borderClass: 'border-s-2 border-border', colorClass: 'text-warning-text', shadow: 'shadow-card' },
   };
 
   const { icon, borderClass, colorClass, shadow } = config[type] || config.success;
@@ -62,7 +62,7 @@ export default function AdminNavigationLayoutToast({ id, message, type, onClose 
       role={type === 'error' || type === 'warning' ? 'alert' : 'status'}
       aria-live={type === 'error' || type === 'warning' ? 'assertive' : 'polite'}
       aria-atomic="true"
-      className={`fixed bottom-[max(12px,env(safe-area-inset-bottom))] end-3 sm:end-6 z-50 flex items-center gap-3 w-[min(320px,calc(100vw-24px))] p-4 rounded-xl border-y border-e border-s-4 backdrop-blur-xl bg-card text-text-primary motion-safe:animate-in motion-safe:fade-in motion-safe:duration-slow ${shadow} ${borderClass}`}
+      className={`fixed bottom-[max(12px,env(safe-area-inset-bottom))] end-3 sm:end-6 z-50 flex items-center gap-3 w-[min(320px,calc(100vw-24px))] p-4 rounded-xl border-y border-e border-s-4 backdrop-blur-xl bg-card text-text-primary motion-safe:transition-opacity motion-safe:duration-slow ${shadow} ${borderClass}`}
       data-testid="layout-components-layout-toast-status-region"
     >
       <div className={`${colorClass} shrink-0`}>

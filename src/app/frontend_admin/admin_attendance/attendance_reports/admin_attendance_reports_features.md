@@ -1,11 +1,11 @@
 ---
 feature: "admin_attendance_reports"
 owner_role: "admin"
-module_version: 2
+module_version: 3
 api_contract_source: "enterprise-audit-repair"
-last_verified_date: "2026-12-18"
+last_verified_date: "2026-12-21"
 documentation_status: "current"
-portability_score: "8/8 (Standalone Vitest+MSW verified; host runtime integration via app test suite)"
+portability_score: "7/8 (Standalone Vitest+MSW verified; binary export & host runtime pending)"
 ---
 
 # Admin Attendance — Autonomous Submodule Specification
@@ -102,10 +102,12 @@ Test execution requires the host package manifest, installed test runner/depende
 This leaf is owned exclusively by the Admin Attendance domain. It contains no business imports from sibling leaves. API clients, report schemas, query state, fixtures, MSW handlers and tests are leaf-local copies, in accordance with strict module isolation/WET rules. The Reports catalog owns navigation links only and must not query or persist this report's business data.
 ## 18. Known Contract Gaps
 
-- The source-declared `/admin/reports/export` literal lacks the host's raw binary-response/download contract; export must fail closed and must not fabricate a successful download.
-- F-025/F-026 source URL conflicts remain unchanged in the owning original modules pending authoritative API evidence.
-- Data Export and the dedicated 2FA lifecycle remain external-contract-gated.
-- Host API-envelope implementation, public routing/rewrite behavior, and integrated test/build/runtime are outside this role ZIP and remain `DEFERRED_TO_HOST_RUNTIME` or `NOT_VERIFIED_IN_SCOPE`.
+- The source-declared `/admin/reports/attendance/export` endpoint lacks the host's raw binary-response/download contract; export fails closed via `AdminAttendanceReportsBinaryExportContractError` while `ADMIN_ATTENDANCE_REPORTS_EXPORT_AVAILABLE === false`.
+- Backend repository is not supplied in this workspace; server-side RBAC, tenant isolation, and `/admin/reports/attendance*` controller ownership remain `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
+- `playwright_E2E/frontend_admin_e2e/admin_attendance/attendance_reports/` does not exist yet (browser runtime E2E deferred).
+- `src/lib/adminMockHandlers.ts:10` imports `getAdminAttendanceReportsFixture` from this leaf's `mocks/fixtures/` (existing host coupling, out of write boundary).
+- Host `src/components/ui/CopyButton.tsx` uses 24px `min-h-6`/`min-w-6` and `size={13}` (outside this submodule's write boundary).
+- Legacy PascalCase helper filenames inside `types/`, `constants/`, `schemas/`, and `utils/` preserved to avoid wide churn.
 ## 19. Rule Compliance Checklist
 
 Evidence classifications are `VERIFIED`, `DERIVED`, `CONTRACT_MISSING`, or `NOT_VERIFIED`. No source/API claim is elevated to `VERIFIED` solely because a folder or documentation file exists.
@@ -128,7 +130,15 @@ Updated during Admin v46 domain-ownership correction after review identified tha
 Report component export identifiers now match their actual component file names, and local importers use matching symbols. External host `admin_layout` translations are unchanged.
 
 ### RBG 28 URL-contract physical reconciliation
-- Canonical source: `config/admin_admin_attendance_reports.url_config.ts` owns the API and dashboard fallback route. The unimported shell-only duplicate was removed after a full supplied-tree import scan. No endpoint values or route destinations were changed.
+- Canonical source: `config/admin_attendance_reports.url_config.ts` owns the API and navigation routes. No endpoint values or route destinations were changed.
+
+### v3 Sequential Deep Audit & Repair (2026-12-21)
+- Extracted client UI from `page.tsx` into `components/main_view/AdminAttendanceReportsMain.tsx`; `page.tsx` is now a thin Server Component with `generateMetadata()`.
+- Added `components/shell/AdminAttendanceReportsSectionErrorBoundary.tsx` isolating filter and table sections with sanitized monitoring and Retry.
+- Upgraded `AdminAttendanceReportsSearchableDropdown` to `createPortal(..., document.body)` at `z-40` with viewport clamping, auto-flip, capture scroll/resize repositioning, and removed dead `animate-in`/`fade-in`/`zoom-in-95` classes.
+- Fixed `AdminAttendanceReportsDateRangePicker` popover width (`w-full sm:w-96 max-w-full`), `AdminAttendanceReportsTable` sort `aria-label` missing `{header}` placeholder + unique status badge `data-testid`s, and branch reference loading/error/retry UI.
+- Wired `adminToast` (`AdminAttendanceReportsToastService.ts`) to `sonner` with `{ id }` dedup + renamed `useAdminAttendanceReportsToastStore` export matching filename + fixed `error.tsx` import symbol.
+- Added standalone EN/HI `admin_attendance_reports.shared.*` keys removing `admin_layout.*` dependencies, aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts`, fixed `scenarios.ts` UUID `requestId` + `StatusCodes` + `error` category, fixed P0 MSW contract mismatch in `AdminAttendanceReportsBranchReferenceMockHandlers.ts` (`data: { items: [...] }` matching `branchReferenceSchema`), added 4xx safe error passthrough in `useAdminAttendanceReportsLogic`, and added regression tests (`AdminAttendanceReportsMain.test.tsx`, `AdminAttendanceReportsSectionErrorBoundary.test.tsx`, `AdminAttendanceReportsScenarios.test.ts`).
 
 ### RBG 86 — Browser download lifecycle
 The scoped report export mutation preserves existing binary transport fail-closed behavior and localized API failure feedback. When a verified Blob is returned, the temporary anchor is mounted only for click and removed in `finally`; its object URL is always revoked. Browser click/setup failures use existing localized export error feedback without surfacing raw error text. Actual browser integration and Blob backend contract remain NOT_VERIFIED.

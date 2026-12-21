@@ -4,7 +4,10 @@ import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/constants/AdminFinanceProfitAndLossReportQueryKeys';
+import {
+  ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_QUERY_KEYS,
+  isSamePnlReportTenantScope,
+} from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/constants/AdminFinanceProfitAndLossReportQueryKeys';
 import { AdminFinanceProfitAndLossReportApi } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/api/admin_finance_profit_and_loss_report_api';
 import { useAdminFinanceProfitAndLossReportMutations } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/hooks/useAdminFinanceProfitAndLossReportMutations';
 import { useAdminFinanceProfitAndLossReportStore } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/state/useAdminFinanceProfitAndLossReportStore';
@@ -36,7 +39,8 @@ export function useAdminFinanceProfitAndLossReportLogic() {
     queryFn: async () => { const response = await AdminFinanceProfitAndLossReportApi.fetchPnLReport(params); if (!response.data) throw new Error('pnl report response contained no data'); return response.data; },
     enabled: isDateRangeValid,
     staleTime: 300_000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSamePnlReportTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   const { exportMutation, exportReport } = useAdminFinanceProfitAndLossReportMutations();
   const handleExport = useCallback(async (format: AdminFinanceProfitAndLossReportExportFormat) => {

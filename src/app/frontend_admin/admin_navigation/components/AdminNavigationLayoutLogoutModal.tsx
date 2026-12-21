@@ -58,7 +58,7 @@ export default function AdminNavigationLayoutLogoutModal({
       >
         <div className="flex flex-col items-center text-center">
           <div className="w-12 h-12 rounded-xl bg-danger-bg border border-border text-danger-text flex items-center justify-center mb-3 shadow-card">
-            <LogOut size={22} strokeWidth={2.2} aria-hidden="true" />
+            <LogOut size={18} strokeWidth={2} aria-hidden="true" />
           </div>
           <h2 id="admin-logout-title" className="text-text-primary text-lg font-bold text-center">
             {t('admin_navigation.AdminNavigationLayoutHeaderProfile.text_6e78c91f5a')}
@@ -93,9 +93,9 @@ export default function AdminNavigationLayoutLogoutModal({
           <button
             type="button"
             onClick={onConfirmLogout}
-            className="min-h-11 min-w-11 bg-danger text-on-danger rounded-xl px-4 py-2 text-sm font-semibold hover:bg-danger-text transition-colors cursor-pointer flex items-center gap-1.5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 min-w-11 bg-danger text-on-danger rounded-xl px-4 py-2 text-sm font-semibold hover:opacity-90 motion-safe:transition-opacity cursor-pointer flex items-center gap-1.5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <LogOut size={14} strokeWidth={2} aria-hidden="true" />
+            <LogOut size={18} strokeWidth={2} aria-hidden="true" />
             <span>{t('admin_navigation.AdminNavigationLayoutHeaderProfile.text_6e78c91f5a')}</span>
           </button>
         </div>

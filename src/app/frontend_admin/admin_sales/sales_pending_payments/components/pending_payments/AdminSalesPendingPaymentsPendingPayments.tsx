@@ -108,14 +108,14 @@ export default function AdminSalesAnalyticsPendingPayments() {
               </div>
               <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4">
                 <div className="text-start sm:text-end">
-                  <p className="font-bold text-danger-text"><span>{AdminSalesFormatCurrency(p.pendingAmount ?? 0, 'INR', locale)}</span></p>
+                  <p className="font-bold tabular-nums text-danger-text"><span>{AdminSalesFormatCurrency(p.pendingAmount ?? 0, 'INR', locale)}</span></p>
                   <p className="text-xs text-secondary opacity-80">{p.daysOverdue || 0} {t('sales.admin_sales_pending_payments.text_acb1814fce')}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                   {p.phone && (
                     <a
                       href={`tel:${p.phone.replace(/[^0-9+]/g, '')}`}
-                      className="p-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                      className="p-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary-text motion-safe:transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                       title={t('sales_pending_payments.callMember', { name: memberName })}
                       aria-label={t('sales_pending_payments.callMember', { name: memberName })}
                     >
@@ -125,7 +125,7 @@ export default function AdminSalesAnalyticsPendingPayments() {
                   {p.email && (
                     <a
                       href={`mailto:${p.email}`}
-                      className="p-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                      className="p-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary-text motion-safe:transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                       title={t('sales_pending_payments.emailMember', { name: memberName })}
                       aria-label={t('sales_pending_payments.emailMember', { name: memberName })}
                     >
@@ -134,7 +134,7 @@ export default function AdminSalesAnalyticsPendingPayments() {
                   )}
                   <Link
                     href={ADMIN_SALES_PENDING_PAYMENTS_ROUTES.memberDirectorySearch(p.name)}
-                    className="p-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                    className="p-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary-text motion-safe:transition-colors min-h-11 min-w-11 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                     title={t('sales_pending_payments.viewMemberDirectoryTitle')}
                     aria-label={t('sales_pending_payments.viewMemberDirectoryLabel', { name: memberName })}
                   >

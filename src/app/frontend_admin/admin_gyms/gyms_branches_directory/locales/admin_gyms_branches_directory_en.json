@@ -88,5 +88,19 @@
     "loading": "Loading branches…",
     "error": "Branch list failed to load.",
     "retry": "Retry"
+  },
+  "admin_gyms_branches_directory": {
+    "pageTitle": "Branches | Admin | GymSmart",
+    "pageDescription": "Overview of all gym locations.",
+    "loadingPage": "Loading branches directory...",
+    "sectionErrorTitle": "Unable to display this section",
+    "sectionErrorDescription": "Something went wrong while rendering this section. Try again.",
+    "retry": "Retry",
+    "searchAriaLabel": "Search options",
+    "searchPlaceholder": "Search...",
+    "noOptionsFound": "No matching options found.",
+    "notFoundTitle": "Page Not Found",
+    "notFoundDescription": "The requested branches page could not be found.",
+    "returnToDashboard": "Return to Dashboard"
   }
 }

@@ -13,6 +13,7 @@ import AdminReportsCrossDomainOverviewBranchBenchmarks from '@/app/frontend_admi
 import AdminReportsCrossDomainOverviewCatalogGrid from '@/app/frontend_admin/admin_reports/reports_cross_domain_overview/components/AdminReportsCrossDomainOverviewCatalogGrid';
 import AdminReportsCrossDomainOverviewChart from '@/app/frontend_admin/admin_reports/reports_cross_domain_overview/components/AdminReportsCrossDomainOverviewChart';
 import AdminReportsCrossDomainOverviewKpiStrip from '@/app/frontend_admin/admin_reports/reports_cross_domain_overview/components/AdminReportsCrossDomainOverviewKpiStrip';
+import AdminReportsCrossDomainOverviewSectionErrorBoundary from '@/app/frontend_admin/admin_reports/reports_cross_domain_overview/components/AdminReportsCrossDomainOverviewSectionErrorBoundary';
 
 /** Executive cross-domain analytics workspace and owning-domain report catalog. */
 export default function AdminReportsCrossDomainOverview() {
@@ -32,7 +33,7 @@ export default function AdminReportsCrossDomainOverview() {
     overview !== null && (overview.monthlyTrends.length > 0 || overview.branchBenchmarks.length > 0);
 
   return (
-    <div className="w-full space-y-6 p-4 sm:p-6" data-testid="admin-reports-cross-domain-overview">
+    <main className="w-full space-y-6 p-4 sm:p-6" data-testid="admin-reports-cross-domain-overview">
       <header className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-2">
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
         <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -94,7 +95,7 @@ export default function AdminReportsCrossDomainOverview() {
                   className={`min-h-11 min-w-11 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base ${
                     activeChartTab === tab.id
                       ? 'bg-card text-text-primary shadow-card'
-                      : 'text-secondary hover:text-primary'
+                      : 'text-secondary hover:text-primary-text'
                   }`}
                 >
                   {t(tab.labelKey)}
@@ -126,13 +127,14 @@ export default function AdminReportsCrossDomainOverview() {
         </div>
 
         {isPending ? (
-          <div className="space-y-4" aria-busy="true" aria-label={t('reports_cross_domain_overview.accessibility.loading')} data-testid="admin_reports_cross_domain_overview-loading">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="space-y-4" role="status" aria-live="polite" aria-busy="true" aria-label={t('reports_cross_domain_overview.accessibility.loading')} data-testid="admin_reports_cross_domain_overview-loading">
+            <span className="sr-only">{t('reports_cross_domain_overview.accessibility.loading')}</span>
+            <div aria-hidden="true" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="h-24 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
               <div className="h-24 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
               <div className="h-24 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
             </div>
-            <div className="h-64 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
+            <div aria-hidden="true" className="h-64 rounded-xl bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
           </div>
         ) : isError ? (
           <div className="rounded-xl border border-border bg-danger-bg p-6 text-center space-y-3" role="alert" data-testid="admin_reports_cross_domain_overview-error">
@@ -154,22 +156,30 @@ export default function AdminReportsCrossDomainOverview() {
           </div>
         ) : (
           <>
-            <AdminReportsCrossDomainOverviewKpiStrip summary={overview.summary} />
-            <AdminReportsCrossDomainOverviewChart
-              activeChartTab={activeChartTab}
-              currencyCode={overview.summary.currencyCode}
-              monthlyTrends={overview.monthlyTrends}
-            />
-            <AdminReportsCrossDomainOverviewBranchBenchmarks
-              branches={overview.branchBenchmarks}
-              currencyCode={overview.summary.currencyCode}
-              operatingFacilityCount={overview.summary.operatingFacilityCount}
-            />
+            <AdminReportsCrossDomainOverviewSectionErrorBoundary sectionId="kpis">
+              <AdminReportsCrossDomainOverviewKpiStrip summary={overview.summary} />
+            </AdminReportsCrossDomainOverviewSectionErrorBoundary>
+            <AdminReportsCrossDomainOverviewSectionErrorBoundary sectionId="chart">
+              <AdminReportsCrossDomainOverviewChart
+                activeChartTab={activeChartTab}
+                currencyCode={overview.summary.currencyCode}
+                monthlyTrends={overview.monthlyTrends}
+              />
+            </AdminReportsCrossDomainOverviewSectionErrorBoundary>
+            <AdminReportsCrossDomainOverviewSectionErrorBoundary sectionId="branches">
+              <AdminReportsCrossDomainOverviewBranchBenchmarks
+                branches={overview.branchBenchmarks}
+                currencyCode={overview.summary.currencyCode}
+                operatingFacilityCount={overview.summary.operatingFacilityCount}
+              />
+            </AdminReportsCrossDomainOverviewSectionErrorBoundary>
           </>
         )}
       </section>
 
-      <AdminReportsCrossDomainOverviewCatalogGrid />
-    </div>
+      <AdminReportsCrossDomainOverviewSectionErrorBoundary sectionId="catalog">
+        <AdminReportsCrossDomainOverviewCatalogGrid />
+      </AdminReportsCrossDomainOverviewSectionErrorBoundary>
+    </main>
   );
 }

@@ -72,7 +72,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
   const totalPages = Math.ceil(allMembershipsTotal / SALES_ITEMS_PER_PAGE) || 1;
 
   const kpiCards = [
-    { filter: ADMIN_SALES_MEMBERSHIP_FILTER.ALL as MembershipFilter, label: t('sales.AdminAuditRepair.totalMembers'), count: counts.All, icon: Users, color: 'text-primary', bg: 'bg-primary-subtle', activeBorder: 'border-focus' },
+    { filter: ADMIN_SALES_MEMBERSHIP_FILTER.ALL as MembershipFilter, label: t('sales.AdminAuditRepair.totalMembers'), count: counts.All, icon: Users, color: 'text-primary-text', bg: 'bg-primary-subtle', activeBorder: 'border-focus' },
     { filter: ADMIN_SALES_MEMBERSHIP_FILTER.ACTIVE as MembershipFilter, label: t('sales.AdminAuditRepair.active'), count: counts.Active, icon: CheckCircle, color: 'text-success-text', bg: 'bg-success-bg', activeBorder: 'border-primary' },
     { filter: ADMIN_SALES_MEMBERSHIP_FILTER.EXPIRING_SOON as MembershipFilter, label: t('sales.AdminAuditRepair.expiringSoon'), count: counts['Expiring Soon'], icon: AlertTriangle, color: 'text-warning-text', bg: 'bg-warning-bg', activeBorder: 'border-primary' },
     { filter: ADMIN_SALES_MEMBERSHIP_FILTER.EXPIRED as MembershipFilter, label: t('sales.AdminAuditRepair.expired'), count: counts.Expired, icon: XCircle, color: 'text-danger-text', bg: 'bg-danger-bg', activeBorder: 'border-primary' },
@@ -145,7 +145,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
               </div>
               <span className="text-xs font-medium text-secondary">{label}</span>
             </div>
-            <div className={`text-2xl font-bold ${activeFilter === filter ? color : 'text-text-primary'}`}>
+            <div className={`text-2xl font-bold tabular-nums ${activeFilter === filter ? color : 'text-text-primary'}`}>
               {count === null ? (membershipKpiCountsPending ? t('sales.AdminRepair.loadingCount') : displayValue(null)) : count}
             </div>
           </button>
@@ -153,16 +153,16 @@ export default function AdminSalesAnalyticsAllMemberships() {
       </div>
 
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="max-h-screen overflow-x-auto overflow-y-auto">
-          <table data-admin-responsive-table className="w-full text-sm">
+        <div className="max-h-160 overflow-x-auto overflow-y-auto">
+          <table data-admin-responsive-table className="w-full min-w-200 text-sm">
             <thead>
-              <tr className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+              <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                 {tableHeaders.map((heading, headingIndex) => (
                   <th
                     key={heading}
                     scope="col"
                     className={`text-start text-xs font-semibold text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-                      headingIndex === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                      headingIndex === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {heading}
@@ -179,7 +179,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
                       <div className="flex items-center gap-2">
                         <Link
                           href={ADMIN_SALES_MEMBERSHIPS_ROUTES.memberDirectorySearch(row.name)}
-                          className="inline-flex min-h-11 items-center hover:underline hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                          className="inline-flex min-h-11 items-center hover:underline hover:text-primary-text motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                           title={t('sales_memberships.viewMemberTitle')}
                         >
                           {displayValue(row.name)}
@@ -215,7 +215,7 @@ export default function AdminSalesAnalyticsAllMemberships() {
                         {t(ADMIN_SALES_MEMBERSHIP_STATUS_LABEL_KEYS[row.status] ?? row.status)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm font-medium text-text-primary whitespace-nowrap">
+                    <td className="px-4 py-3 text-sm tabular-nums font-medium text-text-primary whitespace-nowrap">
                       {AdminSalesFormatCurrency(row.paidAmount || 0, 'INR', locale)}
                     </td>
                     <td className={`px-4 py-3 text-sm font-medium whitespace-nowrap ${getDaysLeftColorClass(daysLeft)}`}>

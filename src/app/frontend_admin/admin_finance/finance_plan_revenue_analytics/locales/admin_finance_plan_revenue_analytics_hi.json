@@ -129,5 +129,21 @@
   "admin_plans_grid": {
     "auto_edit": "{name} संपादित करें",
     "auto_delete": "{name} हटाएँ"
+  },
+  "admin_finance_plan_revenue_analytics": {
+    "metadata": {
+      "title": "प्लान राजस्व विश्लेषण | फाइनेंस | Smart Gym 360",
+      "description": "सदस्यता प्लान राजस्व एट्रिब्यूशन डैशबोर्ड।"
+    },
+    "forbidden": {
+      "title": "पहुँच अस्वीकृत",
+      "description": "आपको प्लान राजस्व विश्लेषण देखने की अनुमति नहीं है।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें"
+    },
+    "sectionError": {
+      "title": "यह अनुभाग उपलब्ध नहीं है",
+      "description": "इस विश्लेषण अनुभाग में एक अनपेक्षित समस्या आई है। अन्य अनुभाग उपलब्ध रहेंगे।",
+      "retry": "अनुभाग फिर से लोड करें"
+    }
   }
 }

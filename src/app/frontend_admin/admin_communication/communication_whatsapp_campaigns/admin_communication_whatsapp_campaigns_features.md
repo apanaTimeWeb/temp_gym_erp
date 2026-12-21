@@ -1,9 +1,9 @@
 ---
 feature: "communication_whatsapp_campaigns"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-21"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -268,3 +268,17 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 
 ## RBG97–99 source repair evidence
 - RBG98: Browser window.open can throw instead of returning null. Catch popup errors and preserve queue status; unsuccessful recipient opens do not become OPENED. Popup lifecycle still requires real browser integration testing.
+
+## Unit 12 Source Audit & Repair (2026-12-21, v25)
+- **Business source file count (Rule 11c):** **26** counted `.ts`/`.tsx` files after fixes (**24** pre-edit + **2** new: `SafeError.ts`, `SectionErrorBoundary.tsx`; excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single cohesive workflow (**WhatsApp Campaign Composer & Manual Queue**); read-only API surface (`audiences`, `templates`, `recipients`).
+- **Confirmed source defects fixed:**
+  - Replaced all 3 unconditional `placeholderData: (prev) => prev` in `useAdminCommunicationWhatsAppCampaignsManagementLogic.ts` with `isSameCampaignsTenantScope` (audiences & templates) and `isSameRecipientsScope` (tenant + `audienceId` match so switching audiences never flashes stale recipient counts).
+  - Added `AdminCommunicationWhatsAppCampaignsSafeError.ts` for safe plain-text 4xx domain message passthrough with raw `Error`/5xx/SQL masking across audience, template, and recipient errors.
+  - Added `AdminCommunicationWhatsAppCampaignsSectionErrorBoundary.tsx` isolating AudiencePicker, TemplatePicker, Composer, and QueuePanel inside `<main>`.
+  - Added `role="alert"` on recipients error box, `role="status"` + `sr-only` loading message on `SectionState.tsx`, and `role="status" aria-live="polite" aria-busy="true"` + localized `sr-only` on `loading.tsx`.
+  - Replaced `admin_layout.*` keys in `NotFound.tsx` and `TableSkeleton.tsx` with unique single-segment `admin_communication_whatsapp_campaigns.*` EN/HI keys and updated `NotFound` heading `h3` -> `h2`.
+  - Aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`; updated `scenarios.ts` + `Scenarios.test.ts` to enforce UUIDv4 `requestId` and `error` field.
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - `QueuePanel.tsx` `handleOpenAll` invokes `window.open` in a loop (browsers commonly block multi-tab popups after the first); live browser testing pending.
+  - No backend send/create campaign API endpoint exists (read-only API contract; messages open via validated `https://wa.me` links for manual review/send).
+  - Backend RBAC/401/403 enforcement and browser/Playwright runtime checks remain `⚠️`.

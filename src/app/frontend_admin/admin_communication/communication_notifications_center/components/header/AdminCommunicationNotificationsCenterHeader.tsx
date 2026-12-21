@@ -43,7 +43,7 @@ export function AdminCommunicationNotificationsCenterHeader() {
       {showNotifications && (
         <div id="admin-notifications-popover" role="region" aria-label={t('notifications.admin_notifications_header.text_753a22b2eb')} className="absolute end-0 mt-2 w-72 sm:w-80 bg-popover rounded-xl shadow-popover border border-border overflow-hidden z-40">
           <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-            <h3 className="font-semibold text-text-primary text-sm">{t('notifications.admin_notifications_header.text_753a22b2eb')}</h3>
+            <h2 className="font-semibold text-text-primary text-sm">{t('notifications.admin_notifications_header.text_753a22b2eb')}</h2>
             <button type="button" onClick={() => { setShowNotifications(false); triggerRef.current?.focus(); }} className="min-h-11 min-w-11 motion-safe:transition-all motion-safe:duration-base ease-in-out text-secondary hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 inline-flex items-center justify-center rounded-lg" aria-label={t('notifications.admin_notifications_header.text_f0252bf7d6')} data-testid="admin_notifications-admin_notifications-header-control-2"><X size={18} aria-hidden="true" strokeWidth={2} /></button>
           </div>
           <div className="max-h-72 overflow-y-auto" aria-live="polite" data-testid="notifications-center-notifications-center-header-live-region-2">

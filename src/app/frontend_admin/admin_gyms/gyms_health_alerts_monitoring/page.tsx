@@ -7,8 +7,8 @@ import { getTranslations } from 'next-intl/server';
 import AdminGymHealthAlertsMain from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/components/main_view/AdminGymsHealthAlertsMonitoringMain';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('gym-health-alerts.metadata');
-  return { title: t('title'), description: t('description') };
+  const t = await getTranslations('gym-health-alerts');
+  return { title: t('metadata.title'), description: t('metadata.description') };
 }
 
 /**

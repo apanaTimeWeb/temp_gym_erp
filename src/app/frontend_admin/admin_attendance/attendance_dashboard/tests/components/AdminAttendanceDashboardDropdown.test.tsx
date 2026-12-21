@@ -27,11 +27,15 @@ describe('AdminAttendanceDashboardSearchableDropdown keyboard', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it('does not retain a visible list when disabled while open', () => {
-    const { rerender } = render(
+  it('mounts floating menu in a document.body portal at z-40 and closes when disabled', () => {
+    const { container, rerender } = render(
       <AdminNavigationLayoutSearchableDropdown options={options} value="a" onChange={() => {}} ariaLabel="Branch" />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Branch' }));
+    const listbox = screen.getByRole('listbox');
+    expect(container.contains(listbox)).toBe(false);
+    expect(document.body.contains(listbox)).toBe(true);
+    expect(listbox.parentElement?.className).toContain('z-40');
     rerender(
       <AdminNavigationLayoutSearchableDropdown options={options} value="a" onChange={() => {}} ariaLabel="Branch" disabled />,
     );

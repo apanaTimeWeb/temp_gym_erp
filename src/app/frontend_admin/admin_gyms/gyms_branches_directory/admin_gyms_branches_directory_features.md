@@ -249,11 +249,9 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 ### Approved External Dependencies
 
 **Host/application infrastructure imports found in this leaf:**
-- `@/app/frontend_admin/admin_navigation/components/feedback/AdminNavigationLayoutBackendMessage`
-- `@/app/frontend_admin/admin_navigation/components/searchable_dropdown/AdminNavigationLayoutSearchableDropdown`
-- `@/app/frontend_admin/admin_navigation/components/shell/AdminNavigationLayoutNotFound`
-- `@/app/frontend_admin/admin_navigation/utils/AdminNavigationLayoutMonitoring`
 - `@/lib/api`
+- `@/lib/usePermissions`
+(Note: legacy `admin_navigation/...` references in earlier docs are now leaf-local under `components/` and `utils/`.)
 
 **Potential business-module imports outside this leaf:**
 - No cross-feature business import specifiers were detected by the literal import scan; this does not replace host ESLint boundary execution.
@@ -275,3 +273,12 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 
 ## RBG38 — URL path-segment safety (source-backed repair)
 The existing ADMIN_BRANCHES_DETAIL_URL dynamic URL builder refuses empty, whitespace-only, `.` or `..` identifiers before inserting a dynamic path segment. Other identifiers remain `encodeURIComponent` encoded. The endpoint shape is unchanged. Feature-local regression coverage checks the existing ordinary URL, encoded delimiters, and fail-closed reserved identifiers. External backend authorization and live API reachability remain `DEFERRED_TO_HOST_RUNTIME`; this does not close ISSUE-182 or ISSUE-229/230.
+
+### Sequential Audit Repair v25 (Unit 28)
+- **Single-Segment i18n & Standalone Parity:** Fixed dotted `getTranslations('branches.metadata')` in `page.tsx` → `getTranslations('admin_gyms_branches_directory')`. Added standalone `admin_gyms_branches_directory` namespace to EN and HI locale JSONs (74/74 keys, exact parity) and aligned `SearchableDropdown`, `NotFound`, `loading.tsx`, `CardSkeleton`, and `SectionErrorBoundary`.
+- **Raw Error Leak & 403 Safety:** Added `utils/AdminGymsBranchesDirectorySafeError.ts` (`getSafeBranchesDirectoryErrorMessage` masking 5xx/SQL/HTML/JS/stack traces; `isForbiddenStatusError` numeric `status`/`statusCode === 403` only). Fixed raw `detailError.message` leak in `AdminGymsBranchesDirectoryDetailDrawer.tsx` and updated `error.tsx` (module `'gyms_branches_directory'`, `h2`, `aria-hidden`).
+- **Error Isolation, Landmarks & Headings:** Wrapped `Toolbar`, `Card`, and `DetailDrawer` inside `<main>` with `AdminGymsBranchesDirectorySectionErrorBoundary.tsx` (`role="alert"`, `h2`, retry, sanitized monitoring). Upgraded `Toolbar` heading to `h1`, `Card` heading to `h2`, `NotFound` heading to `h2`, added `role="alert"` to `Card` error state, `tabular-nums` to card metrics, and `role="status"`/`aria-busy`/`sr-only` to `loading.tsx` and `CardSkeleton.tsx`.
+- **Tenant/User-Scoped Cache Safety:** Added `userId?: string` (`queryKey[4]`) and `isSameBranchesTenantScope` (`queryKey[1..4]`) in `constants/AdminGymsBranchesDirectoryQueryKeys.ts`. Guarded `placeholderData` across `HeaderSelector.ts`, `Logic.ts`, and `Queries.ts`.
+- **Portaled Dropdown & Z-index Ladder:** Downgraded `DetailDrawer` overlay/aside from `z-40` to `z-30` (canonical modal/drawer layer). Upgraded `SearchableDropdown.tsx` to `createPortal(..., document.body)` with `fixed z-40`, `data-admin-dropdown-portal="true"`, viewport clamping/auto-flip, scroll/resize repositioning, outside-click covering both trigger & portal, `Home`/`End`/`Escape`/`Enter`, disabled auto-close, focus restoration, and removed dead `animate-in` classes.
+- **Contracts, Scenarios & Docs:** Updated `contracts/host-stubs.d.ts` to 1:1 parity with `src/lib/api.ts` and `src/lib/display_value.ts` (1-arg `displayValue`). Updated `mocks/scenarios/admin_gyms_branches_directory.scenarios.ts` and `AdminGymsBranchesDirectoryScenarios.test.ts` to use `StatusCodes`, UUIDv4 `requestId`, and `error` field. Updated `ApiResponse.test.ts` to use `StatusCodes`. Cleaned stale Section 21 imports.
+- **Verification Scope:** 66 total files / 43 business `.ts`/`.tsx` files; `overLimit: []`. Backend contract verification, currency ISO source (`INR` default), and Playwright/browser runtime remain pending.

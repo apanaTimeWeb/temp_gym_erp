@@ -21,7 +21,7 @@ export const adminReportsBranchBenchmarkSchema = z.object({
 });
 
 export const adminReportsExecutiveSummarySchema = z.object({
-  currencyCode: z.string().min(3).max(3).default('INR'),
+  currencyCode: z.string().regex(/^[A-Z]{3}$/),
   totalMonthlyCollectionsMinor: z.number().nonnegative(),
   collectionChangePercent: z.number(),
   activeMemberCount: z.number().int().nonnegative(),

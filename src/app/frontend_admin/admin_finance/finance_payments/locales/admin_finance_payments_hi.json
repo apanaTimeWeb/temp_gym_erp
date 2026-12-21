@@ -199,5 +199,29 @@
   },
   "AdminAuditRepair": {
     "financialAmountHidden": "सूची में प्रति-रिकॉर्ड वित्तीय राशि छिपाई गई है।"
+  },
+  "admin_finance_payments": {
+    "metadata": {
+      "title": "भुगतान | फाइनेंस | Smart Gym 360",
+      "description": "सदस्य भुगतान लेनदेन, भुगतान तरीके, स्थिति और चालान रिकॉर्ड देखें।"
+    },
+    "loading": {
+      "label": "फाइनेंस भुगतान लोड हो रहे हैं"
+    },
+    "notFound": {
+      "title": "पृष्ठ नहीं मिला",
+      "description": "अनुरोधित भुगतान संसाधन नहीं मिला।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें"
+    },
+    "sectionError": {
+      "title": "यह अनुभाग उपलब्ध नहीं है",
+      "description": "इस अनुभाग में एक अनपेक्षित समस्या आई है। आपके अन्य भुगतान दृश्य उपलब्ध रहेंगे।",
+      "retry": "अनुभाग फिर से लोड करें"
+    },
+    "searchableDropdown": {
+      "searchLabel": "विकल्प खोजें",
+      "searchPlaceholder": "खोजें...",
+      "empty": "कोई विकल्प नहीं मिला"
+    }
   }
 }

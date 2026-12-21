@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Admin-owned chart token references. Values resolve through global design-system CSS variables.
-// DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/utils/AdminNavigationLayoutChartThemeTokens.ts)
+// DATA FLOW: globals.css semantic chart CSS variables → ADMIN_CHART_THEME → AdminAttendanceDashboardTrendChart (admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardChartThemeTokens.ts)
 
 export const ADMIN_CHART_THEME = {
   primary: 'var(--chart-primary)',

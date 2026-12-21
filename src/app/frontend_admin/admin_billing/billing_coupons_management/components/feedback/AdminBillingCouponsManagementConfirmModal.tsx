@@ -20,8 +20,8 @@ function AdminBillingCouponsConfirmModalContent({
   confirmationPhrase = 'CONFIRM',
 }: Omit<AdminBillingCouponsManagementConfirmModalProps, 'isOpen'>) {
   const t = useTranslations();
-  const resolvedConfirmText = confirmText ?? t('admin_layout.AdminNavigationLayoutConfirmModal.defaultConfirm');
-  const resolvedCancelText = cancelText ?? t('admin_layout.AdminNavigationLayoutConfirmModal.defaultCancel');
+  const resolvedConfirmText = confirmText ?? t('coupons.shared.confirmModal.defaultConfirm');
+  const resolvedCancelText = cancelText ?? t('coupons.shared.confirmModal.defaultCancel');
 
   const [typedValue, setTypedValue] = useState('');
   const modalId = useId();
@@ -36,7 +36,7 @@ function AdminBillingCouponsConfirmModalContent({
   return (
     <div
       data-admin-dialog-overlay="true"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-base overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:transition-opacity motion-safe:duration-base overflow-y-auto"
       role="presentation"
       data-testid="admin_navigation-admin-confirm-modal-overlay"
       onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}
@@ -45,7 +45,7 @@ function AdminBillingCouponsConfirmModalContent({
         ref={dialogRef}
         data-admin-dialog="true"
         tabIndex={-1}
-        className="my-auto bg-overlay backdrop-blur-xl rounded-2xl shadow-dialog border border-border w-full max-w-md max-h-dialog-desktop flex flex-col overflow-hidden"
+        className="my-auto bg-overlay backdrop-blur-xl rounded-2xl shadow-dialog border border-border w-full max-w-md max-h-dialog-mobile md:max-h-dialog-desktop flex flex-col overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -68,7 +68,7 @@ function AdminBillingCouponsConfirmModalContent({
           {requireTyping && (
             <div className="mt-5">
               <label htmlFor={inputId} className="text-xs font-semibold text-secondary">
-                {t('admin_layout.AdminNavigationLayoutConfirmModal.text_3deb745651')}{confirmationPhrase} {t('admin_layout.AdminNavigationLayoutConfirmModal.text_1c6b376132')}
+                {t('coupons.shared.confirmModal.typePrefix')} {confirmationPhrase} {t('coupons.shared.confirmModal.typeSuffix')}
               </label>
               <input
                 id={inputId}
@@ -76,7 +76,7 @@ function AdminBillingCouponsConfirmModalContent({
                 onChange={(event) => setTypedValue(event.target.value)}
                 autoComplete="off"
                 className="mt-2 w-full px-3 py-2.5 bg-input border border-border-input rounded-xl text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
-                aria-label={t('AdminNavigationLayoutConfirmModal.auto_typeToConfirm', { phrase: confirmationPhrase })}
+                aria-label={t('coupons.shared.confirmModal.typeToConfirm', { phrase: confirmationPhrase })}
                 data-testid="admin_navigation-admin-confirm-modal-back"
               />
             </div>
@@ -107,7 +107,30 @@ function AdminBillingCouponsConfirmModalContent({
   );
 }
 
-export default function AdminNavigationLayoutConfirmModal({ isOpen, ...props }: AdminBillingCouponsManagementConfirmModalProps) {
+export default function AdminNavigationLayoutConfirmModal({
+  isOpen,
+  title,
+  message,
+  onConfirm,
+  onCancel,
+  confirmText,
+  cancelText,
+  type,
+  requireTyping,
+  confirmationPhrase,
+}: AdminBillingCouponsManagementConfirmModalProps) {
   if (!isOpen) return null;
-  return <AdminBillingCouponsConfirmModalContent {...props} />;
+  return (
+    <AdminBillingCouponsConfirmModalContent
+      title={title}
+      message={message}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+      confirmText={confirmText}
+      cancelText={cancelText}
+      type={type}
+      requireTyping={requireTyping}
+      confirmationPhrase={confirmationPhrase}
+    />
+  );
 }

@@ -27,7 +27,7 @@ export function AdminSettingsManagementToggleSwitch({ checked, onChange, label, 
         aria-describedby={describedBy}
         aria-label={label || t('settings.AdminSettingsToggleSwitch.remaining_toggleSetting')}
         onClick={() => onChange(!checked)}
-        className={`disabled:cursor-not-allowed disabled:opacity-60 focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 min-h-11 min-w-11 relative w-11 h-6 rounded-full motion-safe:transition-colors flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${checked ? 'bg-primary-subtle' : 'bg-input border border-border'}`}
+        className={`disabled:cursor-not-allowed disabled:opacity-60 focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out motion-safe:active:scale-95 min-h-11 min-w-11 relative w-11 h-6 rounded-full flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${checked ? 'bg-primary-subtle' : 'bg-input border border-border'}`}
        data-testid="admin_settings-admin_settings-toggle-switch-toggle">
         <span
           aria-hidden="true"

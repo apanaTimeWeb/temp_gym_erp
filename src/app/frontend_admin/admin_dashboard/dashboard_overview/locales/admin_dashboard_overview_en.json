@@ -93,5 +93,33 @@
     "auto_allTime": "All time",
     "auto_capacity": "{percent}% capacity",
     "auto_membersDue": "{count} members due"
+  },
+  "admin_dashboard_overview": {
+    "metadata": {
+      "title": "Dashboard Overview | Admin",
+      "description": "Monitor cross-branch KPIs, revenue and attendance trends, alerts, and expiring memberships."
+    },
+    "header": {
+      "title": "Dashboard Overview",
+      "subtitle": "Cross-branch operational performance, revenue trends, and live alerts."
+    },
+    "loading": {
+      "label": "Loading dashboard overview..."
+    },
+    "notFound": {
+      "title": "Dashboard page not found",
+      "description": "The requested dashboard view could not be found or is unavailable.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "sectionError": {
+      "title": "This section failed to load",
+      "description": "Other dashboard sections remain available. Please retry this section.",
+      "retry": "Retry section"
+    },
+    "searchableDropdown": {
+      "selectOption": "Select an option",
+      "searchPlaceholder": "Search options...",
+      "noResults": "No matching options found."
+    }
   }
 }

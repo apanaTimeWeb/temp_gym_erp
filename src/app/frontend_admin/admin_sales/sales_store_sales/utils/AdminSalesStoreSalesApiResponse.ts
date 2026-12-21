@@ -24,7 +24,6 @@ export type AdminSalesStoreSalesApiSuccess<T> = {
   meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
 };
 
-/** Error retaining the supplied failure envelope so form callers can map declared field errors. */
 export class AdminSalesStoreSalesApiResponseError extends Error {
   readonly success = false as const;
   readonly data = null;
@@ -43,80 +42,47 @@ export class AdminSalesStoreSalesApiResponseError extends Error {
   }
 }
 
+function invalidEnvelope(message: string, requestId = 'client-invalid-envelope', errorCode = 'INVALID_API_ENVELOPE') {
+  return new AdminSalesStoreSalesApiResponseError({
+    success: false, message, data: null, errorCode, statusCode: StatusCodes.BAD_GATEWAY, requestId,
+  });
+}
+
 /** Runs apiFetch and rejects failure envelopes so React Query never executes success effects for success:false. */
 export async function adminSalesStoreSalesApiFetch<T>(
   endpoint: string,
   options?: RequestInit & { dataSchema?: ZodType<T> },
 ): Promise<AdminSalesStoreSalesApiSuccess<T>> {
   const { dataSchema, ...fetchOptions } = options ?? {};
-  const response = (await apiFetch<T>(
-    endpoint,
-    Object.keys(fetchOptions).length > 0 ? fetchOptions : undefined,
-  )) as ApiResponse<T>;
+  const response = (await apiFetch<T>(endpoint, Object.keys(fetchOptions).length > 0 ? fetchOptions : undefined)) as ApiResponse<T>;
   if (!response || typeof response !== 'object' || typeof response.success !== 'boolean') {
-    throw new AdminSalesStoreSalesApiResponseError({
-      success: false,
-      message: 'The server returned an invalid API response envelope.',
-      data: null,
-      errorCode: 'INVALID_API_ENVELOPE',
-      statusCode: StatusCodes.BAD_GATEWAY,
-      requestId: 'client-invalid-envelope',
-    });
+    throw invalidEnvelope('The server returned an invalid API response envelope.');
   }
   if (response.success === false) {
     const failure = response as unknown as Partial<AdminSalesStoreSalesApiFailureShape>;
-    const hasCanonicalFailureFields =
-      typeof failure.message === 'string' && failure.message.trim().length > 0 &&
-      failure.data === null &&
+    const hasCanonicalFields =
+      typeof failure.message === 'string' && failure.message.trim().length > 0 && failure.data === null &&
       typeof failure.errorCode === 'string' && failure.errorCode.trim().length > 0 &&
       typeof failure.statusCode === 'number' && Number.isInteger(failure.statusCode) && failure.statusCode >= StatusCodes.BAD_REQUEST &&
       typeof failure.requestId === 'string' && failure.requestId.trim().length > 0;
-    const validationErrorsAreCanonical = failure.validationErrors === undefined || (
+    const validIssues = failure.validationErrors === undefined || (
       failure.statusCode === StatusCodes.BAD_REQUEST && Array.isArray(failure.validationErrors) && failure.validationErrors.every((issue) =>
-        Boolean(issue) && typeof issue.field === 'string' && issue.field.trim().length > 0 &&
-        typeof issue.message === 'string' && issue.message.trim().length > 0
+        Boolean(issue) && typeof issue.field === 'string' && issue.field.trim().length > 0 && typeof issue.message === 'string' && issue.message.trim().length > 0
       )
     );
-    if (!hasCanonicalFailureFields || !validationErrorsAreCanonical) {
-      throw new AdminSalesStoreSalesApiResponseError({
-        success: false,
-        message: 'The server failure response does not satisfy the required API envelope.',
-        data: null,
-        errorCode: 'INVALID_API_ENVELOPE',
-        statusCode: StatusCodes.BAD_GATEWAY,
-        requestId: typeof failure.requestId === 'string' && failure.requestId.trim() ? failure.requestId : 'client-invalid-envelope',
-      });
+    if (!hasCanonicalFields || !validIssues) {
+      const reqId = typeof failure.requestId === 'string' && failure.requestId.trim() ? failure.requestId : 'client-invalid-envelope';
+      throw invalidEnvelope('The server failure response does not satisfy the required API envelope.', reqId);
     }
     throw new AdminSalesStoreSalesApiResponseError(failure as AdminSalesStoreSalesApiFailureShape);
   }
-  if (
-    typeof response.message !== 'string' ||
-    !Object.prototype.hasOwnProperty.call(response, 'data') ||
-    response.data === undefined ||
-    typeof response.requestId !== 'string' ||
-    !response.requestId.trim()
-  ) {
-    throw new AdminSalesStoreSalesApiResponseError({
-      success: false,
-      message: 'The server response does not satisfy the required success envelope.',
-      data: null,
-      errorCode: 'INVALID_API_ENVELOPE',
-      statusCode: StatusCodes.BAD_GATEWAY,
-      requestId: 'client-invalid-envelope',
-    });
+  if (typeof response.message !== 'string' || !Object.prototype.hasOwnProperty.call(response, 'data') || response.data === undefined || typeof response.requestId !== 'string' || !response.requestId.trim()) {
+    throw invalidEnvelope('The server response does not satisfy the required success envelope.');
   }
   if (dataSchema) {
     const parsed = dataSchema.safeParse(response.data);
-    if (!parsed.success) {
-      throw new AdminSalesStoreSalesApiResponseError({
-        success: false,
-        message: 'The server response payload failed validation.',
-        data: null,
-        errorCode: 'INVALID_API_PAYLOAD',
-        statusCode: StatusCodes.BAD_GATEWAY,
-        requestId: response.requestId,
-      });
-    }
+    if (!parsed.success) throw invalidEnvelope('The server response payload failed validation.', response.requestId, 'INVALID_API_PAYLOAD');
+    return { ...(response as unknown as AdminSalesStoreSalesApiSuccess<T>), data: parsed.data };
   }
   return response as unknown as AdminSalesStoreSalesApiSuccess<T>;
 }
@@ -133,14 +99,11 @@ export function applyAdminSalesStoreSalesApiValidationErrors<T extends FieldValu
   let applied = 0;
   for (const issue of candidate.validationErrors) {
     if (!issue || typeof issue.field !== 'string' || typeof issue.message !== 'string' || !issue.message.trim()) continue;
-    // Only map a path actually present in the form. A matching root is insufficient:
-    // "name.unknown" is not a registered field simply because "name" exists.
     const segments = issue.field.split('.');
     let current: unknown = currentValues;
     const isKnownField = segments.every((segment) => {
       if (!segment || segment === '__proto__' || segment === 'prototype' || segment === 'constructor' ||
-          current === null || typeof current !== 'object' ||
-          !Object.prototype.hasOwnProperty.call(current, segment)) return false;
+          current === null || typeof current !== 'object' || !Object.prototype.hasOwnProperty.call(current, segment)) return false;
       current = (current as Record<string, unknown>)[segment];
       return true;
     });

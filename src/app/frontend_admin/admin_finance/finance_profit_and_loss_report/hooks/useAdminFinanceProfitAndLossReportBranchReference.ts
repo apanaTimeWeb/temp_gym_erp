@@ -5,7 +5,10 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/constants/AdminFinanceProfitAndLossReportQueryKeys';
+import {
+  ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_QUERY_KEYS,
+  isSamePnlReportTenantScope,
+} from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/constants/AdminFinanceProfitAndLossReportQueryKeys';
 import { AdminFinanceProfitAndLossReportBranchReferenceApi } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/api/admin_finance_profit_and_loss_report_branch_reference_api';
 /** @description useAdminFinanceProfitAndLossReportBranchReference: Provides minimal branch options to the Admin reports UI without cross-module imports. @dependencies Consumes AdminReportsQueryKeys, AdminFinanceProfitAndLossReportBranchReferenceApi. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminFinanceProfitAndLossReportBranchReference() {
@@ -19,6 +22,7 @@ export function useAdminFinanceProfitAndLossReportBranchReference() {
       return result.data.items;
     },
     staleTime: 300_000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSamePnlReportTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 }

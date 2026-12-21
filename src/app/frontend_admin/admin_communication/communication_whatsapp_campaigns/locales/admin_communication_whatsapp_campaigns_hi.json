@@ -74,5 +74,17 @@
       "popupBlocked": "आपके ब्राउज़र ने WhatsApp विंडो को रोक दिया। पॉप-अप की अनुमति देकर पुनः प्रयास करें।",
       "openFailed": "WhatsApp नहीं खुल सका। कृपया पुनः प्रयास करें।"
     }
+  },
+  "admin_communication_whatsapp_campaigns": {
+    "loadingTable": "अभियान लोड हो रहे हैं",
+    "notFound": {
+      "title": "पेज नहीं मिला",
+      "description": "अनुरोधित WhatsApp अभियान पेज उपलब्ध नहीं है।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें"
+    },
+    "sectionError": {
+      "title": "यह अनुभाग प्रदर्शित नहीं किया जा सका।",
+      "retry": "फिर से प्रयास करें"
+    }
   }
 }

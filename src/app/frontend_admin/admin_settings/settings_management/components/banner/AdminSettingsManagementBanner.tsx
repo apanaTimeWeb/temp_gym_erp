@@ -25,7 +25,7 @@ export default function AdminSettingsManagementBanner() {
     <div className="relative overflow-hidden rounded-2xl p-5 sm:p-6 mt-6 shadow-card border border-border bg-card text-text-primary">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-accent to-info" />
       <span aria-hidden="true" className="pointer-events-none absolute -end-10 -top-10 h-36 w-36 rounded-full bg-primary-subtle blur-3xl opacity-50" />
-      <h3 className="relative text-xl font-bold text-text-primary mb-2">{t('settings.admin_settings_banner.text_38e76cb829')}</h3>
+      <h2 className="relative text-xl font-bold text-text-primary mb-2">{t('settings.admin_settings_banner.text_38e76cb829')}</h2>
       <p className="relative text-sm text-secondary mb-4">{t('settings.admin_settings_banner.text_bf906b06a3')}</p>
 
       <div className="relative bg-input rounded-xl p-4 border border-border">
@@ -42,7 +42,7 @@ export default function AdminSettingsManagementBanner() {
             </span>
           )}
           {phoneHref ? (
-            <Link data-testid="admin_settings-admin_settings-banner-navigate-2" href={phoneHref} className="flex-1 min-h-11 border border-border bg-card text-primary font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+            <Link data-testid="admin_settings-admin_settings-banner-navigate-2" href={phoneHref} className="flex-1 min-h-11 border border-border bg-card text-primary-text font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">
               {t('settings.admin_settings_banner.text_8bf547304a')}
             </Link>
           ) : (

@@ -89,28 +89,28 @@ export default function AdminSalesAnalyticsStoreSales() {
             <div className="flex items-center gap-2 text-secondary text-xs font-medium mb-2">
               <Package size={18} aria-hidden="true" strokeWidth={2} /> {t('sales.admin_sales_store_sales.text_c48f2bf5b2')}
             </div>
-            <div className="text-2xl font-bold text-text-primary">{storeSummary.totalProducts}</div>
+            <div className="text-2xl font-bold tabular-nums text-text-primary">{storeSummary.totalProducts}</div>
           </div>
           <div className="bg-card rounded-lg p-4 border border-border shadow-card">
             <div className="flex items-center gap-2 text-secondary text-xs font-medium mb-2">
               <ShoppingCart size={18} aria-hidden="true" strokeWidth={2} /> {t('sales.admin_sales_store_sales.text_408fa7b3a9')}
             </div>
-            <div className="text-2xl font-bold text-text-primary">{storeSummary.totalOrders}</div>
+            <div className="text-2xl font-bold tabular-nums text-text-primary">{storeSummary.totalOrders}</div>
           </div>
           <div className="bg-card rounded-lg p-4 border border-border shadow-card sm:col-span-2">
             <div className="flex items-center gap-2 text-secondary text-xs font-medium mb-2">
               <IndianRupee size={18} aria-hidden="true" strokeWidth={2} /> {t('sales.admin_sales_store_sales.text_3b56959818')}
             </div>
-            <div className="text-2xl font-bold text-text-primary">{AdminSalesFormatCurrency(storeSummary.totalRevenue, 'INR', locale)}</div>
+            <div className="text-2xl font-bold tabular-nums text-text-primary">{AdminSalesFormatCurrency(storeSummary.totalRevenue, 'INR', locale)}</div>
           </div>
         </div>
       )}
 
       <section aria-labelledby="store-orders-heading">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <h3 id="store-orders-heading" className="font-semibold text-text-primary flex items-center gap-2">
+          <h2 id="store-orders-heading" className="font-semibold text-text-primary flex items-center gap-2">
             <TrendingUp size={18} className="text-text-primary" aria-hidden="true" strokeWidth={2} /> {t('sales.admin_sales_store_sales.text_e6240146f7')}
-          </h3>
+          </h2>
           <span className="text-xs text-secondary">{storeOrdersTotal} {t('sales.admin_sales_store_sales.text_88fcf03353')}</span>
         </div>
 
@@ -132,7 +132,7 @@ export default function AdminSalesAnalyticsStoreSales() {
                   >
                     <span className="flex items-center gap-4 min-w-0">
                       <span className="w-9 h-9 rounded-lg bg-primary-subtle flex items-center justify-center shrink-0">
-                        <ShoppingCart size={18} className="text-primary" aria-hidden="true" strokeWidth={2} />
+                        <ShoppingCart size={18} className="text-primary-text" aria-hidden="true" strokeWidth={2} />
                       </span>
                       <span className="min-w-0">
                         <span className="block font-medium text-text-primary text-sm truncate">{t('sales.admin_sales_store_sales.text_f1e486fe3f')}{order.id.toUpperCase()}</span>
@@ -141,7 +141,7 @@ export default function AdminSalesAnalyticsStoreSales() {
                     </span>
                     <span className="flex items-center gap-3 sm:gap-4 justify-end">
                       <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${getPaymentClasses(order.method)}`} data-testid="sales-analytics-sales-analytics-store-sales-status-badge">{order.method}</span>
-                      <span className="font-bold text-text-primary">{AdminSalesFormatCurrency(order.total, 'INR', locale)}</span>
+                      <span className="font-bold tabular-nums text-text-primary">{AdminSalesFormatCurrency(order.total, 'INR', locale)}</span>
                       {expandedOrder === order.id ? <ChevronUp size={18} className="text-secondary" aria-hidden="true" strokeWidth={2} /> : <ChevronDown size={18} className="text-secondary" aria-hidden="true" strokeWidth={2} />}
                     </span>
                   </button>
@@ -153,18 +153,18 @@ export default function AdminSalesAnalyticsStoreSales() {
                         {(order.items ?? []).map((item) => (
                           <div key={item.id} className="flex items-center justify-between gap-4 text-sm">
                             <span className="text-text-primary min-w-0 truncate">{item.product.name} <span className="text-secondary">× {item.qty}</span></span>
-                            <span className="text-secondary font-medium shrink-0">{AdminSalesFormatCurrency(item.price * item.qty, 'INR', locale)}</span>
+                            <span className="text-secondary tabular-nums font-medium shrink-0">{AdminSalesFormatCurrency(item.price * item.qty, 'INR', locale)}</span>
                           </div>
                         ))}
                       </div>
                       <div className="flex justify-between mt-3 pt-2 border-t border-border">
                         <span className="text-sm font-semibold text-text-primary">{t('sales.admin_sales_store_sales.text_b25928c699')}</span>
-                        <span className="text-sm font-bold text-text-primary">{AdminSalesFormatCurrency(order.total, 'INR', locale)}</span>
+                        <span className="text-sm font-bold tabular-nums text-text-primary">{AdminSalesFormatCurrency(order.total, 'INR', locale)}</span>
                       </div>
                       {order.gstAmount && order.gstAmount > 0 ? (
                         <div className="flex justify-between pt-1 text-xs text-secondary">
                           <span>{t('sales_store_sales.gstIncluded')}</span>
-                          <span>{AdminSalesFormatCurrency(order.gstAmount, 'INR', locale)}</span>
+                          <span className="tabular-nums">{AdminSalesFormatCurrency(order.gstAmount, 'INR', locale)}</span>
                         </div>
                       ) : null}
                       {order.returnStatus && order.returnStatus !== 'NONE' && (

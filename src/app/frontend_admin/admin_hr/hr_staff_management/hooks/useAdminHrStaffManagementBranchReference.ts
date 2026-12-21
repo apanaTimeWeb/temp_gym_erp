@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Provides minimal branch options to the Admin hr UI without cross-module imports.
 // DATA FLOW: AdminHrBranchReferenceApi → TanStack Query → Admin hr component.
 
-import { ADMIN_HR_QUERY_KEYS } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementQueryKeys';
+import { ADMIN_HR_QUERY_KEYS, isSameHrStaffTenantScope } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementQueryKeys';
 import { useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -14,13 +14,14 @@ export function useAdminHrBranchReference() {
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
   return useQuery({
     queryKey: ADMIN_HR_QUERY_KEYS.scopedKey(tenantScope, 'branch-reference'),
     queryFn: async () => (await AdminHrBranchReferenceApi.fetchHrBranchReferences()).data?.items ?? [],
     staleTime: 300000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameHrStaffTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 }

@@ -19,7 +19,7 @@ import { applyAdminFinanceSalaryAdvanceManagementApiValidationErrors } from '@/a
  * @edge-cases Preserves dirty values after validation/server failure and resets only after a confirmed successful mutation.
  */
 export function useAdminFinanceSalaryAdvanceManagementAdvanceForm() {
-  const { staff, giveAdvance, saving, search } = useAdminFinanceSalaryAdvanceManagementViewModel();
+  const { staff, giveAdvance, saving, search, status, error, retryStaff } = useAdminFinanceSalaryAdvanceManagementViewModel();
   const form = useForm<AdminFinanceSalaryAdvanceManagementAdvanceFormValues>({
     resolver: zodResolver(adminFinanceSalaryAdvanceManagementAdvanceFormSchema) as unknown as Resolver<AdminFinanceSalaryAdvanceManagementAdvanceFormValues>,
     defaultValues: {
@@ -58,6 +58,9 @@ export function useAdminFinanceSalaryAdvanceManagementAdvanceForm() {
 
   return {
     staff,
+    staffStatus: status,
+    staffError: error,
+    retryStaff,
     selectedStaff,
     saving: saving || form.formState.isSubmitting,
     form,

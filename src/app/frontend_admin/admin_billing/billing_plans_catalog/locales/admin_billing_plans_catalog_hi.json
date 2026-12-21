@@ -24,7 +24,10 @@
       "text_2de83657ff": "12 महीने",
       "text_fc338f87a0": "विशेषताएँ",
       "text_7346564378": "फ्रीज़ की अनुमति",
-      "retry": "पुनः प्रयास करें"
+      "retry": "पुनः प्रयास करें",
+      "loadingPlans": "सदस्यता प्लान लोड हो रहे हैं…",
+      "filteredEmpty": "आपकी खोज या टियर फ़िल्टर से कोई प्लान मेल नहीं खाता।",
+      "clearFilters": "फ़िल्टर साफ़ करें"
     },
     "admin_plans_modal": {
       "text_70d3a544a3": "संवाद बंद करें",
@@ -126,7 +129,9 @@
       "nameRequired": "प्लान का नाम आवश्यक है।",
       "validPrice": "मान्य शून्य या सकारात्मक कीमत दर्ज करें।",
       "featuresRequired": "फीचर्स आवश्यक हैं।",
-      "maxTwoDecimals": "अधिकतम दो दशमलव स्थानों वाली शून्य या सकारात्मक राशि दर्ज करें।"
+      "maxTwoDecimals": "अधिकतम दो दशमलव स्थानों वाली शून्य या सकारात्मक राशि दर्ज करें।",
+      "ptSessionsInvalid": "शामिल पीटी सत्र शून्य या सकारात्मक पूर्ण संख्या होनी चाहिए।",
+      "taxRateRange": "कर दर 0 से 100 के बीच होनी चाहिए।"
     },
     "AdminPlansModal": {
       "text_fixedTier": "संपादन के दौरान टियर नहीं बदला जा सकता",
@@ -136,6 +141,53 @@
       "text_twelveMonthsPrice": "12 माह की कीमत",
       "text_customPricePerDay": "कस्टम कीमत / दिन",
       "text_zeroPlaceholder": "0"
+    },
+    "shared": {
+      "toast": {
+        "dismiss": "सूचना हटाएँ"
+      },
+      "sectionError": {
+        "title": "यह अनुभाग लोड नहीं हो सका",
+        "description": "कृपया पुनः प्रयास करें। अन्य अनुभाग उपलब्ध हैं।",
+        "retry": "पुनः प्रयास करें"
+      },
+      "confirmModal": {
+        "defaultCancel": "रद्द करें",
+        "defaultConfirm": "पुष्टि करें",
+        "typePrefix": "टाइप करें",
+        "typeSuffix": "जारी रखने के लिए",
+        "typeToConfirm": "पुष्टि के लिए {phrase} टाइप करें"
+      },
+      "notFound": {
+        "title": "पृष्ठ नहीं मिला",
+        "description": "आप जिस पृष्ठ को खोज रहे हैं वह मौजूद नहीं है या स्थानांतरित कर दिया गया है।",
+        "returnToDashboard": "डैशबोर्ड पर लौटें"
+      },
+      "pagination": {
+        "ariaLabel": "पृष्ठांकन",
+        "showing": "दिखाया जा रहा है",
+        "to": "से",
+        "of": "में से",
+        "results": "परिणाम",
+        "page": "पृष्ठ",
+        "previousPage": "पिछला पृष्ठ",
+        "nextPage": "अगला पृष्ठ",
+        "goToPage": "पृष्ठ {page} पर जाएँ"
+      },
+      "tableSkeleton": {
+        "loading": "तालिका लोड हो रही है"
+      },
+      "unsavedChangesGuard": {
+        "title": "बिना सहेजे बदलाव",
+        "message": "आपके बदलाव सहेजे नहीं गए हैं। क्या आप जाना चाहते हैं? आपके बदलाव खो जाएंगे।",
+        "discard": "बदलाव छोड़ें",
+        "leave": "पृष्ठ छोड़ें"
+      },
+      "searchableDropdown": {
+        "searchOptions": "विकल्प खोजें",
+        "searchPlaceholder": "खोजें...",
+        "noResults": "कोई परिणाम नहीं मिला"
+      }
     }
   },
   "admin_plans_grid": {

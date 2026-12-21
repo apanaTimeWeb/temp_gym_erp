@@ -7,8 +7,8 @@ import { getTranslations } from 'next-intl/server';
 import AdminFinancePnl from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/components/main_view/AdminFinanceBranchProfitAndLoss';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('finance.metadata');
-  return { title: t('title'), description: t('description') };
+  const t = await getTranslations('finance');
+  return { title: t('metadata.title'), description: t('metadata.description') };
 }
 
 /**

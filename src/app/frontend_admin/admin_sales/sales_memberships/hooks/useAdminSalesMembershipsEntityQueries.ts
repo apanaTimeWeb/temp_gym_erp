@@ -1,9 +1,13 @@
 "use client";
-// RESPONSIBILITY: Fetches the tenant-scoped all-memberships list owned by this leaf only.
+// RESPONSIBILITY: Fetches the tenant/user-scoped all-memberships list owned by this leaf only.
 import { useMemo } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_SALES_QUERY_KEYS } from '@/app/frontend_admin/admin_sales/sales_memberships/constants/AdminSalesMembershipsQueryKeys';
+import {
+  ADMIN_SALES_QUERY_KEYS,
+  isSameMembershipsTenantScope,
+  type AdminSalesMembershipsTenantScope,
+} from '@/app/frontend_admin/admin_sales/sales_memberships/constants/AdminSalesMembershipsQueryKeys';
 import { AdminSalesApi } from '@/app/frontend_admin/admin_sales/sales_memberships/api/admin_sales_memberships_api';
 
 export function useAdminSalesMembershipsEntityQueries(params: {
@@ -13,9 +17,9 @@ export function useAdminSalesMembershipsEntityQueries(params: {
   enabled: boolean;
 }) {
   const { user } = usePermissions();
-  const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: params.selectedBranchId, role: user?.role }),
-    [params.selectedBranchId, user?.role, user?.tenantId],
+  const tenantScope = useMemo<AdminSalesMembershipsTenantScope>(
+    () => ({ tenantId: user?.tenantId, branchId: params.selectedBranchId, role: user?.role, userId: user?.id }),
+    [params.selectedBranchId, user?.id, user?.role, user?.tenantId],
   );
 
   return useQuery({
@@ -28,7 +32,8 @@ export function useAdminSalesMembershipsEntityQueries(params: {
     ),
     queryFn: () => AdminSalesApi.fetchAllMemberships({ ...params.queryParams, range: params.range }),
     enabled: params.enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameMembershipsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     staleTime: 1000 * 60 * 2,
     gcTime: 1000 * 60 * 15,
   });

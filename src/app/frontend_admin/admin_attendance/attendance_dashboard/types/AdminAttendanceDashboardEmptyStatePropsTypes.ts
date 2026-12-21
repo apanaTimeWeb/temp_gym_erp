@@ -3,4 +3,5 @@
 
 export interface AdminAttendanceEmptyStateProps {
   hasFilters: boolean;
+  onClearFilters?: () => void;
 }

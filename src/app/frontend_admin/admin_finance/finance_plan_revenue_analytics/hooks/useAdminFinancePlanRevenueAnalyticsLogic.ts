@@ -2,7 +2,10 @@
 // RESPONSIBILITY: Query and control logic for the Admin Plan Revenue page.
 // DATA FLOW: URL/query controls → AdminPlansRevenueApi → module-owned MSW → Query cache → view.
 
-import { ADMIN_PLANS_REVENUE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/constants/AdminFinancePlanRevenueAnalyticsQueryKeys';
+import {
+  ADMIN_PLANS_REVENUE_QUERY_KEYS,
+  isSamePlanRevenueTenantScope,
+} from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/constants/AdminFinancePlanRevenueAnalyticsQueryKeys';
 import { normalizeAdminFinancePlanRevenueAnalyticsUrlPage } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/utils/AdminFinancePlanRevenueAnalyticsUrlPage';
 import { PLANS_ITEMS_PER_PAGE, REVENUE_PERIOD_OPTIONS } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/constants/AdminFinancePlanRevenueAnalyticsConstants';
 import { useMemo, useState } from 'react';
@@ -30,7 +33,8 @@ export function useAdminPlansRevenueLogic() {
   const query = useQuery({
     queryKey: ADMIN_PLANS_REVENUE_QUERY_KEYS.scopedKey(tenantScope, 'revenue', { period, search: debouncedSearch, sortKey, sortDir, page: currentPage, limit: PLANS_ITEMS_PER_PAGE }),
     queryFn: () => AdminPlansRevenueApi.fetchPlanRevenue(period, { search: debouncedSearch, sortKey, sortDir, page: currentPage, limit: PLANS_ITEMS_PER_PAGE }),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSamePlanRevenueTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   // A shareable page can become invalid when filtering reduces the result count.
   // Clamp rendered page only on successful responses without triggering cascading effects.

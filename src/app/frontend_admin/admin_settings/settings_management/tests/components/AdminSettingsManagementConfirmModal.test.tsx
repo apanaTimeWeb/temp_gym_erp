@@ -14,6 +14,10 @@ describe('RBG127 Settings confirmation keyboard behavior', () => {
       trigger.focus();
       const { unmount } = render(<AdminSettingsConfirmModal isOpen title="Save settings" message="Apply changes?" onConfirm={vi.fn()} onCancel={cancel} />);
       const dialog = screen.getByRole('dialog');
+      const overlay = screen.getByTestId('admin_navigation-admin-confirm-modal-overlay');
+      expect(overlay.className).toContain('z-30');
+      expect(overlay.className).not.toContain('animate-in');
+      expect(screen.getByRole('heading', { level: 2, name: 'Save settings' })).toBeInTheDocument();
       const buttons = within(dialog).getAllByRole('button');
       expect(buttons[0]).toHaveFocus();
       buttons[1].focus();

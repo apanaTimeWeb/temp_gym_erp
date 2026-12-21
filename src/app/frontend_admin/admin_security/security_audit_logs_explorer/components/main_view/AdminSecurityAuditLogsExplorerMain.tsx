@@ -7,9 +7,11 @@
  * @dependencies Consumes AdminAuditLogsKPIs, AdminAuditLogsToolbar, AdminAuditLogsTable.
  * @edge-case Preserves the owning feature's documented loading, empty, error, permission, and recovery states without taking API ownership.
  */
+import { useTranslations } from 'next-intl';
 import AdminAuditLogsKPIs from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/components/kpis/AdminSecurityAuditLogsExplorerKPIs';
 import AdminAuditLogsToolbar from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/components/toolbar/AdminSecurityAuditLogsExplorerToolbar';
 import AdminAuditLogsTable from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/components/table/AdminSecurityAuditLogsExplorerTable';
+import { AdminSecurityAuditLogsExplorerSectionErrorBoundary } from '@/app/frontend_admin/admin_security/security_audit_logs_explorer/components/shell/AdminSecurityAuditLogsExplorerSectionErrorBoundary';
 
 /** Keeps the Admin Audit Logs page itself free of API calls and server-state ownership.
  */
@@ -19,5 +21,21 @@ import AdminAuditLogsTable from '@/app/frontend_admin/admin_security/security_au
  * @edge-case Preserves documented loading, empty, error, disabled, nullable, and retry behavior without inventing fallback business data.
  */
 export default function AdminSecurityAuditLogsExplorerMain() {
-  return <div className="min-h-full pb-10"><div className="space-y-5 p-4 sm:p-6"><AdminAuditLogsKPIs /><AdminAuditLogsToolbar /><AdminAuditLogsTable /></div></div>;
+  const t = useTranslations('audit_logs');
+  return (
+    <div className="min-h-full pb-10">
+      <div className="space-y-5 p-4 sm:p-6">
+        <h1 className="sr-only">{t('metadata.title')}</h1>
+        <AdminSecurityAuditLogsExplorerSectionErrorBoundary sectionName="kpis">
+          <AdminAuditLogsKPIs />
+        </AdminSecurityAuditLogsExplorerSectionErrorBoundary>
+        <AdminSecurityAuditLogsExplorerSectionErrorBoundary sectionName="toolbar">
+          <AdminAuditLogsToolbar />
+        </AdminSecurityAuditLogsExplorerSectionErrorBoundary>
+        <AdminSecurityAuditLogsExplorerSectionErrorBoundary sectionName="table">
+          <AdminAuditLogsTable />
+        </AdminSecurityAuditLogsExplorerSectionErrorBoundary>
+      </div>
+    </div>
+  );
 }

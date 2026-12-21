@@ -178,7 +178,7 @@ export default function AdminAttendanceReportsDateRangePicker({
           ref={dialogRef}
           role="dialog"
           aria-label={t('reports.admin_reports_main.calendarDialogLabel')}
-          className="absolute start-0 top-full z-40 mt-2 w-80 max-w-full rounded-xl border border-border bg-popover p-3 shadow-dialog"
+          className="absolute start-0 top-full z-40 mt-2 w-full sm:w-96 max-w-full rounded-xl border border-border bg-popover p-3 shadow-dialog"
           data-testid="admin-attendance-reports-date-range-calendar"
         >
           <div className="mb-3 flex items-center justify-between gap-2">

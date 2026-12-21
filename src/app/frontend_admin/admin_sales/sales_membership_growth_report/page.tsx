@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Download, Loader2 } from 'lucide-react';
 import AdminSalesMembershipGrowthReportAnalyticsMembership from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/components/membership/AdminSalesMembershipGrowthReportMembership';
+import AdminSalesMembershipGrowthReportSectionErrorBoundary from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/components/AdminSalesMembershipGrowthReportSectionErrorBoundary';
 import { AdminSalesMembershipGrowthReportAnalyticsDateFilterDropdown } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/components/date_filter/AdminSalesMembershipGrowthReportDateFilterDropdown';
 import { useAdminSalesMembershipGrowthReportBranchReference } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/hooks/useAdminSalesMembershipGrowthReportBranchReference';
 import { useAdminSalesMembershipGrowthReportStore } from '@/app/frontend_admin/admin_sales/sales_membership_growth_report/state/useAdminSalesMembershipGrowthReportStore';
@@ -68,7 +69,9 @@ export default function AdminMembershipReportPage() {
         </p>
       )}
       <section aria-label={t('reports.admin_reports_membership.accessibility.data')}>
-        <AdminSalesMembershipGrowthReportAnalyticsMembership />
+        <AdminSalesMembershipGrowthReportSectionErrorBoundary sectionId="membership">
+          <AdminSalesMembershipGrowthReportAnalyticsMembership />
+        </AdminSalesMembershipGrowthReportSectionErrorBoundary>
       </section>
     </main>
   );

@@ -39,10 +39,10 @@ export default function AdminSecurityAuditLogsExplorerKPIs() {
   if (!kpis) return null;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" data-testid="admin_audit_logs-adminauditlogskpis-summary">
-      <AdminNavigationLayoutStatCard title={t('audit_logs.admin_audit_logs_kpis.text_404aaeec8e')} value={new Intl.NumberFormat(locale).format(kpis.totalLogs)} change={t('audit_logs.admin_audit_logs_kpis.auto_allTime')} changeType="neutral" icon={Activity} iconBg="bg-primary-subtle" iconColor="text-primary" testId="admin_audit_logs-adminauditlogskpis-kpi-1" />
+      <AdminNavigationLayoutStatCard title={t('audit_logs.admin_audit_logs_kpis.text_404aaeec8e')} value={new Intl.NumberFormat(locale).format(kpis.totalLogs)} change={t('audit_logs.admin_audit_logs_kpis.auto_allTime')} changeType="neutral" icon={Activity} iconBg="bg-primary-subtle" iconColor="text-primary-text" testId="admin_audit_logs-adminauditlogskpis-kpi-1" />
       <AdminNavigationLayoutStatCard title={t('audit_logs.admin_audit_logs_kpis.text_0d17be1c02')} value={new Intl.NumberFormat(locale).format(kpis.criticalEvents)} change={t('audit_logs.admin_audit_logs_kpis.auto_requiresAttention')} changeType="neutral" icon={ShieldAlert} iconBg="bg-danger-bg" iconColor="text-danger-text" testId="admin_audit_logs-adminauditlogskpis-kpi-2" />
       <AdminNavigationLayoutStatCard title={t('audit_logs.admin_audit_logs_kpis.text_5b038231b3')} value={new Intl.NumberFormat(locale).format(kpis.actionsToday)} icon={CalendarClock} iconBg="bg-info-bg" iconColor="text-info-text" testId="admin_audit_logs-adminauditlogskpis-kpi-3" />
-      <AdminNavigationLayoutStatCard title={t('audit_logs.admin_audit_logs_kpis.text_a7ad0973cf')} value={new Intl.NumberFormat(locale).format(kpis.uniqueActors)} change={t('audit_logs.admin_audit_logs_kpis.auto_activeActors')} changeType="neutral" icon={Users} iconBg="bg-primary-subtle" iconColor="text-primary" testId="admin_audit_logs-adminauditlogskpis-kpi-6" />
+      <AdminNavigationLayoutStatCard title={t('audit_logs.admin_audit_logs_kpis.text_a7ad0973cf')} value={new Intl.NumberFormat(locale).format(kpis.uniqueActors)} change={t('audit_logs.admin_audit_logs_kpis.auto_activeActors')} changeType="neutral" icon={Users} iconBg="bg-primary-subtle" iconColor="text-primary-text" testId="admin_audit_logs-adminauditlogskpis-kpi-6" />
     </div>
   );
 }

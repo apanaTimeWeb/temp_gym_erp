@@ -10,6 +10,13 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AdminSubscriptionsApi } from '@/app/frontend_admin/admin_billing/billing_subscription_plans/api/admin_billing_subscription_plans_api';
 import { useAdminSubscriptionsMutations } from '@/app/frontend_admin/admin_billing/billing_subscription_plans/hooks/useAdminBillingSubscriptionPlansMutations';
+import { AdminSubscriptionsManagementApiResponseError } from '@/app/frontend_admin/admin_billing/billing_subscription_plans/utils/AdminBillingSubscriptionPlansApiResponse';
+import { adminToast } from '@/app/frontend_admin/admin_billing/billing_subscription_plans/components/feedback/AdminBillingSubscriptionPlansToastService';
+import { StatusCodes } from 'http-status-codes';
+
+vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/components/feedback/AdminBillingSubscriptionPlansToastService', () => ({
+  adminToast: { success: vi.fn(), error: vi.fn() },
+}));
 
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/api/admin_billing_subscription_plans_api', () => ({
   AdminSubscriptionsApi: {
@@ -42,5 +49,42 @@ describe('useAdminSubscriptionsMutations', () => {
       });
     });
     await waitFor(() => expect(AdminSubscriptionsApi.toggleAutoRenew).toHaveBeenCalledWith('idem-off'));
+  });
+
+  it('passes through safe 4xx domain messages and redacts 5xx/raw SQL errors', async () => {
+    vi.mocked(AdminSubscriptionsApi.upgradePlan).mockRejectedValueOnce(
+      new AdminSubscriptionsManagementApiResponseError({
+        success: false,
+        message: 'Plan upgrade blocked for overdue account',
+        data: null,
+        errorCode: 'PLAN_UPGRADE_BLOCKED',
+        statusCode: StatusCodes.UNPROCESSABLE_ENTITY,
+        requestId: '33333333-3333-4333-8333-333333333333',
+      }),
+    );
+    const { result } = renderHook(() => useAdminSubscriptionsMutations(), { wrapper });
+    await act(async () => {
+      await expect(
+        result.current.upgradeMutation.mutateAsync({ planId: 'plan-4xx', idempotencyKey: 'idem-4xx' }),
+      ).rejects.toThrow();
+    });
+    expect(adminToast.error).toHaveBeenCalledWith('Plan upgrade blocked for overdue account', 'admin-error-adfbfcf78b');
+
+    vi.mocked(AdminSubscriptionsApi.upgradePlan).mockRejectedValueOnce(
+      new AdminSubscriptionsManagementApiResponseError({
+        success: false,
+        message: 'SELECT * FROM billing_secrets trace',
+        data: null,
+        errorCode: 'INTERNAL_SERVER_ERROR',
+        statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+        requestId: '44444444-4444-4444-8444-444444444444',
+      }),
+    );
+    await act(async () => {
+      await expect(
+        result.current.upgradeMutation.mutateAsync({ planId: 'plan-5xx', idempotencyKey: 'idem-5xx' }),
+      ).rejects.toThrow();
+    });
+    expect(adminToast.error).toHaveBeenLastCalledWith('admin_billing_subscription_plans.requestFailed', 'admin-error-adfbfcf78b');
   });
 });

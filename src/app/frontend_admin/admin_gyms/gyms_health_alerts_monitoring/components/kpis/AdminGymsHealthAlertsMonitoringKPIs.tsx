@@ -22,7 +22,23 @@ import { useAdminGymHealthAlertsLogic } from '@/app/frontend_admin/admin_gyms/gy
 export default function AdminGymsHealthAlertsMonitoringKPIs() {
   const t = useTranslations();
   const { kpis, severityFilter, setSeverityFilter, summaryStatus, retrySummary } = useAdminGymHealthAlertsLogic();
-  if (summaryStatus === 'pending') return <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-busy="true" aria-label={t('admin_layout.AdminNavigationLayoutTableSkeleton.text_loading_table')}>{[0, 1, 2, 3].map((item) => <div key={item} className="min-h-28 rounded-xl border border-border bg-card p-5 motion-safe:animate-pulse"><div className="h-3 w-2/3 rounded bg-skeleton-base"/><div className="mt-5 h-7 w-1/3 rounded bg-skeleton-base"/></div>)}</div>;
+  if (summaryStatus === 'pending') return (
+    <div
+      className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label={t('admin_layout.AdminNavigationLayoutTableSkeleton.text_loading_table')}
+    >
+      <span className="sr-only">{t('gym-health-alerts.loading_page')}</span>
+      {[0, 1, 2, 3].map((item) => (
+        <div key={item} aria-hidden="true" className="min-h-28 rounded-xl border border-border bg-card p-5 motion-safe:animate-pulse">
+          <div className="h-3 w-2/3 rounded bg-skeleton-base"/>
+          <div className="mt-5 h-7 w-1/3 rounded bg-skeleton-base"/>
+        </div>
+      ))}
+    </div>
+  );
   if (summaryStatus === 'error') return <div role="alert" className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-4 text-sm text-danger-text"><span>{t('gym-health-alerts.GymHealthAlertsError.text_7716400a2c')}</span><button type="button" onClick={() => void retrySummary()} className="inline-flex min-h-11 min-w-11 items-center rounded px-2 ms-1 underline text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="gym-health-alerts-monitoring-gym-health-alerts-monitoring-kp-is-retry-summary">{t('gym-health-alerts.GymHealthAlertsError.text_cef2fe093b')}</button></div>;
   if (!kpis) return null;
   const items = [

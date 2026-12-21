@@ -9,6 +9,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFinancePnlApi } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/api/admin_finance_branch_profit_and_loss_api';
 import { useAdminFinancePnlUrlQuerySync } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/hooks/useAdminFinanceBranchProfitAndLossUrlQuerySync';
+import { resolveAdminFinancePnlSafeErrorMessage } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/utils/AdminFinanceBranchProfitAndLossSafeError';
 import type {
   BranchPnlRecord,
   BranchPnlAggregates,
@@ -18,7 +19,20 @@ import type {
   PnlSortDirection,
 } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
 import { usePermissions } from '@/lib/usePermissions';
-/** @description useAdminFinancePnlLogic: Encapsulates all P&L state, sorting, filtering, and derived aggregates. @dependencies Consumes AdminFinanceQueryKeys, AdminFinancePnlApi, useAdminFinancePnlUrlQuerySync, AdminFinanceTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
+
+/** Prevents leaking stale P&L rows across tenant or user scope changes during refetch. */
+export function isSamePnlTenantScope(
+  previousKey: readonly unknown[] | undefined,
+  tenantScope: AdminFinancePnlQueryTenantScope,
+): boolean {
+  if (!previousKey) return false;
+  return (
+    previousKey[2] === (tenantScope.tenantId ?? 'default') &&
+    previousKey[3] === (tenantScope.userId ?? 'anonymous')
+  );
+}
+
+/** @description useAdminFinancePnlLogic: Encapsulates all P&L state, sorting, filtering, and derived aggregates. @dependencies Consumes AdminFinanceQueryKeys, AdminFinancePnlApi, useAdminFinancePnlUrlQuerySync, AdminFinanceBranchProfitAndLossSafeError. @edge-case Prevents cross-tenant placeholderData reuse and redacts unsafe 5xx/JS/SQL error messages. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminFinancePnlLogic() {
   const { user } = usePermissions();
   const tenantScope = useMemo<AdminFinancePnlQueryTenantScope>(
@@ -41,31 +55,39 @@ export function useAdminFinancePnlLogic() {
   const filteredQuery = useQuery({
     queryKey: ADMIN_FINANCE_PNL_QUERY_KEYS.scopedKey(tenantScope, 'pnl', { period, status: statusFilter, sortKey, sortDir }),
     queryFn: () => AdminFinancePnlApi.fetchBranchPnl(period, { status: statusFilter, sortKey, sortDir }),
-    placeholderData: (prev) => prev,
+    placeholderData: (prev, previousQuery) =>
+      isSamePnlTenantScope(previousQuery?.queryKey, tenantScope) ? prev : undefined,
   });
 
   const aggregateQuery = useQuery({
     queryKey: ADMIN_FINANCE_PNL_QUERY_KEYS.scopedKey(tenantScope, 'pnl-summary', { period }),
     queryFn: () => AdminFinancePnlApi.fetchBranchPnl(period),
-    placeholderData: (prev) => prev,
+    placeholderData: (prev, previousQuery) =>
+      isSamePnlTenantScope(previousQuery?.queryKey, tenantScope) ? prev : undefined,
   });
 
   const sortedData: BranchPnlRecord[] = filteredQuery.data?.data ?? [];
-  const rawData: BranchPnlRecord[] = aggregateQuery.data?.data ?? [];
+  const rawData: BranchPnlRecord[] = useMemo(() => aggregateQuery.data?.data ?? [], [aggregateQuery.data?.data]);
 
-  const aggregates: BranchPnlAggregates = {
-    totalRevenue: rawData.reduce((sum, branch) => sum + branch.revenue, 0),
-    totalExpenses: rawData.reduce((sum, branch) => sum + branch.expenses, 0),
-    totalNetProfit: rawData.reduce((sum, branch) => sum + branch.netProfit, 0),
-    overallMarginPct: rawData.reduce((sum, branch) => sum + branch.revenue, 0) > 0
-      ? rawData.reduce((sum, branch) => sum + branch.netProfit, 0) / rawData.reduce((sum, branch) => sum + branch.revenue, 0) * 100
-      : 0,
-    profitableBranches: rawData.filter((branch) => branch.status === FINANCE_PNL_STATUS_FILTERS.PROFITABLE).length,
-    lossMakingBranches: rawData.filter((branch) => branch.status === FINANCE_PNL_STATUS_FILTERS.LOSS).length,
-  };
+  const aggregates: BranchPnlAggregates = useMemo(() => {
+    const totalRevenue = rawData.reduce((sum, branch) => sum + branch.revenue, 0);
+    const totalExpenses = rawData.reduce((sum, branch) => sum + branch.expenses, 0);
+    const totalNetProfit = rawData.reduce((sum, branch) => sum + branch.netProfit, 0);
+    return {
+      totalRevenue,
+      totalExpenses,
+      totalNetProfit,
+      overallMarginPct: totalRevenue > 0 ? (totalNetProfit / totalRevenue) * 100 : 0,
+      profitableBranches: rawData.filter((branch) => branch.status === FINANCE_PNL_STATUS_FILTERS.PROFITABLE).length,
+      lossMakingBranches: rawData.filter((branch) => branch.status === FINANCE_PNL_STATUS_FILTERS.LOSS).length,
+    };
+  }, [rawData]);
 
   const isPending = filteredQuery.isPending || aggregateQuery.isPending;
   const isError = filteredQuery.isError || aggregateQuery.isError;
+  const errorMessage = isError
+    ? resolveAdminFinancePnlSafeErrorMessage(filteredQuery.error ?? aggregateQuery.error, '')
+    : '';
   const retry = async () => { await Promise.all([filteredQuery.refetch(), aggregateQuery.refetch()]); };
   /** Toggle sort: same key flips direction; new key defaults to desc */
   function handleSort(key: PnlSortKey) {
@@ -97,6 +119,7 @@ export function useAdminFinancePnlLogic() {
     isEmpty: sortedData.length === 0,
     isPending,
     isError,
+    errorMessage,
     retry,
   };
 }

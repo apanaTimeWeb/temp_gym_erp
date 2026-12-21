@@ -27,16 +27,16 @@ export default function AdminSecurityPermissionsManagementStaffOverrides() {
   if (overrides.length === 0) {
     const isFilteredEmpty = allOverridesCount > 0 && hasActiveFilters;
     return <div className="bg-card rounded-xl border border-border p-5">
-      <h3 className="text-sm font-semibold text-text-primary">{t('permissions.admin_permissions_staff_overrides.text_347718c2e3')}</h3>
+      <h2 className="text-sm font-semibold text-text-primary">{t('permissions.admin_permissions_staff_overrides.text_347718c2e3')}</h2>
       <p className="mt-2 text-xs text-secondary">{isFilteredEmpty ? t('permissions.admin_permissions_staff_overrides.noStaffMatch') : t('permissions.admin_permissions_staff_overrides.text_05a1c7e503')}</p>
-      {isFilteredEmpty && <button type="button" onClick={clearFilters} className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-input px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-testid="permissions-management-permissions-management-staff-overrides-clear-filters">{t('permissions.admin_permissions_staff_overrides.clearFilters')}</button>}
+      {isFilteredEmpty && <button type="button" onClick={clearFilters} className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-input px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="permissions-management-permissions-management-staff-overrides-clear-filters">{t('permissions.admin_permissions_staff_overrides.clearFilters')}</button>}
     </div>;
   }
 
   return (
     <div className="bg-card rounded-xl border border-border overflow-hidden">
       <div className="px-5 py-4 border-b border-border">
-        <h3 className="text-base font-semibold text-text-primary">{t('permissions.admin_permissions_staff_overrides.text_347718c2e3')}</h3>
+        <h2 className="text-base font-semibold text-text-primary">{t('permissions.admin_permissions_staff_overrides.text_347718c2e3')}</h2>
         <p className="text-xs text-secondary mt-1">{t('permissions.admin_permissions_staff_overrides.text_fe080f8a0d')}</p>
       </div>
       <div className="divide-y divide-border">
@@ -57,7 +57,7 @@ export default function AdminSecurityPermissionsManagementStaffOverrides() {
                 type="button"
                 onClick={() => void resetToDefaults(item.staffId, item.staffName, item.role)}
                 disabled={saving}
-                className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-input px-3 text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-input px-3 text-xs font-semibold text-secondary hover:text-primary-text hover:bg-surface-hover disabled:cursor-not-allowed disabled:text-disabled focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base"
                 data-testid={`admin_permissions-admin_permissions-staff-overrides-click-map27-${staffIndex}-1`}
               >
                 <RotateCcw size={18} aria-hidden="true" strokeWidth={2} />{t('permissions.admin_permissions_staff_overrides.text_299ef4aaf3')}

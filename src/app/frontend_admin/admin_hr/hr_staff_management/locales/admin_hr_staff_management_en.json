@@ -361,6 +361,10 @@
     "advanceLabel": "Advance",
     "viewLedgerTitle": "View Staff Ledger",
     "ledgerLabel": "Ledger",
-    "panLabel": "PAN"
+    "panLabel": "PAN",
+    "loading_page": "Loading HR staff directory…",
+    "close_modal": "Close dialog",
+    "section_error_title": "Section temporarily unavailable",
+    "section_error_description": "This section ran into an unexpected problem. You can retry without reloading the page."
   }
 }

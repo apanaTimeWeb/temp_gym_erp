@@ -35,11 +35,11 @@ export function AdminGymsComparisonTable({
         <p className="text-xs text-secondary mt-0.5">{t('admin_gyms_comparison.table_subheading')}</p>
       </div>
 
-      <div className="overflow-x-auto max-h-[640px] overflow-auto">
-        <table data-admin-responsive-table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-input">
+      <div className="overflow-x-auto max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-input">
             <tr className="border-b border-border">
-              <th scope="col" className="sticky start-0 z-30 bg-input border-e border-border p-4 text-xs font-bold uppercase tracking-wider text-secondary w-64">
+              <th scope="col" className="sticky start-0 z-20 bg-input border-e border-border p-4 text-xs font-bold uppercase tracking-wider text-secondary w-64">
                 {t('admin_gyms_comparison.table_metric_col')}
               </th>
               {branches.map((branch) => (
@@ -68,7 +68,7 @@ export function AdminGymsComparisonTable({
                   <td key={branch.id} className="p-4">
                     <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold uppercase ${statusStyle}`}>
                       {isActive ? <CheckCircle2 size={12} aria-hidden="true" /> : <AlertTriangle size={12} aria-hidden="true" />}
-                      {branch.status}
+                      {isActive ? t('admin_gyms_comparison.status_active') : branch.status === 'inactive' ? t('admin_gyms_comparison.status_inactive') : branch.status}
                     </span>
                   </td>
                 );
@@ -82,7 +82,7 @@ export function AdminGymsComparisonTable({
                     {t('admin_gyms_comparison.row_revenue')}
                   </td>
                   {branches.map((branch) => (
-                    <td key={branch.id} className="p-4 font-bold text-success-text text-base">
+                    <td key={branch.id} className="p-4 font-bold text-success-text text-base tabular-nums">
                       {formatCurrency(branch.revenue)}
                     </td>
                   ))}
@@ -93,7 +93,7 @@ export function AdminGymsComparisonTable({
                     {t('admin_gyms_comparison.row_expenses')}
                   </td>
                   {branches.map((branch) => (
-                    <td key={branch.id} className="p-4 font-medium text-danger-text">
+                    <td key={branch.id} className="p-4 font-medium text-danger-text tabular-nums">
                       {formatCurrency(branch.expenses)}
                     </td>
                   ))}
@@ -104,7 +104,7 @@ export function AdminGymsComparisonTable({
                     {t('admin_gyms_comparison.row_net_profit')}
                   </td>
                   {branches.map((branch) => (
-                    <td key={branch.id} className="p-4 font-bold text-text-primary">
+                    <td key={branch.id} className="p-4 font-bold text-text-primary tabular-nums">
                       {formatCurrency(branch.revenue - branch.expenses)}
                     </td>
                   ))}
@@ -117,7 +117,7 @@ export function AdminGymsComparisonTable({
                   {branches.map((branch) => {
                     const margin = Math.round(calculateComparisonMarginPercent(branch.revenue, branch.expenses));
                     return (
-                      <td key={branch.id} className="p-4 font-bold text-text-primary">
+                      <td key={branch.id} className="p-4 font-bold text-text-primary tabular-nums">
                         <span
                           className={`px-2 py-0.5 rounded-lg text-xs font-semibold ${
                             margin >= DEFAULT_PROFIT_MARGIN_HIGH_THRESHOLD
@@ -141,7 +141,7 @@ export function AdminGymsComparisonTable({
                     {t('admin_gyms_comparison.row_active_members')}
                   </td>
                   {branches.map((branch) => (
-                    <td key={branch.id} className="p-4 font-bold text-text-primary">
+                    <td key={branch.id} className="p-4 font-bold text-text-primary tabular-nums">
                       {t('admin_gyms_comparison.kpi_members_value', { count: branch.studentsCount })}
                     </td>
                   ))}

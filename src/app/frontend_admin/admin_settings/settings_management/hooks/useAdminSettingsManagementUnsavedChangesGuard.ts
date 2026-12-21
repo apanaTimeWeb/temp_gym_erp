@@ -12,13 +12,13 @@ export function useAdminSettingsUnsavedChangesGuard(isDirty: boolean) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { confirm } = useAdminNavigationLayoutConfirm();
-  const t = useTranslations('admin_layout.AdminUnsavedChangesGuard');
+  const t = useTranslations('admin_layout');
   const currentUrlRef = useRef('/');
   const confirmationPendingRef = useRef(false);
 
   const confirmDiscardIfDirty = useCallback(async () => {
     if (!isDirty) return true;
-    return confirm({ title: t('title'), message: t('message'), confirmText: t('discard'), type: 'warning' });
+    return confirm({ title: t('AdminUnsavedChangesGuard.title'), message: t('AdminUnsavedChangesGuard.message'), confirmText: t('AdminUnsavedChangesGuard.discard'), type: 'warning' });
   }, [confirm, isDirty, t]);
 
   const handleNavigationAttempt = useCallback(async (event: MouseEvent) => {
@@ -35,7 +35,7 @@ export function useAdminSettingsUnsavedChangesGuard(isDirty: boolean) {
     event.stopImmediatePropagation();
     confirmationPendingRef.current = true;
     try {
-      const confirmed = await confirm({ title: t('title'), message: t('message'), confirmText: t('leave'), type: 'warning' });
+      const confirmed = await confirm({ title: t('AdminUnsavedChangesGuard.title'), message: t('AdminUnsavedChangesGuard.message'), confirmText: t('AdminUnsavedChangesGuard.leave'), type: 'warning' });
       if (confirmed) router.push(`${target.pathname}${target.search}${target.hash}`);
     } finally { confirmationPendingRef.current = false; }
   }, [confirm, isDirty, router, t]);
@@ -48,7 +48,7 @@ export function useAdminSettingsUnsavedChangesGuard(isDirty: boolean) {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       if (!isDirty) return;
       event.preventDefault();
-      event.returnValue = t('message');
+      event.returnValue = t('AdminUnsavedChangesGuard.message');
     };
     const handlePopState = (event: PopStateEvent) => {
       if (!isDirty || confirmationPendingRef.current) return;
@@ -58,7 +58,7 @@ export function useAdminSettingsUnsavedChangesGuard(isDirty: boolean) {
       event.stopImmediatePropagation();
       window.history.pushState(window.history.state, '', currentUrlRef.current);
       confirmationPendingRef.current = true;
-      void confirm({ title: t('title'), message: t('message'), confirmText: t('leave'), type: 'warning' })
+      void confirm({ title: t('AdminUnsavedChangesGuard.title'), message: t('AdminUnsavedChangesGuard.message'), confirmText: t('AdminUnsavedChangesGuard.leave'), type: 'warning' })
         .then((approved) => { if (approved) router.push(destination); })
         .finally(() => { confirmationPendingRef.current = false; });
     };

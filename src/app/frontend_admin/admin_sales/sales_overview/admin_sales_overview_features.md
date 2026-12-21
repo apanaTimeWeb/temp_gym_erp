@@ -1,7 +1,7 @@
 ---
 feature: "admin_sales_overview"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -135,3 +135,14 @@ The route export action and embedded Sales toolbar use the identical module-owne
 
 ### RBG 90 — Sales Overview export lifecycle (2026-11-01)
 The feature now owns a module-local, tested browser download helper. Temporary anchors are mounted before click and removed in all outcomes; Blob URLs are revoked after success and on browser exceptions. On failure, the UI uses generic localized feedback (no raw browser/transport diagnostic). Existing CSV content, binary transport contracts, endpoint URLs and export filenames remain unchanged. Browser/Playwright verification is NOT_EXECUTED; this is a source-level repair.
+
+### v2 Audit & Hardening (Unit 41)
+- Fixed Hindi locale placeholder mismatch in `locales/admin_sales_overview_hi.json` (`auto_sortBy`: `{header}` → `{label}`).
+- Added `components/feedback/AdminSalesOverviewSafeError.ts` and routed `getAdminBackendMessage` through it to mask 5xx/SQL/HTML/JS/network/stack messages.
+- Added `AdminSalesOverviewTenantScope` (`userId` included) and `isSameOverviewTenantScope` guard for BOTH `placeholderData` queries (`overview` and `referrals`) in `constants/AdminSalesOverviewQueryKeys.ts` and `hooks/useAdminSalesOverviewReportingQueries.ts`.
+- Added `components/shell/AdminSalesOverviewSectionErrorBoundary.tsx` wrapping both filters and overview sections in `page.tsx`, and guarded the route-level Export button with `canExport` (`disabled`/`aria-disabled`).
+- Converted `loading.tsx` to an async Server Component (`getTranslations('sales')`, `role="status"`, `aria-busy="true"`, `aria-live="polite"`, `sr-only`, `h-11` bars).
+- Upgraded `AdminSalesOverviewSearchableDropdown.tsx` to a `document.body` portal (`fixed z-40`) with viewport clamping/auto-flip (`POPOVER_GAP`), scroll(capture)/resize listeners, and removed dead `animate-in` classes.
+- Fixed heading hierarchy (`h3` → `h2`) in `AdminSalesOverviewOverview.tsx` (3 chart headings) and `AdminSalesOverviewNotFound.tsx` (plus `aria-hidden="true"`).
+- Replaced literal HTTP status codes with `StatusCodes.*` in `mocks/scenarios/admin_sales_overview.scenarios.ts` (plus UUIDv4 `EMPTY` `requestId`) and `tests/utils/AdminSalesOverviewApiResponse.test.ts`.
+- Preserved `AdminSalesFormatCurrency(value, undefined, locale)` fail-closed tooltip formatting (backend `currencyCode` DTO pending; never invent `'INR'`).

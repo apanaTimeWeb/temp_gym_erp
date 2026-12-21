@@ -28,13 +28,14 @@ describe('admin_plans/plans_catalog canonical MSW scenarios', () => {
   ] as const)('returns a canonical failure envelope for %s', async (scenario, status, errorCode) => {
     server.use(createAdminBillingPlansCatalogScenarioHandler(scenario, scenarioProbeUrl, { timeoutDelayMs: 0 }));
     const response = await fetch(scenarioProbeUrl);
-    const body = await response.json() as { success: boolean; data: unknown; errorCode: string; statusCode: number; requestId: string };
+    const body = await response.json() as { success: boolean; data: unknown; error?: string; errorCode: string; statusCode: number; requestId: string };
     expect(response.status).toBe(status);
     expect(body.success).toBe(false);
     expect(body.data).toBeNull();
+    expect(body.error).toBeTruthy();
     expect(body.errorCode).toBe(errorCode);
     expect(body.statusCode).toBe(status);
-    expect(body.requestId).toBeTruthy();
+    expect(body.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
   });
 
   it('can return an explicitly supplied empty payload without guessing the API shape', async () => {
@@ -44,7 +45,7 @@ describe('admin_plans/plans_catalog canonical MSW scenarios', () => {
     expect(response.status).toBe(200);
     expect(body.success).toBe(true);
     expect(body.data).toEqual([]);
-    expect(body.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$|scenario-empty/i);
+    expect(body.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   });
   it('preserves optional priceCustom minor units through plan create and update mock responses', async () => {
     const base = 'https://admin-scenario.test/admin/plans';

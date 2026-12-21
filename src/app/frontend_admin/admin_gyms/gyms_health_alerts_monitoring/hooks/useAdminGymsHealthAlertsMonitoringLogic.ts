@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Coordinates Gym Health Alerts query state, 60-second refresh, severity/search filters, and pessimistic dismiss behavior.
 // DATA FLOW: module API / client state → useAdminGymHealthAlertsLogic → consuming Admin feature component.
 
-import { ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/constants/AdminGymsHealthAlertsMonitoringQueryKeys';
+import { ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS, isSameHealthAlertsTenantScope } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/constants/AdminGymsHealthAlertsMonitoringQueryKeys';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAdminGymHealthAlertsDebounce } from '@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/hooks/useAdminGymsHealthAlertsMonitoringDebounce';
@@ -23,8 +23,8 @@ export function useAdminGymHealthAlertsLogic() {
 
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
 
   const urlSearch = searchParams.get('search') || searchParams.get('branch') || '';
@@ -44,13 +44,15 @@ export function useAdminGymHealthAlertsLogic() {
     queryFn: () => AdminGymHealthAlertsApi.fetchAlerts(queryParams),
     refetchInterval: 60_000,
     staleTime: 30_000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameHealthAlertsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   const summaryQuery = useQuery({
     queryKey: ADMIN_GYM_HEALTH_ALERTS_QUERY_KEYS.scopedKey(tenantScope, 'summary'),
     queryFn: () => AdminGymHealthAlertsApi.fetchSummary(),
     staleTime: 60_000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameHealthAlertsTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const { dismissMutation, getIntentKey, clearIntentKey } = useAdminGymHealthAlertsMutations();

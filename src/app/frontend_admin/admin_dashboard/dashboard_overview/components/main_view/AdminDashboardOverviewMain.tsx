@@ -14,16 +14,18 @@ import AdminDashboardAttendanceTrend from '@/app/frontend_admin/admin_dashboard/
 import { AdminNavigationLayoutSearchableDropdown } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/searchable_dropdown/AdminDashboardOverviewSearchableDropdown';
 import { AdminDashboardOverviewDateFilterDropdown as AdminDashboardDateFilterDropdown } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/date_filter/AdminDashboardOverviewDateFilterDropdown';
 import AdminDashboardSkeleton from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/main_view/AdminDashboardOverviewSkeleton';
+import { AdminDashboardOverviewSectionErrorBoundary } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/shell/AdminDashboardOverviewSectionErrorBoundary';
 
 /**
  * AdminDashboardOverviewMain renders the admin dashboard main UI surface and coordinates only the state or handlers required by its owning module.
  * @remarks Business behavior remains inside the feature module and semantic theme tokens are consumed at the JSX boundary.
- * @description AdminDashboardOverviewMain: Main entry point for the dashboard module. Renders layout, handles high-level loading/error states, and sets up Context.
- * @dependencies Consumes useAdminDashboardLogic, AdminDashboardKPIs, AdminDashboardBranchLeaderboard, AdminDashboardAlerts, AdminDashboardRevenueTrend.
+ * @description AdminDashboardOverviewMain: Main entry point for the dashboard module. Renders layout, handles high-level loading/error states, and sets up section error isolation.
+ * @dependencies Consumes useAdminDashboardLogic, AdminDashboardKPIs, AdminDashboardBranchLeaderboard, AdminDashboardAlerts, AdminDashboardRevenueTrend, AdminDashboardAttendanceTrend, AdminDashboardExpiringWidget.
  * @edge-case Preserves loading, empty, error, permission, and recovery states and keeps API/mutation ownership outside the view layer.
  */
 export default function AdminDashboardOverviewMain() {
   const t = useTranslations();
+  const tOverview = useTranslations('admin_dashboard_overview');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -47,18 +49,21 @@ export default function AdminDashboardOverviewMain() {
 
   if (status === 'error') {
     return (
-      <div className="min-h-full p-4 sm:p-6 space-y-4">
-        <div className="flex justify-end"><AdminDashboardDateFilterDropdown /></div>
+      <main className="min-h-full p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <h1 className="text-page-title font-extrabold text-text-primary">{tOverview('header.title')}</h1>
+          <AdminDashboardDateFilterDropdown />
+        </div>
         <div role="alert" className="rounded-lg border border-border bg-danger-bg p-4 text-danger-text">
           <p>{error || t('dashboard.DashboardError.text_22b2c820bf')}</p>
           {isDateRangeValid && <button type="button" onClick={() => void retry()} className="mt-3 min-h-11 min-w-11 rounded-md border border-border bg-card px-3 text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-colors motion-safe:duration-base" data-testid="dashboard-overview-dashboard-overview-main-retry">{t('dashboard.DashboardError.retryAction')}</button>}
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-full pb-10">
+    <main className="min-h-full pb-10">
       <div className="p-4 sm:p-6 space-y-5">
 
         <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
@@ -69,11 +74,11 @@ export default function AdminDashboardOverviewMain() {
                 <span className="h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse motion-safe:duration-base" aria-hidden="true" />
                 {t('dashboard.admin_dashboard_main.commandHubBadge')}
               </span>
-              <h2 className="text-page-title font-extrabold text-text-primary">
-                {t('admin_navigation.AdminRouteHeaders.route_admin_dashboard_title')}
-              </h2>
+              <h1 className="text-page-title font-extrabold text-text-primary">
+                {tOverview('header.title')}
+              </h1>
               <p className="text-sm text-secondary">
-                {t('admin_navigation.AdminRouteHeaders.route_admin_dashboard_subtitle')}
+                {tOverview('header.subtitle')}
               </p>
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full lg:w-auto shrink-0">
@@ -94,34 +99,46 @@ export default function AdminDashboardOverviewMain() {
         </section>
 
         {/* KPIs */}
-        <AdminDashboardKPIs />
+        <AdminDashboardOverviewSectionErrorBoundary sectionId="kpis">
+          <AdminDashboardKPIs />
+        </AdminDashboardOverviewSectionErrorBoundary>
 
         {/* Row 2: Leaderboard + Alerts */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
           <div className="xl:col-span-2 min-w-0">
-            <AdminDashboardBranchLeaderboard />
+            <AdminDashboardOverviewSectionErrorBoundary sectionId="branch_leaderboard">
+              <AdminDashboardBranchLeaderboard />
+            </AdminDashboardOverviewSectionErrorBoundary>
           </div>
           <div className="min-w-0">
-            <AdminDashboardAlerts />
+            <AdminDashboardOverviewSectionErrorBoundary sectionId="system_alerts">
+              <AdminDashboardAlerts />
+            </AdminDashboardOverviewSectionErrorBoundary>
           </div>
         </div>
 
         {/* Row 3: Revenue Trend */}
         <div className="min-w-0">
-          <AdminDashboardRevenueTrend />
+          <AdminDashboardOverviewSectionErrorBoundary sectionId="revenue_trend">
+            <AdminDashboardRevenueTrend />
+          </AdminDashboardOverviewSectionErrorBoundary>
         </div>
 
         {/* Row 4: Attendance Trend + Expiring Widget */}
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
           <div className="xl:col-span-2 min-w-0">
-            <AdminDashboardAttendanceTrend />
+            <AdminDashboardOverviewSectionErrorBoundary sectionId="attendance_trend">
+              <AdminDashboardAttendanceTrend />
+            </AdminDashboardOverviewSectionErrorBoundary>
           </div>
           <div className="min-w-0">
-            <AdminDashboardExpiringWidget />
+            <AdminDashboardOverviewSectionErrorBoundary sectionId="expiring_memberships">
+              <AdminDashboardExpiringWidget />
+            </AdminDashboardOverviewSectionErrorBoundary>
           </div>
         </div>
 
       </div>
-    </div>
+    </main>
   );
 }

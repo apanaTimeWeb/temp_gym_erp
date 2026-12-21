@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Owns Finance URL filter state and TanStack Query server-state orchestration for read-only finance analytics.
 // DATA FLOW: URL state -> query parameters/query keys -> Admin Finance API -> Zod-validated response -> read-only views.
 
-import { ADMIN_FINANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_summary/constants/AdminFinanceSummaryQueryKeys';
+import { ADMIN_FINANCE_QUERY_KEYS, isSameFinanceSummaryTenantScope } from '@/app/frontend_admin/admin_finance/finance_summary/constants/AdminFinanceSummaryQueryKeys';
 import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -25,8 +25,8 @@ export function useAdminFinanceLogic() {
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
 
   const search = searchParams.get('search') ?? '';
@@ -83,14 +83,16 @@ export function useAdminFinanceLogic() {
     queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'payments', queryParams),
     queryFn: () => AdminFinanceApi.fetchPayments(queryParams),
     enabled: ADMIN_FINANCE_LEAF_SCOPE === 'payments',
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameFinanceSummaryTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const summaryQuery = useQuery({
     queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId, range, startDate, endDate),
     queryFn: () => AdminFinanceApi.fetchSummary(selectedBranchId, range, summaryDateRange),
     enabled: !customRangeInvalid,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameFinanceSummaryTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const expenseParams = {
@@ -103,7 +105,8 @@ export function useAdminFinanceLogic() {
     queryKey: ADMIN_FINANCE_QUERY_KEYS.scopedKey(tenantScope, 'expenses', expenseParams),
     queryFn: () => AdminFinanceApi.fetchExpenses(expenseParams),
     enabled: ADMIN_FINANCE_LEAF_SCOPE === 'expenses',
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameFinanceSummaryTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const activeEntityQuery = ADMIN_FINANCE_LEAF_SCOPE === 'payments' ? paymentsQuery : ADMIN_FINANCE_LEAF_SCOPE === 'expenses' ? expensesQuery : summaryQuery;

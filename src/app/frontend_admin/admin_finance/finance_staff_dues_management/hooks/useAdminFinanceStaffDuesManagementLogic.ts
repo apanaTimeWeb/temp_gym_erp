@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/constants/AdminFinanceStaffDuesManagementQueryKeys';
+import { ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_QUERY_KEYS, isSameStaffDuesTenantScope } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/constants/AdminFinanceStaffDuesManagementQueryKeys';
 import { AdminFinanceStaffDuesManagementApi } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/api/admin_finance_staff_dues_management_api';
 import { useAdminFinanceStaffDuesManagementUrlState } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/hooks/useAdminFinanceStaffDuesManagementUrlState';
 import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/state/useAdminFinanceStaffDuesManagementToastStore';
@@ -18,16 +18,17 @@ import { useAdminFinanceStaffDuesManagementDuePaymentMutation } from '@/app/fron
 export function useAdminFinanceStaffDuesManagementLogic(): FinanceStaffDuesServerState {
   const { user } = usePermissions();
   const { showToast } = useAdminNavigationLayoutToastStore();
-  const errorText = useTranslations('hr.HrError')('text_22b2c820bf');
+  const errorText = useTranslations('admin_finance_staff_dues_management')('errorRetryText');
   const { debouncedSearch, roleFilter, branchFilter, currentPage, staffSortKey, staffSortDir, setCurrentPage } = useAdminFinanceStaffDuesManagementUrlState();
   const selectedBranchId = useSearchParams().get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
   const staffQuery = useQuery({
     queryKey: ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, 'staff', { search: debouncedSearch, page: currentPage, role: roleFilter, branch: branchFilter, branchId: selectedBranchId, sortKey: staffSortKey, sortDir: staffSortDir }),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameStaffDuesTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     queryFn: () => {
       const params: Record<string, string> = { search: debouncedSearch, page: String(currentPage), branchId: selectedBranchId, sortKey: staffSortKey, sortDir: staffSortDir, limit: '10' };
       if (roleFilter !== 'All') params.role = roleFilter;
@@ -42,7 +43,12 @@ export function useAdminFinanceStaffDuesManagementLogic(): FinanceStaffDuesServe
     const lastPage = Math.max(1, Math.ceil(total / 10));
     if (currentPage > lastPage) setCurrentPage(lastPage);
   }, [staffQuery.status, staffQuery.data?.data?.total, currentPage, setCurrentPage]);
-  const summaryQuery = useQuery({ queryKey: ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId), placeholderData: (previousData) => previousData, queryFn: () => AdminFinanceStaffDuesManagementApi.fetchSummary(selectedBranchId) });
+  const summaryQuery = useQuery({
+    queryKey: ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_QUERY_KEYS.scopedKey(tenantScope, 'summary', selectedBranchId),
+    placeholderData: (previousData, previousQuery) =>
+      isSameStaffDuesTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
+    queryFn: () => AdminFinanceStaffDuesManagementApi.fetchSummary(selectedBranchId),
+  });
   const mutation = useAdminFinanceStaffDuesManagementDuePaymentMutation(showToast);
   const staff: import('@/app/frontend_admin/admin_finance/finance_staff_dues_management/types/AdminFinanceStaffDuesManagementTypes').Staff[] = staffQuery.data?.data?.staff ?? [];
   const loadAll = useCallback(async () => { await Promise.all([staffQuery.refetch(), summaryQuery.refetch()]); }, [staffQuery, summaryQuery]);

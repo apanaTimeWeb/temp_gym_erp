@@ -6,6 +6,7 @@ import { adminFeatureMockServer as server } from '@/app/frontend_admin/admin_das
 import { ADMIN_DASHBOARD_OVERVIEW_SCENARIOS, createAdminDashboardOverviewScenarioHandler } from "@/app/frontend_admin/admin_dashboard/dashboard_overview/mocks/scenarios/admin_dashboard_overview.scenarios";
 
 const scenarioProbeUrl = 'https://admin-scenario.test/admin_dashboard/dashboard_overview';
+const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => server.resetHandlers());
@@ -21,19 +22,20 @@ describe('admin_dashboard/dashboard_overview canonical MSW scenarios', () => {
   });
 
   it.each([
-    ['SERVER_500', 500, 'ERR_INTERNAL'],
-    ['TIMEOUT', 504, 'ERR_TIMEOUT'],
-    ['UNAUTHORIZED', 401, 'ERR_UNAUTHORIZED'],
-  ] as const)('returns a canonical failure envelope for %s', async (scenario, status, errorCode) => {
+    ['SERVER_500', 500, 'INTERNAL_SERVER_ERROR', 'ERR_INTERNAL'],
+    ['TIMEOUT', 504, 'GATEWAY_TIMEOUT', 'ERR_TIMEOUT'],
+    ['UNAUTHORIZED', 401, 'UNAUTHORIZED', 'ERR_UNAUTHORIZED'],
+  ] as const)('returns a canonical failure envelope for %s', async (scenario, status, errorLabel, errorCode) => {
     server.use(createAdminDashboardOverviewScenarioHandler(scenario, scenarioProbeUrl, { timeoutDelayMs: 0 }));
     const response = await fetch(scenarioProbeUrl);
-    const body = await response.json() as { success: boolean; data: unknown; errorCode: string; statusCode: number; requestId: string };
+    const body = await response.json() as { success: boolean; data: unknown; error: string; errorCode: string; statusCode: number; requestId: string };
     expect(response.status).toBe(status);
     expect(body.success).toBe(false);
     expect(body.data).toBeNull();
+    expect(body.error).toBe(errorLabel);
     expect(body.errorCode).toBe(errorCode);
     expect(body.statusCode).toBe(status);
-    expect(body.requestId).toBeTruthy();
+    expect(body.requestId).toMatch(UUID_V4_PATTERN);
   });
 
   it('can return an explicitly supplied empty payload without guessing the API shape', async () => {
@@ -43,6 +45,6 @@ describe('admin_dashboard/dashboard_overview canonical MSW scenarios', () => {
     expect(response.status).toBe(200);
     expect(body.success).toBe(true);
     expect(body.data).toEqual([]);
-    expect(body.requestId).toBe('scenario-empty');
+    expect(body.requestId).toMatch(UUID_V4_PATTERN);
   });
 });

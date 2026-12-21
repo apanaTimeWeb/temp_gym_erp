@@ -6,8 +6,8 @@ import { getTranslations } from 'next-intl/server';
 import AdminProfileMain from '@/app/frontend_admin/admin_profile/profile_overview/components/main_view/AdminProfileOverviewMain';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('profile.metadata');
-  return { title: t('title'), description: t('description') };
+  const t = await getTranslations('profile');
+  return { title: t('metadata.title'), description: t('metadata.description') };
 }
 
 /**

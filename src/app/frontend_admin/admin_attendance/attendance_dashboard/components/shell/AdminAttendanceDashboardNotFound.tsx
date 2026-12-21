@@ -18,9 +18,9 @@ export default function AdminNavigationLayoutNotFound({
   returnText,
 }: AdminNavigationLayoutNotFoundProps) {
   const t = useTranslations();
-  const resolvedTitle = title ?? t('admin_layout.AdminNavigationLayoutNotFound.title');
-  const resolvedDescription = description ?? t('admin_layout.AdminNavigationLayoutNotFound.description');
-  const resolvedReturnText = returnText ?? t('admin_layout.AdminNavigationLayoutNotFound.returnToDashboard');
+  const resolvedTitle = title ?? t('attendance.shared.notFound.title');
+  const resolvedDescription = description ?? t('attendance.shared.notFound.description');
+  const resolvedReturnText = returnText ?? t('attendance.shared.notFound.returnToDashboard');
 
   return (
     <div className="min-h-96 flex flex-col items-center justify-center text-center p-6 bg-card rounded-2xl border border-border mt-4">

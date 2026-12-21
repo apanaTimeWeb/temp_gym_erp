@@ -1,9 +1,9 @@
 ---
 feature: "communication_notifications_center"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-21"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -295,3 +295,21 @@ The existing ADMIN_NOTIFICATIONS_MARK_READ_URL dynamic URL builder refuses empty
 ### RBG 59 — User-visible request error handling
 
 All in-scope mutation failure toasts use bilingual generic retry guidance; backend exception messages are not exposed to users. Success paths, retries, idempotency keys and APIs are unchanged.
+
+## Unit 11 Source Audit & Repair (2026-12-21, v25)
+- **Business source file count (Rule 11c):** **39** counted `.ts`/`.tsx` files after fixes (**36** pre-edit + **3** new: `SafeError.ts`, `SectionErrorBoundary.tsx`, `ToastViewport.tsx`; excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single cohesive workflow (**Notifications Center & Live Header Popover**); count is elevated by copied shell helpers/types.
+- **Confirmed source defects fixed:**
+  - Added module-local `AdminCommunicationNotificationsCenterToastViewport.tsx` (`z-50`, exhaustive `AdminToastType` styling, 44x44px dismiss, auto-dismiss 4s) and `AdminCommunicationNotificationsCenterSectionErrorBoundary.tsx` isolating the notifications client view.
+  - Added `AdminCommunicationNotificationsCenterSafeError.ts` for safe plain-text 4xx domain message passthrough with raw `Error`/5xx/SQL masking across client load errors and both mutations.
+  - Replaced unconditional `placeholderData: (prev) => prev` in `useAdminCommunicationNotificationsCenterPage.ts` with `isSameNotificationsTenantScope` (matching `scopedKey` segments `queryKey[2]`/`queryKey[3]`).
+  - Added `<main>` + visible semantic `<h1>` in `Main.tsx`, `role="alert"` + safe error detail in `Client.tsx`, `h3` -> `h2` in `Header.tsx` & `NotFound.tsx`.
+  - Fixed `loading.tsx`: added `role="status" aria-live="polite" aria-busy="true"` and localized `sr-only` loading label.
+  - Replaced `admin_layout.*` keys in `NotFound.tsx`, `ErrorFallback.tsx`, and `TableSkeleton.tsx` with unique single-segment `admin_communication_notifications_center.*` EN/HI keys.
+  - Aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`; updated `scenarios.ts` + `Scenarios.test.ts` to enforce UUIDv4 `requestId` and `error` field.
+  - Cleaned stale `AdminNavigationLayoutBackendMessage` JSDoc reference in `useAdminCommunicationNotificationsCenterMutations.ts`.
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - `useAdminCommunicationNotificationsCenterPage.ts:11` intentionally imports `useAdminNavigationLayoutWebSocketEvent` from `admin_navigation` so the singleton socket serves live `NOTIFICATION_RECEIVED` events across the shell.
+  - Legacy `components/AdminCommunicationNotificationsCenterWebSocketProvider.tsx` remains unused on disk (imports `AdminNavigationLayoutWebSocketContext`) for non-destructive compatibility.
+  - Unused `AdminCommunicationNotificationsCenterBackendMessage.ts` has 0 callers.
+  - `Header.tsx` renders the popover inline inside a `relative` container (`z-40`); browser overflow/clipping check in compact layouts pending.
+  - Backend RBAC/401/403 enforcement, server idempotency deduplication, live WebSocket reconnect, and browser/Playwright runtime checks remain `⚠️`.

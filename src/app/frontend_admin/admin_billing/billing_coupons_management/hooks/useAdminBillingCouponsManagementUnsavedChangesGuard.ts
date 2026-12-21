@@ -12,7 +12,7 @@ export function useAdminBillingCouponsManagementUnsavedChangesGuard(isDirty: boo
   const router = useRouter();
   const pathname = usePathname();
   const { confirm } = useAdminNavigationLayoutConfirm();
-  const t = useTranslations('admin_layout.AdminUnsavedChangesGuard');
+  const t = useTranslations('coupons.shared.unsavedChangesGuard');
   const confirmDiscardIfDirty = useCallback(async () => {
     if (!isDirty) return true;
     return confirm({ title: t('title'), message: t('message'), confirmText: t('discard'), type: 'warning' });

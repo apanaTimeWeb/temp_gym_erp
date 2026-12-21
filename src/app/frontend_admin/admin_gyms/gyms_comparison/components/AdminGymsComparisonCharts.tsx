@@ -41,7 +41,7 @@ export function AdminGymsComparisonCharts({
               <div key={branch.id} className="space-y-1">
                 <div className="flex justify-between gap-2 text-xs font-semibold">
                   <span className="text-text-primary truncate">{branch.name}</span>
-                  <span className="text-success-text shrink-0">{formatted}</span>
+                  <span className="text-success-text shrink-0 tabular-nums">{formatted}</span>
                 </div>
                 <svg
                   className="h-3 w-full overflow-hidden rounded-full bg-surface-highlight"
@@ -66,7 +66,7 @@ export function AdminGymsComparisonCharts({
               <div key={branch.id} className="space-y-1">
                 <div className="flex justify-between gap-2 text-xs font-semibold">
                   <span className="text-text-primary truncate">{branch.name}</span>
-                  <span className="text-text-primary shrink-0">{membersLabel}</span>
+                  <span className="text-text-primary shrink-0 tabular-nums">{membersLabel}</span>
                 </div>
                 <svg
                   className="h-3 w-full overflow-hidden rounded-full bg-surface-highlight"

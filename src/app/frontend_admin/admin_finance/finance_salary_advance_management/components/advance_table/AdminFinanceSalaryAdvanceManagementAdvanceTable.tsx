@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Renders the Admin Finance salary-advance form; all validation and mutation orchestration stays in useAdminFinanceSalaryAdvanceManagementAdvanceForm.
 // DATA FLOW: feature data/state and user input → AdminFinanceSalaryAdvanceManagementAdvanceTable → accessible UI/events routed to owning hooks (admin_finance/finance_salary_advance_management/components/advance_table/AdminFinanceSalaryAdvanceManagementAdvanceTable.tsx)
 
-import { Loader2 } from 'lucide-react';
+import { Loader2, RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AdminFinanceSalaryAdvanceManagementFormatCurrency } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/utils/AdminFinanceSalaryAdvanceManagementFormatCurrency';
 import { ADMIN_FINANCE_SALARY_ADVANCE_DEFAULT_CURRENCY_CODE, FINANCE_SALARY_ADVANCE_PAYMENT_MODE_OPTIONS } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/constants/AdminFinanceSalaryAdvanceManagementConstants';
@@ -19,13 +19,32 @@ import { useAdminFinanceSalaryAdvanceManagementAdvanceForm } from '@/app/fronten
 export default function AdminFinanceSalaryAdvanceManagementAdvanceTable() {
   const locale = useLocale();
   const t = useTranslations();
+  const tLocal = useTranslations('admin_finance_salary_advance_management');
   const getValidationMessage = (message: unknown) => resolveAdminFinanceSalaryAdvanceManagementValidationMessage(message, (key) => t(key));
-  const { staff, selectedStaff, saving, form, submit } = useAdminFinanceSalaryAdvanceManagementAdvanceForm();
+  const { staff, staffStatus, staffError, retryStaff, selectedStaff, saving, form, submit } = useAdminFinanceSalaryAdvanceManagementAdvanceForm();
   const { register, formState: { errors } } = form;
 
   return (
     <div className="w-full bg-card p-4 sm:p-6 rounded-xl border border-border">
       <h2 className="text-xl font-bold mb-6 text-text-primary">{t('hr.admin_hr_advance_table.text_1a794f7e6b')}</h2>
+      {staffStatus === 'error' && (
+        <div
+          role="alert"
+          data-testid="finance_salary_advance_management-staff-load-error"
+          className="mb-5 rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text"
+        >
+          <p>{staffError || tLocal('errorRetryText')}</p>
+          <button
+            type="button"
+            onClick={() => void retryStaff?.()}
+            className="mt-2 inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg border border-border bg-card px-3 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            data-testid="finance_salary_advance_management-retry-staff"
+          >
+            <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
+            {tLocal('retry')}
+          </button>
+        </div>
+      )}
       <form onSubmit={submit} className="space-y-5" noValidate data-testid="admin_hr-admin_hr-advance-table-submit">
         <div>
           <label htmlFor="admin-hr-advance-staff" className="block text-sm font-medium mb-1 text-text-primary">{t('hr.admin_hr_advance_table.text_88d53ffc1d')}</label>
@@ -95,7 +114,7 @@ export default function AdminFinanceSalaryAdvanceManagementAdvanceTable() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-36 px-6 py-2 bg-primary text-on-primary rounded-lg font-medium disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95"
             data-testid="admin_hr-admin_hr-advance-table-submit-2"
           >
-            {saving ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> {t('hr.admin_hr_advance_table.auto_21fba6f5c0')}</> : t('hr.admin_hr_advance_table.auto_80a4490614')}
+            {saving ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" /> {t('hr.admin_hr_advance_table.auto_21fba6f5c0')}</> : t('hr.admin_hr_advance_table.auto_80a4490614')}
           </button>
         </div>
       </form>

@@ -5,7 +5,7 @@ import { renderHook } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAdminAttendanceLogic } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardLogic';
-import { useAdminNavigationLayoutUrlQuerySync } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync';
+import { useAdminAttendanceDashboardUrlQuerySync } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync';
 
 const setCurrentPage = vi.fn();
 const store = {
@@ -41,7 +41,7 @@ vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/state/useAdm
   useAdminAttendanceStore: Object.assign(() => store, { getState: () => store.getState() }),
 }));
 vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardUrlQuerySync', () => ({
-  useAdminNavigationLayoutUrlQuerySync: vi.fn(),
+  useAdminAttendanceDashboardUrlQuerySync: vi.fn(),
 }));
 vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardDebounce', () => ({
   useAdminAttendanceDebounce: (value: string) => value,
@@ -89,7 +89,7 @@ describe('useAdminAttendanceLogic', () => {
 
   it('normalizes malformed URL pagination before entering query state', () => {
     renderHook(() => useAdminAttendanceLogic());
-    const [bindings] = vi.mocked(useAdminNavigationLayoutUrlQuerySync).mock.calls.at(-1)!;
+    const [bindings] = vi.mocked(useAdminAttendanceDashboardUrlQuerySync).mock.calls.at(-1)!;
     const page = bindings.find((binding) => binding.key === 'page');
     expect(page).toBeDefined();
     for (const invalid of ['1.5', '-1', 'Infinity', 'NaN', '', '0', '9007199254740992', '1e3', '0x10', '01', '2abc']) {
@@ -102,5 +102,37 @@ describe('useAdminAttendanceLogic', () => {
       page!.setValue(valid);
       expect(setCurrentPage).toHaveBeenLastCalledWith(Number(valid));
     }
+  });
+
+  it('prevents placeholderData from leaking previous records across tenant/branch/user scope switches', () => {
+    renderHook(() => useAdminAttendanceLogic());
+    const recordsOptions = vi.mocked(useQuery).mock.calls[0]?.[0] as {
+      queryKey: readonly unknown[];
+      placeholderData?: (prev: unknown, prevQuery?: { queryKey: readonly unknown[] }) => unknown;
+    };
+    const previousPayload = { data: [{ id: 'old-tenant-row' }] };
+    expect(typeof recordsOptions.placeholderData).toBe('function');
+    // Same tenant/branch/user scope retains previous data smoothly during pagination
+    expect(
+      recordsOptions.placeholderData?.(previousPayload, {
+        queryKey: ['admin_attendance', 'attendance_dashboard', 'tenant-1', 'all-branches', 'u1', 'list', { page: 1 }],
+      }),
+    ).toBe(previousPayload);
+    // Different tenant or branch or user immediately drops stale cached rows
+    expect(
+      recordsOptions.placeholderData?.(previousPayload, {
+        queryKey: ['admin_attendance', 'attendance_dashboard', 'tenant-2', 'all-branches', 'u1', 'list', { page: 1 }],
+      }),
+    ).toBeUndefined();
+    expect(
+      recordsOptions.placeholderData?.(previousPayload, {
+        queryKey: ['admin_attendance', 'attendance_dashboard', 'tenant-1', 'branch-other', 'u1', 'list', { page: 1 }],
+      }),
+    ).toBeUndefined();
+    expect(
+      recordsOptions.placeholderData?.(previousPayload, {
+        queryKey: ['admin_attendance', 'attendance_dashboard', 'tenant-1', 'all-branches', 'u2', 'list', { page: 1 }],
+      }),
+    ).toBeUndefined();
   });
 });

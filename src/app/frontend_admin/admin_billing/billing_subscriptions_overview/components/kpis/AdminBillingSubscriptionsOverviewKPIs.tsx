@@ -8,23 +8,33 @@ import { displayValue } from '@/lib/display_value';
 import { AdminSubscriptionsFormatCurrency } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/utils/AdminBillingSubscriptionsOverviewFormatCurrency';
 import AdminNavigationLayoutStatCard from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/components/AdminBillingSubscriptionsOverviewStatCard';
 import { useAdminSubscriptionsLogic } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/hooks/useAdminBillingSubscriptionsOverviewLogic';
+import { extractSafeOverviewErrorMessage } from '@/app/frontend_admin/admin_billing/billing_subscriptions_overview/utils/AdminBillingSubscriptionsOverviewSafeError';
 
-export default function AdminSubscriptionsManagementKPIs() {
+type KpisLogicSnapshot = Pick<
+  ReturnType<typeof useAdminSubscriptionsLogic>,
+  'kpis' | 'kpisStatus' | 'kpisError' | 'retryKpis'
+>;
+
+function KpisView({ logic }: { logic: KpisLogicSnapshot }) {
   const locale = useLocale();
   const t = useTranslations();
-  const { kpis, kpisStatus, retryKpis } = useAdminSubscriptionsLogic();
+  const { kpis, kpisStatus, kpisError, retryKpis } = logic;
   const dateSuffix = '';
   if (kpisStatus === 'pending') {
     return (
-      <div className="rounded-xl border border-border bg-card p-4 text-sm text-secondary" role="status" data-testid="subscriptions-management-subscriptions-management-kp-is-status-region">
+      <div className="rounded-xl border border-border bg-card p-4 text-sm text-secondary" role="status" aria-live="polite" aria-busy="true" data-testid="subscriptions-management-subscriptions-management-kp-is-status-region">
         {t('subscriptions.AdminSubscriptionsError.loadingKpis')}
       </div>
     );
   }
   if (kpisStatus === 'error') {
+    const safeDetail = extractSafeOverviewErrorMessage(kpisError, '');
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-danger-bg p-4" role="alert">
-        <p className="text-sm text-danger-text">{t('subscriptions.AdminSubscriptionsError.kpiLoadFailed')}</p>
+        <div className="min-w-0">
+          <p className="text-sm text-danger-text">{t('subscriptions.AdminSubscriptionsError.kpiLoadFailed')}</p>
+          {safeDetail ? <p className="mt-1 text-xs text-secondary">{safeDetail}</p> : null}
+        </div>
         <button
           type="button"
           onClick={() => void retryKpis()}
@@ -66,7 +76,7 @@ export default function AdminSubscriptionsManagementKPIs() {
       />
       <AdminNavigationLayoutStatCard
         title={t('subscriptions.admin_subscriptions_kpis.auto_totalInvoices', { suffix: dateSuffix })}
-        value={kpis.totalInvoices}
+        value={displayValue(kpis.totalInvoices)}
         change={t('subscriptions.admin_subscriptions_kpis.auto_allTime')}
         changeType="neutral"
         icon={FileText}
@@ -84,7 +94,7 @@ export default function AdminSubscriptionsManagementKPIs() {
       />
       <AdminNavigationLayoutStatCard
         title={t('subscriptions.admin_subscriptions_kpis.auto_daysToRenewal', { suffix: dateSuffix })}
-        value={kpis.daysUntilRenewal}
+        value={displayValue(kpis.daysUntilRenewal)}
         change={t('subscriptions.admin_subscriptions_kpis.auto_daysRemaining')}
         changeType="neutral"
         icon={Calendar}
@@ -104,4 +114,14 @@ export default function AdminSubscriptionsManagementKPIs() {
       />
     </div>
   );
+}
+
+function StandaloneKpis() {
+  const logic = useAdminSubscriptionsLogic();
+  return <KpisView logic={logic} />;
+}
+
+export default function AdminSubscriptionsManagementKPIs({ logic }: { logic?: KpisLogicSnapshot }) {
+  if (logic) return <KpisView logic={logic} />;
+  return <StandaloneKpis />;
 }

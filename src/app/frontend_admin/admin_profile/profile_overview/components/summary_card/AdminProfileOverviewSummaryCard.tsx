@@ -22,7 +22,7 @@ export default function AdminProfileOverviewSummaryCard({ profile, displayInitia
         <p className="relative mt-1 text-sm text-secondary">{t('profile.admin_profile_main.text_28dfd9f67e')}</p>
       </header>
       <section className="flex items-center gap-4 sm:gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card" aria-label={t('profile.admin_profile_main.text_9ba8d391c5')}>
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-primary-subtle text-2xl font-bold text-primary shadow-card" aria-hidden="true">{displayInitial}</div>
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-border bg-primary-subtle text-2xl font-bold text-primary-text shadow-card" aria-hidden="true">{displayInitial}</div>
         <div className="min-w-0">
           <p className="truncate text-lg font-bold text-text-primary">{displayValue(profile?.name)}</p>
           <p className="truncate text-sm text-secondary">{displayValue(profile?.email)}</p>

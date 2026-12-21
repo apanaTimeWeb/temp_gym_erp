@@ -57,13 +57,13 @@ export function AdminSettingsManagementAppIntegration({ initialData }: AdminSett
             type="button"
             onClick={() => form.reset(initialData)}
             disabled={!form.formState.isDirty || mutation.isPending}
-            className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-input text-secondary flex items-center gap-2 motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-input text-secondary flex items-center gap-2 motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_settings-admin_settings-app-integration-click">
             <RefreshCw size={18}  strokeWidth={2}/> {t('settings.admin_settings_app_integration.text_44c57abd88')}</button>
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="px-4 py-2 text-sm bg-primary text-on-primary rounded-lg font-medium flex items-center gap-2 disabled:opacity-70 hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="px-4 py-2 text-sm bg-primary text-on-primary rounded-lg font-medium flex items-center gap-2 disabled:opacity-70 hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_settings-admin_settings-app-integration-submit-2">
             {mutation.isPending ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true"  strokeWidth={2}/> : <Save size={18}  strokeWidth={2}/>} {mutation.isPending ? t('settings.admin_settings_app_integration.auto_09944d31d6') : t('settings.admin_settings_app_integration.auto_0d7daf5a28')}
           </button>
@@ -101,11 +101,11 @@ export function AdminSettingsManagementAppIntegration({ initialData }: AdminSett
                     aria-describedby={form.formState.errors[f.key] ? `admin-settings-app-integration-${f.key}-error` : undefined}
                     type="url"
                     {...form.register(f.key)}
-                    className="flex-1 px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+                    className="flex-1 px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
                    data-testid={`admin_settings-admin_settings-app-integration-control-map75-${__testIdIndex75}-1`}/>
                   {safeLink ? (
                     <a href={link} target="_blank" rel="noopener noreferrer"
-                      className="min-h-11 min-w-11 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page p-2.5 border border-border rounded-lg text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base motion-safe:transition-all ease-in-out"
+                      className="min-h-11 min-w-11 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page p-2.5 border border-border rounded-lg text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors motion-safe:duration-base motion-safe:transition-all ease-in-out"
                       aria-label={t('settings.admin_settings_app_integration.text_d2de1a2831')} data-testid={`admin_settings-admin_settings-app-integration-navigate-map75-${__testIdIndex75}-2`}>
                       <ExternalLink size={18} aria-hidden="true"  strokeWidth={2}/>
                     </a>
@@ -136,12 +136,12 @@ export function AdminSettingsManagementAppIntegration({ initialData }: AdminSett
                 {...form.register('apiKey')}
                 readOnly
                 placeholder={t('settings.admin_settings_app_integration.text_f6432d43b6')}
-                className="flex-1 px-3 py-2.5 text-sm border border-dashed border-border rounded-lg bg-input text-secondary cursor-default opacity-100 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                className="flex-1 px-3 py-2.5 text-sm border border-dashed border-border rounded-lg bg-input text-secondary cursor-default opacity-100 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                data-testid="admin_settings-admin_settings-app-integration-control-3"/>
               <button
                 type="button"
                 onClick={() => setShowApiKey((visible) => !visible)}
-                className="min-h-11 min-w-11 p-2.5 border border-border rounded-lg text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
+                className="min-h-11 min-w-11 p-2.5 border border-border rounded-lg text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
                 aria-label={showApiKey ? t('settings.admin_settings_app_integration.auto_hideApiKey') : t('settings.admin_settings_app_integration.auto_showApiKey')}
                 data-testid="admin_settings-admin_settings-app-integration-toggle-api-key-visibility"
               >
@@ -157,7 +157,7 @@ export function AdminSettingsManagementAppIntegration({ initialData }: AdminSett
                     window.setTimeout(() => setCopiedApiKey(false), 2000);
                   });
                 }}
-                className="min-h-11 min-w-11 p-2.5 border border-border rounded-lg text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
+                className="min-h-11 min-w-11 p-2.5 border border-border rounded-lg text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
                 aria-label={t('settings.admin_settings_app_integration.text_0c1a43787e')}
                data-testid="admin_settings-admin_settings-app-integration-click-2">
                 <Copy size={18}  strokeWidth={2}/>
@@ -173,7 +173,7 @@ export function AdminSettingsManagementAppIntegration({ initialData }: AdminSett
               aria-invalid={Boolean(form.formState.errors.webhookUrl)}
               type="url"
               {...form.register('webhookUrl')}
-              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
              data-testid="admin_settings-admin_settings-app-integration-control-4"/>
             {form.formState.errors.webhookUrl && <p id="admin-settings-app-integration-webhookUrl-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.webhookUrl.message)}</p>}
           </div>

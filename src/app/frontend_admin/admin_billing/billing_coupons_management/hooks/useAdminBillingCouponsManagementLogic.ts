@@ -25,6 +25,8 @@ import { buildAdminCouponWritePayload, mapAdminCouponToFormValues } from '@/app/
 export function useAdminCouponsLogic() {
   const { user } = usePermissions();
   const tenantScope: AdminCouponsQueryTenantScope = useMemo(() => ({ tenantId: user?.tenantId, userId: user?.id }), [user?.id, user?.tenantId]);
+  const normalizedScopeKey = `${tenantScope.tenantId ?? 'anonymous'}::${tenantScope.userId ?? 'anonymous'}`;
+  const lastWriteIntentIdRef = useRef<string | null>(null);
   const { confirm } = useAdminNavigationLayoutConfirm();
   const t = useTranslations();
   const searchParams = useSearchParams();
@@ -47,7 +49,11 @@ export function useAdminCouponsLogic() {
   const couponsQuery = useQuery({
     queryKey: ADMIN_COUPONS_QUERY_KEYS.list(tenantScope, [debouncedSearch, statusFilter, dateRange, startDate, endDate, currentPage]),
     queryFn: () => AdminCouponsApi.fetchCoupons({ page: currentPage, limit: COUPONS_ITEMS_PER_PAGE, search: debouncedSearch || undefined, status: statusFilter !== 'all' ? statusFilter as Coupon['status'] : undefined, dateRange, startDate, endDate }),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) => {
+      const prevScope = previousQuery?.queryKey?.[2] as { tenantId?: string; userId?: string } | undefined;
+      const prevKey = `${prevScope?.tenantId ?? 'anonymous'}::${prevScope?.userId ?? 'anonymous'}`;
+      return prevKey === normalizedScopeKey ? previousData : undefined;
+    },
     staleTime: 1000 * 60 * 2,
   });
   const kpisQuery = useQuery({ queryKey: ADMIN_COUPONS_QUERY_KEYS.kpis(tenantScope), queryFn: async () => (await AdminCouponsApi.fetchKPIs()).data, staleTime: 1000 * 60 * 2 });
@@ -75,15 +81,26 @@ export function useAdminCouponsLogic() {
     setShowModal(true);
   }, [setEditId, setForm, setShowModal]);
 
+  const clearLastWriteIntent = useCallback(() => {
+    if (lastWriteIntentIdRef.current) {
+      clearIntentKey(lastWriteIntentIdRef.current);
+      lastWriteIntentIdRef.current = null;
+    }
+  }, [clearIntentKey]);
+
   const saveCoupon = useCallback(async (formData: CouponFormValues, onValidationError?: (error: unknown) => void) => runSingleFlight(async () => {
     const payload = buildAdminCouponWritePayload(formData);
     try {
       if (editId) {
         const intentId = adminBillingCouponsManagementWriteIntent('update', payload, editId);
+        lastWriteIntentIdRef.current = intentId;
         await updateMutation.mutateAsync({ id: editId, payload, idempotencyKey: getIntentKey(intentId), intentId });
+        lastWriteIntentIdRef.current = null;
       } else {
         const intentId = adminBillingCouponsManagementWriteIntent('create', payload);
+        lastWriteIntentIdRef.current = intentId;
         await createMutation.mutateAsync({ payload, idempotencyKey: getIntentKey(intentId), intentId });
+        lastWriteIntentIdRef.current = null;
       }
     } catch (err) { onValidationError?.(err); }
   }), [editId, createMutation, getIntentKey, updateMutation, runSingleFlight]);
@@ -103,7 +120,7 @@ export function useAdminCouponsLogic() {
   }), [allCoupons, getIntentKey, toggleMutation, runSingleFlight]);
 
   return {
-    coupons: allCoupons, allCoupons, status, error, retry: couponsQuery.refetch, clearIntentKey,
+    coupons: allCoupons, allCoupons, status, error, retry: couponsQuery.refetch, clearIntentKey, clearLastWriteIntent,
     kpis: kpisQuery.data ?? null, kpiStatus: kpisQuery.status, kpiError: kpisQuery.error, retryKpis: kpisQuery.refetch,
     branchOptions: branchReferencesQuery.data ?? [], branchOptionsStatus: branchReferencesQuery.status, retryBranchOptions: branchReferencesQuery.refetch,
     statusFilter, setStatusFilter: (value: string) => { useAdminCouponsStore.getState().setStatusFilter(value); setCurrentPage(1); },

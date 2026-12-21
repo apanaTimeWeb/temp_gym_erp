@@ -34,4 +34,12 @@ describe('Admin Plans schemas', () => {
     }
   });
 
+  it('validates ptSessionsIncluded as non-negative whole number and taxRate within 0-100', () => {
+    expect(planFormSchema.safeParse({ ...validForm, ptSessionsIncluded: '0', taxRate: '18' }).success).toBe(true);
+    expect(planFormSchema.safeParse({ ...validForm, ptSessionsIncluded: '2.5' }).success).toBe(false);
+    expect(planFormSchema.safeParse({ ...validForm, ptSessionsIncluded: '-1' }).success).toBe(false);
+    expect(planFormSchema.safeParse({ ...validForm, taxRate: '100.5' }).success).toBe(false);
+    expect(planFormSchema.safeParse({ ...validForm, taxRate: '-5' }).success).toBe(false);
+  });
+
 });

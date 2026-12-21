@@ -83,7 +83,11 @@ export interface AdminAttendanceStaffManagerModalProps {
   editingRecord: StaffAttendanceRecord | null;
   staffOptions: StaffReferenceOption[];
   staffOptionsPending: boolean;
+  staffOptionsError?: boolean;
+  onRetryStaffOptions?: () => void;
   branches: string[];
+  branchError?: boolean;
+  onRetryBranches?: () => void;
   isSubmitting: boolean;
   serverError: string | null;
   onClose: () => void;

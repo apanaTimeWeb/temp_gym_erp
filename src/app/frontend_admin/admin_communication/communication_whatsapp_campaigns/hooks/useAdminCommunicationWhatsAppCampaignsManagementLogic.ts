@@ -11,6 +11,14 @@ import { buildAdminCampaignQueue, updateAdminCampaignQueueStatus } from '@/app/f
 import { buildAdminWhatsAppLink } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/utils/AdminCommunicationWhatsAppCampaignsManagementWhatsAppUtils';
 import type { AdminCampaignsQueueItem } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/types/AdminCommunicationWhatsAppCampaignsManagementTypes';
 import { usePermissions } from '@/lib/usePermissions';
+function isSameCampaignsTenantScope(previousKey: readonly unknown[] | undefined, scope: AdminCampaignsQueryTenantScope): boolean {
+  return Boolean(previousKey && previousKey[1] === 'scope' && previousKey[2] === (scope.tenantId ?? 'default') && previousKey[3] === (scope.userId ?? 'anonymous'));
+}
+function isSameRecipientsScope(previousKey: readonly unknown[] | undefined, scope: AdminCampaignsQueryTenantScope, audienceId: string): boolean {
+  const prevParams = previousKey?.[5];
+  return isSameCampaignsTenantScope(previousKey, scope) && Boolean(prevParams && typeof prevParams === 'object' && (prevParams as { audienceId?: string }).audienceId === audienceId);
+}
+
 /** @description useAdminCampaignsLogic: Owns Campaigns UI state, query orchestration, queue construction, and external WhatsApp-open lifecycle. @dependencies Consumes AdminCampaignsQueryKeys, AdminCampaignsApi, AdminCampaignsQueueUtils, AdminCampaignsWhatsAppUtils, AdminCampaignsTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminCampaignsLogic() {
   const { user } = usePermissions();
@@ -28,18 +36,21 @@ export function useAdminCampaignsLogic() {
   const audiencesQuery = useQuery({
     queryKey: ADMIN_CAMPAIGNS_QUERY_KEYS.scopedKey(tenantScope, 'audiences'),
     queryFn: () => AdminCampaignsApi.fetchAudiences(),
-    placeholderData: (prev) => prev,
+    placeholderData: (prev, previousQuery) =>
+      isSameCampaignsTenantScope(previousQuery?.queryKey, tenantScope) ? prev : undefined,
   });
   const templatesQuery = useQuery({
     queryKey: ADMIN_CAMPAIGNS_QUERY_KEYS.scopedKey(tenantScope, 'templates'),
     queryFn: () => AdminCampaignsApi.fetchTemplates(),
-    placeholderData: (prev) => prev,
+    placeholderData: (prev, previousQuery) =>
+      isSameCampaignsTenantScope(previousQuery?.queryKey, tenantScope) ? prev : undefined,
   });
   const recipientsQuery = useQuery({
     queryKey: ADMIN_CAMPAIGNS_QUERY_KEYS.scopedKey(tenantScope, 'recipients', { audienceId }),
     queryFn: () => AdminCampaignsApi.fetchRecipients(audienceId),
     enabled: Boolean(audienceId),
-    placeholderData: (prev) => prev,
+    placeholderData: (prev, previousQuery) =>
+      isSameRecipientsScope(previousQuery?.queryKey, tenantScope, audienceId) ? prev : undefined,
   });
 
   const templatesRef = useRef(templatesQuery?.data?.data);

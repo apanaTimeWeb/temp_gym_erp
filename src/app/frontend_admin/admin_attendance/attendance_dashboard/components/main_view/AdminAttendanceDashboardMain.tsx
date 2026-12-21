@@ -4,9 +4,10 @@
 
 import { RefreshCw, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import AdminAttendanceKPIs from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/kpis/AdminAttendanceDashboardKPIs';
 import { AdminNavigationLayoutSearchableDropdown } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/searchable_dropdown/AdminAttendanceDashboardSearchableDropdown';
+import AdminAttendanceDashboardSectionErrorBoundary from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/shell/AdminAttendanceDashboardSectionErrorBoundary';
 import AdminAttendanceTable from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/table/AdminAttendanceDashboardTable';
 import AdminAttendanceStaffManagerTable from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/table/AdminAttendanceStaffManagerTable';
 import AdminAttendanceToolbar from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/toolbar/AdminAttendanceDashboardToolbar';
@@ -31,6 +32,27 @@ export default function AdminAttendanceDashboardMain() {
 
   const { status, error, summaryStatus, summaryError, trendStatus, trendError, loadAll, retrySummary, retryTrend } =
     useAdminAttendanceLogic();
+
+  const sectionErrorTitle = t('attendance.shared.sectionError.title');
+  const sectionErrorDescription = t('attendance.shared.sectionError.description');
+  const retryLabel = t('attendance.admin_attendance_main.text_9f5cd8a2e8');
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, current: AdminAttendanceViewTab) => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      const next: AdminAttendanceViewTab = current === 'members' ? 'staff' : 'members';
+      setAttendanceView(next);
+      document.getElementById(`attendance-tab-${next}`)?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setAttendanceView('members');
+      document.getElementById('attendance-tab-members')?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setAttendanceView('staff');
+      document.getElementById('attendance-tab-staff')?.focus();
+    }
+  };
 
   return (
     <div className="min-h-full pb-10 bg-page text-text-primary">
@@ -104,9 +126,23 @@ export default function AdminAttendanceDashboardMain() {
           </div>
         ) : null}
 
-        <AdminAttendanceKPIs />
+        <AdminAttendanceDashboardSectionErrorBoundary
+          sectionName="kpis"
+          errorTitle={sectionErrorTitle}
+          errorDescription={sectionErrorDescription}
+          retryLabel={retryLabel}
+        >
+          <AdminAttendanceKPIs />
+        </AdminAttendanceDashboardSectionErrorBoundary>
 
-        <AdminAttendanceTrendChart />
+        <AdminAttendanceDashboardSectionErrorBoundary
+          sectionName="trend_chart"
+          errorTitle={sectionErrorTitle}
+          errorDescription={sectionErrorDescription}
+          retryLabel={retryLabel}
+        >
+          <AdminAttendanceTrendChart />
+        </AdminAttendanceDashboardSectionErrorBoundary>
 
         <div className="space-y-4">
           <div className="bg-card rounded-2xl border border-border p-4 sm:p-5 space-y-4 shadow-card">
@@ -129,9 +165,13 @@ export default function AdminAttendanceDashboardMain() {
                 className="flex flex-wrap items-center gap-1 border border-border rounded-xl p-1 bg-surface-highlight"
               >
                 <button
+                  id="attendance-tab-members"
                   type="button"
                   role="tab"
                   aria-selected={attendanceView === 'members'}
+                  aria-controls="attendance-tabpanel-members"
+                  tabIndex={attendanceView === 'members' ? 0 : -1}
+                  onKeyDown={(e) => handleTabKeyDown(e, 'members')}
                   onClick={() => setAttendanceView('members')}
                   className={`min-h-11 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     attendanceView === 'members'
@@ -142,9 +182,13 @@ export default function AdminAttendanceDashboardMain() {
                   {t('attendance.admin_attendance_main.memberTab')}
                 </button>
                 <button
+                  id="attendance-tab-staff"
                   type="button"
                   role="tab"
                   aria-selected={attendanceView === 'staff'}
+                  aria-controls="attendance-tabpanel-staff"
+                  tabIndex={attendanceView === 'staff' ? 0 : -1}
+                  onKeyDown={(e) => handleTabKeyDown(e, 'staff')}
                   onClick={() => setAttendanceView('staff')}
                   className={`min-h-11 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     attendanceView === 'staff'
@@ -160,10 +204,26 @@ export default function AdminAttendanceDashboardMain() {
           </div>
 
           {attendanceView === 'members' ? (
-            <AdminAttendanceTable />
+            <div id="attendance-tabpanel-members" role="tabpanel" aria-labelledby="attendance-tab-members">
+              <AdminAttendanceDashboardSectionErrorBoundary
+                sectionName="member_table"
+                errorTitle={sectionErrorTitle}
+                errorDescription={sectionErrorDescription}
+                retryLabel={retryLabel}
+              >
+                <AdminAttendanceTable />
+              </AdminAttendanceDashboardSectionErrorBoundary>
+            </div>
           ) : (
-            <div className="bg-card rounded-2xl border border-border p-4 sm:p-5 shadow-card">
-              <AdminAttendanceStaffManagerTable />
+            <div id="attendance-tabpanel-staff" role="tabpanel" aria-labelledby="attendance-tab-staff" className="bg-card rounded-2xl border border-border p-4 sm:p-5 shadow-card">
+              <AdminAttendanceDashboardSectionErrorBoundary
+                sectionName="staff_table"
+                errorTitle={sectionErrorTitle}
+                errorDescription={sectionErrorDescription}
+                retryLabel={retryLabel}
+              >
+                <AdminAttendanceStaffManagerTable />
+              </AdminAttendanceDashboardSectionErrorBoundary>
             </div>
           )}
         </div>

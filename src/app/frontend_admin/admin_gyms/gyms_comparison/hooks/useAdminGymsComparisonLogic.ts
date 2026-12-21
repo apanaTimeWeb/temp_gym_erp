@@ -5,20 +5,12 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
 import { AdminGymsComparisonApi } from '@/app/frontend_admin/admin_gyms/gyms_comparison/api/admin_gyms_comparison.api';
-import { ADMIN_GYMS_COMPARISON_QUERY_KEYS } from '@/app/frontend_admin/admin_gyms/gyms_comparison/constants/AdminGymsComparisonQueryKeys';
-import {
-  COMPARISON_METRIC_FILTER,
-  COMPARISON_MIN_SELECTED_BRANCHES,
-  DEFAULT_COMPARISON_CURRENCY_CODE,
-} from '@/app/frontend_admin/admin_gyms/gyms_comparison/constants/AdminGymsComparisonConstants';
-import {
-  computeBranchComparisonHighlights,
-  exportComparisonBranchesCsv,
-  formatComparisonCurrency,
-} from '@/app/frontend_admin/admin_gyms/gyms_comparison/utils/AdminGymsComparisonFormatCurrency';
+import { ADMIN_GYMS_COMPARISON_QUERY_KEYS, isSameGymsComparisonTenantScope } from '@/app/frontend_admin/admin_gyms/gyms_comparison/constants/AdminGymsComparisonQueryKeys';
+import { COMPARISON_METRIC_FILTER, COMPARISON_MIN_SELECTED_BRANCHES, DEFAULT_COMPARISON_CURRENCY_CODE } from '@/app/frontend_admin/admin_gyms/gyms_comparison/constants/AdminGymsComparisonConstants';
+import { computeBranchComparisonHighlights, exportComparisonBranchesCsv, formatComparisonCurrency } from '@/app/frontend_admin/admin_gyms/gyms_comparison/utils/AdminGymsComparisonFormatCurrency';
 import type { ComparisonBranch, ComparisonMetricFilter } from '@/app/frontend_admin/admin_gyms/gyms_comparison/types/AdminGymsComparisonTypes';
 
 function parseMetricFilter(raw: string | null): ComparisonMetricFilter {
@@ -40,15 +32,16 @@ export function useAdminGymsComparisonLogic() {
   const [customSelectedIds, setCustomSelectedIds] = useState<string[] | null>(null);
 
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchIdParam, role: user?.role }),
-    [user?.tenantId, selectedBranchIdParam, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchIdParam, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchIdParam, user?.role, user?.id],
   );
 
   const comparisonQuery = useQuery({
     queryKey: ADMIN_GYMS_COMPARISON_QUERY_KEYS.scopedKey(tenantScope, 'list'),
     queryFn: () => AdminGymsComparisonApi.fetchComparisonBranches(),
     staleTime: 5 * 60 * 1000,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameGymsComparisonTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const allBranches: ComparisonBranch[] = useMemo(

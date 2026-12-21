@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useQuery } from '@tanstack/react-query';
 import { AdminFinanceProfitAndLossReportApi } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/api/admin_finance_profit_and_loss_report_api';
+import { isSamePnlReportTenantScope } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/constants/AdminFinanceProfitAndLossReportQueryKeys';
 import { useAdminFinanceProfitAndLossReportLogic } from '@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/hooks/useAdminFinanceProfitAndLossReportLogic';
 
 const exportReport = vi.fn();
@@ -52,5 +53,30 @@ describe('AdminFinanceProfitAndLossReportLogic', () => {
     const { result } = renderHook(() => useAdminFinanceProfitAndLossReportLogic());
     await result.current.retryReport();
     expect(refetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('isSamePnlReportTenantScope', () => {
+  it('allows placeholder reuse only when tenantId and userId match queryKey[1]', () => {
+    expect(
+      isSamePnlReportTenantScope(
+        ['admin_reports', { tenantId: 'tenant-1', userId: 'user-1' }, 'report'],
+        { tenantId: 'tenant-1', userId: 'user-1' },
+      ),
+    ).toBe(true);
+    expect(
+      isSamePnlReportTenantScope(
+        ['admin_reports', { tenantId: 'tenant-1', userId: 'user-1' }, 'report'],
+        { tenantId: 'tenant-2', userId: 'user-1' },
+      ),
+    ).toBe(false);
+    expect(
+      isSamePnlReportTenantScope(
+        ['admin_reports', { tenantId: 'tenant-1', userId: 'user-1' }, 'branch-reference'],
+        { tenantId: 'tenant-1', userId: 'user-2' },
+      ),
+    ).toBe(false);
+    expect(isSamePnlReportTenantScope(['admin_reports'], { tenantId: 'tenant-1', userId: 'user-1' })).toBe(false);
+    expect(isSamePnlReportTenantScope(undefined, { tenantId: 'tenant-1', userId: 'user-1' })).toBe(false);
   });
 });

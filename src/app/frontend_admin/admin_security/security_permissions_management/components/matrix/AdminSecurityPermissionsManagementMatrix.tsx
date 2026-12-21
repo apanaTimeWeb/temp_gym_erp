@@ -31,19 +31,19 @@ export default function AdminSecurityPermissionsManagementMatrix() {
   if (roleDefaults.length === 0 || PERMISSION_FEATURES.length === 0) return <AdminPermissionsEmptyState />;
   return (
     <div className="relative bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-danger via-primary to-transparent z-30" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-danger via-primary to-transparent z-20" />
       <div className="px-5 py-4 border-b border-border bg-surface-highlight flex items-center gap-2">
-        <ShieldCheck size={18} strokeWidth={2} className="text-primary shrink-0" aria-hidden="true" />
+        <ShieldCheck size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />
         <div>
           <h2 className="text-base font-semibold text-text-primary">{t('permissions.admin_permissions_matrix.text_c2bcde8908')}</h2>
           <p className="text-xs text-secondary mt-0.5">{t('permissions.admin_permissions_matrix.text_62d0417cb2')}</p>
         </div>
       </div>
-      <div className="max-h-96 overflow-auto">
+      <div className="max-h-160 overflow-auto">
         <table className="min-w-max w-full text-sm" data-admin-responsive-table>
           <thead>
-            <tr className="sticky top-0 z-20 bg-input border-b border-border text-xs uppercase tracking-wider text-secondary">
-              <th scope="col" className="text-start px-5 py-3 sticky start-0 z-30 bg-input border-e border-border whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_1785713451')}</th>
+            <tr className="sticky top-0 z-10 bg-input border-b border-border text-xs uppercase tracking-wider text-secondary">
+              <th scope="col" className="text-start px-5 py-3 sticky start-0 z-20 bg-input border-e border-border whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_1785713451')}</th>
               <th scope="col" className="px-4 py-3 whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_babe3050e2')}</th>
               <th scope="col" className="px-4 py-3 whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_63deca910c')}</th>
               <th scope="col" className="px-4 py-3 whitespace-nowrap">{t('permissions.admin_permissions_matrix.text_1db62ec5e7')}</th>
@@ -65,7 +65,7 @@ export default function AdminSecurityPermissionsManagementMatrix() {
                   {(['manager', 'trainer', 'receptionist'] as const).map((role: RoleType) => (
                     <td key={role} className="px-4 py-3 text-center whitespace-nowrap">
                       <span
-                        className={`inline-flex min-w-16 justify-center rounded-full px-2.5 py-1 text-xs font-semibold ${byRole.get(role)?.[feature.key] ? 'bg-success-bg text-success-text' : 'bg-surface-zebra text-disabled'}`}
+                        className={`inline-flex min-w-16 justify-center rounded-full px-2.5 py-1 text-xs font-semibold ${byRole.get(role)?.[feature.key] ? 'bg-success-bg text-success-text' : 'bg-surface-zebra text-secondary'}`}
                         data-testid={`admin_permissions-adminpermissionsmatrix-status-${role}-${feature.key.replace('.', '-')}`}
                       >
                         {byRole.get(role)?.[feature.key] ? t('permissions.admin_permissions_matrix.auto_abfb1a2940') : t('permissions.admin_permissions_matrix.auto_620ad07fd6')}

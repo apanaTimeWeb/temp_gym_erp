@@ -13,8 +13,8 @@ describe('billing confirmation keyboard and typed-intent accessibility', () => {
     const onCancel = vi.fn();
     const { unmount } = render(<AdminConfirmModal isOpen title="Change payment" message="Continue?" onCancel={onCancel} onConfirm={vi.fn()} />);
     const dialog = screen.getByRole('dialog');
-    const cancel = screen.getByRole('button', { name: 'admin_layout.AdminNavigationLayoutConfirmModal.defaultCancel' });
-    const confirm = screen.getByRole('button', { name: 'admin_layout.AdminNavigationLayoutConfirmModal.defaultConfirm' });
+    const cancel = screen.getByRole('button', { name: 'subscriptions.shared.confirmModal.defaultCancel' });
+    const confirm = screen.getByRole('button', { name: 'subscriptions.shared.confirmModal.defaultConfirm' });
     expect(cancel).toHaveFocus();
     confirm.focus(); fireEvent.keyDown(dialog, { key: 'Tab' }); expect(cancel).toHaveFocus();
     cancel.focus(); fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true }); expect(confirm).toHaveFocus();

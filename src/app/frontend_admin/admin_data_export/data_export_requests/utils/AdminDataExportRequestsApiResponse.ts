@@ -9,6 +9,7 @@ export type AdminDataExportApiFailureShape = {
   success: false;
   message: string;
   data: null;
+  error?: string;
   errorCode: string;
   statusCode: number;
   requestId: string;
@@ -25,6 +26,7 @@ export type AdminDataExportApiSuccess<T> = {
 export class AdminDataExportRequestsApiResponseError extends Error {
   readonly success = false as const;
   readonly data = null;
+  readonly error?: string;
   readonly errorCode: string;
   readonly statusCode: number;
   readonly requestId: string;
@@ -32,6 +34,7 @@ export class AdminDataExportRequestsApiResponseError extends Error {
   constructor(failure: AdminDataExportApiFailureShape) {
     super(failure.message || 'The export request failed.');
     this.name = 'AdminDataExportRequestsApiResponseError';
+    this.error = failure.error;
     this.errorCode = failure.errorCode;
     this.statusCode = failure.statusCode;
     this.requestId = failure.requestId;
@@ -56,12 +59,16 @@ export async function adminDataExportRequestsApiFetch<T>(
   }
   if (response.success === false) {
     const failure = response as unknown as Partial<AdminDataExportApiFailureShape>;
+    const validStatus = typeof failure.statusCode === 'number'
+      && Number.isInteger(failure.statusCode)
+      && failure.statusCode >= StatusCodes.BAD_REQUEST;
     throw new AdminDataExportRequestsApiResponseError({
       success: false,
       message: typeof failure.message === 'string' && failure.message.trim() ? failure.message : 'Request failed.',
       data: null,
+      ...(typeof failure.error === 'string' ? { error: failure.error } : {}),
       errorCode: typeof failure.errorCode === 'string' && failure.errorCode.trim() ? failure.errorCode : 'EXPORT_ERROR',
-      statusCode: typeof failure.statusCode === 'number' ? failure.statusCode : StatusCodes.BAD_GATEWAY,
+      statusCode: validStatus ? (failure.statusCode as number) : StatusCodes.BAD_GATEWAY,
       requestId: typeof failure.requestId === 'string' && failure.requestId.trim() ? failure.requestId : 'client-failure',
     });
   }

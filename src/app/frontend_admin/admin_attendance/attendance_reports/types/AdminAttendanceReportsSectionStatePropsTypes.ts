@@ -4,5 +4,6 @@
 /** Retryable per-section reporting state props. */
 export interface AdminAttendanceReportsSectionStateProps {
   status: 'pending' | 'success' | 'error';
+  errorMessage?: string;
   onRetry: () => void | Promise<unknown>;
 }

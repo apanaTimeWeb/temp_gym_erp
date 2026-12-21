@@ -56,7 +56,7 @@ export default function AdminNavigationLayoutHeaderNotifications() {
       </Link>
 
       {showNotifications && (
-        <div className="pt-2 absolute end-0 top-full z-50">
+        <div className="pt-2 absolute end-0 top-full z-40">
           <div
             role="region"
             aria-label={t('admin_navigation.AdminNavigationLayoutHeader.notificationsDropdownLabel')}
@@ -82,7 +82,7 @@ export default function AdminNavigationLayoutHeaderNotifications() {
                 className="flex items-center justify-center gap-1.5 min-h-11 min-w-11 w-full px-3 py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <span>{t('admin_navigation.AdminNavigationLayoutHeader.viewAllNotifications')}</span>
-                <ChevronRight size={14} className="rtl:rotate-180" aria-hidden="true" />
+                <ChevronRight size={18} strokeWidth={2} className="rtl:rotate-180" aria-hidden="true" />
               </Link>
             </div>
           </div>

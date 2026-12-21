@@ -1,7 +1,7 @@
 ---
 feature: "admin_sales_memberships"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -148,3 +148,16 @@ The URL page reader and outbound page setter use the same module-owned strict po
 - The single module-local `getAdminSalesMembershipsDaysLeft` boundary now rejects malformed ISO text and impossible civil dates (including February 30 and non-leap February 29) **before** `Date.parse` can silently roll them into another month. Date-only and full ISO timestamps, including valid zoned timestamps, retain the existing full-24-hour interval calculation.
 - The MSW membership list/filter route takes one clock snapshot per request and classifies each filtered record once. Unknown expiry dates remain visible in the unfiltered list but cannot be promoted to an expiry-based `expired` status or an upcoming bucket. An explicitly supplied `expired` status is still honored, preserving the original status contract.
 - Response keys, pagination, filter values, endpoint URLs and current view styling are unchanged; no new host dependencies or cross-leaf imports were introduced. Regression test source covers invalid civil dates, valid offset/leap-date semantics, and real MSW route classification (test authored, host execution pending). Backend timezone, server expiry classification, official Vitest, full role tsc and Next.js build remain host-dependent and **not verified** by source-only checks.
+
+### v2 Audit & Hardening (Unit 40)
+- Fixed Hindi locale placeholder mismatch in `locales/admin_sales_memberships_hi.json` (`auto_sortBy`: `{header}` → `{label}`).
+- Added `components/feedback/AdminSalesMembershipsSafeError.ts` and routed `getAdminBackendMessage` through it to mask 5xx/SQL/HTML/JS/network/stack strings.
+- Added `AdminSalesMembershipsTenantScope` (`userId` included) and `isSameMembershipsTenantScope` guard for `placeholderData` in `constants/AdminSalesMembershipsQueryKeys.ts`, `hooks/useAdminSalesMembershipsEntityQueries.ts`, and `hooks/useAdminSalesMembershipsMembershipCounts.ts`.
+- Added `components/shell/AdminSalesMembershipsSectionErrorBoundary.tsx` wrapping both filter and table sections in `page.tsx`.
+- Converted `loading.tsx` to an async Server Component (`getTranslations('sales')`, `role="status"`, `aria-busy="true"`, `aria-live="polite"`, `sr-only`, `h-11` bars).
+- Upgraded `AdminSalesMembershipsSearchableDropdown.tsx` to a `document.body` portal (`fixed z-40`) with viewport clamping/auto-flip (`POPOVER_GAP`), scroll(capture)/resize listeners, `Home`/`End`, focus restore, `scrollIntoView`, and removed dead `animate-in` classes.
+- Hardened `AdminSalesMembershipsDateFilterDropdown.tsx` with `pendingUrlRef` rapid-edit merging, `useId` + `aria-invalid` + `aria-describedby`, and validated native `min`.
+- Aligned `AdminSalesMembershipsAllMemberships.tsx` table stacking (`thead` `tr` `z-10`, corner `th` `z-20`, body sticky `td` `z-10`), `max-h-160`, `min-w-200`, `tabular-nums`, and `text-primary-text` / `hover:text-primary-text` contrast (plus `Pagination` and `EmptyState`).
+- Fixed `AdminSalesMembershipsNotFound.tsx` heading (`h3` → `h2`) and `aria-hidden="true"` on decorative icons (`NotFound`, `EmptyState`).
+- Replaced literal HTTP status codes with `StatusCodes.*` in `mocks/scenarios/admin_sales_memberships.scenarios.ts` (plus UUIDv4 `EMPTY` `requestId`) and `tests/utils/AdminSalesMembershipsApiResponse.test.ts`.
+- Preserved existing `'INR'` argument in `AdminSalesMembershipsAllMemberships.tsx` (Gate 1 feature preservation — changing to `undefined` would hide live amounts until backend supplies `currencyCode` DTO; tracked as `⚠️ CONTRACT_MISSING`).

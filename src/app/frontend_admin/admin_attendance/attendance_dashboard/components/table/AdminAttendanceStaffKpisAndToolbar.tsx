@@ -17,6 +17,9 @@ import type {
 interface StaffKpisAndToolbarProps {
   counts: StaffAttendanceSummaryCounts;
   branchNames: string[];
+  branchPending?: boolean;
+  branchError?: boolean;
+  onRetryBranches?: () => void;
   search: string;
   onSearchChange: (val: string) => void;
   roleFilter: StaffAttendanceRoleFilter;
@@ -34,6 +37,9 @@ interface StaffKpisAndToolbarProps {
 export default function AdminAttendanceStaffKpisAndToolbar({
   counts,
   branchNames,
+  branchPending,
+  branchError,
+  onRetryBranches,
   search,
   onSearchChange,
   roleFilter,
@@ -105,17 +111,36 @@ export default function AdminAttendanceStaffKpisAndToolbar({
             ))}
           </select>
 
-          <select
-            value={branchFilter}
-            onChange={(e) => onBranchFilterChange(e.target.value)}
-            className="min-h-11 rounded-xl border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            aria-label={t('attendance.staff.filters.branchAria')}
-          >
-            <option value="all">{t('attendance.AdminAuditRepair.allBranches')}</option>
-            {branchNames.map((name) => (
-              <option key={name} value={name}>{name}</option>
-            ))}
-          </select>
+          {branchPending ? (
+            <p role="status" className="min-h-11 flex items-center text-xs text-secondary px-2">
+              {t('AdminAttendanceError.loadingBranches')}
+            </p>
+          ) : branchError ? (
+            <div role="alert" className="flex min-h-11 items-center gap-2 text-xs text-danger-text px-2">
+              <span>{t('AdminAttendanceError.branchesFailed')}</span>
+              {onRetryBranches ? (
+                <button
+                  type="button"
+                  onClick={onRetryBranches}
+                  className="min-h-11 underline font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                >
+                  {t('AdminAttendanceError.retry')}
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            <select
+              value={branchFilter}
+              onChange={(e) => onBranchFilterChange(e.target.value)}
+              className="min-h-11 rounded-xl border border-border-input bg-input px-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              aria-label={t('attendance.staff.filters.branchAria')}
+            >
+              <option value="all">{t('attendance.AdminAuditRepair.allBranches')}</option>
+              {branchNames.map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          )}
 
           <select
             value={statusFilter}

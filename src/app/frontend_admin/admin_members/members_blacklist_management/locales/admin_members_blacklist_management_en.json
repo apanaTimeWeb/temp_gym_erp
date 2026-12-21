@@ -143,6 +143,10 @@
   },
   "admin_members_blacklist_management_links": {
     "viewMemberDirectory": "View in Member Directory",
-    "copyMemberId": "Copy ID"
+    "copyMemberId": "Copy ID",
+    "loading_page": "Loading blacklist management…",
+    "page_heading": "Blacklist Management",
+    "section_error_title": "Section temporarily unavailable",
+    "section_error_description": "This section ran into an unexpected problem. You can retry without reloading the page."
   }
 }

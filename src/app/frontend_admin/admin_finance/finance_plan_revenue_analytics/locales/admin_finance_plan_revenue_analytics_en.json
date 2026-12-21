@@ -129,5 +129,21 @@
   "admin_plans_grid": {
     "auto_edit": "Edit {name}",
     "auto_delete": "Delete {name}"
+  },
+  "admin_finance_plan_revenue_analytics": {
+    "metadata": {
+      "title": "Plan Revenue Analytics | Finance | Smart Gym 360",
+      "description": "Membership plan revenue attribution dashboard."
+    },
+    "forbidden": {
+      "title": "Access Denied",
+      "description": "You don't have permission to view plan revenue analytics.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "sectionError": {
+      "title": "Section unavailable",
+      "description": "This analytics section ran into an unexpected problem. Other sections remain available.",
+      "retry": "Retry section"
+    }
   }
 }

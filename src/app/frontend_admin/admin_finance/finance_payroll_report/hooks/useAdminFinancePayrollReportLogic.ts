@@ -4,7 +4,10 @@ import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_FINANCE_PAYROLL_REPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payroll_report/constants/AdminFinancePayrollReportQueryKeys';
+import {
+  ADMIN_FINANCE_PAYROLL_REPORT_QUERY_KEYS,
+  isSamePayrollReportTenantScope,
+} from '@/app/frontend_admin/admin_finance/finance_payroll_report/constants/AdminFinancePayrollReportQueryKeys';
 import { AdminFinancePayrollReportApi } from '@/app/frontend_admin/admin_finance/finance_payroll_report/api/admin_finance_payroll_report_api';
 import { useAdminFinancePayrollReportMutations } from '@/app/frontend_admin/admin_finance/finance_payroll_report/hooks/useAdminFinancePayrollReportMutations';
 import { useAdminFinancePayrollReportStore } from '@/app/frontend_admin/admin_finance/finance_payroll_report/state/useAdminFinancePayrollReportStore';
@@ -36,7 +39,8 @@ export function useAdminFinancePayrollReportLogic() {
     queryFn: async () => { const response = await AdminFinancePayrollReportApi.fetchPayrollReport(params); if (!response.data) throw new Error('payroll report response contained no data'); return response.data; },
     enabled: isDateRangeValid,
     staleTime: 300_000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSamePayrollReportTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   const { exportMutation, exportReport } = useAdminFinancePayrollReportMutations();
   const handleExport = useCallback(async (format: AdminFinancePayrollReportExportFormat) => {

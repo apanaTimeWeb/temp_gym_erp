@@ -343,5 +343,27 @@
   },
   "AdminHrMutations": {
     "advanceRollbackFailed": "Payroll creation failed and the advance balance could not be restored automatically. Refresh HR data and reconcile the advance before retrying."
+  },
+  "admin_finance_staff_dues_management": {
+    "pageTitle": "Staff Dues",
+    "pageDescription": "Track and settle pending staff dues across gym branches.",
+    "loadingPage": "Loading staff dues management...",
+    "loadingTable": "Loading table data...",
+    "errorRetryText": "Please retry. If the problem continues, contact support with the current request time.",
+    "sectionErrorTitle": "Unable to display this section",
+    "sectionErrorDescription": "Something went wrong while rendering this section. Try again.",
+    "retry": "Retry",
+    "unsavedTitle": "Unsaved Changes",
+    "unsavedMessage": "You have unsaved changes. Are you sure you want to leave without saving?",
+    "unsavedDiscard": "Discard Changes",
+    "unsavedLeave": "Leave Page",
+    "confirmDefault": "Confirm",
+    "cancelDefault": "Cancel",
+    "typeInstructionBefore": "Type ",
+    "typeInstructionAfter": "to confirm:",
+    "typeToConfirmAria": "Type {phrase} to confirm",
+    "notFoundTitle": "Page Not Found",
+    "notFoundDescription": "The requested staff dues page could not be found.",
+    "returnToDashboard": "Return to Dashboard"
   }
 }

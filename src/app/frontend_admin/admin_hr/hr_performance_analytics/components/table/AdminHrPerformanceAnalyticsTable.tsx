@@ -35,16 +35,16 @@ export default function AdminHrPerformanceAnalyticsTable({
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden">
-      <div className="overflow-x-auto max-h-[640px] overflow-auto">
-        <table data-admin-responsive-table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-input">
+      <div className="overflow-x-auto max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-input">
             <tr className="border-b border-border">
               {PERFORMANCE_TABLE_HEADERS.map((h, index) => (
                 <th
                   key={h.key}
                   scope="col"
                   className={`px-4 py-3 text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                    index === 0 ? 'sticky start-0 z-30 bg-input border-e border-border' : ''
+                    index === 0 ? 'sticky start-0 z-20 bg-input border-e border-border' : ''
                   }`}
                   aria-sort={h.sortable ? (sortKey === h.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                   data-testid={`admin_hr-admin_hr-performance-table-control-map41-${index}-1`}
@@ -96,10 +96,10 @@ export default function AdminHrPerformanceAnalyticsTable({
                       </div>
                     </td>
                     <td className="px-4 py-3.5 text-sm text-secondary">{staff.role}</td>
-                    <td className="px-4 py-3.5 text-sm font-medium text-text-primary">{formatNumber(staff.sessionsTaken, locale)}</td>
-                    <td className="px-4 py-3.5 text-sm font-medium text-text-primary">{formatNumber(staff.membersAdded, locale)}</td>
-                    <td className="px-4 py-3.5 text-sm font-medium text-text-primary">{staff.attendancePct}%</td>
-                    <td className="px-4 py-3.5 text-sm font-bold text-text-primary">{formatDecimal(staff.rating, locale)} <span className="text-warning-text text-xs" aria-hidden="true">★</span></td>
+                    <td className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums">{formatNumber(staff.sessionsTaken, locale)}</td>
+                    <td className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums">{formatNumber(staff.membersAdded, locale)}</td>
+                    <td className="px-4 py-3.5 text-sm font-medium text-text-primary tabular-nums">{staff.attendancePct}%</td>
+                    <td className="px-4 py-3.5 text-sm font-bold text-text-primary tabular-nums">{formatDecimal(staff.rating, locale)} <span className="text-warning-text text-xs" aria-hidden="true">★</span></td>
                     <td className="px-4 py-3.5">
                       <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusCfg?.bgClass} ${statusCfg?.textClass}`} data-testid="hr-performance-analytics-hr-performance-analytics-table-status-badge">
                         {statusCfg?.labelKey ? t(statusCfg.labelKey) : staff.status}

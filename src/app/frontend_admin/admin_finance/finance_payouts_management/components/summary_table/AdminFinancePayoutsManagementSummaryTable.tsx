@@ -87,9 +87,9 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
         </div>
       ) : (
         <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-          <div className="overflow-x-auto max-h-160 overflow-auto">
-            <table data-admin-responsive-table className="w-full text-start border-collapse">
-              <thead className="sticky top-0 z-20 bg-sidebar">
+          <div className="max-h-160 overflow-auto">
+            <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+              <thead className="sticky top-0 z-10 bg-sidebar">
                 <tr className="border-b border-border">
                   {tableColumns.map((h, __testIdIndex40) => {
                     const isNumeric = NUMERIC_SUMMARY_KEYS.has(h.key);
@@ -99,7 +99,7 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                         scope="col"
                         aria-sort={logic.payoutSortKey === h.key ? (logic.payoutSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
                         className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${
-                          __testIdIndex40 === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border text-start' : isNumeric ? 'text-end' : 'text-start'
+                          __testIdIndex40 === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border text-start' : isNumeric ? 'text-end' : 'text-start'
                         }`}
                       >
                         <button
@@ -168,7 +168,7 @@ export default function AdminFinancePayoutsManagementSummaryTable() {
                           {p.payoutStatus === PAYOUT_STATUS_VALUES.PAID ? (
                             <CheckCircle size={18} strokeWidth={2} aria-hidden="true" />
                           ) : p.payoutStatus === PAYOUT_STATUS_VALUES.PROCESSING ? (
-                            <Loader2 size={18} className="motion-safe:animate-spin motion-safe:duration-base" strokeWidth={2} aria-hidden="true" />
+                            <Loader2 size={18} className="motion-safe:animate-spin motion-safe:duration-base motion-reduce:hidden" strokeWidth={2} aria-hidden="true" />
                           ) : (
                             <Clock size={18} strokeWidth={2} aria-hidden="true" />
                           )}

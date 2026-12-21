@@ -73,9 +73,9 @@ export default function AdminMembersBlacklistManagementTable() {
 
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-      <div className="overflow-x-auto max-h-[640px] overflow-auto">
-        <table data-admin-responsive-table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-surface-highlight">
+      <div className="overflow-x-auto max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-surface-highlight">
             <tr className="border-b border-border">
               {HEADER_KEYS.map((h, idx) => {
                 const field = sortableFields[h];
@@ -132,7 +132,7 @@ export default function AdminMembersBlacklistManagementTable() {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-sm text-secondary">{m.blacklistedBy}</td>
-                <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap">{formatAdminBlacklistDate(m.blacklistedAt, locale)}</td>
+                <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap tabular-nums">{formatAdminBlacklistDate(m.blacklistedAt, locale)}</td>
                 <td className="px-4 py-3">
                   <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${BLACKLIST_STATUS_STYLES[m.isActive ? 'active' : 'inactive']}`} data-testid={`admin_blacklist-adminblacklisttable-status-2-map41-${__testIdIndex41}-2`}>
                     {m.isActive ? t('blacklist.admin_blacklist_table.auto_0aecfd61ed') : t('blacklist.admin_blacklist_table.auto_dfef94ff4f')}

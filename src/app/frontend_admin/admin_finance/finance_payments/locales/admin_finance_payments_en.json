@@ -199,5 +199,29 @@
   },
   "AdminAuditRepair": {
     "financialAmountHidden": "Per-record financial amount hidden in bulk list."
+  },
+  "admin_finance_payments": {
+    "metadata": {
+      "title": "Payments | Finance | Smart Gym 360",
+      "description": "Review member payment transactions, collection methods, statuses, and invoice records."
+    },
+    "loading": {
+      "label": "Loading finance payments"
+    },
+    "notFound": {
+      "title": "Page Not Found",
+      "description": "The requested payment resource could not be found.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "sectionError": {
+      "title": "Section unavailable",
+      "description": "This section ran into an unexpected problem. Your other payment views remain available.",
+      "retry": "Retry section"
+    },
+    "searchableDropdown": {
+      "searchLabel": "Search options",
+      "searchPlaceholder": "Search...",
+      "empty": "No options found"
+    }
   }
 }

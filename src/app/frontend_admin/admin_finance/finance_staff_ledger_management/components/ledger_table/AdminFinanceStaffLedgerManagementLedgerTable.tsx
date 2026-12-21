@@ -13,7 +13,7 @@ import {
 
 import { AdminNavigationLayoutSearchableDropdown } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/components/searchable_dropdown/AdminFinanceStaffLedgerManagementSearchableDropdown';
 import { useAdminFinanceStaffLedgerManagementLedgerLogic } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/hooks/useAdminFinanceStaffLedgerManagementLedgerLogic';
-import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react';
+import { ChevronDown, ChevronUp, ChevronsUpDown, RefreshCw } from 'lucide-react';
 import type { AdminFinanceStaffLedgerManagementLedgerSortKey } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementTypes';
 import AdminFinanceStaffLedgerManagementEmptyState from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/components/empty_state/AdminFinanceStaffLedgerManagementEmptyState';
 import { CopyButton } from '@/components/ui/CopyButton';
@@ -31,6 +31,7 @@ const TABLE_COLUMN_COUNT = 6;
 export default function AdminFinanceStaffLedgerManagementLedgerTable() {
   const locale = useLocale();
   const t = useTranslations();
+  const tLocal = useTranslations('admin_finance_staff_ledger_management');
   const ledgerColumns: ReadonlyArray<{ key: AdminFinanceStaffLedgerManagementLedgerSortKey | null; label: string }> = [
     { key: 'date', label: t('hr.AdminAuditRepair.date') },
     { key: 'type', label: t('hr.AdminAuditRepair.transactionType') },
@@ -49,6 +50,9 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
     loading,
     error,
     retryLedger,
+    staffStatus,
+    staffError,
+    retryStaff,
     sortKey,
     sortDir,
     handleSort,
@@ -75,6 +79,25 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
         </div>
       </div>
 
+      {staffStatus === 'error' && (
+        <div
+          role="alert"
+          data-testid="finance_staff_ledger_management-staff-load-error"
+          className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text"
+        >
+          <p>{staffError || tLocal('errorRetryText')}</p>
+          <button
+            type="button"
+            onClick={() => void retryStaff?.()}
+            className="mt-2 inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg border border-border bg-card px-3 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            data-testid="finance_staff_ledger_management-retry-staff"
+          >
+            <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
+            {tLocal('retry')}
+          </button>
+        </div>
+      )}
+
       {selectedStaff && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
           <div className="bg-card p-4 rounded-xl border border-border">
@@ -94,7 +117,7 @@ export default function AdminFinanceStaffLedgerManagementLedgerTable() {
 
       <div className="border border-border rounded-2xl overflow-hidden bg-card shadow-card">
         <div className="overflow-x-auto max-h-96 overflow-y-auto custom-scrollbar">
-          <table data-admin-responsive-table className="w-full text-left border-collapse">
+          <table data-admin-responsive-table className="w-full min-w-200 text-left border-collapse">
             <thead className="sticky top-0 z-10 bg-card border-b border-border">
               <tr className="border-b border-border text-sm bg-surface-highlight">
                 {ledgerColumns.map((column, __testIdIndex88) => {

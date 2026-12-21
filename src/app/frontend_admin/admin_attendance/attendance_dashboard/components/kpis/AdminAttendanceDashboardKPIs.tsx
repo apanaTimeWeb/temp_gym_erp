@@ -148,7 +148,7 @@ export default function AdminAttendanceDashboardKPIs() {
             </svg>
             <div className="relative flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold text-secondary uppercase tracking-wider truncate">{card.title}</p>
+                <p className="text-xs font-semibold text-secondary uppercase tracking-wider line-clamp-2">{card.title}</p>
                 <p className="text-kpi font-extrabold text-text-primary tabular-nums mt-2">{card.value}</p>
               </div>
               <div className={`p-2.5 rounded-xl border flex items-center justify-center shrink-0 shadow-card ${card.iconBg}`}>

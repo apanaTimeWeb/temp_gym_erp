@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/constants/AdminFinanceSalaryAdvanceManagementQueryKeys';
 import { AdminFinanceSalaryAdvanceManagementApi } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/api/admin_finance_salary_advance_management_api';
-import { AdminFinanceSalaryAdvanceManagementApiResponseError } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/utils/AdminFinanceSalaryAdvanceManagementApiResponse';
+import { getSafeSalaryAdvanceErrorMessage } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/utils/AdminFinanceSalaryAdvanceManagementSafeError';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/hooks/useAdminFinanceSalaryAdvanceManagementConfirm';
 import { clearAdminIdempotencyKey, getAdminIdempotencyKey } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/utils/AdminFinanceSalaryAdvanceManagementIdempotencyIntentStore';
 import { AdminFinanceSalaryAdvanceManagementToMinorUnits } from '@/app/frontend_admin/admin_finance/finance_salary_advance_management/utils/AdminFinanceSalaryAdvanceManagementCurrencyUnits';
@@ -24,10 +24,7 @@ export function useAdminFinanceSalaryAdvanceManagementAdvanceMutation(showToast:
     mutationFn: ({ payload, idempotencyKey }: { payload: { staffId: string; amount: number; notes?: string; date?: string; paymentMode?: string }; idempotencyKey: string }) => AdminFinanceSalaryAdvanceManagementApi.giveAdvance(payload, idempotencyKey),
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_QUERY_KEYS.key() }); },
     onError: (error) => {
-      const message =
-        error instanceof AdminFinanceSalaryAdvanceManagementApiResponseError && error.message
-          ? error.message
-          : t('hr.AdminAuditRepair.requestFailed');
+      const message = getSafeSalaryAdvanceErrorMessage(error, t('hr.AdminAuditRepair.requestFailed'));
       showToast(message, 'error', 'finance-advance-error');
     },
   });

@@ -4,7 +4,10 @@ import { useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_FINANCE_REVENUE_REPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_revenue_report/constants/AdminFinanceRevenueReportQueryKeys';
+import {
+  ADMIN_FINANCE_REVENUE_REPORT_QUERY_KEYS,
+  isSameRevenueReportTenantScope,
+} from '@/app/frontend_admin/admin_finance/finance_revenue_report/constants/AdminFinanceRevenueReportQueryKeys';
 import { AdminFinanceRevenueReportApi } from '@/app/frontend_admin/admin_finance/finance_revenue_report/api/admin_finance_revenue_report_api';
 import { useAdminFinanceRevenueReportMutations } from '@/app/frontend_admin/admin_finance/finance_revenue_report/hooks/useAdminFinanceRevenueReportMutations';
 import { useAdminFinanceRevenueReportStore } from '@/app/frontend_admin/admin_finance/finance_revenue_report/state/useAdminFinanceRevenueReportStore';
@@ -36,7 +39,8 @@ export function useAdminFinanceRevenueReportLogic() {
     queryFn: async () => { const response = await AdminFinanceRevenueReportApi.fetchRevenueReport(params); if (!response.data) throw new Error('revenue report response contained no data'); return response.data; },
     enabled: isDateRangeValid,
     staleTime: 300_000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameRevenueReportTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
   const { exportMutation, exportReport } = useAdminFinanceRevenueReportMutations();
   const handleExport = useCallback(async (format: AdminFinanceRevenueReportExportFormat) => {

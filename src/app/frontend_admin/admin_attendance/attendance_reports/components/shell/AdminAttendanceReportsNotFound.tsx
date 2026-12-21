@@ -16,9 +16,9 @@ export default function AdminAttendanceReportsNotFound({
   returnText,
 }: AdminAttendanceReportsNotFoundProps) {
   const t = useTranslations();
-  const resolvedTitle = title ?? t('admin_layout.AdminNavigationLayoutNotFound.title');
-  const resolvedDescription = description ?? t('admin_layout.AdminNavigationLayoutNotFound.description');
-  const resolvedReturnText = returnText ?? t('admin_layout.AdminNavigationLayoutNotFound.returnToDashboard');
+  const resolvedTitle = title ?? t('admin_attendance_reports.shared.notFound.title');
+  const resolvedDescription = description ?? t('admin_attendance_reports.shared.notFound.description');
+  const resolvedReturnText = returnText ?? t('admin_attendance_reports.shared.notFound.returnToDashboard');
 
   return (
     <div className="min-h-96 flex flex-col items-center justify-center text-center p-6 bg-card rounded-2xl border border-border mt-4">

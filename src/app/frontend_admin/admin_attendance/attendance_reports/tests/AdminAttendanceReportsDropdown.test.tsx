@@ -17,9 +17,13 @@ describe('RBG138 accessible report filters', () => {
     expect(onChange).toHaveBeenCalledWith('c');
     expect(document.activeElement).toBe(trigger);
   });
-  it('filters leading/trailing whitespace without turning whitespace-only searches into empty options', () => {
-    render(<AdminAttendanceReportsSearchableDropdown options={options} value="a" onChange={vi.fn()} ariaLabel="Branch"/>);
+  it('filters leading/trailing whitespace without turning whitespace-only searches into empty options and portals to document.body at z-40', () => {
+    const { container } = render(<AdminAttendanceReportsSearchableDropdown options={options} value="a" onChange={vi.fn()} ariaLabel="Branch"/>);
     fireEvent.click(screen.getByRole('button',{name:'Branch'}));
+    const listbox = screen.getByRole('listbox');
+    expect(container.contains(listbox)).toBe(false);
+    expect(document.body.contains(listbox)).toBe(true);
+    expect(listbox.parentElement?.className).toContain('z-40');
     fireEvent.change(screen.getByRole('combobox',{name:'Branch'}),{target:{value:'  '}});
     expect(screen.getAllByRole('option')).toHaveLength(3);
   });

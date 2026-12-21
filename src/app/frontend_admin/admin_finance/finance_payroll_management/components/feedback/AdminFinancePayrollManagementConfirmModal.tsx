@@ -34,7 +34,7 @@ function ConfirmDialogContent({
   return (
     <div
       data-admin-dialog-overlay="true"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-base overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:transition-opacity motion-safe:duration-base overflow-y-auto"
       role="presentation"
       data-testid="admin_navigation-admin-confirm-modal-overlay"
       onMouseDown={(event) => {
@@ -58,7 +58,7 @@ function ConfirmDialogContent({
               <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h3 id="admin-confirm-title" className="text-lg font-bold text-text-primary">{title}</h3>
+              <h2 id="admin-confirm-title" className="text-lg font-bold text-text-primary">{title}</h2>
               <p id="admin-confirm-message" className="text-sm text-secondary mt-1 leading-relaxed">{message}</p>
             </div>
           </div>

@@ -43,13 +43,13 @@ export function AdminSettingsManagementPaymentGateway({ initialData }: AdminSett
             type="button"
             onClick={() => form.reset(initialData)}
             disabled={!form.formState.isDirty || mutation.isPending}
-            className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-input text-secondary flex items-center gap-2 motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-input text-secondary flex items-center gap-2 motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_settings-admin_settings-payment-gateway-click">
             <RefreshCw size={18}  strokeWidth={2}/> {t('settings.admin_settings_payment_gateway.text_44c57abd88')}</button>
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="px-4 py-2 text-sm bg-primary text-on-primary rounded-lg font-medium flex items-center gap-2 disabled:opacity-70 hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="px-4 py-2 text-sm bg-primary text-on-primary rounded-lg font-medium flex items-center gap-2 disabled:opacity-70 hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_settings-admin_settings-payment-gateway-submit-2">
             {mutation.isPending ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true"  strokeWidth={2}/> : <Save size={18}  strokeWidth={2}/>} {mutation.isPending ? t('settings.admin_settings_payment_gateway.auto_8f6e2e536c') : t('settings.admin_settings_payment_gateway.auto_9790f49529')}
           </button>
@@ -61,7 +61,7 @@ export function AdminSettingsManagementPaymentGateway({ initialData }: AdminSett
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-primary-subtle flex items-center justify-center">
-                <CreditCard size={18} className="text-primary"  strokeWidth={2}/>
+                <CreditCard size={18} className="text-primary-text"  strokeWidth={2}/>
               </div>
               <p className="text-sm font-semibold text-text-primary">{t('settings.admin_settings_payment_gateway.text_a3ccb33027')}</p>
             </div>
@@ -81,7 +81,7 @@ export function AdminSettingsManagementPaymentGateway({ initialData }: AdminSett
                   type="text"
                   id="admin-settings-payment-razorpay-key-id" aria-invalid={Boolean(form.formState.errors.razorpayKeyId)} aria-describedby={form.formState.errors.razorpayKeyId ? "admin-settings-payment-razorpayKeyId-error" : undefined} {...form.register('razorpayKeyId')}
                   placeholder={t('settings.admin_settings_payment_gateway.text_32ec86eb15')}
-                  className="w-full px-3 py-2 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary font-mono motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+                  className="w-full px-3 py-2 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary font-mono motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
                  data-testid="admin_settings-admin_settings-payment-gateway-control"/>
                 {form.formState.errors.razorpayKeyId && <p id="admin-settings-payment-razorpayKeyId-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.razorpayKeyId.message)}</p>}
               </div>
@@ -93,13 +93,13 @@ export function AdminSettingsManagementPaymentGateway({ initialData }: AdminSett
                     id="admin-settings-payment-razorpay-webhook-secret" aria-invalid={Boolean(form.formState.errors.razorpayWebhookSecret)} aria-describedby={form.formState.errors.razorpayWebhookSecret ? "admin-settings-payment-razorpayWebhookSecret-error" : undefined} {...form.register('razorpayWebhookSecret')}
                     autoComplete="off" spellCheck={false}
                     placeholder={t('settings.admin_settings_payment_gateway.text_9d1a8d8480')}
-                    className="flex-1 px-3 py-2 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+                    className="flex-1 px-3 py-2 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
                    data-testid="admin_settings-admin_settings-payment-gateway-control-2"/>
                 {form.formState.errors.razorpayWebhookSecret && <p id="admin-settings-payment-razorpayWebhookSecret-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.razorpayWebhookSecret.message)}</p>}
                   <button
                     type="button"
                     onClick={() => setShowWebhookSecret((visible) => !visible)}
-                    className="min-h-11 min-w-11 inline-flex items-center justify-center border border-border rounded-lg text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center border border-border rounded-lg text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out motion-safe:active:scale-95"
                     aria-label={showWebhookSecret ? t('settings.admin_settings_payment_gateway.auto_hideWebhookSecret') : t('settings.admin_settings_payment_gateway.auto_showWebhookSecret')}
                     data-testid="admin_settings-admin_settings-payment-gateway-toggle-webhook-secret-visibility"
                   >
@@ -134,7 +134,7 @@ export function AdminSettingsManagementPaymentGateway({ initialData }: AdminSett
                 type="text"
                 id="admin-settings-payment-upi-id" aria-invalid={Boolean(form.formState.errors.upiId)} aria-describedby={form.formState.errors.upiId ? "admin-settings-payment-upiId-error" : undefined} {...form.register('upiId')}
                 placeholder={t('settings.admin_settings_payment_gateway.text_49e07d4849')}
-                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+                className="w-full px-3 py-2 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
                data-testid="admin_settings-admin_settings-payment-gateway-control-3"/>
                 {form.formState.errors.upiId && <p id="admin-settings-payment-upiId-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.upiId.message)}</p>}
             </div>
@@ -164,7 +164,7 @@ export function AdminSettingsManagementPaymentGateway({ initialData }: AdminSett
               aria-describedby={form.formState.errors.receiptPrefix ? "admin-settings-payment-receiptPrefix-error" : undefined} id="admin-settings-payment-receipt-prefix" aria-invalid={Boolean(form.formState.errors.receiptPrefix)} {...form.register('receiptPrefix')}
               maxLength={6}
               placeholder={t('settings.admin_settings_payment_gateway.text_b00288757d')}
-              className="w-32 px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary font-mono uppercase motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+              className="w-32 px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary font-mono uppercase motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
              data-testid="admin_settings-admin_settings-payment-gateway-control-4"/>
             {form.formState.errors.receiptPrefix && <p id="admin-settings-payment-receiptPrefix-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.receiptPrefix.message)}</p>}
             <p className="text-xs text-secondary mt-1">{t('settings.admin_settings_payment_gateway.text_e4d59c7391')}</p>

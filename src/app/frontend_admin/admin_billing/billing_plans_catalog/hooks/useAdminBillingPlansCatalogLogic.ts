@@ -65,10 +65,14 @@ export function useAdminPlansLogic(): PlansContextType {
   const { showModal, setShowModal, editId, setEditId, form, setForm } = useAdminPlansStore();
   const { showToast } = useAdminNavigationLayoutToastStore();
 
+  const normalizedScopeKey = `${tenantScope.tenantId ?? 'anonymous'}::${tenantScope.userId ?? 'anonymous'}`;
   const plansQuery = useQuery({
     queryKey: ADMIN_PLANS_QUERY_KEYS.list({ search, tier: tierFilter, page: currentPage, limit: PLANS_ITEMS_PER_PAGE }, tenantScope),
     queryFn: () => AdminPlansApi.fetchAllPlans({ search, tier: tierFilter === 'All' ? undefined : tierFilter, page: currentPage, limit: PLANS_ITEMS_PER_PAGE }),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) => {
+      const prevScope = previousQuery?.queryKey?.[2] as { tenantId?: string; userId?: string } | undefined;
+      return `${prevScope?.tenantId ?? 'anonymous'}::${prevScope?.userId ?? 'anonymous'}` === normalizedScopeKey ? previousData : undefined;
+    },
   });
 
   const fetchedPlans = plansQuery.data?.data ?? [];

@@ -44,14 +44,15 @@ export default function AdminMembersDirectoryTable() {
   const hasFilters = search !== '' || statusFilter !== 'all' || branchFilter !== 'all' || expiryFilter !== 'all' || genderFilter !== 'all' || planFilter !== 'all';
 
   if (status === 'pending') {
-    return <div className="space-y-2" aria-busy="true" aria-label={t('members.AdminAuditRepair.listLoading')} data-testid="admin_members-adminmembers-table-loading">
-      {['member-row-1', 'member-row-2', 'member-row-3', 'member-row-4', 'member-row-5'].map((key) => <div key={key} className="h-14 rounded-lg border border-border bg-card motion-safe:animate-pulse" />)}
+    return <div role="status" aria-live="polite" aria-busy="true" className="space-y-2" aria-label={t('members.AdminAuditRepair.listLoading')} data-testid="admin_members-adminmembers-table-loading">
+      <span className="sr-only">{t('members.AdminAuditRepair.listLoading')}</span>
+      {['member-row-1', 'member-row-2', 'member-row-3', 'member-row-4', 'member-row-5'].map((key) => <div key={key} aria-hidden="true" className="h-14 rounded-lg border border-border bg-card motion-safe:animate-pulse" />)}
     </div>;
   }
   if (status === 'error') {
     return <div className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text" role="alert" data-testid="admin_members-adminmembers-table-error">
       <p>{t('members.AdminAuditRepair.listFailed')}</p>
-      <button type="button" onClick={() => void retryMembers()} className="mt-2 min-h-11 min-w-11 rounded-lg px-3 font-semibold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="members-directory-members-directory-table-retry-members">{t('members.AdminAuditRepair.retryList')}</button>
+      <button type="button" onClick={() => void retryMembers()} className="mt-2 min-h-11 min-w-11 rounded-lg px-3 font-semibold text-primary-text underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="members-directory-members-directory-table-retry-members">{t('members.AdminAuditRepair.retryList')}</button>
     </div>;
   }
 
@@ -61,9 +62,9 @@ export default function AdminMembersDirectoryTable() {
 
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-      <div className="overflow-x-auto max-h-[640px] overflow-auto">
-        <table data-admin-responsive-table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-surface-highlight">
+      <div className="overflow-x-auto max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-surface-highlight">
             <tr className="border-b border-border">
               {MEMBER_TABLE_HEADER_KEYS.map((key, idx) => (
                 <th
@@ -90,12 +91,12 @@ export default function AdminMembersDirectoryTable() {
                 data-testid={`admin_members-admin_members-table-row-map61-${__testIdIndex61}`}>
                 <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary-subtle flex items-center justify-center text-primary text-xs font-bold flex-shrink-0" aria-hidden="true">
+                    <div className="w-8 h-8 rounded-full bg-primary-subtle flex items-center justify-center text-primary-text text-xs font-bold flex-shrink-0" aria-hidden="true">
                       {m.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <Link href={memberProfileHref(m.id)} aria-label={t('admin_members_table.auto_openProfile', { name: m.name })} className="min-h-11 inline-flex items-center text-sm font-semibold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded" data-testid="members-directory-members-directory-table-admin-members-table-auto-open-profile">
+                        <Link href={memberProfileHref(m.id)} aria-label={t('admin_members_table.auto_openProfile', { name: m.name })} className="min-h-11 inline-flex items-center text-sm font-semibold text-primary-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page rounded" data-testid="members-directory-members-directory-table-admin-members-table-auto-open-profile">
                           {m.name}
                         </Link>
                         <CopyButton text={m.name} label={m.name} />
@@ -111,7 +112,7 @@ export default function AdminMembersDirectoryTable() {
                   <span className="text-sm text-text-primary">{m.planName}</span>
                 </td>
                 <td className="px-4 py-3">
-                  <span className="text-sm text-text-primary whitespace-nowrap">
+                  <span className="text-sm text-text-primary whitespace-nowrap tabular-nums">
                     {formatDate(m.joinDate, locale)}
                   </span>
                 </td>
@@ -121,12 +122,12 @@ export default function AdminMembersDirectoryTable() {
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <span className="text-sm text-text-primary whitespace-nowrap">
+                  <span className="text-sm text-text-primary whitespace-nowrap tabular-nums">
                     {formatDate(m.expiryDate, locale)}
                   </span>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`text-sm font-semibold ${m.pendingAmount > 0 ? 'text-danger-text' : 'text-success-text'}`}>
+                  <span className={`text-sm font-semibold tabular-nums ${m.pendingAmount > 0 ? 'text-danger-text' : 'text-success-text'}`}>
                     {m.pendingAmount > 0 ? AdminMembersFormatCurrency(m.pendingAmount, undefined, locale) : displayValue(null)}
                   </span>
                 </td>

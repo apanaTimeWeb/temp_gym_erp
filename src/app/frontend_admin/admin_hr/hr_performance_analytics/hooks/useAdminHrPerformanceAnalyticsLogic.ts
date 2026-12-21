@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Logic layer for Staff Performance Dashboard. Handles API fetching,
 // DATA FLOW: feature API/schema → hook/context → useAdminHrPerformanceLogic consumers.
 
-import { ADMIN_HR_PERFORMANCE_QUERY_KEYS } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/constants/AdminHrPerformanceAnalyticsQueryKeys';
+import { ADMIN_HR_PERFORMANCE_QUERY_KEYS, isSameHrPerformanceTenantScope } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/constants/AdminHrPerformanceAnalyticsQueryKeys';
 import { PERFORMANCE_PERIOD_OPTIONS, PERFORMANCE_STATUS_VALUES } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/constants/AdminHrPerformanceAnalyticsConstants';
 // client-side sorting, and deriving KPI aggregates.
 import { useMemo, useState } from 'react';
@@ -25,8 +25,8 @@ export function useAdminHrPerformanceLogic() {
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
 
   const [period, setPeriod] = useState<PerformancePeriod>('THIS_MONTH');
@@ -45,7 +45,8 @@ export function useAdminHrPerformanceLogic() {
     queryKey: ADMIN_HR_PERFORMANCE_QUERY_KEYS.scopedKey(tenantScope, 'performance', { period, search: debouncedSearch, sortKey, sortDir }),
     queryFn: () => AdminHrPerformanceApi.fetchStaffPerformance(period, { search: debouncedSearch, sortKey, sortDir }),
     staleTime: 60 * 1000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameHrPerformanceTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const sourceData = rawResponse?.data ?? [];

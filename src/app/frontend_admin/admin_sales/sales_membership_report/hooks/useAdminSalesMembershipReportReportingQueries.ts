@@ -1,10 +1,14 @@
 "use client";
 // RESPONSIBILITY: Queries the tenant-scoped Sales membership-report endpoint with an isolated cache key.
 import { useMemo } from 'react';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_SALES_QUERY_KEYS } from '@/app/frontend_admin/admin_sales/sales_membership_report/constants/AdminSalesMembershipReportQueryKeys';
+import {
+  ADMIN_SALES_QUERY_KEYS,
+  isSameMembershipReportTenantScope,
+  type AdminSalesMembershipReportTenantScope,
+} from '@/app/frontend_admin/admin_sales/sales_membership_report/constants/AdminSalesMembershipReportQueryKeys';
 import { AdminSalesApi } from '@/app/frontend_admin/admin_sales/sales_membership_report/api/admin_sales_membership_report_api';
 import type { UseAdminSalesReportingQueriesParams } from '@/app/frontend_admin/admin_sales/sales_membership_report/types/AdminSalesMembershipReportReportingQueryTypes';
 
@@ -17,9 +21,9 @@ export function useAdminSalesReportingQueries({
 }: UseAdminSalesReportingQueriesParams) {
   const t = useTranslations();
   const { user } = usePermissions();
-  const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [selectedBranchId, user?.role, user?.tenantId],
+  const tenantScope = useMemo<AdminSalesMembershipReportTenantScope>(
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [selectedBranchId, user?.id, user?.role, user?.tenantId],
   );
 
   const membershipReport = useQuery({
@@ -40,7 +44,8 @@ export function useAdminSalesReportingQueries({
         dateParams.endDate,
       ),
     enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameMembershipReportTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 15,
   });

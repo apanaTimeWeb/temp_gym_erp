@@ -30,7 +30,7 @@ export default function AdminGymsBranchesDirectoryCard() {
 
   if (isError) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card py-16 text-center">
+      <div role="alert" className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card py-16 text-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg"><Building2 size={18} className="text-danger-text" aria-hidden="true" strokeWidth={2}/></div>
         <p className="text-sm font-medium text-text-primary">{t('branches.admin_branches_card.text_6a5638d4a1')}</p>
         <p className="text-xs text-secondary">{t('branches.admin_branches_card.text_36f1f2dde6')}</p>
@@ -48,29 +48,29 @@ export default function AdminGymsBranchesDirectoryCard() {
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary"><Building2 size={18} aria-hidden="true" strokeWidth={2}/></div>
             <div className="min-w-0">
-              <h3 className="text-lg font-bold leading-tight text-text-primary">{branch.name}</h3>
+              <h2 className="text-lg font-bold leading-tight text-text-primary">{branch.name}</h2>
               <p className="mt-1 text-sm text-secondary">{branch.location}</p>
             </div>
           </div>
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button type="button" onClick={() => openDetail(branch, 'revenue')} className="group rounded-xl border border-transparent bg-input p-3 text-start hover:border-border hover:bg-success-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95" data-testid={`admin_branches-admin_branches-card-control-2-map42-${__testIdIndex42}-1`}>
               <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-secondary"><TrendingUp size={18} className="text-success-text" aria-hidden="true" strokeWidth={2}/> {t('branches.admin_branches_card.text_35cf82f9d2')}</span>
-              <div className="font-bold text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-success-text">{AdminBranchesFormatCurrency(branch.revenue, DEFAULT_BRANCH_CURRENCY_CODE, locale)}</div>
+              <div className="font-bold tabular-nums text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-success-text">{AdminBranchesFormatCurrency(branch.revenue, DEFAULT_BRANCH_CURRENCY_CODE, locale)}</div>
               <span className="mt-1 flex items-center gap-0.5 text-xs text-success-text"><span>{t('branches.admin_branches_card.text_badd385121')}</span><ChevronRight size={18} aria-hidden="true" strokeWidth={2}/></span>
             </button>
             <button type="button" onClick={() => openDetail(branch, 'expenses')} className="group rounded-xl border border-transparent bg-input p-3 text-start hover:border-border hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95" data-testid={`admin_branches-admin_branches-card-control-3-map42-${__testIdIndex42}-2`}>
               <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-secondary"><TrendingDown size={18} className="text-danger-text" aria-hidden="true" strokeWidth={2}/> {t('branches.admin_branches_card.text_8d437dbf95')}</span>
-              <div className="font-bold text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-danger-text">{AdminBranchesFormatCurrency(branch.expenses, DEFAULT_BRANCH_CURRENCY_CODE, locale)}</div>
+              <div className="font-bold tabular-nums text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-danger-text">{AdminBranchesFormatCurrency(branch.expenses, DEFAULT_BRANCH_CURRENCY_CODE, locale)}</div>
               <span className="mt-1 flex items-center gap-0.5 text-xs text-danger-text"><span>{t('branches.admin_branches_card.text_badd385121')}</span><ChevronRight size={18} aria-hidden="true" strokeWidth={2}/></span>
             </button>
             <button type="button" onClick={() => openDetail(branch, 'students')} className="group rounded-xl border border-transparent bg-input p-3 text-start hover:border-border hover:bg-warning-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95" data-testid={`admin_branches-admin_branches-card-control-4-map42-${__testIdIndex42}-3`}>
               <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-secondary"><Users size={18} className="text-warning-text" aria-hidden="true" strokeWidth={2}/> {t('branches.admin_branches_card.text_fcfac3efb6')}</span>
-              <div className="font-bold text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-warning-text">{branch.studentsCount}</div>
+              <div className="font-bold tabular-nums text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-warning-text">{branch.studentsCount}</div>
               <span className="mt-1 flex items-center gap-0.5 text-xs text-warning-text"><span>{t('branches.admin_branches_card.text_badd385121')}</span><ChevronRight size={18} aria-hidden="true" strokeWidth={2}/></span>
             </button>
             <button type="button" onClick={() => openDetail(branch, 'staff')} className="group rounded-xl border border-transparent bg-input p-3 text-start hover:border-border hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95" data-testid={`admin_branches-admin_branches-card-control-5-map42-${__testIdIndex42}-4`}>
               <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-secondary"><Activity size={18} className="text-text-primary" aria-hidden="true" strokeWidth={2}/> {t('branches.admin_branches_card.text_a4730a22cf')}</span>
-              <div className="font-bold text-text-primary">{branch.staffCount}</div>
+              <div className="font-bold tabular-nums text-text-primary">{branch.staffCount}</div>
               <span className="mt-1 flex items-center gap-0.5 text-xs text-text-primary"><span>{t('branches.admin_branches_card.text_badd385121')}</span><ChevronRight size={18} aria-hidden="true" strokeWidth={2}/></span>
             </button>
           </div>

@@ -42,5 +42,29 @@
       "markingAll": "Marking all as read",
       "requestFailed": "The request could not be completed. Please try again."
     }
+  },
+  "admin_communication_notifications_center": {
+    "pageTitle": "Notifications Center",
+    "loadingTable": "Loading notifications",
+    "notFound": {
+      "title": "Page not found",
+      "description": "The requested notifications page could not be found.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "Access restricted",
+      "forbiddenDescription": "You do not have permission to view notifications. Contact your administrator if you need access.",
+      "backToDashboard": "Back to Dashboard",
+      "genericTitle": "Something went wrong",
+      "genericDescription": "We could not display notifications right now. Please try again.",
+      "retry": "Try again"
+    },
+    "sectionError": {
+      "title": "This section could not be displayed.",
+      "retry": "Try again"
+    },
+    "toast": {
+      "dismiss": "Dismiss notification"
+    }
   }
 }

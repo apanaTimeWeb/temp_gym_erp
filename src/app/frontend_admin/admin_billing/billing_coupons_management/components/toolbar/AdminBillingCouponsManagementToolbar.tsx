@@ -6,8 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Search, Plus } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useAdminCouponsStore } from '@/app/frontend_admin/admin_billing/billing_coupons_management/state/useAdminBillingCouponsManagementStore';
-import { useAdminCouponsLogic } from '@/app/frontend_admin/admin_billing/billing_coupons_management/hooks/useAdminBillingCouponsManagementLogic';
-import { COUPON_DATE_RANGE_OPTIONS, COUPON_STATUS_OPTIONS } from '@/app/frontend_admin/admin_billing/billing_coupons_management/constants/AdminBillingCouponsManagementConstants';
+import { COUPON_DATE_RANGE_OPTIONS, COUPON_STATUS_OPTIONS, EMPTY_COUPON_FORM } from '@/app/frontend_admin/admin_billing/billing_coupons_management/constants/AdminBillingCouponsManagementConstants';
 import { AdminNavigationLayoutSearchableDropdown } from '@/app/frontend_admin/admin_billing/billing_coupons_management/components/searchable_dropdown/AdminBillingCouponsManagementSearchableDropdown';
 
 /**
@@ -15,7 +14,7 @@ import { AdminNavigationLayoutSearchableDropdown } from '@/app/frontend_admin/ad
  */
 export default function AdminBillingCouponsManagementToolbar() {
   const t = useTranslations();
-  const { search, statusFilter, setStatusFilter, setSearch, dateRange, setDateRange, setCurrentPage } = useAdminCouponsStore();
+  const { search, statusFilter, setStatusFilter, setSearch, dateRange, setDateRange, setCurrentPage, setEditId, setForm, setShowModal } = useAdminCouponsStore();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -43,7 +42,11 @@ export default function AdminBillingCouponsManagementToolbar() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     setCurrentPage(1);
   };
-  const { openAdd } = useAdminCouponsLogic();
+  const openAdd = () => {
+    setEditId(null);
+    setForm(EMPTY_COUPON_FORM);
+    setShowModal(true);
+  };
 
   return (
     <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">

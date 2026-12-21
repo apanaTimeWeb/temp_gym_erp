@@ -19,7 +19,7 @@ import { applyAdminFinanceStaffDuesManagementApiValidationErrors } from '@/app/f
  * @edge-cases Preserves dirty values after validation/server failure and resets only after a confirmed successful mutation.
  */
 export function useAdminFinanceStaffDuesManagementDueForm() {
-  const { staff, payDue, saving } = useAdminFinanceStaffDuesManagementViewModel();
+  const { staff, payDue, saving, status, error, retryStaff } = useAdminFinanceStaffDuesManagementViewModel();
   const form = useForm<AdminFinanceStaffDuesManagementDueFormValues>({
     resolver: zodResolver(adminFinanceStaffDuesManagementDueFormSchema) as unknown as Resolver<AdminFinanceStaffDuesManagementDueFormValues>,
     defaultValues: {
@@ -47,6 +47,9 @@ export function useAdminFinanceStaffDuesManagementDueForm() {
 
   return {
     staff,
+    staffStatus: status,
+    staffError: error,
+    retryStaff,
     selectedStaff,
     saving: saving || form.formState.isSubmitting,
     form,

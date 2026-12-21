@@ -4,6 +4,7 @@ import { renderHook } from '@testing-library/react';
 import { useMutation } from '@tanstack/react-query';
 import { useAdminSubscriptionsMutations } from '@/app/frontend_admin/admin_billing/billing_subscription_invoices/hooks/useAdminBillingSubscriptionInvoicesMutations';
 import { adminToast } from '@/app/frontend_admin/admin_billing/billing_subscription_invoices/components/feedback/AdminBillingSubscriptionInvoicesToastService';
+import { AdminSubscriptionsManagementApiResponseError } from '@/app/frontend_admin/admin_billing/billing_subscription_invoices/utils/AdminBillingSubscriptionInvoicesApiResponse';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@tanstack/react-query', () => ({
@@ -35,5 +36,31 @@ describe('Billing subscription invoice generic mutation feedback', () => {
       expect(vi.mocked(adminToast.error).mock.lastCall?.[0]).toBe('subscriptions.AdminRepair.requestFailed');
     }
     expect(JSON.stringify(vi.mocked(adminToast.error).mock.calls)).not.toContain('PRIVATE_BACKEND_TOKEN');
+  });
+
+  it('surfaces safe 4xx domain messages while hiding unsafe 5xx internals', () => {
+    vi.mocked(useMutation).mockClear();
+    vi.mocked(adminToast.error).mockClear();
+    renderHook(() => useAdminSubscriptionsMutations());
+    const onError = (vi.mocked(useMutation).mock.calls[0]?.[0] as { onError: (error: unknown) => void }).onError;
+    onError(new AdminSubscriptionsManagementApiResponseError({
+      success: false,
+      message: 'Plan upgrade is not allowed for this cycle',
+      data: null,
+      errorCode: 'ADMIN_API_CONFLICT',
+      statusCode: 409,
+      requestId: '11111111-1111-4111-8111-111111111111',
+    }));
+    expect(vi.mocked(adminToast.error).mock.lastCall?.[0]).toBe('Plan upgrade is not allowed for this cycle');
+
+    onError(new AdminSubscriptionsManagementApiResponseError({
+      success: false,
+      message: 'SELECT * FROM billing_secrets',
+      data: null,
+      errorCode: 'ERR_INTERNAL',
+      statusCode: 500,
+      requestId: '22222222-2222-4222-8222-222222222222',
+    }));
+    expect(vi.mocked(adminToast.error).mock.lastCall?.[0]).toBe('subscriptions.AdminRepair.requestFailed');
   });
 });

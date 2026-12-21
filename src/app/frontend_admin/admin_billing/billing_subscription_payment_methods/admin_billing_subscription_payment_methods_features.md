@@ -1,9 +1,9 @@
 ---
 feature: "admin_billing_subscription_payment_methods"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-21"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -148,3 +148,22 @@ Source verification is bounded to the affected frontend handlers. Backend contra
 
 ### RBG 63 — source-verified repair
 MSW pagination now normalizes untrusted page and limit inputs to positive safe integers; missing values keep existing endpoint defaults, while malformed decimals/exponents/Infinity and unsafe numbers fall back without changing production endpoint URLs or fixture contracts. Integration and real MSW/Vitest test execution pending.
+
+## Unit 06 Source Audit & Repair (2026-12-21, v2)
+- **Business source file count (Rule 11c):** **44** counted `.ts`/`.tsx` files (excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Subscription Payment Methods**: list masked methods, set default, typed-`REMOVE` deletion); count is elevated by pre-split subscription helpers/types retained for contract stability.
+- **Confirmed source defects fixed:**
+  - **P0 raw error redaction:** removed raw `paymentMethodsError.message` leak from `AdminBillingSubscriptionPaymentMethodsPaymentMethod.tsx`, routing both query and mutation messages through `utils/AdminBillingSubscriptionPaymentMethodsSafeError.ts` (safe 4xx plain text only; 5xx/SQL/raw `Error` hidden).
+  - **P1 A11y fix:** replaced wrong `"Exp"` (`text_5871b8d86f`) `aria-label` on UPI payment methods with localized `upiAriaLabel` (`"UPI payment method"` / `"UPI भुगतान विधि"`).
+  - Extracted `"use client"` `page.tsx` into thin Server Component `page.tsx` (`generateMetadata`) + `components/main_view/AdminBillingSubscriptionPaymentMethodsMain.tsx` mounting standalone `ConfirmProvider`, `SectionErrorBoundary`, and `ToastViewport` (`z-50`).
+  - Scope-aware `placeholderData` in `hooks/useAdminBillingSubscriptionPaymentMethodsQueries.ts` (`invoicesQuery` & `paymentMethodsQuery`).
+  - Fail-closed `useAdminNavigationLayoutConfirm()` fallback (`async () => false` instead of `async () => true`).
+  - `loading.tsx`: added `role="status" aria-live="polite" aria-busy="true"` and localized `sr-only` loading label.
+  - `StatCard`: replaced `h-[2px]` with standard `h-0.5`.
+  - `ConfirmModal`: `z-50`, `max-h-dialog-mobile md:max-h-dialog-desktop`, explicit props instead of `{...props}`, dead `animate-in`/`fade-in` removed.
+  - Fixed `AdminSubscriptionsMain.auto_tab*` typo in constants + added standalone `subscriptions.shared.*` EN/HI keys.
+  - `contracts/host-stubs.d.ts` aligned 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`.
+  - `mocks/scenarios/admin_billing_subscription_payment_methods.scenarios.ts`: UUIDv4 `requestId` on `EMPTY` and `error` field on failure envelopes.
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - `components/feedback/AdminBillingSubscriptionPaymentMethodsConfirmProvider.tsx` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and payment methods share one confirmation queue.
+  - Pre-split sibling subscription endpoints/methods (`/fetchPlans`, `/fetchInvoices`, `/upgradePlan`, `/toggleAutoRenew`) remain present until backend ownership is confirmed; not deleted to respect Rule 01/03.
+  - Backend RBAC/401/403 enforcement, server idempotency deduplication, and browser/Playwright runtime checks remain `⚠️`.

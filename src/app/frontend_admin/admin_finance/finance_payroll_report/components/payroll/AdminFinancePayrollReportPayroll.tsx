@@ -57,15 +57,15 @@ export default function AdminFinancePayrollReportPayroll() {
         <div className="px-5 py-4 border-b border-border bg-surface-highlight">
           <h2 className="text-base font-semibold text-text-primary">{t('reports.admin_finance_payroll_report.text_86bb288973')}</h2>
         </div>
-        <div className="overflow-x-auto max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-20 bg-sidebar">
+        <div className="max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+            <thead className="sticky top-0 z-10 bg-sidebar">
               <tr className="border-b border-border">
                 {['reports.AdminAuditRepair.gym', 'reports.AdminAuditRepair.staffCount', 'reports.AdminAuditRepair.totalPayroll', 'reports.AdminAuditRepair.paid', 'reports.AdminAuditRepair.pending', 'reports.AdminAuditRepair.advances', 'reports.AdminAuditRepair.status'].map((h, idx) => (
                   <th
                     key={h}
                     className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border' : ''
                     }`}
                   >
                     {t(h)}

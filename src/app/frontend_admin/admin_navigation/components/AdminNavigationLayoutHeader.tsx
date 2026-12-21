@@ -19,7 +19,7 @@ export default function AdminNavigationLayoutHeader({
   return (
     <header
       data-admin-shell-header
-      className={`fixed top-0 inset-x-0 ${isSidebarCollapsed ? 'md:start-15' : 'md:start-60'} z-30 h-16 bg-header-translucent backdrop-blur-md border-b border-border px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 text-text-primary shadow-card motion-safe:transition-all motion-safe:duration-base`}
+      className={`fixed top-0 inset-x-0 ${isSidebarCollapsed ? 'md:start-15' : 'md:start-60'} z-20 h-16 bg-header-translucent backdrop-blur-md border-b border-border px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 text-text-primary shadow-card motion-safe:transition-all motion-safe:duration-base`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         <button
@@ -34,10 +34,10 @@ export default function AdminNavigationLayoutHeader({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className="hidden sm:inline-flex items-center justify-center w-6 h-6 rounded-md border border-border bg-primary-subtle text-primary-text shrink-0 shadow-card"
+              className="hidden sm:inline-flex items-center justify-center w-7 h-7 rounded-md border border-border bg-primary-subtle text-primary-text shrink-0 shadow-card"
               aria-hidden="true"
             >
-              <Building2 size={14} strokeWidth={2.2} />
+              <Building2 size={18} strokeWidth={2} />
             </span>
             <span className="text-sm sm:text-base font-semibold tracking-tight text-text-primary truncate">
               {t('admin_navigation.AdminNavigationLayoutSidebar.text_3871a45480')}

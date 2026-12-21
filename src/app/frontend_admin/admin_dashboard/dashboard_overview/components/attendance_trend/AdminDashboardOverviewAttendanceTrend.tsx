@@ -87,7 +87,7 @@ export default function AdminDashboardOverviewAttendanceTrend() {
           <p className="text-xs text-secondary">{t('dashboard.admin_dashboard_attendance_trend.text_cdc93143c6')}{avg}{t('dashboard.admin_dashboard_attendance_trend.text_9613df14d6')}</p>
         </div>
       </div>
-      {values.length > 0 ? <ReactApexChart options={options} series={series} type="bar" height={220} /> : <div className="h-56 flex items-center justify-center text-sm text-secondary">{t('dashboard.admin_dashboard_attendance_trend.text_a34f9d7e15')}</div>}
+      {values.length > 0 ? <ReactApexChart options={options} series={series} type="bar" height={220} /> : <div role="status" className="h-56 flex items-center justify-center text-sm text-secondary">{t('dashboard.admin_dashboard_attendance_trend.text_a34f9d7e15')}</div>}
     </div>
   );
 }

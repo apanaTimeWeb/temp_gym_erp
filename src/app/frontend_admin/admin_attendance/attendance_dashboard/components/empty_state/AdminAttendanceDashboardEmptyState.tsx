@@ -16,12 +16,12 @@ import type { AdminAttendanceEmptyStateProps } from '@/app/frontend_admin/admin_
  * @dependencies Consumes AdminAttendanceEmptyStatePropsTypes.
  * @edge-case Preserves loading, empty, error, permission, and recovery states and keeps API/mutation ownership outside the view layer.
  */
-export default function AdminAttendanceDashboardEmptyState({ hasFilters }: AdminAttendanceEmptyStateProps) {
+export default function AdminAttendanceDashboardEmptyState({ hasFilters, onClearFilters }: AdminAttendanceEmptyStateProps) {
   const t = useTranslations();
   return (
     <div className="flex flex-col items-center justify-center py-16 gap-3" data-testid="admin_attendance-admin_attendance-empty-state-state">
       <div className="w-14 h-14 rounded-full bg-input flex items-center justify-center">
-        <CalendarX size={18} strokeWidth={2} className="text-secondary" />
+        <CalendarX size={18} strokeWidth={2} className="text-secondary" aria-hidden="true" />
       </div>
       <p className="text-base font-semibold text-text-primary">
         {hasFilters ? t('attendance.admin_attendance_empty_state.auto_78cd6b3dc7') : t('attendance.admin_attendance_empty_state.auto_8da6855922')}
@@ -31,6 +31,15 @@ export default function AdminAttendanceDashboardEmptyState({ hasFilters }: Admin
           ? t('attendance.admin_attendance_empty_state.auto_7727fbc5ff')
           : t('attendance.admin_attendance_empty_state.auto_c615f80782')}
       </p>
+      {hasFilters && onClearFilters ? (
+        <button
+          type="button"
+          onClick={onClearFilters}
+          className="mt-1 inline-flex min-h-11 items-center justify-center rounded-xl border border-border-input bg-card px-4 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        >
+          {t('attendance.admin_attendance_empty_state.clearFilters')}
+        </button>
+      ) : null}
     </div>
   );
 }

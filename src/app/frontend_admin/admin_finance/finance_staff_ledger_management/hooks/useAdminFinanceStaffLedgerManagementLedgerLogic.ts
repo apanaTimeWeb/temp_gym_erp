@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Owns Finance staff-ledger selection, server query state, and ledger sorting for the Admin Finance ledger view.
 // DATA FLOW: Finance API ledger response → useAdminFinanceStaffLedgerManagementLedgerLogic → AdminFinanceStaffLedgerManagementLedgerTable.
 
-import { ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/constants/AdminFinanceStaffLedgerManagementQueryKeys';
+import { ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_QUERY_KEYS, isSameStaffLedgerTenantScope } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/constants/AdminFinanceStaffLedgerManagementQueryKeys';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -13,8 +13,8 @@ import { useAdminFinanceStaffLedgerManagementViewModel } from '@/app/frontend_ad
 import type { AdminFinanceStaffLedgerManagementLedgerSortDirection, AdminFinanceStaffLedgerManagementLedgerSortKey, LedgerEntry, Staff } from '@/app/frontend_admin/admin_finance/finance_staff_ledger_management/types/AdminFinanceStaffLedgerManagementTypes';
 /** @description useAdminFinanceStaffLedgerManagementLedgerLogic: Owns Finance staff-ledger selection, server query state, and ledger sorting for the Admin Finance ledger view. @dependencies Consumes AdminFinanceStaffLedgerManagementQueryKeys, AdminFinanceStaffLedgerManagementApi, useAdminFinanceStaffLedgerManagementViewModel, AdminFinanceStaffLedgerManagementTypes. @edge-case Preserves documented loading, empty, error, permission, and recovery behavior without owning presentation. @returns The hook’s typed data, state, actions, and recovery handlers. */
 export function useAdminFinanceStaffLedgerManagementLedgerLogic() {
-  const { staff, showToast, tenantScope } = useAdminFinanceStaffLedgerManagementViewModel();
-  const errorText = useTranslations('hr.HrError')('text_22b2c820bf');
+  const { staff, showToast, tenantScope, status: staffStatus, error: staffError, retryStaff } = useAdminFinanceStaffLedgerManagementViewModel();
+  const errorText = useTranslations('admin_finance_staff_ledger_management')('errorRetryText');
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const urlStaffId = searchParams.get('staffId') ?? '';
@@ -52,7 +52,8 @@ export function useAdminFinanceStaffLedgerManagementLedgerLogic() {
     queryKey: ADMIN_FINANCE_STAFF_LEDGER_MANAGEMENT_QUERY_KEYS.scopedKey(resolvedScope, 'ledger', selectedStaffId),
     queryFn: () => AdminFinanceStaffLedgerManagementApi.fetchLedger(selectedStaffId),
     enabled: Boolean(selectedStaffId),
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameStaffLedgerTenantScope(previousQuery?.queryKey, resolvedScope) ? previousData : undefined,
   });
 
 // EFFECT: Surfaces a safe localized error toast if the ledger fetch fails.
@@ -93,6 +94,9 @@ export function useAdminFinanceStaffLedgerManagementLedgerLogic() {
     loading: Boolean(selectedStaffId) && ledgerQuery.isPending,
     retryLedger: ledgerQuery.refetch,
     error: ledgerQuery.error ? errorText : '',
+    staffStatus,
+    staffError,
+    retryStaff,
     sortKey,
     sortDir,
     handleSort,

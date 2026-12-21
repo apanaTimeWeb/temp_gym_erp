@@ -73,7 +73,7 @@ function AdminBillingSubscriptionsConfirmModalContent({
   return (
     <div
       data-admin-dialog-overlay="true"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-base overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:transition-opacity motion-safe:duration-base overflow-y-auto"
       role="presentation"
       data-testid="admin_navigation-admin-confirm-modal-overlay"
       onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}
@@ -82,7 +82,7 @@ function AdminBillingSubscriptionsConfirmModalContent({
         ref={dialogRef}
         data-admin-dialog="true"
         tabIndex={-1}
-        className="my-auto bg-overlay backdrop-blur-xl rounded-2xl shadow-dialog border border-border w-full max-w-md max-h-dialog-desktop flex flex-col overflow-hidden"
+        className="my-auto bg-overlay backdrop-blur-xl rounded-2xl shadow-dialog border border-border w-full max-w-md max-h-dialog-mobile md:max-h-dialog-desktop flex flex-col overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -98,7 +98,7 @@ function AdminBillingSubscriptionsConfirmModalContent({
               <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h3 id={titleId} className="text-lg font-bold text-text-primary">{title}</h3>
+              <h2 id={titleId} className="text-lg font-bold text-text-primary">{title}</h2>
               <p id={messageId} className="text-sm text-secondary mt-1 leading-relaxed">{message}</p>
             </div>
           </div>
@@ -144,7 +144,30 @@ function AdminBillingSubscriptionsConfirmModalContent({
   );
 }
 
-export default function AdminNavigationLayoutConfirmModal({ isOpen, ...props }: AdminConfirmModalProps) {
+export default function AdminNavigationLayoutConfirmModal({
+  isOpen,
+  title,
+  message,
+  onConfirm,
+  onCancel,
+  confirmText,
+  cancelText,
+  type,
+  requireTyping,
+  confirmationPhrase,
+}: AdminConfirmModalProps) {
   if (!isOpen) return null;
-  return <AdminBillingSubscriptionsConfirmModalContent {...props} />;
+  return (
+    <AdminBillingSubscriptionsConfirmModalContent
+      title={title}
+      message={message}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+      confirmText={confirmText}
+      cancelText={cancelText}
+      type={type}
+      requireTyping={requireTyping}
+      confirmationPhrase={confirmationPhrase}
+    />
+  );
 }

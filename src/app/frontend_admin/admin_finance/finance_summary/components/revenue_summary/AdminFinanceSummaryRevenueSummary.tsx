@@ -28,9 +28,9 @@ export default function AdminFinanceOverviewRevenueSummary() {
       aria-labelledby="admin-finance-revenue-summary-heading"
       className="p-4 bg-card rounded-xl border border-border shadow-card"
     >
-      <h3 id="admin-finance-revenue-summary-heading" className="font-semibold text-text-primary">
+      <h2 id="admin-finance-revenue-summary-heading" className="font-semibold text-text-primary">
         {t('finance.admin_finance_revenue_summary.text_ad2e428a29')}
-      </h3>
+      </h2>
 
       {summaryStatus === 'pending' && (
         <p role="status" className="mt-3 text-sm text-secondary" data-testid="finance-overview-finance-overview-revenue-summary-status-region">

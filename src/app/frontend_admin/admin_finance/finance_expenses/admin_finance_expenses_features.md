@@ -1,9 +1,9 @@
 ---
 feature: "admin_finance_expenses"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-29"
+last_verified_date: "2026-12-22"
 last_verified_commit: "host-unavailable"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -145,3 +145,12 @@ Display errors use existing localized generic finance message instead of raw ser
 
 ### RBG 63 — source-verified repair
 MSW pagination now normalizes untrusted page and limit inputs to positive safe integers; missing values keep existing endpoint defaults, while malformed decimals/exponents/Infinity and unsafe numbers fall back without changing production endpoint URLs or fixture contracts. Integration and real MSW/Vitest test execution pending.
+
+### Unit 16 Source Audit & Hardening (v2 — 2026-12-22)
+- Executable business source files: `38` (was `35` + new `AdminFinanceExpensesMain.tsx`, `AdminFinanceExpensesSafeError.ts`, and `AdminFinanceExpensesSectionErrorBoundary.tsx`). All files obey hard line ceilings (`components <= 300`, `hooks <= 150`, `utils <= 120`, `schemas/types/api <= 200`).
+- Extracted thin Server Component `page.tsx` with localized `generateMetadata()` and `components/main_view/AdminFinanceExpensesMain.tsx` wrapping KPIs, RevenueByMethod, and ExpensesTable inside `AdminFinanceExpensesSectionErrorBoundary`.
+- Fixed cross-tenant `placeholderData` leak on both `summaryQuery` and `expensesQuery` via `isSameExpensesTenantScope`, memoized `tenantScope`, and routed errors through `AdminFinanceExpensesSafeError.ts` (safe 4xx plain-text passthrough, 5xx/raw JS/SQL/HTML masking).
+- Upgraded `AdminFinanceExpensesSearchableDropdown.tsx` to `createPortal(..., document.body)` at `fixed z-40` with viewport clamping, auto-flip, capture scroll/resize sync, trigger+portal outside-click check, focus restore, removed dead `animate-in`/`fade-in`/`zoom-in-95` classes, and switched to standalone `admin_finance_expenses.searchableDropdown.*` keys.
+- Hardened `AdminFinanceExpensesExpensesTable.tsx` (`thead z-10`, sticky corner `th z-20`, `min-w-200`, removed redundant `overflow-x-auto`, and `isSafeReceiptUrl` protocol allowlist guarding receipt links against `javascript:` URLs).
+- Upgraded `loading.tsx` (`role="status" aria-live="polite" aria-busy="true"` + `sr-only`), `error.tsx` (numeric `status`/`statusCode === StatusCodes.FORBIDDEN`), `AdminFinanceExpensesNotFound.tsx` (standalone keys + `h3 -> h2`), `contracts/host-stubs.d.ts` (1:1 parity with `src/lib/api.ts` and `src/lib/display_value.ts`), and `mocks/scenarios/admin_finance_expenses.scenarios.ts` (`EMPTY` UUIDv4 `requestId`, mandatory `error` field).
+- Honest remaining gaps (`⚠️`): `FINANCE_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded default (pending DTO currency field / `ISSUE-038`), pre-split `/admin/finance/payments/fetchExpenses` endpoint ownership unverified without backend repo, `38` business files represent one cohesive read-only expenses view, and live backend/RBAC/Playwright/7-viewport checks remain `DEFERRED_TO_HOST_RUNTIME`.

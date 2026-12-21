@@ -80,7 +80,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
   };
 
   const renderTableHeader = () => (
-    <thead className="sticky top-0 z-20 bg-sidebar text-secondary">
+    <thead className="sticky top-0 z-10 bg-sidebar text-secondary">
       <tr className="border-b border-border">
         {ADMIN_FINANCE_PAYROLL_MANAGEMENT_TABLE_HEADERS.map((header, idx) => (
           <th
@@ -88,7 +88,7 @@ export default function AdminFinancePayrollManagementPayrollTable() {
             scope="col"
             aria-sort={PAYROLL_SORT_KEYS[header] && payrollSortKey === PAYROLL_SORT_KEYS[header] ? (payrollSortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
             className={`text-xs font-semibold uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-              idx === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border text-start' : NUMERIC_HEADERS.has(header) ? 'text-end' : 'text-start'
+              idx === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border text-start' : NUMERIC_HEADERS.has(header) ? 'text-end' : 'text-start'
             }`}
           >
             {renderHeader(header)}
@@ -104,8 +104,8 @@ export default function AdminFinancePayrollManagementPayrollTable() {
   if (payrollStatus === 'pending') {
     return (
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="overflow-x-auto max-h-160 overflow-auto">
-          <table className="w-full border-collapse">
+        <div className="max-h-160 overflow-auto">
+          <table className="w-full min-w-220 border-collapse">
             {renderTableHeader()}
             <tbody className="divide-y divide-border">
               {['payroll-skeleton-1', 'payroll-skeleton-2', 'payroll-skeleton-3', 'payroll-skeleton-4', 'payroll-skeleton-5'].map((key) => (
@@ -155,8 +155,8 @@ export default function AdminFinancePayrollManagementPayrollTable() {
         </button>
       </div>
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="overflow-x-auto max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full text-start border-collapse">
+        <div className="max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full min-w-220 text-start border-collapse">
             {renderTableHeader()}
             <tbody className="divide-y divide-border">
               {payrolls.map((payroll, __testIdIndex45) => {

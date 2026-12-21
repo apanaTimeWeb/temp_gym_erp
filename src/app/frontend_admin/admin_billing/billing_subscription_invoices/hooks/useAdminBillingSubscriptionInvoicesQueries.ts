@@ -30,11 +30,15 @@ export function useAdminSubscriptionsQueries(currentInvoicePage: number) {
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'plans',
     staleTime: 1000 * 60 * 10,
   });
+  const normalizedScopeKey = `${tenantScope.tenantId ?? 'anonymous'}::${tenantScope.userId ?? 'anonymous'}`;
   const invoicesQuery = useQuery({
     queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('invoices', tenantScope, { page: currentInvoicePage, limit: ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE }),
     queryFn: () => AdminSubscriptionsApi.fetchInvoices({ page: currentInvoicePage, limit: ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE }),
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'invoices',
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) => {
+      const prevScope = previousQuery?.queryKey?.[2] as { tenantId?: string; userId?: string } | undefined;
+      return `${prevScope?.tenantId ?? 'anonymous'}::${prevScope?.userId ?? 'anonymous'}` === normalizedScopeKey ? previousData : undefined;
+    },
     staleTime: 1000 * 60 * 5,
   });
   const paymentMethodsQuery = useQuery({

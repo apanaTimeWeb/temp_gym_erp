@@ -1,7 +1,7 @@
 ---
 feature: "finance_plan_revenue_analytics"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-27"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
@@ -247,11 +247,8 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 ### Approved External Dependencies
 
 **Host/application infrastructure imports found in this leaf:**
-- `@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutPagination`
-- `@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutTableSkeleton`
-- `@/app/frontend_admin/admin_navigation/config/admin_navigation_layout_shell.url_config`
-- `@/app/frontend_admin/admin_navigation/utils/AdminNavigationLayoutChartThemeTokens`
-- `@/lib/api`
+- Leaf-local copies replace prior `admin_navigation` shell imports (`AdminFinancePlanRevenueAnalyticsPagination`, `AdminFinancePlanRevenueAnalyticsTableSkeleton`, `AdminFinancePlanRevenueAnalyticsChartThemeTokens`).
+- External host imports: `@/lib/api`, `@/lib/logger`, `@/lib/usePermissions`, `@/components/ui/CopyButton`.
 
 **Potential business-module imports outside this leaf:**
 - No cross-feature business import specifiers were detected by the literal import scan; this does not replace host ESLint boundary execution.
@@ -272,3 +269,13 @@ Mock GET pagination: page and limit reject zero, negative, fractional, exponent,
 
 ### RBG 78 — Strict URL and outgoing pagination
 - Reject noncanonical, empty, scientific/hex, fractional, negative and unsafe page values before URL hydration or page-state changes. Keep positive decimal pages, cap to 100000, use page 1 fallback. Production API routes/response contracts unchanged. Integrated browser and server behavior remains unverified.
+
+### v25 — Audit, Fixes & Re-verification
+- Fixed dotted `getTranslations('plans.metadata')` in `page.tsx` to standalone single-segment `getTranslations('admin_finance_plan_revenue_analytics')`.
+- Added `AdminFinancePlanRevenueAnalyticsSectionErrorBoundary` wrapping KPIs, Charts, and Table independently inside `AdminFinancePlanRevenueAnalytics.tsx`.
+- Added shared `isSamePlanRevenueTenantScope` (checking `queryKey[1]`) in `constants/AdminFinancePlanRevenueAnalyticsQueryKeys.ts` and guarded `placeholderData` in `useAdminFinancePlanRevenueAnalyticsLogic.ts`.
+- Updated `AdminFinancePlanRevenueAnalyticsTable.tsx` (`thead z-10`, corner `th z-20`, `min-w-200`, removed redundant `overflow-x-auto`).
+- Updated `loading.tsx` (`role="status"`, `aria-live="polite"`, `aria-busy="true"`, heading `h1` → `p`), `error.tsx` (numeric `status`/`statusCode === StatusCodes.FORBIDDEN` branch with dashboard link), `contracts/host-stubs.d.ts` (1:1 parity), and `mocks/scenarios/admin_finance_plan_revenue_analytics.scenarios.ts` (`StatusCodes`, UUIDv4 `EMPTY` `requestId`, mandatory `error` field on failures).
+- Corrected stale Section 21 imports inventory.
+- **Business file count:** 40 business `.ts`/`.tsx` files excluding `tests/`, `mocks/`, `contracts/` (64 total files) — single cohesive Plan Revenue Analytics workflow.
+- **Known open gaps (`⚠️`):** `ADMIN_FINANCE_PLAN_REVENUE_DEFAULT_CURRENCY_CODE = 'INR'` hardcoded fallback (`CONTRACT_MISSING`); cross-domain `/admin/plans/fetchPlanRevenue` ownership pending backend confirmation; unused GET-with-body plan-detail shape gap (Section 18); live backend/OpenAPI/RBAC/Playwright/7-viewport/Web Vitals checks deferred to host runtime.

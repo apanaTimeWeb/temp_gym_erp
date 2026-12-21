@@ -59,12 +59,12 @@ export default function AdminSalesAnalyticsMembershipReport() {
   if (membershipReportStatus === 'pending') {
     return (
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden" aria-busy="true" aria-label={t('sales.admin_sales_membership_report.text_a873abb3d3')}>
-        <div className="max-h-screen overflow-x-auto overflow-y-auto">
-          <table data-admin-responsive-table className="w-full text-sm">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+        <div className="max-h-160 overflow-x-auto overflow-y-auto">
+          <table data-admin-responsive-table className="w-full min-w-200 text-sm">
+            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
                 {sortableColumns.map(({ key, label }, idx) => (
-                  <th key={key} scope="col" className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''}`}>
+                  <th key={key} scope="col" className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''}`}>
                     {label}
                   </th>
                 ))}
@@ -117,16 +117,16 @@ export default function AdminSalesAnalyticsMembershipReport() {
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-      <div className="max-h-screen overflow-x-auto overflow-y-auto">
-        <table data-admin-responsive-table className="w-full text-sm">
-          <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+      <div className="max-h-160 overflow-x-auto overflow-y-auto">
+        <table data-admin-responsive-table className="w-full min-w-200 text-sm">
+          <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
             <tr>
               {sortableColumns.map(({ key, label }, idx) => (
                 <th
                   key={key}
                   scope="col"
                   aria-sort={sortKey === key ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-                  className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''}`}
+                  className={`px-4 py-3 text-start text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-20 bg-surface-highlight border-e border-border' : ''}`}
                 >
                   <button
                     type="button"
@@ -160,7 +160,7 @@ export default function AdminSalesAnalyticsMembershipReport() {
                     <div className="flex items-center gap-2">
                       <Link
                         href={ADMIN_SALES_MEMBERSHIP_REPORT_ROUTES.planCatalogSearch(planLabel)}
-                        className="inline-flex min-h-11 items-center hover:underline hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+                        className="inline-flex min-h-11 items-center hover:underline hover:text-primary-text motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                         title={t('sales_membership_report.viewPlanTitle')}
                       >
                         {displayValue(row.plan ?? row.name)}
@@ -168,16 +168,16 @@ export default function AdminSalesAnalyticsMembershipReport() {
                       <CopyButton text={planLabel} label={t('sales_membership_report.copyPlan')} />
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-secondary whitespace-nowrap">
+                  <td className="px-4 py-3 text-sm tabular-nums text-secondary whitespace-nowrap">
                     <span>{AdminSalesFormatCurrency(row.receivable ?? 0, undefined, locale)}</span>
                   </td>
-                  <td className="px-4 py-3 text-sm font-medium text-success-text whitespace-nowrap">
+                  <td className="px-4 py-3 text-sm tabular-nums font-medium text-success-text whitespace-nowrap">
                     <span>{AdminSalesFormatCurrency(row.received ?? 0, undefined, locale)}</span>
                   </td>
-                  <td className="px-4 py-3 text-sm font-medium text-warning-text whitespace-nowrap">
+                  <td className="px-4 py-3 text-sm tabular-nums font-medium text-warning-text whitespace-nowrap">
                     <span>{AdminSalesFormatCurrency(row.remaining ?? 0, undefined, locale)}</span>
                   </td>
-                  <td className="px-4 py-3 text-sm text-danger-text whitespace-nowrap">
+                  <td className="px-4 py-3 text-sm tabular-nums text-danger-text whitespace-nowrap">
                     <span>{AdminSalesFormatCurrency(row.refund ?? 0, undefined, locale)}</span>
                   </td>
                 </tr>
@@ -187,22 +187,22 @@ export default function AdminSalesAnalyticsMembershipReport() {
               <td className="px-4 py-3 text-sm text-text-primary sticky start-0 z-10 bg-surface-highlight border-e border-border">
                 {t('sales.admin_sales_membership_report.text_b25928c699')}
               </td>
-              <td className="px-4 py-3 text-sm text-text-primary whitespace-nowrap">
+              <td className="px-4 py-3 text-sm tabular-nums text-text-primary whitespace-nowrap">
                 {membershipTotals.totalReceivable == null
                   ? displayValue(membershipTotals.totalReceivable)
                   : AdminSalesFormatCurrency(membershipTotals.totalReceivable, undefined, locale)}
               </td>
-              <td className="px-4 py-3 text-sm text-success-text whitespace-nowrap">
+              <td className="px-4 py-3 text-sm tabular-nums text-success-text whitespace-nowrap">
                 {membershipTotals.totalReceived == null
                   ? displayValue(membershipTotals.totalReceived)
                   : AdminSalesFormatCurrency(membershipTotals.totalReceived, undefined, locale)}
               </td>
-              <td className="px-4 py-3 text-sm text-warning-text whitespace-nowrap">
+              <td className="px-4 py-3 text-sm tabular-nums text-warning-text whitespace-nowrap">
                 {membershipTotals.remaining == null
                   ? displayValue(membershipTotals.remaining)
                   : AdminSalesFormatCurrency(membershipTotals.remaining, undefined, locale)}
               </td>
-              <td className="px-4 py-3 text-sm text-danger-text whitespace-nowrap">
+              <td className="px-4 py-3 text-sm tabular-nums text-danger-text whitespace-nowrap">
                 {membershipTotals.refunds == null
                   ? displayValue(membershipTotals.refunds)
                   : AdminSalesFormatCurrency(membershipTotals.refunds, undefined, locale)}

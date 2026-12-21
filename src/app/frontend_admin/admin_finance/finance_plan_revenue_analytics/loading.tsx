@@ -11,13 +11,19 @@ import { IndianRupee } from 'lucide-react';
 export default async function Loading() {
   const t = await getTranslations();
   return (
-    <div className="p-4 sm:p-6 space-y-6 w-full motion-safe:animate-pulse motion-safe:duration-base" data-testid="admin_plans-admin_plans-revenue-loading-state">
+    <div
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      className="p-4 sm:p-6 space-y-6 w-full motion-safe:animate-pulse motion-safe:duration-base"
+      data-testid="admin_plans-admin_plans-revenue-loading-state"
+    >
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-black text-secondary flex items-center gap-2">
+          <p className="text-2xl font-black text-secondary flex items-center gap-2">
             <IndianRupee className="text-disabled" size={18} aria-hidden="true" strokeWidth={2}/>
             {t('plans.Loading.text_loading_plan_revenue')}
-          </h1>
+          </p>
           <div className="h-4 bg-skeleton-base rounded w-64 mt-2" />
         </div>
         <div className="h-10 bg-skeleton-base rounded-xl w-64" />

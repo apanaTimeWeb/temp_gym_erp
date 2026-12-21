@@ -174,6 +174,37 @@
     "auto_sortBy": "Sort by {header}"
   },
   "admin_finance_payroll_report": {
-    "exportContractBlocked": "PDF and CSV exports are unavailable until the host API contract defines safe binary-response handling."
+    "exportContractBlocked": "PDF and CSV exports are unavailable until the host API contract defines safe binary-response handling.",
+    "metadata": {
+      "title": "Payroll Report | Finance | Smart Gym 360",
+      "description": "Review branch-level staff payroll totals, paid amounts, pending balances, and advances."
+    },
+    "loading": {
+      "label": "Loading payroll report"
+    },
+    "notFound": {
+      "title": "Page Not Found",
+      "description": "The requested payroll report resource could not be found.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "Access Denied",
+      "forbiddenDescription": "You don't have permission to view this page.",
+      "forbiddenHint": "Contact your administrator if you need access.",
+      "returnToDashboard": "Return to Dashboard",
+      "genericTitle": "Something went wrong",
+      "genericDescription": "Please retry. If the problem continues, contact support with the request time.",
+      "retry": "Try Again"
+    },
+    "sectionError": {
+      "title": "Section unavailable",
+      "description": "This report section ran into an unexpected problem. Filters and controls remain available.",
+      "retry": "Retry section"
+    },
+    "searchableDropdown": {
+      "searchLabel": "Search options",
+      "searchPlaceholder": "Search...",
+      "empty": "No options found"
+    }
   }
 }

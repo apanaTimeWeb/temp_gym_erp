@@ -36,13 +36,13 @@ export function AdminSettingsManagementGST({ initialData }: AdminSettingsGSTProp
             type="button"
             onClick={() => form.reset(initialData)}
             disabled={!form.formState.isDirty || mutation.isPending}
-            className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-input text-secondary flex items-center gap-2 motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="px-4 py-2 text-sm border border-border rounded-lg hover:bg-input text-secondary flex items-center gap-2 motion-safe:transition-colors disabled:opacity-50 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_settings-admin_settings-gst-click">
             <RefreshCw size={18}  strokeWidth={2}/> {t('settings.admin_settings_gst.text_44c57abd88')}</button>
           <button
             type="submit"
             disabled={mutation.isPending}
-            className="px-4 py-2 text-sm bg-primary text-on-primary rounded-lg font-medium flex items-center gap-2 disabled:opacity-70 hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
+            className="px-4 py-2 text-sm bg-primary text-on-primary rounded-lg font-medium flex items-center gap-2 disabled:opacity-70 hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95"
            data-testid="admin_settings-admin_settings-gst-submit-2">
             {mutation.isPending ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true"  strokeWidth={2}/> : <Save size={18}  strokeWidth={2}/>} {mutation.isPending ? t('settings.admin_settings_gst.auto_fb012e1ccd') : t('settings.admin_settings_gst.auto_5b4d8787d7')}
           </button>
@@ -58,7 +58,7 @@ export function AdminSettingsManagementGST({ initialData }: AdminSettingsGSTProp
               {...form.register('gstNumber')}
               placeholder={t('settings.admin_settings_gst.text_5b7b176259')}
               maxLength={15}
-              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary font-mono uppercase focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
+              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary font-mono uppercase focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
              data-testid="admin_settings-admin_settings-gst-control"/>
             {form.formState.errors.gstNumber && <p id="admin-settings-gst-gstNumber-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.gstNumber.message)}</p>}
             <p className="text-xs text-secondary mt-1">{t('settings.admin_settings_gst.text_58fb58b12f')}</p>
@@ -69,7 +69,7 @@ export function AdminSettingsManagementGST({ initialData }: AdminSettingsGSTProp
               type="text"
               {...form.register('businessLegalName')}
               placeholder={t('settings.admin_settings_gst.text_ddb15c01fc')}
-              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
+              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
              data-testid="admin_settings-admin_settings-gst-control-2"/>
             {form.formState.errors.businessLegalName && <p id="admin-settings-gst-businessLegalName-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.businessLegalName.message)}</p>}
           </div>
@@ -79,7 +79,7 @@ export function AdminSettingsManagementGST({ initialData }: AdminSettingsGSTProp
               aria-invalid={Boolean(form.formState.errors.taxRate)}
               aria-describedby={form.formState.errors.taxRate ? "admin-settings-gst-tax-rate-error" : undefined}
               {...form.register('taxRate')}
-              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
              data-testid="admin_settings-admin_settings-gst-control-3">
               {TAX_RATE_OPTIONS.map((o, __testIdIndex76) => <option key={o.value} value={o.value} data-testid={`admin_settings-admin_settings-gst-control-4-map76-${__testIdIndex76}-1`}>{t(o.labelKey)}</option>)}
             </select>
@@ -91,7 +91,7 @@ export function AdminSettingsManagementGST({ initialData }: AdminSettingsGSTProp
               aria-invalid={Boolean(form.formState.errors.stateCode)}
               aria-describedby={form.formState.errors.stateCode ? "admin-settings-gst-state-code-error" : undefined}
               {...form.register('stateCode')}
-              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
+              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11"
              data-testid="admin_settings-admin_settings-gst-control-5">
               {GST_STATE_CODES.map((o, __testIdIndex85) => <option key={o.value} value={o.value} data-testid={`admin_settings-admin_settings-gst-control-6-map85-${__testIdIndex85}-1`}>{t(o.labelKey)}</option>)}
             </select>
@@ -103,7 +103,7 @@ export function AdminSettingsManagementGST({ initialData }: AdminSettingsGSTProp
               type="text"
               {...form.register('hsnCode')}
               placeholder={t('settings.AdminSettingsGST.text_hsnExample')}
-              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary bg-input text-text-primary font-mono focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
+              className="w-full px-3 py-2.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring bg-input text-text-primary font-mono focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11"
              data-testid="admin_settings-admin_settings-gst-control-7"/>
             {form.formState.errors.hsnCode && <p id="admin-settings-gst-hsnCode-error" role="alert" className="text-xs text-danger mt-1">{getValidationMessage(form.formState.errors.hsnCode.message)}</p>}
             <p className="text-xs text-secondary mt-1">{t('settings.admin_settings_gst.text_8ac5e79843')}</p>

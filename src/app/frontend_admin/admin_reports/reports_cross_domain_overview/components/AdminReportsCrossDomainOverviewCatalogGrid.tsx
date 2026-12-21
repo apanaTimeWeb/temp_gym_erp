@@ -35,16 +35,16 @@ export default function AdminReportsCrossDomainOverviewCatalogGrid() {
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="rounded-xl border border-border bg-surface-highlight p-2 text-text-primary group-hover:bg-surface-hover group-hover:text-primary motion-safe:transition-colors motion-safe:duration-base">
+                  <span className="rounded-xl border border-border bg-surface-highlight p-2 text-text-primary group-hover:bg-surface-hover group-hover:text-primary-text motion-safe:transition-colors motion-safe:duration-base">
                     <FileBarChart size={18} strokeWidth={2} aria-hidden="true" />
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-secondary group-hover:text-primary motion-safe:transition-colors motion-safe:duration-base">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-secondary group-hover:text-primary-text motion-safe:transition-colors motion-safe:duration-base">
                     <span>{t('reports_cross_domain_overview.catalog.viewReport')}</span>
                     <ArrowUpRight size={18} strokeWidth={2} aria-hidden="true" />
                   </span>
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-text-primary group-hover:text-primary motion-safe:transition-colors motion-safe:duration-base">
+                  <h3 className="text-base font-bold text-text-primary group-hover:text-primary-text motion-safe:transition-colors motion-safe:duration-base">
                     {t(report.titleKey)}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-secondary">

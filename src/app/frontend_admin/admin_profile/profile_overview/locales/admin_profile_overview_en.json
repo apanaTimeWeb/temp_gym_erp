@@ -43,6 +43,9 @@
       "phoneInvalid": "Enter a valid phone number.",
       "passwordMinLength": "Password must contain at least eight characters.",
       "passwordMismatch": "The new passwords do not match."
-    }
+    },
+    "loading_page": "Loading profile...",
+    "section_error_title": "Unable to display this section",
+    "section_error_description": "An unexpected error occurred while rendering this section. Please try again."
   }
 }

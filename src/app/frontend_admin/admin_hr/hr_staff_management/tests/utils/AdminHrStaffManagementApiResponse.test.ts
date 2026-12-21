@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { StatusCodes } from 'http-status-codes';
 import { apiFetch } from '@/lib/api';
 import { AdminHrManagementApiResponseError, adminHrManagementApiFetch, applyAdminHrManagementApiValidationErrors } from '@/app/frontend_admin/admin_hr/hr_staff_management/utils/AdminHrStaffManagementApiResponse';
 
@@ -29,7 +30,7 @@ describe('AdminHrManagement API envelope contract', () => {
       message: 'Input is invalid',
       data: null,
       errorCode: 'ADMIN_API_VALIDATION_ERROR',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       validationErrors: [{ field: 'name', message: 'Name is required.' }],
     } as never);
 
@@ -37,7 +38,7 @@ describe('AdminHrManagement API envelope contract', () => {
       name: 'AdminHrManagementApiResponseError',
       success: false,
       requestId: 'test-failure-request',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       validationErrors: [{ field: 'name', message: 'Name is required.' }],
     });
   });
@@ -48,14 +49,14 @@ describe('AdminHrManagement API envelope contract', () => {
       message: 'Missing required failure fields',
       data: null,
       errorCode: '',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       requestId: '',
     } as never);
 
     await expect(adminHrManagementApiFetch('/admin/test', { method: 'POST' })).rejects.toMatchObject({
       name: 'AdminHrManagementApiResponseError',
       errorCode: 'INVALID_API_ENVELOPE',
-      statusCode: 502,
+      statusCode: StatusCodes.BAD_GATEWAY,
     });
   });
 
@@ -67,7 +68,7 @@ describe('AdminHrManagement API envelope contract', () => {
       message: 'Validation failed',
       data: null,
       errorCode: 'ADMIN_API_VALIDATION_ERROR',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       validationErrors: [
         { field: 'name', message: 'A name is required.' },
         { field: 'unknownField', message: 'This field is not part of this form.' },
@@ -87,7 +88,7 @@ describe('AdminHrManagement API envelope contract', () => {
       message: 'Service unavailable',
       data: null,
       errorCode: 'ADMIN_API_UNAVAILABLE',
-      statusCode: 503,
+      statusCode: StatusCodes.SERVICE_UNAVAILABLE,
     });
 
     expect(applyAdminHrManagementApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);

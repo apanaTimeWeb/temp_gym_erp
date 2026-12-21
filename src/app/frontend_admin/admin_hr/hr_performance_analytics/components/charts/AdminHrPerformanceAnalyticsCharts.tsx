@@ -74,8 +74,8 @@ export default function AdminHrPerformanceAnalyticsCharts({ data }: AdminHrPerfo
 
   return (
     <div className="bg-card border border-border rounded-xl p-5">
-      <h3 className="text-sm font-bold text-secondary uppercase tracking-wider mb-4">
-        {t('hr.AdminHrPerformanceCharts.text_fe7879d991')}</h3>
+      <h2 className="text-sm font-bold text-secondary uppercase tracking-wider mb-4">
+        {t('hr.AdminHrPerformanceCharts.text_fe7879d991')}</h2>
       <div className="h-64 w-full">
         <Chart options={chartOptions} series={chartSeries} type="bar" height="100%" />
       </div>

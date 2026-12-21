@@ -132,11 +132,53 @@
     },
     "AdminRepair": {
       "requestFailed": "The request could not be completed. Please try again."
+    },
+    "validation": {
+      "titleRequired": "Title is required.",
+      "titleTooLong": "Title must be 160 characters or fewer.",
+      "bodyRequired": "Message body is required.",
+      "bodyTooLong": "Message body must be 5,000 characters or fewer.",
+      "invalidPublishedAt": "Enter a valid publish date and time.",
+      "invalidExpiresAt": "Enter a valid expiry date and time.",
+      "publishedAtRequired": "Publish date and time is required.",
+      "expiresAtRequired": "Expiry date and time is required.",
+      "expiryBeforePublish": "Expiry date must be after the publish date.",
+      "audienceRequired": "Select at least one target audience.",
+      "invalidAudience": "Selected audience is not permitted.",
+      "gymRequired": "Select at least one target branch."
     }
   },
   "admin_communication_notices_and_announcements": {
+    "pageTitle": "Notices & Announcements",
+    "loadingTable": "Loading announcements table",
     "platformBadge": "Platform",
     "managedByPlatform": "Managed by Platform",
-    "countSummary": "{count, plural, one {# announcement} other {# announcements}}"
+    "countSummary": "{count, plural, one {# announcement} other {# announcements}}",
+    "notFound": {
+      "title": "Page not found",
+      "description": "The requested announcements page could not be found.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "Access restricted",
+      "forbiddenDescription": "You do not have permission to view announcements. Contact your administrator if you need access.",
+      "backToDashboard": "Back to Dashboard",
+      "genericTitle": "Something went wrong",
+      "genericDescription": "We could not display announcements right now. Please try again.",
+      "retry": "Try again"
+    },
+    "sectionError": {
+      "title": "This section could not be displayed.",
+      "retry": "Try again"
+    },
+    "toast": {
+      "dismiss": "Dismiss notification"
+    },
+    "unsavedGuard": {
+      "title": "Discard unsaved changes?",
+      "message": "You have unsaved announcement changes. If you leave now, your edits will be lost.",
+      "discard": "Discard changes",
+      "leave": "Leave page"
+    }
   }
 }

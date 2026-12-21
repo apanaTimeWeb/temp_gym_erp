@@ -16,6 +16,10 @@ describe('Permissions confirmation dialog — RBG126 security and keyboard behav
     const confirmButton = screen.getByRole('button', { name: 'admin_layout.AdminNavigationLayoutConfirmModal.defaultConfirm' });
     expect(dialog.getAttribute('aria-labelledby')).toBeTruthy();
     expect(dialog.getAttribute('aria-describedby')).toBeTruthy();
+    const overlay = screen.getByTestId('admin_navigation-admin-confirm-modal-overlay');
+    expect(overlay.className).toContain('z-30');
+    expect(overlay.className).not.toContain('animate-in');
+    expect(screen.getByRole('heading', { level: 2, name: 'Change access' })).toBeInTheDocument();
     expect(document.activeElement).toBe(cancelButton);
     confirmButton.focus();
     fireEvent.keyDown(dialog, { key: 'Tab' });

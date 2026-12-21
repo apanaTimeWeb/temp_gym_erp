@@ -55,6 +55,16 @@ export const planFormSchema = z.object({
   features: z.string().min(2, '__i18n:plans.validation.featuresRequired'),
   freezeAllowed: z.boolean().optional(),
   joiningFee: optionalPlanMoneyFormSchema,
-  ptSessionsIncluded: z.string().optional().or(z.literal('')),
-  taxRate: z.string().optional().or(z.literal('')),
+  ptSessionsIncluded: z.string()
+    .refine((v) => v.trim() === '' || (/^\d+$/.test(v.trim()) && Number.isSafeInteger(Number(v.trim()))), '__i18n:plans.validation.ptSessionsInvalid')
+    .optional(),
+  taxRate: z.string()
+    .refine((v) => {
+      const trimmed = v.trim();
+      if (trimmed === '') return true;
+      if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) return false;
+      const num = Number(trimmed);
+      return Number.isFinite(num) && num >= 0 && num <= 100;
+    }, '__i18n:plans.validation.taxRateRange')
+    .optional(),
 });

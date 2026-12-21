@@ -9,7 +9,7 @@ import { ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_QUERY_KEYS } from '@/app/frontend_a
 import { AdminFinanceStaffDuesManagementApi } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/api/admin_finance_staff_dues_management_api';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/hooks/useAdminFinanceStaffDuesManagementConfirm';
 import { clearAdminIdempotencyKey, getAdminIdempotencyKey } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/utils/AdminFinanceStaffDuesManagementIdempotencyIntentStore';
-import { AdminFinanceStaffDuesManagementApiResponseError } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/utils/AdminFinanceStaffDuesManagementApiResponse';
+import { getSafeStaffDuesErrorMessage } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/utils/AdminFinanceStaffDuesManagementSafeError';
 import { AdminFinanceStaffDuesManagementToMinorUnits } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/utils/AdminFinanceStaffDuesManagementCurrencyUnits';
 import type { AdminToastType } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/types/AdminFinanceStaffDuesManagementToastTypes';
 
@@ -24,9 +24,7 @@ export function useAdminFinanceStaffDuesManagementDuePaymentMutation(showToast: 
     mutationFn: ({ payload, idempotencyKey }: { payload: { staffId: string; amount: number; notes?: string; date?: string; paymentMode?: string }; idempotencyKey: string }) => AdminFinanceStaffDuesManagementApi.payDue(payload, idempotencyKey),
     onSuccess: () => { void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_QUERY_KEYS.key() }); },
     onError: (error) => {
-      const message = error instanceof AdminFinanceStaffDuesManagementApiResponseError && error.message
-        ? error.message
-        : t('hr.AdminAuditRepair.requestFailed');
+      const message = getSafeStaffDuesErrorMessage(error, t('hr.AdminAuditRepair.requestFailed'));
       showToast(message, 'error', 'finance-staff-due-error');
     },
   });

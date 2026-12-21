@@ -73,7 +73,10 @@
       "auto_totalInvoices": "Total Invoices{suffix}",
       "auto_nextBilling": "Next Billing{suffix}",
       "auto_daysToRenewal": "Days to Renewal{suffix}",
-      "auto_saveAnnual": "Save with Annual{suffix}"
+      "auto_saveAnnual": "Save with Annual{suffix}",
+      "auto_allTime": "all time",
+      "auto_daysRemaining": "days remaining",
+      "auto_vsMonthlyBilling": "vs monthly billing"
     },
     "AdminSubscriptionsConfirm": {
       "upgradeTitle": "Upgrade to {planName}",
@@ -120,6 +123,18 @@
     "auto_download": "Download {invoice}"
   },
   "admin_billing_subscriptions_overview": {
-    "financialAmountHidden": "Per-record amount hidden in list view. Open the invoice or authorized detail to view it."
+    "financialAmountHidden": "Per-record amount hidden in list view. Open the invoice or authorized detail to view it.",
+    "notFound": {
+      "title": "Page not found",
+      "description": "The requested subscriptions overview page could not be found.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "sectionError": {
+      "title": "This section could not be displayed.",
+      "retry": "Try again"
+    },
+    "toast": {
+      "dismiss": "Dismiss notification"
+    }
   }
 }

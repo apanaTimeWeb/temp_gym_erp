@@ -9,7 +9,7 @@ export const adminAttendanceReportsBranchReferenceMockHandlers = [
     return HttpResponse.json({
       success: true,
       message: 'Success',
-      data: MOCK_REPORTS_BRANCH_REFERENCES,
+      data: { items: MOCK_REPORTS_BRANCH_REFERENCES },
       requestId: globalThis.crypto.randomUUID(),
     });
   }),

@@ -13,6 +13,16 @@ import type { AdminSubscriptionsQueryTenantScope } from '@/app/frontend_admin/ad
 
 const ADMIN_SUBSCRIPTIONS_LEAF_SCOPE: 'invoices' | 'plans' | 'payment_methods' | 'overview' = 'overview';
 
+function isSameTenantScope(
+  previousKey: readonly unknown[] | undefined,
+  currentScope: AdminSubscriptionsQueryTenantScope,
+): boolean {
+  const prevScope = previousKey?.[2];
+  if (!prevScope || typeof prevScope !== 'object') return false;
+  const candidate = prevScope as AdminSubscriptionsQueryTenantScope;
+  return candidate.tenantId === currentScope.tenantId && candidate.userId === currentScope.userId;
+}
+
 export function useAdminSubscriptionsQueries() {
   const { user } = usePermissions();
   const tenantScope: AdminSubscriptionsQueryTenantScope = useMemo(
@@ -36,7 +46,8 @@ export function useAdminSubscriptionsQueries() {
     queryKey: ADMIN_SUBSCRIPTIONS_QUERY_KEYS.key('invoices', tenantScope, { page: currentInvoicePage, limit: ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE }),
     queryFn: () => AdminSubscriptionsApi.fetchInvoices({ page: currentInvoicePage, limit: ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE }),
     enabled: ADMIN_SUBSCRIPTIONS_LEAF_SCOPE === 'invoices',
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
     staleTime: 1000 * 60 * 5,
   });
   const paymentMethodsQuery = useQuery({

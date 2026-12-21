@@ -12,6 +12,7 @@ vi.mock('@/lib/usePermissions', () => ({
 }));
 import AdminAttendanceStaffManagerTable from '@/app/frontend_admin/admin_attendance/attendance_dashboard/components/table/AdminAttendanceStaffManagerTable';
 import enMessages from '@/app/frontend_admin/admin_attendance/attendance_dashboard/locales/admin_attendance_dashboard_en.json';
+import hiMessages from '@/app/frontend_admin/admin_attendance/attendance_dashboard/locales/admin_attendance_dashboard_hi.json';
 import { resetAdminAttendanceStaffMockState } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/mocks/handlers/AdminAttendanceDashboardMockHandlers';
 import {
   ADMIN_ATTENDANCE_DASHBOARD_SCENARIOS,
@@ -24,12 +25,12 @@ import {
   stopAdminFeatureMockServer,
 } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/tests/harness/bootstrap';
 
-function renderStaffTable() {
+function renderStaffTable(locale: 'en' | 'hi' = 'en') {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: 0 }, mutations: { retry: false } },
   });
   return render(
-    <NextIntlClientProvider locale="en" messages={enMessages}>
+    <NextIntlClientProvider locale={locale} messages={locale === 'hi' ? hiMessages : enMessages}>
       <QueryClientProvider client={queryClient}>
         <AdminAttendanceStaffManagerTable />
       </QueryClientProvider>
@@ -74,11 +75,12 @@ describe('AdminAttendanceStaffManagerTable live MSW & RHF integration', () => {
       expect(screen.queryByText('Priya Shah')).toBeNull();
     });
 
-    fireEvent.change(screen.getByLabelText(/Filter by branch/i), { target: { value: 'Bandra West' } });
+    const branchSelect = await screen.findByLabelText(/Filter by branch/i);
+    fireEvent.change(branchSelect, { target: { value: 'Bandra West' } });
     await waitFor(() => {
       expect(screen.queryByText('Rohit Mehta')).toBeNull();
     });
-    expect(screen.getByText('Sahil Joshi')).toBeInTheDocument();
+    expect(await screen.findByText('Sahil Joshi')).toBeInTheDocument();
   });
 
   it('validates empty form inline without closing dialog, then creates a live record via POST with Idempotency-Key', async () => {
@@ -140,5 +142,33 @@ describe('AdminAttendanceStaffManagerTable live MSW & RHF integration', () => {
     adminFeatureMockServer.resetHandlers();
     fireEvent.click(screen.getByRole('button', { name: /Retry/i }));
     expect(await screen.findByText('Rohit Mehta')).toBeInTheDocument();
+  });
+
+  it('prompts before discarding unsaved edits when closing the modal', async () => {
+    renderStaffTable();
+    expect(await screen.findByText('Rohit Mehta')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('admin_attendance_dashboard-staff-mark-button'));
+    fireEvent.change(screen.getByLabelText(/Staff Member \/ Manager/i), { target: { value: 'Unsaved Draft User' } });
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(await screen.findByText(/You have unsaved changes/i)).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    // Confirm close discards draft and closes modal
+    const closeButtons = screen.getAllByRole('button', { name: /Close dialog/i });
+    fireEvent.click(closeButtons[closeButtons.length - 1]!);
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+  });
+
+  it('renders Hindi locale labels and pagination without missing keys', async () => {
+    renderStaffTable('hi');
+    expect(await screen.findByText('Rohit Mehta')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /मैन्युअल उपस्थिति दर्ज करें/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/पृष्ठांकन/i)).toBeInTheDocument();
+    expect(screen.queryByText(/attendance\.shared\./)).toBeNull();
+    expect(screen.queryByText(/admin_layout\./)).toBeNull();
   });
 });

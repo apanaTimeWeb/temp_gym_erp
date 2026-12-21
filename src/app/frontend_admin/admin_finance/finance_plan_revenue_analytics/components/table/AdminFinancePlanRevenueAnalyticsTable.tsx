@@ -30,9 +30,9 @@ export default function AdminFinancePlanRevenueAnalyticsTable({ data, sortKey, s
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden flex flex-col">
-      <div className="overflow-x-auto max-h-160 overflow-auto">
-        <table data-admin-responsive-table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-sidebar">
+      <div className="max-h-160 overflow-auto">
+        <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+          <thead className="sticky top-0 z-10 bg-sidebar">
             <tr className="border-b border-border">
               {REVENUE_TABLE_HEADERS.map((header, index) => {
                 const isSorted = sortKey === header.key;
@@ -43,7 +43,7 @@ export default function AdminFinancePlanRevenueAnalyticsTable({ data, sortKey, s
                     scope="col"
                     aria-sort={sort}
                     className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      index === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border' : ''
+                      index === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border' : ''
                     }`}
                   >
                     {header.sortable ? (

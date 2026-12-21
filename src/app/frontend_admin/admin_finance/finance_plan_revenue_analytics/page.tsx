@@ -6,8 +6,8 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('plans.metadata');
-  return { title: t('title'), description: t('description') };
+  const t = await getTranslations('admin_finance_plan_revenue_analytics');
+  return { title: t('metadata.title'), description: t('metadata.description') };
 }
 
 /**

@@ -58,7 +58,7 @@ export default function AdminAttendanceDashboardTable() {
   const t = useTranslations();
   const locale = useLocale();
   const { records, allFilteredCount, totalPages, status, error, retryRecords } = useAdminAttendanceLogic();
-  const { search, statusFilter, branchFilter, dateRange, currentPage, setCurrentPage } = useAdminAttendanceStore();
+  const { search, statusFilter, branchFilter, dateRange, currentPage, setCurrentPage, setSearch, setStatusFilter, setBranchFilter, setDateRange } = useAdminAttendanceStore();
   const [sortKey, setSortKey] = useState<AttendanceSortKey>('checkInTime');
   const [sortDirection, setSortDirection] = useState<AttendanceSortDirection>('desc');
 
@@ -111,8 +111,15 @@ export default function AdminAttendanceDashboardTable() {
     );
   }
 
+  const handleClearFilters = () => {
+    setSearch('');
+    setStatusFilter('all');
+    setBranchFilter('all');
+    setDateRange('today');
+  };
+
   if (status === 'success' && records.length === 0) {
-    return <AdminAttendanceEmptyState hasFilters={hasFilters} />;
+    return <AdminAttendanceEmptyState hasFilters={hasFilters} onClearFilters={handleClearFilters} />;
   }
 
   return (
@@ -145,7 +152,7 @@ export default function AdminAttendanceDashboardTable() {
                       }}
                       className="inline-flex min-h-11 items-center gap-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                       aria-label={t('attendance.admin_attendance_table.sortBy', { header: t(key) })}
-                      data-testid="attendance-dashboard-attendance-dashboard-table-set-sort-direction"
+                      data-testid={`attendance-dashboard-table-sort-${columnSortKey}`}
                     >
                       {t(key)}
                       {active ? (

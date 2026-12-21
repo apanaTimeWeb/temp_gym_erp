@@ -12,13 +12,14 @@ declare module '@/lib/api' {
     message: string;
     data: T;
     requestId: string;
+    statusCode?: number;
     meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
   }
   export interface ApiFailure {
     success: false;
     message: string;
     data: null;
-    error?: string;
+    error: string;
     errorCode: string;
     statusCode: number;
     requestId: string;

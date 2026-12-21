@@ -71,6 +71,15 @@ export default function AdminFinanceRevenueReportRevenue() {
   
 
 
+  const methodTotal = useMemo(
+    () => (reportData?.revenueByMethod ?? []).reduce((s: number, r) => s + r.amount, 0),
+    [reportData?.revenueByMethod],
+  );
+  const planTotal = useMemo(
+    () => (reportData?.revenueByPlan ?? []).reduce((s: number, r) => s + r.amount, 0),
+    [reportData?.revenueByPlan],
+  );
+
   if (status !== 'success') return <AdminReportsSectionState status={status as 'pending' | 'success' | 'error'} onRetry={retryReport} />;
   if (!reportData) return null;
 
@@ -81,9 +90,9 @@ export default function AdminFinanceRevenueReportRevenue() {
         <div className="px-5 py-4 border-b border-border bg-surface-highlight">
           <h2 className="text-base font-semibold text-text-primary">{t('reports.admin_finance_revenue_report.text_177bf7fe0c')}</h2>
         </div>
-        <div className="overflow-x-auto max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-20 bg-sidebar">
+        <div className="max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+            <thead className="sticky top-0 z-10 bg-sidebar">
               <tr className="border-b border-border">
                 {revenueHeaders.map((header, index) => {
                   const keys: Array<AdminFinanceRevenueReportSortKey | null> = ['gymName', 'revenue', 'expenses', 'profit', null, 'trendPercent'];
@@ -93,7 +102,7 @@ export default function AdminFinanceRevenueReportRevenue() {
                     <th
                       key={header}
                       className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                        index === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border' : ''
+                        index === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border' : ''
                       }`}
                       aria-sort={key ? (active ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                       data-testid={`admin_reports-admin_reports-revenue-header-map59-${index}`}
@@ -155,8 +164,7 @@ export default function AdminFinanceRevenueReportRevenue() {
             {reportData.revenueByMethod.length === 0 ? (
               <AdminReportsEmptyState title={t('reports.admin_finance_revenue_report.text_8764bbb6f1')} description={t('reports.admin_finance_revenue_report.auto_fdf7814a62')} />
             ) : reportData.revenueByMethod.map((row) => {
-              const total = reportData.revenueByMethod.reduce((s: number, r) => s + r.amount, 0);
-              const percentage = total > 0 ? (row.amount / total) * 100 : 0;
+              const percentage = methodTotal > 0 ? (row.amount / methodTotal) * 100 : 0;
               const pct = formatPercent1dp(percentage, locale);
               return (
                 <div key={row.method}>
@@ -179,8 +187,7 @@ export default function AdminFinanceRevenueReportRevenue() {
             {reportData.revenueByPlan.length === 0 ? (
               <AdminReportsEmptyState title={t('reports.admin_finance_revenue_report.text_9dd0910563')} description={t('reports.admin_finance_revenue_report.auto_2e04c86d5b')} />
             ) : reportData.revenueByPlan.map((row) => {
-              const total = reportData.revenueByPlan.reduce((s: number, r) => s + r.amount, 0);
-              const percentage = total > 0 ? (row.amount / total) * 100 : 0;
+              const percentage = planTotal > 0 ? (row.amount / planTotal) * 100 : 0;
               return (
                 <div key={row.planName}>
                   <div className="flex flex-wrap justify-between gap-1 text-sm mb-1">
@@ -200,9 +207,9 @@ export default function AdminFinanceRevenueReportRevenue() {
         <div className="px-5 py-4 border-b border-border bg-surface-highlight">
           <h2 className="text-base font-semibold text-text-primary">{t('reports.admin_finance_revenue_report.text_d965c78fbc')}</h2>
         </div>
-        <div className="overflow-x-auto max-h-160 overflow-auto">
-          <table data-admin-responsive-table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-20 bg-sidebar">
+        <div className="max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full min-w-200 text-start border-collapse">
+            <thead className="sticky top-0 z-10 bg-sidebar">
               <tr className="border-b border-border">
                 {monthlyHeaders.map((header, index) => {
                   const keys: Array<MonthlySortKey | null> = ['month', 'revenue', 'expenses', 'profit', null];
@@ -212,7 +219,7 @@ export default function AdminFinanceRevenueReportRevenue() {
                     <th
                       key={header}
                       className={`px-5 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${
-                        index === 0 ? 'sticky start-0 z-30 bg-sidebar border-e border-border' : ''
+                        index === 0 ? 'sticky start-0 z-20 bg-sidebar border-e border-border' : ''
                       }`}
                       aria-sort={key ? (active ? (monthlySortDir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                     >

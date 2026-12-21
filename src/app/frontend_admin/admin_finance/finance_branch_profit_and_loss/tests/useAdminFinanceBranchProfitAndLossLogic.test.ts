@@ -4,7 +4,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useAdminFinancePnlLogic } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/hooks/useAdminFinanceBranchProfitAndLossLogic';
+import { isSamePnlTenantScope, useAdminFinancePnlLogic } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/hooks/useAdminFinanceBranchProfitAndLossLogic';
 import { useQuery } from '@tanstack/react-query';
 import type { BranchPnlRecord } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
 
@@ -60,5 +60,13 @@ describe('useAdminFinancePnlLogic', () => {
     await act(async () => { await result.current.retry(); });
     expect(filteredRefetch).toHaveBeenCalledTimes(1);
     expect(aggregateRefetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('restricts placeholderData reuse strictly to the same tenant and user scope', () => {
+    const prevKey = ['admin_finance_pnl', 'scope', 'tenant-1', 'user-1', 'pnl', { period: 'THIS_MONTH' }];
+    expect(isSamePnlTenantScope(prevKey, { tenantId: 'tenant-1', userId: 'user-1' })).toBe(true);
+    expect(isSamePnlTenantScope(prevKey, { tenantId: 'tenant-2', userId: 'user-1' })).toBe(false);
+    expect(isSamePnlTenantScope(prevKey, { tenantId: 'tenant-1', userId: 'user-2' })).toBe(false);
+    expect(isSamePnlTenantScope(undefined, { tenantId: 'tenant-1', userId: 'user-1' })).toBe(false);
   });
 });

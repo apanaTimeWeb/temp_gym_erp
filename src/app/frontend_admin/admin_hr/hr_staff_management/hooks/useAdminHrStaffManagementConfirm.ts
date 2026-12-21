@@ -7,5 +7,5 @@ import { ConfirmContext } from '@/app/frontend_admin/admin_hr/hr_staff_managemen
 /** Coordinates Confirm state, data flow, and feature behavior. */
 export const useAdminNavigationLayoutConfirm = () => {
   const context = useContext(ConfirmContext);
-  return (context ?? { confirm: async () => true }) as NonNullable<typeof context>;
+  return (context ?? { confirm: async () => false }) as NonNullable<typeof context>;
 };

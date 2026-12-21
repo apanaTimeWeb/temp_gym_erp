@@ -3,7 +3,10 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_SALES_QUERY_KEYS } from '@/app/frontend_admin/admin_sales/sales_memberships/constants/AdminSalesMembershipsQueryKeys';
+import {
+  ADMIN_SALES_QUERY_KEYS,
+  type AdminSalesMembershipsTenantScope,
+} from '@/app/frontend_admin/admin_sales/sales_memberships/constants/AdminSalesMembershipsQueryKeys';
 import { ADMIN_SALES_MEMBERSHIP_FILTER } from '@/app/frontend_admin/admin_sales/sales_memberships/constants/AdminSalesMembershipsConstants';
 import { AdminSalesApi } from '@/app/frontend_admin/admin_sales/sales_memberships/api/admin_sales_memberships_api';
 import type { UseAdminSalesMembershipCountsParams } from '@/app/frontend_admin/admin_sales/sales_memberships/types/AdminSalesMembershipsReportingQueryTypes';
@@ -17,9 +20,9 @@ export function useAdminSalesMembershipCounts({
   enabled,
 }: UseAdminSalesMembershipCountsParams) {
   const { user } = usePermissions();
-  const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [selectedBranchId, user?.role, user?.tenantId],
+  const tenantScope = useMemo<AdminSalesMembershipsTenantScope>(
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [selectedBranchId, user?.id, user?.role, user?.tenantId],
   );
   const params = {
     limit: '1',

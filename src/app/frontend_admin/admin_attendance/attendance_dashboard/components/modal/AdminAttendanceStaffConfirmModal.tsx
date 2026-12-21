@@ -4,7 +4,8 @@
 
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { useAdminAttendanceDashboardModalFocus } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/hooks/useAdminAttendanceDashboardModalFocus';
 
 interface AdminAttendanceStaffConfirmModalProps {
   isOpen: boolean;
@@ -27,21 +28,16 @@ export default function AdminAttendanceStaffConfirmModal({
   onCancel,
 }: AdminAttendanceStaffConfirmModalProps) {
   const t = useTranslations();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
 
-  // EFFECT: Focus the primary confirmation button when dialog opens and handle Escape dismissal.
-  useEffect(() => {
-    if (!isOpen) return;
-    confirmButtonRef.current?.focus();
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSubmitting) {
-        event.preventDefault();
-        onCancel();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isSubmitting, onCancel]);
+  useAdminAttendanceDashboardModalFocus({
+    isOpen,
+    isSubmitting,
+    dialogRef,
+    initialFocusRef: confirmButtonRef,
+    onRequestClose: onCancel,
+  });
 
   if (!isOpen) return null;
 
@@ -53,7 +49,7 @@ export default function AdminAttendanceStaffConfirmModal({
       className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-overlay-backdrop"
       data-testid="admin_attendance_dashboard-confirm-dialog"
     >
-      <div className="bg-overlay w-full max-w-md rounded-2xl border border-border shadow-dialog p-5 space-y-4">
+      <div ref={dialogRef} className="bg-overlay w-full max-w-md rounded-2xl border border-border shadow-dialog p-5 space-y-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning-text flex items-center justify-center shrink-0">
             <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />

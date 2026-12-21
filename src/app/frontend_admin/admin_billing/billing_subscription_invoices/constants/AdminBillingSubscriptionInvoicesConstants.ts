@@ -13,10 +13,10 @@ export const PLAN_TIER_STYLES: Record<string, { bg: string; text: string; border
 export const ADMIN_SUBSCRIPTIONS_INVOICES_ITEMS_PER_PAGE = 10;
 
 export const ADMIN_SUBSCRIPTIONS_TAB_OPTIONS = [
-  { key: 'overview', labelKey: 'subscriptions.AdminSubscriptionsMain.auto_tabOverview' },
-  { key: 'plans', labelKey: 'subscriptions.AdminSubscriptionsMain.auto_tabPlans' },
-  { key: 'invoices', labelKey: 'subscriptions.AdminSubscriptionsMain.auto_tabInvoices' },
-  { key: 'payment', labelKey: 'subscriptions.AdminSubscriptionsMain.auto_tabPayment' },
+  { key: 'overview', labelKey: 'subscriptions.admin_subscriptions_main.auto_tabOverview' },
+  { key: 'plans', labelKey: 'subscriptions.admin_subscriptions_main.auto_tabPlans' },
+  { key: 'invoices', labelKey: 'subscriptions.admin_subscriptions_main.auto_tabInvoices' },
+  { key: 'payment', labelKey: 'subscriptions.admin_subscriptions_main.auto_tabPayment' },
 ] as const;
 
 export const ADMIN_SUBSCRIPTIONS_STATUS_VALUES = { ACTIVE: 'active', CANCELLED: 'cancelled', PAST_DUE: 'past_due' } as const;

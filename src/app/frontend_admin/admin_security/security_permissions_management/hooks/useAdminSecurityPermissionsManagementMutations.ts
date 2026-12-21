@@ -2,11 +2,14 @@
 // RESPONSIBILITY: Owns permission override and reset mutations for Admin Permissions.
 // DATA FLOW: Permission action → mutation hook → AdminPermissionsApi → TanStack Query invalidation → permission UI and backend feedback.
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@/lib/usePermissions';
-import { ADMIN_PERMISSIONS_QUERY_KEYS } from '@/app/frontend_admin/admin_security/security_permissions_management/constants/AdminSecurityPermissionsManagementQueryKeys';
+import {
+  ADMIN_PERMISSIONS_QUERY_KEYS,
+  type AdminSecurityPermissionsManagementTenantScope,
+} from '@/app/frontend_admin/admin_security/security_permissions_management/constants/AdminSecurityPermissionsManagementQueryKeys';
 import { AdminPermissionsApi } from '@/app/frontend_admin/admin_security/security_permissions_management/api/admin_security_permissions_management_api';
 import { adminToast } from '@/app/frontend_admin/admin_security/security_permissions_management/components/feedback/AdminSecurityPermissionsManagementToastService';
 import { useAdminPermissionsStore } from '@/app/frontend_admin/admin_security/security_permissions_management/state/useAdminSecurityPermissionsManagementStore';
@@ -16,7 +19,10 @@ import { adminPermissionsChangeIntentId, adminPermissionsResetIntentId } from '@
 export function useAdminPermissionsMutations() {
   const t = useTranslations();
   const { user } = usePermissions();
-  const scopeId = user?.id ?? user?.email ?? 'session';
+  const tenantScope = useMemo<AdminSecurityPermissionsManagementTenantScope>(
+    () => ({ tenantId: user?.tenantId, branchId: undefined, role: user?.role, userId: user?.id ?? user?.email }),
+    [user?.tenantId, user?.role, user?.id, user?.email],
+  );
   const queryClient = useQueryClient();
   // Unlike a per-hook ref, this module-owned registry retains the identical retry key across
   // components and remounts until success or the user explicitly abandons the intent.
@@ -24,8 +30,8 @@ export function useAdminPermissionsMutations() {
   const clearIntentKey = useCallback((intentId: string) => useAdminPermissionsStore.getState().clearSharedIntentKey(intentId), []);
   const invalidate = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(scopeId, 'overrides') }),
-      queryClient.invalidateQueries({ queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(scopeId, 'permissions') }),
+      queryClient.invalidateQueries({ queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(tenantScope, 'overrides') }),
+      queryClient.invalidateQueries({ queryKey: ADMIN_PERMISSIONS_QUERY_KEYS.scopedKey(tenantScope, 'permissions') }),
     ]);
   };
   const updateStaffMutation = useMutation({

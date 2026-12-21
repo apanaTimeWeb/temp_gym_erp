@@ -25,12 +25,12 @@ export function createAdminFinanceBranchProfitAndLossScenarioHandler(
     throw new Error('EMPTY scenario requires an explicit schema-correct emptyData payload.');
   }
   return http.all(verifiedRoute, async () => {
-    if (scenario === 'EMPTY') return HttpResponse.json({ success: true, message: 'Empty scenario', data: options.emptyData, requestId: 'scenario-empty' });
-    if (scenario === 'SERVER_500') return HttpResponse.json({ success: false, message: 'Simulated server failure', data: null, errorCode: 'ERR_INTERNAL', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
+    if (scenario === 'EMPTY') return HttpResponse.json({ success: true, message: 'Empty scenario', data: options.emptyData, requestId: globalThis.crypto.randomUUID() });
+    if (scenario === 'SERVER_500') return HttpResponse.json({ success: false, message: 'Simulated server failure', data: null, error: 'INTERNAL_SERVER_ERROR', errorCode: 'ERR_INTERNAL', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
     if (scenario === 'TIMEOUT') {
       await delay(options.timeoutDelayMs ?? ADMIN_FINANCE_PNL_REPORT_SCENARIOS.TIMEOUT.defaultDelayMs);
-      return HttpResponse.json({ success: false, message: 'Simulated request timeout', data: null, errorCode: 'ERR_TIMEOUT', statusCode: StatusCodes.GATEWAY_TIMEOUT, requestId: globalThis.crypto.randomUUID() }, { status: StatusCodes.GATEWAY_TIMEOUT });
+      return HttpResponse.json({ success: false, message: 'Simulated request timeout', data: null, error: 'GATEWAY_TIMEOUT', errorCode: 'ERR_TIMEOUT', statusCode: StatusCodes.GATEWAY_TIMEOUT, requestId: globalThis.crypto.randomUUID() }, { status: StatusCodes.GATEWAY_TIMEOUT });
     }
-    return HttpResponse.json({ success: false, message: 'Session is unauthorized', data: null, errorCode: 'ERR_UNAUTHORIZED', statusCode: StatusCodes.UNAUTHORIZED, requestId: globalThis.crypto.randomUUID() }, { status: StatusCodes.UNAUTHORIZED });
+    return HttpResponse.json({ success: false, message: 'Session is unauthorized', data: null, error: 'UNAUTHORIZED', errorCode: 'ERR_UNAUTHORIZED', statusCode: StatusCodes.UNAUTHORIZED, requestId: globalThis.crypto.randomUUID() }, { status: StatusCodes.UNAUTHORIZED });
   });
 }

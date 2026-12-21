@@ -19,7 +19,7 @@ import { applyAdminBillingCouponsManagementApiValidationErrors } from '@/app/fro
 
 /** Owns the coupon modal form lifecycle and exposes gym-selection state to the view. */
 export function useAdminCouponsModalForm() {
-  const { showModal, setShowModal, editId, form: storeForm, saveCoupon, saving, clearIntentKey, branchOptions, branchOptionsStatus, retryBranchOptions } = useAdminCouponsLogic();
+  const { showModal, setShowModal, editId, form: storeForm, saveCoupon, saving, clearIntentKey, clearLastWriteIntent, branchOptions, branchOptionsStatus, retryBranchOptions } = useAdminCouponsLogic();
   const { register, handleSubmit, reset, setValue, getValues, setError, setFocus, control, formState: { errors, isDirty } } = useForm<CouponFormValues>({
     resolver: zodResolver(couponFormSchema),
     defaultValues: storeForm,
@@ -51,9 +51,12 @@ export function useAdminCouponsModalForm() {
   const handleClose = useCallback(async () => {
     if (!(await confirmDiscardIfDirty())) return;
     // Preserve an idempotency key while a mutation is pending/uncertain; clear it only on confirmed abandonment.
-    if (!saving) clearIntentKey(editId ? `update-coupon:${editId}` : 'create-coupon');
+    if (!saving) {
+      if (clearLastWriteIntent) clearLastWriteIntent();
+      else clearIntentKey(editId ? `update-coupon:${editId}` : 'create-coupon');
+    }
     setShowModal(false);
-  }, [clearIntentKey, confirmDiscardIfDirty, editId, saving, setShowModal]);
+  }, [clearIntentKey, clearLastWriteIntent, confirmDiscardIfDirty, editId, saving, setShowModal]);
 
   const saveCouponWithValidation = useCallback((data: CouponFormValues) => {
     return saveCoupon(data, (error) => {

@@ -6,10 +6,9 @@ import { AdminSalesApi } from '@/app/frontend_admin/admin_sales/sales_overview/a
 import { useAdminSalesReportingQueries } from '@/app/frontend_admin/admin_sales/sales_overview/hooks/useAdminSalesOverviewReportingQueries';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('@tanstack/react-query', () => ({ keepPreviousData: (prev: unknown) => prev, useQuery: vi.fn() }));
-vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 'tenant-1', role: 'admin' } }) }));
+vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { id: 'user-1', tenantId: 'tenant-1', role: 'admin' } }) }));
 vi.mock('@/app/frontend_admin/admin_sales/sales_overview/api/admin_sales_overview_api', () => ({ AdminSalesApi: { fetchOverview: vi.fn(), fetchReferralSources: vi.fn() } }));
-vi.mock('@/app/frontend_admin/admin_sales/sales_overview/components/feedback/AdminSalesOverviewBackendMessage', () => ({ getAdminBackendMessage: () => null }));
 
 const retryOverview = vi.fn();
 const retryReferrals = vi.fn();
@@ -30,11 +29,24 @@ describe('useAdminSalesReportingQueries — Sales overview scope', () => {
     expect(Object.keys(result.current)).not.toContain('membershipReport');
   });
 
-  it('uses only the two verified Sales overview operations with branch/date filters', async () => {
+  it('uses only the two verified Sales overview operations with tenant/user scope and guarded placeholderData', async () => {
     renderHook(() => useAdminSalesReportingQueries({ selectedBranchId: 'branch-3', range: 'custom', dateParams: { startDate: '2026-10-01', endDate: '2026-10-23' }, enabled: true }));
     expect(useQuery).toHaveBeenCalledTimes(2);
-    const configs = vi.mocked(useQuery).mock.calls.map(([config]) => config as { queryKey: unknown[]; queryFn: () => Promise<unknown> });
+    const configs = vi.mocked(useQuery).mock.calls.map(([config]) => config as {
+      queryKey: unknown[];
+      queryFn: () => Promise<unknown>;
+      placeholderData: (prev: unknown, prevQuery?: { queryKey: readonly unknown[] }) => unknown;
+    });
     expect(new Set(configs.map(({ queryKey }) => JSON.stringify(queryKey))).size).toBe(2);
+    const prev = { data: [] };
+    for (const cfg of configs) {
+      expect(cfg.queryKey[1]).toEqual({ tenantId: 'tenant-1', branchId: 'branch-3', role: 'admin', userId: 'user-1' });
+      expect(cfg.placeholderData(prev, { queryKey: ['admin_sales', { tenantId: 'tenant-1', branchId: 'branch-3', role: 'admin', userId: 'user-1' }] })).toBe(prev);
+      expect(cfg.placeholderData(prev, { queryKey: ['admin_sales', { tenantId: 'tenant-2', branchId: 'branch-3', role: 'admin', userId: 'user-1' }] })).toBeUndefined();
+      expect(cfg.placeholderData(prev, { queryKey: ['admin_sales', { tenantId: 'tenant-1', branchId: 'branch-9', role: 'admin', userId: 'user-1' }] })).toBeUndefined();
+      expect(cfg.placeholderData(prev, { queryKey: ['admin_sales', { tenantId: 'tenant-1', branchId: 'branch-3', role: 'staff', userId: 'user-1' }] })).toBeUndefined();
+      expect(cfg.placeholderData(prev, { queryKey: ['admin_sales', { tenantId: 'tenant-1', branchId: 'branch-3', role: 'admin', userId: 'user-2' }] })).toBeUndefined();
+    }
     await Promise.all(configs.map(({ queryFn }) => queryFn()));
     expect(AdminSalesApi.fetchOverview).toHaveBeenCalledWith('branch-3', 'custom', '2026-10-01', '2026-10-23');
     expect(AdminSalesApi.fetchReferralSources).toHaveBeenCalledWith('branch-3', 'custom', '2026-10-01', '2026-10-23');

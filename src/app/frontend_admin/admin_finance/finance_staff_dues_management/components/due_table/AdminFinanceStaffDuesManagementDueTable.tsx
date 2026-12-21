@@ -9,7 +9,7 @@ import { AdminFinanceStaffDuesManagementFormatCurrency } from '@/app/frontend_ad
 import { ADMIN_FINANCE_STAFF_DUES_DEFAULT_CURRENCY_CODE, FINANCE_STAFF_DUES_PAYMENT_MODE_OPTIONS } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/constants/AdminFinanceStaffDuesManagementConstants';
 import { useAdminFinanceStaffDuesManagementDueForm } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/hooks/useAdminFinanceStaffDuesManagementDueForm';
 import { useAdminFinanceStaffDuesManagementDueAmountSync } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/hooks/useAdminFinanceStaffDuesManagementDueAmountSync';
-import { Loader2, AlertCircle } from 'lucide-react';
+import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { resolveAdminFinanceStaffDuesManagementValidationMessage } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/utils/AdminFinanceStaffDuesManagementValidationMessages';
 
 /**
@@ -22,24 +22,52 @@ import { resolveAdminFinanceStaffDuesManagementValidationMessage } from '@/app/f
 export default function AdminFinanceStaffDuesManagementDueTable() {
   const locale = useLocale();
   const t = useTranslations();
+  const tLocal = useTranslations('admin_finance_staff_dues_management');
   const getValidationMessage = (message: unknown) => resolveAdminFinanceStaffDuesManagementValidationMessage(message, (key) => t(key));
-  const { staff, selectedStaff, saving, form, submit } = useAdminFinanceStaffDuesManagementDueForm();
+  const { staff, staffStatus, staffError, retryStaff, selectedStaff, saving, form, submit } = useAdminFinanceStaffDuesManagementDueForm();
   const { register, setValue, formState: { errors } } = form;
   const selectedStaffId = form.watch('staffId');
   const amount = form.watch('amount');
 
   useAdminFinanceStaffDuesManagementDueAmountSync(form, selectedStaff);
   const maxAmount = selectedStaff ? AdminFinanceStaffDuesManagementFromMinorUnits(selectedStaff.currentDue) : undefined;
+  let staffWithDueCount = 0;
+  let totalDueMinor = 0;
+  for (const member of staff) {
+    const due = member.currentDue || 0;
+    if (due > 0) {
+      staffWithDueCount += 1;
+      totalDueMinor += due;
+    }
+  }
 
   return (
     <div className="space-y-6 w-full">
-      {staff.some((member) => (member.currentDue || 0) > 0) && (
+      {staffStatus === 'error' && (
+        <div
+          role="alert"
+          data-testid="finance_staff_dues_management-staff-load-error"
+          className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text"
+        >
+          <p>{staffError || tLocal('errorRetryText')}</p>
+          <button
+            type="button"
+            onClick={() => void retryStaff?.()}
+            className="mt-2 inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg border border-border bg-card px-3 font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            data-testid="finance_staff_dues_management-retry-staff"
+          >
+            <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
+            {tLocal('retry')}
+          </button>
+        </div>
+      )}
+      {staffWithDueCount > 0 && (
         <div className="bg-warning-bg border border-border rounded-xl p-4 flex gap-3 items-start">
           <AlertCircle className="text-warning-text mt-0.5 shrink-0" size={18} aria-hidden="true" strokeWidth={2} />
           <div>
-            <h4 className="font-semibold text-warning-text text-sm">{t('hr.admin_hr_due_table.text_afcfe5d61e')}</h4>
+            <h2 className="font-semibold text-warning-text text-sm">{t('hr.admin_hr_due_table.text_afcfe5d61e')}</h2>
             <p className="text-sm text-secondary mt-1">
-              {t('hr.admin_hr_due_table.text_799c9f2a12')}{staff.filter((member) => (member.currentDue || 0) > 0).length} {t('hr.admin_hr_due_table.text_0f3f0bbd43')}<strong className="ml-1 text-text-primary">{AdminFinanceStaffDuesManagementFormatCurrency(staff.reduce((sum, member) => sum + (member.currentDue || 0), 0), ADMIN_FINANCE_STAFF_DUES_DEFAULT_CURRENCY_CODE, locale)}</strong>
+              {t('hr.admin_hr_due_table.text_799c9f2a12')}{staffWithDueCount} {t('hr.admin_hr_due_table.text_0f3f0bbd43')}<strong className="ml-1 text-text-primary tabular-nums">{AdminFinanceStaffDuesManagementFormatCurrency(totalDueMinor, ADMIN_FINANCE_STAFF_DUES_DEFAULT_CURRENCY_CODE, locale)}</strong>
             </p>
           </div>
         </div>
@@ -117,11 +145,11 @@ export default function AdminFinanceStaffDuesManagementDueTable() {
           <div className="flex justify-end pt-4">
             <button
               type="submit"
-              disabled={saving || !selectedStaffId || !amount || Number(amount) <= 0 || (selectedStaff && Number(amount) > AdminFinanceStaffDuesManagementFromMinorUnits(selectedStaff.currentDue))}
+              disabled={saving || !selectedStaffId || !amount || Number(amount) <= 0 || (maxAmount !== undefined && Number(amount) > maxAmount)}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 motion-safe:transition-all motion-safe:duration-base ease-in-out min-h-11 min-w-36 px-6 py-2 bg-primary text-on-primary rounded-lg font-medium disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95"
               data-testid="admin_hr-admin_hr-due-table-submit-2"
             >
-              {saving ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> {t('hr.admin_hr_due_table.auto_84c2a1225b')}</> : t('hr.admin_hr_due_table.auto_d5c7d33582')}
+              {saving ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" /> {t('hr.admin_hr_due_table.auto_84c2a1225b')}</> : t('hr.admin_hr_due_table.auto_d5c7d33582')}
             </button>
           </div>
         </form>

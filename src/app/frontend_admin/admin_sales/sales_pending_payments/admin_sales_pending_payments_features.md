@@ -1,7 +1,7 @@
 ---
 feature: "admin_sales_pending_payments"
 owner_role: "admin"
-module_version: 1
+module_version: 2
 api_contract_source: "web-zip-extraction"
 last_verified_date: "2026-10-29"
 last_verified_commit: "host-unavailable"
@@ -148,3 +148,15 @@ Read and outgoing page inputs now require canonical positive safe integers and a
 ### RBG 96 — WhatsApp recipient protection
 - The approved Sales external URL base includes India prefix `91`. Only a national 10-digit recipient or a 12-digit `91`-prefixed input is supported; sanitize allowed phone formatting, reject invalid characters/lengths, and do not add `91` twice.
 - A missing/invalid recipient disables the reminder action with localized label/tooltip. No popup opens for invalid input. Backend endpoints and financial masking remain unchanged. Country-policy expansion requires product approval.
+
+### v2 Audit & Hardening (Unit 42)
+- Tightened `utils/AdminSalesPendingPaymentsApiResponse.ts` under the 120-line utility ceiling (152 → ~114 lines) and returned validated `parsed.data` when `dataSchema` is supplied.
+- Fixed Hindi locale placeholder mismatch in `locales/admin_sales_pending_payments_hi.json` (`auto_sortBy`: `{header}` → `{label}`).
+- Added `components/feedback/AdminSalesPendingPaymentsSafeError.ts` and routed `getAdminBackendMessage` through it to mask 5xx/SQL/HTML/JS/network/stack messages.
+- Upgraded `constants/AdminSalesPendingPaymentsQueryKeys.ts` and `hooks/useAdminSalesPendingPaymentsEntityQueries.ts` from `user?.id ?? 'session'` to full `{ tenantId, branchId, role, userId }` scoping with `isSamePendingPaymentsTenantScope` `placeholderData` guard.
+- Added `components/shell/AdminSalesPendingPaymentsSectionErrorBoundary.tsx` wrapping filters and pending payments sections in `page.tsx`; replaced arbitrary `h-[2px]` with `h-0.5` and added `strokeWidth={2}` on `<Search />`.
+- Converted `loading.tsx` to an async Server Component (`getTranslations('sales')`, `role="status"`, `aria-busy="true"`, `aria-live="polite"`, `sr-only`, `h-11` bars).
+- Upgraded `AdminSalesPendingPaymentsSearchableDropdown.tsx` to a `document.body` portal (`fixed z-40`) with viewport clamping/auto-flip (`POPOVER_GAP`), scroll(capture)/resize listeners, and removed dead `animate-in` classes.
+- Fixed contrast (`text-primary-text` / `hover:text-primary-text`) across `PendingPayments`, `Pagination`, and `EmptyState`, added `tabular-nums`, removed duplicate transition utilities in `error.tsx` & `Pagination.tsx`, and fixed `NotFound` `h3` → `h2`.
+- Replaced literal HTTP status codes with `StatusCodes.*` in `mocks/scenarios/admin_sales_pending_payments.scenarios.ts` (plus UUIDv4 `EMPTY` `requestId`) and `tests/utils/AdminSalesPendingPaymentsApiResponse.test.ts`.
+- Preserved existing `'INR'` argument in `AdminSalesPendingPaymentsPendingPayments.tsx` (Gate 1: never blank live amounts until backend supplies `currencyCode` DTO; tracked as `⚠️ CONTRACT_MISSING`).

@@ -1,12 +1,12 @@
 "use client";
 // RESPONSIBILITY: Global store for Admin Toast notifications, enforcing deduplication via stable IDs.
-// DATA FLOW: feature hook → useAdminNavigationLayoutToastStore → toast UI surface.
+// DATA FLOW: feature hook → useAdminAttendanceReportsToastStore → toast UI surface.
 
 import { create } from 'zustand';
 import type { ToastState } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsToastStoreTypes';
 
 /** @description Enforces deterministic toast IDs and prevents duplicate stacking on repeated errors. */
-export const useAdminNavigationLayoutToastStore = create<ToastState>((set) => ({
+export const useAdminAttendanceReportsToastStore = create<ToastState>((set) => ({
   toast: null,
   showToast: (message, type, id) =>
     set((state) => {

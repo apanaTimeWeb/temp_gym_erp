@@ -11,8 +11,8 @@ import { AdminSalesMembershipGrowthReportBranchReferenceApi } from '@/app/fronte
 export function useAdminSalesMembershipGrowthReportBranchReference() {
   const { user } = usePermissions();
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: 'all', role: user?.role }),
-    [user?.role, user?.tenantId],
+    () => ({ tenantId: user?.tenantId, branchId: 'all', role: user?.role, userId: user?.id }),
+    [user?.id, user?.role, user?.tenantId],
   );
   return useQuery({
     queryKey: ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_QUERY_KEYS.scopedKey(tenantScope, 'branch-reference'),

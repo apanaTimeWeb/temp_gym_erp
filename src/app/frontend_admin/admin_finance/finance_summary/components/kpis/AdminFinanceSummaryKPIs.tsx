@@ -30,7 +30,12 @@ export default function AdminFinanceOverviewKPIs() {
   const { summary, summaryStatus, statusFilter, setStatusFilter } = useAdminFinanceLogic();
   if (summaryStatus === 'pending') {
     return (
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" aria-busy="true">
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={t('finance.admin_finance_revenue_summary.text_loading')}
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+      >
         {[1, 2, 3, 4, 5].map((index) => (
           <div key={`summary-kpi-skeleton-${index}`} className="h-24 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse motion-safe:duration-base" />
         ))}

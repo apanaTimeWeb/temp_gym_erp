@@ -10,6 +10,8 @@ import AdminAnnouncementsKPIs from '@/app/frontend_admin/admin_communication/com
 import AdminAnnouncementsTable from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/components/table/AdminCommunicationNoticesAndAnnouncementsTable';
 import AdminAnnouncementsModal from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/components/modal/AdminCommunicationNoticesAndAnnouncementsModal';
 import { useAdminAnnouncementsLogic } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/hooks/useAdminCommunicationNoticesAndAnnouncementsLogic';
+import { AdminCommunicationNoticesAndAnnouncementsSectionErrorBoundary } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/components/shell/AdminCommunicationNoticesAndAnnouncementsSectionErrorBoundary';
+import AdminCommunicationNoticesAndAnnouncementsToastViewport from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/components/feedback/AdminCommunicationNoticesAndAnnouncementsToastViewport';
 
 /**
  * AdminCommunicationNoticesAndAnnouncementsMain renders the admin announcements main UI surface and coordinates only the state or handlers required by its owning module.
@@ -24,8 +26,9 @@ export default function AdminCommunicationNoticesAndAnnouncementsMain() {
   const { openCreate } = useAdminAnnouncementsLogic();
 
   return (
-    <div className="min-h-full pb-10">
+    <main className="min-h-full pb-10">
       <div className="p-4 sm:p-6 space-y-5">
+        <h1 className="text-2xl font-bold text-text-primary">{t('admin_communication_notices_and_announcements.pageTitle')}</h1>
 
         {/* Branch Broadcast CTA — the primary send capability for admin role */}
         <div className="bg-card border border-border rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -47,10 +50,17 @@ export default function AdminCommunicationNoticesAndAnnouncementsMain() {
             {t('announcements.admin_announcements_main.text_30642945b5')}</button>
         </div>
 
-        <AdminAnnouncementsKPIs />
-        <AdminAnnouncementsTable />
+        <AdminCommunicationNoticesAndAnnouncementsSectionErrorBoundary sectionName="kpis">
+          <AdminAnnouncementsKPIs />
+        </AdminCommunicationNoticesAndAnnouncementsSectionErrorBoundary>
+        <AdminCommunicationNoticesAndAnnouncementsSectionErrorBoundary sectionName="table">
+          <AdminAnnouncementsTable />
+        </AdminCommunicationNoticesAndAnnouncementsSectionErrorBoundary>
       </div>
-      <AdminAnnouncementsModal />
-    </div>
+      <AdminCommunicationNoticesAndAnnouncementsSectionErrorBoundary sectionName="modal">
+        <AdminAnnouncementsModal />
+      </AdminCommunicationNoticesAndAnnouncementsSectionErrorBoundary>
+      <AdminCommunicationNoticesAndAnnouncementsToastViewport />
+    </main>
   );
 }

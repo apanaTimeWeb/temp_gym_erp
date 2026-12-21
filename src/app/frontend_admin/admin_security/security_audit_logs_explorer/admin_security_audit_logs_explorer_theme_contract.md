@@ -18,6 +18,7 @@ This is the current source-derived inventory, generated from non-test `.tsx` fil
 - `--overlay-backdrop`
 - `--primary`
 - `--primary-subtle`
+- `--primary-text`
 - `--shadow-dialog`
 - `--skeleton-base`
 - `--success-text`

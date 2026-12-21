@@ -1,12 +1,18 @@
-// RESPONSIBILITY: Provides a non-React Admin toast API for feature hooks and global adapters without coupling them to react-hot-toast.
-// DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/components/feedback/AdminNavigationLayoutToastService.ts)
+// RESPONSIBILITY: Provides a deduplicated non-React toast API wired to sonner and module toast store.
+// DATA FLOW: feature hook → adminToast → sonner host Toaster + useAdminAttendanceReportsToastStore.
 
-import { useAdminNavigationLayoutToastStore } from '@/app/frontend_admin/admin_attendance/attendance_reports/state/useAdminAttendanceReportsToastStore';
+import { toast } from 'sonner';
+import { useAdminAttendanceReportsToastStore } from '@/app/frontend_admin/admin_attendance/attendance_reports/state/useAdminAttendanceReportsToastStore';
 import type { AdminToastType } from '@/app/frontend_admin/admin_attendance/attendance_reports/types/AdminAttendanceReportsToastTypes';
 
 export const adminToast = {
   show(message: string, type: AdminToastType, id: string) {
-    useAdminNavigationLayoutToastStore.getState().showToast(message, type, id);
+    if (!id || !id.trim()) return;
+    useAdminAttendanceReportsToastStore.getState().showToast(message, type, id);
+    if (type === 'success') toast.success(message, { id });
+    else if (type === 'error') toast.error(message, { id });
+    else if (type === 'warning') toast.warning(message, { id });
+    else toast.info(message, { id });
   },
   success(message: string, id: string) {
     this.show(message, 'success', id);

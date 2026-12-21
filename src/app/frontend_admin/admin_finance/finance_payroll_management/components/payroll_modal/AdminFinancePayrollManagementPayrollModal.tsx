@@ -32,7 +32,7 @@ export default function AdminFinancePayrollManagementPayrollModal() {
       aria-modal="true"
       aria-labelledby="admin-hr-payroll-title"
       tabIndex={-1}
-      className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm overflow-y-auto"
       data-testid="admin_hr-admin_hr-payroll-modal-control"
     >
       <div className="my-auto w-full max-w-md rounded-2xl shadow-dialog flex flex-col max-h-dialog-desktop overflow-hidden bg-overlay border-2 border-border">
@@ -170,7 +170,7 @@ export default function AdminFinancePayrollManagementPayrollModal() {
             data-testid="admin_hr-admin_hr-payroll-modal-submit-2"
           >
             {saving ? (
-              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
             ) : (
               <Check size={18} strokeWidth={2} aria-hidden="true" />
             )}

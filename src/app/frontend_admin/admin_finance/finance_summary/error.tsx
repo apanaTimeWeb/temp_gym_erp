@@ -7,12 +7,12 @@ import { ADMIN_FINANCE_SUMMARY_ROUTES } from '@/app/frontend_admin/admin_finance
 
 import { useEffect } from "react";
 import Link from 'next/link';
-import { StatusCodes } from 'http-status-codes';
 import { logErrorToMonitoring } from '@/app/frontend_admin/admin_finance/finance_summary/utils/AdminFinanceSummaryMonitoring';
+import { isForbiddenStatusError } from '@/app/frontend_admin/admin_finance/finance_summary/utils/AdminFinanceSummarySafeError';
 import type { AdminFinanceErrorProps } from '@/app/frontend_admin/admin_finance/finance_summary/types/AdminFinanceSummaryErrorPropsTypes';
 
 /**
- * FinanceError is the primary function implementation owned by this Admin module.
+ * FinanceError renders sanitized route-level error and 403 states for Finance Summary.
  * @remarks Keep this declaration isolated from unrelated business modules and preserve its documented contract.
  */
 export default function FinanceError({
@@ -21,13 +21,13 @@ export default function FinanceError({
 }: AdminFinanceErrorProps) {
   const t = useTranslations();
 
-// EFFECT: Synchronizes this component effect with its declared React dependencies in finance/error.tsx.
+// EFFECT: Synchronizes this component effect with its declared React dependencies in finance_summary/error.tsx.
   useEffect(() => {
     // Log the route-level error once while keeping internal error details out of the UI.
-    logErrorToMonitoring(error, { module: 'finance' });
+    logErrorToMonitoring(error, { module: 'finance_summary' });
   }, [error]);
 
-  if ((error as unknown as { status?: number }).status === StatusCodes.FORBIDDEN) {
+  if (isForbiddenStatusError(error)) {
     return (
       <div className="min-h-full flex flex-col items-center justify-center p-8 text-center">
         <h2 className="text-2xl font-bold mb-4 text-danger-text">{t('finance.FinanceError.text_1647b9db6c')}</h2>

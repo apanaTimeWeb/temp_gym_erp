@@ -77,14 +77,7 @@ export async function adminSubscriptionsManagementApiFetch<T>(
   if (options?.dataSchema) {
     const parsed = options.dataSchema.safeParse(response.data);
     if (!parsed.success) {
-      throw new AdminSubscriptionsManagementApiResponseError({
-        success: false,
-        message: 'The server response payload does not satisfy the required schema.',
-        data: null,
-        errorCode: 'INVALID_API_SCHEMA',
-        statusCode: StatusCodes.BAD_GATEWAY,
-        requestId: response.requestId,
-      });
+      throw new AdminSubscriptionsManagementApiResponseError({ success: false, message: 'The server response payload does not satisfy the required schema.', data: null, errorCode: 'INVALID_API_SCHEMA', statusCode: StatusCodes.BAD_GATEWAY, requestId: response.requestId });
     }
     return { ...(response as unknown as AdminSubscriptionsManagementApiSuccess<T>), data: parsed.data };
   }

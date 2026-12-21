@@ -10,7 +10,21 @@ export default function AdminHrManagementKPIs() {
   const locale = useLocale();
   const { staff, totalStaff, status, retryStaff } = useAdminHrViewModel();
   if (status === 'pending') {
-    return <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" aria-busy="true" aria-label={t('hr.AdminAuditRepair.staffMetricsLoading')} data-testid="admin_hr-staff-kpis-loading">{['staff-kpi-1','staff-kpi-2','staff-kpi-3','staff-kpi-4'].map((key) => <div key={key} className="h-28 rounded-xl border border-border bg-card motion-safe:animate-pulse" />)}</div>;
+    return (
+      <div
+        className="grid grid-cols-2 sm:grid-cols-4 gap-4"
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        aria-label={t('hr.AdminAuditRepair.staffMetricsLoading')}
+        data-testid="admin_hr-staff-kpis-loading"
+      >
+        <span className="sr-only">{t('hr.AdminAuditRepair.staffMetricsLoading')}</span>
+        {['staff-kpi-1', 'staff-kpi-2', 'staff-kpi-3', 'staff-kpi-4'].map((key) => (
+          <div key={key} aria-hidden="true" className="h-28 rounded-xl border border-border bg-card motion-safe:animate-pulse" />
+        ))}
+      </div>
+    );
   }
   if (status === 'error') {
     return <div className="rounded-xl border border-border bg-danger-bg p-4 text-sm text-danger-text" role="alert" data-testid="admin_hr-staff-kpis-error"><p>{t('hr.AdminAuditRepair.staffMetricsFailed')}</p><button type="button" onClick={() => void retryStaff()} className="mt-2 inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg px-3 font-semibold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" data-testid="admin_hr-staff-kpis-retry"><RefreshCw size={16} aria-hidden="true" />{t('hr.AdminAuditRepair.retryStaffMetrics')}</button></div>;

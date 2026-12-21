@@ -30,4 +30,19 @@ describe('pending payments leaf combobox', () => {
     expect(screen.getByTestId('pending-branch')).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByTestId('pending-branch')).not.toHaveAttribute('aria-controls');
   });
+  it('portals the popover to document.body at fixed z-40 without dead animate-in classes and handles outside clicks', () => {
+    const { container } = render(<AdminNavigationLayoutSearchableDropdown options={options} value="3" onChange={vi.fn()} placeholder="Branch" testId="pending-branch" />);
+    fireEvent.click(screen.getByTestId('pending-branch'));
+    const popover = screen.getByRole('listbox').parentElement;
+    expect(popover).not.toBeNull();
+    expect(container.contains(popover)).toBe(false);
+    expect(document.body.contains(popover)).toBe(true);
+    expect(popover?.className).toContain('fixed');
+    expect(popover?.className).toContain('z-40');
+    expect(popover?.className).not.toContain('animate-in');
+    fireEvent.mouseDown(screen.getByTestId('pending-branch-search'));
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
 });

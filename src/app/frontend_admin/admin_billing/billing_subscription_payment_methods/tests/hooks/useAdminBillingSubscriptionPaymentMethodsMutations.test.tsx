@@ -10,6 +10,8 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AdminSubscriptionsApi } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/api/admin_billing_subscription_payment_methods_api';
 import { useAdminSubscriptionsMutations } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/hooks/useAdminBillingSubscriptionPaymentMethodsMutations';
+import { adminToast } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/components/feedback/AdminBillingSubscriptionPaymentMethodsToastService';
+import { AdminSubscriptionsManagementApiResponseError } from '@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/utils/AdminBillingSubscriptionPaymentMethodsApiResponse';
 
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/api/admin_billing_subscription_payment_methods_api', () => ({
   AdminSubscriptionsApi: {
@@ -42,5 +44,39 @@ describe('useAdminSubscriptionsMutations', () => {
       });
     });
     await waitFor(() => expect(AdminSubscriptionsApi.toggleAutoRenew).toHaveBeenCalledWith('idem-off'));
+  });
+
+  it('surfaces safe 4xx domain messages while hiding unsafe 5xx internals', async () => {
+    const errorSpy = vi.spyOn(adminToast, 'error');
+    try {
+      vi.mocked(AdminSubscriptionsApi.removePaymentMethod).mockRejectedValueOnce(new AdminSubscriptionsManagementApiResponseError({
+        success: false,
+        message: 'Default payment method cannot be removed',
+        data: null,
+        errorCode: 'ADMIN_API_CONFLICT',
+        statusCode: 409,
+        requestId: '11111111-1111-4111-8111-111111111111',
+      }));
+      const { result } = renderHook(() => useAdminSubscriptionsMutations(), { wrapper });
+      await act(async () => {
+        await expect(result.current.removePMMutation.mutateAsync({ id: 'pm-1', idempotencyKey: 'k1' })).rejects.toThrow();
+      });
+      expect(errorSpy).toHaveBeenCalledWith('Default payment method cannot be removed', 'admin-error-3b8d91063d');
+
+      vi.mocked(AdminSubscriptionsApi.setDefaultPaymentMethod).mockRejectedValueOnce(new AdminSubscriptionsManagementApiResponseError({
+        success: false,
+        message: 'SELECT * FROM payment_tokens',
+        data: null,
+        errorCode: 'ERR_INTERNAL',
+        statusCode: 500,
+        requestId: '22222222-2222-4222-8222-222222222222',
+      }));
+      await act(async () => {
+        await expect(result.current.setDefaultPMMutation.mutateAsync({ id: 'pm-1', idempotencyKey: 'k2' })).rejects.toThrow();
+      });
+      expect(errorSpy).toHaveBeenCalledWith('admin_billing_subscription_payment_methods.requestFailed', 'admin-error-638550b7de');
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });

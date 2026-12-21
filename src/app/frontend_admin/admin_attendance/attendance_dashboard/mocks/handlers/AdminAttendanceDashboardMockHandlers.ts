@@ -141,6 +141,7 @@ export const adminAttendanceMockHandlers = [
       hourCounts.set(hour, (hourCounts.get(hour) ?? 0) + 1);
     }
     const peakHour = [...hourCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—';
+    const summaryRecords = range === 'today' ? todayRecords : records;
     const uniqueMembersThisMonth = new Set(
       getCurrentAttendanceRecords()
         .filter(
@@ -151,9 +152,9 @@ export const adminAttendanceMockHandlers = [
         .map((record) => record.memberId),
     ).size;
     return ok({
-      todayTotal: todayRecords.length,
-      todayPresent: todayRecords.filter((record) => record.status === 'present').length,
-      todayLate: todayRecords.filter((record) => record.status === 'late').length,
+      todayTotal: summaryRecords.length,
+      todayPresent: summaryRecords.filter((record) => record.status === 'present').length,
+      todayLate: summaryRecords.filter((record) => record.status === 'late').length,
       weeklyAverage: Math.round(records.length / Math.max(1, range === 'this_month' ? Number(todayKey.slice(8, 10)) : 7)),
       peakHour,
       trendVsLastWeek: 0,
@@ -237,6 +238,7 @@ export const adminAttendanceMockHandlers = [
           success: false,
           message: 'Missing Idempotency-Key header.',
           data: null,
+          error: 'BAD_REQUEST',
           errorCode: 'ERR_IDEMPOTENCY_REQUIRED',
           statusCode: StatusCodes.BAD_REQUEST,
           requestId: globalThis.crypto.randomUUID(),
@@ -256,7 +258,7 @@ export const adminAttendanceMockHandlers = [
     const duration = status === 'on-leave' ? '—' : checkOut ? computeDuration(checkIn, checkOut) : 'In Progress';
 
     const created: StaffAttendanceRecord = {
-      id: `sa-${Date.now()}`,
+      id: `sa-${globalThis.crypto.randomUUID()}`,
       staffId: typeof body.staffId === 'string' ? body.staffId : undefined,
       name: String(body.name ?? ''),
       role: body.role as StaffAttendanceRecord['role'],
@@ -288,6 +290,7 @@ export const adminAttendanceMockHandlers = [
           success: false,
           message: 'Missing Idempotency-Key header.',
           data: null,
+          error: 'BAD_REQUEST',
           errorCode: 'ERR_IDEMPOTENCY_REQUIRED',
           statusCode: StatusCodes.BAD_REQUEST,
           requestId: globalThis.crypto.randomUUID(),
@@ -308,6 +311,7 @@ export const adminAttendanceMockHandlers = [
           success: false,
           message: 'Staff attendance record not found.',
           data: null,
+          error: 'NOT_FOUND',
           errorCode: 'ERR_NOT_FOUND',
           statusCode: StatusCodes.NOT_FOUND,
           requestId: globalThis.crypto.randomUUID(),

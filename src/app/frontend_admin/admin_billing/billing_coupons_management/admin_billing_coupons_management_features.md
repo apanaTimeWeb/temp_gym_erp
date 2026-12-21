@@ -1,9 +1,9 @@
 ---
 feature: "coupons_management"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-21"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -340,3 +340,28 @@ RBG80 local-day consistency: coupon table action disabled states use the same lo
 
 ### RBG 103 — Safe coupon usage limits
 Coupon usage limits are decimal positive safe integers. Form validation and direct save normalization use the same module-owned guard; hexadecimal/exponent, fractional, coercible and unsafe integer forms are rejected before mutation. API contract unchanged; host runtime not verified.
+
+## Unit 03 Source Audit & Repair (2026-12-21, v25)
+- **Business source file count (Rule 11c):** **63** counted `.ts`/`.tsx` files (excluding `page/loading/error/not-found`, `config/`, `contracts/`, `locales/`, `mocks/`, `tests/`). Single primary operational workflow (**Coupon Lifecycle Management**: list/KPIs/create/edit/toggle/delete); count is elevated by module-local self-contained UI primitives and fine-grained `types/`/`utils/` files. Do not artificially split one cohesive CRUD lifecycle.
+- **Confirmed source defects fixed:**
+  - Scope-aware `placeholderData` in `hooks/useAdminBillingCouponsManagementLogic.ts` (prevents tenant/user data leak on `visibilitychange`/scope switch).
+  - Normalized tenant/user scope on `ADMIN_COUPONS_QUERY_KEYS` including optional `scope` on `details`/`detail`.
+  - Real payload-fingerprinted `lastWriteIntentIdRef` cleanup on confirmed modal abandonment (`clearLastWriteIntent`).
+  - Safe 4xx domain message passthrough via `utils/AdminBillingCouponsManagementSafeError.ts` while hiding raw `Error`/5xx/SQL/secrets/internals.
+  - Fail-closed `useAdminNavigationLayoutConfirm()` fallback (`async () => false` instead of `async () => true`).
+  - Module-local `components/feedback/AdminBillingCouponsManagementToastViewport.tsx` (`z-50`) mounted in `Main` so coupon feedback toasts actually render standalone and inside `ADMINLayout`.
+  - Module-local `components/shell/AdminBillingCouponsManagementSectionErrorBoundary.tsx` wrapping KPIs, Toolbar, Table, and Modal.
+  - `components/searchable_dropdown/AdminBillingCouponsManagementSearchableDropdown.tsx` upgraded to `createPortal(..., document.body)` at `z-40` with viewport clamping, auto-flip, scroll/resize sync, `Home`/`End` keys, trigger focus restoration, and dead `animate-in` removal.
+  - Z-index scale aligned: `Table` sticky `thead` `z-10` / corner `th` `z-20`, `Modal` `z-30` (`max-h-dialog-mobile md:max-h-dialog-desktop`), `SearchableDropdown` portal `z-40`, `ConfirmModal` `z-50` (`max-h-dialog-mobile md:max-h-dialog-desktop`, explicit props instead of `{...props}`, dead `animate-in` removed), `ToastViewport` `z-50`.
+  - `Table`: `max-h-[640px]` -> `max-h-160`, `COUPONS_ITEMS_PER_PAGE`, unique badge `data-testid`, safer gym keys.
+  - `Toolbar` & `EmptyState`: stopped mounting duplicate `useAdminCouponsLogic()` queries/URL-sync hooks; added filtered empty state + Clear Filters CTA.
+  - Standalone EN/HI localization: added missing `coupons.validation.maxTwoDecimals`, translated `e.g.` in HI, added `coupons.shared.*` keys across all module-local components and `loading.tsx`.
+  - `utils/AdminBillingCouponsManagementApiResponse.ts` tightened to `<= 120` lines.
+  - `contracts/host-stubs.d.ts` aligned 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`.
+  - `mocks/scenarios/admin_billing_coupons_management.scenarios.ts`: UUIDv4 `requestId` on `EMPTY` and canonical `error` field on failure envelopes.
+  - Removed 2 unused 1-line barrel files (`types/admin_billing_coupons_management_confirm_{modal,provider}.types.ts`).
+- **Remaining honest `⚠️` / host-boundary gaps:**
+  - `components/feedback/AdminBillingCouponsManagementConfirmProvider.tsx` still imports `ConfirmContext` from `admin_navigation` so shared shell guards and module hooks share one confirmation queue.
+  - `src/lib/adminMockHandlers.ts:31` imports fixtures from this leaf (host file left read-only).
+  - Backend repo absent: RBAC, tenant isolation, server expiry timezone policy, idempotency deduplication, and 1:1 backend controller ownership remain `⚠️`.
+  - Browser runtime / Playwright E2E not executed in this no-browser source audit pass.

@@ -106,6 +106,21 @@
       "confirm": "Confirm",
       "cancel": "Cancel",
       "typeToConfirm": "Type {phrase} to confirm"
+    },
+    "shared": {
+      "toast": {
+        "dismiss": "Dismiss notification"
+      },
+      "sectionError": {
+        "title": "This section could not be loaded",
+        "description": "Please try again. Other sections remain available.",
+        "retry": "Retry"
+      },
+      "notFound": {
+        "title": "Page Not Found",
+        "description": "The page you are looking for doesn't exist or has been moved.",
+        "returnToDashboard": "Return to Dashboard"
+      }
     }
   },
   "admin_subscriptions_kpis": {

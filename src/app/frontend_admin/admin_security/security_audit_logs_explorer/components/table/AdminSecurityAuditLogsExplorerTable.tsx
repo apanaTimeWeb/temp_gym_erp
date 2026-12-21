@@ -65,12 +65,12 @@ export default function AdminSecurityAuditLogsExplorerTable() {
   return (
     <>
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-        <div className="max-h-96 overflow-auto">
-          <table data-admin-responsive-table className="w-full text-start text-sm">
-            <thead className="sticky top-0 z-20 bg-input border-b border-border">
+        <div className="max-h-160 overflow-auto">
+          <table data-admin-responsive-table className="w-full min-w-200 text-start text-sm">
+            <thead className="sticky top-0 z-10 bg-input border-b border-border">
               <tr>
                 {['audit_logs.admin_audit_logs_table.auto_timestamp', 'audit_logs.admin_audit_logs_table.auto_action', 'audit_logs.admin_audit_logs_table.auto_actor', 'audit_logs.admin_audit_logs_table.auto_entity', 'audit_logs.admin_audit_logs_table.auto_details', 'audit_logs.admin_audit_logs_table.auto_severity'].map((heading, idx) => (
-                  <th key={heading} scope="col" className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-30 bg-input border-e border-border' : ''}`}>{t(heading)}</th>
+                  <th key={heading} scope="col" className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondary whitespace-nowrap ${idx === 0 ? 'sticky start-0 z-20 bg-input border-e border-border' : ''}`}>{t(heading)}</th>
                 ))}
               </tr>
             </thead>
@@ -86,7 +86,7 @@ export default function AdminSecurityAuditLogsExplorerTable() {
                       <button
                         type="button"
                         onClick={() => openDetail(log.id)}
-                        className="min-h-11 inline-flex items-center underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page font-medium text-primary hover:text-accent"
+                        className="min-h-11 inline-flex items-center underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page font-medium text-primary-text hover:opacity-80 motion-safe:transition-opacity motion-safe:duration-fast tabular-nums"
                         aria-label={`${t('audit_logs.admin_audit_logs_table.auto_timestamp')}: ${formatDateTime(log.timestamp, locale)}`}
                         data-testid="audit-logs-explorer-audit-logs-explorer-table-open-detail"
                       >

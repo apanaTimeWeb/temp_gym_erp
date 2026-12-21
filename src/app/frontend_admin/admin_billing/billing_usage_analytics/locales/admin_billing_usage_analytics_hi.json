@@ -107,5 +107,28 @@
   },
   "admin_usage_metric_card": {
     "auto_upgradePlanFor": "{label} सीमा बढ़ाने के लिए प्लान अपग्रेड करें"
+  },
+  "admin_billing_usage_analytics": {
+    "pageTitle": "उपयोग और सदस्यता",
+    "notFound": {
+      "title": "पेज नहीं मिला",
+      "description": "अनुरोधित उपयोग विश्लेषण पेज उपलब्ध नहीं है।",
+      "returnToDashboard": "डैशबोर्ड पर लौटें"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "पहुँच प्रतिबंधित है",
+      "forbiddenDescription": "आपको उपयोग विश्लेषण देखने की अनुमति नहीं है। पहुँच के लिए अपने एडमिनिस्ट्रेटर से संपर्क करें।",
+      "backToDashboard": "डैशबोर्ड पर वापस जाएँ",
+      "genericTitle": "कुछ गलत हो गया",
+      "genericDescription": "अभी उपयोग विश्लेषण प्रदर्शित नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+      "retry": "फिर से प्रयास करें"
+    },
+    "sectionError": {
+      "title": "यह अनुभाग प्रदर्शित नहीं किया जा सका।",
+      "retry": "फिर से प्रयास करें"
+    },
+    "toast": {
+      "dismiss": "सूचना बंद करें"
+    }
   }
 }

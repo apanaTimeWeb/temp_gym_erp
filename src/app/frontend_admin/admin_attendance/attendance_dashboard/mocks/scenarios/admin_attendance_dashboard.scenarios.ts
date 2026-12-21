@@ -50,7 +50,7 @@ export function createAdminAttendanceDashboardScenarioHandler(
         success: true,
         message: 'Empty scenario',
         data: options.emptyData,
-        requestId: 'scenario-empty',
+        requestId: globalThis.crypto.randomUUID(),
       });
     }
     if (scenario === 'SERVER_500') {
@@ -59,6 +59,7 @@ export function createAdminAttendanceDashboardScenarioHandler(
           success: false,
           message: 'Simulated server failure',
           data: null,
+          error: 'INTERNAL_SERVER_ERROR',
           errorCode: 'ERR_INTERNAL',
           statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
           requestId: globalThis.crypto.randomUUID(),
@@ -73,6 +74,7 @@ export function createAdminAttendanceDashboardScenarioHandler(
           success: false,
           message: 'Simulated request timeout',
           data: null,
+          error: 'GATEWAY_TIMEOUT',
           errorCode: 'ERR_TIMEOUT',
           statusCode: StatusCodes.GATEWAY_TIMEOUT,
           requestId: globalThis.crypto.randomUUID(),
@@ -85,6 +87,7 @@ export function createAdminAttendanceDashboardScenarioHandler(
         success: false,
         message: 'Session is unauthorized',
         data: null,
+        error: 'UNAUTHORIZED',
         errorCode: 'ERR_UNAUTHORIZED',
         statusCode: StatusCodes.UNAUTHORIZED,
         requestId: globalThis.crypto.randomUUID(),

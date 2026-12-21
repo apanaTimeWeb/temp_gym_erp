@@ -9,13 +9,13 @@ export function formatAdminReportsCurrency(
   currencyCode: string,
   locale: string,
 ): string {
-  if (minorUnits === null || minorUnits === undefined || !Number.isFinite(minorUnits)) {
+  if (minorUnits === null || minorUnits === undefined || !Number.isFinite(minorUnits) || !currencyCode || !/^[A-Z]{3}$/.test(currencyCode)) {
     return displayValue(null);
   }
   const majorUnits = minorUnits / 100;
   return new Intl.NumberFormat(resolveNumberLocale(locale), {
     style: 'currency',
-    currency: currencyCode || 'INR',
+    currency: currencyCode,
     maximumFractionDigits: 0,
   }).format(majorUnits);
 }
@@ -25,13 +25,13 @@ export function formatAdminReportsCompactCurrency(
   currencyCode: string,
   locale: string,
 ): string {
-  if (minorUnits === null || minorUnits === undefined || !Number.isFinite(minorUnits)) {
+  if (minorUnits === null || minorUnits === undefined || !Number.isFinite(minorUnits) || !currencyCode || !/^[A-Z]{3}$/.test(currencyCode)) {
     return displayValue(null);
   }
   const majorUnits = minorUnits / 100;
   return new Intl.NumberFormat(resolveNumberLocale(locale), {
     style: 'currency',
-    currency: currencyCode || 'INR',
+    currency: currencyCode,
     notation: 'compact',
     maximumFractionDigits: 2,
   }).format(majorUnits);

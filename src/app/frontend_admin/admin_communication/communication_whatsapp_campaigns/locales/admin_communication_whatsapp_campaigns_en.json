@@ -74,5 +74,17 @@
       "popupBlocked": "Your browser blocked the WhatsApp window. Allow pop-ups and retry.",
       "openFailed": "WhatsApp could not be opened. Please retry."
     }
+  },
+  "admin_communication_whatsapp_campaigns": {
+    "loadingTable": "Loading campaigns",
+    "notFound": {
+      "title": "Page not found",
+      "description": "The requested WhatsApp campaigns page could not be found.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "sectionError": {
+      "title": "This section could not be displayed.",
+      "retry": "Try again"
+    }
   }
 }

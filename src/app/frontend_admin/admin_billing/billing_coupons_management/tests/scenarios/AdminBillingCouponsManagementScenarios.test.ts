@@ -27,13 +27,14 @@ describe('admin_coupons/coupons_management canonical MSW scenarios', () => {
   ] as const)('returns a canonical failure envelope for %s', async (scenario, status, errorCode) => {
     server.use(createAdminBillingCouponsManagementScenarioHandler(scenario, scenarioProbeUrl, { timeoutDelayMs: 0 }));
     const response = await fetch(scenarioProbeUrl);
-    const body = await response.json() as { success: boolean; data: unknown; errorCode: string; statusCode: number; requestId: string };
+    const body = await response.json() as { success: boolean; data: unknown; error?: string; errorCode: string; statusCode: number; requestId: string };
     expect(response.status).toBe(status);
     expect(body.success).toBe(false);
     expect(body.data).toBeNull();
+    expect(body.error).toBeTruthy();
     expect(body.errorCode).toBe(errorCode);
     expect(body.statusCode).toBe(status);
-    expect(body.requestId).toBeTruthy();
+    expect(body.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
   });
 
   it('can return an explicitly supplied empty payload without guessing the API shape', async () => {
@@ -43,6 +44,6 @@ describe('admin_coupons/coupons_management canonical MSW scenarios', () => {
     expect(response.status).toBe(200);
     expect(body.success).toBe(true);
     expect(body.data).toEqual([]);
-    expect(body.requestId).toBe('scenario-empty');
+    expect(body.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
   });
 });

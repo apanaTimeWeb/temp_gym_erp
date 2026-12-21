@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
 import { AdminSalesPendingPaymentsApiResponseError, adminSalesPendingPaymentsApiFetch, applyAdminSalesPendingPaymentsApiValidationErrors } from '@/app/frontend_admin/admin_sales/sales_pending_payments/utils/AdminSalesPendingPaymentsApiResponse';
@@ -30,7 +31,7 @@ describe('AdminSalesAnalytics API envelope contract', () => {
       message: 'Input is invalid',
       data: null,
       errorCode: 'ADMIN_API_VALIDATION_ERROR',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       validationErrors: [{ field: 'name', message: 'Name is required.' }],
     } as never);
 
@@ -38,7 +39,7 @@ describe('AdminSalesAnalytics API envelope contract', () => {
       name: 'AdminSalesPendingPaymentsApiResponseError',
       success: false,
       requestId: 'test-failure-request',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       validationErrors: [{ field: 'name', message: 'Name is required.' }],
     });
   });
@@ -49,14 +50,14 @@ describe('AdminSalesAnalytics API envelope contract', () => {
       message: 'Missing required failure fields',
       data: null,
       errorCode: '',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       requestId: '',
     } as never);
 
     await expect(adminSalesPendingPaymentsApiFetch('/admin/test', { method: 'POST' })).rejects.toMatchObject({
       name: 'AdminSalesPendingPaymentsApiResponseError',
       errorCode: 'INVALID_API_ENVELOPE',
-      statusCode: 502,
+      statusCode: StatusCodes.BAD_GATEWAY,
     });
   });
 
@@ -68,7 +69,7 @@ describe('AdminSalesAnalytics API envelope contract', () => {
       message: 'Validation failed',
       data: null,
       errorCode: 'ADMIN_API_VALIDATION_ERROR',
-      statusCode: 400,
+      statusCode: StatusCodes.BAD_REQUEST,
       validationErrors: [
         { field: 'name', message: 'A name is required.' },
         { field: 'unknownField', message: 'This field is not part of this form.' },
@@ -88,7 +89,7 @@ describe('AdminSalesAnalytics API envelope contract', () => {
       message: 'Service unavailable',
       data: null,
       errorCode: 'ADMIN_API_UNAVAILABLE',
-      statusCode: 503,
+      statusCode: StatusCodes.SERVICE_UNAVAILABLE,
     });
 
     expect(applyAdminSalesPendingPaymentsApiValidationErrors(error, { name: '' }, setError as never)).toBe(false);
@@ -111,7 +112,7 @@ describe('AdminSalesAnalytics API envelope contract', () => {
     ).rejects.toMatchObject({
       name: 'AdminSalesPendingPaymentsApiResponseError',
       errorCode: 'INVALID_API_PAYLOAD',
-      statusCode: 502,
+      statusCode: StatusCodes.BAD_GATEWAY,
       requestId: 'test-schema-request',
     });
 

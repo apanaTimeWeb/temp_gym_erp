@@ -1,9 +1,9 @@
 ---
 feature: "dashboard_overview"
 owner_role: "admin"
-module_version: 24
+module_version: 25
 api_contract_source: "web-zip-extraction"
-last_verified_date: "2026-10-27"
+last_verified_date: "2026-12-22"
 last_verified_commit: "NOT_AVAILABLE_NO_GIT_METADATA"
 documentation_status: "current"
 portability_score: "NOT_VERIFIED"
@@ -276,3 +276,15 @@ Active scenarios use the feature-owned handler arrays. The scenario helper can i
 - The main dashboard read-query error state no longer renders untrusted backend/transport `.message`. Existing localized `dashboard.DashboardError.text_22b2c820bf` is used for errors; invalid custom date ranges continue to use their distinct localized explanation and retry semantics.
 - The Main view's prior unlocalized English fallback now uses the same existing EN/HI translation key. Existing query key, API response and retry behaviors are preserved.
 - Regression: `tests/hooks/useAdminDashboardOverviewLogic.test.ts`. Full RTL/host verification remains `DEFERRED_TO_HOST_RUNTIME`.
+
+### Unit 13 Source Audit & Hardening (v25 — 2026-12-22)
+- Executable business source files: `44` (was `42` + new `AdminDashboardOverviewSafeError.ts` and `AdminDashboardOverviewSectionErrorBoundary.tsx`). All files obey hard line ceilings (`components <= 300`, `hooks <= 150`, `utils <= 120`, `schemas/types/api <= 200`).
+- Added `<main>`, single visible `<h1>`, standalone `admin_dashboard_overview.*` EN/HI keys, `generateMetadata()` in `page.tsx`, `role="status" aria-live="polite" aria-busy="true"` + `sr-only` loading label in `loading.tsx`, and `AdminDashboardOverviewSectionErrorBoundary` around all 6 dashboard sections.
+- Upgraded `AdminDashboardOverviewSearchableDropdown.tsx` to `createPortal(..., document.body)` at `fixed z-40` with viewport clamping, auto-flip, scroll (capture) & resize reposition, `Home`/`End` keyboard nav, focus restore, outside-click covering trigger + portal, and removed dead `animate-in`/`fade-in`/`zoom-in-95` classes.
+- Fixed `AdminDashboardOverviewBranchLeaderboard.tsx` sticky z-index (`thead` `z-10`, sticky corner `z-20`), `min-w-160` mobile scroll stability, `aria-sort`, and `Space` `preventDefault()`.
+- Fixed `useAdminDashboardOverviewLogic.ts` tenant-scoped `placeholderData` guard (`isSameDashboardTenantScope`) and routed errors through `AdminDashboardOverviewSafeError.ts` (safe plain-text 4xx passthrough, 5xx/raw JS/SQL masking).
+- Fixed dotted `useTranslations('dashboard.AdminAuditRepair')` in `useAdminDashboardOverviewDateRangeSuffix.ts` to flat single-segment `useTranslations('dashboard')`.
+- Fixed `error.tsx` to check both numeric `status` and `statusCode` against `StatusCodes.FORBIDDEN`, `AdminDashboardOverviewEmptyState.tsx` `h3 -> h2`, `AdminDashboardOverviewNotFound.tsx` standalone keys + `h3 -> h2`, and `AdminDashboardOverviewAttendanceTrend.tsx` empty state `role="status"`.
+- Aligned `contracts/host-stubs.d.ts` 1:1 with `src/lib/api.ts` and `src/lib/display_value.ts`.
+- Upgraded `mocks/scenarios/admin_dashboard_overview.scenarios.ts` (`EMPTY` UUIDv4 `requestId`, mandatory `error` field on failure envelopes) and strengthened `tests/scenarios/AdminDashboardOverviewScenarios.test.ts`.
+- Remaining unverified / honest limits: live backend contract / OpenAPI / RBAC 401/403, Playwright E2E, 7-viewport visual screenshots, and bundle/Web Vitals budgets remain `NOT_VERIFIED` / `DEFERRED_TO_HOST_RUNTIME` (no backend/browser runtime in this session).

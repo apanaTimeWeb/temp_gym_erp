@@ -83,7 +83,7 @@ export function AdminMembersDirectoryHeaderSearch() {
             <p className="text-xs text-secondary uppercase font-bold tracking-wider">
               {searchResults.length > 0 ? t('members.admin_members_header_search.resultsCount', { count: searchResults.length }) : t('members.admin_members_header_search.auto_6fee0f145a')}
             </p>
-            <button type="button" onClick={() => { setSearchQuery(''); setShowSearch(false); setActiveOptionIndex(-1); }} className="min-h-11 min-w-11 inline-flex items-center justify-center motion-safe:transition-all motion-safe:duration-base ease-in-out text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" aria-label={t('members.admin_members_header_search.text_67300d0fed')} data-testid="admin_members-admin_members-header-search-search-2">
+            <button type="button" onClick={() => { setSearchQuery(''); setShowSearch(false); setActiveOptionIndex(-1); }} className="min-h-11 min-w-11 inline-flex items-center justify-center motion-safe:transition-all motion-safe:duration-base ease-in-out text-secondary hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95" aria-label={t('members.admin_members_header_search.text_67300d0fed')} data-testid="admin_members-admin_members-header-search-search-2">
               <X size={18}  strokeWidth={2}/>
             </button>
           </div>
@@ -105,7 +105,7 @@ export function AdminMembersDirectoryHeaderSearch() {
                   className="flex items-center justify-between px-3 py-2.5 hover:bg-input motion-safe:transition-colors border-b border-border last:border-0 motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                  data-testid={`admin_members-admin_members-header-search-search-3-map65-${__testIdIndex65}-1`}>
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-full bg-primary-subtle flex items-center justify-center text-primary text-xs font-bold flex-shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-primary-subtle flex items-center justify-center text-primary-text text-xs font-bold flex-shrink-0">
                       {m.name.charAt(0)}
                     </div>
                     <div className="min-w-0">

@@ -59,6 +59,12 @@
     "unit_machines": "{count} मशीनें",
     "unit_utilization": "{pct}% उपयोग",
     "status_active": "सक्रिय",
-    "status_inactive": "निष्क्रिय"
+    "status_inactive": "निष्क्रिय",
+    "loading_page": "जिम तुलना लोड हो रही है...",
+    "section_error_title": "यह अनुभाग प्रदर्शित नहीं हो सका",
+    "section_error_description": "इस अनुभाग को रेंडर करते समय कोई त्रुटि हुई। कृपया पुनः प्रयास करें।",
+    "access_denied_title": "पहुँच अस्वीकृत",
+    "access_denied_description": "आपको यह तुलना रिपोर्ट देखने की अनुमति नहीं है।",
+    "access_denied_return": "डैशबोर्ड पर लौटें"
   }
 }

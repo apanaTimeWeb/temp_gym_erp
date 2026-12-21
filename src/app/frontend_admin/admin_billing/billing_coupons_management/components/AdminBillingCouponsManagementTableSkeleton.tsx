@@ -10,7 +10,7 @@ export default function AdminNavigationLayoutTableSkeleton({ rows = 6, columns =
   const visibleColumns = Math.max(1, cols ?? columns);
   return (
     <div className="w-full bg-card border border-border rounded-lg overflow-hidden mt-4" role="status" aria-live="polite" aria-busy="true" data-testid="layout-components-layout-table-skeleton-status-region">
-      <span className="sr-only">{t('admin_layout.AdminNavigationLayoutTableSkeleton.text_loading_table')}</span>
+      <span className="sr-only">{t('coupons.shared.tableSkeleton.loading')}</span>
       <div aria-hidden="true">
         <div className="w-full h-12 bg-surface-highlight border-b border-border" />
         <div className="flex flex-col">

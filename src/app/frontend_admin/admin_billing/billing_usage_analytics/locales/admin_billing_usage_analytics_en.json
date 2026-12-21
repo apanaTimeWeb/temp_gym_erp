@@ -107,5 +107,28 @@
   },
   "admin_usage_metric_card": {
     "auto_upgradePlanFor": "Upgrade plan to increase {label} limit"
+  },
+  "admin_billing_usage_analytics": {
+    "pageTitle": "Usage & Subscription",
+    "notFound": {
+      "title": "Page not found",
+      "description": "The requested usage analytics page could not be found.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "Access restricted",
+      "forbiddenDescription": "You do not have permission to view usage analytics. Contact your administrator if you need access.",
+      "backToDashboard": "Back to Dashboard",
+      "genericTitle": "Something went wrong",
+      "genericDescription": "We could not display usage analytics right now. Please try again.",
+      "retry": "Try again"
+    },
+    "sectionError": {
+      "title": "This section could not be displayed.",
+      "retry": "Try again"
+    },
+    "toast": {
+      "dismiss": "Dismiss notification"
+    }
   }
 }

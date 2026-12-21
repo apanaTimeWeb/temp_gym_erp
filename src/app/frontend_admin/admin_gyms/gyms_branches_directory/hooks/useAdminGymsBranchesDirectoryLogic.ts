@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Coordinates Admin Branches server state, shareable UI filters, detail selection, and user-facing error/loading states.
 // DATA FLOW: UI state → TanStack Query → Branch list/detail data → filtered cards/drawer.
 
-import { ADMIN_BRANCHES_QUERY_KEYS } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/constants/AdminGymsBranchesDirectoryQueryKeys';
+import { ADMIN_BRANCHES_QUERY_KEYS, isSameBranchesTenantScope } from '@/app/frontend_admin/admin_gyms/gyms_branches_directory/constants/AdminGymsBranchesDirectoryQueryKeys';
 import { useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -32,8 +32,8 @@ export function useAdminBranchesLogic() {
   }, [urlSearch, urlStatus, store]);
 
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: store.selectedBranchId ?? undefined, role: user?.role }),
-    [user?.tenantId, store.selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: store.selectedBranchId ?? undefined, role: user?.role, userId: user?.id }),
+    [user?.tenantId, store.selectedBranchId, user?.role, user?.id],
   );
 
   const listQuery = useAdminBranchesQueries({ timeRange: store.timeRange, startDate: store.startDate, endDate: store.endDate });
@@ -53,7 +53,8 @@ export function useAdminBranchesLogic() {
     queryFn: () => AdminBranchesApi.fetchBranchDetail(store.selectedBranchId ?? ''),
     enabled: Boolean(store.selectedBranchId),
     staleTime: 5 * 60 * 1000,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameBranchesTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 
   const selectedBranch: Branch | null = store.selectedBranchId

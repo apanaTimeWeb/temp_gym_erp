@@ -1,6 +1,6 @@
 "use client";
-// RESPONSIBILITY: Owns form state, date validation, Idempotency-Key generation, and live export submission for Admin Data Export.
-// DATA FLOW: user controls -> useAdminDataExportRequestsLogic -> AdminDataExportApi -> backend response / localized error state.
+// RESPONSIBILITY: Owns form state, date validation, intent-scoped Idempotency-Key lifecycle, safe error redaction, and live export submission for Admin Data Export.
+// DATA FLOW: user controls -> useAdminDataExportRequestsLogic -> AdminDataExportApi -> backend response / safe localized error state.
 
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { format, subDays } from 'date-fns';
@@ -13,8 +13,8 @@ import {
 } from '@/app/frontend_admin/admin_data_export/data_export_requests/constants/AdminDataExportRequestsConstants';
 import { AdminDataExportApi } from '@/app/frontend_admin/admin_data_export/data_export_requests/api/admin_data_export_requests_api';
 import { adminDataExportRequestSchema } from '@/app/frontend_admin/admin_data_export/data_export_requests/schemas/AdminDataExportRequestsSchemas';
-import { AdminDataExportRequestsApiResponseError } from '@/app/frontend_admin/admin_data_export/data_export_requests/utils/AdminDataExportRequestsApiResponse';
 import { isSafeExportDownloadUrl, triggerDownload } from '@/app/frontend_admin/admin_data_export/data_export_requests/utils/AdminDataExportDownloadUtils';
+import { resolveAdminDataExportSafeErrorMessage } from '@/app/frontend_admin/admin_data_export/data_export_requests/utils/AdminDataExportRequestsSafeError';
 
 function createDefaultDates() {
   const today = new Date();
@@ -26,7 +26,7 @@ function createDefaultDates() {
 
 /** Coordinates Admin Data Export state and dispatches live export requests via @/lib/api without local fake payloads. */
 export function useAdminDataExportRequestsLogic() {
-  const t = useTranslations('data-export.AdminDataExportPage');
+  const t = useTranslations('data-export');
   const defaults = useMemo(() => createDefaultDates(), []);
 
   const [selectedDataType, setSelectedDataType] = useState<AdminDataExportDataType>('Members');
@@ -38,15 +38,17 @@ export function useAdminDataExportRequestsLogic() {
   const [downloadingPreset, setDownloadingPreset] = useState<string | null>(null);
   const [exportSuccess, setExportSuccess] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
-  const intentKeyRef = useRef<string | null>(null);
+  const intentRef = useRef<{ signature: string; key: string } | null>(null);
+  const inFlightRef = useRef(false);
 
   const isDateRangeValid = Boolean(fromDate && toDate && fromDate <= toDate);
+  const isBusy = isExporting || downloadingPreset !== null;
 
-  const getOrCreateIntentKey = useCallback(() => {
-    if (!intentKeyRef.current) {
-      intentKeyRef.current = globalThis.crypto.randomUUID();
+  const getOrCreateIntentKey = useCallback((signature: string) => {
+    if (!intentRef.current || intentRef.current.signature !== signature) {
+      intentRef.current = { signature, key: globalThis.crypto.randomUUID() };
     }
-    return intentKeyRef.current;
+    return intentRef.current.key;
   }, []);
 
   const clearForm = useCallback(() => {
@@ -57,24 +59,27 @@ export function useAdminDataExportRequestsLogic() {
     setToDate(defaults.to);
     setExportSuccess(null);
     setExportError(null);
-    intentKeyRef.current = null;
+    intentRef.current = null;
   }, [defaults.from, defaults.to]);
 
   const executeExport = useCallback(
     async (payload: {
       dataType: AdminDataExportDataType; format: AdminDataExportFormat; targetGym: AdminDataExportTargetGym;
       fromDate: string; toDate: string; presetId?: string;
-    }) => {
+    }): Promise<boolean> => {
       const parsed = adminDataExportRequestSchema.safeParse(payload);
       if (!parsed.success || parsed.data.fromDate > parsed.data.toDate) {
-        setExportError(t('invalidDateRange'));
-        return;
+        setExportError(t('AdminDataExportPage.invalidDateRange'));
+        return false;
       }
+      if (inFlightRef.current) return false;
+      inFlightRef.current = true;
       setExportError(null);
       setExportSuccess(null);
       try {
-        const res = await AdminDataExportApi.createExportRequest(parsed.data, getOrCreateIntentKey());
-        intentKeyRef.current = null;
+        const signature = JSON.stringify(parsed.data);
+        const res = await AdminDataExportApi.createExportRequest(parsed.data, getOrCreateIntentKey(signature));
+        intentRef.current = null;
         if (res.data.fileContent && res.data.filename) {
           triggerDownload(res.data.fileContent, res.data.filename, res.data.mimeType ?? 'text/csv;charset=utf-8;');
         } else if (res.data.downloadUrl && isSafeExportDownloadUrl(res.data.downloadUrl)) {
@@ -82,11 +87,15 @@ export function useAdminDataExportRequestsLogic() {
         }
         setExportSuccess(
           res.data.status === 'QUEUED' || res.data.status === 'PROCESSING'
-            ? t('exportQueuedNotice', { requestId: res.data.requestId })
-            : t('exportSuccessNotice', { dataType: parsed.data.dataType, format: parsed.data.format, gym: parsed.data.targetGym }),
+            ? t('AdminDataExportPage.exportQueuedNotice', { requestId: res.data.requestId })
+            : t('AdminDataExportPage.exportSuccessNotice', { dataType: parsed.data.dataType, format: parsed.data.format, gym: parsed.data.targetGym }),
         );
+        return true;
       } catch (error) {
-        setExportError(error instanceof AdminDataExportRequestsApiResponseError ? error.message : t('exportFailedFallback'));
+        setExportError(resolveAdminDataExportSafeErrorMessage(error, t('AdminDataExportPage.exportFailedFallback')));
+        return false;
+      } finally {
+        inFlightRef.current = false;
       }
     },
     [getOrCreateIntentKey, t],
@@ -94,8 +103,11 @@ export function useAdminDataExportRequestsLogic() {
 
   const handleCustomExport = useCallback(async () => {
     setIsExporting(true);
-    await executeExport({ dataType: selectedDataType, format: selectedFormat, targetGym: selectedGym, fromDate, toDate });
-    setIsExporting(false);
+    try {
+      return await executeExport({ dataType: selectedDataType, format: selectedFormat, targetGym: selectedGym, fromDate, toDate });
+    } finally {
+      setIsExporting(false);
+    }
   }, [executeExport, fromDate, selectedDataType, selectedFormat, selectedGym, toDate]);
 
   const handlePresetExport = useCallback(
@@ -103,15 +115,18 @@ export function useAdminDataExportRequestsLogic() {
       const preset = ADMIN_DATA_EXPORT_PRESET_DATASETS.find((item) => item.id === presetId);
       if (!preset) return;
       setDownloadingPreset(presetId);
-      await executeExport({ dataType: preset.dataType, format: 'CSV', targetGym: 'All Gyms', fromDate: defaults.from, toDate: defaults.to, presetId });
-      setDownloadingPreset(null);
+      try {
+        await executeExport({ dataType: preset.dataType, format: 'CSV', targetGym: 'All Gyms', fromDate: defaults.from, toDate: defaults.to, presetId });
+      } finally {
+        setDownloadingPreset(null);
+      }
     },
     [defaults.from, defaults.to, executeExport],
   );
 
   return {
     selectedDataType, setSelectedDataType, selectedFormat, setSelectedFormat, selectedGym, setSelectedGym,
-    fromDate, setFromDate, toDate, setToDate, isDateRangeValid, isExporting, downloadingPreset,
+    fromDate, setFromDate, toDate, setToDate, isDateRangeValid, isExporting, isBusy, downloadingPreset,
     exportSuccess, exportError, handleClear: clearForm, handleCustomExport, handlePresetExport,
   };
 }

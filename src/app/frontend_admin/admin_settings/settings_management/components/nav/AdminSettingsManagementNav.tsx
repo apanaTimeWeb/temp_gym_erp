@@ -35,16 +35,16 @@ export default function AdminSettingsManagementNav() {
           <Link
             href={getTabHref(s.id)}
             key={s.id}
-            className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 bg-card border rounded-xl p-5 text-left motion-safe:transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base ease-in-out min-h-11 min-w-11 motion-safe:active:scale-95 bg-card border rounded-xl p-5 text-start motion-safe:transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
               isActive 
-                ? 'border-border shadow-card ring-1 ring-primary' 
-                : 'border-border hover:border-border dark:hover:border-border hover:shadow-card'
+                ? 'border-border shadow-card ring-1 ring-focus-ring' 
+                : 'border-border hover:shadow-card'
             }`}
            data-testid={`admin_settings-admin_settings-nav-click-map28-${__testIdIndex28}-1`}>
             <div className={`w-10 h-10 rounded-xl ${s.bg} flex items-center justify-center mb-3 motion-safe:group-hover:scale-110 motion-safe:transition-transform`}>
-              <s.icon size={18} className={s.color} />
+              <s.icon size={18} strokeWidth={2} aria-hidden="true" className={s.color} />
             </div>
-            <h3 className="font-semibold text-text-primary mb-1">{t(s.titleKey)}</h3>
+            <h2 className="font-semibold text-text-primary mb-1">{t(s.titleKey)}</h2>
             <p className="text-sm text-secondary">{t(s.descKey)}</p>
           </Link>
         );

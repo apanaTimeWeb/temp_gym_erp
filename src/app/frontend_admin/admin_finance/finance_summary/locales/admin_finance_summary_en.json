@@ -201,5 +201,20 @@
   },
   "AdminAuditRepair": {
     "financialAmountHidden": "Per-record financial amount hidden in bulk list."
+  },
+  "admin_finance_summary": {
+    "pageTitle": "Finance Summary",
+    "pageDescription": "Review gym revenue, payment methods, expenses, and net profit overview.",
+    "loadingPage": "Loading finance summary...",
+    "loadingTable": "Loading table data...",
+    "sectionErrorTitle": "Unable to display this section",
+    "sectionErrorDescription": "Something went wrong while rendering this section. Try again.",
+    "retry": "Retry",
+    "searchAriaLabel": "Search options",
+    "searchPlaceholder": "Search...",
+    "noOptionsFound": "No matching options found.",
+    "notFoundTitle": "Page Not Found",
+    "notFoundDescription": "The requested finance summary page could not be found.",
+    "returnToDashboard": "Return to Dashboard"
   }
 }

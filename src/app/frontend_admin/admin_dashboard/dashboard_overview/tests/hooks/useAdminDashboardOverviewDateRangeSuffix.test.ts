@@ -12,6 +12,6 @@ vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 describe('useAdminDashboardDateRangeSuffix', () => {
   it('renders the localized suffix for the URL range state', () => {
     const { result } = renderHook(() => useAdminDashboardDateRangeSuffix());
-    expect(result.current).toBe(' — last3Months');
+    expect(result.current).toBe(' — AdminAuditRepair.last3Months');
   });
 });

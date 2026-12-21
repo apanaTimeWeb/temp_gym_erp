@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Masks sensitive personal identifiers for Admin list and summary views.
-// DATA FLOW: Next.js route/lifecycle or owning module entry → feature-local components/hooks/contracts → host integration boundary (admin_navigation/utils/AdminNavigationLayoutMaskSensitiveData.ts)
+// DATA FLOW: member API record → maskSensitiveData → masked phone display in attendance list views (admin_attendance/attendance_dashboard/utils/AdminAttendanceDashboardMaskSensitiveData.ts)
 
 /**
  * Masks a phone number while preserving the first two and last four digits.

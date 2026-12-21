@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Loads Admin branch reference data used by the HR staff profile assignment table.
 // DATA FLOW: AdminBranchesApi → TanStack Query → HR profile view.
 
-import { ADMIN_HR_QUERY_KEYS } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementQueryKeys';
+import { ADMIN_HR_QUERY_KEYS, isSameHrStaffTenantScope } from '@/app/frontend_admin/admin_hr/hr_staff_management/constants/AdminHrStaffManagementQueryKeys';
 import { useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -15,14 +15,15 @@ export function useAdminHrStaffProfileBranches(enabled: boolean){
   const searchParams = useSearchParams();
   const selectedBranchId = searchParams.get('branchId') || 'all';
   const tenantScope = useMemo(
-    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role }),
-    [user?.tenantId, selectedBranchId, user?.role],
+    () => ({ tenantId: user?.tenantId, branchId: selectedBranchId, role: user?.role, userId: user?.id }),
+    [user?.tenantId, selectedBranchId, user?.role, user?.id],
   );
   return useQuery<AdminHrBranchReference[]>({
     queryKey: ADMIN_HR_QUERY_KEYS.scopedKey(tenantScope, 'branch-reference'),
     queryFn: () => AdminHrBranchReferenceApi.fetchHrBranchReferences().then((response)=>response.data?.items??[]),
     enabled,
     staleTime: 1000 * 60 * 10,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameHrStaffTenantScope(previousQuery?.queryKey, tenantScope) ? previousData : undefined,
   });
 }

@@ -38,7 +38,7 @@ export function AdminGymsComparisonKpis({ highlights, formatCurrency }: GymsComp
           <span className="p-2 rounded-xl bg-warning-bg text-warning-text"><Award size={18} strokeWidth={2} aria-hidden="true" /></span>
         </div>
         <div className="text-xl font-extrabold text-text-primary">{topRevenue.name}</div>
-        <div className="mt-1 text-sm font-semibold text-success-text">
+        <div className="mt-1 text-sm font-semibold text-success-text tabular-nums">
           {t('admin_gyms_comparison.kpi_per_month', { amount: formatCurrency(topRevenue.revenue) })}
         </div>
         <div className="mt-2 pt-2 border-t border-border text-xs text-secondary">{t('admin_gyms_comparison.kpi_top_revenue_sub')}</div>
@@ -53,7 +53,7 @@ export function AdminGymsComparisonKpis({ highlights, formatCurrency }: GymsComp
           <span className="p-2 rounded-xl bg-success-bg text-success-text"><TrendingUp size={18} strokeWidth={2} aria-hidden="true" /></span>
         </div>
         <div className="text-xl font-extrabold text-text-primary">{mostEfficient.branch.name}</div>
-        <div className="mt-1 text-sm font-semibold text-success-text">
+        <div className="mt-1 text-sm font-semibold text-success-text tabular-nums">
           {t('admin_gyms_comparison.kpi_net_margin', { pct: mostEfficient.marginPct.toFixed(1) })}
         </div>
         <div className="mt-2 pt-2 border-t border-border text-xs text-secondary">
@@ -70,7 +70,7 @@ export function AdminGymsComparisonKpis({ highlights, formatCurrency }: GymsComp
           <span className="p-2 rounded-xl bg-primary-subtle text-primary"><Users size={18} strokeWidth={2} aria-hidden="true" /></span>
         </div>
         <div className="text-xl font-extrabold text-text-primary">{topMembers.name}</div>
-        <div className="mt-1 text-sm font-semibold text-text-primary">
+        <div className="mt-1 text-sm font-semibold text-text-primary tabular-nums">
           {t('admin_gyms_comparison.kpi_members_value', { count: topMembers.studentsCount })}
         </div>
         <div className="mt-2 pt-2 border-t border-border text-xs text-secondary">{t('admin_gyms_comparison.kpi_top_members_sub')}</div>
@@ -85,7 +85,7 @@ export function AdminGymsComparisonKpis({ highlights, formatCurrency }: GymsComp
           <span className="p-2 rounded-xl bg-info-bg text-info-text"><Building2 size={18} strokeWidth={2} aria-hidden="true" /></span>
         </div>
         <div className="text-xl font-extrabold text-text-primary">{capacityLeader.branch.name}</div>
-        <div className="mt-1 text-sm font-semibold text-text-primary">
+        <div className="mt-1 text-sm font-semibold text-text-primary tabular-nums">
           {t('admin_gyms_comparison.kpi_occupancy_value', { pct: capacityLeader.occupancyPct.toFixed(1) })}
         </div>
         <div className="mt-2 pt-2 border-t border-border text-xs text-secondary">

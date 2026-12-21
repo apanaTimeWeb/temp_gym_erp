@@ -10,6 +10,6 @@ describe('RBG131 coupon confirmation accessibility', () => {
     const dialog=screen.getByRole('dialog');
     expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)).toHaveTextContent('Coupon');
     expect(document.getElementById(dialog.getAttribute('aria-describedby')!)).toHaveTextContent('Proceed?');
-    expect(screen.getByRole('button',{name:'admin_layout.AdminNavigationLayoutConfirmModal.defaultConfirm'})).toBeDisabled();
+    expect(screen.getByRole('button',{name:'coupons.shared.confirmModal.defaultConfirm'})).toBeDisabled();
   });
 });
