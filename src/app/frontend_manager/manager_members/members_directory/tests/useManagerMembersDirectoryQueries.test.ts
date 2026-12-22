@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalDomainError';
 import * as moduleUnderTest from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryQueries';
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalDomainError';
 
-type QueryConfig = { queryKey: readonly unknown[]; queryFn: () => Promise<unknown>; enabled?: boolean; gcTime?: number };
+type QueryConfig = {
+  queryKey: readonly unknown[];
+  queryFn: () => Promise<unknown>;
+  enabled?: boolean;
+  gcTime?: number;
+  placeholderData?: (prev: unknown, prevQuery?: { queryKey: readonly unknown[] }) => unknown;
+};
 const { queryConfigs, api } = vi.hoisted(() => ({
   queryConfigs: [] as QueryConfig[],
   api: {
@@ -18,8 +24,8 @@ vi.mock('@tanstack/react-query', () => ({
     return { data: undefined, isPending: false, isFetching: false, isError: false, error: null, refetch: vi.fn() };
   }),
 }));
-vi.mock('@/lib/api', () => ({
-  getUser: vi.fn(() => ({ id: 'mgr-1', tenantId: 'gym-1' })),
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: vi.fn(() => ({ can: () => false, user: { id: 'mgr-1', tenantId: 'gym-1' } })),
 }));
 vi.mock('@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api', () => ({ ManagerMembersDirectoryApi: api }));
 
@@ -35,14 +41,16 @@ describe('useManagerMembersDirectoryQueries data and identity behavior', () => {
     vi.clearAllMocks();
   });
 
-  it('uses the same filters for cache identity and the list API request', async () => {
+  it('uses tenant/branch/user-scoped keys and guards placeholderData across scopes', async () => {
     const params = { page: '2', limit: '25', status: 'ACTIVE' };
     const expected = { members: [{ id: 'member-1', name: 'Aarav Patel' }], total: 1, page: 2, limit: 25 };
     api.fetchMembers.mockResolvedValue({ success: true, data: expected });
 
     moduleUnderTest.useFetchMembers(params);
-    expect(lastConfig().queryKey).toEqual(['manager_members', 'gym-1', 'mgr-1', 'list', params]);
+    expect(lastConfig().queryKey).toEqual(['manager_members', 'gym-1', 'all', 'mgr-1', 'list', params]);
     expect(lastConfig().gcTime).toBe(300_000);
+    expect(lastConfig().placeholderData?.(expected, { queryKey: ['manager_members', 'gym-1', 'all', 'mgr-1', 'list', params] })).toBe(expected);
+    expect(lastConfig().placeholderData?.(expected, { queryKey: ['manager_members', 'gym-2', 'all', 'mgr-1', 'list', params] })).toBeUndefined();
     await expect(lastConfig().queryFn()).resolves.toEqual(expected);
     expect(api.fetchMembers).toHaveBeenCalledOnce();
     expect(api.fetchMembers).toHaveBeenCalledWith(params);

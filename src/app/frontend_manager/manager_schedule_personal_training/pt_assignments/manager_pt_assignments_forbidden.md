@@ -17,11 +17,15 @@
 
 3. **No cross-role imports** — Zero imports from `/admin`, `/trainer`, or `/superadmin`.
 
-4. **No hardcoded API URLs** — All endpoints must be imported from `pt_url_config.ts`.
+4. **No hardcoded API URLs** — All endpoints must be imported from `config/manager_pt_assignments.url_config.ts`.
 
 5. **No `alert()` or `window.confirm()`** — Use `useConfirm()` from `ManagerConfirmProvider` for all destructive actions.
 
 6. **No trainer personal data exposure** — Do not display trainer salary, attendance, or HR data in this module. That belongs to `manager/hr/`.
+
+7. **No optimistic success on state-changing mutations (Rule 66)** — `Mark Done` must wait for server confirmation before updating status overrides; never invent backend persistence for preview-only `ScheduleSessionModal` or `Missed` status without a verified API contract.
+
+8. **No `getUser()` in hooks or unguarded `placeholderData`** — Use `usePermissions()` and guard `placeholderData` with `isSamePtScope`.
 
 
 ## Mock Isolation Prohibitions

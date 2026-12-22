@@ -5,15 +5,15 @@ import type { BaseSyntheticEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 import { ManagerInfrastructureToManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureToManagerMinorUnits';
+import { getManagerPayrollAndLedgerErrorMessage } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/utils/ManagerPayrollAndLedgerErrorMessage';
 
 import { EMPTY_HR_ADVANCE_FORM } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/constants/manager_staff_payroll_and_attendance_form_defaults.constants';
 import { useManagerStaffPayrollAndAttendanceLogic } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/hooks/useManagerStaffPayrollAndAttendanceLogic';
@@ -59,9 +59,16 @@ export function useManagerStaffPayrollAndAttendanceAdvanceForm() {
       form.reset({ ...values, amount: 0, notes: '' });
       keyRef.current = null;
     } catch (error) {
-      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+      form.setError('root', { message: getManagerPayrollAndLedgerErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
     }
   };
-  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit)(event);
+  const focusFirstInvalid = (fieldErrors: FieldErrors<ManagerStaffPayrollAndAttendanceAdvanceFormValues>) => {
+    if (typeof document === 'undefined') return;
+    const order: Array<[keyof ManagerStaffPayrollAndAttendanceAdvanceFormValues, string]> = [['staffId', '#manager-managerhradvancetable-field-1'], ['amount', '#manager-hr-advance-amount'], ['paymentMode', '#manager-managerhradvancetable-field-2'], ['notes', '#manager-hr-advance-notes']];
+    const hit = order.find(([field]) => Boolean(fieldErrors[field]));
+    const el = hit ? document.querySelector<HTMLElement>(hit[1]) : null;
+    if (el) { el.scrollIntoView?.({ block: 'center' }); el.focus?.(); }
+  };
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit, focusFirstInvalid)(event);
   return { staff, saving, form, selectedStaffId, selectedStaff, staffOptions, submit, handleClose };
 }

@@ -1,18 +1,18 @@
 ---
 role: manager
-domain_root: manager_settings
+domain_root: manager_dashboard
 submodule: business_settings
 route: /frontend_manager/manager_dashboard/business_settings
 compatibility_route: /frontend_manager/manager_dashboard
-source_status: migrated-source-host-runtime-not-verified
+source_status: audited-source-fixed-runtime-deferred
 ---
 
-# Manager Settings — Autonomous Leaf
+# Manager Business Settings — Autonomous Leaf
 
 ## 1. Module Purpose
-Manager Settings is the branch configuration workspace. Managers can update language/timezone preferences, gym profile details, operating hours, membership rules, and notification templates. Settings are server data and form drafts are local RHF state. The module does not own authentication secrets or global environment configuration.
+Manager Business Settings is the branch configuration workspace. Managers can update language/timezone preferences, gym profile details, operating hours, membership rules, and notification templates, and inspect a read-only SaaS subscription/quota placeholder panel. Settings are server data managed by TanStack Query v5 and form drafts are local RHF+Zod state.
 
-Module root: `frontend_manager/manager_settings/`
+Module root: `src/app/frontend_manager/manager_dashboard/business_settings/`
 
 ## 2. Domain Lifecycle and User Flows
 The leaf owns the source-derived settings workflow. Existing view state and CRUD/user-flow behavior remain grounded in the original module's resolver, hooks, API client, schemas, and tests. Do not infer additional backend behavior from UI labels alone.
@@ -20,8 +20,10 @@ The leaf owns the source-derived settings workflow. Existing view state and CRUD
 ## 3. Route and Navigation Contract
 - Autonomous leaf route: `/frontend_manager/manager_dashboard/business_settings`.
 - Compatibility route: `/frontend_manager/manager_settings` remains live and renders the same leaf-owned main presentation to preserve the prior route destination.
-- Canonical views identified in the source route matrix: region, gym_profile, operating_hours.
-- Existing view/tab aliases and query parameters must be preserved; the current URL resolver and source tests remain the authority.
+- Canonical views: `region`, `gym_profile`, `operating_hours`, `membership_settings`, `notification_templates`, `subscription`.
+- Existing view/tab aliases (`view`, `tab`) and query parameters are preserved; URL sync updates `?view=`.
+- Keyboard tab navigation supports `ArrowLeft`, `ArrowRight`, `Home`, and `End` with roving `tabIndex`.
+- Host navigation reference preserved: `MANAGER_BUSINESS_SETTINGS_ROUTES` imported by `ManagerNavigationHeaderNavigationConfig.ts`.
 
 ## 4. API Architecture
 The route/API configuration is leaf-owned at `config/manager_business_settings.url_config.ts`. Endpoint literals found in the original module URL config: /api/v1/manager/settings. Existing values are preserved. The authoritative backend specification is not included, so backend runtime enforcement and contract compatibility remain `NOT_VERIFIED`.
@@ -30,16 +32,16 @@ The route/API configuration is leaf-owned at `config/manager_business_settings.u
 Source schema artifacts migrated into `schemas/`: manager_business_settings.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+Query keys live in `api/manager_business_settings.query_keys.ts` (`ManagerBusinessSettingsQueryKeys`), preserving root `all: ['manager_settings']` and scoping all reads/invalidations by `{ tenantId, branchId, userId }` via `usePermissions()` (`useBusinessSettingsTenantScope`).
 
 ## 7. Mutation Inventory
-The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
+`ManagerBusinessSettingsApi.updateSettings(body, idempotencyKey)` sends `PATCH /api/v1/manager/settings` with UUIDv4 `Idempotency-Key`. `useManagerBusinessSettingsLogic` caches the key per draft signature: exact retries reuse the same UUIDv4 key, while modifying any draft field mints a fresh UUIDv4 key. No optimistic updates are used.
 
 ## 8. Permissions and Role Rules
-This source belongs to the Manager frontend. The archive does not include backend authorization, role policy, tenant isolation, or server enforcement evidence. Frontend visibility must not be treated as authorization.
+Session identity is loaded asynchronously from `@/lib/usePermissions` (`GET /frontend_auth/auth/token`), replacing the dead `getUser()` stub. Backend authorization, role policy, tenant isolation, and server enforcement remain `CONTRACT_MISSING` / `NOT_VERIFIED`.
 
 ## 9. State Ownership
-Server state remains managed by the original query hooks. Existing client UI state and store ownership are preserved under `state/` or the relevant leaf hook, without introducing entity persistence in browser storage.
+Server state is owned by TanStack Query v5 (`useManagerBusinessSettingsQuery`, `useManagerBusinessSettingsMutations`). Form draft state is owned by RHF v7 + Zod (`zodResolver`). Unsaved edits are guarded via module-local `useManagerBusinessSettingsUnsavedGuard` (`beforeunload` + same-origin link interception + `useConfirm()`). Tab panels are wrapped in `ManagerBusinessSettingsSectionBoundary`.
 
 ## 10. Offline and Reconnect Behavior
 No authoritative offline/reconnect contract can be verified from the supplied source. Preserve existing query/retry behavior; offline guarantees are `NOT_VERIFIED`.
@@ -63,13 +65,16 @@ Preserve existing query keys and invalidation paths. Any future API mutation req
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 11. Current test files include: ManagerBusinessSettingsBehavior.test.tsx, ManagerBusinessSettingsFieldLabels.test.ts, ManagerBusinessSettingsFormatters.test.ts, ManagerBusinessSettingsQueryKeys.test.ts, ManagerBusinessSettingsSchema.test.ts, ManagerBusinessSettingsUrlContract.test.ts, ManagerBusinessSettingsViewConstants.test.ts, useManagerBusinessSettingsForm.test.ts, useManagerBusinessSettingsLogic.test.ts, useManagerBusinessSettingsMutations.test.ts, useManagerBusinessSettingsQuery.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Test files: 12 (`ManagerBusinessSettingsBehavior.test.tsx`, `ManagerBusinessSettingsFieldLabels.test.ts`, `ManagerBusinessSettingsFormatters.test.ts`, `ManagerBusinessSettingsQueryKeys.test.ts`, `ManagerBusinessSettingsSchema.test.ts`, `ManagerBusinessSettingsUrlContract.test.ts`, `ManagerBusinessSettingsViewConstants.test.ts`, `useManagerBusinessSettingsForm.test.ts`, `useManagerBusinessSettingsLogic.test.ts`, `useManagerBusinessSettingsMutations.test.ts`, `useManagerBusinessSettingsQuery.test.ts`, plus scenario catalog test). Host refs preserved: `MOCK_MANAGER_BUSINESS_SETTINGS` (`src/lib/managerMockHandlers.ts`), `managerSettingsHandlers` (`ManagerMocksHandlers.ts`), `resetManagerBusinessSettingsMockState` (`ManagerMocksMswTestServer.ts`).
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+The domain root `manager_dashboard/page.tsx` remains thin. Legacy PascalCase filenames (`ManagerBusinessSettingsFormatters.ts`, etc.) and `manager_infrastructure` imports remain only where needed for compatibility.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- `CONTRACT_MISSING`: Backend OpenAPI/DTO/RBAC specification is absent from this workspace.
+- `CONTRACT_MISSING`: Subscription/SaaS tier, billing cycle, and `99.9% Uptime Guarantee` SLA figures in `ManagerBusinessSettingsSubscriptionPanel.tsx` are static read-only placeholders until a backend entitlement endpoint is supplied; a localized warning notice (`TEXT_SUBSCRIPTION_STATIC_NOTICE`) is rendered in-panel.
+- Host gap (out of module scope): `src/lib/api.ts` lacks `X-CSRF-Token` injection and single-flight 401 refresh.
+- Runtime checks (`next build`, live backend, browser, Playwright E2E, `axe-core`, 200% zoom) are `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route exists.

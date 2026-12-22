@@ -104,6 +104,9 @@
     "TEXT_EXERCISE_DURATION_MIN": "{duration} min",
     "TEXT_EXERCISE_SETS_REPS": "{sets} sets · {reps} reps",
     "COPY_CLEAR_FILTERS": "Clear Filters",
-    "TEXT_DISMISS_NOTIFICATION": "Dismiss notification"
+    "TEXT_DISMISS_NOTIFICATION": "Dismiss notification",
+    "LDP_BOUNDARY_TITLE": "Section failed to load",
+    "LDP_BOUNDARY_DESCRIPTION": "An unexpected display error occurred in this library section. Please retry.",
+    "LDP_BOUNDARY_RETRY": "Retry section"
   }
 }

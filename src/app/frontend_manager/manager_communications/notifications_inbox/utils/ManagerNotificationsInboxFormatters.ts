@@ -1,21 +1,38 @@
 
 
 
+import { displayValue } from '@/lib/display_value';
+
 /**
  * Module-local display utilities for notifications. Converts minor-unit monetary values,
  * dates, nullable display values, masked identifiers, numeric metrics, and percentages.
  */
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW']);
+const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'JOD', 'IQD']);
+
 /**
  * @description Formats or transforms data for manager notifications presentation without owning server state.
  * @dependencies Uses module-local formatting/constants and approved platform APIs only.
  * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
  */
 export function ManagerNotificationsInboxFormatCurrency(amountMinor: number, currencyCode: string, locale: string): string {
-  const currency = currencyCode;
-  const zeroDecimal = new Set(['JPY', 'KRW']);
-  const threeDecimal = new Set(['KWD', 'BHD', 'JOD', 'IQD']);
-  const divisor = (() => { if (zeroDecimal.has(currency)) return 1; return (() => { if (threeDecimal.has(currency)) return 1000; return 100; })(); })();
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: (() => { if (divisor === 1) return 0; return (() => { if (threeDecimal.has(currency)) return 3; return 2; })(); })(), maximumFractionDigits: (() => { if (divisor === 1) return 0; return (() => { if (threeDecimal.has(currency)) return 3; return 2; })(); })() }).format(amountMinor / divisor);
+  const isZeroDecimal = ZERO_DECIMAL_CURRENCIES.has(currencyCode);
+  const isThreeDecimal = THREE_DECIMAL_CURRENCIES.has(currencyCode);
+  let divisor = 100;
+  let fractionDigits = 2;
+  if (isZeroDecimal) {
+    divisor = 1;
+    fractionDigits = 0;
+  } else if (isThreeDecimal) {
+    divisor = 1000;
+    fractionDigits = 3;
+  }
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: currencyCode,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(amountMinor / divisor);
 }
 
 /**
@@ -50,8 +67,8 @@ export function ManagerNotificationsInboxFormatKpi(value: number, locale = 'en-I
  * @dependencies Uses module-local formatting/constants and approved platform APIs only.
  * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
  */
-export function ManagerNotificationsInboxDisplayValue(value: string | number | null | undefined): string {
-  return value === null || value === undefined || value === '' ? '—' : String(value);
+export function ManagerNotificationsInboxDisplayValue(value: string | number | boolean | null | undefined): string {
+  return displayValue(value);
 }
 
 /**

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Declares static maintenance priority/status enum constants and default form values for the maintenance_requests leaf.
 /**
  * @description Provides the ManagerMaintenanceRequestsConstants implementation for the maintenance module.
  * @dependencies Only local module configuration and approved framework primitives.

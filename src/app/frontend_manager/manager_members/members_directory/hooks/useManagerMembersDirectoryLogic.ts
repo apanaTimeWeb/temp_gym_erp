@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_members/members_directory/constants/ManagerMembersDirectoryLocalEnvConfig';
 import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalDomainError';
@@ -34,10 +34,10 @@ export function useManagerMembersDirectoryLogic(): ManagerMembersDirectoryViewMo
   const { setSelectedMemberId, setEditId, setEditData, setShowAddModal, setMsgModal, showToast, hideToast, closeMsg, openAdd, openEdit } = ui;
   const { searchParams, clearUrlParams, setMemberProfileView } = urlState;
   const queryClient = useQueryClient();
-  const user = getUser();
+  const { user } = usePermissions();
   const tenantId = user?.tenantId ?? null;
   const userId = user?.id ?? null;
-  const scope = useMemo(() => ({ tenantId, userId }), [tenantId, userId]);
+  const scope = useMemo(() => ({ tenantId, branchId: null, userId }), [tenantId, userId]);
   const { data: plans = [], isPending: isPlansPending } = useFetchPlans();
   const activeMemberId = urlState.memberProfileId ?? ui.selectedMemberId;
   const { data: selectedMember = null } = useFetchMember(activeMemberId);

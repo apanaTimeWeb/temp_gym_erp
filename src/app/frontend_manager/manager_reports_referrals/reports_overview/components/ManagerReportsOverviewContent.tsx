@@ -7,11 +7,23 @@ import { useTranslations } from 'next-intl';
 import ManagerReportsOverviewCharts from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewCharts';
 import ManagerReportsOverviewDateFilterDropdown from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewDateFilterDropdown';
 import ManagerReportsOverviewKPIs from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewKPIs';
+import { ManagerReportsOverviewSectionBoundary } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewSectionBoundary';
 import ManagerReportsOverviewTable from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewTable';
 import ManagerReportsOverviewExportModal from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewExportModal';
 import { REPORT_TABS } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/constants/manager_reports_overview_shared.constants';
 import { useManagerReportsOverviewLogic } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/hooks/useManagerReportsOverviewLogic';
 import type { ReportTab } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/types/manager_reports_overview.types';
+
+const KPI_SKELETON_KEYS = [
+  'kpi-rev',
+  'kpi-exp',
+  'kpi-active',
+  'kpi-att',
+  'kpi-new',
+  'kpi-churn',
+  'kpi-total',
+  'kpi-profit',
+] as const;
 
 const REPORT_TAB_KEY: Record<ReportTab, string> = {
   Revenue: 'TAB_REVENUE',
@@ -79,7 +91,9 @@ export function ManagerReportsOverviewContent() {
             <button
               onClick={() => setShowExportModal(true)}
               aria-label={t('COPY_EXPORT_REPORTS')}
-              className="min-h-11 flex items-center justify-center gap-2 px-4 text-sm font-semibold rounded-lg bg-primary text-on-primary hover:bg-primary-hover shadow-card motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+              aria-haspopup="dialog"
+              aria-expanded={showExportModal}
+              className="min-h-11 min-w-11 flex items-center justify-center gap-2 px-4 text-sm font-semibold rounded-lg bg-primary text-on-primary hover:bg-primary-hover shadow-card motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
               type="button"
             >
               <Download size={18} strokeWidth={2} aria-hidden="true" />
@@ -116,17 +130,23 @@ export function ManagerReportsOverviewContent() {
           ) : isPending ? (
             <div role="status" aria-busy="true" aria-label={t('COPY_REPORTS_ANALYTICS')} className="space-y-6">
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-4" aria-hidden="true">
-                {Array.from({ length: 8 }, (_, index) => <div key={`kpi-skeleton-${index}`} className="h-24 bg-card rounded-xl motion-safe:animate-pulse border border-border" />)}
+                {KPI_SKELETON_KEYS.map((key) => <div key={key} className="h-24 bg-card rounded-xl motion-safe:animate-pulse border border-border" />)}
               </div>
               <div className="h-72 bg-card rounded-xl motion-safe:animate-pulse border border-border" aria-hidden="true" />
               <div className="h-64 bg-card rounded-xl motion-safe:animate-pulse border border-border" aria-hidden="true" />
             </div>
           ) : (
-            <>
+            <ManagerReportsOverviewSectionBoundary
+              sectionName={tab.toLowerCase()}
+              title={t('BOUNDARY_TITLE')}
+              description={t('BOUNDARY_MESSAGE')}
+              retryLabel={t('BOUNDARY_RETRY')}
+              onRetry={() => { void reload(); }}
+            >
               <ManagerReportsOverviewKPIs />
               <ManagerReportsOverviewCharts />
               <ManagerReportsOverviewTable />
-            </>
+            </ManagerReportsOverviewSectionBoundary>
           )}
         </div>
       </div>

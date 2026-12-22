@@ -3,7 +3,7 @@
 import { RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
+import { getManagerInquiriesPipelineErrorMessage } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineDomainError';
 import { MANAGER_INQUIRIES_PIPELINE_KPI_CONFIG } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline_kpi.constants';
 import { useManagerInquiriesPipelineLogic } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/hooks/useManagerInquiriesPipelineLogic';
 import { ManagerInquiriesPipelineFormatNumber } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineFormatters';
@@ -16,7 +16,7 @@ export default function ManagerInquiriesPipelineKPIs() {
 
   if ((isPending || statsPending) && !stats) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4" aria-busy="true" aria-label={t('COPY_INQUIRIES')}>
+      <div role="status" className="grid grid-cols-2 sm:grid-cols-4 gap-4" aria-busy="true" aria-label={t('COPY_INQUIRIES')}>
         {[1, 2, 3, 4].map((skeletonCard) => (
           <div key={`skeleton-card-${skeletonCard}`} className="bg-card rounded-xl p-4 shadow-card border border-border flex items-center gap-3 motion-safe:animate-pulse">
             <div className="w-10 h-10 rounded-xl bg-skeleton-base" />
@@ -34,7 +34,7 @@ export default function ManagerInquiriesPipelineKPIs() {
     return (
       <div role="alert" data-testid="manager_inquiries-kpis-error" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-sm font-medium text-danger-text">
-          {ManagerInfrastructureGetErrorMessage(statsError, t('COPY_ERROR_LOAD_KPIS'))}
+          {getManagerInquiriesPipelineErrorMessage(statsError, t('COPY_ERROR_LOAD_KPIS'))}
         </p>
         <button
           type="button"
@@ -74,12 +74,12 @@ export default function ManagerInquiriesPipelineKPIs() {
         const targetStatus = kpiFilterMap[item.key] || 'All';
         const isActive = statusFilter === targetStatus;
         const accent = item.color.includes('success')
-          ? { border: 'border-border hover:border-success', topBar: 'from-success via-success-bg to-transparent', glow: 'bg-success-bg', strokeColor: 'text-success-text' }
+          ? { border: 'border-border hover:border-success', topBar: 'bg-success' }
           : item.color.includes('warning')
-            ? { border: 'border-border hover:border-warning', topBar: 'from-warning via-warning-bg to-transparent', glow: 'bg-warning-bg', strokeColor: 'text-warning-text' }
+            ? { border: 'border-border hover:border-warning', topBar: 'bg-warning' }
             : item.color.includes('info')
-              ? { border: 'border-border hover:border-info', topBar: 'from-info via-info-bg to-transparent', glow: 'bg-info-bg', strokeColor: 'text-info-text' }
-              : { border: 'border-border hover:border-primary', topBar: 'from-primary via-primary-subtle to-transparent', glow: 'bg-primary-subtle', strokeColor: 'text-primary-text' };
+              ? { border: 'border-border hover:border-info', topBar: 'bg-info' }
+              : { border: 'border-border hover:border-primary', topBar: 'bg-primary' };
         return (
           <button
             key={item.key}
@@ -89,11 +89,7 @@ export default function ManagerInquiriesPipelineKPIs() {
               isActive && targetStatus !== 'All' ? 'border-primary ring-2 ring-focus-ring' : accent.border
             }`}
           >
-            <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${accent.topBar}`} />
-            <span aria-hidden="true" className={`pointer-events-none absolute -end-6 -bottom-6 h-20 w-20 rounded-full blur-2xl opacity-20 ${accent.glow}`} />
-            <svg aria-hidden="true" viewBox="0 0 150 45" className={`pointer-events-none absolute bottom-0 end-0 h-12 w-28 opacity-20 ${accent.strokeColor}`}>
-              <path d="M0 38 Q25 32 45 26 T90 18 T130 12 T150 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-            </svg>
+            <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 ${accent.topBar}`} />
             <div className="relative min-w-0 flex-1">
               <p className="text-xs text-text-secondary font-semibold uppercase tracking-wider break-words">{getKpiLabel(item)}</p>
               <p className="text-kpi font-extrabold text-text-primary tabular-nums mt-1.5">{ManagerInquiriesPipelineFormatNumber(stats[item.key], locale)}</p>

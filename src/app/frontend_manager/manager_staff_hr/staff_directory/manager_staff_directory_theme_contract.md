@@ -68,6 +68,14 @@ When this feature is copied to another compatible application, define the listed
 | `--font-size-badge` | badge typography |
 | `--overlay-backdrop` | modal/drawer backdrop |
 | `--text-on-warning` | text on solid warning |
+| `--border-input` | accessible input border contrast |
+
+## Audit Fixes Verified (Unit 27)
+- Replaced undefined `bg-surface` class in `ManagerStaffDirectoryStaffProfileModal.tsx` with `bg-input`.
+- Aligned sticky headers/columns in `StaffTable.tsx`, `StaffTableContent.tsx`, and `StaffModal.tsx` from `z-20`/`z-30` to `z-10`.
+- Added `role="region"`, `tabIndex={0}`, and translated `STAFF_DIR_ARIA_STAFF_TABLE` on the staff table scroll container.
+- Replaced numeric skeleton index keys in `StaffTable.tsx` with stable string keys.
+- Added `ManagerStaffDirectorySectionBoundary` wrapping the staff directory table.
 
 ## Additional Consumed Motion Tokens (Static Source Audit)
 

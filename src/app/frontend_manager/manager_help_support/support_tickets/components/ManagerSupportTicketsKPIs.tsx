@@ -3,7 +3,7 @@
 import { Ticket, Clock, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
+import { getManagerSupportTicketsErrorMessage } from '@/app/frontend_manager/manager_help_support/support_tickets/utils/ManagerSupportTicketsDomainError';
 import { ManagerSupportTicketsFormatNumber } from '@/app/frontend_manager/manager_help_support/support_tickets/utils/ManagerSupportTicketsFormatters';
 import type { SupportTicketKPIs } from '@/app/frontend_manager/manager_help_support/support_tickets/types/manager_support_tickets.types';
 
@@ -21,7 +21,7 @@ export default function ManagerSupportTicketsKPIs({ kpis, isPending = false, err
 
   if (isPending && !kpis) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-testid="manager_support-kpis-loading" aria-busy="true" aria-label={t('TEXT_LOADING')}>
+      <div role="status" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-testid="manager_support-kpis-loading" aria-busy="true" aria-label={t('TEXT_LOADING')}>
         {[1, 2, 3, 4].map((item) => (
           <div key={item} className="h-20 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
         ))}
@@ -34,7 +34,7 @@ export default function ManagerSupportTicketsKPIs({ kpis, isPending = false, err
       <div role="alert" data-testid="manager_support-kpis-error" className="rounded-2xl border border-danger bg-danger-bg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-bold text-danger-text">{t('ERROR_LOAD_TITLE')}</p>
-          <p className="text-xs text-text-secondary">{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
+          <p className="text-xs text-text-secondary">{getManagerSupportTicketsErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
         </div>
         {onRetry && (
           <button
@@ -65,7 +65,7 @@ export default function ManagerSupportTicketsKPIs({ kpis, isPending = false, err
         const Icon = c.icon;
         return (
           <div key={c.key} className="relative overflow-hidden p-4 rounded-2xl bg-card border border-border shadow-card flex items-center gap-3">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-info to-transparent" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
             <div className={`w-10 h-10 rounded-xl border border-border ${c.bg} ${c.color} flex items-center justify-center shrink-0`}>
               <Icon size={18} strokeWidth={2} aria-hidden="true" />
             </div>

@@ -14,6 +14,7 @@ interface ManagerCommunicationsCampaignsStore {
   selectedChurnedMemberId: string | null;
   openChurnComposer: (memberId: string) => void;
   closeChurnComposer: () => void;
+  resetComposeUi: () => void;
 }
 
 /**
@@ -38,4 +39,10 @@ export const useManagerCommunicationsCampaignsStore = create<ManagerCommunicatio
   selectedChurnedMemberId: null,
   openChurnComposer: (memberId) => set({ isChurnComposerOpen: true, selectedChurnedMemberId: memberId }),
   closeChurnComposer: () => set({ isChurnComposerOpen: false, selectedChurnedMemberId: null }),
+  resetComposeUi: () => set({
+    selectedSegment: 'expiring_7_days',
+    selectedChannel: 'whatsapp',
+    isChurnComposerOpen: false,
+    selectedChurnedMemberId: null,
+  }),
 }));

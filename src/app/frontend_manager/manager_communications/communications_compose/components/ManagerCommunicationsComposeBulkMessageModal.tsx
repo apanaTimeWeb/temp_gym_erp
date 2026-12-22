@@ -5,7 +5,7 @@ import { X, Send, MessageCircle, Mail, CheckCircle, Users, Sparkles } from 'luci
 import { useTranslations } from 'next-intl';
 
 import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
-import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
+import { useManagerCommunicationsComposeUnsavedGuard } from '@/app/frontend_manager/manager_communications/communications_compose/hooks/useManagerCommunicationsComposeUnsavedGuard';
 
 import ManagerCommunicationsComposeRecipientQueue, { type BulkQueueRecipient } from '@/app/frontend_manager/manager_communications/communications_compose/components/ManagerCommunicationsComposeRecipientQueue';
 import { WHATSAPP_WEB_BASE_URL } from '@/app/frontend_manager/manager_communications/communications_compose/constants/manager_communications_campaigns_shared.constants';
@@ -13,9 +13,9 @@ import { useManagerCommunicationsCampaignsBulkMessageDraft } from '@/app/fronten
 import type { ManagerCommunicationsCampaignsBulkMessageModalProps } from '@/app/frontend_manager/manager_communications/communications_compose/types/manager_communications_campaigns_bulk_message_modal.types';
 
 const WHATSAPP_PRESETS = [
-  { label: 'Renewal Nudge', text: 'Hi {name}, your gym membership renewal is coming up soon. Renew this week to keep your streak going!' },
-  { label: 'Offer Broadcast', text: 'Hi {name}, special member offer at our gym this week! Message us back to claim your discount.' },
-  { label: 'Check-In', text: 'Hi {name}, we missed seeing you at the gym! Let us know when you plan your next workout.' },
+  { labelKey: 'COPY_COMPOSE_PRESET_RENEWAL', text: 'Hi {name}, your gym membership renewal is coming up soon. Renew this week to keep your streak going!' },
+  { labelKey: 'COPY_COMPOSE_PRESET_OFFER', text: 'Hi {name}, special member offer at our gym this week! Message us back to claim your discount.' },
+  { labelKey: 'COPY_COMPOSE_PRESET_CHECKIN', text: 'Hi {name}, we missed seeing you at the gym! Let us know when you plan your next workout.' },
 ] as const;
 
 /** @description Renders the bulk-message preview/dispatch modal with focus trap, unsaved-changes guard, preset helpers, and recipient queue delegation. @dependencies Draft hook, focus trap, unsaved-changes guard, and RecipientQueue component. @edge-case Protects unsaved drafts with confirmAndClose and masks contact details in queue display. */
@@ -33,7 +33,7 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
     useManagerCommunicationsCampaignsBulkMessageDraft(open || false, defaultMessage);
 
   const isDirty = Boolean(open && (message !== defaultMessage || subject !== initialSubject || openedRecipientKeys.size > 0));
-  const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(isDirty);
+  const { confirmAndClose } = useManagerCommunicationsComposeUnsavedGuard(isDirty);
   const dialogRef = useRef<HTMLDivElement>(null);
   const handleGuardedClose = useCallback(() => { void confirmAndClose(onClose); }, [confirmAndClose, onClose]);
   useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen: Boolean(open), onClose: handleGuardedClose });
@@ -44,7 +44,11 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
   const label = type === 'whatsapp' ? t('TEXT_CHANNEL_WHATSAPP') : t('TEXT_CHANNEL_EMAIL');
 
   const handleSendEmail = () => {
-    const validEmails = recipients.map((r) => r.email).filter(Boolean).join(',');
+    const validEmails = recipients
+      .map((r) => r.email?.trim() ?? '')
+      .filter((email) => email.length > 0 && !/[\r\n]/.test(email))
+      .map((email) => encodeURIComponent(email))
+      .join(',');
     if (!validEmails) return;
     window.location.href = `mailto:?bcc=${validEmails}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
     onClose();
@@ -156,12 +160,12 @@ export default function ManagerCommunicationsCampaignsBulkMessageModal({
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {WHATSAPP_PRESETS.map((preset) => (
                   <button
-                    key={preset.label}
+                    key={preset.labelKey}
                     type="button"
                     onClick={() => setMessage(preset.text)}
                     className="min-h-11 min-w-11 inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg bg-input border border-border hover:border-border-focus text-text-secondary hover:text-text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
-                    <Sparkles size={18} strokeWidth={2} aria-hidden="true" /> {preset.label}
+                    <Sparkles size={18} strokeWidth={2} aria-hidden="true" /> {t(preset.labelKey)}
                   </button>
                 ))}
               </div>

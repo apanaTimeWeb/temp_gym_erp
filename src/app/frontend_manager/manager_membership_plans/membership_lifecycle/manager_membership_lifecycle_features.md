@@ -30,7 +30,7 @@ The route/API configuration is leaf-owned at `config/manager_membership_lifecycl
 Source schema artifacts migrated into `schemas/`: manager_membership_lifecycle_change_request.schemas.ts, manager_membership_lifecycle_crud_form.schemas.ts, manager_membership_lifecycle_membership.schemas.ts, manager_membership_lifecycle_membership_forms.schemas.ts, manager_membership_lifecycle.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+Canonical query-key registry lives in `api/manager_membership_lifecycle.query_keys.ts` (`['manager_plans', tenantId ?? 'anon', branchId ?? 'all', userId ?? 'anon', ...]` when scoped) with `isSameMembershipLifecycleScope()` guarding `placeholderData`. Host `UserProfile` (`@/lib/usePermissions`) currently does not expose `branchId`, so hooks pass `branchId: null` (normalized to `'all'`).
 
 ## 7. Mutation Inventory
 The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
@@ -57,28 +57,32 @@ No new background jobs, polling loops or recurring tasks are introduced by this 
 No new feature flag names or gate behavior are invented. Existing source flags, if any, remain unchanged.
 
 ## 15. Cache Invalidation
-Preserve existing query keys and invalidation paths. Any future API mutation requires a verified resource contract and explicit invalidation tests.
+Mutations invalidate only `ManagerMembershipLifecycleQueryKeys.scopedAll(scope)` (never global `.all`).
 
 ## 16. Migration and Rollback
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 17. Current test files include: ManagerMembershipLifecycleBehavior.test.tsx, ManagerMembershipLifecycleCrudFormSchema.test.ts, ManagerMembershipLifecycleCrudModal.test.tsx, ManagerMembershipLifecycleFormatters.test.ts, ManagerMembershipLifecycleMoneySchema.test.ts, ManagerMembershipLifecycleQueryKeys.test.ts, ManagerMembershipLifecycleSharedConstants.test.ts, ManagerMembershipLifecycleUrlContract.test.ts, ManagerMembershipLifecycleViewConstants.test.ts, useManagerMembershipLifecycleCrudForm.test.ts, useManagerMembershipLifecycleLogic.test.ts, useManagerMembershipLifecycleMembershipForms.test.ts, useManagerMembershipLifecycleMembershipMutations.test.ts, useManagerMembershipLifecycleMembershipQueries.test.ts, useManagerMembershipLifecycleMutations.test.ts, useManagerMembershipLifecycleQueries.test.ts, useManagerMembershipLifecycleUiStore.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Current verification: `38/38` Vitest suites (`61/61` tests) passed (`36/38` on initial parallel run while `tsc` competed for CPU, followed by `Behavior.test.tsx` `2/2` suites / `11/11` tests passing cleanly). Covers `ManagerMembershipLifecycleBehavior.test.tsx`, `ManagerMembershipLifecycleQueryKeys.test.ts` (`branchId: 'all'` & `isSameMembershipLifecycleScope`), `useManagerMembershipLifecycleQueries.test.ts`, `useManagerMembershipLifecycleMembershipQueries.test.ts`, `useManagerMembershipLifecycleCrudForm.test.ts`, `ManagerMembershipLifecycleFormatters.test.ts` (`0`/`False`/`True`/`NaN`/`JPY`/`KWD`), and all contract/scenario suites. Browser/Playwright/`axe-core` execution remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. **Rule 11 split finding:** `COUNTED_BUSINESS_FILES=44` (`>25`) covering Plan Catalog CRUD + Membership Lifecycle (activate/renew/freeze/expiry); splitting requires a separately reviewed ownership/route migration plan. Residual shared infra imports remain (`ManagerEnvConfig`, `useManagerInfrastructureDialogFocusTrap`, `useManagerInfrastructureUnsavedChangesGuard`, `useManagerInfrastructureDebounce`, `ManagerInfrastructureFromManagerMinorUnits`, `ManagerInfrastructureToManagerMinorUnits`, `ManagerInfrastructureResponsiveTable`, `ManagerInfrastructureMockApiUrl`, `ManagerSearchableDropdown`, `CopyButton`, `ManagerConfirmProvider`, `RouteErrorProps`).
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- Backend OpenAPI spec, RBAC grants, and tenant/branch enforcement remain `NOT_VERIFIED`.
+- Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; host `src/lib/usePermissions.ts` fails closed and exposes no `branchId`.
+- `CopyButton` desktop touch target (`<44px`) lives in host `src/components/ui/CopyButton.tsx`.
+- Live browser runtime, `next build`, Playwright E2E, `axe-core`, 7 responsive widths, and 200% zoom remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child Tier4 leaf route exists.
-- [x] Business source, tests, mocks and locales are owned by the leaf.
-- [x] Canonical folders are used; module-owned filenames receive the leaf prefix.
-- [x] URL/API config is leaf-local and keeps existing URL values.
-- [x] Documentation trio, host contract stub and isolated test harness exist.
-- [ ] All five qualification gates and workflow splitting are approved only after the post-migration physical audit.
-- [ ] Host test/typecheck/build/browser and accessibility execution remain `NOT_VERIFIED`.
+- [x] Direct-child Tier4 leaf route exists (`TOTAL_FILES=79`, `COUNTED_BUSINESS_FILES=44` — Rule 11 split finding open).
+- [x] Business source, tests, mocks, and EN/HI locales (`135/135` keys) are owned by the leaf.
+- [x] Static hygiene clean: `tsc --noEmit` (`0`), `eslint` (`0`), `i18n:merge` (`143` sources, `0` collisions), `BOM_COUNT=0`, `STATIC_HITS=0`, `CEILING_WATCH=0`.
+- [x] Dead `getUser()` eliminated from both query hooks; `branchId ?? 'all'` + `isSameMembershipLifecycleScope()` + `scopedAll(scope)` invalidation applied.
+- [x] Module-local `DomainError`, `ErrorToast` (`sonner` w/ `{ id }`), `Idempotency` (CSPRNG UUIDv4), and `SectionBoundary` added.
+- [x] Opacity hack `border-danger/30 bg-danger-subtle` fixed to `border-danger bg-danger-bg`; `noValidate` on all forms; clickable Submit + inline validation on `RequestChangeModal`; `StatusCodes` in mock handlers/scenarios; 1:1 `contracts/host-stubs.d.ts` & `Harness.tsx` updated.
+- [ ] Rule 11 split (`44` files `>25`), backend OpenAPI/RBAC, and host `src/lib/api.ts` CSRF/401 remain open.
+- [ ] Live browser/`next build`/Playwright/`axe-core` execution remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerMembershipLifecycleHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Infers and exports canonical TypeScript contracts for maintenance requests from module Zod schemas.
 import type { z } from 'zod';
 
 import type { ApiResponse } from '@/lib/api';

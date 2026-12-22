@@ -64,18 +64,19 @@ The previous multi-workflow leaf was separated into direct-child sibling leaves.
 Workflow-focused test files are stored in `tests/`, with the leaf harness under `tests/harness/`. Host Vitest execution is `NOT_VERIFIED` because the host package manifest and dependencies were not part of the archive.
 
 ## 18. Architecture Exceptions
-Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Follow-up narrowing of any omnibus API/hooks must preserve behavior and cannot introduce cross-leaf imports.
+Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Sub-module currently has `TOTAL_FILES=64`, `COUNTED_BUSINESS_FILES=40` (exceeds Goldilocks 5–20 target — tracked as Rule 11 split/review item without deleting features), and `INFRA_IMPORTS=17` (`INFRA_RUNTIME=12`, incl. `ManagerEnvConfig`, `DialogFocusTrap`, `UnsavedChangesGuard`, `ResponsiveTable`, `Idempotency`, minor-unit converters, and mock/test utilities). `staff_directory` shares `manager_staff_payroll_and_attendance_{en,hi}.json` locale filenames and `/api/v1/manager/hr/staff` route prefix with sibling `payroll_and_ledger` (tracked as open ownership decision).
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
+Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`. Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `usePermissions()` currently fails closed without `branchId`. CSV export writes raw minor-unit `salary` integer without explicit currency label.
+- **Deferred Runtime:** `next build`, Playwright E2E, `axe-core`, 7 responsive widths, 200% zoom, and print verification remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child leaf route and route boundaries are present (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
+- [x] Direct-child leaf route and route boundaries are present (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) + `ManagerStaffDirectorySectionBoundary`.
 - [x] Source files are local to this sibling; no business sibling imports are introduced (`url_config.ts` owns only `/api/v1/manager/hr/staff*`).
-- [x] Canonical category folders and Web Frontend Rule 11 1:1 backend ownership are verified.
-- [x] Documentation trio, host stubs, i18n EN/HI parity, idempotency lifecycle, and behavioral Vitest coverage are verified.
-- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge, and Vitest unit/behavioral tests verified cleanly.
-- [ ] Live backend E2E runtime verification against production server pending Playwright execution.
+- [x] 1:1 `contracts/host-stubs.d.ts` synced (`api`, `usePermissions`, `logger`, `display_value`); `getUser()` replaced with `usePermissions()`; query keys include `branchId ?? 'all'` + `isSameStaffDirectoryScope()` + guarded `placeholderData`.
+- [x] Fixed undefined `bg-surface` token in `StaffProfileModal.tsx`, `z-20`/`z-30` table headers to `z-10`, safe date formatting (`isValid`), and `ManagerStaffDirectoryDomainError` for incomplete CSV export.
+- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge (`0` collisions), and Vitest unit/behavioral tests verified cleanly.
+- [ ] Live backend E2E runtime verification against production server pending Playwright execution (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.

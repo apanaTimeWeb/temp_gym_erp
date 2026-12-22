@@ -21,8 +21,8 @@ export default function ManagerReferralsRewardsKPIs() {
   if (isKpisLoading) {
     return (
       <div role="status" aria-busy="true" aria-label={t('COPY_LOADING_REFERRALS')} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 motion-safe:animate-pulse">
-        {[1, 2, 3, 4].map((i) => (
-          <div key={`skeleton-${i}`} className="bg-card h-28 rounded-2xl border border-border"></div>
+        {(['referral-kpi-skeleton-1', 'referral-kpi-skeleton-2', 'referral-kpi-skeleton-3', 'referral-kpi-skeleton-4'] as const).map((key) => (
+          <div key={key} className="bg-card h-28 rounded-2xl border border-border" />
         ))}
       </div>
     );
@@ -30,10 +30,10 @@ export default function ManagerReferralsRewardsKPIs() {
 
   if (isKpisError || !kpis) {
     return (
-      <div role="alert" data-testid="manager_referrals-kpis-error" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-bg p-4 text-sm text-danger-text">
+      <div role="alert" data-testid="manager_referrals-kpis-error" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
         <span>{t('TEXT_GENERIC_ERROR')}</span>
         <button type="button" data-testid="manager_referrals-kpis-retry" onClick={() => void reloadKpis()} className="inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
-          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
+          <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
           <span>{t('COPY_TRY_AGAIN_2')}</span>
         </button>
       </div>

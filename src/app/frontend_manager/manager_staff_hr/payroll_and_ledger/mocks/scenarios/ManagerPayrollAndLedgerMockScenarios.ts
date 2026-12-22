@@ -1,13 +1,15 @@
 // RESPONSIBILITY: Defines executable, selectable transport and payload states for payroll/ledger MSW handlers.
+import { StatusCodes } from 'http-status-codes';
+
 export const MANAGERPAYROLLANDLEDGER_MOCK_SCENARIOS = {
-  ACTIVE: { status: 200, kind: 'success' },
-  EMPTY: { status: 200, kind: 'empty' },
-  SERVER_500: { status: 500, kind: 'server-error' },
-  TIMEOUT: { status: 408, kind: 'request-timeout' },
-  UNAUTHORIZED: { status: 401, kind: 'unauthorized' },
-  INVALID: { status: 200, kind: 'invalid-payload' },
+  ACTIVE: { status: StatusCodes.OK, kind: 'success' },
+  EMPTY: { status: StatusCodes.OK, kind: 'empty' },
+  SERVER_500: { status: StatusCodes.INTERNAL_SERVER_ERROR, kind: 'server-error' },
+  TIMEOUT: { status: StatusCodes.REQUEST_TIMEOUT, kind: 'request-timeout' },
+  UNAUTHORIZED: { status: StatusCodes.UNAUTHORIZED, kind: 'unauthorized' },
+  INVALID: { status: StatusCodes.OK, kind: 'invalid-payload' },
   CANCELLED: { status: 0, kind: 'client-abort' },
-  RETRY: { status: 503, kind: 'retry-then-success' },
+  RETRY: { status: StatusCodes.SERVICE_UNAVAILABLE, kind: 'retry-then-success' },
 } as const;
 
 export type ManagerPayrollAndLedgerMockScenario = keyof typeof MANAGERPAYROLLANDLEDGER_MOCK_SCENARIOS;

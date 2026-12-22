@@ -1,4 +1,5 @@
 import { MANAGER_TRAINER_SCHEDULE_API } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/config/manager_trainer_schedule.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
@@ -21,10 +22,10 @@ function failure(message: string, errorCode: string, statusCode: number) { retur
 
 function replayOrConflict(request: Request, signature: string) {
   const key = request.headers.get('Idempotency-Key');
-  if (!key) return HttpResponse.json(failure('Idempotency-Key is required', 'IDEMPOTENCY_KEY_REQUIRED', 400), { status: 400 });
+  if (!key) return HttpResponse.json(failure('Idempotency-Key is required', 'IDEMPOTENCY_KEY_REQUIRED', StatusCodes.BAD_REQUEST), { status: StatusCodes.BAD_REQUEST });
   const existing = idempotencyResponses.get(key);
   if (!existing) return null;
-  if (existing.signature !== signature) return HttpResponse.json(failure('Idempotency-Key was already used for a different request', 'IDEMPOTENCY_KEY_REUSED', 409), { status: 409 });
+  if (existing.signature !== signature) return HttpResponse.json(failure('Idempotency-Key was already used for a different request', 'IDEMPOTENCY_KEY_REUSED', StatusCodes.CONFLICT), { status: StatusCodes.CONFLICT });
   return HttpResponse.json(existing.body as Record<string, unknown>);
 }
 
@@ -38,14 +39,14 @@ function applyScenario(request: Request, emptyData?: unknown) {
   if (!scenario || !(scenario in MANAGERSCHEDULEMANAGEMENT_MOCK_SCENARIOS)) return null;
   if (scenario === 'ACTIVE') return null;
   if (scenario === 'EMPTY') return HttpResponse.json(success('Schedule fetched', emptyData ?? { trainers: [], kpis: buildMockScheduleKpis([]) }));
-  if (scenario === 'SERVER_500') return HttpResponse.json(failure('Mock server failure', 'INTERNAL_ERROR', 500), { status: 500 });
-  if (scenario === 'UNAUTHORIZED') return HttpResponse.json(failure('Authentication required', 'UNAUTHORIZED', 401), { status: 401 });
+  if (scenario === 'SERVER_500') return HttpResponse.json(failure('Mock server failure', 'INTERNAL_ERROR', StatusCodes.INTERNAL_SERVER_ERROR), { status: StatusCodes.INTERNAL_SERVER_ERROR });
+  if (scenario === 'UNAUTHORIZED') return HttpResponse.json(failure('Authentication required', 'UNAUTHORIZED', StatusCodes.UNAUTHORIZED), { status: StatusCodes.UNAUTHORIZED });
   if (scenario === 'TIMEOUT' || scenario === 'CANCELLED') return HttpResponse.error();
   if (scenario === 'INVALID') return HttpResponse.json(success('Invalid schedule fixture', { trainers: [{ id: 1 }], kpis: { invalid: true } }));
   if (scenario === 'RETRY') {
     const attempt = (scenarioAttempts.get(scenario) ?? 0) + 1;
     scenarioAttempts.set(scenario, attempt);
-    if (attempt === 1) return HttpResponse.json(failure('Temporary schedule outage', 'TEMPORARY_UNAVAILABLE', 503), { status: 503 });
+    if (attempt === 1) return HttpResponse.json(failure('Temporary schedule outage', 'TEMPORARY_UNAVAILABLE', StatusCodes.SERVICE_UNAVAILABLE), { status: StatusCodes.SERVICE_UNAVAILABLE });
   }
   return null;
 }
@@ -91,7 +92,7 @@ export const managerScheduleHandlers = [
     const replay = replayOrConflict(request, signature);
     if (replay) return replay;
     const trainer = mockTrainers.find((item) => item.trainerId === body.trainerId);
-    if (!trainer) return HttpResponse.json(failure('Trainer not found', 'NOT_FOUND', 404), { status: 404 });
+    if (!trainer) return HttpResponse.json(failure('Trainer not found', 'NOT_FOUND', StatusCodes.NOT_FOUND), { status: StatusCodes.NOT_FOUND });
     const shift: TrainerShift = { ...body, trainerName: trainer.trainerName, trainerRole: trainer.trainerRole, id: `shift-${mockShiftIdCounter++}` };
     trainer.shifts.push(shift);
     recomputeTrainerSummary(trainer);
@@ -116,7 +117,7 @@ export const managerScheduleHandlers = [
       storeIdempotentResponse(request, signature, response);
       return HttpResponse.json(response);
     }
-    return HttpResponse.json(failure('Shift not found', 'NOT_FOUND', 404), { status: 404 });
+    return HttpResponse.json(failure('Shift not found', 'NOT_FOUND', StatusCodes.NOT_FOUND), { status: StatusCodes.NOT_FOUND });
   }),
   http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_TRAINER_SCHEDULE_API.SHIFTS}/:id`), ({ request, params }) => {
     const signature = `DELETE:${new URL(request.url).pathname}`;
@@ -131,6 +132,6 @@ export const managerScheduleHandlers = [
       storeIdempotentResponse(request, signature, response);
       return HttpResponse.json(response);
     }
-    return HttpResponse.json(failure('Shift not found', 'NOT_FOUND', 404), { status: 404 });
+    return HttpResponse.json(failure('Shift not found', 'NOT_FOUND', StatusCodes.NOT_FOUND), { status: StatusCodes.NOT_FOUND });
   }),
 ];

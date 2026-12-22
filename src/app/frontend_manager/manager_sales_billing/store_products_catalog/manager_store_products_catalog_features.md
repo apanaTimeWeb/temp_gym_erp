@@ -28,7 +28,7 @@ The module-local `config/` and `api/` source preserve the endpoint literals from
 Request/response schemas and TypeScript types are kept in local `schemas/` and `types/`. Changes to API payloads require authoritative contract evidence and regression tests.
 
 ## 6. Query Key Registry
-Query key definitions are copied into this leaf and remain leaf-local. Cache key string values are treated as compatibility contracts; do not change them without an explicit migration.
+Query key definitions live in `api/manager_sales_billing_store_products_catalog.query_keys.ts` (`MANAGER_STORE_PRODUCTS_QUERY_KEYS` / `ManagerStoreProductsQueryKeys`). Keys include `tenantId ?? 'anon'`, `branchId ?? 'all'`, and `userId ?? 'anon'`, plus `isSameStoreCatalogScope` to guard `placeholderData` across scope switches.
 
 ## 7. Mutation Inventory
 Only mutations present in the source API/hooks are represented. Client-side confirmation or visibility is not treated as server authorization.
@@ -67,7 +67,11 @@ Workflow-focused test files are stored in `tests/`, with the leaf harness under 
 Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Follow-up narrowing of any omnibus API/hooks must preserve behavior and cannot introduce cross-leaf imports.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
+- **Minor-Unit Conversion Assumption:** `LocalFromMinorUnits` / `LocalToMinorUnits` currently assume factor `100` (valid for `INR`/`USD`, not `JPY`/`KWD`). Verify active currency exponent if multi-currency product entry is enabled.
+- **Legacy Naming & Shared Locale Namespace (Rule 15):** Internal files/locales carry `ManagerStoreProducts*` prefixes and share the legacy `MANAGER_STORE_PRODUCTS` namespace (new boundary keys use unique `CATALOG_BOUNDARY_*` prefix).
+- **Rule 11 Count:** `COUNTED_BUSINESS_FILES=48` (`>25`, single cohesive catalog CRUD + summary KPI workflow; local support primitives inflate count). Zero runtime `manager_infrastructure` imports remain after decoupling `LocalEnvSchema.ts`.
+- **Host Transport Gap (Read-Only):** `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `src/lib/usePermissions.ts` fails closed without `branchId` (normalized to `'all'`).
+- **Backend & Runtime:** Live backend OpenAPI/RBAC/tenant isolation specs, `next build`, Playwright E2E, `axe-core`, and 7-width/200%-zoom visual verification remain `NOT_VERIFIED` / `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child leaf route and route boundaries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) are present.

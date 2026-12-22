@@ -9,11 +9,10 @@ import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
 import CopyButton from '@/components/ui/CopyButton';
 
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
-
 import ManagerMembershipLifecycleGrid from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/components/ManagerMembershipLifecycleGrid';
 import ManagerMembershipLifecycleToolbar from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/components/ManagerMembershipLifecycleToolbar';
 import { useManagerMembershipLifecycleMembershipForms } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMembershipForms';
+import { getManagerMembershipLifecycleErrorMessage } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleDomainError';
 import { ManagerMembershipLifecycleMaskSensitiveData } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleFormatters';
 
 
@@ -29,10 +28,10 @@ function LifecycleFieldError({ id, message }: { id: string; message?: string }) 
 
 function OverviewErrorAlert({ message, retryLabel, onRetry, testId }: { message: string; retryLabel: string; onRetry: () => void; testId: string }) {
   return (
-    <div role="alert" data-testid={testId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-subtle p-4">
+    <div role="alert" data-testid={testId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4">
       <p className="text-sm text-danger-text font-medium">{message}</p>
       <button type="button" onClick={onRetry} className="inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
-        <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
+        <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
         <span>{retryLabel}</span>
       </button>
     </div>
@@ -55,17 +54,17 @@ export default function ManagerMembershipLifecycleTabs() {
     <>
 
       {activeTab === 'MEMBERSHIP_ACTIVATE' && (
-        <form id="manager-membership-tabpanel-MEMBERSHIP_ACTIVATE" role="tabpanel" aria-labelledby="manager-membership-tab-MEMBERSHIP_ACTIVATE" data-testid="manager_plans-managerplanstabs-form-1" onSubmit={submitActivate} className="bg-card border border-border rounded-xl p-6">
+        <form id="manager-membership-tabpanel-MEMBERSHIP_ACTIVATE" role="tabpanel" aria-labelledby="manager-membership-tab-MEMBERSHIP_ACTIVATE" data-testid="manager_plans-managerplanstabs-form-1" noValidate onSubmit={submitActivate} className="bg-card border border-border rounded-xl p-6">
           <h3 className="text-lg font-bold text-text-primary mb-4">{t("COPY_ACTIVATE_NEW_MEMBERSHIP")}</h3>
           <div className="space-y-4 max-w-md">
             <LifecycleFieldError id="manager-activate-root-error" message={activateErrors.root?.message} />
             <div>
-              <label htmlFor="manager-managerplanstabs-field-1" className="block text-sm font-medium mb-1">{t("COPY_SELECT_MEMBER_1")}</label>
+              <span className="block text-sm font-medium mb-1">{t("COPY_SELECT_MEMBER_1")}</span>
               <Controller control={activateForm.control} name="memberId" render={({ field }) => <ManagerSearchableDropdown ariaLabel={t("COPY_SELECT_MEMBER_1")} dataTestId="manager_plans-managerplanstabs-managersearchabledropdown-1" options={memberOptions} value={String(field.value ?? '')} onChange={(value) => field.onChange(String(value))} placeholder={t("COPY_SELECT_MEMBER_2")} data-testid="manager_plans-managerplanstabs-searchable-dropdown-1" />} />
               <LifecycleFieldError id="manager-activate-member-error" message={activateErrors.memberId?.message} />
             </div>
             <div>
-              <label htmlFor="manager-managerplanstabs-field-2" className="block text-sm font-medium mb-1">{t("COPY_SELECT_PLAN_2")}</label>
+              <span className="block text-sm font-medium mb-1">{t("COPY_SELECT_PLAN_2")}</span>
               <Controller control={activateForm.control} name="planId" render={({ field }) => <ManagerSearchableDropdown ariaLabel={t("COPY_SELECT_PLAN_2")} dataTestId="manager_plans-managerplanstabs-managersearchabledropdown-2" options={planOptions} value={String(field.value ?? '')} onChange={(value) => field.onChange(String(value))} placeholder={t("COPY_SELECT_PLAN_1")} data-testid="manager_plans-managerplanstabs-searchable-dropdown-2" />} />
               <LifecycleFieldError id="manager-activate-plan-error" message={activateErrors.planId?.message} />
             </div>
@@ -85,7 +84,7 @@ export default function ManagerMembershipLifecycleTabs() {
           {isPending ? (
             <div role="status" aria-busy="true" className="h-24 motion-safe:animate-pulse bg-input rounded-xl" aria-label={t("COPY_LOADING_RENEWALS")} />
           ) : isError ? (
-            <OverviewErrorAlert testId="manager_plans-renew-overview-error" message={ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))} retryLabel={t('COPY_RETRY')} onRetry={() => { void refetchOverview(); }} />
+            <OverviewErrorAlert testId="manager_plans-renew-overview-error" message={getManagerMembershipLifecycleErrorMessage(error, t('TEXT_GENERIC_ERROR'))} retryLabel={t('COPY_RETRY')} onRetry={() => { void refetchOverview(); }} />
           ) : (
             <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
               <div role="region" tabIndex={0} aria-label={t("COPY_RENEW_MEMBERSHIPS")} className="max-h-96 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
@@ -127,7 +126,7 @@ export default function ManagerMembershipLifecycleTabs() {
                   </table>
                 </ManagerInfrastructureResponsiveTable>
               </div>
-              <form aria-label={t("COPY_RENEW_MEMBERSHIPS")} data-testid="manager_plans-managerplanstabs-form-2" onSubmit={submitRenew} className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 border-t border-border bg-card max-w-xl">
+              <form aria-label={t("COPY_RENEW_MEMBERSHIPS")} data-testid="manager_plans-managerplanstabs-form-2" noValidate onSubmit={submitRenew} className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 border-t border-border bg-card max-w-xl">
                 {renewErrors.root?.message && <div className="sm:col-span-2"><LifecycleFieldError id="manager-renew-root-error" message={renewErrors.root.message} /></div>}
                 <div>
                   <Controller control={renewForm.control} name="memberId" render={({ field }) => <ManagerSearchableDropdown dataTestId="manager_plans-managerplanstabs-managersearchabledropdown-3" options={memberOptions} value={String(field.value ?? '')} onChange={(value) => field.onChange(String(value))} placeholder={t("COPY_MEMBER")} data-testid="manager_plans-managerplanstabs-searchable-dropdown-3" />} />
@@ -149,7 +148,7 @@ export default function ManagerMembershipLifecycleTabs() {
       )}
 
       {activeTab === 'MEMBERSHIP_FREEZE' && (
-        <form id="manager-membership-tabpanel-MEMBERSHIP_FREEZE" role="tabpanel" aria-labelledby="manager-membership-tab-MEMBERSHIP_FREEZE" aria-label={t("COPY_FREEZE_MEMBERSHIP")} data-testid="manager_plans-managerplanstabs-form-3" onSubmit={submitFreeze} className="bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-card">
+        <form id="manager-membership-tabpanel-MEMBERSHIP_FREEZE" role="tabpanel" aria-labelledby="manager-membership-tab-MEMBERSHIP_FREEZE" aria-label={t("COPY_FREEZE_MEMBERSHIP")} data-testid="manager_plans-managerplanstabs-form-3" noValidate onSubmit={submitFreeze} className="bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-card">
           <h3 className="text-lg font-bold text-text-primary mb-4">{t("COPY_FREEZE_MEMBERSHIP")}</h3>
           <div className="space-y-4 max-w-md">
             <LifecycleFieldError id="manager-freeze-root-error" message={freezeErrors.root?.message} />
@@ -178,7 +177,7 @@ export default function ManagerMembershipLifecycleTabs() {
           {isPending ? (
             <div role="status" aria-busy="true" className="h-24 motion-safe:animate-pulse bg-input rounded-xl" aria-label={t("COPY_LOADING_EXPIRY_DATA")} />
           ) : isError ? (
-            <OverviewErrorAlert testId="manager_plans-expiry-overview-error" message={ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))} retryLabel={t('COPY_RETRY')} onRetry={() => { void refetchOverview(); }} />
+            <OverviewErrorAlert testId="manager_plans-expiry-overview-error" message={getManagerMembershipLifecycleErrorMessage(error, t('TEXT_GENERIC_ERROR'))} retryLabel={t('COPY_RETRY')} onRetry={() => { void refetchOverview(); }} />
           ) : (
             <div className="rounded-xl border border-border bg-card shadow-card overflow-hidden">
               <div role="region" tabIndex={0} aria-label={t("COPY_EXPIRING_MEMBERSHIPS")} className="max-h-96 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">

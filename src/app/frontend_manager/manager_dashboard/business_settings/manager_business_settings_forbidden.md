@@ -1,7 +1,7 @@
 # Manager Settings — Settings Management Forbidden Patterns
 
 ## Canonical ownership and isolation
-- All business implementation belongs to `manager_settings/business_settings/`; do not add business source to the Tier3 root.
+- All business implementation belongs to `manager_dashboard/business_settings/`; do not add business source to the Tier3 root.
 - Do not import business components, hooks, schemas, API clients, stores or fixtures from sibling autonomous leaves.
 - Do not create sub-submodules, nano-modules, barrel files, duplicate URL config, or unprefixed source filenames.
 - Keep route-entry files and the documentation trio in this leaf root; all other code belongs under canonical category folders.
@@ -21,7 +21,7 @@
 
 5. **No cross-role imports** — Zero imports from `/admin`, `/trainer`, or `/superadmin`.
 
-6. **No hardcoded API URLs** — All endpoints must be imported from `settings_url_config.ts`.
+6. **No hardcoded API URLs** — All endpoints must be imported from `config/manager_business_settings.url_config.ts`.
 
 7. **No `'use client'` in page.tsx** — `page.tsx` must remain a Server Component. All interactivity lives in `ManagerBusinessSettingsMain.tsx`. Rule 8.
 

@@ -63,6 +63,13 @@
     "TEXT_404_RETURN": "सहायता टिकट पर वापस जाएं",
     "TEXT_LOADING": "सहायता टिकट लोड हो रहे हैं...",
     "TEXT_GENERIC_ERROR": "सहायता टिकट प्राप्त करते समय एक अप्रत्याशित त्रुटि हुई।",
-    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें"
+    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
+    "COPY_CLEAR_SEARCH": "खोज साफ़ करें",
+    "VAL_SUBJECT_MIN": "विषय कम से कम 5 अक्षरों का होना चाहिए",
+    "VAL_SUBJECT_MAX": "विषय बहुत लंबा है",
+    "VAL_DESCRIPTION_MIN": "कृपया अपना अनुरोध कम से कम 10 अक्षरों में लिखें",
+    "VAL_DESCRIPTION_MAX": "विवरण बहुत लंबा है",
+    "VAL_REPLY_MIN": "संदेश खाली नहीं हो सकता",
+    "VAL_REPLY_MAX": "संदेश बहुत लंबा है"
   }
 }

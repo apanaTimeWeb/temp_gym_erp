@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import ManagerToast from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/components/ManagerLibraryDietPlansLocalToast';
 
+import { ManagerLibraryDietPlansSectionBoundary } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/components/ManagerLibraryDietPlansSectionBoundary';
 import ManagerLibraryDietPlansDietModal from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/components/ManagerLibraryDietPlansDietModal';
 import ManagerLibraryDietPlansExerciseModal from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/components/ManagerLibraryDietPlansExerciseModal';
 import ManagerLibraryDietPlansTabs from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/components/ManagerLibraryDietPlansTabs';
@@ -22,14 +23,26 @@ export function ManagerLibraryDietPlansContent() {
       <div className="p-4 sm:p-6 space-y-5">
         <ManagerLibraryDietPlansTabs data-testid="manager_library-managerlibrarycontent-library-tabs-1" />
 
-        <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card">
-          {view === 'diet' ? (
-            <ManagerLibraryDietPlansDietView />
-          ) : view === 'exercises' ? (
-            <ManagerLibraryDietPlansExercisesView />
-          ) : (
-            <ManagerLibraryDietPlansDeletionRequestsView />
-          )}
+        <div
+          id="manager-library-tabpanel"
+          role="tabpanel"
+          className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card"
+        >
+          <ManagerLibraryDietPlansSectionBoundary
+            resetKey={view}
+            title={t('LDP_BOUNDARY_TITLE')}
+            description={t('LDP_BOUNDARY_DESCRIPTION')}
+            retryLabel={t('LDP_BOUNDARY_RETRY')}
+            dataTestIdPrefix="manager_library-view-boundary"
+          >
+            {view === 'diet' ? (
+              <ManagerLibraryDietPlansDietView />
+            ) : view === 'exercises' ? (
+              <ManagerLibraryDietPlansExercisesView />
+            ) : (
+              <ManagerLibraryDietPlansDeletionRequestsView />
+            )}
+          </ManagerLibraryDietPlansSectionBoundary>
         </div>
       </div>
 

@@ -7,7 +7,7 @@ import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_VIEW_IDS } from '@/app/frontend_ma
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const FINANCE_METHOD_STYLES: Record<string, { bg: string; text: string }> = {
-  UPI: { bg: 'bg-primary-subtle', text: 'text-primary' },
+  UPI: { bg: 'bg-primary-subtle', text: 'text-primary-text' },
   Cash: { bg: 'bg-success-bg', text: 'text-success-text' },
   Card: { bg: 'bg-warning-bg', text: 'text-warning-text' },
   NetBanking: { bg: 'bg-input', text: 'text-text-secondary' },
@@ -38,6 +38,8 @@ export const FINANCE_ALL_FILTER = 'ALL' as const;
 
 export const FINANCE_PAYMENT_STATUS_VALUES = ['PAID', 'PENDING', 'DUE', 'REFUNDED', 'PARTIAL'] as const;
 
+export const FINANCE_DUE_COLLECTABLE_STATUSES: readonly string[] = ['DUE', 'PARTIAL', 'PENDING'];
+
 export const FINANCE_PENDING_STATUS = 'PENDING' as const;
 
 export const FINANCE_STATUS_FILTER_OPTIONS = [
@@ -60,7 +62,7 @@ export const FINANCE_METHOD_FILTER_OPTIONS = [
 ] as const;
 
 export const MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_METHOD_STYLES: Record<string, { bg: string; text: string }> = {
-  UPI: { bg: 'bg-primary-subtle', text: 'text-primary' },
+  UPI: { bg: 'bg-primary-subtle', text: 'text-primary-text' },
   Cash: { bg: 'bg-success-bg', text: 'text-success-text' },
   Card: { bg: 'bg-warning-bg', text: 'text-warning-text' },
   NetBanking: { bg: 'bg-input', text: 'text-text-secondary' },

@@ -80,6 +80,11 @@
     "COPY_CLEAR_FILTERS": "Clear Filters",
     "COPY_REFRESHING": "Refreshing…",
     "TEXT_REQUIRED_FIELD_HINT": "Fields marked with * are required.",
-    "TEXT_DELETING_WORKOUT_PLAN": "Deleting {value}…"
+    "TEXT_DELETING_WORKOUT_PLAN": "Deleting {value}…",
+    "WPM_BANNER_BOUNDARY_TITLE": "Summary banner failed to load",
+    "WPM_BANNER_BOUNDARY_DESC": "An unexpected display error occurred in the workout summary banner.",
+    "WPM_BOUNDARY_TITLE": "Workout plans grid failed to load",
+    "WPM_BOUNDARY_DESCRIPTION": "An unexpected display error occurred while rendering workout plans. Please retry.",
+    "WPM_BOUNDARY_RETRY": "Retry section"
   }
 }

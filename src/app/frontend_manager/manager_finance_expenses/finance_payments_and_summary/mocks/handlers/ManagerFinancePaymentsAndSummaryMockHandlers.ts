@@ -1,7 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/config/manager_finance_payments_and_summary.url_config';
 import { http, HttpResponse } from 'msw';
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_STATUS_VALUES } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/constants/manager_finance_payments_and_summary.constants';
 import { MOCK_PAYMENTS, MOCK_FINANCE_SUMMARY } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/mocks/fixtures/ManagerFinancePaymentsAndSummaryMockData';
@@ -110,7 +109,7 @@ export const managerFinanceHandlers = [
     const fingerprint = JSON.stringify(body);
     if (key) {
       const existing = idempotencyRecords.get(key);
-      if (existing && existing.fingerprint !== fingerprint) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused with a different request' }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+      if (existing && existing.fingerprint !== fingerprint) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused with a different request' }, { status: StatusCodes.CONFLICT });
       if (existing) return HttpResponse.json(existing.response);
     }
     const newPayment = { ...mockPayments[0], ...body, id: `pay-${mockPaymentIdCounter++}` } as Payment;

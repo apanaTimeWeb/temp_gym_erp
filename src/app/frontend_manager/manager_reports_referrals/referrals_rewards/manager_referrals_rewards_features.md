@@ -24,13 +24,13 @@ The leaf owns the source-derived referrals workflow. Existing view state and CRU
 - Existing view/tab aliases and query parameters must be preserved; the current URL resolver and source tests remain the authority.
 
 ## 4. API Architecture
-The route/API configuration is leaf-owned at `config/manager_referrals_rewards.url_config.ts`. Endpoint literals found in the original module URL config: /api/v1/manager/referrals; /api/v1/manager/referrals/kpis. Existing values are preserved. The authoritative backend specification is not included, so backend runtime enforcement and contract compatibility remain `NOT_VERIFIED`.
+The route/API configuration is leaf-owned at `config/manager_referrals_rewards.url_config.ts`. Endpoint literals: `/api/v1/manager/referrals`, `/api/v1/manager/referrals/kpis`, `/api/v1/manager/referrals/:id/claim`, and `INTEGRATIONS.WHATSAPP_WEB_BASE` (`https://wa.me`). Existing values are preserved. The authoritative backend OpenAPI specification is not included, so backend runtime enforcement and contract compatibility remain `NOT_VERIFIED`.
 
 ## 5. Schema and Types
-Source schema artifacts migrated into `schemas/`: manager_referrals_rewards_form.schemas.ts, manager_referrals_rewards.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
+Source schema artifacts live in `schemas/`: `manager_referrals_rewards_form.schemas.ts`, `manager_referrals_rewards.schemas.ts`. Types are leaf-owned in `types/`.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+Canonical query-key registry lives in `api/manager_referrals_rewards.query_keys.ts` (`['manager_referrals', tenantId ?? 'anon', branchId ?? 'all', userId ?? 'anon', ...]` when scoped) with `isSameReferralsScope()` guarding `placeholderData`. Host `UserProfile` (`@/lib/usePermissions`) currently does not expose `branchId`, so hooks pass `branchId: null` (normalized to `'all'`).
 
 ## 7. Mutation Inventory
 The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
@@ -57,28 +57,31 @@ No new background jobs, polling loops or recurring tasks are introduced by this 
 No new feature flag names or gate behavior are invented. Existing source flags, if any, remain unchanged.
 
 ## 15. Cache Invalidation
-Preserve existing query keys and invalidation paths. Any future API mutation requires a verified resource contract and explicit invalidation tests.
+Create and claim mutations invalidate only `ManagerReferralsRewardsQueryKeys.scopedAll(scope)` (never global `.all`).
 
 ## 16. Migration and Rollback
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 10. Current test files include: ManagerReferralsRewardsBehavior.test.tsx, ManagerReferralsRewardsFormatters.test.ts, ManagerReferralsRewardsMoneySchema.test.ts, ManagerReferralsRewardsQueryKeys.test.ts, ManagerReferralsRewardsUrlContract.test.ts, useManagerReferralsRewardsForm.test.ts, useManagerReferralsRewardsLogic.test.ts, useManagerReferralsRewardsMutations.test.ts, useManagerReferralsRewardsQueries.test.ts, useManagerReferralsRewardsStore.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Current verification: `24/24` Vitest suites (`34/34` tests) passed (`VITEST_EXIT=0`), covering `ManagerReferralsRewardsBehavior.test.tsx`, `ManagerReferralsRewardsQueryKeys.test.ts` (`branchId: 'all'` & `isSameReferralsScope`), `useManagerReferralsRewardsQueries.test.ts` (`usePermissions()`, guarded `placeholderData`), `useManagerReferralsRewardsMutations.test.ts`, `ManagerReferralsRewardsFormatters.test.ts` (`0`/`False`/`True`/`NaN`/`JPY`/`KWD`), `ManagerReferralsRewardsMockScenarios.test.ts`, and all remaining contract/store/form suites. Browser/Playwright/`axe-core` execution remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. **Domain purity / Rule 11 note:** `manager_reports_referrals` combines Reports & Referrals domains (anti-conjoined-twin finding), and `COUNTED_BUSINESS_FILES=37` (`>25`, single referrals/rewards lifecycle plus local infra copies). Residual shared infra imports remain (`DialogFocusTrap`, `ResponsiveTable`, `ManagerStatCard`, `ManagerPagination`, `ManagerSearchableDropdown`, `CopyButton`, `ManagerConfirmProvider`, `useDateRangeSuffix`, `ManagerInfrastructureMockApiUrl`).
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- Backend OpenAPI spec, RBAC grants, and tenant/branch enforcement remain `NOT_VERIFIED`.
+- Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; host `src/lib/usePermissions.ts` fails closed and exposes no `branchId`.
+- `CopyButton` desktop touch target (`<44px`) lives in host `src/components/ui/CopyButton.tsx`.
+- Live browser runtime, `next build`, Playwright E2E, `axe-core`, 7 responsive widths, and 200% zoom remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child Tier4 leaf route exists.
-- [x] Business source, tests, mocks and locales are owned by the leaf.
-- [x] Canonical folders are used; module-owned filenames receive the leaf prefix.
-- [x] URL/API config is leaf-local and keeps existing URL values.
-- [x] Documentation trio, host contract stub and isolated test harness exist.
-- [ ] All five qualification gates and workflow splitting are approved only after the post-migration physical audit.
-- [ ] Host test/typecheck/build/browser and accessibility execution remain `NOT_VERIFIED`.
+- [x] Direct-child Tier4 leaf route exists (`TOTAL_FILES=64`, `COUNTED_BUSINESS_FILES=37` — domain merger & `>25` count documented).
+- [x] Business source, tests, mocks, and EN/HI locales (`59/59` keys) are owned by the leaf.
+- [x] Static hygiene clean: `tsc --noEmit` (`0`), `eslint` (`0`), `i18n:merge` (`143` sources, `0` collisions), `BOM_COUNT=0`, `STATIC_HITS=0`, `CEILING_WATCH=0`.
+- [x] Dead `getUser()` eliminated; `branchId ?? 'all'` + `isSameReferralsScope()` + `scopedAll(scope)` invalidation applied.
+- [x] `ManagerReferralsRewardsSectionBoundary`, `noValidate` + invalid-field focus on `AddModal`, opacity hack `border-danger/30` fixed, `wa.me` moved to `url_config.ts`, `StatusCodes` in mocks/scenarios, `displayValue()` delegated, and 1:1 `contracts/host-stubs.d.ts` + `Harness.tsx` updated.
+- [ ] Domain merger (`manager_reports_referrals`), backend OpenAPI/RBAC, and host `src/lib/api.ts` CSRF/401 remain open.
+- [ ] Live browser/`next build`/Playwright/`axe-core` execution remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerReferralsRewardsHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.

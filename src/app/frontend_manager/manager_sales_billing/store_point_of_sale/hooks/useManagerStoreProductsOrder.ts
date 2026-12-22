@@ -10,9 +10,10 @@ import type { ManagerConfirmType } from '@/components/ui/manager_confirm_modal/M
 import type { ManagerToastType } from '@/components/ui/manager_toast/ManagerToastTypes';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 import { GYM_DETAILS } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGymIdentity';
+
+import { getManagerStorePointOfSaleErrorMessage } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/utils/ManagerStorePointOfSaleErrorToast';
 
 
 
@@ -92,7 +93,9 @@ export function useManagerStoreProductsOrder(
           total: orderTotal,
           paymentMethod: ui.orderMethod,
         });
-        window.setTimeout(() => window.print(), 100);
+        window.setTimeout(() => {
+          if (typeof window.print === 'function') window.print();
+        }, 100);
       }
       ui.resetOrder();
     },
@@ -114,7 +117,7 @@ export function useManagerStoreProductsOrder(
     try {
       await mutations.placeOrder();
     } catch (error: unknown) {
-      showToast(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error');
+      showToast(getManagerStorePointOfSaleErrorMessage(error, t('TEXT_GENERIC_ERROR')), 'error');
     }
   };
   const closeOrderModal = async () => { await confirmAndClose(() => { mutations.resetIdempotency(); ui.resetOrder(); }); };

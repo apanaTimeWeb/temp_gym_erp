@@ -18,7 +18,7 @@ export default function ManagerPayrollAndLedgerAdvanceTable() {
   const t = useTranslations('MANAGER_STAFF_PAYROLL_AND_ATTENDANCE');
   const locale = useLocale();
 
-  const { form, selectedStaffId, selectedStaff, staffOptions, submit, handleClose } = useManagerStaffPayrollAndAttendanceAdvanceForm();
+  const { form, selectedStaff, staffOptions, submit, handleClose } = useManagerStaffPayrollAndAttendanceAdvanceForm();
   return (
     <div className="max-w-2xl bg-card p-6 rounded-xl border border-border">
       <div className="flex items-center justify-between mb-6">
@@ -34,7 +34,7 @@ export default function ManagerPayrollAndLedgerAdvanceTable() {
           {t('COPY_RESET_2')}
         </button>
       </div>
-      <form data-testid="manager_hr-managerhradvancetable-form-1" onSubmit={submit} className="space-y-5">
+      <form noValidate data-testid="manager_hr-managerhradvancetable-form-1" onSubmit={submit} className="space-y-5">
         {form.formState.errors.root?.message && (
           <div role="alert" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
             {form.formState.errors.root.message}
@@ -113,7 +113,7 @@ export default function ManagerPayrollAndLedgerAdvanceTable() {
             data-testid="manager_hr-manager-hr-advance-table-button-submit"
             type="submit"
             aria-busy={form.formState.isSubmitting}
-            disabled={form.formState.isSubmitting || !selectedStaffId}
+            disabled={form.formState.isSubmitting}
             className="min-h-11 min-w-36 inline-flex items-center justify-center gap-2 px-6 py-2 bg-primary text-on-primary rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer hover:bg-primary-hover motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
           >
             {form.formState.isSubmitting && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}

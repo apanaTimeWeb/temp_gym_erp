@@ -39,16 +39,16 @@ export default function ManagerStaffDirectoryStaffTableContent({ staff, totalSta
     <>
       <div className="hidden lg:block flex-1">
         <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-          <div className="max-h-160 overflow-auto">
+          <div role="region" tabIndex={0} aria-label={t('STAFF_DIR_ARIA_STAFF_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
             <ManagerInfrastructureResponsiveTable labels={[...translatedHeaders, t('COPY_ACTIONS_3')]}>
               <table className="w-full">
-                <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+                <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                   <tr>
                     {translatedHeaders.map((header, index) => (
                       <th
                         key={STAFF_TABLE_HEADERS[index]}
                         className={`text-xs font-semibold uppercase tracking-wider px-3 py-3 whitespace-nowrap ${
-                          index === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                          index === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                         } ${index === 4 || index === 5 ? 'text-end' : 'text-start'}`}
                       >
                         {header}

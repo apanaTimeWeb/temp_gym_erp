@@ -115,6 +115,8 @@
     "TABLE_HEADER_OVERDUE_AMOUNT": "अतिदेय राशि",
     "TABLE_HEADER_DUE_DATE": "देय तिथि",
     "TABLE_HEADER_DAYS_OVERDUE": "अतिदेय दिन",
-    "TEXT_INVALID_DATE_RANGE": "आरंभ तिथि समाप्ति तिथि के बराबर या उससे पहले होनी चाहिए।"
+    "TEXT_INVALID_DATE_RANGE": "आरंभ तिथि समाप्ति तिथि के बराबर या उससे पहले होनी चाहिए।",
+    "COPY_CLEAR_SEARCH": "खोज साफ़ करें",
+    "COPY_LOADING": "लोड हो रहा है..."
   }
 }

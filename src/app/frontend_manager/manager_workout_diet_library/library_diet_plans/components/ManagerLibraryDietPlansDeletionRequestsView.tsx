@@ -8,18 +8,40 @@ import { ManagerLibraryDietPlansDisplayValue } from '@/app/frontend_manager/mana
 
 export default function ManagerLibraryDietPlansDeletionRequestsView() {
   const t = useTranslations('MANAGER_LIBRARY_DIET_PLANS');
-  const { pendingDeletions, approveDeletion, rejectDeletion, isPending, saving } = useManagerLibraryDietPlansLogic();
+  const { pendingDeletions, approveDeletion, rejectDeletion, isPending, isFetching, isError, errorMessage, loadAll, saving } = useManagerLibraryDietPlansLogic();
 
   if (isPending) {
     return (
       <div className="space-y-4" role="status" aria-live="polite" aria-busy="true" aria-label={t('TEXT_DELETION_LOADING_ARIA')}>
-        {[1, 2].map((i) => (
-          <div key={i} className="h-36 rounded-xl border border-border bg-skeleton-base p-5 motion-safe:animate-pulse">
+        {['del-req-skel-a', 'del-req-skel-b'].map((id) => (
+          <div key={id} className="h-36 rounded-xl border border-border bg-skeleton-base p-5 motion-safe:animate-pulse">
             <div className="h-5 w-1/3 rounded bg-skeleton-highlight" />
             <div className="mt-3 h-4 w-1/2 rounded bg-skeleton-highlight" />
             <div className="mt-4 h-8 w-1/4 rounded bg-skeleton-highlight" />
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div
+        data-testid="manager_library-deletion-requests-error"
+        role="alert"
+        className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-danger bg-danger-bg p-6 text-center"
+      >
+        <p className="text-sm font-semibold text-danger-text">{errorMessage || t('TEXT_GENERIC_ERROR')}</p>
+        <button
+          type="button"
+          disabled={Boolean(isFetching)}
+          aria-busy={Boolean(isFetching)}
+          onClick={() => void loadAll()}
+          data-testid="manager_library-deletion-requests-retry"
+          className="min-h-11 px-4 rounded-lg bg-primary text-on-primary hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+        >
+          {t('COPY_RETRY_1')}
+        </button>
       </div>
     );
   }

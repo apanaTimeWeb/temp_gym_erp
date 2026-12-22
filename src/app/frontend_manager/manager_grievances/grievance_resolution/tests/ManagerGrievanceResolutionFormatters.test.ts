@@ -17,9 +17,15 @@ describe('ManagerGrievanceResolutionFormatters behavioral contract', () => {
   it('ManagerGrievanceResolutionFormatKpi formats KPI values', () => {
     expect(moduleUnderTest.ManagerGrievanceResolutionFormatKpi(1234, 'en-IN')).toBeTruthy();
   });
-  it('ManagerGrievanceResolutionDisplayValue provides en-dash nullable fallback', () => {
+  it('ManagerGrievanceResolutionDisplayValue provides en-dash nullable fallback while preserving 0 and false', () => {
     expect(moduleUnderTest.ManagerGrievanceResolutionDisplayValue(null)).toBe('—');
+    expect(moduleUnderTest.ManagerGrievanceResolutionDisplayValue(0)).toBe('0');
+    expect(moduleUnderTest.ManagerGrievanceResolutionDisplayValue(false)).toBe('False');
     expect(moduleUnderTest.ManagerGrievanceResolutionDisplayValue('Ready')).toBe('Ready');
+  });
+  it('ManagerGrievanceResolutionFormatCurrency handles 0-decimal and 3-decimal currencies', () => {
+    expect(moduleUnderTest.ManagerGrievanceResolutionFormatCurrency(500, 'JPY', 'en-US')).toContain('500');
+    expect(moduleUnderTest.ManagerGrievanceResolutionFormatCurrency(12345, 'KWD', 'en-US')).toContain('12.345');
   });
   it('ManagerGrievanceResolutionMaskSensitiveData masks sensitive identifiers by default', () => {
     expect(moduleUnderTest.ManagerGrievanceResolutionMaskSensitiveData('9876543210', 'phone')).not.toBe('9876543210');

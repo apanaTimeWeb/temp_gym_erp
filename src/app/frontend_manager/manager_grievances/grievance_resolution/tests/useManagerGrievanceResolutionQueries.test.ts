@@ -5,6 +5,9 @@ import { ManagerGrievanceResolutionApi } from '@/app/frontend_manager/manager_gr
 import * as moduleUnderTest from '@/app/frontend_manager/manager_grievances/grievance_resolution/hooks/useManagerGrievanceResolutionQueries';
 
 const queryConfigs: Array<{ queryKey: readonly unknown[]; queryFn: () => Promise<unknown> }> = [];
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: vi.fn(() => ({ can: () => false, user: { id: 'user-1', tenantId: 'tenant-1' } })),
+}));
 vi.mock('@tanstack/react-query', () => ({
   useQuery: vi.fn((config: { queryKey: readonly unknown[]; queryFn: () => Promise<unknown> }) => {
     queryConfigs.push(config);
@@ -16,12 +19,12 @@ vi.mock('@/app/frontend_manager/manager_grievances/grievance_resolution/api/mana
 }));
 
 describe('useManagerGrievanceResolutionQueries', () => {
-  it('registers the tenant-scoped owning list query and surfaces API failures', async () => {
+  it('registers the tenant/branch/user-scoped owning list query and surfaces API failures', async () => {
     queryConfigs.length = 0;
     const { result } = renderHook(() => moduleUnderTest.useManagerGrievanceResolutionTickets());
     expect(result.current.data).toEqual([]);
     expect(queryConfigs).toHaveLength(1);
-    expect(queryConfigs[0]?.queryKey).toEqual(['manager_grievance', 'scoped', null, null, 'list']);
+    expect(queryConfigs[0]?.queryKey).toEqual(['manager_grievance', 'scoped', 'tenant-1', 'all', 'user-1', 'list']);
 
     vi.mocked(ManagerGrievanceResolutionApi.fetchGrievanceTickets).mockResolvedValueOnce({
       success: false,

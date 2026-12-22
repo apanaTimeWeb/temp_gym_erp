@@ -18,8 +18,12 @@ export interface ManagerNotificationsInboxViewModel {
   setPriorityFilter: (value: string) => void;
   statusFilter: string;
   setStatusFilter: (value: string) => void;
+  hasActiveFilters?: boolean;
+  resetFilters?: () => void;
   handleMarkRead: (id: string) => Promise<void>;
   handleMarkAllRead: () => Promise<void>;
   handleDelete: (id: string) => Promise<void>;
+  retryKpis?: () => Promise<void>;
+  retryList?: () => Promise<void>;
   reload: () => Promise<void>;
 }

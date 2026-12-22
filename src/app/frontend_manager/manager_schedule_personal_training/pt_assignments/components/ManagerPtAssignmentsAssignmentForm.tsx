@@ -33,6 +33,7 @@ export default function ManagerPtAssignmentsAssignmentForm(props: ManagerPtAssig
       className="fixed inset-0 z-30 flex justify-end bg-overlay-backdrop"
     >
       <form
+        noValidate
         onSubmit={submit}
         className="h-full w-full max-w-md bg-overlay border-s border-border shadow-dialog flex flex-col"
         data-testid="manager_pt-managerptassignmentform-form-1"
@@ -86,7 +87,7 @@ export default function ManagerPtAssignmentsAssignmentForm(props: ManagerPtAssig
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="manager-managerptassignmentform-field-1" className="block text-sm font-bold text-text-primary">{t('COPY_TRAINER_2')}</label>
+            <span className="block text-sm font-bold text-text-primary">{t('COPY_TRAINER_2')}</span>
             <Controller
               control={control}
               name="trainerId"
@@ -105,7 +106,7 @@ export default function ManagerPtAssignmentsAssignmentForm(props: ManagerPtAssig
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="manager-managerptassignmentform-field-2" className="block text-sm font-bold text-text-primary">{t('COPY_PT_PACKAGE')}</label>
+            <span className="block text-sm font-bold text-text-primary">{t('COPY_PT_PACKAGE')}</span>
             <Controller
               control={control}
               name="packageId"

@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Dumbbell, Loader2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
 import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
@@ -18,6 +18,28 @@ interface Props {
   saving: boolean;
   onClose: () => void;
   onSubmit: (values: ManagerPtScheduleSessionFormValues) => Promise<void>;
+}
+
+const SCHEDULE_FIELD_SELECTORS: Array<{ field: keyof ManagerPtScheduleSessionFormValues; id: string }> = [
+  { field: 'assignmentId', id: 'pt-session-assignment' },
+  { field: 'sessionDate', id: 'pt-session-date' },
+  { field: 'sessionTime', id: 'pt-session-time' },
+  { field: 'durationMinutes', id: 'pt-session-duration' },
+  { field: 'location', id: 'pt-session-location' },
+  { field: 'trainerNotes', id: 'pt-session-notes' },
+];
+
+function focusFirstInvalidScheduleField(fieldErrors: FieldErrors<ManagerPtScheduleSessionFormValues>): void {
+  if (typeof document === 'undefined') return;
+  for (const item of SCHEDULE_FIELD_SELECTORS) {
+    if (!fieldErrors[item.field]) continue;
+    const el = document.getElementById(item.id);
+    if (el) {
+      el.scrollIntoView?.({ block: 'center' });
+      el.focus?.();
+    }
+    break;
+  }
 }
 
 /** @description Modal dialog for scheduling a personal training session against an active PT assignment. */
@@ -60,7 +82,6 @@ export default function ManagerPtAssignmentsScheduleSessionModal({ open, assignm
   if (!open) return null;
 
   const handleFormSubmit = async (data: ManagerPtScheduleSessionFormValues) => {
-    reset(data);
     await onSubmit(data);
     reset();
   };
@@ -96,7 +117,10 @@ export default function ManagerPtAssignmentsScheduleSessionModal({ open, assignm
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 pt-4 custom-scrollbar">
+        <form noValidate onSubmit={handleSubmit(handleFormSubmit, focusFirstInvalidScheduleField)} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 pt-4 custom-scrollbar">
+          <p role="note" className="rounded-lg border border-warning bg-warning-bg px-3 py-2 text-xs text-warning-text">
+            {t('TEXT_SESSION_SCHEDULE_LOCAL_NOTE')}
+          </p>
           <div>
             <label htmlFor="pt-session-assignment" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
               {t('TEXT_SELECT_CLIENT_PACKAGE')}
@@ -104,6 +128,8 @@ export default function ManagerPtAssignmentsScheduleSessionModal({ open, assignm
             <select
               id="pt-session-assignment"
               {...register('assignmentId')}
+              aria-invalid={errors.assignmentId ? 'true' : undefined}
+              aria-describedby={errors.assignmentId ? 'pt-session-assignment-error' : undefined}
               data-testid="manager_pt-schedule-select-assignment"
               className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
@@ -119,7 +145,7 @@ export default function ManagerPtAssignmentsScheduleSessionModal({ open, assignm
                 ))
               )}
             </select>
-            {errors.assignmentId && <p className="mt-1 text-xs text-danger-text">{errors.assignmentId.message}</p>}
+            {errors.assignmentId && <p id="pt-session-assignment-error" role="alert" className="mt-1 text-xs text-danger-text">{errors.assignmentId.message}</p>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -131,10 +157,12 @@ export default function ManagerPtAssignmentsScheduleSessionModal({ open, assignm
                 id="pt-session-date"
                 type="date"
                 {...register('sessionDate')}
+                aria-invalid={errors.sessionDate ? 'true' : undefined}
+                aria-describedby={errors.sessionDate ? 'pt-session-date-error' : undefined}
                 data-testid="manager_pt-schedule-input-date"
                 className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
-              {errors.sessionDate && <p className="mt-1 text-xs text-danger-text">{errors.sessionDate.message}</p>}
+              {errors.sessionDate && <p id="pt-session-date-error" role="alert" className="mt-1 text-xs text-danger-text">{errors.sessionDate.message}</p>}
             </div>
 
             <div>
@@ -145,10 +173,12 @@ export default function ManagerPtAssignmentsScheduleSessionModal({ open, assignm
                 id="pt-session-time"
                 type="time"
                 {...register('sessionTime')}
+                aria-invalid={errors.sessionTime ? 'true' : undefined}
+                aria-describedby={errors.sessionTime ? 'pt-session-time-error' : undefined}
                 data-testid="manager_pt-schedule-input-time"
                 className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
-              {errors.sessionTime && <p className="mt-1 text-xs text-danger-text">{errors.sessionTime.message}</p>}
+              {errors.sessionTime && <p id="pt-session-time-error" role="alert" className="mt-1 text-xs text-danger-text">{errors.sessionTime.message}</p>}
             </div>
           </div>
 
@@ -164,10 +194,12 @@ export default function ManagerPtAssignmentsScheduleSessionModal({ open, assignm
                 max={180}
                 step={15}
                 {...register('durationMinutes', { valueAsNumber: true })}
+                aria-invalid={errors.durationMinutes ? 'true' : undefined}
+                aria-describedby={errors.durationMinutes ? 'pt-session-duration-error' : undefined}
                 data-testid="manager_pt-schedule-input-duration"
                 className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
-              {errors.durationMinutes && <p className="mt-1 text-xs text-danger-text">{errors.durationMinutes.message}</p>}
+              {errors.durationMinutes && <p id="pt-session-duration-error" role="alert" className="mt-1 text-xs text-danger-text">{errors.durationMinutes.message}</p>}
             </div>
 
             <div>
@@ -180,9 +212,12 @@ export default function ManagerPtAssignmentsScheduleSessionModal({ open, assignm
                 maxLength={120}
                 placeholder={t('TEXT_SCHEDULE_LOCATION_PLACEHOLDER')}
                 {...register('location')}
+                aria-invalid={errors.location ? 'true' : undefined}
+                aria-describedby={errors.location ? 'pt-session-location-error' : undefined}
                 data-testid="manager_pt-schedule-input-location"
                 className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
+              {errors.location && <p id="pt-session-location-error" role="alert" className="mt-1 text-xs text-danger-text">{errors.location.message}</p>}
             </div>
           </div>
 

@@ -1,21 +1,28 @@
 import { parseISO } from 'date-fns';
 
+import { displayValue } from '@/lib/display_value';
 
-/**
- * Module-local display utilities for store. Converts minor-unit monetary values,
- * dates, nullable display values, masked identifiers, numeric metrics, and percentages.
- */
-/**
- * @description Formats or transforms data for manager store presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND', 'CLP']);
+const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'JOD', 'IQD', 'OMR', 'TND']);
+
+/** @description Formats minor-unit monetary values using ISO currency decimals and the active locale. */
 export function ManagerStoreProductsFormatCurrency(amountMinor: number, currencyCode: string, locale: string): string {
-  const currency = currencyCode;
-  const zeroDecimal = new Set(['JPY', 'KRW']);
-  const threeDecimal = new Set(['KWD', 'BHD', 'JOD', 'IQD']);
-  const divisor = (() => { if (zeroDecimal.has(currency)) return 1; return (() => { if (threeDecimal.has(currency)) return 1000; return 100; })(); })();
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: (() => { if (divisor === 1) return 0; return (() => { if (threeDecimal.has(currency)) return 3; return 2; })(); })(), maximumFractionDigits: (() => { if (divisor === 1) return 0; return (() => { if (threeDecimal.has(currency)) return 3; return 2; })(); })() }).format(amountMinor / divisor);
+  const currency = currencyCode.toUpperCase();
+  let divisor = 100;
+  let decimals = 2;
+  if (ZERO_DECIMAL_CURRENCIES.has(currency)) {
+    divisor = 1;
+    decimals = 0;
+  } else if (THREE_DECIMAL_CURRENCIES.has(currency)) {
+    divisor = 1000;
+    decimals = 3;
+  }
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(amountMinor / divisor);
 }
 
 /**
@@ -45,13 +52,9 @@ export function ManagerStoreProductsFormatKpi(value: number, locale = 'en-IN'): 
   return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
-/**
- * @description Formats or transforms data for manager store presentation without owning server state.
- * @dependencies Uses module-local formatting/constants and approved platform APIs only.
- * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
- */
-export function ManagerStoreProductsDisplayValue(value: string | number | null | undefined): string {
-  return value === null || value === undefined || value === '' ? '—' : String(value);
+/** @description Delegates nullable display normalization to `@/lib/display_value`, preserving `0` and booleans. */
+export function ManagerStoreProductsDisplayValue(value: string | number | boolean | null | undefined): string {
+  return displayValue(value);
 }
 
 /**

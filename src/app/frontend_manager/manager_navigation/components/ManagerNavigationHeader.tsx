@@ -94,7 +94,7 @@ export default function ManagerNavigationHeader({
           aria-label={t('COPY_TOGGLE_SIDEBAR')}
           aria-controls="manager-sidebar"
           aria-expanded={isMobileViewport ? isMobileSidebarOpen : !isSidebarCollapsed}
-          className="md:hidden inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-primary/35 bg-primary-subtle text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 cursor-pointer"
+          className="md:hidden inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-xl border border-primary bg-primary-subtle text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 cursor-pointer"
           onClick={handleToggleSidebar}
           type="button"
         >
@@ -103,7 +103,7 @@ export default function ManagerNavigationHeader({
 
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary/35 bg-primary-subtle text-primary-text shadow-card sm:inline-flex" aria-hidden="true">
+            <span className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary bg-primary-subtle text-primary-text shadow-card sm:inline-flex" aria-hidden="true">
               <Building2 size={13} strokeWidth={2.2} />
             </span>
             <span className="truncate text-sm sm:text-[15px] font-semibold tracking-tight text-text-primary">
@@ -112,7 +112,7 @@ export default function ManagerNavigationHeader({
             {branchName && (
               <span
                 data-testid="manager-header-branch-badge"
-                className="inline-flex shrink-0 items-center rounded-md border border-pay-upi-text/30 bg-pay-upi-bg px-2.5 py-0.5 text-xs font-semibold text-pay-upi-text shadow-card"
+                className="inline-flex shrink-0 items-center rounded-md border border-pay-upi-text bg-pay-upi-bg px-2.5 py-0.5 text-xs font-semibold text-pay-upi-text shadow-card"
               >
                 {branchName}
               </span>
@@ -143,7 +143,7 @@ export default function ManagerNavigationHeader({
           aria-label={t('COPY_OPEN_QR_SCANNER_KIOSK_MODE')}
           title={t('COPY_SCANNER')}
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-success/30 bg-success-bg px-2.5 text-success-text hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-2.5 text-success-text hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
           <QrCode size={17} strokeWidth={2} aria-hidden="true" />
           <span className="hidden text-xs font-semibold xl:inline">{t('COPY_SCANNER')}</span>

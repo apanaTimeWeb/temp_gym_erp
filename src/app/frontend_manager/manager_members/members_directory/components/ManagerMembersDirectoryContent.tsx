@@ -3,12 +3,13 @@
 import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import dynamic from 'next/dynamic';
 
+import { useTranslations } from 'next-intl';
+
 import ManagerToast from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryLocalToast';
-
-
 
 import ManagerMembersDirectoryKPIs from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryKPIs';
 import ManagerMembersDirectoryMessageModal from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryMessageModal';
+import { ManagerMembersDirectorySectionBoundary } from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectorySectionBoundary';
 import ManagerMembersDirectoryTable from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryTable';
 import ManagerMembersDirectoryThermalReceipt from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryThermalReceipt';
 import ManagerMembersDirectoryToolbar from '@/app/frontend_manager/manager_members/members_directory/components/ManagerMembersDirectoryToolbar';
@@ -28,14 +29,18 @@ const ManagerMembersDirectoryAddPaymentModal = dynamic(() => import('@/app/front
 
 /** @description Renders the ManagerMembersDirectoryContent component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (10 documented module/import dependencies).. @edge-case Preserves modal lifecycle. */
 export function ManagerMembersDirectoryContent() {
+  const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
   const { toast, hideToast, msgModal, closeMsg, printData, isMemberProfileView } = useManagerMembersDirectoryLogic();
 
   return (
     <div className="min-h-full pb-10">
       <div className="print-hide">
-        {!isMemberProfileView ? (
-          <>
-            
+        <ManagerMembersDirectorySectionBoundary
+          title={t('BOUNDARY_TITLE')}
+          message={t('BOUNDARY_MESSAGE')}
+          retryLabel={t('BOUNDARY_RETRY')}
+        >
+          {!isMemberProfileView ? (
             <div className="p-4 sm:p-6 space-y-5">
               <ManagerMembersDirectoryKPIs />
               <div className="space-y-4">
@@ -43,10 +48,10 @@ export function ManagerMembersDirectoryContent() {
                 <ManagerMembersDirectoryTable />
               </div>
             </div>
-          </>
-        ) : (
-          <ManagerMembersDirectoryMemberProfile />
-        )}
+          ) : (
+            <ManagerMembersDirectoryMemberProfile />
+          )}
+        </ManagerMembersDirectorySectionBoundary>
 
         <ManagerMembersDirectoryModal />
         <ManagerMembersDirectoryRenewModal />

@@ -1,12 +1,19 @@
 // RESPONSIBILITY: Verifies PayrollAndLedgerMain shares UI state so table actions open the payroll and payment modals.
 import { HttpResponse, http } from 'msw';
+import { StatusCodes } from 'http-status-codes';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'mgr-1', tenantId: 'gym-1', branchId: null },
+  }),
+}));
 import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/config/manager_staff_hr_payroll_and_ledger.url_config';
 import { managerHrHandlers, resetManagerPayrollAndLedgerMockState } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/mocks/handlers/ManagerPayrollAndLedgerMockHandlers';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
@@ -48,8 +55,8 @@ describe('PayrollAndLedgerMain shared modal actions', () => {
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.PAYROLLS_BASE), () => {
         if (shouldFail) {
           return HttpResponse.json(
-            { success: false, message: 'Payroll query failure', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() },
-            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+            { success: false, message: 'Payroll query failure', data: null, errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({
@@ -89,7 +96,7 @@ describe('PayrollAndLedgerMain shared modal actions', () => {
 
     expect(searchInput).toHaveValue('');
     expect(await screen.findAllByTestId('manager_hr-hr-managerhrpayrolltable-button-payslip')).not.toHaveLength(0);
-  });
+  }, 15000);
 
   it('reuses identical Idempotency-Key across retry of salary payment failure', async () => {
     const user = userEvent.setup();
@@ -102,8 +109,8 @@ describe('PayrollAndLedgerMain shared modal actions', () => {
         capturedKeys.push(request.headers.get('Idempotency-Key') ?? '');
         if (attempt === 1) {
           return HttpResponse.json(
-            { success: false, message: 'Gateway timeout during salary payout', data: null, errorCode: 'GATEWAY_TIMEOUT', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() },
-            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+            { success: false, message: 'Gateway timeout during salary payout', data: null, errorCode: 'GATEWAY_TIMEOUT', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({

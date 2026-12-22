@@ -61,20 +61,29 @@ Mutations retain the source invalidation intent and local query keys. Verify rea
 The previous multi-workflow leaf was separated into direct-child sibling leaves. This leaf contains its own code and support artifacts; sibling imports are prohibited. Rollback requires restoring the prior source snapshot and routes together.
 
 ## 17. Test Coverage Map
-Workflow-focused test files are stored in `tests/`, with the leaf harness under `tests/harness/`. Host Vitest execution is `NOT_VERIFIED` because the host package manifest and dependencies were not part of the archive.
+Workflow-focused test files live in `tests/` (`27/27` Vitest suites, `36/36` tests passing, `VITEST_EXIT=0`), with the leaf harness under `tests/harness/`. Full Playwright E2E, `axe-core`, 7-width responsive, 200% zoom, and print checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 18. Architecture Exceptions
-Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Follow-up narrowing of any omnibus API/hooks must preserve behavior and cannot introduce cross-leaf imports.
+- `INFRA_IMPORTS=9` (`INFRA_RUNTIME=6`): retains `useManagerInfrastructureDebounce`, `useManagerInfrastructureDialogFocusTrap`, `useManagerInfrastructureUnsavedChangesGuard`, `ManagerInfrastructureIdempotency`, `MANAGER_ITEMS_PER_PAGE`, and mock/test URL helper.
+- Local replacements added in Unit 31: `ManagerWorkoutPlanManagementDomainError`, `ManagerWorkoutPlanManagementErrorToast` (`sonner` w/ `{ id }`), and `ManagerWorkoutPlanManagementSectionBoundary`.
+- **Legacy leftovers (`COUNTED_BUSINESS_FILES=35` > `25`):** Contains a single genuine workout-plan CRUD workflow plus non-destructively retained legacy exercise/assignment leftovers (`managerExerciseFormSchema`, `ManagerWorkoutPlansAssignmentMockData`, `assignment.types`, `snapshot.types`, `ResolveView`, and shared `MANAGER_WORKOUT_PLANS` locale namespace).
+- Static level options (`MANAGER_WORKOUT_PLANS_LEVELS`, `WORKOUT_LEVEL_FILTER_OPTIONS`); backend catalog contract is `CONTRACT_MISSING` / `NOT_VERIFIED`.
+- Mock fixtures provide representative workout plans, not 10/100/500+ 3-tier scale files.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
+- Backend OpenAPI/DTO/RBAC specs and server-side tenant/branch isolation enforcement remain `NOT_VERIFIED`.
+- Host `src/lib/usePermissions.ts` is fail-closed and does not expose `branchId` (normalized to `'all'` in query scope).
+- Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh.
+- Shared `MANAGER_WORKOUT_PLANS` Hindi locale block carries legacy mixed Hinglish/English strings; new `manager_workout_plan_management` keys (`WPM_*`) are clean Devanagari Hindi (`84/84` EN/HI parity, `0` merge collisions).
+- Browser/runtime checks (`next build`, Playwright E2E, `axe-core`, 7 widths, 200% zoom, `@media print`) are `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child leaf route and route boundaries are present (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
-- [x] Source files are local to this sibling; no business sibling imports are introduced (`url_config.ts` and `query_keys.ts` adhere to strict Rule 11 ownership).
-- [x] Canonical category folders and file-size ceilings (`.tsx <= 300`, `hooks/*.ts <= 150`, `utils/*.ts <= 120`) are satisfied.
-- [x] Live `@/lib/api` backend connectivity with canonical MSW test envelopes, payload-fingerprinted `Idempotency-Key` retries, active-submit guards, blank-safe number coercion, filter-reset recovery, and `parseSafeDate` NaN guards.
-- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge, and Vitest suites verified passing.
+- [x] Source files are local to this sibling; no business sibling imports are introduced (`url_config.ts` owns `/api/v1/manager/workouts*`).
+- [x] Canonical category folders and file-size ceilings (`.tsx <= 300`, `hooks/*.ts <= 150`, `utils/*.ts <= 120`) verified (`OVER_CEILING=0`, `WATCH_CEILING=0`).
+- [x] 1:1 `contracts/host-stubs.d.ts`, `usePermissions()` tenant/`branchId ?? 'all'`/`userId` scope + guarded `placeholderData`, `ManagerWorkoutPlanManagementSectionBoundary` (banner + grid), AA `text-primary-text` contrast fix, `StatusCodes`, `displayValue()` delegation + 0/2/3-decimal currency guards, `noValidate` + invalid-field focus/scroll + level/tags error wiring, Zod `.trim()`/`.max()` parity, stable tag keys, `isFetching` retry disable, fingerprinted `Idempotency-Key` retries, EN/HI parity (`84/84`), and MSW behavioral tests verified.
+- [x] Host ESLint (`--max-warnings=0`, exit `0`), `npm run i18n:merge` (exit `0`, `0` collisions), `npm run typecheck` (`tsc --noEmit`, exit `0`), and Vitest (`27/27` suites, `36/36` tests, exit `0`) verified cleanly.
+- [ ] Live backend E2E, `next build`, `axe-core`, 7-width responsive, 200% zoom, and print verification pending (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.
@@ -85,3 +94,9 @@ This autonomous leaf is intended to be independently auditable and removable wit
 ## V28 API ownership boundary (RBG-35–RBG-50)
 
 Owns workout-plan list and CRUD. Exercise CRUD and assignment workflows are separate autonomous capabilities.
+
+## Unit 31 Audit Metrics (Source Verified, Runtime Deferred)
+- `TOTAL_FILES=61` | `COUNTED_BUSINESS_FILES=35` | `BOM_COUNT=0` | `STRICT_HITS=0` | `TABLE_Z_HITS=0` | `OVER_CEILING=0` | `WATCH_CEILING=0`
+- `INFRA_IMPORTS=9` | `INFRA_RUNTIME=6`
+- `EN_KEYS=84` | `HI_KEYS=84` | `MISSING_HI=0` | `MISSING_EN=0`
+- `ESLINT_EXIT=0` | `I18N_EXIT=0` (`0` collisions) | `VITEST_EXIT=0` (`27/27` suites, `36/36` tests) | `TSC_EXIT=0`

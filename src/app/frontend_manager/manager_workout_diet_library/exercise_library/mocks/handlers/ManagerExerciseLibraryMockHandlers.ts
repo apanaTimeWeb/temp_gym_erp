@@ -1,7 +1,6 @@
 import { MANAGER_WORKOUT_PLANS_API } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/config/manager_workout_diet_library_exercise_library.url_config';
 import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { MOCK_MANAGER_WORKOUT_EXERCISES } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/mocks/fixtures/ManagerExerciseLibraryExerciseMockData';
 import type { ExerciseSnapshot } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/types/manager_workout_plans_snapshot.types';
@@ -55,14 +54,14 @@ export const managerWorkoutHandlers = [
     const id = String(params.id);
     const body = await request.json() as Partial<ExerciseSnapshot>;
     const index = mockExercises.findIndex((exercise) => exercise.id === id);
-    if (index < 0) return HttpResponse.json({ success: false, message: 'Exercise not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: nextRequestId() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (index < 0) return HttpResponse.json({ success: false, message: 'Exercise not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: nextRequestId() }, { status: StatusCodes.NOT_FOUND });
     const updated = { ...mockExercises[index], ...body, id };
     mockExercises = mockExercises.map((exercise) => exercise.id === id ? updated : exercise);
     return HttpResponse.json({ success: true, message: 'Exercise updated', data: updated, requestId: nextRequestId() });
   }),
   http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_WORKOUT_PLANS_API.EXERCISES_BASE}/:id`), ({ params }) => {
     const id = String(params.id);
-    if (!mockExercises.some((exercise) => exercise.id === id)) return HttpResponse.json({ success: false, message: 'Exercise not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: nextRequestId() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!mockExercises.some((exercise) => exercise.id === id)) return HttpResponse.json({ success: false, message: 'Exercise not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: nextRequestId() }, { status: StatusCodes.NOT_FOUND });
     mockExercises = mockExercises.filter((exercise) => exercise.id !== id);
     return HttpResponse.json({ success: true, message: 'Exercise deleted', data: { id }, requestId: nextRequestId() });
   }),

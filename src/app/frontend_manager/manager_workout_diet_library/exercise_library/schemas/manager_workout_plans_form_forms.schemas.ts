@@ -23,9 +23,9 @@ export type WorkoutFormInput = z.input<typeof managerWorkoutFormSchema>;
 export type WorkoutFormValues = z.output<typeof managerWorkoutFormSchema>;
 
 export const managerExerciseFormSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  muscle: z.string().min(2, 'Primary muscle is required'),
-  equipment: z.string().min(1, 'Equipment is required'),
+  name: z.string().trim().min(2, 'Name is required').max(120, 'Name is too long'),
+  muscle: z.string().trim().min(2, 'Primary muscle is required').max(200, 'Primary muscle is too long'),
+  equipment: z.string().trim().min(1, 'Equipment is required').max(60, 'Equipment is too long'),
   difficulty: z.enum(MANAGER_WORKOUT_PLANS_LEVEL_VALUES),
 });
 

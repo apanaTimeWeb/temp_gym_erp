@@ -2,11 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
+import { getManagerPayrollAndLedgerErrorMessage } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/utils/ManagerPayrollAndLedgerErrorMessage';
 
 export default function ManagerWorkflowError({ error, reset }: { error?: Error & { digest?: string }; reset: () => void }) {
   const t = useTranslations('MANAGER_STAFF_PAYROLL_AND_ATTENDANCE');
-  const message = ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'));
+  const message = getManagerPayrollAndLedgerErrorMessage(error, t('TEXT_GENERIC_ERROR'));
 
   return (
     <section

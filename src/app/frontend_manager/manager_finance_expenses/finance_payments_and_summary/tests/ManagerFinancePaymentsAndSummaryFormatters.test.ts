@@ -17,9 +17,15 @@ describe('ManagerFinancePaymentsAndSummaryFormatters behavioral contract', () =>
   it('ManagerFinancePaymentsAndSummaryFormatKpi formats KPI values', () => {
     expect(moduleUnderTest.ManagerFinancePaymentsAndSummaryFormatKpi(1234, 'en-IN')).toBeTruthy();
   });
-  it('ManagerFinancePaymentsAndSummaryDisplayValue provides en-dash nullable fallback', () => {
+  it('ManagerFinancePaymentsAndSummaryDisplayValue provides en-dash nullable fallback while preserving 0 and false', () => {
     expect(moduleUnderTest.ManagerFinancePaymentsAndSummaryDisplayValue(null)).toBe('—');
+    expect(moduleUnderTest.ManagerFinancePaymentsAndSummaryDisplayValue(0)).toBe('0');
+    expect(moduleUnderTest.ManagerFinancePaymentsAndSummaryDisplayValue(false)).toBe('False');
     expect(moduleUnderTest.ManagerFinancePaymentsAndSummaryDisplayValue('Ready')).toBe('Ready');
+  });
+  it('ManagerFinancePaymentsAndSummaryFormatCurrency handles 0-decimal and 3-decimal currencies', () => {
+    expect(moduleUnderTest.ManagerFinancePaymentsAndSummaryFormatCurrency(500, 'JPY', 'en-US')).toContain('500');
+    expect(moduleUnderTest.ManagerFinancePaymentsAndSummaryFormatCurrency(12345, 'KWD', 'en-US')).toContain('12.345');
   });
   it('ManagerFinancePaymentsAndSummaryMaskSensitiveData masks sensitive identifiers by default', () => {
     expect(moduleUnderTest.ManagerFinancePaymentsAndSummaryMaskSensitiveData('9876543210', 'phone')).not.toBe('9876543210');

@@ -1,10 +1,26 @@
 'use client';
 
+import { useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { logger } from '@/lib/logger';
 
-export default function ManagerComposeError({ reset }: { reset: () => void }) {
+export interface ManagerComposeErrorProps {
+  error: Error & { digest?: string };
+  reset: () => void;
+}
+
+export default function ManagerComposeError({ error, reset }: ManagerComposeErrorProps) {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
+
+  // EFFECT: Log route-level error digest safely via central logger without exposing raw message/stack or PII.
+  useEffect(() => {
+    logger.error('Communications compose route error boundary triggered', {
+      digest: error.digest ?? null,
+      errorName: error.name,
+    });
+  }, [error]);
+
   return (
     <section
       className="flex min-h-full items-center justify-center p-6 bg-page text-text-primary"
@@ -18,7 +34,7 @@ export default function ManagerComposeError({ reset }: { reset: () => void }) {
           type="button"
           onClick={reset}
           data-testid="manager_manager_communications-communications-compose-error-boundary-button-retry"
-          className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         >
           {t('COPY_TRY_AGAIN')}
         </button>

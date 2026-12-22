@@ -1,27 +1,43 @@
-import { MANAGER_NOTIFICATIONS_INBOX_API } from '@/app/frontend_manager/manager_communications/notifications_inbox/config/manager_notifications_inbox.url_config';
+// RESPONSIBILITY: MSW handlers mirroring ApiResponse<T> envelope symmetry for notifications_inbox.
+// PRESERVED EXPORTS: managerNotificationsHandlers, resetManagerNotificationsInboxMockState.
 import { http, HttpResponse } from 'msw';
+import { StatusCodes } from 'http-status-codes';
 
-import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
-
-
-
+import { MANAGER_NOTIFICATIONS_INBOX_API } from '@/app/frontend_manager/manager_communications/notifications_inbox/config/manager_notifications_inbox.url_config';
 import { MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES } from '@/app/frontend_manager/manager_communications/notifications_inbox/constants/manager_notifications_inbox.constants';
 import { MOCK_NOTIFICATIONS, MOCK_NOTIFICATION_KPIS } from '@/app/frontend_manager/manager_communications/notifications_inbox/mocks/fixtures/ManagerNotificationsInboxMockData';
 
+export function buildNotificationsMockApiUrl(path: string): string {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `*${normalized}`;
+}
 
 let notifications = structuredClone(MOCK_NOTIFICATIONS);
 
-/**
- * @description Provides the ManagerNotificationsInboxMockHandlers implementation for the notifications module.
- * @dependencies @/app/frontend_manager/manager_communications/manager_notifications_mocks/manager_notifications_mocks_fixtures/ManagerNotificationsInboxMockData; @/app/frontend_manager/manager_communications/manager_notifications_url_config; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_utils/ManagerMockApiUrl
- * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
- */
 export function resetManagerNotificationsInboxMockState(): void {
   notifications = structuredClone(MOCK_NOTIFICATIONS);
 }
 
+function checkIdempotencyKey(request: Request) {
+  const key = request.headers.get('Idempotency-Key');
+  if (!key || !key.trim()) {
+    return HttpResponse.json(
+      {
+        success: false,
+        requestId: crypto.randomUUID(),
+        message: 'Missing Idempotency-Key header',
+        data: null,
+        errorCode: 'MISSING_IDEMPOTENCY_KEY',
+        statusCode: StatusCodes.BAD_REQUEST,
+      },
+      { status: StatusCodes.BAD_REQUEST },
+    );
+  }
+  return null;
+}
+
 export const managerNotificationsHandlers = [
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.BASE), ({ request }) => {
+  http.get(buildNotificationsMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.BASE), ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').toLowerCase();
     const type = url.searchParams.get('type') ?? 'ALL';
@@ -33,21 +49,37 @@ export const managerNotificationsHandlers = [
       (priority === 'ALL' || item.priority === priority) &&
       (status === MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.ALL || item.status === status),
     );
-    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notifications fetched', data: { notifications: items, total: items.length } });
+    return HttpResponse.json(
+      { success: true, requestId: crypto.randomUUID(), message: 'Notifications fetched', data: { notifications: items, total: items.length } },
+      { status: StatusCodes.OK },
+    );
   }),
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.KPIS), () =>
-    HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notification KPIs fetched', data: { ...MOCK_NOTIFICATION_KPIS, total: notifications.length, unread: notifications.filter((n) => n.status === MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.UNREAD).length } }),
-  ),
-  http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_NOTIFICATIONS_INBOX_API.BASE}/:id/read`), ({ params }) => {
+  http.get(buildNotificationsMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.KPIS), () =>
+    HttpResponse.json(
+      {
+        success: true,
+        requestId: crypto.randomUUID(),
+        message: 'Notification KPIs fetched',
+        data: { ...MOCK_NOTIFICATION_KPIS, total: notifications.length, unread: notifications.filter((n) => n.status === MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.UNREAD).length },
+      },
+      { status: StatusCodes.OK },
+    )),
+  http.patch(buildNotificationsMockApiUrl(`${MANAGER_NOTIFICATIONS_INBOX_API.BASE}/:id/read`), ({ params, request }) => {
+    const missing = checkIdempotencyKey(request);
+    if (missing) return missing;
     notifications = notifications.map((n) => n.id === params.id ? { ...n, status: MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.READ, readAt: new Date().toISOString() } : n);
-    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notification marked as read', data: null });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notification marked as read', data: null }, { status: StatusCodes.OK });
   }),
-  http.patch(ManagerInfrastructureMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.MARK_ALL_READ), () => {
+  http.patch(buildNotificationsMockApiUrl(MANAGER_NOTIFICATIONS_INBOX_API.MARK_ALL_READ), ({ request }) => {
+    const missing = checkIdempotencyKey(request);
+    if (missing) return missing;
     notifications = notifications.map((n) => ({ ...n, status: MANAGER_NOTIFICATIONS_INBOX_STATUS_VALUES.READ, readAt: new Date().toISOString() }));
-    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'All notifications marked as read', data: null });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'All notifications marked as read', data: null }, { status: StatusCodes.OK });
   }),
-  http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_NOTIFICATIONS_INBOX_API.BASE}/:id`), ({ params }) => {
+  http.delete(buildNotificationsMockApiUrl(`${MANAGER_NOTIFICATIONS_INBOX_API.BASE}/:id`), ({ params, request }) => {
+    const missing = checkIdempotencyKey(request);
+    if (missing) return missing;
     notifications = notifications.filter((n) => n.id !== params.id);
-    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notification dismissed', data: null });
+    return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Notification dismissed', data: null }, { status: StatusCodes.OK });
   }),
 ];

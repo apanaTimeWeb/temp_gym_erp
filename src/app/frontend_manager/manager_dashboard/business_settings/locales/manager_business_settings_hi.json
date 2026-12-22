@@ -19,7 +19,7 @@
     "COPY_CLOSE": "बंद होने का समय",
     "TEXT_404_TITLE": "संसाधन नहीं मिला",
     "TEXT_404_DESCRIPTION": "अनुरोधित संसाधन नहीं मिल सका। इसे हटाया जा सकता है या आपके पास इसे देखने की अनुमति नहीं हो सकती है।",
-    "TEXT_404_RETURN": "डैशबोर्ड पर लौटें",
+    "TEXT_404_RETURN": "सेटिंग्स पर लौटें",
     "TEXT_OPENING_TIME_FOR_DAY": "{value} खुलने का समय",
     "TEXT_CLOSING_TIME_FOR_DAY": "{value} बंद होने का समय",
     "TEXT_SAVING": "सहेजा जा रहा है…",
@@ -98,6 +98,11 @@
     "TEXT_TPL_PAYMENT_RECEIPT": "भुगतान रसीद",
     "TEXT_TPL_WELCOME_MESSAGE": "स्वागत संदेश",
     "TEXT_TPL_EXPIRY_ALERT": "समाप्ति चेतावनी",
-    "TEXT_TPL_PAYMENT_DUE": "बकाया भुगतान"
+    "TEXT_TPL_PAYMENT_DUE": "बकाया भुगतान",
+    "UNSAVED_CHANGES_TITLE": "असहेजे गए बदलाव",
+    "UNSAVED_CHANGES_MESSAGE": "बिज़नेस सेटिंग्स में आपके बदलाव सहेजे नहीं गए हैं। क्या आप उन्हें छोड़कर जाना चाहते हैं?",
+    "DISCARD_CHANGES": "बदलाव हटाएँ",
+    "KEEP_EDITING": "संपादन जारी रखें",
+    "TEXT_SUBSCRIPTION_STATIC_NOTICE": "यहाँ दिखाए गए सब्सक्रिप्शन स्तर, बिलिंग चक्र और SLA विवरण केवल पढ़ने योग्य स्थिर जानकारी हैं, जब तक बैकएंड एंटाइटलमेंट API अनुबंध जोड़ा नहीं जाता।"
   }
 }

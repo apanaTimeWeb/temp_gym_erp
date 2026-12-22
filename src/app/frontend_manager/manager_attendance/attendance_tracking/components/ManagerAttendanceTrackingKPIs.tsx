@@ -1,18 +1,21 @@
-// RESPONSIBILITY: Renders ManagerAttendanceTrackingKPIs's feature UI using semantic tokens and zero raw colors.
+// RESPONSIBILITY: Renders interactive KPI filter cards (total, member, staff check-ins) using semantic tokens with zero raw colors or gradients.
 'use client';
 import { CalendarCheck, Users, UserCog } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 
 import { useManagerAttendanceTrackingLogic } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingLogic';
+import { ManagerAttendanceTrackingFormatNumber } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingFormatters';
+import type { AttendanceTab } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
 
-/** @description Renders the top KPI stat cards (total check-ins, member check-ins, staff check-ins) for the Attendance module. */
+/** @description Interactive KPI stat cards that filter the Attendance table below with active ring indicator (Rule 70). */
 export default function ManagerAttendanceTrackingKPIs() {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const range = searchParams.get('range') || 'this_month';
 
-  const { todayStats } = useManagerAttendanceTrackingLogic();
+  const { todayStats, tab, setTab } = useManagerAttendanceTrackingLogic();
 
   const getKpiTitle = (key: 'total' | 'member' | 'staff') => {
     if (key === 'total') {
@@ -26,63 +29,75 @@ export default function ManagerAttendanceTrackingKPIs() {
     return t('COPY_STAFF_CHECK_INS');
   };
 
-  const kpis = [
+  const kpis: Array<{
+    key: 'total' | 'member' | 'staff';
+    targetTab: AttendanceTab;
+    label: string;
+    value: number;
+    icon: typeof CalendarCheck;
+    color: string;
+    bg: string;
+    border: string;
+  }> = [
     {
+      key: 'total',
+      targetTab: 'Daily Attendance Report',
       label: getKpiTitle('total'),
       value: todayStats.totalCheckIns,
       icon: CalendarCheck,
       color: 'text-warning-text',
       bg: 'bg-warning-bg',
       border: 'border-border hover:border-warning',
-      topBar: 'from-warning via-warning-text to-transparent',
-      glow: 'bg-warning-bg',
-      stroke: 'var(--chart-warning)',
     },
     {
+      key: 'member',
+      targetTab: 'Member Attendance',
       label: getKpiTitle('member'),
       value: todayStats.memberCheckIns,
       icon: Users,
       color: 'text-info-text',
       bg: 'bg-info-bg',
       border: 'border-border hover:border-info',
-      topBar: 'from-info via-pay-bank-text to-transparent',
-      glow: 'bg-info-bg',
-      stroke: 'var(--chart-info)',
     },
     {
+      key: 'staff',
+      targetTab: 'Staff Attendance',
       label: getKpiTitle('staff'),
       value: todayStats.staffCheckIns,
       icon: UserCog,
       color: 'text-success-text',
       bg: 'bg-success-bg',
       border: 'border-border hover:border-success',
-      topBar: 'from-success via-pay-cash-text to-transparent',
-      glow: 'bg-success-bg',
-      stroke: 'var(--chart-success)',
     },
   ];
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      {kpis.map((s) => (
-        <div
-          key={s.label}
-          className={`relative overflow-hidden rounded-2xl p-5 shadow-card border bg-card flex items-start justify-between gap-3 motion-safe:transition-transform motion-safe:duration-base motion-safe:hover:-translate-y-0.5 hover:shadow-popover ${s.border}`}
-        >
-          <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${s.topBar}`} />
-          <span aria-hidden="true" className={`pointer-events-none absolute -end-6 -bottom-6 h-20 w-20 rounded-full blur-2xl opacity-20 ${s.glow}`} />
-          <svg aria-hidden="true" viewBox="0 0 150 45" className="pointer-events-none absolute bottom-0 end-0 h-12 w-28 opacity-20 rtl:-scale-x-100">
-            <path d="M0 38 Q25 32 45 26 T90 18 T130 12 T150 6" fill="none" stroke={s.stroke} strokeWidth="2.5" strokeLinecap="round" />
-          </svg>
-          <div className="relative min-w-0 flex-1">
-            <p className="text-xs text-text-secondary font-semibold uppercase tracking-wider truncate">{s.label}</p>
-            <p className="text-kpi font-extrabold text-text-primary tabular-nums mt-1.5">{s.value}</p>
-          </div>
-          <div className={`relative w-10 h-10 rounded-xl border border-border ${s.bg} flex items-center justify-center shrink-0 shadow-card`}>
-            <s.icon size={18} strokeWidth={2} className={s.color} aria-hidden="true" />
-          </div>
-        </div>
-      ))}
+      {kpis.map((s) => {
+        const isActive = tab === s.targetTab;
+        const Icon = s.icon;
+        return (
+          <button
+            key={s.key}
+            type="button"
+            aria-pressed={isActive}
+            onClick={() => setTab(isActive && s.key !== 'total' ? 'Daily Attendance Report' : s.targetTab)}
+            className={`relative overflow-hidden rounded-2xl p-5 shadow-card border bg-card flex items-start justify-between gap-3 text-start motion-safe:transition-transform motion-safe:duration-base motion-safe:hover:-translate-y-0.5 hover:shadow-popover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${
+              isActive ? 'ring-2 ring-primary border-primary' : s.border
+            }`}
+          >
+            <div className="relative min-w-0 flex-1">
+              <p className="text-badge text-text-secondary font-semibold uppercase tracking-wider line-clamp-2">{s.label}</p>
+              <p className="text-kpi font-extrabold text-text-primary tabular-nums mt-1.5">
+                {ManagerAttendanceTrackingFormatNumber(s.value, locale)}
+              </p>
+            </div>
+            <div className={`relative w-10 h-10 rounded-xl border border-border ${s.bg} flex items-center justify-center shrink-0 shadow-card`}>
+              <Icon size={18} strokeWidth={2} className={s.color} aria-hidden="true" />
+            </div>
+          </button>
+        );
+      })}
     </div>
   );
 }

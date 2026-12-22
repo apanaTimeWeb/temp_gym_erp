@@ -240,6 +240,11 @@
     "TEXT_STAFF_LABEL_FALLBACK": "स्टाफ #{id}",
     "TEXT_PAYROLL_ERROR_TITLE": "पेरोल और स्टाफ लेजर लोड करने में असमर्थ",
     "TEXT_PAYROLL_LOADING": "पेरोल और स्टाफ लेजर लोड हो रहा है…",
-    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें"
+    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
+    "PAYROLL_LEDGER_BOUNDARY_TITLE": "पेरोल अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
+    "PAYROLL_LEDGER_BOUNDARY_MESSAGE": "इस अनुभाग को दिखाने में अप्रत्याशित त्रुटि हुई। फिर से लोड करने के लिए पुनः प्रयास करें।",
+    "PAYROLL_LEDGER_BOUNDARY_RETRY": "अनुभाग फिर लोड करें",
+    "PAYROLL_LEDGER_ARIA_PAYROLL_TABLE": "स्टाफ पेरोल रिकॉर्ड तालिका",
+    "PAYROLL_LEDGER_ARIA_LEDGER_TABLE": "स्टाफ लेजर लेनदेन तालिका"
   }
 }

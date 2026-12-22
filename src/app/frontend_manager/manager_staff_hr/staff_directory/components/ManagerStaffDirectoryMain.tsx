@@ -4,6 +4,7 @@
 import { useTranslations } from 'next-intl';
 
 import ManagerStaffDirectoryStaffTable from '@/app/frontend_manager/manager_staff_hr/staff_directory/components/ManagerStaffDirectoryStaffTable';
+import { ManagerStaffDirectorySectionBoundary } from '@/app/frontend_manager/manager_staff_hr/staff_directory/components/ManagerStaffDirectorySectionBoundary';
 import ManagerStaffDirectoryStaffModal from '@/app/frontend_manager/manager_staff_hr/staff_directory/components/ManagerStaffDirectoryStaffModal';
 import ManagerStaffDirectoryStaffProfileModal from '@/app/frontend_manager/manager_staff_hr/staff_directory/components/ManagerStaffDirectoryStaffProfileModal';
 import ManagerStaffDirectoryLocalToast from '@/app/frontend_manager/manager_staff_hr/staff_directory/components/ManagerStaffDirectoryLocalToast';
@@ -93,7 +94,14 @@ export default function StaffDirectoryMain() {
           dismissLabel={t('COPY_CANCEL_1')}
         />
 
-        <ManagerStaffDirectoryStaffTable />
+        <ManagerStaffDirectorySectionBoundary
+          title={t('STAFF_DIR_BOUNDARY_TITLE')}
+          message={t('STAFF_DIR_BOUNDARY_MESSAGE')}
+          retryLabel={t('STAFF_DIR_BOUNDARY_RETRY')}
+          resetKey={`${directory.roleFilter}-${directory.currentPage}`}
+        >
+          <ManagerStaffDirectoryStaffTable />
+        </ManagerStaffDirectorySectionBoundary>
         <ManagerStaffDirectoryStaffModal />
         <ManagerStaffDirectoryStaffProfileModal />
       </section>

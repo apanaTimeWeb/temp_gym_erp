@@ -266,6 +266,10 @@
     "TEXT_CERTIFICATIONS_TITLE": "प्रमाणपत्र",
     "TEXT_STAFF_DIRECTORY_ERROR_TITLE": "स्टाफ डायरेक्टरी लोड करने में असमर्थ",
     "TEXT_STAFF_DIRECTORY_LOADING": "स्टाफ डायरेक्टरी लोड हो रही है…",
-    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें"
+    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
+    "STAFF_DIR_BOUNDARY_TITLE": "स्टाफ डायरेक्टरी अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
+    "STAFF_DIR_BOUNDARY_MESSAGE": "इस अनुभाग को दिखाने में अप्रत्याशित त्रुटि हुई। फिर से लोड करने के लिए पुनः प्रयास करें।",
+    "STAFF_DIR_BOUNDARY_RETRY": "अनुभाग फिर लोड करें",
+    "STAFF_DIR_ARIA_STAFF_TABLE": "स्टाफ डायरेक्टरी रिकॉर्ड तालिका"
   }
 }

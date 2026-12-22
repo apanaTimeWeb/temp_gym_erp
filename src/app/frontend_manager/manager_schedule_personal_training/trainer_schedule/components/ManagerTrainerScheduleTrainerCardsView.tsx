@@ -3,6 +3,8 @@
 import { Clock, CalendarDays, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import ManagerTooltip from '@/components/ui/manager_tooltip/ManagerTooltip';
+
 import { SHIFT_DAYS, SHIFT_STATUS_STYLES } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/constants/manager_trainer_schedule_shared.constants';
 import { ManagerTrainerScheduleDisplayValue } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/utils/ManagerTrainerScheduleFormatters';
 import { useManagerTrainerScheduleLogic } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/hooks/useManagerTrainerScheduleLogic';
@@ -41,16 +43,18 @@ export default function ManagerTrainerScheduleTrainerCardsView({ trainer }: Mana
         {SHIFT_DAYS.map(day => {
           const shift = trainer.shifts.find(s => s.day === day);
           const styles = shift ? SHIFT_STATUS_STYLES[shift.status] : null;
+          const label = shift ? `${day}: ${shift.startTime}–${shift.endTime} (${shift.status})` : `${day}: ${t('TEXT_NO_SHIFT')}`;
           return (
-            <div
-              key={day}
-              title={shift ? `${day}: ${shift.startTime}–${shift.endTime} (${shift.status})` : `${day}: ${t('TEXT_NO_SHIFT')}`}
-              className={`w-7 h-7 rounded-md flex items-center justify-center text-xs font-bold cursor-default ${
-                styles ? `${styles.bg} ${styles.text}` : 'bg-input text-text-secondary'
-              }`}
-            >
-              {day[0]}
-            </div>
+            <ManagerTooltip key={day} content={label}>
+              <div
+                aria-label={label}
+                className={`w-7 h-7 rounded-md flex items-center justify-center text-xs font-bold cursor-default ${
+                  styles ? `${styles.bg} ${styles.text}` : 'bg-input text-text-secondary'
+                }`}
+              >
+                {day[0]}
+              </div>
+            </ManagerTooltip>
           );
         })}
       </div>

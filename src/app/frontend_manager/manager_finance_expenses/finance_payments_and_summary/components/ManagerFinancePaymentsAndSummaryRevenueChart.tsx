@@ -29,8 +29,9 @@ export default function ManagerFinancePaymentsAndSummaryRevenueChart() {
 
   if (!summary) {
     return (
-      <div className="flex items-center justify-center py-20" aria-label={t('COPY_REVENUE_TREND')}>
-        <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin text-primary" aria-hidden="true" />
+      <div role="status" aria-busy="true" className="flex items-center justify-center gap-2 py-20" aria-label={t('COPY_REVENUE_TREND')}>
+        <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden text-primary-text" aria-hidden="true" />
+        <span className="text-sm text-text-secondary">{t('COPY_LOADING')}</span>
       </div>
     );
   }

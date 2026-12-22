@@ -1,35 +1,66 @@
-// RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
+// RESPONSIBILITY: Exercises maintenance requests UI flows end-to-end against module-local MSW handlers and isolated harness.
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-
-import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
-import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
 
 import ManagerMaintenanceRequestsMain from '@/app/frontend_manager/manager_maintenance/maintenance_requests/components/ManagerMaintenanceRequestsMain';
 import { MANAGER_MAINTENANCE_REQUESTS_API } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/config/manager_maintenance_requests.url_config';
-import { resetManagerMaintenanceRequestsMockState } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/mocks/handlers/ManagerMaintenanceRequestsMockHandlers';
+import enMessages from '@/app/frontend_manager/manager_maintenance/maintenance_requests/locales/manager_maintenance_requests_en.json';
+import hiMessages from '@/app/frontend_manager/manager_maintenance/maintenance_requests/locales/manager_maintenance_requests_hi.json';
+import {
+  managerMaintenanceMockHandlers,
+  resetManagerMaintenanceRequestsMockState,
+} from '@/app/frontend_manager/manager_maintenance/maintenance_requests/mocks/handlers/ManagerMaintenanceRequestsMockHandlers';
+import { ManagerMaintenanceRequestsHarness } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/tests/harness/ManagerMaintenanceRequestsHarness';
 
-beforeAll(() => managerMswServer.listen({ onUnhandledRequest: 'error' }));
+const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const sessionHandler = http.get('*/frontend_auth/auth/token', () =>
+  HttpResponse.json({
+    success: true,
+    requestId: crypto.randomUUID(),
+    message: 'Authenticated',
+    data: {
+      authenticated: true,
+      user: {
+        id: 'mgr-1',
+        name: 'Test Manager',
+        email: 'manager@example.com',
+        role: 'MANAGER',
+        tenantId: 'gym-1',
+      },
+    },
+  }),
+);
+
+const server = setupServer(sessionHandler, ...managerMaintenanceMockHandlers);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 beforeEach(() => resetManagerMaintenanceRequestsMockState());
 afterEach(() => {
-  managerMswServer.resetHandlers();
-  managerMswServer.events.removeAllListeners('request:start');
+  server.resetHandlers();
+  server.events.removeAllListeners('request:start');
 });
-afterAll(() => managerMswServer.close());
+afterAll(() => server.close());
 
 describe('ManagerMaintenanceRequestsMain behavior', () => {
-  it('validates and creates an issue with an Idempotency-Key header', async () => {
+  it('validates empty submit with focus move and creates an issue with UUIDv4 Idempotency-Key', async () => {
     const user = userEvent.setup();
     let capturedKey: string | null = null;
-    managerMswServer.events.on('request:start', ({ request }) => {
+    server.events.on('request:start', ({ request }) => {
       if (request.method === 'POST' && request.url.endsWith(MANAGER_MAINTENANCE_REQUESTS_API.BASE)) {
         capturedKey = request.headers.get('Idempotency-Key');
       }
     });
 
-    render(<ManagerMocksTestProviders><ManagerMaintenanceRequestsMain /></ManagerMocksTestProviders>);
+    render(
+      <ManagerMaintenanceRequestsHarness locale="en" messages={enMessages}>
+        <ManagerMaintenanceRequestsMain />
+      </ManagerMaintenanceRequestsHarness>,
+    );
 
     await waitFor(() => expect(screen.getByText('Treadmill wire broken')).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: 'Log Issue' }));
@@ -37,6 +68,7 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
     const submitButtons = screen.getAllByRole('button', { name: 'Log Issue' });
     await user.click(submitButtons[submitButtons.length - 1]!);
     expect(await screen.findByText('Title is required')).toBeInTheDocument();
+    expect(document.activeElement?.id).toBe('manager-maintenance-title');
 
     await user.type(screen.getByLabelText('Issue Title'), 'Behavior Maintenance Issue');
     await user.type(screen.getByLabelText('Equipment / Area'), 'Behavior Test Area');
@@ -44,21 +76,25 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
     await user.click(finalSubmitButtons[finalSubmitButtons.length - 1]!);
 
     await waitFor(() => {
-      expect(capturedKey).toBeTruthy();
+      expect(capturedKey).toMatch(UUID_V4_PATTERN);
       expect(screen.getByText('Behavior Maintenance Issue')).toBeInTheDocument();
     });
   });
 
-  it('confirms physical verification and resolves an open issue', async () => {
+  it('confirms physical verification and resolves an open issue with UUIDv4 Idempotency-Key', async () => {
     const user = userEvent.setup();
     let capturedResolveKey: string | null = null;
-    managerMswServer.events.on('request:start', ({ request }) => {
+    server.events.on('request:start', ({ request }) => {
       if (request.method === 'POST' && request.url.includes('/resolve')) {
         capturedResolveKey = request.headers.get('Idempotency-Key');
       }
     });
 
-    render(<ManagerMocksTestProviders><ManagerMaintenanceRequestsMain /></ManagerMocksTestProviders>);
+    render(
+      <ManagerMaintenanceRequestsHarness locale="en" messages={enMessages}>
+        <ManagerMaintenanceRequestsMain />
+      </ManagerMaintenanceRequestsHarness>,
+    );
 
     await waitFor(() => expect(screen.getAllByRole('button', { name: /Mark as Resolved/i }).length).toBe(2));
     expect(screen.getAllByText('Resolved')).toHaveLength(1);
@@ -68,7 +104,7 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
     await user.click(screen.getByRole('button', { name: 'Verify & Mark Operational' }));
 
     await waitFor(() => {
-      expect(capturedResolveKey).toBeTruthy();
+      expect(capturedResolveKey).toMatch(UUID_V4_PATTERN);
       expect(screen.getAllByText('Resolved')).toHaveLength(2);
     });
   });
@@ -76,19 +112,19 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
   it('surfaces backend errors without fake mock fallback and recovers on retry', async () => {
     const user = userEvent.setup();
     let shouldFail = true;
-    managerMswServer.use(
+    server.use(
       http.get(MANAGER_MAINTENANCE_REQUESTS_API.BASE, () => {
         if (shouldFail) {
           return HttpResponse.json(
             {
               success: false,
               requestId: crypto.randomUUID(),
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
               errorCode: 'MAINTENANCE_DOWN',
               message: 'Maintenance backend unavailable',
               data: null,
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({
@@ -101,7 +137,11 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
       }),
     );
 
-    render(<ManagerMocksTestProviders><ManagerMaintenanceRequestsMain /></ManagerMocksTestProviders>);
+    render(
+      <ManagerMaintenanceRequestsHarness locale="en" messages={enMessages}>
+        <ManagerMaintenanceRequestsMain />
+      </ManagerMaintenanceRequestsHarness>,
+    );
     expect(await screen.findByText('We could not load maintenance issues right now.')).toBeInTheDocument();
     expect(screen.getByText('Maintenance backend unavailable')).toBeInTheDocument();
 
@@ -110,28 +150,30 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
     expect(await screen.findByText('No maintenance issues found')).toBeInTheDocument();
   });
 
-  it('maps backend 400 validationErrors to modal fields and reuses Idempotency-Key on retry', async () => {
+  it('maps backend 400 validationErrors to modal fields, focuses errored field, and reuses Idempotency-Key on retry', async () => {
     const user = userEvent.setup();
     const capturedKeys: (string | null)[] = [];
     let attempt = 0;
     let createdTicket: Record<string, unknown> | null = null;
 
-    managerMswServer.use(
+    server.use(
       http.get(MANAGER_MAINTENANCE_REQUESTS_API.BASE, () => {
         return HttpResponse.json({
           success: true,
           requestId: crypto.randomUUID(),
           message: 'Loaded',
-          data: createdTicket ? [createdTicket] : [
-            {
-              id: 'mt-seed-1',
-              title: 'Treadmill wire broken',
-              equipment: 'Treadmill 3',
-              status: 'OPEN',
-              priority: 'HIGH',
-              reportedAt: '2026-10-01T08:00:00.000Z',
-            },
-          ],
+          data: createdTicket
+            ? [createdTicket]
+            : [
+                {
+                  id: 'mt-seed-1',
+                  title: 'Treadmill wire broken',
+                  equipment: 'Treadmill 3',
+                  status: 'OPEN',
+                  priority: 'HIGH',
+                  reportedAt: '2026-10-01T08:00:00.000Z',
+                },
+              ],
           meta: { total: 1, page: 1, limit: 50, totalPages: 1, hasNextPage: false, hasPrevPage: false },
         });
       }),
@@ -143,16 +185,16 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
             {
               success: false,
               requestId: crypto.randomUUID(),
-              statusCode: 400,
+              statusCode: StatusCodes.BAD_REQUEST,
               errorCode: 'VALIDATION_ERROR',
               message: 'Validation failed',
               validationErrors: [{ field: 'equipment', message: 'Equipment identifier not found in branch' }],
               data: null,
             },
-            { status: 400 },
+            { status: StatusCodes.BAD_REQUEST },
           );
         }
-        const body = await request.json() as { title: string; equipment: string; priority: 'LOW' | 'MEDIUM' | 'HIGH' };
+        const body = (await request.json()) as { title: string; equipment: string; priority: 'LOW' | 'MEDIUM' | 'HIGH' };
         createdTicket = {
           id: 'mt-retry-1',
           title: body.title,
@@ -170,7 +212,11 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
       }),
     );
 
-    render(<ManagerMocksTestProviders><ManagerMaintenanceRequestsMain /></ManagerMocksTestProviders>);
+    render(
+      <ManagerMaintenanceRequestsHarness locale="en" messages={enMessages}>
+        <ManagerMaintenanceRequestsMain />
+      </ManagerMaintenanceRequestsHarness>,
+    );
     await waitFor(() => expect(screen.getByText('Treadmill wire broken')).toBeInTheDocument());
 
     await user.click(screen.getByRole('button', { name: 'Log Issue' }));
@@ -181,6 +227,7 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
 
     expect(await screen.findByText('Equipment identifier not found in branch')).toBeInTheDocument();
     expect(screen.getByTestId('manager_maintenance-log-issue-modal-root-error')).toBeInTheDocument();
+    await waitFor(() => expect(document.activeElement?.id).toBe('manager-maintenance-equipment'));
 
     const retrySubmitButtons = screen.getAllByRole('button', { name: 'Log Issue' });
     await user.click(retrySubmitButtons[retrySubmitButtons.length - 1]!);
@@ -190,7 +237,23 @@ describe('ManagerMaintenanceRequestsMain behavior', () => {
       expect(screen.getByText('Cable Machine Snapped')).toBeInTheDocument();
     });
     expect(capturedKeys).toHaveLength(2);
-    expect(capturedKeys[0]).toBeTruthy();
+    expect(capturedKeys[0]).toMatch(UUID_V4_PATTERN);
     expect(capturedKeys[0]).toBe(capturedKeys[1]);
+  });
+
+  it('renders localized Hindi heading, CTA, and validation errors', async () => {
+    const user = userEvent.setup();
+    render(
+      <ManagerMaintenanceRequestsHarness locale="hi" messages={hiMessages}>
+        <ManagerMaintenanceRequestsMain />
+      </ManagerMaintenanceRequestsHarness>,
+    );
+
+    expect(await screen.findByRole('heading', { name: hiMessages.MANAGER_MAINTENANCE_REQUESTS.COPY_MAINTENANCE })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: hiMessages.MANAGER_MAINTENANCE_REQUESTS.COPY_LOG_ISSUE }));
+    const submitButtons = screen.getAllByRole('button', { name: hiMessages.MANAGER_MAINTENANCE_REQUESTS.COPY_LOG_ISSUE });
+    await user.click(submitButtons[submitButtons.length - 1]!);
+    expect(await screen.findByText(hiMessages.MANAGER_MAINTENANCE_REQUESTS.VALIDATION_TITLE_REQUIRED)).toBeInTheDocument();
+    expect(document.activeElement?.id).toBe('manager-maintenance-title');
   });
 });

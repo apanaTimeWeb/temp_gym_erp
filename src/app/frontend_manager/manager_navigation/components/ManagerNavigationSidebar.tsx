@@ -205,7 +205,7 @@ export default function ManagerNavigationSidebar({
               aria-label={t('COPY_TOGGLE_SIDEBAR')}
               title={t('COPY_SEARCH_MENU_2')}
               type="button"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary-subtle p-2 text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 cursor-pointer"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-primary bg-primary-subtle p-2 text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 cursor-pointer"
             >
               <Search size={18} strokeWidth={2} aria-hidden="true" />
             </button>

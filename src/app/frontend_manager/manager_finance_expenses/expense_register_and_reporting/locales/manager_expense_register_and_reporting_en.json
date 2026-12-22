@@ -40,7 +40,7 @@
     "COPY_ADD_EXPENSE": "Add Expense",
     "TEXT_404_TITLE": "Resource Not Found",
     "TEXT_404_DESCRIPTION": "The requested resource could not be found. It may have been removed or you might not have permission to access it.",
-    "TEXT_404_RETURN": "Return to Dashboard",
+    "TEXT_404_RETURN": "Back to Expenses",
     "COPY_TOTAL_EXPENSES_ALL_TIME": "Total Expenses (All Time)",
     "COPY_EXPENSES_MONTH": "Expenses This Month",
     "COPY_PENDING_DUES": "Pending Dues",
@@ -115,6 +115,20 @@
     "COPY_START_DATE": "Start date",
     "COPY_END_DATE": "End date",
     "TEXT_INVALID_DATE_RANGE": "Start date must be on or before end date.",
-    "COPY_SAVING": "Saving..."
+    "COPY_SAVING": "Saving...",
+    "COPY_CLEAR_SEARCH": "Clear search",
+    "TEXT_SECTION_ERROR": "This section could not be displayed. Please try again.",
+    "COPY_RECEIPT_UPLOAD_UNAVAILABLE": "Direct receipt file upload is not yet connected to a backend storage endpoint. Paste a verified https:// receipt URL instead.",
+    "VAL_TITLE_REQ": "Title is required",
+    "VAL_TITLE_MAX": "Title must be 160 characters or fewer",
+    "VAL_CATEGORY_REQ": "Category is required",
+    "VAL_AMOUNT_MIN": "Amount must be greater than 0",
+    "VAL_AMOUNT_MAX": "Amount is too large",
+    "VAL_DATE_REQ": "Date is required",
+    "VAL_REFERENCE_MAX": "Reference number must be 80 characters or fewer",
+    "VAL_NOTES_MAX": "Notes must be 1000 characters or fewer",
+    "VAL_RECEIPT_URL_MAX": "Receipt URL must be 512 characters or fewer",
+    "VAL_RECEIPT_URL_INVALID": "Must be a valid http(s) URL",
+    "VAL_VENDOR_MAX": "Vendor name must be 120 characters or fewer"
   }
 }

@@ -12,7 +12,7 @@ import CopyButton from '@/components/ui/CopyButton';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/constants/ManagerReferralsRewardsLocalEnvConfig';
 
-import { MANAGER_REFERRALS_REWARDS_ROUTES } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/config/manager_referrals_rewards.url_config';
+import { MANAGER_REFERRALS_REWARDS_API, MANAGER_REFERRALS_REWARDS_ROUTES } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/config/manager_referrals_rewards.url_config';
 import ManagerReferralsRewardsEmptyState from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/components/ManagerReferralsRewardsEmptyState';
 import { MANAGER_REFERRAL_STATUS_JOINED, MANAGER_REFERRAL_STATUS_REJECTED, MANAGER_REFERRAL_REWARD_STATUS_PENDING, MANAGER_REFERRAL_REWARD_STATUS_CLAIMED } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/constants/manager_referrals_rewards.constants';
 import { MANAGER_REFERRAL_STATUS_OPTIONS } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/constants/manager_referrals_rewards_filter.constants';
@@ -83,7 +83,7 @@ export default function ManagerReferralsRewardsTable() {
           </div>
           {hasActiveFilters && (
             <button type="button" onClick={clearFilters} data-testid="manager_referrals-toolbar-clear-filters" className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-2 rounded-lg border border-border-input bg-input text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
-              <X size={16} strokeWidth={2} aria-hidden="true" />
+              <X size={18} strokeWidth={2} aria-hidden="true" />
               <span>{t('COPY_CLEAR_FILTERS')}</span>
             </button>
           )}
@@ -95,7 +95,7 @@ export default function ManagerReferralsRewardsTable() {
         {isReferralsLoading ? (
           <div role="status" aria-busy="true" aria-label={t("COPY_LOADING_REFERRALS")} className="p-4 space-y-3 motion-safe:animate-pulse">
             <span className="sr-only">{t("COPY_LOADING_REFERRALS")}</span>
-            {[0, 1, 2, 3, 4].map((row) => <div key={row} className="grid grid-cols-3 gap-4 border-b border-border py-4"><span className="h-4 rounded bg-input"/><span className="h-4 rounded bg-input"/><span className="h-4 rounded bg-input"/></div>)}
+            {(['ref-skel-1', 'ref-skel-2', 'ref-skel-3', 'ref-skel-4', 'ref-skel-5'] as const).map((key) => <div key={key} className="grid grid-cols-3 gap-4 border-b border-border py-4"><span className="h-4 rounded bg-input" /><span className="h-4 rounded bg-input" /><span className="h-4 rounded bg-input" /></div>)}
           </div>
         ) : isReferralsError ? (
           <div data-testid="manager_referrals-manager-referrals-main-status" role="alert" className="h-full flex flex-col items-center justify-center gap-3 text-center p-10">
@@ -148,7 +148,7 @@ export default function ManagerReferralsRewardsTable() {
                           </div>
                           {ref.refereePhone && (
                             <a
-                              href={`https://wa.me/${ref.refereePhone.replace(/\D/g, '')}?text=${encodeURIComponent(t('COPY_WHATSAPP_REFERRAL_MESSAGE', { refereeName: ref.refereeName, referrerName: ref.referrerName }))}`}
+                              href={`${MANAGER_REFERRALS_REWARDS_API.INTEGRATIONS.WHATSAPP_WEB_BASE}/${ref.refereePhone.replace(/\D/g, '')}?text=${encodeURIComponent(t('COPY_WHATSAPP_REFERRAL_MESSAGE', { refereeName: ref.refereeName, referrerName: ref.referrerName }))}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-text-secondary hover:text-success-text hover:bg-success-bg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"

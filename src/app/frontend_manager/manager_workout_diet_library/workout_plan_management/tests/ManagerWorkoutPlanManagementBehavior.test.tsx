@@ -1,10 +1,18 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { useState, type ReactNode } from 'react';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'mgr-1', tenantId: 'gym-a', activeTenantId: 'gym-a' },
+  }),
+}));
 
 import { ManagerConfirmProvider } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
@@ -65,11 +73,11 @@ describe('workout_plan_management live MSW behavioral contract', () => {
               success: false,
               requestId: crypto.randomUUID(),
               errorCode: 'INTERNAL_SERVER_ERROR',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
               message: 'Workout service temporarily unavailable',
               data: null,
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return undefined;
@@ -120,11 +128,11 @@ describe('workout_plan_management live MSW behavioral contract', () => {
               success: false,
               requestId: crypto.randomUUID(),
               errorCode: 'SERVICE_UNAVAILABLE',
-              statusCode: 503,
+              statusCode: StatusCodes.SERVICE_UNAVAILABLE,
               message: 'Transient save error',
               data: null,
             },
-            { status: 503 },
+            { status: StatusCodes.SERVICE_UNAVAILABLE },
           );
         }
         return undefined;

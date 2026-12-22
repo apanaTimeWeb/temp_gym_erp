@@ -28,3 +28,9 @@ To maintain extreme isolation and enterprise-grade architecture in this module, 
 - Do not add component-level fake business fallbacks.
 - Do not bypass the module API client by reading fixtures directly.
 - Do not modify global MSW bootstrap for a module-local feature change unless registration is actually required.
+
+## Deep Audit Additions (Unit 30)
+- Do not reintroduce `getUser()` from `@/lib/api`; use `usePermissions()` from `@/lib/usePermissions` with memoized `tenantId` / `branchId ?? 'all'` / `userId` scope and guarded `placeholderData`.
+- Do not use `MANAGER_HTTP_STATUS` or numeric status literals; use `StatusCodes` from `http-status-codes`.
+- Do not omit `noValidate` or invalid-field focus/scroll on diet/exercise modals, and never suppress `isError` in `ManagerLibraryDietPlansDeletionRequestsView`.
+- Do not ignore the `COUNTED_BUSINESS_FILES=53` Rule 11 split finding (Diet Plans + Exercises + Deletion Requests + overlapping `/api/v1/manager/library/exercises` vs sibling `/api/v1/manager/workouts/exercises`).

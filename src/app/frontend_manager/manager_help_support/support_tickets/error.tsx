@@ -1,9 +1,14 @@
-// RESPONSIBILITY: Error boundary for Manager Support Tickets route.
+// RESPONSIBILITY: Error boundary for Manager Support Tickets route with non-PII structured logging and Retry recovery.
 'use client';
+import { useEffect } from 'react';
+
 import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
+import { logger } from '@/lib/logger';
+
+import { MANAGER_SUPPORT_TICKETS_ROUTES } from '@/app/frontend_manager/manager_help_support/support_tickets/config/manager_support_tickets.url_config';
+import { getManagerSupportTicketsErrorMessage } from '@/app/frontend_manager/manager_help_support/support_tickets/utils/ManagerSupportTicketsDomainError';
 
 export default function ManagerSupportTicketsError({
   error,
@@ -13,13 +18,24 @@ export default function ManagerSupportTicketsError({
   reset: () => void;
 }) {
   const t = useTranslations('MANAGER_SUPPORT_TICKETS');
+
+  // EFFECT: Records non-PII route error metadata once per distinct error instance.
+  useEffect(() => {
+    logger.error('Manager support tickets route error', {
+      route: MANAGER_SUPPORT_TICKETS_ROUTES.PATHS.LEAF,
+      module: 'manager/support_tickets',
+      errorDigest: error.digest,
+      timestamp: new Date().toISOString(),
+    });
+  }, [error]);
+
   return (
     <div className="p-8 text-center space-y-4 max-w-md mx-auto my-12" role="alert" aria-live="assertive">
       <div className="w-12 h-12 rounded-full bg-danger-bg text-danger-text flex items-center justify-center mx-auto">
         <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
       </div>
       <h2 className="text-lg font-bold text-text-primary">{t('ERROR_LOAD_TITLE')}</h2>
-      <p className="text-xs text-text-secondary">{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
+      <p className="text-xs text-text-secondary">{getManagerSupportTicketsErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
       <button
         type="button"
         onClick={reset}

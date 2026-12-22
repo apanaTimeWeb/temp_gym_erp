@@ -1,7 +1,7 @@
 import { MANAGER_INQUIRIES_PIPELINE_API } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/config/manager_inquiries_pipeline.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
 
@@ -74,7 +74,7 @@ export const managerInquiriesHandlers = [
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_INQUIRIES_PIPELINE_API.GET_ONE(':id')), ({ params }) => {
     const item = mockInquiries.find(i => i.id === params.id);
-    if (!item) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, data: null, errorCode: 'NOT_FOUND', message: 'Not found' }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!item) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, data: null, errorCode: 'NOT_FOUND', message: 'Not found' }, { status: StatusCodes.NOT_FOUND });
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Inquiry fetched', data: item });
   }),
 
@@ -84,12 +84,12 @@ export const managerInquiriesHandlers = [
     const fp = `CONVERT:${String(params.id)}:${rawBody}`;
     if (key) {
       const existing = idempotencyRecords.get(key);
-      if (existing && existing.fingerprint !== fp) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused' }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+      if (existing && existing.fingerprint !== fp) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused' }, { status: StatusCodes.CONFLICT });
       if (existing) return HttpResponse.json(existing.response);
     }
     const idx = mockInquiries.findIndex(i => i.id === params.id);
     const item = mockInquiries[idx];
-    if (idx === -1 || !item) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (idx === -1 || !item) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: StatusCodes.NOT_FOUND });
     item.status = MANAGER_INQUIRIES_PIPELINE_STATUS_VALUES.CONVERTED;
     const response = { success: true, requestId: crypto.randomUUID(), message: 'Converted to member successfully', data: { memberId: `mem-${mockConvertedMemberIdCounter++}` } };
     if (key) idempotencyRecords.set(key, { fingerprint: fp, response });
@@ -102,7 +102,7 @@ export const managerInquiriesHandlers = [
     const fp = `CREATE:${JSON.stringify(body)}`;
     if (key) {
       const existing = idempotencyRecords.get(key);
-      if (existing && existing.fingerprint !== fp) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused' }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+      if (existing && existing.fingerprint !== fp) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused' }, { status: StatusCodes.CONFLICT });
       if (existing) return HttpResponse.json(existing.response);
     }
     const newInquiry: Inquiry = {
@@ -126,13 +126,13 @@ export const managerInquiriesHandlers = [
   http.patch(ManagerInfrastructureMockApiUrl(MANAGER_INQUIRIES_PIPELINE_API.GET_ONE(':id')), async ({ request, params }) => {
     const body = await request.json() as Partial<InquiryFormValues>;
     const idx = mockInquiries.findIndex(i => i.id === params.id);
-    if (idx === -1) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, data: null, errorCode: 'NOT_FOUND', message: 'Not found' }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (idx === -1) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, data: null, errorCode: 'NOT_FOUND', message: 'Not found' }, { status: StatusCodes.NOT_FOUND });
     mockInquiries[idx] = { ...mockInquiries[idx], ...body } as Inquiry;
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Inquiry updated successfully', data: mockInquiries[idx] });
   }),
 
   http.delete(ManagerInfrastructureMockApiUrl(MANAGER_INQUIRIES_PIPELINE_API.GET_ONE(':id')), ({ params }) => {
-    if (!mockInquiries.some((inquiry) => inquiry.id === params.id)) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!mockInquiries.some((inquiry) => inquiry.id === params.id)) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: StatusCodes.NOT_FOUND });
     mockInquiries = mockInquiries.filter(i => i.id !== params.id);
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Inquiry deleted successfully', data: { id: params.id } });
   })

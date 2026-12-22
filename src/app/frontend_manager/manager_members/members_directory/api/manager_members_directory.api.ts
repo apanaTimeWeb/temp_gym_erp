@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Owns all member directory API transport calls via apiFetch with Zod boundary validation.
 import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import { z } from 'zod';
 

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Provides the communications-automations page shell and mounts its automation view.
-"use client";
+// RESPONSIBILITY: Provides the communications_automations page shell and mounts its automation view.
+'use client';
 import { useTranslations } from 'next-intl';
 import ManagerCommunicationsCampaignsAutomations from '@/app/frontend_manager/manager_communications/communications_automations/components/ManagerCommunicationsAutomationsAutomations';
 
@@ -7,8 +7,7 @@ export default function CommunicationsAutomationsMain() {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
   return (
     <section className="min-h-full p-4 sm:p-6 space-y-5 bg-page text-text-primary">
-      <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-info via-primary to-transparent" />
+      <div className="relative overflow-hidden rounded-2xl border border-t-2 border-t-primary border-border bg-card p-5 sm:p-6 shadow-card">
         <h1 className="relative text-page-title font-extrabold text-text-primary">{t('COPY_AUTOMATIONS')}</h1>
         <p className="relative text-sm text-text-secondary mt-1">{t('COPY_AUTOMATIONS_SUBTITLE')}</p>
       </div>

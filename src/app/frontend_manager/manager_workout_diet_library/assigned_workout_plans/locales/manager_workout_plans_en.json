@@ -75,6 +75,10 @@
     "TEXT_FILTER_WORKOUT_LEVEL": "Filter workouts by level",
     "COPY_NO_ASSIGNED_PLANS": "No workout plans have been assigned yet.",
     "TEXT_ASSIGNED_PLANS_ERROR_TITLE": "Unable to load assigned workout plans",
-    "TEXT_ASSIGNED_PLANS_LOADING": "Loading assigned workout plans…"
+    "TEXT_ASSIGNED_PLANS_LOADING": "Loading assigned workout plans…",
+    "AWP_BOUNDARY_TITLE": "Assigned plans section temporarily unavailable",
+    "AWP_BOUNDARY_MESSAGE": "An unexpected display error occurred in this section. Retry to reload it.",
+    "AWP_BOUNDARY_RETRY": "Retry section",
+    "AWP_ARIA_TABLE": "Assigned workout plans table"
   }
 }

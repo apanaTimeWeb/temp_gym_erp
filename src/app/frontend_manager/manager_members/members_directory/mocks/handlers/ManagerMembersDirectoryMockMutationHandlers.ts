@@ -1,8 +1,10 @@
-import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
+// RESPONSIBILITY: Provides MSW mutation handlers with idempotency replay semantics for members directory create, update, delete, renew, payment, and plan assignment endpoints.
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
+
+import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 
 import {
   MANAGER_MEMBERS_DIRECTORY_DIET_PLAN_TYPE_VALUES,
@@ -23,12 +25,12 @@ function checkMockIdempotency(idempotencyKey: string | null, fingerprint: string
       {
         success: false,
         requestId: crypto.randomUUID(),
-        statusCode: MANAGER_HTTP_STATUS.CONFLICT,
+        statusCode: StatusCodes.CONFLICT,
         errorCode: 'IDEMPOTENCY_CONFLICT',
         message: 'Idempotency-Key reused with different payload',
         data: null,
       },
-      { status: MANAGER_HTTP_STATUS.CONFLICT },
+      { status: StatusCodes.CONFLICT },
     );
   }
   return HttpResponse.json(existing.responseBody as Record<string, unknown>);
@@ -63,13 +65,13 @@ export const managerMembersMutationHandlers = [
     const body = await request.json() as { dietPlanId?: string };
     const memberIndex = managerMembersMockState.members.findIndex((member) => member.id === memberId);
     const dietPlanId = String(body.dietPlanId ?? '');
-    if (memberIndex < 0 || !dietPlanId) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member or diet plan not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (memberIndex < 0 || !dietPlanId) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member or diet plan not found', data: null }, { status: StatusCodes.NOT_FOUND });
     const availableDietPlans: DietPlanSnapshot[] = [
       { id: 'dp1', name: 'Weight Loss Plan', description: 'Balanced calorie-controlled meal plan', type: MANAGER_MEMBERS_DIRECTORY_DIET_PLAN_TYPE_VALUES[0], calories: 1500, protein: 120, carbs: 100, fats: 50, meals: [] },
       { id: 'dp2', name: 'Muscle Gain Plan', description: 'Protein-forward muscle-building meal plan', type: MANAGER_MEMBERS_DIRECTORY_DIET_PLAN_TYPE_VALUES[1], calories: 2400, protein: 180, carbs: 260, fats: 70, meals: [] },
     ];
     const selectedDietPlan = availableDietPlans.find((plan) => plan.id === dietPlanId);
-    if (!selectedDietPlan) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Diet plan not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!selectedDietPlan) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Diet plan not found', data: null }, { status: StatusCodes.NOT_FOUND });
     managerMembersMockState.members[memberIndex] = { ...managerMembersMockState.members[memberIndex]!, assignedDiet: selectedDietPlan };
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Diet plan assigned', data: { success: true } });
   }),
@@ -79,13 +81,13 @@ export const managerMembersMutationHandlers = [
     const body = await request.json() as { workoutId?: string };
     const memberIndex = managerMembersMockState.members.findIndex((member) => member.id === memberId);
     const workoutId = String(body.workoutId ?? '');
-    if (memberIndex < 0 || !workoutId) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member or workout not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (memberIndex < 0 || !workoutId) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member or workout not found', data: null }, { status: StatusCodes.NOT_FOUND });
     const availableWorkouts: WorkoutSnapshot[] = [
       { id: 'wp1', name: 'Beginner Routine', description: 'Introductory full-body routine', level: MANAGER_MEMBERS_DIRECTORY_WORKOUT_LEVEL_VALUES[0], daysPerWeek: 3, goal: 'General Fitness', days: [{ day: 1, focus: 'Full body', exercises: [] }, { day: 2, focus: 'Mobility', exercises: [] }, { day: 3, focus: 'Conditioning', exercises: [] }] },
       { id: 'wp2', name: 'Strength Builder', description: 'Progressive strength training routine', level: MANAGER_MEMBERS_DIRECTORY_WORKOUT_LEVEL_VALUES[1], daysPerWeek: 5, goal: 'Muscle Gain', days: [{ day: 1, focus: 'Upper body', exercises: [] }, { day: 2, focus: 'Lower body', exercises: [] }, { day: 3, focus: 'Push', exercises: [] }, { day: 4, focus: 'Pull', exercises: [] }, { day: 5, focus: 'Legs', exercises: [] }] },
     ];
     const selectedWorkout = availableWorkouts.find((workout) => workout.id === workoutId);
-    if (!selectedWorkout) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Workout not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!selectedWorkout) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Workout not found', data: null }, { status: StatusCodes.NOT_FOUND });
     managerMembersMockState.members[memberIndex] = { ...managerMembersMockState.members[memberIndex]!, assignedWorkout: selectedWorkout };
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Workout assigned', data: { success: true } });
   }),
@@ -99,7 +101,7 @@ export const managerMembersMutationHandlers = [
 
     const template = managerMembersMockState.members[0] ?? MOCK_MEMBERS[0];
     if (!template) {
-      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'No canonical member fixture is available', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.INTERNAL_SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'No canonical member fixture is available', data: null }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
     }
     const newMember = { ...template, ...body, id: `mem-${managerMembersMockState.memberIdCounter++}` } as Member;
     managerMembersMockState.members = [newMember, ...managerMembersMockState.members];
@@ -115,7 +117,7 @@ export const managerMembersMutationHandlers = [
     if (replay) return replay;
 
     const idx = managerMembersMockState.members.findIndex((member) => member.id === id);
-    if (idx === -1) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (idx === -1) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: StatusCodes.NOT_FOUND });
     const current = managerMembersMockState.members[idx];
     managerMembersMockState.members[idx] = { ...current, ...body } as Member;
     return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, { success: true, requestId: crypto.randomUUID(), message: 'Updated', data: managerMembersMockState.members[idx] }));
@@ -141,9 +143,9 @@ export const managerMembersMutationHandlers = [
     if (replay) return replay;
 
     const memberIndex = managerMembersMockState.members.findIndex((member) => member.id === id);
-    if (memberIndex === -1) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (memberIndex === -1) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: StatusCodes.NOT_FOUND });
     const current = managerMembersMockState.members[memberIndex];
-    if (!current) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!current) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: StatusCodes.NOT_FOUND });
     const renewed = { ...current, expiryDate: String(body.newExpiryDate || current.expiryDate), planId: String(body.planId || current.planId), pendingAmount: 0 } as Member;
     managerMembersMockState.members[memberIndex] = renewed;
     return HttpResponse.json(recordMockIdempotency(idempotencyKey, fingerprint, { success: true, requestId: crypto.randomUUID(), message: 'Renewed', data: renewed }));

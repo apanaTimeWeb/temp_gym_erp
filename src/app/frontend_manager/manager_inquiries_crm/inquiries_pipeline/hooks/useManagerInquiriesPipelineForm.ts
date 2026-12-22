@@ -7,8 +7,8 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
+
+import { getManagerInquiriesPipelineErrorMessage, ManagerInquiriesPipelineDomainError } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineDomainError';
 
 import { EMPTY_INQUIRY_FORM } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline_form_defaults.constants';
 import { useManagerInquiriesPipelineLogic } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/hooks/useManagerInquiriesPipelineLogic';
@@ -62,14 +62,14 @@ export function useManagerInquiriesPipelineForm() {
     try {
       await logic.saveInquiry(payload);
     } catch (error: unknown) {
-      if (error instanceof ManagerInfrastructureDomainError && 'validationErrors' in error && Array.isArray(error.validationErrors)) {
+      if (error instanceof ManagerInquiriesPipelineDomainError && error.validationErrors?.length) {
         for (const item of error.validationErrors) {
-          if (item && typeof item.field === 'string' && typeof item.message === 'string' && INQUIRY_FORM_FIELD_NAMES.has(item.field as keyof InquiryFormValues)) {
+          if (INQUIRY_FORM_FIELD_NAMES.has(item.field as keyof InquiryFormValues)) {
             setError(item.field as keyof InquiryFormValues, { type: 'server', message: item.message });
           }
         }
       }
-      setError('root', { type: 'server', message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+      setError('root', { type: 'server', message: getManagerInquiriesPipelineErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
     }
   });
   return { ...logic, plans, form, newNote, setNewNote, submit, handleClose };

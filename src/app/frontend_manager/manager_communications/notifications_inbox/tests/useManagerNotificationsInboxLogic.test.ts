@@ -5,12 +5,20 @@ import * as moduleUnderTest from '@/app/frontend_manager/manager_communications/
 
 const { queryConfigs, mutationConfigs } = vi.hoisted(() => ({ queryConfigs: [] as unknown[], mutationConfigs: [] as unknown[] }));
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => false, user: { id: 'mgr-1', tenantId: 'tenant-1' } }),
+}));
+
 vi.mock('@tanstack/react-query', () => ({
-  keepPreviousData: vi.fn((previousData: unknown) => previousData),
-  useQuery: vi.fn((config: unknown) => { queryConfigs.push(config); return { data: undefined, isPending: false, isLoading: false, isFetching: false, isError: false, error: null, refetch: vi.fn() }; }),
-  useMutation: vi.fn((config: unknown) => { mutationConfigs.push(config); return { mutate: vi.fn(), mutateAsync: vi.fn().mockResolvedValue({ success: true, message: 'Test mutation succeeded', data: null }), isPending: false, isSuccess: false, isError: false, error: null }; }),
+  useQuery: vi.fn((config: unknown) => {
+    queryConfigs.push(config);
+    return { data: undefined, isPending: false, isLoading: false, isFetching: false, isError: false, error: null, refetch: vi.fn() };
+  }),
+  useMutation: vi.fn((config: unknown) => {
+    mutationConfigs.push(config);
+    return { mutate: vi.fn(), mutateAsync: vi.fn().mockResolvedValue({ success: true, message: 'OK', data: null }), isPending: false, isSuccess: false, isError: false, error: null };
+  }),
   useQueryClient: vi.fn(() => ({ invalidateQueries: vi.fn(), setQueryData: vi.fn(), getQueryData: vi.fn() })),
-  useIsMutating: vi.fn(() => 0),
 }));
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(() => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn(), refresh: vi.fn() })),
@@ -27,10 +35,11 @@ describe('useManagerNotificationsInboxLogic co-located hook contract', () => {
     expect(typeof moduleUnderTest.useManagerNotificationsInboxLogic).toBe('function');
   });
 
-  it('can initialize its public hook contract without executing a real backend request', () => {
-    const hook = moduleUnderTest.useManagerNotificationsInboxLogic as (...args: never[]) => unknown;
-    const { result } = renderHook(() => hook());
+  it('initializes with isolated queries, mutations, and filter reset handlers', () => {
+    const { result } = renderHook(() => moduleUnderTest.useManagerNotificationsInboxLogic());
     expect(result.current).toBeDefined();
+    expect(typeof result.current.resetFilters).toBe('function');
+    expect(typeof result.current.retryKpis).toBe('function');
     expect(queryConfigs.length + mutationConfigs.length).toBeGreaterThan(0);
   });
 });

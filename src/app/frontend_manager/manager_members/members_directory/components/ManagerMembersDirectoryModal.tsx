@@ -37,7 +37,7 @@ export default function ManagerMembersDirectoryModal() {
   return (
     <div className="fixed inset-0 bg-overlay-backdrop z-30 flex items-center justify-center p-4 overflow-y-auto">
       <div ref={dialogRef} tabIndex={-1} className="my-auto bg-overlay rounded-2xl shadow-dialog w-full max-w-2xl max-h-dialog-desktop flex flex-col overflow-hidden border border-border" role="dialog" aria-modal="true" aria-labelledby="managermembersmodal-dialog-title">
-        <div className="sticky top-0 px-4 sm:px-6 py-3 border-b border-border bg-overlay flex items-center justify-between z-20 shrink-0">
+        <div className="sticky top-0 px-4 sm:px-6 py-3 border-b border-border bg-overlay flex items-center justify-between z-10 shrink-0">
           <h3 className="text-lg font-bold text-text-primary" id="managermembersmodal-dialog-title">{editId ? t("TEXT_EDIT_MEMBER") : t("TEXT_ADD_NEW_MEMBER")}</h3>
           <button data-testid="manager_members-manager-members-modal-close-1"
             type="button"
@@ -48,7 +48,7 @@ export default function ManagerMembersDirectoryModal() {
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-        <form data-testid="manager_members-managermembersmodal-form-1" onSubmit={handleSubmit} className="p-3 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
+        <form data-testid="manager_members-managermembersmodal-form-1" noValidate onSubmit={handleSubmit} className="p-3 sm:p-6 overflow-y-auto custom-scrollbar flex-1 min-h-0">
           {errors.root?.message && (
             <p role="alert" data-testid="manager_members-modal-root-error" className="mb-4 rounded-xl border border-danger bg-danger-bg px-4 py-2.5 text-xs font-medium text-danger-text">
               {String(errors.root.message)}

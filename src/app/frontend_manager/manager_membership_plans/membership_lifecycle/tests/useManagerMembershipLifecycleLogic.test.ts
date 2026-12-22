@@ -13,6 +13,10 @@ const createWrapper = () => {
   return QueryWrapper;
 };
 
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: vi.fn(() => ({ can: () => false, user: { id: 'mgr-1', tenantId: 'gym-1' } })),
+}));
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(() => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn(), refresh: vi.fn() })),
   usePathname: vi.fn(() => '/manager'),

@@ -7,8 +7,8 @@ import ManagerTableSkeleton from '@/components/ui/manager_table_skeleton/Manager
 export default function Loading() {
  return (
  <div role="status" aria-busy="true" className="min-h-dvh flex flex-col p-6 space-y-5 bg-page">
- <div className="h-20 bg-skeleton-base bg-skeleton-highlight rounded-xl motion-safe:animate-pulse"></div>
- <div className="h-18 bg-card rounded-xl motion-safe:animate-pulse"></div>
+ <div className="h-20 bg-skeleton-base rounded-xl motion-safe:animate-pulse" />
+ <div className="h-18 bg-card rounded-xl motion-safe:animate-pulse" />
  <ManagerTableSkeleton rows={8} />
  </div>
  );

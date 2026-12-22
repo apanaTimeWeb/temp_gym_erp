@@ -63,6 +63,14 @@ When this feature is copied to another compatible application, define the listed
 | CSS Variable | Current Usage |
 | --- | --- |
 | `--danger` | Solid danger border/outline color |
+| `--surface-highlight` | Sticky weekly grid header (`z-10`) |
+| `--surface-hover` | Weekly grid row and sticky-column hover surface |
+| `--border-input` | Accessible input border contrast |
+
+## Audit Fixes Verified (Unit 25)
+- Removed duplicate skeleton background class (`bg-skeleton-base bg-skeleton-highlight`) in `ManagerTrainerScheduleKPIs.tsx`.
+- Replaced raw HTML `title=` tooltip on day dots in `ManagerTrainerScheduleTrainerCardsView.tsx` with `<ManagerTooltip>`.
+- Aligned weekly grid sticky header/column from `z-20`/`z-30` to `z-10` and added `role="region"`, `tabIndex={0}`, translated `aria-label`, and sticky hover background.
 
 ## Additional Consumed Motion Tokens (Static Source Audit)
 

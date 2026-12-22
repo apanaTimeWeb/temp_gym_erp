@@ -30,6 +30,7 @@ import { STORE_PENDING_ORDER_STATUS } from '@/app/frontend_manager/manager_sales
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 const STORE_ORDER_COLUMN_COUNT = 6;
+const ORDER_SKELETON_KEYS = ['ord-skel-a', 'ord-skel-b', 'ord-skel-c', 'ord-skel-d', 'ord-skel-e'] as const;
 
 function formatOrderItemName(product?: { name?: string; unit?: string } | null): string {
   if (!product?.name) return '';
@@ -93,8 +94,8 @@ export default function ManagerStoreOrderManagementOrderTable() {
   if (isPending) {
     return (
       <div role="status" aria-busy="true" aria-label={t('COPY_ORDERS')} className="motion-safe:animate-pulse bg-card rounded-xl border border-border mt-4">
-        {[...Array(5)].map((_, i) => (
-          <div key={`skeleton-${i}`} className="h-16 border-b border-border flex items-center px-4 gap-4">
+        {ORDER_SKELETON_KEYS.map((key) => (
+          <div key={key} className="h-16 border-b border-border flex items-center px-4 gap-4">
             <div className="h-4 bg-input rounded w-16"></div>
             <div className="h-4 bg-input rounded w-24"></div>
             <div className="h-4 bg-input rounded w-20"></div>
@@ -116,7 +117,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
           onClick={() => void loadAll()}
           className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
         >
-          <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
+          <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
           <span>{t('COPY_RETRY')}</span>
         </button>
       </div>
@@ -155,7 +156,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
                       key={o.id} 
                       className="hover:bg-surface-hover motion-safe:transition-colors group"
                     >
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-mono text-text-primary whitespace-nowrap">
+                      <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-mono text-text-primary whitespace-nowrap motion-safe:transition-colors">
                         <div className="flex items-center gap-2">
                           <span>{ordIdStr}</span>
                           <CopyButton value={`ORD-${o.id}`} />
@@ -168,7 +169,7 @@ export default function ManagerStoreOrderManagementOrderTable() {
                         {o.method}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span data-testid={`manager_store-store-managerstoreordertable-status-primary-${mapIndex}`} className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${o.status === MANAGER_STORE_PRODUCTS_STATUS_VALUES.COMPLETED ? 'bg-success text-on-success' : o.status === STORE_PENDING_ORDER_STATUS ? 'bg-warning-bg text-warning-text' : 'bg-surface text-text-secondary'}`}>
+                        <span data-testid={`manager_store-store-managerstoreordertable-status-primary-${mapIndex}`} className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${o.status === MANAGER_STORE_PRODUCTS_STATUS_VALUES.COMPLETED ? 'bg-success text-on-success' : o.status === STORE_PENDING_ORDER_STATUS ? 'bg-warning-bg text-warning-text' : 'bg-input text-text-secondary'}`}>
                           {o.status}
                         </span>
                       </td>

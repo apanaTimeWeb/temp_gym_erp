@@ -71,7 +71,13 @@ When this feature is copied to another compatible application, define the listed
 | --- | --- |
 | `--info` | Solid informational border/outline color |
 
-## Additional Consumed Motion Tokens (Static Source Audit)
+## Additional Consumed Tokens (Deep Audit — Unit 29)
 
-| CSS Variable | Current Usage |
+| CSS Variable / Utility | Current Usage |
 | --- | --- |
+| `--border-input` (`border-border-input`) | Search input, difficulty select, and modal input borders |
+| `--surface-hover` (`hover:bg-surface-hover`) | Table row, sticky cell, and clear-filter button hover state |
+| `--surface-highlight` (`bg-surface-highlight`) | Sticky table header (`z-10`) background |
+| `--focus-ring` (`focus-visible:ring-focus-ring`) | Focus-visible ring across buttons, inputs, selects, and error boundary retry |
+
+> Replaced undefined `bg-surface` in `ManagerExerciseLibraryEmptyState.tsx` with canonical `bg-input`, and normalized sticky table `thead`/`th` z-index from `z-20`/`z-30` to `z-10`. Modal presentation overlay remains `z-30`.

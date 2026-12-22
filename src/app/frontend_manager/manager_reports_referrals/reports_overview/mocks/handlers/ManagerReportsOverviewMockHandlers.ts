@@ -1,17 +1,15 @@
-import { MANAGER_REPORTS_OVERVIEW_API } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/config/manager_reports_overview.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
-
-
-
-import { MANAGERREPORTSOVERVIEW_MOCK_SCENARIOS } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/mocks/scenarios/ManagerReportsOverviewMockScenarios';
+import { MANAGER_REPORTS_OVERVIEW_API } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/config/manager_reports_overview.url_config';
 import { MOCK_REPORT_SUMMARY } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/mocks/fixtures/ManagerReportsOverviewMockData';
+import { MANAGERREPORTSOVERVIEW_MOCK_SCENARIOS } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/mocks/scenarios/ManagerReportsOverviewMockScenarios';
 
 /**
- * @description Provides the Manager Reports summary MSW handler for frontend-first testing.
- * @dependencies ManagerMockApiUrl, ManagerReportsOverviewMockData, ManagerReportsOverviewUrlConfig.
- * @edge-case Keeps the handler aligned with the summary-only Manager Reports API contract.
+ * @description Provides the Manager Reports summary and export MSW handlers for frontend-first testing.
+ * @dependencies ManagerInfrastructureMockApiUrl, ManagerReportsOverviewMockData, ManagerReportsOverviewUrlConfig, StatusCodes.
+ * @edge-case Keeps responses strictly symmetric with the canonical ApiResponse<T> contract across all scenarios.
  */
 export const managerReportsHandlers = [
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_REPORTS_OVERVIEW_API.SUMMARY), ({ request }) => {
@@ -21,11 +19,40 @@ export const managerReportsHandlers = [
     const requestId = crypto.randomUUID();
     if (selectedScenario?.kind === 'server-error' || selectedScenario?.kind === 'unauthorized') {
       const status = selectedScenario.status;
-      return HttpResponse.json({ success: false, message: selectedScenario.kind === 'unauthorized' ? 'Unauthorized' : 'Report service unavailable', data: null, errorCode: selectedScenario.kind === 'unauthorized' ? 'UNAUTHORIZED' : 'SERVER_ERROR', statusCode: status, requestId }, { status });
+      return HttpResponse.json(
+        {
+          success: false,
+          message: selectedScenario.kind === 'unauthorized' ? 'Unauthorized' : 'Report service unavailable',
+          data: null,
+          errorCode: selectedScenario.kind === 'unauthorized' ? 'UNAUTHORIZED' : 'SERVER_ERROR',
+          statusCode: status,
+          requestId,
+        },
+        { status },
+      );
     }
     if (selectedScenario?.kind === 'network-timeout' || selectedScenario?.kind === 'cancelled-request') return HttpResponse.error();
-    if (selectedScenario?.kind === 'retry-then-success') return HttpResponse.json({ success: false, message: 'Please retry the report request', data: null, errorCode: 'RETRY', statusCode: 503, requestId }, { status: 503 });
-    if (selectedScenario?.kind === 'invalid-payload') return HttpResponse.json({ success: true, message: 'Invalid report fixture', data: { kpis: { totalRevenue: -1 }, revenueData: [], attendanceData: [], memberChurnData: [], expenseBreakdown: [] }, requestId });
+    if (selectedScenario?.kind === 'retry-then-success') {
+      return HttpResponse.json(
+        {
+          success: false,
+          message: 'Please retry the report request',
+          data: null,
+          errorCode: 'RETRY',
+          statusCode: StatusCodes.SERVICE_UNAVAILABLE,
+          requestId,
+        },
+        { status: StatusCodes.SERVICE_UNAVAILABLE },
+      );
+    }
+    if (selectedScenario?.kind === 'invalid-payload') {
+      return HttpResponse.json({
+        success: true,
+        message: 'Invalid report fixture',
+        data: { kpis: { totalRevenue: -1 }, revenueData: [], attendanceData: [], memberChurnData: [], expenseBreakdown: [] },
+        requestId,
+      });
+    }
     const range = url.searchParams.get('range') ?? 'this_month';
     const summary = selectedScenario?.kind === 'empty'
       ? { ...MOCK_REPORT_SUMMARY, revenueData: [], attendanceData: [], memberChurnData: [], expenseBreakdown: [] }
@@ -46,12 +73,22 @@ export const managerReportsHandlers = [
     const requestId = crypto.randomUUID();
     const idempotencyKey = request.headers.get('Idempotency-Key');
     if (!idempotencyKey) {
-      return HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: 400, requestId }, { status: 400 });
+      return HttpResponse.json(
+        {
+          success: false,
+          message: 'Idempotency-Key is required',
+          data: null,
+          errorCode: 'IDEMPOTENCY_KEY_REQUIRED',
+          statusCode: StatusCodes.BAD_REQUEST,
+          requestId,
+        },
+        { status: StatusCodes.BAD_REQUEST },
+      );
     }
     await request.json();
     return HttpResponse.json(
       { success: true, message: 'Report export queued cleanly.', data: { jobId: `exp-${requestId.slice(0, 8)}`, status: 'QUEUED' }, requestId },
-      { status: 202 }
+      { status: StatusCodes.ACCEPTED },
     );
   }),
 ];

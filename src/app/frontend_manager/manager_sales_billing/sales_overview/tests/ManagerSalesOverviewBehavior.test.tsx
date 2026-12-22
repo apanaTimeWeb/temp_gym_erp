@@ -1,10 +1,17 @@
 // RESPONSIBILITY: Exercises sales overview workflows through the real feature UI and MSW transport boundary.
 import { MANAGER_SALES_OVERVIEW_API } from '@/app/frontend_manager/manager_sales_billing/sales_overview/config/manager_sales_overview.url_config';
 import { screen } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
-import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'manager-test-1', tenantId: 'tenant-test-1', role: 'MANAGER' },
+  }),
+}));
+
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
 import { ManagerSalesOverviewApi } from '@/app/frontend_manager/manager_sales_billing/sales_overview/api/manager_sales_overview.api';
@@ -62,9 +69,9 @@ describe('Manager Sales user-visible behavior', () => {
   });
 
   it.each([
-    ['SERVER_500', MANAGER_HTTP_STATUS.SERVER_ERROR],
-    ['TIMEOUT', 408],
-    ['UNAUTHORIZED', MANAGER_HTTP_STATUS.UNAUTHORIZED],
+    ['SERVER_500', StatusCodes.INTERNAL_SERVER_ERROR],
+    ['TIMEOUT', StatusCodes.REQUEST_TIMEOUT],
+    ['UNAUTHORIZED', StatusCodes.UNAUTHORIZED],
   ] as const)('executes the %s mock scenario with its failure envelope', async (scenario, statusCode) => {
     const response = await ManagerSalesOverviewApi.fetchMembershipReport({ scenario });
     expect(response.success).toBe(false);
@@ -87,7 +94,7 @@ describe('Manager Sales user-visible behavior', () => {
 
   it('announces a membership-report API failure and exposes a retry action', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_SALES_OVERVIEW_API.MEMBERSHIP_REPORT), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_SALES_OVERVIEW_API.MEMBERSHIP_REPORT), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR }))
     );
     const { default: userEvent } = await import('@testing-library/user-event');
     const user = userEvent.setup();
@@ -112,7 +119,7 @@ describe('Manager Sales user-visible behavior', () => {
     const first = await ManagerSalesOverviewApi.fetchMembershipReport({ scenario: 'RETRY' });
     expect(first.success).toBe(false);
     if (first.success) return;
-    expect(first.statusCode).toBe(503);
+    expect(first.statusCode).toBe(StatusCodes.SERVICE_UNAVAILABLE);
     const second = await ManagerSalesOverviewApi.fetchMembershipReport({ scenario: 'RETRY' });
     expect(second.success).toBe(true);
     if (!second.success) return;
@@ -133,9 +140,9 @@ describe('Manager Sales user-visible behavior', () => {
             message: 'Temporary report failure',
             data: null,
             errorCode: 'SERVER_ERROR',
-            statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR,
+            statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
             requestId: crypto.randomUUID(),
-          }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+          }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
         }
         return HttpResponse.json({
           success: true,

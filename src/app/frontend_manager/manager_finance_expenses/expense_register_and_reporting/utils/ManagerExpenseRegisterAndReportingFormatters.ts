@@ -1,3 +1,5 @@
+import { displayValue } from '@/lib/display_value';
+
 /**
  * Module-local display utilities for expenses. Converts minor-unit monetary values,
  * dates, nullable display values, masked identifiers, numeric metrics, percentages, and CSV serialization.
@@ -35,8 +37,8 @@ export function ManagerExpenseRegisterAndReportingFormatKpi(value: number, local
 }
 
 /** @description Displays nullable or empty values using a canonical en-dash while preserving zero and false. */
-export function ManagerExpenseRegisterAndReportingDisplayValue(value: string | number | null | undefined): string {
-  return value === null || value === undefined || value === '' ? '—' : String(value);
+export function ManagerExpenseRegisterAndReportingDisplayValue(value: string | number | boolean | null | undefined): string {
+  return displayValue(value);
 }
 
 /** @description Masks phone numbers, emails, and identifiers before presentation. */

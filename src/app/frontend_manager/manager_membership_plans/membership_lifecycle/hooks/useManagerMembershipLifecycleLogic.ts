@@ -8,13 +8,15 @@ import { useTranslations } from 'next-intl';
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
 import { useManagerInfrastructureDebounce } from "@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDebounce";
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
-import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
 
 import { MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/constants/manager_membership_lifecycle.constants';
 import { MANAGER_MEMBERSHIP_LIFECYCLE_TAB_IDS } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/constants/manager_membership_lifecycle_tab.constants';
+import { getManagerMembershipLifecycleErrorMessage } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleDomainError';
+import {
+  showManagerMembershipLifecycleErrorToast,
+  showManagerMembershipLifecycleSuccessToast,
+} from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleErrorToast';
+import { createManagerMembershipLifecycleIdempotencyKey } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleIdempotency';
 import { resolveManagerMembershipLifecycleView } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleResolveView';
 import { useManagerMembershipLifecycleMutations } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMutations';
 import { useFetchPlans } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleQueries';
@@ -68,9 +70,9 @@ export function useManagerMembershipLifecycleLogic(): ManagerMembershipLifecycle
   const closeRequestModal = useCallback(() => setRequestModalPlan(null), [setRequestModalPlan]);
   const submitChangeRequest = useCallback(async (note: string) => {
     const plan = requestModalPlan; if (!plan) return;
-    try { const idempotencyKey = intentKeysRef.current.get(`request:${plan.id}`) ?? ManagerInfrastructureIdempotency(); intentKeysRef.current.set(`request:${plan.id}`, idempotencyKey); const response = await mutations.createChangeRequest.mutateAsync({ payload: { planId: plan.id, note }, idempotencyKey }); intentKeysRef.current.delete(`request:${plan.id}`); ManagerInfrastructureShowSuccessToast(response.message, "manager-plans-context-success"); setRequestModalPlan(null); }
-    catch (error: unknown) { ManagerInfrastructureShowErrorToast(error, "manager-plans-context-error"); }
-  }, [mutations.createChangeRequest, requestModalPlan, setRequestModalPlan]);
+    try { const idempotencyKey = intentKeysRef.current.get(`request:${plan.id}`) ?? createManagerMembershipLifecycleIdempotencyKey(); intentKeysRef.current.set(`request:${plan.id}`, idempotencyKey); const response = await mutations.createChangeRequest.mutateAsync({ payload: { planId: plan.id, note }, idempotencyKey }); intentKeysRef.current.delete(`request:${plan.id}`); showManagerMembershipLifecycleSuccessToast(response.message, "manager-plans-context-success"); setRequestModalPlan(null); }
+    catch (error: unknown) { showManagerMembershipLifecycleErrorToast(error, "manager-plans-context-error", t('TEXT_GENERIC_ERROR')); }
+  }, [mutations.createChangeRequest, requestModalPlan, setRequestModalPlan, t]);
   const openCreatePlan = useCallback(() => openCrudModal(null), [openCrudModal]);
   const openEditPlan = useCallback((plan: Plan) => openCrudModal(plan), [openCrudModal]);
   const closeCrudPlan = useCallback(() => closeCrudModal(), [closeCrudModal]);
@@ -78,16 +80,16 @@ export function useManagerMembershipLifecycleLogic(): ManagerMembershipLifecycle
     const confirmed = await confirm({ title: t('CONFIRM_DELETE_PLAN_TITLE'), message: t('CONFIRM_DELETE_PLAN_MESSAGE'), type: 'danger', confirmText: t('CONFIRM_DELETE_PLAN') });
     if (!confirmed) return;
     try {
-      const intentKey = intentKeysRef.current.get(`delete:${plan.id}`) ?? ManagerInfrastructureIdempotency();
+      const intentKey = intentKeysRef.current.get(`delete:${plan.id}`) ?? createManagerMembershipLifecycleIdempotencyKey();
       intentKeysRef.current.set(`delete:${plan.id}`, intentKey);
       await mutations.deletePlan.mutateAsync({ id: plan.id, idempotencyKey: intentKey });
       intentKeysRef.current.delete(`delete:${plan.id}`);
-      ManagerInfrastructureShowSuccessToast(t('PLAN_DELETED'), 'manager-plans-delete-success');
+      showManagerMembershipLifecycleSuccessToast(t('PLAN_DELETED'), 'manager-plans-delete-success');
     } catch (error: unknown) {
-      ManagerInfrastructureShowErrorToast(error, 'manager-plans-delete-error');
+      showManagerMembershipLifecycleErrorToast(error, 'manager-plans-delete-error', t('TEXT_GENERIC_ERROR'));
     }
   }, [confirm, mutations.deletePlan, t]);
-  const errorMessage = plansQuery.error ? ManagerInfrastructureGetErrorMessage(plansQuery.error, t('TEXT_GENERIC_ERROR')) : '';
+  const errorMessage = plansQuery.error ? getManagerMembershipLifecycleErrorMessage(plansQuery.error, t('TEXT_GENERIC_ERROR')) : '';
   const hasActiveFilters = Boolean(search.trim() || tierFilter !== MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.ALL || statusFilter !== MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.ALL);
   const clearFilters = useCallback(() => {
     setUiSearch('');

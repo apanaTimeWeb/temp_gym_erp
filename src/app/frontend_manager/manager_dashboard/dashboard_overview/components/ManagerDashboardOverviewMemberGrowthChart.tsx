@@ -59,7 +59,7 @@ export default function ManagerDashboardOverviewMemberGrowthChart() {
 
   return (
     <div className="relative overflow-hidden min-w-0 bg-card rounded-2xl shadow-card border border-border p-4 sm:p-5 flex flex-col h-full min-h-72">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-success via-info to-primary" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-info" />
       <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-border">
         <h2 className="text-base font-bold text-text-primary">{t('COPY_MEMBER_GROWTH')}</h2>
       </div>

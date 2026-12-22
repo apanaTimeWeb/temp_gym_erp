@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Renders the notifications inbox list, filters, and read/delete actions; transport and persistence remain in hooks.
 'use client';
-import { Search, CheckCheck, Trash2, CheckCircle } from 'lucide-react';
+import { Search, CheckCheck, Trash2, CheckCircle, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import ManagerNotificationsInboxEmptyState from '@/app/frontend_manager/manager_communications/notifications_inbox/components/ManagerNotificationsInboxEmptyState';
 
@@ -54,9 +54,12 @@ export default function ManagerNotificationsInboxTable() {
     setPriorityFilter,
     statusFilter,
     setStatusFilter,
+    hasActiveFilters,
+    resetFilters,
     handleMarkRead,
     handleMarkAllRead,
     handleDelete,
+    retryList,
     reload,
   } = useManagerNotificationsInboxLogic();
 
@@ -85,7 +88,7 @@ export default function ManagerNotificationsInboxTable() {
           <button
             data-testid="manager_notifications-manager-notifications-table-reload"
             type="button"
-            onClick={() => { void reload(); }}
+            onClick={() => { void (retryList ? retryList() : reload()); }}
             className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-border px-4 py-2 text-sm font-medium text-primary-text hover:bg-primary-subtle motion-safe:transition-[background-color,border-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             {t('COPY_TRY_AGAIN_1')}
@@ -95,7 +98,7 @@ export default function ManagerNotificationsInboxTable() {
     }
 
     if (notifications.length === 0) {
-      return <ManagerNotificationsInboxEmptyState />;
+      return <ManagerNotificationsInboxEmptyState isFiltered={hasActiveFilters} onResetFilters={resetFilters} />;
     }
 
     return (
@@ -170,7 +173,7 @@ export default function ManagerNotificationsInboxTable() {
         <div className="relative w-full sm:w-72">
           <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
-            className="w-full min-h-11 ps-9 pe-4 py-2 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary"
+            className="w-full min-h-11 ps-9 pe-11 py-2 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary"
             data-testid="manager_notifications-manager-notifications-table-input-text"
             type="text"
             placeholder={t('COPY_SEARCH_NOTIFICATIONS')}
@@ -178,6 +181,16 @@ export default function ManagerNotificationsInboxTable() {
             onChange={(e) => setSearch(e.target.value)}
             aria-label={t('COPY_SEARCH_NOTIFICATIONS')}
           />
+          {search.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label={t('COPY_CLEAR_SEARCH')}
+              className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <X size={16} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
         </div>
         <div className="w-full sm:w-auto flex flex-wrap items-center gap-2">
           <select

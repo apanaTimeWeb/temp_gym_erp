@@ -3,4 +3,8 @@ import type { ChurnKPIData } from '@/app/frontend_manager/manager_communications
 
 export interface ManagerCommunicationsCampaignsChurnRecoveryKPIsProps {
   kpis: ChurnKPIData | undefined;
+  isLoading?: boolean;
+  isError?: boolean;
+  errorMessage?: string | null;
+  onRetry?: () => void;
 }

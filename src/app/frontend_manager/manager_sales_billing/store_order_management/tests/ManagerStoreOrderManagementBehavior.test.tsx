@@ -1,9 +1,16 @@
 // RESPONSIBILITY: Exercises store order management workflows through real UI components and MSW handlers.
 import { render, screen } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'manager-test-1', tenantId: 'tenant-test-1', role: 'MANAGER' },
+  }),
+}));
+
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
@@ -36,11 +43,11 @@ describe('Manager Store Order Management behavior', () => {
           return HttpResponse.json({
             success: false,
             requestId: crypto.randomUUID(),
-            statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR,
+            statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
             errorCode: 'INTERNAL_ERROR',
             message: 'Orders service unavailable',
             data: null,
-          }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+          }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
         }
         return undefined;
       }),

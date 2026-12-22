@@ -10,6 +10,7 @@ import ManagerInquiriesPipelineKPIs from '@/app/frontend_manager/manager_inquiri
 import ManagerInquiriesPipelineMessageModal from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/components/ManagerInquiriesPipelineMessageModal';
 import ManagerInquiriesPipelineModal from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/components/ManagerInquiriesPipelineModal';
 import ManagerInquiriesPipelineLeadDetailsDrawer from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/components/ManagerInquiriesPipelineLeadDetailsDrawer';
+import { ManagerInquiriesPipelineSectionBoundary } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/components/ManagerInquiriesPipelineSectionBoundary';
 import ManagerInquiriesPipelineTable from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/components/ManagerInquiriesPipelineTable';
 import ManagerInquiriesPipelineToolbar from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/components/ManagerInquiriesPipelineToolbar';
 import { useManagerInquiriesPipelineLogic } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/hooks/useManagerInquiriesPipelineLogic';
@@ -26,13 +27,25 @@ export function ManagerInquiriesPipelineContent() {
       
       <div className="p-4 sm:p-6 space-y-5">
         <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-info via-primary to-transparent" />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
           <h1 className="relative text-page-title font-extrabold text-text-primary">{t('COPY_INQUIRIES')}</h1>
         </div>
-        <ManagerInquiriesPipelineKPIs />
+        <ManagerInquiriesPipelineSectionBoundary
+          sectionName="kpis"
+          fallbackTitle={t('COPY_ERROR_LOAD_KPIS')}
+          retryLabel={t('COPY_TRY_AGAIN')}
+        >
+          <ManagerInquiriesPipelineKPIs />
+        </ManagerInquiriesPipelineSectionBoundary>
         <div className="space-y-4">
           <ManagerInquiriesPipelineToolbar />
-          <ManagerInquiriesPipelineTable />
+          <ManagerInquiriesPipelineSectionBoundary
+            sectionName="table"
+            fallbackTitle={t('TEXT_GENERIC_ERROR')}
+            retryLabel={t('COPY_TRY_AGAIN')}
+          >
+            <ManagerInquiriesPipelineTable />
+          </ManagerInquiriesPipelineSectionBoundary>
         </div>
       </div>
 

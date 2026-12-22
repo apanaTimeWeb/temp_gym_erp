@@ -28,3 +28,9 @@
 ## V28 cross-workflow prohibitions (RBG-35–RBG-50)
 
 Do not expose exercise CRUD or assignment mutation APIs.
+
+## Deep Audit Additions (Unit 31)
+- Do not reintroduce `getUser()` from `@/lib/api`; use `usePermissions()` from `@/lib/usePermissions` with memoized `tenantId` / `branchId ?? 'all'` / `userId` scope and guarded `placeholderData`.
+- Do not use `MANAGER_HTTP_STATUS` or numeric HTTP status codes; use `StatusCodes` from `http-status-codes`.
+- Do not use `text-primary` on light/card Cancel buttons (use AA-safe `text-primary-text`) and avoid index keys on workout tags (`${w.id}-tag-${tag}`).
+- Do not use `ManagerInfrastructureGetErrorMessage` or raw `error.message`; use local `ManagerWorkoutPlanManagementDomainError` and `ManagerWorkoutPlanManagementErrorToast` (`sonner` w/ deterministic `{ id }`).

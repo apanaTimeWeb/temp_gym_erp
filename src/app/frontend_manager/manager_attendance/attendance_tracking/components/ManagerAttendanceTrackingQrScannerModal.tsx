@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Renders the Manager Attendance QR Scanner modal and mounts the active scanner stream/verification body when open.
+// RESPONSIBILITY: Renders the Manager Attendance QR Scanner modal with local focus trap, clickable validation, and camera lifecycle.
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { X, ScanLine } from 'lucide-react';
@@ -6,29 +6,54 @@ import { useTranslations } from 'next-intl';
 
 import ManagerAttendanceTrackingQrScannerPanel from '@/app/frontend_manager/manager_attendance/attendance_tracking/components/ManagerAttendanceTrackingQrScannerPanel';
 import { MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking.constants';
+import { useManagerAttendanceTrackingLocalDialogFocusTrap } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingLocalDialogFocusTrap';
 import { useManagerAttendanceTrackingQrScannerLogic } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingQrScannerLogic';
 import type { ManagerAttendanceTrackingQrScannerModalProps } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking_qr_scanner.types';
 
-function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => void }) {
+function ManagerAttendanceTrackingQrScannerBody({ onClose, dataTestId }: { onClose: () => void; dataTestId?: string }) {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
-  const { status, history, currentMember, scanValue, setScanValue, resolveMember, handleSimulateScan, handleCheckIn, resetStatus, demoMode } = useManagerAttendanceTrackingQrScannerLogic();
+  const {
+    status,
+    history,
+    currentMember,
+    scanValue,
+    setScanValue,
+    resolveMember,
+    handleSimulateScan,
+    handleCheckIn,
+    resetStatus,
+    isCheckingIn,
+    demoMode,
+  } = useManagerAttendanceTrackingQrScannerLogic();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const scanInputRef = useRef<HTMLInputElement>(null);
   const [hasCamera, setHasCamera] = useState(false);
+  const [validationError, setValidationError] = useState('');
 
+  useManagerAttendanceTrackingLocalDialogFocusTrap({
+    dialogRef,
+    isOpen: true,
+    onClose,
+  });
+
+  // EFFECT: Focus the scanner input and support hardware barcode keystrokes while modal is mounted.
   useEffect(() => {
-    const focusTimer = setTimeout(() => { scanInputRef.current?.focus(); }, 50);
+    const focusTimer = window.setTimeout(() => { scanInputRef.current?.focus(); }, 50);
     const handleBarcodeScannerKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { onClose(); return; }
       if (e.ctrlKey || e.altKey || e.metaKey) return;
       if (document.activeElement !== scanInputRef.current && e.key.length === 1) {
         scanInputRef.current?.focus();
       }
     };
     window.addEventListener('keydown', handleBarcodeScannerKey);
-    return () => { clearTimeout(focusTimer); window.removeEventListener('keydown', handleBarcodeScannerKey); };
-  }, [onClose]);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleBarcodeScannerKey);
+    };
+  }, []);
 
+  // EFFECT: Start environment camera stream when available and release tracks on unmount.
   useEffect(() => {
     let stream: MediaStream | null = null;
     let active = true;
@@ -50,10 +75,30 @@ function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => vo
     };
   }, []);
 
+  const handleScanSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!scanValue.trim()) {
+      setValidationError(t('VALIDATION_QR_REQUIRED'));
+      scanInputRef.current?.focus();
+      return;
+    }
+    setValidationError('');
+    void resolveMember(scanValue);
+  };
+
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center p-4 sm:p-6 bg-overlay-backdrop backdrop-blur-sm motion-safe:transition-opacity motion-safe:duration-base ease-in-out overflow-y-auto">
-      <div className="my-auto w-full max-w-5xl max-h-dialog-desktop bg-overlay rounded-3xl shadow-dialog overflow-hidden flex flex-col md:flex-row border border-border motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95" role="dialog" aria-modal="true" aria-labelledby="managerattendanceqrscannermodal-dialog-title">
-        <div className="flex-1 bg-card relative flex flex-col items-center justify-center p-6 sm:p-8 border-b md:border-b-0 md:border-e border-border min-h-96 overflow-y-auto custom-scrollbar">
+    <div
+      data-testid={dataTestId}
+      className="fixed inset-0 z-30 flex items-center justify-center p-4 sm:p-6 bg-overlay-backdrop backdrop-blur-sm motion-safe:transition-opacity motion-safe:duration-base ease-in-out overflow-y-auto"
+    >
+      <div
+        ref={dialogRef}
+        className="my-auto w-full max-w-5xl max-h-dialog-desktop bg-overlay rounded-3xl shadow-dialog overflow-hidden flex flex-col md:flex-row border border-border motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="managerattendanceqrscannermodal-dialog-title"
+      >
+        <div className="flex-1 bg-card relative flex flex-col items-center justify-center p-6 sm:p-8 border-b md:border-b-0 md:border-e border-border min-h-96 overflow-y-auto">
           <button
             data-testid="manager_attendance-manager-qr-scanner-close"
             onClick={onClose}
@@ -92,18 +137,28 @@ function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => vo
 
           <form
             data-testid="manager_attendance-managerattendanceqrscannermodal-form-1"
-            onSubmit={(event) => { event.preventDefault(); void resolveMember(scanValue); }}
+            onSubmit={handleScanSubmit}
+            noValidate
             className="w-full max-w-sm mb-4 space-y-2"
           >
-            <label htmlFor="manager-qr-value" className="block text-sm font-medium text-text-primary text-center">{t('COPY_SCAN_ENTER_MEMBER_QR_VALUE')}</label>
+            <label htmlFor="manager-qr-value" className="block text-sm font-medium text-text-primary text-center">
+              {t('COPY_SCAN_ENTER_MEMBER_QR_VALUE')}
+            </label>
             <div className="flex gap-2">
               <input
                 data-testid="manager_attendance-manager-qr-scanner-manager-qr-value"
                 id="manager-qr-value"
                 ref={scanInputRef}
                 value={scanValue}
-                onChange={(event) => setScanValue(event.target.value)}
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-input px-4 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                aria-invalid={Boolean(validationError) || undefined}
+                aria-describedby={validationError ? 'manager-qr-value-error' : undefined}
+                onChange={(event) => {
+                  setScanValue(event.target.value);
+                  if (validationError) setValidationError('');
+                }}
+                className={`min-h-11 min-w-0 flex-1 rounded-xl border ${
+                  validationError ? 'border-danger focus-visible:ring-danger' : 'border-border-input focus-visible:ring-focus-ring'
+                } bg-input px-4 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2`}
                 placeholder={t('COPY_MEMBER_ID_SCANNER_PAYLOAD')}
                 autoComplete="off"
               />
@@ -111,12 +166,17 @@ function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => vo
                 data-testid="manager_attendance-manager-qr-scanner-button-submit"
                 type="submit"
                 aria-label={t('COPY_SCAN')}
-                disabled={!scanValue.trim() || status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.SCANNING}
-                className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-bold disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
+                disabled={status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.SCANNING}
+                className="min-h-11 min-w-20 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-bold disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
               >
                 {t('COPY_SCAN')}
               </button>
             </div>
+            {validationError && (
+              <p id="manager-qr-value-error" role="alert" className="text-xs text-danger-text text-center">
+                {validationError}
+              </p>
+            )}
           </form>
 
           {demoMode && (
@@ -150,6 +210,7 @@ function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => vo
           currentMember={currentMember}
           history={history}
           demoMode={demoMode}
+          isCheckingIn={isCheckingIn}
           onCheckIn={() => { void handleCheckIn(); }}
           onResetStatus={resetStatus}
         />
@@ -158,7 +219,11 @@ function ManagerAttendanceTrackingQrScannerBody({ onClose }: { onClose: () => vo
   );
 }
 
-export default function ManagerAttendanceTrackingQrScannerModal({ open, onClose }: ManagerAttendanceTrackingQrScannerModalProps) {
+export default function ManagerAttendanceTrackingQrScannerModal({
+  open,
+  onClose,
+  dataTestId,
+}: ManagerAttendanceTrackingQrScannerModalProps) {
   if (!open) return null;
-  return <ManagerAttendanceTrackingQrScannerBody onClose={onClose} />;
+  return <ManagerAttendanceTrackingQrScannerBody onClose={onClose} dataTestId={dataTestId} />;
 }

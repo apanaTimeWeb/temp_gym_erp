@@ -1,17 +1,22 @@
+// RESPONSIBILITY: Module-local MSW handlers mirroring ApiResponse<T> envelope symmetry for communications_compose tests.
+// PRESERVED EXPORTS: MOCK_SEGMENT_MEMBERS (src/lib/managerMockHandlers.ts), managerCommunicationsHandlers, resetManagerCommunicationsComposeMockState.
 import { http, HttpResponse } from 'msw';
+import { StatusCodes } from 'http-status-codes';
+
+import { sendCampaignRequestSchema } from '@/app/frontend_manager/manager_communications/communications_compose/api/manager_communications_communications_compose.api';
 import { MANAGER_COMMUNICATIONS_CAMPAIGNS_API } from '@/app/frontend_manager/manager_communications/communications_compose/config/manager_communications_communications_compose.url_config';
 import { MANAGER_COMMUNICATIONS_CAMPAIGNS_STATUS_VALUES } from '@/app/frontend_manager/manager_communications/communications_compose/constants/manager_communications_campaigns.constants';
 import { MOCK_CAMPAIGNS } from '@/app/frontend_manager/manager_communications/communications_compose/mocks/fixtures/ManagerCommunicationsComposeMockData';
-import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
-import type { CommCampaign, CommFormValues, CommRecipient, CommSegment } from '@/app/frontend_manager/manager_communications/communications_compose/types/manager_communications_communications_compose.types';
+import type { CommCampaign, CommRecipient, CommSegment } from '@/app/frontend_manager/manager_communications/communications_compose/types/manager_communications_communications_compose.types';
+
+/** Builds a host-independent MSW wildcard URL pattern while preserving :param extraction. */
+export function buildComposeMockApiUrl(path: string): string {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `*${normalized}`;
+}
 
 let mockCampaigns = [...MOCK_CAMPAIGNS];
 
-/**
- * @description Provides the ManagerCommunicationsComposeMockHandlers implementation for the communications module.
- * @dependencies Uses module URL config, status constants, and mock fixtures only.
- * @edge-case Emits canonical ApiResponse envelopes with UUID requestId on both segment GET and campaign POST.
- */
 export const MOCK_SEGMENT_MEMBERS: Record<CommSegment, CommRecipient[]> = {
   all_active: [
     { memberId: 'M001', name: 'Arjun Sharma', phone: '9876543210', email: 'arjun@email.com', status: MANAGER_COMMUNICATIONS_CAMPAIGNS_STATUS_VALUES.ACTIVE, expiryDate: '2025-08-01', pendingAmount: 0 },
@@ -53,17 +58,40 @@ export function resetManagerCommunicationsComposeMockState(): void {
 const SEGMENT_ROUTE_PREFIX = MANAGER_COMMUNICATIONS_CAMPAIGNS_API.SEGMENT('placeholder').replace(/\/placeholder$/, '');
 
 export const managerCommunicationsHandlers = [
-  http.get(ManagerInfrastructureMockApiUrl(`${SEGMENT_ROUTE_PREFIX}/:segment`), ({ params }) => {
+  http.get(buildComposeMockApiUrl(`${SEGMENT_ROUTE_PREFIX}/:segment`), ({ params }) => {
     const { segment } = params;
     return HttpResponse.json({
       success: true,
       requestId: crypto.randomUUID(),
       message: 'Segment fetched',
       data: MOCK_SEGMENT_MEMBERS[segment as CommSegment] ?? [],
-    });
+    }, { status: StatusCodes.OK });
   }),
-  http.post(ManagerInfrastructureMockApiUrl(MANAGER_COMMUNICATIONS_CAMPAIGNS_API.CAMPAIGNS), async ({ request }) => {
-    const payload = await request.json() as CommFormValues & { recipientCount: number; segmentLabel: string };
+  http.post(buildComposeMockApiUrl(MANAGER_COMMUNICATIONS_CAMPAIGNS_API.CAMPAIGNS), async ({ request }) => {
+    const idempotencyKey = request.headers.get('Idempotency-Key');
+    if (!idempotencyKey || !idempotencyKey.trim()) {
+      return HttpResponse.json({
+        success: false,
+        requestId: crypto.randomUUID(),
+        message: 'Missing Idempotency-Key header',
+        data: null,
+        errorCode: 'MISSING_IDEMPOTENCY_KEY',
+        statusCode: StatusCodes.BAD_REQUEST,
+      }, { status: StatusCodes.BAD_REQUEST });
+    }
+    const raw = await request.json();
+    const parsed = sendCampaignRequestSchema.safeParse(raw);
+    if (!parsed.success) {
+      return HttpResponse.json({
+        success: false,
+        requestId: crypto.randomUUID(),
+        message: 'Invalid campaign payload',
+        data: null,
+        errorCode: 'VALIDATION_ERROR',
+        statusCode: StatusCodes.BAD_REQUEST,
+      }, { status: StatusCodes.BAD_REQUEST });
+    }
+    const payload = parsed.data;
     const campaign: CommCampaign = {
       id: `c${mockCommunicationIdCounter++}`,
       title: payload.title,
@@ -86,6 +114,6 @@ export const managerCommunicationsHandlers = [
       requestId: crypto.randomUUID(),
       message: 'Campaign created',
       data: campaign,
-    });
+    }, { status: StatusCodes.OK });
   }),
 ];

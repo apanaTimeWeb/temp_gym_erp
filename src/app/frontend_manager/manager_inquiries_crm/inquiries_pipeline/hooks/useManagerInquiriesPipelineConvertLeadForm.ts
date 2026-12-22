@@ -7,9 +7,9 @@ import { useTranslations } from 'next-intl';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
+
+import { getManagerInquiriesPipelineErrorMessage, ManagerInquiriesPipelineDomainError } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineDomainError';
+import { showManagerInquiriesPipelineErrorToast } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineErrorToast';
 
 import { MANAGER_INQUIRY_ACTIVE_STATUS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline.constants';
 import { INQUIRIES_CYCLE_LABELS, INQUIRIES_GENDER_OPTIONS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline_convert.constants';
@@ -120,15 +120,15 @@ export function useManagerInquiriesPipelineConvertLeadForm() {
       setSuccessData({ gymId: res?.data?.memberId || '—', name: data.name, phone: data.phone, planName, joinDate: data.joinDate || '', expiryDate: data.expiryDate || '', paidAmount: paid, pendingAmount, aadhaar: data.aadhaar });
       reset(data);
     } catch (error: unknown) {
-      if (error instanceof ManagerInfrastructureDomainError && 'validationErrors' in error && Array.isArray(error.validationErrors)) {
+      if (error instanceof ManagerInquiriesPipelineDomainError && error.validationErrors?.length) {
         for (const item of error.validationErrors) {
-          if (item && typeof item.field === 'string' && typeof item.message === 'string' && CONVERT_FORM_FIELDS.has(item.field as keyof ConvertLeadFormValues)) {
+          if (CONVERT_FORM_FIELDS.has(item.field as keyof ConvertLeadFormValues)) {
             setError(item.field as keyof ConvertLeadFormValues, { type: 'server', message: item.message });
           }
         }
       }
-      setError('root', { type: 'server', message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
-      ManagerInfrastructureShowErrorToast(error, `manager-inquiries-convert-${activeLead.id}-error`);
+      setError('root', { type: 'server', message: getManagerInquiriesPipelineErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+      showManagerInquiriesPipelineErrorToast(error, `manager-inquiries-convert-${activeLead.id}-error`, t('TEXT_GENERIC_ERROR'));
     } finally {
       setSaving(false);
     }

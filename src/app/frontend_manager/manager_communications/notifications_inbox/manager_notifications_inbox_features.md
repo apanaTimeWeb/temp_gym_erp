@@ -30,7 +30,7 @@ The route/API configuration is leaf-owned at `config/manager_notifications_inbox
 Source schema artifacts migrated into `schemas/`: manager_notifications_inbox.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+Query keys live in `api/manager_notifications_inbox.query_keys.ts` (`all: ['manager_notifications']` preserved for compatibility) and include verified `tenantId`, `branchId ?? 'all'`, and `userId ?? 'anon'` from `usePermissions()`. `placeholderData` is scope-guarded so stale tenant rows never leak across session switches.
 
 ## 7. Mutation Inventory
 The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
@@ -63,28 +63,28 @@ Preserve existing query keys and invalidation paths. Any future API mutation req
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 8. Current test files include: ManagerNotificationsInboxBehavior.test.tsx, ManagerNotificationsInboxFormatters.test.ts, ManagerNotificationsInboxQueryKeys.test.ts, ManagerNotificationsInboxSharedConstants.test.ts, ManagerNotificationsInboxUrlContract.test.ts, useManagerNotificationsInboxLogic.test.ts, useManagerNotificationsInboxMutations.test.ts, useManagerNotificationsInboxQueries.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Workflow-focused test files (10 files, 33 tests) live in `tests/` with isolated `tests/harness/ManagerNotificationsInboxHarness.tsx` (EN/HI locales & `ManagerConfirmProvider`) and module-local MSW server (`setupServer`).
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+- Host-referenced paths/exports are preserved: `config/manager_notifications_inbox.url_config.ts` (`ManagerNavigationHeaderNavigationConfig.ts:1`), `locales/manager_notifications_inbox_{en,hi}.json` (`src/i18n/messages.ts:82`, `messages-hi.ts:77`), `mocks/fixtures/ManagerNotificationsInboxMockData.ts` (`src/lib/managerMockHandlers.ts:12`), and `mocks/handlers/ManagerNotificationsInboxMockHandlers.ts` (`ManagerMocksHandlers.ts:12`, `ManagerMocksMswTestServer.ts:14`).
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- Backend OpenAPI/controller source, RBAC authorization enforcement, and server-side pagination/filter contracts are not present in this workspace (`CONTRACT_MISSING` / `NOT_VERIFIED`).
+- Host `src/lib/api.ts` lacks `X-CSRF-Token` injection and single-flight 401 refresh; `src/lib/usePermissions.ts` is fail-closed (`can() => false`).
+- Live browser visual QA across 7 widths, 200% zoom, 2× text, axe-core, Playwright E2E, and `next build` bundle budgets remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child Tier4 leaf route exists.
-- [x] Business source, tests, mocks and locales are owned by the leaf.
-- [x] Canonical folders are used; module-owned filenames receive the leaf prefix.
-- [x] URL/API config is leaf-local and keeps existing URL values.
-- [x] Documentation trio, host contract stub and isolated test harness exist.
-- [ ] All five qualification gates and workflow splitting are approved only after the post-migration physical audit.
-- [ ] Host test/typecheck/build/browser and accessibility execution remain `NOT_VERIFIED`.
+- [x] Direct-child Tier4 leaf route and route boundaries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) exist.
+- [x] Business source, tests, mocks, and locales are leaf-owned with zero sibling business imports.
+- [x] Canonical folders, doc trio, aligned `contracts/host-stubs.d.ts`, and isolated test harness exist.
+- [x] Verified session-scoped TanStack Query v5 keys, isolated KPI/list retries, section `ErrorBoundary`, UUIDv4 idempotency reuse + double-submit guard, filtered-empty Clear Filters, and Hindi typo fix.
+- [ ] Live backend contract, Playwright E2E, `next build`, and browser visual/axe checks: `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 21. Standalone Run, Mock and Test Harness
-The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerNotificationsInboxHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.
+Includes `contracts/host-stubs.d.ts`, `mocks/handlers/ManagerNotificationsInboxMockHandlers.ts` (wildcard URL matcher, `Idempotency-Key` check & `StatusCodes`), and `tests/harness/{ManagerNotificationsInboxHarness.tsx,bootstrap.tsx}`.
 
 ## 22. Module Portability, Host Integration and Version History
-The leaf owns code under standard category folders and has a canonical route/API config. Host stubs are declarations for isolated testing only and must not substitute for production host modules. RBG20+ carries out source moves in bounded, separately checkpointed batches. Live runtime verification remains `NOT_VERIFIED_HOST_RUNTIME`.
+Autonomously auditable leaf under `manager_communications/notifications_inbox/`. Deep forensic audit & source hardening completed on `2026-12-22`: fixed dead `getUser()` cache scope, added `branchId` + scope-guarded `placeholderData`, scoped mutation invalidations + localized toast fallbacks + double-submit guards, added section `ErrorBoundary`, added Clear Search + filtered-empty Clear Filters, fixed Hindi typo (`पठी` → `पढ़ी`), removed decorative gradient, aligned `host-stubs.d.ts` 1:1 with host `src/lib/*` + `ManagerConfirmProvider`, cleaned `Formatters.ts`, and added EN/HI + Clear-Filters + safe-error regression tests.
 
 ## Source-Derived Feature Inventory and User Flows
 

@@ -69,6 +69,21 @@ When this feature is copied to another compatible application, define the listed
 | CSS Variable | Current Usage |
 | --- | --- |
 | `--danger` | Solid danger border/outline color |
+| `--primary-text` | AA-compliant gold text/icon accent on subtle/dark surfaces |
+| `--border-input` | AA-compliant form control border (`>=3:1`) |
+| `--surface-highlight` | Sticky table headers (`z-10`) and report headers |
+| `--surface` | Secondary surface container for KPI strips |
+| `--success` | Solid success accent bar |
+| `--warning` | Solid warning accent bar |
+| `--text-on-danger` | Text on solid danger overdue badge |
+| `--text-on-success` | Text on solid success reminder action |
+| `--text-on-warning` | Text on solid warning collect-due hover |
+
+## Z-Index Layer Alignment
+
+- Sticky table headers (`thead`, first `th`) and sticky first column (`td`) use `z-10`.
+- Payment modal overlay uses `z-30`.
+- Aggressive `bg-gradient-to-r` strips and decorative `blur-2xl` glows are replaced with solid semantic accent bars (`bg-primary`, `bg-success`, `bg-info`, `bg-warning`, `bg-danger`).
 
 ## Additional Consumed Motion Tokens (Static Source Audit)
 

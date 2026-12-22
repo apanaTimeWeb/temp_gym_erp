@@ -1,18 +1,20 @@
-// RESPONSIBILITY: Owns the canonical tenant-scoped TanStack Query key registry for business_settings.
-/**
- * @description Provides stable, tenant- and user-scoped query-key factories so settings caches remain isolated across accounts and tenants.
- * @dependencies Consumed by business_settings query and mutation hooks.
- * @edge-case Preserves root namespace ['manager_settings'] and normalizes nullable scope fields.
- */
+// RESPONSIBILITY: Owns the canonical tenant-, branch-, and user-scoped TanStack Query key registry for business_settings.
 export interface BusinessSettingsQueryTenantScope {
   tenantId?: string | null;
+  branchId?: string | null;
   userId?: string | null;
 }
 
 export const MANAGER_BUSINESS_SETTINGS_QUERY_KEYS = {
   all: ['manager_settings'] as const,
   scopedAll: (scope: BusinessSettingsQueryTenantScope = {}) =>
-    ['manager_settings', 'scoped', scope.tenantId ?? null, scope.userId ?? null] as const,
+    [
+      'manager_settings',
+      'scoped',
+      scope.tenantId ?? 'anon-tenant',
+      scope.branchId ?? 'all',
+      scope.userId ?? 'anon',
+    ] as const,
   current: (scope: BusinessSettingsQueryTenantScope = {}) =>
     [...MANAGER_BUSINESS_SETTINGS_QUERY_KEYS.scopedAll(scope), 'current'] as const,
 } as const;

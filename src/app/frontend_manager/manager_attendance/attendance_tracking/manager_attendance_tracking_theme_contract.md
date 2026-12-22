@@ -65,8 +65,12 @@ When this feature is copied to another compatible application, define the listed
 
 | CSS Variable | Current Usage |
 | --- | --- |
+| `--border` | standard borders/dividers |
+| `--border-focus` | active/focused control border |
+| `--border-input` | WCAG 1.4.11 >=3:1 interactive input & select borders |
 | `--overlay-backdrop` | modal/drawer backdrop |
 | `--text-on-warning` | text on solid warning |
+| `--shadow-toast` | floating toast elevation |
 
 ## Additional Consumed Motion Tokens (Static Source Audit)
 

@@ -19,7 +19,7 @@
     "COPY_CLOSE": "Close",
     "TEXT_404_TITLE": "Resource Not Found",
     "TEXT_404_DESCRIPTION": "The requested resource could not be found. It may have been removed or you might not have permission to access it.",
-    "TEXT_404_RETURN": "Return to Dashboard",
+    "TEXT_404_RETURN": "Back to Settings",
     "TEXT_OPENING_TIME_FOR_DAY": "{value} opening time",
     "TEXT_CLOSING_TIME_FOR_DAY": "{value} closing time",
     "TEXT_SAVING": "Saving…",
@@ -98,6 +98,11 @@
     "TEXT_TPL_PAYMENT_RECEIPT": "Payment Receipt",
     "TEXT_TPL_WELCOME_MESSAGE": "Welcome Message",
     "TEXT_TPL_EXPIRY_ALERT": "Expiry Alert",
-    "TEXT_TPL_PAYMENT_DUE": "Payment Due"
+    "TEXT_TPL_PAYMENT_DUE": "Payment Due",
+    "UNSAVED_CHANGES_TITLE": "Unsaved Changes",
+    "UNSAVED_CHANGES_MESSAGE": "You have unsaved changes in Business Settings. Discard them and leave this page?",
+    "DISCARD_CHANGES": "Discard Changes",
+    "KEEP_EDITING": "Keep Editing",
+    "TEXT_SUBSCRIPTION_STATIC_NOTICE": "Subscription tier, billing cycle, and SLA figures shown here are static read-only placeholders until the backend entitlement API contract is connected."
   }
 }

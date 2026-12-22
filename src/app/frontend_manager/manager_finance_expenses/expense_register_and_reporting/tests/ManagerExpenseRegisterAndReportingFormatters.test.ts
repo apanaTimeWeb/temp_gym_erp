@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import {
+  getManagerExpenseRegisterAndReportingErrorMessage,
+  ManagerExpenseRegisterAndReportingDomainError,
+} from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/manager_expense_register_and_reporting.domain_error';
 import * as moduleUnderTest from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/ManagerExpenseRegisterAndReportingFormatters';
 
 describe('ManagerExpenseRegisterAndReportingFormatters behavioral contract', () => {
@@ -17,9 +21,16 @@ describe('ManagerExpenseRegisterAndReportingFormatters behavioral contract', () 
   it('ManagerExpenseRegisterAndReportingFormatKpi formats KPI values', () => {
     expect(moduleUnderTest.ManagerExpenseRegisterAndReportingFormatKpi(1234, 'en-IN')).toBeTruthy();
   });
-  it('ManagerExpenseRegisterAndReportingDisplayValue provides en-dash nullable fallback', () => {
+  it('ManagerExpenseRegisterAndReportingDisplayValue provides en-dash nullable fallback and preserves 0/false', () => {
     expect(moduleUnderTest.ManagerExpenseRegisterAndReportingDisplayValue(null)).toBe('—');
+    expect(moduleUnderTest.ManagerExpenseRegisterAndReportingDisplayValue(0)).toBe('0');
+    expect(moduleUnderTest.ManagerExpenseRegisterAndReportingDisplayValue(false)).toBe('False');
     expect(moduleUnderTest.ManagerExpenseRegisterAndReportingDisplayValue('Ready')).toBe('Ready');
+  });
+  it('getManagerExpenseRegisterAndReportingErrorMessage surfaces domain errors and masks raw JS failures', () => {
+    const domainError = new ManagerExpenseRegisterAndReportingDomainError('Duplicate expense');
+    expect(getManagerExpenseRegisterAndReportingErrorMessage(domainError, 'Safe fallback')).toBe('Duplicate expense');
+    expect(getManagerExpenseRegisterAndReportingErrorMessage(new Error('SQL timeout'), 'Safe fallback')).toBe('Safe fallback');
   });
   it('ManagerExpenseRegisterAndReportingMaskSensitiveData masks sensitive identifiers by default', () => {
     expect(moduleUnderTest.ManagerExpenseRegisterAndReportingMaskSensitiveData('9876543210', 'phone')).not.toBe('9876543210');

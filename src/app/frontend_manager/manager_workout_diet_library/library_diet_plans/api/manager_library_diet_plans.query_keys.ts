@@ -6,12 +6,33 @@
  */
 export interface LibraryDietPlansQueryTenantScope {
   readonly tenantId: string | null;
+  readonly branchId?: string | null;
   readonly userId: string | null;
 }
 
 function scopedPrefix(scope?: LibraryDietPlansQueryTenantScope): readonly string[] {
   if (!scope) return MANAGER_LIBRARY_DIET_PLANS_QUERY_KEYS.all;
-  return [...MANAGER_LIBRARY_DIET_PLANS_QUERY_KEYS.all, scope.tenantId ?? 'anon', scope.userId ?? 'anon'] as const;
+  return [
+    ...MANAGER_LIBRARY_DIET_PLANS_QUERY_KEYS.all,
+    scope.tenantId ?? 'anon',
+    scope.branchId ?? 'all',
+    scope.userId ?? 'anon',
+  ] as const;
+}
+
+/** Ensures placeholder data is never reused across tenant, branch, or user boundaries. */
+export function isSameLibraryDietPlansScope(
+  queryKey: readonly unknown[] | undefined,
+  scope: LibraryDietPlansQueryTenantScope,
+): boolean {
+  if (!Array.isArray(queryKey) || queryKey.length < 4) return false;
+  const expected = scopedPrefix(scope);
+  return (
+    queryKey[0] === expected[0] &&
+    queryKey[1] === expected[1] &&
+    queryKey[2] === expected[2] &&
+    queryKey[3] === expected[3]
+  );
 }
 
 export const MANAGER_LIBRARY_DIET_PLANS_QUERY_KEYS = {

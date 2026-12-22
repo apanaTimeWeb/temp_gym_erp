@@ -1,14 +1,21 @@
-// RESPONSIBILITY: Owns the canonical tenant- and user-scoped TanStack Query key registry for the Manager inquiries module.
+// RESPONSIBILITY: Owns the canonical tenant-, branch-, and user-scoped TanStack Query key registry for the Manager inquiries module.
 
 export interface InquiriesQueryTenantScope {
   tenantId?: string | null;
+  branchId?: string | null;
   userId?: string | null;
 }
 
 export const MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS = {
   all: ['manager_inquiries'] as const,
   scopedAll: (scope: InquiriesQueryTenantScope = {}) =>
-    ['manager_inquiries', 'scoped', scope.tenantId ?? null, scope.userId ?? null] as const,
+    [
+      'manager_inquiries',
+      'scoped',
+      scope.tenantId ?? null,
+      scope.branchId ?? 'all',
+      scope.userId ?? 'anon',
+    ] as const,
   detail: (id: string, scope: InquiriesQueryTenantScope = {}) =>
     [...MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.scopedAll(scope), 'detail', id] as const,
   list: <T extends object>(params: T, scope: InquiriesQueryTenantScope = {}) =>

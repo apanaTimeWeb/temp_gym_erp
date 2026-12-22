@@ -2,11 +2,18 @@
 import { MANAGER_LIBRARY_DIET_PLANS_API } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/config/manager_library_diet_plans.url_config';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
-import { beforeAll, afterAll, afterEach, describe, expect, it } from 'vitest';
+import { beforeAll, afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'mgr-1', tenantId: 'gym-a', activeTenantId: 'gym-a' },
+  }),
+}));
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
 
@@ -52,7 +59,7 @@ describe('Manager Library user-visible flows', () => {
   });
 
   it('renders a real query error with a retry affordance', async () => {
-    managerMswServer.use(http.get(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE), () => HttpResponse.json({ success: false, message: 'Library temporarily unavailable', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR })));
+    managerMswServer.use(http.get(ManagerInfrastructureMockApiUrl(MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE), () => HttpResponse.json({ success: false, message: 'Library temporarily unavailable', data: null, errorCode: 'INTERNAL_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR })));
     render(<ManagerMocksTestProviders><ManagerLibraryDietPlansMain /></ManagerMocksTestProviders>);
     expect(await screen.findByRole('alert')).toHaveTextContent(/Library temporarily unavailable|Unable to complete/i);
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
@@ -84,8 +91,8 @@ describe('Manager Library user-visible flows', () => {
         capturedKeys.push(request.headers.get('Idempotency-Key') ?? '');
         if (attempt === 1) {
           return HttpResponse.json(
-            { success: false, message: 'Diet service temporary failure', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() },
-            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+            { success: false, message: 'Diet service temporary failure', data: null, errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         const body = (await request.json()) as Record<string, unknown>;

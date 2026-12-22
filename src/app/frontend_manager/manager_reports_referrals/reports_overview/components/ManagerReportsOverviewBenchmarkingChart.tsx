@@ -1,20 +1,24 @@
 // RESPONSIBILITY: Renders Branch Performance Benchmarking cards from live summary data.
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Target, TrendingUp, Award } from 'lucide-react';
 
 import ManagerReportsOverviewEmptyState from '@/app/frontend_manager/manager_reports_referrals/reports_overview/components/ManagerReportsOverviewEmptyState';
 import { useManagerReportsOverviewLogic } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/hooks/useManagerReportsOverviewLogic';
+import { ManagerReportsOverviewFormatPercent } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/utils/ManagerReportsOverviewFormatters';
 
 export function ManagerReportsOverviewBenchmarkingChart() {
   const t = useTranslations('MANAGER_REPORTS_OVERVIEW');
+  const locale = useLocale();
   const { summary } = useManagerReportsOverviewLogic();
   const benchmarks = summary?.benchmarks ?? [];
 
   if (benchmarks.length === 0) {
     return <ManagerReportsOverviewEmptyState />;
   }
+
+  const avgTargetScore = benchmarks.reduce((sum, metric) => sum + metric.percentage, 0) / benchmarks.length;
 
   return (
     <div className="space-y-6">
@@ -30,7 +34,7 @@ export function ManagerReportsOverviewBenchmarkingChart() {
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1 bg-success-bg border border-success rounded-lg text-xs font-semibold text-success-text">
           <Award size={18} strokeWidth={2} aria-hidden="true" />
-          <span>{t('BENCHMARK_CHART_GRADE_BADGE')}</span>
+          <span>{t('BENCHMARK_CHART_AVG_SCORE_BADGE', { score: ManagerReportsOverviewFormatPercent(avgTargetScore, locale) })}</span>
         </div>
       </div>
 
@@ -55,7 +59,7 @@ export function ManagerReportsOverviewBenchmarkingChart() {
                 <p className="text-xl font-bold text-text-primary">{metric.actual}</p>
                 <p className="text-xs text-text-secondary">{t('BENCHMARK_TARGET_LABEL', { target: metric.target })}</p>
               </div>
-              <span className="text-sm font-extrabold text-primary-text">{metric.percentage}%</span>
+              <span className="text-sm font-extrabold text-primary-text">{ManagerReportsOverviewFormatPercent(metric.percentage, locale)}</span>
             </div>
 
             <progress
@@ -72,4 +76,3 @@ export function ManagerReportsOverviewBenchmarkingChart() {
 }
 
 export default ManagerReportsOverviewBenchmarkingChart;
-

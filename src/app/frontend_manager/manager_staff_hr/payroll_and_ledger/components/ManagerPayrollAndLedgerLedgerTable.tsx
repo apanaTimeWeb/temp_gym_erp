@@ -10,7 +10,7 @@ import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
+import { getManagerPayrollAndLedgerErrorMessage } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/utils/ManagerPayrollAndLedgerErrorMessage';
 
 import ManagerPayrollAndLedgerLedgerEmptyState from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/components/ManagerPayrollAndLedgerLedgerEmptyState';
 import { useManagerStaffPayrollAndAttendanceLedgerQuery } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/hooks/useManagerStaffPayrollAndAttendanceLedgerQuery';
@@ -53,7 +53,7 @@ export default function ManagerPayrollAndLedgerLedgerTable() {
           <p className="text-sm text-text-secondary">{t("COPY_VIEW_DETAILED_TRANSACTION_HISTORY_STAFF_MEMBERS")}</p>
         </div>
         <div className="w-full sm:w-64">
-          <label htmlFor="manager-managerhrledgertable-field-1" className="block text-xs text-text-secondary mb-1">{t("COPY_SELECT_STAFF_MEMBER")}</label>
+          <span className="block text-xs text-text-secondary mb-1">{t("COPY_SELECT_STAFF_MEMBER")}</span>
           <ManagerSearchableDropdown ariaLabel={t("COPY_SELECT_STAFF_MEMBER")} dataTestId="manager_hr-managerhrledgertable-managersearchabledropdown-1"
             value={effectiveStaffId}
             onChange={(value) => setSelectedStaffId(String(value))}
@@ -81,12 +81,12 @@ export default function ManagerPayrollAndLedgerLedgerTable() {
       )}
 
       <div className="rounded-2xl border border-border overflow-hidden bg-card shadow-card">
-        <div className="max-h-160 overflow-auto">
+        <div role="region" tabIndex={0} aria-label={t('PAYROLL_LEDGER_ARIA_LEDGER_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
           <ManagerInfrastructureResponsiveTable labels={[t('COPY_DATE_1'), t('COPY_TRANSACTION_TYPE'), t('COPY_NOTES_1'), t('COPY_CREDIT'), t('COPY_DEBIT'), t('COPY_BALANCE')]}>
             <table className="w-full text-start border-collapse">
-              <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border text-sm">
+              <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border text-sm">
                 <tr>
-                  <th className="sticky start-0 z-30 bg-surface-highlight border-e border-border p-4 font-medium text-text-secondary whitespace-nowrap">{t('COPY_DATE_1')}</th>
+                  <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border p-4 font-medium text-text-secondary whitespace-nowrap">{t('COPY_DATE_1')}</th>
                   <th className="p-4 font-medium text-text-secondary whitespace-nowrap">{t('COPY_TRANSACTION_TYPE')}</th>
                   <th className="p-4 font-medium text-text-secondary">{t('COPY_NOTES_1')}</th>
                   <th className="p-4 font-medium text-text-secondary text-end">{t('COPY_CREDIT')}</th>
@@ -107,7 +107,7 @@ export default function ManagerPayrollAndLedgerLedgerTable() {
                 {!loading && isError && (
                   <tr>
                     <td colSpan={HR_LEDGER_COLUMN_COUNT} className="p-10 text-center space-y-3">
-                      <p role="alert" className="text-danger-text font-medium">{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
+                      <p role="alert" className="text-danger-text font-medium">{getManagerPayrollAndLedgerErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
                       <button
                         type="button"
                         disabled={isFetching}
@@ -126,8 +126,8 @@ export default function ManagerPayrollAndLedgerLedgerTable() {
                   <tr key={l.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
                     <td className="sticky start-0 z-10 bg-card border-e border-border p-4 text-text-primary whitespace-nowrap group-hover:bg-surface-hover motion-safe:transition-colors">
                       <div className="flex items-center gap-2">
-                        <span>{ManagerStaffPayrollAndAttendanceFormatDate(l.date)}</span>
-                        <CopyButton value={ManagerStaffPayrollAndAttendanceFormatDate(l.date)} />
+                        <span>{ManagerStaffPayrollAndAttendanceFormatDate(l.date, locale)}</span>
+                        <CopyButton value={ManagerStaffPayrollAndAttendanceFormatDate(l.date, locale)} />
                       </div>
                     </td>
                     <td className="p-4">

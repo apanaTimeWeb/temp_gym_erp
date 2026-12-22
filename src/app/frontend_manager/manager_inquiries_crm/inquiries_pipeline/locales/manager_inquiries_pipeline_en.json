@@ -211,6 +211,7 @@
     "COPY_CLEAR_FILTERS": "Clear Filters",
     "COPY_MEMBER_FALLBACK": "Member",
     "COPY_ERROR_LOAD_KPIS": "Unable to load inquiry statistics.",
-    "COPY_ERROR_LOAD_PLANS": "Unable to load membership plans."
+    "COPY_ERROR_LOAD_PLANS": "Unable to load membership plans.",
+    "COPY_CLEAR_SEARCH": "Clear search"
   }
 }

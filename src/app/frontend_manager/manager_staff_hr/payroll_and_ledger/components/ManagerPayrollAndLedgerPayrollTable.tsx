@@ -24,6 +24,8 @@ import { printManagerStaffPayrollAndAttendancePayslip } from '@/app/frontend_man
 
 
 
+const PAYROLL_LOADING_KEYS = ['pay-skel-1', 'pay-skel-2', 'pay-skel-3', 'pay-skel-4', 'pay-skel-5'] as const;
+
 /** @description Renders the ManagerPayrollAndLedgerPayrollTable component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (9 documented module/import dependencies).. @edge-case Preserves loading state, empty state, error state, retry/recovery. */
 export default function ManagerPayrollAndLedgerPayrollTable() {
   const t = useTranslations('MANAGER_STAFF_PAYROLL_AND_ATTENDANCE');
@@ -68,8 +70,8 @@ export default function ManagerPayrollAndLedgerPayrollTable() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {[...Array(5)].map((_, i) => (
-                <tr key={`payroll-loading-${i}`} className="motion-safe:animate-pulse bg-card">
+              {PAYROLL_LOADING_KEYS.map((rowKey) => (
+                <tr key={rowKey} className="motion-safe:animate-pulse bg-card">
                   <td className="px-4 py-4">
                     <div className="h-4 bg-input rounded w-32 mb-2"></div>
                     <div className="h-3 bg-input rounded w-20"></div>
@@ -124,16 +126,16 @@ export default function ManagerPayrollAndLedgerPayrollTable() {
         </div>
       </div>
       <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-        <div className="max-h-160 overflow-auto">
+        <div role="region" tabIndex={0} aria-label={t('PAYROLL_LEDGER_ARIA_PAYROLL_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
           <ManagerInfrastructureResponsiveTable labels={[...PAYROLL_TABLE_HEADERS, t('COPY_ACTIONS_1')]}>
             <table className="w-full text-start border-collapse">
-              <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border text-text-secondary">
+              <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border text-text-secondary">
                 <tr>
                   {PAYROLL_TABLE_HEADERS.map((h, idx) => (
                     <th
                       key={h}
                       className={`text-xs font-bold uppercase tracking-wider px-3 py-3.5 whitespace-nowrap ${
-                        idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border text-start' : ['Base Salary', 'Net Payable', 'Paid Amount', 'Pending'].includes(h) ? 'text-end' : 'text-start'
+                        idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border text-start' : ['Base Salary', 'Net Payable', 'Paid Amount', 'Pending'].includes(h) ? 'text-end' : 'text-start'
                       }`}
                     >
                       {h}
@@ -147,7 +149,7 @@ export default function ManagerPayrollAndLedgerPayrollTable() {
               const staffLabel = p.staff?.name || t('TEXT_STAFF_LABEL_FALLBACK', { id: p.staffId });
               return (
               <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                <td className="sticky start-0 z-10 bg-card border-e border-border px-3 py-3 whitespace-nowrap">
+                <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover motion-safe:transition-colors border-e border-border px-3 py-3 whitespace-nowrap">
                   <div className="flex items-center gap-2">
                     <div>
                       <p className="text-sm font-medium text-text-primary">

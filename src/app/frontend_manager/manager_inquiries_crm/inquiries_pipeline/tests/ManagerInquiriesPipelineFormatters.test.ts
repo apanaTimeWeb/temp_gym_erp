@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ManagerInquiriesPipelineDisplayValue, ManagerInquiriesPipelineGenerateDefaultMessage as generateDefaultMessage, ManagerInquiriesPipelineFormatTime as formatInquiryTime } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineFormatters';
+import { ManagerInquiriesPipelineDisplayValue, ManagerInquiriesPipelineFormatCurrency, ManagerInquiriesPipelineGenerateDefaultMessage as generateDefaultMessage, ManagerInquiriesPipelineFormatTime as formatInquiryTime } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineFormatters';
 import { INQUIRIES_STATUS_LABEL_KEYS, INQUIRIES_TABLE_HEADER_KEYS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/constants/manager_inquiries_pipeline_shared.constants';
 
 
@@ -10,6 +10,12 @@ describe('ManagerInquiriesPipelineSharedConstants', () => {
     expect(ManagerInquiriesPipelineDisplayValue(undefined)).toBe('—');
     expect(ManagerInquiriesPipelineDisplayValue('')).toBe('—');
     expect(ManagerInquiriesPipelineDisplayValue(0)).toBe('0');
+    expect(ManagerInquiriesPipelineDisplayValue(false)).toBe('False');
+  });
+
+  it('formats 0-decimal and 3-decimal currencies via Intl', () => {
+    expect(ManagerInquiriesPipelineFormatCurrency(500, 'JPY', 'en-US')).toContain('500');
+    expect(ManagerInquiriesPipelineFormatCurrency(12345, 'KWD', 'en-US')).toContain('12.345');
   });
 
 

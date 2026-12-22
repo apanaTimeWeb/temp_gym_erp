@@ -1,7 +1,7 @@
 # Manager Referrals — Referrals Rewards Forbidden Patterns
 
 ## Canonical ownership and isolation
-- All business implementation belongs to `manager_referrals/referrals_rewards/`; do not add business source to the Tier3 root.
+- All business implementation belongs to `manager_reports_referrals/referrals_rewards/`; do not add business source to the Tier3 root.
 - Do not import business components, hooks, schemas, API clients, stores or fixtures from sibling autonomous leaves.
 - Do not create sub-submodules, nano-modules, barrel files, duplicate URL config, or unprefixed source filenames.
 - Keep route-entry files and the documentation trio in this leaf root; all other code belongs under canonical category folders.

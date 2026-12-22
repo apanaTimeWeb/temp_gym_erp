@@ -15,7 +15,7 @@ vi.mock('@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/
   })),
 }));
 
-vi.mock('@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard', () => ({
+vi.mock('@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansLocalUnsavedChangesGuard', () => ({
   useManagerInfrastructureUnsavedChangesGuard: vi.fn(() => ({ confirmAndClose: vi.fn(async (close: () => void) => close()) })),
 }));
 

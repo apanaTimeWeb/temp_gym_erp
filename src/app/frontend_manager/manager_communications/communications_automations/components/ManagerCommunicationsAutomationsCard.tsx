@@ -1,9 +1,16 @@
-// RESPONSIBILITY: Renders an individual communication automation trigger card with toggle and inline configuration editor.
+// RESPONSIBILITY: Renders an individual communication automation trigger card with accessible toggle and validated inline editor.
 'use client';
 
 import { Loader2, Zap, Settings, MessageSquare, Clock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CommAutomation } from '@/app/frontend_manager/manager_communications/communications_automations/types/manager_communications_communications_automations.types';
+
+const MAX_TEMPLATE_LENGTH = 2000;
+
+interface AutomationDraftErrors {
+  sendTime?: string;
+  messageTemplate?: string;
+}
 
 interface ManagerCommunicationsAutomationsCardProps {
   auto: CommAutomation;
@@ -11,6 +18,7 @@ interface ManagerCommunicationsAutomationsCardProps {
   isEditing: boolean;
   draftTime: string;
   draftMessage: string;
+  draftErrors?: AutomationDraftErrors;
   isUpdatingAutomation: boolean;
   onToggle: (auto: CommAutomation) => void;
   onStartEditing: (auto: CommAutomation) => void;
@@ -26,6 +34,7 @@ export default function ManagerCommunicationsAutomationsCard({
   isEditing,
   draftTime,
   draftMessage,
+  draftErrors,
   isUpdatingAutomation,
   onToggle,
   onStartEditing,
@@ -36,7 +45,9 @@ export default function ManagerCommunicationsAutomationsCard({
 }: ManagerCommunicationsAutomationsCardProps) {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
   const sendTimeId = `manager-automation-send-time-${auto.id}`;
+  const sendTimeErrorId = `${sendTimeId}-error`;
   const templateId = `manager-automation-template-${auto.id}`;
+  const templateErrorId = `${templateId}-error`;
 
   return (
     <div
@@ -88,12 +99,21 @@ export default function ManagerCommunicationsAutomationsCard({
               </label>
               <input
                 id={sendTimeId}
-                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-text-primary"
+                aria-invalid={Boolean(draftErrors?.sendTime) || undefined}
+                aria-describedby={draftErrors?.sendTime ? sendTimeErrorId : undefined}
+                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 w-full bg-input border rounded-lg px-3 py-2 text-sm text-text-primary ${
+                  draftErrors?.sendTime ? 'border-danger focus-visible:ring-danger' : 'border-border-input focus-visible:ring-focus-ring'
+                }`}
                 data-testid={`manager_communications-communications-managercommunicationsautomations-input-send-time-${mapIndex}`}
                 type="time"
                 value={draftTime}
                 onChange={(e) => onDraftTimeChange(e.target.value)}
               />
+              {draftErrors?.sendTime && (
+                <p id={sendTimeErrorId} role="alert" className="text-xs text-danger-text mt-1">
+                  {draftErrors.sendTime}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor={templateId} className="flex items-center gap-2 text-xs font-semibold text-text-secondary uppercase tracking-wider mb-2">
@@ -102,15 +122,28 @@ export default function ManagerCommunicationsAutomationsCard({
               </label>
               <textarea
                 id={templateId}
-                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page w-full bg-input border border-border rounded-lg px-3 py-2 text-sm text-text-primary resize-none"
+                maxLength={MAX_TEMPLATE_LENGTH}
+                aria-invalid={Boolean(draftErrors?.messageTemplate) || undefined}
+                aria-describedby={draftErrors?.messageTemplate ? templateErrorId : undefined}
+                className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-page w-full bg-input border rounded-lg px-3 py-2 text-sm text-text-primary resize-none ${
+                  draftErrors?.messageTemplate ? 'border-danger focus-visible:ring-danger' : 'border-border-input focus-visible:ring-focus-ring'
+                }`}
                 data-testid={`manager_communications-communications-communicationsautomations-textarea-whatsapp-template-${mapIndex}`}
                 value={draftMessage}
                 onChange={(e) => onDraftMessageChange(e.target.value)}
                 rows={4}
               />
-              <p className="text-xs text-text-secondary mt-1">
-                {t('COPY_USE_1')} <code className="text-text-primary font-mono">{'{name}'}</code> {t('COPY_PERSONALIZE')}
-              </p>
+              {draftErrors?.messageTemplate && (
+                <p id={templateErrorId} role="alert" className="text-xs text-danger-text mt-1">
+                  {draftErrors.messageTemplate}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary mt-1">
+                <span>
+                  {t('COPY_USE_1')} <code className="text-text-primary font-mono">{'{name}'}</code> {t('COPY_PERSONALIZE')}
+                </span>
+                <span className="tabular-nums">{t('COPY_TEMPLATE_CHARS', { count: draftMessage.length, max: MAX_TEMPLATE_LENGTH })}</span>
+              </div>
             </div>
             <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
@@ -128,7 +161,7 @@ export default function ManagerCommunicationsAutomationsCard({
                 disabled={isUpdatingAutomation}
                 type="button"
               >
-                {isUpdatingAutomation && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
+                {isUpdatingAutomation && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />}
                 <span>{t('COPY_SAVE_CHANGES')}</span>
               </button>
             </div>
@@ -147,7 +180,7 @@ export default function ManagerCommunicationsAutomationsCard({
                 <MessageSquare size={18} strokeWidth={2} aria-hidden="true" />
                 {t('COPY_WHATSAPP_TEMPLATE_1')}
               </span>
-              <div className="bg-input border border-border rounded-lg p-3 text-sm text-text-secondary italic">
+              <div className="bg-input border border-border rounded-lg p-3 text-sm text-text-secondary italic break-words">
                 &ldquo;{auto.messageTemplate}&rdquo;
               </div>
             </div>

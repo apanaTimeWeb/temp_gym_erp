@@ -78,7 +78,7 @@ export default function ManagerInquiriesPipelineConvertLeadSuccess({ successData
               <p className="text-sm font-semibold text-text-primary mb-3 text-center">{t("COPY_SHARE_ADMISSION_DETAILS_MEMBER")}</p>
               <button data-testid="manager_inquiries-convert-lead-modal-send-whats-app"
                 onClick={handleSendWhatsApp}
-                className="min-h-11 w-full flex items-center justify-center gap-2 bg-success hover:bg-success-hover text-on-success py-3 rounded-xl font-bold motion-safe:transition-colors hover:shadow-card motion-safe:active:scale-95 motion-safe:duration-base ease-in-out focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
+                className="min-h-11 w-full flex items-center justify-center gap-2 bg-success hover:opacity-90 text-on-success py-3 rounded-xl font-bold motion-safe:transition-[opacity,transform] hover:shadow-card motion-safe:active:scale-95 motion-safe:duration-base ease-in-out focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
                type="button">
                 <Phone size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_SEND_WELCOME_WHATSAPP")}</button>
             </div>

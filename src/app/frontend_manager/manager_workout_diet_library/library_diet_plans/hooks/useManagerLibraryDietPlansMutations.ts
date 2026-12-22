@@ -1,10 +1,11 @@
 // DATA FLOW: User intent → this module mutation hook → module API → query invalidation → consuming module UI.
 'use client';
+
+import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 import type { ApiResponse } from '@/lib/api';
-
 import { ManagerLibraryDietPlansApi } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/api/manager_library_diet_plans.api';
 import { ManagerLibraryDietPlansQueryKeys } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/api/manager_library_diet_plans.query_keys';
 import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/utils/ManagerLibraryDietPlansLocalDomainError';
@@ -17,28 +18,19 @@ function requireSuccess<T>(response: ApiResponse<T>): Extract<ApiResponse<T>, { 
   return response;
 }
 
-
-/** Orchestrates the owning Manager feature behavior while preserving its documented state boundary. */
 /**
- * @description Coordinates library feature state and its documented UI/API boundary through useManagerLibraryDietPlansMutations.
- * @dependencies Uses ManagerIdempotency, ManagerLibraryDietPlansApi, useManagerLibraryDietPlansQueries, ManagerLibraryDietPlansTypes.
- * @edge-case reuses the caller-provided idempotency key for the same mutation intent; refreshes affected TanStack Query server state after successful mutations.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerLibraryDietPlansMutations owns the library feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Exposes idempotent CRUD mutations for diet plans and exercises with tenant-scoped cache invalidation.
+ * @dependencies Uses ManagerLibraryDietPlansApi, ManagerLibraryDietPlansQueryKeys, and usePermissions.
+ * @edge-case Reuses caller-provided idempotencyKey for retries; invalidates only the active tenant/branch/user cache scope.
  */
 export function useManagerLibraryDietPlansMutations() {
   const queryClient = useQueryClient();
-  const user = getUser();
-  const scope = {
-    tenantId: user?.activeTenantId ?? user?.tenantId ?? null,
-    userId: user?.id ?? null,
-  };
-  const invalidateScoped = () => queryClient.invalidateQueries({ queryKey: ManagerLibraryDietPlansQueryKeys.scopedAll(scope) });
+  const { user } = usePermissions();
+  const tenantId = user?.activeTenantId ?? user?.tenantId ?? null;
+  const userId = user?.id ?? null;
+  const scope = useMemo(() => ({ tenantId, branchId: null, userId }), [tenantId, userId]);
+  const invalidateScoped = () =>
+    queryClient.invalidateQueries({ queryKey: ManagerLibraryDietPlansQueryKeys.scopedAll(scope) });
 
   const saveDiet = useMutation({
     mutationFn: async (input: { id: string | null; data: Partial<DietPlan>; idempotencyKey: string }) =>

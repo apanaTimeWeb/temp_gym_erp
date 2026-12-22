@@ -29,7 +29,7 @@
 - Do NOT install `nodemailer`, `twilio`, `sendgrid`, or any server-side messaging SDK in this frontend module.
 
 ## No Raw Mock Data in Components or Hooks
-- All fixture/mock data MUST live in `communications_mocks/fixtures/ManagerCommunicationsCampaignsMockData.ts`.
+- All fixture/mock data MUST live in `mocks/fixtures/ManagerCommunicationsChurnRecoveryMockData.ts`.
 - Never define `MOCK_*` arrays inside JSX, hooks, or logic files.
 
 ## No Arbitrary Style Values
@@ -57,16 +57,16 @@
 
 ## No Direct Number Formatting
 - Never use `.toFixed()`, `.toLocaleString()`, or manual `₹` concatenation.
-- Always use `formatCurrencyFromMinorUnits()`, `formatNumber()`, `formatPercentage()` from `the module-local `ManagerCommunicationsCampaignsFormatters.ts` in `manager_communications_utils/``.
+- Always use `ManagerCommunicationsCampaignsFormatCurrency()`, `ManagerCommunicationsCampaignsFormatNumber()`, `ManagerCommunicationsCampaignsFormatPercent()` from `utils/ManagerCommunicationsChurnRecoveryFormatters.ts`.
 
 ## No Scattered Toast Messages
 - Toast success/error strings must come from a centralized message source, not be scattered in mutation `onSuccess`/`onError` callbacks as inline string literals.
 
 ## Key Components That Must Not Be Changed Without Review
-- `ManagerBulkMessageModal.tsx` — controls the manual per-recipient WhatsApp UX. Any change here could accidentally enable automated bulk sends.
-- `useManagerCommunicationsCampaignsChurnRecoveryLogic.ts` — owns the win-back flow. Adding side effects here could unintentionally modify member records.
-- `manager_communications_churn_recovery.api.ts` — API contract boundary. Changes here affect all callers simultaneously.
-- `communications_types/manager_communications_churn_recovery.types.ts` — all consumers depend on this type contract. Breaking changes here require a full module audit.
+- `hooks/useManagerCommunicationsChurnRecoveryLogic.ts` — owns the win-back orchestration and URL PII sanitization. Adding side effects here could unintentionally modify member records.
+- `components/ManagerCommunicationsChurnRecoveryComposer.tsx` — owns RHF v7 + Zod validation, clickable Submit, focus/scroll on invalid, and unsaved-changes guard.
+- `api/manager_communications_communications_churn_recovery.api.ts` — strict 1:1 API contract boundary.
+- `types/manager_communications_communications_churn_recovery.types.ts` — canonical type contract for all local consumers.
 
 
 ## Mock Isolation Prohibitions

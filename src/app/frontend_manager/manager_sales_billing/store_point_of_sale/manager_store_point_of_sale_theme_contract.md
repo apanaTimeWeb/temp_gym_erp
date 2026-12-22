@@ -22,6 +22,7 @@ This contract belongs only to `src/app/frontend_manager/manager_store`. It recor
 | `--bg-overlay` | dialog/drawer surface |
 | `--bg-page` | page surface |
 | `--border` | standard borders/dividers |
+| `--border-input` | form input borders |
 | `--danger` | solid danger surface |
 | `--danger-bg` | subtle danger surface |
 | `--danger-text` | danger text |

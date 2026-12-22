@@ -9,6 +9,7 @@ import ManagerPayrollAndLedgerAdvanceTable from '@/app/frontend_manager/manager_
 import ManagerPayrollAndLedgerDueTable from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/components/ManagerPayrollAndLedgerDueTable';
 import ManagerPayrollAndLedgerPayrollModal from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/components/ManagerPayrollAndLedgerPayrollModal';
 import ManagerPayrollAndLedgerPaymentModal from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/components/ManagerPayrollAndLedgerPaymentModal';
+import { ManagerPayrollAndLedgerSectionBoundary } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/components/ManagerPayrollAndLedgerSectionBoundary';
 import { ManagerPayrollAndLedgerUIProvider, useManagerStaffPayrollAndAttendanceUIState } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/hooks/useManagerStaffPayrollAndAttendanceUIState';
 
 const VIEWS = ['payroll', 'ledger', 'advance', 'due'] as const;
@@ -29,10 +30,17 @@ export default function PayrollAndLedgerMain() {
         <h1 className="relative text-page-title font-extrabold text-text-primary">{t('TEXT_PAYROLL_AND_LEDGER_HEADING')}</h1>
       </div>
       <nav aria-label={t('TEXT_PAYROLL_LEDGER_VIEWS_LABEL')} className="flex w-full sm:w-fit overflow-x-auto gap-1.5 bg-card border border-border p-1.5 rounded-2xl shadow-card">{VIEWS.map((item) => <button key={item} type="button" aria-pressed={view === item} onClick={() => setView(item)} className={`min-h-11 whitespace-nowrap px-4 py-2 text-sm font-semibold rounded-xl motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${view === item ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`} data-testid={`manager_staff_hr-payroll-and-ledger-main-tab-${item}`}>{item === 'payroll' ? t('TEXT_PAYROLL_TAB') : item === 'ledger' ? t('COPY_STAFF_LEDGER') : item === 'advance' ? t('COPY_GIVE_ADVANCE') : t('COPY_PAY_DUE')}</button>)}</nav>
-      {view === 'payroll' && <ManagerPayrollAndLedgerPayrollTable />}
-      {view === 'ledger' && <ManagerPayrollAndLedgerLedgerTable />}
-      {view === 'advance' && <ManagerPayrollAndLedgerAdvanceTable />}
-      {view === 'due' && <ManagerPayrollAndLedgerDueTable />}
+      <ManagerPayrollAndLedgerSectionBoundary
+        title={t('PAYROLL_LEDGER_BOUNDARY_TITLE')}
+        message={t('PAYROLL_LEDGER_BOUNDARY_MESSAGE')}
+        retryLabel={t('PAYROLL_LEDGER_BOUNDARY_RETRY')}
+        resetKey={view}
+      >
+        {view === 'payroll' && <ManagerPayrollAndLedgerPayrollTable />}
+        {view === 'ledger' && <ManagerPayrollAndLedgerLedgerTable />}
+        {view === 'advance' && <ManagerPayrollAndLedgerAdvanceTable />}
+        {view === 'due' && <ManagerPayrollAndLedgerDueTable />}
+      </ManagerPayrollAndLedgerSectionBoundary>
       <ManagerPayrollAndLedgerPayrollModal />
       <ManagerPayrollAndLedgerPaymentModal />
       <PayrollAndLedgerToastHost />

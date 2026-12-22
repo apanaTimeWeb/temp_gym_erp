@@ -1,9 +1,16 @@
 import { renderHook } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import * as moduleUnderTest from '@/app/frontend_manager/manager_dashboard/business_settings/hooks/useManagerBusinessSettingsQuery';
 
 const { queryConfigs, mutationConfigs } = vi.hoisted(() => ({ queryConfigs: [] as unknown[], mutationConfigs: [] as unknown[] }));
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'u1', tenantId: 't1', branchId: 'b1' },
+  }),
+}));
 
 vi.mock('@tanstack/react-query', () => ({
   useQuery: vi.fn((config: unknown) => { queryConfigs.push(config); return { data: undefined, isPending: false, isLoading: false, isFetching: false, isError: false, error: null, refetch: vi.fn() }; }),

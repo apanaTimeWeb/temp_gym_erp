@@ -23,12 +23,12 @@ export default function ManagerPtAssignmentsTrainerWorkload({ workload }: Manage
         <h2 className="text-base font-bold text-text-primary">{t('COPY_TRAINER_WORKLOAD')}</h2>
       </div>
 
-      <div className="max-h-160 overflow-auto">
+      <div role="region" tabIndex={0} aria-label={t('TEXT_ARIA_WORKLOAD_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={[t('COPY_TRAINER_4'), t('COPY_CLIENTS'), t('COPY_RATING'), t('COPY_STATUS')]}>
           <table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
-                <th className="sticky start-0 z-30 bg-surface-highlight border-e border-border py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('COPY_TRAINER_4')}</th>
+                <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('COPY_TRAINER_4')}</th>
                 <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('COPY_CLIENTS')}</th>
                 <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t('COPY_RATING')}</th>
                 <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider text-end">{t('COPY_STATUS')}</th>
@@ -44,7 +44,7 @@ export default function ManagerPtAssignmentsTrainerWorkload({ workload }: Manage
               ) : (
                 workload.map((trainer) => (
                   <tr key={trainer.trainerId} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                    <td className="sticky start-0 z-10 bg-card border-e border-border py-3 px-4 whitespace-nowrap">
+                    <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover motion-safe:transition-colors border-e border-border py-3 px-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-input flex items-center justify-center shrink-0">
                           <User size={18} strokeWidth={2} className="text-text-secondary" aria-hidden="true" />

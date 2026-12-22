@@ -28,7 +28,7 @@ export default function ManagerReferralsRewardsAddModal() {
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-        <form data-testid="manager_referrals-managerreferralsaddmodal-form-1" id="manager-referral-form" onSubmit={submit} className="p-4 overflow-y-auto min-h-0 flex-1 space-y-4 custom-scrollbar">
+        <form data-testid="manager_referrals-managerreferralsaddmodal-form-1" id="manager-referral-form" noValidate onSubmit={submit} className="p-4 overflow-y-auto min-h-0 flex-1 space-y-4 custom-scrollbar">
           {form.formState.errors.root?.message && (
             <p role="alert" data-testid="manager_referrals-add-modal-root-error" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
               {String(form.formState.errors.root.message)}
@@ -47,7 +47,7 @@ export default function ManagerReferralsRewardsAddModal() {
                   type={field === 'refereePhone' ? 'tel' : 'text'}
                   maxLength={maxLength}
                   autoComplete="off"
-                  aria-invalid={error ? 'true' : undefined}
+                  aria-invalid={error ? 'true' : 'false'}
                   aria-describedby={error ? errorId : undefined}
                   {...form.register(field)}
                   className="min-h-11 w-full px-3 py-2 bg-input border border-border-input rounded-lg text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"

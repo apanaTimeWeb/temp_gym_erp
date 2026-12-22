@@ -9,6 +9,7 @@ import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdo
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import ManagerStorePointOfSaleInlineCart from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/components/ManagerStorePointOfSaleInlineCart';
 import ManagerStorePointOfSalePosModal from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/components/ManagerStorePointOfSalePosModal';
+import { ManagerStorePointOfSaleSectionBoundary } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/components/ManagerStorePointOfSaleSectionBoundary';
 import ManagerStorePointOfSaleThermalReceipt from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/components/ManagerStorePointOfSaleThermalReceipt';
 import { STORE_CATEGORY_FILTER_OPTIONS } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/constants/manager_store_products_shared.constants';
 import { useManagerStoreProductsLogic } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/hooks/useManagerStoreProductsLogic';
@@ -91,6 +92,13 @@ export default function StorePointOfSaleMain() {
       )}
 
       {!isPending && !isError && (
+        <ManagerStorePointOfSaleSectionBoundary
+          sectionName="workspace"
+          title={t('POS_BOUNDARY_TITLE')}
+          description={t('POS_BOUNDARY_MESSAGE')}
+          retryLabel={t('POS_BOUNDARY_RETRY')}
+          onRetry={() => { void loadAll(); }}
+        >
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-5 items-start">
           {/* Product Selection Catalog */}
           <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card space-y-4">
@@ -133,8 +141,8 @@ export default function StorePointOfSaleMain() {
             </div>
 
             {products.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border bg-input/60 p-8 text-center space-y-3">
-                <Package size={24} strokeWidth={2} className="mx-auto text-text-secondary" aria-hidden="true" />
+              <div className="rounded-xl border border-dashed border-border bg-input p-8 text-center space-y-3">
+                <Package size={18} strokeWidth={2} className="mx-auto text-text-secondary" aria-hidden="true" />
                 <p className="text-sm font-medium text-text-secondary">
                   {search ? t('TEXT_NO_PRODUCTS_FOUND_MATCHING', { value: search }) : t('COPY_NO_PRODUCTS_ADDED_YET')}
                 </p>
@@ -172,7 +180,7 @@ export default function StorePointOfSaleMain() {
                           {product.stock} {t('COPY_STOCK_1')}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/60">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
                         <span className="text-sm font-bold text-text-primary">
                           {ManagerStoreProductsFormatCurrency(product.price, ManagerEnvConfig.currencyCode, locale)}
                         </span>
@@ -217,13 +225,14 @@ export default function StorePointOfSaleMain() {
             saving={saving}
           />
         </div>
+        </ManagerStorePointOfSaleSectionBoundary>
       )}
 
       <ManagerStorePointOfSalePosModal />
       {toast && (
         <div role={toast.type === 'error' ? 'alert' : 'status'} aria-live={toast.type === 'error' ? 'assertive' : 'polite'} className="flex items-center justify-between rounded-xl border border-border bg-card p-3 text-sm text-text-primary" data-testid="manager-store-pos-toast">
           <span>{toast.message}</span>
-          <button type="button" className="ms-3 min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-text-primary cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('COPY_CLOSE_POINT_SALE')} onClick={hideToast}>
+          <button type="button" className="ms-3 min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-text-primary cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('COPY_DISMISS_NOTIFICATION')} onClick={hideToast}>
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>

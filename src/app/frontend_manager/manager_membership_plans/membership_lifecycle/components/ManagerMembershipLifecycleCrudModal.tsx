@@ -58,7 +58,7 @@ export default function ManagerMembershipLifecycleCrudModal() {
           </button>
         </div>
 
-        <form onSubmit={submit} className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6 pt-4 custom-scrollbar" data-testid="manager_plans-managerplanscrudmodal-form">
+        <form noValidate onSubmit={submit} className="min-h-0 flex-1 space-y-5 overflow-y-auto p-6 pt-4 custom-scrollbar" data-testid="manager_plans-managerplanscrudmodal-form">
           {errors.root?.message && (
             <p role="alert" data-testid="manager_plans-crud-modal-root-error" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
               {String(errors.root.message)}
@@ -66,7 +66,7 @@ export default function ManagerMembershipLifecycleCrudModal() {
           )}
           <div>
             <label htmlFor="manager-plans-crud-name" className="block text-sm font-medium text-text-secondary">{t('CRUD_PLAN_NAME')}</label>
-            <input id="manager-plans-crud-name" maxLength={120} {...register('name')} data-testid="manager_plans-managerplanscrudmodal-input-name" autoComplete="off" aria-invalid={errors.name ? 'true' : undefined} aria-describedby={errors.name ? 'manager-plans-crud-name-error' : undefined} className={fieldClassName} />
+            <input id="manager-plans-crud-name" maxLength={120} {...register('name')} data-testid="manager_plans-managerplanscrudmodal-input-name" autoComplete="off" aria-invalid={errors.name ? 'true' : 'false'} aria-describedby={errors.name ? 'manager-plans-crud-name-error' : undefined} className={fieldClassName} />
             {errors.name && <p id="manager-plans-crud-name-error" data-testid="manager_plans-crud-modal-name-error" role="alert" className="mt-1 text-xs text-danger-text">{errorText(errors.name.message)}</p>}
           </div>
 
@@ -90,7 +90,7 @@ export default function ManagerMembershipLifecycleCrudModal() {
             ] as const).map(([field, labelKey]) => (
               <div key={field}>
                 <label htmlFor={`manager-plans-crud-${field}`} className="block text-sm font-medium text-text-secondary">{t(labelKey)} ({ManagerEnvConfig.currencyCode})</label>
-                <input id={`manager-plans-crud-${field}`} type="number" inputMode="decimal" min="0" step="0.01" {...register(field, { valueAsNumber: true })} data-testid={`manager_plans-managerplanscrudmodal-input-${field}`} aria-invalid={errors[field] ? 'true' : undefined} aria-describedby={errors[field] ? `manager-plans-crud-${field}-error` : undefined} className={fieldClassName} />
+                <input id={`manager-plans-crud-${field}`} type="number" inputMode="decimal" min="0" step="0.01" {...register(field, { valueAsNumber: true })} data-testid={`manager_plans-managerplanscrudmodal-input-${field}`} aria-invalid={errors[field] ? 'true' : 'false'} aria-describedby={errors[field] ? `manager-plans-crud-${field}-error` : undefined} className={fieldClassName} />
                 {errors[field] && <p id={`manager-plans-crud-${field}-error`} role="alert" className="mt-1 text-xs text-danger-text">{errorText(errors[field]?.message)}</p>}
               </div>
             ))}
@@ -117,7 +117,7 @@ export default function ManagerMembershipLifecycleCrudModal() {
 
           <div>
             <label htmlFor="manager-plans-crud-features" className="block text-sm font-medium text-text-secondary">{t('CRUD_PLAN_FEATURES')}</label>
-            <textarea id="manager-plans-crud-features" maxLength={1000} {...register('featuresText')} rows={4} data-testid="manager_plans-managerplanscrudmodal-textarea-features" aria-invalid={errors.featuresText ? 'true' : undefined} aria-describedby={errors.featuresText ? 'manager-plans-crud-features-error' : undefined} placeholder={t('CRUD_PLAN_FEATURES_PLACEHOLDER')} className={fieldClassName} />
+            <textarea id="manager-plans-crud-features" maxLength={1000} {...register('featuresText')} rows={4} data-testid="manager_plans-managerplanscrudmodal-textarea-features" aria-invalid={errors.featuresText ? 'true' : 'false'} aria-describedby={errors.featuresText ? 'manager-plans-crud-features-error' : undefined} placeholder={t('CRUD_PLAN_FEATURES_PLACEHOLDER')} className={fieldClassName} />
             <p className="mt-1 text-xs text-text-secondary">{t('CRUD_PLAN_FEATURES_HELP')}</p>
             {errors.featuresText && <p id="manager-plans-crud-features-error" role="alert" className="mt-1 text-xs text-danger-text">{errorText(errors.featuresText.message)}</p>}
           </div>

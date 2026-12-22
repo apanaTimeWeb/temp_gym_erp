@@ -30,6 +30,7 @@ export default function ManagerMembersDirectoryMessageModal({
  const [subject, setSubject] = useState(initialSubject);
  const [sending, setSending] = useState(false);
  const [sent, setSent] = useState(false);
+ const [sendError, setSendError] = useState<string | null>(null);
  const [prevDefaults, setPrevDefaults] = useState({ initialMessage, initialSubject });
  if (prevDefaults.initialMessage !== initialMessage || prevDefaults.initialSubject !== initialSubject) {
   setPrevDefaults({ initialMessage, initialSubject });
@@ -58,6 +59,7 @@ export default function ManagerMembersDirectoryMessageModal({
  const contactInfo = type === 'whatsapp' ? recipient.phone : recipient.email;
 
  const handleSend = async () => {
+  setSendError(null);
   setSending(true);
   try {
    if (type === 'whatsapp') {
@@ -73,7 +75,12 @@ export default function ManagerMembersDirectoryMessageModal({
       openedWindow.opener = null;
     }
    } else {
-    const url = `mailto:${contactInfo || ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    const trimmedEmail = contactInfo?.trim() || '';
+    if (!trimmedEmail) {
+      setSendError(t('VALIDATION_EMAIL_RECIPIENT_MISSING'));
+      return;
+    }
+    const url = `mailto:${trimmedEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
     window.location.href = url;
    }
    setSent(true);
@@ -133,10 +140,13 @@ export default function ManagerMembersDirectoryMessageModal({
  </div>
  </div>
 
+ {sendError && (
+ <p role="alert" className="mx-6 mt-3 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">{sendError}</p>
+ )}
  {type === 'email' && (
  <div className="px-6 pt-2">
  <label htmlFor="manager-managermembersmessagemodal-field-1" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">{t("COPY_SUBJECT")}</label>
- <input id="manager-managermembersmessagemodal-field-1" className="w-full min-h-11 px-3 py-2.5 text-sm bg-input border border-border-input rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary text-text-primary disabled:opacity-60" data-testid="manager_members-manager-members-message-modal-input-text"
+ <input id="manager-managermembersmessagemodal-field-1" maxLength={254} className="w-full min-h-11 px-3 py-2.5 text-sm bg-input border border-border-input rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary text-text-primary disabled:opacity-60" data-testid="manager_members-manager-members-message-modal-input-text"
  type="text"
  value={subject}
  onChange={(e) => setSubject(e.target.value)}
@@ -148,7 +158,7 @@ export default function ManagerMembersDirectoryMessageModal({
 
  <div className="px-6 pt-3 pb-2">
  <label htmlFor="manager-managermembersmessagemodal-field-2" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1.5">{t("COPY_MESSAGE_1")}</label>
- <textarea id="manager-managermembersmessagemodal-field-2" className="w-full px-3 py-2.5 text-sm bg-input border border-border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary text-text-primary resize-none disabled:opacity-60" data-testid="manager_members-manager-members-message-modal-textarea-message-input"
+ <textarea id="manager-managermembersmessagemodal-field-2" maxLength={2000} className="w-full px-3 py-2.5 text-sm bg-input border border-border-input rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:border-primary text-text-primary resize-none disabled:opacity-60" data-testid="manager_members-manager-members-message-modal-textarea-message-input"
  rows={5}
  value={message}
  onChange={(e) => setMessage(e.target.value)}

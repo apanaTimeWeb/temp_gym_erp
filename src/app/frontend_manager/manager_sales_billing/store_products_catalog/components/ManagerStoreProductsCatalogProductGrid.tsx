@@ -15,6 +15,17 @@ import { STORE_CATEGORY_FILTER_OPTIONS, STORE_STOCK_FILTER_OPTIONS } from '@/app
 import { useManagerStoreProductsLogic } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/hooks/useManagerStoreProductsLogic';
 import { ManagerStoreProductsFormatCurrency } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/utils/ManagerStoreProductsFormatters';
 
+const CATALOG_SKELETON_KEYS = [
+  'cat-skel-a',
+  'cat-skel-b',
+  'cat-skel-c',
+  'cat-skel-d',
+  'cat-skel-e',
+  'cat-skel-f',
+  'cat-skel-g',
+  'cat-skel-h',
+] as const;
+
 function getStockBadgeClass(stock: number, threshold?: number): string {
   const minThreshold = threshold ?? 10;
   if (stock <= minThreshold) return 'bg-danger text-on-danger';
@@ -95,8 +106,8 @@ export default function ManagerStoreProductsCatalogProductGrid() {
       <div className="space-y-4">
         {filterBar}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" role="status" aria-live="polite" aria-busy="true" aria-label={t('COPY_CATALOG_LOADING')}>
-          {[...Array(8)].map((_, i) => (
-            <div key={`skeleton-${i}`} className="motion-safe:animate-pulse bg-card rounded-xl border border-border p-4 h-64" aria-hidden="true">
+          {CATALOG_SKELETON_KEYS.map((key) => (
+            <div key={key} className="motion-safe:animate-pulse bg-card rounded-xl border border-border p-4 h-64" aria-hidden="true">
               <div className="h-32 bg-input rounded-lg mb-4" />
               <div className="h-4 bg-input rounded w-3/4 mb-2" />
               <div className="h-4 bg-input rounded w-1/2 mb-4" />

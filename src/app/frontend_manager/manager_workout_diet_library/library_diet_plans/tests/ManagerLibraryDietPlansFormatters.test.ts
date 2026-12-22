@@ -11,7 +11,7 @@ describe('ManagerLibraryDietPlansDisplayValue', () => {
 
   it('preserves meaningful primitive values', () => {
     expect(ManagerLibraryDietPlansDisplayValue(0)).toBe('0');
-    expect(ManagerLibraryDietPlansDisplayValue(false)).toBe('false');
+    expect(ManagerLibraryDietPlansDisplayValue(false)).toBe('False');
     expect(ManagerLibraryDietPlansDisplayValue('Beginner')).toBe('Beginner');
   });
 });

@@ -68,6 +68,13 @@ When this feature is copied to another compatible application, define the listed
 | `--font-size-badge` | badge typography |
 | `--overlay-backdrop` | modal/drawer backdrop |
 | `--text-on-warning` | text on solid warning |
+| `--border-input` | accessible input border contrast |
+
+## Audit Fixes Verified (Unit 26)
+- Aligned sticky table headers/columns in `PayrollTable.tsx` and `LedgerTable.tsx` from `z-20`/`z-30` to `z-10`.
+- Added `role="region"`, `tabIndex={0}`, translated `PAYROLL_LEDGER_ARIA_*` labels, and sticky hover background.
+- Replaced numeric skeleton index keys in `PayrollTable.tsx` with stable string keys.
+- Added `ManagerPayrollAndLedgerSectionBoundary` wrapping tab views.
 
 ## Additional Consumed Motion Tokens (Static Source Audit)
 

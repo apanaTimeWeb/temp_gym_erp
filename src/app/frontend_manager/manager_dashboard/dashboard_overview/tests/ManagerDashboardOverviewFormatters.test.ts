@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import {
+  getManagerDashboardOverviewErrorMessage,
+  ManagerDashboardOverviewDomainError,
+} from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/manager_dashboard_overview.domain_error';
 import * as moduleUnderTest from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/ManagerDashboardOverviewFormatters';
 
 describe('ManagerDashboardOverviewFormatters behavioral contract', () => {
@@ -21,9 +25,16 @@ describe('ManagerDashboardOverviewFormatters behavioral contract', () => {
   it('ManagerDashboardOverviewFormatKpi formats KPI values', () => {
     expect(moduleUnderTest.ManagerDashboardOverviewFormatKpi(1234, 'en-IN')).toBeTruthy();
   });
-  it('ManagerDashboardOverviewDisplayValue provides en-dash nullable fallback', () => {
+  it('ManagerDashboardOverviewDisplayValue provides en-dash nullable fallback and preserves 0/false', () => {
     expect(moduleUnderTest.ManagerDashboardOverviewDisplayValue(null)).toBe('—');
+    expect(moduleUnderTest.ManagerDashboardOverviewDisplayValue(0)).toBe('0');
+    expect(moduleUnderTest.ManagerDashboardOverviewDisplayValue(false)).toBe('False');
     expect(moduleUnderTest.ManagerDashboardOverviewDisplayValue('Ready')).toBe('Ready');
+  });
+  it('getManagerDashboardOverviewErrorMessage surfaces domain errors and masks raw JS failures', () => {
+    const domainError = new ManagerDashboardOverviewDomainError('Date range rejected');
+    expect(getManagerDashboardOverviewErrorMessage(domainError, 'Safe fallback')).toBe('Date range rejected');
+    expect(getManagerDashboardOverviewErrorMessage(new Error('DB connection reset'), 'Safe fallback')).toBe('Safe fallback');
   });
   it('ManagerDashboardOverviewMaskSensitiveData masks sensitive identifiers by default', () => {
     expect(moduleUnderTest.ManagerDashboardOverviewMaskSensitiveData('9876543210', 'phone')).not.toBe('9876543210');

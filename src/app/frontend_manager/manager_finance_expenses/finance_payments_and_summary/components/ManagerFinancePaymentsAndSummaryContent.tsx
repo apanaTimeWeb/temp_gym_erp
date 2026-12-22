@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Renders ManagerFinancePaymentsAndSummaryContent's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
 'use client';
+import { useRef } from 'react';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -7,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import ManagerFinancePaymentsAndSummaryDateFilterDropdown from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/components/ManagerFinancePaymentsAndSummaryDateFilterDropdown';
 import ManagerFinancePaymentsAndSummaryKpiCards from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/components/ManagerFinancePaymentsAndSummaryKpiCards';
 import ManagerFinancePaymentsAndSummaryPaymentModal from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/components/ManagerFinancePaymentsAndSummaryPaymentModal';
+import { ManagerFinancePaymentsAndSummarySectionBoundary } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/components/ManagerFinancePaymentsAndSummarySectionBoundary';
 import { FINANCE_TABS } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/constants/manager_finance_payments_and_summary_shared.constants';
 import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_PAYMENTS_VIEW } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/constants/manager_finance_payments_and_summary_view.constants';
 import ManagerFinancePaymentsAndSummaryPaymentsView from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/components/ManagerFinancePaymentsAndSummaryPaymentsView';
@@ -18,8 +20,16 @@ import { useManagerFinancePaymentsAndSummaryUiStore } from '@/app/frontend_manag
 export function ManagerFinancePaymentsAndSummaryContent() {
   const t = useTranslations('MANAGER_FINANCE_PAYMENTS_AND_SUMMARY');
   const ui = useManagerFinancePaymentsAndSummaryUiStore();
+  const tabButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const { tab, setTab, payments, isPending, isError, errorMessage, reload } = useManagerFinancePaymentsAndSummaryLogic();
+
+  const focusTab = (index: number) => {
+    const nextTab = FINANCE_TABS[index];
+    if (!nextTab) return;
+    setTab(nextTab);
+    tabButtonRefs.current[index]?.focus();
+  };
 
   return (
     <div className="min-h-full pb-10">
@@ -27,12 +37,12 @@ export function ManagerFinancePaymentsAndSummaryContent() {
 
       <div className="p-4 sm:p-6 space-y-5">
         <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-warning via-success to-transparent" />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
           <div className="relative min-w-0">
             <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_BRANCH_FINANCE')}</h1>
           </div>
           <div className="relative flex flex-wrap items-center gap-3 shrink-0">
-            <ManagerFinancePaymentsAndSummaryDateFilterDropdown />
+            <ManagerFinancePaymentsAndSummaryDateFilterDropdown idPrefix="header" />
             <button
               type="button"
               onClick={() => ui.setShowModal(true)}
@@ -45,7 +55,13 @@ export function ManagerFinancePaymentsAndSummaryContent() {
           </div>
         </div>
         {/* KPIs */}
-        <ManagerFinancePaymentsAndSummaryKpiCards />
+        <ManagerFinancePaymentsAndSummarySectionBoundary
+          sectionName="kpis"
+          fallbackTitle={t('COPY_FINANCE_UNAVAILABLE')}
+          retryLabel={t('COPY_TRY_AGAIN_1')}
+        >
+          <ManagerFinancePaymentsAndSummaryKpiCards />
+        </ManagerFinancePaymentsAndSummarySectionBoundary>
 
         {/* Tabs */}
         <div
@@ -58,6 +74,7 @@ export function ManagerFinancePaymentsAndSummaryContent() {
             return (
               <button
                 key={tabValue}
+                ref={(el) => { tabButtonRefs.current[mapIndex] = el; }}
                 role="tab"
                 id={`manager-finance-tab-${tabValue}`}
                 aria-selected={isSelected}
@@ -70,13 +87,13 @@ export function ManagerFinancePaymentsAndSummaryContent() {
                     const isRtl = typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
                     const dir = (event.key === 'ArrowRight') !== isRtl ? 1 : -1;
                     const nextIdx = (mapIndex + dir + FINANCE_TABS.length) % FINANCE_TABS.length;
-                    setTab(FINANCE_TABS[nextIdx]);
+                    focusTab(nextIdx);
                   } else if (event.key === 'Home') {
                     event.preventDefault();
-                    setTab(FINANCE_TABS[0]);
+                    focusTab(0);
                   } else if (event.key === 'End') {
                     event.preventDefault();
-                    setTab(FINANCE_TABS[FINANCE_TABS.length - 1]);
+                    focusTab(FINANCE_TABS.length - 1);
                   }
                 }}
                 data-testid={`manager_finance-finance-managerfinancecontent-button-${tabValue}-${mapIndex}`}
@@ -98,9 +115,21 @@ export function ManagerFinancePaymentsAndSummaryContent() {
           aria-labelledby={`manager-finance-tab-${tab}`}
         >
           {tab === MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_PAYMENTS_VIEW ? (
-            <ManagerFinancePaymentsAndSummaryPaymentsView isPending={isPending} isError={isError} errorMessage={errorMessage} hasPayments={payments.length > 0} onRetry={reload} />
+            <ManagerFinancePaymentsAndSummarySectionBoundary
+              sectionName="payments"
+              fallbackTitle={t('COPY_FINANCE_UNAVAILABLE')}
+              retryLabel={t('COPY_TRY_AGAIN_1')}
+            >
+              <ManagerFinancePaymentsAndSummaryPaymentsView isPending={isPending} isError={isError} errorMessage={errorMessage} hasPayments={payments.length > 0} onRetry={reload} />
+            </ManagerFinancePaymentsAndSummarySectionBoundary>
           ) : (
-            <ManagerFinancePaymentsAndSummarySummaryView />
+            <ManagerFinancePaymentsAndSummarySectionBoundary
+              sectionName="summary"
+              fallbackTitle={t('COPY_FINANCE_UNAVAILABLE')}
+              retryLabel={t('COPY_TRY_AGAIN_1')}
+            >
+              <ManagerFinancePaymentsAndSummarySummaryView />
+            </ManagerFinancePaymentsAndSummarySectionBoundary>
           )}
         </div>
         {ui.showModal ? <ManagerFinancePaymentsAndSummaryPaymentModal /> : null}

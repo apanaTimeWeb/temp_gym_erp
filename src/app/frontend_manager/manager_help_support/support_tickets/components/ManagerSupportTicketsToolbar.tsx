@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders the search, category filter, status tabs, and 'Raise Ticket' CTA.
 'use client';
 import { useEffect, useState } from 'react';
-import { Search, Plus, LifeBuoy, PhoneCall, RotateCcw } from 'lucide-react';
+import { Search, X, Plus, LifeBuoy, PhoneCall, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import {
@@ -54,7 +54,7 @@ export default function ManagerSupportTicketsToolbar({
     <div className="space-y-4" data-testid="manager_support-toolbar">
       {/* Top Banner with Direct Admin Hotline */}
       <div className="relative overflow-hidden p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-info via-primary to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-info" />
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-2.5 rounded-xl bg-primary text-on-primary shrink-0">
             <LifeBuoy size={18} strokeWidth={2} aria-hidden="true" />
@@ -144,14 +144,25 @@ export default function ManagerSupportTicketsToolbar({
         <div className="relative w-full md:w-64">
           <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
           <input
-            type="search"
+            type="text"
             aria-label={t('SEARCH_ARIA_LABEL')}
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={t('SEARCH_PLACEHOLDER')}
             data-testid="manager_support-input-search"
-            className="min-h-11 w-full ps-9 pe-3 py-2 rounded-lg border border-border-input bg-input text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 w-full ps-9 pe-11 py-2 rounded-lg border border-border-input bg-input text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
+          {searchInput ? (
+            <button
+              type="button"
+              onClick={() => { setSearchInput(''); setSearch(''); }}
+              aria-label={t('COPY_CLEAR_SEARCH')}
+              data-testid="manager_support-clear-search"
+              className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            >
+              <X size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

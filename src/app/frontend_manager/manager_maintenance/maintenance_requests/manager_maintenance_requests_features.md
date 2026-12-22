@@ -24,13 +24,13 @@ The leaf owns the source-derived maintenance workflow. Existing view state and C
 - Existing view/tab aliases and query parameters must be preserved; the current URL resolver and source tests remain the authority.
 
 ## 4. API Architecture
-The route/API configuration is leaf-owned at `config/manager_maintenance_requests.url_config.ts`. The canonical query-key registry is `api/manager_maintenance_requests.query_keys.ts`; it is an API/cache contract artifact, not a generic constants registry. Endpoint literals found in the original module URL config: /manager/maintenance. Existing values are preserved. The authoritative backend specification is not included, so backend runtime enforcement and contract compatibility remain `NOT_VERIFIED`.
+The route/API configuration is leaf-owned at `config/manager_maintenance_requests.url_config.ts`. The canonical query-key registry is `api/manager_maintenance_requests.query_keys.ts` (`tenantId`, `branchId ?? 'all'`, `userId`); it is an API/cache contract artifact, not a generic constants registry. Endpoint literals found in the original module URL config: `/manager/maintenance` and `/manager/maintenance/:id/resolve` (**no `/api/v1` prefix** — preserved as contracted in source/tests). The authoritative backend OpenAPI specification is not included, so backend prefix, runtime enforcement, and contract compatibility remain `NOT_VERIFIED`.
 
 ## 5. Schema and Types
-Source schema artifacts migrated into `schemas/`: manager_maintenance_requests.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
+Source schema artifacts live in `schemas/manager_maintenance_requests.schemas.ts`. Types are leaf-owned in `types/`. `buildCreateMaintenanceTicketSchema` provides localized validation messages while preserving `CreateMaintenanceTicketSchema` (`title <= 160`, `equipment <= 120`, `assignedVendor <= 120`, finite non-negative `estimatedCost`) and `CreateMaintenanceTicketRequestSchema`.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+Canonical query-key registry lives in `api/manager_maintenance_requests.query_keys.ts` (`['manager_maintenance', tenantId ?? 'anon', branchId ?? 'all', userId ?? 'anon', ...]`) with `isSameMaintenanceScope()` guarding `placeholderData` against cross-scope flashes. Note: host `UserProfile` (`@/lib/usePermissions`) currently does not expose `branchId`, so hooks pass `branchId: null` (normalized to `'all'`).
 
 ## 7. Mutation Inventory
 The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
@@ -57,28 +57,33 @@ No new background jobs, polling loops or recurring tasks are introduced by this 
 No new feature flag names or gate behavior are invented. Existing source flags, if any, remain unchanged.
 
 ## 15. Cache Invalidation
-Preserve existing query keys and invalidation paths. Any future API mutation requires a verified resource contract and explicit invalidation tests.
+Mutations invalidate only `ManagerMaintenanceRequestsQueryKeys.scopedAll(scope)` (never global `.all`), keeping cache reconciliation strictly scoped to the active tenant/branch/user.
 
 ## 16. Migration and Rollback
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 9. Current test files include: ManagerMaintenanceRequestsBehavior.test.tsx, ManagerMaintenanceRequestsFormatters.test.ts, ManagerMaintenanceRequestsMockHandlers.test.ts, ManagerMaintenanceRequestsMoneySchema.test.ts, ManagerMaintenanceRequestsQueryKeys.test.ts, ManagerMaintenanceRequestsUrlContract.test.ts, useManagerMaintenanceRequestsLogic.test.ts, useManagerMaintenanceRequestsMutations.test.ts, useManagerMaintenanceRequestsQueries.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Current verification: `22/22` Vitest suites (`24/24` tests) passed, including `ManagerMaintenanceRequestsBehavior.test.tsx` (isolated module-local MSW `setupServer` with `*/frontend_auth/auth/token`, UUIDv4 `Idempotency-Key`, empty-submit focus, server 400 field focus + retry reuse, and Hindi rendering), `ManagerMaintenanceRequestsQueryKeys.test.ts`, `ManagerMaintenanceRequestsFormatters.test.ts` (`0`/`False`/`True`/`NaN`/`JPY`/`KWD`), `useManagerMaintenanceRequestsLogic.test.ts` (UUIDv4 retry reuse & edit rotation), `useManagerMaintenanceRequestsQueries.test.ts` (`usePermissions()`, `branchId: 'all'`, guarded `placeholderData`), `useManagerMaintenanceRequestsMutations.test.ts` (scoped invalidation & toast id), `ManagerMaintenanceRequestsEmptyState.test.tsx`, `ManagerMaintenanceRequestsMockHandlers.test.ts`, `ManagerMaintenanceRequestsMockScenarios.test.ts`, `ManagerMaintenanceRequestsMoneySchema.test.ts`, and `ManagerMaintenanceRequestsUrlContract.test.ts`. Browser/Playwright/`axe-core` execution remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Four role-local shared infrastructure imports remain (`ManagerInfrastructureToManagerMinorUnits`, `ManagerEnvConfig`, `useManagerInfrastructureDialogFocusTrap`, `useManagerInfrastructureUnsavedChangesGuard`, plus `ManagerInfrastructureRouteErrorProps` type in `error.tsx`); no sibling business imports exist.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- Backend OpenAPI spec, RBAC grants, tenant/branch enforcement, and exact `/manager/maintenance` vs `/api/v1/...` prefix remain `NOT_VERIFIED`.
+- `ManagerInfrastructureToManagerMinorUnits` multiplies by `100` (not exponent-aware for 0/3-decimal currencies such as `JPY`/`KWD`, and request DTO carries no `currency` field).
+- Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; host `src/lib/usePermissions.ts` fails closed and exposes no `branchId`.
+- Live browser runtime, `next build`, Playwright E2E, `axe-core`, 7 responsive widths, and 200% zoom checks are `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child Tier4 leaf route exists.
-- [x] Business source, tests, mocks and locales are owned by the leaf.
-- [x] Canonical folders are used; module-owned filenames receive the leaf prefix.
+- [x] Direct-child Tier4 leaf route exists (`COUNTED_BUSINESS_FILES=20`, Goldilocks `5–20`).
+- [x] Business source, tests, mocks, and EN/HI locales (`56/56` keys) are owned by the leaf.
+- [x] Canonical folders used; module-owned filenames receive the leaf prefix; zero static hygiene hits, zero BOM.
 - [x] URL/API config is leaf-local and keeps existing URL values.
-- [x] Documentation trio, host contract stub and isolated test harness exist.
-- [ ] All five qualification gates and workflow splitting are approved only after the post-migration physical audit.
-- [ ] Host test/typecheck/build/browser and accessibility execution remain `NOT_VERIFIED`.
+- [x] Module-local `DomainError`, `ErrorToast` (`sonner` w/ `{ id }`), `Idempotency` (CSPRNG UUIDv4), and `SectionBoundary` added.
+- [x] Documentation trio, 1:1 `contracts/host-stubs.d.ts`, and isolated `ManagerMaintenanceRequestsHarness.tsx` (with `ManagerConfirmProvider` + default EN messages) exist.
+- [x] Static checks verified: `tsc --noEmit` (`0`), `eslint` (`0`), `i18n:merge` (`143` sources, `0` collisions), `vitest` (`22/22` suites, `24/24` tests).
+- [ ] Backend OpenAPI/RBAC/`/api/v1` prefix, host `src/lib/api.ts` CSRF/401, and currency-exponent DTO alignment remain open.
+- [ ] Live browser/`next build`/Playwright/`axe-core` execution remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerMaintenanceRequestsHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.

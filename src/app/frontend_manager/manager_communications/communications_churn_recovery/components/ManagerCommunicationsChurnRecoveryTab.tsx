@@ -1,29 +1,37 @@
-// RESPONSIBILITY: Renders ManagerCommunicationsChurnRecoveryTab's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
+// RESPONSIBILITY: Renders ManagerCommunicationsChurnRecoveryTab's feature UI with section-level error isolation; it does not own API transport or business rules.
 'use client';
 import { useTranslations } from 'next-intl';
 
 import ManagerCommunicationsCampaignsChurnRecoveryComposer from '@/app/frontend_manager/manager_communications/communications_churn_recovery/components/ManagerCommunicationsChurnRecoveryComposer';
 import ManagerCommunicationsCampaignsChurnRecoveryKPIs from '@/app/frontend_manager/manager_communications/communications_churn_recovery/components/ManagerCommunicationsChurnRecoveryKPIs';
+import ManagerCommunicationsChurnRecoverySectionBoundary from '@/app/frontend_manager/manager_communications/communications_churn_recovery/components/ManagerCommunicationsChurnRecoverySectionBoundary';
 import ManagerCommunicationsCampaignsChurnRecoveryTable from '@/app/frontend_manager/manager_communications/communications_churn_recovery/components/ManagerCommunicationsChurnRecoveryTable';
 import { useManagerCommunicationsCampaignsChurnRecoveryLogic } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/hooks/useManagerCommunicationsChurnRecoveryLogic';
 
-/** @description Renders the ManagerCommunicationsCampaignsChurnRecoveryTab component for its owning Manager frontend boundary. @dependencies Module-owned logic hook, KPI strip, table, and composer drawer. @edge-case Preserves loading, error recovery, drawer lifecycle, and empty states. */
+/** @description Orchestrates KPI summary cards, filterable churned-members table, and win-back composer drawer with independent failure boundaries. @dependencies Module-owned logic hook, section boundaries, KPI strip, table, and composer drawer. @edge-case KPI failure never disables the table and table failure never hides KPIs. */
 export default function ManagerCommunicationsCampaignsChurnRecoveryTab() {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
 
   const {
     churnKPIs,
+    churnKPIsLoading,
+    churnKPIsError,
+    kpisErrorMessage,
+    retryKpis,
+    totalMembersCount,
     paginatedMembers,
     filteredMembers,
+    hasActiveFilters,
     isPending,
     isError,
     errorMessage,
     totalPages,
-    retryChurn,
+    retryMembers,
     churnSearch,
     setChurnSearch,
     churnReasonFilter,
     setChurnReasonFilter,
+    resetFilters,
     churnCurrentPage,
     setChurnCurrentPage,
     isChurnComposerOpen,
@@ -31,6 +39,8 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTab() {
     closeChurnComposer,
     selectedMember,
     handleSendWinBack,
+    submitError,
+    clearSubmitError,
     isSending,
     getTemplateTier,
   } = useManagerCommunicationsCampaignsChurnRecoveryLogic();
@@ -49,25 +59,46 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTab() {
         </div>
       </div>
 
-      <ManagerCommunicationsCampaignsChurnRecoveryKPIs kpis={churnKPIs} />
+      <ManagerCommunicationsChurnRecoverySectionBoundary
+        sectionName="kpis"
+        fallbackMessage={t('COPY_CHURN_KPI_ERROR')}
+        retryLabel={t('COPY_RETRY')}
+      >
+        <ManagerCommunicationsCampaignsChurnRecoveryKPIs
+          kpis={churnKPIs}
+          isLoading={churnKPIsLoading}
+          isError={churnKPIsError}
+          errorMessage={kpisErrorMessage}
+          onRetry={() => { void retryKpis(); }}
+        />
+      </ManagerCommunicationsChurnRecoverySectionBoundary>
 
-      <ManagerCommunicationsCampaignsChurnRecoveryTable
-        data-testid="manager_communications-managercommunicationschurnrecoverytab-managercommunicationschurnrecoverytable-1"
-        members={paginatedMembers}
-        allFilteredCount={filteredMembers.length}
-        isPending={isPending}
-        isError={isError}
-        errorMessage={errorMessage}
-        churnSearch={churnSearch}
-        onSearchChange={setChurnSearch}
-        churnReasonFilter={churnReasonFilter}
-        onReasonFilterChange={setChurnReasonFilter}
-        currentPage={churnCurrentPage}
-        totalPages={totalPages}
-        onPageChange={setChurnCurrentPage}
-        onOpenComposer={openChurnComposer}
-        onRetry={() => { void retryChurn(); }}
-      />
+      <ManagerCommunicationsChurnRecoverySectionBoundary
+        sectionName="members-table"
+        fallbackMessage={t('TEXT_GENERIC_ERROR')}
+        retryLabel={t('COPY_RETRY')}
+      >
+        <ManagerCommunicationsCampaignsChurnRecoveryTable
+          data-testid="manager_communications-managercommunicationschurnrecoverytab-managercommunicationschurnrecoverytable-1"
+          members={paginatedMembers}
+          allFilteredCount={filteredMembers.length}
+          totalMembersCount={totalMembersCount}
+          hasActiveFilters={hasActiveFilters}
+          isPending={isPending}
+          isError={isError}
+          errorMessage={errorMessage}
+          churnSearch={churnSearch}
+          onSearchChange={setChurnSearch}
+          churnReasonFilter={churnReasonFilter}
+          onReasonFilterChange={setChurnReasonFilter}
+          onResetFilters={resetFilters}
+          currentPage={churnCurrentPage}
+          totalPages={totalPages}
+          onPageChange={setChurnCurrentPage}
+          onOpenComposer={openChurnComposer}
+          onRetry={() => { void retryMembers(); }}
+        />
+      </ManagerCommunicationsChurnRecoverySectionBoundary>
 
       <ManagerCommunicationsCampaignsChurnRecoveryComposer
         data-testid="manager_communications-managercommunicationschurnrecoverytab-managercommunicationschurnrecoverycomposer-2"
@@ -77,6 +108,8 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTab() {
         onSend={handleSendWinBack}
         isSending={isSending}
         defaultTier={defaultTier}
+        submitError={submitError}
+        onClearSubmitError={clearSubmitError}
       />
     </div>
   );

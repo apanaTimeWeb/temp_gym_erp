@@ -13,7 +13,7 @@ export default function ManagerFinancePaymentsAndSummaryPaymentsView({ isPending
   const t = useTranslations('MANAGER_FINANCE_PAYMENTS_AND_SUMMARY');
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-success via-info to-primary" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
       <ManagerFinancePaymentsAndSummaryFilters />
       {isPending ? <ManagerTableSkeleton rows={6} /> : isError ? (
         <div role="alert" aria-live="assertive" className="space-y-3 py-16 text-center">

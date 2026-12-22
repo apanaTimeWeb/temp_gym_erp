@@ -4,7 +4,29 @@ import { useEffect } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
+import type { FieldErrors } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
+
+const DIET_FIELD_ORDER: readonly (keyof DietFormInput)[] = ['name', 'goal', 'calories', 'protein', 'carbs', 'fats', 'description', 'meals'];
+const DIET_FIELD_IDS: Record<keyof DietFormInput, string> = {
+  name: 'manager-library-diet-name',
+  goal: 'manager-library-diet-goal',
+  calories: 'manager-library-diet-calories',
+  protein: 'manager-library-diet-protein',
+  carbs: 'manager-library-diet-carbs',
+  fats: 'manager-library-diet-fats',
+  description: 'manager-library-diet-description',
+  meals: 'manager-library-diet-meals',
+};
+
+function focusFirstInvalidDietField(fieldErrors: FieldErrors<DietFormInput>): void {
+  const firstKey = DIET_FIELD_ORDER.find((key) => Boolean(fieldErrors[key]));
+  if (!firstKey || typeof document === 'undefined') return;
+  const element = document.getElementById(DIET_FIELD_IDS[firstKey]);
+  if (!element) return;
+  element.scrollIntoView?.({ block: 'center' });
+  element.focus?.();
+}
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansLocalUnsavedChangesGuard';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/utils/ManagerLibraryDietPlansLocalGetErrorMessage';
@@ -64,7 +86,7 @@ export function useManagerLibraryDietPlansDietForm() {
     } catch (error) {
       form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
     }
-  });
+  }, focusFirstInvalidDietField);
 
   return { form, showDietModal, editDietId, saving, handleClose, submit };
 }

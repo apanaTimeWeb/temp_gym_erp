@@ -64,18 +64,19 @@ The previous multi-workflow leaf was separated into direct-child sibling leaves.
 Workflow-focused test files are stored in `tests/`, with the leaf harness under `tests/harness/`. Host Vitest execution is `NOT_VERIFIED` because the host package manifest and dependencies were not part of the archive.
 
 ## 18. Architecture Exceptions
-Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Follow-up narrowing of any omnibus API/hooks must preserve behavior and cannot introduce cross-leaf imports.
+Sub-module currently has `TOTAL_FILES=45`, `COUNTED_BUSINESS_FILES=22` (compact read-only workflow), and `INFRA_IMPORTS=6` (`INFRA_RUNTIME=1`, preserving `ManagerInfrastructureResponsiveTable` for presentation contract tests). Shares `MANAGER_WORKOUT_PLANS` locale namespace with sibling workout submodules (`exercise_library`, `workout_plan_management`); new keys are uniquely prefixed `AWP_*`.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
+Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`. Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `usePermissions()` currently fails closed without `branchId`.
+- **Deferred Runtime:** `next build`, Playwright E2E, `axe-core`, 7 responsive widths, 200% zoom, and print verification remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child leaf route and route boundaries are present (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
+- [x] Direct-child leaf route and route boundaries are present (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) + `ManagerAssignedWorkoutPlansSectionBoundary`.
 - [x] Source files are local to this sibling; no business sibling imports are introduced (`url_config.ts` owns `/api/v1/manager/workout*`).
-- [x] Canonical category folders, `<= 120`-line utility ceiling (`ManagerWorkoutPlansFormatters.ts`), and `<= 300`-line component ceiling verified.
-- [x] Documentation trio, host stubs, Zod response validation, EN/HI locales, and MSW behavioral tests are verified.
-- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge, and Vitest unit/behavioral tests verified cleanly.
-- [ ] Live backend E2E runtime verification against production server pending Playwright execution.
+- [x] 1:1 `contracts/host-stubs.d.ts` synced (`api`, `usePermissions`, `logger`, `display_value`); `getUser()` replaced with `usePermissions()`; query keys include `branchId ?? 'all'` + `isSameAssignedPlansScope()` + guarded `placeholderData`.
+- [x] Fixed undefined `bg-surface` token in `EmptyState.tsx` (`bg-input`), `z-20`/`z-30` table header to `z-10`, scroll region a11y (`role="region"`, `tabIndex={0}`, `AWP_ARIA_TABLE`), and `displayValue()` delegation.
+- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge (`0` collisions), and Vitest unit/behavioral tests verified cleanly.
+- [ ] Live backend E2E runtime verification against production server pending Playwright execution (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.

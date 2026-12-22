@@ -35,14 +35,14 @@ export default function ManagerPayrollAndLedgerPayrollModal() {
           </button>
         </div>
         <div className="p-8 overflow-y-auto flex-1 min-h-0 custom-scrollbar">
-          <form data-testid="manager_hr-managerhrpayrollmodal-form-1" id="payroll-form" onSubmit={submit} className="space-y-6">
+          <form noValidate data-testid="manager_hr-managerhrpayrollmodal-form-1" id="payroll-form" onSubmit={submit} className="space-y-6">
             {errors.root?.message && (
               <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
                 {errors.root.message}
               </div>
             )}
             <div className="space-y-1.5">
-              <label htmlFor="manager-managerhrpayrollmodal-field-1" className="text-sm font-semibold text-text-secondary">{t("COPY_STAFF_MEMBER_2")}<span className="text-danger-text">*</span></label>
+              <span className="text-sm font-semibold text-text-secondary">{t("COPY_STAFF_MEMBER_2")}<span className="text-danger-text">*</span></span>
               <Controller name="staffId" control={form.control} render={({ field }) => <ManagerSearchableDropdown ariaLabel={t("COPY_STAFF_MEMBER_2")} ariaInvalid={Boolean(errors.staffId)} ariaDescribedBy={errors.staffId ? 'managerhrpayrollmodal-staffId-error' : undefined} dataTestId="manager_hr-managerhrpayrollmodal-managersearchabledropdown-1" value={String(field.value ?? '')} onChange={field.onChange} placeholder={t("COPY_SELECT_STAFF_4")} options={staff.map((item) => ({ label: `${item.name} (${item.role})`, value: String(item.id) }))}  data-testid="manager_hr-managerhrpayrollmodal-searchable-dropdown-1"/>} />
               {errors.staffId && <p id="managerhrpayrollmodal-staffId-error" role="alert" className="text-danger-text text-xs mt-1.5">{errors.staffId.message}</p>}
             </div>

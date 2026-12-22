@@ -104,7 +104,7 @@ export default function ManagerAttendanceTrackingDateFilterDropdown() {
           id="manager-attendance-range"
           value={currentRange}
           onChange={handleRangeChange}
-          className="min-h-11 w-full ps-9 pe-8 py-2 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring appearance-none cursor-pointer motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+          className="min-h-11 w-full ps-9 pe-8 py-2 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring appearance-none cursor-pointer motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
           data-testid="manager_attendance-date-range-dropdown"
         >
           {MANAGER_ATTENDANCE_DATE_RANGE_OPTIONS.map((option) => (
@@ -125,7 +125,7 @@ export default function ManagerAttendanceTrackingDateFilterDropdown() {
             type="date"
             value={customStartDate}
             onChange={(event) => handleDateChange('startDate', event.target.value)}
-            className="min-h-11 px-3 py-2 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+            className="min-h-11 px-3 py-2 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
           />
           <span className="text-text-secondary text-sm font-medium" aria-hidden="true">
             {t('TEXT_TO')}
@@ -138,7 +138,7 @@ export default function ManagerAttendanceTrackingDateFilterDropdown() {
             type="date"
             value={customEndDate}
             onChange={(event) => handleDateChange('endDate', event.target.value)}
-            className="min-h-11 px-3 py-2 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+            className="min-h-11 px-3 py-2 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
           />
         </div>
       )}

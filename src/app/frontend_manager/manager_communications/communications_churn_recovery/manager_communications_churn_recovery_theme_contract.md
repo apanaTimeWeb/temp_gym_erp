@@ -71,7 +71,21 @@ When this feature is copied to another compatible application, define the listed
 | `--overlay-backdrop` | modal/drawer backdrop |
 | `--text-on-warning` | text on solid warning |
 
-## Additional Consumed Motion Tokens (Static Source Audit)
+## Additional Consumed Motion & Surface Tokens (Verified Source Audit)
 
-| CSS Variable | Current Usage |
+| CSS Variable / Utility | Current Usage |
 | --- | --- |
+| `--surface-hover` | interactive button/row hover surface |
+| `--surface-highlight` | table toolbar and sticky header background |
+| `--duration-base` | `motion-safe:duration-base` transitions |
+| `--duration-slow` | `motion-safe:duration-slow` drawer transform |
+| `motion-safe:animate-pulse` | skeleton loading placeholders |
+| `motion-safe:animate-spin` | pending submit spinner |
+
+## Z-Index Layering (Verified)
+- `z-10`: sticky table header row and skeleton sticky primary column
+- `z-20`: sticky corner header cell inside overflow table container
+- `z-30`: win-back composer drawer backdrop and slide-over dialog panel
+
+## Gradient Removal (Verified)
+- Replaced decorative gradients in `Main.tsx`, `KPIs.tsx`, and `Table.tsx` with clean solid semantic accent bars (`bg-danger`, `bg-primary`).

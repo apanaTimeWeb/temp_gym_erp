@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Snowflake, Stethoscope, Ban, UserCheck, Phone, ShieldAlert } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_members/members_directory/constants/ManagerMembersDirectoryLocalEnvConfig';
@@ -21,14 +22,50 @@ export default function ManagerMembersDirectoryProfileOverview() {
   const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
   const locale = useLocale();
 
+  const { confirm } = useConfirm();
   const { selectedMember, freezeMember, toggleSuspend, assignTrainer } = useManagerMembersDirectoryLogic();
   const { data: trainersData } = useFetchTrainers();
   const trainers = (trainersData || []) as Array<{ id: string; name: string; role?: string }>;
   const [isAssigningTrainer, setIsAssigningTrainer] = useState(false);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [selectedTrainerId, setSelectedTrainerId] = useState('');
   const [isPT, setIsPT] = useState(false);
 
  if (!selectedMember) return null;
+
+  const handleFreezeToggle = async (nextFrozen: boolean) => {
+    if (isUpdatingStatus) return;
+    const confirmed = await confirm({
+      title: nextFrozen ? t('CONFIRM_FREEZE_TITLE') : t('CONFIRM_UNFREEZE_TITLE'),
+      message: t(nextFrozen ? 'CONFIRM_FREEZE_MESSAGE' : 'CONFIRM_UNFREEZE_MESSAGE', { value: selectedMember.name }),
+      confirmText: nextFrozen ? t('COPY_FREEZE') : t('COPY_UNFREEZE'),
+      type: nextFrozen ? 'warning' : 'info',
+    });
+    if (!confirmed) return;
+    setIsUpdatingStatus(true);
+    try {
+      await freezeMember(nextFrozen);
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
+
+  const handleSuspendToggle = async (nextSuspended: boolean) => {
+    if (isUpdatingStatus) return;
+    const confirmed = await confirm({
+      title: nextSuspended ? t('CONFIRM_SUSPEND_TITLE') : t('CONFIRM_UNSUSPEND_TITLE'),
+      message: t(nextSuspended ? 'CONFIRM_SUSPEND_MESSAGE' : 'CONFIRM_UNSUSPEND_MESSAGE', { value: selectedMember.name }),
+      confirmText: nextSuspended ? t('COPY_SUSPEND') : t('COPY_UNSUSPEND'),
+      type: nextSuspended ? 'danger' : 'info',
+    });
+    if (!confirmed) return;
+    setIsUpdatingStatus(true);
+    try {
+      await toggleSuspend(nextSuspended);
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
 
   const totalAmount = (selectedMember.paidAmount || 0) + (selectedMember.pendingAmount || 0);
   const dues = selectedMember.pendingAmount > 0 ? selectedMember.pendingAmount : 0;
@@ -115,21 +152,21 @@ export default function ManagerMembersDirectoryProfileOverview() {
               </a>
             ) : null}
             {selectedMember.status !== MANAGER_MEMBERS_DIRECTORY_STATUS_FROZEN ? (
-              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-info bg-info border border-info rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-button-freeze-1"
-                onClick={() => freezeMember(true)}
+              <button disabled={isUpdatingStatus} aria-busy={isUpdatingStatus} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-info bg-info border border-info rounded-xl disabled:opacity-60 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-button-freeze-1"
+                onClick={() => void handleFreezeToggle(true)}
                 type="button">
                 <Snowflake size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_FREEZE")}</button>
             ) : (
-              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-success bg-success hover:bg-success-hover border border-success rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-button-freeze-2"
-                onClick={() => freezeMember(false)}
+              <button disabled={isUpdatingStatus} aria-busy={isUpdatingStatus} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-success bg-success hover:opacity-90 border border-success rounded-xl disabled:opacity-60 disabled:cursor-not-allowed motion-safe:transition-[opacity,transform] motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-button-freeze-2"
+                onClick={() => void handleFreezeToggle(false)}
                 type="button">{t("COPY_UNFREEZE")}</button>
             )}
             {selectedMember.status !== MEMBER_SUSPENDED_STATUS && selectedMember.pendingAmount > 0 && (
-              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-danger bg-danger border border-danger rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-overview-button-edit" onClick={() => toggleSuspend(true)} type="button">
+              <button disabled={isUpdatingStatus} aria-busy={isUpdatingStatus} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-danger bg-danger border border-danger rounded-xl disabled:opacity-60 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-overview-button-edit" onClick={() => void handleSuspendToggle(true)} type="button">
                 <Ban size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_SUSPEND")}</button>
             )}
             {selectedMember.status === MEMBER_SUSPENDED_STATUS && (
-              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-success bg-success hover:bg-success-hover border border-success rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-overview-button-freeze" onClick={() => toggleSuspend(false)} type="button">{t("COPY_UNSUSPEND")}</button>
+              <button disabled={isUpdatingStatus} aria-busy={isUpdatingStatus} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center justify-center gap-2 p-3 text-sm font-semibold text-on-success bg-success hover:opacity-90 border border-success rounded-xl disabled:opacity-60 disabled:cursor-not-allowed motion-safe:transition-[opacity,transform] motion-safe:hover:-translate-y-0.5 hover:shadow-card motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-overview-button-freeze" onClick={() => void handleSuspendToggle(false)} type="button">{t("COPY_UNSUSPEND")}</button>
             )}
 
             {trainers.length === 0 ? (

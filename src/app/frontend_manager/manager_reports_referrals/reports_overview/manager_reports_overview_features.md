@@ -10,9 +10,9 @@ source_status: migrated-source-host-runtime-not-verified
 # Manager Reports — Autonomous Leaf
 
 ## 1. Module Purpose
-Manager Reports is the branch reporting workspace for financial, attendance, member, and expense analytics. Managers can choose a reporting range, inspect KPI/chart/table views, and refresh the current report data. The Manager role does not expose tenant-wide data export/download controls.
+Manager Reports is the branch reporting workspace for financial, attendance, member, expense, trainer performance, and branch benchmarking analytics. Managers can choose a reporting range, inspect KPI/chart/table views, refresh the scoped report data, and submit idempotent async report export requests (`POST /api/v1/manager/reports/export`, `202 Accepted` — see §19 `CONTRACT_CONFLICT` regarding role export policy).
 
-Module root: `frontend_manager/manager_reports/`
+Module root: `frontend_manager/manager_reports_referrals/reports_overview/`
 
 ## 2. Domain Lifecycle and User Flows
 The leaf owns the source-derived reports workflow. Existing view state and CRUD/user-flow behavior remain grounded in the original module's resolver, hooks, API client, schemas, and tests. Do not infer additional backend behavior from UI labels alone.
@@ -24,16 +24,16 @@ The leaf owns the source-derived reports workflow. Existing view state and CRUD/
 - Existing view/tab aliases and query parameters must be preserved; the current URL resolver and source tests remain the authority.
 
 ## 4. API Architecture
-The route/API configuration is leaf-owned at `config/manager_reports_overview.url_config.ts`. Endpoint literals found in the original module URL config: /api/v1/manager/reports; /api/v1/manager/reports/summary. Existing values are preserved. The authoritative backend specification is not included, so backend runtime enforcement and contract compatibility remain `NOT_VERIFIED`.
+The route/API configuration is leaf-owned at `config/manager_reports_overview.url_config.ts`. Endpoint literals found in the module URL config: `/api/v1/manager/reports`, `/api/v1/manager/reports/summary`, and `/api/v1/manager/reports/export`. Existing values are preserved. The authoritative backend specification is not included, so backend runtime enforcement, RBAC authorization, and contract compatibility remain `NOT_VERIFIED`.
 
 ## 5. Schema and Types
-Source schema artifacts migrated into `schemas/`: manager_reports_overview.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
+Source schema artifacts migrated into `schemas/`: `manager_reports_overview.schemas.ts` (`managerReportSummarySchema`, `managerReportExportResponseSchema`). Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+All query-key factories are leaf-owned in `api/manager_reports_overview.query_keys.ts` (`MANAGER_REPORTS_OVERVIEW_QUERY_KEYS` / `ManagerReportsOverviewQueryKeys`). Keys include `tenantId ?? 'anon'`, `branchId ?? 'all'`, and `userId ?? 'anon'`, plus `isSameReportsScope` to prevent cross-scope `placeholderData` leakage.
 
 ## 7. Mutation Inventory
-The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
+`ManagerReportsOverviewApi.exportReportsReport(payload, idempotencyKey)` sends `POST /api/v1/manager/reports/export` with a CSPRNG UUIDv4 `Idempotency-Key` header reused across retries of the same intent. No delete/edit CRUD mutations exist.
 
 ## 8. Permissions and Role Rules
 This source belongs to the Manager frontend. The archive does not include backend authorization, role policy, tenant isolation, or server enforcement evidence. Frontend visibility must not be treated as authorization.
@@ -69,7 +69,11 @@ Source tests migrated: 10. Current test files include: ManagerReportsOverviewBeh
 The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- **Export Policy `CONTRACT_CONFLICT`:** Prior docs/comments stated Manager Reports must not expose report export controls, while the live implementation already ships an async export modal wired to `POST /api/v1/manager/reports/export` (`202 Accepted` queued job). The feature is preserved under Gate 1 (Anti-Destruction) and awaits explicit product/backend authorization confirmation.
+- **Rule 11 Domain Merger & Module Size:** Parent folder `manager_reports_referrals` merges Reports and Referrals; `reports_overview` exceeds the 25-file Goldilocks ceiling (split review pending).
+- **Residual Shared Infrastructure Imports:** `ManagerInfrastructureResponsiveTable` (asserted by 4 presentation tests), `ManagerEnvConfig`, `useManagerInfrastructureDialogFocusTrap`, `ManagerInfrastructureMockApiUrl`, and `ManagerMocksTestProviders` remain until host-level extraction.
+- **Host Transport Gap (Read-Only):** `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `src/lib/usePermissions.ts` fails closed without `branchId` (normalized to `'all'`).
+- **Backend & Runtime:** Live backend OpenAPI/RBAC/tenant isolation specs, `next build`, Playwright E2E, `axe-core`, and 7-width/200%-zoom visual verification remain `NOT_VERIFIED` / `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route exists.
@@ -95,7 +99,8 @@ The following inventory and flow descriptions are retained from the source docum
 ## Feature Inventory
 | Feature | Route | What the User Can Do | Main API Calls | Status |
 |---|---|---|---|---|
-| Reports summary | `/manager/reports` | Switch report tab, choose date range, refresh, and inspect KPI/chart/table results | `GET /manager/reports/summary` | Implemented |
+| Reports summary | `/frontend_manager/manager_reports_referrals/reports_overview` | Switch 6 report tabs (Revenue, Attendance, Members, Expenses, Trainers, Benchmarking), choose date range, scoped refresh, inspect KPI/chart/table results | `GET /api/v1/manager/reports/summary` | Implemented (source-verified) |
+| Async report export | Modal inside Reports Overview | Choose data type, format, branch, and date range (client-validated); submit idempotent async export job | `POST /api/v1/manager/reports/export` | Implemented (`CONTRACT_CONFLICT` — see §19) |
 
 ## User Flows
 ### Flow 1: Review and refresh report

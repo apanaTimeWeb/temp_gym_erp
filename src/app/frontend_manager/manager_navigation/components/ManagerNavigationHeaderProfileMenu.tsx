@@ -88,7 +88,7 @@ export default function ManagerNavigationHeaderProfileMenu({
       </button>
 
       {isOpen && (
-        <div className="manager-header-dropdown absolute end-0 top-full z-30 pt-2">
+        <div className="manager-header-dropdown absolute end-0 top-full z-40 pt-2">
           <div
             id={profileMenuId}
             role="menu"
@@ -112,7 +112,7 @@ export default function ManagerNavigationHeaderProfileMenu({
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-text-secondary">{t('TEXT_STATUS_LABEL')}</span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-bg px-2 py-0.5 text-[10px] font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2 py-0.5 text-[10px] font-semibold text-success-text">
                   <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                   {t('TEXT_STATUS_ONLINE')}
                 </span>
@@ -146,7 +146,7 @@ export default function ManagerNavigationHeaderProfileMenu({
               <button
                 data-testid="manager_navigation-header-button-logout"
                 role="menuitem"
-                className="min-h-11 flex w-full items-center gap-2 rounded-lg border border-danger/30 bg-danger-bg px-2.5 py-2 text-xs font-semibold text-danger-text hover:bg-danger hover:text-on-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="min-h-11 flex w-full items-center gap-2 rounded-lg border border-danger bg-danger-bg px-2.5 py-2 text-xs font-semibold text-danger-text hover:bg-danger hover:text-on-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 onClick={() => {
                   setIsOpen(false);
                   onRequestLogout();

@@ -1,104 +1,97 @@
-// RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
-import { MANAGER_PROFILE_AND_SECURITY_API } from '@/app/frontend_manager/manager_dashboard/profile_and_security/config/manager_profile_and_security.url_config';
+// RESPONSIBILITY: Integration tests verifying profile & security flows, UUIDv4 idempotency reuse/rotation, invalid focus, and Hindi localization.
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { StatusCodes } from 'http-status-codes';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
-import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
-import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
-import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { ManagerProfileAndSecurityApi } from '@/app/frontend_manager/manager_dashboard/profile_and_security/api/manager_profile_and_security.api';
 import ManagerProfileAndSecurityMain from '@/app/frontend_manager/manager_dashboard/profile_and_security/components/ManagerProfileAndSecurityMain';
-import { resetManagerProfileAndSecurityMockState } from '@/app/frontend_manager/manager_dashboard/profile_and_security/mocks/handlers/ManagerProfileAndSecurityMockHandlers';
+import { MANAGER_PROFILE_AND_SECURITY_API } from '@/app/frontend_manager/manager_dashboard/profile_and_security/config/manager_profile_and_security.url_config';
+import hiMessages from '@/app/frontend_manager/manager_dashboard/profile_and_security/locales/manager_profile_and_security_hi.json';
+import {
+  managerProfileHandlers,
+  resetManagerProfileAndSecurityMockState,
+} from '@/app/frontend_manager/manager_dashboard/profile_and_security/mocks/handlers/ManagerProfileAndSecurityMockHandlers';
+import { ManagerProfileAndSecurityHarness } from '@/app/frontend_manager/manager_dashboard/profile_and_security/tests/harness/ManagerProfileAndSecurityHarness';
 
-beforeAll(() => managerMswServer.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => {
-  managerMswServer.resetHandlers();
+const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+const authTokenHandler = http.get('*/frontend_auth/auth/token', () =>
+  HttpResponse.json({
+    authenticated: true,
+    user: {
+      id: 'm-001',
+      name: 'Vikram Singh',
+      email: 'vikram.manager@gym.com',
+      role: 'MANAGER',
+      tenantId: 'tenant-demo-1',
+      branchId: 'branch-main-1',
+    },
+  }),
+);
+
+const server = setupServer(authTokenHandler, ...managerProfileHandlers);
+
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeEach(() => {
   resetManagerProfileAndSecurityMockState();
+  window.history.pushState({}, '', '/frontend_manager/manager_dashboard/profile_and_security');
 });
-afterAll(() => managerMswServer.close());
+afterEach(() => {
+  server.resetHandlers();
+  resetManagerProfileAndSecurityMockState();
+  window.history.pushState({}, '', '/');
+});
+afterAll(() => server.close());
 
 describe('Manager Profile user-visible behavior', () => {
   it('renders the real feature UI against module MSW handlers', async () => {
     render(
-      <ManagerMocksTestProviders>
+      <ManagerProfileAndSecurityHarness>
         <ManagerProfileAndSecurityMain />
-      </ManagerMocksTestProviders>,
+      </ManagerProfileAndSecurityHarness>,
     );
     expect(await screen.findByText('My Profile')).toBeInTheDocument();
   });
 
-  it('loads profile data, sends Idempotency-Key, and submits the RHF profile form through MSW', async () => {
-    const { http, HttpResponse } = await import('msw');
-    const { default: userEvent } = await import('@testing-library/user-event');
+  it('loads profile data, sends UUIDv4 Idempotency-Key, and submits the RHF profile form through MSW', async () => {
     let capturedIdempotencyKey: string | null = null;
-    let currentProfile = {
-      id: 'm-001',
-      name: 'Vikram Singh',
-      email: 'vikram.manager@gym.com',
-      phone: '+919876543210',
-      role: 'Branch Manager',
-      branchName: 'Koregaon Park Branch',
-      joinedAt: '2023-01-15T10:00:00Z',
-      avatarInitial: 'V',
-    };
-
-    managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.BASE), () =>
-        HttpResponse.json({
-          success: true,
-          requestId: crypto.randomUUID(),
-          message: 'Profile fetched',
-          data: currentProfile,
-        }),
-      ),
-      http.patch(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.BASE), async ({ request }) => {
+    server.use(
+      http.patch(`*${MANAGER_PROFILE_AND_SECURITY_API.BASE}`, ({ request }) => {
         capturedIdempotencyKey = request.headers.get('Idempotency-Key');
-        const body = (await request.json()) as { name: string; phone: string };
-        currentProfile = {
-          ...currentProfile,
-          name: body.name,
-          phone: body.phone,
-          avatarInitial: body.name.charAt(0).toUpperCase(),
-        };
-        return HttpResponse.json({
-          success: true,
-          requestId: crypto.randomUUID(),
-          message: 'Profile updated successfully',
-          data: currentProfile,
-        });
+        return undefined;
       }),
     );
 
     const user = userEvent.setup();
     render(
-      <ManagerMocksTestProviders>
+      <ManagerProfileAndSecurityHarness>
         <ManagerProfileAndSecurityMain />
-      </ManagerMocksTestProviders>,
+      </ManagerProfileAndSecurityHarness>,
     );
     const name = await screen.findByLabelText('Full Name *');
     await user.clear(name);
     await user.type(name, 'Updated Manager');
     await user.click(screen.getByRole('button', { name: 'Save Changes' }));
     expect(await screen.findByText('Updated Manager')).toBeInTheDocument();
-    expect(capturedIdempotencyKey).toBeTruthy();
+    expect(capturedIdempotencyKey).toMatch(UUID_V4_PATTERN);
   });
 
-  it('shows inline validation error when Full Name is too short', async () => {
-    const { default: userEvent } = await import('@testing-library/user-event');
+  it('shows inline validation error and focuses invalid field when Full Name is too short', async () => {
     const user = userEvent.setup();
     render(
-      <ManagerMocksTestProviders>
+      <ManagerProfileAndSecurityHarness>
         <ManagerProfileAndSecurityMain />
-      </ManagerMocksTestProviders>,
+      </ManagerProfileAndSecurityHarness>,
     );
     const name = await screen.findByLabelText('Full Name *');
     await user.clear(name);
     await user.type(name, 'A');
     await user.click(screen.getByRole('button', { name: 'Save Changes' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Full name must be at least 2 characters');
+    await waitFor(() => expect(name).toHaveFocus());
   });
 
   it('proves module MSW supplies non-placeholder API data and updates password with data envelope', async () => {
@@ -108,88 +101,60 @@ describe('Manager Profile user-visible behavior', () => {
 
     const passwordResponse = await ManagerProfileAndSecurityApi.updatePassword(
       { currentPassword: 'OldPassword1!', newPassword: 'NewPassword1!', confirmPassword: 'NewPassword1!' },
-      'idem-pw-1',
+      crypto.randomUUID(),
     );
     expect(passwordResponse.success).toBe(true);
     expect(passwordResponse.data).toEqual({ updated: true });
   });
 
   it('renders the module error state from an MSW failure and recovers on Retry', async () => {
-    const { http, HttpResponse } = await import('msw');
-    const { default: userEvent } = await import('@testing-library/user-event');
     let shouldFail = true;
-
-    managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.BASE), () => {
+    server.use(
+      http.get(`*${MANAGER_PROFILE_AND_SECURITY_API.BASE}`, () => {
         if (shouldFail) {
           shouldFail = false;
           return HttpResponse.json(
             {
               success: false,
               requestId: crypto.randomUUID(),
-              statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
               errorCode: 'INTERNAL_ERROR',
               message: 'Simulated failure',
               data: null,
             },
-            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
-        return HttpResponse.json({
-          success: true,
-          requestId: crypto.randomUUID(),
-          message: 'Profile fetched',
-          data: {
-            id: 'm-001',
-            name: 'Vikram Singh',
-            email: 'vikram.manager@gym.com',
-            phone: '+919876543210',
-            role: 'Branch Manager',
-            branchName: 'Koregaon Park Branch',
-            joinedAt: '2023-01-15T10:00:00Z',
-            avatarInitial: 'V',
-          },
-        });
+        return undefined;
       }),
     );
 
     const user = userEvent.setup();
     render(
-      <ManagerMocksTestProviders>
+      <ManagerProfileAndSecurityHarness>
         <ManagerProfileAndSecurityMain />
-      </ManagerMocksTestProviders>,
+      </ManagerProfileAndSecurityHarness>,
     );
     expect(await screen.findByRole('alert')).toHaveTextContent('Simulated failure');
     await user.click(screen.getByTestId('manager_profile-manager-profile-main-retry'));
-    await waitFor(() => {
-      expect(screen.getByText('Vikram Singh')).toBeInTheDocument();
-    });
+    expect(await screen.findByText('My Profile')).toBeInTheDocument();
   });
 
   it('renders and submits the Security password change form when security tab is active', async () => {
-    const { http, HttpResponse } = await import('msw');
-    const { default: userEvent } = await import('@testing-library/user-event');
     let capturedIdempotencyKey: string | null = null;
-
-    managerMswServer.use(
-      http.patch(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.PASSWORD), async ({ request }) => {
+    server.use(
+      http.patch(`*${MANAGER_PROFILE_AND_SECURITY_API.PASSWORD}`, ({ request }) => {
         capturedIdempotencyKey = request.headers.get('Idempotency-Key');
-        return HttpResponse.json({
-          success: true,
-          requestId: crypto.randomUUID(),
-          message: 'Password updated successfully',
-          data: { updated: true },
-        });
+        return undefined;
       }),
     );
 
     window.history.pushState({}, '', '/frontend_manager/manager_dashboard/profile_and_security?view=security');
     const user = userEvent.setup();
-
     render(
-      <ManagerMocksTestProviders>
+      <ManagerProfileAndSecurityHarness>
         <ManagerProfileAndSecurityMain />
-      </ManagerMocksTestProviders>,
+      </ManagerProfileAndSecurityHarness>,
     );
 
     const securityTab = await screen.findByRole('tab', { name: 'Security' });
@@ -212,22 +177,19 @@ describe('Manager Profile user-visible behavior', () => {
     await user.click(screen.getByRole('button', { name: 'Update Password' }));
 
     await waitFor(() => {
-      expect(capturedIdempotencyKey).toBeTruthy();
+      expect(capturedIdempotencyKey).toMatch(UUID_V4_PATTERN);
     });
-    window.history.pushState({}, '', '/');
   });
 
-  it('maps server 400 validationErrors inline on Security form and reuses Idempotency-Key across retry', async () => {
-    const { http, HttpResponse } = await import('msw');
-    const { default: userEvent } = await import('@testing-library/user-event');
+  it('maps server 400 validationErrors inline, reuses key on exact retry, and rotates key on draft change', async () => {
     const capturedKeys: Array<string | null> = [];
-    let failNext = true;
+    let failCount = 2;
 
-    managerMswServer.use(
-      http.patch(ManagerInfrastructureMockApiUrl(MANAGER_PROFILE_AND_SECURITY_API.PASSWORD), ({ request }) => {
+    server.use(
+      http.patch(`*${MANAGER_PROFILE_AND_SECURITY_API.PASSWORD}`, ({ request }) => {
         capturedKeys.push(request.headers.get('Idempotency-Key'));
-        if (failNext) {
-          failNext = false;
+        if (failCount > 0) {
+          failCount -= 1;
           return HttpResponse.json(
             {
               success: false,
@@ -244,6 +206,7 @@ describe('Manager Profile user-visible behavior', () => {
         return HttpResponse.json({
           success: true,
           requestId: crypto.randomUUID(),
+          statusCode: StatusCodes.OK,
           message: 'Password updated successfully',
           data: { updated: true },
         });
@@ -253,9 +216,9 @@ describe('Manager Profile user-visible behavior', () => {
     window.history.pushState({}, '', '/frontend_manager/manager_dashboard/profile_and_security?view=security');
     const user = userEvent.setup();
     render(
-      <ManagerMocksTestProviders>
+      <ManagerProfileAndSecurityHarness>
         <ManagerProfileAndSecurityMain />
-      </ManagerMocksTestProviders>,
+      </ManagerProfileAndSecurityHarness>,
     );
 
     const securityTab = await screen.findByRole('tab', { name: 'Security' });
@@ -263,7 +226,8 @@ describe('Manager Profile user-visible behavior', () => {
       await user.click(securityTab);
     }
 
-    await user.type(await screen.findByTestId('manager_profile-profile-managerprofilemain-input-change-password-0'), 'WrongOld1!');
+    const currentInput = await screen.findByTestId('manager_profile-profile-managerprofilemain-input-change-password-0');
+    await user.type(currentInput, 'WrongOld1!');
     await user.type(screen.getByTestId('manager_profile-profile-managerprofilemain-input-change-password-1'), 'NewPass123!');
     await user.type(screen.getByTestId('manager_profile-profile-managerprofilemain-input-change-password-2'), 'NewPass123!');
 
@@ -275,8 +239,29 @@ describe('Manager Profile user-visible behavior', () => {
 
     await user.click(submitButton);
     await waitFor(() => expect(capturedKeys.length).toBe(2));
-    expect(capturedKeys[0]).toBeTruthy();
+    expect(capturedKeys[0]).toMatch(UUID_V4_PATTERN);
     expect(capturedKeys[1]).toBe(capturedKeys[0]);
-    window.history.pushState({}, '', '/');
+
+    await user.clear(currentInput);
+    await user.type(currentInput, 'CorrectOld1!');
+    await user.click(submitButton);
+    await waitFor(() => expect(capturedKeys.length).toBe(3));
+    expect(capturedKeys[2]).toMatch(UUID_V4_PATTERN);
+    expect(capturedKeys[2]).not.toBe(capturedKeys[0]);
+  });
+
+  it('renders Hindi locale labels and localized validation errors cleanly', async () => {
+    const user = userEvent.setup();
+    render(
+      <ManagerProfileAndSecurityHarness locale="hi" messages={hiMessages}>
+        <ManagerProfileAndSecurityMain />
+      </ManagerProfileAndSecurityHarness>,
+    );
+    expect(await screen.findByText('मेरी प्रोफ़ाइल')).toBeInTheDocument();
+    const name = await screen.findByLabelText('पूरा नाम *');
+    await user.clear(name);
+    await user.type(name, 'अ');
+    await user.click(screen.getByRole('button', { name: 'बदलाव सहेजें' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('पूरा नाम कम से कम 2 अक्षरों का होना चाहिए');
   });
 });

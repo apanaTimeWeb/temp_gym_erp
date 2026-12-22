@@ -88,22 +88,22 @@ export default function ManagerMembersDirectoryModalMembershipFields({ formState
                 {(Boolean(selectedPlan?.joiningFee) || Boolean(selectedPlan?.ptSessionsIncluded) || Boolean(selectedPlan?.taxRate) || selectedPlan?.freezeAllowed !== undefined) && (
                   <div className="flex flex-wrap gap-2 pt-2 border-t border-warning text-xs text-warning-text">
                     {Boolean(selectedPlan?.joiningFee) && (
-                      <span className="bg-surface px-2 py-0.5 rounded font-medium border border-warning">
+                      <span className="bg-input px-2 py-0.5 rounded font-medium border border-warning">
                         {t('COPY_ADMISSION_FEE', { amount: ManagerMembersDirectoryFormatCurrency((selectedPlan?.joiningFee || 0) * 100, ManagerEnvConfig.currencyCode, locale) })}
                       </span>
                     )}
                     {Boolean(selectedPlan?.taxRate && selectedPlan.taxRate > 0) && (
-                      <span className="bg-surface px-2 py-0.5 rounded font-medium border border-warning">
+                      <span className="bg-input px-2 py-0.5 rounded font-medium border border-warning">
                         {t('COPY_TAX_GST', { rate: selectedPlan?.taxRate ?? 0 })}
                       </span>
                     )}
                     {Boolean(selectedPlan?.ptSessionsIncluded) && (
-                      <span className="bg-surface px-2 py-0.5 rounded font-medium border border-warning">
+                      <span className="bg-input px-2 py-0.5 rounded font-medium border border-warning">
                         {t('COPY_PT_SESSIONS_INCLUDED', { count: selectedPlan?.ptSessionsIncluded ?? 0 })}
                       </span>
                     )}
                     {selectedPlan?.freezeAllowed !== undefined && (
-                      <span className="bg-surface px-2 py-0.5 rounded font-medium border border-warning">
+                      <span className="bg-input px-2 py-0.5 rounded font-medium border border-warning">
                         {selectedPlan.freezeAllowed ? t('COPY_FREEZE_PERMITTED') : t('COPY_NO_FREEZE')}
                       </span>
                     )}

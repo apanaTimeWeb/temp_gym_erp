@@ -46,6 +46,15 @@
     "STATUS_OPEN": "खुला",
     "STATUS_IN_PROGRESS": "प्रगति पर",
     "STATUS_RESOLVED": "समाधान हो गया",
-    "COPY_SUBMIT_FAILED": "रखरखाव समस्या सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।"
+    "COPY_SUBMIT_FAILED": "रखरखाव समस्या सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।",
+    "VALIDATION_TITLE_REQUIRED": "समस्या का शीर्षक आवश्यक है",
+    "VALIDATION_EQUIPMENT_REQUIRED": "उपकरण / स्थान आवश्यक है",
+    "VALIDATION_COST_NONNEGATIVE": "अनुमानित लागत एक वैध गैर-ऋणात्मक राशि होनी चाहिए",
+    "BOUNDARY_TITLE": "रखरखाव समस्याएँ प्रदर्शित नहीं की जा सकीं",
+    "BOUNDARY_MESSAGE": "एक अप्रत्याशित प्रदर्शन त्रुटि हुई। कृपया इस अनुभाग को पुनः लोड करने का प्रयास करें।",
+    "BOUNDARY_RETRY": "अनुभाग पुनः लोड करें",
+    "ERROR_LOAD_FALLBACK": "रखरखाव समस्याएँ लोड नहीं हो सकीं",
+    "ERROR_CREATE_FALLBACK": "रखरखाव समस्या दर्ज नहीं की जा सकी",
+    "ERROR_RESOLVE_FALLBACK": "रखरखाव समस्या का समाधान नहीं किया जा सका"
   }
 }

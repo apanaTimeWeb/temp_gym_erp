@@ -8,18 +8,10 @@ import { ManagerAttendanceTrackingCheckInMethodBadge } from '@/app/frontend_mana
 import {
   ManagerAttendanceTrackingDisplayValue,
   ManagerAttendanceTrackingFormatDate,
+  ManagerAttendanceTrackingFormatDuration,
   ManagerAttendanceTrackingFormatTime,
 } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingFormatters';
 import type { Attendance, ManagerAttendanceTrackingPersonType } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
-
-function formatDuration(minutes?: number): string {
-  if (!minutes || minutes <= 0) return '—';
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m}m`;
-  if (m === 0) return `${h}h`;
-  return `${h}h ${m}m`;
-}
 
 function getAttendanceTypeSurface(type: ManagerAttendanceTrackingPersonType): string {
   return type === 'MEMBER' ? 'bg-info-bg' : 'bg-success-bg';
@@ -52,6 +44,12 @@ function getAttendanceStatusLabel(status: string, t: (key: string) => string): s
   return t('COPY_ABSENT_2');
 }
 
+const SESSION_LABEL_KEYS: Record<'General' | 'PT' | 'Class', string> = {
+  General: 'COPY_SESSION_GENERAL',
+  PT: 'COPY_SESSION_PT',
+  Class: 'COPY_SESSION_CLASS',
+};
+
 interface ManagerAttendanceTrackingTableRowProps {
   record: Attendance;
   mapIndex: number;
@@ -76,6 +74,7 @@ export default function ManagerAttendanceTrackingTableRow({
       name: String(displayName),
       type: r.type as ManagerAttendanceTrackingPersonType,
     });
+  const localizedType = r.type === 'MEMBER' ? t('COPY_MEMBER') : t('COPY_STAFF');
 
   return (
     <tr
@@ -103,18 +102,18 @@ export default function ManagerAttendanceTrackingTableRow({
       </td>
       <td className="px-2.5 py-3 whitespace-nowrap">
         <div className="flex items-center gap-1.5">
-          <span data-testid={`manager_attendance-attendance-attendancetable-type-${r.id}`} className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${getAttendanceTypeBadgeSurface(r.type as ManagerAttendanceTrackingPersonType)}`}>
-            {r.type}
+          <span data-testid={`manager_attendance-attendance-attendancetable-type-${r.id}`} className={`inline-flex px-2 py-0.5 rounded-full text-badge font-semibold ${getAttendanceTypeBadgeSurface(r.type as ManagerAttendanceTrackingPersonType)}`}>
+            {localizedType}
           </span>
           {r.type === 'MEMBER' && r.sessionType && (
-            <span className="inline-flex px-1.5 py-0.5 rounded text-xs font-bold bg-primary-subtle text-primary-text border border-border">
-              {r.sessionType}
+            <span className="inline-flex px-1.5 py-0.5 rounded text-badge font-bold bg-primary-subtle text-primary-text border border-border">
+              {t(SESSION_LABEL_KEYS[r.sessionType])}
             </span>
           )}
         </div>
       </td>
       <td className="px-2.5 py-3 whitespace-nowrap">
-        <span data-testid={`manager_attendance-attendance-attendancetable-status-${r.id}`} className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${getAttendanceStatusSurface(normalizeAttendanceStatus(r.status, r.checkIn))}`}>
+        <span data-testid={`manager_attendance-attendance-attendancetable-status-${r.id}`} className={`inline-flex px-2 py-0.5 rounded-full text-badge font-semibold ${getAttendanceStatusSurface(normalizeAttendanceStatus(r.status, r.checkIn))}`}>
           {getAttendanceStatusLabel(normalizeAttendanceStatus(r.status, r.checkIn), t)}
         </span>
       </td>
@@ -123,18 +122,18 @@ export default function ManagerAttendanceTrackingTableRow({
       </td>
       <td className="px-2.5 py-3 text-xs text-text-secondary whitespace-nowrap">
         <div className="flex items-center gap-1.5">
-          <Clock size={14} strokeWidth={2} className="opacity-50 shrink-0" aria-hidden="true" />
+          <Clock size={18} strokeWidth={2} className="text-text-secondary shrink-0" aria-hidden="true" />
           {ManagerAttendanceTrackingFormatTime(r.checkIn, locale)}
         </div>
       </td>
       <td className="px-2.5 py-3 text-xs text-text-secondary whitespace-nowrap">
         <div className="flex items-center gap-1.5">
-          <Clock size={14} strokeWidth={2} className="opacity-50 shrink-0" aria-hidden="true" />
+          <Clock size={18} strokeWidth={2} className="text-text-secondary shrink-0" aria-hidden="true" />
           {ManagerAttendanceTrackingFormatTime(r.checkOut ?? r.checkOutTime, locale)}
         </div>
       </td>
       <td className="px-2.5 py-3 text-sm text-text-secondary whitespace-nowrap">
-        {formatDuration(r.durationMinutes)}
+        {ManagerAttendanceTrackingFormatDuration(r.durationMinutes)}
       </td>
       <td className="px-2.5 py-3 whitespace-nowrap">
         <ManagerAttendanceTrackingCheckInMethodBadge method={r.checkInMethod} />
@@ -150,14 +149,14 @@ export default function ManagerAttendanceTrackingTableRow({
                 event.stopPropagation();
                 onCheckOut(r.id);
               }}
-              className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-md bg-warning-bg hover:bg-surface-hover text-warning-text motion-safe:transition-colors flex items-center gap-1.5 border border-warning motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none disabled:opacity-50"
+              className="min-h-11 min-w-28 px-2.5 py-1.5 rounded-md bg-warning-bg hover:bg-surface-hover text-warning-text motion-safe:transition-colors flex items-center justify-center gap-1.5 border border-warning motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none disabled:opacity-50"
               title={t('COPY_CHECK_OUT')}
               aria-label={t('TEXT_CHECK_OUT_USER', { value: displayName || t('COPY_USER_FALLBACK') })}
             >
               {checkingOut ? (
-                <Loader2 size={14} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+                <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
               ) : (
-                <LogOut size={14} strokeWidth={2} aria-hidden="true" />
+                <LogOut size={18} strokeWidth={2} aria-hidden="true" />
               )}
               <span className="text-xs font-semibold">{t('COPY_CHECK_OUT')}</span>
             </button>

@@ -48,7 +48,7 @@ export default function ManagerExerciseLibraryExerciseModal() {
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-        <form data-testid="manager_workout-managerworkoutexercisemodal-form-1" onSubmit={submit} className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0">
+        <form data-testid="manager_workout-managerworkoutexercisemodal-form-1" noValidate onSubmit={submit} className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0">
           {errors.root?.message && (
             <div role="alert" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
               {errors.root.message}

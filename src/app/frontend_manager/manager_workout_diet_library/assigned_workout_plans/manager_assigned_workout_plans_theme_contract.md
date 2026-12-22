@@ -70,6 +70,14 @@ When this feature is copied to another compatible application, define the listed
 | CSS Variable | Current Usage |
 | --- | --- |
 | `--info` | Solid informational border/outline color |
+| `--surface-highlight` | Sticky table header (`z-10`) |
+| `--surface-hover` | Row and sticky-column hover surface |
+
+## Audit Fixes Verified (Unit 28)
+- Replaced undefined `bg-surface` in `ManagerAssignedWorkoutPlansEmptyState.tsx` with `bg-input`.
+- Aligned table sticky header/column in `ManagerAssignedWorkoutPlansMain.tsx` from `z-20`/`z-30` to `z-10`.
+- Added `role="region"`, `tabIndex={0}`, and translated `AWP_ARIA_TABLE` on scroll container.
+- Replaced numeric skeleton keys with stable string keys and added `ManagerAssignedWorkoutPlansSectionBoundary`.
 
 ## Additional Consumed Motion Tokens (Static Source Audit)
 

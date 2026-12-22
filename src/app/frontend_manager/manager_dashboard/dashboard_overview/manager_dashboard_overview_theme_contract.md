@@ -41,3 +41,9 @@ The complete host token registry and global stylesheet are not included as verif
 - Existing animation/transition utilities are guarded with `motion-safe:`. The canonical global `prefers-reduced-motion` override cannot be verified or added safely because `globals.css` is not part of this source overlay; host integration must confirm the global override from UI/UX Section 29.
 - Browser test source enumerates 320, 375, 425, 768, 1024, 1440 and 1920 CSS-pixel widths and checks mobile/table rendering. Root-font-size doubling is only a scaling proxy; it is not a substitute for true 200% browser zoom.
 - Browser execution, axe results, and manual zoom/focus QA remain `NOT_VERIFIED`.
+
+## Audited Accent Bars & Sticky Elevation
+- Replaced all decorative `bg-gradient-to-r` top strips with solid semantic accent tokens (`bg-primary`, `bg-success`, `bg-info`, `bg-warning`, `bg-danger`, `bg-primary-subtle`).
+- Normalized Recent Members sticky table `thead` / `th` / `td` to `z-10` so tables stay strictly below the app header (`z-20`) and modals/drawers (`z-30`).
+- Added `ManagerDashboardOverviewSectionBoundary` per major panel using `--danger`, `--danger-bg`, `--danger-text`, `--primary`, and `--text-on-primary`.
+- Added 44×44px accessible Clear Search (`X`) recovery buttons in Recent Members, Pending Payments, and Expiring Memberships.

@@ -66,19 +66,23 @@ This bounded migration relocates source files into canonical leaf categories and
 Source tests migrated: 10. Current test files include: ManagerPtAssignmentsBehavior.test.tsx, ManagerPtAssignmentsFormatters.test.ts, ManagerPtAssignmentsMoneySchema.test.ts, ManagerPtAssignmentsQueryKeys.test.ts, ManagerPtAssignmentsUrlContract.test.ts, ManagerPtAssignmentsViewConstants.test.ts, useManagerPtAssignmentsAssignmentForm.test.ts, useManagerPtAssignmentsLogic.test.ts, useManagerPtAssignmentsMutations.test.ts, useManagerPtAssignmentsQueries.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Sub-module currently contains `TOTAL_FILES=72`, `COUNTED_BUSINESS_FILES=48` (exceeds Goldilocks 5–20 target — tracked as Rule 11 split/review item without deleting features), and `INFRA_IMPORTS=16` (including `ManagerEnvConfig`, `useManagerInfrastructureDialogFocusTrap`, `useManagerInfrastructureUnsavedChangesGuard`, `ManagerInfrastructureResponsiveTable`, plus mock/test utilities). `ManagerPtAssignmentsScheduleSessionModal.tsx` is on ceiling watch (`263/300`).
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied (`NOT_VERIFIED`). Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `usePermissions()` currently fails closed without `branchId`.
+- **`CONTRACT_MISSING` — Session Scheduling:** `ManagerPtAssignmentsScheduleSessionModal` appends booked sessions into client-side `useState` only (`role="note"` preview disclaimer shown). No backend booking endpoint exists in `config/manager_pt_assignments.url_config.ts`.
+- **`CONTRACT_MISSING` — Missed Status Persistence:** `SessionsTracker` `Missed` action updates local `statusOverrides` only (`role="note"` preview disclaimer shown). `Mark Done` persists via `PATCH /api/v1/manager/pt/assignments/:assignmentId/complete-session` and no longer applies optimistic completion before server confirmation (Rule 66).
+- **Deferred Runtime:** `next build`, Playwright E2E, `axe-core`, 7 responsive widths, 200% zoom, and print verification remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route exists.
 - [x] Business source, tests, mocks and locales are owned by the leaf.
 - [x] Canonical folders are used; module-owned filenames receive the leaf prefix.
 - [x] URL/API config is leaf-local and keeps existing URL values.
-- [x] Documentation trio, host contract stub and isolated test harness exist.
-- [x] Direct-child leaf route and route boundaries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) are verified.
-- [x] Audited in host repo via `npm run i18n:merge`, `eslint --max-warnings=0`, `tsc --noEmit`, and `vitest run` against MSW handlers; full live-backend Playwright E2E requires live server runtime.
+- [x] Documentation trio, 1:1 host contract stub (`api`, `usePermissions`, `useDateRangeSuffix`, `logger`, `display_value`), and isolated test harness exist.
+- [x] Direct-child leaf route and route boundaries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) + section `ManagerPtAssignmentsSectionBoundary` are verified.
+- [x] Module-local `DomainError`, `ErrorToast` (`sonner` w/ `{ id }`), `Idempotency` (CSPRNG UUIDv4), and `useDebounce` helpers created; `getUser()` replaced with `usePermissions()`; query keys include `branchId ?? 'all'` + `isSamePtScope`.
+- [x] Audited in host repo via `npm run i18n:merge` (`0` collisions), `eslint --max-warnings=0`, `tsc --noEmit`, and `vitest run` against MSW handlers; full live-backend Playwright E2E requires live server runtime (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerPtAssignmentsHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.

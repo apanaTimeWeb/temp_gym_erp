@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 
+import { MANAGER_INQUIRIES_PIPELINE_API } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/config/manager_inquiries_pipeline.url_config';
 import type { ManagerInquiriesPipelineMessageModalProps } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/types/manager_inquiries_pipeline_message.types';
 
 
@@ -64,7 +65,7 @@ export default function ManagerInquiriesPipelineMessageModal({
     const phone = contactInfo?.replace(/\D/g, '') || '';
     const buildUrl = whatsappUrlBuilder ?? ((p: string, m: string) => {
       const cleanPhone = p.startsWith('91') && p.length === 12 ? p : p.length === 10 ? `91${p}` : p;
-      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(m)}`;
+      return `${MANAGER_INQUIRIES_PIPELINE_API.INTEGRATIONS.WHATSAPP_WEB_BASE}/${cleanPhone}?text=${encodeURIComponent(m)}`;
     });
     const url = buildUrl(phone, message);
     if (!url) return;
@@ -172,7 +173,7 @@ export default function ManagerInquiriesPipelineMessageModal({
  
   type="button">
  {(() => { if (sent) return (<>{t("COPY_OPENED_1")}</>); return (() => { if (sending) return (<>
- <Loader2 size={18} strokeWidth={2} className="text-on-primary motion-safe:animate-spin" aria-hidden="true" />{t("COPY_SENDING_1")}</>); return (<>
+ <Loader2 size={18} strokeWidth={2} className="text-on-primary motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />{t("COPY_SENDING_1")}</>); return (<>
  <Send size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_OPEN")}{label}
  </>); })(); })()}
  </button>

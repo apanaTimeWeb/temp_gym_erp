@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Owns membership plan catalog and lifecycle API transport calls via apiFetch with Zod boundary validation.
 import { MANAGER_MEMBERSHIP_LIFECYCLE_API } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/config/manager_membership_lifecycle.url_config';
 import { z } from 'zod';
 

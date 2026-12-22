@@ -2,11 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
+import { getManagerWorkoutPlanManagementErrorMessage } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/utils/ManagerWorkoutPlanManagementErrorToast';
 
 export default function ManagerWorkflowError({ error, reset }: { error?: Error & { digest?: string }; reset: () => void }) {
   const t = useTranslations('MANAGER_WORKOUT_PLANS');
-  const message = ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'));
+  const message = getManagerWorkoutPlanManagementErrorMessage(error, t('TEXT_GENERIC_ERROR'));
 
   return (
     <section

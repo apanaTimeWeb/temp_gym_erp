@@ -71,7 +71,16 @@ When this feature is copied to another compatible application, define the listed
 | `--overlay-backdrop` | modal/drawer backdrop |
 | `--text-on-warning` | text on solid warning |
 
-## Additional Consumed Motion Tokens (Static Source Audit)
+## Additional Consumed Motion & Surface Tokens (Verified Source Audit)
 
-| CSS Variable | Current Usage |
+| CSS Variable / Utility | Current Usage |
 | --- | --- |
+| `--surface-hover` | row hover highlight |
+| `--surface-highlight` | sticky table header background |
+| `--duration-fast` / `--duration-base` | `motion-safe:duration-*` transitions |
+| `motion-safe:animate-pulse` | route and KPI loading skeletons |
+
+## Z-Index Layering & Gradient Removal (Verified)
+- `z-10`: sticky table header row and primary cell accent bar
+- `z-20`: sticky corner header cell inside overflow container
+- Replaced decorative gradients in `Main.tsx` and `History.tsx` with solid semantic `bg-primary`.

@@ -6,6 +6,10 @@ import { useTranslations } from 'next-intl';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
 import { MANAGER_BUSINESS_SETTINGS_NOTIFICATION_CHANNEL_VALUES } from '@/app/frontend_manager/manager_dashboard/business_settings/constants/manager_business_settings.constants';
+import {
+  SETTINGS_TEMPLATE_BODY_MAX,
+  SETTINGS_TEMPLATE_SUBJECT_MAX,
+} from '@/app/frontend_manager/manager_dashboard/business_settings/schemas/manager_business_settings.schemas';
 import type {
   ManagerAllSettings,
   ManagerAllSettingsInput,
@@ -135,6 +139,7 @@ export default function ManagerBusinessSettingsRulesAndTemplates({
         <div className="space-y-4">
           {(settings?.notificationTemplates ?? []).map((tpl, index) => {
             const templateLabel = tpl.type in TEMPLATE_TYPE_LABEL_KEYS ? t(TEMPLATE_TYPE_LABEL_KEYS[tpl.type as keyof typeof TEMPLATE_TYPE_LABEL_KEYS]) : tpl.type.replaceAll('_', ' ');
+            const subjectError = errors.notificationTemplates?.[index]?.subject?.message;
             const bodyError = errors.notificationTemplates?.[index]?.body?.message;
             return (
             <div key={tpl.id} className="space-y-3 rounded-xl border border-border bg-input p-4">
@@ -179,9 +184,17 @@ export default function ManagerBusinessSettingsRulesAndTemplates({
                   <label htmlFor={`template-subject-${index}`} className="mb-1 block text-xs font-medium text-text-secondary">{t('TEXT_TEMPLATE_SUBJECT')}</label>
                   <input
                     id={`template-subject-${index}`}
+                    maxLength={SETTINGS_TEMPLATE_SUBJECT_MAX}
                     {...register(`notificationTemplates.${index}.subject`)}
+                    aria-invalid={Boolean(subjectError)}
+                    aria-describedby={subjectError ? `template-subject-error-${index}` : undefined}
                     className="min-h-11 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   />
+                  {subjectError && (
+                    <p id={`template-subject-error-${index}`} role="alert" className="mt-1 text-xs text-danger-text">
+                      {String(subjectError)}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -190,6 +203,7 @@ export default function ManagerBusinessSettingsRulesAndTemplates({
                 <textarea
                   id={`template-body-${index}`}
                   rows={3}
+                  maxLength={SETTINGS_TEMPLATE_BODY_MAX}
                   {...register(`notificationTemplates.${index}.body`)}
                   aria-invalid={Boolean(bodyError)}
                   aria-describedby={bodyError ? `template-body-error-${index}` : undefined}

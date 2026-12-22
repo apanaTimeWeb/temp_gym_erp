@@ -63,21 +63,30 @@ Preserve existing query keys and invalidation paths. Any future API mutation req
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 15. Current test files include: ManagerLibraryDietPlansBehavior.test.tsx, ManagerLibraryDietPlansDietFormSchema.test.ts, ManagerLibraryDietPlansExerciseConstants.test.ts, ManagerLibraryDietPlansExerciseFormSchema.test.ts, ManagerLibraryDietPlansFormatters.test.ts, ManagerLibraryDietPlansQueryKeys.test.ts, ManagerLibraryDietPlansSharedConstants.test.ts, ManagerLibraryDietPlansUrlContract.test.ts, ManagerLibraryDietPlansViewConstants.test.ts, useManagerLibraryDietPlansDietForm.test.ts, useManagerLibraryDietPlansExerciseForm.test.ts, useManagerLibraryDietPlansLogic.test.ts, useManagerLibraryDietPlansMutations.test.ts, useManagerLibraryDietPlansQueries.test.ts, useManagerLibraryDietPlansUiStore.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Source tests: `32/32` Vitest suites, `43/43` tests passing (`VITEST_EXIT=0`). Covers UI flows, MSW handlers/scenarios, idempotency retries, Clear Filters recovery, schemas, query keys, formatters, and co-located hooks (`tests/harness/`). Live Playwright E2E, `axe-core`, 7-width responsive, 200% zoom, and print verification remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+- **Rule 11 / Split Review (`COUNTED_BUSINESS_FILES=53` > `25`):** Contains 3 operational workflows inside one submodule — Diet Plans CRUD, Exercises CRUD, and Trainer Deletion Requests approval queue — plus overlapping `exercises` CRUD endpoint (`/api/v1/manager/library/exercises`) vs sibling `exercise_library` (`/api/v1/manager/workouts/exercises`, `CONTRACT_CONFLICT` / backend reconciliation required). Preserved non-destructively; requires explicit product/architecture approval before splitting or merging.
+- **Toast (Rule 82):** `ManagerLibraryDietPlansLocalToast.tsx` renders an inline custom toast banner instead of `sonner` `toast.*(..., { id })`; preserved non-destructively to avoid breaking `useManagerLibraryDietPlansUiStore` & `ManagerLibraryDietPlansContent`.
+- **Rule 3B.1:** Static option lists `GOALS`, `MANAGER_LIBRARY_DIET_PLANS_EXERCISE_CATEGORIES`, and `MANAGER_LIBRARY_DIET_PLANS_EXERCISE_DIFFICULTIES` exist; backend catalog contract is `CONTRACT_MISSING` / `NOT_VERIFIED`.
+- **Infra Imports:** `INFRA_IMPORTS=4` (tests/mocks only), **`INFRA_RUNTIME=0`**.
+- **Mock Scale:** Fixtures provide representative records, not 10/100/500+ 3-tier scale files.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- Backend OpenAPI/DTO/RBAC specs and server-side tenant/branch isolation enforcement remain `NOT_VERIFIED`.
+- Endpoint overlap between `/api/v1/manager/library/exercises` and sibling `/api/v1/manager/workouts/exercises` requires backend contract verification.
+- Host `src/lib/usePermissions.ts` is fail-closed and does not expose `branchId` (normalized to `'all'` in query scope).
+- Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh.
+- Existing `manager_library_diet_plans_hi.json` carries legacy mixed Hinglish/English strings in older keys; new `LDP_BOUNDARY_*` keys are clean Devanagari Hindi (`108/108` EN/HI parity, `0` merge collisions).
+- Browser/runtime checks (`next build`, Playwright E2E, `axe-core`, 7 widths, 200% zoom, `@media print`) are `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route and route boundaries exist (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
-- [x] Business source, tests, mocks and locales are owned by the leaf (`url_config.ts` owns `/api/v1/manager/library*`).
-- [x] Canonical folders, `STATIC_HITS=0`, `<= 300`-line component / `<= 150`-line hook ceilings verified.
-- [x] Fingerprinted `Idempotency-Key` retries, `Clear Filters` recovery, active-submit close guards, EN/HI locales, and MSW behavioral tests verified.
-- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge, and Vitest unit/behavioral tests verified cleanly.
-- [ ] Live backend E2E runtime verification against production server pending Playwright execution.
+- [x] Business source, tests, mocks and locales are owned by the leaf (`url_config.ts` owns `/api/v1/manager/library*`, `INFRA_RUNTIME=0`, `INFRA_IMPORTS=4`).
+- [x] Canonical folders, `STRICT_HITS=0`, `TABLE_Z_HITS=0`, `BOM_COUNT=0`, `OVER_CEILING=0`, `WATCH_CEILING=0`.
+- [x] 1:1 `contracts/host-stubs.d.ts`, `usePermissions()` tenant/`branchId ?? 'all'`/`userId` scope + guarded `placeholderData`, `ManagerLibraryDietPlansSectionBoundary`, `DeletionRequestsView` error+Retry state, `tablist` Arrow/Home/End nav + `aria-controls`, card `onKeyDown` target guard, `noValidate` + invalid-field focus/scroll + exercise field error wiring, Zod `.trim()`/`.max()` parity, `StatusCodes`, `displayValue()` delegation, fingerprinted `Idempotency-Key` retries, EN/HI parity (`108/108`), and MSW behavioral tests verified.
+- [x] Host ESLint (`--max-warnings=0`, exit `0`), `npm run i18n:merge` (exit `0`, `0` collisions), `npm run typecheck` (`tsc --noEmit`, exit `0`), and Vitest (`32/32` suites, `43/43` tests, exit `0`) verified cleanly.
+- [ ] Live backend E2E, `next build`, `axe-core`, 7-width responsive, 200% zoom, and print verification pending (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerLibraryDietPlansHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.
@@ -114,3 +123,9 @@ The following inventory and flow descriptions are retained from the source docum
 2. fetchExercises(params) loads the server-backed list.
 3. Create/update/delete actions use the module API and Zod schemas.
 4. The response becomes the new Query cache source of truth.
+
+## Unit 30 Audit Metrics (Source Verified, Runtime Deferred)
+- `TOTAL_FILES=81` | `COUNTED_BUSINESS_FILES=53` | `BOM_COUNT=0` | `STRICT_HITS=0` | `TABLE_Z_HITS=0` | `OVER_CEILING=0` | `WATCH_CEILING=0`
+- `INFRA_IMPORTS=4` | `INFRA_RUNTIME=0`
+- `EN_KEYS=108` | `HI_KEYS=108` | `MISSING_HI=0` | `MISSING_EN=0`
+- `ESLINT_EXIT=0` | `I18N_EXIT=0` (`0` collisions) | `VITEST_EXIT=0` (`32/32` suites, `43/43` tests) | `TSC_EXIT=0`

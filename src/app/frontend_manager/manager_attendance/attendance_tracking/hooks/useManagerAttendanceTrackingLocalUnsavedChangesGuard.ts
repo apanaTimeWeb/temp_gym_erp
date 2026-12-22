@@ -1,4 +1,4 @@
-// DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
+// DATA FLOW: Form dirty flag → useManagerInfrastructureUnsavedChangesGuard → browser/in-app confirm dialog before navigation/close.
 'use client';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect } from 'react';
@@ -7,20 +7,13 @@ import { useTranslations } from 'next-intl';
 
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
-
 /**
- * @description Provides the ManagerUnsavedChangesGuard implementation for the manager components hook module.
- * @dependencies @/components/ui/manager_confirm_provider/ManagerConfirmProvider
- * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
- */
-/** Guards a dirty form against browser exit, in-app navigation, and accidental discard. */
-/**
- * @description useManagerInfrastructureUnsavedChangesGuard owns the feature-level orchestration for the module and keeps server data, client UI state, and side effects at their documented boundaries.
- * @dependencies Uses only feature-owned APIs, schemas, types, constants, stores, and approved global infrastructure.
- * @edge-case Preserves documented loading, empty, error, retry, cancellation, permission, and direct-URL behavior for this flow.
+ * @description Guards a dirty attendance form against browser exit, in-app navigation, and accidental modal dismissal.
+ * @dependencies Uses module-owned MANAGER_ATTENDANCE_TRACKING locale keys and approved UI confirm provider.
+ * @edge-case Ignores external origins, downloads, and modifier-click new-tab links.
  */
 export function useManagerInfrastructureUnsavedChangesGuard(isDirty: boolean, warningText?: string) {
-  const t = useTranslations('MANAGER_SHELL');
+  const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
   const resolvedWarningText = warningText ?? t('UNSAVED_CHANGES_MESSAGE');
   const router = useRouter();
   const { confirm } = useConfirm();
@@ -69,10 +62,6 @@ export function useManagerInfrastructureUnsavedChangesGuard(isDirty: boolean, wa
       const targetUrl = new URL(anchor.href, window.location.href);
       const currentUrl = new URL(window.location.href);
       if (targetUrl.origin !== currentUrl.origin || targetUrl.href === currentUrl.href) return;
-
-      // Same-origin navigation must be intercepted here; cross-origin/download/new-tab paths were
-      // intentionally filtered above because the application cannot safely reroute them through Next.js.
-
 
       event.preventDefault();
       event.stopPropagation();

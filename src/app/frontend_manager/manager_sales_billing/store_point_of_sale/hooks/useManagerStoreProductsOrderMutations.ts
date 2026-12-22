@@ -1,25 +1,22 @@
-// DATA FLOW: Confirmed POS intent → mutation hook → ManagerStoreProductsApi → authoritative response → query invalidation.
+// DATA FLOW: Confirmed POS intent → mutation hook → ManagerStoreProductsApi → authoritative response → scoped invalidation.
 'use client';
 import { useRef } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-
-import { getUser } from '@/lib/api';
-
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
-import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { ManagerStoreProductsApi } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/api/manager_sales_billing_store_point_of_sale.api';
 import { ManagerStoreProductsQueryKeys } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/api/manager_sales_billing_store_point_of_sale.query_keys';
 import { STORE_COMPLETED_ORDER_STATUS } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/constants/manager_store_products_shared.constants';
 import type { OrderItem } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/types/manager_sales_billing_store_point_of_sale.types';
+import { ManagerStorePointOfSaleDomainError } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/utils/ManagerStorePointOfSaleDomainError';
+import { showManagerStorePointOfSaleErrorToast } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/utils/ManagerStorePointOfSaleErrorToast';
+import { createManagerStorePointOfSaleIdempotencyKey } from '@/app/frontend_manager/manager_sales_billing/store_point_of_sale/utils/ManagerStorePointOfSaleIdempotency';
 
 /**
- * @description Owns Store POS order creation and retry-safe idempotency lifecycle.
- * @dependencies Uses ManagerStoreProductsApi, ManagerStoreProductsQueryKeys, ManagerInfrastructureDomainError, ManagerInfrastructureIdempotency, and ManagerInfrastructureShowErrorToast.
- * @edge-case Reuses one idempotency key for a confirmed intent until success or abandonment.
+ * @description Owns Store POS order creation with retry-safe CSPRNG UUIDv4 idempotency and scoped cache invalidation.
+ * @edge-case Reuses one idempotency key for a confirmed intent until authoritative success or abandonment.
  */
 export function useManagerStoreProductsOrderMutations(
   orderItems: OrderItem[],
@@ -31,8 +28,8 @@ export function useManagerStoreProductsOrderMutations(
 ) {
   const t = useTranslations('MANAGER_STORE_PRODUCTS');
   const queryClient = useQueryClient();
-  const user = getUser();
-  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const { user } = usePermissions();
+  const scope = { tenantId: user?.tenantId ?? null, branchId: null, userId: user?.id ?? null };
   const idempotencyKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
   const place = useMutation({
     mutationFn: async () => {
@@ -51,10 +48,15 @@ export function useManagerStoreProductsOrderMutations(
         customerName: orderPayload.customerName,
       });
       if (idempotencyKeyRef.current?.fingerprint !== fingerprint) {
-        idempotencyKeyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
+        idempotencyKeyRef.current = { fingerprint, key: createManagerStorePointOfSaleIdempotencyKey() };
       }
       const response = await ManagerStoreProductsApi.createOrder(orderPayload, idempotencyKeyRef.current.key);
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message || t('TEXT_GENERIC_ERROR'));
+      if (!response.success) {
+        throw new ManagerStorePointOfSaleDomainError(response.message || t('TEXT_GENERIC_ERROR'), {
+          statusCode: response.statusCode,
+          errorCode: response.errorCode,
+        });
+      }
       return response;
     },
     onSuccess: async (response) => {
@@ -63,11 +65,14 @@ export function useManagerStoreProductsOrderMutations(
       idempotencyKeyRef.current = null;
       await onSuccess(response);
     },
-    onError: (error: unknown) => ManagerInfrastructureShowErrorToast(error, 'manager-store-order-error'),
+    onError: (error: unknown) =>
+      showManagerStorePointOfSaleErrorToast(error, 'manager-store-order-error', t('TEXT_GENERIC_ERROR')),
   });
   return {
     placeOrder: () => place.mutateAsync(),
     isPlacingOrder: place.isPending,
-    resetIdempotency: () => { idempotencyKeyRef.current = null; },
+    resetIdempotency: () => {
+      idempotencyKeyRef.current = null;
+    },
   };
 }

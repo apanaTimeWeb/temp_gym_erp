@@ -5,26 +5,31 @@ import type { BaseSyntheticEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
-
-import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/hooks/useManagerReferralsRewardsLocalUnsavedChangesGuard';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/utils/ManagerReferralsRewardsLocalGetErrorMessage';
+import { useForm, type FieldErrors } from 'react-hook-form';
 
 import { EMPTY_REFERRAL_FORM } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/constants/manager_referrals_rewards_form_defaults.constants';
+import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/hooks/useManagerReferralsRewardsLocalUnsavedChangesGuard';
 import { useManagerReferralsRewardsLogic } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/hooks/useManagerReferralsRewardsLogic';
 import { ManagerReferralsRewardsValidationError } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/hooks/useManagerReferralsRewardsMutations';
 import { managerReferralFormSchema } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/schemas/manager_referrals_rewards_form.schemas';
 import type { ManagerReferralFormValues } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/types/manager_referrals_rewards_form.types';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/utils/ManagerReferralsRewardsLocalGetErrorMessage';
 
-const REFERRAL_FORM_FIELDS = new Set<keyof ManagerReferralFormValues>([
+const REFERRAL_FIELD_ORDER: ReadonlyArray<keyof ManagerReferralFormValues> = [
   'referrerName', 'referrerId', 'refereeName', 'refereePhone',
-]);
+];
+const REFERRAL_FORM_FIELDS = new Set<keyof ManagerReferralFormValues>(REFERRAL_FIELD_ORDER);
 
-/**
- * @description useManagerReferralsRewardsForm owns the referrals form state, unsaved-draft guard, and server 400 validationErrors mapping.
- * @dependencies Uses ManagerUnsavedChangesGuard, useManagerReferralsRewardsLogic, ManagerReferralsRewardsFormSchema, ManagerReferralsRewardsFormTypes.
- * @edge-case Preserves draft state and surfaces backend 400 field/root errors when referral creation fails.
- */
+function focusReferralField(fieldName: keyof ManagerReferralFormValues): void {
+  const el = document.getElementById(`manager-referral-${String(fieldName)}`);
+  if (!el) return;
+  if (typeof el.scrollIntoView === 'function') {
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  el.focus({ preventScroll: true });
+}
+
+/** Owns the referrals form state, unsaved-draft guard, invalid-field focus, and server 400 validationErrors mapping. */
 export function useManagerReferralsRewardsForm() {
   const t = useTranslations('MANAGER_REFERRALS_REWARDS');
   const logic = useManagerReferralsRewardsLogic();
@@ -33,6 +38,10 @@ export function useManagerReferralsRewardsForm() {
   useEffect(() => { if (!logic.isAddModalOpen) form.reset(EMPTY_REFERRAL_FORM); }, [form, logic.isAddModalOpen]);
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(logic.isAddModalOpen && form.formState.isDirty && !logic.isCreating);
   const handleClose = () => { if (!logic.isCreating) void confirmAndClose(() => logic.setIsAddModalOpen(false)); };
+  const handleInvalid = (fieldErrors: FieldErrors<ManagerReferralFormValues>) => {
+    const firstField = REFERRAL_FIELD_ORDER.find((fieldName) => Boolean(fieldErrors[fieldName]));
+    if (firstField) focusReferralField(firstField);
+  };
   const submit = (event?: BaseSyntheticEvent) =>
     form.handleSubmit(async (values) => {
       form.clearErrors('root');
@@ -43,10 +52,12 @@ export function useManagerReferralsRewardsForm() {
       } catch (error: unknown) {
         if (error instanceof ManagerReferralsRewardsValidationError && error.validationErrors?.length) {
           let hasFieldError = false;
+          let firstField: keyof ManagerReferralFormValues | null = null;
           for (const item of error.validationErrors) {
             const fieldName = item.field as keyof ManagerReferralFormValues;
             if (REFERRAL_FORM_FIELDS.has(fieldName)) {
               form.setError(fieldName, { type: 'server', message: item.message });
+              if (!firstField) firstField = fieldName;
               hasFieldError = true;
             }
           }
@@ -54,10 +65,11 @@ export function useManagerReferralsRewardsForm() {
             type: 'server',
             message: hasFieldError ? error.message : (error.validationErrors[0]?.message || error.message),
           });
+          if (firstField) focusReferralField(firstField);
           return;
         }
         form.setError('root', { type: 'server', message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
       }
-    })(event);
+    }, handleInvalid)(event);
   return { ...logic, form, handleClose, submit };
 }

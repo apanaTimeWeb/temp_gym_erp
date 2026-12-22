@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Owns Manager Reports summary transport only; manager-role report export is intentionally not implemented.
+// RESPONSIBILITY: Owns Manager Reports summary fetch and async report export API transport via apiFetch with Zod boundary validation.
 import { MANAGER_REPORTS_OVERVIEW_API } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/config/manager_reports_overview.url_config';
 import { apiFetch } from '@/lib/api';
 import type { ApiResponse } from '@/lib/api';

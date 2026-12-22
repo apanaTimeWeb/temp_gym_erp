@@ -13,7 +13,7 @@ To maintain isolation and enterprise-grade architecture in the Manager Members m
 
 ## 1. State Authority
 - **No Local Fallbacks for Filters:** All search, pagination, and filter states MUST be synced to the URL via `useSearchParams` and `useRouter`. Do not store primary filter state in local `useState` or Context.
-- **No Raw API Responses in Context:** The TanStack Query cache (`['manager', 'members']`) is the single source of truth for member data. Do not duplicate the member list or stats in `useManagerMembersDirectoryLogic`.
+- **No Raw API Responses in Context:** The TanStack Query cache (`['manager_members', tenantId, branchId, userId, ...]`) is the single source of truth for member data. Do not duplicate the member list or stats in `useManagerMembersDirectoryLogic`.
 
 ## 2. Component Boundaries
 - **No Giant Modals:** `ManagerMembersDirectoryModal` must remain split into sections (e.g. Profile Upload, Form Logic). Do not merge them back into a single >300 line file.
@@ -28,8 +28,8 @@ To maintain isolation and enterprise-grade architecture in the Manager Members m
 - **Protected Actions:** Unsaved changes in the Add/Renew modals MUST trigger `useUnsavedChangesGuard`.
 
 ## 5. UI and Theme
-- **No Arbitrary Classes:** Never use raw colors like `bg-green-500` or `text-[var(--danger)]`. Only use the tokens defined in `members_theme_contract.md`.
-- **Formatting:** All currency and numbers must be routed through `the module-local `ManagerMembersDirectoryFormatters.ts` in `manager_members_utils/``. Do not use `.toLocaleString()` inline.
+- **No Arbitrary Classes:** Never use raw colors like `bg-green-500` or `text-[var(--danger)]`. Only use the tokens defined in `manager_members_directory_theme_contract.md`.
+- **Formatting:** All currency and numbers must be routed through the module-local `utils/ManagerMembersDirectoryFormatters.ts`. Do not use `.toLocaleString()` inline.
 
 ## 6. Type Safety
 - **No `any` Assertions:** The use of `any` (e.g., `Promise<any>`) is strictly banned. All mutations must return explicit contracts (e.g. `Promise<{ success: boolean }>`).

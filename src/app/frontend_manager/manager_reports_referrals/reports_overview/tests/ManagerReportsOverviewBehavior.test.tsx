@@ -3,9 +3,15 @@ import { MANAGER_REPORTS_OVERVIEW_API } from '@/app/frontend_manager/manager_rep
 import { render, screen } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'manager-test-1', tenantId: 'tenant-test-1', role: 'MANAGER' },
+  }),
+}));
+
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
@@ -32,7 +38,7 @@ describe('Manager Reports user-visible behavior', () => {
   });
 it('renders the reports error state from an MSW failure', async () => {
     managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_REPORTS_OVERVIEW_API.SUMMARY), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR' }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_REPORTS_OVERVIEW_API.SUMMARY), () => HttpResponse.json({ success: false, message: 'Simulated failure', data: null, requestId: crypto.randomUUID(), statusCode: StatusCodes.INTERNAL_SERVER_ERROR, errorCode: 'INTERNAL_ERROR' }, { status: StatusCodes.INTERNAL_SERVER_ERROR }))
     );
     render(<ManagerMocksTestProviders><ManagerReportsOverviewMain /></ManagerMocksTestProviders>);
     expect(await screen.findByText('Failed to load report data')).toBeInTheDocument();
@@ -78,9 +84,9 @@ it('renders the reports error state from an MSW failure', async () => {
             message: 'Report summary unavailable',
             data: null,
             requestId: crypto.randomUUID(),
-            statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR,
+            statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
             errorCode: 'INTERNAL_ERROR',
-          }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+          }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
         }
         return undefined;
       }),
@@ -122,7 +128,7 @@ it('renders the reports error state from an MSW failure', async () => {
         }
         return HttpResponse.json(
           { success: true, message: 'Report export queued cleanly.', data: { jobId: 'exp-retry-1', status: 'QUEUED' }, requestId: crypto.randomUUID() },
-          { status: 202 },
+          { status: StatusCodes.ACCEPTED },
         );
       }),
     );

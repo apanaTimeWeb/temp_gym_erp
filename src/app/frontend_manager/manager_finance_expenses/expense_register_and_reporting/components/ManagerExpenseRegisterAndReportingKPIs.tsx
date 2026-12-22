@@ -5,9 +5,9 @@ import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 
 import { useExpensesStatsQuery } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/hooks/useManagerExpenseRegisterAndReportingQueries';
+import { getManagerExpenseRegisterAndReportingErrorMessage } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/manager_expense_register_and_reporting.domain_error';
 import { ManagerExpenseRegisterAndReportingFormatCurrency } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/ManagerExpenseRegisterAndReportingFormatters';
 
 /** @description Renders the ManagerExpenseRegisterAndReportingKPIs summary strip. @dependencies Stats query, locale formatting, and theme tokens. @edge-case Preserves skeleton loading and retryable backend error state. */
@@ -27,11 +27,11 @@ export default function ManagerExpenseRegisterAndReportingKPIs() {
 
   if (isPending) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 motion-safe:animate-pulse" aria-label={t('COPY_LOADING_EXPENSE_CHART')}>
-        <div className="h-24 rounded-xl bg-skeleton-base" />
-        <div className="h-24 rounded-xl bg-skeleton-base" />
-        <div className="h-24 rounded-xl bg-skeleton-base" />
-        <div className="h-24 rounded-xl bg-skeleton-base" />
+      <div role="status" aria-busy="true" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 motion-safe:animate-pulse" aria-label={t('COPY_LOADING_EXPENSE_CHART')}>
+        <div className="h-24 rounded-xl bg-skeleton-base" aria-hidden="true" />
+        <div className="h-24 rounded-xl bg-skeleton-base" aria-hidden="true" />
+        <div className="h-24 rounded-xl bg-skeleton-base" aria-hidden="true" />
+        <div className="h-24 rounded-xl bg-skeleton-base" aria-hidden="true" />
       </div>
     );
   }
@@ -39,7 +39,7 @@ export default function ManagerExpenseRegisterAndReportingKPIs() {
   if (isError || !stats) {
     return (
       <div role="alert" className="rounded-lg border border-danger bg-danger-bg p-4 text-sm text-danger-text flex items-center justify-between gap-3">
-        <span>{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</span>
+        <span>{getManagerExpenseRegisterAndReportingErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</span>
         <button
           type="button"
           className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg bg-primary text-on-primary font-semibold text-xs hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -66,7 +66,7 @@ export default function ManagerExpenseRegisterAndReportingKPIs() {
       label: t('COPY_TOTAL_EXPENSES_ALL_TIME'),
       value: ManagerExpenseRegisterAndReportingFormatCurrency(stats.totalAmount, ManagerEnvConfig.currencyCode, locale),
       icon: IndianRupee,
-      color: 'text-primary',
+      color: 'text-primary-text',
       bg: 'bg-primary-subtle',
       bar: 'bg-primary',
     },

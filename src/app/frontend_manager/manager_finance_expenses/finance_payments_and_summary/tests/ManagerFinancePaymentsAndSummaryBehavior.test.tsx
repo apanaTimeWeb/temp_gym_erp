@@ -1,29 +1,52 @@
-// RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
-import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/config/manager_finance_payments_and_summary.url_config';
+// RESPONSIBILITY: Verifies user-visible behavior for Finance Payments & Summary using a module-local MSW server and isolated harness.
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
 import { StatusCodes } from 'http-status-codes';
-import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
-import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
-import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
-
-
 
 import { ManagerFinancePaymentsAndSummaryApi } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/api/manager_finance_payments_and_summary.api';
 import ManagerFinancePaymentsAndSummaryMain from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/components/ManagerFinancePaymentsAndSummaryMain';
+import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/config/manager_finance_payments_and_summary.url_config';
+import managerFinanceMessagesHi from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/locales/manager_finance_payments_and_summary_hi.json';
+import { managerFinanceHandlers, resetManagerFinancePaymentsAndSummaryMockState } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/mocks/handlers/ManagerFinancePaymentsAndSummaryMockHandlers';
+import { ManagerFinancePaymentsAndSummaryHarness } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/tests/harness/ManagerFinancePaymentsAndSummaryHarness';
 
+const sessionHandler = http.get('*/frontend_auth/auth/token', () =>
+  HttpResponse.json({
+    success: true,
+    requestId: '11111111-1111-4111-8111-111111111111',
+    message: 'Authenticated',
+    data: {
+      authenticated: true,
+      user: {
+        id: 'mgr-test-1',
+        name: 'Test Manager',
+        email: 'manager@example.com',
+        role: 'MANAGER',
+        tenantId: 'tenant-test-1',
+      },
+    },
+  }),
+);
 
-beforeAll(() => managerMswServer.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => managerMswServer.resetHandlers());
-afterAll(() => managerMswServer.close());
+const financeServer = setupServer(sessionHandler, ...managerFinanceHandlers);
+
+beforeAll(() => financeServer.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => {
+  financeServer.resetHandlers();
+  resetManagerFinancePaymentsAndSummaryMockState();
+  window.history.replaceState({}, '', '/frontend_manager/manager_finance_expenses/finance_payments_and_summary');
+  vi.restoreAllMocks();
+});
+afterAll(() => financeServer.close());
 
 describe('Manager Finance user-visible behavior', () => {
   it('renders the real feature UI against module MSW handlers', async () => {
-    render(<ManagerMocksTestProviders><ManagerFinancePaymentsAndSummaryMain /></ManagerMocksTestProviders>);
+    render(<ManagerFinancePaymentsAndSummaryHarness><ManagerFinancePaymentsAndSummaryMain /></ManagerFinancePaymentsAndSummaryHarness>);
     expect(await screen.findByText('Branch Finance')).toBeInTheDocument();
   });
 
@@ -47,32 +70,43 @@ describe('Manager Finance user-visible behavior', () => {
   });
 
   it('renders the module empty state from an MSW empty response', async () => {
-    managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), () => HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Empty result', data: { payments : [], total: 0 } }))
+    financeServer.use(
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), () =>
+        HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Empty result', data: { payments: [], total: 0 } }),
+      ),
     );
-    render(<ManagerMocksTestProviders><ManagerFinancePaymentsAndSummaryMain /></ManagerMocksTestProviders>);
+    render(<ManagerFinancePaymentsAndSummaryHarness><ManagerFinancePaymentsAndSummaryMain /></ManagerFinancePaymentsAndSummaryHarness>);
     expect(await screen.findByText('No payments found')).toBeInTheDocument();
   });
 
   it('renders a user-facing error state when the module API fails', async () => {
-    managerMswServer.use(
-      http.get(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), () => HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Simulated failure', data: null }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR }))
+    financeServer.use(
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), () =>
+        HttpResponse.json(
+          { success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.INTERNAL_SERVER_ERROR, errorCode: 'INTERNAL_ERROR', message: 'Simulated failure', data: null },
+          { status: StatusCodes.INTERNAL_SERVER_ERROR },
+        ),
+      ),
     );
-    render(<ManagerMocksTestProviders><ManagerFinancePaymentsAndSummaryMain /></ManagerMocksTestProviders>);
+    render(<ManagerFinancePaymentsAndSummaryHarness><ManagerFinancePaymentsAndSummaryMain /></ManagerFinancePaymentsAndSummaryHarness>);
     const errorText = await screen.findByText(/Simulated failure|Unable to complete|Failed to load/i);
     expect(errorText).toBeInTheDocument();
   });
 
-
-
-  it('updates the visible payment results from the search field', async () => {
+  it('updates and clears the visible payment results from the search field and Clear Search button', async () => {
     const user = userEvent.setup();
-    render(<ManagerMocksTestProviders><ManagerFinancePaymentsAndSummaryMain /></ManagerMocksTestProviders>);
+    render(<ManagerFinancePaymentsAndSummaryHarness><ManagerFinancePaymentsAndSummaryMain /></ManagerFinancePaymentsAndSummaryHarness>);
     const input = await screen.findByPlaceholderText('Search payments...');
     await user.type(input, 'Aarav');
     await waitFor(() => {
       expect(screen.getByText('Aarav Patel')).toBeInTheDocument();
       expect(screen.queryByText('Priya Sharma')).not.toBeInTheDocument();
+    }, { timeout: 4000 });
+
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    await waitFor(() => {
+      expect((input as HTMLInputElement).value).toBe('');
+      expect(screen.getByText('Priya Sharma')).toBeInTheDocument();
     }, { timeout: 4000 });
   });
 
@@ -88,14 +122,16 @@ describe('Manager Finance user-visible behavior', () => {
   });
 
   it('runs the declared mock unauthorized scenario through the payments handler', async () => {
-    const response = await fetch(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), { headers: { 'x-manager-mock-scenario': 'UNAUTHORIZED' } });
-    expect(response.status).toBe(401);
+    const response = await fetch(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), {
+      headers: { 'x-manager-mock-scenario': 'UNAUTHORIZED' },
+    });
+    expect(response.status).toBe(StatusCodes.UNAUTHORIZED);
   });
 
   it('submits a new payment from the modal with an Idempotency-Key header', async () => {
     const user = userEvent.setup();
     let capturedIdempotencyKey: string | null = null;
-    managerMswServer.use(
+    financeServer.use(
       http.post(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), async ({ request }) => {
         capturedIdempotencyKey = request.headers.get('Idempotency-Key');
         const body = await request.json() as Record<string, unknown>;
@@ -119,7 +155,7 @@ describe('Manager Finance user-visible behavior', () => {
       }),
     );
 
-    render(<ManagerMocksTestProviders><ManagerFinancePaymentsAndSummaryMain /></ManagerMocksTestProviders>);
+    render(<ManagerFinancePaymentsAndSummaryHarness><ManagerFinancePaymentsAndSummaryMain /></ManagerFinancePaymentsAndSummaryHarness>);
     await user.click(await screen.findByTestId('manager_finance-managerfinancecontent-button-record-payment'));
     await user.type(screen.getByTestId('manager_finance-managerfinancepaymentmodal-input-member-id'), 'mem-99');
     const amountInput = screen.getByTestId('manager_finance-managerfinancepaymentmodal-input-amount');
@@ -128,14 +164,14 @@ describe('Manager Finance user-visible behavior', () => {
     await user.click(screen.getByTestId('manager_finance-managerfinancepaymentmodal-button-submit'));
 
     await waitFor(() => {
-      expect(capturedIdempotencyKey).toBeTruthy();
+      expect(capturedIdempotencyKey).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
       expect(screen.queryByTestId('manager_finance-managerfinancepaymentmodal-dialog')).not.toBeInTheDocument();
     });
   });
 
   it('switches to Summary tab, renders live API defaulters with masked phones, and opens Collect Due prefill', async () => {
     const user = userEvent.setup();
-    render(<ManagerMocksTestProviders><ManagerFinancePaymentsAndSummaryMain /></ManagerMocksTestProviders>);
+    render(<ManagerFinancePaymentsAndSummaryHarness><ManagerFinancePaymentsAndSummaryMain /></ManagerFinancePaymentsAndSummaryHarness>);
     const summaryTab = await screen.findByRole('tab', { name: 'Summary' });
     await user.click(summaryTab);
 
@@ -153,12 +189,12 @@ describe('Manager Finance user-visible behavior', () => {
     expect((screen.getByTestId('manager_finance-managerfinancepaymentmodal-input-amount') as HTMLInputElement).value).toBe('5000');
   });
 
-  it('surfaces real summary KPI errors instead of silent fallbacks and maps 400 validationErrors across retry idempotency', async () => {
+  it('surfaces real summary KPI errors, reuses UUIDv4 key on exact retry, and rotates key when edited', async () => {
     const user = userEvent.setup();
     const capturedKeys: Array<string | null> = [];
-    let failPaymentFirst = true;
+    let attempt = 0;
 
-    managerMswServer.use(
+    financeServer.use(
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.SUMMARY), () =>
         HttpResponse.json(
           {
@@ -174,8 +210,8 @@ describe('Manager Finance user-visible behavior', () => {
       ),
       http.post(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.PAYMENTS_BASE), async ({ request }) => {
         capturedKeys.push(request.headers.get('Idempotency-Key'));
-        if (failPaymentFirst) {
-          failPaymentFirst = false;
+        attempt += 1;
+        if (attempt <= 2) {
           return HttpResponse.json(
             {
               success: false,
@@ -197,20 +233,20 @@ describe('Manager Finance user-visible behavior', () => {
           data: {
             id: 'pay-retry-1',
             memberId: String(body.memberId ?? 'mem-77'),
-            amount: 120000,
+            amount: 100000,
             method: 'UPI',
             status: 'PAID',
             invoiceNumber: 'INV-RETRY-1',
             paidAt: '2026-05-01T10:00:00.000Z',
             gstAmount: 0,
             discountAmount: 0,
-            taxableAmount: 120000,
+            taxableAmount: 100000,
           },
         });
       }),
     );
 
-    render(<ManagerMocksTestProviders><ManagerFinancePaymentsAndSummaryMain /></ManagerMocksTestProviders>);
+    render(<ManagerFinancePaymentsAndSummaryHarness><ManagerFinancePaymentsAndSummaryMain /></ManagerFinancePaymentsAndSummaryHarness>);
     expect(await screen.findByTestId('manager_finance-summary-kpis-error')).toHaveTextContent('Summary analytics offline');
 
     await user.click(await screen.findByTestId('manager_finance-managerfinancecontent-button-record-payment'));
@@ -221,14 +257,48 @@ describe('Manager Finance user-visible behavior', () => {
 
     const submitButton = screen.getByTestId('manager_finance-managerfinancepaymentmodal-button-submit');
     await user.click(submitButton);
-
     expect(await screen.findByText('Amount exceeds outstanding balance')).toBeInTheDocument();
     expect(await screen.findByTestId('manager_finance-payment-modal-root-error')).toHaveTextContent('Payment validation failed');
 
+    // Exact retry must reuse the same UUIDv4 key.
     await user.click(submitButton);
     await waitFor(() => expect(capturedKeys.length).toBe(2));
     expect(capturedKeys[0]).toBeTruthy();
     expect(capturedKeys[1]).toBe(capturedKeys[0]);
+
+    // Modifying the payload must rotate to a new UUIDv4 key.
+    await user.clear(amountInput);
+    await user.type(amountInput, '1000');
+    await user.click(submitButton);
+    await waitFor(() => expect(capturedKeys.length).toBe(3));
+    expect(capturedKeys[2]).not.toBe(capturedKeys[0]);
   });
 
+  it('blocks unsafe javascript: URLs returned by the PDF export endpoint', async () => {
+    const user = userEvent.setup();
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    financeServer.use(
+      http.get(ManagerInfrastructureMockApiUrl(MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API.EXPORT), () =>
+        HttpResponse.json({
+          success: true,
+          requestId: crypto.randomUUID(),
+          message: 'Export prepared',
+          data: { url: 'javascript:alert(1)' },
+        }),
+      ),
+    );
+    render(<ManagerFinancePaymentsAndSummaryHarness><ManagerFinancePaymentsAndSummaryMain /></ManagerFinancePaymentsAndSummaryHarness>);
+    await user.click(await screen.findByTestId('manager_finance-manager-finance-main-export-pdf'));
+    await waitFor(() => expect(openSpy).not.toHaveBeenCalled());
+  });
+
+  it('renders localized Hindi headings and actions under the hi locale', async () => {
+    render(
+      <ManagerFinancePaymentsAndSummaryHarness locale="hi" messages={managerFinanceMessagesHi}>
+        <ManagerFinancePaymentsAndSummaryMain />
+      </ManagerFinancePaymentsAndSummaryHarness>,
+    );
+    expect(await screen.findByRole('heading', { name: 'शाखा वित्त' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'भुगतान दर्ज करें' })).toBeInTheDocument();
+  });
 });

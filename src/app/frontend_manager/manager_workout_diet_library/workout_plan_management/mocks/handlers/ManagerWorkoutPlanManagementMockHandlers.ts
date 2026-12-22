@@ -1,6 +1,6 @@
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { MANAGER_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructurePaginationDefaults';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
@@ -95,7 +95,7 @@ export const managerWorkoutHandlers = [
         message: 'Workout created successfully',
         data: newWorkout,
       },
-      { status: 201 },
+      { status: StatusCodes.CREATED },
     );
   }),
 
@@ -109,11 +109,11 @@ export const managerWorkoutHandlers = [
           success: false,
           requestId: createMockRequestId(),
           errorCode: 'WORKOUT_NOT_FOUND',
-          statusCode: MANAGER_HTTP_STATUS.NOT_FOUND,
+          statusCode: StatusCodes.NOT_FOUND,
           message: 'Workout not found',
           data: null,
         },
-        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+        { status: StatusCodes.NOT_FOUND },
       );
     }
 
@@ -135,11 +135,11 @@ export const managerWorkoutHandlers = [
           success: false,
           requestId: createMockRequestId(),
           errorCode: 'WORKOUT_NOT_FOUND',
-          statusCode: MANAGER_HTTP_STATUS.NOT_FOUND,
+          statusCode: StatusCodes.NOT_FOUND,
           message: 'Workout not found',
           data: null,
         },
-        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+        { status: StatusCodes.NOT_FOUND },
       );
     }
 

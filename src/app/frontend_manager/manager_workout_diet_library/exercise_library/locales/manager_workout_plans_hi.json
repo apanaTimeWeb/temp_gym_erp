@@ -83,6 +83,11 @@
     "COPY_EXERCISE_NAME": "व्यायाम",
     "COPY_PRIMARY_MUSCLE": "मुख्य मांसपेशी",
     "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
-    "TEXT_NO_EXERCISES_FILTERED": "चयनित फ़िल्टर से कोई व्यायाम मेल नहीं खाता।"
+    "TEXT_NO_EXERCISES_FILTERED": "चयनित फ़िल्टर से कोई व्यायाम मेल नहीं खाता।",
+    "EXLIB_LOADING": "लोड हो रहा है…",
+    "EXLIB_ARIA_TABLE": "व्यायाम लाइब्रेरी तालिका",
+    "EXLIB_BOUNDARY_TITLE": "व्यायाम लाइब्रेरी अनुभाग लोड नहीं हो सका",
+    "EXLIB_BOUNDARY_DESCRIPTION": "एक अप्रत्याशित प्रदर्शन त्रुटि हुई। कृपया इस अनुभाग को फिर से लोड करें।",
+    "EXLIB_BOUNDARY_RETRY": "अनुभाग फिर से लोड करें"
   }
 }

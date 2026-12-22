@@ -14,4 +14,6 @@ export interface ManagerCommunicationsCampaignsChurnRecoveryComposerProps {
   ) => void;
   isSending: boolean;
   defaultTier: WinBackTemplateTier;
+  submitError?: string | null;
+  onClearSubmitError?: () => void;
 }

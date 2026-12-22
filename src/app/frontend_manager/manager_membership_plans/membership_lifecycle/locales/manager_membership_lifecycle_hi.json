@@ -127,6 +127,13 @@
     "CRUD_PT_SESSIONS_INCLUDED": "शामिल पीटी सत्र",
     "CRUD_PERMIT_MEMBERSHIP_FREEZE": "सदस्यता फ्रीज़ की अनुमति दें",
     "COPY_RETRY": "पुनः प्रयास करें",
-    "COPY_CLEAR_FILTERS": "फ़िल्टर हटाएँ"
+    "COPY_CLEAR_FILTERS": "फ़िल्टर हटाएँ",
+    "BOUNDARY_TITLE": "सदस्यता प्लान प्रदर्शित नहीं किए जा सके",
+    "BOUNDARY_MESSAGE": "एक अप्रत्याशित प्रदर्शन त्रुटि हुई। कृपया इस अनुभाग को पुनः लोड करने का प्रयास करें।",
+    "BOUNDARY_RETRY": "अनुभाग पुनः लोड करें",
+    "VALIDATION_NOTE_REQUIRED": "कृपया अनुरोधित प्लान परिवर्तन का विवरण लिखें।",
+    "ERROR_LOAD_PLANS_FALLBACK": "सदस्यता प्लान लोड नहीं हो सके",
+    "ERROR_LOAD_OVERVIEW_FALLBACK": "सदस्यता सारांश लोड नहीं हो सका",
+    "ERROR_MUTATION_FALLBACK": "सदस्यता अनुरोध विफल रहा"
   }
 }

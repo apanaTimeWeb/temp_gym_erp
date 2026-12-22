@@ -10,13 +10,13 @@ import { MANAGER_WORKOUT_PLANS_MAX_DAYS, MANAGER_WORKOUT_PLANS_MAX_EXERCISES } f
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
 export const managerWorkoutFormSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
+  name: z.string().trim().min(2, 'Name is required').max(100, 'Name is too long'),
   level: z.enum(MANAGER_WORKOUT_PLANS_LEVEL_VALUES),
   days: z.coerce.number().int().min(1, 'Must be a valid number > 0').max(MANAGER_WORKOUT_PLANS_MAX_DAYS, 'Too many days'),
   exercises: z.coerce.number().int().min(1, 'Must be a valid number > 0').max(MANAGER_WORKOUT_PLANS_MAX_EXERCISES, 'Too many exercises'),
-  focus: z.string().min(2, 'Focus area is required'),
-  duration: z.string().min(2, 'Duration is required'),
-  tags: z.string(),
+  focus: z.string().trim().min(2, 'Focus area is required').max(80, 'Focus area is too long'),
+  duration: z.string().trim().min(2, 'Duration is required').max(40, 'Duration is too long'),
+  tags: z.string().trim().max(200, 'Tags are too long'),
 });
 
 export type WorkoutFormInput = z.input<typeof managerWorkoutFormSchema>;

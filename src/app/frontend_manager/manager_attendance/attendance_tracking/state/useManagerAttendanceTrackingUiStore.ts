@@ -1,17 +1,11 @@
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
+// DATA FLOW: Manager attendance UI components → useManagerAttendanceTrackingUiStore → transient modal/calendar/toast UI state.
 'use client';
-// DATA FLOW: Manager feature UI/state → owning custom hook → approved API/query/mutation layer → observable UI state.
-/** Coordinates the Manager / feature. */
 import { create } from 'zustand';
 
 import type { ManagerToastType } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/ManagerAttendanceTrackingLocalToastTypes';
-
 import { EMPTY_ATTENDANCE_FORM } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking_form_defaults.constants';
-import type { AttendanceTab } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
+import type { AttendanceTab, ManagerAttendanceTrackingPersonType } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
 import type { AttendanceFormValues } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking_form.types';
-import type { ManagerAttendanceTrackingPersonType } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
-
 
 type CalendarUser = { id: string; name: string; type: ManagerAttendanceTrackingPersonType } | null;
 
@@ -32,9 +26,9 @@ interface ManagerAttendanceTrackingUiState {
 }
 
 /**
- * @description Coordinates attendance feature state and its documented UI/API boundary through useManagerAttendanceTrackingUiStore.
- * @dependencies Uses ManagerAttendanceTrackingFormTypes, ManagerAttendanceTrackingTypes, ManagerAttendanceTrackingSharedConstants, ManagerToastTypes.
- * @edge-case preserves documented empty, retry, and boundary states for this module.
+ * @description Holds transient client-only UI state for attendance modals, calendar dialog, and local toast notifications.
+ * @dependencies Uses EMPTY_ATTENDANCE_FORM defaults and local toast/form types; stores ZERO server/API records.
+ * @edge-case Reset helper restores clean empty form defaults without mutating cached server state.
  */
 export const useManagerAttendanceTrackingUiStore = create<ManagerAttendanceTrackingUiState>((set) => ({
   toast: null,
@@ -49,6 +43,7 @@ export const useManagerAttendanceTrackingUiStore = create<ManagerAttendanceTrack
   setForm: (form) => set((state) => ({ form: typeof form === 'function' ? form(state.form) : form })),
   showToast: (message, type) => set({ toast: { message, type } }),
   hideToast: () => set({ toast: null }),
-  resetForAdd: () => set({ form: EMPTY_ATTENDANCE_FORM, calendarUser: null, showModal: true }) }));
+  resetForAdd: () => set({ form: EMPTY_ATTENDANCE_FORM, calendarUser: null, showModal: true }),
+}));
 
 export type { AttendanceTab };

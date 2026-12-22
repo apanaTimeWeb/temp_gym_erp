@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Owns referrals KPI, list, create, and reward-claim API transport calls via apiFetch with Zod boundary validation.
 import { MANAGER_REFERRALS_REWARDS_API } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/config/manager_referrals_rewards.url_config';
 import { z } from 'zod';
 

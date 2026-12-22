@@ -1,7 +1,7 @@
 # Manager Profile — Profile Management Theme Contract
 
 ## Leaf styling boundary
-The Tier3 root renders no independent business UI. Styling ownership belongs to `manager_profile/profile_and_security/`.
+The Tier3 root renders no independent business UI. Styling ownership belongs to `manager_dashboard/profile_and_security/`.
 
 ## Semantic design rules
 - Use approved semantic design tokens rather than raw hex/RGB/HSL or arbitrary palette values.
@@ -11,7 +11,7 @@ The Tier3 root renders no independent business UI. Styling ownership belongs to 
 
 # Manager Profile Module Theme Contract
 
-This contract belongs only to `src/app/frontend_manager/manager_profile`. It records the exact global semantic theme variables consumed by the current implementation. The global design system remains the visual source of truth.
+This contract belongs only to `src/app/frontend_manager/manager_dashboard/profile_and_security`. It records the exact global semantic theme variables consumed by the current implementation. The global design system remains the visual source of truth.
 
 ## Consumed Global Semantic Tokens
 
@@ -55,3 +55,6 @@ When this feature is copied to another compatible application, define the listed
 
 | CSS Variable | Current Usage |
 | --- | --- |
+| `--primary-text` | Active/hover tab text for AA contrast |
+
+`ManagerProfileAndSecuritySectionBoundary` consumes `--danger`, `--danger-bg`, `--danger-text`, `--primary`, and `--text-on-primary`.

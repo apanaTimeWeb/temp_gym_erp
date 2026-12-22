@@ -1,6 +1,7 @@
-// RESPONSIBILITY: Owns the canonical TanStack Query key registry for the Manager communications automations module.
+// RESPONSIBILITY: Owns the canonical TanStack Query key registry for communications_automations with tenant/branch/user scope.
 export interface AutomationsQueryTenantScope {
   tenantId?: string | null;
+  branchId?: string | null;
   userId?: string | null;
 }
 
@@ -8,7 +9,8 @@ function buildScopeKey(scope?: AutomationsQueryTenantScope) {
   if (!scope) return null;
   return {
     tenantId: scope.tenantId ?? null,
-    userId: scope.userId ?? null,
+    branchId: scope.branchId ?? 'all',
+    userId: scope.userId ?? 'anon',
   } as const;
 }
 

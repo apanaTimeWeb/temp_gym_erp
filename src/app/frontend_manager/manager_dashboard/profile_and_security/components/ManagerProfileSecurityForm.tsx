@@ -6,7 +6,16 @@ import { Eye, EyeOff, Loader2, Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { UseFormReturn } from 'react-hook-form';
 
+import { PROFILE_PASSWORD_MAX } from '@/app/frontend_manager/manager_dashboard/profile_and_security/schemas/manager_profile_and_security_form_forms.schemas';
 import type { ManagerPasswordFormValues } from '@/app/frontend_manager/manager_dashboard/profile_and_security/types/manager_profile_and_security_form.types';
+
+const PASSWORD_VALIDATION_KEYS = new Set([
+  'VAL_CURRENT_PASSWORD_REQ',
+  'VAL_NEW_PASSWORD_MIN',
+  'VAL_CONFIRM_PASSWORD_REQ',
+  'VAL_PASSWORD_MAX',
+  'VAL_PASSWORDS_MISMATCH',
+]);
 
 const INPUT_CLASS =
   'w-full min-h-11 px-4 pe-12 py-2.5 bg-input border border-border rounded-lg text-text-primary text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page';
@@ -44,6 +53,7 @@ export function ManagerProfileSecurityForm({ passwordForm, onSubmit }: ManagerPr
       id="manager-profile-tabpanel"
       aria-labelledby="manager-profile-tab-security"
       tabIndex={0}
+      noValidate
       data-testid="manager_profile-managerprofilemain-form-2"
       onSubmit={onSubmit}
       className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-card space-y-5"
@@ -66,6 +76,8 @@ export function ManagerProfileSecurityForm({ passwordForm, onSubmit }: ManagerPr
                 data-testid={`manager_profile-profile-managerprofilemain-input-change-password-${mapIndex}`}
                 id={`manager-profile-${field}`}
                 type={show ? 'text' : 'password'}
+                maxLength={PROFILE_PASSWORD_MAX}
+                autoComplete={field === 'currentPassword' ? 'current-password' : 'new-password'}
                 {...passwordForm.register(field)}
                 aria-invalid={error ? 'true' : undefined}
                 aria-describedby={error ? `manager-profile-${field}-error` : undefined}
@@ -87,7 +99,9 @@ export function ManagerProfileSecurityForm({ passwordForm, onSubmit }: ManagerPr
             </div>
             {error && (
               <p id={`manager-profile-${field}-error`} role="alert" className="text-xs text-danger-text">
-                {String(error.message ?? '')}
+                {error.message && PASSWORD_VALIDATION_KEYS.has(error.message)
+                  ? t(error.message)
+                  : String(error.message ?? '')}
               </p>
             )}
           </div>

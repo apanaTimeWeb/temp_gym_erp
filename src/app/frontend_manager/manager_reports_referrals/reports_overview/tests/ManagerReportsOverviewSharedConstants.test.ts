@@ -8,5 +8,6 @@ describe('ManagerReportsOverviewSharedConstants', () => {
     expect(REPORT_TABS).toEqual(['Revenue', 'Attendance', 'Members', 'Expenses', 'Trainers', 'Benchmarking']);
     expect(REPORT_DATE_RANGE_OPTIONS.map((item) => item.value)).toEqual(['this_month', 'last_month', 'last_3_months', 'last_6_months', 'this_year', 'monthly', 'yearly']);
     expect(EXPENSE_CATEGORY_STYLES.Rent?.text).toBe('text-danger-text');
+    expect(EXPENSE_CATEGORY_STYLES.Utilities?.text).toBe('text-primary-text');
   });
 });

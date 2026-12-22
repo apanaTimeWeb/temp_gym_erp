@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 
+import { MANAGER_INQUIRIES_PIPELINE_API } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/config/manager_inquiries_pipeline.url_config';
 import { useManagerInquiriesPipelineBulkMessageDraft } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/hooks/useManagerInquiriesPipelineBulkMessageDraft';
 import type { ManagerInquiriesPipelineBulkMessageModalProps } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/types/manager_inquiries_pipeline_bulk_message_modal.types';
 
@@ -76,7 +77,7 @@ export default function ManagerInquiriesPipelineBulkMessageModal({
     const personalizedMessage = personalizeMessage(message, recipient.name);
     const buildUrl = whatsappUrlBuilder ?? ((p: string, m: string) => {
       const cleanPhone = p.startsWith('91') && p.length === 12 ? p : p.length === 10 ? `91${p}` : p;
-      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(m)}`;
+      return `${MANAGER_INQUIRIES_PIPELINE_API.INTEGRATIONS.WHATSAPP_WEB_BASE}/${cleanPhone}?text=${encodeURIComponent(m)}`;
     });
     const url = buildUrl(phone, personalizedMessage);
     if (!url) return;
@@ -273,7 +274,7 @@ export default function ManagerInquiriesPipelineBulkMessageModal({
         <div className="px-6 py-4 bg-input border-t border-border flex gap-3 shrink-0">
           <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 px-5 py-2.5 text-sm border border-border rounded-xl hover:bg-overlay text-text-primary font-medium motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_inquiries-manager-inquiries-bulk-message-modal-button-action" onClick={() => { void confirmAndClose(onClose); }} type="button">{t("COPY_CANCEL_3")}</button>
           {(() => { if (type === 'email') { return (
-            <button data-testid="manager_inquiries-manager-inquiries-bulk-message-modal-send-email" onClick={handleSendEmail} disabled={!message.trim()} className="min-h-11 flex-1 px-4 py-2.5 text-sm font-semibold text-on-info rounded-xl flex items-center justify-center gap-2 motion-safe:transition-colors disabled:opacity-50 bg-info hover:bg-info-hover motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer" type="button">
+            <button data-testid="manager_inquiries-manager-inquiries-bulk-message-modal-send-email" onClick={handleSendEmail} disabled={!message.trim()} className="min-h-11 flex-1 px-4 py-2.5 text-sm font-semibold text-on-info rounded-xl flex items-center justify-center gap-2 motion-safe:transition-[opacity,transform] disabled:opacity-50 bg-info hover:opacity-90 motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer" type="button">
               <Send size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_OPEN_EMAIL_CLIENT_BCC_ALL")}</button>
           ); } return (
             <button data-testid="manager_inquiries-manager-inquiries-bulk-message-modal-all-whats-app-sent" onClick={allWhatsAppSent ? handleDone : () => { void confirmAndClose(onClose); }} className={`min-h-11 flex-1 px-4 py-2.5 text-sm font-semibold rounded-xl flex items-center justify-center gap-2 motion-safe:transition-colors ${allWhatsAppSent ? 'bg-success text-on-success' : 'bg-overlay border border-border text-text-primary hover:bg-surface-hover'} motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer`} type="button">

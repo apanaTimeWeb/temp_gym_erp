@@ -4,18 +4,38 @@ import { useEffect, useRef } from 'react';
 import type { BaseSyntheticEvent } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
+import type { FieldErrors } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
 import { EMPTY_EXERCISE_FORM } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/constants/manager_workout_plans_form_defaults.constants';
 import { useManagerWorkoutPlansLogic } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/hooks/useManagerWorkoutPlansLogic';
 import { useSaveExerciseMutation } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/hooks/useManagerWorkoutPlansMutations';
 import { managerExerciseFormSchema } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/schemas/manager_workout_plans_form_forms.schemas';
 import type { ExerciseFormValues } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/types/manager_workout_plans_form.types';
+import {
+  getManagerExerciseLibraryErrorMessage,
+  showManagerExerciseLibraryErrorToast,
+  showManagerExerciseLibrarySuccessToast,
+} from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/utils/ManagerExerciseLibraryErrorToast';
+
+const EXERCISE_FIELD_ORDER: readonly (keyof ExerciseFormValues)[] = ['name', 'muscle', 'equipment', 'difficulty'];
+const EXERCISE_FIELD_IDS: Record<keyof ExerciseFormValues, string> = {
+  name: 'manager-workout-exercise-name',
+  muscle: 'manager-workout-exercise-muscle',
+  equipment: 'manager-workout-exercise-equipment',
+  difficulty: 'manager-workout-exercise-difficulty',
+};
+
+function focusFirstInvalidExerciseField(fieldErrors: FieldErrors<ExerciseFormValues>): void {
+  const firstKey = EXERCISE_FIELD_ORDER.find((key) => Boolean(fieldErrors[key]));
+  if (!firstKey || typeof document === 'undefined') return;
+  const element = document.getElementById(EXERCISE_FIELD_IDS[firstKey]);
+  if (!element) return;
+  element.scrollIntoView?.({ block: 'center' });
+  element.focus?.();
+}
 
 export function useManagerWorkoutPlansExerciseForm() {
   const t = useTranslations('MANAGER_WORKOUT_PLANS');
@@ -57,18 +77,19 @@ export function useManagerWorkoutPlansExerciseForm() {
       saveKeyRef.current = idempotencyKey;
       lastSubmittedPayloadRef.current = payloadFingerprint;
       const response = await saveMutation.mutateAsync({ ...businessDto, idempotencyKey });
-      ManagerInfrastructureShowSuccessToast(response.message, `manager-workout-exercise-${editExId ?? 'new'}-save-success`);
+      showManagerExerciseLibrarySuccessToast(response.message, `manager-workout-exercise-${editExId ?? 'new'}-save-success`);
       saveKeyRef.current = null;
       lastSubmittedPayloadRef.current = null;
       form.reset(values);
       setShowExModal(false);
     } catch (error: unknown) {
-      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
-      ManagerInfrastructureShowErrorToast(error, `manager-workout-exercise-${editExId ?? 'new'}-save-error`);
+      const message = getManagerExerciseLibraryErrorMessage(error, t('TEXT_GENERIC_ERROR'));
+      form.setError('root', { message });
+      showManagerExerciseLibraryErrorToast(error, `manager-workout-exercise-${editExId ?? 'new'}-save-error`, t('TEXT_GENERIC_ERROR'));
     }
   };
 
-  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit)(event);
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit, focusFirstInvalidExerciseField)(event);
 
   return { form, showExModal, editExId, saving: saveMutation.isPending, handleClose, submit };
 }

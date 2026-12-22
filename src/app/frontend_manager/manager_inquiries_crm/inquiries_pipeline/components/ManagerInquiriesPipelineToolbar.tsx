@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 'use client';
 
-import { RefreshCw, Plus, MessageCircle, Mail, RotateCcw } from 'lucide-react';
+import { RefreshCw, Plus, MessageCircle, Mail, RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
@@ -20,15 +20,29 @@ export default function ManagerInquiriesPipelineToolbar() {
   const hasInvalidDateOrder = Boolean(dateFilter === 'custom' && startDate && endDate && startDate > endDate);
 
   return (
-    <div className="relative z-30 bg-card rounded-2xl shadow-card border border-border p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
-      <input
-        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 border border-border-input rounded-xl px-4 py-2.5 text-sm w-full xl:max-w-xs bg-input text-text-primary placeholder:text-text-secondary"
-        data-testid="manager_inquiries-manager-inquiries-toolbar-input-value"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder={t("COPY_SEARCH_NAME_PHONE")}
-        aria-label={t("COPY_SEARCH_NAME_PHONE")}
-      />
+    <div className="relative z-10 bg-card rounded-2xl shadow-card border border-border p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+      <div className="relative w-full xl:max-w-xs">
+        <input
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 border border-border-input rounded-xl ps-4 pe-11 py-2.5 text-sm w-full bg-input text-text-primary placeholder:text-text-secondary"
+          data-testid="manager_inquiries-manager-inquiries-toolbar-input-value"
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={t("COPY_SEARCH_NAME_PHONE")}
+          aria-label={t("COPY_SEARCH_NAME_PHONE")}
+        />
+        {search ? (
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            aria-label={t('COPY_CLEAR_SEARCH')}
+            data-testid="manager_inquiries-clear-search"
+            className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          >
+            <X size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
       <div className="flex flex-wrap gap-2.5 w-full xl:w-auto items-center justify-start xl:justify-end">
         <div className="w-full sm:w-48">
           <ManagerSearchableDropdown
@@ -117,13 +131,13 @@ export default function ManagerInquiriesPipelineToolbar() {
           data-testid="manager_inquiries-manager-inquiries-toolbar-button-action-1"
           onClick={() => openBulkMsg('whatsapp')}
           disabled={!hasLeads}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-success rounded-xl bg-success hover:bg-success-hover disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-success rounded-xl bg-success hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-[opacity,transform] motion-safe:duration-base motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
           type="button"
         >
           <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
           <span>{t("COPY_BULK_WHATSAPP")}</span>
           {hasLeads && (
-            <span className="px-1.5 py-0.5 text-xs font-bold rounded-full bg-surface text-text-primary tabular-nums">
+            <span className="px-1.5 py-0.5 text-xs font-bold rounded-full bg-card text-text-primary tabular-nums">
               {inquiries.length}
             </span>
           )}
@@ -132,7 +146,7 @@ export default function ManagerInquiriesPipelineToolbar() {
           data-testid="manager_inquiries-manager-inquiries-toolbar-button-action-2"
           onClick={() => openBulkMsg('email')}
           disabled={!hasLeads}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-info rounded-xl bg-info hover:bg-info-hover disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:duration-base motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold text-on-info rounded-xl bg-info hover:opacity-90 disabled:opacity-45 disabled:cursor-not-allowed motion-safe:transition-[opacity,transform] motion-safe:duration-base motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
           type="button"
         >
           <Mail size={18} strokeWidth={2} aria-hidden="true" />

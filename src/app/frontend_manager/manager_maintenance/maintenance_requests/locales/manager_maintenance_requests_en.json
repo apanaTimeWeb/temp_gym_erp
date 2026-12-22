@@ -46,6 +46,15 @@
     "STATUS_OPEN": "Open",
     "STATUS_IN_PROGRESS": "In Progress",
     "STATUS_RESOLVED": "Resolved",
-    "COPY_SUBMIT_FAILED": "Could not save the maintenance issue. Please try again."
+    "COPY_SUBMIT_FAILED": "Could not save the maintenance issue. Please try again.",
+    "VALIDATION_TITLE_REQUIRED": "Title is required",
+    "VALIDATION_EQUIPMENT_REQUIRED": "Equipment is required",
+    "VALIDATION_COST_NONNEGATIVE": "Estimated cost must be a valid non-negative amount",
+    "BOUNDARY_TITLE": "Unable to display maintenance issues",
+    "BOUNDARY_MESSAGE": "An unexpected display problem occurred. Please retry loading this section.",
+    "BOUNDARY_RETRY": "Retry Section",
+    "ERROR_LOAD_FALLBACK": "Unable to load maintenance issues",
+    "ERROR_CREATE_FALLBACK": "Unable to log maintenance issue",
+    "ERROR_RESOLVE_FALLBACK": "Unable to resolve maintenance issue"
   }
 }

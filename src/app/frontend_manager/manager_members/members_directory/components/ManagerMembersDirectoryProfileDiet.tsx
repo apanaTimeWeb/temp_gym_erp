@@ -52,7 +52,7 @@ export default function ManagerMembersDirectoryProfileDiet() {
         </div>
         {hasDietPlan ? (
           <div className="flex flex-wrap items-center gap-2">
-            <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2 bg-success hover:bg-success-hover text-on-success rounded-xl text-sm font-semibold hover:shadow-card motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 motion-safe:duration-base ease-in-out cursor-pointer" data-testid="manager_members-member-profile-diet-button-assign"
+            <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2 bg-success hover:opacity-90 text-on-success rounded-xl text-sm font-semibold hover:shadow-card motion-safe:transition-[opacity,transform] motion-safe:active:scale-95 motion-safe:duration-base ease-in-out cursor-pointer" data-testid="manager_members-member-profile-diet-button-assign"
               onClick={() => {
                 const text = `*DIET PLAN: ${diet?.name || 'Assigned'}*\n\n*Macros:*\nCalories: ${diet?.calories || 0} kcal\nProtein: ${diet?.protein || 0}g\nCarbs: ${diet?.carbs || 0}g\nFats: ${diet?.fats || 0}g\n\n*Meals:*\n${diet?.meals?.map(m => `*${m.time} - ${m.name}* (${m.calories || 0} kcal)\n${(m.foods || []).map((f: string) => `- ${f}`).join('\n')}`).join('\n\n')}`;
                 const rawPhone = selectedMember.phone?.replace(/\D/g, '') || '';

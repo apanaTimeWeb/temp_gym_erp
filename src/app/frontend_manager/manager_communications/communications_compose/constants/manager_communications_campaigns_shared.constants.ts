@@ -33,13 +33,19 @@ export const COMM_MESSAGE_TEMPLATES: Record<(typeof COMM_SEGMENT_VALUES)[number]
     subject: 'Message from GymSmart',
     message: 'Hi {name}! 👋\n\n' } };
 
-export const COMM_SEGMENT_OPTIONS: { value: (typeof COMM_SEGMENT_VALUES)[number]; label: string; description: string }[] = [
-  { value: 'all_active',       label: 'All Active Members',       description: 'Every member with an active membership' },
-  { value: 'expiring_7_days',  label: 'Expiring in 7 Days',       description: 'Members whose membership expires within 7 days' },
-  { value: 'expiring_30_days', label: 'Expiring in 30 Days',      description: 'Members whose membership expires within 30 days' },
-  { value: 'expired',          label: 'Expired Members',          description: 'Members whose membership has already expired' },
-  { value: 'pending_payment',  label: 'Pending Payment',          description: 'Members with an outstanding due amount' },
-  { value: 'custom',           label: 'Custom Selection',         description: 'Manually pick recipients from the member list' },
+export const COMM_SEGMENT_OPTIONS: {
+  value: (typeof COMM_SEGMENT_VALUES)[number];
+  label: string;
+  description: string;
+  labelKey: string;
+  descriptionKey: string;
+}[] = [
+  { value: 'all_active',       label: 'All Active Members',       description: 'Every member with an active membership',             labelKey: 'COPY_COMPOSE_SEG_ALL_ACTIVE_LABEL',       descriptionKey: 'COPY_COMPOSE_SEG_ALL_ACTIVE_DESC' },
+  { value: 'expiring_7_days',  label: 'Expiring in 7 Days',       description: 'Members whose membership expires within 7 days',     labelKey: 'COPY_COMPOSE_SEG_EXP_7_LABEL',            descriptionKey: 'COPY_COMPOSE_SEG_EXP_7_DESC' },
+  { value: 'expiring_30_days', label: 'Expiring in 30 Days',      description: 'Members whose membership expires within 30 days',    labelKey: 'COPY_COMPOSE_SEG_EXP_30_LABEL',           descriptionKey: 'COPY_COMPOSE_SEG_EXP_30_DESC' },
+  { value: 'expired',          label: 'Expired Members',          description: 'Members whose membership has already expired',       labelKey: 'COPY_COMPOSE_SEG_EXPIRED_LABEL',          descriptionKey: 'COPY_COMPOSE_SEG_EXPIRED_DESC' },
+  { value: 'pending_payment',  label: 'Pending Payment',          description: 'Members with an outstanding due amount',             labelKey: 'COPY_COMPOSE_SEG_PENDING_LABEL',          descriptionKey: 'COPY_COMPOSE_SEG_PENDING_DESC' },
+  { value: 'custom',           label: 'Custom Selection',         description: 'Manually pick recipients from the member list',      labelKey: 'COPY_COMPOSE_SEG_CUSTOM_LABEL',           descriptionKey: 'COPY_COMPOSE_SEG_CUSTOM_DESC' },
 ];
 
 export const COMM_CHANNEL_OPTIONS: { value: (typeof COMM_CHANNEL_VALUES)[number]; label: string }[] = [

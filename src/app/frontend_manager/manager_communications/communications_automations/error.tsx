@@ -1,10 +1,31 @@
 'use client';
-// RESPONSIBILITY: Route-level error fallback for communications_automations.
+// RESPONSIBILITY: Route-level error fallback for communications_automations with safe structured logging and retry action.
+import { useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-export default function ManagerWorkflowError({ reset }: { reset: () => void }) {
+import { logger } from '@/lib/logger';
+import { MANAGER_COMMUNICATIONS_CAMPAIGNS_ROUTES } from '@/app/frontend_manager/manager_communications/communications_automations/config/manager_communications_communications_automations.url_config';
+
+export default function ManagerWorkflowError({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
+
+  // EFFECT: Log route-segment error digest without exposing raw stack or PII to users.
+  useEffect(() => {
+    logger.error('Manager communications automations route error', {
+      route: MANAGER_COMMUNICATIONS_CAMPAIGNS_ROUTES.UI.HOME,
+      module: 'manager/communications/automations',
+      errorDigest: error.digest,
+      timestamp: new Date().toISOString(),
+    });
+  }, [error]);
+
   return (
     <section
       className="min-h-full flex items-center justify-center p-6 bg-page"

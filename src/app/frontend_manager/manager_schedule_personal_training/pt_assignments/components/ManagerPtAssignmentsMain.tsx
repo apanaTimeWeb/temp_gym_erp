@@ -5,21 +5,21 @@ import { useRef, useState, useMemo } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
-import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
-
 import ManagerPtAssignmentsAssignmentForm from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsAssignmentForm';
 import ManagerPtAssignmentsScheduleSessionModal from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsScheduleSessionModal';
 import ManagerPtAssignmentsSessionsTracker from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsSessionsTracker';
 import ManagerPtAssignmentsLoadingSkeleton from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsLoadingSkeleton';
 import ManagerPtAssignmentsDashboardTab from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsDashboardTab';
 import ManagerPtAssignmentsPackagesGrid from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsPackagesGrid';
+import { ManagerPtAssignmentsSectionBoundary } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsSectionBoundary';
 import ManagerPtAssignmentsTabBar from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsTabBar';
 import ManagerPtAssignmentsToolbar from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsToolbar';
 import ManagerPtAssignmentsTable from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsTable';
 import ManagerPtAssignmentsTrainerWorkload from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsTrainerWorkload';
 import { MANAGER_PT_ASSIGNMENTS_TAB_OPTIONS } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/constants/manager_pt_assignments_tab.constants';
 import { useManagerPtAssignmentsLogic } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/hooks/useManagerPtAssignmentsLogic';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
+import { showManagerPtAssignmentsSuccessToast } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/utils/ManagerPtAssignmentsErrorToast';
+import { createManagerPtAssignmentsIdempotencyKey } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/utils/ManagerPtAssignmentsIdempotency';
 import type { PtSessionLog } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/types/manager_pt_assignments.types';
 import type { ManagerPtAssignmentsAssignmentFormValues, ManagerPtScheduleSessionFormValues } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/schemas/manager_pt_assignments_assignment.schemas';
 
@@ -52,7 +52,7 @@ export default function ManagerPtAssignmentsMain() {
 
   const handleCreateAssignment = async (values: ManagerPtAssignmentsAssignmentFormValues) => {
     const signature = JSON.stringify(values);
-    const idempotencyKey = createIntentKeyRef.current?.signature === signature ? createIntentKeyRef.current.key : ManagerInfrastructureIdempotency();
+    const idempotencyKey = createIntentKeyRef.current?.signature === signature ? createIntentKeyRef.current.key : createManagerPtAssignmentsIdempotencyKey();
     createIntentKeyRef.current = { signature, key: idempotencyKey };
     await createAssignment({ body: values, idempotencyKey });
     createIntentKeyRef.current = null;
@@ -80,7 +80,7 @@ export default function ManagerPtAssignmentsMain() {
         ...prev,
       ]);
     }
-    ManagerInfrastructureShowSuccessToast(
+    showManagerPtAssignmentsSuccessToast(
       t('TEXT_SESSION_BOOKED_TOAST', { date: values.sessionDate, time: values.sessionTime, location: values.location }),
       'manager-pt-session-schedule'
     );
@@ -113,19 +113,26 @@ export default function ManagerPtAssignmentsMain() {
       )}
 
       {!isPending && !isError && (
-        <div className="space-y-6">
-          {activeTab === 'dashboard' && <ManagerPtAssignmentsDashboardTab kpis={kpis} workload={workload} expiringPackages={expiringPackages}  data-testid="manager_pt-managerptmain-pt-dashboard-tab-1"/>}
-          {activeTab === 'assignments' && (
-            <div className="space-y-6">
-              <ManagerPtAssignmentsTable data-testid="manager_pt-managerptmain-managerptassignmentstable-4" assignments={assignments} totalAssignments={totalAssignments} currentPage={currentPage} totalPages={Math.max(1, Math.ceil(totalAssignments / limit))} pageSize={limit} onPageChange={setPage} markingId={markingId} onMarkSession={handleMarkSession} hasSearch={Boolean(search.trim())} onClearSearch={clearSearch} />
-              <ManagerPtAssignmentsSessionsTracker assignments={assignments} extraSessions={scheduledSessions} onMarkSession={handleMarkSession} markingId={markingId} />
-            </div>
-          )}
-          {activeTab === 'workload' && <ManagerPtAssignmentsTrainerWorkload workload={workload} />}
-          {activeTab === 'packages' && (
-            <ManagerPtAssignmentsPackagesGrid packages={packages} translate={t} locale={locale} currencyCode={ManagerEnvConfig.currencyCode} />
-          )}
-        </div>
+        <ManagerPtAssignmentsSectionBoundary
+          title={t('PT_BOUNDARY_TITLE')}
+          message={t('PT_BOUNDARY_MESSAGE')}
+          retryLabel={t('PT_BOUNDARY_RETRY')}
+          resetKey={activeTab}
+        >
+          <div id={`manager-pt-panel-${activeTab}`} role="tabpanel" aria-labelledby={`manager-pt-tab-${activeTab}`} className="space-y-6">
+            {activeTab === 'dashboard' && <ManagerPtAssignmentsDashboardTab kpis={kpis} workload={workload} expiringPackages={expiringPackages}  data-testid="manager_pt-managerptmain-pt-dashboard-tab-1"/>}
+            {activeTab === 'assignments' && (
+              <div className="space-y-6">
+                <ManagerPtAssignmentsTable data-testid="manager_pt-managerptmain-managerptassignmentstable-4" assignments={assignments} totalAssignments={totalAssignments} currentPage={currentPage} totalPages={Math.max(1, Math.ceil(totalAssignments / limit))} pageSize={limit} onPageChange={setPage} markingId={markingId} onMarkSession={handleMarkSession} hasSearch={Boolean(search.trim())} onClearSearch={clearSearch} />
+                <ManagerPtAssignmentsSessionsTracker assignments={assignments} extraSessions={scheduledSessions} onMarkSession={handleMarkSession} markingId={markingId} />
+              </div>
+            )}
+            {activeTab === 'workload' && <ManagerPtAssignmentsTrainerWorkload workload={workload} />}
+            {activeTab === 'packages' && (
+              <ManagerPtAssignmentsPackagesGrid packages={packages} translate={t} locale={locale} currencyCode={ManagerEnvConfig.currencyCode} />
+            )}
+          </div>
+        </ManagerPtAssignmentsSectionBoundary>
       )}
     </div>
   );

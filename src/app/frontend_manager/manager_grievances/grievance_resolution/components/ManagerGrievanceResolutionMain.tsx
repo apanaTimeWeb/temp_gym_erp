@@ -2,10 +2,11 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-import { Plus, RotateCcw, Search } from 'lucide-react';
+import { Plus, RotateCcw, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import ManagerGrievanceResolutionContent from '@/app/frontend_manager/manager_grievances/grievance_resolution/components/ManagerGrievanceResolutionContent';
+import { ManagerGrievanceResolutionSectionBoundary } from '@/app/frontend_manager/manager_grievances/grievance_resolution/components/ManagerGrievanceResolutionSectionBoundary';
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
 import { ManagerGrievanceResolutionLogComplaintModal } from '@/app/frontend_manager/manager_grievances/grievance_resolution/components/ManagerGrievanceResolutionLogComplaintModal';
 import { GRIEVANCE_CATEGORIES, GRIEVANCE_DATE_FILTER_OPTIONS, GRIEVANCE_STATUS_FILTER_OPTIONS } from '@/app/frontend_manager/manager_grievances/grievance_resolution/constants/manager_grievance_resolution.constants';
@@ -55,7 +56,7 @@ export default function ManagerGrievanceResolutionMain() {
     <div className="min-h-full pb-10">
       <div className="p-4 sm:p-6 space-y-5">
         <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-danger via-primary to-transparent" />
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
           <h1 className="relative text-page-title font-extrabold text-text-primary">{t("COPY_GRIEVANCES")}</h1>
           <button
             data-testid="manager_grievance-managergrievancemain-button-log-complaint"
@@ -68,19 +69,30 @@ export default function ManagerGrievanceResolutionMain() {
           </button>
         </div>
 
-        <div className="relative z-30 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card p-4 rounded-2xl border border-border shadow-card flex-wrap">
+        <div className="relative z-10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card p-4 rounded-2xl border border-border shadow-card flex-wrap">
           <div className="relative flex-1 min-w-0">
             <Search size={18} strokeWidth={2} aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" />
             <label htmlFor="manager-grievance-search" className="sr-only">{t("COPY_SEARCH_COMPLAINTS")}</label>
             <input
-              className="w-full min-h-11 ps-10 pe-4 py-2 bg-input border border-border-input rounded-xl text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+              className="w-full min-h-11 ps-10 pe-11 py-2 bg-input border border-border-input rounded-xl text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               data-testid="manager_grievance-manager-grievance-main-manager-grievance-search"
               id="manager-grievance-search"
-              type="search"
+              type="text"
               placeholder={t("COPY_SEARCH_MEMBER_NAME_ISSUE")}
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
             />
+            {searchInput ? (
+              <button
+                type="button"
+                aria-label={t('COPY_CLEAR_SEARCH')}
+                data-testid="manager_grievance-clear-search"
+                onClick={() => { setSearchInput(''); setSearch(''); }}
+                className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              >
+                <X size={18} strokeWidth={2} aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
           <div className="w-full sm:w-44">
             <ManagerSearchableDropdown
@@ -125,23 +137,29 @@ export default function ManagerGrievanceResolutionMain() {
           )}
         </div>
 
-        <ManagerGrievanceResolutionContent
-          tickets={tickets}
-          isPending={isPending}
-          isError={isError}
-          error={error}
-          reload={reload}
-          isResolving={isResolving}
-          resolvingTicketId={resolution.resolvingTicketId}
-          resolutionNote={resolution.resolutionNote}
-          setResolutionNote={resolution.setResolutionNote}
-          startResolution={(ticketId) => { clearResolveError(); resolution.startResolution(ticketId); }}
-          cancelResolution={() => { clearResolveError(); resolution.cancelResolution(); }}
-          submitResolution={resolution.submitResolution}
-          resolveError={resolveError}
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={() => { setSearchInput(''); clearFilters(); }}
-        />
+        <ManagerGrievanceResolutionSectionBoundary
+          sectionName="list"
+          fallbackTitle={t('COPY_WE_COULD_NOT_LOAD_GRIEVANCES_RIGHT_NOW')}
+          retryLabel={t('COPY_RETRY')}
+        >
+          <ManagerGrievanceResolutionContent
+            tickets={tickets}
+            isPending={isPending}
+            isError={isError}
+            error={error}
+            reload={reload}
+            isResolving={isResolving}
+            resolvingTicketId={resolution.resolvingTicketId}
+            resolutionNote={resolution.resolutionNote}
+            setResolutionNote={resolution.setResolutionNote}
+            startResolution={(ticketId) => { clearResolveError(); resolution.startResolution(ticketId); }}
+            cancelResolution={() => { clearResolveError(); resolution.cancelResolution(); }}
+            submitResolution={resolution.submitResolution}
+            resolveError={resolveError}
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={() => { setSearchInput(''); clearFilters(); }}
+          />
+        </ManagerGrievanceResolutionSectionBoundary>
       </div>
       {isModalOpen && (
         <ManagerGrievanceResolutionLogComplaintModal

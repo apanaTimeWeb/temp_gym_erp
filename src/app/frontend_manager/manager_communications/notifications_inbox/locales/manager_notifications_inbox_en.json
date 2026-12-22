@@ -44,6 +44,11 @@
     "PRIORITY_MEDIUM": "Medium",
     "PRIORITY_LOW": "Low",
     "STATUS_UNREAD": "Unread",
-    "STATUS_READ": "Read"
+    "STATUS_READ": "Read",
+    "COPY_CLEAR_SEARCH": "Clear search",
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "COPY_FILTERED_EMPTY_TITLE": "No matching notifications",
+    "COPY_FILTERED_EMPTY_DESC": "Try a different search keyword or reset filters.",
+    "COPY_KPI_ERROR": "Unable to load notification KPIs. Please retry."
   }
 }

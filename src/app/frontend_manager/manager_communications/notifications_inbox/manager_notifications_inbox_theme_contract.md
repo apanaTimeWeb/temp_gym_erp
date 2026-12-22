@@ -58,7 +58,12 @@ When this feature is copied to another compatible application, define the listed
 | --- | --- |
 | `--danger` | Solid danger border/outline color |
 
-## Additional Consumed Motion Tokens (Static Source Audit)
+## Additional Consumed Motion Tokens (Verified Source Audit)
 
-| CSS Variable | Current Usage |
+| CSS Variable / Utility | Current Usage |
 | --- | --- |
+| `--duration-base` | `motion-safe:duration-base` transitions |
+| `motion-safe:animate-pulse` | route and KPI/list loading skeletons |
+
+## Gradient Removal (Verified)
+- Replaced decorative header gradient in `ManagerNotificationsInboxMain.tsx` with solid semantic `bg-primary`.

@@ -1,7 +1,7 @@
 # Manager Profile — Profile Management Forbidden Patterns
 
 ## Canonical ownership and isolation
-- All business implementation belongs to `manager_profile/profile_and_security/`; do not add business source to the Tier3 root.
+- All business implementation belongs to `manager_dashboard/profile_and_security/`; do not add business source to the Tier3 root.
 - Do not import business components, hooks, schemas, API clients, stores or fixtures from sibling autonomous leaves.
 - Do not create sub-submodules, nano-modules, barrel files, duplicate URL config, or unprefixed source filenames.
 - Keep route-entry files and the documentation trio in this leaf root; all other code belongs under canonical category folders.
@@ -19,7 +19,7 @@
 
 4. **No cross-role imports** — Zero imports from `/admin`, `/trainer`, or `/superadmin`.
 
-5. **No hardcoded API URLs** — All endpoints must be imported from `profile_url_config.ts`.
+5. **No hardcoded API URLs** — All endpoints must be imported from `config/manager_profile_and_security.url_config.ts`.
 
 6. **No `'use client'` in page.tsx** — `page.tsx` must remain a Server Component. Rule 8.
 

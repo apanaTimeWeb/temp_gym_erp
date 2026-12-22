@@ -43,12 +43,12 @@ export default function ManagerMembersDirectoryMemberProfile() {
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-bold text-primary-text bg-primary-subtle border border-border shrink-0">
                 {(selectedMember.name || '?').charAt(0).toUpperCase()}
               </div>
-              <div>
-                <h2 className="text-xl font-bold text-text-primary">{ManagerMembersDirectoryDisplayValue(selectedMember.name)}</h2>
-                <p className="text-text-secondary text-sm">{ManagerMembersDirectoryMaskSensitiveData(selectedMember.email, 'email')} · {ManagerMembersDirectoryMaskSensitiveData(selectedMember.phone, 'phone')}</p>
+              <div className="min-w-0">
+                <h2 className="text-xl font-bold text-text-primary break-words">{ManagerMembersDirectoryDisplayValue(selectedMember.name)}</h2>
+                <p className="text-text-secondary text-sm break-words">{ManagerMembersDirectoryMaskSensitiveData(selectedMember.email, 'email')} · {ManagerMembersDirectoryMaskSensitiveData(selectedMember.phone, 'phone')}</p>
                 <div className="flex gap-2 mt-2 flex-wrap">
                   <span data-testid="manager_members-manager-members-member-profile-status" className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusStyle.bg} ${statusStyle.text}`}>
-                    {selectedMember.status}
+                    {t(({ ACTIVE: 'COPY_ACTIVE', PENDING: 'COPY_PENDING', EXPIRED: 'COPY_EXPIRED', FROZEN: 'COPY_FROZEN', SUSPENDED: 'COPY_SUSPENDED', BANNED: 'COPY_BANNED' } as Record<string, string>)[selectedMember.status] || 'COPY_STATUS')}
                   </span>
                   <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-info text-on-info" data-testid="manager_members-managermembersmemberprofile-status-badge-1">
                     {selectedMember.plan?.name || ''}
@@ -67,7 +67,7 @@ export default function ManagerMembersDirectoryMemberProfile() {
               <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold border border-border rounded-xl hover:bg-primary-subtle text-primary-text motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base motion-safe:active:scale-95 bg-primary-subtle ease-in-out cursor-pointer" data-testid="manager_members-member-profile-button-action"
                 onClick={() => setShowRenewModal(true)}
                 type="button">{t("COPY_RENEW_PLAN_1")}</button>
-              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-success hover:bg-success-hover text-on-success rounded-xl motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base motion-safe:active:scale-95 ease-in-out cursor-pointer" data-testid="manager_members-member-profile-main-button-message"
+              <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-success hover:opacity-90 text-on-success rounded-xl motion-safe:transition-[opacity,transform] motion-safe:duration-base motion-safe:active:scale-95 ease-in-out cursor-pointer" data-testid="manager_members-member-profile-main-button-message"
                 onClick={() => openMsg(selectedMember, 'whatsapp')}
                 type="button">
                 <MessageCircle size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_WHATSAPP_2")}</button>
@@ -111,7 +111,7 @@ export default function ManagerMembersDirectoryMemberProfile() {
                 onKeyDown={(event) => { const current = PROFILE_TABS.findIndex((tab) => tab.id === tabId); let next = current; if (event.key === "ArrowRight") next = (current + 1) % PROFILE_TABS.length; else if (event.key === "ArrowLeft") next = (current - 1 + PROFILE_TABS.length) % PROFILE_TABS.length; else if (event.key === "Home") next = 0; else if (event.key === "End") next = PROFILE_TABS.length - 1; else return; event.preventDefault(); const nextTab = PROFILE_TABS[next]; if (nextTab) { setProfileTab(nextTab.id as MemberProfileTab); document.getElementById(`member-profile-tab-${nextTab.id}`)?.focus(); } }}
                 onClick={() => { setProfileTab(tabId as MemberProfileTab); }}
                 type="button">
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>

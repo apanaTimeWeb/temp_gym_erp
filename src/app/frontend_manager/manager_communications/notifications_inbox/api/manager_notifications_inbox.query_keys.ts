@@ -1,18 +1,20 @@
-// RESPONSIBILITY: Owns the canonical tenant-scoped TanStack Query key registry for notifications_inbox.
-/**
- * @description Provides stable, tenant- and user-scoped query-key factories so notification caches stay isolated across tenants and accounts.
- * @dependencies Consumed by notifications_inbox query and mutation hooks.
- * @edge-case Preserves root namespace ['manager_notifications'] and normalizes nullable scope fields.
- */
+// RESPONSIBILITY: Owns the canonical tenant-, branch-, and user-scoped TanStack Query key registry for notifications_inbox.
 export interface NotificationsInboxQueryTenantScope {
   tenantId?: string | null;
+  branchId?: string | null;
   userId?: string | null;
 }
 
 export const MANAGER_NOTIFICATIONS_INBOX_QUERY_KEYS = {
   all: ['manager_notifications'] as const,
   scopedAll: (scope: NotificationsInboxQueryTenantScope = {}) =>
-    ['manager_notifications', 'inbox', scope.tenantId ?? null, scope.userId ?? null] as const,
+    [
+      'manager_notifications',
+      'inbox',
+      scope.tenantId ?? 'anon-tenant',
+      scope.branchId ?? 'all',
+      scope.userId ?? 'anon',
+    ] as const,
   list: <T extends object>(params: T, scope: NotificationsInboxQueryTenantScope = {}) =>
     [...MANAGER_NOTIFICATIONS_INBOX_QUERY_KEYS.scopedAll(scope), 'list', params] as const,
   kpis: (scope: NotificationsInboxQueryTenantScope = {}) =>

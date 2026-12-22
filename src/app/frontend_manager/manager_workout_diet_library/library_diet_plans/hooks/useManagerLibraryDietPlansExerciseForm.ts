@@ -4,7 +4,32 @@ import { useEffect } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
+import type { FieldErrors } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
+
+const EXERCISE_FIELD_ORDER: readonly (keyof ManagerLibraryDietPlansExerciseFormValues)[] = ['name', 'category', 'muscleGroup', 'difficulty', 'sets', 'reps', 'duration', 'videoUrl', 'description'];
+const EXERCISE_FIELD_IDS: Partial<Record<keyof ManagerLibraryDietPlansExerciseFormValues, string>> = {
+  name: 'manager-library-exercise-name',
+  category: 'manager-library-exercise-category',
+  muscleGroup: 'manager-library-exercise-muscle',
+  difficulty: 'manager-library-exercise-difficulty',
+  sets: 'manager-library-exercise-sets',
+  reps: 'manager-library-exercise-reps',
+  duration: 'manager-library-exercise-duration',
+  videoUrl: 'manager-library-exercise-video',
+  description: 'manager-library-exercise-description',
+};
+
+function focusFirstInvalidExerciseField(fieldErrors: FieldErrors<ManagerLibraryDietPlansExerciseFormValues>): void {
+  const firstKey = EXERCISE_FIELD_ORDER.find((key) => Boolean(fieldErrors[key]));
+  if (!firstKey || typeof document === 'undefined') return;
+  const id = EXERCISE_FIELD_IDS[firstKey];
+  if (!id) return;
+  const element = document.getElementById(id);
+  if (!element) return;
+  element.scrollIntoView?.({ block: 'center' });
+  element.focus?.();
+}
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/hooks/useManagerLibraryDietPlansLocalUnsavedChangesGuard';
 import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/utils/ManagerLibraryDietPlansLocalGetErrorMessage';
@@ -66,7 +91,7 @@ export function useManagerLibraryDietPlansExerciseForm() {
     } catch (error) {
       form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
     }
-  });
+  }, focusFirstInvalidExerciseField);
 
   return { form, showExerciseModal, editExerciseId, saving, handleClose, submit };
 }

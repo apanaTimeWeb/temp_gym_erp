@@ -43,7 +43,7 @@ export default function ManagerSalesOverviewToolbar() {
     <ManagerSalesOverviewDateFilterDropdown  data-testid="manager_sales-managersalestoolbar-sales-date-filter-dropdown-1"/>
     {hasActiveFilters && clearFilters && (
       <button type="button" onClick={clearFilters} data-testid="manager_sales-toolbar-clear-filters" className="min-h-11 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border-input bg-input text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
-        <X size={16} strokeWidth={2} aria-hidden="true" />
+        <X size={18} strokeWidth={2} aria-hidden="true" />
         <span>{t('COPY_CLEAR_FILTERS')}</span>
       </button>
     )}

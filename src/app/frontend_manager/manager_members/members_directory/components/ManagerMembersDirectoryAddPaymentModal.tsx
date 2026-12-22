@@ -66,7 +66,8 @@ export default function ManagerMembersDirectoryAddPaymentModal() {
     e.preventDefault();
     setPaymentError(null);
     if (!amount || Number(amount) <= 0 || Number(amount) > MANAGER_MEMBER_MAX_AMOUNT_MAJOR_UNITS) {
-      setPaymentError(t('TEXT_GENERIC_ERROR'));
+      setPaymentError(t('VALIDATION_PAYMENT_AMOUNT_REQUIRED'));
+      document.getElementById('manager-managermembersaddpaymentmodal-field-1')?.focus();
       return;
     }
     const confirmed = await confirm({ title: t("COPY_CONFIRM_PAYMENT"), message: t("TEXT_RECORD_PAYMENT_MESSAGE", { amount: ManagerMembersDirectoryFormatCurrency(ManagerInfrastructureToManagerMinorUnits(Number(amount)), ManagerEnvConfig.currencyCode, locale), member: selectedMember?.name ?? t("TEXT_MEMBER_FALLBACK") }), confirmText: t("COPY_RECORD_PAYMENT_1"), type: 'warning' });
@@ -99,7 +100,7 @@ export default function ManagerMembersDirectoryAddPaymentModal() {
           </button>
         </div>
 
-        <form data-testid="manager_members-managermembersaddpaymentmodal-form-1" onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+        <form data-testid="manager_members-managermembersaddpaymentmodal-form-1" noValidate onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
           {paymentError && (
             <p role="alert" data-testid="manager_members-add-payment-modal-error" className="rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
               {paymentError}
@@ -125,6 +126,8 @@ export default function ManagerMembersDirectoryAddPaymentModal() {
               max={MANAGER_MEMBER_MAX_AMOUNT_MAJOR_UNITS}
               step="1"
               value={amount}
+              aria-invalid={paymentError ? 'true' : 'false'}
+              aria-describedby={paymentError ? 'manager_members-add-payment-modal-error' : undefined}
               onChange={e => setAmount(e.target.value ? Number(e.target.value) : '')}
               placeholder={t("COPY_E_G_1500")}
             />
@@ -149,7 +152,7 @@ export default function ManagerMembersDirectoryAddPaymentModal() {
             >{t("COPY_CANCEL_2")}</button>
             <button data-testid="manager_members-manager-add-payment-modal-button-submit"
               type="submit"
-              disabled={isSubmitting || !amount}
+              disabled={isSubmitting}
               aria-busy={isSubmitting}
               className="min-w-32 min-h-11 flex-1 px-4 py-2.5 text-sm font-semibold text-on-primary bg-primary hover:bg-primary-hover rounded-xl motion-safe:transition-colors motion-safe:transition-transform disabled:opacity-50 disabled:cursor-not-allowed motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
             >

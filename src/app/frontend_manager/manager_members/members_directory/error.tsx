@@ -30,7 +30,7 @@ export default function ManagerMembersDirectoryError({ error, reset }: ManagerIn
     <div className="min-h-full flex items-center justify-center p-6 bg-page" data-testid="manager_manager_members-members-directory-error-boundary-fallback">
       <div role="alert" aria-live="assertive" className="bg-overlay border border-danger p-8 rounded-2xl shadow-dialog max-w-md w-full text-center space-y-4" data-testid="manager_members-error-error">
         <div data-testid="manager_members-error-status" className="w-14 h-14 bg-danger-bg rounded-full flex items-center justify-center mx-auto text-danger-text">
-          <AlertTriangle size={18} strokeWidth={2} />
+          <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
         </div>
         <h2 className="text-xl font-bold text-text-primary">{t("COPY_MEMBERS_UNAVAILABLE")}</h2>
         <p data-testid="manager_members-error-message" className="text-sm text-text-secondary">{t("COPY_WE_COULDN_T_LOAD_MEMBERS_MODULE_TRY_AGAIN")}</p>

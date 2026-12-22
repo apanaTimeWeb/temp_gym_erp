@@ -1,7 +1,7 @@
 # Manager Plans — Plans Management Forbidden Patterns
 
 ## Canonical ownership and isolation
-- All business implementation belongs to `manager_plans/membership_lifecycle/`; do not add business source to the Tier3 root.
+- All business implementation belongs to `manager_membership_plans/membership_lifecycle/`; do not add business source to the Tier3 root.
 - Do not import business components, hooks, schemas, API clients, stores or fixtures from sibling autonomous leaves.
 - Do not create sub-submodules, nano-modules, barrel files, duplicate URL config, or unprefixed source filenames.
 - Keep route-entry files and the documentation trio in this leaf root; all other code belongs under canonical category folders.
@@ -14,11 +14,11 @@ To maintain extreme isolation and enterprise-grade architecture in this module, 
 1. **No Mixed UI and Logic:** Do not mix `useEffect` or state hooks inside UI components. All heavy logic MUST reside in the adjacent custom hook.
 2. **No Relative Imports:** Never use `./` or `../../` in any file. Always use absolute paths starting with `@/app/frontend_manager/manager_membership_plans/...`.
 3. **No Barrel Files:** Do not create `index.ts` files. Import files directly.
-4. **No Direct `window.confirm`:** Use a customized `ConfirmationDrawer` or `Modal`.
+4. **No Direct `window.confirm`:** Use `useConfirm()` from `ManagerConfirmProvider`.
 5. **No Context for Async Data:** Do not use React Context for API data. Use TanStack Query for server/API data; use module-scoped Zustand only for UI-only shared state.
 6. **No Arbitrary Tailwind Values:** Do not use values like `bg-[#123456]` or `p-[15px]`. Use design system tokens (`bg-card`, `p-4`).
-7. **No Hardcoded Toasts from UI:** UI components should not intercept API errors to show toasts; let the API interceptor or Zustand store handle notifications and state updates.
-8. **No Localized API Calls:** UI components should never call `apiFetch` directly. They must trigger actions in custom hooks or stores, which then communicate with `plans_api`.
+7. **No Hardcoded Toasts from UI:** Use module-local `utils/ManagerMembershipLifecycleErrorToast.ts` (`sonner` with deterministic `{ id }`).
+8. **No Localized API Calls:** UI components should never call `apiFetch` directly. They must trigger actions in custom hooks, which communicate with `api/manager_membership_lifecycle.api.ts`.
 
 
 ## Mock Isolation Prohibitions

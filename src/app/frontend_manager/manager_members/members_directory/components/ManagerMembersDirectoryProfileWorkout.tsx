@@ -21,6 +21,8 @@ export default function ManagerMembersDirectoryProfileWorkout() {
   const { selectedMember, assignWorkout } = useManagerMembersDirectoryLogic();
   const [isAssigning, setIsAssigning] = useState(false);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string>('');
+  const [isAssigningWorkout, setIsAssigningWorkout] = useState(false);
+  const [assignmentError, setAssignmentError] = useState<string | null>(null);
 
   const { data: workoutResponse, isPending: workoutsLoading, isError: workoutsError, refetch: retryWorkouts } = useManagerMembersDirectoryWorkoutPlansQuery(isAssigning);
   const workoutResponseFailed = Boolean(workoutResponse && !workoutResponse.success);
@@ -33,10 +35,18 @@ export default function ManagerMembersDirectoryProfileWorkout() {
   const workout = selectedMember.assignedWorkout;
 
   const handleAssign = async () => {
-    if (!selectedWorkoutId) return;
-  const selected = availableWorkouts.find(w => String(w.id) === selectedWorkoutId) || null;
-    await assignWorkout(selectedMember.id, selected);
-    setIsAssigning(false);
+    if (!selectedWorkoutId || isAssigningWorkout) return;
+    const selected = availableWorkouts.find(w => String(w.id) === selectedWorkoutId) || null;
+    setIsAssigningWorkout(true);
+    setAssignmentError(null);
+    try {
+      await assignWorkout(selectedMember.id, selected);
+      setIsAssigning(false);
+    } catch {
+      setAssignmentError(t('TEXT_GENERIC_ERROR'));
+    } finally {
+      setIsAssigningWorkout(false);
+    }
   };
 
   return (
@@ -48,7 +58,7 @@ export default function ManagerMembersDirectoryProfileWorkout() {
         </div>
         {hasWorkoutPlan ? (
           <div className="flex flex-wrap items-center gap-2">
-            <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2 bg-success hover:bg-success-hover text-on-success rounded-xl text-sm font-semibold hover:shadow-card motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 motion-safe:duration-base ease-in-out cursor-pointer" data-testid="manager_members-member-profile-workout-button-assign"
+            <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 flex items-center gap-2 px-4 py-2 bg-success hover:opacity-90 text-on-success rounded-xl text-sm font-semibold hover:shadow-card motion-safe:transition-[opacity,transform] motion-safe:active:scale-95 motion-safe:duration-base ease-in-out cursor-pointer" data-testid="manager_members-member-profile-workout-button-assign"
               onClick={() => {
                 const text = `*WORKOUT PLAN: ${workout?.name || 'Assigned'}*\nLevel: ${workout?.level || 'N/A'}\n\n*Routine:*\n${(workout?.days || []).map(d => `*Day ${d.day}: ${d.focus}*\n${(d.exercises || []).length === 0 ? 'Rest Day' : (d.exercises || []).map(e => `- ${e.name} (${e.sets}x${e.reps})`).join('\n')}`).join('\n\n')}`;
                 const rawPhone = selectedMember.phone?.replace(/\D/g, '') || '';
@@ -96,12 +106,14 @@ export default function ManagerMembersDirectoryProfileWorkout() {
                 <button className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 px-4 py-2 bg-input hover:bg-surface-hover text-text-secondary hover:text-primary-text rounded-xl text-sm font-semibold motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="manager_members-member-profile-workout-button-cancel"
                   onClick={() => setIsAssigning(false)}
                   type="button">{t("COPY_CANCEL_6")}</button>
+                {assignmentError && <p role="alert" className="text-sm text-danger-text">{assignmentError}</p>}
                 <button data-testid="manager_members-member-profile-workout-status-assign"
-                  onClick={handleAssign}
-                  disabled={!selectedWorkoutId}
+                  onClick={() => void handleAssign()}
+                  disabled={!selectedWorkoutId || isAssigningWorkout}
+                  aria-busy={isAssigningWorkout}
                   className="min-h-11 flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer"
                   type="button">
-                  <Check size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_CONFIRM_ASSIGN_1")}</button>
+                  <Check size={18} strokeWidth={2} aria-hidden="true"/>{isAssigningWorkout ? t("COPY_LOADING") : t("COPY_CONFIRM_ASSIGN_1")}</button>
               </div>
             </div>
           )}

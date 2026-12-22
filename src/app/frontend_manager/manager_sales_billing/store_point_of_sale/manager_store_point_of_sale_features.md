@@ -28,7 +28,7 @@ The module-local `config/` and `api/` source preserve the endpoint literals from
 Request/response schemas and TypeScript types are kept in local `schemas/` and `types/`. Changes to API payloads require authoritative contract evidence and regression tests.
 
 ## 6. Query Key Registry
-Query key definitions are copied into this leaf and remain leaf-local. Cache key string values are treated as compatibility contracts; do not change them without an explicit migration.
+Query key definitions live in `api/manager_sales_billing_store_point_of_sale.query_keys.ts` (`MANAGER_STORE_PRODUCTS_QUERY_KEYS` / `ManagerStoreProductsQueryKeys`). Keys include `tenantId ?? 'anon'`, `branchId ?? 'all'`, and `userId ?? 'anon'`, plus `isSameStorePosScope` to guard `placeholderData` across scope switches.
 
 ## 7. Mutation Inventory
 Only mutations present in the source API/hooks are represented. Client-side confirmation or visibility is not treated as server authorization.
@@ -67,7 +67,11 @@ Workflow-focused test files are stored in `tests/`, with the leaf harness under 
 Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Follow-up narrowing of any omnibus API/hooks must preserve behavior and cannot introduce cross-leaf imports.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
+- **Hardcoded Coupon Preview (`CONTRACT_CONFLICT` / `CONTRACT_MISSING`):** `ManagerStorePointOfSalePosModal.tsx` contains hardcoded preview coupons (`WELCOME10`, `FIT20`, `FLAT500`) that calculate a client-side discount preview (`finalTotal`) but are NOT sent to `POST /api/v1/manager/store/orders` (order submits full `orderTotal`). A visible `role="note"` disclaimer (`TEXT_COUPON_SERVER_PENDING`) is now rendered when applied until a verified server coupon validation contract is supplied.
+- **Legacy Naming & Dormant Store/Config Fields (Rule 15):** Internal files/locales carry `ManagerStoreProducts*` prefixes; `url_config.ts` holds extra catalog constants (`fetchProducts` and `createOrder` are the only active API methods).
+- **Rule 11 Count & Residual Infra:** `COUNTED_BUSINESS_FILES=35` (`>25`, single cohesive POS checkout workflow); residual `manager_infrastructure` imports remain for `ManagerEnvConfig`, `GYM_DETAILS`, `useManagerInfrastructureMounted`, `useManagerInfrastructureDialogFocusTrap`, and `useManagerInfrastructureUnsavedChangesGuard`.
+- **Host Transport Gap (Read-Only):** `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `src/lib/usePermissions.ts` fails closed without `branchId` (normalized to `'all'`).
+- **Backend & Runtime:** Live backend OpenAPI/RBAC/tenant isolation specs, `next build`, Playwright E2E, `axe-core`, and 7-width/200%-zoom/print visual verification remain `NOT_VERIFIED` / `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child leaf route and route boundaries are present.

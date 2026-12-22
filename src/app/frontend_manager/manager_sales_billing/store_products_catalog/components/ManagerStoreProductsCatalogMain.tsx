@@ -7,6 +7,7 @@ import ManagerStoreProductsCatalogKPIs from '@/app/frontend_manager/manager_sale
 import ManagerStoreProductsCatalogLocalToast from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/components/ManagerStoreProductsCatalogLocalToast';
 import ManagerStoreProductsCatalogProductGrid from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/components/ManagerStoreProductsCatalogProductGrid';
 import ManagerStoreProductsCatalogProductModal from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/components/ManagerStoreProductsCatalogProductModal';
+import { ManagerStoreProductsCatalogSectionBoundary } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/components/ManagerStoreProductsCatalogSectionBoundary';
 import { useManagerStoreProductsUiStore } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/state/useManagerStoreProductsUiStore';
 
 /** @description Composes the autonomous Store Product Catalogue leaf page. */
@@ -37,8 +38,22 @@ export default function StoreProductsCatalogMain() {
           data-testid="manager_sales_billing-store-products-catalog-toast"
         />
       )}
-      <ManagerStoreProductsCatalogKPIs />
-      <ManagerStoreProductsCatalogProductGrid />
+      <ManagerStoreProductsCatalogSectionBoundary
+        sectionName="kpis"
+        title={t('CATALOG_BOUNDARY_TITLE')}
+        description={t('CATALOG_BOUNDARY_MESSAGE')}
+        retryLabel={t('CATALOG_BOUNDARY_RETRY')}
+      >
+        <ManagerStoreProductsCatalogKPIs />
+      </ManagerStoreProductsCatalogSectionBoundary>
+      <ManagerStoreProductsCatalogSectionBoundary
+        sectionName="grid"
+        title={t('CATALOG_BOUNDARY_TITLE')}
+        description={t('CATALOG_BOUNDARY_MESSAGE')}
+        retryLabel={t('CATALOG_BOUNDARY_RETRY')}
+      >
+        <ManagerStoreProductsCatalogProductGrid />
+      </ManagerStoreProductsCatalogSectionBoundary>
       <ManagerStoreProductsCatalogProductModal />
     </section>
   );

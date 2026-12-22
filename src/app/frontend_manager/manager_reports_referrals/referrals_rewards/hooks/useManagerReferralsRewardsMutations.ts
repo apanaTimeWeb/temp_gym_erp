@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import type { ApiResponse, ValidationErrorItem } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
@@ -37,6 +38,8 @@ export function useManagerReferralsRewardsMutations() {
   const t = useTranslations('MANAGER_REFERRALS_REWARDS');
   const { confirm } = useConfirm();
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const scope = { tenantId: user?.tenantId ?? null, branchId: null, userId: user?.id ?? null };
   const claimKeyByReferralRef = useRef(new Map<string, string>());
   const createKeyRef = useRef<{ key: string; fingerprint: string } | null>(null);
   const requireSuccess = async <T,>(request: Promise<ApiResponse<T>>, fallbackMessage: string) => {
@@ -50,7 +53,7 @@ export function useManagerReferralsRewardsMutations() {
     onSuccess: (res) => {
       createKeyRef.current = null;
       ManagerInfrastructureShowSuccessToast(res.message, 'manager-referral-success');
-      void queryClient.invalidateQueries({ queryKey: ManagerReferralsRewardsQueryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ManagerReferralsRewardsQueryKeys.scopedAll(scope) });
     },
     onError: (err) => ManagerInfrastructureShowErrorToast(err, 'manager-referrals-error'),
   });
@@ -60,7 +63,7 @@ export function useManagerReferralsRewardsMutations() {
     onSuccess: (res, variables) => {
       claimKeyByReferralRef.current.delete(variables.id);
       ManagerInfrastructureShowSuccessToast(res.message, `manager-referral-${variables.id}-claim-success`);
-      void queryClient.invalidateQueries({ queryKey: ManagerReferralsRewardsQueryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ManagerReferralsRewardsQueryKeys.scopedAll(scope) });
     },
     onError: (err, variables) => ManagerInfrastructureShowErrorToast(err, `manager-referral-${variables.id}-claim-error`),
   });

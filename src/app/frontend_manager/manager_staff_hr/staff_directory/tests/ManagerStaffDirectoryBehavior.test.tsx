@@ -1,13 +1,17 @@
 // RESPONSIBILITY: Verifies live-like MSW behavioral flows for Staff Directory (load, 500 error recovery, Clear Filters, and idempotency retry).
 import { HttpResponse, http } from 'msw';
+import { StatusCodes } from 'http-status-codes';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({ can: () => false, user: { id: 'mgr-1', tenantId: 'gym-1', branchId: null } }),
+}));
 import StaffDirectoryMain from '@/app/frontend_manager/manager_staff_hr/staff_directory/components/ManagerStaffDirectoryMain';
 import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API } from '@/app/frontend_manager/manager_staff_hr/staff_directory/config/manager_staff_hr_staff_directory.url_config';
 import { managerHrHandlers, resetManagerStaffDirectoryMockState } from '@/app/frontend_manager/manager_staff_hr/staff_directory/mocks/handlers/ManagerStaffDirectoryMockHandlers';
@@ -29,8 +33,8 @@ describe('StaffDirectoryMain behavioral flows', () => {
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API.STAFF_BASE), () => {
         if (shouldFail) {
           return HttpResponse.json(
-            { success: false, message: 'Staff query failure', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() },
-            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+            { success: false, message: 'Staff query failure', data: null, errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({
@@ -84,8 +88,8 @@ describe('StaffDirectoryMain behavioral flows', () => {
         capturedKeys.push(request.headers.get('Idempotency-Key') ?? '');
         if (attempt === 1) {
           return HttpResponse.json(
-            { success: false, message: 'Duplicate gateway failure', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() },
-            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+            { success: false, message: 'Duplicate gateway failure', data: null, errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         const body = (await request.json()) as Record<string, unknown>;

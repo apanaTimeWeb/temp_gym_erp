@@ -9,6 +9,7 @@ import ManagerSalesOverviewAllMemberships from '@/app/frontend_manager/manager_s
 import ManagerSalesOverviewMembershipReport from '@/app/frontend_manager/manager_sales_billing/sales_overview/components/ManagerSalesOverviewMembershipReport';
 import ManagerSalesOverview from '@/app/frontend_manager/manager_sales_billing/sales_overview/components/ManagerSalesOverview';
 import ManagerSalesOverviewPendingPayments from '@/app/frontend_manager/manager_sales_billing/sales_overview/components/ManagerSalesOverviewPendingPayments';
+import { ManagerSalesOverviewSectionBoundary } from '@/app/frontend_manager/manager_sales_billing/sales_overview/components/ManagerSalesOverviewSectionBoundary';
 import { useManagerSalesOverviewLogic } from '@/app/frontend_manager/manager_sales_billing/sales_overview/hooks/useManagerSalesOverviewLogic';
 
 /** @description Renders sales sections and provides a shared retry action when any section query fails. */
@@ -36,11 +37,19 @@ export function ManagerSalesOverviewContent() {
         )}
         <div className="bg-card rounded-2xl shadow-card border border-border overflow-hidden">
           <ManagerSalesOverviewTabs data-testid="manager_sales-managersalescontent-sales-tabs-1" />
-          <div id={`manager-sales-tabpanel-${view}`} role="tabpanel" className="p-4 sm:p-5">
-            {view === 'overview' && <ManagerSalesOverview />}
-            {view === 'membership-report' && <ManagerSalesOverviewMembershipReport />}
-            {view === 'pending-payments' && <ManagerSalesOverviewPendingPayments />}
-            {view === 'all-memberships' && <ManagerSalesOverviewAllMemberships />}
+          <div id={`manager-sales-tabpanel-${view}`} role="tabpanel" aria-labelledby={`manager-sales-tab-${view}`} className="p-4 sm:p-5">
+            <ManagerSalesOverviewSectionBoundary
+              sectionName={view}
+              title={t('BOUNDARY_TITLE')}
+              description={t('BOUNDARY_MESSAGE')}
+              retryLabel={t('BOUNDARY_RETRY')}
+              onRetry={() => { void loadAll(); }}
+            >
+              {view === 'overview' && <ManagerSalesOverview />}
+              {view === 'membership-report' && <ManagerSalesOverviewMembershipReport />}
+              {view === 'pending-payments' && <ManagerSalesOverviewPendingPayments />}
+              {view === 'all-memberships' && <ManagerSalesOverviewAllMemberships />}
+            </ManagerSalesOverviewSectionBoundary>
           </div>
         </div>
       </div>

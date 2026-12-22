@@ -30,13 +30,15 @@ The route/API configuration is leaf-owned at `config/manager_attendance_tracking
 Source schema artifacts migrated into `schemas/`: manager_attendance_tracking_form.schemas.ts, manager_attendance_tracking.schemas.ts, manager_attendance_tracking_snapshot.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+Module-owned tenant/branch/user-scoped query key factory lives in `api/manager_attendance_tracking.query_keys.ts` (`MANAGER_ATTENDANCE_TRACKING_QUERY_KEYS` / `ManagerAttendanceTrackingQueryKeys`). Scope derives from async verified session identity via `usePermissions()` (`@/lib/usePermissions`) instead of legacy synchronous `getUser()` (which always returns `null`).
 
 ## 7. Mutation Inventory
-The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
+- `markAttendance`: `POST /api/v1/manager/attendance` — pure RFC UUIDv4 `Idempotency-Key` generated once per intent/date in `useRef`, reused on retry.
+- `checkOutAttendance`: `POST /api/v1/manager/attendance/checkout/:id` — pure RFC UUIDv4 `Idempotency-Key` generated once per record intent, reused on retry.
+- Invalidations target `ManagerAttendanceTrackingQueryKeys.scopedAll(scope)` (never unscoped global cache).
 
 ## 8. Permissions and Role Rules
-This source belongs to the Manager frontend. The archive does not include backend authorization, role policy, tenant isolation, or server enforcement evidence. Frontend visibility must not be treated as authorization.
+This source belongs to the Manager frontend. `usePermissions()` (`@/lib/usePermissions`) provides server-verified session identity (`tenantId`, `id`, `role`), while capability checks remain fail-closed until backend grant claims exist. Backend source code and server-side RBAC enforcement are `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`.
 
 ## 9. State Ownership
 Server state remains managed by the original query hooks. Existing client UI state and store ownership are preserved under `state/` or the relevant leaf hook, without introducing entity persistence in browser storage.
@@ -63,25 +65,38 @@ Preserve existing query keys and invalidation paths. Any future API mutation req
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 11. Current test files include: ManagerAttendanceTrackingBehavior.test.tsx, ManagerAttendanceTrackingFormatters.test.ts, ManagerAttendanceTrackingQueryKeys.test.ts, ManagerAttendanceTrackingUrlContract.test.ts, ManagerAttendanceTrackingViewConstants.test.ts, useManagerAttendanceTrackingForm.test.ts, useManagerAttendanceTrackingLogic.test.ts, useManagerAttendanceTrackingMutations.test.ts, useManagerAttendanceTrackingQrScannerLogic.test.ts, useManagerAttendanceTrackingQueries.test.ts, useManagerAttendanceTrackingUiStore.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Test files (13 Vitest specs) under `tests/`: `ManagerAttendanceTrackingBehavior.test.tsx`, `ManagerAttendanceTrackingFormatters.test.ts`, `ManagerAttendanceTrackingMockScenarios.test.ts`, `ManagerAttendanceTrackingQueryKeys.test.ts`, `ManagerAttendanceTrackingTablePresentation.test.tsx`, `ManagerAttendanceTrackingUrlContract.test.ts`, `ManagerAttendanceTrackingViewConstants.test.ts`, `useManagerAttendanceTrackingForm.test.ts`, `useManagerAttendanceTrackingLogic.test.ts`, `useManagerAttendanceTrackingMutations.test.ts`, `useManagerAttendanceTrackingQrScannerLogic.test.ts`, `useManagerAttendanceTrackingQueries.test.ts`, `useManagerAttendanceTrackingUiStore.test.ts`.
+`ManagerAttendanceTrackingBehavior.test.tsx` runs against a local `setupServer` MSW instance and `ManagerAttendanceTrackingHarness` with zero `manager_infrastructure` imports (covering EN/HI rendering, canonical pagination `meta`, empty state, error + Retry recovery, and UUIDv4 `Idempotency-Key`). `playwright_E2E/frontend_manager_e2e/` is not present (`NOT_VERIFIED` / `DEFERRED_TO_HOST_RUNTIME`).
 
-## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+## 18. Architecture Exceptions & 5-Gate Split Analysis
+- **Compatibility route:** `/frontend_manager/manager_attendance` redirects cleanly to `/frontend_manager/manager_attendance/attendance_tracking`.
+- **5-Gate Qualification & Goldilocks Count (`58` executable business files after inlining local focus trap, responsive table, CSV/date-range helpers, and modal fields split):** Exceeds the 25-file ceiling; contains 2 distinct operational workflows (`attendance_tracking` table/modal/calendar + `qr_scanner` kiosk) plus `local_*` compatibility shims. Splitting `qr_scanner` into a sibling autonomous submodule (`attendance_qr_scanner/`) changes route/navigation registration (`ManagerNavigationHeaderNavigationConfig.ts`) and requires explicit scope approval before moving routes. Recorded honestly as an open architectural split item rather than guessing.
+- **Standalone env & storage note:** `constants/ManagerAttendanceTrackingLocalEnvConfig.ts` reads `process.env.NEXT_PUBLIC_*` directly for local demo flag; host `@/config/env` remains authoritative for production.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- Backend OpenAPI spec, controller authorization rules, DTO `@Max` pagination limits (`useActiveMembersQuery` uses `limit: '100'`), and tenant enforcement are not included in this workspace (`CONTRACT_MISSING` / `BACKEND_ENFORCEMENT_REQUIRED_NOT_VERIFIABLE_FROM_FRONTEND`).
+- `src/lib/managerMockHandlers.ts` imports fixtures directly from this leaf's `mocks/fixtures/`, so existing fixture file paths/exports are preserved.
+- Several non-component files (`constants/ManagerAttendanceTrackingLocal*.ts`, `schemas/ManagerAttendanceTrackingLocalEnvSchema.ts`, `types/ManagerAttendanceTrackingLocal*.ts`, `utils/ManagerAttendanceTracking*.ts`) still carry PascalCase filenames for backward-compatibility with existing imports; normalizing filenames is deferred to a dedicated rename pass.
+- Browser/Playwright/axe/200%-zoom visual runtime execution is deferred (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child Tier4 leaf route exists.
-- [x] Business source, tests, mocks and locales are owned by the leaf.
-- [x] Canonical folders are used; module-owned filenames receive the leaf prefix.
-- [x] URL/API config is leaf-local and keeps existing URL values.
-- [x] Documentation trio, host contract stub and isolated test harness exist.
-- [ ] All five qualification gates and workflow splitting are approved only after the post-migration physical audit.
-- [ ] Host test/typecheck/build/browser and accessibility execution remain `NOT_VERIFIED`.
+- [x] Direct-child Tier4 leaf route exists (`attendance_tracking/`).
+- [x] Zero `manager_infrastructure` imports remain inside `attendance_tracking/`.
+- [x] UUIDv4 `Idempotency-Key` lifecycle fixed (no `:date` suffix, reused on retries).
+- [x] Session-verified query scope via `usePermissions()` (no synchronous `null` `getUser()`).
+- [x] PII phone numbers masked via `ManagerAttendanceTrackingMaskSensitiveData()` in modal dropdown.
+- [x] EN/HI locale parity verified including table headers, CSV headers, validation messages, retry/dismiss labels, and unsaved-changes guard keys.
+- [x] `contracts/host-stubs.d.ts` aligned 1:1 with host `src/lib/*` public signatures.
+- [ ] Goldilocks file count (>25 exec files) & PascalCase non-component filenames require explicit split/rename scope decision.
+- [ ] Browser/Playwright/axe/live backend runtime verification (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 21. Standalone Run, Mock and Test Harness
-The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerAttendanceTrackingHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.
+- Route: `/frontend_manager/manager_attendance/attendance_tracking` (QR scanner: `?view=qr-scanner`)
+- Unit/Integration tests: `npx vitest run src/app/frontend_manager/manager_attendance/attendance_tracking`
+- Typecheck: `npm run typecheck`
+- Lint: `npx eslint src/app/frontend_manager/manager_attendance`
+- Locale merge check: `npm run i18n:merge`
+- Local harness: `tests/harness/ManagerAttendanceTrackingHarness.tsx` (supports `locale="en" | "hi"`) and `mocks/scenarios/ManagerAttendanceTrackingMockScenarios.ts`.
 
 ## 22. Module Portability, Host Integration and Version History
 The leaf owns code under standard category folders and has a canonical route/API config. Host stubs are declarations for isolated testing only and must not substitute for production host modules. RBG20+ carries out source moves in bounded, separately checkpointed batches. Live runtime verification remains `NOT_VERIFIED_HOST_RUNTIME`.

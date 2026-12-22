@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Owns maintenance ticket fetch, create, and resolve API transport calls via apiFetch with Zod boundary validation.
 import { MANAGER_MAINTENANCE_REQUESTS_API } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/config/manager_maintenance_requests.url_config';
 import { z } from 'zod';
 

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Owns HTTP transport and Zod boundary validation for the Manager Grievance Resolution API.
 import { MANAGER_GRIEVANCE_RESOLUTION_API } from '@/app/frontend_manager/manager_grievances/grievance_resolution/config/manager_grievance_resolution.url_config';
 import { z } from 'zod';
 

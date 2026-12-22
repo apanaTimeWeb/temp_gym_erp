@@ -211,6 +211,7 @@
     "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
     "COPY_MEMBER_FALLBACK": "सदस्य",
     "COPY_ERROR_LOAD_KPIS": "पूछताछ आँकड़े लोड करने में असमर्थ।",
-    "COPY_ERROR_LOAD_PLANS": "सदस्यता प्लान लोड करने में असमर्थ।"
+    "COPY_ERROR_LOAD_PLANS": "सदस्यता प्लान लोड करने में असमर्थ।",
+    "COPY_CLEAR_SEARCH": "खोज साफ़ करें"
   }
 }

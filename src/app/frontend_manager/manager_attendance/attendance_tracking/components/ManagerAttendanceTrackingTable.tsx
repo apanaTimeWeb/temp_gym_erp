@@ -1,19 +1,27 @@
-// RESPONSIBILITY: Renders the Attendance records data table, loading skeleton, error state, empty state, and pagination.
+// RESPONSIBILITY: Renders the Attendance records data table, loading skeleton, error state with retry, empty state, and pagination.
 'use client';
 
+import { RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
 import ManagerPagination from '@/components/ui/manager_pagination/ManagerPagination';
-
-import { MANAGER_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/ManagerAttendanceTrackingLocalPaginationDefaults';
-
 import ManagerAttendanceTrackingEmptyState from '@/app/frontend_manager/manager_attendance/attendance_tracking/components/ManagerAttendanceTrackingEmptyState';
+import ManagerAttendanceTrackingResponsiveTable from '@/app/frontend_manager/manager_attendance/attendance_tracking/components/ManagerAttendanceTrackingResponsiveTable';
 import ManagerAttendanceTrackingTableRow from '@/app/frontend_manager/manager_attendance/attendance_tracking/components/ManagerAttendanceTrackingTableRow';
-import { ATTENDANCE_TABLE_HEADERS } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking_shared.constants';
+import { MANAGER_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/ManagerAttendanceTrackingLocalPaginationDefaults';
 import { useManagerAttendanceTrackingLogic } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingLogic';
 
-const TABLE_COLUMN_COUNT = 9;
+const TABLE_HEADER_KEYS = [
+  'COL_NAME',
+  'COL_TYPE',
+  'COL_STATUS',
+  'COL_DATE',
+  'COL_CHECK_IN',
+  'COL_CHECK_OUT',
+  'COL_DURATION',
+  'COL_METHOD',
+  'COL_ACTIONS',
+] as const;
 
 export default function ManagerAttendanceTrackingTable() {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
@@ -29,8 +37,10 @@ export default function ManagerAttendanceTrackingTable() {
     setCalendarUser,
     checkOutAttendance,
     checkingOutId,
+    loadAll,
   } = useManagerAttendanceTrackingLogic();
 
+  const tableHeaders = TABLE_HEADER_KEYS.map((key) => t(key));
   const totalPages = Math.max(1, Math.ceil(totalRecords / MANAGER_ITEMS_PER_PAGE));
 
   return (
@@ -49,24 +59,39 @@ export default function ManagerAttendanceTrackingTable() {
           ))}
         </div>
       ) : isError ? (
-        <div className="text-center py-16 m-4" role="alert">
+        <div className="flex flex-col items-center justify-center gap-3 text-center py-16 m-4" role="alert">
           <p className="text-danger-text font-medium">{errorMessage || t('TEXT_GENERIC_ERROR')}</p>
           <span className="text-sm text-text-secondary">{t('COPY_RETRY_REQUEST')}</span>
+          <button
+            type="button"
+            data-testid="manager_attendance-table-retry"
+            onClick={() => { void loadAll(); }}
+            className="min-h-11 min-w-28 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          >
+            <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
+            {t('COPY_RETRY')}
+          </button>
         </div>
       ) : (
-        <div className="max-h-screen overflow-auto">
-          <ManagerInfrastructureResponsiveTable labels={ATTENDANCE_TABLE_HEADERS}>
-            <table className="w-full text-sm">
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label={t('TEXT_ATTENDANCE_TABLE_LABEL')}
+          className="max-h-screen overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        >
+          <ManagerAttendanceTrackingResponsiveTable labels={tableHeaders}>
+            <table className="w-full text-sm" aria-label={t('TEXT_ATTENDANCE_TABLE_LABEL')}>
               <thead>
-                <tr className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
-                  {ATTENDANCE_TABLE_HEADERS.map((h, hIdx) => (
+                <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
+                  {TABLE_HEADER_KEYS.map((key, hIdx) => (
                     <th
-                      key={h}
-                      className={`text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-2.5 py-3.5 whitespace-nowrap ${
-                        hIdx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                      key={key}
+                      scope="col"
+                      className={`text-start text-table-header font-bold text-text-secondary uppercase tracking-wider px-2.5 py-3.5 whitespace-nowrap ${
+                        hIdx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                       }`}
                     >
-                      {h}
+                      {t(key)}
                     </th>
                   ))}
                 </tr>
@@ -86,14 +111,14 @@ export default function ManagerAttendanceTrackingTable() {
                 ))}
                 {records.length === 0 && (
                   <tr>
-                    <td colSpan={TABLE_COLUMN_COUNT} className="p-0 border-b-0">
+                    <td colSpan={TABLE_HEADER_KEYS.length} className="p-0 border-b-0">
                       <ManagerAttendanceTrackingEmptyState />
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
-          </ManagerInfrastructureResponsiveTable>
+          </ManagerAttendanceTrackingResponsiveTable>
         </div>
       )}
 

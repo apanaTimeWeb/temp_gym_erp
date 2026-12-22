@@ -1,12 +1,18 @@
-// Standalone-only ambient contracts for the autonomous dashboard overview leaf.
-// Host integration must use the real host modules; this file supplies only the
-// documented minimum shapes when the leaf is copied into an isolated test host.
+// Standalone-only ambient host contracts matching real host src/lib/* signatures 1:1.
+// Used for isolated leaf typecheck/tests; host runtime provides the real modules.
 declare module '@/lib/api' {
   export interface ApiSuccess<T> {
     success: true;
     message: string;
     data: T;
-    meta?: { total: number; page: number; limit: number; totalPages: number; hasNextPage: boolean; hasPrevPage: boolean };
+    meta?: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+      hasNextPage: boolean;
+      hasPrevPage: boolean;
+    };
     requestId: string;
   }
   export interface ApiFailure {
@@ -19,8 +25,41 @@ declare module '@/lib/api' {
     requestId: string;
     validationErrors?: Array<{ field: string; message: string }>;
   }
-  export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit & { dataSchema?: { parse(input: unknown): T } }): Promise<ApiResponse<T>>;
+  export type ApiResponse<T> = (ApiSuccess<T> | ApiFailure) & {
+    status?: number;
+    ok?: boolean;
+    json?: () => Promise<unknown>;
+    text?: () => Promise<string>;
+  };
+  export type ValidationErrorItem = NonNullable<ApiFailure['validationErrors']>[number];
+  type SafeSchema = { safeParse(value: unknown): { success: boolean; data?: unknown } };
+  export type ApiFetchOptions = RequestInit & {
+    dataSchema?: SafeSchema;
+    responseSchema?: SafeSchema;
+    schema?: SafeSchema;
+  };
+  export interface UserProfile {
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    tenantId?: string;
+    permissions?: string[];
+  }
+  export function apiFetch<T = unknown>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+  export function getUser(): UserProfile | null;
+  export function getVerifiedSessionUser(signal?: AbortSignal): Promise<UserProfile | null>;
+  export function logout(): Promise<void>;
+}
+
+declare module '@/lib/usePermissions' {
+  import type { UserProfile } from '@/lib/api';
+  export type UserSessionData = UserProfile;
+  export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+  export default usePermissions;
 }
 
 declare module '@/lib/logger' {
@@ -32,24 +71,6 @@ declare module '@/lib/logger' {
   };
 }
 
-declare module '@/lib/socket' {
-  export const socketService: {
-    subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
-    emit: (event: string, payload: unknown) => void;
-  };
-}
-
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
-}
-
-declare module '@/components/ui/*' {
-  import type React from 'react';
-  export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>;
-  const Component: React.FC<StubComponentProps>;
-  export default Component;
-  export const Button: React.FC<StubComponentProps>;
-  export const Dialog: React.FC<StubComponentProps>;
-  export const Input: React.FC<StubComponentProps>;
-  export const Card: React.FC<StubComponentProps>;
 }

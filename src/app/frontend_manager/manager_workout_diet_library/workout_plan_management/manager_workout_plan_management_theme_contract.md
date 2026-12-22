@@ -71,7 +71,12 @@ When this feature is copied to another compatible application, define the listed
 | --- | --- |
 | `--info` | Solid informational border/outline color |
 
-## Additional Consumed Motion Tokens (Static Source Audit)
+## Additional Consumed Tokens (Deep Audit — Unit 31)
 
-| CSS Variable | Current Usage |
+| CSS Variable / Utility | Current Usage |
 | --- | --- |
+| `--border-input` (`border-border-input`) | Search, level select, and modal input borders |
+| `--primary-text` (`text-primary-text`) | AA-safe Cancel button and Close hover foreground (replaces `text-primary`) |
+| `--focus-ring` (`focus-visible:ring-focus-ring`) | Focus-visible ring across buttons, cards, and error boundaries |
+
+> `STRICT_HITS=0`, `TABLE_Z_HITS=0`. Modal backdrop remains `z-30`; sticky modal footer remains `z-10`. Section ErrorBoundary uses semantic `border-danger`, `bg-danger-bg`, `text-danger-text`, `bg-primary`, `text-on-primary`, and `motion-safe:`.

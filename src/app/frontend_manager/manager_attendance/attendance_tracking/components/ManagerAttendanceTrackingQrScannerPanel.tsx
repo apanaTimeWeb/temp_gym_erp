@@ -1,11 +1,14 @@
 // RESPONSIBILITY: Renders the verification & recent check-ins panel inside the Attendance QR scanner dialog.
 'use client';
 import { ScanLine, UserCheck, AlertCircle, Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking.constants';
 import { MANAGER_QR_STATUS_LABELS } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking_qr_scanner.constants';
-import { ManagerAttendanceTrackingDisplayValue } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingFormatters';
+import {
+  ManagerAttendanceTrackingDisplayValue,
+  ManagerAttendanceTrackingFormatTime,
+} from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingFormatters';
 import type { ManagerQrScanHistoryRecord, ManagerQrScanStatus } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking_qr_scanner.types';
 import type { MemberSnapshot } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking_snapshot.types';
 
@@ -14,6 +17,7 @@ interface ManagerAttendanceTrackingQrScannerPanelProps {
   currentMember: MemberSnapshot | null;
   history: ManagerQrScanHistoryRecord[];
   demoMode: boolean;
+  isCheckingIn: boolean;
   onCheckIn: () => void;
   onResetStatus: () => void;
 }
@@ -23,13 +27,15 @@ export default function ManagerAttendanceTrackingQrScannerPanel({
   currentMember,
   history,
   demoMode,
+  isCheckingIn,
   onCheckIn,
   onResetStatus,
 }: ManagerAttendanceTrackingQrScannerPanelProps) {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
+  const locale = useLocale();
 
   return (
-    <div className="w-full md:w-96 flex flex-col overflow-y-auto custom-scrollbar">
+    <div className="w-full md:w-96 flex flex-col overflow-y-auto">
       <div className="p-6 border-b border-border flex flex-col justify-center min-h-72">
         {status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.IDLE && (
           <div className="flex flex-col items-center justify-center text-center text-text-secondary h-full">
@@ -39,8 +45,8 @@ export default function ManagerAttendanceTrackingQrScannerPanel({
         )}
 
         {status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.SCANNING && (
-          <div className="flex flex-col items-center justify-center text-center text-text-primary h-full">
-            <Loader2 size={18} strokeWidth={2} className="mb-4 motion-safe:animate-spin" aria-hidden="true" />
+          <div className="flex flex-col items-center justify-center text-center text-text-primary h-full" role="status" aria-live="polite">
+            <Loader2 size={18} strokeWidth={2} className="mb-4 motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
             <p className="text-lg font-bold">{t('COPY_VERIFYING')}</p>
           </div>
         )}
@@ -56,8 +62,15 @@ export default function ManagerAttendanceTrackingQrScannerPanel({
             <h3 className="text-2xl font-black text-text-primary">{ManagerAttendanceTrackingDisplayValue(currentMember?.name)}</h3>
             <p className="text-sm font-bold text-text-secondary mb-1">{ManagerAttendanceTrackingDisplayValue(currentMember?.id)}</p>
 
-            <div className={`mt-3 px-4 py-1.5 rounded-full text-sm font-bold flex items-center gap-2 ${status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ACTIVE ? 'bg-success text-on-success' : 'bg-danger text-on-danger'}`} data-testid="manager_attendance-managerattendanceqrscannermodal-status-badge-1">
-              {status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ACTIVE ? <UserCheck size={18} strokeWidth={2} aria-hidden="true" /> : <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />}
+            <div
+              className={`mt-3 px-4 py-1.5 rounded-full text-sm font-bold flex items-center gap-2 ${status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ACTIVE ? 'bg-success text-on-success' : 'bg-danger text-on-danger'}`}
+              data-testid="manager_attendance-managerattendanceqrscannermodal-status-badge-1"
+            >
+              {status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ACTIVE ? (
+                <UserCheck size={18} strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
+              )}
               {t(MANAGER_QR_STATUS_LABELS[status])}
             </div>
 
@@ -71,18 +84,23 @@ export default function ManagerAttendanceTrackingQrScannerPanel({
               {status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ACTIVE ? (
                 <button
                   data-testid="manager_attendance-manager-qr-scanner-check-in"
+                  disabled={isCheckingIn}
                   onClick={onCheckIn}
-                  className="min-h-11 w-full py-4 bg-success hover:bg-success text-on-success text-lg font-black rounded-2xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center justify-center gap-2 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+                  className="min-h-11 min-w-44 w-full py-4 bg-success hover:brightness-110 text-on-success text-lg font-black rounded-2xl motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center justify-center gap-2 motion-safe:duration-base ease-in-out motion-safe:active:scale-95 disabled:opacity-60"
                   type="button"
                 >
-                  <UserCheck size={18} strokeWidth={2} aria-hidden="true" />
-                  {t('COPY_VERIFY_FACE_AMP_CHECK')}
+                  {isCheckingIn ? (
+                    <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
+                  ) : (
+                    <UserCheck size={18} strokeWidth={2} aria-hidden="true" />
+                  )}
+                  <span>{isCheckingIn ? t('COPY_CHECKING_IN') : t('COPY_VERIFY_FACE_AMP_CHECK')}</span>
                 </button>
               ) : (
                 <button
                   data-testid="manager_attendance-manager-qr-scanner-status"
                   onClick={onResetStatus}
-                  className="min-h-11 w-full py-4 bg-danger hover:bg-danger text-on-danger text-lg font-black rounded-2xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center justify-center gap-2 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
+                  className="min-h-11 w-full py-4 bg-danger hover:brightness-110 text-on-danger text-lg font-black rounded-2xl motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring flex items-center justify-center gap-2 motion-safe:duration-base ease-in-out motion-safe:active:scale-95"
                   type="button"
                 >
                   <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
@@ -108,7 +126,9 @@ export default function ManagerAttendanceTrackingQrScannerPanel({
                   <p className="text-xs text-text-secondary truncate">{h.id}</p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-text-secondary bg-input px-2 py-1 rounded-md shrink-0">{h.time}</span>
+              <span className="text-xs font-bold text-text-secondary bg-input px-2 py-1 rounded-md shrink-0">
+                {ManagerAttendanceTrackingFormatTime(h.time, locale)}
+              </span>
             </div>
           ))}
           {history.length === 0 && (

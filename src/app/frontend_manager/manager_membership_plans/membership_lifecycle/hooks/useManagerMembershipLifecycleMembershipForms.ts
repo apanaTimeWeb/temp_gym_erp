@@ -11,15 +11,17 @@ import { useForm } from 'react-hook-form';
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
-import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
 
 import { MANAGER_MEMBERSHIP_LIFECYCLE_ACTIVE_MEMBER_STATUS } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/constants/manager_membership_lifecycle.constants';
 import { useManagerMembershipLifecycleLogic } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleLogic';
 import { useManagerMembershipLifecycleMembershipMutations } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMembershipMutations';
 import { useManagerMembershipLifecycleMembershipOverviewQuery } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMembershipQueries';
 import { managerPlansActivateSchema, managerPlansFreezeSchema, managerPlansRenewSchema } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/schemas/manager_membership_lifecycle_membership_forms.schemas';
+import {
+  showManagerMembershipLifecycleErrorToast,
+  showManagerMembershipLifecycleSuccessToast,
+} from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleErrorToast';
+import { createManagerMembershipLifecycleIdempotencyKey } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleIdempotency';
 import { mapMembershipLifecycleValidationError } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleMapValidationError';
 import type { ManagerMembershipLifecycleActivateForm, ManagerMembershipLifecycleFreezeForm, ManagerMembershipLifecycleRenewForm } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle_membership_form.types';
 /** Coordinates the three independent membership forms and their mutation lifecycles. */
@@ -67,24 +69,24 @@ export function useManagerMembershipLifecycleMembershipForms() {
     const confirmed = await confirm({ title: t('CONFIRM_MEMBERSHIP_ACTIVATION_TITLE'), message: t('CONFIRM_MEMBERSHIP_ACTIVATION_MESSAGE'), confirmText: t('CONFIRM_MEMBERSHIP_ACTIVATE'), type: 'warning' });
     if (!confirmed) return;
     const fingerprint = JSON.stringify(data);
-    if (activateKeyRef.current?.fingerprint !== fingerprint) activateKeyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
-    try { const response = await activateMutation.mutateAsync({ payload: data, idempotencyKey: activateKeyRef.current.key }); activateForm.reset(); activateKeyRef.current = null; ManagerInfrastructureShowSuccessToast(response.message, 'manager-plans-activate-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'planId' | 'startDate'>(['memberId', 'planId', 'startDate']), activateForm.setError, t('TEXT_GENERIC_ERROR')); ManagerInfrastructureShowErrorToast(error, 'manager-plans-activate-error'); }
+    if (activateKeyRef.current?.fingerprint !== fingerprint) activateKeyRef.current = { fingerprint, key: createManagerMembershipLifecycleIdempotencyKey() };
+    try { const response = await activateMutation.mutateAsync({ payload: data, idempotencyKey: activateKeyRef.current.key }); activateForm.reset(); activateKeyRef.current = null; showManagerMembershipLifecycleSuccessToast(response.message, 'manager-plans-activate-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'planId' | 'startDate'>(['memberId', 'planId', 'startDate']), activateForm.setError, t('TEXT_GENERIC_ERROR')); showManagerMembershipLifecycleErrorToast(error, 'manager-plans-activate-error', t('TEXT_GENERIC_ERROR')); }
   })(event);
   const submitRenew = (event?: BaseSyntheticEvent) => renewForm.handleSubmit(async (data) => {
     renewForm.clearErrors('root');
     const confirmed = await confirm({ title: t('CONFIRM_MEMBERSHIP_RENEWAL_TITLE'), message: t('CONFIRM_MEMBERSHIP_RENEWAL_MESSAGE'), confirmText: t('CONFIRM_MEMBERSHIP_RENEW'), type: 'warning' });
     if (!confirmed) return;
     const fingerprint = JSON.stringify(data);
-    if (renewKeyRef.current?.fingerprint !== fingerprint) renewKeyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
-    try { const response = await renewMutation.mutateAsync({ payload: data, idempotencyKey: renewKeyRef.current.key }); renewForm.reset(); renewKeyRef.current = null; ManagerInfrastructureShowSuccessToast(response.message, 'manager-plans-renew-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'planId' | 'newExpiryDate'>(['memberId', 'planId', 'newExpiryDate']), renewForm.setError, t('TEXT_GENERIC_ERROR')); ManagerInfrastructureShowErrorToast(error, 'manager-plans-renew-error'); }
+    if (renewKeyRef.current?.fingerprint !== fingerprint) renewKeyRef.current = { fingerprint, key: createManagerMembershipLifecycleIdempotencyKey() };
+    try { const response = await renewMutation.mutateAsync({ payload: data, idempotencyKey: renewKeyRef.current.key }); renewForm.reset(); renewKeyRef.current = null; showManagerMembershipLifecycleSuccessToast(response.message, 'manager-plans-renew-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'planId' | 'newExpiryDate'>(['memberId', 'planId', 'newExpiryDate']), renewForm.setError, t('TEXT_GENERIC_ERROR')); showManagerMembershipLifecycleErrorToast(error, 'manager-plans-renew-error', t('TEXT_GENERIC_ERROR')); }
   })(event);
   const submitFreeze = (event?: BaseSyntheticEvent) => freezeForm.handleSubmit(async (data) => {
     freezeForm.clearErrors('root');
     const confirmed = await confirm({ title: t('CONFIRM_MEMBERSHIP_FREEZE_TITLE'), message: t('CONFIRM_MEMBERSHIP_FREEZE_MESSAGE'), confirmText: t('CONFIRM_MEMBERSHIP_FREEZE'), type: 'warning' });
     if (!confirmed) return;
     const fingerprint = JSON.stringify(data);
-    if (freezeKeyRef.current?.fingerprint !== fingerprint) freezeKeyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
-    try { const response = await freezeMutation.mutateAsync({ payload: data, idempotencyKey: freezeKeyRef.current.key }); freezeForm.reset(); freezeKeyRef.current = null; ManagerInfrastructureShowSuccessToast(response.message, 'manager-plans-freeze-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'freezeFrom' | 'freezeUntil'>(['memberId', 'freezeFrom', 'freezeUntil']), freezeForm.setError, t('TEXT_GENERIC_ERROR')); ManagerInfrastructureShowErrorToast(error, 'manager-plans-freeze-error'); }
+    if (freezeKeyRef.current?.fingerprint !== fingerprint) freezeKeyRef.current = { fingerprint, key: createManagerMembershipLifecycleIdempotencyKey() };
+    try { const response = await freezeMutation.mutateAsync({ payload: data, idempotencyKey: freezeKeyRef.current.key }); freezeForm.reset(); freezeKeyRef.current = null; showManagerMembershipLifecycleSuccessToast(response.message, 'manager-plans-freeze-success'); } catch (error: unknown) { mapMembershipLifecycleValidationError(error, new Set<'memberId' | 'freezeFrom' | 'freezeUntil'>(['memberId', 'freezeFrom', 'freezeUntil']), freezeForm.setError, t('TEXT_GENERIC_ERROR')); showManagerMembershipLifecycleErrorToast(error, 'manager-plans-freeze-error', t('TEXT_GENERIC_ERROR')); }
   })(event);
   const handleTabChange = (nextTab: typeof activeTab) => { if (nextTab === activeTab) return; void confirmAndClose(() => setActiveTab(nextTab)); };
 

@@ -41,14 +41,14 @@ export default function ManagerTrainerScheduleShiftModal() {
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
-        <form onSubmit={submit} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 custom-scrollbar" data-testid="manager_schedule-managerscheduleshiftmodal-form-1">
+        <form noValidate onSubmit={submit} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 custom-scrollbar" data-testid="manager_schedule-managerscheduleshiftmodal-form-1">
           {errors.root?.message && (
             <p role="alert" className="rounded-xl border border-danger bg-danger-bg px-3.5 py-2.5 text-xs text-danger-text">
               {errors.root.message}
             </p>
           )}
           <div>
-            <label htmlFor="manager-managerscheduleshiftmodal-field-1" className="block text-sm font-medium text-text-secondary mb-1">{t('COPY_TRAINER_1')}</label>
+            <span className="block text-sm font-medium text-text-secondary mb-1">{t('COPY_TRAINER_1')}</span>
             <Controller
               control={control}
               name="trainerId"
@@ -122,7 +122,7 @@ export default function ManagerTrainerScheduleShiftModal() {
           </div>
           {currentStatus === 'Leave' && (
             <div>
-              <label htmlFor="manager-managerscheduleshiftmodal-field-substitute" className="block text-sm font-medium text-text-secondary mb-1">{t('TEXT_SUBSTITUTE_TRAINER_OPTIONAL')}</label>
+              <span className="block text-sm font-medium text-text-secondary mb-1">{t('TEXT_SUBSTITUTE_TRAINER_OPTIONAL')}</span>
               <Controller
                 control={control}
                 name="substituteTrainerId"
@@ -148,8 +148,11 @@ export default function ManagerTrainerScheduleShiftModal() {
               maxLength={120}
               {...register('location')}
               placeholder={t('TEXT_SHIFT_LOCATION_PLACEHOLDER')}
+              aria-invalid={errors.location ? 'true' : undefined}
+              aria-describedby={errors.location ? 'managerscheduleshiftmodal-location-error' : undefined}
               className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
+            {errors.location && <p id="managerscheduleshiftmodal-location-error" role="alert" className="text-xs text-danger-text mt-1">{errors.location.message}</p>}
           </div>
           <div>
             <label htmlFor="manager-managerscheduleshiftmodal-field-6" className="block text-sm font-medium text-text-secondary mb-1">{t('COPY_NOTES')}</label>
@@ -159,8 +162,11 @@ export default function ManagerTrainerScheduleShiftModal() {
               type="text"
               maxLength={500}
               {...register('notes')}
+              aria-invalid={errors.notes ? 'true' : undefined}
+              aria-describedby={errors.notes ? 'managerscheduleshiftmodal-notes-error' : undefined}
               className="min-h-11 w-full bg-input border border-border-input rounded-lg px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
+            {errors.notes && <p id="managerscheduleshiftmodal-notes-error" role="alert" className="text-xs text-danger-text mt-1">{errors.notes.message}</p>}
           </div>
           <div className="sticky bottom-0 bg-overlay border-t border-border pt-4 flex flex-col-reverse sm:flex-row justify-end gap-3 shrink-0">
             <button

@@ -1,7 +1,7 @@
 import { MANAGER_LIBRARY_DIET_PLANS_API } from '@/app/frontend_manager/manager_workout_diet_library/library_diet_plans/config/manager_library_diet_plans.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
 
@@ -51,7 +51,7 @@ export const managerLibraryHandlers = [
   http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_LIBRARY_DIET_PLANS_API.EXERCISES_BASE}/:id`), async ({ request, params }) => {
     const body = await request.json() as Partial<Exercise>;
     const index = mockExercises.findIndex(e => e.id === params.id);
-    if (index === -1) return HttpResponse.json({ success: false, message: 'Exercise not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (index === -1) return HttpResponse.json({ success: false, message: 'Exercise not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
     mockExercises[index] = { ...mockExercises[index], ...body } as Exercise;
     return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Exercise updated successfully', data: mockExercises[index] });
   }),
@@ -85,7 +85,7 @@ export const managerLibraryHandlers = [
   http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_LIBRARY_DIET_PLANS_API.DIET_PLANS_BASE}/:id`), async ({ request, params }) => {
     const body = await request.json() as Partial<DietPlan>;
     const index = mockDietPlans.findIndex(plan => plan.id === params.id);
-    if (index === -1) return HttpResponse.json({ success: false, message: 'Diet plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (index === -1) return HttpResponse.json({ success: false, message: 'Diet plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
     mockDietPlans[index] = { ...mockDietPlans[index], ...body } as DietPlan;
     return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Diet plan updated successfully', data: mockDietPlans[index] });
   }),

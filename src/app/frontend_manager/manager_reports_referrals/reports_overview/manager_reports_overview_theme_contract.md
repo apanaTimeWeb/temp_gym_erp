@@ -36,15 +36,19 @@ This contract belongs only to `src/app/frontend_manager/manager_reports`. It rec
 | `--info-text` | info text |
 | `--primary` | primary brand/active controls |
 | `--primary-hover` | primary hover state |
-| `--primary-subtle` | subtle primary surfaces |
+| `--primary-subtle` | subtle primary surfaces (paired with `--primary-text`) |
+| `--primary-text` | AA-compliant primary text on subtle surfaces |
 | `--purple-bg` | purple semantic tag background |
 | `--purple-text` | purple semantic tag text |
 | `--shadow-card` | card elevation |
 | `--shadow-dialog` | dialog elevation |
 | `--skeleton-base` | skeleton base |
 | `--skeleton-highlight` | skeleton highlight |
+| `--success` | solid success border/outline color |
 | `--success-bg` | subtle success surface |
 | `--success-text` | success text |
+| `--surface-highlight` | subtle table header/active row surface |
+| `--surface-hover` | interactive row/tab hover surface |
 | `--text-on-primary` | text on solid primary |
 | `--text-primary` | primary text |
 | `--text-secondary` | secondary text/labels |

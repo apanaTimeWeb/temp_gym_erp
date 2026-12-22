@@ -93,14 +93,14 @@ export default function ManagerInquiriesPipelineLeadDetailsDrawer() {
             aria-label={t('COPY_CLOSE')}
             className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
-            <X size={20} strokeWidth={2} aria-hidden="true" />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
         {/* Content Body */}
         <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
           {/* Quick Contact Info */}
-          <div className="bg-surface rounded-xl p-4 border border-border space-y-3">
+          <div className="bg-input rounded-xl p-4 border border-border space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary">{t('COPY_CONTACT_INFO')}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div className="flex items-center justify-between text-text-primary">
@@ -189,7 +189,7 @@ export default function ManagerInquiriesPipelineLeadDetailsDrawer() {
               onClick={() => openMsg(selectedLead, 'whatsapp')}
               title={t('COPY_WHATSAPP')}
               aria-label={t('TEXT_WHATSAPP_INQUIRY', { value: selectedLead.name })}
-              className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-lg bg-success text-on-success hover:bg-success-hover motion-safe:active:scale-95 motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-lg bg-success text-on-success hover:opacity-90 motion-safe:active:scale-95 motion-safe:transition-[opacity,transform] motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -198,7 +198,7 @@ export default function ManagerInquiriesPipelineLeadDetailsDrawer() {
               onClick={() => openMsg(selectedLead, 'email')}
               title={t('COPY_EMAIL_1')}
               aria-label={t('TEXT_EMAIL_INQUIRY', { value: selectedLead.name })}
-              className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-lg bg-info text-on-info hover:bg-info-hover motion-safe:active:scale-95 motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center p-2.5 rounded-lg bg-info text-on-info hover:opacity-90 motion-safe:active:scale-95 motion-safe:transition-[opacity,transform] motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <Mail size={18} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -219,7 +219,7 @@ export default function ManagerInquiriesPipelineLeadDetailsDrawer() {
               onClick={handleFullEnrollment}
               data-testid="manager_inquiries-lead-details-button-full-enroll"
               title={t('COPY_FULL_ENROLLMENT_TITLE')}
-              className="min-h-11 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface hover:bg-surface-hover border border-border text-text-primary text-sm font-semibold motion-safe:active:scale-95 motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-h-11 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-input hover:bg-surface-hover border border-border text-text-primary text-sm font-semibold motion-safe:active:scale-95 motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <UserPlus size={18} strokeWidth={2} aria-hidden="true" />
               <span>{t('COPY_FULL_ENROLLMENT')}</span>

@@ -1,12 +1,11 @@
 // RESPONSIBILITY: Renders the ticket detail & conversation thread slide-over drawer for two-way communication between Manager and Admin.
 'use client';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { X, Send, ShieldCheck, Tag, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import type { SupportTicket } from '@/app/frontend_manager/manager_help_support/support_tickets/types/manager_support_tickets.types';
 import {
   TICKET_CATEGORY_LABEL_KEYS,
@@ -15,7 +14,12 @@ import {
   TICKET_STATUS_LABEL_KEYS,
   TICKET_STATUS_STYLES,
 } from '@/app/frontend_manager/manager_help_support/support_tickets/constants/manager_support_tickets.constants';
-import { replySupportTicketSchema, type ReplySupportTicketFormValues } from '@/app/frontend_manager/manager_help_support/support_tickets/schemas/manager_support_tickets.schemas';
+import {
+  buildReplySupportTicketSchema,
+  TICKET_REPLY_MAX_LENGTH,
+  type ReplySupportTicketFormValues,
+} from '@/app/frontend_manager/manager_help_support/support_tickets/schemas/manager_support_tickets.schemas';
+import { getManagerSupportTicketsErrorMessage } from '@/app/frontend_manager/manager_help_support/support_tickets/utils/ManagerSupportTicketsDomainError';
 import { ManagerSupportTicketsFormatTime } from '@/app/frontend_manager/manager_help_support/support_tickets/utils/ManagerSupportTicketsFormatters';
 
 interface Props {
@@ -50,16 +54,21 @@ export default function ManagerSupportTicketsThreadDrawer({ ticket, onClose, onS
 
   useManagerInfrastructureDialogFocusTrap({ dialogRef: drawerRef, isOpen: Boolean(ticket), onClose: handleClose });
 
+  const replySchema = useMemo(() => buildReplySupportTicketSchema({
+    replyMin: t('VAL_REPLY_MIN'),
+    replyMax: t('VAL_REPLY_MAX'),
+  }), [t]);
+
   if (!ticket) return null;
 
   const priStyle = TICKET_PRIORITY_STYLES[ticket.priority] || TICKET_PRIORITY_STYLES.LOW;
   const statStyle = TICKET_STATUS_STYLES[ticket.status] || TICKET_STATUS_STYLES.OPEN;
-  const visibleError = replyError || (backendReplyError ? ManagerInfrastructureGetErrorMessage(backendReplyError, t('TEXT_GENERIC_ERROR')) : '');
+  const visibleError = replyError || (backendReplyError ? getManagerSupportTicketsErrorMessage(backendReplyError, t('TEXT_GENERIC_ERROR')) : '');
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isReplying) return;
-    const parsed = replySupportTicketSchema.safeParse({ message: replyText });
+    const parsed = replySchema.safeParse({ message: replyText });
     if (!parsed.success) {
       setReplyError(parsed.error.issues[0]?.message ?? '');
       return;
@@ -117,7 +126,7 @@ export default function ManagerSupportTicketsThreadDrawer({ ticket, onClose, onS
         </div>
 
         {/* Conversation Stream */}
-        <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-5 space-y-4 bg-surface">
+        <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar p-5 space-y-4 bg-page">
           {ticket.messages.map((m) => {
             const isManager = m.senderRole === 'MANAGER';
 
@@ -155,10 +164,11 @@ export default function ManagerSupportTicketsThreadDrawer({ ticket, onClose, onS
         </div>
 
         {/* Reply Box */}
-        <form onSubmit={handleSend} className="shrink-0 p-4 border-t border-border bg-overlay space-y-2">
+        <form noValidate onSubmit={handleSend} className="shrink-0 p-4 border-t border-border bg-overlay space-y-2">
           <div className="flex items-center gap-2">
             <input
               type="text"
+              maxLength={TICKET_REPLY_MAX_LENGTH}
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               placeholder={t('DRAWER_REPLY_PLACEHOLDER')}
@@ -175,7 +185,7 @@ export default function ManagerSupportTicketsThreadDrawer({ ticket, onClose, onS
               data-testid="manager_support-button-send-reply"
               className="min-h-11 min-w-24 flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              {isReplying ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Send size={18} strokeWidth={2} aria-hidden="true" />}
+              {isReplying ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" /> : <Send size={18} strokeWidth={2} aria-hidden="true" />}
               {t('DRAWER_SEND_REPLY')}
             </button>
           </div>

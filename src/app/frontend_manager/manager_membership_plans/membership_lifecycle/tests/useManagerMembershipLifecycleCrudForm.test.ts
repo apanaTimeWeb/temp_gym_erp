@@ -16,8 +16,8 @@ vi.mock('@/app/frontend_manager/manager_membership_plans/membership_lifecycle/ho
   ManagerMembershipLifecycleValidationError: class ManagerMembershipLifecycleValidationError extends Error {},
   useManagerMembershipLifecycleMutations: () => ({ createPlan: mocks.createPlan, updatePlan: mocks.updatePlan }),
 }));
-vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency', () => ({
-  ManagerInfrastructureIdempotency: () => 'manager-plan-idempotency-key',
+vi.mock('@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleIdempotency', () => ({
+  createManagerMembershipLifecycleIdempotencyKey: () => 'manager-plan-idempotency-key',
 }));
 vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits', () => ({
   ManagerInfrastructureFromManagerMinorUnits: (value: number) => value / 100,
@@ -25,11 +25,9 @@ vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructu
 vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureToManagerMinorUnits', () => ({
   ManagerInfrastructureToManagerMinorUnits: (value: number) => Math.round(value * 100),
 }));
-vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast', () => ({
-  ManagerInfrastructureShowSuccessToast: (...args: unknown[]) => mocks.successToast(...args),
-}));
-vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast', () => ({
-  ManagerInfrastructureShowErrorToast: (...args: unknown[]) => mocks.errorToast(...args),
+vi.mock('@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleErrorToast', () => ({
+  showManagerMembershipLifecycleSuccessToast: (...args: unknown[]) => mocks.successToast(...args),
+  showManagerMembershipLifecycleErrorToast: (...args: unknown[]) => mocks.errorToast(...args),
 }));
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -115,7 +113,7 @@ describe('useManagerMembershipLifecycleCrudForm', () => {
     act(() => result.current.form.setValue('name', 'Gold Plus', { shouldDirty: true }));
     await act(async () => { await result.current.submit(); });
     expect(mocks.updatePlan.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ id: 'plan-1', payload: expect.objectContaining({ name: 'Gold Plus' }) }));
-    expect(mocks.errorToast).toHaveBeenCalledWith(failure, 'manager-plans-crud-error');
+    expect(mocks.errorToast).toHaveBeenCalledWith(failure, 'manager-plans-crud-error', 'TEXT_GENERIC_ERROR');
     expect(onClose).not.toHaveBeenCalled();
     expect(result.current.form.getValues('name')).toBe('Gold Plus');
   });

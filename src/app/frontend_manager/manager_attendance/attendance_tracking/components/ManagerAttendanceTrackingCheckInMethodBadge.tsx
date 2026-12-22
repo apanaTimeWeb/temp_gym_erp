@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Renders ManagerAttendanceTrackingCheckInMethodBadge's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
+// RESPONSIBILITY: Renders check-in method badge with semantic solid token pairing and accessible Lucide icons.
 'use client';
 import type { ReactNode } from 'react';
 
@@ -8,10 +8,6 @@ import { useTranslations } from 'next-intl';
 import type { ManagerAttendanceTrackingCheckInMethodBadgeProps } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking_check_in_method_badge.types';
 import type { CheckInMethod } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
 
-// CRITICAL FIX: Added Check-Out, Duration, and Method columns for time-tracking analytics.
-
-
-/** @description Renders the ManagerAttendanceTrackingCheckInMethodBadge component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (1 documented module/import dependencies).. @edge-case Preserves the documented interaction and boundary states. */
 export function ManagerAttendanceTrackingCheckInMethodBadge({ method }: ManagerAttendanceTrackingCheckInMethodBadgeProps) {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
 
@@ -24,15 +20,20 @@ export function ManagerAttendanceTrackingCheckInMethodBadge({ method }: ManagerA
     return 'Manual';
   })();
 
-  const config: Record<CheckInMethod, { icon: ReactNode; label: string; class: string }> = {
-    QR:        { icon: <QrCode size={14} strokeWidth={2}/>,       label: t("COPY_QR"),       class: 'bg-info text-on-info' },
-    Manual:    { icon: <Edit size={14} strokeWidth={2}/>,          label: t("COPY_MANUAL"),   class: 'bg-warning text-on-warning' },
-    Biometric: { icon: <Fingerprint size={14} strokeWidth={2}/>,   label: t("COPY_BIOMETRIC"), class: 'bg-success text-on-success' } };
-  const badgeConfig = config[normalizedMethod] || config.Manual;
-  const { icon, label, class: cls } = badgeConfig;
+  const config: Record<CheckInMethod, { icon: ReactNode; label: string; className: string }> = {
+    QR: { icon: <QrCode size={18} strokeWidth={2} aria-hidden="true" />, label: t('COPY_QR'), className: 'bg-info text-on-info' },
+    Manual: { icon: <Edit size={18} strokeWidth={2} aria-hidden="true" />, label: t('COPY_MANUAL'), className: 'bg-warning text-on-warning' },
+    Biometric: { icon: <Fingerprint size={18} strokeWidth={2} aria-hidden="true" />, label: t('COPY_BIOMETRIC'), className: 'bg-success text-on-success' },
+  };
+  const { icon, label, className } = config[normalizedMethod] ?? config.Manual;
+
   return (
-    <span data-testid={`manager_attendance-attendance-check-in-method-badge-${normalizedMethod.toLowerCase()}`} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${cls}`}>
-      {icon}{label}
+    <span
+      data-testid={`manager_attendance-attendance-check-in-method-badge-${normalizedMethod.toLowerCase()}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-badge font-semibold ${className}`}
+    >
+      {icon}
+      {label}
     </span>
   );
 }

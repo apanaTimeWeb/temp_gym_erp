@@ -10,6 +10,8 @@ import { MANAGER_TRAINER_SCHEDULE_STATUS_VALUES } from '@/app/frontend_manager/m
 import { useManagerTrainerScheduleLogic } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/hooks/useManagerTrainerScheduleLogic';
 
 
+const KPI_SKELETON_KEYS = ['kpi-total', 'kpi-duty', 'kpi-leave', 'kpi-shifts'] as const;
+
 /** @description Renders the ManagerTrainerScheduleKPIs component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (3 documented module/import dependencies).. @edge-case Preserves the documented interaction and boundary states. */
 export default function ManagerTrainerScheduleKPIs() {
   const t = useTranslations('MANAGER_TRAINER_SCHEDULE');
@@ -19,8 +21,8 @@ export default function ManagerTrainerScheduleKPIs() {
   if (status === MANAGER_TRAINER_SCHEDULE_STATUS_VALUES.PENDING || !kpis) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {[1, 2, 3, 4].map(i => (
-          <div key={`skeleton-${i}`} className="h-28 bg-skeleton-base bg-skeleton-highlight rounded-2xl border border-border motion-safe:animate-pulse" />
+        {KPI_SKELETON_KEYS.map((key) => (
+          <div key={key} className="h-28 bg-skeleton-base rounded-2xl border border-border motion-safe:animate-pulse" />
         ))}
       </div>
     );

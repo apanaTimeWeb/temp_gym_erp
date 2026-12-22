@@ -1,8 +1,16 @@
 // RESPONSIBILITY: Verifies StoreProductsCatalogMain end-to-end UI behavior against MSW handlers (loading, retry, filter/clear, RHF validation, idempotency retry, and delete error handling).
+import { StatusCodes } from 'http-status-codes';
 import { HttpResponse, http } from 'msw';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'manager-test-1', tenantId: 'tenant-test-1', role: 'MANAGER' },
+  }),
+}));
 
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
@@ -51,10 +59,10 @@ describe('StoreProductsCatalogMain live-MSW behavior', () => {
               message: 'Catalog service unreachable',
               data: null,
               errorCode: 'CATALOG_UNAVAILABLE',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
               requestId: crypto.randomUUID(),
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({
@@ -118,10 +126,10 @@ describe('StoreProductsCatalogMain live-MSW behavior', () => {
               message: 'Gateway timeout while saving product',
               data: null,
               errorCode: 'GATEWAY_TIMEOUT',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
               requestId: crypto.randomUUID(),
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         const body = (await request.json()) as { name?: string; category?: string; price?: number; stock?: number };
@@ -183,10 +191,10 @@ describe('StoreProductsCatalogMain live-MSW behavior', () => {
             message: 'Product is linked to existing orders',
             data: null,
             errorCode: 'PRODUCT_IN_USE',
-            statusCode: 409,
+            statusCode: StatusCodes.CONFLICT,
             requestId: crypto.randomUUID(),
           },
-          { status: 409 },
+          { status: StatusCodes.CONFLICT },
         ),
       ),
     );

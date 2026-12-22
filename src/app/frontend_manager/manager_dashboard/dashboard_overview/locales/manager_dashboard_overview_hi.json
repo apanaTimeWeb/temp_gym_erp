@@ -106,6 +106,8 @@
     "TEXT_ATTENDANCE_WEEKLY": "साप्ताहिक उपस्थिति",
     "COPY_MEMBER_NAME": "सदस्य का नाम कॉपी करें",
     "COPY_VIEW_IN_DIRECTORY": "सदस्य निर्देशिका में {name} देखें",
-    "TEXT_INVALID_DATE_RANGE": "आरंभ तिथि समाप्ति तिथि के बराबर या उससे पहले होनी चाहिए।"
+    "TEXT_INVALID_DATE_RANGE": "आरंभ तिथि समाप्ति तिथि के बराबर या उससे पहले होनी चाहिए।",
+    "COPY_CLEAR_SEARCH": "खोज साफ़ करें",
+    "TEXT_SECTION_ERROR": "यह अनुभाग प्रदर्शित नहीं हो सका। कृपया फिर से प्रयास करें।"
   }
 }

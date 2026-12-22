@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import * as moduleUnderTest from '@/app/frontend_manager/manager_communications/communications_history/utils/ManagerCommunicationsHistoryFormatters';
+import {
+  getManagerCommunicationsHistoryErrorMessage,
+  ManagerCommunicationsHistoryDomainError,
+} from '@/app/frontend_manager/manager_communications/communications_history/utils/manager_communications_history.domain_error';
 
 describe('ManagerCommunicationsCampaignsFormatters behavioral contract', () => {
-  it('ManagerCommunicationsCampaignsFormatCurrency formats minor-unit currency through Intl', () => {
-    const formatted = moduleUnderTest.ManagerCommunicationsCampaignsFormatCurrency(12345, 'INR', 'en-IN');
-    expect(formatted).toContain('123');
-    expect(formatted).toContain('45');
+  it('ManagerCommunicationsCampaignsFormatCurrency formats 0, 2, and 3 decimal minor-unit currencies', () => {
+    expect(moduleUnderTest.ManagerCommunicationsCampaignsFormatCurrency(12345, 'INR', 'en-IN')).toContain('123.45');
+    expect(moduleUnderTest.ManagerCommunicationsCampaignsFormatCurrency(500, 'JPY', 'en-US')).toContain('500');
+    expect(moduleUnderTest.ManagerCommunicationsCampaignsFormatCurrency(1250, 'KWD', 'en-US')).toContain('1.250');
   });
   it('ManagerCommunicationsCampaignsFormatNumber formats a metric without decimals', () => {
     expect(moduleUnderTest.ManagerCommunicationsCampaignsFormatNumber(123456, 'en-IN')).toBe('1,23,456');
@@ -17,17 +21,24 @@ describe('ManagerCommunicationsCampaignsFormatters behavioral contract', () => {
   it('ManagerCommunicationsCampaignsFormatKpi formats KPI values', () => {
     expect(moduleUnderTest.ManagerCommunicationsCampaignsFormatKpi(1234, 'en-IN')).toBeTruthy();
   });
-  it('ManagerCommunicationsCampaignsDisplayValue provides en-dash nullable fallback', () => {
+  it('ManagerCommunicationsCampaignsDisplayValue preserves 0/false and returns en-dash for nullish/empty', () => {
     expect(moduleUnderTest.ManagerCommunicationsCampaignsDisplayValue(null)).toBe('—');
+    expect(moduleUnderTest.ManagerCommunicationsCampaignsDisplayValue('')).toBe('—');
+    expect(moduleUnderTest.ManagerCommunicationsCampaignsDisplayValue(0)).toBe('0');
+    expect(moduleUnderTest.ManagerCommunicationsCampaignsDisplayValue(false)).toBe('False');
     expect(moduleUnderTest.ManagerCommunicationsCampaignsDisplayValue('Ready')).toBe('Ready');
   });
   it('ManagerCommunicationsCampaignsMaskSensitiveData masks sensitive identifiers by default', () => {
-    expect(moduleUnderTest.ManagerCommunicationsCampaignsMaskSensitiveData('9876543210', 'phone')).not.toBe('9876543210');
+    expect(moduleUnderTest.ManagerCommunicationsCampaignsMaskSensitiveData('9876543210', 'phone')).toBe('98****3210');
   });
   it('ManagerCommunicationsCampaignsFormatDate formats a date value', () => {
     expect(moduleUnderTest.ManagerCommunicationsCampaignsFormatDate('2026-01-02', 'en-IN')).not.toBe('—');
   });
   it('ManagerCommunicationsCampaignsFormatDateTime formats a date-time value', () => {
     expect(moduleUnderTest.ManagerCommunicationsCampaignsFormatDateTime('2026-01-02T10:30:00Z', 'en-IN')).not.toBe('—');
+  });
+  it('masks raw JS Error messages and preserves classified domain errors', () => {
+    expect(getManagerCommunicationsHistoryErrorMessage(new Error('DB crash'), 'Safe fallback')).toBe('Safe fallback');
+    expect(getManagerCommunicationsHistoryErrorMessage(new ManagerCommunicationsHistoryDomainError('Limit hit'), 'Safe fallback')).toBe('Limit hit');
   });
 });

@@ -1,27 +1,20 @@
-// DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
+// DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query mutation → scoped cache invalidation.
 'use client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ValidationErrorItem } from '@/lib/api';
+import { useTranslations } from 'next-intl';
+
+import { usePermissions } from '@/lib/usePermissions';
 
 import type { ManagerToastType } from '@/components/ui/manager_toast/ManagerToastTypes';
-
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
 
 import { ManagerInquiriesPipelineApi } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/api/manager_inquiries_pipeline.api';
 import { MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/api/manager_inquiries_pipeline.query_keys';
 import type { ManagerInquiriesPipelineWritePayload } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/types/manager_inquiries_pipeline.types';
+import { ManagerInquiriesPipelineDomainError } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineDomainError';
+import { showManagerInquiriesPipelineErrorToast } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/utils/ManagerInquiriesPipelineErrorToast';
 
-/** Carries backend field validationErrors alongside domain error messages for inline RHF mapping. */
-export class ManagerInquiriesValidationError extends ManagerInfrastructureDomainError {
-  readonly validationErrors?: ValidationErrorItem[];
-
-  constructor(message: string, validationErrors?: ValidationErrorItem[]) {
-    super(message);
-    this.name = 'ManagerInquiriesValidationError';
-    this.validationErrors = validationErrors;
-  }
-}
+/** Preserved alias carrying backend field validationErrors alongside domain error messages. */
+export const ManagerInquiriesValidationError = ManagerInquiriesPipelineDomainError;
 
 interface UseInquiriesMutationsProps {
   showToast: (msg: string, type: ManagerToastType) => void;
@@ -29,21 +22,30 @@ interface UseInquiriesMutationsProps {
 }
 
 /**
- * @description Coordinates inquiry create/update/delete/convert mutations with authoritative backend error checking and cache reconciliation.
- * @dependencies Uses ManagerInquiriesPipelineApi, MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS, ManagerInfrastructureDomainError, and error toast helper.
- * @edge-case Throws ManagerInquiriesValidationError on !response.success so failed requests invoke onError, map field errors inline, and keep user modal drafts open for retry.
+ * @description Coordinates inquiry create/update/delete/convert mutations with authoritative error checking and scoped cache reconciliation.
+ * @dependencies Uses ManagerInquiriesPipelineApi, MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS, usePermissions(), and local error/toast helpers.
+ * @edge-case Throws ManagerInquiriesPipelineDomainError on !response.success so failed requests map field errors inline and preserve drafts.
  */
 export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallback }: UseInquiriesMutationsProps) {
+  const t = useTranslations('MANAGER_INQUIRIES_PIPELINE');
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const scope = {
+    tenantId: user?.tenantId ?? null,
+    branchId: null,
+    userId: user?.id ?? null,
+  };
 
   const invalidateQueries = () => {
-    void queryClient.invalidateQueries({ queryKey: MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.all });
+    void queryClient.invalidateQueries({ queryKey: MANAGER_INQUIRIES_PIPELINE_QUERY_KEYS.scopedAll(scope) });
   };
 
   const createInquiryMutation = useMutation({
     mutationFn: async ({ data, idempotencyKey }: { data: ManagerInquiriesPipelineWritePayload; idempotencyKey: string }) => {
       const response = await ManagerInquiriesPipelineApi.createInquiry(data, idempotencyKey);
-      if (!response.success) throw new ManagerInquiriesValidationError(response.message || 'Unable to create inquiry', response.validationErrors);
+      if (!response.success) {
+        throw new ManagerInquiriesPipelineDomainError(response.message || t('TEXT_GENERIC_ERROR'), response.validationErrors, response.statusCode);
+      }
       return response;
     },
     onSuccess: (res) => {
@@ -52,14 +54,16 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
       onSuccessCallback?.();
     },
     onError: (err) => {
-      ManagerInfrastructureShowErrorToast(err, 'manager-inquiries-error');
-    }
+      showManagerInquiriesPipelineErrorToast(err, 'manager-inquiries-error', t('TEXT_GENERIC_ERROR'));
+    },
   });
 
   const updateInquiryMutation = useMutation({
     mutationFn: async ({ id, data, idempotencyKey }: { id: string; data: ManagerInquiriesPipelineWritePayload; idempotencyKey: string }) => {
       const response = await ManagerInquiriesPipelineApi.updateInquiry(id, data, idempotencyKey);
-      if (!response.success) throw new ManagerInquiriesValidationError(response.message || 'Unable to update inquiry', response.validationErrors);
+      if (!response.success) {
+        throw new ManagerInquiriesPipelineDomainError(response.message || t('TEXT_GENERIC_ERROR'), response.validationErrors, response.statusCode);
+      }
       return response;
     },
     onSuccess: (res) => {
@@ -68,14 +72,16 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
       onSuccessCallback?.();
     },
     onError: (err) => {
-      ManagerInfrastructureShowErrorToast(err, 'manager-inquiries-error');
-    }
+      showManagerInquiriesPipelineErrorToast(err, 'manager-inquiries-error', t('TEXT_GENERIC_ERROR'));
+    },
   });
 
   const deleteInquiryMutation = useMutation({
     mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => {
       const response = await ManagerInquiriesPipelineApi.deleteInquiry(id, idempotencyKey);
-      if (!response.success) throw new ManagerInquiriesValidationError(response.message || 'Unable to delete inquiry', response.validationErrors);
+      if (!response.success) {
+        throw new ManagerInquiriesPipelineDomainError(response.message || t('TEXT_GENERIC_ERROR'), response.validationErrors, response.statusCode);
+      }
       return response;
     },
     onSuccess: (res) => {
@@ -84,14 +90,16 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
       onSuccessCallback?.();
     },
     onError: (err) => {
-      ManagerInfrastructureShowErrorToast(err, 'manager-inquiries-error');
-    }
+      showManagerInquiriesPipelineErrorToast(err, 'manager-inquiries-error', t('TEXT_GENERIC_ERROR'));
+    },
   });
 
   const convertLeadMutation = useMutation({
     mutationFn: async ({ id, data, idempotencyKey }: { id: string; data: Record<string, unknown>; idempotencyKey: string }) => {
       const response = await ManagerInquiriesPipelineApi.convertLead(id, data, idempotencyKey);
-      if (!response.success) throw new ManagerInquiriesValidationError(response.message || 'Unable to convert lead', response.validationErrors);
+      if (!response.success) {
+        throw new ManagerInquiriesPipelineDomainError(response.message || t('TEXT_GENERIC_ERROR'), response.validationErrors, response.statusCode);
+      }
       return response;
     },
     onSuccess: (response) => {
@@ -100,8 +108,8 @@ export function useManagerInquiriesPipelineMutations({ showToast, onSuccessCallb
       onSuccessCallback?.();
     },
     onError: (err) => {
-      ManagerInfrastructureShowErrorToast(err, 'manager-inquiries-error');
-    }
+      showManagerInquiriesPipelineErrorToast(err, 'manager-inquiries-error', t('TEXT_GENERIC_ERROR'));
+    },
   });
 
   return {

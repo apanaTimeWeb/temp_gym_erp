@@ -104,6 +104,9 @@
     "TEXT_EXERCISE_DURATION_MIN": "{duration} मिनट",
     "TEXT_EXERCISE_SETS_REPS": "{sets} सेट · {reps} रेप्स",
     "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
-    "TEXT_DISMISS_NOTIFICATION": "सूचना बंद करें"
+    "TEXT_DISMISS_NOTIFICATION": "सूचना बंद करें",
+    "LDP_BOUNDARY_TITLE": "अनुभाग लोड नहीं हो सका",
+    "LDP_BOUNDARY_DESCRIPTION": "इस लाइब्रेरी अनुभाग में एक अप्रत्याशित प्रदर्शन त्रुटि हुई। कृपया फिर से प्रयास करें।",
+    "LDP_BOUNDARY_RETRY": "अनुभाग फिर से लोड करें"
   }
 }

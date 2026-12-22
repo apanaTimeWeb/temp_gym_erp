@@ -58,7 +58,7 @@ export default function ManagerStoreProductsCatalogProductModal() {
           <h3 id="manager-store-product-title" className="text-lg font-bold text-text-primary">{editProductId ? t('COPY_EDIT_PRODUCT') : t('COPY_ADD_PRODUCT')}</h3>
           <button data-testid="manager_store-manager-store-product-modal-close-1" type="button" disabled={isSubmitting} aria-label={t("COPY_CLOSE_PRODUCT_FORM")} onClick={handleClose} className="min-h-11 min-w-11 flex items-center justify-center rounded-lg hover:bg-surface-hover text-text-secondary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"><X size={18} strokeWidth={2} aria-hidden="true"/></button>
         </div>
-        <form data-testid="manager_store-managerstoreproductmodal-form-1" onSubmit={submit} className="min-h-0 flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+        <form noValidate data-testid="manager_store-managerstoreproductmodal-form-1" onSubmit={submit} className="min-h-0 flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
           {errors.root?.message && (
             <p role="alert" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
               {errors.root.message}
@@ -84,7 +84,7 @@ export default function ManagerStoreProductsCatalogProductModal() {
             );
           })}
           <div>
-            <label className="block text-sm font-medium text-text-secondary mb-1">{t("COPY_CATEGORY")}</label>
+            <span className="block text-sm font-medium text-text-secondary mb-1">{t("COPY_CATEGORY")}</span>
             <Controller name="category" control={control} render={({ field }) => <ManagerSearchableDropdown ariaLabel={t("COPY_CATEGORY")} ariaInvalid={Boolean(errors.category)} ariaDescribedBy={errors.category ? 'managerstoreproductmodal-category-error' : undefined} dataTestId="manager_store-managerstoreproductmodal-managersearchabledropdown-1" value={field.value} onChange={field.onChange} options={CATEGORIES.map((category) => ({ label: category, value: category }))}  data-testid="manager_store-managerstoreproductmodal-searchable-dropdown-1"/>} />
             {errors.category && <p id="managerstoreproductmodal-category-error" data-testid="manager_store-manager-store-product-modal-status" role="alert" className="text-danger-text text-xs mt-1">{String(errors.category.message ?? '')}</p>}
           </div>

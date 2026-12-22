@@ -1,7 +1,7 @@
 # Manager Expenses — Expenses Management Forbidden Patterns
 
 ## Canonical ownership and isolation
-- All business implementation belongs to `manager_expenses/expense_register_and_reporting/`; do not add business source to the Tier3 root.
+- All business implementation belongs to `manager_finance_expenses/expense_register_and_reporting/`; do not add business source to the Tier3 root.
 - Do not import business components, hooks, schemas, API clients, stores or fixtures from sibling autonomous leaves.
 - Do not create sub-submodules, nano-modules, barrel files, duplicate URL config, or unprefixed source filenames.
 - Keep route-entry files and the documentation trio in this leaf root; all other code belongs under canonical category folders.
@@ -17,7 +17,7 @@ To maintain enterprise-grade architecture in this module, the following are stri
 4. **No Recharts or Chart.js:** The only allowed charting library is `react-apexcharts`.
 5. **No Context for Async Cache:** Do not store API responses manually in React Context state. Let TanStack Query own server/API cache data. URL state owns documented searchable/filterable/paginated controls; React Context does not own feature filter state.
 6. **No Local State for Filters:** The search, status, and page filters MUST sync to the URL. Do not keep them only in `useState` or `Zustand`.
-7. **No Arbitrary Colors:** Do not use `bg-green-500`, `text-[var(--primary)]`, or raw hex codes in JSX (except within ApexCharts config objects where canvas rendering requires hex). Follow `expenses_theme_contract.md`.
+7. **No Arbitrary Colors:** Do not use `bg-green-500`, `text-[var(--primary)]`, or raw hex codes in JSX. Follow `manager_expense_register_and_reporting_theme_contract.md`.
 
 
 ## Mock Isolation Prohibitions

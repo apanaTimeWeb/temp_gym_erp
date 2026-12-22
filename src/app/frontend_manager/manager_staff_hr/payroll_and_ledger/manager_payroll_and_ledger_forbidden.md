@@ -42,3 +42,5 @@ To maintain extreme isolation and enterprise-grade architecture in the Manager H
 ## V28 cross-workflow prohibitions (RBG-35–RBG-50)
 
 Do not expose create/update/delete staff methods. Payroll’s attendance read is a read-only calculation dependency, not an attendance-history mutation.
+- Do not call `getUser()` in hooks or leave `placeholderData` unguarded across tenant/branch/user scopes.
+- Do not pass raw minor-unit integers directly into major-unit `<input type="number">` fields or `max` attributes without `ManagerInfrastructureFromManagerMinorUnits()`.

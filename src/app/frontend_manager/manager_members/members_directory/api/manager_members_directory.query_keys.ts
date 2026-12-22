@@ -1,17 +1,23 @@
-// RESPONSIBILITY: Owns the canonical TanStack Query key registry for the Manager members module.
+// RESPONSIBILITY: Owns the canonical tenant-, branch-, and user-scoped TanStack Query key registry for Manager members directory.
 /**
- * @description Provides stable, module-namespaced query-key factories so cache entries cannot collide across resources or filters.
+ * @description Provides stable, module-namespaced query-key factories so cache entries cannot collide across tenants, branches, users, resources, or filters.
  * @dependencies None; consumed by module-owned query and mutation hooks.
- * @edge-case Resource-specific factories include resource identifiers whenever the query represents a specific entity.
+ * @edge-case Normalizes missing `branchId` to `'all'` and missing `tenantId`/`userId` to `'anon'` when a scope object is supplied.
  */
 export interface MemberQueryTenantScope {
   readonly tenantId: string | null;
+  readonly branchId?: string | null;
   readonly userId: string | null;
 }
 
 function scopedPrefix(scope?: MemberQueryTenantScope): readonly string[] {
   if (!scope) return MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all;
-  return [...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all, scope.tenantId ?? 'anon', scope.userId ?? 'anon'] as const;
+  return [
+    ...MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.all,
+    scope.tenantId ?? 'anon',
+    scope.branchId ?? 'all',
+    scope.userId ?? 'anon',
+  ] as const;
 }
 
 function requireMemberResourceId(memberId: string): string {
@@ -35,6 +41,20 @@ export const MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS = {
   workoutPlans: (scope?: MemberQueryTenantScope) => [...scopedPrefix(scope), 'workout-plans'] as const,
   dietPlans: (scope?: MemberQueryTenantScope) => [...scopedPrefix(scope), 'diet-plans'] as const,
 } as const;
+
+/**
+ * @description Checks whether a cached query key belongs to the active tenant/branch/user scope.
+ * @dependencies Uses `scopedPrefix`.
+ * @edge-case Returns false when `queryKey` is undefined or does not match every scoped segment.
+ */
+export function isSameMemberScope(
+  queryKey: readonly unknown[] | undefined,
+  scope: MemberQueryTenantScope,
+): boolean {
+  if (!queryKey) return false;
+  const expected = scopedPrefix(scope);
+  return expected.every((segment, index) => queryKey[index] === segment);
+}
 
 /** Canonical PascalCase alias consumed by module query/mutation hooks. */
 export const ManagerMembersDirectoryQueryKeys = MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS;

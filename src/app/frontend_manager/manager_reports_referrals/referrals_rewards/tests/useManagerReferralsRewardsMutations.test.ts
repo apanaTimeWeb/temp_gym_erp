@@ -7,6 +7,9 @@ import * as moduleUnderTest from '@/app/frontend_manager/manager_reports_referra
 
 const mutationConfigs = vi.hoisted(() => [] as Array<{ mutationFn: (vars: never) => Promise<unknown> }>);
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: vi.fn(() => ({ can: () => false, user: { id: 'mgr-1', tenantId: 'gym-1' } })),
+}));
 vi.mock('@tanstack/react-query', () => ({
   useMutation: vi.fn((config: { mutationFn: (vars: never) => Promise<unknown> }) => {
     mutationConfigs.push(config);

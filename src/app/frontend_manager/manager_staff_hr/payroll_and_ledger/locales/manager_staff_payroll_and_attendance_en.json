@@ -240,6 +240,11 @@
     "TEXT_STAFF_LABEL_FALLBACK": "Staff #{id}",
     "TEXT_PAYROLL_ERROR_TITLE": "Unable to load payroll and staff ledger",
     "TEXT_PAYROLL_LOADING": "Loading payroll and staff ledger…",
-    "COPY_CLEAR_FILTERS": "Clear Filters"
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "PAYROLL_LEDGER_BOUNDARY_TITLE": "Payroll section temporarily unavailable",
+    "PAYROLL_LEDGER_BOUNDARY_MESSAGE": "An unexpected display error occurred in this section. Retry to reload it.",
+    "PAYROLL_LEDGER_BOUNDARY_RETRY": "Retry section",
+    "PAYROLL_LEDGER_ARIA_PAYROLL_TABLE": "Staff payroll records table",
+    "PAYROLL_LEDGER_ARIA_LEDGER_TABLE": "Staff ledger transactions table"
   }
 }

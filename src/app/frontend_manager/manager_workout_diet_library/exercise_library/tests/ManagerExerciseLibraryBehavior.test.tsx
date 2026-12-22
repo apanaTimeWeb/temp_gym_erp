@@ -1,11 +1,18 @@
 // RESPONSIBILITY: Verifies live-like MSW behavioral flows for Exercise Library (load, 500 error recovery, Clear Filters, and Add Exercise Idempotency-Key retry).
+import { StatusCodes } from 'http-status-codes';
 import { HttpResponse, http } from 'msw';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'mgr-1', tenantId: 'gym-a', activeTenantId: 'gym-a' },
+  }),
+}));
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import ExerciseLibraryMain from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/components/ManagerExerciseLibraryMain';
@@ -29,8 +36,8 @@ describe('ExerciseLibraryMain behavioral flows', () => {
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_WORKOUT_PLANS_API.EXERCISES_BASE), () => {
         if (shouldFail) {
           return HttpResponse.json(
-            { success: false, message: 'Exercise query failure', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() },
-            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+            { success: false, message: 'Exercise query failure', data: null, errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({
@@ -84,8 +91,8 @@ describe('ExerciseLibraryMain behavioral flows', () => {
         capturedKeys.push(request.headers.get('Idempotency-Key') ?? '');
         if (attempt === 1) {
           return HttpResponse.json(
-            { success: false, message: 'Temporary exercise save error', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() },
-            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+            { success: false, message: 'Temporary exercise save error', data: null, errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         const body = (await request.json()) as Record<string, unknown>;

@@ -8,10 +8,10 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import { useManagerInfrastructureMounted } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureMounted';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 
 import { MANAGER_EXPENSE_CHART_COLORS } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/constants/manager_expense_register_and_reporting_chart.constants';
 import { useExpensesListQuery } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/hooks/useManagerExpenseRegisterAndReportingQueries';
+import { getManagerExpenseRegisterAndReportingErrorMessage } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/manager_expense_register_and_reporting.domain_error';
 import {
   ManagerExpenseRegisterAndReportingFormatCurrency,
   ManagerExpenseRegisterAndReportingFormatKpi,
@@ -54,8 +54,8 @@ export default function ManagerExpenseRegisterAndReportingChart() {
 
   if (isPending) {
     return (
-      <div className="min-h-72 space-y-4 p-4" aria-label={t('COPY_LOADING_EXPENSE_CHART')}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div role="status" aria-busy="true" className="min-h-72 space-y-4 p-4" aria-label={t('COPY_LOADING_EXPENSE_CHART')}>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3" aria-hidden="true">
           {['expense-kpi-a', 'expense-kpi-b', 'expense-kpi-c'].map((key) => (
             <div key={key} className="h-20 rounded-lg bg-skeleton-base motion-safe:animate-pulse" />
           ))}
@@ -68,7 +68,7 @@ export default function ManagerExpenseRegisterAndReportingChart() {
   if (isError) {
     return (
       <div role="alert" className="min-h-72 flex flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="text-danger-text font-medium">{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
+        <p className="text-danger-text font-medium">{getManagerExpenseRegisterAndReportingErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
         <button
           type="button"
           className="min-h-11 min-w-11 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -111,7 +111,7 @@ export default function ManagerExpenseRegisterAndReportingChart() {
     yaxis: {
       labels: {
         style: { colors: 'var(--text-secondary)', fontSize: 'var(--font-size-caption)' },
-        formatter: (v: number) => ManagerExpenseRegisterAndReportingFormatKpi(v),
+        formatter: (v: number) => ManagerExpenseRegisterAndReportingFormatKpi(v, locale),
       },
     },
     dataLabels: { enabled: false },

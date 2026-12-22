@@ -23,6 +23,7 @@ This contract belongs only to `src/app/frontend_manager/manager_communications`.
 | `--bg-page` | page surface |
 | `--border` | standard borders/dividers |
 | `--border-focus` | focused border |
+| `--border-input` | WCAG 1.4.11 >=3:1 interactive input & textarea borders |
 | `--danger` | solid danger surface |
 | `--danger-bg` | subtle danger surface |
 | `--danger-text` | danger text |

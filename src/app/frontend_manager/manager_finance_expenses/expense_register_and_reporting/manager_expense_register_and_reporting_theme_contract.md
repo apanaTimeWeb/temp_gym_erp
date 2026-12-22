@@ -1,7 +1,7 @@
 # Manager Expenses — Expenses Management Theme Contract
 
 ## Leaf styling boundary
-The Tier3 root renders no independent business UI. Styling ownership belongs to `manager_expenses/expense_register_and_reporting/`.
+The Tier3 root renders no independent business UI. Styling ownership belongs to `manager_finance_expenses/expense_register_and_reporting/`.
 
 ## Semantic design rules
 - Use approved semantic design tokens rather than raw hex/RGB/HSL or arbitrary palette values.
@@ -11,7 +11,7 @@ The Tier3 root renders no independent business UI. Styling ownership belongs to 
 
 # Manager Expenses Module Theme Contract
 
-This contract belongs only to `src/app/frontend_manager/manager_expenses`. It records the exact global semantic theme variables consumed by the current implementation. The global design system remains the visual source of truth.
+This contract belongs only to `src/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting`. It records the exact global semantic theme variables consumed by the current implementation. The global design system remains the visual source of truth.
 
 ## Consumed Global Semantic Tokens
 
@@ -71,3 +71,6 @@ When this feature is copied to another compatible application, define the listed
 
 | CSS Variable | Current Usage |
 | --- | --- |
+| `--primary-text` | KPI icon, Upload label, Cancel button, and Export hover for AA contrast |
+
+Sticky table headers/cells use `z-10`. `ManagerExpenseRegisterAndReportingSectionBoundary` consumes `--danger`, `--danger-bg`, `--danger-text`, `--primary`, and `--text-on-primary`.

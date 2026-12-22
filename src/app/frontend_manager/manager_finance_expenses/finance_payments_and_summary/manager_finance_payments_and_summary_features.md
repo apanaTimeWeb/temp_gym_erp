@@ -45,7 +45,7 @@ Server state remains managed by the original query hooks. Existing client UI sta
 No authoritative offline/reconnect contract can be verified from the supplied source. Preserve existing query/retry behavior; offline guarantees are `NOT_VERIFIED`.
 
 ## 11. Security and PII Rules
-Do not add sensitive values to URLs, logs, telemetry, or fixture output. Keep existing validation and permission behavior; host/backend security needs separate verification.
+Do not add sensitive values to URLs, logs, telemetry, or fixture output. `exportPDF()` enforces an explicit `http:`, `https:`, or `data:application/pdf;base64,` allowlist before `window.open(..., '_blank', 'noopener,noreferrer')`. `printReceipt()` escapes all interpolated HTML fields. Payment writes attach a fingerprint-scoped UUIDv4 `Idempotency-Key` (reused on identical retry, rotated when payload changes). Tenant/branch/user cache scope is sourced from `usePermissions()` (never dead `getUser()`), with scope-guarded `placeholderData` and `scopedAll(scope)` invalidation. Backend CSRF/refresh and endpoint authorization remain `NOT_VERIFIED`.
 
 ## 12. Accessibility Requirements
 Preserve semantic HTML, keyboard focus, labels, announcements, loading/error/empty/recovery states, reduced-motion safeguards, and responsive layout behavior. Existing accessibility test sources moved with the leaf. Browser/axe execution remains `NOT_VERIFIED` without host runtime.
@@ -57,16 +57,16 @@ No new background jobs, polling loops or recurring tasks are introduced by this 
 No new feature flag names or gate behavior are invented. Existing source flags, if any, remain unchanged.
 
 ## 15. Cache Invalidation
-Preserve existing query keys and invalidation paths. Any future API mutation requires a verified resource contract and explicit invalidation tests.
+All query keys include `scopedAll(scope)` (`tenantId`, `branchId ?? 'all'`, `userId ?? 'anon'`). Mutations and manual `reload()` invalidate strictly `scopedAll(scope)` — never global/unscoped `all`. `placeholderData` retains prior page data only within matching `scopedAll` prefixes.
 
 ## 16. Migration and Rollback
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 15. Current test files include: ManagerFinancePaymentsAndSummaryBehavior.test.tsx, ManagerFinancePaymentsAndSummaryBuildViewSearchParams.test.ts, ManagerFinancePaymentsAndSummaryDateFilterConstants.test.ts, ManagerFinancePaymentsAndSummaryFormatters.test.ts, ManagerFinancePaymentsAndSummaryMoneySchema.test.ts, ManagerFinancePaymentsAndSummaryPaymentFormSchema.test.ts, ManagerFinancePaymentsAndSummaryQueryKeys.test.ts, ManagerFinancePaymentsAndSummarySharedConstants.test.ts, ManagerFinancePaymentsAndSummaryUrlContract.test.ts, ManagerFinancePaymentsAndSummaryViewConstants.test.ts, useManagerFinancePaymentsAndSummaryLogic.test.ts, useManagerFinancePaymentsAndSummaryMutations.test.ts, useManagerFinancePaymentsAndSummaryPaymentForm.test.ts, useManagerFinancePaymentsAndSummaryQueries.test.ts, useManagerFinancePaymentsAndSummaryUiStore.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Source tests: 17 test files (`ManagerFinancePaymentsAndSummaryBehavior.test.tsx` uses a module-local MSW `setupServer` with `*/frontend_auth/auth/token`, covering search/Clear Search, empty/error states, CSV/PDF exports, unsafe `javascript:` PDF URL blocking, Collect Due prefill, UUIDv4 `Idempotency-Key` exact-retry reuse & edit rotation, summary KPI error recovery, and Hindi locale rendering). Host browser/Playwright/axe execution remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. **Rule 11 Evaluation (`41` counted executable business files after adding 4 local utility/boundary modules, `>25`):** payments ledger (`GET/POST /payments`, `GET /export`), summary analytics (`GET /summary`), and overdue defaulters (`summary.defaulters` from `GET /summary`) do not yet have 3 separate backend entity/API lifecycles. The folder name `finance_payments_and_summary` also contains `*_and_*`. Because host navigation, `managerFinanceHandlers`, `resetManagerFinancePaymentsAndSummaryMockState`, `MOCK_FINANCE_SUMMARY`, `MOCK_PAYMENTS`, and dashboard deep-links reference this module, no unilateral split/rename was performed; owner decision is tracked alongside the `CONTRACT_CONFLICT` below.
 
 ## 19. Known Contract Gaps
 Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.

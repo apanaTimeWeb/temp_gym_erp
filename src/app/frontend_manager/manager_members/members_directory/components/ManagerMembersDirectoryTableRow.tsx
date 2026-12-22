@@ -92,7 +92,7 @@ export default function ManagerMembersDirectoryTableRow({
           <div className="flex items-center gap-1.5">
             <span className="font-semibold text-text-primary">{ManagerMembersDirectoryDisplayValue(m.plan?.name)}</span>
             <span className="inline-block px-1.5 py-0.5 rounded text-xs font-semibold uppercase tracking-wider bg-primary-subtle text-primary-text border border-border">
-              {m.billingCycle ? m.billingCycle.toUpperCase() : 'MONTHLY'}
+              {m.billingCycle ? m.billingCycle.toUpperCase() : t('COPY_STANDARD')}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-1">
@@ -139,7 +139,7 @@ export default function ManagerMembersDirectoryTableRow({
         <div className="flex items-center justify-end gap-1">
           {m.pendingAmount > 0 && (
             <button
-              className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-warning-bg text-warning-text hover:bg-warning hover:text-on-warning border border-warning motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
+              className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-warning-bg text-warning-text hover:bg-warning hover:text-on-warning border border-warning motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
               data-testid={`manager_members-members-managermemberstable-button-collect-dues-${m.id}`}
               onClick={(e) => { e.stopPropagation(); setSelectedMember(m); setShowPaymentModal(true); }}
               title={t("COPY_COLLECT_DUES")}
@@ -150,7 +150,7 @@ export default function ManagerMembersDirectoryTableRow({
             </button>
           )}
           <button
-            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-input text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-input text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
             data-testid={`manager_members-members-managermemberstable-button-edit-${m.id}`}
             onClick={(e) => { e.stopPropagation(); openEdit(m); }}
             title={t("COPY_EDIT_2")}
@@ -160,7 +160,7 @@ export default function ManagerMembersDirectoryTableRow({
             <Edit size={18} strokeWidth={2} aria-hidden="true" />
           </button>
           <button
-            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-success-bg text-success-text hover:bg-success hover:text-on-success border border-success motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-success-bg text-success-text hover:bg-success hover:text-on-success border border-success motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
             data-testid={`manager_members-members-managermemberstable-button-whatsapp-${m.id}`}
             onClick={(e) => { e.stopPropagation(); openMsg(m, 'whatsapp'); }}
             title={t("COPY_WHATSAPP_1")}
@@ -170,7 +170,7 @@ export default function ManagerMembersDirectoryTableRow({
             <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
           </button>
           <button
-            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-info-bg text-info-text hover:bg-info hover:text-on-info border border-info motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-info-bg text-info-text hover:bg-info hover:text-on-info border border-info motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
             data-testid={`manager_members-members-managermemberstable-button-email-${m.id}`}
             onClick={(e) => { e.stopPropagation(); openMsg(m, 'email'); }}
             title={t("COPY_EMAIL_4")}
@@ -183,9 +183,21 @@ export default function ManagerMembersDirectoryTableRow({
             if (m.status !== MEMBER_SUSPENDED_STATUS && m.pendingAmount > 0) {
               return (
                 <button
-                  className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger border border-danger motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger border border-danger motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
                   data-testid={`manager_members-members-managermemberstable-button-suspend-member-${mapIndex}`}
-                  onClick={(e) => { e.stopPropagation(); setSelectedMember(m); toggleSuspend(true); }}
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    const confirmed = await confirm({
+                      title: t('CONFIRM_SUSPEND_TITLE'),
+                      message: t('CONFIRM_SUSPEND_MESSAGE', { value: m.name }),
+                      confirmText: t('COPY_SUSPEND'),
+                      type: 'danger',
+                    });
+                    if (confirmed) {
+                      setSelectedMember(m);
+                      toggleSuspend(true);
+                    }
+                  }}
                   title={t("COPY_SUSPEND_MEMBER")}
                   aria-label={t("TEXT_SUSPEND_MEMBER", { value: m.name })}
                   type="button"
@@ -197,9 +209,21 @@ export default function ManagerMembersDirectoryTableRow({
             if (m.status === MEMBER_SUSPENDED_STATUS) {
               return (
                 <button
-                  className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-success-bg text-success-text hover:bg-success hover:text-on-success border border-success motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-success-bg text-success-text hover:bg-success hover:text-on-success border border-success motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
                   data-testid={`manager_members-members-managermemberstable-button-unsuspend-member-${m.id}`}
-                  onClick={(e) => { e.stopPropagation(); setSelectedMember(m); toggleSuspend(false); }}
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    const confirmed = await confirm({
+                      title: t('CONFIRM_UNSUSPEND_TITLE'),
+                      message: t('CONFIRM_UNSUSPEND_MESSAGE', { value: m.name }),
+                      confirmText: t('COPY_UNSUSPEND'),
+                      type: 'info',
+                    });
+                    if (confirmed) {
+                      setSelectedMember(m);
+                      toggleSuspend(false);
+                    }
+                  }}
                   title={t("COPY_UNSUSPEND_MEMBER")}
                   aria-label={t("TEXT_UNSUSPEND_MEMBER", { value: m.name })}
                   type="button"
@@ -211,7 +235,7 @@ export default function ManagerMembersDirectoryTableRow({
             return null;
           })()}
           <button
-            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger border border-danger motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger border border-danger motion-safe:transition-colors motion-safe:transition-transform motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 cursor-pointer"
             data-testid={`manager_members-members-managermemberstable-button-delete-member-${m.id}`}
             onClick={async (e) => {
               e.stopPropagation();

@@ -1,32 +1,48 @@
-// DATA FLOW: Module API → TanStack Query or typed query result → consuming module-owned UI.
+// DATA FLOW: Module API → TanStack Query v5 scoped by tenant/branch/user → consuming module-owned UI.
 'use client';
+
 import { useCallback, useMemo } from 'react';
-
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerPtAssignmentsApi } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/api/manager_pt_assignments.api';
-import { ManagerPtAssignmentsQueryKeys } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/api/manager_pt_assignments.query_keys';
+import {
+  isSamePtScope,
+  ManagerPtAssignmentsQueryKeys,
+} from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/api/manager_pt_assignments.query_keys';
+import { ManagerPtAssignmentsDomainError } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/utils/ManagerPtAssignmentsDomainError';
 
 const PT_QUERY_STALE_TIME_MS = 60_000;
 const PT_QUERY_GC_TIME_MS = 300_000;
 
 /**
- * @description Owns all Manager PT TanStack Query server-state reads and their tenant/user-scoped query keys.
- * @dependencies Uses ManagerPtAssignmentsApi, ManagerPtAssignmentsQueryKeys, getUser, and ManagerInfrastructureDomainError only; no UI state or mutation behavior.
- * @edge-case Preserves independent pending/error state for KPI, workload, package, and assignment queries.
+ * @description Owns all Manager PT TanStack Query server-state reads and their tenant/branch/user-scoped query keys.
+ * @dependencies Uses ManagerPtAssignmentsApi, ManagerPtAssignmentsQueryKeys, usePermissions, and ManagerPtAssignmentsDomainError only.
+ * @edge-case Guards keep-previous-data placeholder retention strictly within the same tenant/branch/user scope to prevent cross-tenant leakage.
  */
 export function useManagerPtAssignmentsQueries(currentPage: number, limit: number, debouncedSearch: string) {
-  const user = getUser();
-  const scope = useMemo(() => ({ tenantId: user?.tenantId ?? null, userId: user?.id ?? null }), [user?.tenantId, user?.id]);
-  const assignmentParams = useMemo(() => ({ page: String(currentPage), limit: String(limit), search: debouncedSearch }), [currentPage, limit, debouncedSearch]);
+  const t = useTranslations('MANAGER_PT_ASSIGNMENTS');
+  const { user } = usePermissions();
+  const tenantId = user?.tenantId ?? null;
+  const userId = user?.id ?? null;
+  const scope = useMemo(() => ({ tenantId, branchId: null, userId }), [tenantId, userId]);
+  const assignmentParams = useMemo(
+    () => ({ page: String(currentPage), limit: String(limit), search: debouncedSearch }),
+    [currentPage, limit, debouncedSearch],
+  );
   const kpisQuery = useQuery({
     queryKey: ManagerPtAssignmentsQueryKeys.kpis(scope),
     queryFn: async () => {
       const response = await ManagerPtAssignmentsApi.fetchPtDashboardKpis();
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      if (!response.success) {
+        throw new ManagerPtAssignmentsDomainError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.statusCode,
+          response.errorCode,
+        );
+      }
       return response.data;
     },
     staleTime: PT_QUERY_STALE_TIME_MS,
@@ -36,7 +52,13 @@ export function useManagerPtAssignmentsQueries(currentPage: number, limit: numbe
     queryKey: ManagerPtAssignmentsQueryKeys.workload(scope),
     queryFn: async () => {
       const response = await ManagerPtAssignmentsApi.fetchWorkload();
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      if (!response.success) {
+        throw new ManagerPtAssignmentsDomainError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.statusCode,
+          response.errorCode,
+        );
+      }
       return response.data;
     },
     staleTime: PT_QUERY_STALE_TIME_MS,
@@ -46,7 +68,13 @@ export function useManagerPtAssignmentsQueries(currentPage: number, limit: numbe
     queryKey: ManagerPtAssignmentsQueryKeys.packages(scope),
     queryFn: async () => {
       const response = await ManagerPtAssignmentsApi.fetchPackages();
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      if (!response.success) {
+        throw new ManagerPtAssignmentsDomainError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.statusCode,
+          response.errorCode,
+        );
+      }
       return response.data;
     },
     staleTime: PT_QUERY_STALE_TIME_MS,
@@ -56,12 +84,27 @@ export function useManagerPtAssignmentsQueries(currentPage: number, limit: numbe
     queryKey: ManagerPtAssignmentsQueryKeys.assignments(assignmentParams, scope),
     queryFn: async () => {
       const response = await ManagerPtAssignmentsApi.fetchAssignments(assignmentParams);
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      if (!response.success) {
+        throw new ManagerPtAssignmentsDomainError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.statusCode,
+          response.errorCode,
+        );
+      }
       return response.data;
     },
     staleTime: PT_QUERY_STALE_TIME_MS,
     gcTime: PT_QUERY_GC_TIME_MS,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) => {
+      const prevKey = previousQuery?.queryKey;
+      if (!Array.isArray(prevKey) || prevKey.length < 4) return undefined;
+      const prevScope = {
+        tenantId: typeof prevKey[1] === 'string' ? prevKey[1] : null,
+        branchId: typeof prevKey[2] === 'string' ? prevKey[2] : null,
+        userId: typeof prevKey[3] === 'string' ? prevKey[3] : null,
+      };
+      return isSamePtScope(prevScope, scope) ? previousData : undefined;
+    },
   });
   const refetchAll = useCallback(async () => {
     await Promise.all([kpisQuery.refetch(), workloadQuery.refetch(), packagesQuery.refetch(), assignmentsQuery.refetch()]);

@@ -16,8 +16,8 @@ export default function ManagerMembershipLifecycleGrid() {
   if (isPending) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5" role="status" aria-busy="true" aria-label={t('COPY_MEMBERSHIP_PLANS')}>
-        {[1, 2, 3].map(i => (
-          <div key={`plan-skeleton-${i}`} className="h-64 bg-card rounded-xl motion-safe:animate-pulse border border-border" />
+        {(['plan-skeleton-1', 'plan-skeleton-2', 'plan-skeleton-3'] as const).map((key) => (
+          <div key={key} className="h-64 bg-card rounded-xl motion-safe:animate-pulse border border-border" />
         ))}
       </div>
     );

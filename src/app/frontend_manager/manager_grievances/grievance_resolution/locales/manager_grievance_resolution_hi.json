@@ -58,6 +58,11 @@
     "COPY_DATE_LAST_MONTH": "पिछला महीना",
     "COPY_DATE_THIS_YEAR": "इस वर्ष",
     "COPY_RESOLVED_AT": "समाधान तिथि:",
-    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें"
+    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
+    "COPY_CLEAR_SEARCH": "खोज साफ़ करें",
+    "VAL_MEMBER_NAME_REQUIRED": "सदस्य का नाम आवश्यक है",
+    "VAL_MEMBER_NAME_MAX": "सदस्य का नाम बहुत लंबा है",
+    "VAL_ISSUE_REQUIRED": "समस्या का विवरण आवश्यक है",
+    "VAL_ISSUE_MAX": "समस्या का विवरण बहुत लंबा है"
   }
 }

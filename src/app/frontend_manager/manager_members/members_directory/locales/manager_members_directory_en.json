@@ -333,6 +333,19 @@
     "COPY_CLEAR_FILTERS": "Clear Filters",
     "TEXT_INVALID_DATE_RANGE": "Expiry 'From' date cannot be after 'To' date.",
     "COPY_ERROR_LOAD_KPIS": "Unable to load member summary statistics.",
-    "TEXT_DEFAULT_MESSAGE_SUBJECT": "Message from GymSmart"
+    "TEXT_DEFAULT_MESSAGE_SUBJECT": "Message from GymSmart",
+    "BOUNDARY_TITLE": "Unable to display member directory",
+    "BOUNDARY_MESSAGE": "An unexpected display issue occurred. Please retry loading this section.",
+    "BOUNDARY_RETRY": "Retry Section",
+    "CONFIRM_FREEZE_TITLE": "Confirm Membership Freeze",
+    "CONFIRM_FREEZE_MESSAGE": "Freeze membership for {value}?",
+    "CONFIRM_UNFREEZE_TITLE": "Confirm Membership Unfreeze",
+    "CONFIRM_UNFREEZE_MESSAGE": "Restore active membership for {value}?",
+    "CONFIRM_SUSPEND_TITLE": "Confirm Member Suspension",
+    "CONFIRM_SUSPEND_MESSAGE": "Suspend access for {value}? This restricts gym entry until unsuspended.",
+    "CONFIRM_UNSUSPEND_TITLE": "Confirm Unsuspend Member",
+    "CONFIRM_UNSUSPEND_MESSAGE": "Restore access for {value}?",
+    "VALIDATION_PAYMENT_AMOUNT_REQUIRED": "Enter a valid positive payment amount within allowed limit.",
+    "VALIDATION_EMAIL_RECIPIENT_MISSING": "No email address is available for this member."
   }
 }

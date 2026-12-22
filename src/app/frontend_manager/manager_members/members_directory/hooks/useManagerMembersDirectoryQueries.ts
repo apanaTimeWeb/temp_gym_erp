@@ -1,24 +1,24 @@
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
+// DATA FLOW: Feature API/Query → module query hooks → owning feature components
 'use client';
 import { useQuery } from '@tanstack/react-query';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalDomainError';
 import { ManagerMembersDirectoryApi } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
-import { ManagerMembersDirectoryQueryKeys } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.query_keys';
-import type { PlanSnapshot, PaymentSnapshot, AttendanceSnapshot } from '@/app/frontend_manager/manager_members/members_directory/types/manager_members_directory_snapshot.types';
+import { isSameMemberScope, ManagerMembersDirectoryQueryKeys } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.query_keys';
+import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalDomainError';
 import type { MemberStats } from '@/app/frontend_manager/manager_members/members_directory/types/manager_members_directory.types';
+import type { AttendanceSnapshot, PaymentSnapshot, PlanSnapshot } from '@/app/frontend_manager/manager_members/members_directory/types/manager_members_directory_snapshot.types';
 
 const MEMBERS_STALE_TIME_MS = 60_000;
 const MEMBERS_GC_TIME_MS = 300_000;
 
 function useMembersTenantScope() {
-  const user = getUser();
-  return { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const { user } = usePermissions();
+  return { tenantId: user?.tenantId ?? null, branchId: null, userId: user?.id ?? null };
 }
 
-/** Coordinates paginated, sorted, filtered member list queries with tenant/user cache isolation. */
+/** Coordinates paginated, sorted, filtered member list queries with tenant/branch/user cache isolation. */
 export function useFetchMembers(params: Record<string, string>) {
   const scope = useMembersTenantScope();
   return useQuery({
@@ -30,7 +30,8 @@ export function useFetchMembers(params: Record<string, string>) {
     },
     staleTime: MEMBERS_STALE_TIME_MS,
     gcTime: MEMBERS_GC_TIME_MS,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameMemberScope(previousQuery?.queryKey, scope) ? previousData : undefined,
   });
 }
 

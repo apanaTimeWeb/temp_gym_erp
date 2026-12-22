@@ -6,8 +6,14 @@ import { Loader2, Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { UseFormReturn } from 'react-hook-form';
 
+import {
+  PROFILE_NAME_MAX,
+  PROFILE_PHONE_MAX,
+} from '@/app/frontend_manager/manager_dashboard/profile_and_security/schemas/manager_profile_and_security_form_forms.schemas';
 import type { ManagerProfileAndSecurityData } from '@/app/frontend_manager/manager_dashboard/profile_and_security/types/manager_profile_and_security.types';
 import type { ManagerProfileAndSecurityFormValues } from '@/app/frontend_manager/manager_dashboard/profile_and_security/types/manager_profile_and_security_form.types';
+
+const PERSONAL_VALIDATION_KEYS = new Set(['VAL_NAME_MIN', 'VAL_NAME_MAX', 'VAL_PHONE_MIN', 'VAL_PHONE_MAX']);
 
 const INPUT_CLASS =
   'w-full min-h-11 px-4 py-2.5 bg-input border border-border rounded-lg text-text-primary text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page';
@@ -35,6 +41,7 @@ export function ManagerProfilePersonalForm({ user, profileForm, onSubmit }: Mana
       id="manager-profile-tabpanel"
       aria-labelledby="manager-profile-tab-personal"
       tabIndex={0}
+      noValidate
       data-testid="manager_profile-managerprofilemain-form-1"
       onSubmit={onSubmit}
       className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-card space-y-5"
@@ -51,6 +58,8 @@ export function ManagerProfilePersonalForm({ user, profileForm, onSubmit }: Mana
         <input
           data-testid="manager_profile-manager-profile-main-manager-profile-name"
           id="manager-profile-name"
+          autoComplete="name"
+          maxLength={PROFILE_NAME_MAX}
           {...profileForm.register('name')}
           className={INPUT_CLASS}
           aria-invalid={errors.name ? 'true' : undefined}
@@ -58,7 +67,9 @@ export function ManagerProfilePersonalForm({ user, profileForm, onSubmit }: Mana
         />
         {errors.name && (
           <p id="managerprofilemain-name-error" role="alert" className="text-xs text-danger-text mt-1">
-            {errors.name.message}
+            {errors.name.message && PERSONAL_VALIDATION_KEYS.has(errors.name.message)
+              ? t(errors.name.message)
+              : errors.name.message}
           </p>
         )}
       </div>
@@ -84,6 +95,10 @@ export function ManagerProfilePersonalForm({ user, profileForm, onSubmit }: Mana
         <input
           data-testid="manager_profile-manager-profile-main-manager-profile-phone"
           id="manager-profile-phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={PROFILE_PHONE_MAX}
           {...profileForm.register('phone')}
           className={INPUT_CLASS}
           aria-invalid={errors.phone ? 'true' : undefined}
@@ -91,7 +106,9 @@ export function ManagerProfilePersonalForm({ user, profileForm, onSubmit }: Mana
         />
         {errors.phone && (
           <p id="managerprofilemain-phone-error" role="alert" className="text-xs text-danger-text mt-1">
-            {errors.phone.message}
+            {errors.phone.message && PERSONAL_VALIDATION_KEYS.has(errors.phone.message)
+              ? t(errors.phone.message)
+              : errors.phone.message}
           </p>
         )}
       </div>

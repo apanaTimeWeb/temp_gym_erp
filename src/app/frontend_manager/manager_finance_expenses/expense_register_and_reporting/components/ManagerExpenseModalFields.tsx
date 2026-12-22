@@ -14,7 +14,25 @@ import {
   EXPENSE_STATUS_LABELS,
   MANAGER_EXPENSE_MAX_AMOUNT_MAJOR_UNITS,
 } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/constants/manager_expense_register_and_reporting_shared.constants';
+import {
+  EXPENSE_NOTES_MAX,
+  EXPENSE_RECEIPT_URL_MAX,
+  EXPENSE_REFERENCE_MAX,
+  EXPENSE_TITLE_MAX,
+  EXPENSE_VENDOR_MAX,
+} from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/schemas/manager_expense_register_and_reporting_form.schemas';
 import type { ExpenseFormValues } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/types/manager_expense_register_and_reporting_form.types';
+
+const EXPENSE_VALIDATION_KEYS = new Set(['VAL_TITLE_REQ', 'VAL_TITLE_MAX', 'VAL_CATEGORY_REQ', 'VAL_AMOUNT_MIN', 'VAL_AMOUNT_MAX', 'VAL_DATE_REQ', 'VAL_REFERENCE_MAX', 'VAL_NOTES_MAX', 'VAL_RECEIPT_URL_MAX', 'VAL_RECEIPT_URL_INVALID', 'VAL_VENDOR_MAX']);
+const PAYMENT_MODE_ITEMS = [
+  ['Cash', 'COPY_PAYMENT_MODE_CASH'],
+  ['UPI', 'COPY_PAYMENT_MODE_UPI'],
+  ['Card', 'COPY_PAYMENT_MODE_CARD'],
+  ['NetBanking', 'COPY_PAYMENT_MODE_NETBANKING'],
+  ['Cheque', 'COPY_PAYMENT_MODE_CHEQUE'],
+  ['Bank Transfer', 'COPY_PAYMENT_MODE_BANK_TRANSFER'],
+  ['Other', 'COPY_PAYMENT_MODE_OTHER'],
+] as const;
 
 const FIELD_BASE_CLASS =
   'w-full min-h-11 border rounded-xl px-4 py-2.5 text-sm bg-input text-text-primary motion-safe:transition-colors motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2';
@@ -27,30 +45,12 @@ export interface ManagerExpenseModalFieldsProps {
   onRemoveReceiptFile: () => void;
 }
 
-/** @description Renders all validated RHF fields for creating or editing a branch expense. @dependencies RHF UseFormReturn, next-intl, ManagerSearchableDropdown, shared constants. @edge-case Maps field-level Zod errors with role="alert", aria-invalid, and aria-describedby. */
-export function ManagerExpenseModalFields({
-  form,
-  receiptFileName,
-  fileError,
-  onReceiptFileUpload,
-  onRemoveReceiptFile,
-}: ManagerExpenseModalFieldsProps) {
+/** @description Renders all validated RHF fields for creating or editing a branch expense. */
+export function ManagerExpenseModalFields({ form, receiptFileName, fileError, onReceiptFileUpload, onRemoveReceiptFile }: ManagerExpenseModalFieldsProps) {
   const t = useTranslations('MANAGER_EXPENSE_REGISTER_AND_REPORTING');
-  const {
-    register,
-    control,
-    formState: { errors },
-  } = form;
-
-  const paymentModes = [
-    { value: 'Cash', label: t('COPY_PAYMENT_MODE_CASH') },
-    { value: 'UPI', label: t('COPY_PAYMENT_MODE_UPI') },
-    { value: 'Card', label: t('COPY_PAYMENT_MODE_CARD') },
-    { value: 'NetBanking', label: t('COPY_PAYMENT_MODE_NETBANKING') },
-    { value: 'Cheque', label: t('COPY_PAYMENT_MODE_CHEQUE') },
-    { value: 'Bank Transfer', label: t('COPY_PAYMENT_MODE_BANK_TRANSFER') },
-    { value: 'Other', label: t('COPY_PAYMENT_MODE_OTHER') },
-  ];
+  const { register, control, formState: { errors } } = form;
+  const resolveMsg = (msg: string | undefined) => (msg && EXPENSE_VALIDATION_KEYS.has(msg) ? t(msg) : msg);
+  const paymentModes = PAYMENT_MODE_ITEMS.map(([value, key]) => ({ value, label: t(key) }));
 
   return (
     <>
@@ -67,6 +67,7 @@ export function ManagerExpenseModalFields({
           id="manager-managerexpensesmodal-field-1"
           data-testid="manager_expenses-manager-expenses-modal-input-text-1"
           type="text"
+          maxLength={EXPENSE_TITLE_MAX}
           placeholder={t('COPY_E_G_OCTOBER_ELECTRICITY_BILL')}
           {...register('title')}
           className={`${FIELD_BASE_CLASS} ${errors.title ? 'border-danger focus-visible:ring-danger' : 'border-border focus-visible:ring-focus-ring'}`}
@@ -75,7 +76,7 @@ export function ManagerExpenseModalFields({
         />
         {errors.title && (
           <p id="managerexpensesmodal-title-error" role="alert" className="text-danger-text text-xs mt-1">
-            {errors.title.message}
+            {resolveMsg(errors.title.message)}
           </p>
         )}
       </div>
@@ -100,7 +101,7 @@ export function ManagerExpenseModalFields({
         />
         {errors.category && (
           <p id="managerexpensesmodal-category-error" role="alert" className="text-danger-text text-xs mt-1">
-            {errors.category.message}
+            {resolveMsg(errors.category.message)}
           </p>
         )}
       </div>
@@ -125,7 +126,7 @@ export function ManagerExpenseModalFields({
           />
           {errors.amount && (
             <p id="managerexpensesmodal-amount-error" role="alert" className="text-danger-text text-xs mt-1">
-              {errors.amount.message}
+              {resolveMsg(errors.amount.message)}
             </p>
           )}
         </div>
@@ -144,7 +145,7 @@ export function ManagerExpenseModalFields({
           />
           {errors.date && (
             <p id="managerexpensesmodal-date-error" role="alert" className="text-danger-text text-xs mt-1">
-              {errors.date.message}
+              {resolveMsg(errors.date.message)}
             </p>
           )}
         </div>
@@ -176,6 +177,7 @@ export function ManagerExpenseModalFields({
           id="manager-managerexpensesmodal-field-5"
           data-testid="manager_expenses-manager-expenses-modal-input-text-2"
           type="text"
+          maxLength={EXPENSE_REFERENCE_MAX}
           placeholder={t('COPY_E_G_INV_2023_001')}
           {...register('referenceNo')}
           className={`${FIELD_BASE_CLASS} border-border focus-visible:ring-focus-ring`}
@@ -191,6 +193,7 @@ export function ManagerExpenseModalFields({
             id="manager-expense-vendor-name"
             data-testid="manager_expenses-vendor-name-input"
             type="text"
+            maxLength={EXPENSE_VENDOR_MAX}
             placeholder={t('COPY_VENDOR_PLACEHOLDER')}
             {...register('vendorName')}
             className={`${FIELD_BASE_CLASS} border-border focus-visible:ring-focus-ring`}
@@ -222,9 +225,9 @@ export function ManagerExpenseModalFields({
           </label>
           <label
             htmlFor="manager-expense-receipt-file"
-            className="min-h-11 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer px-1"
+            className="min-h-11 inline-flex items-center gap-1 text-xs font-semibold text-primary-text hover:underline cursor-pointer px-1"
           >
-            <Upload size={14} strokeWidth={2} aria-hidden="true" />
+            <Upload size={18} strokeWidth={2} aria-hidden="true" />
             <span>{t('COPY_UPLOAD_RECEIPT')}</span>
           </label>
           <input
@@ -240,6 +243,7 @@ export function ManagerExpenseModalFields({
           id="manager-managerexpensesmodal-field-6"
           data-testid="manager_expenses-manager-expenses-modal-input-value"
           type="url"
+          maxLength={EXPENSE_RECEIPT_URL_MAX}
           placeholder={t('COPY_HTTPS_EXAMPLE_COM_RECEIPT_JPG')}
           {...register('receiptUrl')}
           className={`${FIELD_BASE_CLASS} ${errors.receiptUrl ? 'border-danger focus-visible:ring-danger' : 'border-border focus-visible:ring-focus-ring'}`}
@@ -265,7 +269,7 @@ export function ManagerExpenseModalFields({
         )}
         {errors.receiptUrl && (
           <p id="managerexpensesmodal-receiptUrl-error" role="alert" className="text-danger-text text-xs mt-1">
-            {errors.receiptUrl.message}
+            {resolveMsg(errors.receiptUrl.message)}
           </p>
         )}
       </div>
@@ -278,6 +282,7 @@ export function ManagerExpenseModalFields({
           id="manager-managerexpensesmodal-field-7"
           data-testid="manager_expenses-manager-expenses-modal-textarea-message-input"
           rows={3}
+          maxLength={EXPENSE_NOTES_MAX}
           placeholder={t('COPY_ANY_ADDITIONAL_DETAILS')}
           {...register('notes')}
           className={`${FIELD_BASE_CLASS} border-border focus-visible:ring-focus-ring resize-none`}

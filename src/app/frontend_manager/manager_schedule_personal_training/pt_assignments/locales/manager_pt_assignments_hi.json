@@ -108,6 +108,14 @@
     "TEXT_TRACKER_MARK_DONE": "पूर्ण चिह्नित करें",
     "TEXT_TRACKER_MARK_MISSED": "छूटा",
     "TEXT_TRACKER_RECORDED": "दर्ज",
-    "COPY_CLEAR_SEARCH": "खोज साफ़ करें"
+    "COPY_CLEAR_SEARCH": "खोज साफ़ करें",
+    "PT_BOUNDARY_TITLE": "यह अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
+    "PT_BOUNDARY_MESSAGE": "इस अनुभाग को दिखाने में अप्रत्याशित त्रुटि हुई। फिर से लोड करने के लिए पुनः प्रयास करें।",
+    "PT_BOUNDARY_RETRY": "अनुभाग फिर लोड करें",
+    "TEXT_SESSION_SCHEDULE_LOCAL_NOTE": "केवल पूर्वावलोकन: बैकएंड बुकिंग API जुड़ने तक सत्र शेड्यूलिंग केवल मेमोरी में सहेजी जाती है।",
+    "TEXT_TRACKER_LOCAL_NOTE": "पूर्ण चिह्नित करें सर्वर पर सहेजा जाता है। छूटा (Missed) स्थिति बैकएंड API जुड़ने तक केवल पूर्वावलोकन है।",
+    "TEXT_ARIA_ASSIGNMENTS_TABLE": "सक्रिय पर्सनल ट्रेनिंग असाइनमेंट तालिका",
+    "TEXT_ARIA_TRACKER_TABLE": "पर्सनल ट्रेनिंग सत्र ट्रैकर तालिका",
+    "TEXT_ARIA_WORKLOAD_TABLE": "ट्रेनर कार्यभार तालिका"
   }
 }

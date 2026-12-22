@@ -30,7 +30,7 @@ The route/API configuration is leaf-owned at `config/manager_sales_overview.url_
 Source schema artifacts migrated into `schemas/`: manager_sales_overview.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+All query-key factories are leaf-owned in `api/manager_sales_overview.query_keys.ts` (`MANAGER_SALES_OVERVIEW_QUERY_KEYS` / `ManagerSalesOverviewQueryKeys`). Keys include `tenantId ?? 'anon'`, `branchId ?? 'all'`, and `userId ?? 'anon'`, plus `isSameSalesScope` to guard `placeholderData` across scope switches.
 
 ## 7. Mutation Inventory
 The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
@@ -69,7 +69,12 @@ Source tests migrated: 11. Current test files include: ManagerSalesOverviewBehav
 The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- **Rule 11 Module Size:** `COUNTED_BUSINESS_FILES=49` (`>25`) inside `manager_sales_billing/sales_overview` (split review pending across the 4 tabbed reporting views).
+- **Client CSV Export Note:** `ManagerSalesOverviewToolbar.tsx` keeps an existing synchronous CSV export (aggregate totals only for Pending Payments / All Memberships; summary rows for Overview / Membership Report). Preserved under Gate 1 (Anti-Destruction).
+- **Pending Payments Pagination Caveat:** `pendingTotal` holds the monetary sum (`total` amount), while pagination currently slices client-side via `pendingPayments.length`. Verify server pagination contract before altering backend payload shape.
+- **Residual Shared Infrastructure Imports:** `ManagerInfrastructureResponsiveTable` (asserted by 2 presentation tests), `ManagerInfrastructureMockApiUrl`, `ManagerInfrastructureDataDensityProvider`, and `managerMswServer` remain until host extraction.
+- **Host Transport Gap (Read-Only):** `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `src/lib/usePermissions.ts` fails closed without `branchId` (normalized to `'all'`).
+- **Backend & Runtime:** Live backend OpenAPI/RBAC/tenant isolation specs, `next build`, Playwright E2E, `axe-core`, and 7-width/200%-zoom visual verification remain `NOT_VERIFIED` / `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route exists.

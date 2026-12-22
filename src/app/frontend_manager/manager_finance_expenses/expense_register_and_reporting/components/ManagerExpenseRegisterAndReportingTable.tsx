@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
 import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureEnvConfig';
 import { MANAGER_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructurePaginationDefaults';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 import ManagerPagination from '@/components/ui/manager_pagination/ManagerPagination';
 import ManagerTableSkeleton from '@/components/ui/manager_table_skeleton/ManagerTableSkeleton';
@@ -22,12 +21,23 @@ import {
 } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/constants/manager_expense_register_and_reporting_shared.constants';
 import { useManagerExpenseRegisterAndReportingLogic } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/hooks/useManagerExpenseRegisterAndReportingLogic';
 import { useExpensesListQuery } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/hooks/useManagerExpenseRegisterAndReportingQueries';
+import { getManagerExpenseRegisterAndReportingErrorMessage } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/manager_expense_register_and_reporting.domain_error';
 import {
   ManagerExpenseRegisterAndReportingFormatCurrency,
   ManagerExpenseRegisterAndReportingFormatDate,
 } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/ManagerExpenseRegisterAndReportingFormatters';
 
 const TABLE_COLUMN_COUNT = 7;
+
+function getSafeReceiptHref(url: string | undefined): string | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
 
 /** @description Renders the paginated expenses ledger table with row confirmation actions and responsive mobile cards. @dependencies Responsive table adapter, pagination, confirmation modal, list query. @edge-case Preserves loading skeleton, empty state, error retry, and safe deletion retry. */
 export default function ManagerExpenseRegisterAndReportingTable() {
@@ -66,7 +76,7 @@ export default function ManagerExpenseRegisterAndReportingTable() {
         <ManagerTableSkeleton rows={6} />
       ) : isError ? (
         <div role="alert" className="p-8 text-center text-danger-text flex flex-col items-center gap-3">
-          <span>{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</span>
+          <span>{getManagerExpenseRegisterAndReportingErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</span>
           <button
             type="button"
             className="min-h-11 min-w-11 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -83,12 +93,12 @@ export default function ManagerExpenseRegisterAndReportingTable() {
             <ManagerInfrastructureResponsiveTable labels={tableHeaders}>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+                  <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                     {tableHeaders.map((headerLabel, hIdx) => (
                       <th
                         key={headerLabel}
                         className={`text-start text-xs font-semibold text-text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap ${
-                          hIdx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                          hIdx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                         }`}
                       >
                         {headerLabel}
@@ -171,19 +181,23 @@ export default function ManagerExpenseRegisterAndReportingTable() {
                                 <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
                               </button>
                             )}
-                            {expense.receiptUrl && (
-                              <a
-                                data-testid={`manager_expenses-expenses-managerexpensestable-a-view-receipt-${mapIndex}`}
-                                href={expense.receiptUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={t('COPY_VIEW_RECEIPT')}
-                                title={t('COPY_VIEW_RECEIPT')}
-                                className="min-h-11 min-w-11 p-2 inline-flex items-center justify-center rounded-lg bg-input text-text-secondary hover:bg-primary-subtle motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
-                              >
-                                <ExternalLink size={18} strokeWidth={2} aria-hidden="true" />
-                              </a>
-                            )}
+                            {(() => {
+                              const safeHref = getSafeReceiptHref(expense.receiptUrl);
+                              if (!safeHref) return null;
+                              return (
+                                <a
+                                  data-testid={`manager_expenses-expenses-managerexpensestable-a-view-receipt-${mapIndex}`}
+                                  href={safeHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={t('COPY_VIEW_RECEIPT')}
+                                  title={t('COPY_VIEW_RECEIPT')}
+                                  className="min-h-11 min-w-11 p-2 inline-flex items-center justify-center rounded-lg bg-input text-text-secondary hover:bg-primary-subtle motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                                >
+                                  <ExternalLink size={18} strokeWidth={2} aria-hidden="true" />
+                                </a>
+                              );
+                            })()}
                             <button
                               type="button"
                               aria-label={t('COPY_EDIT')}
@@ -200,7 +214,7 @@ export default function ManagerExpenseRegisterAndReportingTable() {
                               aria-label={t('COPY_DELETE_1')}
                               title={t('COPY_DELETE_1')}
                               data-testid={`manager_expenses-expenses-managerexpensestable-button-delete-${mapIndex}`}
-                              className="min-h-11 min-w-11 p-2 inline-flex items-center justify-center rounded-lg bg-danger text-on-danger hover:bg-danger-hover disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                              className="min-h-11 min-w-11 p-2 inline-flex items-center justify-center rounded-lg bg-danger text-on-danger hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-[opacity,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                               onClick={async () => {
                                 const ok = await confirm({
                                   title: t('COPY_DELETE_EXPENSE'),

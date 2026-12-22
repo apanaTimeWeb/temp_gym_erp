@@ -1,7 +1,7 @@
 import { MANAGER_PT_ASSIGNMENTS_API } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/config/manager_pt_assignments.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
 
@@ -57,7 +57,7 @@ export const managerPtHandlers = [
       const existing = idempotentPtMutations.get(key);
       if (existing) {
         if (existing.fingerprint !== fingerprint) {
-          return HttpResponse.json({ success: false, message: 'Idempotency key conflict', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: MANAGER_HTTP_STATUS.CONFLICT, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+          return HttpResponse.json({ success: false, message: 'Idempotency key conflict', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID() }, { status: StatusCodes.CONFLICT });
         }
         return HttpResponse.json({ requestId: crypto.randomUUID(), success: true, message: 'Trainer assigned successfully!', data: existing.data });
       }
@@ -85,7 +85,7 @@ export const managerPtHandlers = [
 
   http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_PT_ASSIGNMENTS_API.ASSIGNMENTS}/:id/complete-session`), ({ params }) => {
     const idx = mockAssignments.findIndex(a => a.id === params.id);
-    if (idx === -1) return HttpResponse.json({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (idx === -1) return HttpResponse.json({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
     const assignment = mockAssignments[idx];
     if (assignment) {
       mockAssignments[idx] = { 

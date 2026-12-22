@@ -60,7 +60,7 @@ export function ManagerReportsOverviewTrainersTable() {
               ) : (
                 data.map((trainer) => (
                   <tr key={trainer.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                    <td className="sticky start-0 z-10 bg-card border-e border-border px-5 py-3.5 whitespace-nowrap">
+                    <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-5 py-3.5 whitespace-nowrap motion-safe:transition-colors">
                       <div className="flex items-center gap-2">
                         <div>
                           <Link
@@ -89,7 +89,7 @@ export function ManagerReportsOverviewTrainersTable() {
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span className="inline-flex items-center gap-1 text-sm font-bold text-warning-text">
-                        <Star size={18} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                        <Star size={18} fill="currentColor" strokeWidth={2} aria-hidden="true" />
                         {ManagerReportsOverviewFormatDecimal(trainer.avgRating, locale)}
                       </span>
                     </td>

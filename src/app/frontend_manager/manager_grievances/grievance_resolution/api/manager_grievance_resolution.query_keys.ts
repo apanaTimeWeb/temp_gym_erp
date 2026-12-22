@@ -1,18 +1,25 @@
 // RESPONSIBILITY: Owns the canonical TanStack Query key registry for the Manager grievance module.
 /**
- * @description Provides stable, module-namespaced query-key factories so cache entries cannot collide across resources or filters.
+ * @description Provides stable, module-namespaced query-key factories isolated by tenant, branch, user, and filters.
  * @dependencies None; consumed by module-owned query and mutation hooks.
- * @edge-case Resource-specific factories include resource identifiers whenever the query represents a specific entity.
+ * @edge-case Normalizes missing tenant/branch/user slots explicitly to prevent cross-session cache bleed.
  */
 export interface GrievanceResolutionQueryTenantScope {
   tenantId?: string | null;
+  branchId?: string | null;
   userId?: string | null;
 }
 
 export const MANAGER_GRIEVANCE_RESOLUTION_QUERY_KEYS = {
   all: ['manager_grievance'] as const,
   scopedAll: (scope: GrievanceResolutionQueryTenantScope = {}) =>
-    ['manager_grievance', 'scoped', scope.tenantId ?? null, scope.userId ?? null] as const,
+    [
+      'manager_grievance',
+      'scoped',
+      scope.tenantId ?? null,
+      scope.branchId ?? 'all',
+      scope.userId ?? 'anon',
+    ] as const,
   lists: (scope: GrievanceResolutionQueryTenantScope = {}) =>
     [...MANAGER_GRIEVANCE_RESOLUTION_QUERY_KEYS.scopedAll(scope), 'list'] as const,
   list: (params?: Record<string, string>, scope: GrievanceResolutionQueryTenantScope = {}) =>

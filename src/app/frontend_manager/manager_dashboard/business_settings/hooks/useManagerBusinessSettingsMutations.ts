@@ -1,44 +1,46 @@
-// DATA FLOW: Settings save intent → dedicated mutation hook → ManagerBusinessSettingsApi → TanStack Query authoritative cache → settings UI.
+// DATA FLOW: Settings save intent → ManagerBusinessSettingsApi → tenant-scoped authoritative cache update.
 'use client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { getUser } from '@/lib/api';
+import { useTranslations } from 'next-intl';
 import type { ValidationErrorItem } from '@/lib/api';
 
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerBusinessSettingsApi } from '@/app/frontend_manager/manager_dashboard/business_settings/api/manager_business_settings.api';
-import { ManagerBusinessSettingsQueryKeys } from '@/app/frontend_manager/manager_dashboard/business_settings/api/manager_business_settings.query_keys';
+import {
+  ManagerBusinessSettingsQueryKeys,
+  type BusinessSettingsQueryTenantScope,
+} from '@/app/frontend_manager/manager_dashboard/business_settings/api/manager_business_settings.query_keys';
+import { ManagerBusinessSettingsDomainError } from '@/app/frontend_manager/manager_dashboard/business_settings/utils/manager_business_settings.domain_error';
 import type { ManagerAllSettings } from '@/app/frontend_manager/manager_dashboard/business_settings/types/manager_business_settings.types';
 
-export class ManagerBusinessSettingsMutationError extends ManagerInfrastructureDomainError {
-  readonly validationErrors?: ValidationErrorItem[];
-
+export class ManagerBusinessSettingsMutationError extends ManagerBusinessSettingsDomainError {
   constructor(safeBackendMessage: string, validationErrors?: ValidationErrorItem[]) {
-    super(safeBackendMessage);
-    this.validationErrors = validationErrors;
+    super(safeBackendMessage, validationErrors);
+    this.name = 'ManagerBusinessSettingsMutationError';
+    Object.setPrototypeOf(this, new.target.prototype);
   }
 }
 
 /**
- * @description Owns Manager settings persistence and reconciles the response into the canonical tenant-scoped settings query cache.
- * @dependencies Uses ManagerBusinessSettingsApi, ManagerBusinessSettingsQueryKeys, getUser(), and ManagerInfrastructureDomainError.
- * @edge-case Throws ManagerBusinessSettingsMutationError on !response.success so unsaved form state stays intact and 400 validationErrors map onto form fields.
+ * @description Owns Manager settings persistence and reconciles authoritative server response into the tenant-scoped cache.
  */
-export function useManagerBusinessSettingsMutations() {
+export function useManagerBusinessSettingsMutations(scope: BusinessSettingsQueryTenantScope = {}) {
+  const t = useTranslations('MANAGER_BUSINESS_SETTINGS');
   const queryClient = useQueryClient();
-  const user = getUser();
-  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
 
   return useMutation({
     mutationFn: async ({ draft, idempotencyKey }: { draft: ManagerAllSettings; idempotencyKey: string }) => {
       const response = await ManagerBusinessSettingsApi.updateSettings(draft, idempotencyKey);
       if (!response.success) {
-        throw new ManagerBusinessSettingsMutationError(response.message, response.validationErrors);
+        throw new ManagerBusinessSettingsMutationError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.validationErrors,
+        );
       }
       return response;
     },
     onSuccess: (response) => {
       queryClient.setQueryData(ManagerBusinessSettingsQueryKeys.current(scope), response);
-      void queryClient.invalidateQueries({ queryKey: ManagerBusinessSettingsQueryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ManagerBusinessSettingsQueryKeys.scopedAll(scope) });
     },
   });
 }

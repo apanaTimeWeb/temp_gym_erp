@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Test-only MSW handlers for Manager Support Tickets with Idempotency-Key enforcement.
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { MANAGER_SUPPORT_TICKETS_API } from '@/app/frontend_manager/manager_help_support/support_tickets/config/manager_support_tickets.url_config';
 import {
@@ -64,8 +64,8 @@ export const managerSupportTicketsHandlers = [
       const existing = idempotencyRecords.get(key);
       if (existing && existing.fingerprint !== fingerprint) {
         return HttpResponse.json(
-          { success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused', data: null },
-          { status: MANAGER_HTTP_STATUS.CONFLICT },
+          { success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.CONFLICT, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused', data: null },
+          { status: StatusCodes.CONFLICT },
         );
       }
       if (existing) return HttpResponse.json(existing.response);
@@ -108,8 +108,8 @@ export const managerSupportTicketsHandlers = [
       const existing = idempotencyRecords.get(key);
       if (existing && existing.fingerprint !== fingerprint) {
         return HttpResponse.json(
-          { success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused', data: null },
-          { status: MANAGER_HTTP_STATUS.CONFLICT },
+          { success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.CONFLICT, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused', data: null },
+          { status: StatusCodes.CONFLICT },
         );
       }
       if (existing) return HttpResponse.json(existing.response);
@@ -119,8 +119,8 @@ export const managerSupportTicketsHandlers = [
     const index = tickets.findIndex((t) => t.id === ticketId);
     if (index === -1) {
       return HttpResponse.json(
-        { success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Ticket not found', data: null },
-        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+        { success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Ticket not found', data: null },
+        { status: StatusCodes.NOT_FOUND },
       );
     }
     const existingTicket = tickets[index]!;

@@ -1,5 +1,6 @@
-// RESPONSIBILITY: Aggregates and renders live 12-month Attendance annual summary from backend queries.
+// RESPONSIBILITY: Aggregates and renders live 12-month Attendance annual summary from backend queries with retry support.
 'use client';
+import { RefreshCw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking.constants';
@@ -39,8 +40,20 @@ export default function ManagerAttendanceTrackingCalendarYearView({
 
   if (hasError) {
     return (
-      <div className="p-6 text-center text-sm text-danger-text" role="alert">
-        {t('TEXT_GENERIC_ERROR')}
+      <div className="p-6 flex flex-col items-center justify-center gap-3 text-center text-sm text-danger-text" role="alert">
+        <p>{t('TEXT_GENERIC_ERROR')}</p>
+        <button
+          type="button"
+          onClick={() => {
+            monthQueries.forEach((query) => {
+              if (query.isError) void query.refetch();
+            });
+          }}
+          className="min-h-11 min-w-28 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        >
+          <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
+          {t('COPY_RETRY')}
+        </button>
       </div>
     );
   }
@@ -48,9 +61,12 @@ export default function ManagerAttendanceTrackingCalendarYearView({
   const now = new Date();
   const monthlySummaries = monthQueries.map((query, monthIndex) => {
     const records: Attendance[] = Array.isArray(query.data) ? query.data : [];
-    const presentCount = records.filter((r) => r.status !== MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE && r.status !== MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT).length;
-    const leaveCount = records.filter((r) => r.status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE).length;
-    const explicitAbsentCount = records.filter((r) => r.status === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT).length;
+    const presentCount = records.filter((r) => {
+      const normalized = (r.status ?? '').trim().toUpperCase();
+      return normalized === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.PRESENT || normalized === 'LATE' || (!normalized && Boolean(r.checkIn));
+    }).length;
+    const leaveCount = records.filter((r) => (r.status ?? '').trim().toUpperCase() === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.LEAVE).length;
+    const explicitAbsentCount = records.filter((r) => (r.status ?? '').trim().toUpperCase() === MANAGER_ATTENDANCE_TRACKING_STATUS_VALUES.ABSENT).length;
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
     const isCurrentYear = year === now.getFullYear();
     const isPastMonth = year < now.getFullYear() || (isCurrentYear && monthIndex < now.getMonth());
@@ -70,7 +86,7 @@ export default function ManagerAttendanceTrackingCalendarYearView({
   );
 
   return (
-    <div className="p-4 min-h-0 flex-1 overflow-y-auto custom-scrollbar space-y-4">
+    <div className="p-4 min-h-0 flex-1 overflow-y-auto space-y-4">
       <div className="rounded-xl border border-border bg-input p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <span className="text-sm font-bold text-text-primary">{t('TEXT_ANNUAL_OVERVIEW', { year })}</span>
@@ -89,8 +105,8 @@ export default function ManagerAttendanceTrackingCalendarYearView({
           <div key={row.monthName} className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-card hover:bg-primary-subtle text-xs motion-safe:transition-colors">
             <div className="min-w-20 font-semibold text-text-primary">{row.monthName} {year}</div>
             <div className="flex items-center gap-3 text-text-secondary">
-              <span className="text-success-text font-bold">{row.presentCount} P</span>
-              <span className="text-danger-text font-bold">{row.absentCount} A</span>
+              <span className="text-success-text font-bold">{row.presentCount} {t('COPY_PRESENT_SHORT')}</span>
+              <span className="text-danger-text font-bold">{row.absentCount} {t('COPY_ABSENT_SHORT')}</span>
               <span className="text-primary-text font-bold">{row.rate}%</span>
             </div>
             <button

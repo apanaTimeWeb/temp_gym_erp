@@ -66,19 +66,21 @@ This bounded migration relocates source files into canonical leaf categories and
 Source tests migrated: 12. Current test files include: ManagerTrainerScheduleBehavior.test.tsx, ManagerTrainerScheduleBuildViewSearchParams.test.ts, ManagerTrainerScheduleFormatters.test.ts, ManagerTrainerScheduleQueryKeys.test.ts, ManagerTrainerScheduleSharedConstants.test.ts, ManagerTrainerScheduleUrlContract.test.ts, ManagerTrainerScheduleViewConstants.test.ts, useManagerTrainerScheduleLogic.test.ts, useManagerTrainerScheduleMutations.test.ts, useManagerTrainerScheduleQueries.test.ts, useManagerTrainerScheduleShiftForm.test.ts, useManagerTrainerScheduleUiStore.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Sub-module currently has `TOTAL_FILES=69`, `COUNTED_BUSINESS_FILES=45` (exceeds Goldilocks 5–20 target — tracked as Rule 11 split/review item without deleting features), and `INFRA_IMPORTS=6` (`INFRA_RUNTIME=0` — only MSW mock/test helpers remain). `useManagerTrainerScheduleLogic.ts` is on watch (`142/150`).
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied (`NOT_VERIFIED`). Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `usePermissions()` currently fails closed without `branchId`.
+- **Deferred Runtime:** `next build`, Playwright E2E, `axe-core`, 7 responsive widths, 200% zoom, and print verification remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route exists.
 - [x] Business source, tests, mocks and locales are owned by the leaf.
 - [x] Canonical folders are used; module-owned filenames receive the leaf prefix.
 - [x] URL/API config is leaf-local and keeps existing URL values.
-- [x] Documentation trio, host contract stub and isolated test harness exist.
-- [x] All route boundaries, zero mock leakage, Rule 11 1:1 URL ownership, and modal/idempotency hardening are verified.
-- [x] Audited in host repo via `npm run i18n:merge`, `eslint --max-warnings=0`, `tsc --noEmit`, and `vitest run` against MSW handlers; full live-backend Playwright E2E requires live server runtime.
+- [x] Documentation trio, 1:1 host contract stub (`api`, `usePermissions`, `useDateRangeSuffix`, `logger`, `display_value`), and isolated test harness exist.
+- [x] All route boundaries (`page/loading/error/not-found`) + `ManagerTrainerScheduleSectionBoundary` are verified.
+- [x] `INFRA_RUNTIME=0`: module-local `DomainError`, `ErrorToast` (`sonner` w/ `{ id }`), and `Debounce` implemented; `getUser()` replaced w/ `usePermissions()`; query keys include `branchId ?? 'all'` + `isSameScheduleScope`.
+- [x] Audited in host repo via `npm run i18n:merge` (`0` collisions), `eslint --max-warnings=0`, `tsc --noEmit`, and `vitest run` against MSW handlers (`26/26` suites, `29/29` tests); full live-backend Playwright E2E requires live server runtime (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts`, `tests/harness/ManagerTrainerScheduleHarness.tsx`, and `tests/harness/bootstrap.tsx`. The source overlay does not include a host package manifest, lockfile, TypeScript project config, or dependencies. Integrate the leaf into the host project and run its installed Vitest/TypeScript/build/browser commands; no standalone execution claim is made here.

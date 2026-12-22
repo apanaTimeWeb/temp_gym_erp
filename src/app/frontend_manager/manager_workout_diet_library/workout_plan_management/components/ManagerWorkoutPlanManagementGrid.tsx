@@ -10,10 +10,12 @@ import ManagerPagination from '@/components/ui/manager_pagination/ManagerPaginat
 import ManagerTableSkeleton from '@/components/ui/manager_table_skeleton/ManagerTableSkeleton';
 
 import { MANAGER_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructurePaginationDefaults';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
+import {
+  getManagerWorkoutPlanManagementErrorMessage,
+  showManagerWorkoutPlanManagementErrorToast,
+  showManagerWorkoutPlanManagementSuccessToast,
+} from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/utils/ManagerWorkoutPlanManagementErrorToast';
 
 import ManagerWorkoutPlanManagementEmptyState from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/components/ManagerWorkoutPlanManagementEmptyState';
 import { useManagerWorkoutPlansLogic } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/hooks/useManagerWorkoutPlansLogic';
@@ -57,12 +59,14 @@ export default function ManagerWorkoutPlanManagementGrid() {
     return (
       <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-6 text-center space-y-3">
         <p className="text-sm font-semibold text-danger-text">
-          {ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}
+          {getManagerWorkoutPlanManagementErrorMessage(error, t('TEXT_GENERIC_ERROR'))}
         </p>
         <button
           type="button"
+          disabled={isFetching}
+          aria-busy={isFetching}
           onClick={() => void refetch()}
-          className="min-h-11 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 px-4 py-2 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           {t('COPY_TRY_AGAIN')}
         </button>
@@ -131,9 +135,9 @@ export default function ManagerWorkoutPlanManagementGrid() {
                         deleteKeyByIdRef.current.set(w.id, key);
                         const response = await deleteWorkout({ id: w.id, idempotencyKey: key });
                         deleteKeyByIdRef.current.delete(w.id);
-                        ManagerInfrastructureShowSuccessToast(response.message, 'manager-workout-plan-success');
+                        showManagerWorkoutPlanManagementSuccessToast(response.message, 'manager-workout-plan-success');
                       } catch (e: unknown) {
-                        ManagerInfrastructureShowErrorToast(e, 'manager-workout-plan-error');
+                        showManagerWorkoutPlanManagementErrorToast(e, 'manager-workout-plan-error', t('TEXT_GENERIC_ERROR'));
                       } finally {
                         setDeletingId(null);
                       }
@@ -167,8 +171,8 @@ export default function ManagerWorkoutPlanManagementGrid() {
               </div>
 
               <div className="flex flex-wrap gap-1 mb-3">
-                {w.tags?.map((tag: string, tagIndex: number) => (
-                  <span key={`${w.id}-tag-${tagIndex}`} className="text-xs bg-input text-text-secondary px-2 py-0.5 rounded-full">
+                {w.tags?.map((tag: string) => (
+                  <span key={`${w.id}-tag-${tag}`} className="text-xs bg-input text-text-secondary px-2 py-0.5 rounded-full">
                     {tag}
                   </span>
                 ))}

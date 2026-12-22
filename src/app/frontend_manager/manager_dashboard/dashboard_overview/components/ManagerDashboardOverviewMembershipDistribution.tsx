@@ -25,7 +25,7 @@ export default function ManagerDashboardOverviewMembershipDistribution() {
 
   return (
     <div className="relative overflow-hidden rounded-2xl shadow-card border border-border p-4 sm:p-5 bg-card">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-info to-success" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
       <div className="pb-3 mb-4 border-b border-border">
         <h2 className="font-bold text-base text-text-primary">{t('COPY_MEMBERSHIP_DISTRIBUTION')}</h2>
       </div>

@@ -4,6 +4,8 @@ import type { ChurnedMember } from '@/app/frontend_manager/manager_communication
 export interface ManagerCommunicationsCampaignsChurnRecoveryTableProps {
   members: ChurnedMember[];
   allFilteredCount: number;
+  totalMembersCount?: number;
+  hasActiveFilters?: boolean;
   isPending: boolean;
   isError: boolean;
   errorMessage?: string | null;
@@ -11,6 +13,7 @@ export interface ManagerCommunicationsCampaignsChurnRecoveryTableProps {
   onSearchChange: (s: string) => void;
   churnReasonFilter: string;
   onReasonFilterChange: (r: string) => void;
+  onResetFilters?: () => void;
   currentPage: number;
   totalPages: number;
   onPageChange: (p: number) => void;

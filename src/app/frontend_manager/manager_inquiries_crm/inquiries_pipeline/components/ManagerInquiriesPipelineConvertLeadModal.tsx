@@ -40,7 +40,7 @@ export default function ManagerInquiriesPipelineConvertLeadModal() {
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop overflow-y-auto">
       <div ref={dialogRef} className="my-auto bg-overlay rounded-2xl shadow-dialog w-full max-w-xl overflow-hidden border border-border max-h-dialog-desktop flex flex-col" role="dialog" aria-modal="true" aria-labelledby="managerinquiriesconvertleadmodal-dialog-title">
-        <div className="shrink-0 bg-overlay px-6 py-4 border-b border-border flex items-center justify-between z-20 rounded-t-2xl">
+        <div className="shrink-0 bg-overlay px-6 py-4 border-b border-border flex items-center justify-between z-10 rounded-t-2xl">
           <div className="min-w-0">
             <h3 className="text-lg font-bold text-text-primary break-words" id="managerinquiriesconvertleadmodal-dialog-title">{t("COPY_CONVERT_MEMBER_1")}</h3>
             <p className="text-xs text-text-secondary mt-0.5">{t("COPY_COMPLETE_ADMISSION")}{activeLead.name}</p>
@@ -61,7 +61,7 @@ export default function ManagerInquiriesPipelineConvertLeadModal() {
             </button>
           </div>
         </div>
-        <form data-testid="manager_inquiries-managerinquiriesconvertleadmodal-form-1" onSubmit={submit} className="overflow-y-auto flex-1 min-h-0 custom-scrollbar p-6 flex flex-col gap-4">
+        <form noValidate data-testid="manager_inquiries-managerinquiriesconvertleadmodal-form-1" onSubmit={submit} className="overflow-y-auto flex-1 min-h-0 custom-scrollbar p-6 flex flex-col gap-4">
           {form.formState.errors.root?.message && (
             <p role="alert" data-testid="manager_inquiries-convert-lead-modal-root-error" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
               {form.formState.errors.root.message}

@@ -48,7 +48,7 @@ export default function ManagerWorkoutPlanManagementModal() {
             disabled={isBusy}
             aria-label={t('COPY_CLOSE_WORKOUT_FORM')}
             onClick={handleClose}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary hover:bg-primary-subtle p-2 rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary-text hover:bg-primary-subtle p-2 rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none"
           ><X size={18} strokeWidth={2} aria-hidden="true" /></button>
         </div>
         <form data-testid="manager_workout-managerworkoutmodal-form-1" noValidate onSubmit={submit} className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0">
@@ -61,8 +61,9 @@ export default function ManagerWorkoutPlanManagementModal() {
             {errors.name && <p id="managerworkoutmodal-name-error" data-testid="manager_workout-manager-workout-modal-status-1" role="alert" className="text-danger-text text-xs mt-1">{String(errors.name.message ?? '')}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-text-secondary mb-1">{t('COPY_LEVEL')}</label>
-            <Controller name="level" control={control} render={({ field }) => <ManagerSearchableDropdown ariaLabel={t('COPY_LEVEL')} disabled={isBusy} dataTestId="manager_workout-managerworkoutmodal-managersearchabledropdown-1" options={MANAGER_WORKOUT_PLANS_LEVELS.map((option) => ({ value: option.value, label: t(option.labelKey) }))} value={field.value} onChange={field.onChange} />} />
+            <label htmlFor="manager-workout-level" className="block text-sm font-medium text-text-secondary mb-1">{t('COPY_LEVEL')}</label>
+            <Controller name="level" control={control} render={({ field }) => <ManagerSearchableDropdown id="manager-workout-level" ariaLabel={t('COPY_LEVEL')} ariaInvalid={Boolean(errors.level)} ariaDescribedBy={errors.level ? 'managerworkoutmodal-level-error' : undefined} disabled={isBusy} dataTestId="manager_workout-managerworkoutmodal-managersearchabledropdown-1" options={MANAGER_WORKOUT_PLANS_LEVELS.map((option) => ({ value: option.value, label: t(option.labelKey) }))} value={field.value} onChange={field.onChange} />} />
+            {errors.level && <p id="managerworkoutmodal-level-error" role="alert" className="text-danger-text text-xs mt-1">{String(errors.level.message ?? '')}</p>}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -90,10 +91,11 @@ export default function ManagerWorkoutPlanManagementModal() {
           </div>
           <div>
             <label htmlFor="manager-workout-tags" className="block text-sm font-medium text-text-secondary mb-1">{t('COPY_TAGS')}</label>
-            <input data-testid="manager_workout-manager-workout-modal-manager-workout-tags" id="manager-workout-tags" type="text" maxLength={200} disabled={isBusy} placeholder={t('COPY_STRENGTH_BEGINNER')} {...register('tags')} className={inputClass(Boolean(errors.tags))} />
+            <input data-testid="manager_workout-manager-workout-modal-manager-workout-tags" id="manager-workout-tags" type="text" maxLength={200} disabled={isBusy} placeholder={t('COPY_STRENGTH_BEGINNER')} aria-invalid={errors.tags ? 'true' : undefined} aria-describedby={errors.tags ? 'managerworkoutmodal-tags-error' : undefined} {...register('tags')} className={inputClass(Boolean(errors.tags))} />
+            {errors.tags && <p id="managerworkoutmodal-tags-error" role="alert" className="text-danger-text text-xs mt-1">{String(errors.tags.message ?? '')}</p>}
           </div>
           <div className="sticky bottom-0 bg-overlay border-t border-border pt-3 flex flex-col-reverse sm:flex-row gap-3 shrink-0 z-10">
-            <button data-testid="manager_workout-manager-workout-modal-close-2" type="button" disabled={isBusy} onClick={handleClose} className="flex-1 min-h-11 py-2.5 border border-border rounded-xl text-sm font-medium text-primary hover:bg-primary-subtle cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none">{t('COPY_CANCEL_1')}</button>
+            <button data-testid="manager_workout-manager-workout-modal-close-2" type="button" disabled={isBusy} onClick={handleClose} className="flex-1 min-h-11 py-2.5 border border-border rounded-xl text-sm font-medium text-primary-text hover:bg-primary-subtle cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none">{t('COPY_CANCEL_1')}</button>
             <button data-testid="manager_workout-manager-workout-modal-button-submit" type="submit" disabled={isBusy} aria-busy={isBusy} className="min-w-32 flex-1 min-h-11 py-2.5 rounded-xl text-sm font-bold text-on-primary bg-primary hover:bg-primary-hover flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none">
               {isBusy ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Save size={18} strokeWidth={2} aria-hidden="true" />}
               <span>{submitLabel}</span>

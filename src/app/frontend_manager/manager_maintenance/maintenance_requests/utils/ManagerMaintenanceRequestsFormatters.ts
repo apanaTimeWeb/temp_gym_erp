@@ -1,5 +1,8 @@
+// RESPONSIBILITY: Provides module-local currency, number, percent, date, masking, and nullable display formatters for maintenance requests.
 import { format, parseISO } from 'date-fns';
 import { enIN, hi } from 'date-fns/locale';
+
+import { displayValue } from '@/lib/display_value';
 
 const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW']);
 const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'JOD', 'IQD']);
@@ -8,13 +11,22 @@ function resolveDateLocale(locale: string) {
   return locale.startsWith('hi') ? hi : enIN;
 }
 
+function resolveMinorUnitMeta(currency: string): { divisor: number; fractionDigits: number } {
+  if (ZERO_DECIMAL_CURRENCIES.has(currency)) {
+    return { divisor: 1, fractionDigits: 0 };
+  }
+  if (THREE_DECIMAL_CURRENCIES.has(currency)) {
+    return { divisor: 1000, fractionDigits: 3 };
+  }
+  return { divisor: 100, fractionDigits: 2 };
+}
+
 /**
  * Module-local display utilities for maintenance. Converts minor-unit monetary values,
  * dates, nullable display values, masked identifiers, numeric metrics, and percentages.
  */
 export function ManagerMaintenanceRequestsFormatCurrency(amountMinor: number, currency: string, locale: string): string {
-  const divisor = ZERO_DECIMAL_CURRENCIES.has(currency) ? 1 : THREE_DECIMAL_CURRENCIES.has(currency) ? 1000 : 100;
-  const fractionDigits = divisor === 1 ? 0 : THREE_DECIMAL_CURRENCIES.has(currency) ? 3 : 2;
+  const { divisor, fractionDigits } = resolveMinorUnitMeta(currency);
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
@@ -38,9 +50,9 @@ export function ManagerMaintenanceRequestsFormatKpi(value: number, locale = 'en-
   return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
-/** Returns en-dash fallback for nullish/empty values while preserving 0 and false. */
-export function ManagerMaintenanceRequestsDisplayValue(value: string | number | null | undefined): string {
-  return value === null || value === undefined || value === '' ? '—' : String(value);
+/** Returns en-dash fallback for nullish/empty/NaN values while preserving 0 and boolean values. */
+export function ManagerMaintenanceRequestsDisplayValue(value: string | number | boolean | null | undefined): string {
+  return displayValue(value);
 }
 
 /** Masks sensitive phone/email/identifier values for safe list display. */

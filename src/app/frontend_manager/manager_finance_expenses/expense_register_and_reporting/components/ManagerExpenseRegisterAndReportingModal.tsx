@@ -45,8 +45,8 @@ export default function ManagerExpenseRegisterAndReportingModal() {
       return;
     }
     setReceiptFileName(file.name);
-    const uploadedReceiptUrl = `https://storage.internal/receipts/${encodeURIComponent(file.name)}`;
-    form.setValue('receiptUrl', uploadedReceiptUrl, { shouldValidate: true, shouldDirty: true });
+    // CONTRACT_MISSING: No backend receipt upload endpoint exists yet; never fabricate a fake storage URL.
+    setFileError(t('COPY_RECEIPT_UPLOAD_UNAVAILABLE'));
   };
 
   const handleRemoveReceiptFile = () => {
@@ -125,7 +125,7 @@ export default function ManagerExpenseRegisterAndReportingModal() {
           </button>
         </div>
         <div className="overflow-y-auto flex-1 min-h-0 custom-scrollbar">
-          <form data-testid="manager_expenses-managerexpensesmodal-form-1" onSubmit={submit} className="p-6 space-y-4">
+          <form noValidate data-testid="manager_expenses-managerexpensesmodal-form-1" onSubmit={submit} className="p-6 space-y-4">
             <ManagerExpenseModalFields
               form={form}
               receiptFileName={receiptFileName}
@@ -139,7 +139,7 @@ export default function ManagerExpenseRegisterAndReportingModal() {
                 data-testid="manager_expenses-manager-expenses-modal-close-2"
                 type="button"
                 onClick={resetReceiptStateAndClose}
-                className="min-h-11 flex-1 py-2.5 border border-border rounded-xl text-sm font-medium text-primary hover:bg-primary-subtle motion-safe:transition-[background-color,transform] motion-safe:duration-base motion-safe:active:scale-95 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+                className="min-h-11 flex-1 py-2.5 border border-border rounded-xl text-sm font-medium text-primary-text hover:bg-primary-subtle motion-safe:transition-[background-color,transform] motion-safe:duration-base motion-safe:active:scale-95 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
               >
                 {t('COPY_CANCEL')}
               </button>

@@ -1,9 +1,8 @@
-// RESPONSIBILITY: Renders ManagerAttendanceTrackingContent's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
+// RESPONSIBILITY: Renders ManagerAttendanceTrackingContent layout shell with KPIs, toolbar, table, modals, and toast feedback.
 'use client';
 import { useTranslations } from 'next-intl';
 
 import ManagerToast from '@/app/frontend_manager/manager_attendance/attendance_tracking/components/ManagerAttendanceTrackingLocalToast';
-
 import ManagerAttendanceTrackingCalendar from '@/app/frontend_manager/manager_attendance/attendance_tracking/components/ManagerAttendanceTrackingCalendar';
 import ManagerAttendanceTrackingDateFilterDropdown from '@/app/frontend_manager/manager_attendance/attendance_tracking/components/ManagerAttendanceTrackingDateFilterDropdown';
 import ManagerAttendanceTrackingKPIs from '@/app/frontend_manager/manager_attendance/attendance_tracking/components/ManagerAttendanceTrackingKPIs';
@@ -14,15 +13,14 @@ import ManagerAttendanceTrackingQrScannerModal from '@/app/frontend_manager/mana
 import { useManagerAttendanceTrackingLogic } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingLogic';
 import { useManagerAttendanceTrackingViewState } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingViewState';
 
-/** @description Renders the ManagerAttendanceTrackingContent component for its owning Manager frontend boundary. */
+/** @description Top-level layout orchestrator for the Attendance tracking sub-module. */
 export function ManagerAttendanceTrackingContent() {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
-
   const { toast, hideToast } = useManagerAttendanceTrackingLogic();
   const { scannerOpen, closeScanner } = useManagerAttendanceTrackingViewState();
 
   return (
-    <div className="min-h-full pb-10 attendance-module bg-page trainer-aurora-canvas text-text-primary">
+    <div className="min-h-full pb-10 attendance-module bg-page text-text-primary">
       <div className="p-4 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0">
@@ -34,8 +32,7 @@ export function ManagerAttendanceTrackingContent() {
 
         <ManagerAttendanceTrackingKPIs />
 
-        <div className="relative bg-card rounded-2xl shadow-card border border-border overflow-hidden">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-info via-primary to-primary-hover z-10" />
+        <div className="relative bg-card rounded-2xl shadow-card border border-t-2 border-t-primary border-border overflow-hidden">
           <ManagerAttendanceTrackingToolbar />
           <ManagerAttendanceTrackingTable />
         </div>
@@ -43,10 +40,19 @@ export function ManagerAttendanceTrackingContent() {
 
       <ManagerAttendanceTrackingModal />
       <ManagerAttendanceTrackingCalendar />
-      <ManagerAttendanceTrackingQrScannerModal data-testid="manager_attendance-managerattendancecontent-managerattendanceqrscannermodal-2" open={scannerOpen} onClose={closeScanner} />
+      <ManagerAttendanceTrackingQrScannerModal
+        dataTestId="manager_attendance-managerattendancecontent-managerattendanceqrscannermodal-2"
+        open={scannerOpen}
+        onClose={closeScanner}
+      />
 
       {toast && (
-        <ManagerToast data-testid="manager_attendance-managerattendancecontent-managertoast-3" message={toast.message} type={toast.type} onClose={hideToast} />
+        <ManagerToast
+          data-testid="manager_attendance-managerattendancecontent-managertoast-3"
+          message={toast.message}
+          type={toast.type}
+          onClose={hideToast}
+        />
       )}
     </div>
   );

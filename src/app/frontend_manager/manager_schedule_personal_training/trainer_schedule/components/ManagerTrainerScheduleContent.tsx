@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import ManagerTrainerScheduleEmptyState from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/components/ManagerTrainerScheduleEmptyState';
 import ManagerTrainerScheduleKPIs from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/components/ManagerTrainerScheduleKPIs';
 import ManagerToast from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/components/ManagerTrainerScheduleLocalToast';
+import { ManagerTrainerScheduleSectionBoundary } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/components/ManagerTrainerScheduleSectionBoundary';
 import ManagerTrainerScheduleShiftModal from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/components/ManagerTrainerScheduleShiftModal';
 import ManagerTrainerScheduleSkeleton from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/components/ManagerTrainerScheduleSkeleton';
 import ManagerTrainerScheduleTrainerCardsView from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/components/ManagerTrainerScheduleTrainerCardsView';
@@ -59,9 +60,16 @@ export function ManagerTrainerScheduleContent() {
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
           <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_TRAINER_SCHEDULE_1')}</h1>
         </div>
-        <ManagerTrainerScheduleKPIs />
+        <ManagerTrainerScheduleSectionBoundary
+          title={t('TS_BOUNDARY_TITLE')}
+          message={t('TS_BOUNDARY_MESSAGE')}
+          retryLabel={t('TS_BOUNDARY_RETRY')}
+          resetKey={view}
+        >
+          <div className="space-y-5">
+            <ManagerTrainerScheduleKPIs />
 
-        <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between bg-card p-4 rounded-2xl border border-border shadow-card">
+            <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between bg-card p-4 rounded-2xl border border-border shadow-card">
           <div className="relative w-full lg:w-72 shrink-0">
             <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
             <input
@@ -142,6 +150,8 @@ export function ManagerTrainerScheduleContent() {
             )}
           </div>
         )}
+          </div>
+        </ManagerTrainerScheduleSectionBoundary>
       </div>
 
       <ManagerTrainerScheduleShiftModal />

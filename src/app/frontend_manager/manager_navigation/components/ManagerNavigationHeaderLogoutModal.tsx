@@ -51,10 +51,10 @@ export default function ManagerNavigationHeaderLogoutModal({
         aria-modal="true"
         aria-labelledby="manager-logout-title"
         aria-describedby="manager-logout-desc"
-        className="manager-logout-panel relative z-10 my-auto w-full max-w-sm rounded-2xl border border-danger/30 bg-overlay p-6 text-text-primary shadow-dialog focus:outline-none"
+        className="manager-logout-panel relative z-10 my-auto w-full max-w-sm rounded-2xl border border-danger bg-overlay p-6 text-text-primary shadow-dialog focus:outline-none"
       >
         <div className="flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-danger/30 bg-danger-bg text-danger-text shadow-card" aria-hidden="true">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text shadow-card" aria-hidden="true">
             <LogOut size={22} strokeWidth={2.2} />
           </div>
           <h2 id="manager-logout-title" className="text-center text-lg font-bold text-text-primary">{t('COPY_LOG_OUT')}</h2>
@@ -71,7 +71,7 @@ export default function ManagerNavigationHeaderLogoutModal({
             <p className="truncate text-xs font-semibold text-text-primary">{displayUserName}</p>
             <p className="truncate text-[11px] text-text-secondary">{displayUserEmail || displayUserRole}</p>
           </div>
-          <span className="shrink-0 rounded border border-warning/30 bg-warning-bg px-1.5 py-0.5 text-[10px] font-bold uppercase text-warning-text">
+          <span className="shrink-0 rounded border border-warning bg-warning-bg px-1.5 py-0.5 text-[10px] font-bold uppercase text-warning-text">
             {displayUserRole}
           </span>
         </div>

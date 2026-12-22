@@ -14,6 +14,8 @@
 3. **No hardcoded generic `<p>` tag empty states**: Always use `<ManagerEmptyState />` for lists/tables that have no data.
 4. **No global/admin imports**: Do not import components or types from `/admin` or `/superadmin`.
 5. **No inline colors**: Do not hardcode colors in `ManagerTrainerScheduleKPIs` or `ManagerTrainerScheduleWeeklyGrid`. Use defined theme tokens.
+6. **No `getUser()` in hooks or unguarded `placeholderData`**: Use `usePermissions()` and guard `placeholderData` via `isSameScheduleScope()`.
+7. **No runtime `manager_infrastructure` imports**: Keep `INFRA_RUNTIME=0` using module-local `DomainError`, `ErrorToast`, `Debounce`, and `Idempotency` helpers.
 
 
 ## Mock Isolation Prohibitions

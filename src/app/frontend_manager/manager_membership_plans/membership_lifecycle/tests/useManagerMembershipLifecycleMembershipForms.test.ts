@@ -13,6 +13,10 @@ const createWrapper = () => {
   return QueryWrapper;
 };
 
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key, useLocale: () => 'en-IN' }));
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: vi.fn(() => ({ can: () => false, user: { id: 'mgr-1', tenantId: 'gym-1' } })),
+}));
 vi.mock('@/components/ui/manager_confirm_provider/ManagerConfirmProvider', () => ({
   useConfirm: vi.fn(() => ({ confirm: vi.fn().mockResolvedValue(true) })),
   ManagerConfirmProvider: ({ children }: { children: unknown }) => children,

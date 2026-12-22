@@ -75,19 +75,16 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, extra
     : sessions.filter((s) => s.status === filterStatus);
 
   const handleUpdateStatus = async (sessionId: string, newStatus: PtSessionStatus, assignmentId: string) => {
-    setStatusOverrides((prev) => ({ ...prev, [sessionId]: newStatus }));
     if (newStatus === 'COMPLETED') {
       try {
         await onMarkSession(assignmentId);
+        setStatusOverrides((prev) => ({ ...prev, [sessionId]: newStatus }));
       } catch {
-        // Revert optimistic override on failure so permanent false completion never leaks into UI.
-        setStatusOverrides((prev) => {
-          const next = { ...prev };
-          delete next[sessionId];
-          return next;
-        });
+        // Error toast already surfaces server rejection; avoid optimistic false completion (Rule 66).
       }
+      return;
     }
+    setStatusOverrides((prev) => ({ ...prev, [sessionId]: newStatus }));
   };
 
   const tableLabels = [
@@ -105,6 +102,7 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, extra
         <div>
           <h2 className="text-base font-semibold text-text-primary">{t('TEXT_TRACKER_TITLE')}</h2>
           <p className="text-xs text-text-secondary mt-0.5">{t('TEXT_TRACKER_SUBTITLE')}</p>
+          <p role="note" className="text-xs text-warning-text mt-1">{t('TEXT_TRACKER_LOCAL_NOTE')}</p>
         </div>
 
         <div className="flex items-center gap-1 bg-input p-1 rounded-lg text-xs font-semibold overflow-x-auto">
@@ -125,16 +123,16 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, extra
         </div>
       </div>
 
-      <div className="max-h-160 overflow-auto">
+      <div role="region" tabIndex={0} aria-label={t('TEXT_ARIA_TRACKER_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={tableLabels}>
           <table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
                 {tableLabels.map((label, idx) => (
                   <th
                     key={label}
                     className={`py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : idx === tableLabels.length - 1 ? 'text-end' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : idx === tableLabels.length - 1 ? 'text-end' : ''
                     }`}
                   >
                     {label}
@@ -157,7 +155,7 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, extra
 
                   return (
                     <tr key={s.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                      <td className="sticky start-0 z-10 bg-card border-e border-border py-3.5 px-4 whitespace-nowrap">
+                      <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover motion-safe:transition-colors border-e border-border py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary-text font-bold text-xs flex items-center justify-center shrink-0">
                             #{s.sessionNumber}
@@ -200,7 +198,7 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, extra
                       <td className="py-3.5 px-4 text-xs text-text-secondary max-w-xs truncate">
                         <span title={s.trainerNotes || t('TEXT_TRACKER_NO_NOTES')}>{ManagerPtAssignmentsDisplayValue(s.trainerNotes)}</span>
                         {s.location && (
-                          <p className="text-xs text-text-muted mt-0.5 flex items-center gap-1">
+                          <p className="text-xs text-text-secondary mt-0.5 flex items-center gap-1">
                             <MapPin size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                             {s.location}
                           </p>
@@ -216,7 +214,7 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, extra
                                 aria-busy={isMarking}
                                 disabled={isMarking}
                                 onClick={() => { void handleUpdateStatus(s.id, 'COMPLETED', s.assignmentId); }}
-                                className="min-h-11 px-3 py-2 text-xs font-semibold rounded-lg bg-success text-on-success hover:bg-success-hover cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="min-h-11 px-3 py-2 text-xs font-semibold rounded-lg bg-success text-on-success hover:opacity-90 cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 {t('TEXT_TRACKER_MARK_DONE')}
                               </button>
@@ -230,7 +228,7 @@ export default function ManagerPtAssignmentsSessionsTracker({ assignments, extra
                               </button>
                             </>
                           ) : (
-                            <span className="text-xs text-text-muted">{t('TEXT_TRACKER_RECORDED')}</span>
+                            <span className="text-xs text-text-secondary">{t('TEXT_TRACKER_RECORDED')}</span>
                           )}
                         </div>
                       </td>

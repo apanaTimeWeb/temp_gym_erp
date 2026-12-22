@@ -1,10 +1,10 @@
 ---
 role: manager
-domain_root: manager_expenses
+domain_root: manager_finance_expenses
 submodule: expense_register_and_reporting
 route: /frontend_manager/manager_finance_expenses/expense_register_and_reporting
 compatibility_route: /frontend_manager/manager_finance_expenses
-source_status: migrated-source-host-runtime-not-verified
+source_status: audited-source-fixed-runtime-deferred
 ---
 
 # Manager Expenses — Autonomous Leaf
@@ -30,16 +30,20 @@ The route/API configuration is leaf-owned at `config/manager_expense_register_an
 Source schema artifacts migrated into `schemas/`: manager_expense_register_and_reporting_form.schemas.ts, manager_expense_register_and_reporting.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+Query keys live in `api/manager_expense_register_and_reporting.query_keys.ts` (`ManagerExpenseRegisterAndReportingQueryKeys`), preserving root `all: ['manager_expenses']` and scoping reads/invalidations by `{ tenantId, branchId, userId }` via `usePermissions()` (`useExpenseRegisterTenantScope`). `placeholderData` is strictly guarded against cross-scope key mismatches.
 
 ## 7. Mutation Inventory
-The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
+- `createExpense` (`POST /api/v1/manager/expenses`)
+- `updateExpense` (`PATCH /api/v1/manager/expenses/:id`)
+- `deleteExpense` (`DELETE /api/v1/manager/expenses/:id`)
+- `markAsPaid` (`PATCH /api/v1/manager/expenses/:id`)
+All use fingerprint-scoped UUIDv4 `Idempotency-Key` intent tracking (exact retry reuses key; modified payload mints fresh UUIDv4). CSV export fetches lazily on click respecting active filters.
 
 ## 8. Permissions and Role Rules
-This source belongs to the Manager frontend. The archive does not include backend authorization, role policy, tenant isolation, or server enforcement evidence. Frontend visibility must not be treated as authorization.
+Session identity comes asynchronously from `@/lib/usePermissions` (replacing dead `getUser()`). Backend authorization, tenant isolation, and live 401/403 enforcement remain `CONTRACT_MISSING` / `NOT_VERIFIED`.
 
 ## 9. State Ownership
-Server state remains managed by the original query hooks. Existing client UI state and store ownership are preserved under `state/` or the relevant leaf hook, without introducing entity persistence in browser storage.
+Server state is owned by TanStack Query v5. Transient modal open/edit state is owned by Zustand (`useManagerExpenseRegisterAndReportingUiStore`), resetting `editId`/`editData` cleanly on `openAdd`/`closeModal`. Forms use RHF v7 + Zod (`zodResolver`) with localized `VAL_*` keys, DTO `maxLength` bounds, safe `http(s)` receipt URL validation, and commit-safe `requestAnimationFrame` invalid-field focus.
 
 ## 10. Offline and Reconnect Behavior
 No authoritative offline/reconnect contract can be verified from the supplied source. Preserve existing query/retry behavior; offline guarantees are `NOT_VERIFIED`.
@@ -66,10 +70,15 @@ This bounded migration relocates source files into canonical leaf categories and
 Source tests migrated: 12. Current test files include: ManagerExpenseRegisterAndReportingBehavior.test.tsx, ManagerExpenseRegisterAndReportingFormatters.test.ts, ManagerExpenseRegisterAndReportingMoneySchema.test.ts, ManagerExpenseRegisterAndReportingQueryKeys.test.ts, ManagerExpenseRegisterAndReportingSharedConstants.test.ts, ManagerExpenseRegisterAndReportingUrlContract.test.ts, ManagerExpenseRegisterAndReportingViewConstants.test.ts, useManagerExpenseRegisterAndReportingForm.test.ts, useManagerExpenseRegisterAndReportingLogic.test.ts, useManagerExpenseRegisterAndReportingMutations.test.ts, useManagerExpenseRegisterAndReportingQueries.test.ts, useManagerExpenseRegisterAndReportingUiStore.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+- **Rule 11 (>25 files split review):** Counted business files >25 (single cohesive `Expense` backend entity lifecycle: `GET/POST/PATCH/DELETE /api/v1/manager/expenses` + `GET /api/v1/manager/expenses/stats`). The `Add Expense`, `View Expenses`, and `Expense Report` tabs operate on the same `Expense` entity, NOT 3+ separate operational backend lifecycles — kept cohesive without artificial splitting.
+- Domain root `manager_finance_expenses/page.tsx` remains thin.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- `CONTRACT_MISSING`: Backend OpenAPI/DTO/RBAC spec and live tenant isolation proof are absent.
+- `CONTRACT_MISSING`: Direct receipt file upload endpoint is absent; fabricated `https://storage.internal/receipts/...` URL was removed and replaced with localized `COPY_RECEIPT_UPLOAD_UNAVAILABLE` notice while preserving file picker validation & `https://` URL input.
+- Host gap (out of module scope): `src/lib/api.ts` lacks `X-CSRF-Token` injection and single-flight 401 refresh.
+- `DEFERRED_TO_HOST_RUNTIME`: Live backend, `next build`, browser 7-width / 200% zoom, live `axe-core`, Playwright E2E, and CWV budgets.
+- Host refs preserved: `MOCK_EXPENSES_LIST` (`src/lib/managerMockHandlers.ts:10`), `managerExpensesHandlers` (`ManagerMocksHandlers.ts:4`), `resetManagerExpenseRegisterAndReportingMockState` (`ManagerMocksMswTestServer.ts:7`), `MANAGER_EXPENSE_REGISTER_AND_REPORTING_ROUTES` (`ManagerNavigationConfig.ts:14`).
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route exists.

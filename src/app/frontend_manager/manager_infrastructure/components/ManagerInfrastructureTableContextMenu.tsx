@@ -94,7 +94,7 @@ export default function ManagerInfrastructureTableContextMenu({ label, testId, c
         <MoreHorizontal size={18} aria-hidden="true" />
       </button>
       {open && (
-        <div ref={menuRef} role="menu" aria-label={label} className="absolute end-0 top-full z-30 min-w-40 rounded-lg border border-border bg-popover p-1 shadow-popover">
+        <div ref={menuRef} role="menu" aria-label={label} className="absolute end-0 top-full z-40 min-w-40 rounded-lg border border-border bg-popover p-1 shadow-popover">
           {actions.map((action) => {
             const actionProps = action.props as Record<string, unknown>;
             const originalOnClick = actionProps.onClick;

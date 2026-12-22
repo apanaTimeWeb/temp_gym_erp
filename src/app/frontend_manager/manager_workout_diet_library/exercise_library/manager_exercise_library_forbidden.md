@@ -28,3 +28,9 @@
 ## V28 cross-workflow prohibitions (RBG-35–RBG-50)
 
 Do not expose workout-plan CRUD or assignment mutation APIs.
+
+## Deep Audit Additions (Unit 29)
+- Do not reintroduce `getUser()` from `@/lib/api`; use `usePermissions()` from `@/lib/usePermissions` with memoized `tenantId` / `branchId ?? 'all'` / `userId` scope and guarded `placeholderData`.
+- Do not use undefined `bg-surface` (use `bg-input` / `bg-card` / `bg-overlay`), `z-20`/`z-30` on sticky table headers/cells (use `z-10`), or raw `MANAGER_HTTP_STATUS` (use `StatusCodes` from `http-status-codes`).
+- Do not use `ManagerInfrastructureGetErrorMessage` or raw `error.message`; use local `ManagerExerciseLibraryDomainError` and `ManagerExerciseLibraryErrorToast` (`sonner` w/ deterministic `{ id }`).
+- Do not add shared-namespace keys directly to `MANAGER_WORKOUT_PLANS` when they belong solely to this leaf; keep leaf-owned keys under `manager_exercise_library`.

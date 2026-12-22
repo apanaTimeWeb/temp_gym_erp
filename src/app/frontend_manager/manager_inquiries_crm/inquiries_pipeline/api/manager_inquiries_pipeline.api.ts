@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Owns HTTP transport and Zod boundary validation for the Manager Inquiries Pipeline API.
 import { MANAGER_INQUIRIES_PIPELINE_API } from '@/app/frontend_manager/manager_inquiries_crm/inquiries_pipeline/config/manager_inquiries_pipeline.url_config';
 import { z } from 'zod';
 

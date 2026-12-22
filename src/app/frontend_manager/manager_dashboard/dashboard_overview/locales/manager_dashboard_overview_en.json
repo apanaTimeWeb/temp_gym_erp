@@ -106,6 +106,8 @@
     "TEXT_ATTENDANCE_WEEKLY": "Weekly Attendance",
     "COPY_MEMBER_NAME": "Copy member name",
     "COPY_VIEW_IN_DIRECTORY": "View {name} in Members Directory",
-    "TEXT_INVALID_DATE_RANGE": "Start date must be on or before end date."
+    "TEXT_INVALID_DATE_RANGE": "Start date must be on or before end date.",
+    "COPY_CLEAR_SEARCH": "Clear search",
+    "TEXT_SECTION_ERROR": "This section could not be displayed. Please try again."
   }
 }

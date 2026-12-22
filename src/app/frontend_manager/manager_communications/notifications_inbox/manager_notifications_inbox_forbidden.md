@@ -25,7 +25,7 @@ All Tailwind transition/animation classes must be prefixed with `motion-safe:` (
 Zero imports from `/admin`, `/trainer`, `/superadmin`.
 
 ## 6. No hardcoded notification data in components
-Seed data lives in `notifications_utils/manager_notifications_inbox_shared.constants.ts` only.
+Seed data lives in `mocks/fixtures/ManagerNotificationsInboxMockData.ts` only.
 
 
 ## Mock Isolation Prohibitions

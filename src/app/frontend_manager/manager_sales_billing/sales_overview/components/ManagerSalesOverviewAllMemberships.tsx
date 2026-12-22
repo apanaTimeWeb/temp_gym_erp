@@ -21,6 +21,7 @@ import type { ManagerSalesOverviewMembershipFilter } from '@/app/frontend_manage
 import type { SalesMemberSnapshot } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview_member_snapshot.types';
 
 const TABLE_COLUMN_COUNT = 7;
+const MEMBERSHIP_SKELETON_KEYS = ['m-skel-a', 'm-skel-b', 'm-skel-c', 'm-skel-d', 'm-skel-e', 'm-skel-f'] as const;
 
 const FILTER_LABEL_KEY: Record<ManagerSalesOverviewMembershipFilter, string> = {
   All: 'FILTER_ALL',
@@ -79,8 +80,8 @@ export default function ManagerSalesOverviewAllMemberships() {
   if (isPending) {
     return (
       <div role="status" aria-busy="true" aria-label={t('TAB_ALL_MEMBERSHIPS')} className="space-y-2">
-        {[...Array(6)].map((_, i) => (
-          <div key={`skeleton-${i}`} className="motion-safe:animate-pulse h-12 bg-card rounded border border-border" />
+        {MEMBERSHIP_SKELETON_KEYS.map((key) => (
+          <div key={key} className="motion-safe:animate-pulse h-12 bg-card rounded border border-border" />
         ))}
       </div>
     );
@@ -140,7 +141,7 @@ export default function ManagerSalesOverviewAllMemberships() {
                   const daysLeftLabel = !Number.isFinite(expiryTimestamp) ? '—' : expiryTimestamp < now ? t('COPY_EXPIRED') : ManagerSalesOverviewFormatRelativeDays(daysLeft, locale);
                   return (
                     <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                      <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 text-sm font-medium text-text-primary whitespace-nowrap">
+                      <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover border-e border-border px-4 py-3 text-sm font-medium text-text-primary whitespace-nowrap motion-safe:transition-colors">
                         <div className="flex items-center gap-2">
                           <span>{ManagerSalesOverviewDisplayValue(r.name)}</span>
                           {r.name && <CopyButton value={r.name} />}

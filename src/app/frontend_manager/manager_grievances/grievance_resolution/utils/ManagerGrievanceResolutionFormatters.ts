@@ -1,6 +1,10 @@
 import { format, isValid, parseISO } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
 
+import { displayValue } from '@/lib/display_value';
+
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW']);
+const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'JOD', 'IQD']);
 
 /**
  * Module-local display utilities for grievance. Converts minor-unit monetary values,
@@ -13,10 +17,21 @@ import { enUS, hi } from 'date-fns/locale';
  */
 export function ManagerGrievanceResolutionFormatCurrency(amountMinor: number, currencyCode: string, locale: string): string {
   const currency = currencyCode;
-  const zeroDecimal = new Set(['JPY', 'KRW']);
-  const threeDecimal = new Set(['KWD', 'BHD', 'JOD', 'IQD']);
-  const divisor = (() => { if (zeroDecimal.has(currency)) return 1; return (() => { if (threeDecimal.has(currency)) return 1000; return 100; })(); })();
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: (() => { if (divisor === 1) return 0; return (() => { if (threeDecimal.has(currency)) return 3; return 2; })(); })(), maximumFractionDigits: (() => { if (divisor === 1) return 0; return (() => { if (threeDecimal.has(currency)) return 3; return 2; })(); })() }).format(amountMinor / divisor);
+  let divisor = 100;
+  let fractionDigits = 2;
+  if (ZERO_DECIMAL_CURRENCIES.has(currency)) {
+    divisor = 1;
+    fractionDigits = 0;
+  } else if (THREE_DECIMAL_CURRENCIES.has(currency)) {
+    divisor = 1000;
+    fractionDigits = 3;
+  }
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(amountMinor / divisor);
 }
 
 /**
@@ -51,8 +66,8 @@ export function ManagerGrievanceResolutionFormatKpi(value: number, locale = 'en-
  * @dependencies Uses module-local formatting/constants and approved platform APIs only.
  * @edge-case Returns the documented fallback or masked representation for nullish, invalid, or sensitive values.
  */
-export function ManagerGrievanceResolutionDisplayValue(value: string | number | null | undefined): string {
-  return value === null || value === undefined || value === '' ? '—' : String(value);
+export function ManagerGrievanceResolutionDisplayValue(value: unknown): string {
+  return displayValue(value);
 }
 
 /**

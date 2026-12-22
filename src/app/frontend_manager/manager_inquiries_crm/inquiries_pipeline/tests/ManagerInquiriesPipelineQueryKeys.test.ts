@@ -7,14 +7,25 @@ describe('manager_inquiries query-key namespace', () => {
     expect(ManagerInquiriesPipelineQueryKeys.all).toEqual(['manager_inquiries']);
   });
 
-  it('isolates list and stats keys by tenant and user scope', () => {
-    const scopeA = { tenantId: 'tenant-1', userId: 'user-a' };
-    const scopeB = { tenantId: 'tenant-2', userId: 'user-a' };
+  it('isolates list and stats keys by tenant, branch, and user scope', () => {
+    const scopeA = { tenantId: 'tenant-1', branchId: 'branch-a', userId: 'user-a' };
+    const scopeB = { tenantId: 'tenant-2', branchId: 'branch-a', userId: 'user-a' };
+    const scopeBranchB = { tenantId: 'tenant-1', branchId: 'branch-b', userId: 'user-a' };
     expect(ManagerInquiriesPipelineQueryKeys.list({ page: '1' }, scopeA)).not.toEqual(
       ManagerInquiriesPipelineQueryKeys.list({ page: '1' }, scopeB),
+    );
+    expect(ManagerInquiriesPipelineQueryKeys.list({ page: '1' }, scopeA)).not.toEqual(
+      ManagerInquiriesPipelineQueryKeys.list({ page: '1' }, scopeBranchB),
     );
     expect(ManagerInquiriesPipelineQueryKeys.stats({}, scopeA)).not.toEqual(
       ManagerInquiriesPipelineQueryKeys.stats({}, scopeB),
     );
+    expect(ManagerInquiriesPipelineQueryKeys.scopedAll({})).toEqual([
+      'manager_inquiries',
+      'scoped',
+      null,
+      'all',
+      'anon',
+    ]);
   });
 });

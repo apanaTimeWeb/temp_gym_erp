@@ -64,14 +64,17 @@ The previous multi-workflow leaf was separated into direct-child sibling leaves.
 Workflow-focused test files are stored in `tests/`, with the leaf harness under `tests/harness/`. Host Vitest execution is `NOT_VERIFIED` because the host package manifest and dependencies were not part of the archive.
 
 ## 18. Architecture Exceptions
-Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Follow-up narrowing of any omnibus API/hooks must preserve behavior and cannot introduce cross-leaf imports.
+Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Sub-module currently has `TOTAL_FILES=87`, `COUNTED_BUSINESS_FILES=46` (exceeds Goldilocks 5–20 target — tracked as Rule 11 split/review item without deleting features), and `INFRA_IMPORTS=40` (`INFRA_RUNTIME=33`, incl. `ManagerEnvConfig`, `DialogFocusTrap`, `UnsavedChangesGuard`, `ResponsiveTable`, `Idempotency`, minor-unit converters, and mock/test utilities). Folder name `payroll_and_ledger` also remains flagged under the `*_and_*` anti-conjoined-twin naming rule; renaming requires explicit route/sidebar/sibling approval.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`. The payroll/staff-ledger/staff-directory five-gate ownership decision remains open: this batch does not split or transfer state because the owner decision is not supplied. Staff CRUD state/form types remain present pending that decision. Payroll attendance deduction policy, gross/net amount semantics and due-payment major/minor unit contract are also owner/backend decisions and have not been guessed.
+Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`. Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `usePermissions()` currently fails closed without `branchId`. The payroll/staff-ledger/staff-directory five-gate ownership decision remains open (shared `/api/v1/manager/hr/staff` endpoint and shared `manager_staff_payroll_and_attendance_{en,hi}.json` locale filenames with sibling `staff_directory`). Payroll attendance deduction policy and gross/net amount semantics remain owner/backend decisions. `DueForm` / `DueTable` minor-unit → major-unit conversion mismatch was fixed using `ManagerInfrastructureFromManagerMinorUnits()`.
+- **Deferred Runtime:** `next build`, Playwright E2E, `axe-core`, 7 responsive widths, 200% zoom, and print verification remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child leaf route and route boundaries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) are present.
-- [x] Audited in host repo via `npm run i18n:merge`, `eslint --max-warnings=0`, `tsc --noEmit`, and `vitest run` against MSW handlers; full live-backend Playwright E2E requires live server runtime.
+- [x] Direct-child leaf route and route boundaries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) + `ManagerPayrollAndLedgerSectionBoundary` are present.
+- [x] 1:1 `contracts/host-stubs.d.ts` synced (`api`, `usePermissions`, `logger`, `display_value`); `getUser()` replaced with `usePermissions()`; query keys include `branchId ?? 'all'` + `isSamePayrollScope()` + guarded `placeholderData`.
+- [x] Fixed P0 `DueForm`/`DueTable` double minor-unit multiplication bug (`ManagerInfrastructureFromManagerMinorUnits`).
+- [x] Audited in host repo via `npm run i18n:merge` (`0` collisions), `eslint --max-warnings=0`, `tsc --noEmit`, and `vitest run` against MSW handlers; full live-backend Playwright E2E requires live server runtime (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.

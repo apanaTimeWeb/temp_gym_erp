@@ -67,6 +67,17 @@ When this feature is copied to another compatible application, define the listed
 | CSS Variable | Current Usage |
 | --- | --- |
 | `--warning` | Solid warning border/outline color |
+| `--success` | Solid success button surface (`bg-success text-on-success`, `hover:opacity-90`) |
+| `--text-on-success` | Text on solid success button |
+| `--surface-highlight` | Sticky table header surface (`z-10`) |
+| `--surface-hover` | Row and sticky-column hover surface |
+| `--border-input` | Accessible input border contrast |
+
+## Audit Fixes Verified (Unit 24)
+- Removed undefined tokens `text-text-muted` (replaced with `text-text-secondary`) and `hover:bg-success-hover` (replaced with `hover:opacity-90`).
+- Removed duplicate skeleton background class (`bg-skeleton-base bg-skeleton-highlight`) in `loading.tsx`.
+- Aligned sticky table headers/columns from `z-20`/`z-30` to `z-10` so they stay below app header (`z-20`) and modals (`z-30`).
+- Added `role="region"`, `tabIndex={0}`, and translated `aria-label` on table scroll containers.
 
 ## Additional Consumed Motion Tokens (Static Source Audit)
 

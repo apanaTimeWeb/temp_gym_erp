@@ -1,7 +1,10 @@
+// RESPONSIBILITY: Supplies isolated query and i18n providers defaulting to real EN locale messages for dashboard_overview tests.
 import type { PropsWithChildren } from 'react';
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl';
+
+import enMessages from '@/app/frontend_manager/manager_dashboard/dashboard_overview/locales/manager_dashboard_overview_en.json';
 
 export interface ManagerDashboardOverviewHarnessProps extends PropsWithChildren {
   locale?: string;
@@ -12,7 +15,7 @@ export interface ManagerDashboardOverviewHarnessProps extends PropsWithChildren 
 export function ManagerDashboardOverviewHarness({
   children,
   locale = 'en',
-  messages = {},
+  messages = enMessages,
 }: ManagerDashboardOverviewHarnessProps) {
   const [queryClient] = useState(() => new QueryClient({
     defaultOptions: {

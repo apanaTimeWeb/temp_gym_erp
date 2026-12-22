@@ -1,47 +1,51 @@
-// DATA FLOW: User intent → this module mutation hook → live backend API → query invalidation → consuming module UI.
+// DATA FLOW: User intent → this module mutation hook → live backend API → scoped cache invalidation → consuming module UI.
 'use client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ValidationErrorItem } from '@/lib/api';
+import { useTranslations } from 'next-intl';
 
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
+import { usePermissions } from '@/lib/usePermissions';
+
 import { ManagerSupportTicketsApi } from '@/app/frontend_manager/manager_help_support/support_tickets/api/manager_support_tickets.api';
 import { ManagerSupportTicketsQueryKeys } from '@/app/frontend_manager/manager_help_support/support_tickets/api/manager_support_tickets.query_keys';
 import type { CreateSupportTicketFormValues, ReplySupportTicketFormValues } from '@/app/frontend_manager/manager_help_support/support_tickets/schemas/manager_support_tickets.schemas';
+import { ManagerSupportTicketsDomainError } from '@/app/frontend_manager/manager_help_support/support_tickets/utils/ManagerSupportTicketsDomainError';
+import { showManagerSupportTicketsErrorToast, showManagerSupportTicketsSuccessToast } from '@/app/frontend_manager/manager_help_support/support_tickets/utils/ManagerSupportTicketsErrorToast';
 
-/** Carries backend field validationErrors alongside domain error messages for inline RHF mapping. */
-export class ManagerSupportValidationError extends ManagerInfrastructureDomainError {
-  readonly validationErrors?: ValidationErrorItem[];
-
-  constructor(message: string, validationErrors?: ValidationErrorItem[]) {
-    super(message);
-    this.name = 'ManagerSupportValidationError';
-    this.validationErrors = validationErrors;
-  }
-}
+/** Preserved alias carrying backend field validationErrors alongside safe domain error messages. */
+export const ManagerSupportValidationError = ManagerSupportTicketsDomainError;
 
 /**
- * @description Coordinates ticket creation and reply mutations with authoritative error checks and cache reconciliation.
- * @dependencies Uses ManagerSupportTicketsApi, ManagerSupportTicketsQueryKeys, ManagerInfrastructureDomainError, and toast helpers.
- * @edge-case Throws ManagerSupportValidationError on !response.success so failed submissions surface inline/field errors and allow safe retry.
+ * @description Coordinates ticket creation and reply mutations with authoritative error checks and scoped cache invalidation.
+ * @dependencies Uses ManagerSupportTicketsApi, ManagerSupportTicketsQueryKeys, usePermissions(), ManagerSupportTicketsDomainError, and sonner toast helpers.
+ * @edge-case Throws ManagerSupportTicketsDomainError on !response.success so failed submissions surface inline/field errors and preserve drafts.
  */
 export function useManagerSupportTicketsMutations() {
+  const t = useTranslations('MANAGER_SUPPORT_TICKETS');
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const scope = {
+    tenantId: user?.tenantId ?? null,
+    branchId: null,
+    userId: user?.id ?? null,
+  };
 
   const createTicketMutation = useMutation({
     mutationFn: async ({ values, idempotencyKey }: { values: CreateSupportTicketFormValues; idempotencyKey: string }) => {
       const response = await ManagerSupportTicketsApi.createTicket(values, idempotencyKey);
       if (!response.success) {
-        throw new ManagerSupportValidationError(response.message || 'Unable to raise support ticket', response.validationErrors);
+        throw new ManagerSupportTicketsDomainError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.validationErrors,
+          response.statusCode,
+        );
       }
       return response;
     },
     onSuccess: (res) => {
-      ManagerInfrastructureShowSuccessToast(res.message || 'Ticket raised to Admin', 'manager-ticket-success');
-      void queryClient.invalidateQueries({ queryKey: ManagerSupportTicketsQueryKeys.all });
+      showManagerSupportTicketsSuccessToast(res.message || t('CREATE_TICKET'), 'manager-ticket-success');
+      void queryClient.invalidateQueries({ queryKey: ManagerSupportTicketsQueryKeys.scopedAll(scope) });
     },
-    onError: (err) => ManagerInfrastructureShowErrorToast(err, 'manager-ticket-error'),
+    onError: (err) => showManagerSupportTicketsErrorToast(err, 'manager-ticket-error', t('TEXT_GENERIC_ERROR')),
   });
 
   const replyTicketMutation = useMutation({
@@ -56,15 +60,19 @@ export function useManagerSupportTicketsMutations() {
     }) => {
       const response = await ManagerSupportTicketsApi.sendReply(ticketId, values, idempotencyKey);
       if (!response.success) {
-        throw new ManagerSupportValidationError(response.message || 'Unable to send reply', response.validationErrors);
+        throw new ManagerSupportTicketsDomainError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.validationErrors,
+          response.statusCode,
+        );
       }
       return response;
     },
     onSuccess: (res) => {
-      ManagerInfrastructureShowSuccessToast(res.message || 'Message sent to Admin', 'manager-ticket-reply-success');
-      void queryClient.invalidateQueries({ queryKey: ManagerSupportTicketsQueryKeys.all });
+      showManagerSupportTicketsSuccessToast(res.message || t('DRAWER_SEND_REPLY'), 'manager-ticket-reply-success');
+      void queryClient.invalidateQueries({ queryKey: ManagerSupportTicketsQueryKeys.scopedAll(scope) });
     },
-    onError: (err) => ManagerInfrastructureShowErrorToast(err, 'manager-ticket-reply-error'),
+    onError: (err) => showManagerSupportTicketsErrorToast(err, 'manager-ticket-reply-error', t('TEXT_GENERIC_ERROR')),
   });
 
   return {

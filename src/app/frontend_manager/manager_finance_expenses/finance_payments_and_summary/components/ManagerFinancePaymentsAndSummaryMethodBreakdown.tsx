@@ -14,11 +14,14 @@ export function ManagerFinancePaymentsAndSummaryMethodBreakdown({ data }: Manage
   const t = useTranslations('MANAGER_FINANCE_PAYMENTS_AND_SUMMARY');
   const locale = useLocale();
 
-  const total = Object.values(data).reduce((a, b) => a + b, 0) || 1;
+  const entries = Object.entries(data);
+  const total = entries.reduce((a, [, amount]) => a + amount, 0) || 1;
   return (
     <div className="bg-card border border-border rounded-xl p-5 space-y-3 motion-safe:transition-transform motion-safe:duration-base ease-in-out motion-safe:hover:-translate-y-1">
       <p className="text-sm font-semibold text-text-primary">{t("COPY_REVENUE_METHOD")}</p>
-      {Object.entries(data).map(([method, amount], __testIdIndex0) => {
+      {entries.length === 0 ? (
+        <p className="text-sm text-text-secondary py-4 text-center">{t('COPY_NO_PAYMENTS_FOUND_1')}</p>
+      ) : entries.map(([method, amount], __testIdIndex0) => {
         const pct = Math.round((amount / total) * 100);
         const s = FINANCE_METHOD_STYLES[method] ?? { bg: 'bg-input', text: 'text-text-secondary' };
         return (

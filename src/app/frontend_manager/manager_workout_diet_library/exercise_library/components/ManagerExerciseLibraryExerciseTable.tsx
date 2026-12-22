@@ -11,11 +11,13 @@ import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConf
 import ManagerPagination from '@/components/ui/manager_pagination/ManagerPagination';
 import ManagerTableSkeleton from '@/components/ui/manager_table_skeleton/ManagerTableSkeleton';
 import { MANAGER_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructurePaginationDefaults';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 import { useManagerInfrastructureDebounce } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDebounce';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
+import {
+  getManagerExerciseLibraryErrorMessage,
+  showManagerExerciseLibraryErrorToast,
+  showManagerExerciseLibrarySuccessToast,
+} from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/utils/ManagerExerciseLibraryErrorToast';
 import { WORKOUT_LEVEL_FILTER_OPTIONS } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/constants/manager_workout_plans_shared.constants';
 import ManagerExerciseLibraryEmptyState from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/components/ManagerExerciseLibraryEmptyState';
 import { useManagerWorkoutPlansLogic } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/hooks/useManagerWorkoutPlansLogic';
@@ -56,7 +58,7 @@ export default function ManagerExerciseLibraryExerciseTable() {
         aria-label={t('COPY_EXERCISE_LIBRARY')}
         data-testid="manager_exercise-library-error"
       >
-        <p className="text-sm text-danger-text" role="alert">{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
+        <p className="text-sm text-danger-text" role="alert">{getManagerExerciseLibraryErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
         <button
           type="button"
           onClick={() => void refetch()}
@@ -65,7 +67,7 @@ export default function ManagerExerciseLibraryExerciseTable() {
           data-testid="manager_exercise-library-retry"
           className="inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          {isFetching ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />{t('COPY_LOADING_ASSIGNED_PLANS')}</> : t('COPY_TRY_AGAIN')}
+          {isFetching ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />{exerciseT('EXLIB_LOADING')}</> : t('COPY_TRY_AGAIN')}
         </button>
       </div>
     );
@@ -98,16 +100,16 @@ export default function ManagerExerciseLibraryExerciseTable() {
 
       <div className="hidden flex-1 overflow-x-auto lg:block">
         <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-          <div className="max-h-160 overflow-auto">
+          <div className="max-h-160 overflow-auto" role="region" tabIndex={0} aria-label={exerciseT('EXLIB_ARIA_TABLE')}>
             <ManagerInfrastructureResponsiveTable labels={headers}>
               <table className="w-full">
-                <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+                <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                   <tr>
                     {headers.map((header, index) => (
                       <th
                         key={header}
                         className={`px-4 py-3.5 text-start text-xs font-bold uppercase tracking-wider text-text-secondary ${
-                          index === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                          index === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                         }`}
                       >
                         {header}
@@ -148,8 +150,8 @@ export default function ManagerExerciseLibraryExerciseTable() {
                             deleteKeyByIdRef.current.set(exercise.id, idempotencyKey);
                             const response = await deleteExercise({ id: exercise.id, idempotencyKey });
                             deleteKeyByIdRef.current.delete(exercise.id);
-                            ManagerInfrastructureShowSuccessToast(response.message, `manager-workout-exercise-${exercise.id}-delete-success`);
-                          } catch (error: unknown) { ManagerInfrastructureShowErrorToast(error, `manager-workout-exercise-${exercise.id}-delete-error`); }
+                            showManagerExerciseLibrarySuccessToast(response.message, `manager-workout-exercise-${exercise.id}-delete-success`);
+                          } catch (error: unknown) { showManagerExerciseLibraryErrorToast(error, `manager-workout-exercise-${exercise.id}-delete-error`, t('TEXT_GENERIC_ERROR')); }
                         }} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md p-2 text-danger-text hover:bg-danger-bg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>
                       </div></td>
                     </tr>
@@ -177,8 +179,8 @@ export default function ManagerExerciseLibraryExerciseTable() {
                   deleteKeyByIdRef.current.set(exercise.id, idempotencyKey);
                   const response = await deleteExercise({ id: exercise.id, idempotencyKey });
                   deleteKeyByIdRef.current.delete(exercise.id);
-                  ManagerInfrastructureShowSuccessToast(response.message, `manager-workout-exercise-${exercise.id}-delete-success`);
-                } catch (error: unknown) { ManagerInfrastructureShowErrorToast(error, `manager-workout-exercise-${exercise.id}-delete-error`); }
+                  showManagerExerciseLibrarySuccessToast(response.message, `manager-workout-exercise-${exercise.id}-delete-success`);
+                } catch (error: unknown) { showManagerExerciseLibraryErrorToast(error, `manager-workout-exercise-${exercise.id}-delete-error`, t('TEXT_GENERIC_ERROR')); }
               }} aria-label={t('TEXT_DELETE_EXERCISE', { value: exercise.name })} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md p-2 text-danger-text hover:bg-danger-bg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>
             </div>
           </article>

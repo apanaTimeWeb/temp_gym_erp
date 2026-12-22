@@ -61,21 +61,29 @@ Mutations retain the source invalidation intent and local query keys. Verify rea
 The previous multi-workflow leaf was separated into direct-child sibling leaves. This leaf contains its own code and support artifacts; sibling imports are prohibited. Rollback requires restoring the prior source snapshot and routes together.
 
 ## 17. Test Coverage Map
-Workflow-focused test files are stored in `tests/`, with the leaf harness under `tests/harness/`. Host Vitest execution is `NOT_VERIFIED` because the host package manifest and dependencies were not part of the archive.
+Workflow-focused test files are stored in `tests/` (`20/20` suites, `14/14` tests passing via host Vitest), with the leaf harness under `tests/harness/`. Full Playwright E2E, `axe-core`, 7-width responsive, 200% zoom, and print verification require the host browser runtime and remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 18. Architecture Exceptions
-Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Follow-up narrowing of any omnibus API/hooks must preserve behavior and cannot introduce cross-leaf imports.
+- `INFRA_IMPORTS=11` (`INFRA_RUNTIME=7`): retains `ManagerInfrastructureResponsiveTable` (asserted by `ManagerExerciseLibraryExerciseTablePresentation.test.tsx`), `useManagerInfrastructureDebounce`, `ManagerInfrastructureIdempotency`, `useManagerInfrastructureDialogFocusTrap`, `useManagerInfrastructureUnsavedChangesGuard`, `MANAGER_ITEMS_PER_PAGE`, `ManagerInfrastructureMockApiUrl`, `managerMswServer`, and `ManagerMocksTestProviders`.
+- Local replacements added in Unit 29: `ManagerExerciseLibraryDomainError`, `ManagerExerciseLibraryErrorToast`, and `ManagerExerciseLibrarySectionBoundary`.
+- Legacy workout-plan/assignment leftovers (`EMPTY_WORKOUT_FORM`, `managerWorkoutFormSchema`, `workout*Schema`, `showWkModal`/`wkForm`/`openAddWk`/`openEditWk`, unused fixture files, `plans`/`assignments` query keys, and shared `MANAGER_WORKOUT_PLANS` locale namespace) remain non-destructively for compatibility (`COUNTED_BUSINESS_FILES=30`, `TOTAL_FILES=54`).
+- `EQUIPMENT_OPTIONS` is a static 6-item list; backend catalog contract is `CONTRACT_MISSING` / `NOT_VERIFIED`.
+- Mock fixture `MOCK_MANAGER_WORKOUT_EXERCISES` has 12 rows (exceeds 10-row page size), not 10/100/500+ 3-tier scale fixtures.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
+- Backend OpenAPI/DTO/RBAC specs and server-side tenant/branch isolation guarantees remain `NOT_VERIFIED`.
+- Host `src/lib/usePermissions.ts` is fail-closed and does not expose `branchId` (normalized to `'all'` in query scope).
+- Host read-only `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh.
+- Shared `MANAGER_WORKOUT_PLANS` Hindi locale block still carries legacy mixed Hinglish/English strings; new `manager_exercise_library` keys (`EXLIB_*`) are clean Devanagari Hindi (`87/87` EN/HI parity, `0` merge collisions).
+- Browser/runtime checks (`next build`, Playwright E2E, `axe-core`, 7 widths, 200% zoom, `@media print`) are `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child leaf route and route boundaries are present (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`).
 - [x] Source files are local to this sibling; no business sibling imports are introduced (`url_config.ts` owns only `/api/v1/manager/workouts/exercises*`).
-- [x] Canonical category folders, `<= 120`-line utility ceiling (`ManagerWorkoutPlansFormatters.ts`), and `<= 300`-line component ceiling verified.
-- [x] Documentation trio, host stubs, fingerprinted Idempotency-Key retries, EN/HI locales, and MSW behavioral tests are verified.
-- [x] Host ESLint (`--max-warnings=0`), TypeScript (`tsc --noEmit`), i18n merge, and Vitest unit/behavioral tests verified cleanly.
-- [ ] Live backend E2E runtime verification against production server pending Playwright execution.
+- [x] Canonical category folders, `<= 120`-line utility ceiling (`ManagerWorkoutPlansFormatters.ts`, `ManagerExerciseLibraryDomainError.ts`, `ManagerExerciseLibraryErrorToast.ts`), `<= 150`-line hooks, and `<= 300`-line component ceiling verified (`OVER_CEILING=0`, `WATCH_CEILING=0`).
+- [x] Documentation trio, 1:1 `contracts/host-stubs.d.ts`, `usePermissions()` tenant/`branchId ?? 'all'`/`userId` scope + guarded `placeholderData`, `noValidate` + invalid-field focus/scroll, `ManagerExerciseLibrarySectionBoundary`, `z-10` sticky table + scroll region a11y, `StatusCodes`, fingerprinted Idempotency-Key retries, `displayValue()` delegation, 0/2/3-decimal currency guards, EN/HI parity (`87/87`), and MSW behavioral tests are verified.
+- [x] Host ESLint (`--max-warnings=0`, exit `0`), `npm run i18n:merge` (exit `0`, `0` collisions), `npm run typecheck` (`tsc --noEmit`, exit `0`), static hygiene scan (`STRICT_HITS=0`, `TABLE_Z_HITS=0`, `BOM_COUNT=0`), and Vitest (`20/20` suites, `14/14` tests, exit `0`) verified cleanly.
+- [ ] Live backend E2E, `next build`, `axe-core`, 7-width responsive, 200% zoom, and print verification pending (`DEFERRED_TO_HOST_RUNTIME`).
 
 ## 21. Standalone Run, Mock and Test Harness
 The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.
@@ -86,3 +94,9 @@ This autonomous leaf is intended to be independently auditable and removable wit
 ## V28 API ownership boundary (RBG-35–RBG-50)
 
 Owns exercise catalogue reads and exercise CRUD. Workout-plan mutations are isolated in the workout-plan-management leaf.
+
+## Unit 29 Audit Metrics (Source Verified, Runtime Deferred)
+- `TOTAL_FILES=54` | `COUNTED_BUSINESS_FILES=30` | `BOM_COUNT=0` | `STRICT_HITS=0` | `TABLE_Z_HITS=0` | `OVER_CEILING=0` | `WATCH_CEILING=0`
+- `INFRA_IMPORTS=11` | `INFRA_RUNTIME=7`
+- `EN_KEYS=87` | `HI_KEYS=87` | `MISSING_HI=0` | `MISSING_EN=0`
+- `ESLINT_EXIT=0` | `I18N_EXIT=0` (`0` collisions) | `VITEST_EXIT=0` (`20/20` suites, `14/14` tests) | `TSC_EXIT=0`

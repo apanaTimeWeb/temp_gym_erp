@@ -1,8 +1,21 @@
+// RESPONSIBILITY: Module-local display utilities for assigned_workout_plans.
 import { format, parseISO } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
 
+import { displayValue } from '@/lib/display_value';
+
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW', 'VND', 'CLP', 'ISK']);
+const THREE_DECIMAL_CURRENCIES = new Set(['KWD', 'BHD', 'JOD', 'IQD', 'OMR', 'TND']);
+
 function resolveDateLocale(locale: string) {
-  return locale.startsWith('hi') ? hi : enUS;
+  return locale.toLowerCase().startsWith('hi') ? hi : enUS;
+}
+
+function resolveFractionDigits(currencyCode: string): number {
+  const normalized = currencyCode.trim().toUpperCase();
+  if (ZERO_DECIMAL_CURRENCIES.has(normalized)) return 0;
+  if (THREE_DECIMAL_CURRENCIES.has(normalized)) return 3;
+  return 2;
 }
 
 const MANAGER_WORKOUT_PLANS_LEVEL_DISPLAY_LABEL_KEYS: Record<string, string> = {
@@ -13,30 +26,32 @@ const MANAGER_WORKOUT_PLANS_LEVEL_DISPLAY_LABEL_KEYS: Record<string, string> = {
 
 /** Converts minor-unit monetary values into locale-formatted currency strings. */
 export function ManagerWorkoutPlansFormatCurrency(amountMinor: number, currencyCode: string, locale: string): string {
-  const zeroDecimal = new Set(['JPY', 'KRW']);
-  const threeDecimal = new Set(['KWD', 'BHD', 'JOD', 'IQD']);
-  const divisor = zeroDecimal.has(currencyCode) ? 1 : threeDecimal.has(currencyCode) ? 1000 : 100;
-  const fractionDigits = divisor === 1 ? 0 : threeDecimal.has(currencyCode) ? 3 : 2;
+  if (!Number.isFinite(amountMinor)) return '—';
+  const currency = currencyCode.trim().toUpperCase();
+  const fractionDigits = resolveFractionDigits(currency);
   return new Intl.NumberFormat(locale, {
     style: 'currency',
-    currency: currencyCode,
+    currency,
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
-  }).format(amountMinor / divisor);
+  }).format(amountMinor / 10 ** fractionDigits);
 }
 
 /** Formats an integer metric using locale grouping. */
 export function ManagerWorkoutPlansFormatNumber(value: number, locale = 'en-IN'): string {
+  if (!Number.isFinite(value)) return '—';
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(value);
 }
 
 /** Formats a 0–100 numeric percentage with one decimal place. */
 export function ManagerWorkoutPlansFormatPercent(value: number, locale = 'en-IN'): string {
+  if (!Number.isFinite(value)) return '—';
   return new Intl.NumberFormat(locale, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / 100);
 }
 
 /** Formats compact KPI values for summary cards. */
 export function ManagerWorkoutPlansFormatKpi(value: number, locale = 'en-IN'): string {
+  if (!Number.isFinite(value)) return '—';
   return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
@@ -48,9 +63,9 @@ export function ManagerWorkoutPlansGetDifficultyLabelKey(value: string): string 
   return MANAGER_WORKOUT_PLANS_LEVEL_DISPLAY_LABEL_KEYS[value] ?? 'COPY_N';
 }
 
-/** Preserves numeric 0 while falling back to an en-dash for nullish or empty values. */
-export function ManagerWorkoutPlansDisplayValue(value: string | number | null | undefined): string {
-  return value === null || value === undefined || value === '' ? '—' : String(value);
+/** Delegates nullable display formatting to global displayValue() preserving 0/False/True. */
+export function ManagerWorkoutPlansDisplayValue(value: unknown): string {
+  return displayValue(value);
 }
 
 /** Masks sensitive phone numbers, emails, and identifiers for safe table rendering. */

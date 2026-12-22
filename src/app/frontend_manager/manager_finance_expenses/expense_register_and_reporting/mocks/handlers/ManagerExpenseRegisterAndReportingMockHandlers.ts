@@ -1,9 +1,8 @@
+// RESPONSIBILITY: Module-isolated MSW handlers for expense_register_and_reporting with ApiResponse symmetry, StatusCodes, and Idempotency-Key replay.
 import { StatusCodes } from 'http-status-codes';
-import { MANAGER_EXPENSE_REGISTER_AND_REPORTING_API } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/config/manager_expense_register_and_reporting.url_config';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
-import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
+import { MANAGER_EXPENSE_REGISTER_AND_REPORTING_API } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/config/manager_expense_register_and_reporting.url_config';
 import { MANAGER_EXPENSE_REGISTER_AND_REPORTING_STATUS_VALUES } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/constants/manager_expense_register_and_reporting.constants';
 import { getManagerExpenseMockStats, MOCK_EXPENSES_LIST } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/mocks/fixtures/ManagerExpenseRegisterAndReportingMockData';
 import { MANAGEREXPENSESMANAGEMENT_MOCK_SCENARIOS } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/mocks/scenarios/ManagerExpenseRegisterAndReportingMockScenarios';
@@ -14,6 +13,10 @@ let mockExpenses = [...MOCK_EXPENSES_LIST];
 let mockExpenseIdCounter = 1000;
 let retryScenarioAttempts = 0;
 const idempotencyRecords = new Map<string, { fingerprint: string; response: Record<string, unknown> }>();
+
+function buildExpenseMockApiUrl(path: string): string {
+  return `*${path}`;
+}
 
 function scenarioResponse(request: Request, emptyPayload: unknown) {
   const scenario = request.headers.get('x-manager-mock-scenario') as keyof typeof MANAGEREXPENSESMANAGEMENT_MOCK_SCENARIOS | null;
@@ -93,7 +96,7 @@ export function resetManagerExpenseRegisterAndReportingMockState(): void {
 }
 
 export const managerExpensesHandlers = [
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE), ({ request }) => {
+  http.get(buildExpenseMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE), ({ request }) => {
     const url = new URL(request.url);
     const status = url.searchParams.get('status');
     const search = url.searchParams.get('search')?.trim().toLowerCase();
@@ -116,7 +119,7 @@ export const managerExpensesHandlers = [
       HttpResponse.json({ success: true, message: 'Fetched expenses', data: payload, requestId: crypto.randomUUID() })
     );
   }),
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.STATS), () =>
+  http.get(buildExpenseMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.STATS), () =>
     HttpResponse.json({
       success: true,
       message: 'Fetched stats',
@@ -124,7 +127,7 @@ export const managerExpensesHandlers = [
       requestId: crypto.randomUUID(),
     }),
   ),
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.GET_ONE(':id')), ({ params }) => {
+  http.get(buildExpenseMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.GET_ONE(':id')), ({ params }) => {
     const expense = mockExpenses.find((item) => item.id === params.id);
     if (!expense) {
       return HttpResponse.json(
@@ -133,15 +136,15 @@ export const managerExpensesHandlers = [
           message: 'Not found',
           data: null,
           errorCode: 'NOT_FOUND',
-          statusCode: MANAGER_HTTP_STATUS.NOT_FOUND,
+          statusCode: StatusCodes.NOT_FOUND,
           requestId: crypto.randomUUID(),
         },
-        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+        { status: StatusCodes.NOT_FOUND },
       );
     }
     return HttpResponse.json({ success: true, message: 'Fetched expense', data: expense, requestId: crypto.randomUUID() });
   }),
-  http.post(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE), async ({ request }) => {
+  http.post(buildExpenseMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.BASE), async ({ request }) => {
     const body = (await request.json()) as Partial<Expense>;
     const fingerprint = `POST:${new URL(request.url).pathname}:${JSON.stringify(body)}`;
     const { key, replay } = idempotencyReplay(request, fingerprint);
@@ -156,7 +159,7 @@ export const managerExpensesHandlers = [
     storeIdempotentResponse(key, fingerprint, response);
     return HttpResponse.json(response);
   }),
-  http.patch(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.GET_ONE(':id')), async ({ request, params }) => {
+  http.patch(buildExpenseMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.GET_ONE(':id')), async ({ request, params }) => {
     const body = (await request.json()) as Partial<Expense>;
     const fingerprint = `PATCH:${new URL(request.url).pathname}:${JSON.stringify(body)}`;
     const { key, replay } = idempotencyReplay(request, fingerprint);
@@ -167,12 +170,12 @@ export const managerExpensesHandlers = [
         {
           success: false,
           requestId: crypto.randomUUID(),
-          statusCode: MANAGER_HTTP_STATUS.NOT_FOUND,
+          statusCode: StatusCodes.NOT_FOUND,
           data: null,
           errorCode: 'NOT_FOUND',
           message: 'Not found',
         },
-        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+        { status: StatusCodes.NOT_FOUND },
       );
     }
     mockExpenses[idx] = { ...mockExpenses[idx], ...body } as Expense;
@@ -180,7 +183,7 @@ export const managerExpensesHandlers = [
     storeIdempotentResponse(key, fingerprint, response);
     return HttpResponse.json(response);
   }),
-  http.delete(ManagerInfrastructureMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.GET_ONE(':id')), ({ request, params }) => {
+  http.delete(buildExpenseMockApiUrl(MANAGER_EXPENSE_REGISTER_AND_REPORTING_API.GET_ONE(':id')), ({ request, params }) => {
     const fingerprint = `DELETE:${new URL(request.url).pathname}`;
     const { key, replay } = idempotencyReplay(request, fingerprint);
     if (replay) return replay;
@@ -192,10 +195,10 @@ export const managerExpensesHandlers = [
           message: 'Not found',
           data: null,
           errorCode: 'NOT_FOUND',
-          statusCode: MANAGER_HTTP_STATUS.NOT_FOUND,
+          statusCode: StatusCodes.NOT_FOUND,
           requestId: crypto.randomUUID(),
         },
-        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+        { status: StatusCodes.NOT_FOUND },
       );
     }
     mockExpenses = mockExpenses.filter((item) => item.id !== params.id);

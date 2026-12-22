@@ -40,7 +40,7 @@ export function useManagerMembersDirectoryMutations(
     showToast, selectedMember, setSelectedMember, editId, setShowAddModal, setShowRenewModal, setShowPaymentModal
   );
 
-  const saveKeyRef = useRef<string | null>(null);
+  const saveKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const intentKeysRef = useRef(new Map<string, string>());
 
   const { assignDietMutation, assignWorkoutMutation, freezeMutation, toggleSuspendMutation, assignTrainerMutation } = useManagerMembersDirectoryStatusMutations(
@@ -48,7 +48,16 @@ export function useManagerMembersDirectoryMutations(
   );
 
   return {
-    saveMember: async (data: MemberFormValues, idempotencyKey?: string) => { const key = idempotencyKey ?? saveKeyRef.current ?? ManagerInfrastructureIdempotency(); saveKeyRef.current = key; const response = await saveMutation.mutateAsync({ data, idempotencyKey: key }); saveKeyRef.current = null; return response; },
+    saveMember: async (data: MemberFormValues, idempotencyKey?: string) => {
+      const signature = JSON.stringify({ editId: editId ?? null, data });
+      const key =
+        idempotencyKey
+        ?? (saveKeyRef.current?.signature === signature ? saveKeyRef.current.key : ManagerInfrastructureIdempotency());
+      saveKeyRef.current = { signature, key };
+      const response = await saveMutation.mutateAsync({ data, idempotencyKey: key });
+      if (saveKeyRef.current?.key === key) saveKeyRef.current = null;
+      return response;
+    },
     deleteMember: useCallback(async (id: string) => { const key = intentKeysRef.current.get(`delete:${id}`) ?? ManagerInfrastructureIdempotency(); intentKeysRef.current.set(`delete:${id}`, key); const response = await deleteMutation.mutateAsync({ id, idempotencyKey: key }); intentKeysRef.current.delete(`delete:${id}`); return response; }, [deleteMutation]),
     assignDiet: async (memberId: string, diet: DietPlanSnapshot | null) => { const intent = `diet:${memberId}:${diet?.id ?? 'unassigned'}`; const key = intentKeysRef.current.get(intent) ?? ManagerInfrastructureIdempotency(); intentKeysRef.current.set(intent, key); const response = await assignDietMutation.mutateAsync({ memberId, diet, idempotencyKey: key }); intentKeysRef.current.delete(intent); return response; },
     assignWorkout: async (memberId: string, workout: WorkoutSnapshot | null) => { const intent = `workout:${memberId}:${workout?.id ?? 'unassigned'}`; const key = intentKeysRef.current.get(intent) ?? ManagerInfrastructureIdempotency(); intentKeysRef.current.set(intent, key); const response = await assignWorkoutMutation.mutateAsync({ memberId, workout, idempotencyKey: key }); intentKeysRef.current.delete(intent); return response; },

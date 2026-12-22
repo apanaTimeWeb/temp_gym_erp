@@ -1,24 +1,39 @@
-// RESPONSIBILITY: Renders the Raise Support Ticket modal with React Hook Form + Zod validation.
+// RESPONSIBILITY: Renders the Raise Support Ticket modal with localized RHF + Zod validation, noValidate focus management, and inline error mapping.
 'use client';
-import { useCallback, useEffect, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X, Send, Loader2, LifeBuoy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
-import { createSupportTicketSchema, type CreateSupportTicketFormValues } from '@/app/frontend_manager/manager_help_support/support_tickets/schemas/manager_support_tickets.schemas';
+
+import {
+  buildCreateSupportTicketSchema,
+  TICKET_DESCRIPTION_MAX_LENGTH,
+  TICKET_SUBJECT_MAX_LENGTH,
+  type CreateSupportTicketFormValues,
+} from '@/app/frontend_manager/manager_help_support/support_tickets/schemas/manager_support_tickets.schemas';
 import {
   TICKET_CATEGORIES,
   TICKET_CATEGORY_LABEL_KEYS,
   TICKET_PRIORITIES,
   TICKET_PRIORITY_LABEL_KEYS,
 } from '@/app/frontend_manager/manager_help_support/support_tickets/constants/manager_support_tickets.constants';
+import {
+  getManagerSupportTicketsErrorMessage,
+  ManagerSupportTicketsDomainError,
+} from '@/app/frontend_manager/manager_help_support/support_tickets/utils/ManagerSupportTicketsDomainError';
 
-const SUPPORT_TICKET_FORM_FIELDS = new Set<keyof CreateSupportTicketFormValues>(['subject', 'category', 'priority', 'description']);
+const FIELD_ORDER: readonly (keyof CreateSupportTicketFormValues)[] = ['subject', 'category', 'priority', 'description'];
+const FIELD_DOM_IDS: Record<keyof CreateSupportTicketFormValues, string> = {
+  subject: 'ticket-subject',
+  category: 'ticket-category',
+  priority: 'ticket-priority',
+  description: 'ticket-description',
+};
+const SUPPORT_TICKET_FORM_FIELDS = new Set<keyof CreateSupportTicketFormValues>(FIELD_ORDER);
 
 interface Props {
   open: boolean;
@@ -28,11 +43,19 @@ interface Props {
   onSubmit: (values: CreateSupportTicketFormValues) => Promise<boolean>;
 }
 
-/** @description Modal dialog for raising support tickets with backend 400 validationError mapping and dirty-close protection. */
+/** @description Modal dialog for raising support tickets with localized validation, focus management, and dirty-close protection. */
 export default function ManagerSupportTicketsCreateModal({ open, saving, submitError, onClose, onSubmit }: Props) {
   const t = useTranslations('MANAGER_SUPPORT_TICKETS');
   const dialogRef = useRef<HTMLDivElement>(null);
   const handledErrorRef = useRef<unknown>(null);
+  const [invalidFocusRequest, setInvalidFocusRequest] = useState<{ field: keyof CreateSupportTicketFormValues; token: number } | null>(null);
+
+  const schema = useMemo(() => buildCreateSupportTicketSchema({
+    subjectMin: t('VAL_SUBJECT_MIN'),
+    subjectMax: t('VAL_SUBJECT_MAX'),
+    descriptionMin: t('VAL_DESCRIPTION_MIN'),
+    descriptionMax: t('VAL_DESCRIPTION_MAX'),
+  }), [t]);
 
   const {
     register,
@@ -42,7 +65,7 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
     reset,
     formState: { errors, isDirty },
   } = useForm<CreateSupportTicketFormValues>({
-    resolver: zodResolver(createSupportTicketSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       subject: '',
       category: 'General Inquiry',
@@ -60,7 +83,22 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
 
   useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen: open, onClose: handleClose });
 
-  // Effect dependency audit: deduplicates on distinct submitError identity so unstable translator references never loop setError.
+  // EFFECT: Commit-safe scroll and focus on topmost invalid field after RHF updates aria-invalid state.
+  useEffect(() => {
+    if (!invalidFocusRequest) return;
+    const frameId = window.requestAnimationFrame(() => {
+      const target = document.getElementById(FIELD_DOM_IDS[invalidFocusRequest.field]);
+      if (target instanceof HTMLElement) {
+        if (typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+        target.focus();
+      }
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [invalidFocusRequest]);
+
+  // EFFECT: Deduplicates on distinct submitError identity and focuses first server-rejected field without cascading setState.
   useEffect(() => {
     if (!submitError) {
       handledErrorRef.current = null;
@@ -68,14 +106,28 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
     }
     if (handledErrorRef.current === submitError) return;
     handledErrorRef.current = submitError;
-    if (submitError instanceof ManagerInfrastructureDomainError && 'validationErrors' in submitError && Array.isArray(submitError.validationErrors)) {
+    if (submitError instanceof ManagerSupportTicketsDomainError && submitError.validationErrors?.length) {
       for (const item of submitError.validationErrors) {
-        if (item && typeof item.field === 'string' && typeof item.message === 'string' && SUPPORT_TICKET_FORM_FIELDS.has(item.field as keyof CreateSupportTicketFormValues)) {
+        if (SUPPORT_TICKET_FORM_FIELDS.has(item.field as keyof CreateSupportTicketFormValues)) {
           setError(item.field as keyof CreateSupportTicketFormValues, { type: 'server', message: item.message });
         }
       }
+      const firstServerField = FIELD_ORDER.find((field) => submitError.validationErrors?.some((v) => v.field === field));
+      if (firstServerField) {
+        setError('root', { type: 'server', message: getManagerSupportTicketsErrorMessage(submitError, t('TEXT_GENERIC_ERROR')) });
+        const frameId = window.requestAnimationFrame(() => {
+          const target = document.getElementById(FIELD_DOM_IDS[firstServerField]);
+          if (target instanceof HTMLElement) {
+            if (typeof target.scrollIntoView === 'function') {
+              target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+            target.focus();
+          }
+        });
+        return () => window.cancelAnimationFrame(frameId);
+      }
     }
-    setError('root', { type: 'server', message: ManagerInfrastructureGetErrorMessage(submitError, t('TEXT_GENERIC_ERROR')) });
+    setError('root', { type: 'server', message: getManagerSupportTicketsErrorMessage(submitError, t('TEXT_GENERIC_ERROR')) });
   }, [submitError, setError, t]);
 
   if (!open) return null;
@@ -85,6 +137,13 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
     const ok = await onSubmit(data);
     if (ok) {
       reset();
+    }
+  };
+
+  const handleInvalidSubmit = (fieldErrors: FieldErrors<CreateSupportTicketFormValues>) => {
+    const firstInvalid = FIELD_ORDER.find((field) => Boolean(fieldErrors[field]));
+    if (firstInvalid) {
+      setInvalidFocusRequest((prev) => ({ field: firstInvalid, token: (prev?.token ?? 0) + 1 }));
     }
   };
 
@@ -118,7 +177,7 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(handleFormSubmit)} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 pt-4 custom-scrollbar">
+        <form noValidate onSubmit={handleSubmit(handleFormSubmit, handleInvalidSubmit)} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 pt-4 custom-scrollbar">
           {errors.root?.message && (
             <p role="alert" data-testid="manager_support-create-modal-root-error" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
               {errors.root.message}
@@ -131,6 +190,7 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
             <input
               id="ticket-subject"
               type="text"
+              maxLength={TICKET_SUBJECT_MAX_LENGTH}
               placeholder={t('SUBJECT_PLACEHOLDER')}
               {...register('subject')}
               aria-invalid={errors.subject ? 'true' : undefined}
@@ -152,6 +212,7 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
                 id="ticket-category"
                 {...register('category')}
                 aria-invalid={errors.category ? 'true' : undefined}
+                aria-describedby={errors.category ? 'ticket-category-error' : undefined}
                 data-testid="manager_support-select-create-category"
                 className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
@@ -162,7 +223,7 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
                 ))}
               </select>
               {errors.category && (
-                <p role="alert" className="mt-1 text-xs text-danger-text">{errors.category.message}</p>
+                <p id="ticket-category-error" role="alert" className="mt-1 text-xs text-danger-text">{errors.category.message}</p>
               )}
             </div>
 
@@ -174,6 +235,7 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
                 id="ticket-priority"
                 {...register('priority')}
                 aria-invalid={errors.priority ? 'true' : undefined}
+                aria-describedby={errors.priority ? 'ticket-priority-error' : undefined}
                 data-testid="manager_support-select-create-priority"
                 className="min-h-11 w-full rounded-lg border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
@@ -184,7 +246,7 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
                 ))}
               </select>
               {errors.priority && (
-                <p role="alert" className="mt-1 text-xs text-danger-text">{errors.priority.message}</p>
+                <p id="ticket-priority-error" role="alert" className="mt-1 text-xs text-danger-text">{errors.priority.message}</p>
               )}
             </div>
           </div>
@@ -196,6 +258,7 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
             <textarea
               id="ticket-description"
               rows={4}
+              maxLength={TICKET_DESCRIPTION_MAX_LENGTH}
               placeholder={t('DESCRIPTION_PLACEHOLDER')}
               {...register('description')}
               aria-invalid={errors.description ? 'true' : undefined}
@@ -224,7 +287,7 @@ export default function ManagerSupportTicketsCreateModal({ open, saving, submitE
               data-testid="manager_support-button-submit-ticket"
               className="min-h-11 min-w-36 flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-primary text-sm font-bold text-on-primary hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-colors motion-safe:duration-base disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              {saving ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> : <Send size={18} strokeWidth={2} aria-hidden="true" />}
+              {saving ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" /> : <Send size={18} strokeWidth={2} aria-hidden="true" />}
               {saving ? t('BTN_SUBMITTING') : t('BTN_SUBMIT')}
             </button>
           </div>

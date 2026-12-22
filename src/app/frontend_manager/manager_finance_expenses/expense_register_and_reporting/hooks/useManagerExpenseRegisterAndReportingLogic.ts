@@ -3,23 +3,29 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
-
+import { ManagerExpenseRegisterAndReportingApi } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/api/manager_expense_register_and_reporting.api';
 import { MANAGER_EXPENSE_STATUS_PAID } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/constants/manager_expense_register_and_reporting.constants';
 import { EXPENSE_ALL_STATUS_FILTER } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/constants/manager_expense_register_and_reporting_shared.constants';
 import { useDeleteExpenseMutation, useSaveExpenseMutation } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/hooks/useManagerExpenseRegisterAndReportingMutations';
-import { useExpensesListQuery } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/hooks/useManagerExpenseRegisterAndReportingQueries';
 import { useManagerExpenseRegisterAndReportingUiStore } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/state/useManagerExpenseRegisterAndReportingUiStore';
 import type { Expense, ManagerExpenseRegisterAndReportingViewModel } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/types/manager_expense_register_and_reporting.types';
+import {
+  showManagerExpenseRegisterAndReportingErrorToast,
+  showManagerExpenseRegisterAndReportingSuccessToast,
+} from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/manager_expense_register_and_reporting.error_toast';
+import {
+  createExpenseIdempotencyKey,
+  getExpenseIntentIdempotencyKey,
+  type ExpenseIntentKeyRecord,
+} from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/manager_expense_register_and_reporting.idempotency';
 import { ManagerExpenseRegisterAndReportingBuildCsv } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/ManagerExpenseRegisterAndReportingFormatters';
 
 const DEFAULT_EXPENSE_RANGE = 'this_month';
+const SAFE_EXPORT_FALLBACK = 'Unable to complete the request. Please try again.';
 
-/** @description Coordinates expense list URL filters, pagination, CSV export, idempotent save/delete/mark-paid flows, and modal state. */
+/** @description Coordinates expense list URL filters, pagination, lazy CSV export, idempotent save/delete/mark-paid flows, and modal state. */
 export function useManagerExpenseRegisterAndReportingLogic(): ManagerExpenseRegisterAndReportingViewModel {
-  const saveIntentKeyRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const saveIntentKeyRef = useRef<ExpenseIntentKeyRecord | null>(null);
   const mutationIntentKeysRef = useRef(new Map<string, string>());
   const router = useRouter();
   const pathname = usePathname();
@@ -61,70 +67,69 @@ export function useManagerExpenseRegisterAndReportingLogic(): ManagerExpenseRegi
     if (searchParams.has('page') && (!Number.isSafeInteger(rawPage) || rawPage < 1)) setUrlParam('page', null);
   }, [rawPage, searchParams, setUrlParam]);
 
-  const exportQuery = useExpensesListQuery({
-    search: '',
-    status: '',
-    page: '1',
-    limit: '1000',
-    range,
-    ...(startDate ? { startDate } : {}),
-    ...(endDate ? { endDate } : {}),
-  });
   const saveMutation = useSaveExpenseMutation();
   const deleteMutation = useDeleteExpenseMutation();
 
   const saveExpense = useCallback(async (data: Partial<Expense>, callerIdempotencyKey?: string) => {
     const payload = { ...data, id: ui.editId || undefined };
-    const fingerprint = JSON.stringify(payload);
-    const existingIntent = saveIntentKeyRef.current;
-    const idempotencyKey = callerIdempotencyKey ?? (existingIntent?.fingerprint === fingerprint ? existingIntent.key : ManagerInfrastructureIdempotency());
-    saveIntentKeyRef.current = { fingerprint, key: idempotencyKey };
+    const idempotencyKey = callerIdempotencyKey ?? getExpenseIntentIdempotencyKey(saveIntentKeyRef, payload);
     try {
       const response = await saveMutation.mutateAsync({ ...payload, idempotencyKey });
       saveIntentKeyRef.current = null;
-      ManagerInfrastructureShowSuccessToast(response.message, `manager-expense-${ui.editId ?? 'new'}-save`);
+      showManagerExpenseRegisterAndReportingSuccessToast(response.message, `manager-expense-${ui.editId ?? 'new'}-save`);
       ui.closeModal();
     } catch (error: unknown) {
-      ManagerInfrastructureShowErrorToast(error, `manager-expense-${ui.editId ?? 'new'}-save-error`);
+      showManagerExpenseRegisterAndReportingErrorToast(error, `manager-expense-${ui.editId ?? 'new'}-save-error`, SAFE_EXPORT_FALLBACK);
       throw error;
     }
   }, [saveMutation, ui]);
 
   const deleteExpense = useCallback(async (id: string) => {
-    const idempotencyKey = mutationIntentKeysRef.current.get(`delete:${id}`) ?? ManagerInfrastructureIdempotency();
+    const idempotencyKey = mutationIntentKeysRef.current.get(`delete:${id}`) ?? createExpenseIdempotencyKey();
     mutationIntentKeysRef.current.set(`delete:${id}`, idempotencyKey);
     try {
       const response = await deleteMutation.mutateAsync({ id, idempotencyKey });
       mutationIntentKeysRef.current.delete(`delete:${id}`);
-      ManagerInfrastructureShowSuccessToast(response.message, `manager-expense-${id}-delete`);
+      showManagerExpenseRegisterAndReportingSuccessToast(response.message, `manager-expense-${id}-delete`);
     } catch (error: unknown) {
-      ManagerInfrastructureShowErrorToast(error, `manager-expense-${id}-delete-error`);
+      showManagerExpenseRegisterAndReportingErrorToast(error, `manager-expense-${id}-delete-error`, SAFE_EXPORT_FALLBACK);
       throw error;
     }
   }, [deleteMutation]);
 
   const markAsPaid = useCallback(async (id: string) => {
-    const idempotencyKey = mutationIntentKeysRef.current.get(`paid:${id}`) ?? ManagerInfrastructureIdempotency();
+    const idempotencyKey = mutationIntentKeysRef.current.get(`paid:${id}`) ?? createExpenseIdempotencyKey();
     mutationIntentKeysRef.current.set(`paid:${id}`, idempotencyKey);
     try {
       const response = await saveMutation.mutateAsync({ id, status: MANAGER_EXPENSE_STATUS_PAID, idempotencyKey });
       mutationIntentKeysRef.current.delete(`paid:${id}`);
-      ManagerInfrastructureShowSuccessToast(response.message, `manager-expense-${id}-paid`);
+      showManagerExpenseRegisterAndReportingSuccessToast(response.message, `manager-expense-${id}-paid`);
     } catch (error: unknown) {
-      ManagerInfrastructureShowErrorToast(error, `manager-expense-${id}-paid-error`);
+      showManagerExpenseRegisterAndReportingErrorToast(error, `manager-expense-${id}-paid-error`, SAFE_EXPORT_FALLBACK);
     }
   }, [saveMutation]);
 
   const exportExpenses = useCallback(() => {
-    const csv = ManagerExpenseRegisterAndReportingBuildCsv(exportQuery.data?.expenses ?? []);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const href = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = href;
-    anchor.download = 'manager-expenses.csv';
-    anchor.click();
-    URL.revokeObjectURL(href);
-  }, [exportQuery.data]);
+    const params = {
+      search, status: statusFilter !== EXPENSE_ALL_STATUS_FILTER ? statusFilter : '', page: '1', limit: '1000', range,
+      ...(startDate ? { startDate } : {}), ...(endDate ? { endDate } : {}),
+    };
+    void ManagerExpenseRegisterAndReportingApi.fetchExpenses(params).then((response) => {
+      if (!response.success || !response.data) {
+        showManagerExpenseRegisterAndReportingErrorToast(null, 'manager-expense-export-error', response.message || SAFE_EXPORT_FALLBACK);
+        return;
+      }
+      const blob = new Blob([ManagerExpenseRegisterAndReportingBuildCsv(response.data.expenses)], { type: 'text/csv;charset=utf-8;' });
+      const href = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = href;
+      anchor.download = 'manager-expenses.csv';
+      anchor.click();
+      URL.revokeObjectURL(href);
+    }).catch((error: unknown) => {
+      showManagerExpenseRegisterAndReportingErrorToast(error, 'manager-expense-export-error', SAFE_EXPORT_FALLBACK);
+    });
+  }, [endDate, range, search, startDate, statusFilter]);
 
   return useMemo(() => ({
     range, setRange: (value: string) => setUrlParam('range', value),

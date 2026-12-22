@@ -14,7 +14,7 @@ export const EXPENSE_CATEGORY_STYLES: Record<string, { bg: string; text: string 
   Rent:        { bg: 'bg-danger-bg',   text: 'text-danger-text'   },
   Salaries:    { bg: 'bg-warning-bg',  text: 'text-warning-text'  },
   Equipment:   { bg: 'bg-info-bg',     text: 'text-info-text'     },
-  Utilities:   { bg: 'bg-primary-subtle',  text: 'text-primary'  },
+  Utilities:   { bg: 'bg-primary-subtle',  text: 'text-primary-text'  },
   Marketing:   { bg: 'bg-success-bg',  text: 'text-success-text'  },
   Maintenance: { bg: 'bg-purple-bg',  text: 'text-purple-text'   },
   Other:       { bg: 'bg-input',text: 'text-text-secondary'} };

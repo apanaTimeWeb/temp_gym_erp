@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Defines the prop contract for ManagerMaintenanceRequestsLogIssueModal.
 /**
  * @description Defines the prop contract for the maintenance issue modal presentation component.
  * @dependencies Reuses the module-owned maintenance ticket payload type.

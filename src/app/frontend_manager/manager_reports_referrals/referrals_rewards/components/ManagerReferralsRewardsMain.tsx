@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import ManagerReferralsRewardsAddModal from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/components/ManagerReferralsRewardsAddModal';
 import ManagerReferralsRewardsKPIs from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/components/ManagerReferralsRewardsKPIs';
+import { ManagerReferralsRewardsSectionBoundary } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/components/ManagerReferralsRewardsSectionBoundary';
 import ManagerReferralsRewardsTable from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/components/ManagerReferralsRewardsTable';
 import { useManagerReferralsRewardsStore } from '@/app/frontend_manager/manager_reports_referrals/referrals_rewards/state/useManagerReferralsRewardsStore';
 
@@ -27,6 +28,7 @@ export default function ManagerReferralsRewardsMain() {
           <button
             className="shrink-0 min-h-11 flex items-center justify-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary-hover shadow-card motion-safe:transition-colors motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer w-full md:w-auto"
             data-testid="manager_referrals-manager-referrals-main-button-add-referral"
+            aria-haspopup="dialog"
             onClick={() => setIsAddModalOpen(true)}
             type="button"
           >
@@ -36,8 +38,14 @@ export default function ManagerReferralsRewardsMain() {
       </div>
 
       <div className="p-4 sm:p-6 space-y-5">
-        <ManagerReferralsRewardsKPIs />
-        <ManagerReferralsRewardsTable />
+        <ManagerReferralsRewardsSectionBoundary
+          title={t('BOUNDARY_TITLE')}
+          message={t('BOUNDARY_MESSAGE')}
+          retryLabel={t('BOUNDARY_RETRY')}
+        >
+          <ManagerReferralsRewardsKPIs />
+          <ManagerReferralsRewardsTable />
+        </ManagerReferralsRewardsSectionBoundary>
       </div>
 
       <ManagerReferralsRewardsAddModal />

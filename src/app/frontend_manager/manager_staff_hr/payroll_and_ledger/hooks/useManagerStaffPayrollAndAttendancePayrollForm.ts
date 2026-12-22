@@ -5,14 +5,14 @@ import type { BaseSyntheticEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
 import { useConfirm } from '@/components/ui/manager_confirm_provider/ManagerConfirmProvider';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
+import { getManagerPayrollAndLedgerErrorMessage } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/utils/ManagerPayrollAndLedgerErrorMessage';
 
 import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/constants/manager_staff_payroll_and_attendance.constants';
 import { EMPTY_PAYROLL_FORM } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/constants/manager_staff_payroll_and_attendance_form_defaults.constants';
@@ -87,9 +87,16 @@ export function useManagerStaffPayrollAndAttendancePayrollForm() {
       form.reset(data);
       keyRef.current = null;
     } catch (error) {
-      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+      form.setError('root', { message: getManagerPayrollAndLedgerErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
     }
   };
-  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit)(event);
+  const focusFirstInvalid = (fieldErrors: FieldErrors<PayrollFormValues>) => {
+    if (typeof document === 'undefined') return;
+    const order: Array<[keyof PayrollFormValues, string]> = [['staffId', '[data-testid="manager_hr-managerhrpayrollmodal-managersearchabledropdown-1"]'], ['month', '#manager-managerhrpayrollmodal-field-2'], ['amount', '#manager-managerhrpayrollmodal-field-3'], ['paidAmount', '#manager-managerhrpayrollmodal-field-4'], ['notes', '#manager-managerhrpayrollmodal-field-5']];
+    const hit = order.find(([field]) => Boolean(fieldErrors[field]));
+    const el = hit ? document.querySelector<HTMLElement>(hit[1]) : null;
+    if (el) { el.scrollIntoView?.({ block: 'center' }); el.focus?.(); }
+  };
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit, focusFirstInvalid)(event);
   return { showPayrollModal, staff, saving, form, calcData, submit, handleClose };
 }

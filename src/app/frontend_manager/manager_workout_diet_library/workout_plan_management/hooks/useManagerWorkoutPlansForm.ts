@@ -5,13 +5,36 @@ import type { BaseSyntheticEvent } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
+import type { FieldErrors } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
+import {
+  getManagerWorkoutPlanManagementErrorMessage,
+  showManagerWorkoutPlanManagementErrorToast,
+  showManagerWorkoutPlanManagementSuccessToast,
+} from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/utils/ManagerWorkoutPlanManagementErrorToast';
+
+const WORKOUT_FIELD_ORDER: readonly (keyof WorkoutFormInput)[] = ['name', 'level', 'days', 'exercises', 'focus', 'duration', 'tags'];
+const WORKOUT_FIELD_IDS: Record<keyof WorkoutFormInput, string> = {
+  name: 'manager-workout-name',
+  level: 'manager-workout-level',
+  days: 'manager-workout-days',
+  exercises: 'manager-workout-exercises',
+  focus: 'manager-workout-focus',
+  duration: 'manager-workout-duration',
+  tags: 'manager-workout-tags',
+};
+
+function focusFirstInvalidWorkoutField(fieldErrors: FieldErrors<WorkoutFormInput>): void {
+  const firstKey = WORKOUT_FIELD_ORDER.find((key) => Boolean(fieldErrors[key]));
+  if (!firstKey || typeof document === 'undefined') return;
+  const element = document.getElementById(WORKOUT_FIELD_IDS[firstKey]);
+  if (!element) return;
+  element.scrollIntoView?.({ block: 'center' });
+  element.focus?.();
+}
 
 import { EMPTY_WORKOUT_FORM } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/constants/manager_workout_plans_form_defaults.constants';
 import { useManagerWorkoutPlansLogic } from '@/app/frontend_manager/manager_workout_diet_library/workout_plan_management/hooks/useManagerWorkoutPlansLogic';
@@ -70,16 +93,16 @@ export function useManagerWorkoutPlansForm() {
         tags,
         idempotencyKey,
       });
-      ManagerInfrastructureShowSuccessToast(response.message, `manager-workout-${editWkId ?? 'new'}-save-success`);
+      showManagerWorkoutPlanManagementSuccessToast(response.message, `manager-workout-${editWkId ?? 'new'}-save-success`);
       saveKeyRef.current = null;
       form.reset(values);
       setShowWkModal(false);
     } catch (error: unknown) {
-      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
-      ManagerInfrastructureShowErrorToast(error, `manager-workout-${editWkId ?? 'new'}-save-error`);
+      form.setError('root', { message: getManagerWorkoutPlanManagementErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+      showManagerWorkoutPlanManagementErrorToast(error, `manager-workout-${editWkId ?? 'new'}-save-error`, t('TEXT_GENERIC_ERROR'));
     }
   };
 
-  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit)(event);
+  const submit = (event?: BaseSyntheticEvent) => form.handleSubmit(handleValidSubmit, focusFirstInvalidWorkoutField)(event);
   return { form, showWkModal, editWkId, saving: saveMutation.isPending, handleClose, submit };
 }

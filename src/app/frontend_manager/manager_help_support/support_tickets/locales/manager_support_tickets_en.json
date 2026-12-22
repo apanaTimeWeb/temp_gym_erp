@@ -63,6 +63,13 @@
     "TEXT_404_RETURN": "Back to Support Tickets",
     "TEXT_LOADING": "Loading support tickets...",
     "TEXT_GENERIC_ERROR": "An unexpected error occurred while fetching support tickets.",
-    "COPY_CLEAR_FILTERS": "Clear Filters"
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "COPY_CLEAR_SEARCH": "Clear search",
+    "VAL_SUBJECT_MIN": "Subject must be at least 5 characters",
+    "VAL_SUBJECT_MAX": "Subject is too long",
+    "VAL_DESCRIPTION_MIN": "Please describe your request in at least 10 characters",
+    "VAL_DESCRIPTION_MAX": "Description too long",
+    "VAL_REPLY_MIN": "Message cannot be empty",
+    "VAL_REPLY_MAX": "Message too long"
   }
 }

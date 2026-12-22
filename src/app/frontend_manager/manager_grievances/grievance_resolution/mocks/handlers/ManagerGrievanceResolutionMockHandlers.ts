@@ -3,7 +3,6 @@ import { MANAGER_GRIEVANCE_RESOLUTION_API } from '@/app/frontend_manager/manager
 import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { MANAGER_GRIEVANCE_RESOLUTION_STATUS_VALUES } from '@/app/frontend_manager/manager_grievances/grievance_resolution/constants/manager_grievance_resolution.constants';
 import { MOCK_GRIEVANCE_TICKETS } from '@/app/frontend_manager/manager_grievances/grievance_resolution/mocks/fixtures/ManagerGrievanceResolutionMockFixtures';
 import { MANAGERGRIEVANCEMANAGEMENT_MOCK_SCENARIOS } from '@/app/frontend_manager/manager_grievances/grievance_resolution/mocks/scenarios/ManagerGrievanceResolutionMockScenarios';
@@ -90,8 +89,8 @@ export const managerGrievanceMockHandlers = [
       const existing = idempotencyRecords.get(key);
       if (existing && existing.fingerprint !== fingerprint) {
         return HttpResponse.json(
-          { success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused with a different request' },
-          { status: MANAGER_HTTP_STATUS.CONFLICT },
+          { success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused with a different request' },
+          { status: StatusCodes.CONFLICT },
         );
       }
       if (existing) return HttpResponse.json(existing.response);
@@ -121,8 +120,8 @@ export const managerGrievanceMockHandlers = [
       const existing = idempotencyRecords.get(key);
       if (existing && existing.fingerprint !== fingerprint) {
         return HttpResponse.json(
-          { success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused with a different request' },
-          { status: MANAGER_HTTP_STATUS.CONFLICT },
+          { success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.CONFLICT, data: null, errorCode: 'IDEMPOTENCY_CONFLICT', message: 'Idempotency key reused with a different request' },
+          { status: StatusCodes.CONFLICT },
         );
       }
       if (existing) return HttpResponse.json(existing.response);
@@ -131,11 +130,11 @@ export const managerGrievanceMockHandlers = [
     const body = z.object({ resolutionNote: z.string().min(1) }).parse(rawBody);
     const ticketIndex = tickets.findIndex((ticket) => ticket.id === id);
     if (ticketIndex === -1) {
-      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: StatusCodes.NOT_FOUND });
     }
     const current = tickets[ticketIndex];
     if (!current) {
-      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+      return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Not found', data: null }, { status: StatusCodes.NOT_FOUND });
     }
     const updatedTicket: GrievanceTicket = {
       ...current,

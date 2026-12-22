@@ -1,6 +1,6 @@
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
 import { MANAGER_STORE_PRODUCTS_API } from '@/app/frontend_manager/manager_sales_billing/store_products_catalog/config/manager_sales_billing_store_products_catalog.url_config';
@@ -77,7 +77,7 @@ export const managerStoreHandlers = [
       const existing = idempotentProductMutations.get(key);
       if (existing) {
         if (existing.fingerprint !== fingerprint) {
-          return HttpResponse.json({ success: false, message: 'Idempotency key conflict', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: MANAGER_HTTP_STATUS.CONFLICT, requestId: requestId() }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+          return HttpResponse.json({ success: false, message: 'Idempotency key conflict', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: requestId() }, { status: StatusCodes.CONFLICT });
         }
         return HttpResponse.json({ ...existing.body, requestId: requestId() }, { status: existing.status });
       }
@@ -99,7 +99,7 @@ export const managerStoreHandlers = [
     };
     mockProducts = [product, ...mockProducts];
     const responseBody = { success: true, message: 'Product created', data: product };
-    if (key) idempotentProductMutations.set(key, { fingerprint, status: 200, body: responseBody });
+    if (key) idempotentProductMutations.set(key, { fingerprint, status: StatusCodes.OK, body: responseBody });
     return HttpResponse.json({ ...responseBody, requestId: requestId() });
   }),
   http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_STORE_PRODUCTS_API.PRODUCTS_BASE}/:id`), async ({ request, params }) => {
@@ -111,26 +111,26 @@ export const managerStoreHandlers = [
       const existing = idempotentProductMutations.get(key);
       if (existing) {
         if (existing.fingerprint !== fingerprint) {
-          return HttpResponse.json({ success: false, message: 'Idempotency key conflict', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: MANAGER_HTTP_STATUS.CONFLICT, requestId: requestId() }, { status: MANAGER_HTTP_STATUS.CONFLICT });
+          return HttpResponse.json({ success: false, message: 'Idempotency key conflict', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: requestId() }, { status: StatusCodes.CONFLICT });
         }
         return HttpResponse.json({ ...existing.body, requestId: requestId() }, { status: existing.status });
       }
     }
     const index = mockProducts.findIndex((product) => product.id === id);
-    if (index < 0) return HttpResponse.json({ success: false, message: 'Product not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: requestId() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (index < 0) return HttpResponse.json({ success: false, message: 'Product not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: requestId() }, { status: StatusCodes.NOT_FOUND });
     const current = mockProducts[index];
-    if (!current) return HttpResponse.json({ success: false, message: 'Product not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: requestId() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!current) return HttpResponse.json({ success: false, message: 'Product not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: requestId() }, { status: StatusCodes.NOT_FOUND });
     const updated = { ...current, ...body, id: current.id };
     mockProducts[index] = updated;
     const responseBody = { success: true, message: 'Product updated', data: updated };
-    if (key) idempotentProductMutations.set(key, { fingerprint, status: 200, body: responseBody });
+    if (key) idempotentProductMutations.set(key, { fingerprint, status: StatusCodes.OK, body: responseBody });
     return HttpResponse.json({ ...responseBody, requestId: requestId() });
   }),
   http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_STORE_PRODUCTS_API.PRODUCTS_BASE}/:id`), ({ params }) => {
     const id = String(params.id);
     const before = mockProducts.length;
     mockProducts = mockProducts.filter((product) => product.id !== id);
-    if (mockProducts.length === before) return HttpResponse.json({ success: false, message: 'Product not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: requestId() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (mockProducts.length === before) return HttpResponse.json({ success: false, message: 'Product not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: requestId() }, { status: StatusCodes.NOT_FOUND });
     return HttpResponse.json({ success: true, message: 'Product deleted', data: { id }, requestId: requestId() });
   }),
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_STORE_PRODUCTS_API.SUMMARY), () => HttpResponse.json({ success: true, message: 'Store summary fetched', data: buildSummary(), requestId: requestId() }))

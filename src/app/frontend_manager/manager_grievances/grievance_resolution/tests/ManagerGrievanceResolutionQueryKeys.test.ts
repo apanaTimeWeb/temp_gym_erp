@@ -7,10 +7,13 @@ describe('manager_grievance query-key namespace', () => {
     expect(ManagerGrievanceResolutionQueryKeys.all).toEqual(['manager_grievance']);
   });
 
-  it('isolates list and detail keys by tenant and user scope', () => {
-    const scopeA = { tenantId: 'tenant-1', userId: 'user-a' };
-    const scopeB = { tenantId: 'tenant-2', userId: 'user-a' };
+  it('isolates list and detail keys by tenant, branch, and user scope', () => {
+    const scopeA = { tenantId: 'tenant-1', branchId: 'branch-a', userId: 'user-a' };
+    const scopeB = { tenantId: 'tenant-2', branchId: 'branch-a', userId: 'user-a' };
+    const scopeBranchB = { tenantId: 'tenant-1', branchId: 'branch-b', userId: 'user-a' };
     expect(ManagerGrievanceResolutionQueryKeys.lists(scopeA)).not.toEqual(ManagerGrievanceResolutionQueryKeys.lists(scopeB));
+    expect(ManagerGrievanceResolutionQueryKeys.lists(scopeA)).not.toEqual(ManagerGrievanceResolutionQueryKeys.lists(scopeBranchB));
     expect(ManagerGrievanceResolutionQueryKeys.detail('gt1', scopeA)).not.toEqual(ManagerGrievanceResolutionQueryKeys.detail('gt1', scopeB));
+    expect(ManagerGrievanceResolutionQueryKeys.scopedAll({})).toEqual(['manager_grievance', 'scoped', null, 'all', 'anon']);
   });
 });

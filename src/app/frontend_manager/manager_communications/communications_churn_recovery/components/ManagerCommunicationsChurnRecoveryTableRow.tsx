@@ -9,6 +9,7 @@ import { ManagerInfrastructureTableRowActionMenu } from '@/app/frontend_manager/
 import {
   ManagerCommunicationsCampaignsDisplayValue,
   ManagerCommunicationsCampaignsFormatDate,
+  ManagerCommunicationsCampaignsFormatNumber,
 } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/utils/ManagerCommunicationsChurnRecoveryFormatters';
 import type { ManagerCommunicationsCampaignsChurnRecoveryTableRowProps } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/types/manager_communications_campaigns_churn_recovery_table_row.types';
 import CopyButton from '@/components/ui/CopyButton';
@@ -100,7 +101,7 @@ export default function ManagerCommunicationsCampaignsChurnRecoveryTableRow({
       <td className={`px-4 py-3 ${cellBaseClass}`} data-label={headers[3]}>
         <span className="sr-only md:hidden">{headers[3]}</span>
         <span data-testid={`manager_communications-managerchurnrecoverytablerow-age-badge-${member.memberId}`} className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge.bg} ${badge.text}`}>
-          {t('COPY_DAYS_AGO', { days: member.daysSinceExit })}
+          {t('COPY_DAYS_AGO', { days: ManagerCommunicationsCampaignsFormatNumber(member.daysSinceExit, locale) })}
         </span>
       </td>
 

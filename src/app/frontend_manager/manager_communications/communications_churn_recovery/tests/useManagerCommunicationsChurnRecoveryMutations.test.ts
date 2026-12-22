@@ -1,26 +1,36 @@
+import React from 'react';
+import { NextIntlClientProvider } from 'next-intl';
 import { renderHook } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
+import enMessages from '@/app/frontend_manager/manager_communications/communications_churn_recovery/locales/manager_communications_campaigns_en.json';
 import * as moduleUnderTest from '@/app/frontend_manager/manager_communications/communications_churn_recovery/hooks/useManagerCommunicationsChurnRecoveryMutations';
 
-const { queryConfigs, mutationConfigs } = vi.hoisted(() => ({ queryConfigs: [] as unknown[], mutationConfigs: [] as unknown[] }));
+const { mutationConfigs } = vi.hoisted(() => ({ mutationConfigs: [] as unknown[] }));
 
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: vi.fn((config: unknown) => { queryConfigs.push(config); return { data: undefined, isPending: false, isLoading: false, isFetching: false, isError: false, error: null, refetch: vi.fn() }; }),
-  useMutation: vi.fn((config: unknown) => { mutationConfigs.push(config); return { mutate: vi.fn(), mutateAsync: vi.fn().mockResolvedValue({ success: true, message: 'Test mutation succeeded', data: null }), isPending: false, isSuccess: false, isError: false, error: null }; }),
+  useMutation: vi.fn((config: unknown) => {
+    mutationConfigs.push(config);
+    return { mutate: vi.fn(), reset: vi.fn(), isPending: false, isSuccess: false, isError: false, error: null };
+  }),
   useQueryClient: vi.fn(() => ({ invalidateQueries: vi.fn(), setQueryData: vi.fn(), getQueryData: vi.fn() })),
-  useIsMutating: vi.fn(() => 0),
 }));
+
+const wrapper = ({ children }: { children: React.ReactNode }) =>
+  React.createElement(NextIntlClientProvider, { locale: 'en', messages: enMessages }, children);
 
 describe('useManagerCommunicationsCampaignsChurnRecoveryMutations co-located hook contract', () => {
   it('exports the expected callable hook', () => {
     expect(typeof moduleUnderTest.useManagerCommunicationsCampaignsChurnRecoveryMutations).toBe('function');
   });
 
-  it('can initialize its public hook contract without executing a real backend request', () => {
-    const hook = moduleUnderTest.useManagerCommunicationsCampaignsChurnRecoveryMutations as (...args: never[]) => unknown;
-    const { result } = renderHook(() => hook('' as never));
-    expect(result.current).toBeDefined();
-    expect(queryConfigs.length + mutationConfigs.length).toBeGreaterThan(0);
+  it('registers mutation config and exposes clearSubmitError and submitError', () => {
+    const { result } = renderHook(
+      () => moduleUnderTest.useManagerCommunicationsCampaignsChurnRecoveryMutations(vi.fn(), { tenantId: 't-1', userId: 'u-1' }),
+      { wrapper },
+    );
+    expect(mutationConfigs.length).toBeGreaterThan(0);
+    expect(result.current.submitError).toBeNull();
+    expect(typeof result.current.clearSubmitError).toBe('function');
   });
 });

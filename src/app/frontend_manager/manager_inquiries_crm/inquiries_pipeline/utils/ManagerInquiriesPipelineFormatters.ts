@@ -1,17 +1,29 @@
 import { format, isValid, parseISO } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
 
+import { displayValue } from '@/lib/display_value';
+
+const ZERO_DECIMAL_CURRENCIES = new Set(['JPY', 'KRW']);
+const THREE_DECIMAL_CURRENCIES = new Set(['BHD', 'IQD', 'JOD', 'KWD']);
 
 /**
  * Module-local display utilities for inquiries. Converts minor-unit monetary values,
  * dates, nullable display values, masked identifiers, numeric metrics, and percentages.
  */
 export function ManagerInquiriesPipelineFormatCurrency(amountMinor: number, currencyCode: string, locale: string): string {
-  const zeroDecimalCurrencies = ['JPY', 'KRW'];
-  const threeDecimalCurrencies = ['BHD', 'IQD', 'JOD', 'KWD'];
-  const fractionDigits = zeroDecimalCurrencies.includes(currencyCode) ? 0 : threeDecimalCurrencies.includes(currencyCode) ? 3 : 2;
+  let fractionDigits = 2;
+  if (ZERO_DECIMAL_CURRENCIES.has(currencyCode)) {
+    fractionDigits = 0;
+  } else if (THREE_DECIMAL_CURRENCIES.has(currencyCode)) {
+    fractionDigits = 3;
+  }
   const divisor = 10 ** fractionDigits;
-  return new Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode, minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }).format(amountMinor / divisor);
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: currencyCode,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(amountMinor / divisor);
 }
 
 export function ManagerInquiriesPipelineFormatNumber(value: number, locale = 'en-IN'): string {
@@ -26,8 +38,8 @@ export function ManagerInquiriesPipelineFormatKpi(value: number, locale = 'en-IN
   return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
-export function ManagerInquiriesPipelineDisplayValue(value: string | number | null | undefined): string {
-  return value === null || value === undefined || value === '' ? '—' : String(value);
+export function ManagerInquiriesPipelineDisplayValue(value: unknown): string {
+  return displayValue(value);
 }
 
 export function ManagerInquiriesPipelineMaskSensitiveData(value: string | null | undefined, type: 'phone' | 'email' | 'identifier' = 'identifier'): string {

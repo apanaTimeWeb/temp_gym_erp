@@ -13,7 +13,7 @@ export default function ManagerNotificationsInboxKPIs() {
   const t = useTranslations('MANAGER_NOTIFICATIONS_INBOX');
   const locale = useLocale();
 
-  const { kpis, kpiPending, kpiError, reload } = useManagerNotificationsInboxLogic();
+  const { kpis, kpiPending, kpiError, retryKpis, reload } = useManagerNotificationsInboxLogic();
 
   if (kpiPending && !kpis) {
     return (
@@ -42,7 +42,7 @@ export default function ManagerNotificationsInboxKPIs() {
         <button
           type="button"
           data-testid="manager_notifications-kpis-retry"
-          onClick={() => { void reload(); }}
+          onClick={() => { void (retryKpis ? retryKpis() : reload()); }}
           className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-primary-subtle motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           {t('COPY_TRY_AGAIN_1')}

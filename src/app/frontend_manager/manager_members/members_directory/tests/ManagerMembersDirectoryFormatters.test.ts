@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
 import * as moduleUnderTest from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryFormatters';
+import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_members/members_directory/utils/ManagerMembersDirectoryLocalFromMinorUnits';
 
 describe('ManagerMembersDirectoryFormatters behavioral contract', () => {
-  it('ManagerMembersDirectoryFormatCurrency formats minor-unit currency through Intl', () => {
-    const formatted = moduleUnderTest.ManagerMembersDirectoryFormatCurrency(12345, 'INR', 'en-IN');
-    expect(formatted.replace(/[^0-9.]/g, '')).toContain('123.45');
+  it('ManagerMembersDirectoryFormatCurrency formats 0-, 2-, and 3-decimal minor-unit currencies through Intl', () => {
+    const inr = moduleUnderTest.ManagerMembersDirectoryFormatCurrency(12345, 'INR', 'en-IN');
+    expect(inr.replace(/[^0-9.]/g, '')).toContain('123.45');
+
+    const jpy = moduleUnderTest.ManagerMembersDirectoryFormatCurrency(1200, 'JPY', 'ja-JP');
+    expect(jpy).toContain('1,200');
+    expect(jpy).not.toContain('.');
+
+    const kwd = moduleUnderTest.ManagerMembersDirectoryFormatCurrency(12345, 'KWD', 'en-US');
+    expect(kwd).toContain('12.345');
+
+    expect(ManagerInfrastructureFromManagerMinorUnits(1200, 'JPY')).toBe(1200);
+    expect(ManagerInfrastructureFromManagerMinorUnits(12345, 'INR')).toBe(123.45);
+    expect(ManagerInfrastructureFromManagerMinorUnits(12345, 'KWD')).toBe(12.345);
   });
   it('ManagerMembersDirectoryFormatNumber formats a metric without decimals', () => {
     expect(moduleUnderTest.ManagerMembersDirectoryFormatNumber(123456, 'en-IN').replace(/[^0-9]/g, '')).toContain('123456');
@@ -16,8 +28,14 @@ describe('ManagerMembersDirectoryFormatters behavioral contract', () => {
   it('ManagerMembersDirectoryFormatKpi formats KPI values', () => {
     expect(moduleUnderTest.ManagerMembersDirectoryFormatKpi(1234, 'en-IN')).toBeTruthy();
   });
-  it('ManagerMembersDirectoryDisplayValue provides en-dash nullable fallback', () => {
+  it('ManagerMembersDirectoryDisplayValue preserves 0/boolean and returns en-dash for nullish/empty/NaN', () => {
     expect(moduleUnderTest.ManagerMembersDirectoryDisplayValue(null)).toBe('—');
+    expect(moduleUnderTest.ManagerMembersDirectoryDisplayValue(undefined)).toBe('—');
+    expect(moduleUnderTest.ManagerMembersDirectoryDisplayValue('')).toBe('—');
+    expect(moduleUnderTest.ManagerMembersDirectoryDisplayValue(Number.NaN)).toBe('—');
+    expect(moduleUnderTest.ManagerMembersDirectoryDisplayValue(0)).toBe('0');
+    expect(moduleUnderTest.ManagerMembersDirectoryDisplayValue(false)).toBe('False');
+    expect(moduleUnderTest.ManagerMembersDirectoryDisplayValue(true)).toBe('True');
     expect(moduleUnderTest.ManagerMembersDirectoryDisplayValue('Ready')).toBe('Ready');
   });
   it('ManagerMembersDirectoryMaskSensitiveData masks sensitive identifiers by default', () => {

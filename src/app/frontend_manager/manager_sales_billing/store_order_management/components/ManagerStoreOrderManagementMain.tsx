@@ -1,7 +1,10 @@
-// RESPONSIBILITY: Provides the store-order-management page shell and delegates order-list presentation to its feature view; it does not fetch orders, mutate order records, or define receipt business rules.
+// RESPONSIBILITY: Provides the store-order-management page shell with a section ErrorBoundary and delegates presentation to its feature view.
 "use client";
 import { useTranslations } from 'next-intl';
+
 import ManagerStoreOrderManagementOrdersView from '@/app/frontend_manager/manager_sales_billing/store_order_management/components/ManagerStoreOrderManagementOrdersView';
+import { ManagerStoreOrderManagementSectionBoundary } from '@/app/frontend_manager/manager_sales_billing/store_order_management/components/ManagerStoreOrderManagementSectionBoundary';
+
 export default function StoreOrderManagementMain() {
   const t = useTranslations('MANAGER_STORE_PRODUCTS');
   return (
@@ -9,7 +12,14 @@ export default function StoreOrderManagementMain() {
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
         <h1 className="text-page-title font-extrabold text-text-primary">{t('COPY_STORE_ORDER_MANAGEMENT')}</h1>
       </div>
-      <ManagerStoreOrderManagementOrdersView />
+      <ManagerStoreOrderManagementSectionBoundary
+        sectionName="orders"
+        title={t('BOUNDARY_TITLE')}
+        description={t('BOUNDARY_MESSAGE')}
+        retryLabel={t('BOUNDARY_RETRY')}
+      >
+        <ManagerStoreOrderManagementOrdersView />
+      </ManagerStoreOrderManagementSectionBoundary>
     </section>
   );
 }

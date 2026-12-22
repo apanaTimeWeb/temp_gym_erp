@@ -1,7 +1,7 @@
 import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API } from '@/app/frontend_manager/manager_staff_hr/staff_directory/config/manager_staff_hr_staff_directory.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
 import { MOCK_STAFF } from '@/app/frontend_manager/manager_staff_hr/staff_directory/mocks/fixtures/ManagerStaffDirectoryMockData';
@@ -47,8 +47,8 @@ export const managerHrHandlers = [
     const staff = mockStaff.find(s => s.id === params.id);
     if (!staff) {
       return HttpResponse.json(
-        { success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: nextRequestId() },
-        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+        { success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: nextRequestId() },
+        { status: StatusCodes.NOT_FOUND },
       );
     }
     return HttpResponse.json(successEnvelope(staff));
@@ -64,8 +64,8 @@ export const managerHrHandlers = [
     const idx = mockStaff.findIndex(s => s.id === params.id);
     if (idx === -1) {
       return HttpResponse.json(
-        { success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: nextRequestId() },
-        { status: MANAGER_HTTP_STATUS.NOT_FOUND },
+        { success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: nextRequestId() },
+        { status: StatusCodes.NOT_FOUND },
       );
     }
     mockStaff[idx] = { ...mockStaff[idx], ...body } as Staff;

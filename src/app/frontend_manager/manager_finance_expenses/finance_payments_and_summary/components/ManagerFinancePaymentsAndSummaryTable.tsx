@@ -14,8 +14,7 @@ import { MANAGER_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_infrastru
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits';
 
 import ManagerFinancePaymentsAndSummaryEmptyState from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/components/ManagerFinancePaymentsAndSummaryEmptyState';
-import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_PAYMENT_STATUS_PAID, MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_PAYMENT_STATUS_REFUNDED } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/constants/manager_finance_payments_and_summary.constants';
-import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_METHOD_STYLES, PAYMENTS_TABLE_HEADER_KEYS } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/constants/manager_finance_payments_and_summary_shared.constants';
+import { FINANCE_DUE_COLLECTABLE_STATUSES, FINANCE_STATUS_STYLES, MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_METHOD_STYLES, PAYMENTS_TABLE_HEADER_KEYS } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/constants/manager_finance_payments_and_summary_shared.constants';
 import { useManagerFinancePaymentsAndSummaryLogic } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/hooks/useManagerFinancePaymentsAndSummaryLogic';
 import { useManagerFinancePaymentsAndSummaryUiStore } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/state/useManagerFinancePaymentsAndSummaryUiStore';
 import { ManagerFinancePaymentsAndSummaryDisplayValue, ManagerFinancePaymentsAndSummaryFormatCurrency, ManagerFinancePaymentsAndSummaryFormatDate, ManagerFinancePaymentsAndSummaryMaskSensitiveData } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/utils/ManagerFinancePaymentsAndSummaryFormatters';
@@ -38,13 +37,13 @@ export default function ManagerFinancePaymentsAndSummaryTable() {
       <div className="max-h-160 overflow-auto" role="region" aria-label={t('COPY_PAYMENTS')} tabIndex={0}>
         <ManagerInfrastructureResponsiveTable labels={tableHeaders}>
           <table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
                 {tableHeaders.map((headerLabel, index) => (
                   <th
                     key={PAYMENTS_TABLE_HEADER_KEYS[index]}
                     className={`text-start text-xs font-semibold text-text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
-                      index === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                      index === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {headerLabel}
@@ -62,8 +61,9 @@ export default function ManagerFinancePaymentsAndSummaryTable() {
               ) : (
                 payments.map((p, mapIndex) => {
                   const ms = MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_METHOD_STYLES[p.method] ?? { bg: 'bg-input', text: 'text-text-secondary' };
+                  const statusStyle = FINANCE_STATUS_STYLES[p.status] ?? { bg: 'bg-danger-bg', text: 'text-danger-text' };
                   return (
-                    <tr key={p.id} className="hover:bg-surface-hover transition-colors group">
+                    <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base group">
                       <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-bold text-text-primary">{p.invoiceNumber}</span>
@@ -72,7 +72,7 @@ export default function ManagerFinancePaymentsAndSummaryTable() {
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         {p.member?.name ? (
-                          <Link href={`/frontend_manager/manager_members/members_directory?search=${encodeURIComponent(p.member.name)}`} className="text-sm font-semibold text-text-primary hover:text-primary hover:underline">
+                          <Link href={`/frontend_manager/manager_members/members_directory?search=${encodeURIComponent(p.member.name)}`} className="text-sm font-semibold text-text-primary hover:text-primary-text hover:underline">
                             {p.member.name}
                           </Link>
                         ) : (
@@ -86,20 +86,14 @@ export default function ManagerFinancePaymentsAndSummaryTable() {
                         <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${ms.bg} ${ms.text}`}>{p.method}</span>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${
-                          p.status === MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_PAYMENT_STATUS_PAID
-                            ? 'bg-success-bg text-success-text'
-                            : p.status === MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_PAYMENT_STATUS_REFUNDED
-                            ? 'bg-warning-bg text-warning-text'
-                            : 'bg-danger-bg text-danger-text'
-                        }`} data-testid={`manager_finance-managerfinancetable-status-${p.id}`}>{p.status}</span>
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${statusStyle.bg} ${statusStyle.text}`} data-testid={`manager_finance-managerfinancetable-status-${p.id}`}>{p.status}</span>
                       </td>
                       <td className="px-4 py-3 text-sm text-text-secondary whitespace-nowrap">
                         {ManagerFinancePaymentsAndSummaryFormatDate(p.paidAt, locale)}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          {(p.status === 'DUE' || p.status === 'PARTIAL' || p.status === 'PENDING') && (
+                          {FINANCE_DUE_COLLECTABLE_STATUSES.includes(p.status) && (
                             <button
                               className="min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-warning-bg text-warning-text hover:bg-warning hover:text-on-warning border border-warning motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
                               data-testid={`manager_finance-managerfinancetable-button-collect-due-${p.id}`}
@@ -121,7 +115,7 @@ export default function ManagerFinancePaymentsAndSummaryTable() {
                             </button>
                           )}
                           <button
-                            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-input text-text-secondary hover:bg-primary-subtle hover:text-primary motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
+                            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-input text-text-secondary hover:bg-primary-subtle hover:text-primary-text motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
                             data-testid={`manager_finance-finance-managerfinancetable-button-print-receipt-${mapIndex}`}
                             onClick={(event) => { event.stopPropagation(); printReceipt(p.id); }}
                             title={t("COPY_PRINT_RECEIPT")}

@@ -67,7 +67,13 @@ When this feature is copied to another compatible application, define the listed
 | `--danger` | Solid danger border/outline color |
 | `--warning` | Solid warning border/outline color |
 
-## Additional Consumed Motion Tokens (Static Source Audit)
+## Additional Consumed Tokens (Deep Audit — Unit 30)
 
-| CSS Variable | Current Usage |
+| CSS Variable / Utility | Current Usage |
 | --- | --- |
+| `--border-input` (`border-border-input`) | Search, modal input, select, and textarea borders |
+| `--warning-bg` (`bg-warning-bg`) | Pending deletions badge & trainer reason banner |
+| `--text-on-danger` (`text-on-danger`) | Approve Deletion button hover solid state |
+| `--bg-overlay` (`bg-overlay`) | Modal dialog surface (`z-30` overlay backdrop) |
+
+> `TABLE_Z_HITS=0`, `STRICT_HITS=0`. Section ErrorBoundary (`ManagerLibraryDietPlansSectionBoundary`) uses semantic `border-danger`, `bg-danger-bg`, `text-danger-text`, `bg-primary`, `text-on-primary`, `focus-visible:ring-focus-ring`, and `motion-safe:`.

@@ -1,8 +1,10 @@
-import { MANAGER_MEMBERSHIP_LIFECYCLE_API } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/config/manager_membership_lifecycle.url_config';
+// RESPONSIBILITY: Provides MSW mock HTTP handlers with idempotency replay semantics for membership_lifecycle tests.
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
+
+import { MANAGER_MEMBERSHIP_LIFECYCLE_API } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/config/manager_membership_lifecycle.url_config';
 
 
 
@@ -20,11 +22,11 @@ let mockPlanIdCounter = 1000;
 const idempotencyLedger = new Map<string, { fingerprint: string; body: Record<string, unknown>; status: number }>();
 function beginIdempotency(request: Request, payload: unknown) {
   const key = request.headers.get('Idempotency-Key');
-  if (!key) return { scope: '', fingerprint: '', response: HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: 400, requestId: crypto.randomUUID() }, { status: 400 }) };
+  if (!key) return { scope: '', fingerprint: '', response: HttpResponse.json({ success: false, message: 'Idempotency-Key is required', data: null, errorCode: 'IDEMPOTENCY_KEY_REQUIRED', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID() }, { status: StatusCodes.BAD_REQUEST }) };
   const scope = `${request.method}:${new URL(request.url).pathname}:${key}`;
   const fingerprint = JSON.stringify(payload);
   const prior = idempotencyLedger.get(scope);
-  if (prior) return { scope, fingerprint, response: prior.fingerprint === fingerprint ? HttpResponse.json(prior.body, { status: prior.status }) : HttpResponse.json({ success: false, message: 'Idempotency key was reused with a different payload', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: 409, requestId: crypto.randomUUID() }, { status: 409 }) };
+  if (prior) return { scope, fingerprint, response: prior.fingerprint === fingerprint ? HttpResponse.json(prior.body, { status: prior.status }) : HttpResponse.json({ success: false, message: 'Idempotency key was reused with a different payload', data: null, errorCode: 'IDEMPOTENCY_CONFLICT', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID() }, { status: StatusCodes.CONFLICT }) };
   return { scope, fingerprint, response: null };
 }
 function rememberIdempotency(scope: string, fingerprint: string, body: Record<string, unknown>, status = 200) { idempotencyLedger.set(scope, { fingerprint, body, status }); }
@@ -48,7 +50,7 @@ export const managerPlansHandlers = [
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_ACTIVATE), async ({ request }) => {
     const body = await request.json() as { memberId: string; planId: string; startDate: string };
     const idem = beginIdempotency(request, body); if (idem.response) return idem.response;
-    if (!mockMembershipOverview.memberOptions.some((member) => member.id === body.memberId) || !mockPlans.some((plan) => plan.id === body.planId)) return HttpResponse.json({ success: false, message: 'Membership or plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: 404, requestId: crypto.randomUUID() }, { status: 404 });
+    if (!mockMembershipOverview.memberOptions.some((member) => member.id === body.memberId) || !mockPlans.some((plan) => plan.id === body.planId)) return HttpResponse.json({ success: false, message: 'Membership or plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
     mockMembershipOverview = { ...mockMembershipOverview, memberOptions: mockMembershipOverview.memberOptions.map((member) => member.id === body.memberId ? { ...member, planId: body.planId, status: MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.ACTIVE, expiryDate: body.startDate } : member) };
     const result = { success: true, message: 'Membership activated successfully', data: {}, requestId: crypto.randomUUID() }; rememberIdempotency(idem.scope, idem.fingerprint, result); return HttpResponse.json(result);
   }),
@@ -62,7 +64,7 @@ export const managerPlansHandlers = [
   http.post(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERSHIP_LIFECYCLE_API.MEMBERSHIP_FREEZE), async ({ request }) => {
     const body = await request.json() as { memberId: string; freezeFrom: string; freezeUntil: string };
     const idem = beginIdempotency(request, body); if (idem.response) return idem.response;
-    if (!mockMembershipOverview.memberOptions.some((member) => member.id === body.memberId) || !Number.isFinite(Date.parse(body.freezeFrom)) || !Number.isFinite(Date.parse(body.freezeUntil)) || body.freezeUntil < body.freezeFrom) return HttpResponse.json({ success: false, message: 'Invalid membership freeze request', data: null, errorCode: 'INVALID_FREEZE', statusCode: 400, requestId: crypto.randomUUID() }, { status: 400 });
+    if (!mockMembershipOverview.memberOptions.some((member) => member.id === body.memberId) || !Number.isFinite(Date.parse(body.freezeFrom)) || !Number.isFinite(Date.parse(body.freezeUntil)) || body.freezeUntil < body.freezeFrom) return HttpResponse.json({ success: false, message: 'Invalid membership freeze request', data: null, errorCode: 'INVALID_FREEZE', statusCode: StatusCodes.BAD_REQUEST, requestId: crypto.randomUUID() }, { status: StatusCodes.BAD_REQUEST });
     mockMembershipOverview = { ...mockMembershipOverview, memberOptions: mockMembershipOverview.memberOptions.map((member) => member.id === body.memberId ? { ...member, status: MANAGER_MEMBERSHIP_LIFECYCLE_STATUS_VALUES.FROZEN, expiryDate: body.freezeUntil } : member) };
     const result = { success: true, message: 'Membership freeze applied successfully', data: {}, requestId: crypto.randomUUID() }; rememberIdempotency(idem.scope, idem.fingerprint, result); return HttpResponse.json(result);
   }),
@@ -92,7 +94,7 @@ export const managerPlansHandlers = [
 
   http.get(ManagerInfrastructureMockApiUrl(`${MANAGER_MEMBERSHIP_LIFECYCLE_API.BASE}/:id`), ({ params }) => {
     const plan = mockPlans.find(p => p.id === params.id);
-    if (!plan) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!plan) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
     return HttpResponse.json({ success: true, message: 'Success', data: plan, requestId: crypto.randomUUID() });
   }),
 
@@ -108,7 +110,7 @@ export const managerPlansHandlers = [
     const body = await request.json() as Partial<Plan>;
     const idem = beginIdempotency(request, { id: params.id, body }); if (idem.response) return idem.response;
     const idx = mockPlans.findIndex(p => p.id === params.id);
-    if (idx === -1) return HttpResponse.json({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (idx === -1) return HttpResponse.json({ success: false, message: 'Not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
     mockPlans[idx] = { ...mockPlans[idx], ...body } as Plan;
     const result = { success: true, message: 'Updated', data: mockPlans[idx], requestId: crypto.randomUUID() }; rememberIdempotency(idem.scope, idem.fingerprint, result); return HttpResponse.json(result);
   }),
@@ -116,7 +118,7 @@ export const managerPlansHandlers = [
   http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_MEMBERSHIP_LIFECYCLE_API.BASE}/:id`), ({ params, request }) => {
     const idem = beginIdempotency(request, { id: params.id }); if (idem.response) return idem.response;
     const exists = mockPlans.some((plan) => plan.id === params.id);
-    if (!exists) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!exists) return HttpResponse.json({ success: false, message: 'Plan not found', data: null, errorCode: 'NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: crypto.randomUUID() }, { status: StatusCodes.NOT_FOUND });
     mockPlans = mockPlans.filter(p => p.id !== params.id);
     const result = { success: true, message: 'Removed', data: { id: params.id }, requestId: crypto.randomUUID() }; rememberIdempotency(idem.scope, idem.fingerprint, result); return HttpResponse.json(result);
   }),

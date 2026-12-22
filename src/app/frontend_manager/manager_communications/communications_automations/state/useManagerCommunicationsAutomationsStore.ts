@@ -3,7 +3,6 @@ import { create } from 'zustand';
 
 import type { CommSegment, CommChannel } from '@/app/frontend_manager/manager_communications/communications_automations/types/manager_communications_communications_automations.types';
 
-
 interface ManagerCommunicationsCampaignsStore {
   selectedSegment: CommSegment;
   setSelectedSegment: (segment: CommSegment) => void;
@@ -17,16 +16,8 @@ interface ManagerCommunicationsCampaignsStore {
 }
 
 /**
- * @description Coordinates communications feature state and its documented UI/API boundary through useManagerCommunicationsCampaignsStore.
- * @dependencies Uses ManagerCommunicationsCampaignsTypes.
- * @edge-case preserves documented empty, retry, and boundary states for this module.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerCommunicationsCampaignsStore owns the communications feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Holds transient client-only UI state for the communications_automations leaf (zero server/API cache).
+ * @edge-case Preserves existing public store fields for backward compatibility; automations server records stay in TanStack Query.
  */
 export const useManagerCommunicationsCampaignsStore = create<ManagerCommunicationsCampaignsStore>((set) => ({
   selectedSegment: 'expiring_7_days',

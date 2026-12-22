@@ -1,30 +1,42 @@
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
+// DATA FLOW: Verified server session scope → TanStack Query → ManagerProfileAndSecurityApi → profile UI.
 'use client';
 import { useQuery } from '@tanstack/react-query';
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerProfileAndSecurityApi } from '@/app/frontend_manager/manager_dashboard/profile_and_security/api/manager_profile_and_security.api';
-import { ManagerProfileAndSecurityQueryKeys } from '@/app/frontend_manager/manager_dashboard/profile_and_security/api/manager_profile_and_security.query_keys';
+import {
+  ManagerProfileAndSecurityQueryKeys,
+  type ProfileSecurityQueryTenantScope,
+} from '@/app/frontend_manager/manager_dashboard/profile_and_security/api/manager_profile_and_security.query_keys';
+import { ManagerProfileAndSecurityDomainError } from '@/app/frontend_manager/manager_dashboard/profile_and_security/utils/manager_profile_and_security.domain_error';
 
 const PROFILE_STALE_TIME_MS = 120_000;
 const PROFILE_GC_TIME_MS = 600_000;
 
+/** Derives tenant/branch/user scope asynchronously from verified server session identity. */
+export function useProfileAndSecurityTenantScope(): ProfileSecurityQueryTenantScope {
+  const { user } = usePermissions();
+  const branchId =
+    user && 'branchId' in user && typeof user.branchId === 'string' ? user.branchId : null;
+  return {
+    tenantId: user?.tenantId ?? null,
+    branchId,
+    userId: user?.id ?? null,
+  };
+}
+
 /**
- * @description Coordinates tenant- and user-scoped profile server-state reads through ManagerProfileAndSecurityApi and TanStack Query.
- * @dependencies Uses ManagerProfileAndSecurityApi, ManagerProfileAndSecurityQueryKeys, getUser(), and ManagerInfrastructureDomainError.
- * @edge-case Preserves explicit loading, error, retry, and tenant isolation guarantees defined by the feature contract.
+ * @description Coordinates tenant-, branch-, and user-scoped profile reads through ManagerProfileAndSecurityApi and TanStack Query.
  */
 export function useManagerProfileAndSecurityQuery() {
-  const user = getUser();
-  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const scope = useProfileAndSecurityTenantScope();
 
   return useQuery({
     queryKey: ManagerProfileAndSecurityQueryKeys.current(scope),
     queryFn: async () => {
       const response = await ManagerProfileAndSecurityApi.fetchProfile();
       if (!response.success) {
-        throw new ManagerInfrastructureDomainError(response.message);
+        throw new ManagerProfileAndSecurityDomainError(response.message);
       }
       return response;
     },

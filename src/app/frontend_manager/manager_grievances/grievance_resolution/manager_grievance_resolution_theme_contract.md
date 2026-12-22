@@ -63,6 +63,15 @@ When this feature is copied to another compatible application, define the listed
 | CSS Variable | Current Usage |
 | --- | --- |
 | `--danger` | Solid danger border/outline color |
+| `--primary-text` | AA-compliant gold text/icon accent on subtle/dark surfaces |
+| `--border-input` | AA-compliant form control border (`>=3:1`) |
+| `--surface-hover` | Interactive button hover surface |
+
+## Z-Index Layer Alignment
+
+- Filter bar uses `z-10` (never competing with modal overlay `z-30`).
+- Log Complaint modal overlay uses `z-30`.
+- Header accent strip uses solid `bg-primary` (zero `bg-gradient-to-r`).
 
 ## Additional Consumed Motion Tokens (Static Source Audit)
 

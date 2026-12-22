@@ -1,7 +1,7 @@
 import { MANAGER_SALES_OVERVIEW_API } from '@/app/frontend_manager/manager_sales_billing/sales_overview/config/manager_sales_overview.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { MOCK_SALES_OVERVIEW, MOCK_MEMBERSHIP_REPORT, MOCK_PENDING_PAYMENTS, MOCK_ALL_MEMBERSHIPS } from '@/app/frontend_manager/manager_sales_billing/sales_overview/mocks/fixtures/ManagerSalesOverviewMockData';
 import { MANAGERSALESOVERVIEW_MOCK_SCENARIOS, type ManagerSalesOverviewMockScenario } from '@/app/frontend_manager/manager_sales_billing/sales_overview/mocks/scenarios/ManagerSalesOverviewMockScenarios';
@@ -43,9 +43,9 @@ async function scenarioResponse(request: Request, activeData: unknown, emptyData
 
   if (scenario === 'ACTIVE') return success(activeData, 'Sales data fetched');
   if (scenario === 'EMPTY') return success(emptyData, 'Empty result');
-  if (scenario === 'SERVER_500') return failure('Simulated server failure', 'INTERNAL_SERVER_ERROR', MANAGER_HTTP_STATUS.SERVER_ERROR);
-  if (scenario === 'TIMEOUT') return failure('Simulated request timeout', 'REQUEST_TIMEOUT', 408);
-  if (scenario === 'UNAUTHORIZED') return failure('Authentication is required', 'UNAUTHORIZED', MANAGER_HTTP_STATUS.UNAUTHORIZED);
+  if (scenario === 'SERVER_500') return failure('Simulated server failure', 'INTERNAL_SERVER_ERROR', StatusCodes.INTERNAL_SERVER_ERROR);
+  if (scenario === 'TIMEOUT') return failure('Simulated request timeout', 'REQUEST_TIMEOUT', StatusCodes.REQUEST_TIMEOUT);
+  if (scenario === 'UNAUTHORIZED') return failure('Authentication is required', 'UNAUTHORIZED', StatusCodes.UNAUTHORIZED);
   if (scenario === 'INVALID') return success({ invalid: true }, 'Simulated invalid payload');
   if (scenario === 'CANCELLED') {
     return new Promise<Response>((_resolve, reject) => {
@@ -57,7 +57,7 @@ async function scenarioResponse(request: Request, activeData: unknown, emptyData
   const attemptKey = `${request.method}:${url.pathname}`;
   const nextAttempt = (scenarioAttempts.get(attemptKey) ?? 0) + 1;
   scenarioAttempts.set(attemptKey, nextAttempt);
-  if (nextAttempt === 1) return failure('Temporary service unavailable; retry the request', 'SERVICE_UNAVAILABLE', 503);
+  if (nextAttempt === 1) return failure('Temporary service unavailable; retry the request', 'SERVICE_UNAVAILABLE', StatusCodes.SERVICE_UNAVAILABLE);
   return success(activeData, 'Sales data fetched after retry');
 }
 

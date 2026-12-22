@@ -1,13 +1,20 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 import { MANAGER_PT_ASSIGNMENTS_API } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/config/manager_pt_assignments.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
+import { beforeEach, describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'mgr-1', tenantId: 'gym-1', branchId: null },
+  }),
+}));
 
 import { ManagerPtAssignmentsApi } from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/api/manager_pt_assignments.api';
 import ManagerPTMain from '@/app/frontend_manager/manager_schedule_personal_training/pt_assignments/components/ManagerPtAssignmentsMain';
@@ -49,7 +56,7 @@ describe('Manager PT user-visible behavior', () => {
     managerMswServer.use(
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_PT_ASSIGNMENTS_API.KPIS), () => {
         if (shouldFail) {
-          return HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+          return HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
         }
         return HttpResponse.json({
           requestId: crypto.randomUUID(),
@@ -92,8 +99,8 @@ describe('Manager PT user-visible behavior', () => {
     managerMswServer.use(
       http.patch(ManagerInfrastructureMockApiUrl(`${MANAGER_PT_ASSIGNMENTS_API.ASSIGNMENTS}/:id/complete-session`), () =>
         HttpResponse.json(
-          { success: false, message: 'Session update rejected by server', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() },
-          { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+          { success: false, message: 'Session update rejected by server', data: null, errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() },
+          { status: StatusCodes.INTERNAL_SERVER_ERROR },
         ),
       ),
     );
@@ -117,6 +124,18 @@ describe('Manager PT user-visible behavior', () => {
     await waitFor(() => {
       expect(within(trackerCard).getAllByRole('button', { name: 'Mark Done' }).length).toBeGreaterThanOrEqual(markDoneButtons.length);
     });
+  });
+
+  it('supports keyboard ArrowRight navigation across tabs', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    render(<ManagerMocksTestProviders><ManagerPTMain /></ManagerMocksTestProviders>);
+    const dashboardTab = await screen.findByRole('tab', { name: 'PT Dashboard' });
+    dashboardTab.focus();
+    await user.keyboard('{ArrowRight}');
+    const assignmentsTab = screen.getByRole('tab', { name: 'Active Assignments' });
+    expect(assignmentsTab).toHaveAttribute('aria-selected', 'true');
+    expect(assignmentsTab).toHaveFocus();
   });
 
 });

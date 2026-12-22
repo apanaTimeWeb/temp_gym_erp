@@ -15,4 +15,5 @@ export interface ManagerQrScanHistoryRecord {
 export interface ManagerAttendanceTrackingQrScannerModalProps {
   open: boolean;
   onClose: () => void;
+  dataTestId?: string;
 }

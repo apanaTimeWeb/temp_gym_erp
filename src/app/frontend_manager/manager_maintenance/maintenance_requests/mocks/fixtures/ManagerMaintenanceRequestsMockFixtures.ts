@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Provides deterministic maintenance ticket mock fixtures for isolated tests and MSW handlers.
 import { MANAGER_MAINTENANCE_REQUESTS_STATUS_VALUES, MAINTENANCE_PRIORITIES } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/constants/manager_maintenance_requests.constants';
 import type { MaintenanceTicket } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/types/manager_maintenance_requests.types';
 

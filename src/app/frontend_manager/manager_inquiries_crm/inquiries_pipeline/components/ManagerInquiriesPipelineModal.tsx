@@ -28,14 +28,14 @@ export default function ManagerInquiriesPipelineModal() {
   return (
     <div className="fixed inset-0 z-30 flex items-center justify-center p-4 bg-overlay-backdrop overflow-y-auto">
       <div ref={dialogRef} tabIndex={-1} className="my-auto bg-overlay rounded-2xl shadow-dialog w-full max-w-xl overflow-hidden border border-border max-h-dialog-desktop flex flex-col" role="dialog" aria-modal="true" aria-labelledby="managerinquiriesmodal-dialog-title">
-        <div className="shrink-0 bg-overlay px-6 py-4 border-b border-border flex items-center justify-between z-20 rounded-t-2xl">
+        <div className="shrink-0 bg-overlay px-6 py-4 border-b border-border flex items-center justify-between z-10 rounded-t-2xl">
           <h3 className="text-lg font-bold text-text-primary" id="managerinquiriesmodal-dialog-title">{editId ? t('COPY_EDIT_INQUIRY') : t('COPY_NEW_INQUIRY')}</h3>
           <button data-testid="manager_inquiries-manager-inquiries-modal-close-1" type="button" onClick={handleClose} className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg hover:bg-primary-subtle text-text-secondary motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none cursor-pointer" aria-label={t("COPY_CLOSE_INQUIRY_FORM")}>
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
         <div className="overflow-y-auto flex-1 min-h-0 custom-scrollbar">
-          <form data-testid="manager_inquiries-managerinquiriesmodal-form-1" onSubmit={submit} className="p-6 flex flex-col gap-4">
+          <form noValidate data-testid="manager_inquiries-managerinquiriesmodal-form-1" onSubmit={submit} className="p-6 flex flex-col gap-4">
             {errors.root?.message && (
               <p role="alert" data-testid="manager_inquiries-modal-root-error" className="rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
                 {errors.root.message}

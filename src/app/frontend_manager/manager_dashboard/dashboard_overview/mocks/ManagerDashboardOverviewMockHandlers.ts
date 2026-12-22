@@ -1,19 +1,16 @@
+// RESPONSIBILITY: Module-isolated MSW handlers for dashboard_overview with ApiResponse symmetry and StatusCodes.
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
-
 import { MANAGER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
-
 import { MOCK_DASHBOARD_STATS } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/mocks/ManagerDashboardOverviewMockData';
 
+function buildDashboardOverviewMockApiUrl(path: string): string {
+  return `*${path}`;
+}
 
-/**
- * @description Provides the ManagerDashboardOverviewMockHandlers implementation for the dashboard module.
- * @dependencies @/app/frontend_manager/manager_dashboard/dashboard_overview/mocks/ManagerDashboardOverviewMockData; @/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config; @/app/frontend_manager/manager_infrastructure/manager_infrastructure_utils/ManagerMockApiUrl
- * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
- */
 export const managerDashboardHandlers = [
-  http.get(ManagerInfrastructureMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), ({ request }) => {
+  http.get(buildDashboardOverviewMockApiUrl(MANAGER_DASHBOARD_OVERVIEW_API.STATS), ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('recentMembersSearch') || '').trim().toLowerCase();
     const page = Math.max(Number(url.searchParams.get('recentMembersPage') || '1'), 1);
@@ -25,9 +22,14 @@ export const managerDashboardHandlers = [
     const start = (page - 1) * limit;
     return HttpResponse.json({
       success: true,
+      statusCode: StatusCodes.OK,
       message: 'Stats fetched successfully',
-      data: { ...MOCK_DASHBOARD_STATS, recentMembers: filtered.slice(start, start + limit), totalRecentMembers: filtered.length },
-      requestId: crypto.randomUUID()
+      data: {
+        ...MOCK_DASHBOARD_STATS,
+        recentMembers: filtered.slice(start, start + limit),
+        totalRecentMembers: filtered.length,
+      },
+      requestId: crypto.randomUUID(),
     });
-  })
+  }),
 ];

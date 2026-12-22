@@ -80,6 +80,11 @@
     "COPY_CLEAR_FILTERS": "फ़िल्टर हटाएँ",
     "COPY_REFRESHING": "रीफ़्रेश हो रहा है…",
     "TEXT_REQUIRED_FIELD_HINT": "* चिह्नित फ़ील्ड आवश्यक हैं।",
-    "TEXT_DELETING_WORKOUT_PLAN": "{value} हटाया जा रहा है…"
+    "TEXT_DELETING_WORKOUT_PLAN": "{value} हटाया जा रहा है…",
+    "WPM_BANNER_BOUNDARY_TITLE": "सारांश बैनर लोड नहीं हो सका",
+    "WPM_BANNER_BOUNDARY_DESC": "वर्कआउट सारांश बैनर में एक अप्रत्याशित प्रदर्शन त्रुटि हुई।",
+    "WPM_BOUNDARY_TITLE": "वर्कआउट प्लान ग्रिड लोड नहीं हो सका",
+    "WPM_BOUNDARY_DESCRIPTION": "वर्कआउट प्लान प्रदर्शित करते समय एक अप्रत्याशित त्रुटि हुई। कृपया फिर से प्रयास करें।",
+    "WPM_BOUNDARY_RETRY": "अनुभाग फिर से लोड करें"
   }
 }

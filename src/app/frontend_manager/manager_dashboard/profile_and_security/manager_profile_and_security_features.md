@@ -1,10 +1,10 @@
 ---
 role: manager
-domain_root: manager_profile
+domain_root: manager_dashboard
 submodule: profile_and_security
 route: /frontend_manager/manager_dashboard/profile_and_security
 compatibility_route: /frontend_manager/manager_dashboard
-source_status: migrated-source-host-runtime-not-verified
+source_status: audited-source-fixed-runtime-deferred
 ---
 
 # Manager Profile — Autonomous Leaf
@@ -30,16 +30,18 @@ The route/API configuration is leaf-owned at `config/manager_profile_and_securit
 Source schema artifacts migrated into `schemas/`: manager_profile_and_security_form_forms.schemas.ts, manager_profile_and_security.schemas.ts. Types are leaf-owned in `types/`. Retain existing public shape and avoid inferring fields not present in code/fixtures.
 
 ## 6. Query Key Registry
-All existing query-key constants are leaf-owned under `constants/` and are preserved from the source snapshot. Do not rename key values during migration; key values are runtime cache contracts even when constant identifiers are renamed for leaf ownership.
+Query keys live in `api/manager_profile_and_security.query_keys.ts` (`ManagerProfileAndSecurityQueryKeys`), preserving root `all: ['manager_profile']` and scoping all reads/invalidations by `{ tenantId, branchId, userId }` via `usePermissions()` (`useProfileAndSecurityTenantScope`).
 
 ## 7. Mutation Inventory
-The prior root feature map and API client provide the current mutation inventory. Existing API verbs and payload mapping are preserved. No new backend CRUD capability is inferred by the migration.
+- `updateProfile(body, idempotencyKey)` (`PATCH /api/v1/manager/profile`)
+- `updatePassword(body, idempotencyKey)` (`PATCH /api/v1/manager/profile/password`)
+Both use signature-scoped UUIDv4 `Idempotency-Key` intent refs: exact retries reuse the same key, while modified payloads mint a fresh UUIDv4 key. No optimistic updates are used.
 
 ## 8. Permissions and Role Rules
-This source belongs to the Manager frontend. The archive does not include backend authorization, role policy, tenant isolation, or server enforcement evidence. Frontend visibility must not be treated as authorization.
+Session identity comes asynchronously from `@/lib/usePermissions` (replacing dead `getUser()`). Backend authorization, tenant isolation, and live 401/403 enforcement remain `CONTRACT_MISSING` / `NOT_VERIFIED`.
 
 ## 9. State Ownership
-Server state remains managed by the original query hooks. Existing client UI state and store ownership are preserved under `state/` or the relevant leaf hook, without introducing entity persistence in browser storage.
+Server state is owned by TanStack Query v5. Form drafts are owned by RHF v7 + Zod (`zodResolver`) with localized validation keys, DTO `maxLength` bounds, commit-safe `requestAnimationFrame` focus on invalid submit, and module-local `useManagerProfileAndSecurityUnsavedGuard`. Tab panels are wrapped in `ManagerProfileAndSecuritySectionBoundary`.
 
 ## 10. Offline and Reconnect Behavior
 No authoritative offline/reconnect contract can be verified from the supplied source. Preserve existing query/retry behavior; offline guarantees are `NOT_VERIFIED`.
@@ -69,7 +71,10 @@ Source tests migrated: 9. Current test files include: ManagerProfileAndSecurityB
 The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+- `CONTRACT_MISSING`: Backend OpenAPI/DTO/RBAC specification and tenant-isolation proof are absent from this workspace.
+- Host gap (out of module scope): `src/lib/api.ts` lacks `X-CSRF-Token` injection and single-flight 401 refresh.
+- `DEFERRED_TO_HOST_RUNTIME`: Live backend, `next build`, browser 7-width / 200% zoom, live `axe-core`, Playwright E2E, and CWV budgets.
+- Host refs preserved: `MOCK_PROFILE` (`src/lib/managerMockHandlers.ts:29`), `managerProfileHandlers` (`ManagerMocksHandlers.ts:14`), `resetManagerProfileAndSecurityMockState` (`ManagerMocksMswTestServer.ts:16`), `MANAGER_PROFILE_AND_SECURITY_ROUTES` (`ManagerNavigationHeaderNavigationConfig.ts:3`).
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route exists.

@@ -112,6 +112,9 @@
     "COPY_DISMISS_NOTIFICATION": "सूचना बंद करें",
     "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
     "TEXT_NO_PRODUCTS_FOUND_MATCHING": "\"{value}\" से मेल खाने वाला कोई उत्पाद नहीं मिला।",
-    "COPY_OTHERS": "अन्य"
+    "COPY_OTHERS": "अन्य",
+    "CATALOG_BOUNDARY_TITLE": "यह अनुभाग अस्थायी रूप से अनुपलब्ध है",
+    "CATALOG_BOUNDARY_MESSAGE": "इस कैटलॉग अनुभाग में एक अप्रत्याशित त्रुटि आई। पुनः प्रयास करने के लिए रीलोड करें।",
+    "CATALOG_BOUNDARY_RETRY": "अनुभाग पुनः लोड करें"
   }
 }

@@ -1,8 +1,10 @@
-import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
+// RESPONSIBILITY: Provides MSW read handlers for members directory list, stats, profile, payments, attendance, diet, and workout endpoints.
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
+
+import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 
 
 
@@ -110,7 +112,7 @@ export const managerMembersReadHandlers = [
 
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.ATTENDANCE(':id')), ({ params }) => {
     const memberId = String(params.id);
-    if (!managerMembersMockState.members.some((member) => member.id === memberId)) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!managerMembersMockState.members.some((member) => member.id === memberId)) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: StatusCodes.NOT_FOUND });
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: [
       { id: `${memberId}-att1`, date: new Date().toISOString(), checkIn: '08:00 AM', type: 'MEMBER' }, { id: `${memberId}-att2`, date: '2024-05-10T08:30:00Z', checkIn: '08:30 AM', checkOut: '09:45 AM', type: 'MEMBER' },
     ] });
@@ -124,7 +126,7 @@ export const managerMembersReadHandlers = [
   ] })),
   http.get(ManagerInfrastructureMockApiUrl(MANAGER_MEMBERS_DIRECTORY_API.GET_ONE(':id')), ({ params }) => {
     const member = managerMembersMockState.members.find((item) => item.id === params.id);
-    if (!member) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: MANAGER_HTTP_STATUS.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: MANAGER_HTTP_STATUS.NOT_FOUND });
+    if (!member) return HttpResponse.json({ success: false, requestId: crypto.randomUUID(), statusCode: StatusCodes.NOT_FOUND, errorCode: 'NOT_FOUND', message: 'Member not found', data: null }, { status: StatusCodes.NOT_FOUND });
     return HttpResponse.json({ success: true, requestId: crypto.randomUUID(), message: 'Success', data: member });
   }),
 ];

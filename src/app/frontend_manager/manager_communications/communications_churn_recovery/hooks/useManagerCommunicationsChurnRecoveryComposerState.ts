@@ -4,15 +4,18 @@
 import { useState } from 'react';
 
 import { CANCELLATIONS_WIN_BACK_TEMPLATES, COMM_CHANNEL_VALUES } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/constants/manager_communications_campaigns_shared.constants';
-import type { CommChannel, WinBackTemplateTier } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/types/manager_communications_communications_churn_recovery.types';
+import type { ChurnedMember, CommChannel, WinBackTemplateTier } from '@/app/frontend_manager/manager_communications/communications_churn_recovery/types/manager_communications_communications_churn_recovery.types';
 
 /**
  * @description Owns the churn-recovery composer draft and resets it synchronously when the selected member or default tier changes.
  * @dependencies Module-owned win-back templates and channel constants.
  * @edge-case Reinitializes draft content cleanly without an effect cascade whenever memberId or defaultTier changes.
  */
-export function useManagerCommunicationsCampaignsChurnRecoveryComposerState(member: unknown, defaultTier: WinBackTemplateTier) {
-  const memberId = member && typeof member === 'object' && 'memberId' in member ? String((member as { memberId?: unknown }).memberId ?? '') : '';
+export function useManagerCommunicationsCampaignsChurnRecoveryComposerState(
+  member: Pick<ChurnedMember, 'memberId'> | null,
+  defaultTier: WinBackTemplateTier,
+) {
+  const memberId = member?.memberId ?? '';
   const contextKey = `${memberId}:${defaultTier}`;
 
   const [prevContextKey, setPrevContextKey] = useState(contextKey);

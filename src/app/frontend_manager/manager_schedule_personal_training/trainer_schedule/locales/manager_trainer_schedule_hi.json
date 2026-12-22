@@ -51,6 +51,10 @@
     "TEXT_SHIFT_LOCATION_PLACEHOLDER": "Main Gym Floor, Studio A आदि",
     "TEXT_NO_SHIFT": "कोई शिफ्ट नहीं",
     "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
-    "COPY_DISMISS_NOTIFICATION": "सूचना बंद करें"
+    "COPY_DISMISS_NOTIFICATION": "सूचना बंद करें",
+    "TS_BOUNDARY_TITLE": "शेड्यूल अनुभाग अस्थायी रूप से उपलब्ध नहीं है",
+    "TS_BOUNDARY_MESSAGE": "इस दृश्य को दिखाने में अप्रत्याशित त्रुटि हुई। फिर से लोड करने के लिए पुनः प्रयास करें।",
+    "TS_BOUNDARY_RETRY": "अनुभाग फिर लोड करें",
+    "TEXT_ARIA_WEEKLY_GRID_TABLE": "ट्रेनर साप्ताहिक शिफ्ट शेड्यूल ग्रिड"
   }
 }

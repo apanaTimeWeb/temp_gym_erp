@@ -32,6 +32,7 @@ To maintain extreme isolation and enterprise-grade architecture in this module, 
 
 ## Screen routing contract
 
-- Do not add independent nested route pages for the four Sales screens; they belong to the single `manager_sales/page.tsx` route and `manager_sales_components/manager_sales_views/`.
+- Do not add independent nested route pages for the four Sales screens; they belong to the single `sales_overview/page.tsx` route and `components/`.
 - Use only the validated `view` query key and the declared canonical view IDs for new links. Preserve existing `tab` query bookmarks through the compatibility resolver; do not trust arbitrary query values.
 - Do not remove or bypass existing filters, exports, loading/error/empty states, pagination, or API contracts while changing view routing.
+- Do not expand synchronous CSV exports in `ManagerSalesOverviewToolbar.tsx` to include member PII (phone/email/names); keep PII-bearing views aggregate-only.

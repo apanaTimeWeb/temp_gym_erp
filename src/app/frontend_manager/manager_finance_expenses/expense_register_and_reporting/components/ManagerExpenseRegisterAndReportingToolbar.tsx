@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders ManagerExpenseRegisterAndReportingToolbar's feature UI and orchestrates presentation through module-owned state/hooks; it does not own API transport or business rules.
 'use client';
 import { useEffect, useState } from 'react';
-import { Download, Plus, Search } from 'lucide-react';
+import { Download, Plus, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
@@ -61,7 +61,7 @@ export default function ManagerExpenseRegisterAndReportingToolbar() {
         <div className="relative w-full sm:w-64">
           <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
-            className="w-full min-h-11 ps-10 pe-4 py-2 bg-input border border-border rounded-lg text-sm text-text-primary motion-safe:transition-colors motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="w-full min-h-11 ps-10 pe-11 py-2 bg-input border border-border rounded-lg text-sm text-text-primary motion-safe:transition-colors motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             data-testid="manager_expenses-manager-expenses-toolbar-input-text"
             type="text"
             placeholder={t('COPY_SEARCH_EXPENSES')}
@@ -69,6 +69,20 @@ export default function ManagerExpenseRegisterAndReportingToolbar() {
             onChange={(e) => setSearchDraft(e.target.value)}
             aria-label={t('COPY_SEARCH_EXPENSES')}
           />
+          {searchDraft && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchDraft('');
+                setSearch('');
+              }}
+              aria-label={t('COPY_CLEAR_SEARCH')}
+              data-testid="manager_expenses-toolbar-clear-search"
+              className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <X size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
         </div>
         <div className="w-full sm:w-48">
           <ManagerSearchableDropdown
@@ -136,7 +150,7 @@ export default function ManagerExpenseRegisterAndReportingToolbar() {
       </div>
       <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
         <button
-          className="min-h-11 min-w-11 flex-1 sm:flex-none flex items-center justify-center gap-2 bg-input border border-border text-text-primary px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-surface-hover hover:text-primary motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+          className="min-h-11 min-w-11 flex-1 sm:flex-none flex items-center justify-center gap-2 bg-input border border-border text-text-primary px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-surface-hover hover:text-primary-text motion-safe:transition-[background-color,color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           data-testid="manager_expenses-manager-expenses-toolbar-button-export"
           onClick={() => exportExpenses()}
           type="button"

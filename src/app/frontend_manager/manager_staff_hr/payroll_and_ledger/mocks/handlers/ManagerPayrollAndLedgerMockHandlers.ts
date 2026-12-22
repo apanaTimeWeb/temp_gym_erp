@@ -1,7 +1,7 @@
 import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_API } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/config/manager_staff_hr_payroll_and_ledger.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
 import { MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/constants/manager_staff_payroll_and_attendance.constants';
@@ -48,7 +48,7 @@ function failureEnvelope(message: string, errorCode: string, statusCode: number)
   return { success: false as const, message, data: null, errorCode, statusCode, requestId: nextRequestId() };
 }
 
-function success(data: unknown, message = 'Success', status = 200): Response {
+function success(data: unknown, message = 'Success', status: number = StatusCodes.OK): Response {
   return HttpResponse.json(successEnvelope(data, message), { status });
 }
 
@@ -65,9 +65,9 @@ async function scenarioResponse(request: Request, emptyData: unknown): Promise<R
   const scenario = getManagerPayrollAndLedgerMockScenario();
   if (scenario === 'ACTIVE') return undefined;
   if (scenario === 'EMPTY') return success(emptyData, 'Empty result');
-  if (scenario === 'SERVER_500') return failure('Simulated server failure', 'INTERNAL_SERVER_ERROR', MANAGER_HTTP_STATUS.SERVER_ERROR);
-  if (scenario === 'TIMEOUT') return failure('Simulated request timeout', 'REQUEST_TIMEOUT', 408);
-  if (scenario === 'UNAUTHORIZED') return failure('Authentication is required', 'UNAUTHORIZED', MANAGER_HTTP_STATUS.UNAUTHORIZED);
+  if (scenario === 'SERVER_500') return failure('Simulated server failure', 'INTERNAL_SERVER_ERROR', StatusCodes.INTERNAL_SERVER_ERROR);
+  if (scenario === 'TIMEOUT') return failure('Simulated request timeout', 'REQUEST_TIMEOUT', StatusCodes.REQUEST_TIMEOUT);
+  if (scenario === 'UNAUTHORIZED') return failure('Authentication is required', 'UNAUTHORIZED', StatusCodes.UNAUTHORIZED);
   if (scenario === 'INVALID') return success({ invalid: true }, 'Simulated invalid payload');
   if (scenario === 'CANCELLED') {
     return new Promise<Response>((_resolve, reject) => {
@@ -78,7 +78,7 @@ async function scenarioResponse(request: Request, emptyData: unknown): Promise<R
   }
   const attemptKey = `${request.method}:${new URL(request.url).pathname}`;
   if (scenario === 'RETRY' && nextManagerPayrollAndLedgerScenarioAttempt(attemptKey) === 1) {
-    return failure('Temporary service unavailable; retry the request', 'SERVICE_UNAVAILABLE', 503);
+    return failure('Temporary service unavailable; retry the request', 'SERVICE_UNAVAILABLE', StatusCodes.SERVICE_UNAVAILABLE);
   }
   return undefined;
 }
@@ -99,7 +99,7 @@ async function idempotentMutation(request: Request, payload: unknown, operation:
   const previous = idempotencyResponses.get(key);
   if (previous) {
     if (previous.fingerprint !== fingerprint) {
-      return failure('The idempotency key was already used for a different request', 'IDEMPOTENCY_KEY_REUSED', MANAGER_HTTP_STATUS.CONFLICT);
+      return failure('The idempotency key was already used for a different request', 'IDEMPOTENCY_KEY_REUSED', StatusCodes.CONFLICT);
     }
     return HttpResponse.json(previous.body as Record<string, unknown>, { status: previous.status });
   }
@@ -196,7 +196,7 @@ export const managerHrHandlers = [
     const body = await request.json() as { month: string };
     return idempotentMutation(request, body, () => {
       const month = String(body.month || '').trim();
-      if (!/^\d{4}-\d{2}$/.test(month)) return failure('A valid payroll month is required', 'INVALID_MONTH', 400);
+      if (!/^\d{4}-\d{2}$/.test(month)) return failure('A valid payroll month is required', 'INVALID_MONTH', StatusCodes.BAD_REQUEST);
       const existingForMonth = new Set(mockPayrolls.filter((item) => item.month === month).map((item) => item.staffId));
       const generated = mockStaff.filter((item) => item.isActive && !existingForMonth.has(item.id)).map((item) => ({
         id: `pay-${mockPayrollIdCounter++}`,
@@ -222,7 +222,7 @@ export const managerHrHandlers = [
     const body = await request.json() as Partial<Payroll>;
     return idempotentMutation(request, body, () => {
       const selectedStaff = mockStaff.find((staff) => staff.id === body.staffId) ?? mockStaff.find((staff) => staff.isActive);
-      if (!selectedStaff) return failure('No active staff record is available', 'STAFF_NOT_FOUND', MANAGER_HTTP_STATUS.NOT_FOUND);
+      if (!selectedStaff) return failure('No active staff record is available', 'STAFF_NOT_FOUND', StatusCodes.NOT_FOUND);
       const amount = Number(body.amount ?? selectedStaff.salary);
       const netPayable = Number(body.netPayable ?? amount);
       const paidAmount = Number(body.paidAmount ?? 0);
@@ -254,7 +254,7 @@ export const managerHrHandlers = [
     return idempotentMutation(request, body, () => {
       const idx = mockPayrolls.findIndex((payroll) => payroll.id === String(params.id));
       const current = mockPayrolls[idx];
-      if (!current) return failure('Payroll record was not found', 'PAYROLL_NOT_FOUND', MANAGER_HTTP_STATUS.NOT_FOUND);
+      if (!current) return failure('Payroll record was not found', 'PAYROLL_NOT_FOUND', StatusCodes.NOT_FOUND);
       mockPayrolls[idx] = { ...current, ...body, deductions: body.deductions ?? current.deductions };
       refreshStaffBalances();
       return success(mockPayrolls[idx], 'Updated');
@@ -268,7 +268,7 @@ export const managerHrHandlers = [
     return idempotentMutation(request, body, () => {
       const idx = mockPayrolls.findIndex((payroll) => payroll.id === String(params.id));
       const current = mockPayrolls[idx];
-      if (!current) return failure('Payroll record was not found', 'PAYROLL_NOT_FOUND', MANAGER_HTTP_STATUS.NOT_FOUND);
+      if (!current) return failure('Payroll record was not found', 'PAYROLL_NOT_FOUND', StatusCodes.NOT_FOUND);
       const paid = body.status === MANAGER_STAFF_PAYROLL_AND_ATTENDANCE_STATUS_VALUES.PAID;
       mockPayrolls[idx] = { ...current, status: body.status, paidAmount: paid ? current.netPayable : current.paidAmount, pendingAmount: paid ? 0 : current.pendingAmount };
       refreshStaffBalances();
@@ -298,8 +298,8 @@ export const managerHrHandlers = [
       const amount = Number(body.amount ?? 0);
       const staffId = String(body.staffId ?? '');
       const staff = mockStaff.find((item) => item.id === staffId);
-      if (!staff) return failure('Staff record was not found', 'STAFF_NOT_FOUND', MANAGER_HTTP_STATUS.NOT_FOUND);
-      if (!Number.isSafeInteger(amount) || amount <= 0) return failure('Advance amount must be a positive minor-unit integer', 'INVALID_AMOUNT', 400);
+      if (!staff) return failure('Staff record was not found', 'STAFF_NOT_FOUND', StatusCodes.NOT_FOUND);
+      if (!Number.isSafeInteger(amount) || amount <= 0) return failure('Advance amount must be a positive minor-unit integer', 'INVALID_AMOUNT', StatusCodes.BAD_REQUEST);
       const currentBalance = mockLedger.filter((entry) => entry.staffId === staffId).reduce((balance, entry) => balance + entry.credit - entry.debit, 0);
       mockLedger = [{ id: `ledger-advance-${mockLedgerIdCounter++}`, staffId, date: new Date().toISOString(), type: 'Advance Given', credit: 0, debit: amount, balance: currentBalance - amount, notes: String(body.notes ?? ''), paymentMode: String(body.paymentMode ?? '') }, ...mockLedger];
       refreshStaffBalances();
@@ -315,10 +315,10 @@ export const managerHrHandlers = [
       const amount = Number(body.amount ?? 0);
       const staffId = String(body.staffId ?? '');
       const staff = mockStaff.find((item) => item.id === staffId);
-      if (!staff) return failure('Staff record was not found', 'STAFF_NOT_FOUND', MANAGER_HTTP_STATUS.NOT_FOUND);
-      if (!Number.isSafeInteger(amount) || amount <= 0) return failure('Due payment must be a positive minor-unit integer', 'INVALID_AMOUNT', 400);
+      if (!staff) return failure('Staff record was not found', 'STAFF_NOT_FOUND', StatusCodes.NOT_FOUND);
+      if (!Number.isSafeInteger(amount) || amount <= 0) return failure('Due payment must be a positive minor-unit integer', 'INVALID_AMOUNT', StatusCodes.BAD_REQUEST);
       const outstanding = mockPayrolls.filter((payroll) => payroll.staffId === staffId).reduce((total, payroll) => total + payroll.pendingAmount, 0);
-      if (amount > outstanding) return failure('Due payment exceeds the outstanding payroll balance', 'AMOUNT_EXCEEDS_DUE', 400);
+      if (amount > outstanding) return failure('Due payment exceeds the outstanding payroll balance', 'AMOUNT_EXCEEDS_DUE', StatusCodes.BAD_REQUEST);
       let remaining = amount;
       mockPayrolls = mockPayrolls.map((payroll) => {
         if (payroll.staffId !== staffId || remaining <= 0 || payroll.pendingAmount <= 0) return payroll;

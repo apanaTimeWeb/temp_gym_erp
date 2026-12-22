@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useManagerFinancePaymentsAndSummaryPaymentForm } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/hooks/useManagerFinancePaymentsAndSummaryPaymentForm';
 
+const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const mocks = vi.hoisted(() => ({
   setShowModal: vi.fn(),
-  mutateAsync: vi.fn(),
   confirmAndClose: vi.fn(),
   successToast: vi.fn(),
   errorToast: vi.fn(),
@@ -13,19 +13,14 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/state/useManagerFinancePaymentsAndSummaryUiStore', () => ({
-  useManagerFinancePaymentsAndSummaryUiStore: () => ({ setShowModal: mocks.setShowModal }),
+  useManagerFinancePaymentsAndSummaryUiStore: () => ({ setShowModal: mocks.setShowModal, paymentPrefill: null }),
 }));
 vi.mock('@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/hooks/useManagerFinancePaymentsAndSummaryMutations', () => ({
   useManagerFinancePaymentsAndSummaryMutations: () => ({ createPayment: mocks.createPayment }),
 }));
-vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency', () => ({
-  ManagerInfrastructureIdempotency: () => 'finance-payment-idempotency-key',
-}));
-vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast', () => ({
-  ManagerInfrastructureShowSuccessToast: (...args: unknown[]) => mocks.successToast(...args),
-}));
-vi.mock('@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast', () => ({
-  ManagerInfrastructureShowErrorToast: (...args: unknown[]) => mocks.errorToast(...args),
+vi.mock('@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/utils/ManagerFinancePaymentsAndSummaryErrorToast', () => ({
+  showManagerFinancePaymentsAndSummarySuccessToast: (...args: unknown[]) => mocks.successToast(...args),
+  showManagerFinancePaymentsAndSummaryErrorToast: (...args: unknown[]) => mocks.errorToast(...args),
 }));
 vi.mock('@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard', () => ({
   useManagerInfrastructureUnsavedChangesGuard: () => ({ confirmAndClose: mocks.confirmAndClose }),
@@ -92,14 +87,14 @@ describe('useManagerFinancePaymentsAndSummaryPaymentForm', () => {
 
     expect(mocks.createPayment.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
       payload: expect.objectContaining({ memberId: 'member-42', amount: 499.5, notes: 'Monthly fee' }),
-      idempotencyKey: 'finance-payment-idempotency-key',
+      idempotencyKey: expect.stringMatching(UUID_V4_RE),
     }));
     expect(mocks.successToast).toHaveBeenCalledWith('Payment recorded', 'manager-finance-payment-success');
     expect(mocks.setShowModal).toHaveBeenCalledWith(false);
     expect(result.current.form.getValues()).toMatchObject({ memberId: '', amount: 0, method: 'UPI', notes: '' });
   });
 
-  it('keeps the draft open and reports errors when the mutation fails', async () => {
+  it('reuses the UUIDv4 key on exact retry and rotates it when the payload changes', async () => {
     const failure = new Error('network failure');
     mocks.createPayment.mutateAsync.mockRejectedValue(failure);
     const { result } = renderHook(() => useManagerFinancePaymentsAndSummaryPaymentForm());
@@ -112,8 +107,22 @@ describe('useManagerFinancePaymentsAndSummaryPaymentForm', () => {
     await act(async () => {
       await result.current.submit();
     });
+    await act(async () => {
+      await result.current.submit();
+    });
+    act(() => {
+      result.current.form.setValue('amount', 750, { shouldDirty: true });
+    });
+    await act(async () => {
+      await result.current.submit();
+    });
 
-    expect(mocks.errorToast).toHaveBeenCalledWith(failure, 'manager-finance-payment-error');
+    const keys = mocks.createPayment.mutateAsync.mock.calls.map((call) => (call[0] as { idempotencyKey: string }).idempotencyKey);
+    expect(keys[0]).toMatch(UUID_V4_RE);
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).toMatch(UUID_V4_RE);
+    expect(keys[2]).not.toBe(keys[0]);
+    expect(mocks.errorToast).toHaveBeenCalledWith(failure, 'manager-finance-payment-error', expect.any(String));
     expect(mocks.setShowModal).not.toHaveBeenCalled();
     expect(result.current.form.getValues().memberId).toBe('member-42');
   });

@@ -8,7 +8,7 @@ describe('ManagerFinancePaymentsAndSummarySharedConstants', () => {
     expect(FINANCE_PAYMENT_METHODS).toEqual(['UPI', 'Cash', 'Card', 'NetBanking', 'Cheque', 'Other']);
     expect(FINANCE_STATUS_STYLES.PENDING?.text).toBe('text-warning-text');
     expect(FINANCE_STATUS_STYLES.PARTIAL?.text).toBe('text-warning-text');
-    expect(FINANCE_METHOD_STYLES.UPI?.text).toBe('text-primary');
+    expect(FINANCE_METHOD_STYLES.UPI?.text).toBe('text-primary-text');
     expect(FINANCE_STATUS_STYLES.PAID?.text).toBe('text-success-text');
   });
 

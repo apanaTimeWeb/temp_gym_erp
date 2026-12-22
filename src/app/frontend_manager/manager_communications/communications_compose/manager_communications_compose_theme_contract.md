@@ -71,7 +71,16 @@ When this feature is copied to another compatible application, define the listed
 | `--overlay-backdrop` | modal/drawer backdrop |
 | `--text-on-warning` | text on solid warning |
 
-## Additional Consumed Motion Tokens (Static Source Audit)
+## Additional Consumed Motion & Surface Tokens (Verified Source Audit)
 
-| CSS Variable | Current Usage |
+| CSS Variable / Utility | Current Usage |
 | --- | --- |
+| `--surface-hover` | interactive hover states |
+| `--social-whatsapp` | WhatsApp channel pill, header, and manual Send action |
+| `--duration-base` | `motion-safe:duration-base` transitions |
+| `motion-safe:animate-pulse` | route loading skeleton placeholders |
+| `motion-safe:animate-spin` | recipient lookup and submit pending spinner |
+| `motion-safe:animate-in` | bulk preview modal entrance |
+
+## Gradient Removal (Verified)
+- Replaced decorative header gradient in `ManagerCommunicationsComposeMain.tsx` with clean solid semantic accent bar (`bg-primary`).

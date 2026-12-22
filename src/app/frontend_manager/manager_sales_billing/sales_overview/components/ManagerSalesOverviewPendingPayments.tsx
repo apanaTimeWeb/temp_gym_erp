@@ -18,12 +18,14 @@ import { ManagerSalesOverviewFormatCurrency, ManagerSalesOverviewFormatDate } fr
 import type { PendingPaymentMember } from '@/app/frontend_manager/manager_sales_billing/sales_overview/types/manager_sales_overview.types';
 
 
+const PENDING_SKELETON_KEYS = ['p-skel-a', 'p-skel-b', 'p-skel-c', 'p-skel-d', 'p-skel-e'] as const;
+
 /** @description Renders the ManagerSalesOverviewPendingPayments component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (11 documented module/import dependencies).. @edge-case Preserves empty state, error state. */
 export default function ManagerSalesOverviewPendingPayments() {
   const t = useTranslations('MANAGER_SALES_OVERVIEW');
   const locale = useLocale();
 
-  const { currentPage, setCurrentPage, pendingPayments, pendingTotal, isPending, isError, errorMessage } = useManagerSalesOverviewLogic();
+  const { currentPage, setCurrentPage, pendingPayments, pendingTotal, isPending, isError, errorMessage, showToast } = useManagerSalesOverviewLogic();
 
   const totalPages = Math.ceil(pendingPayments.length / MANAGER_ITEMS_PER_PAGE) || 1;
   const visiblePendingPayments = pendingPayments.slice((currentPage - 1) * MANAGER_ITEMS_PER_PAGE, currentPage * MANAGER_ITEMS_PER_PAGE);
@@ -31,8 +33,8 @@ export default function ManagerSalesOverviewPendingPayments() {
   if (isPending) {
     return (
       <div role="status" aria-busy="true" aria-label={t('TAB_PENDING_PAYMENTS')} className="space-y-3">
-        {[...Array(5)].map((_, i) => (
-          <div key={`skeleton-${i}`} className="motion-safe:animate-pulse flex items-center justify-between p-4 border border-border rounded-xl bg-card">
+        {PENDING_SKELETON_KEYS.map((key) => (
+          <div key={key} className="motion-safe:animate-pulse flex items-center justify-between p-4 border border-border rounded-xl bg-card">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 bg-input rounded-full"></div>
               <div>
@@ -81,7 +83,7 @@ export default function ManagerSalesOverviewPendingPayments() {
             <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
               <div className="text-end">
                 <p className="font-bold text-danger-text">{ManagerSalesOverviewFormatCurrency(p.pendingAmount || 0, ManagerEnvConfig.currencyCode, locale)}</p>
-                <p className="text-xs text-text-secondary opacity-80">{t('COPY_DAYS_OVERDUE_COUNT', { count: p.daysOverdue || 0 })}</p>
+                <p className="text-xs text-text-secondary">{t('COPY_DAYS_OVERDUE_COUNT', { count: p.daysOverdue || 0 })}</p>
               </div>
               <button
                 className="min-h-11 px-3 py-1.5 text-xs text-on-primary bg-primary rounded-lg font-medium motion-safe:transition-colors hover:bg-primary-hover motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
@@ -105,7 +107,10 @@ export default function ManagerSalesOverviewPendingPayments() {
                     footer: t('COPY_PAYMENT_REMINDER_FOOTER')
                   });
                   const rawPhone = p.phone?.replace(/\D/g, '') || '';
-                  if (!rawPhone) return;
+                  if (!rawPhone) {
+                    showToast(t('COPY_NO_PHONE_FOR_REMINDER'), 'warning');
+                    return;
+                  }
                   const cleanPhone = rawPhone.startsWith('91') && rawPhone.length === 12
                     ? rawPhone
                     : rawPhone.length === 10

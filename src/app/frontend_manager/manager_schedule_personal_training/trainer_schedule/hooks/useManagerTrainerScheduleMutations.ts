@@ -1,64 +1,96 @@
 // DATA FLOW: Schedule create/update/delete intent → dedicated mutation hook → ManagerTrainerScheduleApi → query invalidation → schedule UI.
 'use client';
+
+import { useMemo } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
-import { getUser } from '@/lib/api';
+import { usePermissions } from '@/lib/usePermissions';
 
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
 import { ManagerTrainerScheduleApi } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/api/manager_trainer_schedule.api';
 import { ManagerTrainerScheduleQueryKeys } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/api/manager_trainer_schedule.query_keys';
 import type { CreateShiftDto } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/types/manager_trainer_schedule.types';
+import { ManagerTrainerScheduleDomainError } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/utils/ManagerTrainerScheduleDomainError';
+import {
+  showManagerTrainerScheduleErrorToast,
+  showManagerTrainerScheduleSuccessToast,
+} from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/utils/ManagerTrainerScheduleErrorToast';
 
 /**
- * @description Owns schedule create, update, and delete mutations and invalidates authoritative schedule server state after successful responses.
- * @dependencies Uses ManagerTrainerScheduleApi, ManagerTrainerScheduleQueryKeys, ManagerInfrastructureDomainError, toast helpers, and caller-provided idempotency keys.
- * @edge-case Throws ManagerInfrastructureDomainError on failed API envelopes so mutations never close forms or invalidate caches on error.
+ * @description Owns schedule create, update, and delete mutations with scoped cache invalidation and deterministic sonner toasts.
+ * @dependencies Uses ManagerTrainerScheduleApi, ManagerTrainerScheduleQueryKeys, usePermissions, and module-local error/toast helpers.
+ * @edge-case Throws ManagerTrainerScheduleDomainError on failed API envelopes so forms stay open and caches are never falsely invalidated.
  */
 export function useManagerTrainerScheduleMutations() {
+  const t = useTranslations('MANAGER_TRAINER_SCHEDULE');
   const queryClient = useQueryClient();
-  const user = getUser();
-  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const { user } = usePermissions();
+  const tenantId = user?.tenantId ?? null;
+  const userId = user?.id ?? null;
+  const scope = useMemo(() => ({ tenantId, branchId: null, userId }), [tenantId, userId]);
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ManagerTrainerScheduleQueryKeys.scopedAll(scope) });
 
   const create = useMutation({
     mutationFn: async ({ body, idempotencyKey }: { body: CreateShiftDto; idempotencyKey: string }) => {
       const response = await ManagerTrainerScheduleApi.createShift(body, idempotencyKey);
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      if (!response.success) {
+        throw new ManagerTrainerScheduleDomainError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.statusCode,
+          response.errorCode,
+        );
+      }
       return response;
     },
     onSuccess: (response) => {
-      ManagerInfrastructureShowSuccessToast(response.message, 'manager-schedule-shift-create');
+      showManagerTrainerScheduleSuccessToast(response.message, 'manager-schedule-shift-create');
       void invalidate();
     },
-    onError: (error) => ManagerInfrastructureShowErrorToast(error, 'manager-schedule-shift-create-error'),
+    onError: (error) => {
+      showManagerTrainerScheduleErrorToast(error, 'manager-schedule-shift-create-error', t('TEXT_GENERIC_ERROR'));
+    },
   });
 
   const update = useMutation({
     mutationFn: async ({ id, body, idempotencyKey }: { id: string; body: CreateShiftDto; idempotencyKey: string }) => {
       const response = await ManagerTrainerScheduleApi.updateShift(id, body, idempotencyKey);
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      if (!response.success) {
+        throw new ManagerTrainerScheduleDomainError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.statusCode,
+          response.errorCode,
+        );
+      }
       return response;
     },
     onSuccess: (response) => {
-      ManagerInfrastructureShowSuccessToast(response.message, 'manager-schedule-shift-update');
+      showManagerTrainerScheduleSuccessToast(response.message, 'manager-schedule-shift-update');
       void invalidate();
     },
-    onError: (error) => ManagerInfrastructureShowErrorToast(error, 'manager-schedule-shift-update-error'),
+    onError: (error) => {
+      showManagerTrainerScheduleErrorToast(error, 'manager-schedule-shift-update-error', t('TEXT_GENERIC_ERROR'));
+    },
   });
 
   const remove = useMutation({
     mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => {
       const response = await ManagerTrainerScheduleApi.deleteShift(id, idempotencyKey);
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message);
+      if (!response.success) {
+        throw new ManagerTrainerScheduleDomainError(
+          response.message || t('TEXT_GENERIC_ERROR'),
+          response.statusCode,
+          response.errorCode,
+        );
+      }
       return response;
     },
     onSuccess: (response) => {
-      ManagerInfrastructureShowSuccessToast(response.message, 'manager-schedule-shift-delete');
+      showManagerTrainerScheduleSuccessToast(response.message, 'manager-schedule-shift-delete');
       void invalidate();
     },
-    onError: (error) => ManagerInfrastructureShowErrorToast(error, 'manager-schedule-shift-delete-error'),
+    onError: (error) => {
+      showManagerTrainerScheduleErrorToast(error, 'manager-schedule-shift-delete-error', t('TEXT_GENERIC_ERROR'));
+    },
   });
 
   return { create, update, remove };

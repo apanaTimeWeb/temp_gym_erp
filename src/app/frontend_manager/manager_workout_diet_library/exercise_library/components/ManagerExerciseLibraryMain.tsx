@@ -2,12 +2,14 @@
 'use client';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { ManagerExerciseLibrarySectionBoundary } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/components/ManagerExerciseLibrarySectionBoundary';
 import ManagerExerciseLibraryExerciseTable from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/components/ManagerExerciseLibraryExerciseTable';
 import ManagerExerciseLibraryExerciseModal from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/components/ManagerExerciseLibraryExerciseModal';
 import { useManagerWorkoutPlansLogic } from '@/app/frontend_manager/manager_workout_diet_library/exercise_library/hooks/useManagerWorkoutPlansLogic';
 
 export default function ExerciseLibraryMain() {
   const t = useTranslations('MANAGER_WORKOUT_PLANS');
+  const exerciseT = useTranslations('manager_exercise_library');
   const { openAddEx } = useManagerWorkoutPlansLogic();
   return (
     <section className="min-h-full space-y-5 p-4 sm:p-6">
@@ -17,7 +19,14 @@ export default function ExerciseLibraryMain() {
           <Plus size={18} strokeWidth={2} aria-hidden="true" />{t('COPY_ADD_EXERCISE')}
         </button>
       </div>
-      <ManagerExerciseLibraryExerciseTable />
+      <ManagerExerciseLibrarySectionBoundary
+        title={exerciseT('EXLIB_BOUNDARY_TITLE')}
+        description={exerciseT('EXLIB_BOUNDARY_DESCRIPTION')}
+        retryLabel={exerciseT('EXLIB_BOUNDARY_RETRY')}
+        dataTestIdPrefix="manager_exercise-library-table-boundary"
+      >
+        <ManagerExerciseLibraryExerciseTable />
+      </ManagerExerciseLibrarySectionBoundary>
       <ManagerExerciseLibraryExerciseModal />
     </section>
   );

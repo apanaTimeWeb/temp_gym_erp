@@ -3,10 +3,15 @@ import { describe, expect, it } from 'vitest';
 import * as moduleUnderTest from '@/app/frontend_manager/manager_reports_referrals/reports_overview/utils/ManagerReportsOverviewFormatters';
 
 describe('ManagerReportsOverviewFormatters behavioral contract', () => {
-  it('ManagerReportsOverviewFormatCurrency formats minor-unit currency through Intl', () => {
-    const formatted = moduleUnderTest.ManagerReportsOverviewFormatCurrency(12345, 'INR', 'en-IN');
-    expect(formatted).toContain('123');
-    expect(formatted).toContain('45');
+  it('ManagerReportsOverviewFormatCurrency formats 0-, 2-, and 3-decimal minor-unit currencies through Intl', () => {
+    const inr = moduleUnderTest.ManagerReportsOverviewFormatCurrency(12345, 'INR', 'en-IN');
+    expect(inr).toContain('123');
+    expect(inr).toContain('45');
+    const jpy = moduleUnderTest.ManagerReportsOverviewFormatCurrency(1234, 'JPY', 'ja-JP');
+    expect(jpy).toContain('1,234');
+    expect(jpy).not.toContain('.');
+    const kwd = moduleUnderTest.ManagerReportsOverviewFormatCurrency(12345, 'KWD', 'en-US');
+    expect(kwd).toContain('12.345');
   });
   it('ManagerReportsOverviewFormatNumber formats a metric without decimals', () => {
     expect(moduleUnderTest.ManagerReportsOverviewFormatNumber(123456, 'en-IN')).toBe('1,23,456');
@@ -17,8 +22,14 @@ describe('ManagerReportsOverviewFormatters behavioral contract', () => {
   it('ManagerReportsOverviewFormatKpi formats KPI values', () => {
     expect(moduleUnderTest.ManagerReportsOverviewFormatKpi(1234, 'en-IN')).toBeTruthy();
   });
-  it('ManagerReportsOverviewDisplayValue provides en-dash nullable fallback', () => {
+  it('ManagerReportsOverviewDisplayValue delegates to displayValue and preserves 0 and booleans', () => {
     expect(moduleUnderTest.ManagerReportsOverviewDisplayValue(null)).toBe('—');
+    expect(moduleUnderTest.ManagerReportsOverviewDisplayValue(undefined)).toBe('—');
+    expect(moduleUnderTest.ManagerReportsOverviewDisplayValue('   ')).toBe('—');
+    expect(moduleUnderTest.ManagerReportsOverviewDisplayValue(Number.NaN)).toBe('—');
+    expect(moduleUnderTest.ManagerReportsOverviewDisplayValue(0)).toBe('0');
+    expect(moduleUnderTest.ManagerReportsOverviewDisplayValue(false)).toBe('False');
+    expect(moduleUnderTest.ManagerReportsOverviewDisplayValue(true)).toBe('True');
     expect(moduleUnderTest.ManagerReportsOverviewDisplayValue('Ready')).toBe('Ready');
   });
   it('ManagerReportsOverviewMaskSensitiveData masks sensitive identifiers by default', () => {

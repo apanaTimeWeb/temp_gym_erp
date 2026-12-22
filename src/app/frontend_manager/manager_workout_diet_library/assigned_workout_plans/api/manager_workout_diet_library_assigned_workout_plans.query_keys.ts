@@ -1,17 +1,27 @@
-// RESPONSIBILITY: Owns the canonical TanStack Query key registry for the Manager workout module.
-/**
- * @description Provides stable, module-namespaced query-key factories so cache entries cannot collide across resources or filters.
- * @dependencies None; consumed by module-owned query and mutation hooks.
- * @edge-case Resource-specific factories include resource identifiers whenever the query represents a specific entity.
- */
+// RESPONSIBILITY: Owns the canonical TanStack Query key registry for assigned_workout_plans.
 export interface WorkoutPlansQueryTenantScope {
   readonly tenantId: string | null;
+  readonly branchId?: string | null;
   readonly userId: string | null;
 }
 
 function scopedPrefix(scope?: WorkoutPlansQueryTenantScope): readonly string[] {
   if (!scope) return MANAGER_WORKOUT_PLANS_QUERY_KEYS.all;
-  return [...MANAGER_WORKOUT_PLANS_QUERY_KEYS.all, scope.tenantId ?? 'anon', scope.userId ?? 'anon'] as const;
+  return [
+    ...MANAGER_WORKOUT_PLANS_QUERY_KEYS.all,
+    scope.tenantId ?? 'anon',
+    scope.branchId ?? 'all',
+    scope.userId ?? 'anon',
+  ] as const;
+}
+
+export function isSameAssignedPlansScope(a?: WorkoutPlansQueryTenantScope | null, b?: WorkoutPlansQueryTenantScope | null): boolean {
+  if (!a || !b) return false;
+  return (
+    (a.tenantId ?? 'anon') === (b.tenantId ?? 'anon')
+    && (a.branchId ?? 'all') === (b.branchId ?? 'all')
+    && (a.userId ?? 'anon') === (b.userId ?? 'anon')
+  );
 }
 
 export const MANAGER_WORKOUT_PLANS_QUERY_KEYS = {
@@ -24,5 +34,4 @@ export const MANAGER_WORKOUT_PLANS_QUERY_KEYS = {
   exerciseDetail: (id: string, scope?: WorkoutPlansQueryTenantScope) => [...scopedPrefix(scope), 'exercise-detail', id] as const,
 } as const;
 
-/** Canonical PascalCase alias consumed by module query/mutation hooks. */
 export const ManagerWorkoutPlansQueryKeys = MANAGER_WORKOUT_PLANS_QUERY_KEYS;

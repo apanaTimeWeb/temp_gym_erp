@@ -333,6 +333,19 @@
     "COPY_CLEAR_FILTERS": "फ़िल्टर हटाएँ",
     "TEXT_INVALID_DATE_RANGE": "समाप्ति 'से' तारीख, 'तक' तारीख के बाद नहीं हो सकती।",
     "COPY_ERROR_LOAD_KPIS": "सदस्य सारांश आँकड़े लोड नहीं हो सके।",
-    "TEXT_DEFAULT_MESSAGE_SUBJECT": "GymSmart की ओर से संदेश"
+    "TEXT_DEFAULT_MESSAGE_SUBJECT": "GymSmart की ओर से संदेश",
+    "BOUNDARY_TITLE": "सदस्य निर्देशिका प्रदर्शित नहीं की जा सकी",
+    "BOUNDARY_MESSAGE": "एक अप्रत्याशित प्रदर्शन त्रुटि हुई। कृपया इस अनुभाग को पुनः लोड करने का प्रयास करें।",
+    "BOUNDARY_RETRY": "अनुभाग पुनः लोड करें",
+    "CONFIRM_FREEZE_TITLE": "सदस्यता फ़्रीज़ की पुष्टि करें",
+    "CONFIRM_FREEZE_MESSAGE": "क्या {value} की सदस्यता फ़्रीज़ करें?",
+    "CONFIRM_UNFREEZE_TITLE": "सदस्यता अनफ़्रीज़ की पुष्टि करें",
+    "CONFIRM_UNFREEZE_MESSAGE": "क्या {value} की सक्रिय सदस्यता पुनर्स्थापित करें?",
+    "CONFIRM_SUSPEND_TITLE": "सदस्य निलंबन की पुष्टि करें",
+    "CONFIRM_SUSPEND_MESSAGE": "क्या {value} का प्रवेश निलंबित करें? अनसस्पेंड करने तक जिम प्रवेश प्रतिबंधित रहेगा।",
+    "CONFIRM_UNSUSPEND_TITLE": "सदस्य निलंबन हटाने की पुष्टि करें",
+    "CONFIRM_UNSUSPEND_MESSAGE": "क्या {value} का प्रवेश पुनर्स्थापित करें?",
+    "VALIDATION_PAYMENT_AMOUNT_REQUIRED": "अनुमत सीमा के भीतर एक वैध धनात्मक भुगतान राशि दर्ज करें।",
+    "VALIDATION_EMAIL_RECIPIENT_MISSING": "इस सदस्य के लिए कोई ईमेल पता उपलब्ध नहीं है।"
   }
 }

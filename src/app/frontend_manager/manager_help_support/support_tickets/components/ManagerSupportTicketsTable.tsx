@@ -48,17 +48,17 @@ export default function ManagerSupportTicketsTable({ tickets, onSelectTicket, ha
 
   return (
     <div className="relative bg-card border border-border rounded-2xl shadow-card overflow-hidden" data-testid="manager_support-table-container">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-info to-transparent z-30" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary z-10" />
       <div className="max-h-160 overflow-auto" role="region" aria-label={t('TITLE')} tabIndex={0}>
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={tableHeaders}>
           <table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
                 {tableHeaders.map((headerLabel, idx) => (
                   <th
                     key={TICKET_TABLE_HEADER_KEYS[idx]}
                     className={`px-5 py-3.5 text-xs font-bold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {headerLabel}

@@ -1,8 +1,10 @@
+// RESPONSIBILITY: Maps backend 400 validationErrors and safe domain errors onto matching RHF fields and root alerts.
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
-
-import { ManagerMembershipLifecycleValidationError } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMutations';
+import {
+  getManagerMembershipLifecycleErrorMessage,
+  isManagerMembershipLifecycleDomainError,
+} from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleDomainError';
 
 /** Maps backend 400 validationErrors or domain errors onto matching RHF fields and root alert. */
 export function mapMembershipLifecycleValidationError<T extends FieldValues>(
@@ -11,7 +13,7 @@ export function mapMembershipLifecycleValidationError<T extends FieldValues>(
   setError: UseFormSetError<T>,
   fallbackMessage: string,
 ): void {
-  if (error instanceof ManagerMembershipLifecycleValidationError && error.validationErrors?.length) {
+  if (isManagerMembershipLifecycleDomainError(error) && error.validationErrors?.length) {
     let hasFieldError = false;
     for (const item of error.validationErrors) {
       const fieldName = item.field as keyof T;
@@ -26,5 +28,5 @@ export function mapMembershipLifecycleValidationError<T extends FieldValues>(
     });
     return;
   }
-  setError('root', { type: 'server', message: ManagerInfrastructureGetErrorMessage(error, fallbackMessage) });
+  setError('root', { type: 'server', message: getManagerMembershipLifecycleErrorMessage(error, fallbackMessage) });
 }

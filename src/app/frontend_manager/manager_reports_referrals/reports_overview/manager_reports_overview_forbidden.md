@@ -29,9 +29,8 @@
 - Do not modify global MSW bootstrap for a module-local feature change unless registration is actually required.
 
 
-## Manager-role export prohibition
-Manager Reports must not expose synchronous report-download/export controls. Tenant data export belongs to the Superadmin/top-level Gym Admin flow defined by the global frontend architecture contract.
+## Manager-role export prohibition (`CONTRACT_CONFLICT` Note)
+Do not add synchronous CSV/PDF/blob downloads or direct client file generation here. Tenant-wide synchronous data export belongs to the Superadmin/top-level Gym Admin flow defined by the global frontend architecture contract. Note: an existing async export modal (`POST /api/v1/manager/reports/export`, `202 Accepted`) is present in source and preserved under Anti-Destruction (Gate 1) pending product/backend RBAC sign-off (`CONTRACT_CONFLICT`, see `manager_reports_overview_features.md` §19).
 
-
-## Synchronous export is forbidden
-Manager Reports is a Manager-role analytics surface. Do not add synchronous CSV/PDF/blob downloads or export buttons here; tenant-wide data export belongs to the authorized top-level role per the governing frontend architecture.
+## Hardcoded KPI / Score Prohibition
+Never hardcode static branch grades or average target scores (e.g. `A+ (107% Avg Target Score)`). Derived badges must compute values dynamically from live API response fields (`summary.benchmarks[].percentage`).

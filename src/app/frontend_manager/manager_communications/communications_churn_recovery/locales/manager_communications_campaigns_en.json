@@ -147,6 +147,22 @@
     "COPY_REASON_SCHEDULE": "Schedule Conflict",
     "COPY_REASON_PERSONAL": "Personal Reasons",
     "COPY_REASON_DISSATISFIED": "Dissatisfied",
-    "COPY_REASON_UNKNOWN": "Unknown"
+    "COPY_REASON_UNKNOWN": "Unknown",
+    "UNSAVED_CHANGES_TITLE": "Unsaved Changes",
+    "UNSAVED_CHANGES_MESSAGE": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost.",
+    "DISCARD_CHANGES": "Discard Changes",
+    "KEEP_EDITING": "Keep Editing",
+    "COPY_TEMPLATE_CHARS": "{count} / {max} chars",
+    "COPY_BACK_TO_CHURN_RECOVERY": "Back to Churn Recovery",
+    "COPY_CLEAR_SEARCH": "Clear search",
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "COPY_CHURN_FILTERED_EMPTY_TITLE": "No matching churned members",
+    "COPY_CHURN_FILTERED_EMPTY_DESC": "No records match the current search or exit reason filter.",
+    "COPY_CHURN_KPI_ERROR": "Unable to load churn recovery KPIs. Please retry.",
+    "COPY_DAYS_SINCE_EXIT_META": "({days} days since exit)",
+    "COPY_VALIDATION_SUBJECT_MIN": "Email subject must be at least {min} characters.",
+    "COPY_VALIDATION_SUBJECT_MAX": "Email subject cannot exceed {max} characters.",
+    "COPY_VALIDATION_MESSAGE_MIN": "Message must be at least {min} characters.",
+    "COPY_VALIDATION_MESSAGE_MAX": "Message cannot exceed {max} characters."
   }
 }

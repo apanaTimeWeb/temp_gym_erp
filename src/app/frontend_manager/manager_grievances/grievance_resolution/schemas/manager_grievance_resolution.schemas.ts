@@ -20,8 +20,27 @@ export const GrievanceTicketSchema = z.object({
   resolvedAt: z.string().optional(),
   resolutionNote: z.string().optional(),
 });
-export const CreateGrievanceTicketSchema = z.object({
-  memberName: z.string().trim().min(1, 'Member name is required').max(120, 'Member name is too long'),
-  category: GrievanceCategorySchema,
-  issue: z.string().trim().min(1, 'Issue description is required').max(2000, 'Issue description is too long'),
+export const GRIEVANCE_MEMBER_NAME_MAX_LENGTH = 120;
+export const GRIEVANCE_ISSUE_MAX_LENGTH = 2000;
+
+export interface GrievanceTicketValidationMessages {
+  memberNameRequired: string;
+  memberNameMax: string;
+  issueRequired: string;
+  issueMax: string;
+}
+
+export function createGrievanceTicketFormSchema(messages: GrievanceTicketValidationMessages) {
+  return z.object({
+    memberName: z.string().trim().min(1, messages.memberNameRequired).max(GRIEVANCE_MEMBER_NAME_MAX_LENGTH, messages.memberNameMax),
+    category: GrievanceCategorySchema,
+    issue: z.string().trim().min(1, messages.issueRequired).max(GRIEVANCE_ISSUE_MAX_LENGTH, messages.issueMax),
+  });
+}
+
+export const CreateGrievanceTicketSchema = createGrievanceTicketFormSchema({
+  memberNameRequired: 'Member name is required',
+  memberNameMax: 'Member name is too long',
+  issueRequired: 'Issue description is required',
+  issueMax: 'Issue description is too long',
 });

@@ -1,18 +1,22 @@
 // RESPONSIBILITY: Lists the required mock states for isolated membership_lifecycle behavior tests.
+import { StatusCodes } from 'http-status-codes';
+
 export const MANAGERPLANSMANAGEMENT_MOCK_SCENARIOS = {
-  ACTIVE: { status: 200, kind: 'success' },
-  EMPTY: { status: 200, kind: 'empty' },
-  SERVER_500: { status: 500, kind: 'server-error' },
+  ACTIVE: { status: StatusCodes.OK, kind: 'success' },
+  EMPTY: { status: StatusCodes.OK, kind: 'empty' },
+  SERVER_500: { status: StatusCodes.INTERNAL_SERVER_ERROR, kind: 'server-error' },
   TIMEOUT: { status: 0, kind: 'network-timeout' },
-  UNAUTHORIZED: { status: 401, kind: 'unauthorized' },
-  INVALID: { status: 200, kind: 'invalid-payload' },
+  UNAUTHORIZED: { status: StatusCodes.UNAUTHORIZED, kind: 'unauthorized' },
+  INVALID: { status: StatusCodes.OK, kind: 'invalid-payload' },
   CANCELLED: { status: 0, kind: 'cancelled-request' },
-  RETRY: { status: 503, kind: 'retry-then-success' },
+  RETRY: { status: StatusCodes.SERVICE_UNAVAILABLE, kind: 'retry-then-success' },
 } as const;
 
 export type ManagerMembershipLifecycleMockScenario = keyof typeof MANAGERPLANSMANAGEMENT_MOCK_SCENARIOS;
 
 export function resolveManagerMembershipLifecycleMockScenario(value: string | null | undefined) {
   const key = (value ?? 'SUCCESS').toUpperCase() as keyof typeof MANAGERPLANSMANAGEMENT_MOCK_SCENARIOS;
-  return Object.prototype.hasOwnProperty.call(MANAGERPLANSMANAGEMENT_MOCK_SCENARIOS, key) ? MANAGERPLANSMANAGEMENT_MOCK_SCENARIOS[key] : MANAGERPLANSMANAGEMENT_MOCK_SCENARIOS.ACTIVE;
+  return Object.prototype.hasOwnProperty.call(MANAGERPLANSMANAGEMENT_MOCK_SCENARIOS, key)
+    ? MANAGERPLANSMANAGEMENT_MOCK_SCENARIOS[key]
+    : MANAGERPLANSMANAGEMENT_MOCK_SCENARIOS.ACTIVE;
 }

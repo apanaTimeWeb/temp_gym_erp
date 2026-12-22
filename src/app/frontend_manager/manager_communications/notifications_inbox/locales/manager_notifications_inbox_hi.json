@@ -32,7 +32,7 @@
     "TEXT_FILTER_NOTIFICATION_TYPE": "सूचना का प्रकार फ़िल्टर करें",
     "TEXT_FILTER_NOTIFICATION_PRIORITY": "सूचना की प्राथमिकता फ़िल्टर करें",
     "TEXT_FILTER_NOTIFICATION_STATUS": "सूचना की स्थिति फ़िल्टर करें",
-    "COPY_READ": "पठी हुई सूचना",
+    "COPY_READ": "पढ़ी हुई सूचना",
     "COPY_UNREAD_NOTIFICATION": "अपठित सूचना",
     "TYPE_PAYMENT": "भुगतान",
     "TYPE_EXPIRY": "समाप्ति",
@@ -44,6 +44,11 @@
     "PRIORITY_MEDIUM": "मध्यम",
     "PRIORITY_LOW": "निम्न",
     "STATUS_UNREAD": "अपठित",
-    "STATUS_READ": "पठित"
+    "STATUS_READ": "पठित",
+    "COPY_CLEAR_SEARCH": "खोज साफ़ करें",
+    "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
+    "COPY_FILTERED_EMPTY_TITLE": "कोई मेल खाने वाली सूचना नहीं मिली",
+    "COPY_FILTERED_EMPTY_DESC": "कोई दूसरा खोज शब्द आज़माएँ या फ़िल्टर रीसेट करें।",
+    "COPY_KPI_ERROR": "सूचना KPI लोड नहीं हो सके। कृपया पुनः प्रयास करें।"
   }
 }

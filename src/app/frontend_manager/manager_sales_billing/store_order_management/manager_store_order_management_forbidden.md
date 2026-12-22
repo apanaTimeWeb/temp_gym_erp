@@ -26,4 +26,4 @@
 
 ## V28 cross-workflow prohibitions (RBG-35–RBG-50)
 
-Do not add product CRUD or order-creation methods to order history.
+Do not add product CRUD or order-creation methods to order history. Do not introduce raw HTTP status codes or unvalidated URL `sortOrder` casts.

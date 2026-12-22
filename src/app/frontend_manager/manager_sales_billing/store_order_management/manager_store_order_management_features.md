@@ -28,7 +28,7 @@ The module-local `config/` and `api/` source preserve the endpoint literals from
 Request/response schemas and TypeScript types are kept in local `schemas/` and `types/`. Changes to API payloads require authoritative contract evidence and regression tests.
 
 ## 6. Query Key Registry
-Query key definitions are copied into this leaf and remain leaf-local. Cache key string values are treated as compatibility contracts; do not change them without an explicit migration.
+Query key definitions live in `api/manager_sales_billing_store_order_management.query_keys.ts` (`MANAGER_STORE_PRODUCTS_QUERY_KEYS` / `ManagerStoreProductsQueryKeys`). Keys include `tenantId ?? 'anon'`, `branchId ?? 'all'`, and `userId ?? 'anon'`, plus `isSameStoreOrderScope` to guard `placeholderData` across scope switches.
 
 ## 7. Mutation Inventory
 Only mutations present in the source API/hooks are represented. Client-side confirmation or visibility is not treated as server authorization.
@@ -67,8 +67,12 @@ Workflow-focused test files are stored in `tests/`, with the leaf harness under 
 Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Follow-up narrowing of any omnibus API/hooks must preserve behavior and cannot introduce cross-leaf imports.
 
 ## 19. Known Contract Gaps
-- The legacy `ManagerStoreProductsViewModel` type still carries dormant product-catalogue and POS fields (`products`, product modal state, cart/order mutation methods). Current order-history UI uses only the order query, filters, pagination and receipt state. Remove those unused compatibility fields only after a separately approved type-contract migration.
-Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
+- **Legacy Naming & Dormant Store/Type Fields (Rule 15):** Migrated internal files still carry `ManagerStoreProducts*` prefixes (`useManagerStoreProductsLogic`, `ManagerStoreProductsFormatters`, `manager_store_products_{en,hi}.json`), and `useManagerStoreProductsUiStore` / `ManagerStoreProductsViewModel` still hold dormant catalog/POS fields plus `url_config.ts` holds extra catalog constants (only `fetchOrders` is called). Preserved until a coordinated rename migration.
+- **Legacy Locale HTML-Entity Key:** `COPY_NO_PRODUCTS_FOUND_MATCHING_QUOT` (unused in order history) contains `&quot;`.
+- **Rule 11 File Count:** `COUNTED_BUSINESS_FILES=32` (`>25`, single cohesive read-only order-history workflow — no split needed inside this leaf, though unused legacy store/form schemas inflate the count).
+- **Residual Shared Infrastructure Imports:** `ManagerInfrastructureResponsiveTable` (asserted by presentation test), `ManagerEnvConfig`, `MANAGER_ITEMS_PER_PAGE`, `GYM_DETAILS`, `ManagerInfrastructureMockApiUrl`, `ManagerMocksTestProviders`, `managerMswServer`.
+- **Host Transport Gap (Read-Only):** `src/lib/api.ts` lacks `X-CSRF-Token` header and single-flight 401 refresh; `src/lib/usePermissions.ts` fails closed without `branchId` (normalized to `'all'`).
+- **Backend & Runtime:** Live backend OpenAPI/RBAC/tenant isolation specs, `next build`, Playwright E2E, `axe-core`, and 7-width/200%-zoom visual verification remain `NOT_VERIFIED` / `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child leaf route and route boundaries are present.

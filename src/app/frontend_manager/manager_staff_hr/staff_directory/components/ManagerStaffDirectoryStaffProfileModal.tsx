@@ -72,7 +72,7 @@ export default function ManagerStaffDirectoryStaffProfileModal() {
                 <div className="flex items-center gap-1.5 shrink-0 mt-0.5">
                   <a
                     href={`tel:${s.phone.replace(/[^0-9+]/g, '')}`}
-                    className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-input hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     title={t('TEXT_CALL_STAFF_CTA')}
                     aria-label={t('TEXT_CALL_STAFF_ARIA', { name: s.name })}
                   >
@@ -103,7 +103,7 @@ export default function ManagerStaffDirectoryStaffProfileModal() {
               {s.email && (
                 <a
                   href={`mailto:${s.email}`}
-                  className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors shrink-0 mt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-input hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors shrink-0 mt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   title={t('TEXT_EMAIL_STAFF_CTA')}
                   aria-label={t('TEXT_EMAIL_STAFF_ARIA', { name: s.name })}
                 >
@@ -183,7 +183,7 @@ export default function ManagerStaffDirectoryStaffProfileModal() {
                 {(s.emergencyContactPhone || s.emergencyContact?.phone) && (
                   <a
                     href={`tel:${(s.emergencyContactPhone || s.emergencyContact?.phone || '').replace(/[^0-9+]/g, '')}`}
-                    className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 rounded-lg bg-input hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     title={t('TEXT_CALL_EMERGENCY_CONTACT_CTA')}
                     aria-label={t('TEXT_CALL_EMERGENCY_CONTACT_ARIA', { name: s.name })}
                   >

@@ -14,6 +14,16 @@ import {
   MANAGER_BUSINESS_SETTINGS_GYM_FIELD_LABEL_KEYS,
   MANAGER_BUSINESS_SETTINGS_GYM_FIELD_LABELS,
 } from '@/app/frontend_manager/manager_dashboard/business_settings/constants/ManagerBusinessSettingsFieldLabels';
+import {
+  SETTINGS_ADDRESS_MAX,
+  SETTINGS_CITY_STATE_MAX,
+  SETTINGS_EMAIL_MAX,
+  SETTINGS_GSTIN_MAX,
+  SETTINGS_GYM_NAME_MAX,
+  SETTINGS_PHONE_MAX,
+  SETTINGS_PINCODE_MAX,
+  SETTINGS_WEBSITE_MAX,
+} from '@/app/frontend_manager/manager_dashboard/business_settings/schemas/manager_business_settings.schemas';
 import type {
   ManagerAllSettings,
   ManagerAllSettingsInput,
@@ -27,6 +37,18 @@ interface ManagerBusinessSettingsGeneralTabsProps {
   register: UseFormRegister<ManagerAllSettingsInput>;
   errors: FieldErrors<ManagerAllSettingsInput>;
 }
+
+const GYM_FIELD_MAX_LENGTHS: Record<keyof typeof MANAGER_BUSINESS_SETTINGS_GYM_FIELD_LABELS, number> = {
+  gymName: SETTINGS_GYM_NAME_MAX,
+  phone: SETTINGS_PHONE_MAX,
+  email: SETTINGS_EMAIL_MAX,
+  address: SETTINGS_ADDRESS_MAX,
+  city: SETTINGS_CITY_STATE_MAX,
+  state: SETTINGS_CITY_STATE_MAX,
+  pincode: SETTINGS_PINCODE_MAX,
+  website: SETTINGS_WEBSITE_MAX,
+  gstin: SETTINGS_GSTIN_MAX,
+};
 
 const WEEKDAY_LABEL_KEYS = {
   Monday: 'TEXT_DAY_MONDAY',
@@ -139,7 +161,17 @@ export default function ManagerBusinessSettingsGeneralTabs({
                 <input
                   data-testid={`manager_settings-settings-managersettingsmain-input-${String(fieldName)}`}
                   id={id}
-                  {...register(`gymProfile.${fieldName}`)}
+                  type={fieldName === 'email' ? 'email' : fieldName === 'phone' ? 'tel' : 'text'}
+                  inputMode={fieldName === 'pincode' ? 'numeric' : fieldName === 'phone' ? 'tel' : undefined}
+                  maxLength={GYM_FIELD_MAX_LENGTHS[fieldName]}
+                  {...register(`gymProfile.${fieldName}`, {
+                    onChange:
+                      fieldName === 'pincode'
+                        ? (event: React.ChangeEvent<HTMLInputElement>) => {
+                            event.target.value = event.target.value.replace(/\D/g, '');
+                          }
+                        : undefined,
+                  })}
                   aria-invalid={Boolean(fieldError)}
                   aria-describedby={fieldError ? `${id}-error` : undefined}
                   className="min-h-11 w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -169,7 +201,8 @@ export default function ManagerBusinessSettingsGeneralTabs({
           const openError = errors.operatingHours?.[index]?.openTime?.message;
           const closeError = errors.operatingHours?.[index]?.closeTime?.message;
           return (
-          <div key={item.day} className="flex flex-col gap-3 rounded-xl border border-border bg-input p-3 sm:flex-row sm:items-center">
+          <div key={item.day} className="space-y-1.5 rounded-xl border border-border bg-input p-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <Controller
               name={`operatingHours.${index}.isOpen`}
               control={control}
@@ -192,6 +225,7 @@ export default function ManagerBusinessSettingsGeneralTabs({
                 data-testid={`manager_settings-settings-managersettingsmain-input-${item.day}-open-time`}
                 aria-label={t('TEXT_OPENING_TIME_FOR_DAY', { value: localizedDay })}
                 aria-invalid={Boolean(openError)}
+                aria-describedby={openError ? `operating-hours-open-error-${item.day}` : undefined}
                 type="time"
                 {...register(`operatingHours.${index}.openTime`)}
                 className="min-h-11 flex-1 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -204,11 +238,19 @@ export default function ManagerBusinessSettingsGeneralTabs({
                 data-testid={`manager_settings-settings-managersettingsmain-input-${item.day}-close-time`}
                 aria-label={t('TEXT_CLOSING_TIME_FOR_DAY', { value: localizedDay })}
                 aria-invalid={Boolean(closeError)}
+                aria-describedby={closeError ? `operating-hours-close-error-${item.day}` : undefined}
                 type="time"
                 {...register(`operatingHours.${index}.closeTime`)}
                 className="min-h-11 flex-1 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </label>
+          </div>
+          {(openError || closeError) && (
+            <div className="space-y-0.5 ps-0 sm:ps-32">
+              {openError && <p id={`operating-hours-open-error-${item.day}`} role="alert" className="text-xs text-danger-text">{String(openError)}</p>}
+              {closeError && <p id={`operating-hours-close-error-${item.day}`} role="alert" className="text-xs text-danger-text">{String(closeError)}</p>}
+            </div>
+          )}
           </div>
           );
         })}

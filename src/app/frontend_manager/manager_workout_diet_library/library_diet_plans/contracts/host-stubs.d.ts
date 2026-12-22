@@ -1,12 +1,71 @@
-// Standalone-only ambient host contracts for this autonomous leaf.
-// These declarations are for isolated leaf tests only; integrate real host modules in production.
+// Standalone-only ambient host contracts matching real src/lib/* signatures 1:1.
+// These declarations are for isolated leaf verification only; integrate real host modules in production.
 declare module '@/lib/api' {
-  export interface ApiSuccess<T> { success: true; message: string; data: T; requestId: string; meta?: Record<string, unknown>; }
-  export interface ApiFailure { success: false; message: string; data: null; errorCode: string; statusCode: number; requestId: string; validationErrors?: Array<{ field: string; message: string }>; }
-  export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit & { dataSchema?: { parse(input: unknown): T } }): Promise<ApiResponse<T>>;
+  export interface ApiSuccess<T> {
+    success: true;
+    message: string;
+    data: T;
+    meta?: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+      hasNextPage: boolean;
+      hasPrevPage: boolean;
+    };
+    requestId: string;
+  }
+  export interface ApiFailure {
+    success: false;
+    message: string;
+    data: null;
+    error?: string;
+    errorCode: string;
+    statusCode: number;
+    requestId: string;
+    validationErrors?: Array<{ field: string; message: string }>;
+  }
+  export type ApiResponse<T> = (ApiSuccess<T> | ApiFailure) & {
+    status?: number;
+    ok?: boolean;
+    json?: () => Promise<unknown>;
+    text?: () => Promise<string>;
+  };
+  export type ValidationErrorItem = NonNullable<ApiFailure['validationErrors']>[number];
+  type SafeSchema = { safeParse(value: unknown): { success: boolean; data?: unknown } };
+  export type ApiFetchOptions = RequestInit & {
+    dataSchema?: SafeSchema;
+    responseSchema?: SafeSchema;
+    schema?: SafeSchema;
+  };
+  export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
 }
-declare module '@/lib/logger' { export const logger: { info: (message: string, ...args: unknown[]) => void; error: (message: string, ...args: unknown[]) => void; warn: (message: string, ...args: unknown[]) => void; debug: (message: string, ...args: unknown[]) => void; }; }
-declare module '@/lib/socket' { export const socketService: { subscribe: <T>(event: string, callback: (data: T) => void) => () => void; emit: (event: string, payload: unknown) => void; }; }
-declare module '@/lib/display_value' { export function displayValue(value: unknown): string; }
-declare module '@/components/ui/*' { import type React from 'react'; export type StubComponentProps = React.PropsWithChildren<Record<string, unknown>>; const Component: React.FC<StubComponentProps>; export default Component; export const Button: React.FC<StubComponentProps>; export const Dialog: React.FC<StubComponentProps>; export const Input: React.FC<StubComponentProps>; export const Card: React.FC<StubComponentProps>; }
+
+declare module '@/lib/usePermissions' {
+  export interface UserSessionData {
+    id: string;
+    tenantId?: string | null;
+    activeTenantId?: string | null;
+    role?: string;
+    name?: string;
+    email?: string;
+  }
+  export function usePermissions(): {
+    can: (permission: string) => boolean;
+    user: UserSessionData | null;
+  };
+  export default usePermissions;
+}
+
+declare module '@/lib/logger' {
+  export const logger: {
+    info: (message: string, ...args: unknown[]) => void;
+    warn: (message: string, ...args: unknown[]) => void;
+    error: (message: string, ...args: unknown[]) => void;
+    debug: (message: string, ...args: unknown[]) => void;
+  };
+}
+
+declare module '@/lib/display_value' {
+  export function displayValue(value: unknown): string;
+}

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 'use client';
 import { useEffect, useState } from 'react';
-import { Search, Download, FileText, RefreshCw } from 'lucide-react';
+import { Search, X, Download, FileText, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
@@ -39,7 +39,7 @@ export default function ManagerFinancePaymentsAndSummaryFilters() {
         <div className="relative w-full sm:w-64">
           <Search size={18} strokeWidth={2} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
           <input
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 w-full ps-9 pe-4 py-2 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:border-primary"
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 w-full ps-9 pe-11 py-2 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:border-primary"
             data-testid="manager_finance-manager-finance-main-input-text"
             type="text"
             placeholder={t("COPY_SEARCH_PAYMENTS")}
@@ -47,9 +47,23 @@ export default function ManagerFinancePaymentsAndSummaryFilters() {
             onChange={(e) => setSearchInput(e.target.value)}
             aria-label={t("COPY_SEARCH_PAYMENTS")}
           />
+          {searchInput ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchInput('');
+                setSearch('');
+              }}
+              aria-label={t('COPY_CLEAR_SEARCH')}
+              data-testid="manager_finance-manager-finance-main-clear-search"
+              className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            >
+              <X size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <ManagerFinancePaymentsAndSummaryDateFilterDropdown />
+          <ManagerFinancePaymentsAndSummaryDateFilterDropdown idPrefix="filters" />
         </div>
       </div>
       <div className="flex flex-wrap gap-2 w-full xl:w-auto justify-start xl:justify-end">
@@ -90,7 +104,7 @@ export default function ManagerFinancePaymentsAndSummaryFilters() {
         <button
           data-testid="manager_finance-manager-finance-main-export-pdf"
           onClick={exportPDF}
-          className="min-h-11 min-w-11 flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-xl bg-info text-on-info motion-safe:transition-[background-color,transform] hover:bg-info-hover motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
+          className="min-h-11 min-w-11 flex-1 sm:flex-none flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-xl bg-info text-on-info motion-safe:transition-[opacity,transform] hover:opacity-90 motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
           type="button"
         >
           <FileText size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_PDF")}
@@ -98,7 +112,7 @@ export default function ManagerFinancePaymentsAndSummaryFilters() {
         <button
           data-testid="manager_finance-manager-finance-main-reload"
           onClick={reload}
-          className="min-h-11 min-w-11 flex-1 sm:flex-none sm:min-w-28 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-page border border-border text-text-secondary hover:text-primary motion-safe:transition-[color,background-color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
+          className="min-h-11 min-w-11 flex-1 sm:flex-none sm:min-w-28 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-xl bg-page border border-border text-text-secondary hover:text-primary-text motion-safe:transition-[color,background-color,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page focus-visible:outline-none cursor-pointer"
           type="button"
         >
           <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />{t("COPY_REFRESH")}

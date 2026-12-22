@@ -62,10 +62,14 @@ When this feature is copied to another compatible application, define the listed
 
 | CSS Variable | Current Usage |
 | --- | --- |
+| `--border-input` | form control borders (`>= 3:1` contrast) |
 | `--danger` | Solid danger border/outline color |
+| `--primary-hover` | primary button hover surface |
+| `--success-hover` | success button hover surface |
 | `--warning` | Solid warning border/outline color |
 
 ## Additional Consumed Motion Tokens (Static Source Audit)
 
 | CSS Variable | Current Usage |
 | --- | --- |
+| `--duration-base` | `motion-safe:duration-base` transitions on buttons and cards |

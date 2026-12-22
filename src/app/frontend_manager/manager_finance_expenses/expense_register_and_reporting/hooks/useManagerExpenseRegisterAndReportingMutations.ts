@@ -1,31 +1,27 @@
-// DATA FLOW: User intent → this module mutation hook → module API → query invalidation → consuming module UI.
+// DATA FLOW: User intent → this module mutation hook → module API → scoped query invalidation → consuming module UI.
 'use client';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ValidationErrorItem } from '@/lib/api';
 
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerInfrastructureToManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureToManagerMinorUnits';
 
 import { ManagerExpenseRegisterAndReportingApi } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/api/manager_expense_register_and_reporting.api';
 import { ManagerExpenseRegisterAndReportingQueryKeys } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/api/manager_expense_register_and_reporting.query_keys';
+import { useExpenseRegisterTenantScope } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/hooks/useManagerExpenseRegisterAndReportingQueries';
 import type { Expense } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/types/manager_expense_register_and_reporting.types';
+import { ManagerExpenseRegisterAndReportingDomainError } from '@/app/frontend_manager/manager_finance_expenses/expense_register_and_reporting/utils/manager_expense_register_and_reporting.domain_error';
 
-export class ManagerExpenseValidationError extends ManagerInfrastructureDomainError {
-  readonly validationErrors?: ValidationErrorItem[];
-
+export class ManagerExpenseValidationError extends ManagerExpenseRegisterAndReportingDomainError {
   constructor(safeBackendMessage: string, validationErrors?: ValidationErrorItem[]) {
-    super(safeBackendMessage);
-    this.validationErrors = validationErrors;
+    super(safeBackendMessage, validationErrors);
+    this.name = 'ManagerExpenseValidationError';
   }
 }
 
-/**
- * @description Coordinates expense create/update mutations in minor units with idempotency key forwarding and cache invalidation.
- * @dependencies Uses ManagerExpenseRegisterAndReportingApi, ManagerExpenseRegisterAndReportingQueryKeys, ManagerInfrastructureToManagerMinorUnits, and ManagerExpenseValidationError.
- * @edge-case Throws ManagerExpenseValidationError on !response.success so caller can preserve idempotency key and map 400 validationErrors inline.
- */
+/** Coordinates expense create/update mutations in minor units with scoped cache invalidation. */
 export function useSaveExpenseMutation() {
   const queryClient = useQueryClient();
+  const scope = useExpenseRegisterTenantScope();
 
   return useMutation({
     mutationFn: async (data: Partial<Expense> & { idempotencyKey: string }) => {
@@ -38,34 +34,35 @@ export function useSaveExpenseMutation() {
         ? await ManagerExpenseRegisterAndReportingApi.updateExpense(rest.id, payload, idempotencyKey)
         : await ManagerExpenseRegisterAndReportingApi.createExpense(payload, idempotencyKey);
       if (!response.success) {
-        throw new ManagerExpenseValidationError(response.message || 'Unable to save expense', response.validationErrors);
+        throw new ManagerExpenseValidationError(response.message || '', response.validationErrors);
       }
       return response;
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ManagerExpenseRegisterAndReportingQueryKeys.all });
+      void queryClient.invalidateQueries({
+        queryKey: ManagerExpenseRegisterAndReportingQueryKeys.scopedAll(scope),
+      });
     },
   });
 }
 
-/**
- * @description Coordinates expense deletion mutations with idempotency key forwarding and authoritative cache invalidation.
- * @dependencies Uses ManagerExpenseRegisterAndReportingApi, ManagerExpenseRegisterAndReportingQueryKeys, and ManagerInfrastructureDomainError.
- * @edge-case Throws ManagerInfrastructureDomainError on !response.success so row state stays intact for safe retry.
- */
+/** Coordinates expense deletion mutations with idempotency key forwarding and scoped cache invalidation. */
 export function useDeleteExpenseMutation() {
   const queryClient = useQueryClient();
+  const scope = useExpenseRegisterTenantScope();
 
   return useMutation({
     mutationFn: async ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) => {
       const response = await ManagerExpenseRegisterAndReportingApi.deleteExpense(id, idempotencyKey);
       if (!response.success) {
-        throw new ManagerInfrastructureDomainError(response.message || 'Unable to delete expense');
+        throw new ManagerExpenseRegisterAndReportingDomainError(response.message || '');
       }
       return response;
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ManagerExpenseRegisterAndReportingQueryKeys.all });
+      void queryClient.invalidateQueries({
+        queryKey: ManagerExpenseRegisterAndReportingQueryKeys.scopedAll(scope),
+      });
     },
   });
 }

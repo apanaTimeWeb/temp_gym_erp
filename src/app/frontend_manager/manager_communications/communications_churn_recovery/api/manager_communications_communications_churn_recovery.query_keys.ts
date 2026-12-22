@@ -6,13 +6,20 @@
  */
 export interface ChurnRecoveryQueryTenantScope {
   tenantId?: string | null;
+  branchId?: string | null;
   userId?: string | null;
 }
 
 export const MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS = {
   all: ['manager_communications', 'churn_recovery'] as const,
   scopedAll: (scope: ChurnRecoveryQueryTenantScope = {}) =>
-    ['manager_communications', 'churn_recovery', scope.tenantId ?? null, scope.userId ?? null] as const,
+    [
+      'manager_communications',
+      'churn_recovery',
+      scope.tenantId ?? 'anon-tenant',
+      scope.branchId ?? 'all',
+      scope.userId ?? 'anon',
+    ] as const,
   churnMembers: (scope: ChurnRecoveryQueryTenantScope = {}) =>
     [...MANAGER_COMMUNICATIONS_CAMPAIGNS_QUERY_KEYS.scopedAll(scope), 'churn', 'members'] as const,
   churnKpis: (scope: ChurnRecoveryQueryTenantScope = {}) =>

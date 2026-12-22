@@ -1,5 +1,8 @@
+// RESPONSIBILITY: Provides module-local currency, number, percent, date, masking, and nullable display formatters for members directory.
 import { format, isValid, parseISO } from 'date-fns';
 import { enUS, hi } from 'date-fns/locale';
+
+import { displayValue } from '@/lib/display_value';
 
 /**
  * Module-local display utilities for members. Converts minor-unit monetary values,
@@ -51,9 +54,9 @@ export function ManagerMembersDirectoryFormatKpi(value: number, locale = 'en-IN'
   return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
 }
 
-/** Renders a safe nullable display value. */
-export function ManagerMembersDirectoryDisplayValue(value: string | number | null | undefined): string {
-  return value === null || value === undefined || value === '' ? '—' : String(value);
+/** Renders a safe nullable display value while preserving 0 and boolean values. */
+export function ManagerMembersDirectoryDisplayValue(value: string | number | boolean | null | undefined): string {
+  return displayValue(value);
 }
 
 /** Masks a phone, email, or identifier for display. */

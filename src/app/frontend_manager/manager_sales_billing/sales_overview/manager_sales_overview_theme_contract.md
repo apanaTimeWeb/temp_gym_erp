@@ -30,15 +30,22 @@ This contract belongs only to `src/app/frontend_manager/manager_sales`. It recor
 | `--danger-bg` | subtle danger surface |
 | `--danger-text` | danger text |
 | `--focus-ring` | keyboard focus ring |
+| `--info` | solid info border/outline |
+| `--info-bg` | subtle info surface |
+| `--info-text` | info text |
 | `--primary` | primary brand/active controls |
 | `--primary-hover` | primary hover state |
-| `--primary-subtle` | subtle primary surfaces |
+| `--primary-subtle` | subtle primary surfaces (paired with `--primary-text`) |
+| `--primary-text` | AA-compliant primary text on subtle surfaces |
 | `--shadow-card` | card elevation |
 | `--shadow-dialog` | dialog elevation |
 | `--skeleton-base` | skeleton base |
 | `--skeleton-highlight` | skeleton highlight |
 | `--success` | solid success surface |
+| `--success-bg` | subtle success surface |
 | `--success-text` | success text |
+| `--surface-highlight` | subtle table header/active row surface |
+| `--surface-hover` | interactive row hover surface |
 | `--text-on-danger` | text on solid danger |
 | `--text-on-primary` | text on solid primary |
 | `--text-on-success` | text on solid success |

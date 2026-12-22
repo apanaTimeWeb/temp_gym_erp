@@ -13,16 +13,26 @@ import { COMM_CHANNEL_VALUES, WIN_BACK_TEMPLATE_TIER_VALUES } from '@/app/fronte
  * @dependencies @/lib/api, the leaf URL registry, local request/response schemas, and local communications types.
  * @edge-case Preserves loading, empty, error, disabled, retry, and cancellation behavior defined by the owning module contract; does not introduce cross-feature business ownership.
  */
+export const WIN_BACK_SUBJECT_MAX_LENGTH = 160;
+export const WIN_BACK_MESSAGE_MAX_LENGTH = 2000;
+export const WIN_BACK_MEMBER_NAME_MAX_LENGTH = 120;
+export const WIN_BACK_EMAIL_MAX_LENGTH = 254;
+export const WIN_BACK_PHONE_MAX_LENGTH = 32;
+
 export const winBackMessageRequestSchema = z.object({
-  memberId: z.string().trim().min(1),
-  memberName: z.string().trim().min(1),
-  phone: z.string().trim().min(1),
-  email: z.string(),
+  memberId: z.string().trim().min(1).max(64),
+  memberName: z.string().trim().min(1).max(WIN_BACK_MEMBER_NAME_MAX_LENGTH),
+  phone: z.string().trim().min(1).max(WIN_BACK_PHONE_MAX_LENGTH),
+  email: z.string().max(WIN_BACK_EMAIL_MAX_LENGTH),
   channel: z.enum(COMM_CHANNEL_VALUES),
   templateTier: z.enum(WIN_BACK_TEMPLATE_TIER_VALUES),
-  message: z.string().trim().min(1),
-  subject: z.string(),
-}).strict();
+  message: z.string().trim().min(10).max(WIN_BACK_MESSAGE_MAX_LENGTH),
+  subject: z.string().max(WIN_BACK_SUBJECT_MAX_LENGTH),
+}).strict().superRefine((val, ctx) => {
+  if (val.channel === 'email' && val.subject.trim().length < 3) {
+    ctx.addIssue({ code: 'custom', path: ['subject'], message: 'Subject must be at least 3 characters for email' });
+  }
+});
 export type WinBackMessageRequest = z.infer<typeof winBackMessageRequestSchema>;
 
 export const ManagerCommunicationsCampaignsApi = {

@@ -39,7 +39,7 @@ export default function ManagerStaffDirectoryStaffModal() {
         aria-labelledby="manager-staff-directory-dialog-title"
         tabIndex={-1}
       >
-        <div className="shrink-0 z-20 flex items-center justify-between border-b border-border bg-overlay px-8 py-5">
+        <div className="shrink-0 z-10 flex items-center justify-between border-b border-border bg-overlay px-8 py-5">
           <h3 id="manager-staff-directory-dialog-title" className="text-xl font-bold text-text-primary">
             {editId ? t('TEXT_HR_EDIT_STAFF_TITLE') : t('TEXT_HR_ADD_STAFF_TITLE')}
           </h3>
@@ -55,7 +55,7 @@ export default function ManagerStaffDirectoryStaffModal() {
           </button>
         </div>
 
-        <form data-testid="manager_hr-managerhrstaffmodal-form-1" onSubmit={submit} className="min-h-0 flex-1 overflow-y-auto p-8 custom-scrollbar">
+        <form noValidate data-testid="manager_hr-managerhrstaffmodal-form-1" onSubmit={submit} className="min-h-0 flex-1 overflow-y-auto p-8 custom-scrollbar">
           {errors.root?.message && (
             <div role="alert" className="mb-6 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text">
               {errors.root.message}

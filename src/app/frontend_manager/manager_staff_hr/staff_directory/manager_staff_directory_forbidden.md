@@ -42,3 +42,5 @@ To maintain extreme isolation and enterprise-grade architecture in the Manager H
 ## V28 cross-workflow prohibitions (RBG-35–RBG-50)
 
 Do not add payroll or attendance history methods to staff directory.
+- Do not call `getUser()` in hooks or leave `placeholderData` unguarded across tenant/branch/user scopes.
+- Do not use undefined token `bg-surface`; use `bg-input` / `bg-card` with semantic hover tokens.

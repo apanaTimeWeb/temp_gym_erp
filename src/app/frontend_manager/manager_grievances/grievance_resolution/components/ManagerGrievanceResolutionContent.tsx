@@ -1,12 +1,11 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 'use client';
-import { AlertCircle, CheckCircle2, Clock, Loader2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, Loader2, RefreshCw, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import ManagerGrievanceResolutionEmptyState from '@/app/frontend_manager/manager_grievances/grievance_resolution/components/ManagerGrievanceResolutionEmptyState';
 
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
-
 import { GRIEVANCE_CATEGORY_LABEL_KEYS, MANAGER_GRIEVANCE_RESOLUTION_STATUS_CLOSED, MANAGER_GRIEVANCE_RESOLUTION_STATUS_RESOLVING } from '@/app/frontend_manager/manager_grievances/grievance_resolution/constants/manager_grievance_resolution.constants';
+import { getManagerGrievanceResolutionErrorMessage } from '@/app/frontend_manager/manager_grievances/grievance_resolution/utils/ManagerGrievanceResolutionDomainError';
 import { ManagerGrievanceResolutionFormatDateTime } from '@/app/frontend_manager/manager_grievances/grievance_resolution/utils/ManagerGrievanceResolutionFormatters';
 import type { ManagerGrievanceResolutionContentProps } from '@/app/frontend_manager/manager_grievances/grievance_resolution/types/manager_grievance_resolution_content.types';
 import type { GrievanceStatus } from '@/app/frontend_manager/manager_grievances/grievance_resolution/types/manager_grievance_resolution.types';
@@ -32,7 +31,7 @@ export default function ManagerGrievanceResolutionContent({ tickets, isPending, 
   const locale = useLocale();
   if (isPending) {
     return (
-      <div className="space-y-4" aria-label={t("COPY_LOADING_GRIEVANCES")}>
+      <div role="status" aria-busy="true" className="space-y-4" aria-label={t("COPY_LOADING_GRIEVANCES")}>
         {[1, 2, 3].map((item) => (
           <div key={item} className="h-32 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse">
             <div className="h-full w-2/3 rounded-xl bg-skeleton-highlight" />
@@ -45,14 +44,14 @@ export default function ManagerGrievanceResolutionContent({ tickets, isPending, 
     return (
       <div role="alert" aria-live="assertive" data-testid="manager_grievance-manager-grievance-content-status-error" className="rounded-xl border border-danger bg-danger-bg p-6">
         <p className="text-sm font-semibold text-danger-text">{t("COPY_WE_COULD_NOT_LOAD_GRIEVANCES_RIGHT_NOW")}</p>
-        <p className="mt-1 text-sm text-text-secondary">{ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
+        <p className="mt-1 text-sm text-text-secondary">{getManagerGrievanceResolutionErrorMessage(error, t('TEXT_GENERIC_ERROR'))}</p>
         <button
           className="mt-4 min-w-32 min-h-11 rounded-lg bg-primary text-on-primary hover:bg-primary-hover px-4 font-semibold inline-flex items-center justify-center gap-2 motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
           data-testid="manager_grievance-manager-grievance-content-button-retry"
           type="button"
           onClick={() => void reload()}
         >
-          <Loader2 size={18} strokeWidth={2} aria-hidden="true" />
+          <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
           {t("COPY_RETRY")}
         </button>
       </div>
@@ -131,7 +130,7 @@ export default function ManagerGrievanceResolutionContent({ tickets, isPending, 
                   {t("COPY_RESOLUTION_NOTE")}
                 </label>
                 <button
-                  className="min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary hover:bg-card rounded-lg motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary-text hover:bg-card rounded-lg motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
                   data-testid={`manager_grievance-grievance-managergrievancecontent-button-close-${ticket.id}`}
                   type="button"
                   onClick={cancelResolution}
@@ -147,13 +146,13 @@ export default function ManagerGrievanceResolutionContent({ tickets, isPending, 
                 value={resolutionNote}
                 onChange={(event) => setResolutionNote(event.target.value)}
                 placeholder={t("COPY_HOW_WAS_RESOLVED")}
-                aria-invalid={Boolean(resolveError)}
-                aria-describedby={`manager-grievance-resolution-help-${ticket.id}`}
+                aria-invalid={Boolean(resolveError) || undefined}
+                aria-describedby={resolveError ? `manager-grievance-resolve-error-${ticket.id}` : `manager-grievance-resolution-help-${ticket.id}`}
               />
               <p id={`manager-grievance-resolution-help-${ticket.id}`} className="sr-only">{t("COPY_HOW_WAS_RESOLVED")}</p>
               {Boolean(resolveError) && (
-                <p role="alert" data-testid={`manager_grievance-resolve-error-${ticket.id}`} className="mb-3 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
-                  {ManagerInfrastructureGetErrorMessage(resolveError, t('TEXT_GENERIC_ERROR'))}
+                <p id={`manager-grievance-resolve-error-${ticket.id}`} role="alert" data-testid={`manager_grievance-resolve-error-${ticket.id}`} className="mb-3 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-medium text-danger-text">
+                  {getManagerGrievanceResolutionErrorMessage(resolveError, t('TEXT_GENERIC_ERROR'))}
                 </p>
               )}
               <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
@@ -166,14 +165,14 @@ export default function ManagerGrievanceResolutionContent({ tickets, isPending, 
                   {t("COPY_CANCEL_2")}
                 </button>
                 <button
-                  className="min-w-32 min-h-11 px-4 text-sm font-semibold rounded-lg bg-success text-on-success hover:bg-success-hover disabled:opacity-70 disabled:cursor-not-allowed motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+                  className="min-w-32 min-h-11 px-4 text-sm font-semibold rounded-lg bg-success text-on-success hover:opacity-90 disabled:opacity-70 disabled:cursor-not-allowed motion-safe:transition-[opacity,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
                   data-testid={`manager_grievance-grievance-managergrievancecontent-button-confirm-${ticket.id}`}
                   type="button"
                   disabled={!resolutionNote.trim() || isResolving}
                   aria-busy={isResolving}
                   onClick={() => { void submitResolution(); }}
                 >
-                  {isResolving && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
+                  {isResolving && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />}
                   <span>{isResolving ? t('COPY_SUBMITTING') : t('COPY_SUBMIT_RESOLUTION')}</span>
                 </button>
               </div>

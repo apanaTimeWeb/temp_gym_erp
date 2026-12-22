@@ -1,17 +1,18 @@
 // DATA FLOW: Automation query + update mutation → automation editor UI.
 'use client';
 import { useManagerCommunicationsCampaignsMutations } from '@/app/frontend_manager/manager_communications/communications_automations/hooks/useManagerCommunicationsAutomationsMutations';
-import { useManagerCommunicationsCampaignsQueries } from '@/app/frontend_manager/manager_communications/communications_automations/hooks/useManagerCommunicationsAutomationsQueries';
+import { useAutomationsTenantScope, useManagerCommunicationsCampaignsQueries } from '@/app/frontend_manager/manager_communications/communications_automations/hooks/useManagerCommunicationsAutomationsQueries';
 
 export function useManagerCommunicationsCampaignsLogic() {
+  const scope = useAutomationsTenantScope();
   const {
     automations,
     automationsLoading,
     automationsError,
     automationsErrorValue,
     retryAutomations,
-  } = useManagerCommunicationsCampaignsQueries();
-  const { automationMutation, updateAutomation } = useManagerCommunicationsCampaignsMutations();
+  } = useManagerCommunicationsCampaignsQueries(scope);
+  const { automationMutation, updateAutomation, updatingId } = useManagerCommunicationsCampaignsMutations(scope);
   return {
     automations,
     automationsLoading,
@@ -20,5 +21,6 @@ export function useManagerCommunicationsCampaignsLogic() {
     retryAutomations,
     updateAutomation,
     isUpdatingAutomation: automationMutation.isPending,
+    updatingId,
   };
 }

@@ -1,3 +1,4 @@
+// RESPONSIBILITY: Owns HTTP transport and Zod boundary validation for the Manager Finance Payments & Summary API.
 import { MANAGER_FINANCE_PAYMENTS_AND_SUMMARY_API } from '@/app/frontend_manager/manager_finance_expenses/finance_payments_and_summary/config/manager_finance_payments_and_summary.url_config';
 import { z } from 'zod';
 

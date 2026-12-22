@@ -12,9 +12,9 @@ import { ManagerEnvConfig } from '@/app/frontend_manager/manager_infrastructure/
 import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
 import { ManagerInfrastructureToManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureToManagerMinorUnits';
+import { getManagerPayrollAndLedgerErrorMessage } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/utils/ManagerPayrollAndLedgerErrorMessage';
 import { useState } from 'react';
 
 import { useManagerStaffPayrollAndAttendanceLogic } from '@/app/frontend_manager/manager_staff_hr/payroll_and_ledger/hooks/useManagerStaffPayrollAndAttendanceLogic';
@@ -57,7 +57,7 @@ export default function ManagerPayrollAndLedgerPaymentModal() {
       keyRef.current = null;
       setPaymentModal(null);
     } catch (err) {
-      setSubmitError(ManagerInfrastructureGetErrorMessage(err, t('TEXT_GENERIC_ERROR')));
+      setSubmitError(getManagerPayrollAndLedgerErrorMessage(err, t('TEXT_GENERIC_ERROR')));
     } finally { setIsSubmitting(false); }
   };
 
@@ -71,7 +71,7 @@ export default function ManagerPayrollAndLedgerPaymentModal() {
           </button>
         </div>
 
-        <form data-testid="manager_hr-managerhrpaymentmodal-form-1" onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
+        <form noValidate data-testid="manager_hr-managerhrpaymentmodal-form-1" onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
           {submitError && (
             <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
               {submitError}

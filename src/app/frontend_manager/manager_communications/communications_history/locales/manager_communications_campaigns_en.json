@@ -137,6 +137,10 @@
     "COPY_HISTORY_COL_DATE": "Date",
     "COPY_HISTORY_STATUS_SENT": "Sent",
     "COPY_HISTORY_STATUS_PARTIAL": "Partial",
-    "COPY_HISTORY_STATUS_FAILED": "Failed"
+    "COPY_HISTORY_STATUS_FAILED": "Failed",
+    "COPY_HISTORY_BACK_HOME": "Back to History",
+    "COPY_HISTORY_CLEAR_SEARCH": "Clear search",
+    "COPY_HISTORY_CLEAR_FILTERS": "Clear Filters",
+    "COPY_HISTORY_KPI_ERROR": "Unable to load communication KPIs. Please retry."
   }
 }

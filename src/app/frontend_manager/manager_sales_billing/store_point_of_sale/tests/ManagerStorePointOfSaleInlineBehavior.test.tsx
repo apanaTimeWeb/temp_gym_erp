@@ -1,8 +1,16 @@
 // RESPONSIBILITY: Verifies the inline Store Point of Sale workspace renders real MSW products and updates the cart.
+import { StatusCodes } from 'http-status-codes';
 import { HttpResponse, http } from 'msw';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'manager-test-1', tenantId: 'tenant-test-1', role: 'MANAGER' },
+  }),
+}));
 
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 
@@ -53,10 +61,10 @@ describe('StorePointOfSaleMain inline POS workspace', () => {
               message: 'Catalog temporarily unavailable',
               data: null,
               errorCode: 'SERVICE_UNAVAILABLE',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
               requestId: crypto.randomUUID(),
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({
@@ -120,10 +128,10 @@ describe('StorePointOfSaleMain inline POS workspace', () => {
               message: 'Temporary checkout gateway timeout',
               data: null,
               errorCode: 'GATEWAY_TIMEOUT',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
               requestId: crypto.randomUUID(),
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         const body = (await request.json()) as { items?: Array<{ productId: string; qty: number }> };

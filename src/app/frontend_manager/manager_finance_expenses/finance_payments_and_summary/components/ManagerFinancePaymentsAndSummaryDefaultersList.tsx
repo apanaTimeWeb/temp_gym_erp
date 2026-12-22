@@ -27,7 +27,7 @@ export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
   const t = useTranslations('MANAGER_FINANCE_PAYMENTS_AND_SUMMARY');
   const locale = useLocale();
   const formatCurrency = (val: number) => ManagerFinancePaymentsAndSummaryFormatCurrency(val, ManagerEnvConfig.currencyCode, locale);
-  const { summary } = useManagerFinancePaymentsAndSummaryLogic();
+  const { summary, summaryPending, summaryError, reload } = useManagerFinancePaymentsAndSummaryLogic();
   const setShowModal = useManagerFinancePaymentsAndSummaryUiStore((s) => s.setShowModal);
   const setPaymentPrefill = useManagerFinancePaymentsAndSummaryUiStore((s) => s.setPaymentPrefill);
 
@@ -37,19 +37,18 @@ export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
 
   const sendWhatsAppReminder = (def: FinanceDefaulterRecord) => {
     const digits = def.memberPhone.replace(/\D/g, '');
-    if (!digits) return;
+    if (digits.length < 10) return;
     const targetPhone = digits.length === 10 ? `91${digits}` : digits;
     const text = encodeURIComponent(
       t('COPY_WHATSAPP_REMINDER_MESSAGE', {
         name: def.memberName,
-        amount: formatCurrency(dAmount(def.dueAmount)),
+        amount: formatCurrency(def.dueAmount),
         plan: def.planName,
       })
     );
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
   };
-  const dAmount = (amount: number) => amount;
 
   return (
     <div className="bg-card border border-border rounded-2xl shadow-card overflow-hidden" data-testid="manager_finance-defaulters-list">
@@ -70,13 +69,13 @@ export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
       <div className="max-h-160 overflow-auto" role="region" aria-label={t('COPY_DEFAULTERS_TITLE')} tabIndex={0}>
         <ManagerInfrastructureResponsiveTable mobilePattern="horizontal-scroll" labels={tableHeaders}>
           <table className="w-full text-start border-collapse">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
                 {tableHeaders.map((headerLabel, idx) => (
                   <th
                     key={DEFAULTER_HEADER_KEYS[idx]}
                     className={`px-5 py-3 text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                      idx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                      idx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                     }`}
                   >
                     {headerLabel}
@@ -85,7 +84,26 @@ export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {defaulters.length === 0 ? (
+              {summaryPending && !summary ? (
+                <tr>
+                  <td colSpan={TABLE_COLUMN_COUNT} className="px-5 py-8 text-center text-sm text-text-secondary" role="status" aria-busy="true">
+                    {t('COPY_LOADING')}
+                  </td>
+                </tr>
+              ) : summaryError && !summary ? (
+                <tr>
+                  <td colSpan={TABLE_COLUMN_COUNT} className="px-5 py-8 text-center space-y-3" role="alert">
+                    <p className="text-sm font-medium text-danger-text">{summaryError}</p>
+                    <button
+                      type="button"
+                      onClick={reload}
+                      className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                    >
+                      {t('COPY_TRY_AGAIN_1')}
+                    </button>
+                  </td>
+                </tr>
+              ) : defaulters.length === 0 ? (
                 <tr>
                   <td colSpan={TABLE_COLUMN_COUNT} className="px-5 py-8 text-center text-sm text-text-secondary">
                     {t('COPY_NO_DEFAULTERS_FOUND')}
@@ -97,7 +115,7 @@ export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
                     <td className="sticky start-0 z-10 bg-card border-e border-border px-5 py-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <div>
-                          <Link href={`/frontend_manager/manager_members/members_directory?search=${encodeURIComponent(d.memberName)}`} className="text-sm font-semibold text-text-primary hover:text-primary hover:underline">
+                          <Link href={`/frontend_manager/manager_members/members_directory?search=${encodeURIComponent(d.memberName)}`} className="text-sm font-semibold text-text-primary hover:text-primary-text hover:underline">
                             {d.memberName}
                           </Link>
                           <p className="text-xs font-mono text-text-secondary">{ManagerFinancePaymentsAndSummaryMaskSensitiveData(d.memberPhone, 'phone')}</p>
@@ -122,7 +140,7 @@ export default function ManagerFinancePaymentsAndSummaryDefaultersList() {
                           onClick={() => sendWhatsAppReminder(d)}
                           title={t('COPY_SEND_WHATSAPP_REMINDER')}
                           aria-label={`${t('COPY_SEND_WHATSAPP_REMINDER')} - ${d.memberName}`}
-                          className="min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-success text-on-success hover:bg-success-hover motion-safe:active:scale-95 motion-safe:transition-[background-color,transform] motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
+                          className="min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-success text-on-success hover:opacity-90 motion-safe:active:scale-95 motion-safe:transition-[opacity,transform] motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
                         >
                           <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
                         </button>

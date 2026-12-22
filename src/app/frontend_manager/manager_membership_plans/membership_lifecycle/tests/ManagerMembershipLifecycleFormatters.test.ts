@@ -3,10 +3,17 @@ import { describe, expect, it } from 'vitest';
 import * as moduleUnderTest from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleFormatters';
 
 describe('ManagerMembershipLifecycleFormatters behavioral contract', () => {
-  it('ManagerMembershipLifecycleFormatCurrency formats minor-unit currency through Intl', () => {
-    const formatted = moduleUnderTest.ManagerMembershipLifecycleFormatCurrency(12345, 'INR', 'en-IN');
-    expect(formatted).toContain('123');
-    expect(formatted).toContain('45');
+  it('ManagerMembershipLifecycleFormatCurrency formats 0-, 2-, and 3-decimal minor-unit currencies through Intl', () => {
+    const inr = moduleUnderTest.ManagerMembershipLifecycleFormatCurrency(12345, 'INR', 'en-IN');
+    expect(inr).toContain('123');
+    expect(inr).toContain('45');
+
+    const jpy = moduleUnderTest.ManagerMembershipLifecycleFormatCurrency(1200, 'JPY', 'ja-JP');
+    expect(jpy).toContain('1,200');
+    expect(jpy).not.toContain('.');
+
+    const kwd = moduleUnderTest.ManagerMembershipLifecycleFormatCurrency(12345, 'KWD', 'en-US');
+    expect(kwd).toContain('12.345');
   });
   it('ManagerMembershipLifecycleFormatNumber formats a metric without decimals', () => {
     expect(moduleUnderTest.ManagerMembershipLifecycleFormatNumber(123456, 'en-IN')).toBe('1,23,456');
@@ -17,8 +24,14 @@ describe('ManagerMembershipLifecycleFormatters behavioral contract', () => {
   it('ManagerMembershipLifecycleFormatKpi formats KPI values', () => {
     expect(moduleUnderTest.ManagerMembershipLifecycleFormatKpi(1234, 'en-IN')).toBeTruthy();
   });
-  it('ManagerMembershipLifecycleDisplayValue provides en-dash nullable fallback', () => {
+  it('ManagerMembershipLifecycleDisplayValue preserves 0/boolean and returns en-dash for nullish/empty/NaN', () => {
     expect(moduleUnderTest.ManagerMembershipLifecycleDisplayValue(null)).toBe('—');
+    expect(moduleUnderTest.ManagerMembershipLifecycleDisplayValue(undefined)).toBe('—');
+    expect(moduleUnderTest.ManagerMembershipLifecycleDisplayValue('')).toBe('—');
+    expect(moduleUnderTest.ManagerMembershipLifecycleDisplayValue(Number.NaN)).toBe('—');
+    expect(moduleUnderTest.ManagerMembershipLifecycleDisplayValue(0)).toBe('0');
+    expect(moduleUnderTest.ManagerMembershipLifecycleDisplayValue(false)).toBe('False');
+    expect(moduleUnderTest.ManagerMembershipLifecycleDisplayValue(true)).toBe('True');
     expect(moduleUnderTest.ManagerMembershipLifecycleDisplayValue('Ready')).toBe('Ready');
   });
   it('ManagerMembershipLifecycleMaskSensitiveData masks sensitive identifiers by default', () => {

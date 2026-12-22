@@ -1,13 +1,20 @@
 // RESPONSIBILITY: Renders or orchestrates the owning Manager feature UI; API transport and business rules remain in module-owned hooks/services.
 import { MANAGER_TRAINER_SCHEDULE_API } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/config/manager_trainer_schedule.url_config';
+import { StatusCodes } from 'http-status-codes';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { beforeEach, describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
+import { beforeEach, describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 
-import { MANAGER_HTTP_STATUS } from '@/app/frontend_manager/manager_infrastructure/constants/ManagerInfrastructureHttpStatus';
 import { ManagerInfrastructureMockApiUrl } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureMockApiUrl';
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'mgr-1', tenantId: 'gym-1', branchId: null },
+  }),
+}));
 
 import { ManagerTrainerScheduleApi } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/api/manager_trainer_schedule.api';
 import ManagerTrainerScheduleMain from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/components/ManagerTrainerScheduleMain';
@@ -51,7 +58,7 @@ it('renders the schedule empty search state from an MSW response', async () => {
     managerMswServer.use(
       http.get(ManagerInfrastructureMockApiUrl(MANAGER_TRAINER_SCHEDULE_API.BASE), () => {
         if (shouldFail) {
-          return HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() }, { status: MANAGER_HTTP_STATUS.SERVER_ERROR });
+          return HttpResponse.json({ success: false, message: 'Simulated failure', data: null, errorCode: 'INTERNAL_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
         }
         return HttpResponse.json({
           requestId: crypto.randomUUID(),
@@ -101,8 +108,8 @@ it('renders the schedule empty search state from an MSW response', async () => {
         capturedKeys.push(request.headers.get('Idempotency-Key') ?? '');
         if (attempt === 1) {
           return HttpResponse.json(
-            { success: false, message: 'Shift creation gateway error', data: null, errorCode: 'SERVER_ERROR', statusCode: MANAGER_HTTP_STATUS.SERVER_ERROR, requestId: crypto.randomUUID() },
-            { status: MANAGER_HTTP_STATUS.SERVER_ERROR },
+            { success: false, message: 'Shift creation gateway error', data: null, errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: crypto.randomUUID() },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         const body = (await request.json()) as { trainerId: string; day: string; startTime: string; endTime: string; status: string; notes?: string; location?: string };
@@ -126,8 +133,8 @@ it('renders the schedule empty search state from an MSW response', async () => {
       }),
       http.delete(ManagerInfrastructureMockApiUrl(`${MANAGER_TRAINER_SCHEDULE_API.SHIFTS}/:id`), () =>
         HttpResponse.json(
-          { success: false, message: 'Shift delete locked', data: null, errorCode: 'SHIFT_LOCKED', statusCode: 409, requestId: crypto.randomUUID() },
-          { status: 409 },
+          { success: false, message: 'Shift delete locked', data: null, errorCode: 'SHIFT_LOCKED', statusCode: StatusCodes.CONFLICT, requestId: crypto.randomUUID() },
+          { status: StatusCodes.CONFLICT },
         ),
       ),
     );

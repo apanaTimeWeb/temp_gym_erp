@@ -2,7 +2,7 @@
 'use client';
 import { useRef, useState } from 'react';
 
-import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
+import { resolveManagerSupportTicketsIntentKey, type ManagerSupportTicketsIntentIdempotencyState } from '@/app/frontend_manager/manager_help_support/support_tickets/utils/ManagerSupportTicketsIdempotency';
 import { useManagerSupportTicketsQueries } from '@/app/frontend_manager/manager_help_support/support_tickets/hooks/useManagerSupportTicketsQueries';
 import { useManagerSupportTicketsMutations } from '@/app/frontend_manager/manager_help_support/support_tickets/hooks/useManagerSupportTicketsMutations';
 import { useManagerSupportTicketsUiStore } from '@/app/frontend_manager/manager_help_support/support_tickets/state/useManagerSupportTicketsUiStore';
@@ -18,8 +18,8 @@ export function useManagerSupportTicketsLogic() {
   const ui = useManagerSupportTicketsUiStore();
   const { ticketsQuery, kpisQuery } = useManagerSupportTicketsQueries(ui.statusFilter, ui.categoryFilter);
   const mutations = useManagerSupportTicketsMutations();
-  const createKeyRef = useRef<{ signature: string; key: string } | null>(null);
-  const replyKeyByTicketRef = useRef(new Map<string, { signature: string; key: string }>());
+  const createKeyRef = useRef<ManagerSupportTicketsIntentIdempotencyState | null>(null);
+  const replyKeyByTicketRef = useRef(new Map<string, ManagerSupportTicketsIntentIdempotencyState>());
   const [createError, setCreateError] = useState<unknown>(null);
   const [replyError, setReplyError] = useState<unknown>(null);
 
@@ -47,11 +47,10 @@ export function useManagerSupportTicketsLogic() {
     setCreateError(null);
     try {
       const signature = JSON.stringify(values);
-      const existing = createKeyRef.current;
-      const idempotencyKey = existing?.signature === signature ? existing.key : ManagerInfrastructureIdempotency();
-      createKeyRef.current = { signature, key: idempotencyKey };
-      await mutations.createTicket({ values, idempotencyKey });
-      if (createKeyRef.current?.key === idempotencyKey) createKeyRef.current = null;
+      const nextIntent = resolveManagerSupportTicketsIntentKey(createKeyRef.current, signature);
+      createKeyRef.current = nextIntent;
+      await mutations.createTicket({ values, idempotencyKey: nextIntent.key });
+      if (createKeyRef.current?.key === nextIntent.key) createKeyRef.current = null;
       ui.setIsCreateModalOpen(false);
       return true;
     } catch (submissionError) {
@@ -64,11 +63,10 @@ export function useManagerSupportTicketsLogic() {
     setReplyError(null);
     try {
       const signature = values.message.trim();
-      const existing = replyKeyByTicketRef.current.get(ticketId);
-      const idempotencyKey = existing?.signature === signature ? existing.key : ManagerInfrastructureIdempotency();
-      replyKeyByTicketRef.current.set(ticketId, { signature, key: idempotencyKey });
-      await mutations.sendReply({ ticketId, values, idempotencyKey });
-      if (replyKeyByTicketRef.current.get(ticketId)?.key === idempotencyKey) {
+      const nextIntent = resolveManagerSupportTicketsIntentKey(replyKeyByTicketRef.current.get(ticketId), signature);
+      replyKeyByTicketRef.current.set(ticketId, nextIntent);
+      await mutations.sendReply({ ticketId, values, idempotencyKey: nextIntent.key });
+      if (replyKeyByTicketRef.current.get(ticketId)?.key === nextIntent.key) {
         replyKeyByTicketRef.current.delete(ticketId);
       }
       return true;

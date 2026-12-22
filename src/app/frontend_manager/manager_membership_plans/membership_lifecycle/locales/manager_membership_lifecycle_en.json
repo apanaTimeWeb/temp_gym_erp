@@ -127,6 +127,13 @@
     "CRUD_PT_SESSIONS_INCLUDED": "PT Sessions Included",
     "CRUD_PERMIT_MEMBERSHIP_FREEZE": "Permit Membership Freeze",
     "COPY_RETRY": "Retry",
-    "COPY_CLEAR_FILTERS": "Clear Filters"
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "BOUNDARY_TITLE": "Unable to display membership plans",
+    "BOUNDARY_MESSAGE": "An unexpected display problem occurred. Please retry loading this section.",
+    "BOUNDARY_RETRY": "Retry Section",
+    "VALIDATION_NOTE_REQUIRED": "Please describe the requested plan change.",
+    "ERROR_LOAD_PLANS_FALLBACK": "Unable to load membership plans",
+    "ERROR_LOAD_OVERVIEW_FALLBACK": "Unable to load membership overview",
+    "ERROR_MUTATION_FALLBACK": "Membership request failed"
   }
 }

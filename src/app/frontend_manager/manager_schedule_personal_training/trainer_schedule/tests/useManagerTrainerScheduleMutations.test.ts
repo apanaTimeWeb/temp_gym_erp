@@ -1,12 +1,19 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ManagerMocksTestProviders } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksTestProviders';
 import { managerMswServer } from '@/app/frontend_manager/manager_infrastructure/mocks/ManagerMocksMswTestServer';
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
 import { ManagerTrainerScheduleQueryKeys } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/api/manager_trainer_schedule.query_keys';
 import { useManagerTrainerScheduleMutations } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/hooks/useManagerTrainerScheduleMutations';
 import { managerScheduleHandlers, resetManagerTrainerScheduleMockState } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/mocks/handlers/ManagerTrainerScheduleMockHandlers';
+import { ManagerTrainerScheduleDomainError } from '@/app/frontend_manager/manager_schedule_personal_training/trainer_schedule/utils/ManagerTrainerScheduleDomainError';
+
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'mgr-1', tenantId: 'gym-1', branchId: null },
+  }),
+}));
 
 beforeAll(() => managerMswServer.listen({ onUnhandledRequest: 'error' }));
 beforeEach(() => {
@@ -21,14 +28,15 @@ describe('useManagerTrainerScheduleMutations contract', () => {
     expect(typeof useManagerTrainerScheduleMutations).toBe('function');
   });
 
-  it('isolates schedule query keys across tenant and user scopes', () => {
+  it('isolates schedule query keys across tenant, branch, and user scopes', () => {
     const keyA = ManagerTrainerScheduleQueryKeys.list({ day: 'Monday' }, { tenantId: 'gym-1', userId: 'mgr-1' });
     const keyB = ManagerTrainerScheduleQueryKeys.list({ day: 'Monday' }, { tenantId: 'gym-2', userId: 'mgr-1' });
     expect(keyA).not.toEqual(keyB);
-    expect(keyA.slice(0, 3)).toEqual(ManagerTrainerScheduleQueryKeys.scopedAll({ tenantId: 'gym-1', userId: 'mgr-1' }));
+    expect(keyA.slice(0, 4)).toEqual(ManagerTrainerScheduleQueryKeys.scopedAll({ tenantId: 'gym-1', userId: 'mgr-1' }));
+    expect(keyA[2]).toBe('all');
   });
 
-  it('throws ManagerInfrastructureDomainError when shift creation fails for an unknown trainer', async () => {
+  it('throws ManagerTrainerScheduleDomainError when shift creation fails for an unknown trainer', async () => {
     const { result } = renderHook(() => useManagerTrainerScheduleMutations(), { wrapper: ManagerMocksTestProviders });
     let caughtError: unknown;
     await act(async () => {
@@ -47,7 +55,7 @@ describe('useManagerTrainerScheduleMutations contract', () => {
         caughtError = err;
       }
     });
-    expect(caughtError).toBeInstanceOf(ManagerInfrastructureDomainError);
+    expect(caughtError).toBeInstanceOf(ManagerTrainerScheduleDomainError);
     expect((caughtError as Error).message).toBe('Trainer not found');
   });
 });

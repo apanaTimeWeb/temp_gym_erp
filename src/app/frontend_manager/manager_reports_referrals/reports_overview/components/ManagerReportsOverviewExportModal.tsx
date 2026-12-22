@@ -6,9 +6,9 @@ import { X, Download, RotateCcw, CheckCircle2, FileSpreadsheet, FileText, Databa
 import { useTranslations } from 'next-intl';
 
 import { useManagerInfrastructureDialogFocusTrap } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureDialogFocusTrap';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
 import { useManagerReportsOverviewLogic } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/hooks/useManagerReportsOverviewLogic';
 import type { ReportExportRequest } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/types/manager_reports_overview.types';
+import { getManagerReportsOverviewErrorMessage } from '@/app/frontend_manager/manager_reports_referrals/reports_overview/utils/ManagerReportsOverviewErrorToast';
 
 interface ManagerReportsOverviewExportModalProps {
   isOpen: boolean;
@@ -41,7 +41,9 @@ export default function ManagerReportsOverviewExportModal({ isOpen, onClose }: M
   const [exportErrorMessage, setExportErrorMessage] = useState<string | null>(null);
 
   const dialogRef = useRef<HTMLDivElement>(null);
+  const fromDateInputRef = useRef<HTMLInputElement>(null);
   useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen, onClose });
+  const isDateRangeInvalid = Boolean(fromDate && toDate && fromDate > toDate);
 
   const branchOptions = useMemo(() => {
     const branches = (summary?.branchComparisons ?? []).map((row) => row.gymBranch);
@@ -65,6 +67,8 @@ export default function ManagerReportsOverviewExportModal({ isOpen, onClose }: M
     setExportErrorMessage(null);
     if (fromDate && toDate && fromDate > toDate) {
       setExportErrorMessage(t('EXPORT_INVALID_DATE_RANGE'));
+      fromDateInputRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      fromDateInputRef.current?.focus();
       return;
     }
     try {
@@ -80,7 +84,7 @@ export default function ManagerReportsOverviewExportModal({ isOpen, onClose }: M
         window.open(response.data.downloadUrl, '_blank', 'noopener,noreferrer');
       }
     } catch (error: unknown) {
-      setExportErrorMessage(ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')));
+      setExportErrorMessage(getManagerReportsOverviewErrorMessage(error, t('ERROR_EXPORT_FALLBACK')));
     }
   };
 
@@ -198,10 +202,14 @@ export default function ManagerReportsOverviewExportModal({ isOpen, onClose }: M
                 {t('EXPORT_FROM_DATE')}
               </label>
               <input
+                ref={fromDateInputRef}
                 id="manager-export-from-date"
                 data-testid="manager_reports-export-from-date"
                 type="date"
                 value={fromDate}
+                max={toDate || undefined}
+                aria-invalid={isDateRangeInvalid || undefined}
+                aria-describedby={exportErrorMessage ? 'manager-export-modal-error' : undefined}
                 onChange={(e) => setFromDate(e.target.value)}
                 className="min-h-11 w-full px-3 py-2 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
@@ -215,6 +223,9 @@ export default function ManagerReportsOverviewExportModal({ isOpen, onClose }: M
                 data-testid="manager_reports-export-to-date"
                 type="date"
                 value={toDate}
+                min={fromDate || undefined}
+                aria-invalid={isDateRangeInvalid || undefined}
+                aria-describedby={exportErrorMessage ? 'manager-export-modal-error' : undefined}
                 onChange={(e) => setToDate(e.target.value)}
                 className="min-h-11 w-full px-3 py-2 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
@@ -223,7 +234,7 @@ export default function ManagerReportsOverviewExportModal({ isOpen, onClose }: M
 
           {/* Error / Success Notifications */}
           {exportErrorMessage && (
-            <div role="alert" data-testid="manager_reports-export-modal-error" className="p-3 bg-danger-bg border border-danger rounded-xl text-xs text-danger-text font-medium">
+            <div id="manager-export-modal-error" role="alert" data-testid="manager_reports-export-modal-error" className="p-3 bg-danger-bg border border-danger rounded-xl text-xs text-danger-text font-medium">
               {exportErrorMessage}
             </div>
           )}

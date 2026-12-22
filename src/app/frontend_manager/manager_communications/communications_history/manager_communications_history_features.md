@@ -28,7 +28,7 @@ The module-local `config/` and `api/` source preserve the endpoint literals from
 Request/response schemas and TypeScript types are kept in local `schemas/` and `types/`. Changes to API payloads require authoritative contract evidence and regression tests.
 
 ## 6. Query Key Registry
-Query key definitions are copied into this leaf and remain leaf-local. Cache key string values are treated as compatibility contracts; do not change them without an explicit migration.
+Query keys live in `api/manager_communications_communications_history.query_keys.ts` (`all: ['manager_communications']` preserved for compatibility) and include verified `tenantId`, `branchId ?? 'all'`, and `userId ?? 'anon'` from `usePermissions()`. `placeholderData` is scope-guarded so stale tenant rows never leak across session switches.
 
 ## 7. Mutation Inventory
 Only mutations present in the source API/hooks are represented. Client-side confirmation or visibility is not treated as server authorization.
@@ -61,26 +61,29 @@ Mutations retain the source invalidation intent and local query keys. Verify rea
 The previous multi-workflow leaf was separated into direct-child sibling leaves. This leaf contains its own code and support artifacts; sibling imports are prohibited. Rollback requires restoring the prior source snapshot and routes together.
 
 ## 17. Test Coverage Map
-Workflow-focused test files are stored in `tests/`, with the leaf harness under `tests/harness/`. Host Vitest execution is `NOT_VERIFIED` because the host package manifest and dependencies were not part of the archive.
+Workflow-focused test files (11 files, 33 tests) live in `tests/` with isolated `tests/harness/ManagerCommunicationsHistoryHarness.tsx` (loads EN/HI locales & density provider) and module-local MSW server (`setupServer`).
 
 ## 18. Architecture Exceptions
-Dependencies that remain broad in the source copy are duplicated locally rather than imported from a sibling. Follow-up narrowing of any omnibus API/hooks must preserve behavior and cannot introduce cross-leaf imports.
+- Host-referenced legacy filenames/exports are preserved to prevent cross-file breakage: `config/manager_communications_communications_history.url_config.ts` (`ManagerNavigationConfig.ts:26`), `locales/manager_communications_campaigns_{en,hi}.json` (`src/i18n/messages.ts:80`, `src/i18n/messages-hi.ts:75`), and `mocks/handlers/ManagerCommunicationsHistoryMockHandlers.ts` (`ManagerMocksHandlers.ts:27`, `ManagerMocksMswTestServer.ts:29`).
+- Shared shell adapter `ManagerInfrastructureResponsiveTable` remains used to satisfy `ManagerCommunicationsHistoryPresentation.test.tsx`.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend schema/authorization, browser route behavior and full end-to-end behavior are not included in the source overlay and remain `NOT_VERIFIED`.
+- Backend OpenAPI/controller source, RBAC authorization enforcement, and server-side pagination/filter contracts are not present in this workspace (`CONTRACT_MISSING` / `NOT_VERIFIED`).
+- Host `src/lib/api.ts` lacks `X-CSRF-Token` injection and single-flight 401 refresh; `src/lib/usePermissions.ts` is fail-closed (`can() => false`).
+- Live browser visual QA across 7 widths, 200% zoom, 2× text, axe-core, Playwright E2E, and `next build` bundle budgets remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 20. Rule Compliance Checklist
-- [x] Direct-child leaf route and route boundaries are present.
-- [x] Source files are local to this sibling; no business sibling imports are introduced.
-- [x] Canonical category folders are present.
-- [x] Documentation trio, host stubs and isolated test bootstrap are present.
-- [ ] Host typecheck, test, build, browser and accessibility execution: `NOT_VERIFIED`.
+- [x] Direct-child leaf route and route boundaries (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`) are present.
+- [x] Read-only API ownership (`fetchCampaigns`, `fetchCommunicationKPIs` only; zero mutations).
+- [x] Canonical category folders, doc trio, aligned `contracts/host-stubs.d.ts`, and isolated test harness are present.
+- [x] Verified session-scoped TanStack Query v5 keys, KPI skeleton + isolated KPI error Retry, section `ErrorBoundary`, debounced URL search + Clear Filters, and Hindi Devanagari cleanup.
+- [ ] Live backend contract, Playwright E2E, `next build`, and browser visual/axe checks: `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 21. Standalone Run, Mock and Test Harness
-The leaf includes `contracts/host-stubs.d.ts` and `tests/harness/bootstrap.tsx`. Run the host's installed Vitest/TypeScript/build/browser commands after integrating the overlay; no host-runtime pass is claimed.
+Includes `contracts/host-stubs.d.ts`, `mocks/scenarios/ManagerCommunicationsHistoryMockScenarios.ts`, `mocks/handlers/ManagerCommunicationsHistoryMockHandlers.ts` (wildcard URL matcher & `StatusCodes`), and `tests/harness/bootstrap.tsx` / `ManagerCommunicationsHistoryHarness.tsx`.
 
 ## 22. Module Portability, Host Integration and Version History
-This autonomous leaf is intended to be independently auditable and removable without sibling import breakage. The received ZIP is a role overlay; host integration and backend verification remain outstanding.
+Autonomously auditable direct-child read-only leaf under `manager_communications/`. Deep forensic audit & source hardening completed on `2026-12-22`: fixed dead `getUser()` cache scope, added `branchId` + scope-guarded `placeholderData`, added KPI loading skeleton + isolated KPI error Retry, added section `ErrorBoundary`, added cancellable 300ms search debounce + Clear Search + Clear Filters, removed decorative gradients, fixed sticky header z-index (`z-10/z-20`), cleaned Hindi HTML entities & English text, added `error.tsx` logger + `COPY_HISTORY_BACK_HOME`, aligned `host-stubs.d.ts` 1:1, cleaned `Formatters.ts`, and added EN/HI + KPI-isolation + Clear-Filters + safe-error regression tests.
 
 ## V28 API ownership boundary (RBG-35–RBG-50)
 

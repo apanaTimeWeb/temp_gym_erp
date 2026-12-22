@@ -1,37 +1,51 @@
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
+// DATA FLOW: Feature API/Query → module query hook → owning feature component
 'use client';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
-import { getUser } from '@/lib/api';
-
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
+import { usePermissions } from '@/lib/usePermissions';
 
 import { ManagerMaintenanceRequestsApi } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/api/manager_maintenance_requests.api';
-import { ManagerMaintenanceRequestsQueryKeys } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/api/manager_maintenance_requests.query_keys';
+import {
+  isSameMaintenanceScope,
+  ManagerMaintenanceRequestsQueryKeys,
+} from '@/app/frontend_manager/manager_maintenance/maintenance_requests/api/manager_maintenance_requests.query_keys';
+import { ManagerMaintenanceRequestsDomainError } from '@/app/frontend_manager/manager_maintenance/maintenance_requests/utils/ManagerMaintenanceRequestsDomainError';
 
 const MAINTENANCE_STALE_TIME_MS = 60_000;
 const MAINTENANCE_GC_TIME_MS = 300_000;
 
 /**
- * @description Coordinates tenant- and user-scoped maintenance ticket queries through ManagerMaintenanceRequestsApi.
- * @dependencies Uses ManagerMaintenanceRequestsApi, ManagerMaintenanceRequestsQueryKeys, getUser(), and ManagerInfrastructureDomainError.
- * @edge-case Throws ManagerInfrastructureDomainError when !response.success so failed requests enter isError state instead of masquerading as empty.
+ * @description Coordinates tenant-, branch-, and user-scoped maintenance ticket queries through ManagerMaintenanceRequestsApi.
+ * @dependencies Uses ManagerMaintenanceRequestsApi, ManagerMaintenanceRequestsQueryKeys, usePermissions(), and ManagerMaintenanceRequestsDomainError.
+ * @edge-case Throws ManagerMaintenanceRequestsDomainError on !response.success and prevents cross-scope placeholder flashes on tenant/branch/user switch.
  */
 export function useManagerMaintenanceRequestsTickets() {
-  const user = getUser();
-  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null };
+  const t = useTranslations('MANAGER_MAINTENANCE_REQUESTS');
+  const { user } = usePermissions();
+  const scope = {
+    tenantId: user?.tenantId ?? null,
+    branchId: null,
+    userId: user?.id ?? null,
+  };
+  const loadFallback = t('ERROR_LOAD_FALLBACK');
 
   return useQuery({
     queryKey: ManagerMaintenanceRequestsQueryKeys.lists(scope),
     queryFn: async () => {
       const response = await ManagerMaintenanceRequestsApi.fetchMaintenanceIssues();
       if (!response.success) {
-        throw new ManagerInfrastructureDomainError(response.message || 'Unable to load maintenance issues');
+        throw new ManagerMaintenanceRequestsDomainError(response.message || loadFallback, {
+          statusCode: response.statusCode,
+          errorCode: response.errorCode,
+          validationErrors: response.validationErrors,
+        });
       }
       return response.data;
     },
     staleTime: MAINTENANCE_STALE_TIME_MS,
     gcTime: MAINTENANCE_GC_TIME_MS,
-    placeholderData: (previousData) => previousData,
+    placeholderData: (previousData, previousQuery) =>
+      isSameMaintenanceScope(previousQuery?.queryKey, scope) ? previousData : undefined,
   });
 }

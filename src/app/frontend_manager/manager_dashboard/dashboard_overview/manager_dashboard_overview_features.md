@@ -1,4 +1,4 @@
-# Manager Dashboard Overview — Autonomous Leaf (RBG15 checkpoint)
+# Manager Dashboard Overview — Autonomous Leaf (Audited Source Checkpoint)
 
 ## 1. Module Purpose
 Own the Manager Dashboard's read-oriented overview. The leaf now owns the active leaf route, presentation components, query/state hooks, constants, formatters, API client, response schema, domain types, MSW fixture/handler, and focused tests. The UI summarizes KPIs, revenue/member growth, recent members, pending payments and expiring memberships.
@@ -16,7 +16,7 @@ The leaf-owned API client uses `GET /api/v1/manager/dashboard/stats` from `confi
 Aggregate response validation is owned by `schemas/manager_dashboard_overview.schemas.ts`; the corresponding domain types are in `types/manager_dashboard_overview.types.ts`. The existing schema includes KPIs, chart series, member/payment summaries and membership status counts.
 
 ## 6. Query Key Registry
-The leaf-owned key namespace is `['manager_dashboard']`, with stats keys shaped as `['manager_dashboard', 'stats', params]`. Preserve this shape to avoid accidental cache duplication.
+The leaf-owned key namespace root is `['manager_dashboard']`, with stats keys shaped as `['manager_dashboard', 'overview', tenantId, branchId, userId, 'stats', params]` via `usePermissions()` (`useDashboardOverviewTenantScope`). `placeholderData` is strictly guarded against cross-scope key prefix mismatches so stale session data never leaks.
 
 ## 7. Mutation Inventory
 No Dashboard-owned create/update/delete API methods are evidenced in the current module. Dashboard summary widgets may link to other domains, but those workflows remain owned by their respective domains. Do not add mutation behavior without a verified requirement and API contract.
@@ -55,7 +55,10 @@ The leaf `tests/` directory owns behavior, query, URL-state, URL-contract, forma
 No architecture exception is approved for the leaf implementation. The remaining root-owned routing/configuration and localization compatibility artifacts are explicitly tracked migration work; they are not a claim that the overall Manager frontend is release-complete.
 
 ## 19. Known Contract Gaps
-The authoritative backend API specification, server-side authorization evidence, tenant-isolation evidence and host runtime configuration are absent from the supplied archive. Record these as `NOT_VERIFIED`; do not infer payload fields beyond the current schema and fixture.
+- `CONTRACT_MISSING`: Authoritative backend OpenAPI/DTO/RBAC specification and tenant-isolation enforcement proof are absent from this workspace.
+- Host gap (out of module scope): `src/lib/api.ts` lacks `X-CSRF-Token` injection and single-flight 401 refresh.
+- `DEFERRED_TO_HOST_RUNTIME`: Live backend, `next build`, browser 7-width / 200% zoom, Playwright E2E, live `axe-core`, and CWV measurements.
+- Host refs preserved: `MOCK_DASHBOARD_STATS` (`src/lib/managerMockHandlers.ts:5`), `managerDashboardHandlers` (`ManagerMocksHandlers.ts:3`), `MANAGER_DASHBOARD_OVERVIEW_ROUTES` (`ManagerNavigationConfig.ts:4`).
 
 ## 20. Rule Compliance Checklist
 - [x] Candidate URL config names current and proposed route paths.

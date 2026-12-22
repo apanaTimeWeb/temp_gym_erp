@@ -29,7 +29,7 @@ export default function ManagerExerciseLibraryEmptyState({
       aria-live="polite"
       className="flex flex-col items-center justify-center gap-3 py-8 text-center text-text-secondary"
     >
-      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-text-secondary">
+      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-input text-text-secondary">
         <Dumbbell size={18} strokeWidth={2} aria-hidden="true" />
       </div>
       <p className="text-sm">{message}</p>

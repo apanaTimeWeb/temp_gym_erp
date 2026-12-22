@@ -8,13 +8,13 @@ import { useTranslations } from 'next-intl';
 
 import { logger } from '@/lib/logger';
 
-import type { ManagerInfrastructureRouteErrorProps } from '@/app/frontend_manager/manager_infrastructure/types/ManagerInfrastructureRouteErrorTypes';
-
-
-
+interface ManagerReportsOverviewErrorProps {
+  readonly error: Error & { digest?: string };
+  readonly reset: () => void;
+}
 
 /** @description Route-level ManagerReportsOverviewError for the Manager frontend module. */
-export default function ManagerReportsOverviewError({ error, reset }: ManagerInfrastructureRouteErrorProps) {
+export default function ManagerReportsOverviewError({ error, reset }: ManagerReportsOverviewErrorProps) {
   const t = useTranslations('MANAGER_REPORTS_OVERVIEW');
 
 // EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.

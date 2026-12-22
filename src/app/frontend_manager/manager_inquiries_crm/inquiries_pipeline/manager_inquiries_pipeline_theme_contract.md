@@ -73,3 +73,13 @@ When this feature is copied to another compatible application, define the listed
 
 | CSS Variable | Current Usage |
 | --- | --- |
+| `--primary-text` | AA-compliant gold text/icon accent |
+| `--border-input` | AA-compliant form control border (`>=3:1`) |
+| `--surface-highlight` | Sticky table header (`z-10`) surface |
+| `--surface-hover` | Interactive hover surface |
+
+## Z-Index Layer Alignment
+
+- Sticky table headers (`thead`), toolbar container, and modal header bars use `z-10`.
+- Modal and lead-details drawer overlays use `z-30`.
+- Aggressive `bg-gradient-to-r` strips, `blur-2xl` glows, and decorative KPI `<svg>` waves are replaced with solid semantic accent bars (`bg-primary`, `bg-success`, `bg-warning`, `bg-info`).

@@ -115,6 +115,8 @@
     "TABLE_HEADER_OVERDUE_AMOUNT": "Overdue Amount",
     "TABLE_HEADER_DUE_DATE": "Due Date",
     "TABLE_HEADER_DAYS_OVERDUE": "Days Overdue",
-    "TEXT_INVALID_DATE_RANGE": "Start date must be on or before end date."
+    "TEXT_INVALID_DATE_RANGE": "Start date must be on or before end date.",
+    "COPY_CLEAR_SEARCH": "Clear search",
+    "COPY_LOADING": "Loading..."
   }
 }

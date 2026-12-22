@@ -7,10 +7,16 @@ describe('manager_expenses query-key namespace', () => {
     expect(ManagerExpenseRegisterAndReportingQueryKeys.all).toEqual(['manager_expenses']);
   });
 
-  it('isolates list, stats, and detail cache entries by normalized tenant and user scope', () => {
-    const scopeA = { tenantId: 'tenant-1', userId: 'user-1' };
-    const scopeB = { tenantId: 'tenant-2', userId: 'user-1' };
-    expect(ManagerExpenseRegisterAndReportingQueryKeys.scopedAll()).toEqual(['manager_expenses', 'scoped', null, null]);
+  it('isolates list, stats, and detail cache entries by normalized tenant, branch, and user scope', () => {
+    const scopeA = { tenantId: 'tenant-1', branchId: 'branch-a', userId: 'user-1' };
+    const scopeB = { tenantId: 'tenant-1', branchId: 'branch-b', userId: 'user-1' };
+    expect(ManagerExpenseRegisterAndReportingQueryKeys.scopedAll()).toEqual([
+      'manager_expenses',
+      'scoped',
+      'anon-tenant',
+      'all',
+      'anon',
+    ]);
     expect(ManagerExpenseRegisterAndReportingQueryKeys.list({ page: '1' }, scopeA)).not.toEqual(
       ManagerExpenseRegisterAndReportingQueryKeys.list({ page: '1' }, scopeB),
     );
@@ -18,6 +24,7 @@ describe('manager_expenses query-key namespace', () => {
       'manager_expenses',
       'scoped',
       'tenant-1',
+      'branch-a',
       'user-1',
       'stats',
       { range: 'this_month' },
@@ -26,6 +33,7 @@ describe('manager_expenses query-key namespace', () => {
       'manager_expenses',
       'scoped',
       'tenant-1',
+      'branch-a',
       'user-1',
       'detail',
       'exp-1',

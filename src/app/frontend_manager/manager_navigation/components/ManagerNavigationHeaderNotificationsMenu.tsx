@@ -52,7 +52,7 @@ export default function ManagerNavigationHeaderNotificationsMenu({
             setIsOpen((prev) => !prev);
           }
         }}
-        className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-info/30 bg-info-bg text-info-text hover:bg-surface-hover hover:text-text-primary shadow-card motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-info bg-info-bg text-info-text hover:bg-surface-hover hover:text-text-primary shadow-card motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
       >
         <Bell size={18} strokeWidth={2} aria-hidden="true" />
         {unreadCount > 0 && (
@@ -61,7 +61,7 @@ export default function ManagerNavigationHeaderNotificationsMenu({
       </Link>
 
       {isOpen && (
-        <div className="manager-header-dropdown absolute end-0 top-full z-30 pt-2">
+        <div className="manager-header-dropdown absolute end-0 top-full z-40 pt-2">
           <div
             role="region"
             aria-label={t('TEXT_NOTIFICATIONS_DROPDOWN')}
@@ -71,7 +71,7 @@ export default function ManagerNavigationHeaderNotificationsMenu({
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-text-primary">{t('NAV_NOTIFICATIONS')}</span>
                 {unreadCount > 0 ? (
-                  <span className="rounded-full border border-info/30 bg-info-bg px-2 py-0.5 text-[10px] font-semibold text-info-text">
+                  <span className="rounded-full border border-info bg-info-bg px-2 py-0.5 text-[10px] font-semibold text-info-text">
                     {t('TEXT_NEW_COUNT', { count: unreadCount })}
                   </span>
                 ) : (

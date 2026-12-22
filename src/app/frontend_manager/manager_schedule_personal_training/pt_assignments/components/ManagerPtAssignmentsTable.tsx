@@ -54,12 +54,12 @@ export default function ManagerPtAssignmentsTable({ assignments, totalAssignment
         <span className="text-xs text-text-secondary font-medium">{totalAssignments} {t("COPY_TOTAL")}</span>
       </div>
 
-      <div className="max-h-160 overflow-auto">
+      <div role="region" tabIndex={0} aria-label={t('TEXT_ARIA_ASSIGNMENTS_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
         <ManagerInfrastructureResponsiveTable labels={[t('COPY_MEMBER'), t('COPY_TRAINER_3'), t('COPY_PACKAGE'), t('COPY_PROGRESS'), t('COPY_ACTION')]}>
           <table className="w-full text-start border-collapse min-w-176">
-            <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+            <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
               <tr>
-                <th className="sticky start-0 z-30 bg-surface-highlight border-e border-border py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t("COPY_MEMBER")}</th>
+                <th className="sticky start-0 z-10 bg-surface-highlight border-e border-border py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t("COPY_MEMBER")}</th>
                 <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t("COPY_TRAINER_3")}</th>
                 <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider">{t("COPY_PACKAGE")}</th>
                 <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider min-w-40">{t("COPY_PROGRESS")}</th>
@@ -93,7 +93,7 @@ export default function ManagerPtAssignmentsTable({ assignments, totalAssignment
                   
                   return (
                     <tr key={a.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                      <td className="sticky start-0 z-10 bg-card border-e border-border py-3 px-4 text-sm font-medium text-text-primary whitespace-nowrap">
+                      <td className="sticky start-0 z-10 bg-card group-hover:bg-surface-hover motion-safe:transition-colors border-e border-border py-3 px-4 text-sm font-medium text-text-primary whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <span>{a.memberName}</span>
                           <CopyButton value={a.memberName} />

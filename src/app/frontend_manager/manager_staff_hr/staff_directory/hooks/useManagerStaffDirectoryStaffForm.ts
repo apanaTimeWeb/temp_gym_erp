@@ -1,39 +1,59 @@
-// DATA FLOW: Owning module inputs → this hook state/derived result → consuming module-owned components.
+// DATA FLOW: Modal UI state → RHF/Zod staff draft → saveStaff mutation callback → close/reset.
 'use client';
-import { useEffect } from 'react';
 
+import { useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { useForm, type FieldErrors } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
-
 import { EMPTY_STAFF } from '@/app/frontend_manager/manager_staff_hr/staff_directory/constants/manager_staff_payroll_and_attendance_form_defaults.constants';
 import { useManagerStaffDirectoryContext } from '@/app/frontend_manager/manager_staff_hr/staff_directory/hooks/useManagerStaffDirectoryUIState';
 import { managerHrStaffFormSchema } from '@/app/frontend_manager/manager_staff_hr/staff_directory/schemas/manager_staff_payroll_and_attendance_staff_form.schemas';
 import type { StaffFormInput, StaffFormValues } from '@/app/frontend_manager/manager_staff_hr/staff_directory/types/manager_staff_payroll_and_attendance_form.types';
+import { getManagerStaffDirectoryErrorMessage } from '@/app/frontend_manager/manager_staff_hr/staff_directory/utils/ManagerStaffDirectoryErrorMessage';
 
+const STAFF_FIELD_TARGETS: Array<{ field: keyof StaffFormInput; selector: string }> = [
+  { field: 'name', selector: '#manager-staff-directory-field-name' },
+  { field: 'email', selector: '#manager-staff-directory-field-email' },
+  { field: 'phone', selector: '#manager-staff-directory-field-phone' },
+  { field: 'salary', selector: '#manager-staff-directory-field-salary' },
+  { field: 'role', selector: '#manager-staff-directory-role' },
+  { field: 'gender', selector: '#manager-staff-directory-gender' },
+  { field: 'joinDate', selector: '#manager-staff-directory-join-date' },
+  { field: 'temporaryPassword', selector: '#manager-staff-directory-temporary-password' },
+  { field: 'bankAccountNumber', selector: '#manager-staff-directory-account-number' },
+  { field: 'ifscCode', selector: '#manager-staff-directory-ifsc-code' },
+  { field: 'panNumber', selector: '#manager-staff-directory-pan-number' },
+  { field: 'emergencyContactPhone', selector: '#manager-staff-directory-emergency-phone' },
+];
 
-/** Coordinates staff editor lifecycle independently of the modal rendering tree. */
+function focusFirstInvalidStaffField(fieldErrors: FieldErrors<StaffFormInput>): void {
+  if (typeof document === 'undefined') return;
+  for (const target of STAFF_FIELD_TARGETS) {
+    if (!fieldErrors[target.field]) continue;
+    const el = document.querySelector<HTMLElement>(target.selector);
+    if (el) {
+      el.scrollIntoView?.({ block: 'center' });
+      el.focus?.();
+    }
+    break;
+  }
+}
+
 /**
- * @description Coordinates hr feature state and its documented UI/API boundary through useManagerStaffPayrollAndAttendanceStaffForm.
- * @dependencies Uses useManagerStaffPayrollAndAttendanceLogic, ManagerStaffPayrollAndAttendanceStaffFormSchema, ManagerStaffPayrollAndAttendanceFormTypes, ManagerInfrastructureToManagerMinorUnits and ManagerInfrastructureFromManagerMinorUnits.
- * @edge-case preserves documented empty, retry, and boundary states for this module.
- */
-/** @description Module-owned custom hook for the owning Manager feature. @dependencies Uses documented module state/API infrastructure only. @edge-case Preserves loading, empty, error, retry, and permission-sensitive behavior defined by the feature contract. */
-// DATA FLOW: Feature API/Query or module UI state → custom hook → owning feature component
-/**
- * @description useManagerStaffPayrollAndAttendanceStaffForm owns the hr feature-level flow described by the module contract.
- * @dependencies Uses feature-owned APIs, query keys, schemas, types, constants, stores, and approved global infrastructure only.
- * @edge-case Preserves loading, empty, error, retry, cancellation, permission, and direct-URL behavior documented for this flow.
+ * @description Coordinates staff editor RHF+Zod lifecycle, invalid-field focus, dirty exit guard, and safe root error display.
  */
 export function useManagerStaffPayrollAndAttendanceStaffForm() {
   const t = useTranslations('MANAGER_STAFF_PAYROLL_AND_ATTENDANCE');
   const { showModal, setShowModal, editId, editData, saveStaff, saving, clearSaveIntentKey } = useManagerStaffDirectoryContext();
-  const form = useForm<StaffFormInput, unknown, StaffFormValues>({ resolver: zodResolver(managerHrStaffFormSchema), defaultValues: EMPTY_STAFF });
-// EFFECT: Effect lifecycle and dependency list are intentionally scoped to values that control this side effect.
+  const form = useForm<StaffFormInput, unknown, StaffFormValues>({
+    resolver: zodResolver(managerHrStaffFormSchema),
+    defaultValues: EMPTY_STAFF,
+  });
+
+  // EFFECT: Hydrate or clear modal form when opening/editing a staff record.
   useEffect(() => {
     clearSaveIntentKey?.();
     if (!showModal) return;
@@ -54,18 +74,24 @@ export function useManagerStaffPayrollAndAttendanceStaffForm() {
       })(),
     });
   }, [clearSaveIntentKey, editData, form, showModal]);
+
   const { confirmAndClose } = useManagerInfrastructureUnsavedChangesGuard(showModal && form.formState.isDirty);
   const handleClose = () => {
     if (saving || form.formState.isSubmitting) return;
     void confirmAndClose(() => setShowModal(false));
   };
-  const submit = form.handleSubmit(async (values) => {
-    try {
-      await saveStaff(values);
-      form.reset(values);
-    } catch (error) {
-      form.setError('root', { message: ManagerInfrastructureGetErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
-    }
-  });
+  const submit = form.handleSubmit(
+    async (values) => {
+      try {
+        await saveStaff(values);
+        form.reset(values);
+      } catch (error) {
+        form.setError('root', { message: getManagerStaffDirectoryErrorMessage(error, t('TEXT_GENERIC_ERROR')) });
+      }
+    },
+    (fieldErrors) => {
+      focusFirstInvalidStaffField(fieldErrors);
+    },
+  );
   return { showModal, editId, saving, form, handleClose, submit };
 }

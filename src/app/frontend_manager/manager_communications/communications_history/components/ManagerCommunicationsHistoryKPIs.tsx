@@ -1,6 +1,6 @@
-// RESPONSIBILITY: Renders ManagerCommunicationsCampaignsKPIs's feature UI and orchestrates presentation through module-owned hooks; it does not own API transport or business rules.
+// RESPONSIBILITY: Renders summary KPI cards with matching loading skeletons and isolated error retry banner.
 'use client';
-import { Send, MessageCircle, Mail, BarChart3 } from 'lucide-react';
+import { AlertTriangle, BarChart3, Mail, MessageCircle, Send } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import ManagerStatCard from '@/components/ui/manager_stat_card/ManagerStatCard';
@@ -8,13 +8,45 @@ import ManagerStatCard from '@/components/ui/manager_stat_card/ManagerStatCard';
 import { useManagerCommunicationsCampaignsLogic } from '@/app/frontend_manager/manager_communications/communications_history/hooks/useManagerCommunicationsHistoryLogic';
 import { ManagerCommunicationsCampaignsFormatNumber } from '@/app/frontend_manager/manager_communications/communications_history/utils/ManagerCommunicationsHistoryFormatters';
 
-/** @description Renders summary KPI cards for campaign delivery counts with locale-aware number formatting. @dependencies Logic hook, ManagerStatCard primitive, and Intl number formatter. @edge-case Returns null safely until KPI payload arrives so zero stale values flash. */
+/** @description Renders summary KPI cards for campaign delivery counts with zero CLS skeleton placeholders and isolated error retry. */
 export default function ManagerCommunicationsCampaignsKPIs() {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
   const locale = useLocale();
 
-  const { kpis } = useManagerCommunicationsCampaignsLogic();
-  if (!kpis) return null;
+  const { kpis, kpisLoading, kpisIsError, kpisErrorMessage, retryKpis } = useManagerCommunicationsCampaignsLogic();
+
+  if (kpisIsError && !kpis) {
+    return (
+      <section
+        role="alert"
+        data-testid="manager_communications-managercommunicationshistory-kpis-error"
+        className="rounded-2xl border border-danger bg-danger-bg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <div className="flex items-center gap-2 text-sm text-danger-text font-medium">
+          <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+          <span>{kpisErrorMessage || t('COPY_HISTORY_KPI_ERROR')}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => { void retryKpis(); }}
+          data-testid="manager_communications-managercommunicationshistory-kpis-retry"
+          className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page self-start sm:self-auto"
+        >
+          {t('COPY_RETRY')}
+        </button>
+      </section>
+    );
+  }
+
+  if (kpisLoading || !kpis) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-hidden="true">
+        {[0, 1, 2, 3].map((slot) => (
+          <div key={`history-kpi-skeleton-${slot}`} className="h-24 rounded-2xl bg-card border border-border motion-safe:animate-pulse" />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

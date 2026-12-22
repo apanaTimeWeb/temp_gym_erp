@@ -53,6 +53,11 @@
     "COPY_CLEAR_FILTERS": "Clear Filters",
     "COPY_ALL_STATUSES": "All Statuses",
     "COPY_PENDING_JOIN": "Pending Join",
-    "COPY_DISMISS_NOTIFICATION": "Dismiss notification"
+    "COPY_DISMISS_NOTIFICATION": "Dismiss notification",
+    "BOUNDARY_TITLE": "Unable to display referrals and rewards",
+    "BOUNDARY_MESSAGE": "An unexpected display problem occurred. Please retry loading this section.",
+    "BOUNDARY_RETRY": "Retry Section",
+    "ERROR_LOAD_KPIS_FALLBACK": "Unable to load referral KPIs",
+    "ERROR_LOAD_LIST_FALLBACK": "Unable to load referrals"
   }
 }

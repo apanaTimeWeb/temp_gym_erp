@@ -112,6 +112,9 @@
     "COPY_DISMISS_NOTIFICATION": "Dismiss notification",
     "COPY_CLEAR_FILTERS": "Clear Filters",
     "TEXT_NO_PRODUCTS_FOUND_MATCHING": "No products found matching \"{value}\".",
-    "COPY_OTHERS": "Others"
+    "COPY_OTHERS": "Others",
+    "CATALOG_BOUNDARY_TITLE": "Section temporarily unavailable",
+    "CATALOG_BOUNDARY_MESSAGE": "This catalog section encountered an unexpected error. Try reloading to recover.",
+    "CATALOG_BOUNDARY_RETRY": "Retry section"
   }
 }

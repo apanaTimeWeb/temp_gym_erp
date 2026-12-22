@@ -10,8 +10,8 @@
 # Manager Maintenance — Forbidden Patterns
 
 - No sibling Manager business imports.
-- No direct business URLs outside `maintenance_url_config.ts`.
-- No direct toast-library calls in feature components/hooks; use Manager toast infrastructure.
+- No direct business URLs outside `config/manager_maintenance_requests.url_config.ts`.
+- No direct toast-library calls in feature components/hooks; use module-local `utils/ManagerMaintenanceRequestsErrorToast.ts` (`sonner` with deterministic `{ id }`).
 - No fake success state without a corresponding API/mock state transition.
 - No raw Tailwind theme colors or semantic background opacity modifiers.
 - No numeric HTTP status literals in API/mock wrappers.

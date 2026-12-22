@@ -108,6 +108,14 @@
     "TEXT_TRACKER_MARK_DONE": "Mark Done",
     "TEXT_TRACKER_MARK_MISSED": "Missed",
     "TEXT_TRACKER_RECORDED": "Recorded",
-    "COPY_CLEAR_SEARCH": "Clear Search"
+    "COPY_CLEAR_SEARCH": "Clear Search",
+    "PT_BOUNDARY_TITLE": "Section temporarily unavailable",
+    "PT_BOUNDARY_MESSAGE": "An unexpected display error occurred in this section. Retry to reload it.",
+    "PT_BOUNDARY_RETRY": "Retry section",
+    "TEXT_SESSION_SCHEDULE_LOCAL_NOTE": "Preview only: session scheduling is stored in memory until the backend booking endpoint is connected.",
+    "TEXT_TRACKER_LOCAL_NOTE": "Mark Done saves to the server. Missed status is preview-only until the backend status endpoint is connected.",
+    "TEXT_ARIA_ASSIGNMENTS_TABLE": "Active personal training assignments table",
+    "TEXT_ARIA_TRACKER_TABLE": "Personal training sessions tracker table",
+    "TEXT_ARIA_WORKLOAD_TABLE": "Trainer workload table"
   }
 }

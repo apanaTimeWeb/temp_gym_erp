@@ -15,6 +15,13 @@ const createWrapper = () => {
   return TestQueryWrapper;
 };
 
+vi.mock('@/lib/usePermissions', () => ({
+  usePermissions: () => ({
+    can: () => false,
+    user: { id: 'u1', tenantId: 't1', branchId: 'b1' },
+  }),
+}));
+
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(() => ({ replace: vi.fn(), push: vi.fn(), back: vi.fn(), refresh: vi.fn() })),
   usePathname: vi.fn(() => '/manager'),

@@ -1,4 +1,4 @@
-// DATA FLOW: URL/local UI state or feature input → feature hook → module-owned TanStack Query/Zustand mutation/query → observable UI result.
+// DATA FLOW: URL search params + UI store → TanStack Query v5 hooks → Attendance UI state & safe CSV export.
 'use client';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
@@ -6,21 +6,32 @@ import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { MANAGER_ITEMS_PER_PAGE } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/ManagerAttendanceTrackingLocalPaginationDefaults';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalGetErrorMessage';
-
 import { ATTENDANCE_TABS } from '@/app/frontend_manager/manager_attendance/attendance_tracking/constants/manager_attendance_tracking_shared.constants';
 import { useManagerAttendanceTrackingMutations } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingMutations';
-import { useAttendanceListQuery, useTodayStatsQuery, useActiveMembersQuery, useStaffQuery } from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingQueries';
+import {
+  useAttendanceListQuery,
+  useTodayStatsQuery,
+  useActiveMembersQuery,
+  useStaffQuery,
+} from '@/app/frontend_manager/manager_attendance/attendance_tracking/hooks/useManagerAttendanceTrackingQueries';
 import { useManagerAttendanceTrackingUiStore } from '@/app/frontend_manager/manager_attendance/attendance_tracking/state/useManagerAttendanceTrackingUiStore';
-import { ManagerAttendanceTrackingDisplayValue } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingFormatters';
+import { resolveManagerAttendanceTrackingPresetDates } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingDateRange';
+import { exportManagerAttendanceTrackingCsv } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingExportCsv';
+import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_attendance/attendance_tracking/utils/ManagerAttendanceTrackingLocalGetErrorMessage';
 import type { AttendanceTab, ManagerAttendanceTrackingViewModel } from '@/app/frontend_manager/manager_attendance/attendance_tracking/types/manager_attendance_tracking.types';
 
-export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingViewModel {
+export interface ManagerAttendanceTrackingExtendedViewModel extends ManagerAttendanceTrackingViewModel {
+  isFetching: boolean;
+  lookupError: boolean;
+}
+
+export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingExtendedViewModel {
   const t = useTranslations('MANAGER_ATTENDANCE_TRACKING');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const ui = useManagerAttendanceTrackingUiStore();
+
   const rawPage = Number(searchParams.get('page') || '1');
   const currentPage = Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1;
   const search = searchParams.get('search') || '';
@@ -34,52 +45,28 @@ export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingVi
 
   const setUrlParam = useCallback((key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set(key, value); else params.delete(key);
+    if (value) params.set(key, value);
+    else params.delete(key);
     if (key !== 'page') params.set('page', '1');
     router.replace(params.size ? `${pathname}?${params.toString()}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
 
-  const setSearch = useCallback((value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set('search', value); else params.delete('search');
-    params.set('page', '1');
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [pathname, router, searchParams]);
-
+  const setSearch = useCallback((value: string) => setUrlParam('search', value || null), [setUrlParam]);
   const setDateFilter = useCallback((value: string) => setUrlParam('date', value || null), [setUrlParam]);
-
-  const setRange = useCallback((value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set('range', value); else params.delete('range');
-    if (value === 'this_year') {
-      const year = new Date().getFullYear();
-      params.set('startDate', `${year}-01-01`);
-      params.set('endDate', `${year}-12-31`);
-    } else if (value === 'this_month') {
-      const now = new Date();
-      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-      params.set('startDate', `${ym}-01`);
-      params.set('endDate', `${ym}-${new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()}`);
-    } else if (value === 'last_month') {
-      const now = new Date();
-      const prevM = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      const ym = `${prevM.getFullYear()}-${String(prevM.getMonth() + 1).padStart(2, '0')}`;
-      params.set('startDate', `${ym}-01`);
-      params.set('endDate', `${ym}-${new Date(prevM.getFullYear(), prevM.getMonth() + 1, 0).getDate()}`);
-    } else if (value === 'last_3_months') {
-      const now = new Date();
-      const threeMAgo = new Date(now.getTime() - 90 * 86400000);
-      const fmt = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      params.set('startDate', fmt(threeMAgo));
-      params.set('endDate', fmt(now));
-    }
-    params.set('page', '1');
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [pathname, router, searchParams]);
-
   const setStatusFilter = useCallback((value: string) => setUrlParam('status', value || null), [setUrlParam]);
   const setCurrentPage = useCallback((value: number) => setUrlParam('page', String(Math.max(1, value))), [setUrlParam]);
   const setTab = useCallback((value: AttendanceTab) => setUrlParam('tab', value), [setUrlParam]);
+
+  const setRange = useCallback((value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set('range', value);
+    else params.delete('range');
+    const resolved = resolveManagerAttendanceTrackingPresetDates(value);
+    if (resolved.startDate) params.set('startDate', resolved.startDate);
+    if (resolved.endDate) params.set('endDate', resolved.endDate);
+    params.set('page', '1');
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [pathname, router, searchParams]);
 
   const params = useMemo(() => {
     const next: Record<string, string> = { page: String(currentPage), limit: String(MANAGER_ITEMS_PER_PAGE) };
@@ -93,52 +80,37 @@ export function useManagerAttendanceTrackingLogic(): ManagerAttendanceTrackingVi
     return next;
   }, [currentPage, dateFilter, search, endDate, range, startDate, statusFilter, tab]);
 
-  const { data: listData, isPending: listLoading, isError: listError, error: listErrorValue, refetch } = useAttendanceListQuery(params);
-  const { data: statsData, isPending: statsLoading, isError: statsError, error: statsErrorValue } = useTodayStatsQuery(range);
-  const { data: membersData, isError: membersError, error: membersErrorValue } = useActiveMembersQuery();
-  const { data: staffData, isError: staffError, error: staffErrorValue } = useStaffQuery();
+  const { data: listData, isPending: listLoading, isFetching: listFetching, isError: listError, error: listErrorValue, refetch } = useAttendanceListQuery(params);
+  const { data: statsData, isPending: statsLoading, isFetching: statsFetching, isError: statsError, error: statsErrorValue, refetch: refetchStats } = useTodayStatsQuery(range);
+  const { data: membersData, isError: membersError } = useActiveMembersQuery();
+  const { data: staffData, isError: staffError } = useStaffQuery();
+
   const members = useMemo(() => membersData?.members || [], [membersData]);
   const staff = useMemo(() => staffData?.staff || [], [staffData]);
   const records = useMemo(() => listData?.attendances || [], [listData?.attendances]);
   const totalRecords = listData?.total || 0;
   const todayStats = statsData || { totalCheckIns: 0, memberCheckIns: 0, staffCheckIns: 0 };
-  const isPending = listLoading || statsLoading;
-  const isError = listError || statsError || membersError || staffError;
-  const attendanceQueryError = [listErrorValue, statsErrorValue, membersErrorValue, staffErrorValue].find(Boolean);
-  const errorMessage = attendanceQueryError ? ManagerInfrastructureGetErrorMessage(attendanceQueryError, t('TEXT_GENERIC_ERROR')) : '';
-  const { markAttendance, checkOutAttendance, checkingOutId } = useManagerAttendanceTrackingMutations(
-    members,
-    staff,
-    ui.setSaving,
-    ui.setShowModal,
-    ui.setForm,
-    ui.showToast,
-  );
+  const isError = listError || statsError;
+  const queryError = [listErrorValue, statsErrorValue].find(Boolean);
+  const errorMessage = queryError ? ManagerInfrastructureGetErrorMessage(queryError, t('TEXT_GENERIC_ERROR')) : '';
 
-  const exportAttendance = useCallback(() => {
-    const csvContent = [
-      ['Date', 'Name', 'Role', 'Status', 'Check In', 'Check Out'],
-      ...records.map((record) => [
-        record.date,
-        ManagerAttendanceTrackingDisplayValue(record.member?.name || record.staff?.name),
-        record.type === 'MEMBER' ? 'Member' : 'Staff',
-        ManagerAttendanceTrackingDisplayValue(record.status),
-        ManagerAttendanceTrackingDisplayValue(record.checkIn),
-        ManagerAttendanceTrackingDisplayValue(record.checkOut ?? record.checkOutTime),
-      ]),
-    ].map((row) => row.map((cell) => { const raw = String(cell ?? ''); const safe = /^[\s]*[=+@\-\t\r]/.test(raw) ? `'${raw}` : raw; return `"${safe.replaceAll('"', '""')}"`; }).join(',')).join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url; link.download = `attendance_export_${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
-  }, [records]);
+  const { markAttendance, checkOutAttendance, checkingOutId } = useManagerAttendanceTrackingMutations(
+    ui.setSaving, ui.setShowModal, ui.setForm, ui.showToast,
+  );
+  const exportAttendance = useCallback(() => { exportManagerAttendanceTrackingCsv(records, t); }, [records, t]);
 
   return {
-    records, totalRecords, todayStats, members, staff, isPending, isError, errorMessage, saving: ui.saving, toast: ui.toast,
-    tab, setTab, search, setSearch, dateFilter, setDateFilter, range, setRange, statusFilter, setStatusFilter, currentPage, setCurrentPage,
-    showModal: ui.showModal, setShowModal: ui.setShowModal, calendarUser: ui.calendarUser, setCalendarUser: ui.setCalendarUser,
+    records, totalRecords, todayStats, members, staff,
+    isPending: listLoading || statsLoading,
+    isFetching: listFetching || statsFetching,
+    isError, lookupError: membersError || staffError, errorMessage,
+    saving: ui.saving, toast: ui.toast,
+    tab, setTab, search, setSearch, dateFilter, setDateFilter, range, setRange, statusFilter, setStatusFilter,
+    currentPage, setCurrentPage,
+    showModal: ui.showModal, setShowModal: ui.setShowModal,
+    calendarUser: ui.calendarUser, setCalendarUser: ui.setCalendarUser,
     form: ui.form, setForm: ui.setForm, showToast: ui.showToast, hideToast: ui.hideToast,
-    loadAll: async () => { await refetch(); }, markAttendance, checkOutAttendance, checkingOutId, exportAttendance,
+    loadAll: async () => { await Promise.all([refetch(), refetchStats()]); },
+    markAttendance, checkOutAttendance, checkingOutId, exportAttendance,
   };
 }

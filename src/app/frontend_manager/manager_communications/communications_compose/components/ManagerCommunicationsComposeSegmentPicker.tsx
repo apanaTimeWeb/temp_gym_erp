@@ -1,13 +1,13 @@
-// RESPONSIBILITY: Renders ManagerCommunicationsCampaignsSegmentPicker's feature UI and orchestrates presentation through module-owned hooks; it does not own API transport or business rules.
+// RESPONSIBILITY: Renders ManagerCommunicationsCampaignsSegmentPicker with localized labels, safe error retry, and accessible radiogroup keyboard navigation.
 'use client';
 import { Users, Loader2, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { COMM_SEGMENT_OPTIONS } from '@/app/frontend_manager/manager_communications/communications_compose/constants/manager_communications_campaigns_shared.constants';
 import { useManagerCommunicationsCampaignsLogic } from '@/app/frontend_manager/manager_communications/communications_compose/hooks/useManagerCommunicationsComposeLogic';
-import { ManagerInfrastructureGetErrorMessage } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureGetErrorMessage';
+import { getManagerCommunicationsComposeErrorMessage } from '@/app/frontend_manager/manager_communications/communications_compose/utils/manager_communications_compose.domain_error';
 
-/** @description Renders audience segment selector cards with recipient loading, backend error recovery, and accessible radiogroup keyboard navigation. @dependencies Module segment constants, compose logic hook, and classified domain error helper. @edge-case Displays Retry action when recipient query fails rather than showing misleading zero count. */
+/** @description Renders audience segment selector cards with recipient loading, backend error recovery, and accessible radiogroup keyboard navigation. */
 export default function ManagerCommunicationsCampaignsSegmentPicker() {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
 
@@ -34,8 +34,8 @@ export default function ManagerCommunicationsCampaignsSegmentPicker() {
       return (
         <>
           <AlertTriangle size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
-          <span className="text-xs font-semibold text-danger-text">
-            {ManagerInfrastructureGetErrorMessage(recipientsErrorValue, t('COPY_COMPOSE_RECIPIENTS_ERROR'))}
+          <span className="text-xs font-semibold text-danger-text" role="alert">
+            {getManagerCommunicationsComposeErrorMessage(recipientsErrorValue, t('COPY_COMPOSE_RECIPIENTS_ERROR'))}
           </span>
         </>
       );
@@ -60,7 +60,7 @@ export default function ManagerCommunicationsCampaignsSegmentPicker() {
           <button
             type="button"
             onClick={() => { void retryRecipients(); }}
-            className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text text-xs font-semibold hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text text-xs font-semibold hover:bg-surface-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
           >
             {t('COPY_RETRY')}
           </button>
@@ -95,8 +95,8 @@ export default function ManagerCommunicationsCampaignsSegmentPicker() {
               }}
               onClick={() => handleSegmentChange(opt.value)}
             >
-              <p className={`text-sm font-semibold ${isActive ? 'text-text-primary' : ''}`}>{opt.label}</p>
-              <p className="text-xs mt-0.5 text-text-secondary">{opt.description}</p>
+              <p className={`text-sm font-semibold ${isActive ? 'text-text-primary' : ''}`}>{t(opt.labelKey)}</p>
+              <p className="text-xs mt-0.5 text-text-secondary">{t(opt.descriptionKey)}</p>
               {isActive && opt.value !== 'custom' && (
                 <div className="flex items-center gap-1.5 mt-2">
                   {renderRecipientSummary()}

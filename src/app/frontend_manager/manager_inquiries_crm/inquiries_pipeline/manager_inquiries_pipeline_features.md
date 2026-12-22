@@ -56,7 +56,7 @@ Server state remains managed by the original query hooks. Existing client UI sta
 No authoritative offline/reconnect contract can be verified from the supplied source. Preserve existing query/retry behavior; offline guarantees are `NOT_VERIFIED`.
 
 ## 11. Security and PII Rules
-Do not add sensitive values to URLs, logs, telemetry, or fixture output. Keep existing validation and permission behavior; host/backend security needs separate verification.
+Do not add sensitive values to URLs, logs, telemetry, or fixture output. `ConvertLeadSuccess` explicitly omits Aadhaar from outbound WhatsApp URLs. Tenant/branch/user cache scope is sourced from `usePermissions()` across all 4 query hooks (replacing dead `getUser()`), with scope-guarded `placeholderData` and `scopedAll(scope)` invalidation. Create/update/delete/convert writes attach fingerprint-scoped CSPRNG UUIDv4 `Idempotency-Key` headers (same key on exact retry, fresh key when edited). Outbound WhatsApp URLs use `MANAGER_INQUIRIES_PIPELINE_API.INTEGRATIONS.WHATSAPP_WEB_BASE`. Host CSRF/refresh and backend authorization remain `NOT_VERIFIED`.
 
 ## 12. Accessibility Requirements
 Preserve semantic HTML, keyboard focus, labels, announcements, loading/error/empty/recovery states, reduced-motion safeguards, and responsive layout behavior. Existing accessibility test sources moved with the leaf. Browser/axe execution remains `NOT_VERIFIED` without host runtime.
@@ -68,19 +68,19 @@ No new background jobs, polling loops or recurring tasks are introduced by this 
 No new feature flag names or gate behavior are invented. Existing source flags, if any, remain unchanged.
 
 ## 15. Cache Invalidation
-Preserve existing query keys and invalidation paths. Any future API mutation requires a verified resource contract and explicit invalidation tests.
+All query keys include `scopedAll(scope)` (`tenantId`, `branchId ?? 'all'`, `userId ?? 'anon'`). Create/update/delete/convert mutations invalidate strictly `scopedAll(scope)` — never unscoped `all`.
 
 ## 16. Migration and Rollback
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 13. Current test files include: ManagerInquiriesPipelineBehavior.test.tsx, ManagerInquiriesPipelineBuildQueryParams.test.ts, ManagerInquiriesPipelineCalculatePriceForCycle.test.ts, ManagerInquiriesPipelineFormatters.test.ts, ManagerInquiriesPipelineQueryKeys.test.ts, ManagerInquiriesPipelineUrlContract.test.ts, useManagerInquiriesPipelineBulkMessageDraft.test.ts, useManagerInquiriesPipelineConvertLeadForm.test.ts, useManagerInquiriesPipelineForm.test.ts, useManagerInquiriesPipelineLogic.test.ts, useManagerInquiriesPipelineMutations.test.ts, useManagerInquiriesPipelineQueries.test.ts, useManagerInquiriesPipelineUiStore.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Source tests: 17 test files (`ManagerInquiriesPipelineBehavior.test.tsx` runs against a module-local MSW `setupServer` with `*/frontend_auth/auth/token`, covering Clear Search, CRUD/drawer, independent KPI error recovery, UUIDv4 `Idempotency-Key` exact-retry reuse & edit rotation, custom date-range alert, and Hindi locale rendering). Host browser/Playwright/axe execution remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+The root compatibility redirect remains thin in `manager_inquiries_crm/page.tsx`. **Rule 11 Evaluation (`45` counted executable business files after adding 4 local helpers, `>25`):** Lead CRUD/details/stats (`GET/POST/PATCH/DELETE /inquiries`, `/stats`), lead conversion (`POST /inquiries/:id/convert`, `/plans-snapshot`), and client-side messaging composers (`wa.me`/`mailto:`, no separate backend API lifecycle) — only 2 backend mutation lifecycles exist. No unilateral split was performed because host navigation, `managerInquiriesHandlers`, `resetManagerInquiriesPipelineMockState`, `MOCK_*`, and dashboard KPI deep-links reference this module.
 
 ## 19. Known Contract Gaps
-Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. The conversion form schema expresses major currency units while the display formatter and plan snapshots use minor-unit values; no authoritative backend amount-unit contract is supplied, so this remains an unresolved source contract conflict and no conversion factor is guessed. The `date` filter is present in URL/query construction but no visible date-filter control is wired in the supplied table/toolbar; it remains a known UI gap until the toolbar target is separately approved. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.
+Host package/configuration, live backend OpenAPI/authorization contracts, `branchId` session field on `AuthUser`, tenant enforcement, and browser runtime are not supplied (`NOT_VERIFIED`). The conversion form schema expresses major currency units while display formatters and `plans-snapshot` use minor-unit values (`CONTRACT_CONFLICT` — no conversion factor guessed without authoritative backend spec). Note: date filter dropdown and custom range inputs are now wired in `ManagerInquiriesPipelineToolbar.tsx`.
 
 ## 20. Rule Compliance Checklist
 - [x] Direct-child Tier4 leaf route exists.

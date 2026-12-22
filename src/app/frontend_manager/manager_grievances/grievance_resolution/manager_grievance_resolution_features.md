@@ -19,7 +19,7 @@ The leaf owns the source-derived grievance workflow. Existing view state and CRU
 
 ## 3. Route and Navigation Contract
 - Autonomous leaf route: `/frontend_manager/manager_grievances/grievance_resolution`.
-- Compatibility route: `/frontend_manager/manager_grievances` remains live and renders the same leaf-owned main presentation to preserve the prior route destination.
+- Compatibility route: `/frontend_manager/manager_grievances` (`manager_grievances/page.tsx`) redirects to `/frontend_manager/manager_grievances/grievance_resolution`.
 - Canonical views identified in the source route matrix: default (current root screen).
 - Existing view/tab aliases and query parameters must be preserved; the current URL resolver and source tests remain the authority.
 
@@ -45,7 +45,7 @@ Server state remains managed by the original query hooks. Existing client UI sta
 No authoritative offline/reconnect contract can be verified from the supplied source. Preserve existing query/retry behavior; offline guarantees are `NOT_VERIFIED`.
 
 ## 11. Security and PII Rules
-Do not add sensitive values to URLs, logs, telemetry, or fixture output. Keep existing validation and permission behavior; host/backend security needs separate verification.
+Do not add sensitive values to URLs, logs, telemetry, or fixture output. Tenant/branch/user cache scope is sourced from `usePermissions()` (replacing dead `getUser()`), with scope-guarded `placeholderData` and `scopedAll(scope)` invalidation. Create/resolve writes attach fingerprint-scoped CSPRNG UUIDv4 `Idempotency-Key` headers (same key on exact retry, fresh key when edited). `error.tsx` and `SectionBoundary` log non-PII digest metadata via `@/lib/logger`. Host/backend CSRF, refresh, and authorization remain `NOT_VERIFIED`.
 
 ## 12. Accessibility Requirements
 Preserve semantic HTML, keyboard focus, labels, announcements, loading/error/empty/recovery states, reduced-motion safeguards, and responsive layout behavior. Existing accessibility test sources moved with the leaf. Browser/axe execution remains `NOT_VERIFIED` without host runtime.
@@ -57,16 +57,16 @@ No new background jobs, polling loops or recurring tasks are introduced by this 
 No new feature flag names or gate behavior are invented. Existing source flags, if any, remain unchanged.
 
 ## 15. Cache Invalidation
-Preserve existing query keys and invalidation paths. Any future API mutation requires a verified resource contract and explicit invalidation tests.
+All query keys include `scopedAll(scope)` (`tenantId`, `branchId ?? 'all'`, `userId ?? 'anon'`). Create and resolve mutations invalidate strictly `scopedAll(scope)` — never unscoped `all`.
 
 ## 16. Migration and Rollback
 This bounded migration relocates source files into canonical leaf categories and updates imports while preserving the current API URL literals and live domain-root route. Rollback is by restoring the previous physical RBG checkpoint; the root route is kept as a compatibility entry.
 
 ## 17. Test Coverage Map
-Source tests migrated: 10. Current test files include: ManagerGrievanceResolutionBehavior.test.tsx, ManagerGrievanceResolutionFormatters.test.ts, ManagerGrievanceResolutionMockHandlers.test.ts, ManagerGrievanceResolutionQueryKeys.test.ts, ManagerGrievanceResolutionUrlContract.test.ts, useManagerGrievanceResolutionLogic.test.ts, useManagerGrievanceResolutionMutations.test.ts, useManagerGrievanceResolutionQueries.test.ts, useManagerGrievanceResolutionResolution.test.ts, useManagerGrievanceResolutionUrlState.test.ts. New source scenario-catalog coverage checks the required mock state catalog. Host Vitest execution is `NOT_VERIFIED`.
+Source tests: 12 test files (`ManagerGrievanceResolutionBehavior.test.tsx` runs against a module-local MSW `setupServer` with `*/frontend_auth/auth/token`, covering create/resolve flows, Clear Search, empty-state recovery, empty-form invalid focus, UUIDv4 `Idempotency-Key` exact-retry reuse & edit rotation, inline resolution draft preservation, and Hindi locale + localized validation messages). Host browser/Playwright/axe execution remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 18. Architecture Exceptions
-The root compatibility page remains a thin route adapter because the source route matrix requires the historical root destination to remain operational. Multi-workflow split review is tracked separately for roots with multiple independent entity/API lifecycles; this initial leaf relocation is not a five-gate approval for those cases.
+The root compatibility redirect remains thin in `manager_grievances/page.tsx`. Counted executable business files: `22` (18 baseline + 4 local domain-error/toast/idempotency/boundary helpers), representing a single cohesive `GrievanceTicket` lifecycle (`GET/POST /manager/grievance`, `POST /manager/grievance/:id/resolve`) — no split warranted. Note: `config/manager_grievance_resolution.url_config.ts` uses `/manager/grievance` (without `/api/v1` prefix); preserved pending verified backend OpenAPI contract.
 
 ## 19. Known Contract Gaps
 Host package/configuration, live backend OpenAPI/authorization contracts, tenant enforcement, and browser runtime are not supplied. These items are `NOT_VERIFIED`, not presumed to pass. Any route, schema or mock discrepancy discovered from the source must be recorded rather than guessed.

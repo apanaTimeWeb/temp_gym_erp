@@ -63,6 +63,12 @@ export default function ManagerStorePointOfSalePosModal() {
   };
 
   const finalTotal = Math.max(0, orderTotal - couponDiscount);
+  let submitButtonContent = <><Printer size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_PRINT_BILL")}</>;
+  if (saving) {
+    submitButtonContent = <Loader2 size={18} strokeWidth={2} className="text-on-primary motion-safe:animate-spin" aria-hidden="true" />;
+  } else if (sendViaWhatsapp) {
+    submitButtonContent = <><Send size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_SEND_WHATSAPP")}</>;
+  }
   const dialogRef = useRef<HTMLDivElement>(null);
   useManagerInfrastructureDialogFocusTrap({ dialogRef, isOpen: showOrderModal, onClose: () => { if (!saving) closeOrderModal(); } });
 
@@ -195,6 +201,11 @@ export default function ManagerStorePointOfSalePosModal() {
    {couponError && (
      <p className="text-xs text-danger-text" role="alert">{couponError}</p>
    )}
+   {appliedCoupon && (
+     <p className="text-xs text-warning-text bg-warning-bg border border-warning rounded-lg px-2.5 py-1.5" role="note">
+       {t('TEXT_COUPON_SERVER_PENDING')}
+     </p>
+   )}
  </div>
 
  <div className="mt-4 pt-3 border-t border-border space-y-1.5">
@@ -246,7 +257,7 @@ export default function ManagerStorePointOfSalePosModal() {
  disabled={saving || orderItems.length === 0 || (sendViaWhatsapp && customerPhone.length !== 10)} 
  className="min-h-11 min-w-32 w-full py-3 rounded-xl text-sm font-bold text-on-primary flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors bg-primary hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:outline-none" 
   type="button">
- {(() => { if (saving) { return <Loader2 size={18} strokeWidth={2} className="text-on-primary motion-safe:animate-spin" aria-hidden="true" />; } return (sendViaWhatsapp ? <><Send size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_SEND_WHATSAPP")}</> : <><Printer size={18} strokeWidth={2} aria-hidden="true"/>{t("COPY_PRINT_BILL")}</>); })()}
+ {submitButtonContent}
  </button>
  </div>
  </div>

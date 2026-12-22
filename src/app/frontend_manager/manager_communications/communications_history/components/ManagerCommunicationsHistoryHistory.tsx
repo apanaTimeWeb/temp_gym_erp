@@ -1,7 +1,7 @@
-// RESPONSIBILITY: Renders ManagerCommunicationsCampaignsHistory's feature UI and orchestrates presentation through module-owned hooks; it does not own API transport or business rules.
+// RESPONSIBILITY: Renders searchable, channel-filtered, paginated campaign history table with semantic tokens and accessible states.
 'use client';
 
-import { Search, MessageCircle, Mail, Users, RefreshCw } from 'lucide-react';
+import { Search, MessageCircle, Mail, Users, RefreshCw, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import ManagerInfrastructureResponsiveTable from '@/app/frontend_manager/manager_infrastructure/components/ManagerInfrastructureResponsiveTable';
 import ManagerCommunicationsHistoryEmptyState from '@/app/frontend_manager/manager_communications/communications_history/components/ManagerCommunicationsHistoryEmptyState';
@@ -24,7 +24,7 @@ const STATUS_LABEL_KEY_BY_VALUE: Record<string, string> = {
   failed: 'COPY_HISTORY_STATUS_FAILED',
 };
 
-/** @description Renders the searchable, channel-filtered, paginated campaign history table with semantic theme tokens and accessible states. @dependencies Logic hook, responsive table adapter, shared pagination/skeleton primitives, and Intl formatters. @edge-case Preserves loading skeleton, non-technical error recovery, and filtered vs unfiltered empty states. */
+/** @description Renders the searchable, channel-filtered, paginated campaign history table with solid semantic tokens and accessible Clear Filters recovery. */
 export default function ManagerCommunicationsCampaignsHistory() {
   const t = useTranslations('MANAGER_COMMUNICATIONS_CAMPAIGNS');
   const locale = useLocale();
@@ -40,6 +40,7 @@ export default function ManagerCommunicationsCampaignsHistory() {
     setHistorySearch,
     historyChannelFilter,
     setHistoryChannelFilter,
+    resetFilters,
     currentPage,
     setCurrentPage,
     totalPages,
@@ -56,7 +57,7 @@ export default function ManagerCommunicationsCampaignsHistory() {
         <button
           type="button"
           onClick={() => { void reload(); }}
-          className="mx-auto inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="mx-auto inline-flex min-h-11 min-w-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
         >
           <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
           {t('COPY_RETRY')}
@@ -71,7 +72,7 @@ export default function ManagerCommunicationsCampaignsHistory() {
         <div className="relative flex-1 sm:max-w-sm">
           <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
           <input
-            className="w-full min-h-11 ps-9 pe-4 py-2 bg-input border border-border rounded-xl text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
+            className="w-full min-h-11 ps-9 pe-11 py-2 bg-input border border-border rounded-xl text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
             data-testid="manager_communications-manager-communications-history-input-text"
             type="text"
             placeholder={t('COPY_SEARCH_CAMPAIGNS')}
@@ -79,6 +80,16 @@ export default function ManagerCommunicationsCampaignsHistory() {
             onChange={(e) => setHistorySearch(e.target.value)}
             aria-label={t('COPY_SEARCH_CAMPAIGNS')}
           />
+          {historySearch.length > 0 && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              aria-label={t('COPY_HISTORY_CLEAR_SEARCH')}
+              className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-text-secondary hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <X size={16} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {(['all', 'whatsapp', 'email'] as const).map((ch, mapIndex) => (
@@ -101,21 +112,29 @@ export default function ManagerCommunicationsCampaignsHistory() {
       </div>
 
       {paginatedCampaigns.length === 0 ? (
-        <ManagerCommunicationsHistoryEmptyState isFiltered={Boolean(historySearch || historyChannelFilter !== 'all')} />
+        <ManagerCommunicationsHistoryEmptyState
+          isFiltered={Boolean(historySearch.trim() || historyChannelFilter !== 'all')}
+          onResetFilters={resetFilters}
+        />
       ) : (
         <div className="relative bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-info to-transparent z-10" />
-          <div className="max-h-160 overflow-auto">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary z-10" />
+          <div
+            role="region"
+            tabIndex={0}
+            aria-label={t('COPY_HISTORY_TITLE')}
+            className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
             <ManagerInfrastructureResponsiveTable labels={headers}>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+                  <tr className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                     {headers.map((headerLabel, hIdx) => (
                       <th
                         key={headerLabel}
                         scope="col"
                         className={`px-4 py-3.5 text-start text-xs font-bold text-text-secondary uppercase tracking-wider whitespace-nowrap ${
-                          hIdx === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''
+                          hIdx === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''
                         }`}
                       >
                         {headerLabel}

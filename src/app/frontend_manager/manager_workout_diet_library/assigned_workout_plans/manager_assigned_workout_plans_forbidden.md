@@ -28,3 +28,5 @@
 ## V28 cross-workflow prohibitions (RBG-35–RBG-50)
 
 Do not add exercise CRUD or workout-plan CRUD to assigned plans.
+- Do not call `getUser()` in hooks or leave `placeholderData` unguarded across tenant/branch/user scopes.
+- Do not use undefined token `bg-surface`; use `bg-input` / `bg-card`.

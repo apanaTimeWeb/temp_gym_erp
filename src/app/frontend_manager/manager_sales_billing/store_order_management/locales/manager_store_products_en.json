@@ -109,6 +109,9 @@
     "COPY_POS_ERROR_RETRY": "Try again",
     "COPY_RETRY": "Retry",
     "COPY_STORE_ORDER_MANAGEMENT": "Store Order Management",
-    "COPY_CLEAR_FILTERS": "Clear Filters"
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "BOUNDARY_TITLE": "Section temporarily unavailable",
+    "BOUNDARY_MESSAGE": "The orders view encountered an unexpected error. Try reloading to recover.",
+    "BOUNDARY_RETRY": "Retry section"
   }
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { Search, BellRing } from 'lucide-react';
+import { BellRing, Search, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { useManagerInfrastructureNavigationDestination } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureNavigationDestination';
@@ -32,7 +32,7 @@ export default function ManagerDashboardOverviewExpiringMemberships() {
 
   return (
     <div className="relative overflow-hidden rounded-2xl shadow-card border border-border p-4 sm:p-5 bg-card">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-warning via-primary to-danger" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-warning" />
       <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-border">
         <h2 className="font-bold text-base text-text-primary">{t('COPY_EXPIRING_MEMBERSHIPS')}</h2>
       </div>
@@ -40,13 +40,23 @@ export default function ManagerDashboardOverviewExpiringMemberships() {
       <div className="relative mb-4">
         <Search size={18} strokeWidth={2} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
         <input
-          className="min-h-11 w-full ps-8 pe-3 py-1.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page bg-input text-text-primary"
+          className="min-h-11 w-full ps-8 pe-11 py-1.5 text-sm border border-border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page bg-input text-text-primary"
           data-testid="manager_dashboard-manager-dashboard-expiring-memberships-input-value"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('COPY_SEARCH_NAME_1')}
           aria-label={t('COPY_SEARCH_NAME_1')}
         />
+        {search && (
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            aria-label={t('COPY_CLEAR_SEARCH')}
+            className="absolute end-0 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <X size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       <div className="space-y-3">

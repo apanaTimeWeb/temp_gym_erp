@@ -26,4 +26,4 @@
 
 ## V28 cross-workflow prohibitions (RBG-35–RBG-50)
 
-Product CRUD and order-history queries must remain in their own autonomous leaves.
+Product CRUD and order-history queries must remain in their own autonomous leaves. Do not silently apply client-side coupon discounts as authoritative settlement totals without a verified server coupon API contract.

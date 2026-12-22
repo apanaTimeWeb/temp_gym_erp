@@ -53,7 +53,7 @@ export default function ManagerLibraryDietPlansDietModal() {
           <h3 id="manager-library-diet-title" className="text-lg font-bold text-text-primary">{editDietId ? t('COPY_EDIT_DIET_PLAN') : t('COPY_ADD_DIET_PLAN')}</h3>
           <button data-testid="manager_library-manager-library-diet-modal-close-1" type="button" disabled={isBusy} aria-label={t('COPY_CLOSE_DIET_FORM')} onClick={handleClose} className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg hover:bg-surface-hover text-text-secondary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"><X size={18} strokeWidth={2} aria-hidden="true" /></button>
         </div>
-        <form data-testid="manager_library-managerlibrarydietmodal-form-1" onSubmit={submit} className="p-6 space-y-4 overflow-y-auto flex-1 min-h-0 custom-scrollbar">
+        <form data-testid="manager_library-managerlibrarydietmodal-form-1" noValidate onSubmit={submit} className="p-6 space-y-4 overflow-y-auto flex-1 min-h-0 custom-scrollbar">
           {errors.root?.message && (
             <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
               {errors.root.message}

@@ -123,6 +123,13 @@
     "COPY_NO_AUTOMATIONS_CONFIGURED": "No automations are configured yet.",
     "COPY_RETRY": "Retry",
     "COPY_AUTOMATIONS_SUBTITLE": "Inspect and update automated communication triggers.",
-    "COPY_AUTOMATIONS_NOT_FOUND": "Communication Automations not found."
+    "COPY_AUTOMATIONS_NOT_FOUND": "Communication Automations not found.",
+    "VALIDATION_SEND_TIME_REQUIRED": "Please enter a valid send time (HH:mm).",
+    "VALIDATION_TEMPLATE_REQUIRED": "Message template cannot be empty.",
+    "UNSAVED_CHANGES_TITLE": "Unsaved Changes",
+    "UNSAVED_CHANGES_MESSAGE": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost.",
+    "DISCARD_CHANGES": "Discard Changes",
+    "KEEP_EDITING": "Keep Editing",
+    "COPY_TEMPLATE_CHARS": "{count} / {max} chars"
   }
 }

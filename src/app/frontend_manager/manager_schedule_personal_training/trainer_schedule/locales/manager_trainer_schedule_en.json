@@ -51,6 +51,10 @@
     "TEXT_SHIFT_LOCATION_PLACEHOLDER": "Main Gym Floor, Studio A, etc.",
     "TEXT_NO_SHIFT": "No shift",
     "COPY_CLEAR_FILTERS": "Clear Filters",
-    "COPY_DISMISS_NOTIFICATION": "Dismiss notification"
+    "COPY_DISMISS_NOTIFICATION": "Dismiss notification",
+    "TS_BOUNDARY_TITLE": "Schedule section temporarily unavailable",
+    "TS_BOUNDARY_MESSAGE": "An unexpected display error occurred in this view. Retry to reload it.",
+    "TS_BOUNDARY_RETRY": "Retry section",
+    "TEXT_ARIA_WEEKLY_GRID_TABLE": "Trainer weekly shift schedule grid"
   }
 }

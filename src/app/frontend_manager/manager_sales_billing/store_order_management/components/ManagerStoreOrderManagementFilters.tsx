@@ -38,13 +38,13 @@ export default function ManagerStoreOrderManagementFilters() {
         </div>
         {hasActiveFilters && (
           <button type="button" onClick={clearFilters} data-testid="manager_store-filters-clear" className="min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border-input bg-input text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
-            <X size={16} strokeWidth={2} aria-hidden="true" />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
             <span>{t('COPY_CLEAR_FILTERS')}</span>
           </button>
         )}
       </div>
       <div className="flex flex-col w-full sm:w-auto">
-        <label htmlFor="manager-managerstorefilters-field-3" className="text-xs text-text-secondary uppercase font-semibold mb-1">{t("COPY_SORT_DATE")}</label>
+        <span className="text-xs text-text-secondary uppercase font-semibold mb-1">{t("COPY_SORT_DATE")}</span>
         <ManagerSearchableDropdown ariaLabel={t("COPY_SORT_DATE")} dataTestId="manager_store-managerstorefilters-managersearchabledropdown-1"
           value={sortOrder}
           onChange={(val) => setSortOrder(String(val) as ManagerStoreProductsSortOrder)}

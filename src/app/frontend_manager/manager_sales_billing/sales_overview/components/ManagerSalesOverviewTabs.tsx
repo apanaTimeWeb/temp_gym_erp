@@ -25,6 +25,7 @@ export default function ManagerSalesOverviewTabs() {
         const selected = activeTab === tabLabel;
         return (
           <button
+            id={`manager-sales-tab-${SALES_TAB_TO_VIEW[tabLabel]}`}
             className={`min-h-11 px-5 py-3.5 text-sm font-medium motion-safe:transition-colors border-b-2 whitespace-nowrap motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer ${
               selected
                 ? 'text-primary-text bg-primary-subtle border-primary'

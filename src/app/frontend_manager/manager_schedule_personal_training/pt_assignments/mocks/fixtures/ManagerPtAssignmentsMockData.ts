@@ -83,7 +83,7 @@ export const MOCK_PT_ASSIGNMENTS: PtAssignment[] = [
     startDate: '2023-09-01',
     endDate: '2023-11-01',
     paymentStatus: PT_PAYMENT_STATUS_VALUES[0],
-    amountPaid: 24000,
+    amountPaid: 2400000,
     totalAmount: 2400000 },
   {
     id: 'asg-2',
@@ -99,7 +99,7 @@ export const MOCK_PT_ASSIGNMENTS: PtAssignment[] = [
     startDate: '2023-10-10',
     endDate: '2023-11-10',
     paymentStatus: PT_PAYMENT_STATUS_VALUES[2],
-    amountPaid: 5000,
+    amountPaid: 500000,
     totalAmount: 1200000 },
   {
     id: 'asg-3',
@@ -115,7 +115,7 @@ export const MOCK_PT_ASSIGNMENTS: PtAssignment[] = [
     startDate: '2023-08-15',
     endDate: '2023-11-15',
     paymentStatus: PT_PAYMENT_STATUS_VALUES[0],
-    amountPaid: 36000,
+    amountPaid: 3600000,
     totalAmount: 3600000 },
   {
     id: 'asg-4',
@@ -131,7 +131,7 @@ export const MOCK_PT_ASSIGNMENTS: PtAssignment[] = [
     startDate: '2023-09-20',
     endDate: '2023-10-20',
     paymentStatus: PT_PAYMENT_STATUS_VALUES[0],
-    amountPaid: 12000,
+    amountPaid: 1200000,
     totalAmount: 1200000 },
   {
     id: 'asg-5',
@@ -147,6 +147,6 @@ export const MOCK_PT_ASSIGNMENTS: PtAssignment[] = [
     startDate: '2023-10-01',
     endDate: '2023-12-01',
     paymentStatus: PT_PAYMENT_STATUS_VALUES[2],
-    amountPaid: 10000,
+    amountPaid: 1000000,
     totalAmount: 2400000 },
 ];

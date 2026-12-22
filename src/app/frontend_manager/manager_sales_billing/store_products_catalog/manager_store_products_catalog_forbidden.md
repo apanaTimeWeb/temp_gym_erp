@@ -26,4 +26,4 @@
 
 ## V28 cross-workflow prohibitions (RBG-35–RBG-50)
 
-Do not own POS checkout or order-history API operations.
+Do not own POS checkout or order-history API operations. Do not add raw HTTP status codes or unlinked `<label>` elements in modal forms.

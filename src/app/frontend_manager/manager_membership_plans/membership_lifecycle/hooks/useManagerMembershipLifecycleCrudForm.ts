@@ -10,13 +10,15 @@ import { useForm } from 'react-hook-form';
 
 import { useManagerInfrastructureUnsavedChangesGuard } from '@/app/frontend_manager/manager_infrastructure/hooks/useManagerInfrastructureUnsavedChangesGuard';
 import { ManagerInfrastructureFromManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureFromManagerMinorUnits';
-import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
-import { ManagerInfrastructureShowErrorToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowErrorToast';
-import { ManagerInfrastructureShowSuccessToast } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureShowSuccessToast';
 import { ManagerInfrastructureToManagerMinorUnits } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureToManagerMinorUnits';
 
 import { useManagerMembershipLifecycleMutations } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/hooks/useManagerMembershipLifecycleMutations';
 import { managerPlansCrudFormSchema } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/schemas/manager_membership_lifecycle_crud_form.schemas';
+import {
+  showManagerMembershipLifecycleErrorToast,
+  showManagerMembershipLifecycleSuccessToast,
+} from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleErrorToast';
+import { createManagerMembershipLifecycleIdempotencyKey } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleIdempotency';
 import { mapMembershipLifecycleValidationError } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/utils/ManagerMembershipLifecycleMapValidationError';
 import type { ManagerMembershipLifecycleCrudFormInput, ManagerMembershipLifecycleCrudFormOutput } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle_crud_form.types';
 import type { Plan } from '@/app/frontend_manager/manager_membership_plans/membership_lifecycle/types/manager_membership_lifecycle.types';
@@ -103,17 +105,17 @@ export function useManagerMembershipLifecycleCrudForm(plan: Plan | null, open: b
       isActive: values.isActive
     } satisfies Partial<Plan>;
     const fingerprint = JSON.stringify({ planId: plan?.id ?? null, payload });
-    if (idempotencyKeyRef.current?.fingerprint !== fingerprint) idempotencyKeyRef.current = { fingerprint, key: ManagerInfrastructureIdempotency() };
+    if (idempotencyKeyRef.current?.fingerprint !== fingerprint) idempotencyKeyRef.current = { fingerprint, key: createManagerMembershipLifecycleIdempotencyKey() };
     const key = idempotencyKeyRef.current.key;
     try {
       const response = plan ? await updatePlan.mutateAsync({ id: plan.id, payload, idempotencyKey: key }) : await createPlan.mutateAsync({ payload, idempotencyKey: key });
-      ManagerInfrastructureShowSuccessToast(response.message, plan ? 'manager-plans-update-success' : 'manager-plans-create-success');
+      showManagerMembershipLifecycleSuccessToast(response.message, plan ? 'manager-plans-update-success' : 'manager-plans-create-success');
       idempotencyKeyRef.current = null;
       form.reset(values);
       onClose();
     } catch (error: unknown) {
       mapMembershipLifecycleValidationError(error, PLAN_CRUD_FORM_FIELDS, form.setError, t('TEXT_GENERIC_ERROR'));
-      ManagerInfrastructureShowErrorToast(error, 'manager-plans-crud-error');
+      showManagerMembershipLifecycleErrorToast(error, 'manager-plans-crud-error', t('TEXT_GENERIC_ERROR'));
     }
   })(event);
   return { form, submit, saving, close };

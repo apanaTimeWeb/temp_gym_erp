@@ -48,11 +48,11 @@ export default function ManagerTrainerScheduleWeeklyGrid() {
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-      <div className="max-h-160 overflow-auto">
+      <div role="region" tabIndex={0} aria-label={t('TEXT_ARIA_WEEKLY_GRID_TABLE')} className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
         <table className="w-full text-start border-collapse min-w-224">
-          <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+          <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
             <tr>
-              <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider w-44 sticky start-0 bg-surface-highlight border-e border-border z-30">{t("COPY_TRAINER_2")}</th>
+              <th className="py-3 px-4 text-xs font-semibold text-text-secondary uppercase tracking-wider w-44 sticky start-0 bg-surface-highlight border-e border-border z-10">{t("COPY_TRAINER_2")}</th>
               {days.map(day => (
                 <th key={day} className="py-3 px-3 text-xs font-semibold text-text-secondary uppercase tracking-wider text-center">
                   {day.slice(0, 3)}
@@ -63,7 +63,7 @@ export default function ManagerTrainerScheduleWeeklyGrid() {
           <tbody className="divide-y divide-border">
             {trainers.map((trainer) => (
               <tr key={trainer.trainerId} className="hover:bg-surface-hover motion-safe:transition-colors group">
-                <td className="py-3 px-4 sticky start-0 bg-card border-e border-border z-10 align-middle">
+                <td className="py-3 px-4 sticky start-0 bg-card group-hover:bg-surface-hover motion-safe:transition-colors border-e border-border z-10 align-middle">
                   <div className="flex flex-col items-start justify-center gap-0.5">
                     <div className="flex items-center gap-1.5">
                       <ManagerTooltip content={trainer.trainerName}>

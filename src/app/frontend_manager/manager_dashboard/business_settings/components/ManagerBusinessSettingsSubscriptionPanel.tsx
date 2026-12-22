@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders the read-only SaaS license and module entitlement overview inside Manager Business Settings.
 'use client';
 
-import { CheckCircle2, ShieldCheck, Zap } from 'lucide-react';
+import { CheckCircle2, Info, ShieldCheck, Zap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 const SUBSCRIPTION_ENTITLEMENT_KEYS = [
@@ -73,6 +73,10 @@ export default function ManagerBusinessSettingsSubscriptionPanel() {
             ))}
           </div>
         </div>
+      </div>
+      <div className="flex items-start gap-2.5 rounded-xl border border-warning bg-warning-bg px-4 py-3 text-xs text-text-primary" role="note" data-testid="manager_settings-subscription-static-notice">
+        <Info size={18} strokeWidth={2} className="text-warning-text shrink-0 mt-0.5" aria-hidden="true" />
+        <p className="text-warning-text">{t('TEXT_SUBSCRIPTION_STATIC_NOTICE')}</p>
       </div>
     </section>
   );

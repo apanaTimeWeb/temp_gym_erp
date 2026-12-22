@@ -2,8 +2,8 @@
 // DATA FLOW: User intent → this module mutation hook → module API → query invalidation → consuming module UI.
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { ManagerInfrastructureDomainError } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureDomainError';
-import { ManagerInfrastructureIdempotency } from '@/app/frontend_manager/manager_infrastructure/utils/ManagerInfrastructureIdempotency';
+import { ManagerGrievanceResolutionDomainError } from '@/app/frontend_manager/manager_grievances/grievance_resolution/utils/ManagerGrievanceResolutionDomainError';
+import { resolveManagerGrievanceResolutionIntentKey, type ManagerGrievanceIntentIdempotencyState } from '@/app/frontend_manager/manager_grievances/grievance_resolution/utils/ManagerGrievanceResolutionIdempotency';
 
 import { useManagerGrievanceResolutionMutations } from '@/app/frontend_manager/manager_grievances/grievance_resolution/hooks/useManagerGrievanceResolutionMutations';
 import { useManagerGrievanceResolutionTickets } from '@/app/frontend_manager/manager_grievances/grievance_resolution/hooks/useManagerGrievanceResolutionQueries';
@@ -16,8 +16,8 @@ import type { CreateGrievanceTicketPayload } from '@/app/frontend_manager/manage
  * @edge-case Keeps filters shareable, ignores invalid timestamps safely, and reuses idempotency keys across failed retries.
  */
 export function useManagerGrievanceResolutionLogic() {
-  const createKeyRef = useRef<{ signature: string; key: string } | null>(null);
-  const resolveKeyByIdRef = useRef(new Map<string, { signature: string; key: string }>());
+  const createKeyRef = useRef<ManagerGrievanceIntentIdempotencyState | null>(null);
+  const resolveKeyByIdRef = useRef(new Map<string, ManagerGrievanceIntentIdempotencyState>());
   const [createError, setCreateError] = useState<unknown>(null);
   const [resolveError, setResolveError] = useState<unknown>(null);
   const { data: tickets = [], isPending, isError, error, refetch } = useManagerGrievanceResolutionTickets();
@@ -55,12 +55,11 @@ export function useManagerGrievanceResolutionLogic() {
     setCreateError(null);
     try {
       const signature = JSON.stringify(payload);
-      const current = createKeyRef.current;
-      const idempotencyKey = current?.signature === signature ? current.key : ManagerInfrastructureIdempotency();
-      createKeyRef.current = { signature, key: idempotencyKey };
-      const response = await createGrievanceTicket.mutateAsync({ payload, idempotencyKey });
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message || 'Unable to log complaint');
-      if (createKeyRef.current?.key === idempotencyKey) createKeyRef.current = null;
+      const nextIntent = resolveManagerGrievanceResolutionIntentKey(createKeyRef.current, signature);
+      createKeyRef.current = nextIntent;
+      const response = await createGrievanceTicket.mutateAsync({ payload, idempotencyKey: nextIntent.key });
+      if (!response.success) throw new ManagerGrievanceResolutionDomainError(response.message || 'Unable to log complaint');
+      if (createKeyRef.current?.key === nextIntent.key) createKeyRef.current = null;
       return true;
     } catch (submissionError) {
       setCreateError(submissionError);
@@ -72,13 +71,11 @@ export function useManagerGrievanceResolutionLogic() {
     setResolveError(null);
     try {
       const normalizedResolutionNote = resolutionNote.trim();
-      const signature = normalizedResolutionNote;
-      const current = resolveKeyByIdRef.current.get(id);
-      const idempotencyKey = current?.signature === signature ? current.key : ManagerInfrastructureIdempotency();
-      resolveKeyByIdRef.current.set(id, { signature, key: idempotencyKey });
-      const response = await resolveGrievanceTicket.mutateAsync({ id, resolutionNote: normalizedResolutionNote, idempotencyKey });
-      if (!response.success) throw new ManagerInfrastructureDomainError(response.message || 'Unable to resolve complaint');
-      if (resolveKeyByIdRef.current.get(id)?.key === idempotencyKey) resolveKeyByIdRef.current.delete(id);
+      const nextIntent = resolveManagerGrievanceResolutionIntentKey(resolveKeyByIdRef.current.get(id), normalizedResolutionNote);
+      resolveKeyByIdRef.current.set(id, nextIntent);
+      const response = await resolveGrievanceTicket.mutateAsync({ id, resolutionNote: normalizedResolutionNote, idempotencyKey: nextIntent.key });
+      if (!response.success) throw new ManagerGrievanceResolutionDomainError(response.message || 'Unable to resolve complaint');
+      if (resolveKeyByIdRef.current.get(id)?.key === nextIntent.key) resolveKeyByIdRef.current.delete(id);
       return true;
     } catch (submissionError) {
       setResolveError(submissionError);

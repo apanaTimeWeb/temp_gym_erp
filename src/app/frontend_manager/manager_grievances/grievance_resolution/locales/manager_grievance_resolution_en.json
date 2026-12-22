@@ -58,6 +58,11 @@
     "COPY_DATE_LAST_MONTH": "Last Month",
     "COPY_DATE_THIS_YEAR": "This Year",
     "COPY_RESOLVED_AT": "Resolved:",
-    "COPY_CLEAR_FILTERS": "Clear Filters"
+    "COPY_CLEAR_FILTERS": "Clear Filters",
+    "COPY_CLEAR_SEARCH": "Clear search",
+    "VAL_MEMBER_NAME_REQUIRED": "Member name is required",
+    "VAL_MEMBER_NAME_MAX": "Member name is too long",
+    "VAL_ISSUE_REQUIRED": "Issue description is required",
+    "VAL_ISSUE_MAX": "Issue description is too long"
   }
 }

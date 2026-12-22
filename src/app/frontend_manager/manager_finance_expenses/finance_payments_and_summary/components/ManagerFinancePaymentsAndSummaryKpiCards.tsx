@@ -19,7 +19,7 @@ export default function ManagerFinancePaymentsAndSummaryKpiCards() {
 
   if (summaryPending && !summary) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-4" aria-label={t('COPY_MONTH')}>
+      <div role="status" aria-busy="true" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-4" aria-label={t('COPY_MONTH')}>
         {[1, 2, 3, 4, 5, 6].map((idx) => (
           <div key={`finance-kpi-skeleton-${idx}`} className="h-24 rounded-2xl border border-border bg-card motion-safe:animate-pulse" />
         ))}
@@ -55,7 +55,7 @@ export default function ManagerFinancePaymentsAndSummaryKpiCards() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-4">
       <ManagerFinancePaymentsAndSummaryKpiCard label={t("COPY_TOTAL_REVENUE")}   value={summary ? ManagerFinancePaymentsAndSummaryFormatCurrency(summary.totalRevenue, ManagerEnvConfig.currencyCode, locale)   : '—'} icon={<TrendingUp size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" />} color="bg-success-bg" />
-      <ManagerFinancePaymentsAndSummaryKpiCard label={periodRevenueLabel}      value={summary ? ManagerFinancePaymentsAndSummaryFormatCurrency(summary.monthlyRevenue, ManagerEnvConfig.currencyCode, locale) : '—'} icon={<IndianRupee size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />} color="bg-primary-subtle" />
+      <ManagerFinancePaymentsAndSummaryKpiCard label={periodRevenueLabel}      value={summary ? ManagerFinancePaymentsAndSummaryFormatCurrency(summary.monthlyRevenue, ManagerEnvConfig.currencyCode, locale) : '—'} icon={<IndianRupee size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />} color="bg-primary-subtle" />
       <ManagerFinancePaymentsAndSummaryKpiCard label={t("COPY_TOTAL_PAYMENTS")}  value={summary ? ManagerFinancePaymentsAndSummaryFormatNumber(summary.totalPayments, locale) : '—'} icon={<Wallet size={18} strokeWidth={2} className="text-info-text" aria-hidden="true" />} color="bg-info-bg"    />
       <ManagerFinancePaymentsAndSummaryKpiCard label={t("COPY_PENDING_AMOUNT")}  value={summary ? ManagerFinancePaymentsAndSummaryFormatCurrency(summary.pendingAmount, ManagerEnvConfig.currencyCode, locale)  : '—'} icon={<Clock size={18} strokeWidth={2} className="text-warning-text" aria-hidden="true" />} color="bg-warning-bg" />
       <ManagerFinancePaymentsAndSummaryKpiCard label={t("COPY_GST_COLLECTED")}   value={summary ? ManagerFinancePaymentsAndSummaryFormatCurrency(summary.gstCollected || 0, ManagerEnvConfig.currencyCode, locale) : '—'} icon={<Percent size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" />} color="bg-success-bg" />

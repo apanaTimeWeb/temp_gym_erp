@@ -87,7 +87,7 @@ export default function ManagerInquiriesPipelineTableRow({ inq, mapIndex, openEd
         <ManagerInfrastructureTableRowActionMenu label={t(INQUIRIES_TABLE_HEADER_KEYS[5])} testId={`manager_inquiries-inquiries-managerinquiriestable-row-${inq.id}-actions-menu`} hideTriggerOnDesktop={true}>
           <div className="flex items-center gap-2">
             <button
-              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-success text-on-success hover:bg-success-hover motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-success text-on-success hover:opacity-90 motion-safe:transition-[opacity,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
               data-testid={`manager_inquiries-inquiries-managerinquiriestable-button-whatsapp-${mapIndex}`}
               onClick={(e) => { e.stopPropagation(); openMsg(inq, 'whatsapp'); }}
               title={t("COPY_WHATSAPP")}
@@ -97,7 +97,7 @@ export default function ManagerInquiriesPipelineTableRow({ inq, mapIndex, openEd
               <MessageCircle size={18} strokeWidth={2} aria-hidden="true" />
             </button>
             <button
-              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-info text-on-info hover:bg-info-hover motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-info text-on-info hover:opacity-90 motion-safe:transition-[opacity,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
               data-testid={`manager_inquiries-inquiries-managerinquiriestable-button-email-${mapIndex}`}
               onClick={(e) => { e.stopPropagation(); openMsg(inq, 'email'); }}
               title={t("COPY_EMAIL_1")}
@@ -127,7 +127,7 @@ export default function ManagerInquiriesPipelineTableRow({ inq, mapIndex, openEd
               <Edit2 size={18} strokeWidth={2} aria-hidden="true" />
             </button>
             <button
-              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-danger text-on-danger hover:bg-danger-hover motion-safe:transition-colors motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 p-2 flex items-center justify-center rounded-lg bg-danger text-on-danger hover:opacity-90 motion-safe:transition-[opacity,transform] motion-safe:duration-base ease-in-out motion-safe:active:scale-95 cursor-pointer"
               data-testid={`manager_inquiries-inquiries-managerinquiriestable-button-delete-inquiry-${mapIndex}`}
               onClick={async (e) => {
                 e.stopPropagation();

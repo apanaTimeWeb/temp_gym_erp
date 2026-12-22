@@ -15,6 +15,9 @@ import { useManagerStaffDirectoryContext } from '@/app/frontend_manager/manager_
 // Rule 48 FIX: Uses ManagerEmptyState component for empty state.
 
 
+const STAFF_LOADING_ROWS = ['stf-row-1', 'stf-row-2', 'stf-row-3', 'stf-row-4', 'stf-row-5'] as const;
+const STAFF_MOBILE_ROWS = ['stf-mob-1', 'stf-mob-2', 'stf-mob-3', 'stf-mob-4'] as const;
+
 /** @description Renders the ManagerStaffDirectoryStaffTable component for its owning Manager frontend boundary. @dependencies Local dependencies are owned by this feature module (8 documented module/import dependencies).. @edge-case Preserves loading state, empty state, modal lifecycle, responsive behavior. */
 export default function ManagerStaffDirectoryStaffTable() {
   const t = useTranslations('MANAGER_STAFF_PAYROLL_AND_ATTENDANCE');
@@ -43,20 +46,25 @@ export default function ManagerStaffDirectoryStaffTable() {
         <span className="sr-only">{t('TEXT_STAFF_DIRECTORY_LOADING')}</span>
         <div className="hidden lg:block overflow-x-auto flex-1">
           <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-            <div className="max-h-160 overflow-auto">
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label={t('STAFF_DIR_ARIA_STAFF_TABLE')}
+              className="max-h-160 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
               <ManagerInfrastructureResponsiveTable labels={[...translatedHeaders, t('COPY_ACTIONS_3')]}>
                 <table className="w-full">
-                  <thead className="sticky top-0 z-20 bg-surface-highlight border-b border-border">
+                  <thead className="sticky top-0 z-10 bg-surface-highlight border-b border-border">
                     <tr>
-                      {translatedHeaders.map((header, index) => <th key={STAFF_TABLE_HEADERS[index]} className={`text-xs font-semibold uppercase tracking-wider px-4 py-3 ${index === 0 ? 'sticky start-0 z-30 bg-surface-highlight border-e border-border' : ''} ${index === 4 || index === 5 ? 'text-end' : 'text-start'}`}>{header}</th>)}
+                      {translatedHeaders.map((header, index) => <th key={STAFF_TABLE_HEADERS[index]} className={`text-xs font-semibold uppercase tracking-wider px-4 py-3 ${index === 0 ? 'sticky start-0 z-10 bg-surface-highlight border-e border-border' : ''} ${index === 4 || index === 5 ? 'text-end' : 'text-start'}`}>{header}</th>)}
                       <th className="text-end text-xs font-semibold uppercase tracking-wider px-4 py-3">{t('COPY_ACTIONS_3')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {[...Array(5)].map((_, index) => (
-                      <tr key={`staff-loading-${index}`} className="motion-safe:animate-pulse">
+                    {STAFF_LOADING_ROWS.map((rowKey) => (
+                      <tr key={rowKey} className="motion-safe:animate-pulse">
                         {Array.from({ length: STAFF_TABLE_HEADERS.length + 1 }, (_, cellIndex) => (
-                          <td key={`staff-loading-${index}-cell-${cellIndex}`} className={`px-4 py-4 ${cellIndex === 0 ? 'sticky start-0 z-10 bg-card border-e border-border' : ''}`}><div className="h-4 rounded bg-input w-24" /></td>
+                          <td key={`${rowKey}-cell-${cellIndex}`} className={`px-4 py-4 ${cellIndex === 0 ? 'sticky start-0 z-10 bg-card border-e border-border' : ''}`}><div className="h-4 rounded bg-input w-24" /></td>
                         ))}
                       </tr>
                     ))}
@@ -67,8 +75,8 @@ export default function ManagerStaffDirectoryStaffTable() {
           </div>
         </div>
         <div className="lg:hidden flex-1 p-4 space-y-3">
-          {[...Array(4)].map((_, index) => (
-            <div key={`staff-mobile-loading-${index}`} className="rounded-xl border border-border bg-card p-4 space-y-3 motion-safe:animate-pulse">
+          {STAFF_MOBILE_ROWS.map((rowKey) => (
+            <div key={rowKey} className="rounded-xl border border-border bg-card p-4 space-y-3 motion-safe:animate-pulse">
               <div className="h-4 w-2/3 rounded bg-input" />
               <div className="h-3 w-1/2 rounded bg-input" />
               <div className="grid grid-cols-2 gap-3"><div className="h-4 rounded bg-input" /><div className="h-4 rounded bg-input" /></div>

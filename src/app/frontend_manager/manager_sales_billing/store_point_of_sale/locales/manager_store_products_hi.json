@@ -122,6 +122,11 @@
     "TEXT_COUPON_OFF_PERCENT": "{percent}% छूट",
     "TEXT_COUPON_OFF_FLAT": "{amount} छूट",
     "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
-    "TEXT_NO_PRODUCTS_FOUND_MATCHING": "\"{value}\" से मेल खाने वाला कोई उत्पाद नहीं मिला।"
+    "TEXT_NO_PRODUCTS_FOUND_MATCHING": "\"{value}\" से मेल खाने वाला कोई उत्पाद नहीं मिला।",
+    "POS_BOUNDARY_TITLE": "यह अनुभाग अस्थायी रूप से अनुपलब्ध है",
+    "POS_BOUNDARY_MESSAGE": "पॉइंट-ऑफ़-सेल कार्यक्षेत्र में एक अप्रत्याशित त्रुटि आई। पुनः प्रयास करने के लिए रीलोड करें।",
+    "POS_BOUNDARY_RETRY": "अनुभाग पुनः लोड करें",
+    "COPY_DISMISS_NOTIFICATION": "सूचना बंद करें",
+    "TEXT_COUPON_SERVER_PENDING": "केवल पूर्वावलोकन छूट — सर्वर-साइड कूपन सत्यापन अभी बैकएंड कॉन्ट्रैक्ट के लिए लंबित है; ऑर्डर पूरी उप-योग राशि सबमिट करता है।"
   }
 }

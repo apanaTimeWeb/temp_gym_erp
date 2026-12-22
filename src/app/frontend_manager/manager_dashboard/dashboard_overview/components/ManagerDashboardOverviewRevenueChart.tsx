@@ -62,7 +62,7 @@ export default function ManagerDashboardOverviewRevenueChart() {
 
   return (
     <div className="relative overflow-hidden min-w-0 bg-card rounded-2xl shadow-card border border-border p-4 sm:p-5 flex flex-col h-full min-h-72">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-info via-success to-primary" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-success" />
       <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-border">
         <h2 className="text-base font-bold text-text-primary">{t('COPY_REVENUE_TRENDS')}</h2>
       </div>

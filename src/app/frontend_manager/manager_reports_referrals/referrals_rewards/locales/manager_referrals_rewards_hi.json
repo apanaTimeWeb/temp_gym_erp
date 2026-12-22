@@ -53,6 +53,11 @@
     "COPY_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
     "COPY_ALL_STATUSES": "सभी स्थितियाँ",
     "COPY_PENDING_JOIN": "शामिल होने हेतु लंबित",
-    "COPY_DISMISS_NOTIFICATION": "सूचना बंद करें"
+    "COPY_DISMISS_NOTIFICATION": "सूचना बंद करें",
+    "BOUNDARY_TITLE": "रेफ़रल और पुरस्कार प्रदर्शित नहीं किए जा सके",
+    "BOUNDARY_MESSAGE": "एक अप्रत्याशित प्रदर्शन त्रुटि हुई। कृपया इस अनुभाग को पुनः लोड करने का प्रयास करें।",
+    "BOUNDARY_RETRY": "अनुभाग पुनः लोड करें",
+    "ERROR_LOAD_KPIS_FALLBACK": "रेफ़रल आँकड़े लोड नहीं हो सके",
+    "ERROR_LOAD_LIST_FALLBACK": "रेफ़रल सूची लोड नहीं हो सकी"
   }
 }

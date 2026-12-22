@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Search, RefreshCw, Plus, Download, Calendar, ShieldAlert, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { usePermissions } from '@/lib/usePermissions';
 import ManagerSearchableDropdown from '@/components/ui/manager_searchable_dropdown/ManagerSearchableDropdown';
 
 import { MEMBER_EXPORT_FORMATS } from '@/app/frontend_manager/manager_members/members_directory/constants/manager_members_directory_shared.constants';
@@ -17,6 +18,8 @@ import { ManagerMembersDirectoryQueryKeys } from '@/app/frontend_manager/manager
 export default function ManagerMembersDirectoryToolbar() {
   const t = useTranslations('MANAGER_MEMBERS_DIRECTORY');
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const scope = { tenantId: user?.tenantId ?? null, branchId: null, userId: user?.id ?? null };
 
   const {
     search, setSearch,
@@ -32,7 +35,7 @@ export default function ManagerMembersDirectoryToolbar() {
   const plans = plansData || [];
 
   const handleRefresh = () => {
-    void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.all });
+    void queryClient.invalidateQueries({ queryKey: ManagerMembersDirectoryQueryKeys.scopedAll(scope) });
   };
 
   const handleExpiryPreset = (preset: string) => {
@@ -82,7 +85,7 @@ export default function ManagerMembersDirectoryToolbar() {
   ];
 
   return (
-    <div className="relative z-30 bg-card rounded-2xl shadow-card border border-border p-4 flex flex-col gap-3">
+    <div className="relative z-10 bg-card rounded-2xl shadow-card border border-border p-4 flex flex-col gap-3">
       {/* Row 1: Search + Primary Actions */}
       <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <div className="relative w-full lg:w-72">
