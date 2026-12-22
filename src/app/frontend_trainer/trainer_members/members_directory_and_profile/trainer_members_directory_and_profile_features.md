@@ -112,6 +112,22 @@ Both English and Hindi leaf resources include verbatim `TRAINER_INFRASTRUCTURE` 
 
 The module-owned MSW mutation handlers replay successful responses scoped by HTTP method, URL and supplied `Idempotency-Key`. Parallel requests with the same key share one in-flight result; failed responses can be retried; requests without a key retain the original mock behavior. The implementation is self-contained in `mocks/utils/TrainerMembersDirectoryAndProfileIdempotentMockResponse.ts`, with an exported reset function for isolated tests. Backend API URL contracts and response shapes are unchanged. This is offline mock behavior only, not a claim about backend idempotency enforcement.
 
+## Unit 12 Source Audit & Repair Addendum — 2026-12-22
+
+- **Gate 11 File Count & Split Decision:** Baseline `CODE_FILES_EX_TESTS_MOCKS_CONTRACTS=102`, `BIZ_NON_INFRA=64`, `INFRA_WET=30`. This submodule currently houses 3+ substantial operational sub-workflows (Directory & Broadcast, Member Profile tabs [Overview/Fitness/Assessment/Diet/Workout/Attendance/Progress/Notes], and Messaging hand-offs) — **split candidate flagged honestly** (NOT destructively refactored without explicit product approval to avoid breaking URLs/routes/`trainerMockHandlers.ts`!).
+- **Key Verified Contract Discrepancies (`CONTRACT_MISSING`):**
+  1. `url_config.ts` mixes `/trainer/members` (`BASE`) with `/trainer/trainer_members/*` (`STATS`, `GET_ONE`, `UPDATE`, `NOTES`, `ATTENDANCE`, `BROADCAST`, `DIET_PLANS`, `WORKOUT_PLANS`, `PROGRESS_ENTRIES`).
+  2. `ISSUE-005` Members route documentation conflict remains an external contract item.
+- **Key Source Repairs Applied:**
+  - Removed all 11× `apiFetch<ApiResponse<unknown>>` double-wraps in `api/TrainerMembersDirectoryAndProfileApi.ts`; exported `TrainerMembersApiError` and switched error throws in hooks to typed `TrainerMembersApiError`.
+  - Gated `TrainerInfrastructureUserSafeError.ts` strictly on `instanceof TrainerMembersApiError` and eliminated raw `error.message` leak in `BroadcastModal.tsx:115`.
+  - Added deterministic `QueryTenantScope` (`tenantId`, `branchId`, `userId`) via `utils/TrainerMembersDirectoryAndProfileQueryScope.ts` + `config/TrainerMembersDirectoryAndProfileQueryKeys.ts`.
+  - Added `TrainerMembersDirectoryAndProfileSectionErrorBoundary` wrapping `KPIs`, `Table`, and `ProfileView` in `Content.tsx`.
+  - Normalized 91 non-token Tailwind aliases (`text-secondary`→`text-text-secondary`, `text-disabled`→`text-text-disabled`, `border-focus`→`border-border-focus`) across 15 files; replaced `min-w-[540px]`→`min-w-xl` in `ProfileAttendance.tsx`.
+  - Fixed z-index layering (`MessageModal`, `ProfileNotes`, `ConfirmModal`: `z-50`→`z-30`; `Table`, `TableDesktop`, `Toolbar`: `z-20`→`z-10`).
+  - Added `maxLength={160}`/`maxLength={2000}` on `BroadcastModal`, extracted inline `BroadcastModalProps` to `types/`, updated MSW scenarios/tests to `StatusCodes` + `error` symmetry, aligned `host-stubs.d.ts` 1:1 with host, added 2 matching EN/HI keys, and deduplicated `trainer_members_directory_and_profile_theme_contract.md`.
+- **External / Host Gaps Retained:** Backend DTO/RBAC/403/CSRF (`CONTRACT_MISSING`), host `src/lib/toast.ts` absent, `src/config/env.ts` lacks Zod, `usePermissions().can()` fail-closed, `getUser()` returns `null`, `next build` CWV, browser 7-width/`axe-core`/contrast, and live Playwright E2E (`DEFERRED_TO_HOST_RUNTIME`).
+
 ## V20 Final Source Repair Addendum — 2026-11-01
 
 - Approved source repair groups RBG 1–18 are complete. The global TSX inventory contains zero `focus-visible:ring-primary` occurrences; the dedicated `focus-visible:ring-focus-ring` token is used for focus indicators.
@@ -119,3 +135,11 @@ The module-owned MSW mutation handlers replay successful responses scoped by HTT
 - The role-wide static source sweep completed with zero TypeScript/TSX syntax parse diagnostics. This leaf's semantic typecheck, Vitest execution, browser/Playwright, accessibility, responsive, backend authorization, and tenant-isolation checks remain `DEFERRED_TO_HOST_RUNTIME` because those host services/configurations are not part of this feature source archive.
 - Open external blockers remain ISSUE-005 (Members route documentation conflict) and ISSUE-033 (Earnings pagination response contract); they do not change this leaf's local route or API contracts.
 - This feature folder is a portable source module, not a standalone Next.js host application. See the role-root `INTEGRATION_GUIDE.md` for the precise host contracts and release qualifications.
+
+## Gate 10 Reopen Fix Addendum — 2026-12-22
+
+- Replaced all residual short semantic text tokens (`text-info`, `text-success`, `text-warning`, `text-danger`, `hover:text-danger`) with `text-*-text` / `hover:text-*-text` across all 14 Gate-10-flagged components (`BroadcastModal`, `DailyAdherenceTracker`, `GoalMilestoneTracker`, `MessageModal`, `ProfileAssessment`, `ProfileAttendance`, `ProfileDiet`, `ProfileNotes`, `ProfileOverview`, `ProfileWorkout`, `QuickViewMetrics`, `QuickViewModal`, `Table`, `Toolbar`).
+- Replaced `text-primary` / `hover:text-primary` text/icon contrast classes with `text-primary-text` / `hover:text-primary-text` across `NotFoundView`, `ProfileAssessment`, `ProfileDiet`, `ProfileNotes`, `ProfileOverview`, `ProfileProgress`, `ProfileView`, `ProfileWorkout`, `QuickViewMetrics`, `Table`, `TableDesktop`, `TrainerInfrastructureConfirmModal`, and `TrainerInfrastructureSearchableDropdown`.
+- Added missing `aria-hidden="true"` on decorative Lucide icons across `EmptyState`, `MessageModal`, `NotFoundView`, `ProfileAssessment`, `ProfileAttendance`, `ProfileDiet`, `ProfileNotes`, `ProfileView`, `ProfileWorkout`, and `TrainerInfrastructureConfirmModal` (kept `aria-label` intact on loading `<Loader2>` in `Table.tsx`).
+- Verified `utils/TrainerMembersDirectoryAndProfileQueryScope.ts` uses a safe local structural interface (`TrainerMembersSessionIdentityInput`) and `contracts/host-stubs.d.ts` aligns 1:1 with host `src/lib/api.ts` / `src/lib/session_identity.ts` (no invalid `UserProfile` cast).
+- Renamed `config/members_directory_and_profile.url_config.ts` → `config/trainer_members_directory_and_profile.url_config.ts` (Rule 11/84 exact prefix compliance) and updated all 13 import references across Unit 12, `trainer_members/page.tsx`, and `trainer_navigation/config/*`. Localized PAR-Q (`ProfileAssessment.tsx`, +13 EN/HI keys) and meal fallback (`ProfileDiet.tsx`). Remaining external items: `ISSUE-005`, mixed `/trainer/members` vs `/trainer/trainer_members/*`, and Gate 11 split candidate (`>25` files, 3+ workflows).

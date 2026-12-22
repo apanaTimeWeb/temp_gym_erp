@@ -14,7 +14,7 @@ export default function TrainerCoachingWorkoutPlansError({ error, reset }: { err
   }, [error]);
 
   return (
-    <div role="alert" className="rounded-xl bg-danger-bg p-6 text-danger space-y-3">
+    <div role="alert" className="rounded-xl bg-danger-bg p-6 text-danger-text space-y-3">
       <p className="text-sm font-medium">{t('TEXT_GENERIC_REQUEST_ERROR')}</p>
       <button
         type="button"

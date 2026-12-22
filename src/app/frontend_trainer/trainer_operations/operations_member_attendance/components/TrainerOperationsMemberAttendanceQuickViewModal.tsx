@@ -48,18 +48,18 @@ export default function TrainerOperationsMemberAttendanceQuickViewModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="trainer-member-attendance-quick-view-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-6"
       data-testid="trainer_attendance-quick-view-overlay"
     >
-      <div className="fixed inset-0 bg-overlay-backdrop backdrop-blur-md transition-opacity" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 bg-overlay-backdrop backdrop-blur-md motion-safe:transition-opacity" onClick={onClose} aria-hidden="true" />
       <div
-        className="relative z-10 w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-2xl border border-border bg-overlay text-text-primary shadow-dialog"
+        className="relative z-10 w-full max-w-lg max-h-dialog-desktop overflow-y-auto rounded-2xl border border-border bg-overlay text-text-primary shadow-dialog"
         data-testid="trainer_attendance-quick-view-modal"
       >
-        <span aria-hidden="true" className="pointer-events-none block h-[2px] w-full bg-gradient-to-r from-primary via-info to-success" />
+        <span aria-hidden="true" className="pointer-events-none block h-0.5 w-full bg-primary" />
         <div className="p-5 sm:p-6 border-b border-border flex items-start justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-primary-subtle border border-border text-primary flex items-center justify-center font-extrabold text-lg shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-primary-subtle border border-border text-primary-text flex items-center justify-center font-extrabold text-lg shrink-0">
               {personName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
@@ -67,54 +67,54 @@ export default function TrainerOperationsMemberAttendanceQuickViewModal({
                 <h2 id="trainer-member-attendance-quick-view-title" className="text-section-title font-extrabold text-text-primary truncate">
                   {personName}
                 </h2>
-                <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? 'bg-info-bg text-info' : 'bg-success-bg text-success'}`}>
+                <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? 'bg-info-bg text-info-text' : 'bg-success-bg text-success-text'}`}>
                   {record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? t('TEXT_MEMBER') : t('TEXT_STAFF')}
                 </span>
               </div>
-              <p className="text-xs text-secondary font-mono mt-0.5">{t('TEXT_RECORD_ID')} #{record.id}</p>
+              <p className="text-xs text-text-secondary font-mono mt-0.5">{t('TEXT_RECORD_ID')} #{record.id}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="min-w-11 min-h-11 rounded-xl border border-border bg-input text-secondary hover:text-text-primary flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('TEXT_CLOSE_MODAL')}>
+          <button type="button" onClick={onClose} className="min-w-11 min-h-11 rounded-xl border border-border bg-input text-text-secondary hover:text-text-primary flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('TEXT_CLOSE_MODAL')}>
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 
         <div className="p-5 sm:p-6 space-y-4 text-sm">
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-border bg-input/60 p-3">
-              <p className="text-xs text-secondary uppercase flex items-center gap-1.5"><Calendar size={14} strokeWidth={2} className="text-info" aria-hidden="true" /> {t('TEXT_DATE')}</p>
+            <div className="rounded-xl border border-border bg-input p-3">
+              <p className="text-xs text-text-secondary uppercase flex items-center gap-1.5"><Calendar size={16} strokeWidth={2} className="text-info-text" aria-hidden="true" /> {t('TEXT_DATE')}</p>
               <p className="mt-1 font-bold text-text-primary">{TrainerAttendanceFormatDate(record.date, locale)}</p>
             </div>
-            <div className="rounded-xl border border-border bg-input/60 p-3">
-              <p className="text-xs text-secondary uppercase flex items-center gap-1.5"><ShieldCheck size={14} strokeWidth={2} className="text-success" aria-hidden="true" /> {t('TEXT_CHECK_IN_METHOD')}</p>
+            <div className="rounded-xl border border-border bg-input p-3">
+              <p className="text-xs text-text-secondary uppercase flex items-center gap-1.5"><ShieldCheck size={16} strokeWidth={2} className="text-success-text" aria-hidden="true" /> {t('TEXT_CHECK_IN_METHOD')}</p>
               <p className="mt-1 font-bold text-text-primary">{displayValue(record.checkInMethod)}</p>
             </div>
-            <div className="rounded-xl border border-border bg-input/60 p-3">
-              <p className="text-xs text-secondary uppercase flex items-center gap-1.5"><Clock size={14} strokeWidth={2} className="text-info" aria-hidden="true" /> {t('TEXT_CHECK_IN_TIME')}</p>
+            <div className="rounded-xl border border-border bg-input p-3">
+              <p className="text-xs text-text-secondary uppercase flex items-center gap-1.5"><Clock size={16} strokeWidth={2} className="text-info-text" aria-hidden="true" /> {t('TEXT_CHECK_IN_TIME')}</p>
               <p className="mt-1 font-semibold text-text-primary">{TrainerAttendanceFormatTime(record.checkIn, locale)}</p>
             </div>
-            <div className="rounded-xl border border-border bg-input/60 p-3">
-              <p className="text-xs text-secondary uppercase flex items-center gap-1.5"><Clock size={14} strokeWidth={2} className="text-warning" aria-hidden="true" /> {t('TEXT_CHECK_OUT_TIME')}</p>
+            <div className="rounded-xl border border-border bg-input p-3">
+              <p className="text-xs text-text-secondary uppercase flex items-center gap-1.5"><Clock size={16} strokeWidth={2} className="text-warning-text" aria-hidden="true" /> {t('TEXT_CHECK_OUT_TIME')}</p>
               <p className="mt-1 font-semibold text-text-primary">{TrainerAttendanceFormatTime(record.checkOut, locale)}</p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-border bg-input/60 p-3.5 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase text-secondary">{t('TEXT_MA_DURATION')} {record.sessionType ? `· ${record.sessionType}` : ''}</span>
+          <div className="rounded-xl border border-border bg-input p-3.5 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase text-text-secondary">{t('TEXT_MA_DURATION')} {record.sessionType ? `· ${record.sessionType}` : ''}</span>
             <span className="font-bold text-text-primary">
               {record.durationMinutes == null ? '—' : `${TrainerAttendanceFormatNumber(record.durationMinutes, locale)} ${t('TEXT_MINUTES_SHORT')}`}
             </span>
           </div>
 
-          <div className="rounded-xl border border-border bg-input/60 p-3.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-secondary flex items-center gap-1.5 mb-1.5">
-              <FileText size={14} strokeWidth={2} className="text-warning" aria-hidden="true" /> {t('TEXT_NOTES_9C3BEF')}
+          <div className="rounded-xl border border-border bg-input p-3.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 mb-1.5">
+              <FileText size={16} strokeWidth={2} className="text-warning-text" aria-hidden="true" /> {t('TEXT_NOTES_9C3BEF')}
             </p>
             <p className="text-sm text-text-primary whitespace-pre-wrap">{displayValue(record.notes)}</p>
           </div>
         </div>
 
-        <div className="p-4 sm:px-6 border-t border-border bg-header/60 flex items-center justify-end gap-2.5">
+        <div className="p-4 sm:px-6 border-t border-border bg-header flex items-center justify-end gap-2.5">
           {!record.checkOut && onCheckOut && record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER && (
             <button
               type="button"
@@ -122,9 +122,9 @@ export default function TrainerOperationsMemberAttendanceQuickViewModal({
                 onClose();
                 void onCheckOut(record.id);
               }}
-              className="min-h-11 inline-flex items-center gap-1.5 px-4 rounded-xl bg-warning-bg text-warning border border-warning/35 text-xs font-semibold hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-h-11 inline-flex items-center gap-1.5 px-4 rounded-xl bg-warning-bg text-warning-text border border-warning text-xs font-semibold hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
-              <LogOut size={14} strokeWidth={2} aria-hidden="true" /> {t('TEXT_CHECK_OUT')}
+              <LogOut size={16} strokeWidth={2} aria-hidden="true" /> {t('TEXT_CHECK_OUT')}
             </button>
           )}
           <button type="button" onClick={onClose} className="min-h-11 px-4 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">

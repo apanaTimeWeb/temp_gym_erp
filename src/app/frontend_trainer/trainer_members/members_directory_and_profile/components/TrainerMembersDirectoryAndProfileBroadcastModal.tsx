@@ -14,11 +14,10 @@ import {
   TrainerMembersBroadcastFormSchema,
   type TrainerMembersBroadcastFormValues,
 } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/schemas/TrainerMembersDirectoryAndProfileProfileDataSchemas';
+import { TrainerInfrastructureUserSafeError } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileTrainerInfrastructureUserSafeError';
+import type { TrainerMembersDirectoryAndProfileBroadcastModalProps } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileBroadcastModalProps';
 
-export interface TrainerMembersDirectoryAndProfileBroadcastModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+export type { TrainerMembersDirectoryAndProfileBroadcastModalProps };
 
 /** Accessible RHF+Zod dialog for broadcasting messages to trainer-assigned members. */
 export default function TrainerMembersDirectoryAndProfileBroadcastModal({
@@ -112,7 +111,7 @@ export default function TrainerMembersDirectoryAndProfileBroadcastModal({
     } catch (error: unknown) {
       setStatusMessage({
         type: 'error',
-        text: error instanceof Error ? error.message : t('TEXT_BROADCAST_FAILED'),
+        text: TrainerInfrastructureUserSafeError(error, t('TEXT_BROADCAST_FAILED')),
       });
     }
   };
@@ -162,7 +161,7 @@ export default function TrainerMembersDirectoryAndProfileBroadcastModal({
 
         <form noValidate onSubmit={form.handleSubmit(onValidSubmit, handleInvalidSubmit)} className="p-4 sm:p-6 space-y-4 overflow-y-auto">
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-info-bg border border-border text-xs text-info-text">
-            <ShieldCheck size={18} strokeWidth={2} className="shrink-0 mt-0.5 text-info" aria-hidden="true" />
+            <ShieldCheck size={18} strokeWidth={2} className="shrink-0 mt-0.5 text-info-text" aria-hidden="true" />
             <p>{t('TEXT_BROADCAST_SCOPE_NOTICE', { total: counts.totalCount })}</p>
           </div>
 
@@ -181,6 +180,7 @@ export default function TrainerMembersDirectoryAndProfileBroadcastModal({
             <input
               id="broadcast-subject"
               type="text"
+              maxLength={160}
               {...form.register('subject')}
               placeholder={t('PLACEHOLDER_BROADCAST_SUBJECT')}
               className="w-full min-h-11 px-4 bg-input border border-border-input rounded-lg text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
@@ -195,6 +195,7 @@ export default function TrainerMembersDirectoryAndProfileBroadcastModal({
             <textarea
               id="broadcast-message"
               rows={4}
+              maxLength={2000}
               {...form.register('message')}
               aria-invalid={Boolean(errors.message)}
               aria-describedby={errors.message ? 'broadcast-message-error' : undefined}
@@ -205,7 +206,7 @@ export default function TrainerMembersDirectoryAndProfileBroadcastModal({
               data-testid="trainer_members-broadcast-message-input"
             />
             {errors.message && (
-              <p id="broadcast-message-error" className="text-xs text-danger mt-1">
+              <p id="broadcast-message-error" className="text-xs text-danger-text mt-1">
                 {t(errors.message.message ?? 'ERR_BROADCAST_MESSAGE_REQUIRED')}
               </p>
             )}

@@ -193,7 +193,14 @@
     "TEXT_WP_WEIGHT_PLACEHOLDER": "e.g. 50kg",
     "TEXT_WP_REST_PLACEHOLDER": "60s",
     "TEXT_WP_NO_DAY_EXERCISES": "No exercises added for {day} yet. Click “+ Add Exercise” above.",
-    "TEXT_WP_EXERCISE_LIB_OPTION": "{category} · {muscle} ({equipment})"
+    "TEXT_WP_EXERCISE_LIB_OPTION": "{category} · {muscle} ({equipment})",
+    "ERR_WP_NAME_MAX": "Plan name cannot exceed 120 characters",
+    "ERR_INSTRUCTIONS_MAX": "Instructions cannot exceed 1,000 characters",
+    "TEXT_WP_SECTION_ERROR_TITLE": "Section unavailable",
+    "TEXT_WP_SECTION_ERROR_DESCRIPTION": "Other parts of workout plans remain available. Please retry loading this section.",
+    "TEXT_WP_ERROR_NETWORK": "Network connection failed. Please check your connection and retry.",
+    "TEXT_WP_ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "TEXT_WP_ERROR_UNEXPECTED": "Something went wrong while loading workout plans."
   },
   "TEXT_RETRYING": "Retrying…",
   "TRAINER_INFRASTRUCTURE": {

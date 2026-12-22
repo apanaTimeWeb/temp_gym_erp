@@ -25,15 +25,18 @@ import { TrainerInfrastructureUserSafeError } from '@/app/frontend_trainer/train
  * @edge-case Preserves documented loading, empty, error, retry, URL-state, and cleanup behavior on repeated interaction.
  */
 export function useTrainerInfrastructureFeedback() {
-  const t = useTranslations('TRAINER_SHELL');
+  const t = useTranslations('TRAINER_PROFILE');
+  const tShell = useTranslations('TRAINER_SHELL');
   const showSuccess = useCallback((message: string, id: string) => {
     toast.success(message, { id });
   }, []);
 
   const showError = useCallback((error: unknown, id: string) => {
-    const message = TrainerInfrastructureUserSafeError(error, t('TEXT_GENERIC_REQUEST_ERROR'));
+    const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+    const fallback = isOffline ? t('errors.network') : tShell('TEXT_GENERIC_REQUEST_ERROR');
+    const message = TrainerInfrastructureUserSafeError(error, fallback);
     toast.error(message, { id });
-  }, [t]);
+  }, [t, tShell]);
 
   return { showSuccess, showError };
 }

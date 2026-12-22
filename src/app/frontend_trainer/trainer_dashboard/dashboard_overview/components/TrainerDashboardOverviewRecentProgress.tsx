@@ -33,7 +33,7 @@ export default function TrainerDashboardRecentProgress() {
             <div key={item.id} className="flex flex-col gap-1.5 p-3 rounded-xl border border-border bg-surface-highlight hover:border-border-hover motion-safe:transition-colors">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${dotColors[idx % dotColors.length]}`} aria-hidden="true" />
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${dotColors[idx % dotColors.length] ?? 'bg-success'}`} aria-hidden="true" />
                   <Link
                     href={`${TRAINER_DASHBOARD_OVERVIEW_ROUTES.MEMBERS}?search=${encodeURIComponent(item.name)}`}
                     className="font-semibold text-sm text-text-primary hover:text-primary-text hover:underline truncate min-w-0"

@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StatusCodes } from 'http-status-codes';
 import { HttpResponse, http } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -145,8 +146,8 @@ describe('operations_leave_requests MSW behavioral flows', () => {
         if (failFirstDelete) {
           failFirstDelete = false;
           return HttpResponse.json(
-            { success: false, message: 'Server error', data: null, errorCode: 'SERVER_ERROR', statusCode: 500, requestId: 'err-del' },
-            { status: 500 },
+            { success: false, message: 'Server error', data: null, error: 'Server error', errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: 'err-del' },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({ success: true, message: 'Leave request withdrawn successfully', data: null, requestId: 'ok-del' });
@@ -168,10 +169,10 @@ describe('operations_leave_requests MSW behavioral flows', () => {
     expect(deleteKeys[1]).toBe(deleteKeys[0]);
   });
 
-  it('scopes leave schedule query keys by tenantId and userId', () => {
+  it('scopes leave schedule query keys by tenantId, branchId and userId', () => {
     const keyA = TRAINER_SCHEDULE_QUERY_KEYS.schedule({ tenantId: 'gym-a', userId: 'tr-1' });
     const keyB = TRAINER_SCHEDULE_QUERY_KEYS.schedule({ tenantId: 'gym-b', userId: 'tr-1' });
     expect(keyA).not.toEqual(keyB);
-    expect(keyA).toEqual(['trainer_schedule', { tenantId: 'gym-a', userId: 'tr-1' }, 'schedule']);
+    expect(keyA).toEqual(['trainer_schedule', { tenantId: 'gym-a', branchId: 'all', userId: 'tr-1' }, 'schedule']);
   });
 });

@@ -5,7 +5,7 @@ import { TRAINER_COACHING_PROGRESS_COMPARISON_ROUTES } from '@/app/frontend_trai
 export default async function NotFound() {
   const t = await getTranslations('TRAINER_PROGRESS_TRACKING');
   return (
-    <div role="status" className="space-y-4 p-6 text-secondary">
+    <div role="status" className="space-y-4 p-6 text-text-secondary">
       <h1 className="text-text-primary font-bold">{t('TEXT_PAGE_NOT_FOUND')}</h1>
       <p>{t('TEXT_PAGE_NOT_FOUND_DESCRIPTION')}</p>
       <Link

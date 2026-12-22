@@ -118,8 +118,8 @@ export default function TrainerWorkoutModal() {
   if (!showWkModal) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-overlay-backdrop p-3 sm:p-4" role="presentation">
-      <div className="my-auto flex max-h-[92vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden" ref={dialogRef} role="dialog" aria-modal={true} aria-labelledby="trainer-workout-modal-title">
+    <div className="fixed inset-0 z-30 flex items-center justify-center overflow-y-auto bg-overlay-backdrop p-3 sm:p-4" role="presentation">
+      <div className="my-auto flex max-h-dialog-desktop w-full max-w-2xl flex-col rounded-2xl border border-border bg-overlay shadow-dialog overflow-hidden" ref={dialogRef} role="dialog" aria-modal={true} aria-labelledby="trainer-workout-modal-title">
         <div className="flex justify-between items-center p-4 sm:p-5 border-b border-border shrink-0 bg-overlay">
           <h3 id="trainer-workout-modal-title" className="font-bold text-lg text-text-primary">
             {editWorkout ? t('TEXT_EDIT_WORKOUT_PLAN') : cloneSourceWorkout ? t('TEXT_WP_CLONE_WORKOUT_PLAN') : t('TEXT_ADD_WORKOUT_PLAN')}
@@ -127,7 +127,7 @@ export default function TrainerWorkoutModal() {
           <button
             type="button"
             onClick={() => void guardNavigation(closeAndReset)}
-            className="min-w-11 min-h-11 inline-flex items-center justify-center text-secondary hover:text-primary hover:bg-primary-subtle p-2 rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center text-text-secondary hover:text-primary-text hover:bg-primary-subtle p-2 rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             aria-label={t('TEXT_CANCEL')}
             data-testid="trainer_workout-trainerworkoutmodal-button_1"
           >

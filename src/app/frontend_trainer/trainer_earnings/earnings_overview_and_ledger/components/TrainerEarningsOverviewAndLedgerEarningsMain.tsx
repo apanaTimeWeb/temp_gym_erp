@@ -7,6 +7,8 @@ import TrainerEarningsHistory from '@/app/frontend_trainer/trainer_earnings/earn
 import TrainerEarningsKPIs from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/components/TrainerEarningsOverviewAndLedgerEarningsKPIs';
 import TrainerEarningsPending from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/components/TrainerEarningsOverviewAndLedgerEarningsPending';
 import { useTrainerEarningsQuery } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/hooks/useTrainerEarningsOverviewAndLedgerEarningsQuery';
+import { getTrainerEarningsUserSafeError } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerUserSafeError';
+import TrainerEarningsOverviewAndLedgerSectionErrorBoundary from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/components/TrainerEarningsOverviewAndLedgerSectionErrorBoundary';
 import TrainerInfrastructureSkeletonBlock from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/components/TrainerEarningsOverviewAndLedgerTrainerInfrastructureSkeletonBlock';
 
 export default function TrainerEarningsMain() {
@@ -47,6 +49,12 @@ export default function TrainerEarningsMain() {
   }
 
   if (isError) {
+    const fallbackText = t('TEXT_UNABLE_TO_LOAD_EARNINGS_RIGHT_NOW_PLEASE_RETRY');
+    const safeDetail = getTrainerEarningsUserSafeError(earningsQuery.error, {
+      network: t('TEXT_EARNINGS_ERROR_NETWORK'),
+      timeout: t('TEXT_EARNINGS_ERROR_TIMEOUT'),
+      unexpected: fallbackText,
+    });
     return (
       <main className="min-h-full pb-10">
         <div className="p-4 sm:p-6 space-y-6">
@@ -55,12 +63,15 @@ export default function TrainerEarningsMain() {
             <AlertCircle size={18} strokeWidth={2} className="shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <p className="font-bold">{t('TEXT_FAILED_TO_LOAD_EARNINGS_DATA')}</p>
-              <p className="text-sm mt-1">{t('TEXT_UNABLE_TO_LOAD_EARNINGS_RIGHT_NOW_PLEASE_RETRY')}</p>
+              <p className="text-sm mt-1">{fallbackText}</p>
+              {safeDetail !== fallbackText && (
+                <p className="text-xs mt-1 text-text-secondary">{safeDetail}</p>
+              )}
               <button
                 type="button"
                 onClick={() => void refetch()}
                 disabled={isFetching}
-                className="mt-3 h-11 min-h-11 inline-flex items-center justify-center rounded-xl bg-danger px-4 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer"
+                className="mt-3 h-11 min-h-11 inline-flex items-center justify-center rounded-xl bg-danger px-4 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-60 cursor-pointer"
               >
                 {isFetching ? t('TEXT_RETRYING') : t('TEXT_RETRY')}
               </button>
@@ -75,9 +86,15 @@ export default function TrainerEarningsMain() {
     <main className="min-h-full pb-10">
       <div className="p-4 sm:p-6 space-y-6">
         {pageHeader}
-        <TrainerEarningsKPIs />
-        <TrainerEarningsPending />
-        <TrainerEarningsHistory />
+        <TrainerEarningsOverviewAndLedgerSectionErrorBoundary sectionName={t('TEXT_EARNINGS')}>
+          <TrainerEarningsKPIs />
+        </TrainerEarningsOverviewAndLedgerSectionErrorBoundary>
+        <TrainerEarningsOverviewAndLedgerSectionErrorBoundary sectionName={t('TEXT_UPCOMING_PAYOUTS')}>
+          <TrainerEarningsPending />
+        </TrainerEarningsOverviewAndLedgerSectionErrorBoundary>
+        <TrainerEarningsOverviewAndLedgerSectionErrorBoundary sectionName={t('TEXT_EARNINGS_LEDGER')}>
+          <TrainerEarningsHistory />
+        </TrainerEarningsOverviewAndLedgerSectionErrorBoundary>
       </div>
     </main>
   );

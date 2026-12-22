@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -34,13 +35,15 @@ describe('useTrainerSessionsMutations', () => {
     const { result } = renderHook(() => useTrainerSessionsMutations());
     await act(async () => { await result.current.cancelSession({ id: 'session-9', idempotencyKey: 'cancel-9' }); });
     expect(cancelApi).toHaveBeenCalledWith('session-9', 'cancel-9');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_sessions', 'list'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_sessions', { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }, 'list'],
+    });
   });
 
   it('does not invalidate session lists when a mutation rejects a failure envelope', async () => {
-    cancelApi.mockRejectedValueOnce(Object.assign(new Error('Cancel rejected'), { errorCode: 'CANCEL_REJECTED', statusCode: 409 }));
+    cancelApi.mockRejectedValueOnce(Object.assign(new Error('Cancel rejected'), { errorCode: 'CANCEL_REJECTED', statusCode: StatusCodes.CONFLICT }));
     const { result } = renderHook(() => useTrainerSessionsMutations());
-    await act(async () => { await expect(result.current.cancelSession({ id: 'session-11', idempotencyKey: 'cancel-11' })).rejects.toMatchObject({ errorCode: 'CANCEL_REJECTED', statusCode: 409 }); });
+    await act(async () => { await expect(result.current.cancelSession({ id: 'session-11', idempotencyKey: 'cancel-11' })).rejects.toMatchObject({ errorCode: 'CANCEL_REJECTED', statusCode: StatusCodes.CONFLICT }); });
     expect(invalidateQueries).not.toHaveBeenCalled();
   });
 

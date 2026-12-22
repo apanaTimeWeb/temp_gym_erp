@@ -32,7 +32,9 @@
     "TEXT_SPECIALIZATION_NUTRITION_WELLNESS": "Nutrition & Wellness",
     "TEXT_SPECIALIZATION_SPORTS_PERFORMANCE": "Sports Performance",
     "ERR_FULL_NAME_REQUIRED": "Full name is required",
+    "ERR_FULL_NAME_TOO_LONG": "Full name must be 120 characters or fewer",
     "ERR_PHONE_TOO_LONG": "Phone number is too long",
+    "ERR_PHONE_INVALID": "Enter a valid phone number",
     "ERR_SPECIALIZATIONS_LIMIT": "Select up to 10 specializations",
     "ERR_CURRENT_PASSWORD_REQUIRED": "Current password is required",
     "ERR_NEW_PASSWORD_MIN": "New password must contain at least 8 characters",
@@ -93,7 +95,14 @@
     "PLACEHOLDER_UPI_ID": "e.g. trainer@oksbi / trainer@okhdfcbank",
     "TEXT_ACTION_BAR_DIRTY": "You have unsaved profile edits ready to submit.",
     "TEXT_ACTION_BAR_CLEAN": "All profile and payout fields are up to date.",
-    "TEXT_RESET": "Reset"
+    "TEXT_RESET": "Reset",
+    "TEXT_SECTION_ERROR_TITLE": "Section unavailable",
+    "TEXT_SECTION_ERROR_DESCRIPTION": "This panel could not be displayed. Other profile sections remain available.",
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "An unexpected error occurred."
+    }
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "Select an option...",

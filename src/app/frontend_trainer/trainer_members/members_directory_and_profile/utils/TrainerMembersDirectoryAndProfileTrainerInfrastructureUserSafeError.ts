@@ -1,14 +1,16 @@
 // AUTONOMOUS COPY: Module-local, WET-isolated copy of original trainer-infrastructure primitive.
 // RESPONSIBILITY: Sanitizes unknown request failures before they reach Trainer user-facing feedback surfaces.
+import { TrainerMembersApiError } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi';
+
 const MAX_MESSAGE_LENGTH = 180;
 
 /**
- * @description Sanitizes unknown request failures before they reach Trainer user-facing feedback surfaces.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
+ * @description Sanitizes request failures before they reach Trainer user-facing feedback surfaces.
+ * @dependencies Strictly gates server messages on TrainerMembersApiError so raw Error.message never leaks.
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export function TrainerInfrastructureUserSafeError(error: unknown, fallbackMessage: string): string {
-  if (!(error instanceof Error)) return fallbackMessage;
+  if (!(error instanceof TrainerMembersApiError)) return fallbackMessage;
   const message = error.message.trim();
   if (!message || message.length > MAX_MESSAGE_LENGTH) return fallbackMessage;
   if (/https?:\/\//i.test(message) || /[{}<>\\]/.test(message)) return fallbackMessage;

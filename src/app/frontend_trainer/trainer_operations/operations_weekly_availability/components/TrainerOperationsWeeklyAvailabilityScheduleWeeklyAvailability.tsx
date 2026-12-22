@@ -8,7 +8,7 @@ import { Loader2 } from 'lucide-react';
 
 import { useTranslations } from 'next-intl';
 
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 
 import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/hooks/TrainerOperationsWeeklyAvailabilityuseTrainerInfrastructureFeedback';
 
@@ -116,6 +116,34 @@ export default function TrainerScheduleWeeklyAvailability() {
     }
   };
 
+  const handleInvalid = (fieldErrors: FieldErrors<TrainerScheduleWeeklyAvailabilityFormValues>) => {
+    const dayErrors = fieldErrors.days;
+    if (Array.isArray(dayErrors)) {
+      for (let index = 0; index < dayErrors.length; index += 1) {
+        const entry = dayErrors[index];
+        const dayName = getValues(`days.${index}.day`);
+        if (!entry || !dayName) continue;
+        const targetId = entry.startTime
+          ? `trainer-schedule-${dayName}-start`
+          : entry.endTime
+            ? `trainer-schedule-${dayName}-end`
+            : entry.isAvailable
+              ? `trainer-schedule-${dayName}-available`
+              : null;
+        if (targetId) {
+          const el = document.getElementById(targetId);
+          if (el) {
+            if (typeof el.scrollIntoView === 'function') {
+              el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+            el.focus();
+          }
+          break;
+        }
+      }
+    }
+  };
+
   if (isPending) {
     return (
       <div className="p-6 space-y-4 " aria-label={t("TEXT_LOADING_AVAILABILITY")}>
@@ -129,11 +157,16 @@ export default function TrainerScheduleWeeklyAvailability() {
   if (isError || !data) {
     return (
       <div className="p-6 bg-danger-bg border border-border rounded-xl " role="alert" data-testid="trainer_schedule-schedule-weekly_availability_unable_to_load_your_weekly_availability">
-        <p className="text-sm text-danger " data-testid="trainer_schedule-weekly-availability_error_state">{t("TEXT_UNABLE_TO_LOAD_YOUR_WEEKLY_AVAILABILITY")}</p>
-        <button type="button" onClick={() => void refetch()} disabled={isFetching} className="mt-3 min-h-11 min-w-28 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-danger text-on-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_schedule-trainerscheduleweeklyavailability-button_1">{isFetching ? <><Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" strokeWidth={2}/>{t("TEXT_RETRYING")}</> : t("TEXT_RETRY")}</button>
+        <p className="text-sm text-danger-text " data-testid="trainer_schedule-weekly-availability_error_state">{t("TEXT_UNABLE_TO_LOAD_YOUR_WEEKLY_AVAILABILITY")}</p>
+        <button type="button" onClick={() => void refetch()} disabled={isFetching} className="mt-3 min-h-11 min-w-28 inline-flex cursor-pointer items-center justify-center gap-2 px-4 rounded-lg bg-danger text-on-danger motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-70" data-testid="trainer_schedule-trainerscheduleweeklyavailability-button_1">{isFetching ? <><Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" strokeWidth={2}/>{t("TEXT_RETRYING")}</> : t("TEXT_RETRY")}</button>
       </div>
     );
   }
+
+  const daysError = formState.errors.days as { message?: string; root?: { message?: string } } | undefined;
+  const rootDaysError = Array.isArray(formState.errors.days)
+    ? daysError?.root?.message
+    : daysError?.message;
 
   // Seven canonical weekday identities remain stable for forms and API payloads;
   // only their visible/accessible labels are translated.
@@ -144,68 +177,87 @@ export default function TrainerScheduleWeeklyAvailability() {
   }[day] ?? day);
 
   return (
-    <form onSubmit={handleSubmit(handleSave)} className="p-6 space-y-6 " noValidate data-testid="trainer_schedule-trainerscheduleweeklyavailability-form_2">
+    <form onSubmit={handleSubmit(handleSave, handleInvalid)} className="p-6 space-y-6 " noValidate data-testid="trainer_schedule-trainerscheduleweeklyavailability-form_2">
       <div>
         <h2 className="text-section-title font-bold text-text-primary ">{t("TEXT_STANDARD_AVAILABILITY")}</h2>
-        <p className="text-sm text-secondary mt-1 ">{t("TEXT_SET_YOUR_RECURRING_WEEKLY_WORKING_HOURS__F6AD4F6E")}</p>
+        <p className="text-sm text-text-secondary mt-1 ">{t("TEXT_SET_YOUR_RECURRING_WEEKLY_WORKING_HOURS__F6AD4F6E")}</p>
       </div>
 
+      {rootDaysError && (
+        <p role="alert" className="rounded-lg border border-border bg-danger-bg px-4 py-2 text-sm text-danger-text" data-testid="trainer_schedule-weekly-availability-root-error">
+          {t(rootDaysError)}
+        </p>
+      )}
+
       <div className="space-y-4 max-w-3xl ">
-        {days.map((day, index) => (
-          <div key={day.day} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border ${day.isAvailable ? 'border-primary/30 bg-primary-subtle' : 'border-border bg-input'} `}>
+        {days.map((day, index) => {
+          const dayError = formState.errors.days?.[index];
+          const startErrorId = `trainer-schedule-${day.day}-start-error`;
+          const endErrorId = `trainer-schedule-${day.day}-end-error`;
+          return (
+          <div key={day.day} className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border ${day.isAvailable ? 'border-primary bg-primary-subtle' : 'border-border bg-input'} `}>
             <div className="flex items-center gap-4 ">
               <label className="relative min-h-11 inline-flex items-center cursor-pointer ">
                 <input
                   id={`trainer-schedule-${day.day}-available`}
                   type="checkbox"
                   aria-label={`${weekdayLabel(day.day)} ${t("TEXT_AVAILABILITY")}`}
-                  aria-invalid={Boolean(formState.errors.days?.[index]?.isAvailable)}
+                  aria-invalid={Boolean(dayError?.isAvailable)}
                   {...register(`days.${index}.isAvailable`)}
                   onChange={() => handleToggle(index)}
-                  className="sr-only peer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
+                  className="sr-only peer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
                  data-testid={`trainer_schedule-weekly-availability-toggle-${day.day.toLowerCase()}`}/>
-                <span className="w-11 h-6 bg-input border border-border peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring rounded-full motion-safe:transition-colors motion-safe:duration-base peer-checked:bg-primary/30 peer-checked:border-primary/50" aria-hidden="true" />
-                <span className="absolute start-0.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full border border-border bg-card motion-safe:transition-transform motion-safe:peer-checked:translate-x-5" aria-hidden="true" />
+                <span className="w-11 h-6 bg-input border border-border-input peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring rounded-full motion-safe:transition-colors motion-safe:duration-base peer-checked:bg-primary peer-checked:border-primary" aria-hidden="true" />
+                <span className="absolute start-0.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full border border-border-input bg-card motion-safe:transition-transform motion-safe:peer-checked:translate-x-5" aria-hidden="true" />
                 <span className="sr-only ">{t("TEXT_TOGGLE")}{weekdayLabel(day.day)} {t("TEXT_AVAILABILITY")}</span>
               </label>
-              <span className={`font-semibold w-24 ${day.isAvailable ? 'text-text-primary' : 'text-secondary line-through'} `}>{weekdayLabel(day.day)}</span>
+              <span className={`font-semibold w-24 ${day.isAvailable ? 'text-text-primary' : 'text-text-secondary line-through'} `}>{weekdayLabel(day.day)}</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 items-center gap-3 w-full sm:w-auto ">
+            <div className="grid grid-cols-1 sm:grid-cols-3 items-start gap-3 w-full sm:w-auto ">
               <div>
                 <label htmlFor={`trainer-schedule-${day.day}-start`} className="sr-only ">{weekdayLabel(day.day)} {t("TEXT_START_TIME")}</label>
                 <input
                   id={`trainer-schedule-${day.day}-start`}
                   aria-label={`${weekdayLabel(day.day)} ${t("TEXT_START_TIME")}`}
-                  aria-invalid={Boolean(formState.errors.days?.[index]?.startTime)}
+                  aria-invalid={Boolean(dayError?.startTime)}
+                  aria-describedby={dayError?.startTime ? startErrorId : undefined}
                   type="time"
                   disabled={!day.isAvailable}
                   {...register(`days.${index}.startTime`)}
-                  className="w-full sm:w-32 min-h-11 bg-card border border-border rounded-lg px-3 py-2 text-sm text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+                  className="w-full sm:w-32 min-h-11 bg-card border border-border-input rounded-lg px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
                  data-testid={`trainer_schedule-weekly-availability-start-${day.day.toLowerCase()}`}/>
+                {dayError?.startTime?.message && (
+                  <p id={startErrorId} role="alert" className="mt-1 text-xs text-danger-text">{t(dayError.startTime.message)}</p>
+                )}
               </div>
-              <span className="text-secondary font-medium text-sm text-center ">{t("TEXT_TO")}</span>
+              <span className="text-text-secondary font-medium text-sm text-center sm:pt-3">{t("TEXT_TO")}</span>
               <div>
                 <label htmlFor={`trainer-schedule-${day.day}-end`} className="sr-only ">{weekdayLabel(day.day)} {t("TEXT_END_TIME")}</label>
                 <input
                   id={`trainer-schedule-${day.day}-end`}
                   aria-label={`${weekdayLabel(day.day)} ${t("TEXT_END_TIME")}`}
-                  aria-invalid={Boolean(formState.errors.days?.[index]?.endTime)}
+                  aria-invalid={Boolean(dayError?.endTime)}
+                  aria-describedby={dayError?.endTime ? endErrorId : undefined}
                   type="time"
                   disabled={!day.isAvailable}
                   {...register(`days.${index}.endTime`)}
-                  className="w-full sm:w-32 min-h-11 bg-card border border-border rounded-lg px-3 py-2 text-sm text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+                  className="w-full sm:w-32 min-h-11 bg-card border border-border-input rounded-lg px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
                  data-testid={`trainer_schedule-weekly-availability-end-${day.day.toLowerCase()}`}/>
+                {dayError?.endTime?.message && (
+                  <p id={endErrorId} role="alert" className="mt-1 text-xs text-danger-text">{t(dayError.endTime.message)}</p>
+                )}
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="border-t border-border pt-6 flex flex-col-reverse sm:flex-row justify-end gap-3 ">
-        <button type="button" onClick={() => void handleDiscard()} disabled={!formState.isDirty || updateAvailabilityPending} className="min-h-11 px-5 rounded-xl border border-border text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_schedule-trainerscheduleweeklyavailability-button_6">{t("TEXT_DISCARD_CHANGES")}</button>
-        <button type="submit" disabled={updateAvailabilityPending || !formState.isDirty} className="min-h-11 min-w-40 inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_schedule-schedule-weekly_availability_submit">
-          {updateAvailabilityPending && <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true"  strokeWidth={2}/>}
+        <button type="button" onClick={() => void handleDiscard()} disabled={!formState.isDirty || updateAvailabilityPending} className="min-h-11 cursor-pointer px-5 rounded-xl border border-border-input text-text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_schedule-trainerscheduleweeklyavailability-button_6">{t("TEXT_DISCARD_CHANGES")}</button>
+        <button type="submit" disabled={updateAvailabilityPending || !formState.isDirty} className="min-h-11 min-w-40 inline-flex cursor-pointer items-center justify-center gap-2 px-6 py-2.5 bg-primary text-on-primary font-bold rounded-xl hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_schedule-schedule-weekly_availability_submit">
+          {updateAvailabilityPending && <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" strokeWidth={2}/>}
           {updateAvailabilityPending ? t("TEXT_SAVING_AVAILABILITY") : t("TEXT_SAVE_AVAILABILITY")}
         </button>
       </div>

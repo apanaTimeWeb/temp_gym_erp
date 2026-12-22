@@ -11,7 +11,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   }, [error]);
 
   return (
-    <div role="alert" className="space-y-4 p-6 text-danger">
+    <div role="alert" className="space-y-4 p-6 text-danger-text">
       <p>{t('TEXT_GENERIC_REQUEST_ERROR')}</p>
       <button
         type="button"

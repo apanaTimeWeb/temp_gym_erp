@@ -15,7 +15,7 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   if (!body || typeof body !== 'object' || !('success' in body)) return HttpResponse.json(body as Parameters<typeof HttpResponse.json>[0], init);
   const response = body as Record<string, unknown>;
   const success = response.success === true;
-  const statusCode = init?.status ?? 400;
+  const statusCode = init?.status ?? StatusCodes.BAD_REQUEST;
   return HttpResponse.json({
     ...response,
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),

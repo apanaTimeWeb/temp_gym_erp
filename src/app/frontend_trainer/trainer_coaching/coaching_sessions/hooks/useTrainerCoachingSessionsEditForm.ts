@@ -40,7 +40,9 @@ function normalizeTimeForInput(value?: string): string {
   if (match12) {
     let h = Number(match12[1]);
     const m = match12[2];
-    const period = match12[3].toUpperCase();
+    const periodRaw = match12[3];
+    if (!periodRaw || !m) return trimmed;
+    const period = periodRaw.toUpperCase();
     if (period === 'PM' && h !== 12) h += 12;
     if (period === 'AM' && h === 12) h = 0;
     return `${String(h).padStart(2, '0')}:${m}`;

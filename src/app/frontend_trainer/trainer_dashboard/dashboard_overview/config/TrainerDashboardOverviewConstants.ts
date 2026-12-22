@@ -3,9 +3,9 @@ import { TRAINER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_trainer/traine
 
 export const TRAINER_DASHBOARD_MEMBER_STATUS = { ACTIVE: 'ACTIVE', PENDING: 'PENDING', EXPIRED: 'EXPIRED' } as const;
 export const TRAINER_DASHBOARD_DASHBOARD_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
-  ACTIVE: { bg: 'bg-success-bg', text: 'text-success' },
-  PENDING: { bg: 'bg-warning-bg', text: 'text-warning' },
-  EXPIRED: { bg: 'bg-danger-bg', text: 'text-danger' },
+  ACTIVE: { bg: 'bg-success-bg', text: 'text-success-text' },
+  PENDING: { bg: 'bg-warning-bg', text: 'text-warning-text' },
+  EXPIRED: { bg: 'bg-danger-bg', text: 'text-danger-text' },
 };
 
 export const TRAINER_DASHBOARD_DASHBOARD_PLAN_BG_COLORS: Record<string, string> = {

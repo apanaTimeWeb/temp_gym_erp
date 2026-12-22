@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Canonical TanStack Query key registry for Trainer Dashboard server state.
 import type { TrainerDashboardDateRange } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/types/TrainerDashboardOverviewDateRangeTypes';
-
 import type { TrainerDashboardQueryParams } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/types/TrainerDashboardOverviewQueryParamsTypes';
+import {
+  DEFAULT_TRAINER_DASHBOARD_QUERY_SCOPE,
+  type TrainerDashboardQueryTenantScope,
+} from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/utils/TrainerDashboardOverviewQueryScope';
 
-export interface TrainerDashboardQueryScope {
-  tenantId?: string;
-  userId?: string;
-}
+export type TrainerDashboardQueryScope = Partial<TrainerDashboardQueryTenantScope>;
 
 export type { TrainerDashboardQueryParams };
 
@@ -18,10 +18,14 @@ export const TRAINER_DASHBOARD_QUERY_KEYS = {
     startDate?: string,
     endDate?: string,
     scope?: TrainerDashboardQueryScope,
-  ) => {
-    const hasScope = Boolean(scope?.tenantId || scope?.userId);
-    return hasScope
-      ? ([...TRAINER_DASHBOARD_QUERY_KEYS.statsAll(), { range, startDate, endDate }, { tenantId: scope?.tenantId ?? null, userId: scope?.userId ?? null }] as const)
-      : ([...TRAINER_DASHBOARD_QUERY_KEYS.statsAll(), { range, startDate, endDate }] as const);
-  },
+  ) =>
+    [
+      ...TRAINER_DASHBOARD_QUERY_KEYS.statsAll(),
+      { range, startDate, endDate },
+      {
+        tenantId: scope?.tenantId?.trim() || DEFAULT_TRAINER_DASHBOARD_QUERY_SCOPE.tenantId,
+        branchId: scope?.branchId?.trim() || DEFAULT_TRAINER_DASHBOARD_QUERY_SCOPE.branchId,
+        userId: scope?.userId?.trim() || DEFAULT_TRAINER_DASHBOARD_QUERY_SCOPE.userId,
+      },
+    ] as const,
 } as const;

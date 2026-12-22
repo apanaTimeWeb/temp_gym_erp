@@ -3,17 +3,47 @@
 const MAX_MESSAGE_LENGTH = 180;
 
 /**
- * @description Sanitizes unknown request failures before they reach Trainer user-facing feedback surfaces.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
+ * @description Typed error wrapper exclusively for verified backend ApiFailure domain messages.
+ * @dependencies Thrown by profile hook/API boundary when !response.success on a validated ApiResponse envelope.
+ * @edge-case Preserves Rule 14 separation between safe backend domain messages and raw JS/network errors.
+ */
+export class TrainerProfileDomainError extends Error {
+  public readonly isDomainError = true;
+  public readonly errorCode?: string;
+  public readonly statusCode?: number;
+
+  constructor(message: string, errorCode?: string, statusCode?: number) {
+    super(message);
+    this.name = 'TrainerProfileDomainError';
+    this.errorCode = errorCode;
+    this.statusCode = statusCode;
+  }
+}
+
+function isSafeDomainMessage(raw: string): boolean {
+  const message = raw.trim();
+  if (!message || message.length > MAX_MESSAGE_LENGTH) return false;
+  if (/https?:\/\//i.test(message) || /[{}<>\\]/.test(message)) return false;
+  if (
+    /\b(?:authorization|bearer|token|stack|trace|request id|digest|TypeError|ReferenceError|SyntaxError|RangeError|Unhandled|undefined|null|NaN|node_modules|webpack|next\.js|react-dom|prisma|sql|ECONN[A-Z]*|ETIMEDOUT|ENOTFOUND|ERR_[A-Z_]+)\b/i.test(
+      message,
+    )
+  ) {
+    return false;
+  }
+  if (/\b(?:GET|POST|PUT|PATCH|DELETE)\s+\/|\bat\s+[\w.$]+\s*\(/i.test(message)) return false;
+  if (/\b(?:file|line|column)\s*:\s*\d+/i.test(message)) return false;
+  return true;
+}
+
+/**
+ * @description Surfaces verified backend domain errors as plain text; always falls back for raw JS/network errors (Rule 14).
+ * @dependencies TrainerProfileDomainError.
+ * @edge-case Raw Error instances such as "Failed to fetch" or Zod failures never leak to UI.
  */
 export function TrainerInfrastructureUserSafeError(error: unknown, fallbackMessage: string): string {
-  if (!(error instanceof Error)) return fallbackMessage;
-  const message = error.message.trim();
-  if (!message || message.length > MAX_MESSAGE_LENGTH) return fallbackMessage;
-  if (/https?:\/\//i.test(message) || /[{}<>\\]/.test(message)) return fallbackMessage;
-  if (/\b(?:authorization|bearer|token|stack|trace|request id|digest|TypeError|ReferenceError|SyntaxError|RangeError|Unhandled|undefined|null|NaN|node_modules|webpack|next\.js|react-dom|prisma|sql|ECONN[A-Z]*|ETIMEDOUT|ENOTFOUND|ERR_[A-Z_]+)\b/i.test(message)) return fallbackMessage;
-  if (/\b(?:GET|POST|PUT|PATCH|DELETE)\s+\/|\bat\s+[\w.$]+\s*\(/i.test(message)) return fallbackMessage;
-  if (/\b(?:file|line|column)\s*:\s*\d+/i.test(message)) return fallbackMessage;
-  return message;
+  if (error instanceof TrainerProfileDomainError) {
+    return isSafeDomainMessage(error.message) ? error.message.trim() : fallbackMessage;
+  }
+  return fallbackMessage;
 }

@@ -29,12 +29,12 @@ export default function TrainerWorkoutPlanCard({
       : [];
 
   return (
-    <article className="border border-border rounded-2xl p-4 hover:border-primary/40 hover:shadow-card motion-safe:transition-all bg-card flex flex-col h-full">
+    <article className="border border-border rounded-2xl p-4 hover:border-border-focus hover:shadow-card motion-safe:transition-all bg-card flex flex-col h-full">
       <div className="flex items-start justify-between mb-3 gap-3">
-        <div className="min-w-10 min-h-10 border border-info/30 bg-info-bg rounded-xl flex items-center justify-center shrink-0" data-testid="trainer_workout-plan-card-info-state-33-1">
-          <Dumbbell size={18} strokeWidth={2} className="text-info" aria-hidden="true" />
+        <div className="min-w-10 min-h-10 border border-border bg-info-bg rounded-xl flex items-center justify-center shrink-0" data-testid="trainer_workout-plan-card-info-state-33-1">
+          <Dumbbell size={18} strokeWidth={2} className="text-info-text" aria-hidden="true" />
         </div>
-        <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${TRAINER_WORKOUT_DIFFICULTY_STYLES[plan.level as keyof typeof TRAINER_WORKOUT_DIFFICULTY_STYLES] ?? 'bg-input text-secondary'}`}>
+        <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${TRAINER_WORKOUT_DIFFICULTY_STYLES[plan.level as keyof typeof TRAINER_WORKOUT_DIFFICULTY_STYLES] ?? 'bg-input text-text-secondary'}`}>
           {displayValue(plan.level)}
         </span>
       </div>
@@ -50,7 +50,7 @@ export default function TrainerWorkoutPlanCard({
               onClick={onView}
               aria-label={t('TEXT_WP_VIEW_PLAN_ARIA', { name: plan.name })}
               title={t('TEXT_WP_VIEW_PLAN_TITLE')}
-              className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 border border-info/35 bg-info-bg text-info hover:bg-info hover:text-on-info rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 border border-border bg-info-bg text-info-text hover:bg-info hover:text-on-info rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               data-testid="trainer_workout-trainerworkoutplancard-button_view"
             >
               <Eye size={18} strokeWidth={2} aria-hidden="true" />
@@ -62,7 +62,7 @@ export default function TrainerWorkoutPlanCard({
               onClick={onAssign}
               aria-label={t('TEXT_WP_ASSIGN_PLAN_ARIA', { name: plan.name })}
               title={t('TEXT_WP_ASSIGN_PLAN_TITLE')}
-              className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 border border-success/30 bg-success-bg text-success hover:bg-success/20 rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 border border-border bg-success-bg text-success-text hover:bg-surface-hover rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               data-testid="trainer_workout-trainerworkoutplancard-button_assign"
             >
               <UserPlus size={18} strokeWidth={2} aria-hidden="true" />
@@ -73,7 +73,7 @@ export default function TrainerWorkoutPlanCard({
             onClick={onEdit}
             aria-label={t('TEXT_EDIT_WORKOUT_PLAN_ARIA', { name: plan.name })}
             title={t('TEXT_EDIT_WORKOUT_PLAN_ARIA', { name: plan.name })}
-            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 border border-warning/30 bg-warning-bg text-warning hover:bg-warning/20 rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 border border-border bg-warning-bg text-warning-text hover:bg-surface-hover rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_workout-trainerworkoutplancard-button_1"
           >
             <Edit2 size={18} strokeWidth={2} aria-hidden="true" />
@@ -84,11 +84,11 @@ export default function TrainerWorkoutPlanCard({
             disabled={deleting}
             aria-label={t('TEXT_DELETE_WORKOUT_PLAN_ARIA', { name: plan.name })}
             title={t('TEXT_DELETE_WORKOUT_PLAN_ARIA', { name: plan.name })}
-            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 border border-danger/30 bg-danger-bg text-danger hover:bg-danger/20 rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 border border-border bg-danger-bg text-danger-text hover:bg-surface-hover rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer"
             data-testid="trainer_workout-trainerworkoutplancard-button_2"
           >
             {deleting ? (
-              <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" strokeWidth={2} />
+              <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" strokeWidth={2} />
             ) : (
               <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
             )}
@@ -106,20 +106,20 @@ export default function TrainerWorkoutPlanCard({
             <p className="text-sm font-bold text-text-primary truncate tabular-nums">
               {typeof value === 'number' ? TrainerWorkoutFormatNumber(value, locale) : displayValue(value as string | null)}
             </p>
-            <p className="text-xs text-secondary truncate">{label}</p>
+            <p className="text-xs text-text-secondary truncate">{label}</p>
           </div>
         ))}
       </div>
 
       <div className="flex flex-wrap gap-1 mb-3">
         {tags.map((tag) => (
-          <span key={String(tag).trim()} className="text-xs bg-input text-secondary px-2 py-0.5 rounded-full">
+          <span key={String(tag).trim()} className="text-xs bg-input text-text-secondary px-2 py-0.5 rounded-full">
             {String(tag).trim()}
           </span>
         ))}
       </div>
 
-      <p className="mt-auto text-xs text-secondary">
+      <p className="mt-auto text-xs text-text-secondary">
         {t('TEXT_FOCUS')} <span className="font-medium text-text-primary">{displayValue(plan.focus)}</span>
       </p>
     </article>

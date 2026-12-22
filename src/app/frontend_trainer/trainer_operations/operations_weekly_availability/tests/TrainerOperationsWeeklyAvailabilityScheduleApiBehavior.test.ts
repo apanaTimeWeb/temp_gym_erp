@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TrainerScheduleApi } from '@/app/frontend_trainer/trainer_operations/operations_weekly_availability/api/TrainerOperationsWeeklyAvailabilityScheduleApi';
@@ -17,7 +18,15 @@ describe('Trainer weekly availability API behavior', () => {
   });
 
   it('rejects a canonical failure envelope rather than returning mutation success', async () => {
-    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'weekly-availability-update-2', message: 'Schedule update denied', data: null, errorCode: 'FORBIDDEN', statusCode: 403 });
+    apiFetch.mockResolvedValueOnce({
+      success: false,
+      requestId: 'weekly-availability-update-2',
+      message: 'Schedule update denied',
+      data: null,
+      error: 'Forbidden',
+      errorCode: 'FORBIDDEN',
+      statusCode: StatusCodes.FORBIDDEN,
+    });
     await expect(TrainerScheduleApi.updateAvailability(TRAINER_SCHEDULE_MOCK_AVAILABILITY, 'availability-failure-key')).rejects.toThrow('Schedule update denied');
   });
 });

@@ -2,7 +2,6 @@
 // DATA FLOW: Progress URL contract -> apiFetch -> Zod envelope validation -> TanStack Query hooks.
 import { z } from 'zod';
 import { apiFetch } from '@/lib/api';
-import type { ApiResponse } from '@/lib/api';
 import { TRAINER_COACHING_INDIVIDUAL_PROGRESS_API } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/config/trainer_coaching_individual_progress.url_config';
 import {
   TrainerProgressTrackingProgressEntrySchema,
@@ -20,7 +19,8 @@ import type {
   TrainerProgressTrackingProgressSummary,
 } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingIndividualProgressProgressTrackingTypes';
 
-class TrainerProgressTrackingApiError extends Error {
+/** Typed domain error carrying verified backend API error envelope metadata. */
+export class TrainerProgressTrackingApiError extends Error {
   constructor(message: string, readonly errorCode: string, readonly statusCode: number) {
     super(message);
     this.name = 'TrainerProgressTrackingApiError';
@@ -28,7 +28,7 @@ class TrainerProgressTrackingApiError extends Error {
 }
 
 export async function fetchTrainerProgressTrackingProgressMembers(): Promise<TrainerProgressTrackingProgressMemberBasic[]> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.MEMBERS);
+  const raw = await apiFetch<unknown>(TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.MEMBERS);
   const response = TrainerInfrastructureApiResponseSchema(z.array(TrainerProgressTrackingProgressMemberBasicSchema)).parse(raw);
   if (!response.success) throw new TrainerProgressTrackingApiError(response.message, response.errorCode, response.statusCode);
   return z.array(TrainerProgressTrackingProgressMemberBasicSchema).parse(response.data);
@@ -42,7 +42,7 @@ export async function fetchTrainerProgressTrackingProgressEntries({
   sortDirection,
 }: TrainerProgressTrackingEntriesQueryParams): Promise<TrainerProgressTrackingEntriesResponse> {
   const params = new URLSearchParams({ page: String(page), limit: String(limit), sortBy, sortDirection });
-  const raw = await apiFetch<ApiResponse<unknown>>(
+  const raw = await apiFetch<unknown>(
     `${TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.ENTRIES(memberId)}?${params.toString()}`,
   );
   const response = TrainerInfrastructureApiResponseSchema(TrainerProgressTrackingEntriesResponseSchema).parse(raw);
@@ -58,7 +58,7 @@ export async function fetchTrainerProgressTrackingProgressEntries({
 export async function fetchTrainerProgressTrackingProgressSummary(
   memberId: string,
 ): Promise<TrainerProgressTrackingProgressSummary> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.SUMMARY(memberId));
+  const raw = await apiFetch<unknown>(TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.SUMMARY(memberId));
   const response = TrainerInfrastructureApiResponseSchema(TrainerProgressTrackingProgressSummarySchema).parse(raw);
   if (!response.success) throw new TrainerProgressTrackingApiError(response.message, response.errorCode, response.statusCode);
   return TrainerProgressTrackingProgressSummarySchema.parse(response.data);
@@ -69,7 +69,7 @@ export async function createTrainerProgressTrackingProgressEntry(
   dto: TrainerProgressTrackingCreateProgressEntryDto,
   idempotencyKey: string,
 ): Promise<{ data: TrainerProgressTrackingProgressEntry; message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.ENTRIES(memberId), {
+  const raw = await apiFetch<unknown>(TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.ENTRIES(memberId), {
     method: 'POST',
     body: JSON.stringify(dto),
     headers: { 'Idempotency-Key': idempotencyKey },
@@ -85,7 +85,7 @@ export async function updateTrainerProgressTrackingProgressEntry(
   dto: Partial<TrainerProgressTrackingCreateProgressEntryDto>,
   idempotencyKey: string,
 ): Promise<{ data: TrainerProgressTrackingProgressEntry; message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(
+  const raw = await apiFetch<unknown>(
     TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.ENTRY_DETAIL(memberId, entryId),
     {
       method: 'PATCH',
@@ -103,7 +103,7 @@ export async function deleteTrainerProgressTrackingProgressEntry(
   entryId: string,
   idempotencyKey: string,
 ): Promise<{ message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(
+  const raw = await apiFetch<unknown>(
     TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.ENTRY_DETAIL(memberId, entryId),
     {
       method: 'DELETE',

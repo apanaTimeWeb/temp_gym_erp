@@ -14,7 +14,7 @@ export default function OperationsLeaveRequestsError({ error, reset }: { error: 
   }, [error]);
 
   return (
-    <div role="alert" className="rounded-xl bg-danger-bg border border-danger p-6 text-danger space-y-3">
+    <div role="alert" className="rounded-xl bg-danger-bg border border-danger p-6 text-danger-text space-y-3">
       <p className="text-sm font-medium">{t('TEXT_UNABLE_TO_LOAD_LEAVE_REQUESTS')}</p>
       <button
         type="button"

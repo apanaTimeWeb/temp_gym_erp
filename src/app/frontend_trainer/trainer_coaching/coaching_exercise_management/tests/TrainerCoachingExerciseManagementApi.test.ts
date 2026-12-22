@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { TrainerWorkoutApi } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/api/TrainerCoachingExerciseManagementApi';
 import { apiFetch } from '@/lib/api';
@@ -16,20 +17,20 @@ describe('Exercise-only API and mutation contract', () => {
  });
 
  it.each([
-  { statusCode: 404, errorCode: 'EXERCISE_NOT_FOUND', message: 'Exercise not found' },
-  { statusCode: 403, errorCode: 'EXERCISE_DELETE_FORBIDDEN', message: 'Exercise deletion is not permitted' },
- ])('rejects a valid unsuccessful DELETE envelope ($statusCode)', async ({ statusCode, errorCode, message }) => {
-  vi.mocked(apiFetch).mockResolvedValueOnce({success:false,requestId:'exercise-delete-failure-request',message,data:null,errorCode,statusCode});
+  { statusCode: StatusCodes.NOT_FOUND, error: 'Not Found', errorCode: 'EXERCISE_NOT_FOUND', message: 'Exercise not found' },
+  { statusCode: StatusCodes.FORBIDDEN, error: 'Forbidden', errorCode: 'EXERCISE_DELETE_FORBIDDEN', message: 'Exercise deletion is not permitted' },
+ ])('rejects a valid unsuccessful DELETE envelope ($statusCode)', async ({ statusCode, error, errorCode, message }) => {
+  vi.mocked(apiFetch).mockResolvedValueOnce({success:false,requestId:'exercise-delete-failure-request',message,data:null,error,errorCode,statusCode});
   await expect(TrainerWorkoutApi.deleteExercise('ex-failure','uuid-v4-test'))
    .rejects.toMatchObject({message,errorCode,statusCode});
  });
  it('rejects canonical failure envelopes before create/update payload parsing', async () => {
-  const failure = {success:false,requestId:'exercise-write-failure-request',message:'Exercise update rejected',data:null,errorCode:'EXERCISE_UPDATE_REJECTED',statusCode:422};
+  const failure = {success:false,requestId:'exercise-write-failure-request',message:'Exercise update rejected',data:null,error:'Unprocessable Entity',errorCode:'EXERCISE_UPDATE_REJECTED',statusCode:StatusCodes.UNPROCESSABLE_ENTITY};
   const dto = {name:'Bench Press',muscle:'Chest',difficulty:'Beginner',videoUrl:''};
   vi.mocked(apiFetch).mockResolvedValueOnce(failure);
-  await expect(TrainerWorkoutApi.createExercise(dto,'create-key')).rejects.toMatchObject({message:'Exercise update rejected',errorCode:'EXERCISE_UPDATE_REJECTED',statusCode:422});
+  await expect(TrainerWorkoutApi.createExercise(dto,'create-key')).rejects.toMatchObject({message:'Exercise update rejected',errorCode:'EXERCISE_UPDATE_REJECTED',statusCode:StatusCodes.UNPROCESSABLE_ENTITY});
   vi.mocked(apiFetch).mockResolvedValueOnce(failure);
-  await expect(TrainerWorkoutApi.updateExercise('ex-1',dto,'update-key')).rejects.toMatchObject({message:'Exercise update rejected',errorCode:'EXERCISE_UPDATE_REJECTED',statusCode:422});
+  await expect(TrainerWorkoutApi.updateExercise('ex-1',dto,'update-key')).rejects.toMatchObject({message:'Exercise update rejected',errorCode:'EXERCISE_UPDATE_REJECTED',statusCode:StatusCodes.UNPROCESSABLE_ENTITY});
  });
  it('maps the primary muscle DTO to the persisted mock domain fields on PATCH', () => {
   const existing = TRAINER_EXERCISE_MOCK_FIXTURE[0]!;

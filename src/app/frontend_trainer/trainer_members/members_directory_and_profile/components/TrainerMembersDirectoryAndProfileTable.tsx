@@ -43,14 +43,14 @@ export default function TrainerMembersTable({ onOpenMember }: TrainerMembersTabl
 
   return (
     <div className="relative bg-card rounded-2xl shadow-card border border-border overflow-hidden flex flex-col h-full min-h-96">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-success z-20" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-success z-10" />
       {isPending ? (
         <div className="flex items-center justify-center py-16 flex-1" aria-busy="true" data-testid="trainer_members-members-table_loading">
-          <Loader2 className="motion-safe:animate-spin text-primary" strokeWidth={2} aria-label={t('TEXT_LOADING_MEMBER_STATISTICS')} size={24} />
+          <Loader2 className="motion-safe:animate-spin text-primary-text" strokeWidth={2} aria-label={t('TEXT_LOADING_MEMBER_STATISTICS')} size={24} />
         </div>
       ) : isError ? (
         <div role="alert" className="flex flex-col items-center justify-center gap-3 py-16 px-4 text-center flex-1" data-testid="trainer_members-members-table_error">
-          <p className="text-sm font-semibold text-danger">{t('TEXT_UNABLE_TO_LOAD_MEMBERS_PLEASE_RETRY')}</p>
+          <p className="text-sm font-semibold text-danger-text">{t('TEXT_UNABLE_TO_LOAD_MEMBERS_PLEASE_RETRY')}</p>
           <button
             type="button"
             onClick={() => void refetch()}

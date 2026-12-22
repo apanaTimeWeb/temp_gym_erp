@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { getUser } from '@/lib/api';
 import { TrainerProfileApi } from '@/app/frontend_trainer/trainer_account/account_personal_profile/api/TrainerAccountPersonalProfileProfileApi';
@@ -13,20 +14,30 @@ import {
   toTrainerProfileFormValues,
 } from '@/app/frontend_trainer/trainer_account/account_personal_profile/utils/TrainerAccountPersonalProfileProfileConstants';
 import { TRAINER_PROFILE_QUERY_KEYS } from '@/app/frontend_trainer/trainer_account/account_personal_profile/utils/TrainerAccountPersonalProfileProfileQueryKeys';
+import {
+  TrainerInfrastructureUserSafeError,
+  TrainerProfileDomainError,
+} from '@/app/frontend_trainer/trainer_account/account_personal_profile/utils/TrainerAccountPersonalProfileTrainerInfrastructureUserSafeError';
 import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer_account/account_personal_profile/hooks/TrainerAccountPersonalProfileuseTrainerInfrastructureFeedback';
 import { useTrainerInfrastructureIdempotencyKey } from '@/app/frontend_trainer/trainer_account/account_personal_profile/hooks/TrainerAccountPersonalProfileuseTrainerInfrastructureIdempotencyKey';
 import type { TrainerProfileFormValues } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileProfileTypes';
 
 export function useTrainerAccountPersonalProfileDetails() {
+  const t = useTranslations('TRAINER_PROFILE');
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
   const keys = useTrainerInfrastructureIdempotencyKey();
   const queryClient = useQueryClient();
-  const sessionUser = getUser();
-  const tenantId = sessionUser?.tenantId ?? sessionUser?.gymId ?? undefined;
-  const userId = sessionUser?.id ?? undefined;
+  const sessionUser = getUser() as {
+    id?: string;
+    tenantId?: string | null;
+    branchId?: string | null;
+  } | null;
+  const tenantId = sessionUser?.tenantId ?? null;
+  const branchId = sessionUser?.branchId ?? null;
+  const userId = sessionUser?.id ?? null;
   const queryScope = useMemo(
-    () => (tenantId || userId ? { tenantId, userId } : undefined),
-    [tenantId, userId],
+    () => ({ tenantId, branchId, userId }),
+    [branchId, tenantId, userId],
   );
   const profileQueryKey = useMemo(
     () => TRAINER_PROFILE_QUERY_KEYS.profile(queryScope),
@@ -36,7 +47,13 @@ export function useTrainerAccountPersonalProfileDetails() {
     queryKey: profileQueryKey,
     queryFn: async () => {
       const response = await TrainerProfileApi.fetchProfile();
-      if (!response.success || !response.data) throw new Error(response.message);
+      if (!response.success || !response.data) {
+        throw new TrainerProfileDomainError(
+          response.message,
+          response.success ? undefined : response.errorCode,
+          response.success ? undefined : response.statusCode,
+        );
+      }
       return response.data;
     },
   });
@@ -94,20 +111,25 @@ export function useTrainerAccountPersonalProfileDetails() {
       const response = await mutation.mutateAsync({ values, idempotencyKey: keys.begin(actionId) });
       if (!response.success || !response.data) {
         applyTrainerProfileValidationErrors(response, form.setError);
-        throw new Error(response.message);
+        throw new TrainerProfileDomainError(
+          response.message,
+          response.success ? undefined : response.errorCode,
+          response.success ? undefined : response.statusCode,
+        );
       }
       reset(toTrainerProfileFormValues(response.data));
       keys.clear(actionId);
       showSuccess(response.message, actionId);
       return response;
     } catch (error) {
-      form.setError('root', {
-        message: error instanceof Error ? error.message : '',
-      });
+      const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+      const fallback = isOffline ? t('errors.network') : t('errors.unexpected');
+      const safeMessage = TrainerInfrastructureUserSafeError(error, fallback);
+      form.setError('root', { message: safeMessage });
       showError(error, `${actionId}-error`);
       throw error;
     }
-  }, [form, keys, mutation, reset, showError, showSuccess]);
+  }, [form, keys, mutation, reset, showError, showSuccess, t]);
   return {
     profileForm: form, isDirty, user: profileQuery.data ?? null,
     isPending: profileQuery.isPending, isError: profileQuery.isError,

@@ -60,20 +60,19 @@ export default function TrainerAttendanceSummaryCard({ records }: TrainerAttenda
   }, [records, user]);
 
   const stats = [
-    { key: 'present', label: t('TEXT_PRESENT_THIS_MONTH'), value: String(summary.presentDays), unit: t('TEXT_DAYS'), icon: CheckCircle2, color: 'text-success', bg: 'bg-success-bg', border: 'border-success/40', surface: 'bg-card', topBar: 'from-success via-success/60 to-transparent', glow: 'bg-success' },
-    { key: 'absent', label: t('TEXT_ABSENT_THIS_MONTH'), value: String(summary.absentDays), unit: t('TEXT_DAYS'), icon: XCircle, color: 'text-danger', bg: 'bg-danger-bg', border: 'border-danger/40', surface: 'bg-card', topBar: 'from-danger via-danger/60 to-transparent', glow: 'bg-danger' },
-    { key: 'weekly-off', label: t('TEXT_WEEKLY_OFF_REST'), value: String(summary.weeklyOffDays), unit: t('TEXT_DAYS'), icon: Coffee, color: 'text-warning', bg: 'bg-warning-bg', border: 'border-warning/40', surface: 'bg-card', topBar: 'from-warning via-warning/60 to-transparent', glow: 'bg-warning' },
-    { key: 'rate', label: t('TEXT_ATTENDANCE_RATE'), value: `${summary.attendancePct}%`, unit: '', icon: TrendingUp, color: summary.attendancePct >= 85 ? 'text-success' : 'text-danger', bg: summary.attendancePct >= 85 ? 'bg-success-bg' : 'bg-danger-bg', border: summary.attendancePct >= 85 ? 'border-success/40' : 'border-danger/40', surface: 'bg-card', topBar: summary.attendancePct >= 85 ? 'from-success via-success/60 to-transparent' : 'from-danger via-danger/60 to-transparent', glow: summary.attendancePct >= 85 ? 'bg-success' : 'bg-danger' },
+    { key: 'present', label: t('TEXT_PRESENT_THIS_MONTH'), value: String(summary.presentDays), unit: t('TEXT_DAYS'), icon: CheckCircle2, color: 'text-success-text', bg: 'bg-success-bg', border: 'border-border border-l-4 border-l-success', topBar: 'bg-success' },
+    { key: 'absent', label: t('TEXT_ABSENT_THIS_MONTH'), value: String(summary.absentDays), unit: t('TEXT_DAYS'), icon: XCircle, color: 'text-danger-text', bg: 'bg-danger-bg', border: 'border-border border-l-4 border-l-danger', topBar: 'bg-danger' },
+    { key: 'weekly-off', label: t('TEXT_WEEKLY_OFF_REST'), value: String(summary.weeklyOffDays), unit: t('TEXT_DAYS'), icon: Coffee, color: 'text-warning-text', bg: 'bg-warning-bg', border: 'border-border border-l-4 border-l-warning', topBar: 'bg-warning' },
+    { key: 'rate', label: t('TEXT_ATTENDANCE_RATE'), value: `${summary.attendancePct}%`, unit: '', icon: TrendingUp, color: summary.attendancePct >= 85 ? 'text-success-text' : 'text-danger-text', bg: summary.attendancePct >= 85 ? 'bg-success-bg' : 'bg-danger-bg', border: summary.attendancePct >= 85 ? 'border-border border-l-4 border-l-success' : 'border-border border-l-4 border-l-danger', topBar: summary.attendancePct >= 85 ? 'bg-success' : 'bg-danger' },
   ] as const;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {stats.map(({ key, label, value, unit, icon: Icon, color, bg, border, surface, topBar, glow }) => (
-        <article key={key} className={`relative overflow-hidden min-w-0 ${surface} rounded-2xl p-4 shadow-card border ${border} flex items-center gap-3 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5`} data-testid={`trainer_attendance-summary-card${key}`}>
-          <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${topBar}`} />
-          <span aria-hidden="true" className={`pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full blur-2xl opacity-20 ${glow}`} />
-          <div className={`relative w-10 h-10 rounded-xl border ${border} ${bg} flex items-center justify-center shrink-0`}><Icon size={18} strokeWidth={2} className={color} /></div>
-          <div className="relative min-w-0"><p className="text-xs text-secondary font-medium leading-tight line-clamp-2">{label}</p><p className="text-kpi font-extrabold text-text-primary tabular-nums">{value}{unit && <span className="text-xs text-secondary font-normal ms-1">{unit}</span>}</p></div>
+      {stats.map(({ key, label, value, unit, icon: Icon, color, bg, border, topBar }) => (
+        <article key={key} className={`relative overflow-hidden min-w-0 bg-card rounded-2xl p-4 shadow-card border ${border} flex items-center gap-3 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5`} data-testid={`trainer_attendance-summary-card${key}`}>
+          <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 ${topBar}`} />
+          <div className={`relative w-10 h-10 rounded-xl border border-border ${bg} flex items-center justify-center shrink-0`}><Icon size={18} strokeWidth={2} className={color} aria-hidden="true" /></div>
+          <div className="relative min-w-0"><p className="text-xs text-text-secondary font-medium leading-tight line-clamp-2">{label}</p><p className="text-kpi font-extrabold text-text-primary tabular-nums">{value}{unit && <span className="text-xs text-text-secondary font-normal ms-1">{unit}</span>}</p></div>
         </article>
       ))}
     </div>

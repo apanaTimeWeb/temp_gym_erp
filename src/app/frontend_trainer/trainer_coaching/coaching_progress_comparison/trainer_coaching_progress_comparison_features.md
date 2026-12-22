@@ -5,110 +5,100 @@ domain: trainer_coaching
 submodule: coaching_progress_comparison
 mode: B_AUDIT_REPAIR
 baseline: frontend-trainer-v19.zip
-status: SOURCE_REPAIRED_V20_RUNTIME_NOT_VERIFIED
-source: frontend-trainer-v8-PARTIAL-rbg30.zip
+status: SOURCE_REPAIRED_RUNTIME_DEFERRED
 ---
 
-# Trainer Coaching Progress Comparison — Autonomous Feature Contract
+# Trainer Coaching — Progress Comparison
 
 ## 1. Purpose
-Cross-member progress comparisons. Preserves existing implementation from `trainer_progress_tracking/`.
+Read-only cross-member progress comparison workspace (multi-member checkbox selector, ApexCharts grouped bar chart across metrics, sortable desktop table + mobile card stack, QuickView modal, and formula-safe CSV export).
 
 ## 2. Owners and Scope
-Owner: `src/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/`. No child feature-submodule. Route entries and code live inside this leaf.
+Owner: `src/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/`.
+Mirrored E2E spec: `playwright_E2E/frontend_trainer_e2e/trainer_coaching/coaching_progress_comparison/coaching_progress_comparison.spec.ts`.
+
+### Gate 11 Five-Gate Classification
+- (a) Independent route/URL: Yes (`/frontend_trainer/trainer_coaching/coaching_progress_comparison`).
+- (b) Independent state/lifecycle: Yes (TanStack Query v5 keys scoped by `{ tenantId, branchId, userId }` + local Zustand UI selection state).
+- (c) Counted executable business files: 41 non-infra files (plus 17 WET-isolated infra primitive copies; route stubs, docs, config, contracts, locales, fixtures/handlers/scenarios, tests excluded).
+- (d) Independently testable: Yes (8 Vitest files + isolated MSW scenario harness).
+- (e) Backend entity lifecycle & 1:1 API contract: Yes (`/trainer/trainer_progress_tracking/*`; backend controller verification `CONTRACT_MISSING`).
+- **Split decision:** Keep cohesive — the active route is a single read-only comparison workflow. Dormant individual-entry artifacts (`ProgressTrackingModal`, `useTrainerProgressTrackingMain`, `useTrainerProgressTrackingMutations`) remain preserved under Zero Feature Eviction while individual CRUD lives in sibling `coaching_individual_progress`.
 
 ## 3. User Stories
-- As an authenticated trainer, select a member and inspect the available progress-comparison view, including the comparison chart, delta summary, and tabular measurements.
-- Review the selected member comparison as a read-only view; this leaf queries members and comparison histories and does not start individual-history mutation hooks.
-- Distinguish member-loading, comparison-loading, empty-history, and request-error states; retry the failed query and do not invent missing historical values.
+- Select 2 to max comparison members via searchable checkbox selector with quick select/clear controls.
+- Switch comparison metrics on the ApexCharts grouped bar chart and inspect side-by-side deltas in the sortable table or mobile card stack.
+- Open member QuickView modal, export formula-safe CSV (`sanitizeCsvCell`), and recover cleanly from section/API errors via Retry.
 
 ## 4. Routes and Navigation
-Canonical UI route: `/frontend_trainer/trainer_coaching/coaching_progress_comparison`. This leaf owns the route entry and is listed in `CANONICAL_ROUTE_MANIFEST.json`. No removed legacy `/trainer/...` UI route or compatibility adapter is shipped or claimed by this role archive. Host menus, bookmarks, and authentication callbacks must target the canonical route; any inbound redirect is a separate host-owned decision and is not asserted here. Backend `/trainer/...` API endpoints are independent contracts and remain unchanged.
+Canonical UI route: `/frontend_trainer/trainer_coaching/coaching_progress_comparison`.
 
 ## 5. Entities and Aggregate
-Only source-declared entity/DTO schemas from `schemas/TrainerCoachingProgressComparisonProgressTrackingDomainSchemas.ts, schemas/TrainerCoachingProgressComparisonProgressTrackingEntriesResponseSchema.ts` are authoritative.
+`TrainerProgressTrackingProgressEntry`, `TrainerProgressTrackingProgressSummary`, `TrainerProgressTrackingProgressMemberBasic`, `TrainerProgressTrackingComparisonMemberSnapshot`, `TrainerProgressQueryTenantScope`.
 
 ## 6. Permissions and Tenant Boundary
-Host `TrainerInfrastructureRoleGuard` and backend authorization remain in force. Tenant authority requires host/API confirmation; never fabricate role grants.
+Backend RBAC/tenant enforcement is `CONTRACT_MISSING` (frontend-only repo). Frontend query keys include deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when synchronous `getUser()` returns `null`).
 
 ## 7. API Contracts
-API file evidence: api/TrainerCoachingProgressComparisonProgressTrackingApi.ts. Owning URL config: `config/trainer_coaching_progress_comparison.url_config.ts`. Never create guessed endpoints.
+Owned by `config/trainer_coaching_progress_comparison.url_config.ts` (`TRAINER_COACHING_PROGRESS_COMPARISON_API`):
+- `GET /trainer/trainer_progress_tracking/members`
+- `GET /trainer/trainer_progress_tracking/:memberId/entries`
+- `POST /trainer/trainer_progress_tracking/:memberId/entries` (dormant legacy helper)
+- `PATCH /trainer/trainer_progress_tracking/:memberId/entries/:entryId` (dormant legacy helper)
+- `DELETE /trainer/trainer_progress_tracking/:memberId/entries/:entryId` (dormant legacy helper)
+- `GET /trainer/trainer_progress_tracking/:memberId/summary`
+
+All calls invoke `apiFetch<unknown>(...)` (no double-wrapped `ApiResponse<T>`), validate envelopes with Zod, and throw typed `TrainerProgressComparisonApiError` on failure envelopes.
 
 ## 8. Types and Response Shapes
-TypeScript entity contracts retained from legacy code under `types/`; runtime Zod sources retained under `schemas/` where present.
+Canonical `ApiResponse<T>` discriminated union validated with Zod (`StatusCodes.BAD_REQUEST` lower bound). MSW failure envelopes include `error`, `errorCode`, `statusCode`, `requestId`, and `data: null`.
 
 ## 9. Data Queries and Cache
-TanStack Query v5 owns server state; client-only UI state remains module-local. Required UI helpers were copied into this leaf; no direct role-wide infrastructure or sibling business imports remain in the canonical leaf.
+TanStack Query v5 owns server data; module Zustand store holds only UI selection/metric state. `resolveComparisonQueryScope()` supplies `{ tenantId, branchId, userId }` across reads and invalidations.
 
 ## 10. URL and Filter State
-Canonical route: `/frontend_trainer/trainer_coaching/coaching_progress_comparison`. Query parameters are limited to those defined in this leaf’s URL config and documented above; host navigation should link to this canonical route. Host redirects are outside the supplied role archive and are not implied by this feature contract.
+Active comparison route uses module-local selection/search/metric/sort state; dormant individual-entry hook retains URL query param syncing (`useTrainerProgressTrackingFilters`).
 
 ## 11. UI Composition
-Active route composition: `TrainerCoachingProgressComparisonMain.tsx`, `useTrainerCoachingProgressComparisonComparisonScreen.ts`, `TrainerCoachingProgressComparisonProgressTrackingComparisonChart.tsx`, `TrainerCoachingProgressComparisonProgressTrackingComparisonDelta.tsx`, `TrainerCoachingProgressComparisonProgressTrackingComparisonTable.tsx`, `TrainerCoachingProgressComparisonProgressTrackingComparisonView.tsx`, and `TrainerCoachingProgressComparisonProgressTrackingMemberSelector.tsx`. `TrainerCoachingProgressComparisonProgressTrackingModal.tsx`, `useTrainerCoachingProgressComparisonProgressTrackingMain.ts`, and the legacy mutation hook remain present but are not imported by the canonical read-only route; they are preserved dormant artifacts and are not deleted by this repair.
+`page.tsx` (Server Component) -> `TrainerCoachingProgressComparisonMain` -> `SectionErrorBoundary` isolating `ComparisonView` (`MemberSelector`, `ComparisonChart`, and `ComparisonTable` each wrapped in their own section error boundary) + portaled `QuickViewModal`.
 
 ## 12. Forms and Validation
-Preserve existing RHF/Zod workflows where found; backend 400 mapping requires verified host API behavior. No feature removal.
+Dormant `ProgressTrackingModal` uses RHF v7 + Zod (`TrainerProgressTrackingCreateProgressEntrySchema`), `buildEmptyEntry()`, `maxLength={1000}` on `notes`, invalid submit scroll+focus (`scrollIntoView({ block: 'center' })`), dirty close guard, and `motion-reduce:hidden` spinner fallback.
 
 ## 13. Actions and Mutations
-Actions from source API/hooks remain; mutation idempotency expected and must be verified with host transport in integration.
+Active comparison route is read-only (member selection, metric switch, sorting, QuickView, CSV export, retry). Dormant mutations retain per-intent UUIDv4 `Idempotency-Key`.
 
 ## 14. Loading Empty Error and Not Found
-Leaf `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx` exist; UI-level error/empty handling inherited where implemented.
+Route files `loading.tsx`, `error.tsx`, and `not-found.tsx` plus section-level `TrainerCoachingProgressComparisonSectionErrorBoundary`, `ComparisonLoadingState`, and `ComparisonEmptyState`.
 
 ## 15. Accessibility and Responsive
-Semantic Tailwind tokens, keyboard/focus rules, ≥44px touch targets and WCAG 2.2 AA required; full assistive/browser audit pending.
+Desktop semantic `<table>` (`z-10` sticky header) + mobile card stack (`md:hidden`), `min-h-11`/`min-w-11` touch targets across controls and chart metric pills, focus traps + Escape + focus return, `z-30` modals, `z-40` tooltips, `motion-reduce:hidden` spinner fallbacks. Live browser/`axe-core`/7-width checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 16. Localization and Formatting
-Existing EN/HI locale resources copied when supplied. Host namespace registration needs confirmation.
+Locales live in `locales/trainer_coaching_progress_comparison_tracking_{en,hi}.json` (`TRAINER_PROGRESS_TRACKING`, `TRAINER_INFRASTRUCTURE`, `TRAINER_SHELL`). EN/HI parity verified with matching placeholders; `CopyButton` uses localized labels.
 
 ## 17. Security Privacy and Logging
-Do not persist business data in localStorage or leak auth/tenant/PII; isolated security scan required before release.
+- `sanitizeCsvCell()` neutralizes spreadsheet formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`) in CSV export.
+- `TrainerInfrastructureUserSafeError` surfaces only verified `TrainerProgressComparisonApiError` messages; raw JS/network/timeout `Error.message` suppressed.
+- Zero secrets, zero `localStorage`/`sessionStorage` business persistence, zero PII logs.
 
 ## 18. Tests and Regressions
-Leaf source tests present: `TrainerCoachingProgressComparisonCompleteHistory.test.ts`, `TrainerCoachingProgressComparisonMemberFilter.test.tsx`, `TrainerCoachingProgressComparisonRouteStructure.test.ts`, `TrainerCoachingProgressComparisonTrainerInfrastructureApiResponseSchema.test.ts`, and `TrainerCoachingProgressComparisonApiBehavior.test.ts`. Test execution is not claimed without the host Vitest runtime.
+8 Vitest + RTL + MSW test files cover API envelopes, complete history pagination, member filter, scenario registry, route boundary, MSW comparison + retry + CSV flows, and security/safety/CSV/Hindi regressions. Playwright smoke spec lives in mirrored `playwright_E2E/`.
 
 ## 19. Dependency Manifest and Boundary
-No sibling-leaf or role-wide infrastructure imports are present in this canonical leaf per v11 static dependency scan. Host API, authorization, locale aggregation and runtime integration still require verification.
-
-### Post-v10 isolated primitive ownership (source-verified)
-This submodule owns its copied generic UI/hooks/types dependencies under its local `components/`, `hooks/`, `api/`, `schemas/`, `state/`, `types/` and `utils/` folders. These are WET-local copies of the formerly role-wide `trainer_infrastructure` helpers. Other business leaves are not imported. Where local confirmation or realtime hooks are consumed, a route-local `layout.tsx` provides matching contexts; the role shell retains shared contexts for canonical role navigation; no legacy UI route adapter is claimed. This is a source-verified dependency claim, NOT a standalone TypeScript or browser-runtime pass. Backend business operations and URL config are retained from v10. Host package/API/auth/tenant integration remains not verified.
+Zero cross-role or sibling business module imports. WET-local copies hold shared trainer primitives. Host `src/lib/toast.ts` does not exist in this repo (`useTrainerInfrastructureFeedback` uses `sonner` with deterministic `{ id }`).
 
 ## 20. Standalone Run and Mock Harness
-
-Canonical module-owned scenario registry: `mocks/scenarios/trainer_coaching_coaching_progress_comparison.scenarios.ts`. It exposes `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT` (15,000 ms), `UNAUTHORIZED_401`, and `FORBIDDEN_403`; the harness bootstrap re-exports its typed factory. Apply one handler to the module's existing MSW server using the leaf's existing GET URL and a schema-shaped fixture. Runtime execution remains `DEFERRED_TO_HOST_RUNTIME` because this source package intentionally excludes the host dependency manifest and installed runner.
-
-`tests/harness/bootstrap.ts` and `contracts/host-stubs.d.ts` exist. Standalone compilation is NOT VERIFIED until installing an isolated npm harness and running tests.
-
-
-- Module-owned MSW fixtures and handlers are in `mocks/fixtures/` and `mocks/handlers/`; these reproduce the existing verified client-side API contract and keep mutable response state local to this submodule. Mock execution requires the host MSW runtime and is not equivalent to live backend verification.
+Canonical MSW scenario registry: `mocks/scenarios/trainer_coaching_coaching_progress_comparison.scenarios.ts` (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`, `FORBIDDEN_403`) using `StatusCodes` and canonical `ApiFailure.error`.
 
 ## 21. Portability Guide
-Copy only this leaf into a compatible Next.js App Router host; map @/* to src/*; wire approved API, auth, i18n, MSW and logger adapters. Run `npm ci`, `tsc --noEmit`, `vitest run`, Playwright and `npm run build`.
+Copy `coaching_progress_comparison/` with `contracts/`, `config/`, `locales/`, `mocks/`, and `tests/` into a compatible Next.js App Router host. Register `next-intl` namespace and run `npm run i18n:merge`, `tsc --noEmit`, Vitest, ESLint, build, and Playwright.
 
 ## 22. Verification and Definition of Done
-RBG 31–34 source migration staged. Static syntax/import/sibling checks run separately and linked in delivery manifest. Full host typecheck, tests, auth and WCAG remain NOT_VERIFIED.
+- Source audit, safe repairs, standalone scratch `tsc --noEmit`, host `tsc --noEmit`, Vitest, ESLint, and `i18n:merge` are verified per the latest audit report.
+- Host-runtime checks (`next build`, live backend CRUD/RBAC/CSRF, browser 7-width responsive, `axe-core`, Playwright E2E) remain `DEFERRED_TO_HOST_RUNTIME` / `CONTRACT_MISSING`.
 
-### V12 localization ownership verification
-Both English and Hindi leaf resources include verbatim `TRAINER_INFRASTRUCTURE` and `TRAINER_SHELL` namespaces from the supplied role locale source. This supports standalone translation resolution; host `next-intl` locale aggregation is still NOT_VERIFIED.
-
-### V12 comparison-only query lifecycle
-`hooks/useTrainerCoachingProgressComparisonComparisonScreen.ts` is the canonical comparison-screen hook. It only queries members and selected comparison histories and builds read-only snapshots. The comparison capability is owned by this canonical leaf; the individual-progress leaf uses its own individual-only query hook.
-
-## URL Constant Ownership and Alias Map
-
-This leaf participates in the **Progress-tracking URL constants** family. The owning leaf is `coaching_individual_progress`; the sibling leaf is `coaching_progress_comparison`. The duplicate exported identifiers are module-local URL-config declarations, not a shared cross-leaf runtime API. This map records semantic ownership only; it does not create new exports or change endpoint values.
-
-| Concern | Canonical owner | Sibling leaf | Preserved values |
-|---|---|---|---|
-| UI routes | `coaching_individual_progress` | `coaching_progress_comparison` | `/frontend_trainer/trainer_coaching/coaching_individual_progress; /frontend_trainer/trainer_coaching/coaching_progress_comparison` |
-| Backend API paths | `coaching_individual_progress` | `coaching_progress_comparison` | `/trainer/trainer_progress_tracking/*` |
-
-All UI navigation targets the canonical `/frontend_trainer/...` routes above. The `/trainer/...` values in the backend row are API contracts, not public UI routes, and remain byte-for-byte unchanged. No route restoration, redirect, endpoint rename, or backend contract change is included in this documentation repair.
-
-## V20 Final Source Repair Addendum — 2026-11-01
-
-- Approved source repair groups RBG 1–18 are complete. The global TSX inventory contains zero `focus-visible:ring-primary` occurrences; the dedicated `focus-visible:ring-focus-ring` token is used for focus indicators.
-- This leaf includes its module-owned typed MSW scenario registry, registration test, accessible scenario selector, and isolated QueryClient/MSW harness. The harness accepts host-owned session/theme providers instead of inventing host auth or theme behavior.
-- The role-wide static source sweep completed with zero TypeScript/TSX syntax parse diagnostics. This leaf's semantic typecheck, Vitest execution, browser/Playwright, accessibility, responsive, backend authorization, and tenant-isolation checks remain `DEFERRED_TO_HOST_RUNTIME` because those host services/configurations are not part of this feature source archive.
-- Open external blockers remain ISSUE-005 (Members route documentation conflict) and ISSUE-033 (Earnings pagination response contract); they do not change this leaf's local route or API contracts.
-- This feature folder is a portable source module, not a standalone Next.js host application. See the role-root `INTEGRATION_GUIDE.md` for the precise host contracts and release qualifications.
+### Gate 10 Reopen Fix Addendum — 2026-12-22
+- Aligned `contracts/host-stubs.d.ts` 1:1 with real host `src/lib/api.ts`, `src/lib/session_identity.ts`, `src/config/env.ts`, and `@/components/ui/CopyButton`.
+- Fixed `TS2339` (`activeTenantId`/`gymId` missing on host `UserProfile`) in `utils/TrainerCoachingProgressComparisonQueryScope.ts` while preserving deterministic `{ tenantId, branchId, userId }` slots.
+- Replaced magic HTTP status codes with `StatusCodes` in `ApiBehavior.test.ts`, `MswBehavior.test.tsx`, `ApiResponseSchema.test.ts`, and `SecurityAndSafety.test.tsx`, adding `error` on failure envelopes.

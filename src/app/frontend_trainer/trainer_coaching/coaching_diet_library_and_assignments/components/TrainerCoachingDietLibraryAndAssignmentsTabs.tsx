@@ -26,13 +26,14 @@ export default function TrainerLibraryTabs({
     <div className="rounded-2xl border border-border flex flex-wrap gap-3 justify-between items-center bg-card p-4 shadow-card">
       <div className="flex flex-wrap gap-2.5 items-center flex-1 min-w-0 w-full lg:w-auto">
         <div className="relative w-full sm:min-w-52 sm:max-w-xs flex-1">
-          <Search size={18} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-info pointer-events-none" strokeWidth={2} aria-hidden="true" />
+          <Search size={18} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" strokeWidth={2} aria-hidden="true" />
           <input
+            maxLength={120}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('TEXT_SEARCH_DIET_PLANS')}
             aria-label={t('TEXT_SEARCH_DIET_PLANS_793027')}
-            className="h-11 min-h-11 ps-10 pe-11 py-2 border border-border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-full bg-input text-text-primary placeholder:text-secondary motion-safe:transition-colors"
+            className="h-11 min-h-11 ps-10 pe-11 py-2 border border-border-input rounded-xl text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-full bg-input text-text-primary placeholder:text-text-secondary motion-safe:transition-colors"
             data-testid="trainer_library-library-tabs_search"
           />
           {search && (
@@ -40,7 +41,7 @@ export default function TrainerLibraryTabs({
               type="button"
               onClick={() => setSearch('')}
               aria-label={t('TEXT_CLEAR_DIET_SEARCH')}
-              className="absolute end-0 top-0 min-h-11 min-w-11 inline-flex items-center justify-center text-secondary hover:text-primary rounded-e-xl cursor-pointer"
+              className="absolute end-0 top-0 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary-text rounded-e-xl cursor-pointer"
             >
               <X size={18} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -80,7 +81,7 @@ export default function TrainerLibraryTabs({
               onClick={() => onSortChange(sortBy)}
               aria-label={sortDirection === 'asc' ? t('TEXT_SORT_ASCENDING') : t('TEXT_SORT_DESCENDING')}
               title={sortDirection === 'asc' ? t('TEXT_SORT_ASCENDING') : t('TEXT_SORT_DESCENDING')}
-              className="h-11 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-border bg-input hover:bg-surface-hover text-primary cursor-pointer"
+              className="h-11 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-border bg-input hover:bg-surface-hover text-primary-text cursor-pointer"
             >
               {sortDirection === 'asc' ? <ArrowUp size={18} strokeWidth={2} aria-hidden="true" /> : <ArrowDown size={18} strokeWidth={2} aria-hidden="true" />}
             </button>

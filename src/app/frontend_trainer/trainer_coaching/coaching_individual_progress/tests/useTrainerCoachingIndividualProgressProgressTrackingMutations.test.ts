@@ -34,8 +34,9 @@ describe('useTrainerProgressTrackingMutations', () => {
     const { result } = renderHook(() => useTrainerProgressTrackingMutations());
     await act(async () => { await result.current.deleteEntry({ memberId: 'member-1', entryId: 'entry-7', idempotencyKey: 'delete-key-7' }); });
     expect(deleteEntryApi).toHaveBeenCalledWith('member-1', 'entry-7', 'delete-key-7');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_progress_tracking', 'entries'] });
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_progress_tracking', 'summary', 'member-1'] });
+    const expectedScope = { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' };
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_progress_tracking', expectedScope, 'entries'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_progress_tracking', expectedScope, 'summary', 'member-1'] });
   });
 
   it('keeps the idempotency key on create', async () => {

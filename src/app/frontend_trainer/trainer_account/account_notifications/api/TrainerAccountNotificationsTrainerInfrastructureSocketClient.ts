@@ -12,6 +12,17 @@ import type { Socket } from 'socket.io-client';
 const socketCache = new Map<string, Socket>();
 const socketRefCounts = new Map<string, number>();
 
+function isSocketLike(value: unknown): value is Socket {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'on' in value &&
+    typeof value.on === 'function' &&
+    'off' in value &&
+    typeof value.off === 'function'
+  );
+}
+
 /**
  * @description Returns the shared Trainer Socket.IO connection for a transport path, creating it once per path.
  * @dependencies Uses the approved Socket.IO transport and Trainer infrastructure connection settings.
@@ -22,7 +33,10 @@ export const getTrainerInfrastructureSocket = (path: string): Socket => {
   if (existing) return existing;
   // The host central adapter owns transport, credentials, connection and disconnection.
   // `path` remains the local subscription registry key; it is not a new transport constructor.
-  const socket = getSocket() as Socket;
+  const socket: unknown = getSocket();
+  if (!isSocketLike(socket)) {
+    throw new Error('Host socket adapter is unavailable.');
+  }
   socketCache.set(path, socket);
   return socket;
 };

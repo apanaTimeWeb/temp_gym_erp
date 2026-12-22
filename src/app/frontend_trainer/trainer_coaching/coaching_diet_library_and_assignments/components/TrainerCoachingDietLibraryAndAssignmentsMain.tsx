@@ -11,6 +11,7 @@ import { useTranslations } from 'next-intl';
 import { TrainerInfrastructureUserSafeError } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/utils/TrainerCoachingDietLibraryAndAssignmentsTrainerInfrastructureUserSafeError';
 
 import TrainerLibraryLocalProviders from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsLocalProviders';
+import TrainerCoachingDietLibraryAndAssignmentsSectionErrorBoundary from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsSectionErrorBoundary';
 import TrainerLibraryAssignModal from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsAssignModal';
 
 import TrainerLibraryDietGrid from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsDietGrid';
@@ -32,12 +33,7 @@ import { useTrainerLibraryLogic } from '@/app/frontend_trainer/trainer_coaching/
 /**
  * @description Orchestrates the Trainer Diet Library query state and feature-local presentation components.
  * @dependencies URL filter state → useTrainerLibraryLogic → TanStack Query/API → TrainerLibraryDietGrid/TrainerLibraryTabs.
- * @edge-case Preserves the owning feature’s loading, empty, error, permission, and recovery behavior instead of inventing fallback business data.
- */
-/**
- * @description Owns the library feature UI responsibility represented by TrainerLibraryMain, keeping feature behavior, state, and data ownership inside the Trainer module.
- * @dependencies Uses only documented library module dependencies and approved global infrastructure/UI primitives.
- * @edge-case Preserves documented loading, empty, error, accessibility, responsive, and recovery behavior without inventing business fallbacks.
+ * @edge-case Preserves documented loading, empty, error, permission, and recovery behavior instead of inventing fallback business data.
  */
 export default function TrainerLibraryMain() {
   const t = useTranslations('TRAINER_LIBRARY');
@@ -98,20 +94,28 @@ export default function TrainerLibraryMain() {
         <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
           <h1 className="text-page-title font-extrabold text-text-primary">{t("TEXT_DIET_PLANS")}</h1>
-          <p className="text-sm text-secondary mt-1">{t("TEXT_DIET_LIBRARY_SUBTITLE")}</p>
+          <p className="text-sm text-text-secondary mt-1">{t("TEXT_DIET_LIBRARY_SUBTITLE")}</p>
         </div>
         <div className="space-y-4">
-          <TrainerLibraryTabs
-            search={search}
-            setSearch={setSearch}
-            filterGoal={filterGoal}
-            setFilterGoal={setFilterGoal}
-            sortBy={sortBy}
-            sortDirection={sortDirection}
-            onSortChange={setSort}
-            onRefresh={loadAll}
-            onCreate={openCreateDiet}
-          />
+          <TrainerCoachingDietLibraryAndAssignmentsSectionErrorBoundary
+            sectionName="filters"
+            title={t('TEXT_SECTION_ERROR_TITLE')}
+            description={t('TEXT_SECTION_ERROR_DESCRIPTION')}
+            retryLabel={t('TEXT_RETRY')}
+            onRetry={() => void loadAll()}
+          >
+            <TrainerLibraryTabs
+              search={search}
+              setSearch={setSearch}
+              filterGoal={filterGoal}
+              setFilterGoal={setFilterGoal}
+              sortBy={sortBy}
+              sortDirection={sortDirection}
+              onSortChange={setSort}
+              onRefresh={loadAll}
+              onCreate={openCreateDiet}
+            />
+          </TrainerCoachingDietLibraryAndAssignmentsSectionErrorBoundary>
           {feedbackMessage && (
             <div role="status" className="rounded-xl border border-border bg-success-bg px-4 py-2.5 text-sm font-medium text-success-text flex items-center justify-between gap-2">
               <span>{feedbackMessage}</span>
@@ -125,19 +129,27 @@ export default function TrainerLibraryMain() {
               </button>
             </div>
           )}
-          <div className="bg-card rounded-2xl shadow-card border border-border overflow-hidden p-4 sm:p-5">
-            <TrainerLibraryDietGrid
-              dietPlans={dietPlans}
-              totalDietPlans={totalDietPlans}
-              currentPage={currentPage}
-              isPending={isPending}
-              isError={isError}
-              search={search}
-              onPageChange={setCurrentPage}
-              onViewDiet={openEditDiet}
-              onRetry={() => void loadAll()}
-            />
-          </div>
+          <TrainerCoachingDietLibraryAndAssignmentsSectionErrorBoundary
+            sectionName="diet-grid"
+            title={t('TEXT_SECTION_ERROR_TITLE')}
+            description={t('TEXT_SECTION_ERROR_DESCRIPTION')}
+            retryLabel={t('TEXT_RETRY')}
+            onRetry={() => void loadAll()}
+          >
+            <div className="bg-card rounded-2xl shadow-card border border-border overflow-hidden p-4 sm:p-5">
+              <TrainerLibraryDietGrid
+                dietPlans={dietPlans}
+                totalDietPlans={totalDietPlans}
+                currentPage={currentPage}
+                isPending={isPending}
+                isError={isError}
+                search={search}
+                onPageChange={setCurrentPage}
+                onViewDiet={openEditDiet}
+                onRetry={() => void loadAll()}
+              />
+            </div>
+          </TrainerCoachingDietLibraryAndAssignmentsSectionErrorBoundary>
         </div>
       </div>
       <TrainerLibraryDietModal

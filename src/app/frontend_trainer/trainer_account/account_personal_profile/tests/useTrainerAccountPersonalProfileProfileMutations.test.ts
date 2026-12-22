@@ -41,8 +41,13 @@ describe('useTrainerProfileMutations', () => {
     });
 
     expect(api.updateProfile).toHaveBeenCalledWith(values, 'profile-1');
-    expect(setQueryData).toHaveBeenCalledWith(['trainer_profile', 'profile'], { id: 'trainer-1', name: 'Updated' });
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_profile', 'profile'] });
+    expect(setQueryData).toHaveBeenCalledWith(
+      ['trainer_profile', 'no-tenant', 'all', 'anon', 'profile'],
+      { id: 'trainer-1', name: 'Updated' },
+    );
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_profile', 'no-tenant', 'all', 'anon', 'profile'],
+    });
   });
 
   it('does not update the profile cache when a profile mutation rejects', async () => {

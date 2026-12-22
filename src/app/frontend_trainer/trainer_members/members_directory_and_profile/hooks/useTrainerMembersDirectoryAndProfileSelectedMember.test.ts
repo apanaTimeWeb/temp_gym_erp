@@ -38,7 +38,7 @@ describe('useTrainerMembersSelectedMember', () => {
     const { result } = renderHook(() => useTrainerMembersSelectedMember());
 
     expect(harness.useQuery).toHaveBeenCalledWith(expect.objectContaining({
-      queryKey: ['trainer_members', 'detail', ''],
+      queryKey: ['trainer_members', 'detail', '', { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }],
       enabled: false,
     }));
     expect(result.current.memberId).toBeNull();
@@ -51,9 +51,14 @@ describe('useTrainerMembersSelectedMember', () => {
     harness.fetchMemberById.mockResolvedValue({ success: true, data: { id: 'member-42', name: 'Asha Patel' } });
 
     const { result } = renderHook(() => useTrainerMembersSelectedMember());
-    const queryOptions = harness.useQuery.mock.calls[0][0] as { queryKey: unknown[]; enabled: boolean; queryFn: () => Promise<unknown> };
+    const queryOptions = harness.useQuery.mock.calls[0]?.[0] as { queryKey: unknown[]; enabled: boolean; queryFn: () => Promise<unknown> };
 
-    expect(queryOptions.queryKey).toEqual(['trainer_members', 'detail', 'member-42']);
+    expect(queryOptions.queryKey).toEqual([
+      'trainer_members',
+      'detail',
+      'member-42',
+      { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' },
+    ]);
     expect(queryOptions.enabled).toBe(true);
     expect(result.current.member).toEqual({ id: 'member-42', name: 'Asha Patel' });
     await queryOptions.queryFn();
@@ -62,7 +67,7 @@ describe('useTrainerMembersSelectedMember', () => {
 
   it('fails closed if a disabled query function is invoked without a selected identity', async () => {
     const { result } = renderHook(() => useTrainerMembersSelectedMember());
-    const queryOptions = harness.useQuery.mock.calls[0][0] as { queryFn: () => Promise<unknown> };
+    const queryOptions = harness.useQuery.mock.calls[0]?.[0] as { queryFn: () => Promise<unknown> };
 
     await expect(queryOptions.queryFn()).rejects.toThrow('A member must be selected before loading the profile.');
     expect(harness.fetchMemberById).not.toHaveBeenCalled();

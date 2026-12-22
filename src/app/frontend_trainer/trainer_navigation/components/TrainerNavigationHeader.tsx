@@ -213,7 +213,7 @@ export default function TrainerNavigationHeader({
           </div>
           {subtitle && (
             <TrainerNavigationTooltip content={subtitle}>
-              <p className="hidden sm:block text-xs text-secondary mt-0.5 sm:ps-8 truncate">
+              <p className="hidden sm:block text-xs text-text-secondary mt-0.5 sm:ps-8 truncate">
                 {subtitle}
               </p>
             </TrainerNavigationTooltip>

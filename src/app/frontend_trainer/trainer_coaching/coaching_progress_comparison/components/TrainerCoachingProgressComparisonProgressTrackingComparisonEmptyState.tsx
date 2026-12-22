@@ -9,5 +9,5 @@ import { useTranslations } from 'next-intl';
  */
 export default function TrainerProgressTrackingComparisonEmptyState() {
   const t = useTranslations('TRAINER_PROGRESS_TRACKING');
-  return <div className="bg-card rounded-xl border border-border p-8 text-center text-sm text-secondary" data-testid="trainer_progress_tracking-progress-tracking_comparison_table_empty">{t('TEXT_NO_MEMBERS_SELECTED_FOR_COMPARISON')}</div>;
+  return <div className="bg-card rounded-xl border border-border p-8 text-center text-sm text-text-secondary" data-testid="trainer_progress_tracking-progress-tracking_comparison_table_empty">{t('TEXT_NO_MEMBERS_SELECTED_FOR_COMPARISON')}</div>;
 }

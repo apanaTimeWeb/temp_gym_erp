@@ -53,19 +53,19 @@ Preserve existing RHF/Zod workflows where found; backend 400 mapping requires ve
 Actions from source API/hooks remain; mutation idempotency expected and must be verified with host transport in integration.
 
 ## 14. Loading Empty Error and Not Found
-Leaf `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx` exist; UI-level error/empty handling inherited where implemented.
+Leaf `page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx` exist. Category summary and feed panels are wrapped in `TrainerAccountNotificationsSectionErrorBoundary` with localized Retry fallbacks. `TrainerInfrastructureUserSafeError` only surfaces verified `TrainerNotificationsDomainError` messages (never raw JS/network `error.message`). `TrainerNotificationsList` validates `actionUrl` via `isSafeInternalActionUrl()`, renders nullable text via `displayValue()`, uses semantic `<ul role="list">` / `<li>`, and virtualizes lists >50 items with `@tanstack/react-virtual`.
 
 ## 15. Accessibility and Responsive
-Semantic Tailwind tokens, keyboard/focus rules, ≥44px touch targets and WCAG 2.2 AA required; full assistive/browser audit pending.
+Semantic Tailwind tokens, keyboard/focus rules, `>=44px` touch targets, `motion-safe:` + `motion-reduce:` spinner fallbacks, and WCAG 2.2 AA rules applied. Full assistive/live browser viewport verification remains `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 16. Localization and Formatting
-Existing EN/HI locale resources copied when supplied. Host namespace registration needs confirmation.
+EN/HI locale resources (`trainer_account_notifications_en.json`, `trainer_account_notifications_hi.json`) maintain 100% key and placeholder parity, including `errors.network`, `errors.timeout`, `errors.unexpected`, `TEXT_ACTION_LOADING`, `TEXT_SECTION_ERROR_TITLE`, and `TEXT_SECTION_ERROR_DESCRIPTION`. Host `src/i18n/messages*.ts` references this leaf. Note: active namespace remains `TRAINER_NOTIFICATIONS` (plus `TRAINER_INFRASTRUCTURE`/`TRAINER_SHELL` copies) for host compatibility.
 
 ## 17. Security Privacy and Logging
-Do not persist business data in localStorage or leak auth/tenant/PII; isolated security scan required before release.
+No business data in `localStorage`. Untrusted `actionUrl` values are blocked by `isSafeInternalActionUrl()`. Note: `useTrainerNotificationsLogic` and `useTrainerNotificationsMutations` still consume host legacy `getUser()` (which returns `null` in `src/lib/session_identity.ts`); query keys now always emit `[namespace, tenantId, branchId, userId, 'list']`. Host `QueryProvider.tsx` clears cache on `subscribeSessionInvalidated()`.
 
 ## 18. Tests and Regressions
-Tests in leaf: tests/TrainerAccountNotificationsNotificationsMockData.test.ts, tests/TrainerAccountNotificationsNotificationsMainBehavior.test.tsx, tests/TrainerAccountNotificationsNotificationsRouteStates.test.tsx, tests/TrainerAccountNotificationsNotificationsConstants.test.ts, tests/TrainerAccountNotificationsNotificationsApiBehavior.test.ts, tests/useTrainerAccountNotificationsNotificationsMutations.test.ts, tests/useTrainerAccountNotificationsNotificationsLogic.test.ts; new Playwright routing tests included at role ZIP level. Execution not claimed.
+Tests in leaf (14 files): `TrainerAccountNotificationsNotificationsMockData.test.ts`, `TrainerAccountNotificationsNotificationsMainBehavior.test.tsx`, `TrainerAccountNotificationsNotificationsRouteStates.test.tsx`, `TrainerAccountNotificationsNotificationsConstants.test.ts`, `TrainerAccountNotificationsNotificationsApiBehavior.test.ts`, `useTrainerAccountNotificationsNotificationsMutations.test.ts`, `useTrainerAccountNotificationsNotificationsLogic.test.ts`, `TrainerAccountNotificationsDateFormatters.test.ts`, `TrainerAccountNotificationsMswBehavior.test.tsx` (includes Hindi rendering check), `TrainerAccountNotificationsRouteStructure.test.ts`, `TrainerAccountNotificationsTrainerInfrastructureApiResponseSchema.test.ts`, `TrainerAccountNotificationsUrlContract.test.ts`, `TrainerAccountAccountNotificationsScenarioRegistry.test.ts`, and `TrainerAccountNotificationsSecurityAndSafety.test.tsx`. Playwright spec exists at `playwright_E2E/frontend_trainer_e2e/trainer_account/account_notifications/account_notifications.spec.ts` (browser execution `DEFERRED_TO_HOST_RUNTIME`).
 
 ## 19. Dependency Manifest and Boundary
 No sibling-leaf or role-wide infrastructure imports are present in this canonical leaf per v11 static dependency scan. Host API, authorization, locale aggregation and runtime integration still require verification.
@@ -100,6 +100,14 @@ Both English and Hindi leaf resources include verbatim `TRAINER_INFRASTRUCTURE` 
 
 The module-owned MSW mutation handlers replay successful responses scoped by HTTP method, URL and supplied `Idempotency-Key`. Parallel requests with the same key share one in-flight result; failed responses can be retried; requests without a key retain the original mock behavior. The implementation is self-contained in `mocks/utils/TrainerAccountNotificationsIdempotentMockResponse.ts`, with an exported reset function for isolated tests. Backend API URL contracts and response shapes are unchanged. This is offline mock behavior only, not a claim about backend idempotency enforcement.
 
+## Known Contract & Host Gaps (Verified 2026-12-22)
+- Backend source code is absent in this repository (`CONTRACT_MISSING`): verify whether the real backend controller serves `/trainer/notifications` or `/trainer/trainer_notifications/...` (currently `LIST` uses `/trainer/notifications` while `MARK_READ`/`MARK_ALL_READ`/`WS_ENDPOINT` use `/trainer/trainer_notifications/*`).
+- Host `src/lib/toast.ts` is absent; `TrainerAccountNotificationsuseTrainerInfrastructureFeedback.ts` imports `sonner` directly with deterministic `{ id }`.
+- Host `src/lib/session_identity.ts` returns `null` from synchronous `getUser()`; migrating to async `usePermissions()` / shared session context requires host/role coordination (and `usePermissions()` currently stays fail-closed for `trainer.view`).
+- Host `src/lib/trainerMockHandlers.ts:40` imports this leaf's fixture (`TRAINER_NOTIFICATIONS_MOCK_TRAINER_NOTIFICATIONS`), so that fixture filename/export is preserved for host compatibility.
+- Legacy file naming (`TrainerAccountNotificationsNotifications*`, `utils/*Constants.ts`, `utils/*QueryKeys.ts`, `TrainerAccountNotificationsuse*`) remains for compatibility pending coordinated rename.
+- Submodule physical count exceeds 25 production files largely due to WET-isolated copies of `TrainerInfrastructure*` primitives; 5-gate split requires product/route-owner approval.
+
 ## V20 Final Source Repair Addendum — 2026-11-01
 
 - Approved source repair groups RBG 1–18 are complete. The global TSX inventory contains zero `focus-visible:ring-primary` occurrences; the dedicated `focus-visible:ring-focus-ring` token is used for focus indicators.
@@ -107,3 +115,8 @@ The module-owned MSW mutation handlers replay successful responses scoped by HTT
 - The role-wide static source sweep completed with zero TypeScript/TSX syntax parse diagnostics. This leaf's semantic typecheck, Vitest execution, browser/Playwright, accessibility, responsive, backend authorization, and tenant-isolation checks remain `DEFERRED_TO_HOST_RUNTIME` because those host services/configurations are not part of this feature source archive.
 - Open external blockers remain ISSUE-005 (Members route documentation conflict) and ISSUE-033 (Earnings pagination response contract); they do not change this leaf's local route or API contracts.
 - This feature folder is a portable source module, not a standalone Next.js host application. See the role-root `INTEGRATION_GUIDE.md` for the precise host contracts and release qualifications.
+
+### Gate 10 Reopen Fix Addendum — 2026-12-22
+- Aligned `contracts/host-stubs.d.ts` 1:1 with real host `src/lib/api.ts`, `src/lib/session_identity.ts`, and `src/config/env.ts` (replaced legacy `SessionUser` / `activeTenantId` with `UserProfile`).
+- Removed stale `activeTenantId` references from `useTrainerAccountNotificationsNotificationsLogic.ts` and `useTrainerAccountNotificationsNotificationsMutations.ts` (matching host `UserProfile`).
+- Replaced magic HTTP status codes with `StatusCodes` in `MswBehavior.test.tsx`, `NotificationsApiBehavior.test.ts`, and `ApiResponseSchema.test.ts`, adding `error` on failure envelopes.

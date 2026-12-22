@@ -3,16 +3,9 @@
 import { Check, Dumbbell } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Controller } from 'react-hook-form';
-import type { UseFormReturn } from 'react-hook-form';
 
 import { TRAINER_PROFILE_SPECIALIZATIONS } from '@/app/frontend_trainer/trainer_account/account_personal_profile/utils/TrainerAccountPersonalProfileProfileConstants';
-import type { TrainerProfileFormValues } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileProfileTypes';
-
-export interface TrainerProfileCoachingSectionProps {
-  profileForm: UseFormReturn<TrainerProfileFormValues>;
-  watchedSpecs: string[];
-  watchedBio: string;
-}
+import type { TrainerProfileCoachingSectionProps } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileProfileTypes';
 
 /** Renders specialization toggles and bio input for the Trainer personal profile form. */
 export default function TrainerAccountPersonalProfileCoachingSection({
@@ -73,7 +66,7 @@ export default function TrainerAccountPersonalProfileCoachingSection({
               })}
             </div>
             {errors.specialization && (
-              <p className="text-xs text-danger mt-2" id="trainer-profile-specialization-error">
+              <p className="text-xs text-danger-text mt-2" id="trainer-profile-specialization-error">
                 {t(errors.specialization.message ?? 'TEXT_VALIDATION_ERROR')}
               </p>
             )}
@@ -91,6 +84,7 @@ export default function TrainerAccountPersonalProfileCoachingSection({
         <textarea
           id="trainer-profile-bio"
           rows={3}
+          maxLength={500}
           {...profileForm.register('bio')}
           aria-invalid={Boolean(errors.bio)}
           aria-describedby={errors.bio ? 'trainer-profile-bio-error' : undefined}
@@ -101,7 +95,7 @@ export default function TrainerAccountPersonalProfileCoachingSection({
           data-testid="trainer_profile-trainerprofilemain-input-bio"
         />
         {errors.bio && (
-          <p className="text-xs text-danger mt-1" id="trainer-profile-bio-error">
+          <p className="text-xs text-danger-text mt-1" id="trainer-profile-bio-error">
             {t(errors.bio.message ?? 'TEXT_VALIDATION_ERROR')}
           </p>
         )}

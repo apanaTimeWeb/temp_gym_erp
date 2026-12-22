@@ -67,7 +67,9 @@
     "DAY_FRIDAY": "Friday",
     "DAY_SATURDAY": "Saturday",
     "DAY_SUNDAY": "Sunday",
-    "TEXT_WA_SUBTITLE": "Configure recurring weekly coaching slots, break windows, and shift hours for client bookings."
+    "TEXT_WA_SUBTITLE": "Configure recurring weekly coaching slots, break windows, and shift hours for client bookings.",
+    "TEXT_WA_SECTION_ERROR_TITLE": "Unable to display weekly availability",
+    "TEXT_WA_SECTION_ERROR_DESCRIPTION": "This section encountered an unexpected error. Try reloading it without leaving the page."
   },
   "TEXT_RETRYING": "Retrying…",
   "TEXT_SICK_LEAVE": "Sick Leave",

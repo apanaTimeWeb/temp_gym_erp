@@ -39,7 +39,7 @@ export default function TrainerDashboardKPIs() {
         changeType="neutral"
         icon={Clock}
         iconBg="bg-primary-subtle"
-        iconColor="text-primary"
+        iconColor="text-primary-text"
         href={TRAINER_DASHBOARD_OVERVIEW_ROUTES.SESSIONS}
       />
       <TrainerInfrastructureStatCard
@@ -49,7 +49,7 @@ export default function TrainerDashboardKPIs() {
         changeType="neutral"
         icon={Users}
         iconBg="bg-info-bg"
-        iconColor="text-info"
+        iconColor="text-info-text"
         href={TRAINER_DASHBOARD_OVERVIEW_ROUTES.MEMBERS}
       />
       <TrainerInfrastructureStatCard
@@ -59,7 +59,7 @@ export default function TrainerDashboardKPIs() {
         changeType="neutral"
         icon={CalendarCheck}
         iconBg="bg-success-bg"
-        iconColor="text-success"
+        iconColor="text-success-text"
         href={TRAINER_DASHBOARD_OVERVIEW_ROUTES.ATTENDANCE}
       />
       <TrainerInfrastructureStatCard
@@ -69,7 +69,7 @@ export default function TrainerDashboardKPIs() {
         changeType="down"
         icon={Dumbbell}
         iconBg="bg-warning-bg"
-        iconColor="text-warning"
+        iconColor="text-warning-text"
         href={TRAINER_DASHBOARD_OVERVIEW_ROUTES.WORKOUT}
       />
     </div>

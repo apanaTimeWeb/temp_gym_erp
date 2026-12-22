@@ -59,7 +59,12 @@
     "TEXT_LATEST_RATE": "{rate}% नवीनतम",
     "TEXT_RANGE_SESSIONS": "{range} सत्र",
     "TEXT_RANGE_ATTENDANCE": "{range} उपस्थिति",
-    "TEXT_RANGE_CHECKINS": "चेक-इन ({range})"
+    "TEXT_RANGE_CHECKINS": "चेक-इन ({range})",
+    "TEXT_DASHBOARD_SECTION_ERROR_TITLE": "यह विजेट प्रदर्शित नहीं हो सका",
+    "TEXT_DASHBOARD_SECTION_ERROR_DESCRIPTION": "डैशबोर्ड के अन्य सेक्शन उपलब्ध हैं। इस सेक्शन को दोबारा लोड करने के लिए पुनः प्रयास करें।",
+    "TEXT_DASHBOARD_ERROR_NETWORK": "डैशबोर्ड डेटा लोड करते समय नेटवर्क त्रुटि हुई। कनेक्शन जांचें और फिर प्रयास करें।",
+    "TEXT_DASHBOARD_ERROR_TIMEOUT": "डैशबोर्ड अनुरोध का समय समाप्त हो गया। कृपया फिर से प्रयास करें।",
+    "TEXT_DASHBOARD_ERROR_UNEXPECTED": "डैशबोर्ड डेटा लोड करते समय एक अप्रत्याशित त्रुटि हुई।"
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "एक विकल्प चुनें...",

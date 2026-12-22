@@ -38,7 +38,8 @@ describe('useTrainerLibraryMutations', () => {
     });
 
     expect(api.assignDietPlan).toHaveBeenCalledWith('member-7', 'diet-4', 'idem-4');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_library', 'assigned-members'] });
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_library', 'diet-plans'] });
+    const expectedScope = { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' };
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_library', expectedScope, 'assigned-members'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_library', expectedScope, 'diet-plans'] });
   });
 });

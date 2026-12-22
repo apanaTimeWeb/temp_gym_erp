@@ -111,6 +111,29 @@ All UI navigation targets the canonical `/frontend_trainer/...` routes above. Th
 
 The Security leaf owns profile context read and password update only. The unused profile PATCH API method, profile-update mock handler, and Security-local profile-update payload type have been removed. The active password API, password validation, password form, and profile GET behavior remain unchanged.
 
+## Known Contract & Host Gaps (Verified 2026-12-22)
+- Backend source code is absent in this repository (`CONTRACT_MISSING`): verify whether `/trainer/profile` and `/trainer/trainer_profile/password` match real backend controllers and confirm server-side RBAC/password policy.
+- Host `src/lib/session_identity.ts` returns `null` from synchronous `getUser()`; query keys now always emit `['trainer_profile', tenantId, branchId, userId, 'profile']`.
+- Host `src/lib/toast.ts` is absent; `TrainerAccountSecurityuseTrainerInfrastructureFeedback.ts` imports `sonner` directly with deterministic `{ id }`.
+- Host `src/config/env.ts` lacks Zod validation (out of Unit 3 scope).
+
+## Unit 3 Source Repair Addendum — 2026-12-22
+- Aligned `contracts/host-stubs.d.ts` 1:1 with host `src/lib/api.ts`, `src/lib/socket.ts`, and added missing `@/config/env` stub (`STANDALONE_TSC_EXIT=0`).
+- Added `TrainerSecurityDomainError` so `passwordForm.setError('root', ...)` and toasts never leak raw JS/network `error.message` (Rule 14).
+- Upgraded `TrainerAccountSecurityMain.tsx` dirty guard to intercept in-app `<Link>` navigation via an accessible dialog alongside `beforeunload` (Rule 79).
+- Added `TrainerAccountSecuritySectionErrorBoundary` wrapping `SecurityView` (Rule 9), `scrollIntoView({ block: 'center' })` on invalid submit focus + `maxLength={128}` on password inputs (Rule 15B), semantic `text-danger-text` on `error.tsx` and inline validation copy, and `motion-reduce:hidden` spinner fallback.
+- Upgraded `mocks/scenarios/trainer_account_account_security.scenarios.ts` to use `StatusCodes` and include `error` on failure envelopes; added `resetTrainerAccountSecurityMockState()` in mock handlers.
+- Removed redundant type re-export facades from `ProfileConstants.ts` and `ProfileViewUrlUtils.ts`.
+- Added `aria-pressed` and `aria-controls` to password visibility toggles; added `Escape` dismissal, backdrop dismissal, Stay auto-focus, `aria-describedby`, and trigger focus restoration to the unsaved-changes dialog.
+- Fixed `border-border-input` in `ScenarioSelector.tsx`, `text-text-secondary` in `Harness.tsx`, deduplicated `trainer_account_security_theme_contract.md`, and fixed `route` variable shadowing in `account_security.spec.ts`.
+- Restricted `profilePhotoUrl` to `http:`/`https:`, scoped query keys/invalidations with `tenantId`/`branchId`/`userId`, replaced magic `400`/`599` with `StatusCodes.BAD_REQUEST`, added EN/HI keys (`TEXT_SECTION_ERROR_*`, `errors.*`), fixed async `waitFor` race in `TrainerAccountSecurityMswBehavior.test.tsx`, and added `TrainerAccountSecuritySecurityAndSafety.test.tsx`.
+
+### Gate 10 Reopen Fix Addendum — 2026-12-22
+- Aligned `contracts/host-stubs.d.ts` 1:1 with real host `src/lib/api.ts`, `src/lib/session_identity.ts`, and `src/config/env.ts` (replaced legacy `SessionUser` / `activeTenantId` / `gymId` with `UserProfile`).
+- Removed stale `activeTenantId` and `gymId` references from `useTrainerAccountSecurityProfileLogic.ts` and `useTrainerAccountSecurityProfileMutations.ts`.
+- Normalized `text-danger`/`text-warning`/`text-info`/`text-success` to `text-*-text` in `TrainerAccountSecurityMain.tsx` and `TrainerAccountSecurityProfileSecurityView.tsx`.
+- Replaced magic HTTP status codes with `StatusCodes` in `MswBehavior.test.tsx` and `ApiResponseSchema.test.ts`, adding `error: string` on failure envelopes.
+
 ## V20 Final Source Repair Addendum — 2026-11-01
 
 - Approved source repair groups RBG 1–18 are complete. The global TSX inventory contains zero `focus-visible:ring-primary` occurrences; the dedicated `focus-visible:ring-focus-ring` token is used for focus indicators.

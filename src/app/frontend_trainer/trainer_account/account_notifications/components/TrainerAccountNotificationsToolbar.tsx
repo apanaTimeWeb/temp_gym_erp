@@ -3,11 +3,11 @@
 import { RotateCcw, Search, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-import type {
-  TrainerNotificationsCategoryFilter,
-  TrainerNotificationsReadFilter,
-} from '@/app/frontend_trainer/trainer_account/account_notifications/hooks/useTrainerAccountNotificationsNotificationsLogic';
 import { TRAINER_NOTIFICATIONS_TYPE_IDS } from '@/app/frontend_trainer/trainer_account/account_notifications/utils/TrainerAccountNotificationsNotificationsConstants';
+import type {
+  TrainerAccountNotificationsToolbarProps,
+  TrainerNotificationsCategoryFilter,
+} from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
 
 const CATEGORY_LABEL_KEYS: Record<string, string> = {
   MEMBER: 'TEXT_CATEGORY_MEMBER',
@@ -15,19 +15,6 @@ const CATEGORY_LABEL_KEYS: Record<string, string> = {
   ATTENDANCE: 'TEXT_CATEGORY_ATTENDANCE',
   SYSTEM: 'TEXT_CATEGORY_SYSTEM',
 };
-
-export interface TrainerAccountNotificationsToolbarProps {
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  typeFilter: TrainerNotificationsCategoryFilter;
-  onTypeFilterChange: (value: TrainerNotificationsCategoryFilter) => void;
-  readFilter: TrainerNotificationsReadFilter;
-  onReadFilterChange: (value: TrainerNotificationsReadFilter) => void;
-  totalCount: number;
-  unreadCount: number;
-  hasActiveFilters: boolean;
-  onClearFilters: () => void;
-}
 
 /** @description Responsive notification toolbar with >= 44px touch targets and localized controls. */
 export default function TrainerAccountNotificationsToolbar({

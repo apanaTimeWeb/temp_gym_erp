@@ -78,7 +78,7 @@ export default function TrainerWorkoutExerciseTable() {
   if (isError) {
     return (
       <div role="alert" className="text-center py-16 bg-card rounded-2xl border border-border" data-testid="trainer_workout-workout-exercise_table_unable_to_load_exercises_right_now">
-        <p className="text-danger font-medium" data-testid="trainer_workout-exercise-table_error_state">{t('TEXT_UNABLE_TO_LOAD_EXERCISES_RIGHT_NOW')}</p>
+        <p className="text-danger-text font-medium" data-testid="trainer_workout-exercise-table_error_state">{t('TEXT_UNABLE_TO_LOAD_EXERCISES_RIGHT_NOW')}</p>
         <button
           type="button"
           onClick={() => void refetch()}
@@ -86,9 +86,9 @@ export default function TrainerWorkoutExerciseTable() {
           className="mt-3 min-h-11 min-w-28 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           data-testid="trainer_workout-trainerworkoutexercisetable-button_1"
         >
-          {isFetching ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />{t('TEXT_RETRYING')}</> : t('TEXT_RETRY')}
+          {isFetching ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />{t('TEXT_RETRYING')}</> : t('TEXT_RETRY')}
         </button>
-        <p className="text-xs mt-2 text-secondary">{TrainerInfrastructureUserSafeError(error, t('TEXT_UNABLE_TO_LOAD_EXERCISES_RIGHT_NOW'))}</p>
+        <p className="text-xs mt-2 text-text-secondary">{TrainerInfrastructureUserSafeError(error, t('TEXT_UNABLE_TO_LOAD_EXERCISES_RIGHT_NOW'))}</p>
       </div>
     );
   }
@@ -113,11 +113,11 @@ export default function TrainerWorkoutExerciseTable() {
                   {headers.map((header, idx) => {
                     const isActions = idx === headers.length - 1;
                     return (
-                      <th key={header.label} scope="col" aria-sort={header.field ? (sortBy === header.field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none') : undefined} className={`${isActions ? 'text-end' : 'text-start'} text-xs font-semibold text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap`}>
+                      <th key={header.label} scope="col" aria-sort={header.field ? (sortBy === header.field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none') : undefined} className={`${isActions ? 'text-end' : 'text-start'} text-xs font-semibold text-text-secondary uppercase tracking-wider px-4 py-3 whitespace-nowrap`}>
                         {header.field ? (
                           <button type="button" onClick={() => setSort(header.field!)} aria-label={`${header.label}: ${t(sortLabel(header.field, sortBy, sortDirection))}`} className="min-h-11 inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-lg px-1 -ms-1 motion-safe:transition-all cursor-pointer" data-testid={`trainer_workout-exercise-table-sort-${header.field}`}>
                             {header.label}
-                            {sortBy === header.field ? (sortDirection === 'asc' ? <ArrowUp size={18} strokeWidth={2} aria-hidden="true" className="text-primary" /> : <ArrowDown size={18} strokeWidth={2} aria-hidden="true" className="text-primary" />) : <ArrowUpDown size={18} strokeWidth={2} aria-hidden="true" className="text-secondary" />}
+                            {sortBy === header.field ? (sortDirection === 'asc' ? <ArrowUp size={18} strokeWidth={2} aria-hidden="true" className="text-primary-text" /> : <ArrowDown size={18} strokeWidth={2} aria-hidden="true" className="text-primary-text" />) : <ArrowUpDown size={18} strokeWidth={2} aria-hidden="true" className="text-text-secondary" />}
                           </button>
                         ) : (
                           <span className={`min-h-11 inline-flex items-center ${isActions ? 'justify-end w-full' : ''}`}>{header.label}</span>
@@ -135,18 +135,18 @@ export default function TrainerWorkoutExerciseTable() {
                         <TrainerInfrastructureTooltip content={String(displayValue(exercise.name))}>
                           <span className="truncate max-w-60 inline-block font-bold text-text-primary text-sm">{displayValue(exercise.name)}</span>
                         </TrainerInfrastructureTooltip>
-                        <CopyButton value={String(exercise.name ?? '')} />
+                        <CopyButton value={String(exercise.name ?? '')} label={t('TEXT_COPY_EXERCISE_NAME')} />
                       </div>
-                      <p className="text-xs text-secondary font-mono flex items-center gap-1.5 mt-0.5">#{exercise.id.slice(-6)}</p>
+                      <p className="text-xs text-text-secondary font-mono flex items-center gap-1.5 mt-0.5">#{exercise.id.slice(-6)}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-sm text-secondary max-w-52 truncate">{Array.isArray(exercise.muscleGroup) ? displayValue(exercise.muscleGroup.join(', ')) : displayValue(exercise.muscleGroup)}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap"><span className="text-xs bg-input text-secondary border border-border px-2.5 py-1 rounded-full font-medium">{displayValue(exercise.equipment)}</span></td>
-                    <td className="px-4 py-3.5 whitespace-nowrap"><span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${TRAINER_WORKOUT_DIFFICULTY_STYLES[exercise.difficulty as keyof typeof TRAINER_WORKOUT_DIFFICULTY_STYLES] ?? 'bg-input text-secondary'}`}>{displayValue(exercise.difficulty)}</span></td>
+                    <td className="px-4 py-3.5 text-sm text-text-secondary max-w-52 truncate">{Array.isArray(exercise.muscleGroup) ? displayValue(exercise.muscleGroup.join(', ')) : displayValue(exercise.muscleGroup)}</td>
+                    <td className="px-4 py-3.5 whitespace-nowrap"><span className="text-xs bg-input text-text-secondary border border-border px-2.5 py-1 rounded-full font-medium">{displayValue(exercise.equipment)}</span></td>
+                    <td className="px-4 py-3.5 whitespace-nowrap"><span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${TRAINER_WORKOUT_DIFFICULTY_STYLES[exercise.difficulty as keyof typeof TRAINER_WORKOUT_DIFFICULTY_STYLES] ?? 'bg-input text-text-secondary'}`}>{displayValue(exercise.difficulty)}</span></td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
                         <button type="button" aria-label={t('TEXT_VIEW_EXERCISE_DETAILS_ARIA', { name: exercise.name })} title={t('TEXT_VIEW_EXERCISE')} onClick={(event) => { event.stopPropagation(); setQuickViewExercise(exercise); }} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-info-text bg-info-bg hover:bg-surface-hover border border-border rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" data-testid={`trainer_workout-exercise-table-view-${exercise.id}`}><Eye size={18} strokeWidth={2} aria-hidden="true" /></button>
                         <button type="button" aria-label={t('TEXT_EDIT_EXERCISE_ARIA', { name: exercise.name })} title={t('TEXT_EDIT_EXERCISE_ARIA', { name: exercise.name })} onClick={(event) => { event.stopPropagation(); openExerciseEditor(exercise.id); }} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-warning-text bg-warning-bg hover:bg-surface-hover border border-border rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" data-testid={`trainer_workout-exercise-table-edit-${exercise.id}`}><Edit2 size={18} strokeWidth={2} aria-hidden="true" /></button>
-                        <button type="button" aria-label={t('TEXT_DELETE_EXERCISE_ARIA', { name: exercise.name })} title={t('TEXT_DELETE_EXERCISE_ARIA', { name: exercise.name })} onClick={(event) => { event.stopPropagation(); void handleDelete(exercise.id); }} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-danger bg-danger-bg hover:bg-surface-hover border border-border rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" data-testid={`trainer_workout-exercise-table-delete-${exercise.id}`}><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>
+                        <button type="button" aria-label={t('TEXT_DELETE_EXERCISE_ARIA', { name: exercise.name })} title={t('TEXT_DELETE_EXERCISE_ARIA', { name: exercise.name })} onClick={(event) => { event.stopPropagation(); void handleDelete(exercise.id); }} className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-danger-text bg-danger-bg hover:bg-surface-hover border border-border rounded-xl motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" data-testid={`trainer_workout-exercise-table-delete-${exercise.id}`}><Trash2 size={18} strokeWidth={2} aria-hidden="true" /></button>
                       </div>
                     </td>
                   </tr>
@@ -164,12 +164,12 @@ export default function TrainerWorkoutExerciseTable() {
         {exercises.length === 0 ? <TrainerWorkoutExerciseEmptyState search={search} /> : exercises.map((exercise) => (
           <article key={exercise.id} className="bg-card rounded-xl border border-border p-4 shadow-card" data-testid={`trainer_workout-exercise-table_card${exercise.id}`}>
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0"><TrainerInfrastructureTooltip content={String(displayValue(exercise.name))}><h3 className="font-semibold text-text-primary truncate">{displayValue(exercise.name)}</h3></TrainerInfrastructureTooltip><p className="text-xs text-secondary">{t('TEXT_EXERCISE')}</p></div>
-              <span className={`shrink-0 inline-flex px-2 py-1 rounded-full text-xs font-semibold ${TRAINER_WORKOUT_DIFFICULTY_STYLES[exercise.difficulty as keyof typeof TRAINER_WORKOUT_DIFFICULTY_STYLES] ?? 'bg-input text-secondary'}`}>{displayValue(exercise.difficulty)}</span>
+              <div className="min-w-0"><TrainerInfrastructureTooltip content={String(displayValue(exercise.name))}><h3 className="font-semibold text-text-primary truncate">{displayValue(exercise.name)}</h3></TrainerInfrastructureTooltip><p className="text-xs text-text-secondary">{t('TEXT_EXERCISE')}</p></div>
+              <span className={`shrink-0 inline-flex px-2 py-1 rounded-full text-xs font-semibold ${TRAINER_WORKOUT_DIFFICULTY_STYLES[exercise.difficulty as keyof typeof TRAINER_WORKOUT_DIFFICULTY_STYLES] ?? 'bg-input text-text-secondary'}`}>{displayValue(exercise.difficulty)}</span>
             </div>
             <div className="mt-4 space-y-3 text-sm">
-              <p><span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_PRIMARY_MUSCLE')}</span><span className="text-text-primary">{Array.isArray(exercise.muscleGroup) ? displayValue(exercise.muscleGroup.join(', ')) : displayValue(exercise.muscleGroup)}</span></p>
-              <p><span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_EQUIPMENT')}</span><span className="text-text-primary">{displayValue(exercise.equipment)}</span></p>
+              <p><span className="block text-xs font-semibold text-text-secondary uppercase">{t('TEXT_PRIMARY_MUSCLE')}</span><span className="text-text-primary">{Array.isArray(exercise.muscleGroup) ? displayValue(exercise.muscleGroup.join(', ')) : displayValue(exercise.muscleGroup)}</span></p>
+              <p><span className="block text-xs font-semibold text-text-secondary uppercase">{t('TEXT_EQUIPMENT')}</span><span className="text-text-primary">{displayValue(exercise.equipment)}</span></p>
             </div>
             <div className="mt-4 pt-3 border-t border-border flex flex-wrap gap-2">
               <button type="button" onClick={() => setQuickViewExercise(exercise)} className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-info-bg text-info-text font-semibold px-3 text-xs cursor-pointer" aria-label={t('TEXT_VIEW_EXERCISE_DETAILS_ARIA', { name: exercise.name })}><Eye size={18} strokeWidth={2} aria-hidden="true" />{t('TEXT_VIEW_EXERCISE')}</button>

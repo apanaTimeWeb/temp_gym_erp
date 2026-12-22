@@ -5,14 +5,14 @@ export const TRAINER_SCHEDULE_STATUS = { PENDING: 'PENDING', APPROVED: 'APPROVED
 export const TRAINER_SCHEDULE_DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 export const TRAINER_SCHEDULE_LEAVE_STATUS_VALUES = [TRAINER_SCHEDULE_STATUS.PENDING, TRAINER_SCHEDULE_STATUS.APPROVED, TRAINER_SCHEDULE_STATUS.REJECTED] as const;
 export const TRAINER_SCHEDULE_STATUS_STYLES = {
-  PENDING: { bg: 'bg-warning-bg', text: 'text-warning' },
-  APPROVED: { bg: 'bg-success-bg', text: 'text-success' },
-  REJECTED: { bg: 'bg-danger-bg', text: 'text-danger' },
+  PENDING: { bg: 'bg-warning-bg', text: 'text-warning-text' },
+  APPROVED: { bg: 'bg-success-bg', text: 'text-success-text' },
+  REJECTED: { bg: 'bg-danger-bg', text: 'text-danger-text' },
 } as const;
 
 export const TRAINER_SCHEDULE_DEFAULT_STATUS_STYLE = {
   bg: 'bg-input',
-  text: 'text-secondary',
+  text: 'text-text-secondary',
 } as const;
 
 export const TRAINER_SCHEDULE_DEFAULT_AVAILABILITY_TIMES = {

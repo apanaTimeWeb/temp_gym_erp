@@ -60,7 +60,7 @@ function TrainerNavigationLogoutDialog({
           <h2 id="trainer-logout-title" className="text-text-primary text-lg font-bold text-center">
             {t('TEXT_LOG_OUT')}
           </h2>
-          <p id="trainer-logout-desc" className="text-secondary text-sm mt-1 text-center">
+          <p id="trainer-logout-desc" className="text-text-secondary text-sm mt-1 text-center">
             {t('TEXT_LOGOUT_CONFIRM_MESSAGE')}
           </p>
         </div>
@@ -74,7 +74,7 @@ function TrainerNavigationLogoutDialog({
           </div>
           <div className="text-start flex-1 min-w-0">
             <p className="text-xs font-semibold text-text-primary truncate">{displayUserName}</p>
-            <p className="text-xs text-secondary truncate">{displayUserEmail || displayUserRole}</p>
+            <p className="text-xs text-text-secondary truncate">{displayUserEmail || displayUserRole}</p>
           </div>
           <span className="text-xs font-bold uppercase text-primary-text bg-primary-subtle border border-border rounded px-1.5 py-0.5 shrink-0">
             {displayUserRole}

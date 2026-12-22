@@ -108,10 +108,10 @@ export default function TrainerInfrastructureSearchableDropdown({
         onClick={() => { if (!disabled) { setIsOpen((current) => !current); setActiveOptionIndex(-1); } }}
         onKeyDown={handleTriggerKeyDown}
         data-testid={resolvedTestId}>
-        <span className={`text-sm ${!selectedOption ? 'text-secondary' : 'text-text-primary'} truncate`}>
+        <span className={`text-sm ${!selectedOption ? 'text-text-secondary' : 'text-text-primary'} truncate`}>
           {selectedOption ? selectedOption.label : resolvedPlaceholder}
         </span>
-        <ChevronDown size={18} className={`text-secondary shrink-0 motion-safe:transition-transform ${effectiveOpen ? 'rotate-180' : ''}`} strokeWidth={2} />
+        <ChevronDown size={18} className={`text-text-secondary shrink-0 motion-safe:transition-transform ${effectiveOpen ? 'rotate-180' : ''}`} strokeWidth={2} aria-hidden="true" />
       </button>
 
       {effectiveOpen && (
@@ -133,11 +133,11 @@ export default function TrainerInfrastructureSearchableDropdown({
                   onClick={() => handleSelect(option.value)}
                   data-testid={`${testId ?? listboxId}-option-${String(option.value).replace(/[^A-Za-z0-9]+/g, '_').toLowerCase()}`}>
                   <span className="truncate text-start">{option.label}</span>
-                  {option.value === value && <Check size={18} className="text-primary shrink-0" aria-hidden="true" strokeWidth={2} />}
+                  {option.value === value && <Check size={18} className="text-primary-text shrink-0" aria-hidden="true" strokeWidth={2} />}
                 </button>
               ))
             ) : (
-              <div className="px-3 py-4 text-sm text-center text-secondary">{t('TEXT_NO_RESULTS_FOUND')}</div>
+              <div className="px-3 py-4 text-sm text-center text-text-secondary">{t('TEXT_NO_RESULTS_FOUND')}</div>
             )}
           </div>
         </div>

@@ -66,6 +66,7 @@ export function useTrainerCoachingSessionsBookingRequests() {
     bookingRequests: requestsQuery.data ?? [],
     bookingRequestsPending: requestsQuery.isPending,
     bookingRequestsError: requestsQuery.isError,
+    refetchBookingRequests: () => { void requestsQuery.refetch(); },
     acceptBooking,
     declineBooking,
   };

@@ -6,6 +6,7 @@ import TrainerMembersMessageModal from '@/app/frontend_trainer/trainer_members/m
 import TrainerMembersProfileView from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/components/TrainerMembersDirectoryAndProfileProfileView';
 import TrainerMembersTable from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/components/TrainerMembersDirectoryAndProfileTable';
 import TrainerMembersToolbar from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/components/TrainerMembersDirectoryAndProfileToolbar';
+import TrainerMembersDirectoryAndProfileSectionErrorBoundary from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/components/TrainerMembersDirectoryAndProfileSectionErrorBoundary';
 import { useTrainerMembersSelectedMember } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/hooks/useTrainerMembersDirectoryAndProfileSelectedMember';
 import { useTrainerMembersViewState } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/hooks/useTrainerMembersDirectoryAndProfileViewState';
 import { useTrainerMembersStore } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/state/useTrainerMembersDirectoryAndProfileStore';
@@ -41,11 +42,13 @@ export default function TrainerMembersContent() {
             </div>
           </div>
         ) : hasMatchingRecordIdentity ? (
-          <TrainerMembersProfileView
-            activeView={viewState.view as TrainerMembersProfileTab}
-            onBackToList={viewState.backToList}
-            onSelectView={viewState.setProfileView}
-          />
+          <TrainerMembersDirectoryAndProfileSectionErrorBoundary sectionName={t('TEXT_MEMBERS_PAGE_HEADING')}>
+            <TrainerMembersProfileView
+              activeView={viewState.view as TrainerMembersProfileTab}
+              onBackToList={viewState.backToList}
+              onSelectView={viewState.setProfileView}
+            />
+          </TrainerMembersDirectoryAndProfileSectionErrorBoundary>
         ) : (
           <div className="p-6" role="status" data-testid="trainer_members-profile-not-found">
             {t('TEXT_MEMBER_PROFILE_UNAVAILABLE')}{' '}
@@ -61,10 +64,14 @@ export default function TrainerMembersContent() {
             <h1 className="text-page-title font-extrabold text-text-primary">{t('TEXT_MEMBERS_PAGE_HEADING')}</h1>
             <p className="text-sm text-text-secondary mt-1">{t('TEXT_MEMBERS_PAGE_SUBTITLE')}</p>
           </div>
-          <TrainerMembersKPIs />
+          <TrainerMembersDirectoryAndProfileSectionErrorBoundary sectionName={t('TEXT_MEMBERS_PAGE_HEADING')}>
+            <TrainerMembersKPIs />
+          </TrainerMembersDirectoryAndProfileSectionErrorBoundary>
           <div className="space-y-4">
             <TrainerMembersToolbar />
-            <TrainerMembersTable onOpenMember={viewState.openMember} />
+            <TrainerMembersDirectoryAndProfileSectionErrorBoundary sectionName={t('TEXT_MEMBERS_PAGE_HEADING')}>
+              <TrainerMembersTable onOpenMember={viewState.openMember} />
+            </TrainerMembersDirectoryAndProfileSectionErrorBoundary>
           </div>
         </div>
       )}

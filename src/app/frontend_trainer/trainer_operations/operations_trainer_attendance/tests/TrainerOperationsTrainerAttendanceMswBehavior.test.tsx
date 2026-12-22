@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -116,8 +117,8 @@ describe('OperationsTrainerAttendance MSW end-to-end flows', () => {
         checkOutAttempt += 1;
         if (checkOutAttempt === 1) {
           return HttpResponse.json(
-            { success: false, message: 'Checkout temporary outage', data: null, errorCode: 'TMP_ERR', statusCode: 500, requestId: 'req-co-1' },
-            { status: 500 }
+            { success: false, message: 'Checkout temporary outage', data: null, error: 'Checkout temporary outage', errorCode: 'TMP_ERR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: 'req-co-1' },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR }
           );
         }
         return HttpResponse.json({
@@ -168,8 +169,8 @@ describe('OperationsTrainerAttendance MSW end-to-end flows', () => {
     server.use(
       http.get(`${apiBase}${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.BASE}`, () =>
         HttpResponse.json(
-          { success: false, message: 'Backend down', data: null, errorCode: 'ERR_500', statusCode: 500, requestId: 'req-err' },
-          { status: 500 }
+          { success: false, message: 'Backend down', data: null, error: 'Backend down', errorCode: 'ERR_500', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: 'req-err' },
+          { status: StatusCodes.INTERNAL_SERVER_ERROR }
         )
       )
     );

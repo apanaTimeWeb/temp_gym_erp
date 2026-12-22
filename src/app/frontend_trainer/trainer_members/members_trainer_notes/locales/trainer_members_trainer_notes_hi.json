@@ -50,7 +50,10 @@
     "PLACEHOLDER_NOTE_INPUT": "अवलोकन, फॉर्म निर्देश, चोट अपडेट या फ़ॉलो-अप रिमाइंडर लिखें…",
     "TEXT_NOTE_SAVED_SUCCESS": "ट्रेनर नोट सफलतापूर्वक सहेजा गया।",
     "TEXT_NOTE_UPDATED_SUCCESS": "ट्रेनर नोट अपडेट किया गया।",
-    "TEXT_NOTE_DELETED_SUCCESS": "ट्रेनर नोट हटा दिया गया।"
+    "TEXT_NOTE_DELETED_SUCCESS": "ट्रेनर नोट हटा दिया गया।",
+    "ERR_NOTE_TOO_LONG": "नोट 2000 अक्षरों से अधिक नहीं हो सकता।",
+    "TEXT_NOTES_SECTION_ERROR_TITLE": "यह सेक्शन प्रदर्शित नहीं हो सका",
+    "TEXT_NOTES_SECTION_ERROR_DESCRIPTION": "नोट्स के अन्य नियंत्रण उपलब्ध हैं। इस सेक्शन को दोबारा लोड करने के लिए पुनः प्रयास करें।"
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "एक विकल्प चुनें...",

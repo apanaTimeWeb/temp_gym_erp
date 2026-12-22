@@ -117,7 +117,10 @@
     "TEXT_LR_SHOWING_SUFFIX": "leave requests ({total} total)",
     "TEXT_LR_PREV": "Prev",
     "TEXT_LR_PAGE_OF": "Page {page} / {total}",
-    "TEXT_LR_NEXT": "Next"
+    "TEXT_LR_NEXT": "Next",
+    "TEXT_LR_SECTION_ERROR_TITLE": "Unable to display this section",
+    "TEXT_LR_SECTION_ERROR_DESCRIPTION": "A display issue occurred while loading this section. Retry to reload it safely.",
+    "ERR_LR_REASON_TOO_LONG": "Reason must be 500 characters or fewer"
   },
   "TEXT_RETRYING": "Retrying…",
   "TEXT_SICK_LEAVE": "Sick Leave",

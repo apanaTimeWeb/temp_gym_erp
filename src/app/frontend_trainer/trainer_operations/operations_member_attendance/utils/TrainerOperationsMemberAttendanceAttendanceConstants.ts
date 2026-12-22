@@ -22,7 +22,7 @@ export const TRAINER_ATTENDANCE_DATE_FILTER_OPTIONS = [
 ] as const;
 
 export const TRAINER_ATTENDANCE_KPI_PRESENTATION = [
-  { key: 'totalCheckIns', labelKey: 'TEXT_TODAYS_CHECK_INS', icon: CalendarCheck, color: 'text-warning', bg: 'bg-warning-bg' },
-  { key: 'memberCheckIns', labelKey: 'TEXT_MEMBER_CHECK_INS', icon: Users, color: 'text-info', bg: 'bg-info-bg' },
-  { key: 'staffCheckIns', labelKey: 'TEXT_STAFF_CHECK_INS', icon: UserCheck, color: 'text-success', bg: 'bg-success-bg' },
+  { key: 'totalCheckIns', labelKey: 'TEXT_TODAYS_CHECK_INS', icon: CalendarCheck, color: 'text-warning-text', bg: 'bg-warning-bg' },
+  { key: 'memberCheckIns', labelKey: 'TEXT_MEMBER_CHECK_INS', icon: Users, color: 'text-info-text', bg: 'bg-info-bg' },
+  { key: 'staffCheckIns', labelKey: 'TEXT_STAFF_CHECK_INS', icon: UserCheck, color: 'text-success-text', bg: 'bg-success-bg' },
 ] as const;

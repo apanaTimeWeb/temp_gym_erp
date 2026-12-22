@@ -98,3 +98,28 @@ The current Earnings UI sends `page` and `limit`, and its ledger pager consumes 
 - The role-wide static source sweep completed with zero TypeScript/TSX syntax parse diagnostics. This leaf's semantic typecheck, Vitest execution, browser/Playwright, accessibility, responsive, backend authorization, and tenant-isolation checks remain `DEFERRED_TO_HOST_RUNTIME` because those host services/configurations are not part of this feature source archive.
 - Open external blockers remain ISSUE-005 (Members route documentation conflict) and ISSUE-033 (Earnings pagination response contract); they do not change this leaf's local route or API contracts.
 - This feature folder is a portable source module, not a standalone Next.js host application. See the role-root `INTEGRATION_GUIDE.md` for the precise host contracts and release qualifications.
+
+## Unit 11 Source Audit & Repair Addendum — 2026-12-22
+
+- **Gate 11 File Count & Split Decision:** Baseline `CODE_FILES_EX_TESTS_MOCKS_CONTRACTS=51`, `BIZ_NON_INFRA=36`, `INFRA_WET=10`. All components serve one trainer remuneration lifecycle (`/frontend_trainer/trainer_earnings/earnings_overview_and_ledger`) with KPIs, pending payouts, ledger table/mobile cards, printable payslip modal, and advance request modal. Splitting is intentionally deferred pending backend contract resolution on `ISSUE-033` and mixed URL prefixes (`/trainer/earnings` vs `/trainer/trainer_earnings/*`).
+- **Key Verified Contract Discrepancies (`CONTRACT_MISSING` — NOT invented):**
+  1. `url_config.ts` mixes `/trainer/earnings` (`DATA`) with `/trainer/trainer_earnings/*` (`KPIS`, `PENDING`, `HISTORY`, `ADVANCE_REQUEST`).
+  2. `AdvanceFormSchema` validates `.min(1000).max(50000)` (major units) while `AdvanceModal` displays `formattedLimit = TrainerEarningsFormatCurrency(3000000, 'INR', locale)` (₹30,000 minor units). Preserved untouched until backend DTO confirms the authoritative cap.
+  3. Existing `AdvanceModal` uses explicit modal form + UUIDv4 `Idempotency-Key` + `beforeunload` dirty guard without a second `useConfirm()` step (no module-local `ConfirmModal` copy exists); flagged honestly as a financial-UX product confirmation item.
+- **Key Source Repairs Applied:**
+  - Typed `TrainerEarningsApiError` in `api/TrainerEarningsOverviewAndLedgerEarningsApi.ts` + safe error mapper `utils/TrainerEarningsOverviewAndLedgerUserSafeError.ts`; eliminated raw `err.message` leak in `AdvanceModal.tsx:93`.
+  - Deterministic query scope helper `utils/TrainerEarningsOverviewAndLedgerQueryScope.ts` (`tenantId`, `branchId`, `userId`); structural `TrainerEarningsSessionIdentityInput` compatible with host `SessionUser` & `UserProfile`.
+  - Section-level `TrainerEarningsOverviewAndLedgerSectionErrorBoundary` wrapping KPIs, Pending Payouts, and Earnings Ledger.
+  - Aligned `contracts/host-stubs.d.ts` 1:1 with host `src/lib/api.ts`, `src/lib/session_identity.ts`, `@/config/env`, and `@/components/ui/CopyButton`.
+  - Fixed `z-20`→`z-10` sticky table header (`HistoryDesktopTable.tsx`), `z-30`→`z-40` tooltip (`Tooltip.tsx`), `text-danger`→`text-danger-text`, `text-secondary`→`text-text-secondary`, `maxLength={500}` on advance reason textarea, `maxLength={120}` on ledger search, `LoadingSkeleton.tsx` 5-KPI geometry, and `noUncheckedIndexedAccess` guards (`useTrainerEarningsOverviewAndLedgerEarningsQuery.ts`, `EarningsHistory.tsx`, `EarningsKPIs.tsx`, `ResolveTrainerEarningsDateRange.ts`).
+  - Switched MSW scenarios, schema tests, and MSW behavior test status codes to `StatusCodes` with `error` envelope symmetry.
+  - Added 4 matching EN/HI keys in `TRAINER_EARNINGS` and deduplicated `trainer_earnings_overview_and_ledger_theme_contract.md`.
+- **External / Host Gaps Retained:** `ISSUE-033` pagination contract, live backend DTO/RBAC/403/CSRF (`CONTRACT_MISSING`), host `src/lib/toast.ts` absent, `src/config/env.ts` lacks Zod, `usePermissions().can()` fail-closed, `getUser()` returns `null`, `next build` CWV, browser 7-width/`axe-core`/contrast, and live Playwright E2E (`DEFERRED_TO_HOST_RUNTIME`).
+
+## Gate 10 Reopen Fix Addendum — 2026-12-22
+
+- Replaced bare `text-secondary` with `text-text-secondary` and added `aria-hidden="true"` on decorative `FileText` in `components/TrainerEarningsOverviewAndLedgerEarningsEmptyState.tsx`.
+- Replaced short `text-warning` with `text-warning-text` in `components/TrainerEarningsOverviewAndLedgerEarningsPending.tsx` (lines 47, 71).
+- Replaced short `text-info` with `text-info-text` in `components/TrainerEarningsOverviewAndLedgerEarningsToolbar.tsx` (line 34).
+- Replaced `text-primary` with `text-primary-text` (and added `aria-hidden="true"` on `SearchX`) in `components/TrainerEarningsOverviewAndLedgerEarningsNotFoundView.tsx` (line 31) and `components/TrainerEarningsOverviewAndLedgerHistoryDesktopTable.tsx` (lines 64, 66).
+- Verified `utils/TrainerEarningsOverviewAndLedgerQueryScope.ts` uses a safe local structural interface (`TrainerEarningsSessionIdentityInput`) and `contracts/host-stubs.d.ts` matches host `src/lib/api.ts` / `src/lib/session_identity.ts` 1:1 (no wrong `UserProfile` cast).

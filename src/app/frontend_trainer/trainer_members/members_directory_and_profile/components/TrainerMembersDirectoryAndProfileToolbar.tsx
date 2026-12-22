@@ -30,9 +30,9 @@ export default function TrainerMembersToolbar() {
   } = useTrainerMembersToolbar();
 
   return (
-    <div className="relative z-20 bg-card rounded-2xl shadow-card border border-border p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
+    <div className="relative z-10 bg-card rounded-2xl shadow-card border border-border p-4 flex flex-col xl:flex-row gap-3 items-stretch xl:items-center justify-between">
       <div className="relative w-full xl:max-w-xs shrink-0">
-        <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-success pointer-events-none" strokeWidth={2} aria-hidden="true" />
+        <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-success-text pointer-events-none" strokeWidth={2} aria-hidden="true" />
         <label htmlFor="trainer-members-search" className="sr-only">{t('TEXT_SEARCH_BY_NAME_OR_PHONE')}</label>
         <input
           id="trainer-members-search"

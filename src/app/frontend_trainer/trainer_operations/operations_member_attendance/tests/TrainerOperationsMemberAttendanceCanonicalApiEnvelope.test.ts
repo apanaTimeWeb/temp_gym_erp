@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { TrainerInfrastructureApiResponseSchema } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/schemas/TrainerOperationsMemberAttendanceTrainerInfrastructureApiResponseSchema';
@@ -6,7 +7,7 @@ describe('operations_member_attendance success/failure API transport contract', 
   it('rejects incomplete and contradictory envelopes', () => {
     expect(schema.safeParse({ success: true, requestId: 'r1', message: 'ok', data: { id: '1' } }).success).toBe(true);
     expect(schema.safeParse({ success: true, message: 'ok', data: { id: '1' } }).success).toBe(false);
-    expect(schema.safeParse({ success: false, requestId: 'r2', message: 'not allowed', data: null, errorCode: 'FORBIDDEN', statusCode: 403 }).success).toBe(true);
+    expect(schema.safeParse({ success: false, requestId: 'r2', message: 'not allowed', data: null, errorCode: 'FORBIDDEN', statusCode: StatusCodes.FORBIDDEN }).success).toBe(true);
     expect(schema.safeParse({ success: false, requestId: 'r3', message: 'bad', data: null }).success).toBe(false);
     expect(schema.safeParse({ success: true, requestId: 'r4', message: 'bad', data: null }).success).toBe(false);
   });

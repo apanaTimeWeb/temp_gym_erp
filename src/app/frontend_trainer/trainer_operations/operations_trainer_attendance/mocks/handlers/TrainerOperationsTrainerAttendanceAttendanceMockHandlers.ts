@@ -12,19 +12,18 @@ import { TrainerAttendanceCreateDtoSchema } from '@/app/frontend_trainer/trainer
 
 import { TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/config/trainer_operations_trainer_attendance.url_config';
 
-;
-
 /** Canonical typed MSW envelope keeps the mock response consistent with API consumers. */
 const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.json>[1]) => {
   if (!body || typeof body !== 'object' || !('success' in body)) return HttpResponse.json(body as Parameters<typeof HttpResponse.json>[0], init);
   const response = body as Record<string, unknown>;
   const success = response.success === true;
-  const statusCode = init?.status ?? 400;
+  const statusCode = init?.status ?? TRAINER_ATTENDANCE_HTTP_STATUS_CODES.BAD_REQUEST;
   return HttpResponse.json({
     ...response,
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
     ...(!success ? {
       data: null,
+      error: typeof response.error === 'string' ? response.error : String(response.message ?? ''),
       errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
       statusCode,
     } : {}),
@@ -46,7 +45,7 @@ export const TrainerAttendanceMockHandlers = [
   http.get(`${BASE}${TRAINER_OPERATIONS_TRAINER_ATTENDANCE_API.BASE}`, async ({ request }) => {
     await delay(MOCK_FAST_DELAY_MS); const url = new URL(request.url); const type = url.searchParams.get('type'); const staffId = url.searchParams.get('staffId'); const search = url.searchParams.get('search')?.toLowerCase() || ''; const date = url.searchParams.get('date'); const page = Number(url.searchParams.get('page') ?? '1'); const limit = Number(url.searchParams.get('limit') ?? '10');
     if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
-      return trainerMockJson({success:false,message:'Invalid pagination values.',data:null},{status:400});
+      return trainerMockJson({success:false,message:'Invalid pagination values.',data:null},{status:TRAINER_ATTENDANCE_HTTP_STATUS_CODES.BAD_REQUEST});
     }
     let filtered = [...attendanceDB];
     if (type) filtered = filtered.filter(r => r.type === type);

@@ -33,17 +33,18 @@ export function TrainerOperationsMemberAttendanceTraineeChecklist({
       <div className="flex items-center justify-between gap-2">
         <input
           type="text"
+          maxLength={120}
           value={memberFilterText}
           onChange={(e) => onFilterChange(e.target.value)}
           placeholder={t('TEXT_MA_CHECKLIST_SEARCH_PLACEHOLDER')}
           aria-label={t('TEXT_MA_CHECKLIST_SEARCH_ARIA')}
-          className="min-h-11 flex-1 px-3 py-1.5 bg-input border border-border rounded-lg text-xs text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          className="min-h-11 flex-1 px-3 py-1.5 bg-input border border-border-input rounded-lg text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         />
         {filteredMembers.length > 0 && (
           <button
             type="button"
             onClick={() => onSelectAllFiltered(filteredMembers.map((m) => m.id))}
-            className="min-h-11 px-3 py-1.5 text-xs font-semibold bg-input border border-border rounded-lg text-primary hover:bg-primary-subtle shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-h-11 px-3 py-1.5 text-xs font-semibold bg-input border border-border rounded-lg text-primary-text hover:bg-primary-subtle shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             {filteredMembers.every((m) => selectedMemberIds.includes(m.id)) ? t('TEXT_MA_DESELECT') : t('TEXT_MA_SELECT_ALL')}
           </button>
@@ -52,7 +53,7 @@ export function TrainerOperationsMemberAttendanceTraineeChecklist({
 
       <div className="max-h-40 overflow-y-auto custom-scrollbar border border-border rounded-xl p-2 space-y-1 bg-card">
         {filteredMembers.length === 0 ? (
-          <p className="text-xs text-secondary text-center py-3">{t('TEXT_MA_NO_MATCHING_TRAINEES')}</p>
+          <p className="text-xs text-text-secondary text-center py-3">{t('TEXT_MA_NO_MATCHING_TRAINEES')}</p>
         ) : (
           filteredMembers.map((m) => {
             const isChecked = selectedMemberIds.includes(m.id);
@@ -69,11 +70,11 @@ export function TrainerOperationsMemberAttendanceTraineeChecklist({
                   type="checkbox"
                   checked={isChecked}
                   onChange={() => onToggleMember(m.id)}
-                  className="w-4 h-4 rounded text-text-primary border-border focus:ring-focus-ring"
+                  className="w-4 h-4 rounded text-text-primary border-border-input focus:ring-focus-ring"
                 />
                 <div className="flex-1 min-w-0">
                   <span className="text-sm font-semibold text-text-primary block truncate">{m.name}</span>
-                  {m.phone && <span className="text-xs text-secondary">{TrainerAttendanceMaskSensitiveData(m.phone)}</span>}
+                  {m.phone && <span className="text-xs text-text-secondary">{TrainerAttendanceMaskSensitiveData(m.phone)}</span>}
                 </div>
               </label>
             );
@@ -89,7 +90,7 @@ export function TrainerOperationsMemberAttendanceTraineeChecklist({
           <button
             type="button"
             onClick={onClearAll}
-            className="min-h-9 px-2 text-xs text-secondary hover:text-danger underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+            className="min-h-11 px-2 text-xs text-text-secondary hover:text-danger-text underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded cursor-pointer"
           >
             {t('TEXT_MA_CLEAR')}
           </button>

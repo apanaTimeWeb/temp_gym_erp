@@ -56,7 +56,7 @@ export default function TrainerCoachingCoachingProgressComparisonHarness<TData>(
       <div className="space-y-3" data-testid="trainer_coaching_coaching_progress_comparison-isolated-harness">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-3">
           <TrainerCoachingCoachingProgressComparisonScenarioSelector value={scenario} onChange={handleScenarioChange} />
-          <span role={workerStatus === 'failed' ? 'alert' : 'status'} className="text-xs text-secondary">
+          <span role={workerStatus === 'failed' ? 'alert' : 'status'} className="text-xs text-text-secondary">
             {workerStatus === 'ready' ? 'Mock worker ready' : workerStatus === 'failed' ? 'Mock worker could not start; check the host MSW browser adapter.' : 'Starting mock worker…'}
           </span>
         </div>

@@ -1,7 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 import { StatusCodes } from 'http-status-codes';
 import { TRAINER_MEMBERS_MOCK_MEMBER_STATS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/handlers/TrainerMembersDirectoryAndProfileMockData';
-import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/trainer_members_directory_and_profile.url_config';
 import { getTrainerMembersMockMembers } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/handlers/TrainerMembersDirectoryAndProfileMockState';
 
 /** Canonical mock transport envelope; keep feature DTO shape and verified status codes. */

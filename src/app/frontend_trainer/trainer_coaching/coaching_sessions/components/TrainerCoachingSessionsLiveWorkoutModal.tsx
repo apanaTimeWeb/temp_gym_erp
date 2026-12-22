@@ -190,7 +190,7 @@ export default function TrainerCoachingSessionsLiveWorkoutModal({
         />
 
         {/* Progress Bar Banner */}
-        <div className="px-6 py-2.5 bg-input border-b border-border flex items-center justify-between gap-3 text-xs text-secondary">
+        <div className="px-6 py-2.5 bg-input border-b border-border flex items-center justify-between gap-3 text-xs text-text-secondary">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-text-primary">{t('TEXT_CS_SETS_PROGRESS')}</span>
             <span>
@@ -224,10 +224,11 @@ export default function TrainerCoachingSessionsLiveWorkoutModal({
             <div className="bg-floating border border-dashed border-border rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-center">
               <input
                 type="text"
+                maxLength={120}
                 placeholder={t('TEXT_CS_NEW_EXERCISE_PLACEHOLDER')}
                 value={newExerciseName}
                 onChange={(e) => setNewExerciseName(e.target.value)}
-                className="flex-1 min-h-11 px-3 py-2 bg-card border border-border rounded-lg text-sm text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="flex-1 min-h-11 px-3 py-2 bg-card border border-border-input rounded-lg text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 autoFocus
               />
               <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -241,7 +242,7 @@ export default function TrainerCoachingSessionsLiveWorkoutModal({
                 <button
                   type="button"
                   onClick={() => { setIsAddingExercise(false); setNewExerciseName(''); }}
-                  className="min-h-11 px-3 py-2 border border-border rounded-lg text-xs font-medium text-secondary hover:bg-input cursor-pointer"
+                  className="min-h-11 px-3 py-2 border border-border rounded-lg text-xs font-medium text-text-secondary hover:bg-input cursor-pointer"
                 >
                   {t('TEXT_CANCEL')}
                 </button>
@@ -251,7 +252,7 @@ export default function TrainerCoachingSessionsLiveWorkoutModal({
             <button
               type="button"
               onClick={() => setIsAddingExercise(true)}
-              className="min-h-11 w-full py-3 border border-dashed border-border rounded-xl text-sm font-semibold text-secondary hover:text-primary hover:border-primary motion-safe:transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="min-h-11 w-full py-3 border border-dashed border-border rounded-xl text-sm font-semibold text-text-secondary hover:text-primary-text hover:border-border-focus motion-safe:transition-colors flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <Plus size={18} strokeWidth={2} aria-hidden="true" /> {t('TEXT_CS_ADD_EXERCISE_TO_LIVE')}
             </button>
@@ -259,16 +260,17 @@ export default function TrainerCoachingSessionsLiveWorkoutModal({
 
           {/* Live Trainer Notes */}
           <div className="space-y-1.5">
-            <label htmlFor="live-session-notes" className="text-xs font-semibold text-secondary uppercase tracking-wider">
+            <label htmlFor="live-session-notes" className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
               {t('TEXT_CS_LIVE_NOTES_LABEL')}
             </label>
             <textarea
               id="live-session-notes"
               rows={2}
+              maxLength={1000}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t('TEXT_CS_LIVE_NOTES_PLACEHOLDER')}
-              className="w-full px-3 py-2 rounded-xl bg-floating border border-border text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="w-full px-3 py-2 rounded-xl bg-floating border border-border-input text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
         </div>

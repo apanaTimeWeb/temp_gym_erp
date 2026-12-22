@@ -142,7 +142,12 @@
     "TEXT_CS_COL_ACTUAL_REPS": "वास्तविक रेप्स",
     "TEXT_CS_COL_DONE": "पूर्ण",
     "TEXT_CS_REMAINING_LEFT": "{count} शेष",
-    "TEXT_CS_EXHAUSTED_WARNING": "चेतावनी: 1 या अधिक चयनित सदस्यों के PT पैकेज सेशंस समाप्त (0 शेष) हो चुके हैं।"
+    "TEXT_CS_EXHAUSTED_WARNING": "चेतावनी: 1 या अधिक चयनित सदस्यों के PT पैकेज सेशंस समाप्त (0 शेष) हो चुके हैं।",
+    "TEXT_CS_SECTION_ERROR_TITLE": "सेक्शन उपलब्ध नहीं है",
+    "TEXT_CS_SECTION_ERROR_DESCRIPTION": "इस सेक्शन में एक अनपेक्षित त्रुटि आई। कोचिंग सेशंस के अन्य भाग उपलब्ध हैं।",
+    "TEXT_CS_ERROR_NETWORK": "नेटवर्क कनेक्शन विफल हो गया। कृपया अपना कनेक्शन जांचें और फिर प्रयास करें।",
+    "TEXT_CS_ERROR_TIMEOUT": "अनुरोध का समय समाप्त हो गया। कृपया फिर प्रयास करें।",
+    "TEXT_CS_ERROR_UNEXPECTED": "कोचिंग सेशंस लोड करते समय कुछ गलत हो गया।"
   },
   "TEXT_STATUS_NO_SHOW": "अनुपस्थित",
   "TEXT_RETRYING": "पुनः प्रयास हो रहा है…",

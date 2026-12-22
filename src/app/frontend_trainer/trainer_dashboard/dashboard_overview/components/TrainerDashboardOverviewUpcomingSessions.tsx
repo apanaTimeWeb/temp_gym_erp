@@ -44,8 +44,8 @@ export default function TrainerDashboardUpcomingSessions() {
           stats.upcomingSessions.map((session, idx) => (
             <div key={session.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border border-border bg-surface-highlight hover:border-border-hover motion-safe:transition-colors motion-safe:duration-base">
               <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-10 h-10 rounded-xl border flex items-center justify-center font-bold shrink-0 ${avatarThemes[idx % avatarThemes.length]}`} aria-hidden="true">
-                  {session.name.charAt(0)}
+                <div className={`w-10 h-10 rounded-xl border flex items-center justify-center font-bold shrink-0 ${avatarThemes[idx % avatarThemes.length] ?? 'border-border bg-primary-subtle text-primary-text'}`} aria-hidden="true">
+                  {(session.name.trim().charAt(0) || '?').toUpperCase()}
                 </div>
                 <div className="min-w-0">
                   <Link
@@ -58,7 +58,7 @@ export default function TrainerDashboardUpcomingSessions() {
                 </div>
               </div>
               <div className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-info-text border border-border bg-info-bg px-3 py-1.5 rounded-xl shrink-0 tabular-nums">
-                <Clock size={18} strokeWidth={2} className="text-info" aria-hidden="true" />
+                <Clock size={18} strokeWidth={2} className="text-info-text" aria-hidden="true" />
                 <span>{session.time}</span>
               </div>
             </div>

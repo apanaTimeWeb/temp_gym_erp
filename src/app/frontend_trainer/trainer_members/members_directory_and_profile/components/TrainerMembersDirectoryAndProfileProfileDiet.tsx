@@ -110,7 +110,7 @@ export default function TrainerMembersProfileDiet() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h3 className="text-lg font-bold text-text-primary">{t("TEXT_DIET_NUTRITION_PLAN")}</h3>
-          <p className="text-sm text-secondary">{t('TEXT_MANAGE_AND_CUSTOMIZE_DAILY_MEAL_REQUIREMENTS_FOR', { name: selectedMember.name })}</p>
+          <p className="text-sm text-text-secondary">{t('TEXT_MANAGE_AND_CUSTOMIZE_DAILY_MEAL_REQUIREMENTS_FOR', { name: selectedMember.name })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {hasDietPlan ? (
@@ -119,21 +119,21 @@ export default function TrainerMembersProfileDiet() {
                 onClick={handleShareWhatsApp}
                 disabled={!TrainerMembersBuildWhatsAppUrl(selectedMember.phone ?? '', '')}
                 className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page flex items-center gap-2 px-4 py-2 bg-success text-on-success rounded-xl text-sm font-semibold hover:bg-primary-hover shadow-card motion-safe:transition-all motion-safe:active:scale-95 motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_members-trainermembersprofilediet-button_1">
-                <MessageCircle size={18}  strokeWidth={2}/> {t("TEXT_SHARE_VIA_WHATSAPP")}</button>
+                <MessageCircle size={18} strokeWidth={2} aria-hidden="true" /> {t("TEXT_SHARE_VIA_WHATSAPP")}</button>
               <button type="button" 
                 onClick={() => {
                   setSelectedDietId(diet.id || '');
                   setIsAssigning(true);
                   setAssignError(false);
                 }}
-                className="min-h-11 flex items-center gap-2 px-4 py-2 bg-input text-primary border border-border rounded-xl text-sm font-semibold hover:bg-primary-subtle motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_members-trainermembersprofilediet-button_2">
-                <RefreshCw size={18}  strokeWidth={2}/> {t("TEXT_CHANGE_DIET")}</button>
+                className="min-h-11 flex items-center gap-2 px-4 py-2 bg-input text-primary-text border border-border rounded-xl text-sm font-semibold hover:bg-primary-subtle motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_members-trainermembersprofilediet-button_2">
+                <RefreshCw size={18} strokeWidth={2} aria-hidden="true" /> {t("TEXT_CHANGE_DIET")}</button>
             </>
           ) : !isAssigning ? (
             <button type="button" 
               onClick={() => setIsAssigning(true)}
               className="min-h-11 flex items-center gap-2 px-4 py-2 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:shadow-card hover:border-border-focus motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base motion-safe:ease-in-out" data-testid="trainer_members-trainermembersprofilediet-button_3">
-              <Plus size={18}  strokeWidth={2}/> {t("TEXT_ASSIGN_DIET_PLAN")}</button>
+              <Plus size={18} strokeWidth={2} aria-hidden="true" /> {t("TEXT_ASSIGN_DIET_PLAN")}</button>
           ) : null}
         </div>
       </div>
@@ -143,10 +143,10 @@ export default function TrainerMembersProfileDiet() {
         <div className="bg-card border border-border-focus p-5 rounded-2xl space-y-4 shadow-card">
           <div className="flex items-center justify-between">
             <h4 className="font-semibold text-text-primary flex items-center gap-2">
-              <Apple size={18}  strokeWidth={2}/> {t("TEXT_SELECT_DIET_PLAN_FROM_LIBRARY")}</h4>
+              <Apple size={18} strokeWidth={2} aria-hidden="true" /> {t("TEXT_SELECT_DIET_PLAN_FROM_LIBRARY")}</h4>
             <button type="button" 
               onClick={() => setIsAssigning(false)}
-              className="min-h-11 text-xs text-secondary hover:text-primary font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_members-trainermembersprofilediet-button_4">
+              className="min-h-11 text-xs text-text-secondary hover:text-primary-text font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_members-trainermembersprofilediet-button_4">
               {t("TEXT_CANCEL")}</button>
           </div>
 
@@ -156,7 +156,7 @@ export default function TrainerMembersProfileDiet() {
               <button type="button" className="mt-2 min-h-11 rounded-lg px-3 font-semibold underline focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => void dietsQuery.refetch()}>{t('TEXT_RETRY')}</button>
             </div>
           ) : dietsQuery.isPending ? (
-            <p className="text-sm text-secondary py-3">{t("TEXT_LOADING_AVAILABLE_DIET_PLANS")}</p>
+            <p className="text-sm text-text-secondary py-3">{t("TEXT_LOADING_AVAILABLE_DIET_PLANS")}</p>
           ) : (
             <div className="flex flex-col sm:flex-row gap-3">
               <TrainerInfrastructureSearchableDropdown
@@ -172,7 +172,7 @@ export default function TrainerMembersProfileDiet() {
                   onClick={handleAssign}
                   disabled={!selectedDietId || saving}
                   className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-w-40 px-5 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:shadow-card motion-safe:transition-all disabled:opacity-50 flex items-center gap-2 motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_members-trainermembersprofilediet-button_6">
-                  {saving ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />{t("TEXT_ASSIGNING_B89E1D")}</> : <><Check size={18} strokeWidth={2} />{t("TEXT_CONFIRM_ASSIGNMENT")}</>}
+                  {saving ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />{t("TEXT_ASSIGNING_B89E1D")}</> : <><Check size={18} strokeWidth={2} aria-hidden="true" />{t("TEXT_CONFIRM_ASSIGNMENT")}</>}
                 </button>
               </div>
             </div>
@@ -195,37 +195,37 @@ export default function TrainerMembersProfileDiet() {
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-bold text-text-primary break-words">{diet.name}</h3>
-              <p className="text-sm text-secondary mt-1">{displayValue(diet.description)}</p>
+              <p className="text-sm text-text-secondary mt-1">{displayValue(diet.description)}</p>
             </div>
             <div className="flex flex-wrap gap-3 w-full sm:w-auto">
               <div className="flex-1 sm:flex-none bg-floating border border-border rounded-xl px-4 py-3 text-end">
-                <p className="text-xs text-secondary">{t("TEXT_DIET_COMPLIANCE")}</p>
+                <p className="text-xs text-text-secondary">{t("TEXT_DIET_COMPLIANCE")}</p>
                 <div className="flex items-center justify-end gap-2 mt-1">
                   <div className="h-2 w-16 bg-input rounded-full overflow-hidden" aria-hidden="true">
-                    <svg viewBox="0 0 100 1" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true"><rect width={Math.max(0, Math.min(100, diet.complianceScore ?? 0))} height="1" fill="currentColor" className="text-success" /></svg>
+                    <svg viewBox="0 0 100 1" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true"><rect width={Math.max(0, Math.min(100, diet.complianceScore ?? 0))} height="1" fill="currentColor" className="text-success-text" /></svg>
                   </div>
                   <p className="text-xl font-black text-text-primary tabular-nums">{diet.complianceScore == null ? '—' : TrainerMembersFormatNumber(diet.complianceScore, locale)}%</p>
                 </div>
               </div>
               <div className="flex-1 sm:flex-none bg-floating border border-border rounded-xl px-4 py-3 text-end">
-                <p className="text-xs text-secondary">{t("TEXT_TARGET_DAILY_CALORIES")}</p>
+                <p className="text-xs text-text-secondary">{t("TEXT_TARGET_DAILY_CALORIES")}</p>
                 <p className="text-2xl font-black text-text-primary flex items-center gap-1 justify-end tabular-nums">
-                  <Flame size={18} className="text-danger"  strokeWidth={2}/> {diet.calories == null ? '—' : TrainerMembersFormatNumber(diet.calories, locale)} <span className="text-xs text-secondary font-normal">{t("TEXT_KCAL")}</span>
+                  <Flame size={18} className="text-danger-text" strokeWidth={2} aria-hidden="true" /> {diet.calories == null ? '—' : TrainerMembersFormatNumber(diet.calories, locale)} <span className="text-xs text-text-secondary font-normal">{t("TEXT_KCAL")}</span>
                 </p>
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-floating border border-border rounded-xl p-4 text-center"><p className="text-xs text-secondary font-medium">{t('TEXT_PROTEIN_26ED35')}</p><p className="text-xl font-bold text-info mt-0.5">{diet.protein == null ? '—' : TrainerMembersFormatNumber(diet.protein, locale)}{t('TEXT_G')}</p></div>
-            <div className="bg-floating border border-border rounded-xl p-4 text-center"><p className="text-xs text-secondary font-medium">{t('TEXT_CARBOHYDRATES')}</p><p className="text-xl font-bold text-warning mt-0.5">{diet.carbs == null ? '—' : TrainerMembersFormatNumber(diet.carbs, locale)}{t('TEXT_G')}</p></div>
-            <div className="bg-floating border border-border rounded-xl p-4 text-center"><p className="text-xs text-secondary font-medium">{t('TEXT_HEALTHY_FATS')}</p><p className="text-xl font-bold text-chart-secondary mt-0.5">{diet.fats == null ? '—' : TrainerMembersFormatNumber(diet.fats, locale)}{t('TEXT_G')}</p></div>
+            <div className="bg-floating border border-border rounded-xl p-4 text-center"><p className="text-xs text-text-secondary font-medium">{t('TEXT_PROTEIN_26ED35')}</p><p className="text-xl font-bold text-info-text mt-0.5">{diet.protein == null ? '—' : TrainerMembersFormatNumber(diet.protein, locale)}{t('TEXT_G')}</p></div>
+            <div className="bg-floating border border-border rounded-xl p-4 text-center"><p className="text-xs text-text-secondary font-medium">{t('TEXT_CARBOHYDRATES')}</p><p className="text-xl font-bold text-warning-text mt-0.5">{diet.carbs == null ? '—' : TrainerMembersFormatNumber(diet.carbs, locale)}{t('TEXT_G')}</p></div>
+            <div className="bg-floating border border-border rounded-xl p-4 text-center"><p className="text-xs text-text-secondary font-medium">{t('TEXT_HEALTHY_FATS')}</p><p className="text-xl font-bold text-chart-secondary mt-0.5">{diet.fats == null ? '—' : TrainerMembersFormatNumber(diet.fats, locale)}{t('TEXT_G')}</p></div>
           </div>
 
           {/* Meals Schedule */}
           <div>
-            <h4 className="text-sm font-semibold text-secondary uppercase tracking-wider mb-3 flex items-center gap-2">
-              <Utensils size={18}  strokeWidth={2}/> {t("TEXT_DAILY_MEAL_SCHEDULE")}</h4>
+            <h4 className="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-3 flex items-center gap-2">
+              <Utensils size={18} strokeWidth={2} aria-hidden="true" /> {t("TEXT_DAILY_MEAL_SCHEDULE")}</h4>
             {diet.meals && diet.meals.length > 0 ? (
               <div className="space-y-2.5">
                 {diet.meals.map((meal: string | { name?: string; time?: string; items?: string; description?: string }, idx: number) => (
@@ -236,15 +236,17 @@ export default function TrainerMembersProfileDiet() {
                       </span>
                       <div>
                         <p className="text-sm font-bold text-text-primary">
-                          {typeof meal === 'string' ? `Meal ${idx + 1}` : meal.name || `Meal ${idx + 1}`}
+                          {typeof meal === 'string'
+                            ? t('TEXT_MEAL_FALLBACK_LABEL', { number: idx + 1 })
+                            : meal.name || t('TEXT_MEAL_FALLBACK_LABEL', { number: idx + 1 })}
                         </p>
-                        <p className="text-xs text-secondary mt-0.5">
+                        <p className="text-xs text-text-secondary mt-0.5">
                           {typeof meal === 'string' ? meal : meal.items || meal.description || t('TEXT_NUTRITIONAL_ITEMS_AS_PLANNED')}
                         </p>
                       </div>
                     </div>
                     {typeof meal !== 'string' && meal.time && (
-                      <span className="text-xs font-medium text-secondary bg-page px-2.5 py-1 rounded-md border border-border w-fit">
+                      <span className="text-xs font-medium text-text-secondary bg-page px-2.5 py-1 rounded-md border border-border w-fit">
                         {meal.time}
                       </span>
                     )}
@@ -252,7 +254,7 @@ export default function TrainerMembersProfileDiet() {
                 ))}
               </div>
             ) : (
-              <div className="bg-floating border border-dashed border-border rounded-xl p-6 text-center text-secondary text-sm">
+              <div className="bg-floating border border-dashed border-border rounded-xl p-6 text-center text-text-secondary text-sm">
                 {t("TEXT_NO_INDIVIDUAL_MEAL_ENTRIES_LISTED_FOLLOW_523B8209")}</div>
             )}
           </div>
@@ -274,7 +276,7 @@ export default function TrainerMembersProfileDiet() {
       ) : !isAssigning ? (
         <div className="bg-card border border-dashed border-border rounded-2xl p-12 text-center space-y-3">
           <div className="w-14 h-14 rounded-full bg-success-bg text-success-text flex items-center justify-center mx-auto" data-testid="trainer_members-trainer_members-profile-success-state-224-3">
-            <Apple size={18} strokeWidth={2} />
+            <Apple size={18} strokeWidth={2} aria-hidden="true" />
           </div>
           <h4 className="text-lg font-bold text-text-primary">{t('TEXT_NO_DIET_PLAN_ASSIGNED')}</h4>
           <p className="text-sm text-text-secondary max-w-md mx-auto">

@@ -36,8 +36,8 @@ export default function TrainerWorkoutBanner() {
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-page-title font-extrabold text-text-primary">{t('TEXT_EXERCISES')}</h1>
-          <p className="mt-1 text-sm text-secondary">{t('TEXT_EXERCISES_SUBTITLE')}</p>
-          <p className="mt-1.5 text-xs text-secondary font-medium">{data.total} {t('TEXT_EXERCISES')}</p>
+          <p className="mt-1 text-sm text-text-secondary">{t('TEXT_EXERCISES_SUBTITLE')}</p>
+          <p className="mt-1.5 text-xs text-text-secondary font-medium">{data.total} {t('TEXT_EXERCISES')}</p>
         </div>
         <span className="p-3 rounded-xl border border-border bg-danger-bg text-danger-text shrink-0" aria-hidden="true">
           <Flame size={18} strokeWidth={2} />

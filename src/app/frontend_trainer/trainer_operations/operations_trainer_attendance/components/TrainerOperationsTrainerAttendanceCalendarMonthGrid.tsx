@@ -21,10 +21,10 @@ export function TrainerOperationsTrainerAttendanceCalendarMonthGrid({
   return (
     <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-card">
       <div className="overflow-x-auto">
-        <div className="min-w-[560px] space-y-4">
+        <div className="min-w-140 space-y-4">
       <div className="grid grid-cols-7 gap-2 text-center pb-2 border-b border-border">
         {weekDays.map((wd) => (
-          <div key={wd} className="text-xs font-bold text-secondary uppercase tracking-wider py-1">
+          <div key={wd} className="text-xs font-bold text-text-secondary uppercase tracking-wider py-1">
             {wd}
           </div>
         ))}
@@ -38,21 +38,21 @@ export function TrainerOperationsTrainerAttendanceCalendarMonthGrid({
 
         {/* Calendar Day Cells */}
         {daysArray.map(({ day, status, checkIn, isToday, isPastOrToday }) => {
-          let statusStyle = 'bg-input text-secondary border-border';
-          let badgeStyle = 'text-secondary';
+          let statusStyle = 'bg-input text-text-secondary border-border';
+          let badgeStyle = 'text-text-secondary';
           let label = t('TEXT_FUTURE_DAY');
 
           if (isPastOrToday) {
             if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT) {
-              statusStyle = 'bg-success-bg text-success border-success/30 hover:border-success/50';
+              statusStyle = 'bg-success-bg text-success-text border-success hover:border-success';
               badgeStyle = 'bg-success text-on-success';
               label = t('TEXT_PRESENT_ON_DUTY');
             } else if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.ABSENT) {
-              statusStyle = 'bg-danger-bg text-danger border-danger/30 hover:border-danger/50';
+              statusStyle = 'bg-danger-bg text-danger-text border-danger hover:border-danger';
               badgeStyle = 'bg-danger text-on-danger';
               label = t('TEXT_ABSENT');
             } else if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.LEAVE) {
-              statusStyle = 'bg-warning-bg text-warning border-warning/30 hover:border-warning/50';
+              statusStyle = 'bg-warning-bg text-warning-text border-warning hover:border-warning';
               badgeStyle = 'bg-warning text-on-warning';
               label = t('TEXT_WEEKLY_OFF_REST');
             }
@@ -62,7 +62,7 @@ export function TrainerOperationsTrainerAttendanceCalendarMonthGrid({
             <div
               key={day}
               className={`h-24 rounded-xl p-2.5 border flex flex-col justify-between motion-safe:transition-all relative ${statusStyle} ${
-                isToday ? 'ring-2 ring-primary' : ''
+                isToday ? 'ring-2 ring-focus-ring' : ''
               }`}
             >
               <div className="flex items-center justify-between">
@@ -80,22 +80,22 @@ export function TrainerOperationsTrainerAttendanceCalendarMonthGrid({
               {isPastOrToday && (
                 <div className="text-xs font-semibold truncate space-y-0.5">
                   {status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT && checkIn ? (
-                    <span className="flex items-center gap-1 text-success">
-                      <Clock size={12} strokeWidth={2.5} aria-hidden="true" />
+                    <span className="flex items-center gap-1 text-success-text">
+                      <Clock size={14} strokeWidth={2} aria-hidden="true" />
                       <span className="truncate">{checkIn}</span>
                     </span>
                   ) : status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT ? (
-                    <span className="flex items-center gap-1 text-success">
-                      <CheckCircle2 size={12} strokeWidth={2.5} aria-hidden="true" />
+                    <span className="flex items-center gap-1 text-success-text">
+                      <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
                       <span>{t('TEXT_PRESENT_P')}</span>
                     </span>
                   ) : status === TRAINER_ATTENDANCE_CALENDAR_STATUS.ABSENT ? (
-                    <span className="flex items-center gap-1 text-danger">
-                      <XCircle size={12} strokeWidth={2.5} aria-hidden="true" />
+                    <span className="flex items-center gap-1 text-danger-text">
+                      <XCircle size={14} strokeWidth={2} aria-hidden="true" />
                       <span>{t('TEXT_ABSENT_A')}</span>
                     </span>
                   ) : (
-                    <span className="text-warning text-xs">
+                    <span className="text-warning-text text-xs">
                       {t('TEXT_WEEKLY_OFF_REST')}
                     </span>
                   )}

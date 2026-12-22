@@ -114,3 +114,21 @@ All UI navigation targets the canonical `/frontend_trainer/...` routes above. Th
 - The role-wide static source sweep completed with zero TypeScript/TSX syntax parse diagnostics. This leaf's semantic typecheck, Vitest execution, browser/Playwright, accessibility, responsive, backend authorization, and tenant-isolation checks remain `DEFERRED_TO_HOST_RUNTIME` because those host services/configurations are not part of this feature source archive.
 - Open external blockers remain ISSUE-005 (Members route documentation conflict) and ISSUE-033 (Earnings pagination response contract); they do not change this leaf's local route or API contracts.
 - This feature folder is a portable source module, not a standalone Next.js host application. See the role-root `INTEGRATION_GUIDE.md` for the precise host contracts and release qualifications.
+
+## Unit 15 Audit & Repair Addendum
+- **Gate 11 File Count Assessment:** `BIZ_NON_INFRA=50`, `INFRA_WET=32`, `TOTAL_FILES=123` (split candidate logged because business file count exceeds 25; no unauthorized structural split performed without approval).
+- **Verified API Contract Gaps (`CONTRACT_MISSING`):**
+  - `config/trainer_operations_member_attendance.url_config.ts` mixes `/trainer/attendance` with `/trainer/trainer_attendance/stats`, `/trainer/trainer_attendance/members-basic`, `/trainer/trainer_attendance/today-stats`, and `/trainer/trainer_attendance/checkout/:id`.
+  - Host `src/lib/toast.ts` is absent, `src/config/env.ts` lacks Zod runtime validation, `usePermissions().can()` fails closed, and `getUser()` returns `null` in the current stubbed host.
+- **Unit 15 Source Fixes Completed:**
+  - Removed `5×` double-wrapped `apiFetch<ApiResponse<unknown>>` in `TrainerOperationsMemberAttendanceAttendanceApi.ts`; introduced typed `TrainerOperationsMemberAttendanceApiError` and `StatusCodes`.
+  - Gated `TrainerInfrastructureUserSafeError` strictly on `instanceof TrainerOperationsMemberAttendanceApiError`.
+  - Deterministic query scope (`{ tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }`) in `QueryScope.ts` and `AttendanceQueryKeys.ts`.
+  - Aligned `contracts/host-stubs.d.ts` 1:1 with host `@/lib/api`, `@/lib/session_identity`, `@/config/env`, `@/lib/logger`, `@/lib/display_value`, and `@/components/ui/CopyButton`.
+  - Added `TrainerOperationsMemberAttendanceSafetyUtils.ts` (`sanitizeMemberAttendanceCsvCell`) and wired it into both `MembersMain.tsx` and `AttendanceMain.tsx` CSV exports.
+  - Added `TrainerOperationsMemberAttendanceSectionErrorBoundary.tsx` isolating KPIs, QuickMark, Summary, and main views independently.
+  - Added `maxLength` guards (`120` search/filter, `500` notes + Zod `.trim().max(500)`), `handleInvalid` focus + safe `scrollIntoView` guard in `AttendanceModal.tsx`, and removed unsafe non-null assertions in `AttendanceTable.tsx`, `QuickMark.tsx`, `ConfirmModal.tsx`, and `SearchableDropdown.tsx`.
+  - Replaced magic HTTP numbers with `StatusCodes` / `TRAINER_ATTENDANCE_HTTP_STATUS_CODES`, added `error: string` to scenario envelopes, and added 3 matching EN/HI keys under `TRAINER_ATTENDANCE`.
+  - Added `tests/TrainerOperationsMemberAttendanceSecurityAndSafety.test.tsx` covering CSV formula neutralization, safe error gating, deterministic scope normalization, section error boundary recovery, and Hindi MSW rendering.
+  - Normalized Tailwind v4 semantic tokens, z-index (`z-10`/`z-30`/`z-40`), 44×44px touch targets, `motion-reduce:hidden` spinners, and deduplicated `trainer_operations_member_attendance_theme_contract.md`.
+- **Host Runtime Deferred:** Live backend DTOs/403/CSRF, 7-width responsive layout, dark/light contrast, `axe-core`, `next build` CWV, and Playwright E2E execution remain `DEFERRED_TO_HOST_RUNTIME`.

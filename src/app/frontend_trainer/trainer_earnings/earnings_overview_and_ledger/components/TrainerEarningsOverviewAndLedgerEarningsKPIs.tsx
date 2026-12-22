@@ -62,10 +62,12 @@ export default function TrainerEarningsKPIs() {
     tax: { topBar: 'bg-danger', stroke: 'stroke-danger' },
   };
 
+  const defaultAccent = { topBar: 'bg-success', stroke: 'stroke-success' };
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {TRAINER_EARNINGS_KPI_CARD_CONFIG.map(({ key, labelKey, icon: Icon, color, bg }) => {
-        const accent = earningsAccents[key] ?? earningsAccents.total;
+        const accent = earningsAccents[key] ?? defaultAccent;
         return (
           <article
             key={key}

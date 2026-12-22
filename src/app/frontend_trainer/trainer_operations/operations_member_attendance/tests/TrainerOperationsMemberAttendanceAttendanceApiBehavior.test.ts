@@ -15,8 +15,8 @@ describe('Trainer attendance API behavior', () => {
     apiFetch.mockResolvedValueOnce({ success: true, requestId: 'req-attendance-test', message: 'OK', data: { attendance: [TRAINER_ATTENDANCE_MOCK_RECORDS[0]], total: 1, page: 2, limit: 10 } });
     const result = await fetchTrainerAttendanceRecords({ page: 2, limit: 10, search: 'Rahul', date: '2026-09-14' });
     expect(apiFetch.mock.calls[0]?.[0]).toEqual(expect.stringContaining('page=2'));
-    expect(apiFetch.mock.calls[0][0]).toContain('search=Rahul');
-    expect(apiFetch.mock.calls[0][0]).toContain('date=2026-09-14');
+    expect(apiFetch.mock.calls[0]?.[0]).toContain('search=Rahul');
+    expect(apiFetch.mock.calls[0]?.[0]).toContain('date=2026-09-14');
     expect(result.records[0]?.member?.name).toBe('Rahul Sharma');
     expect(result).toMatchObject({ page: 2, limit: 10, total: 1 });
   });

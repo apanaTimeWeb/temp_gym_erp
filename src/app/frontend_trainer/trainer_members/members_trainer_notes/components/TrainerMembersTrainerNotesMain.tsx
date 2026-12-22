@@ -9,6 +9,7 @@ import TrainerMembersTrainerNotesConfirmDialogs from '@/app/frontend_trainer/tra
 import TrainerMembersTrainerNotesForm from '@/app/frontend_trainer/trainer_members/members_trainer_notes/components/TrainerMembersTrainerNotesForm';
 import TrainerMembersTrainerNotesHeader from '@/app/frontend_trainer/trainer_members/members_trainer_notes/components/TrainerMembersTrainerNotesHeader';
 import TrainerMembersTrainerNotesList from '@/app/frontend_trainer/trainer_members/members_trainer_notes/components/TrainerMembersTrainerNotesList';
+import TrainerMembersTrainerNotesSectionErrorBoundary from '@/app/frontend_trainer/trainer_members/members_trainer_notes/components/TrainerMembersTrainerNotesSectionErrorBoundary';
 import {
   TRAINER_MEMBERS_TRAINER_NOTES_ITEMS_PER_PAGE,
   TRAINER_MEMBERS_TRAINER_NOTES_QUERY_MEMBER_ID,
@@ -48,8 +49,9 @@ export default function TrainerMembersTrainerNotesMain() {
 
   // Effect contract: automatically populate the first member ID when none is supplied in the URL.
   useEffect(() => {
-    if (!memberId && !membersQuery.isPending && membersList.length > 0) {
-      router.replace(`${TRAINER_MEMBERS_TRAINER_NOTES_ROUTES.LIST}?id=${encodeURIComponent(membersList[0]!.id)}`);
+    const firstMember = membersList[0];
+    if (!memberId && !membersQuery.isPending && firstMember) {
+      router.replace(`${TRAINER_MEMBERS_TRAINER_NOTES_ROUTES.LIST}?id=${encodeURIComponent(firstMember.id)}`);
     }
   }, [memberId, membersList, membersQuery.isPending, router]);
 
@@ -214,68 +216,77 @@ export default function TrainerMembersTrainerNotesMain() {
             <button type="button" className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" onClick={() => void detail.refetch()}>
               {t('TEXT_RETRY')}
             </button>
-            {membersList.length > 0 && membersList[0]!.id !== memberId && (
+            {membersList[0] && membersList[0].id !== memberId && (
               <button
                 type="button"
                 className="min-h-11 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
-                onClick={() => handleMemberChange(membersList[0]!.id)}
+                onClick={() => membersList[0] && handleMemberChange(membersList[0].id)}
               >
-                {t('TEXT_SELECT_MEMBER_ACTION', { name: membersList[0]!.name })}
+                {t('TEXT_SELECT_MEMBER_ACTION', { name: membersList[0].name })}
               </button>
             )}
           </div>
         </div>
       ) : detail.data ? (
         <>
-          <TrainerMembersTrainerNotesList
-            memberId={detail.data.id}
-            memberName={detail.data.name}
-            memberMeta={selectedMemberMeta}
-            rawNotesCount={(detail.data.trainerNotes ?? []).length}
-            filteredTotalCount={filteredSortedNotes.length}
-            paginatedNotes={paginatedNotes}
-            noteSearch={noteSearch}
-            noteSortOrder={noteSortOrder}
-            currentPage={safeNotesPage}
-            totalPages={totalNotesPages}
-            editingNoteId={editingNoteId}
-            editingText={editingText}
-            originalEditingText={originalEditingText}
-            isAnyMutationPending={isAnyMutationPending}
-            updatePending={updateNote.isPending}
-            updateIsError={updateNote.isError}
-            isRefreshing={detail.isFetching}
-            onSearchChange={(val) => {
-              setNoteSearch(val);
-              setNotesPage(1);
-            }}
-            onToggleSort={() => {
-              setNoteSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'));
-              setNotesPage(1);
-            }}
-            onExportCsv={handleExportNotesCsv}
-            onRefresh={() => void detail.refetch()}
-            onPageChange={setNotesPage}
-            onStartEdit={(note) => {
-              setEditingNoteId(note.id);
-              setEditingText(note.text);
-              setOriginalEditingText(note.text);
-            }}
-            onEditingTextChange={setEditingText}
-            onCancelEdit={clearEditingState}
-            onSaveEdit={(noteId) => void handleUpdateNote(noteId)}
-            onRequestDelete={setDeleteTargetId}
-          />
-
-          <TrainerMembersTrainerNotesForm
-            register={register}
-            errors={errors}
-            isPending={addNote.isPending}
-            isError={addNote.isError}
-            hasDraftText={hasDraftText}
-            onSubmit={handleSubmit(handleSaveNote, () => setFocus('text'))}
-            onReset={() => reset({ text: '' })}
-          />
+          <TrainerMembersTrainerNotesSectionErrorBoundary sectionName={t('TEXT_TRAINER_NOTES')}>
+            <TrainerMembersTrainerNotesList
+              memberId={detail.data.id}
+              memberName={detail.data.name}
+              memberMeta={selectedMemberMeta}
+              rawNotesCount={(detail.data.trainerNotes ?? []).length}
+              filteredTotalCount={filteredSortedNotes.length}
+              paginatedNotes={paginatedNotes}
+              noteSearch={noteSearch}
+              noteSortOrder={noteSortOrder}
+              currentPage={safeNotesPage}
+              totalPages={totalNotesPages}
+              editingNoteId={editingNoteId}
+              editingText={editingText}
+              originalEditingText={originalEditingText}
+              isAnyMutationPending={isAnyMutationPending}
+              updatePending={updateNote.isPending}
+              updateIsError={updateNote.isError}
+              isRefreshing={detail.isFetching}
+              onSearchChange={(val) => {
+                setNoteSearch(val);
+                setNotesPage(1);
+              }}
+              onToggleSort={() => {
+                setNoteSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'));
+                setNotesPage(1);
+              }}
+              onExportCsv={handleExportNotesCsv}
+              onRefresh={() => void detail.refetch()}
+              onPageChange={setNotesPage}
+              onStartEdit={(note) => {
+                setEditingNoteId(note.id);
+                setEditingText(note.text);
+                setOriginalEditingText(note.text);
+              }}
+              onEditingTextChange={setEditingText}
+              onCancelEdit={clearEditingState}
+              onSaveEdit={(noteId) => void handleUpdateNote(noteId)}
+              onRequestDelete={setDeleteTargetId}
+            />
+          </TrainerMembersTrainerNotesSectionErrorBoundary>
+          <TrainerMembersTrainerNotesSectionErrorBoundary sectionName={t('TEXT_ADD_NOTE')}>
+            <TrainerMembersTrainerNotesForm
+              register={register}
+              errors={errors}
+              isPending={addNote.isPending}
+              isError={addNote.isError}
+              hasDraftText={hasDraftText}
+              onSubmit={handleSubmit(handleSaveNote, () => {
+                const target = document.getElementById('trainer-notes-text');
+                if (target && typeof target.scrollIntoView === 'function') {
+                  target.scrollIntoView({ block: 'center' });
+                }
+                setFocus('text');
+              })}
+              onReset={() => reset({ text: '' })}
+            />
+          </TrainerMembersTrainerNotesSectionErrorBoundary>
         </>
       ) : (
         <p role="status" className="text-text-secondary">

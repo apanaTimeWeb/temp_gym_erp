@@ -61,7 +61,7 @@ export default function TrainerNavigationSidebarGroup({
           className={`flex w-full min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-start text-xs font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer ${
             activeGroup
               ? 'text-text-primary bg-surface-highlight'
-              : 'text-secondary hover:text-text-primary hover:bg-surface-hover'
+              : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
           }`}
         >
           <span className="flex items-center gap-2 min-w-0">
@@ -79,7 +79,7 @@ export default function TrainerNavigationSidebarGroup({
             size={14}
             strokeWidth={2.2}
             aria-hidden="true"
-            className={`shrink-0 text-secondary motion-safe:transition-transform ${showChildren ? 'rotate-180' : ''}`}
+            className={`shrink-0 text-text-secondary motion-safe:transition-transform ${showChildren ? 'rotate-180' : ''}`}
           />
         </button>
       )}
@@ -112,7 +112,7 @@ export default function TrainerNavigationSidebarGroup({
               } ${
                 active
                   ? 'text-text-primary font-semibold'
-                  : 'border-transparent text-secondary font-medium hover:bg-surface-hover hover:text-text-primary'
+                  : 'border-transparent text-text-secondary font-medium hover:bg-surface-hover hover:text-text-primary'
               }`}
               data-testid={`trainer_navigation-sidebar-nav${testIdSuffix}`}
             >

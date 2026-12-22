@@ -14,9 +14,13 @@ export const TrainerSessionsSessionFilterSchema = z.union([z.literal('All'),Trai
 
 const TrainerSessionsDateSchema = z.string().refine((value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split('-').map(Number);
-  const parsed = new Date(Date.UTC(year!, month! - 1, day!));
-  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month! - 1 && parsed.getUTCDate() === day;
+  const parts = value.split('-').map(Number);
+  const year = parts[0];
+  const month = parts[1];
+  const day = parts[2];
+  if (year === undefined || month === undefined || day === undefined) return false;
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCFullYear() === year && parsed.getUTCMonth() === month - 1 && parsed.getUTCDate() === day;
 }, 'TEXT_DATE_INVALID');
 const TrainerSessionsTimeSchema = z.string().refine((value) => /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value) || /^(?:0?[1-9]|1[0-2]):[0-5]\d\s?(?:AM|PM)$/i.test(value), 'TEXT_TIME_INVALID');
 const TrainerSessionsDurationSchema = z.enum(['30m', '45m', '60m', '30 min', '45 min', '60 min']);
@@ -34,6 +38,6 @@ export const TrainerSessionsBookingRequestSchema = z.object({
   notes: z.string(),
 });
 
-export const TrainerSessionsCreateSessionDtoSchema = z.object({ memberId:z.string().optional().or(z.literal('')), date:z.string().min(1,'TEXT_DATE_REQUIRED').pipe(TrainerSessionsDateSchema), time:z.string().min(1,'TEXT_TIME_REQUIRED').pipe(TrainerSessionsTimeSchema), duration:z.string().min(1,'TEXT_DURATION_REQUIRED').pipe(TrainerSessionsDurationSchema), type:TrainerSessionsSessionTypeSchema, recurrenceType:z.enum(TRAINER_SESSIONS_RECURRENCE_TYPES).optional(), recurrenceEndDate:z.string().optional(), location:z.string().optional(), room:z.string().optional() }).superRefine((data, context) => {
+export const TrainerSessionsCreateSessionDtoSchema = z.object({ memberId:z.string().optional().or(z.literal('')), date:z.string().min(1,'TEXT_DATE_REQUIRED').pipe(TrainerSessionsDateSchema), time:z.string().min(1,'TEXT_TIME_REQUIRED').pipe(TrainerSessionsTimeSchema), duration:z.string().min(1,'TEXT_DURATION_REQUIRED').pipe(TrainerSessionsDurationSchema), type:TrainerSessionsSessionTypeSchema, recurrenceType:z.enum(TRAINER_SESSIONS_RECURRENCE_TYPES).optional(), recurrenceEndDate:z.string().optional(), location:z.string().trim().max(120).optional(), room:z.string().trim().max(80).optional() }).superRefine((data, context) => {
   if (data.type === 'PT' && !data.memberId) context.addIssue({ code: z.ZodIssueCode.custom, path: ['memberId'], message: 'TEXT_MEMBER_REQUIRED_PT' });
 });

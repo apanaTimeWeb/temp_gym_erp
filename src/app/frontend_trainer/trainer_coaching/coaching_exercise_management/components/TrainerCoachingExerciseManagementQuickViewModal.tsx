@@ -6,14 +6,9 @@ import { Activity, Dumbbell, Edit2, ExternalLink, FileText, Layers, X } from 'lu
 import { useTranslations } from 'next-intl';
 import { TRAINER_WORKOUT_DIFFICULTY_STYLES } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/config/TrainerCoachingExerciseManagementConstants';
 import { useTrainerInfrastructureDialogFocusTrap } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/hooks/TrainerCoachingExerciseManagementuseTrainerInfrastructureDialogFocusTrap';
+import { isSafeHttpUrl } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/utils/TrainerCoachingExerciseManagementUrlSafety';
 import { displayValue } from '@/lib/display_value';
-import type { TrainerWorkoutExercise } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/types/TrainerCoachingExerciseManagementTypes';
-
-export interface TrainerCoachingExerciseManagementQuickViewModalProps {
-  exercise: TrainerWorkoutExercise | null;
-  onClose: () => void;
-  onEdit: (id: string) => void;
-}
+import type { TrainerCoachingExerciseManagementQuickViewModalProps } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/types/TrainerCoachingExerciseManagementQuickViewModalProps';
 
 export default function TrainerCoachingExerciseManagementQuickViewModal({
   exercise,
@@ -34,6 +29,7 @@ export default function TrainerCoachingExerciseManagementQuickViewModal({
   const muscles = Array.isArray(exercise.muscleGroup)
     ? exercise.muscleGroup.join(', ')
     : displayValue(exercise.muscleGroup);
+  const safeVideoUrl = isSafeHttpUrl(exercise.videoUrl) ? exercise.videoUrl : null;
 
   return createPortal(
     <div
@@ -66,17 +62,17 @@ export default function TrainerCoachingExerciseManagementQuickViewModal({
                 <h2 id="trainer-exercise-quick-view-title" className="text-section-title font-extrabold text-text-primary truncate">
                   {displayValue(exercise.name)}
                 </h2>
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${TRAINER_WORKOUT_DIFFICULTY_STYLES[exercise.difficulty as keyof typeof TRAINER_WORKOUT_DIFFICULTY_STYLES] ?? 'bg-input text-secondary'}`}>
+                <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${TRAINER_WORKOUT_DIFFICULTY_STYLES[exercise.difficulty as keyof typeof TRAINER_WORKOUT_DIFFICULTY_STYLES] ?? 'bg-input text-text-secondary'}`}>
                   {displayValue(exercise.difficulty)}
                 </span>
               </div>
-              <p className="text-xs text-secondary font-mono mt-1">{t('TEXT_EXERCISE_ID_PREFIX', { id: exercise.id })}</p>
+              <p className="text-xs text-text-secondary font-mono mt-1">{t('TEXT_EXERCISE_ID_PREFIX', { id: exercise.id })}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-w-11 min-h-11 rounded-xl border border-border bg-input text-secondary hover:text-text-primary flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="min-w-11 min-h-11 rounded-xl border border-border bg-input text-text-secondary hover:text-text-primary flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             aria-label={t('TEXT_CLOSE_EXERCISE_MODAL')}
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />
@@ -86,13 +82,13 @@ export default function TrainerCoachingExerciseManagementQuickViewModal({
         <div className="p-5 sm:p-6 space-y-4 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-xl border border-border bg-input p-3.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-secondary flex items-center gap-1.5">
-                <Activity size={18} strokeWidth={2} className="text-info" aria-hidden="true" /> {t('TEXT_PRIMARY_MUSCLE')}
+              <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+                <Activity size={18} strokeWidth={2} className="text-info-text" aria-hidden="true" /> {t('TEXT_PRIMARY_MUSCLE')}
               </p>
               <p className="mt-1 font-semibold text-text-primary">{muscles}</p>
             </div>
             <div className="rounded-xl border border-border bg-input p-3.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-secondary flex items-center gap-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
                 <Layers size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" /> {t('TEXT_EQUIPMENT')} &amp; {t('TEXT_CATEGORY')}
               </p>
               <p className="mt-1 font-semibold text-text-primary">
@@ -103,27 +99,27 @@ export default function TrainerCoachingExerciseManagementQuickViewModal({
 
           {(exercise.sets != null || exercise.reps || exercise.duration) && (
             <div className="rounded-xl border border-border bg-input p-3.5 flex flex-wrap gap-5">
-              {exercise.sets != null && <div><span className="text-xs text-secondary uppercase block">{t('TEXT_SETS')}</span><span className="font-bold text-text-primary">{exercise.sets}</span></div>}
-              {exercise.reps && <div><span className="text-xs text-secondary uppercase block">{t('TEXT_REPS')}</span><span className="font-bold text-text-primary">{exercise.reps}</span></div>}
-              {exercise.duration && <div><span className="text-xs text-secondary uppercase block">{t('TEXT_DURATION')}</span><span className="font-bold text-text-primary">{exercise.duration}</span></div>}
+              {exercise.sets != null && <div><span className="text-xs text-text-secondary uppercase block">{t('TEXT_SETS')}</span><span className="font-bold text-text-primary">{exercise.sets}</span></div>}
+              {exercise.reps && <div><span className="text-xs text-text-secondary uppercase block">{t('TEXT_REPS')}</span><span className="font-bold text-text-primary">{exercise.reps}</span></div>}
+              {exercise.duration && <div><span className="text-xs text-text-secondary uppercase block">{t('TEXT_DURATION')}</span><span className="font-bold text-text-primary">{exercise.duration}</span></div>}
             </div>
           )}
 
           <div className="rounded-xl border border-border bg-input p-3.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-secondary flex items-center gap-1.5 mb-1.5">
-              <FileText size={18} strokeWidth={2} className="text-warning" aria-hidden="true" /> {t('TEXT_COACHING_INSTRUCTIONS_LABEL')}
+            <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5 mb-1.5">
+              <FileText size={18} strokeWidth={2} className="text-warning-text" aria-hidden="true" /> {t('TEXT_COACHING_INSTRUCTIONS_LABEL')}
             </p>
             <p className="text-sm text-text-primary leading-relaxed whitespace-pre-wrap">
               {exercise.instructions || exercise.description || t('TEXT_NO_INSTRUCTIONS_PROVIDED')}
             </p>
           </div>
 
-          {exercise.videoUrl && (
+          {safeVideoUrl && (
             <a
-              href={exercise.videoUrl}
+              href={safeVideoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-11 inline-flex items-center gap-2 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+              className="min-h-11 inline-flex items-center gap-2 text-xs font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
             >
               <ExternalLink size={18} strokeWidth={2} aria-hidden="true" /> {t('TEXT_OPEN_DEMONSTRATION_VIDEO')}
             </a>
@@ -134,7 +130,7 @@ export default function TrainerCoachingExerciseManagementQuickViewModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 px-4 rounded-xl border border-border bg-input text-xs font-semibold text-secondary hover:text-text-primary cursor-pointer"
+            className="min-h-11 px-4 rounded-xl border border-border bg-input text-xs font-semibold text-text-secondary hover:text-text-primary cursor-pointer"
           >
             {t('TEXT_CANCEL')}
           </button>

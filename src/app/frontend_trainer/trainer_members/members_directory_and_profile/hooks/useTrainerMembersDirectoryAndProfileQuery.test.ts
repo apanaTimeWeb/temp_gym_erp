@@ -31,11 +31,28 @@ vi.mock('@/app/frontend_trainer/trainer_members/members_directory_and_profile/ap
 describe('useTrainerMembersQuery', () => {
   it('creates the canonical list key and executes the validated Members API query', async () => {
     capturedQueries.length = 0;
-    const params: TrainerMembersQueryParams = { search: 'prahlad', status: 'ACTIVE' };
+    const params: TrainerMembersQueryParams = {
+      search: 'prahlad',
+      status: 'ACTIVE',
+      progressStatus: 'ALL',
+      page: 1,
+      pageSize: 10,
+    };
     renderHook(() => useTrainerMembersQuery(params));
 
-    expect(capturedQueries[0]?.queryKey).toEqual(['trainer_members', 'list', params]);
+    expect(capturedQueries[0]?.queryKey).toEqual([
+      'trainer_members',
+      'list',
+      params,
+      { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' },
+    ]);
     await expect(capturedQueries[0]!.queryFn()).resolves.toEqual([{ id: 'member-1' }]);
-    expect(api.fetchMembers).toHaveBeenCalledWith(params);
+    expect(api.fetchMembers).toHaveBeenCalledWith({
+      search: 'prahlad',
+      status: 'ACTIVE',
+      progressStatus: 'ALL',
+      page: '1',
+      pageSize: '10',
+    });
   });
 });

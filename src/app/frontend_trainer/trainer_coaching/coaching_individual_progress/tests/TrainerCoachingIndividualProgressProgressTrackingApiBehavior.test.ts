@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fetchTrainerProgressTrackingProgressEntries, fetchTrainerProgressTrackingProgressSummary, createTrainerProgressTrackingProgressEntry, deleteTrainerProgressTrackingProgressEntry } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/api/TrainerCoachingIndividualProgressProgressTrackingApi';
@@ -28,12 +29,12 @@ describe('Trainer progress API behavior', () => {
   });
 
   it('rejects a valid DELETE failure envelope instead of resolving as a deletion', async () => {
-    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'progress-delete-fail-1', message: 'Entry cannot be deleted', data: null, errorCode: 'ENTRY_LOCKED', statusCode: 403 });
-    await expect(deleteTrainerProgressTrackingProgressEntry('1', 'prog_1', 'progress-delete-failure-key')).rejects.toMatchObject({ message: 'Entry cannot be deleted', errorCode: 'ENTRY_LOCKED', statusCode: 403 });
+    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'progress-delete-fail-1', message: 'Entry cannot be deleted', data: null, error: 'Forbidden', errorCode: 'ENTRY_LOCKED', statusCode: StatusCodes.FORBIDDEN });
+    await expect(deleteTrainerProgressTrackingProgressEntry('1', 'prog_1', 'progress-delete-failure-key')).rejects.toMatchObject({ message: 'Entry cannot be deleted', errorCode: 'ENTRY_LOCKED', statusCode: StatusCodes.FORBIDDEN });
   });
 
   it('preserves the canonical server failure for the summary query', async () => {
-    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'progress-summary-fail-1', message: 'Summary unavailable', data: null, errorCode: 'SUMMARY_UNAVAILABLE', statusCode: 503 });
-    await expect(fetchTrainerProgressTrackingProgressSummary('1')).rejects.toMatchObject({ message: 'Summary unavailable', errorCode: 'SUMMARY_UNAVAILABLE', statusCode: 503 });
+    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'progress-summary-fail-1', message: 'Summary unavailable', data: null, error: 'Service Unavailable', errorCode: 'SUMMARY_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE });
+    await expect(fetchTrainerProgressTrackingProgressSummary('1')).rejects.toMatchObject({ message: 'Summary unavailable', errorCode: 'SUMMARY_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE });
   });
 });

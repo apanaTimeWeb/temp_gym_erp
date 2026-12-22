@@ -119,7 +119,14 @@
     "TEXT_PC_SELECT_MEMBER_ARIA": "Select {name} for comparison",
     "TEXT_PC_MEMBER_ID_LABEL": "ID: {id}",
     "TEXT_PC_SELECTED_BENCHMARK_COUNT": "{count} members selected for benchmark matrix",
-    "TEXT_PC_CLIENTS_LISTED": "{count} clients listed"
+    "TEXT_PC_CLIENTS_LISTED": "{count} clients listed",
+    "ERR_NOTES_MAX": "Notes cannot exceed 1,000 characters",
+    "TEXT_PC_SECTION_ERROR_TITLE": "Section unavailable",
+    "TEXT_PC_SECTION_ERROR_DESCRIPTION": "This section encountered an unexpected error. Other parts of progress comparison remain available.",
+    "TEXT_COPY_MEMBER_NAME": "Copy member name",
+    "TEXT_PC_ERROR_NETWORK": "Network connection failed. Please check your connection and retry.",
+    "TEXT_PC_ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "TEXT_PC_ERROR_UNEXPECTED": "Something went wrong while loading progress comparison."
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "Select an option...",

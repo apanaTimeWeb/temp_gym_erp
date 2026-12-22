@@ -9,5 +9,5 @@ import { useTranslations } from 'next-intl';
  */
 export default function TrainerProgressTrackingComparisonLoadingState() {
   const t = useTranslations('TRAINER_PROGRESS_TRACKING');
-  return <div role="status" aria-live="polite" className="rounded-xl border border-border bg-card p-6 text-sm text-secondary" data-testid="trainer_progress_tracking-comparison-loading">{t('TEXT_COMPARISON_LOADING')}</div>;
+  return <div role="status" aria-live="polite" className="rounded-xl border border-border bg-card p-6 text-sm text-text-secondary" data-testid="trainer_progress_tracking-comparison-loading">{t('TEXT_COMPARISON_LOADING')}</div>;
 }

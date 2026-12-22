@@ -50,7 +50,10 @@
     "PLACEHOLDER_NOTE_INPUT": "Write observation, form cue, injury update, or follow-up reminder…",
     "TEXT_NOTE_SAVED_SUCCESS": "Trainer note saved successfully.",
     "TEXT_NOTE_UPDATED_SUCCESS": "Trainer note updated.",
-    "TEXT_NOTE_DELETED_SUCCESS": "Trainer note deleted."
+    "TEXT_NOTE_DELETED_SUCCESS": "Trainer note deleted.",
+    "ERR_NOTE_TOO_LONG": "Note cannot exceed 2000 characters.",
+    "TEXT_NOTES_SECTION_ERROR_TITLE": "This section could not be displayed",
+    "TEXT_NOTES_SECTION_ERROR_DESCRIPTION": "Other notes controls remain available. Retry to reload this section."
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "Select an option...",

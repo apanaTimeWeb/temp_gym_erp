@@ -132,7 +132,9 @@
     "TEXT_TA_SHOWING_ENTRIES": "{total} में से {from}–{to} बायोमेट्रिक लॉग प्रविष्टियाँ",
     "TEXT_TA_PREV": "पिछला",
     "TEXT_TA_NEXT": "अगला",
-    "TEXT_TA_PAGE_OF": "पृष्ठ {page} / {total}"
+    "TEXT_TA_PAGE_OF": "पृष्ठ {page} / {total}",
+    "TEXT_TA_SECTION_ERROR_TITLE": "यह सेक्शन नहीं दिखाया जा सका",
+    "TEXT_TA_SECTION_ERROR_DESCRIPTION": "इस सेक्शन को लोड करते समय कोई तकनीकी समस्या आई। सुरक्षित रूप से पुनः लोड करने के लिए रीफ़्रेश करें।"
   },
   "TEXT_TAB_MEMBERS": "सदस्य",
   "TEXT_TAB_MY_ATTENDANCE": "मेरी उपस्थिति",

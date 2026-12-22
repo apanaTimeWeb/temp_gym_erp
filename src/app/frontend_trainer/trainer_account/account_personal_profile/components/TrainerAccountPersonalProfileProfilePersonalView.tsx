@@ -4,10 +4,18 @@ import { useTranslations } from 'next-intl';
 import { useWatch } from 'react-hook-form';
 import { Loader2, Lock, RotateCcw, Save, UserCircle2 } from 'lucide-react';
 import TrainerAccountPersonalProfileCoachingSection from '@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfileCoachingSection';
+import TrainerAccountPersonalProfileSectionErrorBoundary from '@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfileSectionErrorBoundary';
 import TrainerAccountPersonalProfileSidebarSnapshot from '@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfileSidebarSnapshot';
 import TrainerAccountPersonalProfilePayoutSection from '@/app/frontend_trainer/trainer_account/account_personal_profile/components/TrainerAccountPersonalProfilePayoutSection';
+import { TRAINER_ACCOUNT_PERSONAL_PROFILE_ROUTES } from '@/app/frontend_trainer/trainer_account/account_personal_profile/config/trainer_account_personal_profile.url_config';
 import type { TrainerProfilePersonalViewProps } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountAccountPersonalProfileAuxiliaryTypes';
 import type { TrainerProfileFormValues } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileProfileTypes';
+
+function sanitizePhoneValue(raw: string): string {
+  const cleaned = raw.replace(/[^\d+\s-]/g, '');
+  const leadingPlus = cleaned.startsWith('+') ? '+' : '';
+  return `${leadingPlus}${cleaned.replace(/\+/g, '')}`.slice(0, 30);
+}
 
 export default function TrainerProfilePersonalView({
   profileForm,
@@ -39,7 +47,12 @@ export default function TrainerProfilePersonalView({
 
   const handleInvalidSubmit = (formErrors: Record<string, unknown>) => {
     const firstInvalidField = Object.keys(formErrors)[0] as keyof TrainerProfileFormValues | undefined;
-    if (firstInvalidField) profileForm.setFocus(firstInvalidField);
+    if (!firstInvalidField) return;
+    profileForm.setFocus(firstInvalidField);
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    if (active instanceof HTMLElement && typeof active.scrollIntoView === 'function') {
+      active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   };
 
   return (
@@ -54,16 +67,21 @@ export default function TrainerProfilePersonalView({
       className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
       data-testid="trainer_profile-trainerprofilemain-form_3"
     >
-      <TrainerAccountPersonalProfileSidebarSnapshot
-        user={user}
-        watchedSpecs={watchedSpecs}
-        hasBasicInfo={hasBasicInfo}
-        hasSpecs={hasSpecs}
-        hasBio={hasBio}
-        hasPayoutReady={hasPayoutReady}
-        completedSteps={completedSteps}
-        completionPct={completionPct}
-      />
+      <TrainerAccountPersonalProfileSectionErrorBoundary
+        sectionName="snapshot"
+        route={TRAINER_ACCOUNT_PERSONAL_PROFILE_ROUTES.LIST}
+      >
+        <TrainerAccountPersonalProfileSidebarSnapshot
+          user={user}
+          watchedSpecs={watchedSpecs}
+          hasBasicInfo={hasBasicInfo}
+          hasSpecs={hasSpecs}
+          hasBio={hasBio}
+          hasPayoutReady={hasPayoutReady}
+          completedSteps={completedSteps}
+          completionPct={completionPct}
+        />
+      </TrainerAccountPersonalProfileSectionErrorBoundary>
 
       <div className="xl:col-span-8 space-y-6">
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-5">
@@ -84,6 +102,7 @@ export default function TrainerProfilePersonalView({
               </label>
               <input
                 id="trainer-profile-name"
+                maxLength={120}
                 {...profileForm.register('name')}
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? 'trainer-profile-name-error' : undefined}
@@ -93,7 +112,7 @@ export default function TrainerProfilePersonalView({
                 data-testid="trainer_profile-trainerprofilemain-input_4"
               />
               {errors.name && (
-                <p className="text-xs text-danger mt-1" id="trainer-profile-name-error" data-testid="trainer_profile-main-name_error">
+                <p className="text-xs text-danger-text mt-1" id="trainer-profile-name-error" data-testid="trainer_profile-main-name_error">
                   {t(errors.name.message ?? 'TEXT_VALIDATION_ERROR')}
                 </p>
               )}
@@ -113,7 +132,7 @@ export default function TrainerProfilePersonalView({
                 id="trainer-profile-email"
                 value={user.email}
                 readOnly
-                className="h-11 min-h-11 w-full px-4 bg-input border border-border rounded-xl text-text-secondary text-sm cursor-not-allowed opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="h-11 min-h-11 w-full px-4 bg-input border border-dashed border-border rounded-xl text-text-secondary text-sm cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid="trainer_profile-trainerprofilemain-input_5"
               />
             </div>
@@ -124,7 +143,13 @@ export default function TrainerProfilePersonalView({
               </label>
               <input
                 id="trainer-profile-phone"
-                {...profileForm.register('phone')}
+                type="tel"
+                maxLength={30}
+                {...profileForm.register('phone', {
+                  onChange: (event: { target: HTMLInputElement }) => {
+                    event.target.value = sanitizePhoneValue(event.target.value);
+                  },
+                })}
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={errors.phone ? 'trainer-profile-phone-error' : undefined}
                 className={`h-11 min-h-11 w-full px-4 bg-input border rounded-xl text-text-primary text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
@@ -133,7 +158,7 @@ export default function TrainerProfilePersonalView({
                 data-testid="trainer_profile-trainerprofilemain-input_6"
               />
               {errors.phone && (
-                <p className="text-xs text-danger mt-1" id="trainer-profile-phone-error" data-testid="trainer_profile-main-phone_error">
+                <p className="text-xs text-danger-text mt-1" id="trainer-profile-phone-error" data-testid="trainer_profile-main-phone_error">
                   {t(errors.phone.message ?? 'TEXT_VALIDATION_ERROR')}
                 </p>
               )}
@@ -164,7 +189,7 @@ export default function TrainerProfilePersonalView({
                 data-testid="trainer_profile-trainerprofilemain-input-experience"
               />
               {errors.experienceYears && (
-                <p className="text-xs text-danger mt-1" id="trainer-profile-experience-error">
+                <p className="text-xs text-danger-text mt-1" id="trainer-profile-experience-error">
                   {t(errors.experienceYears.message ?? 'TEXT_VALIDATION_ERROR')}
                 </p>
               )}
@@ -172,13 +197,23 @@ export default function TrainerProfilePersonalView({
           </div>
         </section>
 
-        <TrainerAccountPersonalProfileCoachingSection
-          profileForm={profileForm}
-          watchedSpecs={watchedSpecs}
-          watchedBio={watchedBio}
-        />
+        <TrainerAccountPersonalProfileSectionErrorBoundary
+          sectionName="coaching"
+          route={TRAINER_ACCOUNT_PERSONAL_PROFILE_ROUTES.LIST}
+        >
+          <TrainerAccountPersonalProfileCoachingSection
+            profileForm={profileForm}
+            watchedSpecs={watchedSpecs}
+            watchedBio={watchedBio}
+          />
+        </TrainerAccountPersonalProfileSectionErrorBoundary>
 
-        <TrainerAccountPersonalProfilePayoutSection profileForm={profileForm} hasPayoutReady={hasPayoutReady} />
+        <TrainerAccountPersonalProfileSectionErrorBoundary
+          sectionName="payout"
+          route={TRAINER_ACCOUNT_PERSONAL_PROFILE_ROUTES.LIST}
+        >
+          <TrainerAccountPersonalProfilePayoutSection profileForm={profileForm} hasPayoutReady={hasPayoutReady} />
+        </TrainerAccountPersonalProfileSectionErrorBoundary>
 
         {errors.root?.message && (
           <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm font-medium text-danger-text">
@@ -211,7 +246,7 @@ export default function TrainerProfilePersonalView({
             >
               {saveProfilePending ? (
                 <>
-                  <Loader2 size={18} className="motion-safe:animate-spin" strokeWidth={2} aria-hidden="true" />
+                  <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" strokeWidth={2} aria-hidden="true" />
                   <span>{t('TEXT_SAVING')}</span>
                 </>
               ) : (

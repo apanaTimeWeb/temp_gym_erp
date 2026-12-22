@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { TrainerScheduleApi } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/api/TrainerOperationsLeaveRequestsScheduleApi';
@@ -25,7 +26,7 @@ describe('Leave Request owned mutation API', () => {
       requestId: 'req-leave',
       message: 'invalid',
       data: null,
-      statusCode: 422,
+      statusCode: StatusCodes.UNPROCESSABLE_ENTITY,
     } as unknown as ApiResponse<unknown>;
     vi.mocked(apiFetch).mockResolvedValue(incompleteFailure);
     await expect(TrainerScheduleApi.requestLeave(dto, 'a550b8aa-87a4-42d2-90a8-26602f28f2ec')).rejects.toThrow();

@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
 import { selfCheckInTrainerAttendance, checkOutTrainerAttendance, fetchAllTrainerAttendanceRecords } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/api/TrainerOperationsTrainerAttendanceAttendanceApi';
 import { TRAINER_ATTENDANCE_MOCK_RECORDS } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/mocks/fixtures/TrainerOperationsTrainerAttendanceAttendanceMockData';
@@ -11,7 +12,7 @@ describe('Trainer attendance canonical transport', () => {
   it('accepts only complete success/failure envelopes', () => {
     expect(schema.safeParse({success:true,requestId:'req-1',message:'ok',data:{total:2}}).success).toBe(true);
     expect(schema.safeParse({success:true,message:'ok',data:{total:2}}).success).toBe(false);
-    expect(schema.safeParse({success:false,requestId:'req-2',message:'no',data:null,errorCode:'DENIED',statusCode:403}).success).toBe(true);
+    expect(schema.safeParse({success:false,requestId:'req-2',message:'no',data:null,errorCode:'DENIED',statusCode:StatusCodes.FORBIDDEN}).success).toBe(true);
     expect(schema.safeParse({success:false,requestId:'req-3',message:'no',data:null}).success).toBe(false);
     expect(schema.safeParse({success:true,requestId:'req-4',message:'bad',data:null}).success).toBe(false);
   });
@@ -23,9 +24,9 @@ describe('Trainer attendance canonical transport', () => {
   });
 
   it('rejects canonical failure envelopes for trainer self check-in and check-out', async () => {
-    const failure = { success: false, requestId: 'req-denied', message: 'Attendance denied', data: null, errorCode: 'DENIED', statusCode: 403 };
+    const failure = { success: false, requestId: 'req-denied', message: 'Attendance denied', data: null, error: 'Attendance denied', errorCode: 'DENIED', statusCode: StatusCodes.FORBIDDEN };
     apiFetch.mockResolvedValueOnce(failure).mockResolvedValueOnce(failure);
-    await expect(selfCheckInTrainerAttendance('staff-1', 'checkin-key')).rejects.toMatchObject({ message: 'Attendance denied', errorCode: 'DENIED', statusCode: 403 });
-    await expect(checkOutTrainerAttendance('staff-1', '2026-10-16T10:00:00.000Z', 'checkout-key')).rejects.toMatchObject({ message: 'Attendance denied', errorCode: 'DENIED', statusCode: 403 });
+    await expect(selfCheckInTrainerAttendance('staff-1', 'checkin-key')).rejects.toMatchObject({ message: 'Attendance denied', errorCode: 'DENIED', statusCode: StatusCodes.FORBIDDEN });
+    await expect(checkOutTrainerAttendance('staff-1', '2026-10-16T10:00:00.000Z', 'checkout-key')).rejects.toMatchObject({ message: 'Attendance denied', errorCode: 'DENIED', statusCode: StatusCodes.FORBIDDEN });
   });
 });

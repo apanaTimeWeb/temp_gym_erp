@@ -39,12 +39,12 @@ export default function TrainerMembersTrainerNotesHeader({
 
         <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
           <label htmlFor="trainer-notes-member-select" className="text-xs font-semibold text-text-secondary inline-flex items-center gap-1.5">
-            <Users size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+            <Users size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
             {t('TEXT_MEMBER_SELECTOR_LABEL')}
           </label>
           {isPending ? (
             <span className="inline-flex items-center gap-2 rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-secondary">
-              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
               {t('TEXT_LOADING_MEMBERS')}
             </span>
           ) : isError ? (

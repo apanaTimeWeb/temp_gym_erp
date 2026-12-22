@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { StatusCodes } from 'http-status-codes';
 import { useSyncExternalStore } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -145,8 +146,8 @@ describe('coaching_workout_plans MSW behavioral flows', () => {
         if (failFirstDelete) {
           failFirstDelete = false;
           return HttpResponse.json(
-            { success: false, message: 'Temporary server error', data: null, errorCode: 'SERVER_ERROR', statusCode: 500, requestId: 'err-del' },
-            { status: 500 },
+            { success: false, message: 'Temporary server error', data: null, error: 'Temporary server error', errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: 'err-del' },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({ success: true, message: 'Deleted', data: null, requestId: 'ok-del' });
@@ -188,11 +189,11 @@ describe('coaching_workout_plans MSW behavioral flows', () => {
     expect(deleteKeys[1]).toBe(deleteKeys[0]);
   });
 
-  it('produces tenant- and user-scoped query keys to prevent cache leaks across sessions', () => {
-    const scopeA = TRAINER_WORKOUT_QUERY_KEYS.plansAll({ tenantId: 'gym-a', userId: 'trainer-1' });
-    const scopeB = TRAINER_WORKOUT_QUERY_KEYS.plansAll({ tenantId: 'gym-b', userId: 'trainer-1' });
-    const membersScope = TRAINER_WORKOUT_QUERY_KEYS.assignedMembers({ tenantId: 'gym-a', userId: 'trainer-1' });
+  it('produces tenant-, branch-, and user-scoped query keys to prevent cache leaks across sessions', () => {
+    const scopeA = TRAINER_WORKOUT_QUERY_KEYS.plansAll({ tenantId: 'gym-a', branchId: 'br-1', userId: 'trainer-1' });
+    const scopeB = TRAINER_WORKOUT_QUERY_KEYS.plansAll({ tenantId: 'gym-b', branchId: 'br-1', userId: 'trainer-1' });
+    const membersScope = TRAINER_WORKOUT_QUERY_KEYS.assignedMembers({ tenantId: 'gym-a', branchId: 'br-1', userId: 'trainer-1' });
     expect(scopeA).not.toEqual(scopeB);
-    expect(membersScope).toEqual(['trainer_workout', { tenantId: 'gym-a', userId: 'trainer-1' }, 'assigned-members']);
+    expect(membersScope).toEqual(['trainer_workout', { tenantId: 'gym-a', branchId: 'br-1', userId: 'trainer-1' }, 'assigned-members']);
   });
 });

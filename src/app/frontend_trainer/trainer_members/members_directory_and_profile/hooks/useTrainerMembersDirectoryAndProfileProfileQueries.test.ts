@@ -22,15 +22,25 @@ describe('useTrainerMembersProfileQueries', () => {
     const { useTrainerMembersMemberAttendanceQuery, useTrainerMembersMemberProgressEntriesQuery } = await import('@/app/frontend_trainer/trainer_members/members_directory_and_profile/hooks/useTrainerMembersDirectoryAndProfileProfileQueries');
     useTrainerMembersMemberAttendanceQuery('member-1');
     useTrainerMembersMemberProgressEntriesQuery('member-1');
-    expect(useQuery.mock.calls[0][0].queryKey).toEqual(['trainer_members', 'attendance', 'member-1']);
-    expect(useQuery.mock.calls[1][0].queryKey).toEqual(['trainer_members', 'progress', 'member-1']);
+    expect(useQuery.mock.calls[0]?.[0].queryKey).toEqual([
+      'trainer_members',
+      'attendance',
+      'member-1',
+      { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' },
+    ]);
+    expect(useQuery.mock.calls[1]?.[0].queryKey).toEqual([
+      'trainer_members',
+      'progress',
+      'member-1',
+      { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' },
+    ]);
   });
 
   it('keeps relationship queries disabled until the owning surface enables them', async () => {
     const { useTrainerMembersMemberDietPlansQuery, useTrainerMembersMemberWorkoutPlansQuery } = await import('@/app/frontend_trainer/trainer_members/members_directory_and_profile/hooks/useTrainerMembersDirectoryAndProfileProfileQueries');
     useTrainerMembersMemberDietPlansQuery(false);
     useTrainerMembersMemberWorkoutPlansQuery(false);
-    expect(useQuery.mock.calls[0][0].enabled).toBe(false);
-    expect(useQuery.mock.calls[1][0].enabled).toBe(false);
+    expect(useQuery.mock.calls[0]?.[0].enabled).toBe(false);
+    expect(useQuery.mock.calls[1]?.[0].enabled).toBe(false);
   });
 });

@@ -83,30 +83,30 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-xl font-bold text-text-primary flex items-center gap-2">
-              <CalendarIcon size={18} strokeWidth={2} className="text-text-primary" /> {monthName} {year} {t("TEXT_HISTORY")}</h3>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-border flex items-center gap-1" data-testid="trainer_attendance-attendance-my_attendance_calendar_status_my_record">
-              <UserCheck size={18}  strokeWidth={2}/> {user?.name || t('TEXT_MY_RECORD')}
+              <CalendarIcon size={18} strokeWidth={2} className="text-text-primary" aria-hidden="true" /> {monthName} {year} {t("TEXT_HISTORY")}</h3>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-border flex items-center gap-1" data-testid="trainer_attendance-attendance-my_attendance_calendar_status_my_record">
+              <UserCheck size={18} strokeWidth={2} aria-hidden="true" /> {user?.name || t('TEXT_MY_RECORD')}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-input text-secondary border border-border flex items-center gap-1">
-              <ShieldCheck size={18}  strokeWidth={2}/> {t("TEXT_VIEW_ONLY")}</span>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-input text-text-secondary border border-border flex items-center gap-1">
+              <ShieldCheck size={18} strokeWidth={2} aria-hidden="true" /> {t("TEXT_VIEW_ONLY")}</span>
           </div>
-          <p className="text-sm text-secondary mt-0.5">
+          <p className="text-sm text-text-secondary mt-0.5">
             {t("TEXT_TRAINER_MONTHLY_BIOMETRIC_ATTENDANCE_LOG_B8F726BF")}</p>
         </div>
 
         <div className="flex items-center gap-2">
           <button type="button"
             onClick={handleJumpToday}
-            className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page px-3 py-1.5 text-xs font-semibold bg-input text-primary border border-border rounded-lg hover:bg-primary-subtle motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 motion-safe:ease-in-out"
+            className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page px-3 py-1.5 text-xs font-semibold bg-input text-primary-text border border-border rounded-lg hover:bg-primary-subtle motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 motion-safe:ease-in-out cursor-pointer"
            data-testid="trainer_attendance-trainerattendancemyattendancecalendar-button_1">
             {t("TEXT_CURRENT_MONTH")}</button>
           <div className="flex items-center bg-input border border-border rounded-lg overflow-hidden">
             <button type="button"
               onClick={handlePrevMonth}
               aria-label={t("TEXT_PREVIOUS_MONTH")}
-              className="min-w-11 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page p-2 hover:bg-card text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-base motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95"
+              className="min-w-11 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page p-2 hover:bg-card text-text-secondary hover:text-primary-text motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95 cursor-pointer"
              data-testid="trainer_attendance-trainerattendancemyattendancecalendar-button_2">
-              <ChevronLeft size={18}  strokeWidth={2}/>
+              <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
             </button>
             <span className="px-3 text-xs font-bold text-text-primary select-none">
               {monthName} {year}
@@ -114,9 +114,9 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
             <button type="button"
               onClick={handleNextMonth}
               aria-label={t("TEXT_NEXT_MONTH")}
-              className="min-w-11 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page p-2 hover:bg-card text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-base motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95"
+              className="min-w-11 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page p-2 hover:bg-card text-text-secondary hover:text-primary-text motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95 cursor-pointer"
              data-testid="trainer_attendance-trainerattendancemyattendancecalendar-button_3">
-              <ChevronRight size={18}  strokeWidth={2}/>
+              <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -125,26 +125,26 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
       {/* Monthly Summary Statistics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-card border border-border rounded-xl p-4 shadow-card">
-          <p className="text-xs font-medium text-secondary">{t("TEXT_PRESENT_ON_DUTY")}</p>
-          <p className="text-kpi font-bold text-success mt-1 flex items-center gap-2">
-            {presentDays} <span className="text-xs text-secondary font-normal">{t("TEXT_DAYS")}</span>
+          <p className="text-xs font-medium text-text-secondary">{t("TEXT_PRESENT_ON_DUTY")}</p>
+          <p className="text-kpi font-bold text-success-text mt-1 flex items-center gap-2">
+            {presentDays} <span className="text-xs text-text-secondary font-normal">{t("TEXT_DAYS")}</span>
           </p>
         </div>
         <div className="bg-card border border-border rounded-xl p-4 shadow-card">
-          <p className="text-xs font-medium text-secondary">{t("TEXT_ABSENT")}</p>
-          <p className="text-kpi font-bold text-danger mt-1 flex items-center gap-2">
-            {absentDays} <span className="text-xs text-secondary font-normal">{t("TEXT_DAYS")}</span>
+          <p className="text-xs font-medium text-text-secondary">{t("TEXT_ABSENT")}</p>
+          <p className="text-kpi font-bold text-danger-text mt-1 flex items-center gap-2">
+            {absentDays} <span className="text-xs text-text-secondary font-normal">{t("TEXT_DAYS")}</span>
           </p>
         </div>
         <div className="bg-card border border-border rounded-xl p-4 shadow-card">
-          <p className="text-xs font-medium text-secondary">{t("TEXT_WEEKLY_OFF_REST")}</p>
-          <p className="text-kpi font-bold text-warning mt-1 flex items-center gap-2">
-            {weeklyOffDays} <span className="text-xs text-secondary font-normal">{t("TEXT_DAYS")}</span>
+          <p className="text-xs font-medium text-text-secondary">{t("TEXT_WEEKLY_OFF_REST")}</p>
+          <p className="text-kpi font-bold text-warning-text mt-1 flex items-center gap-2">
+            {weeklyOffDays} <span className="text-xs text-text-secondary font-normal">{t("TEXT_DAYS")}</span>
           </p>
         </div>
         <div className="bg-card border border-border rounded-xl p-4 shadow-card">
-          <p className="text-xs font-medium text-secondary">{t("TEXT_ATTENDANCE_RATE")}</p>
-          <p className={`text-kpi font-bold mt-1 ${attPct >= 85 ? 'text-success' : 'text-danger'}`}>
+          <p className="text-xs font-medium text-text-secondary">{t("TEXT_ATTENDANCE_RATE")}</p>
+          <p className={`text-kpi font-bold mt-1 ${attPct >= 85 ? 'text-success-text' : 'text-danger-text'}`}>
             {attPct}%
           </p>
         </div>
@@ -153,10 +153,10 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
       {/* Monthly Calendar View */}
       <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-card">
         <div className="overflow-x-auto">
-          <div className="min-w-[560px] space-y-4">
+          <div className="min-w-140 space-y-4">
         <div className="grid grid-cols-7 gap-2 text-center pb-2 border-b border-border">
           {weekDays.map(wd => (
-            <div key={wd} className="text-xs font-bold text-secondary uppercase tracking-wider py-1">
+            <div key={wd} className="text-xs font-bold text-text-secondary uppercase tracking-wider py-1">
               {wd}
             </div>
           ))}
@@ -170,22 +170,22 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
 
           {/* Calendar Day Cells */}
           {daysArray.map(({ day, status, checkIn, isToday, isPastOrToday }) => {
-            let statusStyle = 'bg-input text-secondary border-border';
-            let badgeStyle = 'text-secondary';
+            let statusStyle = 'bg-input text-text-secondary border-border';
+            let badgeStyle = 'text-text-secondary';
             let label = t('TEXT_FUTURE_DAY');
 
             if (isPastOrToday) {
               if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT) {
-                statusStyle = 'bg-success-bg text-success border-success/30 hover:border-success/50';
-                badgeStyle = 'bg-success-bg text-success border border-success/30';
+                statusStyle = 'bg-success-bg text-success-text border-success hover:border-success';
+                badgeStyle = 'bg-success-bg text-success-text border border-success';
                 label = t('TEXT_PRESENT_ON_DUTY');
               } else if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.ABSENT) {
-                statusStyle = 'bg-danger-bg text-danger border-danger/30 hover:border-danger/50';
-                badgeStyle = 'bg-danger-bg text-danger border border-danger/30';
+                statusStyle = 'bg-danger-bg text-danger-text border-danger hover:border-danger';
+                badgeStyle = 'bg-danger-bg text-danger-text border border-danger';
                 label = t('TEXT_ABSENT');
               } else if (status === TRAINER_ATTENDANCE_CALENDAR_STATUS.LEAVE) {
-                statusStyle = 'bg-warning-bg text-warning border-warning/30 hover:border-warning/50';
-                badgeStyle = 'bg-warning-bg text-warning border border-warning/30';
+                statusStyle = 'bg-warning-bg text-warning-text border-warning hover:border-warning';
+                badgeStyle = 'bg-warning-bg text-warning-text border border-warning';
                 label = t('TEXT_WEEKLY_OFF_REST');
               }
             }
@@ -194,11 +194,11 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
               <div
                 key={day}
                 className={`h-24 rounded-xl p-2.5 border flex flex-col justify-between motion-safe:transition-all relative ${statusStyle} ${
-                  isToday ? 'ring-2 ring-primary  ' : ''
+                  isToday ? 'ring-2 ring-focus-ring' : ''
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className={`text-sm font-bold ${isToday ? 'text-text-primary' : 'text-text-primary'}`}>
+                  <span className="text-sm font-bold text-text-primary">
                     {day}
                   </span>
                   {isToday && (
@@ -212,19 +212,19 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
                     <>
                       <div className="flex items-center justify-between">
                         <span className={`inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded ${badgeStyle}`}>
-                          {status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT && <CheckCircle2 size={18}  strokeWidth={2}/>}
-                          {status === TRAINER_ATTENDANCE_CALENDAR_STATUS.ABSENT && <XCircle size={18}  strokeWidth={2}/>}
+                          {status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT && <CheckCircle2 size={16} strokeWidth={2} aria-hidden="true" />}
+                          {status === TRAINER_ATTENDANCE_CALENDAR_STATUS.ABSENT && <XCircle size={16} strokeWidth={2} aria-hidden="true" />}
                           {label}
                         </span>
                       </div>
                       {status === TRAINER_ATTENDANCE_CALENDAR_STATUS.PRESENT && checkIn && (
-                        <p className="text-xs text-secondary truncate flex items-center gap-1">
-                          <Clock size={18}  strokeWidth={2}/> {checkIn}
+                        <p className="text-xs text-text-secondary truncate flex items-center gap-1">
+                          <Clock size={16} strokeWidth={2} aria-hidden="true" /> {checkIn}
                         </p>
                       )}
                     </>
                   ) : (
-                    <span className="text-xs text-disabled">—</span>
+                    <span className="text-xs text-text-disabled">—</span>
                   )}
                 </div>
               </div>
@@ -236,7 +236,7 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
       </div>
 
       {/* Legend Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-floating border border-border rounded-xl text-xs text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-floating border border-border rounded-xl text-xs text-text-secondary">
         <div className="flex items-center gap-4 flex-wrap">
           <span className="font-semibold text-text-primary">{t("TEXT_CALENDAR_STATUS")}</span>
           <span className="flex items-center gap-1.5">
@@ -248,7 +248,7 @@ export default function TrainerAttendanceMyAttendanceCalendar({ records }: Train
           <span className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded-full bg-input"></span> {t("TEXT_FUTURE_DAY")}</span>
         </div>
-        <p className="text-disabled">
+        <p className="text-text-disabled">
           {t("TEXT_ATTENDANCE_IS_AUTOMATICALLY_MARKED_UPON__82FBA262")}</p>
       </div>
     </div>

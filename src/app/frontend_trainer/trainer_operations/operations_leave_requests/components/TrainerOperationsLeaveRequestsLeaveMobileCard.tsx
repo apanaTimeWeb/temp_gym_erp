@@ -36,7 +36,7 @@ export function TrainerOperationsLeaveRequestsLeaveMobileCard({
               {leaveTypeLabel}
             </span>
           </div>
-          <p className="text-xs text-secondary mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             {t('TEXT_REQUESTED_ON')}: {TrainerScheduleFormatDate(leave.createdAt, locale)}
           </p>
         </div>
@@ -49,24 +49,24 @@ export function TrainerOperationsLeaveRequestsLeaveMobileCard({
       </div>
       <div className="space-y-2 text-sm pt-1 border-t border-border">
         <div>
-          <span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_DATE_RANGE')}</span>
+          <span className="block text-xs font-semibold text-text-secondary uppercase">{t('TEXT_DATE_RANGE')}</span>
           <span className="text-text-primary font-medium">
             {TrainerScheduleFormatDate(leave.startDate, locale)}{' '}
-            <span className="text-secondary">{t('TEXT_TO')}</span>{' '}
+            <span className="text-text-secondary">{t('TEXT_TO')}</span>{' '}
             {TrainerScheduleFormatDate(leave.endDate, locale)}
-            <span className="text-secondary ms-1 text-xs font-normal tabular-nums">
+            <span className="text-text-secondary ms-1 text-xs font-normal tabular-nums">
               ({daysCount} {daysCount === 1 ? t('TEXT_DAY') : t('TEXT_DAYS')})
             </span>
           </span>
         </div>
         <div>
-          <span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_REASON')}</span>
+          <span className="block text-xs font-semibold text-text-secondary uppercase">{t('TEXT_REASON')}</span>
           <span className="text-text-primary">{leave.reason}</span>
         </div>
         {leave.managerNotes && (
           <div>
-            <span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_MANAGER_NOTES')}</span>
-            <span className="text-secondary italic text-xs">{leave.managerNotes}</span>
+            <span className="block text-xs font-semibold text-text-secondary uppercase">{t('TEXT_MANAGER_NOTES')}</span>
+            <span className="text-text-secondary italic text-xs">{leave.managerNotes}</span>
           </div>
         )}
       </div>

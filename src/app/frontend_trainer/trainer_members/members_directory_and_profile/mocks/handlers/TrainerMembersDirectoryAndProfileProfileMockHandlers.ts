@@ -1,6 +1,6 @@
 import { delay, http, HttpResponse } from 'msw';
 import { StatusCodes } from 'http-status-codes';
-import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/trainer_members_directory_and_profile.url_config';
 import { TRAINER_MEMBERS_MEMBER_PROGRESS_STATUS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileConstants';
 import { getTrainerMembersMockMembers, replaceTrainerMembersMockMembers } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/handlers/TrainerMembersDirectoryAndProfileMockState';
 import { replayTrainerMockMutation } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/utils/TrainerMembersDirectoryAndProfileIdempotentMockResponse';

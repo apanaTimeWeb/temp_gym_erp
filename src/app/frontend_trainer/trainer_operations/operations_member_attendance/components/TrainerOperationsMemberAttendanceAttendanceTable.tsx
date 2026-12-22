@@ -98,22 +98,27 @@ export default function TrainerAttendanceTable({ records, totalRecords, isPendin
 
   return (
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
-      <div className="hidden md:block max-h-[640px] overflow-y-auto overflow-x-hidden">
+      <div className="hidden md:block max-h-160 overflow-y-auto overflow-x-hidden">
         <table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-header border-b border-border shadow-card">
+          <thead className="sticky top-0 z-10 bg-header border-b border-border shadow-card">
             <tr className="bg-header" data-testid="trainer_attendance-TrainerAttendanceTable-row-1">
-              {compactIndices.map((idx) => (
-                <TrainerAttendanceSortableHeader
-                  key={TRAINER_ATTENDANCE_TABLE_HEADERS[idx]!}
-                  label={t(`TEXT_COLUMN_${SORT_FIELDS[idx]!.toUpperCase()}`)}
-                  sortLabel={t('TEXT_SORT_BY', { label: t(`TEXT_COLUMN_${SORT_FIELDS[idx]!.toUpperCase()}`) })}
-                  field={SORT_FIELDS[idx]!}
-                  sortBy={sortBy}
-                  sortDirection={sortDirection}
-                  onSort={onSort}
-                />
-              ))}
-              <th scope="col" className="px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap">
+              {compactIndices.map((idx) => {
+                const headerKey = TRAINER_ATTENDANCE_TABLE_HEADERS[idx];
+                const sortField = SORT_FIELDS[idx];
+                if (!headerKey || !sortField) return null;
+                return (
+                  <TrainerAttendanceSortableHeader
+                    key={headerKey}
+                    label={t(`TEXT_COLUMN_${sortField.toUpperCase()}`)}
+                    sortLabel={t('TEXT_SORT_BY', { label: t(`TEXT_COLUMN_${sortField.toUpperCase()}`) })}
+                    field={sortField}
+                    sortBy={sortBy}
+                    sortDirection={sortDirection}
+                    onSort={onSort}
+                  />
+                );
+              })}
+              <th scope="col" className="px-4 py-3 text-start text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">
                 {t('TEXT_ACTIONS')}
               </th>
             </tr>
@@ -128,19 +133,19 @@ export default function TrainerAttendanceTable({ records, totalRecords, isPendin
                 <tr
                   key={record.id}
                   data-testid={`trainer_attendance-attendance-table-row-${record.id}`}
-                  className="hover:bg-surface-hover transition-colors group"
+                  className="hover:bg-surface-hover motion-safe:transition-colors group"
                 >
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-primary-subtle flex items-center justify-center text-primary font-bold text-sm shrink-0" aria-hidden="true">{initial}</div>
+                      <div className="w-8 h-8 rounded-full bg-primary-subtle flex items-center justify-center text-primary-text font-bold text-sm shrink-0" aria-hidden="true">{initial}</div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 min-w-0">
                           <TrainerInfrastructureTooltip content={String(displayValue(personName))}>
-                            <div className="text-sm font-bold text-text-primary truncate max-w-[180px]">{displayValue(personName)}</div>
+                            <div className="text-sm font-bold text-text-primary truncate max-w-44">{displayValue(personName)}</div>
                           </TrainerInfrastructureTooltip>
                           <CopyButton value={String(personName ?? '')} />
                         </div>
-                        <div className="text-xs text-secondary font-mono flex items-center gap-1.5 mt-0.5 truncate">
+                        <div className="text-xs text-text-secondary font-mono flex items-center gap-1.5 mt-0.5 truncate">
                           <span>#{record.id.slice(-6)}</span>
                           <span>·</span>
                           <span>{record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? t('TEXT_MEMBER') : t('TEXT_STAFF')}</span>
@@ -148,30 +153,30 @@ export default function TrainerAttendanceTable({ records, totalRecords, isPendin
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-3 text-sm text-secondary whitespace-nowrap">{TrainerAttendanceFormatDate(record.date, locale)}</td>
-                  <td className="px-3 py-3 text-sm text-secondary whitespace-nowrap"><span className="flex items-center gap-1.5"><Clock size={15} strokeWidth={2} className="text-info" aria-hidden="true" />{TrainerAttendanceFormatTime(record.checkIn, locale)}</span></td>
-                  <td className="px-3 py-3 text-sm text-secondary whitespace-nowrap">{TrainerAttendanceFormatTime(record.checkOut, locale)}</td>
-                  <td className="px-3 py-3 text-sm text-secondary whitespace-nowrap">{record.durationMinutes == null ? '—' : `${TrainerAttendanceFormatNumber(record.durationMinutes, locale)} ${t('TEXT_MINUTES_SHORT')}`}</td>
+                  <td className="px-3 py-3 text-sm text-text-secondary whitespace-nowrap">{TrainerAttendanceFormatDate(record.date, locale)}</td>
+                  <td className="px-3 py-3 text-sm text-text-secondary whitespace-nowrap"><span className="flex items-center gap-1.5"><Clock size={16} strokeWidth={2} className="text-info-text" aria-hidden="true" />{TrainerAttendanceFormatTime(record.checkIn, locale)}</span></td>
+                  <td className="px-3 py-3 text-sm text-text-secondary whitespace-nowrap">{TrainerAttendanceFormatTime(record.checkOut, locale)}</td>
+                  <td className="px-3 py-3 text-sm text-text-secondary whitespace-nowrap">{record.durationMinutes == null ? '—' : `${TrainerAttendanceFormatNumber(record.durationMinutes, locale)} ${t('TEXT_MINUTES_SHORT')}`}</td>
                   <td className="px-3 py-3 whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => setQuickViewRecord(record)}
-                        className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-xl border border-info/35 bg-info-bg text-info hover:brightness-105 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                        className="min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-xl border border-border bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                         aria-label={t('TEXT_MA_VIEW_DETAILS_FOR', { name: personName ?? record.id })}
                         title={t('TEXT_MA_VIEW_DETAILS')}
                         data-testid={`trainer_attendance-table-view-${record.id}`}
                       >
-                        <Eye size={16} strokeWidth={2.2} aria-hidden="true" />
+                        <Eye size={18} strokeWidth={2} aria-hidden="true" />
                       </button>
                       {!record.checkOut && onCheckOut && record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER && (
                         <button
                           type="button"
                           onClick={() => void onCheckOut(record.id)}
-                          className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-warning-bg text-warning hover:brightness-105 border border-warning/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                          className="min-h-11 inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-warning-bg text-warning-text hover:opacity-90 border border-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                           title={t('TEXT_CHECK_OUT')}
                         >
-                          <LogOut size={13} strokeWidth={2} aria-hidden="true" />
+                          <LogOut size={16} strokeWidth={2} aria-hidden="true" />
                           <span>{t('TEXT_CHECK_OUT')}</span>
                         </button>
                       )}
@@ -191,20 +196,20 @@ export default function TrainerAttendanceTable({ records, totalRecords, isPendin
           return (
             <article key={record.id} className="bg-card rounded-xl border border-border p-4 shadow-card" data-testid={`trainer_attendance-table-card${record.id}`}>
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0"><div className="w-9 h-9 rounded-full bg-primary-subtle flex items-center justify-center text-primary font-bold text-sm shrink-0" aria-hidden="true">{initial}</div><div className="min-w-0"><TrainerInfrastructureTooltip content={String(displayValue(personName))}><h3 className="text-sm font-semibold text-primary break-words">{displayValue(personName)}</h3></TrainerInfrastructureTooltip><p className="text-xs text-secondary">{record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? t('TEXT_MEMBER') : t('TEXT_STAFF')}{record.sessionType ? ` · ${record.sessionType}` : ''}</p></div></div>
-                <span className={`shrink-0 inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? 'bg-info-bg text-info' : 'bg-success-bg text-success'}`} data-testid={`trainer_attendance-table-type-mobile-${record.id}`}>{record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? t('TEXT_MEMBER') : t('TEXT_STAFF')}</span>
+                <div className="flex items-center gap-3 min-w-0"><div className="w-9 h-9 rounded-full bg-primary-subtle flex items-center justify-center text-primary-text font-bold text-sm shrink-0" aria-hidden="true">{initial}</div><div className="min-w-0"><TrainerInfrastructureTooltip content={String(displayValue(personName))}><h3 className="text-sm font-semibold text-primary-text break-words">{displayValue(personName)}</h3></TrainerInfrastructureTooltip><p className="text-xs text-text-secondary">{record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? t('TEXT_MEMBER') : t('TEXT_STAFF')}{record.sessionType ? ` · ${record.sessionType}` : ''}</p></div></div>
+                <span className={`shrink-0 inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? 'bg-info-bg text-info-text' : 'bg-success-bg text-success-text'}`} data-testid={`trainer_attendance-table-type-mobile-${record.id}`}>{record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER ? t('TEXT_MEMBER') : t('TEXT_STAFF')}</span>
               </div>
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                <p><span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_DATE')}</span><span className="text-text-primary">{TrainerAttendanceFormatDate(record.date, locale)}</span></p>
-                <p><span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_CHECK_IN_TIME')}</span><span className="text-text-primary">{TrainerAttendanceFormatTime(record.checkIn, locale)}</span></p>
-                <p><span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_CHECK_OUT_TIME')}</span><span className="text-text-primary">{TrainerAttendanceFormatTime(record.checkOut, locale)}</span></p>
-                <p><span className="block text-xs font-semibold text-secondary uppercase">{t('TEXT_DAYS')}</span><span className="text-text-primary">{record.durationMinutes == null ? '—' : `${TrainerAttendanceFormatNumber(record.durationMinutes, locale)} ${t('TEXT_MINUTES_SHORT')}`}</span></p>
+                <p><span className="block text-xs font-semibold text-text-secondary uppercase">{t('TEXT_DATE')}</span><span className="text-text-primary">{TrainerAttendanceFormatDate(record.date, locale)}</span></p>
+                <p><span className="block text-xs font-semibold text-text-secondary uppercase">{t('TEXT_CHECK_IN_TIME')}</span><span className="text-text-primary">{TrainerAttendanceFormatTime(record.checkIn, locale)}</span></p>
+                <p><span className="block text-xs font-semibold text-text-secondary uppercase">{t('TEXT_CHECK_OUT_TIME')}</span><span className="text-text-primary">{TrainerAttendanceFormatTime(record.checkOut, locale)}</span></p>
+                <p><span className="block text-xs font-semibold text-text-secondary uppercase">{t('TEXT_DAYS')}</span><span className="text-text-primary">{record.durationMinutes == null ? '—' : `${TrainerAttendanceFormatNumber(record.durationMinutes, locale)} ${t('TEXT_MINUTES_SHORT')}`}</span></p>
               </div>
               <div className="mt-4 pt-3 border-t border-border flex items-center gap-2">
-                <button type="button" onClick={() => setQuickViewRecord(record)} className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-info/35 bg-info-bg text-info font-semibold px-3 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"><Eye size={15} aria-hidden="true" />{t('TEXT_MA_VIEW')}</button>
+                <button type="button" onClick={() => setQuickViewRecord(record)} className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-info-bg text-info-text font-semibold px-3 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"><Eye size={16} strokeWidth={2} aria-hidden="true" />{t('TEXT_MA_VIEW')}</button>
                 {!record.checkOut && onCheckOut && record.type === TRAINER_ATTENDANCE_RECORD_TYPE.MEMBER && (
-                  <button type="button" onClick={() => void onCheckOut(record.id)} className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 px-3 text-xs font-semibold rounded-xl bg-warning-bg text-warning hover:brightness-105 border border-warning/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
-                    <LogOut size={14} strokeWidth={2} aria-hidden="true" />
+                  <button type="button" onClick={() => void onCheckOut(record.id)} className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 px-3 text-xs font-semibold rounded-xl bg-warning-bg text-warning-text hover:opacity-90 border border-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+                    <LogOut size={16} strokeWidth={2} aria-hidden="true" />
                     <span>{t('TEXT_CHECK_OUT')}</span>
                   </button>
                 )}

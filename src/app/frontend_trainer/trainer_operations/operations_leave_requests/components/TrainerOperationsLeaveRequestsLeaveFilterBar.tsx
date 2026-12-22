@@ -49,7 +49,7 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
           className={`h-11 min-h-11 px-3.5 rounded-xl text-sm font-semibold border motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
             statusFilter === 'ALL'
               ? 'bg-primary text-on-primary border-primary shadow-sm'
-              : 'bg-input text-secondary border-border hover:text-primary'
+              : 'bg-input text-text-secondary border-border hover:text-primary-text'
           }`}
         >
           {t('TEXT_ALL')} ({totalRequests})
@@ -59,8 +59,8 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
           onClick={() => setStatusFilter('PENDING')}
           className={`h-11 min-h-11 px-3.5 rounded-xl text-sm font-semibold border motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
             statusFilter === 'PENDING'
-              ? 'bg-warning-bg text-warning border-warning shadow-sm font-bold'
-              : 'bg-input text-secondary border-border hover:text-warning'
+              ? 'bg-warning-bg text-warning-text border-warning shadow-sm font-bold'
+              : 'bg-input text-text-secondary border-border hover:text-warning-text'
           }`}
         >
           {t('TEXT_STATUS_PENDING')} ({pendingCount})
@@ -70,8 +70,8 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
           onClick={() => setStatusFilter('APPROVED')}
           className={`h-11 min-h-11 px-3.5 rounded-xl text-sm font-semibold border motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
             statusFilter === 'APPROVED'
-              ? 'bg-success-bg text-success border-success shadow-sm font-bold'
-              : 'bg-input text-secondary border-border hover:text-success'
+              ? 'bg-success-bg text-success-text border-success shadow-sm font-bold'
+              : 'bg-input text-text-secondary border-border hover:text-success-text'
           }`}
         >
           {t('TEXT_STATUS_APPROVED')} ({approvedCount})
@@ -81,8 +81,8 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
           onClick={() => setStatusFilter('REJECTED')}
           className={`h-11 min-h-11 px-3.5 rounded-xl text-sm font-semibold border motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
             statusFilter === 'REJECTED'
-              ? 'bg-danger-bg text-danger border-danger shadow-sm font-bold'
-              : 'bg-input text-secondary border-border hover:text-danger'
+              ? 'bg-danger-bg text-danger-text border-danger shadow-sm font-bold'
+              : 'bg-input text-text-secondary border-border hover:text-danger-text'
           }`}
         >
           {t('TEXT_STATUS_REJECTED')} ({rejectedCount})
@@ -93,7 +93,7 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="h-11 min-h-11 w-full sm:w-auto rounded-xl border border-border bg-input dark:[color-scheme:dark] px-3.5 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="h-11 min-h-11 w-full sm:w-auto rounded-xl border border-border-input bg-input px-3.5 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           aria-label={t('TEXT_LR_FILTER_BY_LEAVE_TYPE')}
         >
           <option value="ALL">{t('TEXT_LR_ALL_LEAVE_TYPES')}</option>
@@ -104,20 +104,21 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
           ))}
         </select>
 
-        <div className="relative w-full sm:w-auto sm:min-w-[200px]">
-          <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-info pointer-events-none" aria-hidden="true" />
+        <div className="relative w-full sm:w-auto sm:min-w-48">
+          <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
           <input
             type="text"
+            maxLength={120}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('TEXT_SEARCH_LEAVES')}
-            className="h-11 min-h-11 w-full ps-10 pe-10 py-2 bg-input border border-border rounded-xl text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="h-11 min-h-11 w-full ps-10 pe-12 py-2 bg-input border border-border-input rounded-xl text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="min-w-9 min-h-9 inline-flex items-center justify-center absolute end-1 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="min-w-11 min-h-11 inline-flex items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary-text p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               aria-label={t('TEXT_LR_CLEAR_SEARCH')}
             >
               <X size={16} strokeWidth={2} aria-hidden="true" />
@@ -133,9 +134,9 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
             aria-label={t('TEXT_LR_REFRESH_LEAVES')}
             title={t('TEXT_LR_REFRESH_LEAVES')}
             data-testid="trainer_leave-refresh"
-            className="h-11 min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-info/35 bg-info-bg px-3.5 text-sm font-semibold text-info hover:bg-info/20 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="h-11 min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-border bg-info-bg px-3.5 text-sm font-semibold text-info-text hover:opacity-90 disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <RefreshCw size={18} strokeWidth={2} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
+            <RefreshCw size={18} strokeWidth={2} className={isRefreshing ? 'motion-safe:animate-spin motion-reduce:hidden' : ''} aria-hidden="true" />
           </button>
         )}
 
@@ -144,7 +145,7 @@ export function TrainerOperationsLeaveRequestsLeaveFilterBar({
             type="button"
             onClick={onExportCsv}
             data-testid="trainer_leave-export-csv"
-            className="h-11 min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-success/35 bg-success-bg px-4 text-sm font-semibold text-success hover:bg-success/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="h-11 min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-border bg-success-bg px-4 text-sm font-semibold text-success-text hover:opacity-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <Download size={18} strokeWidth={2} aria-hidden="true" />
             <span>{t('TEXT_LR_CSV')}</span>

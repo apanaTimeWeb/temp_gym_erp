@@ -162,7 +162,7 @@ export default function TrainerMembersProfileProgress() {
             {beforePhoto && afterPhoto && (
               <div className="rounded-xl border border-border bg-input p-4 space-y-3" data-testid="trainer_members-transformation-comparison">
                 <div className="flex items-center gap-2 text-xs font-bold text-text-primary uppercase tracking-wider">
-                  <Sparkles size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+                  <Sparkles size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
                   <span>{t('TEXT_TRANSFORMATION_COMPARISON')}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -278,7 +278,7 @@ export default function TrainerMembersProfileProgress() {
           {selectedPhoto && (
             <div className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label={t('TEXT_EXPANDED_PHOTO_VIEW')} onClick={() => setSelectedPhoto(null)}>
               <div className="relative max-w-2xl w-full max-h-dialog-desktop my-auto flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
-                <button type="button" onClick={() => setSelectedPhoto(null)} className="self-end mb-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg bg-overlay border border-border text-text-primary hover:text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('TEXT_CLOSE_MODAL')}>
+                <button type="button" onClick={() => setSelectedPhoto(null)} className="self-end mb-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg bg-overlay border border-border text-text-primary hover:text-primary-text cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" aria-label={t('TEXT_CLOSE_MODAL')}>
                   <X size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
                 <div className="w-full aspect-square relative rounded-xl overflow-hidden bg-input border border-border shadow-dialog">

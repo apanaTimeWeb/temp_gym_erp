@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { delay, http, HttpResponse } from 'msw';
 
 /** Canonical deterministic MSW scenarios for coaching_sessions. */
@@ -36,6 +37,7 @@ const failureEnvelope = (
   success: false,
   message,
   data: null,
+  error: message,
   errorCode,
   statusCode,
   requestId,
@@ -57,27 +59,27 @@ export function createTrainerCoachingCoachingSessionsScenarioRegistry<TData>(end
     ),
     SERVER_500_ERROR: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock server returned an internal error.', 'MOCK_SERVER_500', 500, 'trainer_coaching_coaching_sessions-server-500'),
-        { status: 500 },
+        failureEnvelope('The mock server returned an internal error.', 'MOCK_SERVER_500', StatusCodes.INTERNAL_SERVER_ERROR, 'trainer_coaching_coaching_sessions-server-500'),
+        { status: StatusCodes.INTERNAL_SERVER_ERROR },
       ),
     ),
     NETWORK_TIMEOUT: http.get(endpoint, async () => {
       await delay(15000);
       return HttpResponse.json(
-        failureEnvelope('The mock request timed out.', 'MOCK_NETWORK_TIMEOUT', 504, 'trainer_coaching_coaching_sessions-timeout'),
-        { status: 504 },
+        failureEnvelope('The mock request timed out.', 'MOCK_NETWORK_TIMEOUT', StatusCodes.GATEWAY_TIMEOUT, 'trainer_coaching_coaching_sessions-timeout'),
+        { status: StatusCodes.GATEWAY_TIMEOUT },
       );
     }),
     UNAUTHORIZED_401: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock session has expired.', 'MOCK_UNAUTHORIZED', 401, 'trainer_coaching_coaching_sessions-unauthorized'),
-        { status: 401 },
+        failureEnvelope('The mock session has expired.', 'MOCK_UNAUTHORIZED', StatusCodes.UNAUTHORIZED, 'trainer_coaching_coaching_sessions-unauthorized'),
+        { status: StatusCodes.UNAUTHORIZED },
       ),
     ),
     FORBIDDEN_403: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock user does not have permission.', 'MOCK_FORBIDDEN', 403, 'trainer_coaching_coaching_sessions-forbidden'),
-        { status: 403 },
+        failureEnvelope('The mock user does not have permission.', 'MOCK_FORBIDDEN', StatusCodes.FORBIDDEN, 'trainer_coaching_coaching_sessions-forbidden'),
+        { status: StatusCodes.FORBIDDEN },
       ),
     ),
   } as const;

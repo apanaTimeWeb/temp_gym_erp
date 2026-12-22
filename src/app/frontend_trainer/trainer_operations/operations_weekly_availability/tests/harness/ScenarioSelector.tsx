@@ -18,7 +18,7 @@ export default function TrainerOperationsOperationsWeeklyAvailabilityScenarioSel
       <span>Mock scenario</span>
       <select
         aria-label="Mock scenario"
-        className="min-h-11 rounded-md border border-border bg-card px-3 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        className="min-h-11 cursor-pointer rounded-md border border-border-input bg-card px-3 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         value={value}
         onChange={(event) => onChange(event.currentTarget.value as TrainerOperationsOperationsWeeklyAvailabilityScenarioKey)}
       >

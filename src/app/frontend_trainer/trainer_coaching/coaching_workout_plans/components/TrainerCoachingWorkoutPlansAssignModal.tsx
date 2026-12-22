@@ -113,15 +113,15 @@ function AssignModalContent({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-overlay-backdrop flex items-center justify-center overflow-y-auto p-4" role="presentation" data-testid="trainer_workout-assign-modal">
-      <div ref={dialogRef} tabIndex={-1} className="my-auto w-full max-w-lg bg-overlay border border-border rounded-2xl shadow-dialog p-5 sm:p-6 max-h-[90vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className="fixed inset-0 z-30 bg-overlay-backdrop flex items-center justify-center overflow-y-auto p-4" role="presentation" data-testid="trainer_workout-assign-modal">
+      <div ref={dialogRef} tabIndex={-1} className="my-auto w-full max-w-lg bg-overlay border border-border rounded-2xl shadow-dialog p-5 sm:p-6 max-h-dialog-desktop flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className="flex items-center justify-between pb-4 border-b border-border shrink-0">
           <div>
             <h3 id={titleId} className="text-lg font-bold text-text-primary flex items-center gap-2">
-              <Dumbbell size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+              <Dumbbell size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
               {t('TEXT_WP_ASSIGN_TITLE')}
             </h3>
-            <p className="text-xs text-secondary mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               {t('TEXT_WP_PLAN_LABEL')} <span className="font-semibold text-text-primary">{plan.name}</span>
             </p>
           </div>
@@ -129,7 +129,7 @@ function AssignModalContent({
             type="button"
             onClick={() => void guardNavigation(handleClose)}
             aria-label={t('TEXT_WP_CLOSE_ASSIGN_ARIA')}
-            className="min-w-11 min-h-11 p-2 rounded-lg text-secondary hover:text-primary hover:bg-primary-subtle motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg text-text-secondary hover:text-primary-text hover:bg-primary-subtle motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_workout-assignmodal-button-close"
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />
@@ -146,52 +146,53 @@ function AssignModalContent({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor="trainer-workout-member-search" className="text-xs font-semibold text-secondary uppercase tracking-wider">
+              <label htmlFor="trainer-workout-member-search" className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                 {t('TEXT_WP_MEMBERS_CHECKLIST')}
               </label>
               {filteredMembers.length > 0 && (
                 <button
                   type="button"
                   onClick={toggleSelectAll}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
+                  className="min-h-11 inline-flex items-center gap-1 text-xs font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-2 cursor-pointer"
                 >
-                  {isAllFilteredSelected ? <CheckSquare size={16} strokeWidth={2} aria-hidden="true" /> : <Square size={16} strokeWidth={2} aria-hidden="true" />}
+                  {isAllFilteredSelected ? <CheckSquare size={18} strokeWidth={2} aria-hidden="true" /> : <Square size={18} strokeWidth={2} aria-hidden="true" />}
                   {isAllFilteredSelected ? t('TEXT_WP_DESELECT_ALL') : t('TEXT_WP_SELECT_ALL')}
                 </button>
               )}
             </div>
             <div className="relative">
-              <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" aria-hidden="true" />
+              <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
               <input
                 id="trainer-workout-member-search"
                 type="text"
+                maxLength={120}
                 value={memberSearch}
                 onChange={(e) => setMemberSearch(e.target.value)}
                 placeholder={t('TEXT_WP_SEARCH_MEMBER_PLACEHOLDER')}
-                className="w-full min-h-11 ps-9 pe-9 py-2 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 ps-10 pe-11 py-2 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
               {memberSearch && (
                 <button
                   type="button"
                   onClick={() => setMemberSearch('')}
                   aria-label={t('TEXT_WP_CLEAR_MEMBER_SEARCH_ARIA')}
-                  className="min-w-9 min-h-9 inline-flex items-center justify-center absolute end-1 top-1/2 -translate-y-1/2 text-secondary hover:text-text-primary p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="min-w-11 min-h-11 inline-flex items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
-                  <X size={16} strokeWidth={2} aria-hidden="true" />
+                  <X size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
               )}
             </div>
           </div>
 
-          <div className="overflow-y-auto border border-border rounded-xl p-2 min-h-[160px] max-h-[240px] space-y-1 custom-scrollbar">
+          <div className="overflow-y-auto border border-border rounded-xl p-2 min-h-40 max-h-60 space-y-1 custom-scrollbar">
             {isLoadingMembers ? (
-              <div className="py-8 text-center text-sm text-secondary flex items-center justify-center gap-2">
-                <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+              <div className="py-8 text-center text-sm text-text-secondary flex items-center justify-center gap-2">
+                <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
                 {t('TEXT_WP_LOADING_MEMBERS')}
               </div>
             ) : membersError ? (
               <div className="py-6 text-center space-y-2">
-                <p className="text-sm text-danger">{t('TEXT_WP_UNABLE_TO_LOAD_MEMBERS')}</p>
+                <p className="text-sm text-danger-text">{t('TEXT_WP_UNABLE_TO_LOAD_MEMBERS')}</p>
                 <button
                   type="button"
                   onClick={() => void refetchMembers()}
@@ -201,7 +202,7 @@ function AssignModalContent({
                 </button>
               </div>
             ) : filteredMembers.length === 0 ? (
-              <div className="py-8 text-center text-xs text-secondary">
+              <div className="py-8 text-center text-xs text-text-secondary">
                 {memberSearch ? t('TEXT_WP_NO_MATCHING_MEMBERS') : t('TEXT_WP_NO_MEMBERS_AVAILABLE')}
               </div>
             ) : (
@@ -210,10 +211,10 @@ function AssignModalContent({
                 return (
                   <label
                     key={member.id}
-                    className={`flex items-center justify-between p-2.5 rounded-lg border cursor-pointer motion-safe:transition-all ${
+                    className={`min-h-11 flex items-center justify-between p-2.5 rounded-lg border cursor-pointer motion-safe:transition-colors ${
                       isSelected
-                        ? 'bg-primary-subtle border-focus text-primary'
-                        : 'bg-card border-transparent text-secondary hover:bg-input hover:text-primary'
+                        ? 'bg-primary-subtle border-border-focus text-primary-text'
+                        : 'bg-card border-transparent text-text-secondary hover:bg-input hover:text-text-primary'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -221,7 +222,7 @@ function AssignModalContent({
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => toggleMember(member.id)}
-                        className="rounded border-border text-text-primary focus:ring-focus-ring w-4 h-4 cursor-pointer"
+                        className="rounded border-border-input text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring w-4 h-4 cursor-pointer"
                       />
                       <span className="text-sm font-medium block truncate text-text-primary">{member.name}</span>
                     </div>
@@ -241,7 +242,7 @@ function AssignModalContent({
           <button
             type="button"
             onClick={() => void guardNavigation(handleClose)}
-            className="min-h-11 px-4 py-2 border border-border rounded-lg text-secondary hover:bg-primary-subtle text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 px-4 py-2 border border-border rounded-lg text-text-secondary hover:bg-primary-subtle text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_workout-assignmodal-button-cancel"
           >
             {t('TEXT_CANCEL')}
@@ -253,7 +254,7 @@ function AssignModalContent({
             className="min-h-11 inline-flex min-w-36 items-center justify-center gap-2 px-5 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold disabled:opacity-60 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_workout-assignmodal-button-submit"
           >
-            {isSaving && <Loader2 size={18} className="motion-safe:animate-spin" strokeWidth={2} aria-hidden="true" />}
+            {isSaving && <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" strokeWidth={2} aria-hidden="true" />}
             <span>
               {isSaving
                 ? t('TEXT_WP_ASSIGNING')

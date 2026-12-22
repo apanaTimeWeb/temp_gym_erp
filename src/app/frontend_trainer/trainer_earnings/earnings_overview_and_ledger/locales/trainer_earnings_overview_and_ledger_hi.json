@@ -127,7 +127,11 @@
     "TEXT_TYPE_HEADER": "प्रकार",
     "TEXT_TDS_HEADER": "TDS",
     "TEXT_ACTIONS_HEADER": "कार्रवाई",
-    "TEXT_SHOWING_ENTRIES": "{total} में से {shown} प्रविष्टियाँ दिख रही हैं"
+    "TEXT_SHOWING_ENTRIES": "{total} में से {shown} प्रविष्टियाँ दिख रही हैं",
+    "TEXT_EARNINGS_SECTION_ERROR_TITLE": "यह सेक्शन प्रदर्शित नहीं हो सका",
+    "TEXT_EARNINGS_SECTION_ERROR_DESCRIPTION": "कमाई के अन्य सेक्शन उपलब्ध हैं। इस सेक्शन को दोबारा लोड करने के लिए पुनः प्रयास करें।",
+    "TEXT_EARNINGS_ERROR_NETWORK": "कमाई डेटा लोड करते समय नेटवर्क त्रुटि हुई। कनेक्शन जांचें और फिर प्रयास करें।",
+    "TEXT_EARNINGS_ERROR_TIMEOUT": "कमाई अनुरोध का समय समाप्त हो गया। कृपया फिर से प्रयास करें।"
   },
   "TEXT_RETRYING": "पुनः प्रयास हो रहा है…",
   "TEXT_COMMISSION": "कमीशन",

@@ -14,6 +14,7 @@ import { TRAINER_DASHBOARD_OVERVIEW_API } from '@/app/frontend_trainer/trainer_d
 import type { TrainerDashboardDateRange } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/types/TrainerDashboardOverviewDateRangeTypes';
 import { TRAINER_DASHBOARD_DATE_RANGE_OPTIONS } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/utils/TrainerDashboardOverviewDateRangeConstants';
 import { TrainerDashboardIsValidDateRange } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/utils/TrainerDashboardOverviewDateRangeValidation';
+import { getTrainerDashboardQueryScope } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/utils/TrainerDashboardOverviewQueryScope';
 import { TrainerDashboardResolveDateRange } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/utils/TrainerDashboardOverviewResolveDateRange';
 
 
@@ -33,10 +34,7 @@ import { TrainerDashboardResolveDateRange } from '@/app/frontend_trainer/trainer
  */
 export function useTrainerDashboardQuery() {
   const searchParams = useSearchParams();
-  const sessionUser = getUser();
-  const tenantId = sessionUser?.tenantId ?? sessionUser?.gymId ?? undefined;
-  const userId = sessionUser?.id ?? undefined;
-  const queryScope = tenantId || userId ? { tenantId, userId } : undefined;
+  const queryScope = getTrainerDashboardQueryScope(getUser());
   const rangeParam = searchParams.get('range') ?? 'this_month';
   const range = TRAINER_DASHBOARD_DATE_RANGE_OPTIONS.some((option) => option.value === rangeParam) ? rangeParam as TrainerDashboardDateRange : 'this_month';
   const resolvedRange = range === 'custom' ? { startDate: searchParams.get('startDate') ?? '', endDate: searchParams.get('endDate') ?? '' } : TrainerDashboardResolveDateRange(range);

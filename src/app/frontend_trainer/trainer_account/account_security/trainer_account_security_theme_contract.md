@@ -1,65 +1,23 @@
 # Trainer account_security — Theme Contract
 
-Global `globals.css` remains the single design-token source. This submodule consumes semantic Tailwind v4 tokens including `bg-page`, `bg-card`, `text-primary`, `text-secondary`, `border-border`, `bg-primary`, `text-on-primary`, `bg-skeleton-base`, `text-danger`, `bg-danger-bg` and `focus-visible:ring-primary`. Dark palette is default gold/soft black; light mode must work through tokens. No hardcoded raw colors or business styles in global primitives. Keyboard navigation, labels, modal focus management, mobile card layouts, reduced motion and WCAG 2.2 AA must be tested in host browser.
+Global `src/app/globals.css` remains the single design-token source (`:root`, `.dark`, `@theme inline`). This submodule consumes semantic Tailwind v4 tokens exclusively—zero hardcoded hex colors, zero opacity modifiers on semantic fills (`bg-*/10`), zero `bg-white`, zero arbitrary `[...]` utilities.
 
-## RBG 5 — verified consumed-token inventory
+## Verified Consumed Token Inventory
 
-This inventory is derived from the leaf submodule `.ts`/`.tsx` source and the `@theme inline` declarations in `frontend_trainer/globals.css`. It records existing consumption only; RBG 5 does not add, rename, or change CSS variables, Tailwind mappings, or runtime styles.
+| Consumed Tailwind Utility | `globals.css` Variable | Usage |
+|---|---|---|
+| `bg-card`, `bg-input`, `bg-overlay`, `bg-overlay-backdrop`, `bg-surface-highlight`, `bg-surface-hover` | `--bg-card`, `--bg-input`, `--bg-overlay`, `--overlay-backdrop`, `--surface-highlight`, `--surface-hover` | Main cards, password inputs, unsaved-changes dialog/backdrop, hover states |
+| `bg-primary`, `bg-primary-hover`, `text-on-primary` | `--primary`, `--primary-hover`, `--text-on-primary` | Submit and not-found primary actions |
+| `bg-success`, `bg-success-bg`, `text-success`, `text-success-text` | `--success`, `--success-bg`, `--success-text` | Account protection accent, strength indicator, status badges |
+| `bg-warning-bg`, `text-warning`, `text-warning-text` | `--warning-bg`, `--warning`, `--warning-text` | Pending edits badge and fair strength indicator |
+| `bg-info-bg`, `text-info`, `text-info-text` | `--info-bg`, `--info`, `--info-text` | Credentials protected badge, email icon, good strength indicator |
+| `bg-danger`, `bg-danger-bg`, `border-danger`, `text-danger`, `text-danger-text`, `text-on-danger` | `--danger`, `--danger-bg`, `--danger-text`, `--text-on-danger` | Error banners, section ErrorBoundary fallback, inline validation errors (`text-danger-text`), leave confirm button |
+| `bg-skeleton-base` | `--skeleton-base` | Loading skeletons |
+| `border-border`, `border-border-input`, `ring-focus-ring` | `--border`, `--border-input`, `--focus-ring` | Card hairlines, `>=3:1` input/select borders, keyboard focus rings |
+| `text-text-primary`, `text-text-secondary` | `--text-primary`, `--text-secondary` | Headings, body copy, labels, captions |
+| `text-section-title` | `--font-size-section-title` | Dialog and not-found headings |
+| `shadow-card`, `shadow-dialog` | `--shadow-card`, `--shadow-dialog` | Card and dialog elevation |
+| `z-30` | Z-index modal/dialog layer | Unsaved-changes modal |
+| `motion-safe:*`, `motion-reduce:hidden`, `duration-base` | `--duration-base` | Reduced-motion compliant transitions and spinner fallbacks |
 
-| Consumed Tailwind utility | `globals.css` mapping |
-|---|---|
-| `bg-card` | `--bg-card` |
-| `bg-input` | `--bg-input` |
-| `bg-primary` | `--primary` |
-| `bg-skeleton-base` | `--skeleton-base` |
-| `border-border` | `--border` |
-| `ring-primary` | `--primary` |
-| `text-danger` | `--danger` |
-| `text-on-primary` | `--text-on-primary` |
-| `text-primary` | `--primary` |
-| `text-section-title` | `--font-size-section-title` |
-
-**Utility mapping qualification:** the source also references `text-secondary`. `globals.css` declares the corresponding `--text-secondary` / `--text-disabled` variables and maps them as `--color-text-secondary` / `--color-text-disabled`; the supplied `@theme inline` therefore exposes `text-text-secondary` / `text-text-disabled`, not the shorter utility names found in source. No alias was invented or added in this documentation-only batch; host Tailwind resolution remains to be verified.
-
-The class `text-primary`, where present, maps to `--primary` (the primary accent); the separate foreground variable `--text-primary` is exposed by `@theme inline` as `text-text-primary`.
-
-## RBG 5 — verified consumed-token inventory
-
-This inventory is derived from the leaf submodule `.ts`/`.tsx` source and the `@theme inline` declarations in `frontend_trainer/globals.css`. It records existing consumption only; RBG 5 does not add, rename, or change CSS variables, Tailwind mappings, or runtime styles.
-
-| Consumed Tailwind utility | `globals.css` mapping |
-|---|---|
-| `bg-card` | `--bg-card` |
-| `bg-input` | `--bg-input` |
-| `bg-primary` | `--primary` |
-| `bg-skeleton-base` | `--skeleton-base` |
-| `border-border` | `--border` |
-| `ring-primary` | `--primary` |
-| `text-danger` | `--danger` |
-| `text-on-primary` | `--text-on-primary` |
-| `text-primary` | `--primary` |
-| `text-section-title` | `--font-size-section-title` |
-
-The class `text-primary`, where present, maps to `--primary` (the primary accent); the separate foreground variable `--text-primary` is exposed by `@theme inline` as `text-text-primary`.
-
-## RBG 5 — verified consumed-token inventory
-
-This inventory is derived from the leaf submodule `.ts`/`.tsx` source and the `@theme inline` declarations in `frontend_trainer/globals.css`. It records existing consumption only; RBG 5 does not add, rename, or change CSS variables, Tailwind mappings, or runtime styles.
-
-| Consumed Tailwind utility | `globals.css` mapping |
-|---|---|
-| `bg-card` | `--bg-card` |
-| `bg-input` | `--bg-input` |
-| `bg-primary` | `--primary` |
-| `bg-skeleton-base` | `--skeleton-base` |
-| `border-border` | `--border` |
-| `ring-primary` | `--primary` |
-| `text-danger` | `--danger` |
-| `text-on-primary` | `--text-on-primary` |
-| `text-primary` | `--primary` |
-| `text-section-title` | `--font-size-section-title` |
-
-**Utility mapping qualification:** the source also references `text-secondary`. `globals.css` declares the corresponding `--text-secondary` / `--text-disabled` variables and maps them as `--color-text-secondary` / `--color-text-disabled`; the supplied `@theme inline` therefore exposes `text-text-secondary` / `text-text-disabled`, not the shorter utility names found in source. No alias was invented or added in this documentation-only batch; host Tailwind resolution remains to be verified.
-
-The class `text-primary`, where present, maps to `--primary` (the primary accent); the separate foreground variable `--text-primary` is exposed by `@theme inline` as `text-text-primary`.
-
+> Note: Duplicate RBG 5 inventory blocks and stale `ring-primary` / `text-secondary` references were removed on 2026-12-22 to match actual source.

@@ -13,7 +13,7 @@ import {
   TRAINER_MEMBERS_MEMBER_STATUS_LABEL_KEYS,
   TRAINER_MEMBERS_MEMBERS_STATUS_COLORS,
 } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileConstants';
-import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_ROUTES } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_ROUTES } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/trainer_members_directory_and_profile.url_config';
 import { TrainerMembersMaskSensitiveData } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileDisplayFormatters';
 import type { TrainerMembersMember } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/types/TrainerMembersDirectoryAndProfileTypes';
 
@@ -159,7 +159,7 @@ export default function TrainerMembersDirectoryAndProfileQuickViewModal({
         <div className="p-5 sm:p-6 space-y-5">
           {hasMedicalAlert && (
             <div className="rounded-xl border border-danger bg-danger-bg p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-danger-text">
-              <AlertTriangle size={18} strokeWidth={2} className="shrink-0 mt-0.5 text-danger" aria-hidden="true" />
+              <AlertTriangle size={18} strokeWidth={2} className="shrink-0 mt-0.5 text-danger-text" aria-hidden="true" />
               <div>
                 <p className="font-bold uppercase tracking-wide text-xs">{t('TEXT_MEDICAL_RESTRICTIONS_ALERT')}</p>
                 <p className="mt-0.5 text-text-primary">{member.medicalRestrictions}</p>

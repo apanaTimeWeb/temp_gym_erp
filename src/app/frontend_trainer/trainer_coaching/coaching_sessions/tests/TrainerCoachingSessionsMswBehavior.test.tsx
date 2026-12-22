@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -138,8 +139,8 @@ describe('coaching_sessions MSW behavioral flows', () => {
         seenKeys.push(request.headers.get('Idempotency-Key') ?? '');
         if (attempt === 1) {
           return HttpResponse.json(
-            { success: false, requestId: 'err-del-1', errorCode: 'SERVER_ERROR', statusCode: 500, message: 'Delete failed temporarily', data: null },
-            { status: 500 },
+            { success: false, requestId: 'err-del-1', error: 'Delete failed temporarily', errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, message: 'Delete failed temporarily', data: null },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({
@@ -152,9 +153,9 @@ describe('coaching_sessions MSW behavioral flows', () => {
     );
 
     expect(TRAINER_COACHING_SESSIONS_API.BOOKING_REQUESTS).toBe('/trainer/trainer_sessions/booking-requests');
-    expect(TRAINER_SESSIONS_QUERY_KEYS.bookingRequests({ tenantId: 'gym-1', userId: 'tr-1' })).toEqual([
+    expect(TRAINER_SESSIONS_QUERY_KEYS.bookingRequests({ tenantId: 'gym-1', branchId: 'all', userId: 'tr-1' })).toEqual([
       'trainer_sessions',
-      { tenantId: 'gym-1', userId: 'tr-1' },
+      { tenantId: 'gym-1', branchId: 'all', userId: 'tr-1' },
       'bookingRequests',
     ]);
 

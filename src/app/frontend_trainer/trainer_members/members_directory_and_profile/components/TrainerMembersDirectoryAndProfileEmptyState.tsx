@@ -28,12 +28,12 @@ export default function TrainerMembersEmptyState({ isFiltered }: TrainerMembersE
   return (
     <div data-testid="trainer_members-empty-state" className="flex flex-col items-center justify-center py-16 bg-card rounded-2xl border border-border">
       <div className="w-16 h-16 bg-primary-subtle rounded-full flex items-center justify-center mb-4 text-primary-text">
-        <Users size={18}  strokeWidth={2}/>
+        <Users size={18} strokeWidth={2} aria-hidden="true" />
       </div>
       <h3 className="text-xl font-bold text-text-primary mb-2">
         {isFiltered ? t("TEXT_NO_MEMBERS_FOUND") : t("TEXT_NO_MEMBERS_YET")}
       </h3>
-      <p className="text-secondary text-center max-w-md">
+      <p className="text-text-secondary text-center max-w-md">
         {isFiltered 
           ? t("TEXT_TRY_ADJUSTING_YOUR_SEARCH_OR_STATUS_FILT_596BC1D3") 
           : t("TEXT_YOUR_GYM_IS_CURRENTLY_EMPTY_ADD_YOUR_FIR_3F99E3E4")}

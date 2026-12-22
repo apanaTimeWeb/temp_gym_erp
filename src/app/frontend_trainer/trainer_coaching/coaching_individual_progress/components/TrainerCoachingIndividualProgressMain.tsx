@@ -3,6 +3,7 @@
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import TrainerCoachingIndividualProgressLocalProviders from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/components/TrainerCoachingIndividualProgressLocalProviders';
+import TrainerCoachingIndividualProgressSectionErrorBoundary from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/components/TrainerCoachingIndividualProgressSectionErrorBoundary';
 import TrainerProgressTrackingIndividualView from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/components/TrainerCoachingIndividualProgressProgressTrackingIndividualView';
 import TrainerProgressTrackingModal from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/components/TrainerCoachingIndividualProgressProgressTrackingModal';
 import { useTrainerProgressTrackingMain } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/hooks/useTrainerCoachingIndividualProgressProgressTrackingMain';
@@ -17,7 +18,7 @@ function TrainerCoachingIndividualProgressMainContent() {
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-info" />
         <div className="relative">
           <h1 className="text-page-title font-extrabold text-text-primary">{t('TEXT_INDIVIDUAL')}</h1>
-          <p className="mt-1 text-sm text-secondary">{t('TEXT_BODY_MEASUREMENTS_AND_FITNESS_METRICS_OVER_TIME')}</p>
+          <p className="mt-1 text-sm text-text-secondary">{t('TEXT_BODY_MEASUREMENTS_AND_FITNESS_METRICS_OVER_TIME')}</p>
         </div>
         <button type="button" onClick={model.openAddModal} disabled={!model.selectedMemberId || model.membersQuery.isPending || model.membersQuery.isError}
           title={!model.selectedMemberId ? t('TEXT_SELECT_MEMBER') : undefined}
@@ -26,7 +27,18 @@ function TrainerCoachingIndividualProgressMainContent() {
           <Plus size={18} strokeWidth={2} aria-hidden="true" />{t('TEXT_ADD_ENTRY')}
         </button>
       </div>
-      <TrainerProgressTrackingIndividualView model={model} />
+      <TrainerCoachingIndividualProgressSectionErrorBoundary
+        sectionName="individual-progress"
+        title={t('TEXT_SECTION_ERROR_TITLE')}
+        description={t('TEXT_SECTION_ERROR_DESCRIPTION')}
+        retryLabel={t('TEXT_RETRY')}
+        onRetry={() => {
+          model.retryMembers();
+          void model.progressQuery.refetch();
+        }}
+      >
+        <TrainerProgressTrackingIndividualView model={model} />
+      </TrainerCoachingIndividualProgressSectionErrorBoundary>
       {model.showModal && <TrainerProgressTrackingModal
         editingEntry={model.editingEntry} onSave={model.handleSave}
         onClose={model.closeModal} testId="trainer-individual-progress-modal" />}

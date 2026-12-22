@@ -2,19 +2,15 @@
 // DATA FLOW: Selected member ID and URL view state -> profile & broadcast support queries -> TrainerMembersApi -> TanStack Query -> UI.
 import { useQuery } from '@tanstack/react-query';
 import { getUser } from '@/lib/api';
-import { TrainerMembersApi } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi';
 import {
-  TRAINER_MEMBERS_QUERY_KEYS,
-  type TrainerMembersQueryScope,
-} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
+  TrainerMembersApi,
+  TrainerMembersApiError,
+} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi';
+import { TRAINER_MEMBERS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
+import { getTrainerMembersQueryScope } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileQueryScope';
 
-function resolveProfileQueryScope(): TrainerMembersQueryScope | undefined {
-  const user = typeof getUser === 'function' ? getUser() : null;
-  if (!user) return undefined;
-  const tenantId = user.tenantId ?? user.gymId;
-  const userId = user.id;
-  if (!tenantId && !userId) return undefined;
-  return { ...(tenantId ? { tenantId } : {}), ...(userId ? { userId } : {}) };
+function resolveProfileQueryScope() {
+  return getTrainerMembersQueryScope(typeof getUser === 'function' ? getUser() : null);
 }
 
 /** Fetches member attendance records for the profile attendance calendar tab. */
@@ -24,7 +20,9 @@ export function useTrainerMembersMemberAttendanceQuery(memberId: string) {
     queryKey: TRAINER_MEMBERS_QUERY_KEYS.attendance(memberId, scope),
     queryFn: async () => {
       const response = await TrainerMembersApi.fetchMemberAttendance(memberId);
-      if (!response.success) throw new Error(response.message);
+      if (!response.success) {
+        throw new TrainerMembersApiError(response.message, response.errorCode, response.statusCode);
+      }
       return response.data;
     },
     enabled: Boolean(memberId),
@@ -39,7 +37,9 @@ export function useTrainerMembersMemberDietPlansQuery(enabled: boolean) {
     queryKey: TRAINER_MEMBERS_QUERY_KEYS.dietPlans(scope),
     queryFn: async () => {
       const response = await TrainerMembersApi.fetchDietPlans();
-      if (!response.success || !response.data) throw new Error(response.message);
+      if (!response.success) {
+        throw new TrainerMembersApiError(response.message, response.errorCode, response.statusCode);
+      }
       return response.data.dietPlans;
     },
     enabled,
@@ -53,7 +53,9 @@ export function useTrainerMembersMemberWorkoutPlansQuery(enabled: boolean) {
     queryKey: TRAINER_MEMBERS_QUERY_KEYS.workoutPlans(scope),
     queryFn: async () => {
       const response = await TrainerMembersApi.fetchWorkoutPlans();
-      if (!response.success || !response.data) throw new Error(response.message);
+      if (!response.success) {
+        throw new TrainerMembersApiError(response.message, response.errorCode, response.statusCode);
+      }
       return response.data.workouts;
     },
     enabled,
@@ -67,7 +69,9 @@ export function useTrainerMembersMemberProgressEntriesQuery(memberId: string) {
     queryKey: TRAINER_MEMBERS_QUERY_KEYS.progress(memberId, scope),
     queryFn: async () => {
       const response = await TrainerMembersApi.fetchMemberProgressEntries(memberId);
-      if (!response.success || !response.data) throw new Error(response.message);
+      if (!response.success) {
+        throw new TrainerMembersApiError(response.message, response.errorCode, response.statusCode);
+      }
       return response.data;
     },
     enabled: Boolean(memberId),

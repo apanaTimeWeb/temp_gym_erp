@@ -65,7 +65,14 @@
     "TEXT_CHANGE_PASSWORD_SUBTITLE": "Verify your current password and choose a new password with at least 8 characters.",
     "TEXT_PASSWORD_ACTION_READY": "Ready to update your account password.",
     "TEXT_PASSWORD_ACTION_IDLE": "Enter your current and new password to update.",
-    "TEXT_RESET": "Reset"
+    "TEXT_RESET": "Reset",
+    "TEXT_SECTION_ERROR_TITLE": "Section unavailable",
+    "TEXT_SECTION_ERROR_DESCRIPTION": "The security form could not be displayed. You can retry without leaving the page.",
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "An unexpected error occurred."
+    }
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "Select an option...",

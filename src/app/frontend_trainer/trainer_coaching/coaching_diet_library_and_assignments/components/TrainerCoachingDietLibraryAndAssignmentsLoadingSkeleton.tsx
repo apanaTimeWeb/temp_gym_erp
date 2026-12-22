@@ -11,4 +11,19 @@ import TrainerInfrastructureSkeletonBlock from '@/app/frontend_trainer/trainer_c
  * @dependencies Uses only documented library module dependencies and approved global infrastructure/UI primitives.
  * @edge-case Does not expose fake business records while data is unavailable.
  */
-export default function TrainerLibraryLoadingSkeleton() { return <div data-testid="trainer_library-loading-skeleton" className="contents"> <div className="p-6 space-y-5"><TrainerInfrastructureSkeletonBlock className="h-14 rounded-xl" /><div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">{Array.from({ length: 6 }).map((_, i) => <TrainerInfrastructureSkeletonBlock key={`skeleton-card-${i}`} className="h-48 rounded-xl" />)}</div></div> </div>; }
+const SKELETON_CARD_IDS = ['sk-1', 'sk-2', 'sk-3', 'sk-4', 'sk-5', 'sk-6'] as const;
+
+export default function TrainerLibraryLoadingSkeleton() {
+  return (
+    <div data-testid="trainer_library-loading-skeleton" className="contents">
+      <div className="p-6 space-y-5">
+        <TrainerInfrastructureSkeletonBlock className="h-14 rounded-xl" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          {SKELETON_CARD_IDS.map((cardId) => (
+            <TrainerInfrastructureSkeletonBlock key={cardId} className="h-48 rounded-xl" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

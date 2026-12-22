@@ -40,6 +40,7 @@ export default function TrainerMembersTrainerNotesForm({
       <textarea
         id="trainer-notes-text"
         rows={4}
+        maxLength={2000}
         disabled={isPending}
         placeholder={t('PLACEHOLDER_NOTE_INPUT')}
         aria-invalid={Boolean(errors.text)}
@@ -49,7 +50,9 @@ export default function TrainerMembersTrainerNotesForm({
       />
       {errors.text && (
         <p id="trainer-notes-validation" role="alert" className="text-sm text-danger-text">
-          {t('TEXT_NOTE')} {t('TEXT_REQUIRED')}
+          {errors.text.message === 'ERR_NOTE_TOO_LONG'
+            ? t('ERR_NOTE_TOO_LONG')
+            : `${t('TEXT_NOTE')} ${t('TEXT_REQUIRED')}`}
         </p>
       )}
       {isError && (
@@ -59,14 +62,14 @@ export default function TrainerMembersTrainerNotesForm({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <button
-          disabled={isPending || !hasDraftText}
+          disabled={isPending}
           type="submit"
-          className="min-h-11 inline-flex items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          className="min-h-11 inline-flex items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           data-testid="trainer_notes-save-button"
         >
           {isPending ? (
             <>
-              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
               <span>{t('TEXT_SAVING_NOTE')}</span>
             </>
           ) : (

@@ -36,6 +36,3 @@ export function buildTrainerAccountSecurityViewHref(pathname: string, params: UR
   nextParams.set(TRAINER_ACCOUNT_SECURITY_VIEW_QUERY_PARAM, view);
   return `${pathname}?${nextParams.toString()}`;
 }
-
-
-export type { TrainerAccountSecurityScreenView } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountAccountSecurityAuxiliaryTypes';

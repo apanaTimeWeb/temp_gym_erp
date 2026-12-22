@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -146,7 +147,7 @@ describe('OperationsMemberAttendance MSW end-to-end flows', () => {
         seenKeys.push(request.headers.get('Idempotency-Key') ?? '');
         attempt += 1;
         if (attempt === 1) {
-          return HttpResponse.json({ success: false, message: 'Temporary checkout gateway error' }, { status: 500 });
+          return HttpResponse.json({ success: false, message: 'Temporary checkout gateway error', error: 'Temporary checkout gateway error' }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
         }
         return HttpResponse.json({
           success: true,
@@ -183,7 +184,7 @@ describe('OperationsMemberAttendance MSW end-to-end flows', () => {
   it('surfaces backend API error state with retry action when attendance fetch fails', async () => {
     server.use(
       http.get(`${apiBase}${TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE}`, () =>
-        HttpResponse.json({ success: false, message: 'Backend down' }, { status: 500 })
+        HttpResponse.json({ success: false, message: 'Backend down', error: 'Backend down' }, { status: StatusCodes.INTERNAL_SERVER_ERROR })
       )
     );
 

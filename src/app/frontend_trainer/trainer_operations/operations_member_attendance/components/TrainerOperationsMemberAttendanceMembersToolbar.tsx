@@ -41,18 +41,18 @@ export default function TrainerOperationsMemberAttendanceMembersToolbar({
       <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0">
         <label htmlFor="trainer-member-attendance-search" className="sr-only">{t('TEXT_SEARCH_PLACEHOLDER')}</label>
         <div className="relative min-w-0 w-full sm:w-64">
-          <Search size={17} strokeWidth={2} aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-info pointer-events-none" />
-          <input id="trainer-member-attendance-search" type="search" value={search}
+          <Search size={18} strokeWidth={2} aria-hidden="true" className="absolute start-3 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" />
+          <input id="trainer-member-attendance-search" type="search" maxLength={120} value={search}
             onChange={(event) => setSearch(event.target.value)} placeholder={t('TEXT_SEARCH_PLACEHOLDER')}
-            className="h-11 min-h-11 w-full rounded-xl border border-border bg-input ps-10 pe-11 text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
+            className="h-11 min-h-11 w-full rounded-xl border border-border-input bg-input ps-10 pe-12 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="absolute end-1.5 top-1/2 -translate-y-1/2 min-w-9 min-h-9 inline-flex items-center justify-center text-secondary hover:text-primary rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="absolute end-0 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center text-text-secondary hover:text-primary-text rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               aria-label={t('TEXT_MA_CLEAR_SEARCH')}
             >
-              <X size={14} aria-hidden="true" />
+              <X size={16} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -67,7 +67,7 @@ export default function TrainerOperationsMemberAttendanceMembersToolbar({
             onChange={(e) => onStatusFilterChange(e.target.value as 'ALL' | 'IN_GYM' | 'CHECKED_OUT')}
             aria-label={t('TEXT_MA_STATUS_FILTER_LABEL')}
             data-testid="trainer-member-attendance-filter-status"
-            className="h-11 min-h-11 w-full sm:w-auto rounded-xl border border-border bg-input px-3.5 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="h-11 min-h-11 w-full sm:w-auto rounded-xl border border-border-input bg-input px-3.5 text-sm font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             <option value="ALL">{t('TEXT_MA_STATUS_ALL')}</option>
             <option value="IN_GYM">{t('TEXT_MA_STATUS_IN_GYM')}</option>
@@ -85,27 +85,27 @@ export default function TrainerOperationsMemberAttendanceMembersToolbar({
             className={`inline-flex h-11 min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${
               showQuickMark
                 ? 'border-success bg-success text-on-success shadow-sm'
-                : 'border-success/30 bg-success-bg hover:brightness-105 text-success'
+                : 'border-success bg-success-bg hover:opacity-90 text-success-text'
             }`}
           >
-            <UserCheck size={16} aria-hidden="true" />
+            <UserCheck size={18} strokeWidth={2} aria-hidden="true" />
             <span>{t('TEXT_MA_QUICK_MARK_SHORT')}</span>
           </button>
         )}
         <button type="button" onClick={() => void model.handleRefresh()} disabled={model.isRefreshing}
           aria-label={t('TEXT_REFRESH_ATTENDANCE_RECORDS')}
-          className="inline-flex h-11 min-h-11 items-center justify-center gap-2 rounded-xl border border-info/30 bg-info-bg hover:brightness-105 px-4 text-sm text-info font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer">
-          {model.isRefreshing ? <Loader2 size={16} className="motion-safe:animate-spin" aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />}
+          className="inline-flex h-11 min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-info-bg hover:opacity-90 px-4 text-sm text-info-text font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60 cursor-pointer">
+          {model.isRefreshing ? <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" /> : <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />}
           <span>{t('TEXT_REFRESH')}</span>
         </button>
         {onExportCsv && (
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex h-11 min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info/30 bg-info-bg hover:brightness-105 px-4 text-sm text-info font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="inline-flex h-11 min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-info-bg hover:opacity-90 px-4 text-sm text-info-text font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer-member-attendance-export-csv"
           >
-            <Download size={16} aria-hidden="true" />
+            <Download size={18} strokeWidth={2} aria-hidden="true" />
             <span>{t('TEXT_MA_EXPORT')}</span>
           </button>
         )}

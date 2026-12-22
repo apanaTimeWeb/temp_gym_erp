@@ -39,7 +39,7 @@ export function TrainerMembersDirectoryAndProfileDailyAdherenceTracker({
     <div className="bg-input border border-border rounded-xl p-5 space-y-4" data-testid="trainer_members-meal-adherence-tracker">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-2">
-          <CheckCircle2 size={18} strokeWidth={2} className="text-success" aria-hidden="true" />
+          <CheckCircle2 size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" />
           <div>
             <h4 className="text-sm font-bold text-text-primary">{t('TEXT_ADHERENCE_TITLE')}</h4>
             <p className="text-xs text-text-secondary">{t('TEXT_ADHERENCE_SUBTITLE')}</p>
@@ -134,7 +134,7 @@ export function TrainerMembersDirectoryAndProfileDailyAdherenceTracker({
           <button
             type="button"
             onClick={onResetWater}
-            className="min-h-11 px-3 py-2 text-xs font-semibold text-text-secondary hover:text-danger cursor-pointer"
+            className="min-h-11 px-3 py-2 text-xs font-semibold text-text-secondary hover:text-danger-text cursor-pointer"
           >
             {t('TEXT_RESET')}
           </button>

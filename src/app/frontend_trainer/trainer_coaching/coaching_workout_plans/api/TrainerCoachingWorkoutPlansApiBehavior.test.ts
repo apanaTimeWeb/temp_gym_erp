@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
 import { TrainerWorkoutApi } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/api/TrainerCoachingWorkoutPlansApi';
 import { TRAINER_WORKOUT_MOCK_WORKOUTS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/mocks/handlers/TrainerCoachingWorkoutPlansMockData';
@@ -48,23 +49,23 @@ describe('Trainer workout API behavior', () => {
   });
 
   it('propagates canonical failure envelopes for workout and exercise writes before parsing null payloads', async () => {
-    const failure = { success: false, requestId: 'workout-write-failure', message: 'Write rejected', data: null, errorCode: 'WRITE_REJECTED', statusCode: 403 };
+    const failure = { success: false, requestId: 'workout-write-failure', message: 'Write rejected', data: null, error: 'Forbidden', errorCode: 'WRITE_REJECTED', statusCode: StatusCodes.FORBIDDEN };
     apiFetch.mockResolvedValueOnce(failure);
-    await expect(TrainerWorkoutApi.deleteWorkout('wk-1', 'delete-workout-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: 403 });
+    await expect(TrainerWorkoutApi.deleteWorkout('wk-1', 'delete-workout-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: StatusCodes.FORBIDDEN });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'exercise-delete-failure' });
-    await expect(TrainerWorkoutApi.deleteExercise('ex-1', 'delete-exercise-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: 403 });
+    await expect(TrainerWorkoutApi.deleteExercise('ex-1', 'delete-exercise-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: StatusCodes.FORBIDDEN });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'workout-create-failure' });
-    await expect(TrainerWorkoutApi.createWorkout({ name: 'Plan', level: 'Beginner', days: 3, exercises: 8, focus: 'General Fitness', duration: '45 mins' }, 'create-workout-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: 403 });
+    await expect(TrainerWorkoutApi.createWorkout({ name: 'Plan', level: 'Beginner', days: 3, exercises: 8, focus: 'General Fitness', duration: '45 mins' }, 'create-workout-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: StatusCodes.FORBIDDEN });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'workout-update-failure' });
-    await expect(TrainerWorkoutApi.updateWorkout('wk-1', { name: 'Updated' }, 'update-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: 403 });
+    await expect(TrainerWorkoutApi.updateWorkout('wk-1', { name: 'Updated' }, 'update-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: StatusCodes.FORBIDDEN });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'exercise-create-failure' });
-    await expect(TrainerWorkoutApi.createExercise({ name: 'Squat', muscle: 'Legs', difficulty: 'Beginner' }, 'create-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: 403 });
+    await expect(TrainerWorkoutApi.createExercise({ name: 'Squat', muscle: 'Legs', difficulty: 'Beginner' }, 'create-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: StatusCodes.FORBIDDEN });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'exercise-update-failure' });
-    await expect(TrainerWorkoutApi.updateExercise('ex-1', { name: 'Squat' }, 'update-exercise-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: 403 });
+    await expect(TrainerWorkoutApi.updateExercise('ex-1', { name: 'Squat' }, 'update-exercise-key')).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: StatusCodes.FORBIDDEN });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'workout-read-failure' });
-    await expect(TrainerWorkoutApi.fetchWorkouts()).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: 403 });
+    await expect(TrainerWorkoutApi.fetchWorkouts()).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: StatusCodes.FORBIDDEN });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'exercise-read-failure' });
-    await expect(TrainerWorkoutApi.fetchExercises()).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: 403 });
+    await expect(TrainerWorkoutApi.fetchExercises()).rejects.toMatchObject({ message: 'Write rejected', errorCode: 'WRITE_REJECTED', statusCode: StatusCodes.FORBIDDEN });
   });
 
   it('rejects malformed success envelopes and propagates transport failures', async () => {

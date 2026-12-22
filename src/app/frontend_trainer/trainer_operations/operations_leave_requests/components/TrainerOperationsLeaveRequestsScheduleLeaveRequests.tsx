@@ -14,6 +14,7 @@ import { useTrainerInfrastructureFeedback } from '@/app/frontend_trainer/trainer
 import { useTrainerInfrastructureIdempotencyKey } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/hooks/TrainerOperationsLeaveRequestsuseTrainerInfrastructureIdempotencyKey';
 import { TrainerOperationsLeaveRequestsLeaveKpis } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsLeaveKpis';
 import { TrainerOperationsLeaveRequestsLeaveTable } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsLeaveTable';
+import TrainerOperationsLeaveRequestsSectionErrorBoundary from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsSectionErrorBoundary';
 
 export default function TrainerScheduleLeaveRequests() {
   const t = useTranslations('TRAINER_SCHEDULE');
@@ -61,7 +62,7 @@ export default function TrainerScheduleLeaveRequests() {
     return (
       <div className="p-6" role="alert" data-testid="trainer_schedule-schedule-leave_requests_unable_to_load_leave_requests">
         <div className="rounded-xl border border-border bg-danger-bg p-5" data-testid="trainer_schedule-trainer_schedule-leave-requests-danger-state-30-1">
-          <p className="text-sm font-semibold text-danger" data-testid="trainer_schedule-leave-requests_error_state">
+          <p className="text-sm font-semibold text-danger-text" data-testid="trainer_schedule-leave-requests_error_state">
             {t('TEXT_UNABLE_TO_LOAD_LEAVE_REQUESTS')}
           </p>
           <button
@@ -73,7 +74,7 @@ export default function TrainerScheduleLeaveRequests() {
           >
             {isFetching ? (
               <>
-                <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" strokeWidth={2} />
+                <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" strokeWidth={2} />
                 {t('TEXT_RETRYING')}
               </>
             ) : (
@@ -87,20 +88,24 @@ export default function TrainerScheduleLeaveRequests() {
 
   return (
     <div className="space-y-6">
-      <TrainerOperationsLeaveRequestsLeaveKpis
-        totalRequests={totalRequests}
-        approvedLeaves={approvedLeaves}
-        pendingLeaves={pendingLeaves}
-        leaveBalance={leaveBalance}
-      />
-      <TrainerOperationsLeaveRequestsLeaveTable
-        leaveRequests={leaveRequests}
-        openLeaveModal={openLeaveModal}
-        onWithdrawLeave={handleWithdrawLeave}
-        withdrawing={withdrawLeavePending}
-        onRefresh={() => void refetch()}
-        isRefreshing={isFetching}
-      />
+      <TrainerOperationsLeaveRequestsSectionErrorBoundary sectionName={t('TEXT_LEAVE_REQUESTS')}>
+        <TrainerOperationsLeaveRequestsLeaveKpis
+          totalRequests={totalRequests}
+          approvedLeaves={approvedLeaves}
+          pendingLeaves={pendingLeaves}
+          leaveBalance={leaveBalance}
+        />
+      </TrainerOperationsLeaveRequestsSectionErrorBoundary>
+      <TrainerOperationsLeaveRequestsSectionErrorBoundary sectionName={t('TEXT_TIME_OFF_REQUESTS')}>
+        <TrainerOperationsLeaveRequestsLeaveTable
+          leaveRequests={leaveRequests}
+          openLeaveModal={openLeaveModal}
+          onWithdrawLeave={handleWithdrawLeave}
+          withdrawing={withdrawLeavePending}
+          onRefresh={() => void refetch()}
+          isRefreshing={isFetching}
+        />
+      </TrainerOperationsLeaveRequestsSectionErrorBoundary>
     </div>
   );
 }

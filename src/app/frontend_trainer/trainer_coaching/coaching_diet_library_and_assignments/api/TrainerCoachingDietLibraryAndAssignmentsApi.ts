@@ -1,7 +1,6 @@
 // RESPONSIBILITY: Provides strongly typed network calls for the Trainer Diet Library feature.
 // DATA FLOW: Library URL contract -> apiFetch -> canonical response schema -> TanStack Query/UI.
 import { apiFetch } from '@/lib/api';
-import type { ApiResponse } from '@/lib/api';
 import { TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/config/trainer_coaching_diet_library_and_assignments.url_config';
 import {
   TrainerLibraryAssignedMembersResponseSchema,
@@ -9,7 +8,8 @@ import {
   TrainerLibraryMutationResponseSchema,
 } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/schemas/TrainerCoachingDietLibraryAndAssignmentsApiSchema';
 
-class TrainerLibraryApiError extends Error {
+/** Typed domain error carrying verified backend API error envelope metadata. */
+export class TrainerLibraryApiError extends Error {
   constructor(message: string, readonly errorCode: string, readonly statusCode: number) {
     super(message);
     this.name = 'TrainerLibraryApiError';
@@ -22,7 +22,7 @@ export const TrainerLibraryApi = {
     const url = query
       ? `${TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.DIET_PLANS_BASE}?${query}`
       : TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.DIET_PLANS_BASE;
-    const raw = await apiFetch<ApiResponse<unknown>>(url);
+    const raw = await apiFetch<unknown>(url);
     const response = TrainerLibraryDietPlansResponseSchema.parse(raw);
     if (!response.success) {
       throw new TrainerLibraryApiError(response.message, response.errorCode, response.statusCode);
@@ -31,7 +31,7 @@ export const TrainerLibraryApi = {
   },
 
   fetchAssignedMembers: async () => {
-    const raw = await apiFetch<ApiResponse<unknown>>(
+    const raw = await apiFetch<unknown>(
       TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.ASSIGNED_MEMBERS,
     );
     const response = TrainerLibraryAssignedMembersResponseSchema.parse(raw);
@@ -42,7 +42,7 @@ export const TrainerLibraryApi = {
   },
 
   assignDietPlan: async (memberId: string, dietPlanId: string, idempotencyKey: string) => {
-    const raw = await apiFetch<ApiResponse<unknown>>(
+    const raw = await apiFetch<unknown>(
       TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.ASSIGN_DIET(memberId),
       {
         method: 'PATCH',
@@ -58,7 +58,7 @@ export const TrainerLibraryApi = {
   },
 
   createDietPlan: async (data: Record<string, unknown>, idempotencyKey: string) => {
-    const raw = await apiFetch<ApiResponse<unknown>>(
+    const raw = await apiFetch<unknown>(
       TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.DIET_PLANS_BASE,
       {
         method: 'POST',
@@ -74,7 +74,7 @@ export const TrainerLibraryApi = {
   },
 
   updateDietPlan: async (id: string, data: Record<string, unknown>, idempotencyKey: string) => {
-    const raw = await apiFetch<ApiResponse<unknown>>(
+    const raw = await apiFetch<unknown>(
       TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.DIET_PLAN_MUTATION(id),
       {
         method: 'PATCH',
@@ -90,7 +90,7 @@ export const TrainerLibraryApi = {
   },
 
   requestDietPlanDeletion: async (id: string, reason: string, idempotencyKey: string) => {
-    const raw = await apiFetch<ApiResponse<unknown>>(
+    const raw = await apiFetch<unknown>(
       TRAINER_COACHING_DIET_LIBRARY_AND_ASSIGNMENTS_API.REQUEST_DELETION(id),
       {
         method: 'POST',

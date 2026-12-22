@@ -6,16 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useTrainerInfrastructureDialogFocusTrap } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/hooks/TrainerCoachingDietLibraryAndAssignmentsuseTrainerInfrastructureDialogFocusTrap';
 import { useTrainerInfrastructureIdempotencyKey } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/hooks/TrainerCoachingDietLibraryAndAssignmentsuseTrainerInfrastructureIdempotencyKey';
 import { useTrainerInfrastructureUnsavedChangesGuard } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/hooks/TrainerCoachingDietLibraryAndAssignmentsuseTrainerInfrastructureUnsavedChangesGuard';
-import type { TrainerLibraryDietPlan } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/types/TrainerCoachingDietLibraryAndAssignmentsTypes';
-
-export interface TrainerLibraryDeleteRequestModalProps {
-  isOpen: boolean;
-  plan: TrainerLibraryDietPlan | null;
-  isSaving: boolean;
-  errorMessage?: string;
-  onClose: () => void;
-  onSubmit: (reason: string, idempotencyKey: string) => Promise<void>;
-}
+import type { TrainerLibraryDeleteRequestModalProps } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/types/TrainerCoachingDietLibraryAndAssignmentsModalFormsProps';
 
 /** Approval-gated diet plan retirement request dialog with retry-safe idempotency and focus trap. */
 export default function TrainerLibraryDeleteRequestModal({
@@ -70,7 +61,7 @@ export default function TrainerLibraryDeleteRequestModal({
         tabIndex={-1}
       >
         <div className="px-6 py-4 border-b border-border flex items-center justify-between shrink-0 bg-overlay">
-          <div className="flex items-center gap-2 text-warning">
+          <div className="flex items-center gap-2 text-warning-text">
             <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
             <h3 id="delete-request-title" className="text-base font-bold text-text-primary">
               {t('TEXT_REQUEST_PLAN_DELETION_TITLE')}
@@ -81,7 +72,7 @@ export default function TrainerLibraryDeleteRequestModal({
             onClick={handleGuardedClose}
             disabled={isSaving}
             aria-label={t('TEXT_CLOSE')}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg hover:bg-surface-hover text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-lg hover:bg-surface-hover text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -94,7 +85,7 @@ export default function TrainerLibraryDeleteRequestModal({
             </div>
           )}
 
-          <p className="text-sm text-secondary">
+          <p className="text-sm text-text-secondary">
             {t('TEXT_REQUESTING_DELETION_DESC')} <span className="font-semibold text-text-primary">{plan.name}</span>.
           </p>
 
@@ -105,12 +96,13 @@ export default function TrainerLibraryDeleteRequestModal({
           </div>
 
           <div>
-            <label htmlFor="delete-reason" className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
+            <label htmlFor="delete-reason" className="block text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
               {t('TEXT_DELETION_REASON_LABEL')}
             </label>
             <textarea
               id="delete-reason"
               rows={3}
+              maxLength={500}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={t('TEXT_DELETION_REASON_PLACEHOLDER')}
@@ -123,16 +115,16 @@ export default function TrainerLibraryDeleteRequestModal({
               type="button"
               onClick={handleGuardedClose}
               disabled={isSaving}
-              className="min-h-11 px-4 py-2 border border-border rounded-xl text-sm font-medium text-secondary hover:bg-surface-hover cursor-pointer"
+              className="min-h-11 px-4 py-2 border border-border rounded-xl text-sm font-medium text-text-secondary hover:bg-surface-hover cursor-pointer"
             >
               {t('TEXT_CANCEL')}
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="min-h-11 px-4 py-2 bg-warning-bg border border-warning text-warning-text hover:opacity-90 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+              className="min-h-11 px-4 py-2 bg-warning-bg border border-warning text-warning-text hover:bg-surface-hover rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
             >
-              {isSaving && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
+              {isSaving && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />}
               <span>{t('TEXT_SEND_REQUEST_TO_MANAGER')}</span>
             </button>
           </div>

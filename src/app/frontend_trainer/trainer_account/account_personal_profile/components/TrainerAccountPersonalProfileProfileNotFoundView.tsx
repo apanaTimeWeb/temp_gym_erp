@@ -28,10 +28,10 @@ export function TrainerProfileNotFoundView() {
   return (
     <div className="flex flex-col items-center justify-center min-h-96 p-8 text-center">
       <div className="bg-primary-subtle p-4 rounded-full mb-4">
-        <SearchX size={18} className="text-primary"  strokeWidth={2}/>
+        <SearchX size={18} className="text-primary-text" strokeWidth={2} aria-hidden="true" />
       </div>
       <h2 className="text-section-title font-bold text-text-primary mb-2">{t("TEXT_PAGE_NOT_FOUND")}</h2>
-      <p className="text-secondary max-w-md mb-6">{t("TEXT_PAGE_NOT_FOUND_DESCRIPTION")}</p>
+      <p className="text-text-secondary max-w-md mb-6">{t("TEXT_PAGE_NOT_FOUND_DESCRIPTION")}</p>
       <Link 
         href={TRAINER_ACCOUNT_PERSONAL_PROFILE_ROUTES.DASHBOARD}
         className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page inline-flex min-h-11 items-center justify-center px-6 py-2 bg-primary text-on-primary font-semibold rounded-lg hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base" data-testid="trainer_profile-profile-not_found_back">

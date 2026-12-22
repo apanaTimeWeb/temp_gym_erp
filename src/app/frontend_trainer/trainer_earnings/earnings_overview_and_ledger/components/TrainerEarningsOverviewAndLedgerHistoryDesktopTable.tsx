@@ -61,9 +61,9 @@ function SortHeaderButton({
       {label}
       {isActive ? (
         sortDirection === 'asc' ? (
-          <ArrowUp size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+          <ArrowUp size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
         ) : (
-          <ArrowDown size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+          <ArrowDown size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
         )
       ) : (
         <ArrowUpDown size={18} strokeWidth={2} className="text-text-secondary" aria-hidden="true" />
@@ -88,7 +88,7 @@ export default function TrainerEarningsOverviewAndLedgerHistoryDesktopTable({
   return (
     <div className="hidden md:block max-h-160 overflow-y-auto overflow-x-auto">
       <table className="w-full text-start border-collapse">
-        <thead className="sticky top-0 z-20 bg-header border-b border-border shadow-card">
+        <thead className="sticky top-0 z-10 bg-header border-b border-border shadow-card">
           <tr className="bg-header" data-testid="trainer_earnings-TrainerEarningsHistory-row-1">
             <th scope="col" className="py-3 px-4 text-start text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap">
               <SortHeaderButton

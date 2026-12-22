@@ -16,7 +16,8 @@ export async function fetchTrainerProgressTrackingCompleteHistory(memberId: stri
     const end = Math.min(pages, start + BATCH_SIZE - 1);
     const data = await Promise.all(Array.from({ length: end - start + 1 }, (_, offset) => fetchTrainerProgressTrackingProgressEntries({ ...options, page: start + offset })));
     for (let offset = 0; offset < data.length; offset++) {
-      const response = data[offset]!;
+      const response = data[offset];
+      if (!response) throw new Error('Progress history returned a missing page response; retry to prevent incomplete charts.');
       const expectedPage = start + offset;
       const expectedLength = Math.min(PAGE_LIMIT, Math.max(0, first.total - ((expectedPage - 1) * PAGE_LIMIT)));
       if (response.page !== expectedPage || response.limit !== PAGE_LIMIT || response.total !== first.total || response.entries.length !== expectedLength) throw new Error('Progress history changed or returned incomplete pagination metadata; retry to prevent incomplete charts.');

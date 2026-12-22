@@ -85,7 +85,7 @@ export default function TrainerNavigationNotificationsMenu({
                     {t('TEXT_NEW_COUNT', { count: unreadCount })}
                   </span>
                 ) : (
-                  <span className="rounded-full bg-card border border-border px-2 py-0.5 text-xs font-medium text-secondary">
+                  <span className="rounded-full bg-card border border-border px-2 py-0.5 text-xs font-medium text-text-secondary">
                     {t('TEXT_ALL_CAUGHT_UP')}
                   </span>
                 )}
@@ -94,7 +94,7 @@ export default function TrainerNavigationNotificationsMenu({
                 <button
                   type="button"
                   onClick={onMarkAllRead}
-                  className="min-h-11 px-2 text-xs font-semibold text-primary-text hover:text-primary motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-lg cursor-pointer"
+                  className="min-h-11 px-2 text-xs font-semibold text-primary-text hover:text-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded-lg cursor-pointer"
                 >
                   {t('TEXT_MARK_ALL_READ')}
                 </button>
@@ -103,7 +103,7 @@ export default function TrainerNavigationNotificationsMenu({
 
             <div className="max-h-72 overflow-y-auto divide-y divide-border">
               {notifications.length === 0 ? (
-                <p className="px-4 py-6 text-center text-xs text-secondary">
+                <p className="px-4 py-6 text-center text-xs text-text-secondary">
                   {t('TEXT_NO_NOTIFICATIONS')}
                 </p>
               ) : (
@@ -127,14 +127,14 @@ export default function TrainerNavigationNotificationsMenu({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2 mb-0.5">
-                        <p className={`text-xs font-semibold truncate ${!item.read ? 'text-text-primary' : 'text-secondary'}`}>
+                        <p className={`text-xs font-semibold truncate ${!item.read ? 'text-text-primary' : 'text-text-secondary'}`}>
                           {item.title}
                         </p>
-                        <span className="text-xs text-secondary shrink-0 font-mono">{item.time}</span>
+                        <span className="text-xs text-text-secondary shrink-0 font-mono">{item.time}</span>
                       </div>
-                      <p className="text-xs text-secondary line-clamp-2 leading-relaxed">{item.description}</p>
+                      <p className="text-xs text-text-secondary line-clamp-2 leading-relaxed">{item.description}</p>
                       <div className="mt-1.5 flex items-center gap-2">
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-input text-secondary border border-border font-medium">
+                        <span className="text-xs px-1.5 py-0.5 rounded bg-input text-text-secondary border border-border font-medium">
                           {item.branch}
                         </span>
                         <span className="text-xs text-info-text font-medium">{item.category}</span>

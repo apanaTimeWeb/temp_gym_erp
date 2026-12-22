@@ -125,6 +125,29 @@ All UI navigation targets the canonical `/frontend_trainer/...` routes above. Th
 
 The canonical Personal Profile screen is `DetailsMain` using `useTrainerAccountPersonalProfileDetails`. The unused legacy `ProfileMain` and `useTrainerProfileLogic` implementations and their implementation-specific tests were removed after repository-local reference scanning found no production route consumer. The Security hand-off is owned by the role navigation and the independent `account_security` route; this leaf does not render a combined Security tab.
 
+## Known Contract & Host Gaps (Verified 2026-12-22)
+- Backend source code is absent in this repository (`CONTRACT_MISSING`): live backend DTO/auth rules for `PATCH /trainer/profile` cannot be verified from source.
+- Host `src/lib/session_identity.ts` returns `null` from synchronous `getUser()`; query keys now always emit `['trainer_profile', tenantId, branchId, userId, 'profile']`.
+- Host `src/lib/toast.ts` is absent; `TrainerAccountPersonalProfileuseTrainerInfrastructureFeedback.ts` imports `sonner` directly with deterministic `{ id }`.
+- Host `src/lib/trainerMockHandlers.ts:39` imports `TRAINER_PROFILE_MOCK_TRAINER_PROFILE` from this leaf's fixture, so that filename/export is preserved.
+- `personal_profile` owns editable user payout fields (bank/UPI) for the signed-in trainer; server-side masking/authorization must be enforced at the backend API.
+- `account_personal_profile` renders one cohesive workflow (personal details + coaching + payout form); >25 total files stem from WET-isolated `TrainerInfrastructure*` primitives.
+
+## Unit 2 Source Repair Addendum — 2026-12-22
+- Aligned `contracts/host-stubs.d.ts` 1:1 with host `src/lib/api.ts`, `src/lib/socket.ts`, and added missing `@/config/env` stub (`STANDALONE_TSC_EXIT=0`).
+- Moved inline props/scope types into `types/TrainerAccountPersonalProfileProfileTypes.ts`; removed re-export facades from `ProfileApiSchema.ts` and `ErrorReporter.ts`.
+- Added `TrainerProfileDomainError` so `form.setError('root', ...)` and toasts never leak raw JS/network `error.message`.
+- Added `maxLength` attributes matching Zod bounds, `name` `.max(120)`, `phone` format validation + input sanitization, `http(s)`-only `profilePhotoUrl` check, and `scrollIntoView({ block: 'center' })` on invalid submit focus.
+- Added `TrainerAccountPersonalProfileSectionErrorBoundary` isolating snapshot, coaching, and payout panels; replaced `text-danger` inline errors with semantic `text-danger-text`, added `motion-reduce:hidden` spinner fallback, and added `border-dashed` on read-only email.
+- Upgraded `mocks/handlers/TrainerAccountPersonalProfileProfileMockHandlers.ts` to use `StatusCodes`, include `error` on failure envelopes, and reset idempotent replay registry on DB reset.
+- Added EN/HI keys (`ERR_FULL_NAME_TOO_LONG`, `ERR_PHONE_INVALID`, `TEXT_SECTION_ERROR_*`, `errors.{network,timeout,unexpected}`) with 100% parity and added `TrainerAccountPersonalProfileSecurityAndSafety.test.tsx`.
+
+### Gate 10 Reopen Fix Addendum — 2026-12-22
+- Aligned `contracts/host-stubs.d.ts` 1:1 with real host `src/lib/api.ts`, `src/lib/session_identity.ts`, and `src/config/env.ts` (replaced legacy `SessionUser` / `activeTenantId` / `gymId` with `UserProfile`).
+- Removed stale `activeTenantId` and `gymId` references from `useTrainerAccountPersonalProfileDetails.ts` and `useTrainerAccountPersonalProfileProfileMutations.ts`.
+- Normalized bare `text-secondary`, `text-primary`, `text-info`, `text-success`, `text-warning`, `text-danger` to `text-text-secondary`, `text-primary-text`, `text-*-text`, fixed `ConfirmModal` (`z-30`, removed `!` non-null assertions, added `border-border-input` & `cursor-pointer`), and added `aria-hidden="true"` on `SearchX`.
+- Replaced magic HTTP status codes with `StatusCodes` in `scenarios.ts`, `MswBehavior.test.tsx`, `ProfileApiBehavior.test.ts`, and `ApiResponseSchema.test.ts`, adding `error: string` on failure envelopes.
+
 ## V20 Final Source Repair Addendum — 2026-11-01
 
 - Approved source repair groups RBG 1–18 are complete. The global TSX inventory contains zero `focus-visible:ring-primary` occurrences; the dedicated `focus-visible:ring-focus-ring` token is used for focus indicators.

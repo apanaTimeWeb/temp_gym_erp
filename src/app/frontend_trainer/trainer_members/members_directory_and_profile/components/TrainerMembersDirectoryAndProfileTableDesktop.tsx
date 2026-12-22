@@ -66,7 +66,7 @@ export default function TrainerMembersDirectoryAndProfileTableDesktop({
   return (
     <div className="hidden md:block max-h-160 overflow-y-auto overflow-x-auto">
       <table className="w-full text-start border-collapse">
-        <thead className="sticky top-0 z-20 bg-header border-b border-border shadow-card">
+        <thead className="sticky top-0 z-10 bg-header border-b border-border shadow-card">
           <tr className="border-b border-border bg-header" data-testid="trainer_members-TrainerMembersTable-row-1">
             {TRAINER_MEMBERS_MEMBERS_TABLE_HEADERS.map((header) => {
               const field = fieldByHeader[header] ?? null;
@@ -87,7 +87,7 @@ export default function TrainerMembersDirectoryAndProfileTableDesktop({
                       data-testid={`trainer_members-members-table-sort-${header.toLowerCase().replace(/\s+/g, '_')}`}
                     >
                       <span>{header}</span>
-                      <SortIcon size={18} strokeWidth={2} className={active ? 'text-primary' : 'text-text-secondary'} aria-hidden="true" />
+                      <SortIcon size={18} strokeWidth={2} className={active ? 'text-primary-text' : 'text-text-secondary'} aria-hidden="true" />
                     </button>
                   ) : (
                     header
@@ -100,7 +100,7 @@ export default function TrainerMembersDirectoryAndProfileTableDesktop({
         <tbody className="divide-y divide-border">
           {members.map((member, rowIdx) => {
             const statusStyle = TRAINER_MEMBERS_MEMBERS_STATUS_COLORS[member.status] ?? { bg: 'bg-input', text: 'text-text-secondary' };
-            const avatarTone = AVATAR_SURFACE_CLASSES[rowIdx % AVATAR_SURFACE_CLASSES.length]!;
+            const avatarTone = AVATAR_SURFACE_CLASSES[rowIdx % AVATAR_SURFACE_CLASSES.length] ?? 'bg-primary text-on-primary';
             const hasMedicalAlert =
               Boolean(member.medicalRestrictions) &&
               member.medicalRestrictions!.toLowerCase() !== 'none' &&
@@ -130,7 +130,7 @@ export default function TrainerMembersDirectoryAndProfileTableDesktop({
                         <button
                           type="button"
                           onClick={() => onOpenMember(member.id)}
-                          className="text-sm font-semibold text-text-primary hover:text-primary hover:underline truncate text-start rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                          className="text-sm font-semibold text-text-primary hover:text-primary-text hover:underline truncate text-start rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                           aria-label={t('TEXT_OPEN_MEMBER_PROFILE_ARIA', { name: member.name })}
                           data-testid={`trainer_members-members-table-profile-${member.id}`}
                         >

@@ -77,7 +77,7 @@ export default function TrainerMembersDirectoryAndProfileQuickViewMetrics({
           <div className="rounded-xl border border-border bg-input p-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">{t('TEXT_BRANCH_LABEL')}</p>
             <p className="text-sm font-semibold text-text-primary mt-1 flex items-center gap-1 truncate">
-              <MapPin size={18} strokeWidth={2} className="text-primary shrink-0" aria-hidden="true" />
+              <MapPin size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />
               <span className="truncate">{displayValue(member.branch)}</span>
             </p>
           </div>
@@ -118,7 +118,7 @@ export default function TrainerMembersDirectoryAndProfileQuickViewMetrics({
           </div>
           <div className="rounded-xl border border-border bg-input p-3">
             <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary flex items-center gap-1">
-              <HeartPulse size={18} strokeWidth={2} className="text-danger" aria-hidden="true" />
+              <HeartPulse size={18} strokeWidth={2} className="text-danger-text" aria-hidden="true" />
               <span>{t('TEXT_EMERGENCY_BLOOD_LABEL')}</span>
             </p>
             <p className="text-sm font-semibold text-text-primary mt-1 truncate">
@@ -128,7 +128,7 @@ export default function TrainerMembersDirectoryAndProfileQuickViewMetrics({
         </div>
         {member.address && (
           <div className="mt-3 rounded-xl border border-border bg-input p-3 flex items-center gap-2 text-xs text-text-secondary">
-            <User size={18} strokeWidth={2} className="text-info shrink-0" aria-hidden="true" />
+            <User size={18} strokeWidth={2} className="text-info-text shrink-0" aria-hidden="true" />
             <span className="font-semibold text-text-primary">{t('TEXT_ADDRESS')}:</span>
             <span className="truncate">{member.address}</span>
           </div>

@@ -90,11 +90,11 @@ export default function TrainerMembersProfileAttendance() {
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-bold text-text-primary flex items-center gap-2">
-              <CalendarIcon size={18} strokeWidth={2} className="text-text-primary" /> {monthName} {currentYear} {t("TEXT_ATTENDANCE")}</h3>
+              <CalendarIcon size={18} strokeWidth={2} className="text-text-primary" aria-hidden="true" /> {monthName} {currentYear} {t("TEXT_ATTENDANCE")}</h3>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary-text border border-border-focus flex items-center gap-1">
-              <ShieldCheck size={18}  strokeWidth={2}/> {t("TEXT_VIEW_ONLY")}</span>
+              <ShieldCheck size={18} strokeWidth={2} aria-hidden="true" /> {t("TEXT_VIEW_ONLY")}</span>
           </div>
-          <p className="text-sm text-secondary mt-0.5">
+          <p className="text-sm text-text-secondary mt-0.5">
             {t("TEXT_ATTENDANCE_RECORDS_FOR")}{selectedMember.name} {t("TEXT_RECORDED_AUTOMATICALLY_VIA_BIOMETRIC_SCAN")}</p>
         </div>
       </div>
@@ -102,26 +102,26 @@ export default function TrainerMembersProfileAttendance() {
       {/* Summary Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-medium text-secondary">{t("TEXT_PRESENT_DAYS")}</p>
-          <p className="text-kpi font-bold text-success mt-1 flex items-center gap-2">
-            {TrainerMembersFormatNumber(presentCount, locale)} <span className="text-xs text-secondary font-normal">{t("TEXT_DAYS")}</span>
+          <p className="text-xs font-medium text-text-secondary">{t("TEXT_PRESENT_DAYS")}</p>
+          <p className="text-kpi font-bold text-success-text mt-1 flex items-center gap-2">
+            {TrainerMembersFormatNumber(presentCount, locale)} <span className="text-xs text-text-secondary font-normal">{t("TEXT_DAYS")}</span>
           </p>
         </div>
         <div className="bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-medium text-secondary">{t("TEXT_ABSENT_DAYS")}</p>
-          <p className="text-kpi font-bold text-danger mt-1 flex items-center gap-2">
-            {TrainerMembersFormatNumber(absentCount, locale)} <span className="text-xs text-secondary font-normal">{t("TEXT_DAYS")}</span>
+          <p className="text-xs font-medium text-text-secondary">{t("TEXT_ABSENT_DAYS")}</p>
+          <p className="text-kpi font-bold text-danger-text mt-1 flex items-center gap-2">
+            {TrainerMembersFormatNumber(absentCount, locale)} <span className="text-xs text-text-secondary font-normal">{t("TEXT_DAYS")}</span>
           </p>
         </div>
         <div className="bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-medium text-secondary">{t("TEXT_REST_OFF_DAYS")}</p>
-          <p className="text-kpi font-bold text-warning mt-1 flex items-center gap-2">
-            {TrainerMembersFormatNumber(leaveCount, locale)} <span className="text-xs text-secondary font-normal">{t("TEXT_DAYS")}</span>
+          <p className="text-xs font-medium text-text-secondary">{t("TEXT_REST_OFF_DAYS")}</p>
+          <p className="text-kpi font-bold text-warning-text mt-1 flex items-center gap-2">
+            {TrainerMembersFormatNumber(leaveCount, locale)} <span className="text-xs text-text-secondary font-normal">{t("TEXT_DAYS")}</span>
           </p>
         </div>
         <div className="bg-card border border-border rounded-xl p-4">
-          <p className="text-xs font-medium text-secondary">{t("TEXT_ATTENDANCE_RATE")}</p>
-          <p className={`text-kpi font-bold mt-1 ${attendancePct >= 75 ? 'text-success' : 'text-danger'}`}>
+          <p className="text-xs font-medium text-text-secondary">{t("TEXT_ATTENDANCE_RATE")}</p>
+          <p className={`text-kpi font-bold mt-1 ${attendancePct >= 75 ? 'text-success-text' : 'text-danger-text'}`}>
             {TrainerMembersFormatNumber(attendancePct, locale)}%
           </p>
         </div>
@@ -130,10 +130,10 @@ export default function TrainerMembersProfileAttendance() {
       {/* Monthly Calendar View */}
       <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-card">
         <div className="overflow-x-auto">
-          <div className="min-w-[540px] space-y-4">
+          <div className="min-w-xl space-y-4">
         <div className="grid grid-cols-7 gap-2 text-center pb-2 border-b border-border">
           {weekDays.map(wd => (
-            <div key={wd} className="text-xs font-bold text-secondary uppercase tracking-wider py-1">
+            <div key={wd} className="text-xs font-bold text-text-secondary uppercase tracking-wider py-1">
               {wd}
             </div>
           ))}
@@ -142,13 +142,13 @@ export default function TrainerMembersProfileAttendance() {
         <div className="grid grid-cols-7 gap-2">
           {/* Empty offset padding for days before the 1st */}
           {Array.from({ length: firstDayIndex }).map((_, i) => (
-            <div key={`empty-${i}`} className="h-20 rounded-xl bg-input border border-transparent" />
+            <div key={`empty-slot-day-${i + 1}`} className="h-20 rounded-xl bg-input border border-transparent" />
           ))}
 
           {/* Calendar day cells */}
           {daysArray.map(({ day, status, isToday, isPastOrToday }) => {
-            let statusStyle = 'bg-floating text-secondary border-border';
-            let badgeStyle = 'text-secondary';
+            let statusStyle = 'bg-floating text-text-secondary border-border';
+            let badgeStyle = 'text-text-secondary';
             let label = isPastOrToday ? t('TEXT_NOT_RECORDED') : t('TEXT_FUTURE_DAY');
 
             if (isPastOrToday) {
@@ -165,8 +165,8 @@ export default function TrainerMembersProfileAttendance() {
                 badgeStyle = 'bg-warning text-on-warning';
                 label = t('TEXT_REST_LEAVE_L');
               } else if (status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.UNRECORDED) {
-                statusStyle = 'bg-floating text-secondary border-border';
-                badgeStyle = 'bg-input text-secondary';
+                statusStyle = 'bg-floating text-text-secondary border-border';
+                badgeStyle = 'bg-input text-text-secondary';
                 label = t('TEXT_NOT_RECORDED');
               }
             }
@@ -191,13 +191,13 @@ export default function TrainerMembersProfileAttendance() {
                 <div className="mt-auto">
                   {isPastOrToday ? (
                     <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-md ${badgeStyle}`}>
-                      {status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.PRESENT && <CheckCircle2 size={18}  strokeWidth={2}/>}
-                      {status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.ABSENT && <XCircle size={18}  strokeWidth={2}/>}
-                      {status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.LEAVE && <AlertCircle size={18}  strokeWidth={2}/>}
+                      {status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.PRESENT && <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />}
+                      {status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.ABSENT && <XCircle size={18} strokeWidth={2} aria-hidden="true" />}
+                      {status === TRAINER_MEMBERS_PROFILE_ATTENDANCE_STATUS.LEAVE && <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />}
                       {label}
                     </span>
                   ) : (
-                    <span className="text-xs text-disabled">
+                    <span className="text-xs text-text-disabled">
                       —
                     </span>
                   )}
@@ -211,7 +211,7 @@ export default function TrainerMembersProfileAttendance() {
       </div>
 
       {/* Legend Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-floating border border-border rounded-xl text-xs text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-floating border border-border rounded-xl text-xs text-text-secondary">
         <div className="flex items-center gap-4 flex-wrap">
           <span className="font-semibold text-text-primary">{t("TEXT_LEGEND")}</span>
           <span className="flex items-center gap-1.5">
@@ -223,7 +223,7 @@ export default function TrainerMembersProfileAttendance() {
           <span className="flex items-center gap-1.5">
             <span className="w-3 h-3 rounded-full bg-input"></span> {t("TEXT_FUTURE_PENDING")}</span>
         </div>
-        <p className="text-disabled">
+        <p className="text-text-disabled">
           {t("TEXT_SYNCS_WITH_MAIN_BRANCH_BIOMETRICS_IN_REAL_TIME")}</p>
       </div>
     </div>

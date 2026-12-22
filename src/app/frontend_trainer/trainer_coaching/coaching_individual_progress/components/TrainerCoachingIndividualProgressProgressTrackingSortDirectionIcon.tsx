@@ -22,5 +22,5 @@ export default function TrainerProgressTrackingSortDirectionIcon({
   direction,
 }: TrainerProgressTrackingSortDirectionIconProps) {
   const Icon = active ? (direction === 'asc' ? ArrowUp : ArrowDown) : ArrowUpDown;
-  return <Icon size={18} strokeWidth={2} className={active ? 'text-primary' : 'text-text-secondary'} aria-hidden="true" />;
+  return <Icon size={18} strokeWidth={2} className={active ? 'text-primary-text' : 'text-text-secondary'} aria-hidden="true" />;
 }

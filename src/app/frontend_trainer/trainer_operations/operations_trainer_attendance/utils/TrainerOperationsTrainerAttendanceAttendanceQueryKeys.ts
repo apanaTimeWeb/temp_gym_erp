@@ -1,26 +1,37 @@
-// RESPONSIBILITY: Canonical TanStack Query key registry for Trainer Attendance server state.
+// RESPONSIBILITY: Canonical TanStack Query key registry for Trainer Self-Attendance server state.
 import type { TrainerAttendanceQueryParams } from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/types/TrainerOperationsTrainerAttendanceAttendanceQueryTypes';
+import {
+  DEFAULT_TRAINER_SELF_ATTENDANCE_QUERY_SCOPE,
+  type TrainerAttendanceQueryTenantScope,
+} from '@/app/frontend_trainer/trainer_operations/operations_trainer_attendance/utils/TrainerOperationsTrainerAttendanceQueryScope';
 
-export interface TrainerAttendanceQueryTenantScope {
+export type { TrainerAttendanceQueryTenantScope };
+
+export interface TrainerAttendanceQueryTenantScopeInput {
   tenantId?: string;
+  branchId?: string;
   userId?: string;
 }
 
 const ATTENDANCE_SCOPE = 'trainer_attendance' as const;
 
-const scopedPrefix = (scope?: TrainerAttendanceQueryTenantScope) =>
-  scope?.tenantId || scope?.userId
-    ? ([ATTENDANCE_SCOPE, { tenantId: scope.tenantId ?? '', userId: scope.userId ?? '' }] as const)
-    : ([ATTENDANCE_SCOPE] as const);
+const normalizeScope = (scope?: TrainerAttendanceQueryTenantScopeInput): TrainerAttendanceQueryTenantScope => ({
+  tenantId: scope?.tenantId?.trim() || DEFAULT_TRAINER_SELF_ATTENDANCE_QUERY_SCOPE.tenantId,
+  branchId: scope?.branchId?.trim() || DEFAULT_TRAINER_SELF_ATTENDANCE_QUERY_SCOPE.branchId,
+  userId: scope?.userId?.trim() || DEFAULT_TRAINER_SELF_ATTENDANCE_QUERY_SCOPE.userId,
+});
+
+const scopedPrefix = (scope?: TrainerAttendanceQueryTenantScopeInput) =>
+  [ATTENDANCE_SCOPE, normalizeScope(scope)] as const;
 
 export const TRAINER_ATTENDANCE_QUERY_KEYS = {
-  all: (scope?: TrainerAttendanceQueryTenantScope) => [...scopedPrefix(scope)] as const,
-  recordsAll: (scope?: TrainerAttendanceQueryTenantScope) => [...scopedPrefix(scope), 'records'] as const,
-  records: (params: TrainerAttendanceQueryParams, scope?: TrainerAttendanceQueryTenantScope) =>
+  all: (scope?: TrainerAttendanceQueryTenantScopeInput) => [...scopedPrefix(scope)] as const,
+  recordsAll: (scope?: TrainerAttendanceQueryTenantScopeInput) => [...scopedPrefix(scope), 'records'] as const,
+  records: (params: TrainerAttendanceQueryParams, scope?: TrainerAttendanceQueryTenantScopeInput) =>
     [...scopedPrefix(scope), 'records', params] as const,
-  stats: (scope?: TrainerAttendanceQueryTenantScope) => [...scopedPrefix(scope), 'stats'] as const,
-  myHistoryAll: (scope?: TrainerAttendanceQueryTenantScope) => [...scopedPrefix(scope), 'my-history'] as const,
-  myHistory: (staffId: string, scope?: TrainerAttendanceQueryTenantScope) =>
+  stats: (scope?: TrainerAttendanceQueryTenantScopeInput) => [...scopedPrefix(scope), 'stats'] as const,
+  myHistoryAll: (scope?: TrainerAttendanceQueryTenantScopeInput) => [...scopedPrefix(scope), 'my-history'] as const,
+  myHistory: (staffId: string, scope?: TrainerAttendanceQueryTenantScopeInput) =>
     [...scopedPrefix(scope), 'my-history', staffId] as const,
-  members: (scope?: TrainerAttendanceQueryTenantScope) => [...scopedPrefix(scope), 'members'] as const,
+  members: (scope?: TrainerAttendanceQueryTenantScopeInput) => [...scopedPrefix(scope), 'members'] as const,
 } as const;

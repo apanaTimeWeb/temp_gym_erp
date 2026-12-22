@@ -21,8 +21,8 @@ test.describe('trainer_account/account_security', () => {
 // Negative API transport fixtures are test-scoped and do not claim a production auth redirect.
 for (const [status, code] of [[403, 'FORBIDDEN'], [401, 'UNAUTHORIZED']] as const) {
   test(`security screen handles HTTP ${status} without exposing sensitive form data`, async ({ page }) => {
-    await page.route('**/trainer/profile*', async (route) => {
-      await route.fulfill({
+    await page.route('**/trainer/profile*', async (interceptedRoute) => {
+      await interceptedRoute.fulfill({
         status, contentType: 'application/json',
         body: JSON.stringify({ success: false, requestId: `test-${status}`, data: null, message: 'Request denied', errorCode: code, statusCode: status }),
       });

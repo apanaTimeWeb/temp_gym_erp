@@ -1,5 +1,12 @@
-// RESPONSIBILITY: Pure filtering, sorting, and CSV export helpers for trainer member notes.
+// RESPONSIBILITY: Pure filtering, sorting, and CSV-injection-safe export helpers for trainer member notes.
 import type { TrainerMembersTrainerNotesNote } from '@/app/frontend_trainer/trainer_members/members_trainer_notes/types/TrainerMembersMembersTrainerNotesAuxiliaryTypes';
+
+/** Neutralizes spreadsheet formula prefixes and escapes RFC-4180 CSV cells. */
+export function sanitizeTrainerNoteCsvCell(value: unknown): string {
+  const raw = String(value ?? '');
+  const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${neutralized.replace(/"/g, '""')}"`;
+}
 
 /** Filters member notes by search query and orders chronologically (`asc` or `desc`). */
 export function filterAndSortTrainerNotes(
@@ -17,7 +24,7 @@ export function filterAndSortTrainerNotes(
   });
 }
 
-/** Downloads filtered trainer notes for the active member as an RFC-4180 CSV file. */
+/** Downloads filtered trainer notes for the active member as an RFC-4180 formula-safe CSV file. */
 export function downloadTrainerNotesCsv(
   memberId: string,
   memberName: string,
@@ -28,7 +35,13 @@ export function downloadTrainerNotesCsv(
   const csvRows = [
     header.join(','),
     ...notes.map((n) =>
-      [memberId, `"${String(memberName ?? '').replace(/"/g, '""')}"`, n.id, n.date, `"${String(n.text ?? '').replace(/"/g, '""')}"`].join(','),
+      [
+        sanitizeTrainerNoteCsvCell(memberId),
+        sanitizeTrainerNoteCsvCell(memberName),
+        sanitizeTrainerNoteCsvCell(n.id),
+        sanitizeTrainerNoteCsvCell(n.date),
+        sanitizeTrainerNoteCsvCell(n.text),
+      ].join(','),
     ),
   ];
   const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });

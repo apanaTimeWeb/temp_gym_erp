@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import type { ReactNode } from 'react';
+import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
@@ -135,10 +136,11 @@ describe('coaching_exercise_management MSW behavior', () => {
               requestId: crypto.randomUUID(),
               message: 'Exercise service timeout.',
               data: null,
+              error: 'Internal Server Error',
               errorCode: 'MOCK_HTTP_500',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({

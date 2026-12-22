@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import '@testing-library/jest-dom/vitest';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -99,9 +100,11 @@ describe('Trainer account_security MSW behavior', () => {
 
     expect(screen.getByText('Good')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('trainer_profile-main-password_submit'));
-    expect(await screen.findByTestId('trainer_profile-main-confirm-error')).toHaveTextContent(
-      'New password and confirmation must match',
-    );
+    await waitFor(() => {
+      expect(screen.getByTestId('trainer_profile-main-confirm-error')).toHaveTextContent(
+        'New password and confirmation must match',
+      );
+    });
   });
 
   it('reuses Idempotency-Key across failed password retry, resets form on success, and rotates key on next intent', async () => {
@@ -118,10 +121,11 @@ describe('Trainer account_security MSW behavior', () => {
               requestId: crypto.randomUUID(),
               message: 'Temporary password failure',
               data: null,
+              error: 'Internal Server Error',
               errorCode: 'PASSWORD_UPDATE_FAILED',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({
@@ -201,11 +205,12 @@ describe('Trainer account_security MSW behavior', () => {
             requestId: crypto.randomUUID(),
             message: 'Current password is incorrect.',
             data: null,
+            error: 'Bad Request',
             errorCode: 'INVALID_CURRENT_PASSWORD',
-            statusCode: 400,
+            statusCode: StatusCodes.BAD_REQUEST,
             validationErrors: [{ field: 'currentPassword', message: 'Current password does not match.' }],
           },
-          { status: 400 },
+          { status: StatusCodes.BAD_REQUEST },
         ),
       ),
     );

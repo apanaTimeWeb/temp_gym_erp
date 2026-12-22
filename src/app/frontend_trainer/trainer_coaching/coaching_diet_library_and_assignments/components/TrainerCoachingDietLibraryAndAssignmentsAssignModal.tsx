@@ -115,7 +115,7 @@ export default function TrainerLibraryAssignModal({
               <Users size={18} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
               {t('TEXT_ASSIGN_DIET_PLAN')}
             </h3>
-            <p className="text-xs text-secondary mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               {t('TEXT_ASSIGN_PLAN_PREFIX')} <span className="font-semibold text-text-primary">{plan.name}</span>
             </p>
           </div>
@@ -123,7 +123,7 @@ export default function TrainerLibraryAssignModal({
             type="button"
             onClick={() => void guardNavigation(handleClose)}
             aria-label={t('TEXT_CLOSE_ASSIGNMENT_DIALOG')}
-            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-lg text-text-secondary hover:text-primary-text hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_library-trainerlibraryassignmodal-button_1"
           >
             <X size={18} strokeWidth={2} aria-hidden="true" />
@@ -140,14 +140,14 @@ export default function TrainerLibraryAssignModal({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <label htmlFor="trainer-library-member-search" className="text-xs font-semibold text-secondary uppercase tracking-wider">
+              <label htmlFor="trainer-library-member-search" className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                 {t('TEXT_MEMBER_CHECKLIST_LABEL', { member: t('TEXT_MEMBER') })}
               </label>
               {filteredMembers.length > 0 && (
                 <button
                   type="button"
                   onClick={toggleSelectAll}
-                  className="min-h-11 px-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                  className="min-h-11 px-2 inline-flex items-center gap-1.5 text-xs font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 >
                   {isAllFilteredSelected ? <CheckSquare size={18} strokeWidth={2} aria-hidden="true" /> : <Square size={18} strokeWidth={2} aria-hidden="true" />}
                   <span>{isAllFilteredSelected ? t('TEXT_DESELECT_ALL') : t('TEXT_SELECT_ALL')}</span>
@@ -155,10 +155,11 @@ export default function TrainerLibraryAssignModal({
               )}
             </div>
             <div className="relative">
-              <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" aria-hidden="true" />
+              <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
               <input
                 id="trainer-library-member-search"
                 type="text"
+                maxLength={120}
                 value={memberSearch}
                 onChange={(e) => setMemberSearch(e.target.value)}
                 placeholder={t('TEXT_SEARCH_MEMBER_BY_NAME')}
@@ -169,7 +170,7 @@ export default function TrainerLibraryAssignModal({
                   type="button"
                   onClick={() => setMemberSearch('')}
                   aria-label={t('TEXT_CLEAR_MEMBER_SEARCH')}
-                  className="absolute end-0 top-0 min-h-11 min-w-11 inline-flex items-center justify-center text-secondary hover:text-text-primary rounded-e-lg cursor-pointer"
+                  className="absolute end-0 top-0 min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-text-primary rounded-e-lg cursor-pointer"
                 >
                   <X size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -179,19 +180,19 @@ export default function TrainerLibraryAssignModal({
 
           <div className="overflow-y-auto border border-border rounded-xl p-2 min-h-40 max-h-60 space-y-1 custom-scrollbar">
             {membersLoading ? (
-              <div className="py-8 text-center text-sm text-secondary flex items-center justify-center gap-2">
-                <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+              <div className="py-8 text-center text-sm text-text-secondary flex items-center justify-center gap-2">
+                <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
                 {t('TEXT_LOADING_MEMBERS')}
               </div>
             ) : membersError ? (
               <div className="py-6 text-center">
-                <p className="text-sm text-danger">{t('TEXT_MEMBER_LOOKUP_FAILED')}</p>
-                <button type="button" onClick={onRetryMembers} className="mt-2 min-h-11 px-4 rounded-lg border border-border text-xs text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
+                <p className="text-sm text-danger-text">{t('TEXT_MEMBER_LOOKUP_FAILED')}</p>
+                <button type="button" onClick={onRetryMembers} className="mt-2 min-h-11 px-4 rounded-lg border border-border text-xs text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
                   {t('TEXT_RETRY')}
                 </button>
               </div>
             ) : filteredMembers.length === 0 ? (
-              <div className="py-8 text-center text-xs text-secondary">
+              <div className="py-8 text-center text-xs text-text-secondary">
                 {memberSearch ? t('TEXT_NO_MATCHING_MEMBERS') : t('TEXT_NO_MEMBERS_AVAILABLE')}
               </div>
             ) : (
@@ -201,7 +202,7 @@ export default function TrainerLibraryAssignModal({
                   <label
                     key={member.id}
                     className={`min-h-11 flex items-center justify-between p-2.5 rounded-lg border cursor-pointer motion-safe:transition-all ${
-                      isSelected ? 'bg-primary-subtle border-border-focus text-primary-text' : 'bg-card border-transparent text-secondary hover:bg-input hover:text-primary'
+                      isSelected ? 'bg-primary-subtle border-border-focus text-primary-text' : 'bg-card border-transparent text-text-secondary hover:bg-input hover:text-primary-text'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -214,7 +215,7 @@ export default function TrainerLibraryAssignModal({
                       <div className="truncate">
                         <span className="text-sm font-medium block truncate text-text-primary">{member.name}</span>
                         {member.assignedDietPlanId && (
-                          <span className="text-xs text-secondary">{t('TEXT_CURRENT_PLAN_ASSIGNED')}</span>
+                          <span className="text-xs text-text-secondary">{t('TEXT_CURRENT_PLAN_ASSIGNED')}</span>
                         )}
                       </div>
                     </div>
@@ -227,15 +228,15 @@ export default function TrainerLibraryAssignModal({
             )}
           </div>
 
-          {errors.memberIds && <p role="alert" className="mt-2 text-xs text-danger">{errors.memberIds.message ?? t('TEXT_SELECT_A_MEMBER')}</p>}
-          {errorMessage && <p role="alert" className="text-xs text-danger bg-danger-bg px-3 py-2 rounded-lg mt-3" data-testid="trainer_library-library-assign_modal_control">{errorMessage}</p>}
+          {errors.memberIds && <p role="alert" className="mt-2 text-xs text-danger-text">{t('ERR_SELECT_AT_LEAST_ONE_MEMBER')}</p>}
+          {errorMessage && <p role="alert" className="text-xs text-danger-text bg-danger-bg px-3 py-2 rounded-lg mt-3" data-testid="trainer_library-library-assign_modal_control">{errorMessage}</p>}
         </div>
 
         <div className="flex flex-col sm:flex-row justify-end gap-2 pt-4 border-t border-border shrink-0">
           <button
             type="button"
             onClick={() => void guardNavigation(handleClose)}
-            className="min-h-11 px-4 py-2 border border-border rounded-lg text-secondary hover:bg-surface-hover text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 px-4 py-2 border border-border rounded-lg text-text-secondary hover:bg-surface-hover text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_library-trainerlibraryassignmodal-button_3"
           >
             {t('TEXT_CANCEL')}
@@ -243,11 +244,11 @@ export default function TrainerLibraryAssignModal({
           <button
             type="button"
             onClick={() => void submit()}
-            disabled={selectedMemberIds.length === 0 || isSaving || membersLoading || membersError}
+            disabled={isSaving || membersLoading || membersError}
             className="min-h-11 inline-flex min-w-36 items-center justify-center gap-2 px-5 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold disabled:opacity-60 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_library-trainerlibraryassignmodal-button_4"
           >
-            {isSaving && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />}
+            {isSaving && <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />}
             <span>
               {isSaving
                 ? t('TEXT_ASSIGNING')

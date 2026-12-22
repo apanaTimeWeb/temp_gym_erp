@@ -53,7 +53,15 @@
     "TEXT_CLEAR_FILTERS": "Clear filters",
     "TEXT_STATUS_UNREAD": "Unread",
     "TEXT_STATUS_READ": "Read",
-    "TEXT_VIEW_DETAILS": "View details"
+    "TEXT_VIEW_DETAILS": "View details",
+    "TEXT_ACTION_LOADING": "Updating...",
+    "TEXT_SECTION_ERROR_TITLE": "Section unavailable",
+    "TEXT_SECTION_ERROR_DESCRIPTION": "This panel could not be displayed. Other notification controls remain available.",
+    "errors": {
+      "network": "Connection failed. Please check your internet.",
+      "timeout": "Request timed out. Please try again.",
+      "unexpected": "An unexpected error occurred."
+    }
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "Select an option...",

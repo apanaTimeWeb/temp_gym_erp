@@ -42,7 +42,9 @@ describe('useTrainerNotificationsMutations', () => {
     });
 
     expect(api.markRead).toHaveBeenCalledWith('n1', 'read-1');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_notifications', 'list'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_notifications', 'no-tenant', 'all', 'anon', 'list'],
+    });
   });
 
   it('marks all notifications read with the supplied idempotency key', async () => {
@@ -53,6 +55,8 @@ describe('useTrainerNotificationsMutations', () => {
     });
 
     expect(api.markAll).toHaveBeenCalledWith('read-all-1');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_notifications', 'list'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_notifications', 'no-tenant', 'all', 'anon', 'list'],
+    });
   });
 });

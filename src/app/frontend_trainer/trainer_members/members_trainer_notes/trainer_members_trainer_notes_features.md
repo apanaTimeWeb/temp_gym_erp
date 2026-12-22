@@ -118,3 +118,23 @@ Idempotency key is scoped to the selected member ID and exact draft text. Retryi
 - The role-wide static source sweep completed with zero TypeScript/TSX syntax parse diagnostics. This leaf's semantic typecheck, Vitest execution, browser/Playwright, accessibility, responsive, backend authorization, and tenant-isolation checks remain `DEFERRED_TO_HOST_RUNTIME` because those host services/configurations are not part of this feature source archive.
 - Open external blockers remain ISSUE-005 (Members route documentation conflict) and ISSUE-033 (Earnings pagination response contract); they do not change this leaf's local route or API contracts.
 - This feature folder is a portable source module, not a standalone Next.js host application. See the role-root `INTEGRATION_GUIDE.md` for the precise host contracts and release qualifications.
+
+## Unit 13 Source Audit & Repair Addendum — 2026-12-22
+
+- **Gate 11 File Count & Split Decision:** Baseline `CODE_FILES_EX_TESTS_MOCKS_CONTRACTS=24`, `BIZ_NON_INFRA=17`, `INFRA_WET=0` — squarely inside the Goldilocks 5–20 business-file range for one focused CRUD workflow (`/frontend_trainer/trainer_members/members_trainer_notes`). No split needed.
+- **Key Source Repairs Applied:**
+  - Removed 5× `apiFetch<ApiResponse<unknown>>` double-wraps in `api/TrainerMembersTrainerNotesApi.ts`; exported typed `TrainerMembersTrainerNotesApiError` with `StatusCodes.INTERNAL_SERVER_ERROR`.
+  - Added deterministic `QueryTenantScope` (`tenantId`, `branchId`, `userId`) via `utils/TrainerMembersTrainerNotesQueryScope.ts` + `config/TrainerMembersTrainerNotesQueryKeys.ts`; removed cross-module `['trainer_members', 'detail', id]` invalidation from `useTrainerMembersTrainerNotes.ts`.
+  - Added `TrainerMembersTrainerNotesSectionErrorBoundary` wrapping `List` and `Form` in `Main.tsx`.
+  - Fixed Rule 15B / UI §5c form violation: kept Save Note button clickable on empty/invalid drafts (disabled only while pending), added `maxLength={2000}` on note creation & inline edit textareas, `maxLength={120}` on search, `scrollIntoView({ block: 'center' })` + `setFocus('text')` on invalid submit, and `ERR_NOTE_TOO_LONG` feedback.
+  - Added `sanitizeTrainerNoteCsvCell` in `utils/TrainerMembersTrainerNotesHelpers.ts` to neutralize CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`).
+  - Added `motion-reduce:hidden` on `Loader2` spinners (`Form`, `List`, `Header`, `ConfirmDialogs`), `text-primary`→`text-primary-text` on View Profile link, `noUncheckedIndexedAccess` guards in `Main.tsx`, and aligned `contracts/host-stubs.d.ts` 1:1 with host (`@/lib/api`, `@/lib/session_identity`, `@/config/env`).
+  - Switched MSW scenarios, `EnvelopeContract.test.ts`, and `MswBehavior.test.tsx` to `StatusCodes` with `error` envelope symmetry; normalized `Harness.tsx` & `ScenarioSelector.tsx` tokens + `min-h-11`.
+  - Added 3 matching EN/HI keys (`ERR_NOTE_TOO_LONG`, `TEXT_NOTES_SECTION_ERROR_TITLE`, `TEXT_NOTES_SECTION_ERROR_DESCRIPTION`) and deduplicated `trainer_members_trainer_notes_theme_contract.md`.
+- **External / Host Gaps Retained:** Backend DTO/controller/RBAC/403/CSRF (`CONTRACT_MISSING`), host `src/lib/toast.ts` absent, `src/config/env.ts` lacks Zod, `usePermissions().can()` fail-closed, `getUser()` returns `null`, `next build` CWV, browser 7-width/`axe-core`/contrast, and live Playwright E2E (`DEFERRED_TO_HOST_RUNTIME`).
+
+## Gate 10 Reopen Fix Addendum — 2026-12-22
+
+- Replaced short `text-info` with `text-info-text` (line 114) and `text-primary` with `text-primary-text` (line 140) in `components/TrainerMembersTrainerNotesList.tsx`.
+- Replaced `text-primary` with `text-primary-text` (line 42) in `components/TrainerMembersTrainerNotesHeader.tsx`.
+- Verified `utils/TrainerMembersTrainerNotesQueryScope.ts` uses a safe local structural interface (`TrainerMembersTrainerNotesSessionInput`) and `contracts/host-stubs.d.ts` aligns 1:1 with host `src/lib/api.ts` / `src/lib/session_identity.ts` (no invalid `UserProfile` cast).

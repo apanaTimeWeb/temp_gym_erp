@@ -15,7 +15,7 @@ describe('TrainerOperationsMemberAttendanceQuickMark', () => {
     { id: 'mem-102', name: 'Priya Verma', phone: '9123456780' },
   ];
 
-  const todayStr = new Date().toISOString().split('T')[0];
+  const todayStr = new Date().toISOString().slice(0, 10);
 
   const mockRecords: TrainerAttendanceRecord[] = [
     {
@@ -25,7 +25,6 @@ describe('TrainerOperationsMemberAttendanceQuickMark', () => {
       member: { id: 'mem-102', name: 'Priya Verma', phone: '9123456780' },
       date: todayStr,
       checkIn: '08:30',
-      status: 'PRESENT',
     },
   ];
 

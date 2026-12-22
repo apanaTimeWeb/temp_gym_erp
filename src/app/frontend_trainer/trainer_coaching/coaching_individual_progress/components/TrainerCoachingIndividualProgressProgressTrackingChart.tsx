@@ -81,7 +81,7 @@ export default function TrainerProgressTrackingChart({ entries, activeMetric, on
             aria-selected={activeMetric === metric.value}
             key={metric.value}
             onClick={() => onMetricChange(metric.value)}
-            className={`px-3 py-1 text-xs font-semibold rounded-full motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${activeMetric === metric.value ? 'bg-primary text-on-primary' : 'bg-input text-secondary hover:text-primary'} motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95`}
+            className={`px-3 py-1 text-xs font-semibold rounded-full motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page ${activeMetric === metric.value ? 'bg-primary text-on-primary' : 'bg-input text-text-secondary hover:text-primary-text'} motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95`}
            data-testid={`trainer_progress_tracking-progress-chart-metric-${metric.value}`}>
             {t(metric.labelKey)}
           </button>
@@ -89,7 +89,7 @@ export default function TrainerProgressTrackingChart({ entries, activeMetric, on
       </div>
 
       {entries.length < 2 ? (
-        <p className="text-sm text-secondary text-center py-6">{t("TEXT_ADD_AT_LEAST_2_ENTRIES_TO_SEE_THE_CHART")}</p>
+        <p className="text-sm text-text-secondary text-center py-6">{t("TEXT_ADD_AT_LEAST_2_ENTRIES_TO_SEE_THE_CHART")}</p>
       ) : (
         <div className="overflow-x-auto" aria-label={t("TEXT_PROGRESS_CHART_ARIA", { metric: activeMetric })}>
           <ReactApexChart

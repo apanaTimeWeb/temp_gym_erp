@@ -24,12 +24,12 @@ export default function TrainerSessionsEmptyState({ onSchedule }: TrainerSession
   const t = useTranslations('TRAINER_SESSIONS');
   return (
     <div className="bg-card rounded-xl border border-dashed border-border p-12 flex flex-col items-center justify-center text-center space-y-4">
-      <div className="w-16 h-16 rounded-full bg-primary-subtle flex items-center justify-center">
-        <Calendar size={18} className="text-primary"  strokeWidth={2}/>
+      <div className="w-16 h-16 rounded-full bg-primary-subtle flex items-center justify-center" aria-hidden="true">
+        <Calendar size={18} className="text-primary-text" strokeWidth={2} aria-hidden="true" />
       </div>
       <div>
         <h3 className="text-lg font-bold text-text-primary">{t("TEXT_NO_SESSIONS_SCHEDULED")}</h3>
-        <p className="text-sm text-secondary mt-1 max-w-xs mx-auto">
+        <p className="text-sm text-text-secondary mt-1 max-w-xs mx-auto">
           {t("TEXT_YOU_HAVE_NO_SESSIONS_FOR_THIS_DAY_OR_FIL_3B7805DE")}</p>
       </div>
       <button

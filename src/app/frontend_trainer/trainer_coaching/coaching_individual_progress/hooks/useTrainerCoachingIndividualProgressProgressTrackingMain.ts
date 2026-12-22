@@ -38,8 +38,9 @@ export function useTrainerProgressTrackingMain({ enableComparison = true }: { en
 
   // Auto-select first member if none selected so charts and tables are immediately visible
   useEffect(() => {
-    if (!selectedMemberId && membersQuery.data && membersQuery.data.length > 0) {
-      setSelectedMemberId(membersQuery.data[0].id);
+    const firstMember = membersQuery.data?.[0];
+    if (!selectedMemberId && firstMember) {
+      setSelectedMemberId(firstMember.id);
     }
   }, [selectedMemberId, membersQuery.data, setSelectedMemberId]);
 

@@ -32,7 +32,9 @@
     "TEXT_SPECIALIZATION_NUTRITION_WELLNESS": "पोषण और वेलनेस",
     "TEXT_SPECIALIZATION_SPORTS_PERFORMANCE": "स्पोर्ट्स परफॉर्मेंस",
     "ERR_FULL_NAME_REQUIRED": "पूरा नाम आवश्यक है",
+    "ERR_FULL_NAME_TOO_LONG": "पूरा नाम 120 अक्षरों या उससे कम होना चाहिए",
     "ERR_PHONE_TOO_LONG": "फ़ोन नंबर बहुत लंबा है",
+    "ERR_PHONE_INVALID": "सही फ़ोन नंबर दर्ज करें",
     "ERR_SPECIALIZATIONS_LIMIT": "अधिकतम 10 विशेषज्ञताएँ चुनें",
     "ERR_CURRENT_PASSWORD_REQUIRED": "वर्तमान पासवर्ड आवश्यक है",
     "ERR_NEW_PASSWORD_MIN": "नए पासवर्ड में कम से कम 8 अक्षर होने चाहिए",
@@ -93,7 +95,14 @@
     "PLACEHOLDER_UPI_ID": "जैसे trainer@oksbi / trainer@okhdfcbank",
     "TEXT_ACTION_BAR_DIRTY": "आपके पास सबमिट करने के लिए बिना सहेजे बदलाव हैं।",
     "TEXT_ACTION_BAR_CLEAN": "सभी प्रोफ़ाइल और भुगतान फ़ील्ड अप-टू-डेट हैं।",
-    "TEXT_RESET": "रीसेट करें"
+    "TEXT_RESET": "रीसेट करें",
+    "TEXT_SECTION_ERROR_TITLE": "सेक्शन उपलब्ध नहीं है",
+    "TEXT_SECTION_ERROR_DESCRIPTION": "यह पैनल प्रदर्शित नहीं हो सका। अन्य प्रोफ़ाइल सेक्शन उपलब्ध हैं।",
+    "errors": {
+      "network": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट जांचें।",
+      "timeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+      "unexpected": "एक अप्रत्याशित त्रुटि हुई।"
+    }
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "एक विकल्प चुनें...",

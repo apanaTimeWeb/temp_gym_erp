@@ -4,9 +4,10 @@ import { BellRing, CalendarCheck, Dumbbell, Users } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { formatTrainerNotificationNumber } from '@/app/frontend_trainer/trainer_account/account_notifications/utils/TrainerAccountNotificationsDateFormatters';
-
-import type { TrainerNotificationsCategoryFilter } from '@/app/frontend_trainer/trainer_account/account_notifications/hooks/useTrainerAccountNotificationsNotificationsLogic';
-import type { TrainerNotificationsTrainerNotificationType } from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
+import type {
+  TrainerAccountNotificationsCategorySummaryProps,
+  TrainerNotificationsTrainerNotificationType,
+} from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
 
 const CATEGORY_CARDS: readonly {
   type: TrainerNotificationsTrainerNotificationType;
@@ -44,12 +45,6 @@ const CATEGORY_CARDS: readonly {
     activeRingClass: 'border-border-focus ring-2 ring-focus-ring',
   },
 ];
-
-export interface TrainerAccountNotificationsCategorySummaryProps {
-  categoryCounts: Record<TrainerNotificationsTrainerNotificationType, { total: number; unread: number }>;
-  typeFilter: TrainerNotificationsCategoryFilter;
-  onToggleTypeFilter: (type: TrainerNotificationsTrainerNotificationType) => void;
-}
 
 /** @description Interactive notification KPI cards aligned with semantic Design System status tokens. */
 export default function TrainerAccountNotificationsCategorySummary({

@@ -5,117 +5,109 @@ domain: trainer_coaching
 submodule: coaching_sessions
 mode: B_AUDIT_REPAIR
 baseline: frontend-trainer-v19.zip
-status: SOURCE_REPAIRED_V20_RUNTIME_NOT_VERIFIED
-source: frontend-trainer-v7-PARTIAL-rbg20.zip
+status: SOURCE_REPAIRED_RUNTIME_DEFERRED
 ---
 
 # Trainer Coaching — Coaching Sessions
 
 ## 1. Purpose
-
-Coaching Sessions, built by migrating the existing `trainer_sessions` source while preserving documented trainer workflows.
+Trainer coaching session workspace: KPI summary cards, client booking requests (accept/decline), searchable/filterable/sortable/paginated session list, formula-safe CSV export, schedule modal, edit modal, attendance modal, and live workout floor tracker modal.
 
 ## 2. Owners and Scope
+Owner: `src/app/frontend_trainer/trainer_coaching/coaching_sessions/`.
+Mirrored E2E spec: `playwright_E2E/frontend_trainer_e2e/trainer_coaching/coaching_sessions/coaching_sessions.spec.ts`.
 
-Owner `src/app/frontend_trainer/trainer_coaching/coaching_sessions/`. This is one cohesive secondary navigation feature (5-gate review): dialog operations remain inside this owning leaf.
+### Gate 11 Five-Gate Classification
+- (a) Independent route/URL: Yes (`/frontend_trainer/trainer_coaching/coaching_sessions`).
+- (b) Independent state/lifecycle: Yes (TanStack Query v5 keys scoped by `{ tenantId, branchId, userId }`).
+- (c) Counted executable business files: 62 non-infra files (plus 25 WET-isolated infra primitive copies; route stubs, docs, config, contracts, locales, fixtures/handlers/scenarios, tests excluded).
+- (d) Independently testable: Yes (22 Vitest files + isolated MSW scenario harness).
+- (e) Backend entity lifecycle & 1:1 API contract: **Contract gap flagged** — `url_config.ts` mixes `/trainer/sessions` (`LIST`/`CREATE`) and `/trainer/trainer_sessions/*` (`UPDATE`/`CANCEL`/`MARK_ATTENDANCE`/`MARK_NO_SHOW`/`MEMBERS`/`BOOKING_REQUESTS`); backend controller verification is `CONTRACT_MISSING`.
+- **Split decision:** Keep cohesive — sessions list, KPIs, booking requests, attendance, edit/schedule, and live workout all mutate/read the same session lifecycle. Splitting into sibling sub-modules is deferred until backend contracts confirm separate lifecycles.
 
 ## 3. User Stories
-- As an authenticated trainer, choose a session date and the available session filter, then review the matching trainer sessions and member choices.
-- Create or edit a session using the documented session form; the mutation validates the submitted data and reconciles the date-scoped session query.
-- For an existing session, use the explicit cancel, mark-attendance, or mark-no-show action; show pending/error feedback and require the existing confirmation behavior where the UI provides it.
+- Review KPI cards (today, completed this week, no-shows this month, attendance rate) and retry failed KPI windows independently.
+- Accept or decline client PT booking requests with retry-safe `Idempotency-Key`.
+- Search, filter (status/client/type/date), sort, paginate, refresh, and export formula-safe CSV (`sanitizeCsvCell`) for sessions.
+- Schedule, edit, mark attendance, mark no-show, cancel (Type-to-Confirm), and run the live workout floor tracker stopwatch/set logger.
 
 ## 4. Routes and Navigation
-Canonical UI route: `/frontend_trainer/trainer_coaching/coaching_sessions`. This leaf owns the route entry and is listed in `CANONICAL_ROUTE_MANIFEST.json`. No removed legacy `/trainer/...` UI route or compatibility adapter is shipped or claimed by this role archive. Host menus, bookmarks, and authentication callbacks must target the canonical route; any inbound redirect is a separate host-owned decision and is not asserted here. Backend `/trainer/...` API endpoints are independent contracts and remain unchanged.
+Canonical UI route: `/frontend_trainer/trainer_coaching/coaching_sessions`.
 
 ## 5. Entities and Aggregate
-
-Only entities, DTOs and enums actually declared in module-local `types/`, `schemas/`, and `config/` are recognized; see original source-derived specs.
+`TrainerSessionsTrainerSession`, `TrainerSessionsTrainerSessionMember`, `TrainerSessionsCreateSessionDto`, `TrainerSessionsBookingRequestItem`, `LiveWorkoutExercise`, `LiveWorkoutSet`, `TrainerSessionsQueryTenantScope`.
 
 ## 6. Permissions and Tenant Boundary
-
-Trainer authorization, gymId/branchId and server enforcement depend on verified host context. Do not place tenant context in request bodies; do not invent authorization claims.
+Backend RBAC/tenant enforcement is `CONTRACT_MISSING` (frontend-only repo). Frontend query keys include deterministic `{ tenantId, branchId, userId }` slots (`'no-tenant'`, `'all'`, `'anon'` fallbacks when synchronous `getUser()` returns `null`).
 
 ## 7. API Contracts
+Owned by `config/trainer_coaching_sessions.url_config.ts` (`TRAINER_COACHING_SESSIONS_API`):
+- `GET /trainer/sessions` (`LIST`) — *prefix note: differs from `/trainer/trainer_sessions/*`; `CONTRACT_MISSING`*
+- `POST /trainer/sessions` (`CREATE`) — *prefix note: differs from `/trainer/trainer_sessions/*`; `CONTRACT_MISSING`*
+- `PATCH /trainer/trainer_sessions/:id` (`UPDATE`)
+- `DELETE /trainer/trainer_sessions/:id` (`CANCEL`)
+- `POST /trainer/trainer_sessions/:id/attendance` (`MARK_ATTENDANCE` & `MARK_NO_SHOW`)
+- `GET /trainer/trainer_sessions/members` (`MEMBERS`)
+- `GET /trainer/trainer_sessions/booking-requests` (`BOOKING_REQUESTS`)
+- `POST /trainer/trainer_sessions/booking-requests/:id/accept` (`ACCEPT_BOOKING_REQUEST`)
+- `POST /trainer/trainer_sessions/booking-requests/:id/decline` (`DECLINE_BOOKING_REQUEST`)
 
-Source-defined operations: sessions list GET, create POST, edit PATCH, cancel DELETE, attendance/no-show POST. Exact URL strings and methods are preserved in `config/coaching_sessions.url_config.ts` and `api/` files; never derive undocumented endpoints.
+All calls invoke `apiFetch<unknown>(...)` (zero double-wrapped `ApiResponse<T>`), validate envelopes with Zod, and throw typed `TrainerSessionsApiError` on failure envelopes.
 
 ## 8. Types and Response Shapes
-
-TypeScript types and runtime Zod parsing are defined under `types/` and `schemas/`; canonical ApiResponse<T> host envelope is subject to host verification.
+Canonical `ApiResponse<T>` discriminated union validated with Zod (`StatusCodes.BAD_REQUEST` lower bound). MSW failure envelopes include `error`, `errorCode`, `statusCode`, `requestId`, and `data: null`.
 
 ## 9. Data Queries and Cache
-
-TanStack Query v5 owns server data and cache invalidations. UI-only state remains local or feature-owned; no sibling feature imports permitted.
+TanStack Query v5 owns server state (`sessions`, `members`, `bookingRequests`, `kpiPeriod`). `resolveSessionsQueryScope()` supplies deterministic `{ tenantId, branchId, userId }` across reads and invalidations.
 
 ## 10. URL and Filter State
-
-Preserve existing URL query parameters, selectors and pagination; no new query enum values or backend fields invented.
+Date and quick type filter sync through `useTrainerCoachingSessionsFilters`; search, status, client, sort, and page stay responsive with immediate reset on filter changes.
 
 ## 11. UI Composition
-
-Components, hooks, API, schemas, config, mocks and tests are inside this leaf. Semantic Tailwind v4 theme classes and approved zero-business infrastructure are used.
+`page.tsx` (Server Component) -> `TrainerSessionsMain` -> `TrainerCoachingSessionsSectionErrorBoundary` isolating `KPIs`, `BookingRequests`, and `ListSection`; modals (`Schedule`, `Edit`, `Attendance`, `LiveWorkout`) preserve full focus-trap and unsaved-changes behavior.
 
 ## 12. Forms and Validation
-
-Existing UI form workflows kept. Diet assign-member selection migrated to RHF v7+Zod; session scheduling/edit modal Zod behavior retained. API 400 error map must be verified against actual backend.
+- `ScheduleModal` & `EditModal`: RHF v7 + Zod, `location` max 120, `room` max 80, `noUncheckedIndexedAccess`-safe date/time parsing, dirty close guards, `motion-reduce:hidden` spinners.
+- `LiveWorkoutModal`: `newExerciseName` `maxLength={120}`, `notes` `maxLength={1000}`, mobile card stack + desktop set table.
+- `FilterToolbar`: `search` `maxLength={120}`, logical CSS properties (`start`/`end`/`ps`/`pe`), `min-h-11` filter pills.
 
 ## 13. Actions and Mutations
-
-State-changing requests carry Idempotency-Key from existing hooks. Sessions mutable mock now suppresses repeated identical-key creates; mutation cache invalidation and visible user feedback retained.
+All `POST`/`PATCH`/`DELETE` requests carry UUIDv4 `Idempotency-Key` generated once per intent and reused across retries. Cancel uses Type-to-Confirm.
 
 ## 14. Loading Empty Error and Not Found
-
-Each leaf has an actual page, loading, error and not-found route entry, with no removed legacy UI route adapter shipped in this role archive. Loading/empty/error components preserved in leaf.
+Route files `loading.tsx`, `error.tsx`, and `not-found.tsx` plus section-level `TrainerCoachingSessionsSectionErrorBoundary` and `TrainerSessionsEmptyState`.
 
 ## 15. Accessibility and Responsive
-
-WCAG 2.2 AA, semantic labeling, focus management, keyboard controls and min-44px targets are required. Only static analysis is available; screen-reader/browser proof is pending.
+44px touch targets (`min-h-11`, `min-w-11`), `z-30` modals, `z-40` tooltips/dropdowns, focus traps + Escape + focus return, `motion-reduce:hidden` spinner fallbacks, logical CSS properties, and `aria-hidden` icons. Live browser/`axe-core`/7-width checks remain `DEFERRED_TO_HOST_RUNTIME`.
 
 ## 16. Localization and Formatting
-
-Original EN/HI translation namespaces and JSON files copied unchanged as local resources. Integrated host next-intl registration and translation sync remain host-verification concerns.
+Locales live in `locales/coaching_sessions_{en,hi}.json` (`TRAINER_SESSIONS`, `TRAINER_INFRASTRUCTURE`, `TRAINER_SHELL`). EN/HI parity verified with matching placeholders (`TEXT_CS_*` scoped keys).
 
 ## 17. Security Privacy and Logging
-
-No PII in logs, no client-side secrets, no persistence of business entities in localStorage. Role isolation requires future infrastructure decoupling; no sibling leaf imports were introduced.
+- `sanitizeCsvCell()` neutralizes spreadsheet formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`) in CSV export.
+- `TrainerInfrastructureUserSafeError` surfaces only verified `TrainerSessionsApiError` messages; raw JS/network/timeout `Error.message` suppressed.
+- `buildSessionWhatsAppUrl()` strips non-digits before generating `https://wa.me/...`.
+- Zero secrets, zero `localStorage`/`sessionStorage` business persistence, zero PII logs.
 
 ## 18. Tests and Regressions
-
-Existing API, form, mutable mock and view tests were migrated with revised imports. Additional idempotency/contract checks and Playwright route regression specs created; execution unverified.
+22 Vitest + RTL + MSW test files cover API envelopes, KPI window derivation, forms, mutable idempotent mock handlers, booking requests, focus traps, route states, MSW CRUD + retry reuse + CSV flows, and security/safety/CSV/Hindi regressions. Playwright smoke spec lives in mirrored `playwright_E2E/`.
 
 ## 19. Dependency Manifest and Boundary
-
-Source files import their owning leaf and approved role/global infrastructure. `trainer_infrastructure/*` dependencies are existing debt, not silently certified as boundary compliant.
-
-### Post-v10 isolated primitive ownership (source-verified)
-This submodule owns its copied generic UI/hooks/types dependencies under its local `components/`, `hooks/`, `api/`, `schemas/`, `state/`, `types/` and `utils/` folders. These are WET-local copies of the formerly role-wide `trainer_infrastructure` helpers. Other business leaves are not imported. Where local confirmation or realtime hooks are consumed, a route-local `layout.tsx` provides matching contexts; the role shell retains shared contexts for canonical role navigation; no legacy UI route adapter is claimed. This is a source-verified dependency claim, NOT a standalone TypeScript or browser-runtime pass. Backend business operations and URL config are retained from v10. Host package/API/auth/tenant integration remains not verified.
+Zero cross-role or sibling business module imports. WET-local copies hold shared trainer primitives. Host `src/lib/trainerMockHandlers.ts` imports `TRAINER_SESSIONS_SESSION_STATUS` and fixtures from `mocks/fixtures/TrainerCoachingSessionsMockData.ts` (exports preserved). Host `src/lib/toast.ts` wrapper is absent (`useTrainerInfrastructureFeedback` uses `sonner` with `{ id }`).
 
 ## 20. Standalone Run and Mock Harness
-
-Canonical module-owned scenario registry: `mocks/scenarios/trainer_coaching_coaching_sessions.scenarios.ts`. It exposes `ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT` (15,000 ms), `UNAUTHORIZED_401`, and `FORBIDDEN_403`; the harness bootstrap re-exports its typed factory. Apply one handler to the module's existing MSW server using the leaf's existing GET URL and a schema-shaped fixture. Runtime execution remains `DEFERRED_TO_HOST_RUNTIME` because this source package intentionally excludes the host dependency manifest and installed runner.
-
-
-Original mutable MSW fixture and handlers under `mocks/`. `tests/harness/bootstrap.ts` exports fixtures and reset helpers. Host stubs in `contracts/host-stubs.d.ts` are contract placeholders, not runtime implementations.
+Canonical MSW scenario registry: `mocks/scenarios/trainer_coaching_coaching_sessions.scenarios.ts` (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`, `FORBIDDEN_403`) using `StatusCodes` and canonical `ApiFailure.error`.
 
 ## 21. Portability Guide
-
-Copy entire `coaching_sessions/` leaf with `contracts/`, `mocks/`, `tests/`, locales and URL config into a compatible Next.js App Router host. Install audited host dependencies; inject global API/auth/feedback contract and translation namespace; run npm ci, tsc --noEmit, Vitest, Playwright, build.
+Copy `coaching_sessions/` with `contracts/`, `config/`, `locales/`, `mocks/`, and `tests/` into a compatible Next.js App Router host. Register `next-intl` namespace and run `npm run i18n:merge`, `tsc --noEmit`, Vitest, ESLint, build, and Playwright.
 
 ## 22. Verification and Definition of Done
+- Source audit, safe repairs, standalone scratch `tsc --noEmit`, host `tsc --noEmit`, Vitest, ESLint, and `i18n:merge` are verified per the latest audit report.
+- Host-runtime checks (`next build`, live backend CRUD/RBAC/CSRF, `/trainer/sessions` vs `/trainer/trainer_sessions/*` contract reconciliation, browser 7-width responsive, `axe-core`, Playwright E2E) remain `DEFERRED_TO_HOST_RUNTIME` / `CONTRACT_MISSING`.
 
-RBG 25–29 source fixes staged. Static import and TS syntax checks run against ZIP. Full host TypeScript typechecking, Vitest, Playwright, role-based authorization, contrast/responsiveness and final 53-RBG release gate NOT_VERIFIED.
-
-### V12 localization ownership verification
-Both English and Hindi leaf resources include verbatim `TRAINER_INFRASTRUCTURE` and `TRAINER_SHELL` namespaces from the supplied role locale source. This supports standalone translation resolution; host `next-intl` locale aggregation is still NOT_VERIFIED.
-
-### v15 — Deterministic mutation mock replay
-
-The module-owned MSW mutation handlers replay successful responses scoped by HTTP method, URL and supplied `Idempotency-Key`. Parallel requests with the same key share one in-flight result; failed responses can be retried; requests without a key retain the original mock behavior. The implementation is self-contained in `mocks/utils/TrainerCoachingSessionsIdempotentMockResponse.ts`, with an exported reset function for isolated tests. Backend API URL contracts and response shapes are unchanged. This is offline mock behavior only, not a claim about backend idempotency enforcement.
-
-## V20 Final Source Repair Addendum — 2026-11-01
-
-- Approved source repair groups RBG 1–18 are complete. The global TSX inventory contains zero `focus-visible:ring-primary` occurrences; the dedicated `focus-visible:ring-focus-ring` token is used for focus indicators.
-- This leaf includes its module-owned typed MSW scenario registry, registration test, accessible scenario selector, and isolated QueryClient/MSW harness. The harness accepts host-owned session/theme providers instead of inventing host auth or theme behavior.
-- The role-wide static source sweep completed with zero TypeScript/TSX syntax parse diagnostics. This leaf's semantic typecheck, Vitest execution, browser/Playwright, accessibility, responsive, backend authorization, and tenant-isolation checks remain `DEFERRED_TO_HOST_RUNTIME` because those host services/configurations are not part of this feature source archive.
-- Open external blockers remain ISSUE-005 (Members route documentation conflict) and ISSUE-033 (Earnings pagination response contract); they do not change this leaf's local route or API contracts.
-- This feature folder is a portable source module, not a standalone Next.js host application. See the role-root `INTEGRATION_GUIDE.md` for the precise host contracts and release qualifications.
+### Gate 10 Reopen Fix Addendum — 2026-12-22
+- Aligned `contracts/host-stubs.d.ts` 1:1 with real host `src/lib/api.ts`, `src/lib/session_identity.ts`, and `src/config/env.ts`.
+- Fixed `TS2339` (`activeTenantId`/`gymId` missing on host `UserProfile`) in `utils/TrainerCoachingSessionsQueryScope.ts` while preserving deterministic `{ tenantId, branchId, userId }` slots.
+- Normalized bare `text-secondary`, `hover:text-primary`, and `hover:text-danger` to `text-text-secondary`, `hover:text-primary-text`, and `hover:text-danger-text` across `LiveWorkoutExerciseCard`, `LiveWorkoutFooter`, `LiveWorkoutHeader`, `LiveWorkoutModal`, and `SearchableDropdown` (added `aria-hidden="true"` on `ChevronDown`).
+- Removed `dark:[color-scheme:dark]` overrides from `EditModal`, `FilterToolbar`, and `ScheduleModal`.
+- Replaced magic HTTP status codes with `StatusCodes` in `ApiBehavior.test.ts`, `useTrainerCoachingSessionsMutations.test.ts`, `MswBehavior.test.tsx`, `ApiResponseSchema.test.ts`, and `SecurityAndSafety.test.tsx`, adding `error` on failure envelopes.

@@ -53,12 +53,14 @@ export default function TrainerEarningsHistory() {
   const typeFilter = searchParams.get('type') ?? 'ALL';
   const currentPageValue = Number(searchParams.get('page') ?? '1');
   const currentPage = Number.isInteger(currentPageValue) && currentPageValue > 0 ? currentPageValue : 1;
-  const sortByValue = searchParams.get('sortBy') ?? TRAINER_EARNINGS_EARNINGS_SORT_OPTIONS[0].value;
+  const defaultSortField: TrainerEarningsEarningsSortField =
+    TRAINER_EARNINGS_EARNINGS_SORT_OPTIONS[0]?.value ?? 'date';
+  const sortByValue = searchParams.get('sortBy') ?? defaultSortField;
   const sortBy: TrainerEarningsEarningsSortField = TRAINER_EARNINGS_EARNINGS_SORT_OPTIONS.some(
     (option) => option.value === sortByValue
   )
     ? (sortByValue as TrainerEarningsEarningsSortField)
-    : TRAINER_EARNINGS_EARNINGS_SORT_OPTIONS[0].value;
+    : defaultSortField;
   const sortDirection: TrainerEarningsEarningsSortDirection =
     searchParams.get('sortDirection') === 'asc' ? 'asc' : 'desc';
 
@@ -114,9 +116,11 @@ export default function TrainerEarningsHistory() {
       data.historyPage === currentPage &&
       data.historyLimit === TRAINER_EARNINGS_EARNINGS_ITEMS_PER_PAGE
   );
+  const historyTotal = data?.historyTotal;
+  const historyLimit = data?.historyLimit;
   const totalPages =
-    hasPaginationMetadata && data
-      ? Math.max(1, Math.ceil(data.historyTotal! / data.historyLimit!))
+    hasPaginationMetadata && typeof historyTotal === 'number' && typeof historyLimit === 'number'
+      ? Math.max(1, Math.ceil(historyTotal / historyLimit))
       : 1;
 
   if (isPending) {
@@ -127,8 +131,8 @@ export default function TrainerEarningsHistory() {
         aria-label={t('TEXT_LOADING_EARNINGS_LEDGER')}
         data-testid="trainer_earnings-earnings-history_loading_earnings_ledger"
       >
-        {Array.from({ length: 6 }, (_, index) => (
-          <TrainerInfrastructureSkeletonBlock key={`earnings-row-${index + 1}`} className="h-14 rounded-lg border border-border" />
+        {['row-1', 'row-2', 'row-3', 'row-4', 'row-5', 'row-6'].map((slot) => (
+          <TrainerInfrastructureSkeletonBlock key={slot} className="h-14 rounded-lg border border-border" />
         ))}
       </div>
     );

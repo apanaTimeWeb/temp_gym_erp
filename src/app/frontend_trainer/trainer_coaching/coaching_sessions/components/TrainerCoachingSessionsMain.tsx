@@ -19,9 +19,11 @@ import TrainerCoachingSessionsLiveWorkoutModal from '@/app/frontend_trainer/trai
 import TrainerSessionsLoadingSkeleton from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsLoadingSkeleton';
 import TrainerCoachingSessionsLocalProviders from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsLocalProviders';
 import TrainerSessionsScheduleModal from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsScheduleModal';
+import TrainerCoachingSessionsSectionErrorBoundary from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/components/TrainerCoachingSessionsSectionErrorBoundary';
 import { TRAINER_SESSIONS_SESSION_TYPE } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/config/TrainerCoachingSessionsConstants';
 import { useTrainerCoachingSessionsBookingRequests } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/useTrainerCoachingSessionsBookingRequests';
 import { useTrainerSessionsMain } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/hooks/useTrainerCoachingSessionsMain';
+import { sanitizeCsvCell } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/utils/TrainerCoachingSessionsCsvSafety';
 import type { TrainerSessionsTrainerSession } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/types/TrainerCoachingSessionsTypes';
 
 function parseSessionTimeMinutes(value?: string): number {
@@ -31,7 +33,9 @@ function parseSessionTimeMinutes(value?: string): number {
   if (match12) {
     let h = Number(match12[1]);
     const m = Number(match12[2]);
-    const period = match12[3]!.toUpperCase();
+    const periodRaw = match12[3];
+    if (!periodRaw) return Number.MAX_SAFE_INTEGER;
+    const period = periodRaw.toUpperCase();
     if (period === 'PM' && h !== 12) h += 12;
     if (period === 'AM' && h === 12) h = 0;
     return h * 60 + m;
@@ -129,16 +133,16 @@ function TrainerSessionsMainContent() {
   const handleExportCsv = () => {
     const header = ['ID', 'Title', 'Type', 'Time', 'Duration', 'Member / Attendees', 'Status'];
     const csvRows = [
-      header.join(','),
+      header.map((col) => sanitizeCsvCell(col)).join(','),
       ...filteredSessions.map((s) =>
         [
-          s.id,
-          `"${String(s.title ?? '').replace(/"/g, '""')}"`,
-          s.type,
-          `"${String(s.time ?? '').replace(/"/g, '""')}"`,
-          `"${String(s.duration ?? '').replace(/"/g, '""')}"`,
-          `"${String(s.type === TRAINER_SESSIONS_SESSION_TYPE.PT ? (s.member ?? '') : `${s.attendees}/${s.maxAttendees}`).replace(/"/g, '""')}"`,
-          s.status,
+          sanitizeCsvCell(s.id),
+          sanitizeCsvCell(s.title),
+          sanitizeCsvCell(s.type),
+          sanitizeCsvCell(s.time),
+          sanitizeCsvCell(s.duration),
+          sanitizeCsvCell(s.type === TRAINER_SESSIONS_SESSION_TYPE.PT ? (s.member ?? '') : `${s.attendees}/${s.maxAttendees}`),
+          sanitizeCsvCell(s.status),
         ].join(','),
       ),
     ];
@@ -159,16 +163,20 @@ function TrainerSessionsMainContent() {
         <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-info" />
           <h1 className="text-page-title font-extrabold text-text-primary">{t('TEXT_CS_PAGE_HEADING')}</h1>
-          <p className="text-sm text-secondary mt-1">{t('TEXT_CS_PAGE_SUBTITLE')}</p>
+          <p className="text-sm text-text-secondary mt-1">{t('TEXT_CS_PAGE_SUBTITLE')}</p>
         </div>
-        <TrainerSessionsKPIs />
+        <TrainerCoachingSessionsSectionErrorBoundary sectionName="kpis" title={t('TEXT_CS_SECTION_ERROR_TITLE')} description={t('TEXT_CS_SECTION_ERROR_DESCRIPTION')} retryLabel={t('TEXT_RETRY')}>
+          <TrainerSessionsKPIs />
+        </TrainerCoachingSessionsSectionErrorBoundary>
 
         <div className="space-y-4 min-w-0">
-          <TrainerCoachingSessionsBookingRequests
-            bookingRequests={bookingRequests}
-            onAccept={handleAcceptBooking}
-            onDecline={(id) => { void declineBooking(id); }}
-          />
+          <TrainerCoachingSessionsSectionErrorBoundary sectionName="booking-requests" title={t('TEXT_CS_SECTION_ERROR_TITLE')} description={t('TEXT_CS_SECTION_ERROR_DESCRIPTION')} retryLabel={t('TEXT_RETRY')}>
+            <TrainerCoachingSessionsBookingRequests
+              bookingRequests={bookingRequests}
+              onAccept={handleAcceptBooking}
+              onDecline={(id) => { void declineBooking(id); }}
+            />
+          </TrainerCoachingSessionsSectionErrorBoundary>
           <TrainerCoachingSessionsFilterToolbar
             filter={filter} setFilter={(val) => { setFilter(val); setSessionsPage(1); }}
             date={date} setDate={(val) => { setDate(val); setSessionsPage(1); }}
@@ -185,28 +193,30 @@ function TrainerSessionsMainContent() {
           />
           {isPending ? <TrainerSessionsLoadingSkeleton /> : isError ? (
             <div className="flex flex-col items-center justify-center gap-3 py-20 bg-card rounded-xl border border-border">
-              <p role="alert" className="text-danger" data-testid="trainer_sessions-main-error_state_51_1">{t('TEXT_UNABLE_TO_LOAD_SESSIONS_RIGHT_NOW_PLEASE_RETRY')}</p>
-              <button type="button" onClick={() => void refetch()} disabled={isFetching} className="min-h-11 min-w-24 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-border text-primary hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer" data-testid="trainer_sessions-trainersessionsmain-button_4">
-                {isFetching ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />{t('TEXT_RETRYING')}</> : t('TEXT_RETRY')}
+              <p role="alert" className="text-danger-text" data-testid="trainer_sessions-main-error_state_51_1">{t('TEXT_UNABLE_TO_LOAD_SESSIONS_RIGHT_NOW_PLEASE_RETRY')}</p>
+              <button type="button" onClick={() => void refetch()} disabled={isFetching} className="min-h-11 min-w-24 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-border text-primary-text hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" data-testid="trainer_sessions-trainersessionsmain-button_4">
+                {isFetching ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />{t('TEXT_RETRYING')}</> : t('TEXT_RETRY')}
               </button>
             </div>
           ) : (
-            <TrainerCoachingSessionsListSection
-              paginatedSessions={paginatedSessions}
-              totalFilteredCount={filteredSessions.length}
-              sessionsPerPage={sessionsPerPage}
-              safeSessionsPage={safeSessionsPage}
-              totalSessionsPages={totalSessionsPages}
-              onPageChange={setSessionsPage}
-              onSchedule={() => { setAcceptedBooking(null); setShowScheduleModal(true); }}
-              onStartLiveWorkout={setLiveWorkoutSession}
-              onEditSession={setEditingSession}
-              onNoShowSession={(id) => { void handleNoShowSession(id); }}
-              onCancelSession={(id) => { void handleCancelSession(id); }}
-              onAttendanceSession={setAttendanceSession}
-              markNoShowSessionPending={markNoShowSessionPending}
-              cancelSessionPending={cancelSessionPending}
-            />
+            <TrainerCoachingSessionsSectionErrorBoundary sectionName="list" title={t('TEXT_CS_SECTION_ERROR_TITLE')} description={t('TEXT_CS_SECTION_ERROR_DESCRIPTION')} retryLabel={t('TEXT_RETRY')}>
+              <TrainerCoachingSessionsListSection
+                paginatedSessions={paginatedSessions}
+                totalFilteredCount={filteredSessions.length}
+                sessionsPerPage={sessionsPerPage}
+                safeSessionsPage={safeSessionsPage}
+                totalSessionsPages={totalSessionsPages}
+                onPageChange={setSessionsPage}
+                onSchedule={() => { setAcceptedBooking(null); setShowScheduleModal(true); }}
+                onStartLiveWorkout={setLiveWorkoutSession}
+                onEditSession={setEditingSession}
+                onNoShowSession={(id) => { void handleNoShowSession(id); }}
+                onCancelSession={(id) => { void handleCancelSession(id); }}
+                onAttendanceSession={setAttendanceSession}
+                markNoShowSessionPending={markNoShowSessionPending}
+                cancelSessionPending={cancelSessionPending}
+              />
+            </TrainerCoachingSessionsSectionErrorBoundary>
           )}
         </div>
       </div>

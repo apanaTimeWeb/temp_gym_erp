@@ -60,7 +60,12 @@ describe('useTrainerDashboardQuery', () => {
 
     const result = useTrainerDashboardQuery() as unknown as MockQueryOptions;
 
-    expect(result.queryKey).toEqual(['trainer_dashboard', 'stats', { range: 'custom', startDate: '2026-09-01', endDate: '' }]);
+    expect(result.queryKey).toEqual([
+      'trainer_dashboard',
+      'stats',
+      { range: 'custom', startDate: '2026-09-01', endDate: '' },
+      { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' },
+    ]);
     expect(result.enabled).toBe(false);
   });
 
@@ -95,6 +100,22 @@ describe('useTrainerDashboardQuery', () => {
     const result = useTrainerDashboardQuery() as unknown as MockQueryOptions;
 
     expect(result.enabled).toBe(false);
+  });
+
+  it('includes tenant, branch, and user scope deterministically in query keys', async () => {
+    const { TRAINER_DASHBOARD_QUERY_KEYS } = await import('@/app/frontend_trainer/trainer_dashboard/dashboard_overview/config/TrainerDashboardOverviewQueryKeys');
+    expect(
+      TRAINER_DASHBOARD_QUERY_KEYS.stats('this_month', '2026-09-01', '2026-09-19', {
+        tenantId: 'tenant-1',
+        branchId: 'br-1',
+        userId: 'user-7',
+      }),
+    ).toEqual([
+      'trainer_dashboard',
+      'stats',
+      { range: 'this_month', startDate: '2026-09-01', endDate: '2026-09-19' },
+      { tenantId: 'tenant-1', branchId: 'br-1', userId: 'user-7' },
+    ]);
   });
 
 });

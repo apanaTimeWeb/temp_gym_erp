@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { TrainerOperationsLeaveRequestsLeaveFilterBar } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsLeaveFilterBar';
 import { TrainerOperationsLeaveRequestsLeaveTableBody } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsLeaveTableBody';
 import TrainerOperationsLeaveRequestsQuickViewModal from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/components/TrainerOperationsLeaveRequestsQuickViewModal';
+import { sanitizeLeaveRequestCsvCell } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsSafetyUtils';
 import type { TrainerScheduleLeaveRequest } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/types/TrainerOperationsLeaveRequestsScheduleTypes';
 
 export interface TrainerOperationsLeaveRequestsLeaveTableProps {
@@ -58,9 +59,9 @@ export function TrainerOperationsLeaveRequestsLeaveTable({
 
   const getStatusBadgeClass = (status: string) => {
     const upper = status.toUpperCase();
-    if (upper === 'APPROVED') return 'bg-success-bg text-success border border-success';
-    if (upper === 'PENDING') return 'bg-warning-bg text-warning border border-warning';
-    return 'bg-danger-bg text-danger border border-danger';
+    if (upper === 'APPROVED') return 'bg-success-bg text-success-text border border-success';
+    if (upper === 'PENDING') return 'bg-warning-bg text-warning-text border border-warning';
+    return 'bg-danger-bg text-danger-text border border-danger';
   };
 
   const getLeaveTypeLabel = (type: string) => {
@@ -118,17 +119,19 @@ export function TrainerOperationsLeaveRequestsLeaveTable({
     if (filteredLeaves.length === 0) return;
     const header = ['ID', 'Leave Type', 'Start Date', 'End Date', 'Days', 'Status', 'Reason'];
     const csvRows = [
-      header.join(','),
+      header.map(sanitizeLeaveRequestCsvCell).join(','),
       ...filteredLeaves.map((leave) =>
         [
           leave.id,
-          `"${String(leave.leaveType ?? '').replace(/"/g, '""')}"`,
+          leave.leaveType,
           leave.startDate,
           leave.endDate,
           calculateDays(leave.startDate, leave.endDate),
           leave.status,
-          `"${String(leave.reason ?? '').replace(/"/g, '""')}"`,
-        ].join(','),
+          leave.reason,
+        ]
+          .map(sanitizeLeaveRequestCsvCell)
+          .join(','),
       ),
     ];
     const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -147,10 +150,10 @@ export function TrainerOperationsLeaveRequestsLeaveTable({
       <div className="p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-header">
         <div>
           <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
-            <Calendar size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+            <Calendar size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
             {t('TEXT_TIME_OFF_REQUESTS')}
           </h2>
-          <p className="text-xs text-secondary mt-0.5">{t('TEXT_LEAVE_HISTORY_IS_DELIVERED_AS_PART_OF_TH_EA5A742B')}</p>
+          <p className="text-xs text-text-secondary mt-0.5">{t('TEXT_LEAVE_HISTORY_IS_DELIVERED_AS_PART_OF_TH_EA5A742B')}</p>
         </div>
         <button
           type="button"
@@ -202,7 +205,7 @@ export function TrainerOperationsLeaveRequestsLeaveTable({
         calculateDays={calculateDays}
       />
 
-      <div className="border-t border-border px-4 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between bg-card text-xs text-secondary">
+      <div className="border-t border-border px-4 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between bg-card text-xs text-text-secondary">
         <p className="tabular-nums">
           {t('TEXT_LR_SHOWING_PREFIX')}{' '}
           <span className="font-semibold text-text-primary">{filteredLeaves.length === 0 ? 0 : (safePage - 1) * itemsPerPage + 1}</span>–

@@ -86,25 +86,25 @@ export default function TrainerSessionsAttendanceModal({ session, onClose, onSub
         <div className="flex items-center justify-between gap-4 p-5 border-b border-border bg-overlay shrink-0">
           <div className="min-w-0">
             <h3 id="trainer-session-attendance-title" className="text-lg font-bold text-text-primary truncate">{t("TEXT_MARK_ATTENDANCE")}</h3>
-            <p className="text-sm text-secondary mt-0.5 truncate">{session.title} — {session.time}</p>
+            <p className="text-sm text-text-secondary mt-0.5 truncate">{session.title} — {session.time}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             aria-label={t("TEXT_CLOSE_ATTENDANCE_DIALOG")}
            data-testid="trainer_sessions-trainersessionsattendancemodal-button_1">
-            <X size={18} aria-hidden="true"  strokeWidth={2}/>
+            <X size={18} aria-hidden="true" strokeWidth={2} />
           </button>
         </div>
 
         <div className="p-5 overflow-y-auto custom-scrollbar flex-1">
           {members.length === 0 ? (
             <div className="text-center py-10">
-              <Users size={18} className="mx-auto text-disabled mb-3" aria-hidden="true"  strokeWidth={2}/>
+              <Users size={18} className="mx-auto text-text-disabled mb-3" aria-hidden="true" strokeWidth={2} />
               <p className="text-sm font-semibold text-text-primary">{t("TEXT_NO_MEMBERS_ENROLLED")}</p>
-              <p className="text-xs text-secondary mt-1">{t("TEXT_CANNOT_MARK_ATTENDANCE_FOR_AN_EMPTY_SESSION")}</p>
+              <p className="text-xs text-text-secondary mt-1">{t("TEXT_CANNOT_MARK_ATTENDANCE_FOR_AN_EMPTY_SESSION")}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -114,7 +114,7 @@ export default function TrainerSessionsAttendanceModal({ session, onClose, onSub
                   type="button"
                   onClick={handleSelectAll}
                   disabled={isSubmitting}
-                  className="min-h-11 px-3 text-xs font-semibold text-primary hover:bg-primary-subtle rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:opacity-50 motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
+                  className="min-h-11 px-3 text-xs font-semibold text-primary-text hover:bg-primary-subtle rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
                  data-testid="trainer_sessions-trainersessionsattendancemodal-button_2">
                   {allSelected ? t("TEXT_DESELECT_ALL") : t("TEXT_SELECT_ALL")}
                 </button>
@@ -166,16 +166,16 @@ export default function TrainerSessionsAttendanceModal({ session, onClose, onSub
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="min-h-11 px-4 text-sm font-semibold text-secondary hover:text-primary hover:bg-input rounded-xl motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95"
+            className="min-h-11 px-4 text-sm font-semibold text-text-secondary hover:text-primary-text hover:bg-input rounded-xl motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
            data-testid="trainer_sessions-trainersessionsattendancemodal-button_4">
             {t("TEXT_CANCEL")}</button>
           <button
             type="button"
             onClick={() => void handleSubmit()}
             disabled={isSubmitting || members.length === 0}
-            className="min-h-11 min-w-40 inline-flex items-center justify-center gap-2 px-5 py-2 text-sm font-bold text-on-primary bg-primary rounded-xl hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95"
+            className="min-h-11 min-w-40 inline-flex items-center justify-center gap-2 px-5 py-2 text-sm font-bold text-on-primary bg-primary rounded-xl hover:bg-primary-hover motion-safe:transition-colors motion-safe:duration-base disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
            data-testid="trainer_sessions-trainersessionsattendancemodal-button_5">
-            {isSubmitting && <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true"  strokeWidth={2}/>}
+            {isSubmitting && <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" strokeWidth={2} />}
             {isSubmitting ? t("TEXT_SAVING_ATTENDANCE") : t("TEXT_SAVE_ATTENDANCE")}
           </button>
         </div>

@@ -29,6 +29,7 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
       ...(!success
         ? {
             data: null,
+            error: typeof response.error === 'string' ? response.error : (typeof response.message === 'string' ? response.message : 'Mock error'),
             errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
             statusCode,
           }
@@ -80,10 +81,20 @@ export const trainerCoachingExerciseManagementMockHandlers = [
     const ordered = [...filtered].sort(
       (a, b) => String(a[sortBy as keyof typeof a] ?? a.name).localeCompare(String(b[sortBy as keyof typeof b] ?? b.name)) * direction,
     );
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
     return trainerMockJson({
       success: true,
       message: 'Exercises fetched successfully',
-      data: { exercises: ordered.slice((page - 1) * limit, page * limit), total: filtered.length, page, limit, sortBy, sortDirection: direction === -1 ? 'desc' : 'asc' },
+      data: { exercises: ordered.slice((page - 1) * limit, page * limit), total, page, limit, sortBy, sortDirection: direction === -1 ? 'desc' : 'asc' },
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
     });
   }),
 

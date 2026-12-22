@@ -1,13 +1,17 @@
-// RESPONSIBILITY: Canonical tenant/user-scoped TanStack Query key registry for Trainer Progress Tracking server state.
-import type { TrainerProgressTrackingEntriesQueryParams } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingIndividualProgressProgressTrackingQueryTypes';
+// RESPONSIBILITY: Canonical tenant/branch/user-scoped TanStack Query key registry for Trainer Progress Tracking server state.
+import type {
+  TrainerProgressQueryTenantScope,
+  TrainerProgressTrackingEntriesQueryParams,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/types/TrainerCoachingIndividualProgressProgressTrackingQueryTypes';
 
-export interface TrainerProgressQueryTenantScope {
-  tenantId?: string;
-  userId?: string;
-}
+const DEFAULT_SCOPE: TrainerProgressQueryTenantScope = {
+  tenantId: 'no-tenant',
+  branchId: 'all',
+  userId: 'anon',
+};
 
 const scopedPrefix = (scope?: TrainerProgressQueryTenantScope) =>
-  scope ? (['trainer_progress_tracking', scope] as const) : (['trainer_progress_tracking'] as const);
+  ['trainer_progress_tracking', scope ?? DEFAULT_SCOPE] as const;
 
 export const TRAINER_PROGRESS_TRACKING_QUERY_KEYS = {
   all: ['trainer_progress_tracking'] as const,

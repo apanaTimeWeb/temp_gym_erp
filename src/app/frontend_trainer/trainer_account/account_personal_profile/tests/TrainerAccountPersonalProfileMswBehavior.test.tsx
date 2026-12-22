@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import '@testing-library/jest-dom/vitest';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -121,10 +122,11 @@ describe('Trainer account_personal_profile MSW behavior', () => {
               requestId: crypto.randomUUID(),
               message: 'Temporary write failure',
               data: null,
+              error: 'Internal Server Error',
               errorCode: 'WRITE_FAILED',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         const body = (await request.json()) as Record<string, unknown>;
@@ -193,11 +195,12 @@ describe('Trainer account_personal_profile MSW behavior', () => {
             requestId: crypto.randomUUID(),
             message: 'Validation failed on profile update.',
             data: null,
+            error: 'Bad Request',
             errorCode: 'VALIDATION_ERROR',
-            statusCode: 400,
+            statusCode: StatusCodes.BAD_REQUEST,
             validationErrors: [{ field: 'phone', message: 'Invalid phone number format' }],
           },
-          { status: 400 },
+          { status: StatusCodes.BAD_REQUEST },
         ),
       ),
     );

@@ -1,13 +1,15 @@
 // RESPONSIBILITY: Canonical TanStack Query key registry for Trainer Notifications server state.
+import type { TrainerNotificationsQueryTenantScope } from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
 
-export interface TrainerNotificationsQueryTenantScope {
-  readonly tenantId: string | null;
-  readonly userId: string | null;
-}
+const DEFAULT_TENANT_SCOPE = 'no-tenant';
+const DEFAULT_BRANCH_SCOPE = 'all';
+const DEFAULT_USER_SCOPE = 'anon';
 
 function scopedPrefix(scope?: TrainerNotificationsQueryTenantScope): readonly string[] {
-  if (!scope || (!scope.tenantId && !scope.userId)) return TRAINER_NOTIFICATIONS_QUERY_KEYS.all;
-  return [...TRAINER_NOTIFICATIONS_QUERY_KEYS.all, scope.tenantId ?? 'anon', scope.userId ?? 'anon'] as const;
+  const tenantId = scope?.tenantId?.trim() || DEFAULT_TENANT_SCOPE;
+  const branchId = scope?.branchId?.trim() || DEFAULT_BRANCH_SCOPE;
+  const userId = scope?.userId?.trim() || DEFAULT_USER_SCOPE;
+  return [...TRAINER_NOTIFICATIONS_QUERY_KEYS.all, tenantId, branchId, userId] as const;
 }
 
 export const TRAINER_NOTIFICATIONS_QUERY_KEYS = {

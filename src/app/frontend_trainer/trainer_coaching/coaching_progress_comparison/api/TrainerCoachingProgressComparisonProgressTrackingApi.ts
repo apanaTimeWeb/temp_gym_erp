@@ -25,9 +25,8 @@ import type {
   TrainerProgressTrackingProgressMemberBasic,
 } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingProgressComparisonProgressTrackingTypes';
 
-import type { ApiResponse } from '@/lib/api';
 
-class TrainerProgressComparisonApiError extends Error {
+export class TrainerProgressComparisonApiError extends Error {
   constructor(message: string, readonly errorCode: string, readonly statusCode: number) {
     super(message);
     this.name = 'TrainerProgressComparisonApiError';
@@ -40,7 +39,7 @@ class TrainerProgressComparisonApiError extends Error {
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export async function fetchTrainerProgressTrackingProgressMembers(): Promise<TrainerProgressTrackingProgressMemberBasic[]> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_COACHING_PROGRESS_COMPARISON_API.MEMBERS);
+  const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.MEMBERS);
   const response = TrainerInfrastructureApiResponseSchema(z.array(TrainerProgressTrackingProgressMemberBasicSchema)).parse(raw);
   if (!response.success) throw new TrainerProgressComparisonApiError(response.message, response.errorCode, response.statusCode);
   return z.array(TrainerProgressTrackingProgressMemberBasicSchema).parse(response.data);
@@ -53,7 +52,7 @@ export async function fetchTrainerProgressTrackingProgressMembers(): Promise<Tra
  */
 export async function fetchTrainerProgressTrackingProgressEntries({ memberId, page, limit, sortBy, sortDirection }: TrainerProgressTrackingEntriesQueryParams): Promise<TrainerProgressTrackingEntriesResponse> {
   const params = new URLSearchParams({ page: String(page), limit: String(limit), sortBy, sortDirection });
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRIES(memberId)}?${params.toString()}`);
+  const raw = await apiFetch<unknown>(`${TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRIES(memberId)}?${params.toString()}`);
   const schema = TrainerInfrastructureApiResponseSchema(TrainerProgressTrackingEntriesResponseSchema);
   const response = schema.parse(raw);
   if (!response.success) throw new TrainerProgressComparisonApiError(response.message, response.errorCode, response.statusCode);
@@ -66,7 +65,7 @@ export async function fetchTrainerProgressTrackingProgressEntries({ memberId, pa
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export async function fetchTrainerProgressTrackingProgressSummary(memberId: string): Promise<TrainerProgressTrackingProgressSummary> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_COACHING_PROGRESS_COMPARISON_API.SUMMARY(memberId));
+  const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.SUMMARY(memberId));
   const response = TrainerInfrastructureApiResponseSchema(TrainerProgressTrackingProgressSummarySchema).parse(raw);
   if (!response.success) throw new TrainerProgressComparisonApiError(response.message, response.errorCode, response.statusCode);
   return TrainerProgressTrackingProgressSummarySchema.parse(response.data);
@@ -78,7 +77,7 @@ export async function fetchTrainerProgressTrackingProgressSummary(memberId: stri
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export async function createTrainerProgressTrackingProgressEntry(memberId: string, dto: TrainerProgressTrackingCreateProgressEntryDto, idempotencyKey: string): Promise<{ data: TrainerProgressTrackingProgressEntry; message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRIES(memberId), {
+  const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRIES(memberId), {
     method: 'POST',
     body: JSON.stringify(dto), headers: { 'Idempotency-Key': idempotencyKey }
 });
@@ -93,7 +92,7 @@ export async function createTrainerProgressTrackingProgressEntry(memberId: strin
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export async function updateTrainerProgressTrackingProgressEntry(memberId: string, entryId: string, dto: Partial<TrainerProgressTrackingCreateProgressEntryDto>, idempotencyKey: string): Promise<{ data: TrainerProgressTrackingProgressEntry; message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRY_DETAIL(memberId, entryId), {
+  const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRY_DETAIL(memberId, entryId), {
     method: 'PATCH',
     body: JSON.stringify(dto), headers: { 'Idempotency-Key': idempotencyKey }
 });
@@ -108,7 +107,7 @@ export async function updateTrainerProgressTrackingProgressEntry(memberId: strin
  * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
  */
 export async function deleteTrainerProgressTrackingProgressEntry(memberId: string, entryId: string, idempotencyKey: string): Promise<{ message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRY_DETAIL(memberId, entryId), {
+  const raw = await apiFetch<unknown>(TRAINER_COACHING_PROGRESS_COMPARISON_API.ENTRY_DETAIL(memberId, entryId), {
     method: 'DELETE', headers: { 'Idempotency-Key': idempotencyKey }
 });
   const response = TrainerInfrastructureApiResponseSchema(z.null()).parse(raw);

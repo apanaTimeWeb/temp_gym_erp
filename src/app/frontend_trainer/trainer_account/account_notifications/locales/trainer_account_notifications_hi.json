@@ -53,7 +53,15 @@
     "TEXT_CLEAR_FILTERS": "फ़िल्टर साफ़ करें",
     "TEXT_STATUS_UNREAD": "अपठित",
     "TEXT_STATUS_READ": "पठित",
-    "TEXT_VIEW_DETAILS": "विवरण देखें"
+    "TEXT_VIEW_DETAILS": "विवरण देखें",
+    "TEXT_ACTION_LOADING": "अपडेट हो रहा है...",
+    "TEXT_SECTION_ERROR_TITLE": "सेक्शन उपलब्ध नहीं है",
+    "TEXT_SECTION_ERROR_DESCRIPTION": "यह पैनल प्रदर्शित नहीं हो सका। अन्य सूचना नियंत्रण उपलब्ध हैं।",
+    "errors": {
+      "network": "कनेक्शन विफल रहा। कृपया अपना इंटरनेट जांचें।",
+      "timeout": "अनुरोध का समय समाप्त हो गया। कृपया पुनः प्रयास करें।",
+      "unexpected": "एक अप्रत्याशित त्रुटि हुई।"
+    }
   },
   "TRAINER_INFRASTRUCTURE": {
     "TEXT_SELECT_AN_OPTION": "एक विकल्प चुनें...",

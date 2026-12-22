@@ -1,9 +1,11 @@
 /**
  * Ambient, type-only host contracts for isolated autonomous-submodule compilation.
- * These declarations describe host-owned interfaces; they provide no runtime implementation.
- * Canonical source: WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1.md.
+ * Aligned 1:1 with host src/lib/api.ts, src/lib/session_identity.ts, src/lib/logger.ts,
+ * src/lib/socket, src/lib/display_value.ts, src/config/env.ts, and @/components/ui/*.
  */
 declare module '@/lib/api' {
+  import type { z } from 'zod';
+
   export interface PaginationMeta {
     total: number;
     page: number;
@@ -30,26 +32,68 @@ declare module '@/lib/api' {
     success: false;
     message: string;
     data: null;
-    error?: string;
+    error: string;
     errorCode: string;
     statusCode: number;
     requestId: string;
     validationErrors?: ValidationErrorItem[];
   }
 
-  export interface SessionUser {
-    id: string;
-    role: string;
-    tenantId?: string;
-    gymId?: string;
+  export interface UserProfile {
+    id?: string;
     name?: string;
     email?: string;
+    role?: string;
+    tenantId?: string;
+    permissions?: string[];
   }
 
-  export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
-  export function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>;
-  export function getUser(): SessionUser | null;
-  export function logout(): void;
+  export type ApiResponse<T> = (ApiSuccess<T> | ApiFailure) & {
+    statusCode?: number;
+  };
+
+  export type ApiFetchOptions = RequestInit & {
+    dataSchema?: z.ZodTypeAny;
+    responseSchema?: z.ZodTypeAny;
+    schema?: z.ZodTypeAny;
+  };
+
+  export function apiFetch<T>(endpoint: string, options?: ApiFetchOptions): Promise<ApiResponse<T>>;
+  export function getUser(): UserProfile | null;
+  export function getVerifiedSessionUser(signal?: AbortSignal): Promise<UserProfile | null>;
+  export function logout(): Promise<void>;
+}
+
+declare module '@/lib/session_identity' {
+  export interface UserProfile {
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    tenantId?: string;
+    permissions?: string[];
+  }
+  export function getUser(): UserProfile | null;
+  export function getVerifiedSessionUser(signal?: AbortSignal): Promise<UserProfile | null>;
+}
+
+declare module '@/config/env' {
+  export const env: {
+    readonly NODE_ENV: string;
+    readonly NEXT_PUBLIC_API_URL: string;
+    readonly NEXT_PUBLIC_AUTH_DEMO_MODE: string;
+    readonly NEXT_PUBLIC_API_DEMO_MODE: string;
+    readonly NEXT_PUBLIC_LANDING_FACEBOOK_URL: string;
+    readonly NEXT_PUBLIC_LANDING_INSTAGRAM_URL: string;
+    readonly NEXT_PUBLIC_LANDING_X_URL: string;
+    readonly NEXT_PUBLIC_LANDING_YOUTUBE_URL: string;
+    readonly NEXT_PUBLIC_LANDING_EMAIL: string;
+    readonly NEXT_PUBLIC_LANDING_PHONE: string;
+    readonly NEXT_PUBLIC_LANDING_ADDRESS: string;
+    readonly NEXT_PUBLIC_GYM_NAME: string;
+    readonly NEXT_PUBLIC_GYM_PHONE: string;
+  };
+  export default env;
 }
 
 declare module '@/lib/logger' {
@@ -62,18 +106,26 @@ declare module '@/lib/logger' {
 }
 
 declare module '@/lib/socket' {
-  /** Canonical host socket service contract; implementation remains host-owned. */
   export const socketService: {
     subscribe: <T>(event: string, callback: (data: T) => void) => () => void;
     emit: (event: string, payload: unknown) => void;
   };
-
-  /** Legacy host adapter retained for existing leaf socket clients. */
   export function getSocket(): unknown;
 }
 
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
+}
+
+declare module '@/components/ui/CopyButton' {
+  import type React from 'react';
+  export interface CopyButtonProps {
+    value: string;
+    className?: string;
+    ariaLabel?: string;
+  }
+  const CopyButton: React.FC<CopyButtonProps>;
+  export default CopyButton;
 }
 
 declare module '@/components/ui/*' {

@@ -127,7 +127,11 @@
     "TEXT_TYPE_HEADER": "Type",
     "TEXT_TDS_HEADER": "TDS",
     "TEXT_ACTIONS_HEADER": "Actions",
-    "TEXT_SHOWING_ENTRIES": "Showing {shown} of {total} entries"
+    "TEXT_SHOWING_ENTRIES": "Showing {shown} of {total} entries",
+    "TEXT_EARNINGS_SECTION_ERROR_TITLE": "This section could not be displayed",
+    "TEXT_EARNINGS_SECTION_ERROR_DESCRIPTION": "Other earnings sections remain available. Retry to reload this section.",
+    "TEXT_EARNINGS_ERROR_NETWORK": "Network error while loading earnings data. Check your connection and retry.",
+    "TEXT_EARNINGS_ERROR_TIMEOUT": "The earnings request timed out. Please try again."
   },
   "TEXT_RETRYING": "Retrying…",
   "TEXT_COMMISSION": "Commission",

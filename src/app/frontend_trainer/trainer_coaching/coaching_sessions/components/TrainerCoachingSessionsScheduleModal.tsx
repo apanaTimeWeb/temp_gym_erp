@@ -51,7 +51,9 @@ function parsePrefillTimeTo24h(value?: string): string {
   if (match12) {
     let h = Number(match12[1]);
     const m = match12[2];
-    const period = match12[3].toUpperCase();
+    const periodRaw = match12[3];
+    if (!periodRaw || !m) return '';
+    const period = periodRaw.toUpperCase();
     if (period === 'PM' && h !== 12) h += 12;
     if (period === 'AM' && h === 12) h = 0;
     return `${String(h).padStart(2, '0')}:${m}`;
@@ -106,14 +108,14 @@ export default function TrainerSessionsScheduleModal({
           <h3 id="trainer-session-schedule-title" className="text-lg font-bold text-text-primary ">{t("TEXT_SCHEDULE_PT_SESSION")}</h3>
           <button type="button"
             onClick={() => void guardNavigation(onClose)}
-            className="min-w-11 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page text-secondary hover:text-primary hover:bg-input p-1 rounded-lg motion-safe:transition-colors motion-safe:duration-base motion-safe:transition-all motion-safe:ease-in-out motion-safe:active:scale-95 cursor-pointer"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring text-text-secondary hover:text-primary-text hover:bg-input p-1 rounded-lg motion-safe:transition-colors cursor-pointer"
             aria-label={t("TEXT_CLOSE_MODAL")} data-testid="trainer_sessions-trainersessionsschedulemodal-button_1">
-            <X size={18}  strokeWidth={2}/>
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
         <form noValidate onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 min-h-0" data-testid="trainer_sessions-trainersessionsschedulemodal-form_2">
           <div>
-            <label className="block text-sm font-semibold text-secondary mb-1 ">{t("TEXT_SESSION_TYPE")}</label>
+            <label className="block text-sm font-semibold text-text-secondary mb-1">{t("TEXT_SESSION_TYPE")}</label>
             <TrainerInfrastructureSearchableDropdown
               options={[{value: TRAINER_SESSIONS_SESSION_TYPE.PT, label: t("TEXT_PERSONAL_TRAINING")}, {value: TRAINER_SESSIONS_SESSION_TYPE.GROUP, label: t("TEXT_GROUP_CLASS")}]}
               value={selectedType}
@@ -121,10 +123,10 @@ export default function TrainerSessionsScheduleModal({
               placeholder={t("TEXT_CHOOSE_TYPE")}
               ariaLabel={t("TEXT_SESSION_TYPE")}
              testId="trainer-sessions-schedule-modal-choose-type"/>
-            {errors.type && <p id="trainer-session-type-error" role="alert" className="text-xs text-danger mt-1 " data-testid={"trainer_sessions-schedule_modal-error_state_60_1"}>{t(errors.type?.message || '')}</p>}
+            {errors.type && <p id="trainer-session-type-error" role="alert" className="text-xs text-danger-text mt-1" data-testid={"trainer_sessions-schedule_modal-error_state_60_1"}>{t(errors.type?.message || '')}</p>}
           </div>
           <div>
-            <label className="block text-sm font-semibold text-secondary mb-1 ">{t("TEXT_SELECT_MEMBER_OPTIONAL_FOR_GROUP")}</label>
+            <label className="block text-sm font-semibold text-text-secondary mb-1">{t("TEXT_SELECT_MEMBER_OPTIONAL_FOR_GROUP")}</label>
             <TrainerInfrastructureSearchableDropdown
               options={memberOptions}
               value={selectedMemberId || ''}
@@ -135,37 +137,37 @@ export default function TrainerSessionsScheduleModal({
              ariaInvalid={Boolean(errors.memberId)}
              ariaDescribedBy={errors.memberId ? "trainer-session-member-error" : undefined}
              testId="trainer-sessions-schedule-modal-choose-member"/>
-            {memberOptionsIsPending && <p role="status" className="text-xs text-secondary mt-1">{t('TEXT_MEMBERS_LOADING')}</p>}
-            {memberOptionsIsError && <div className="mt-2 flex items-center gap-2"><p role="alert" className="text-xs text-danger">{t('TEXT_UNABLE_TO_LOAD_SESSIONS_RIGHT_NOW_PLEASE_RETRY')}</p><button type="button" onClick={onRetryMemberOptions} disabled={memberOptionsIsFetching} className="min-h-11 px-3 rounded border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{memberOptionsIsFetching ? t('TEXT_RETRYING') : t('TEXT_RETRY')}</button></div>}
-            {!memberOptionsIsPending && !memberOptionsIsError && memberOptions.length === 0 && <p className="text-xs text-secondary mt-1">{t('TEXT_NO_MEMBERS_FOUND')}</p>}
-            {errors.memberId && <p id="trainer-session-member-error" role="alert" className="text-xs text-danger mt-1 " data-testid={"trainer_sessions-schedule_modal-error_state_71_2"}>{t(errors.memberId?.message || '')}</p>}
+            {memberOptionsIsPending && <p role="status" className="text-xs text-text-secondary mt-1">{t('TEXT_MEMBERS_LOADING')}</p>}
+            {memberOptionsIsError && <div className="mt-2 flex items-center gap-2"><p role="alert" className="text-xs text-danger-text">{t('TEXT_UNABLE_TO_LOAD_SESSIONS_RIGHT_NOW_PLEASE_RETRY')}</p><button type="button" onClick={onRetryMemberOptions} disabled={memberOptionsIsFetching} className="min-h-11 min-w-24 px-3 rounded border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{memberOptionsIsFetching ? t('TEXT_RETRYING') : t('TEXT_RETRY')}</button></div>}
+            {!memberOptionsIsPending && !memberOptionsIsError && memberOptions.length === 0 && <p className="text-xs text-text-secondary mt-1">{t('TEXT_NO_MEMBERS_FOUND')}</p>}
+            {errors.memberId && <p id="trainer-session-member-error" role="alert" className="text-xs text-danger-text mt-1" data-testid={"trainer_sessions-schedule_modal-error_state_71_2"}>{t(errors.memberId?.message || '')}</p>}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="trainer-sessions-schedule-date" className="block text-sm font-semibold text-secondary mb-1 ">{t("TEXT_DATE")}</label>
+              <label htmlFor="trainer-sessions-schedule-date" className="block text-sm font-semibold text-text-secondary mb-1">{t("TEXT_DATE")}</label>
               <input
                 id="trainer-sessions-schedule-date"
                 type="date"
                 {...register('date')}
                 aria-invalid={Boolean(errors.date)}
                 aria-describedby={errors.date ? "trainer-session-date-error" : undefined}
-                className="w-full px-3 py-2 border border-border rounded-lg bg-input text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base" data-testid="trainer_sessions-trainersessionsschedulemodal-input_5"/>
-              {errors.date && <p id="trainer-session-date-error" role="alert" className="text-xs text-danger mt-1 " data-testid={"trainer_sessions-schedule_modal-error_state_81_3"}>{t(errors.date?.message || '')}</p>}
+                className="w-full px-3 py-2 border border-border-input rounded-lg bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="trainer_sessions-trainersessionsschedulemodal-input_5"/>
+              {errors.date && <p id="trainer-session-date-error" role="alert" className="text-xs text-danger-text mt-1" data-testid={"trainer_sessions-schedule_modal-error_state_81_3"}>{t(errors.date?.message || '')}</p>}
             </div>
             <div>
-              <label htmlFor="trainer-sessions-schedule-time" className="block text-sm font-semibold text-secondary mb-1 ">{t("TEXT_TIME")}</label>
+              <label htmlFor="trainer-sessions-schedule-time" className="block text-sm font-semibold text-text-secondary mb-1">{t("TEXT_TIME")}</label>
               <input
                 id="trainer-sessions-schedule-time"
                 type="time"
                 {...register('time')}
                 aria-invalid={Boolean(errors.time)}
                 aria-describedby={errors.time ? "trainer-session-time-error" : undefined}
-                className="w-full px-3 py-2 border border-border rounded-lg bg-input text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base" data-testid="trainer_sessions-trainersessionsschedulemodal-input_6"/>
-              {errors.time && <p id="trainer-session-time-error" role="alert" className="text-xs text-danger mt-1 " data-testid={"trainer_sessions-schedule_modal-error_state_90_4"}>{t(errors.time?.message || '')}</p>}
+                className="w-full px-3 py-2 border border-border-input rounded-lg bg-input text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" data-testid="trainer_sessions-trainersessionsschedulemodal-input_6"/>
+              {errors.time && <p id="trainer-session-time-error" role="alert" className="text-xs text-danger-text mt-1" data-testid={"trainer_sessions-schedule_modal-error_state_90_4"}>{t(errors.time?.message || '')}</p>}
             </div>
           </div>
           <div>
-            <label className="block text-sm font-semibold text-secondary mb-1 ">{t("TEXT_DURATION")}</label>
+            <label className="block text-sm font-semibold text-text-secondary mb-1">{t("TEXT_DURATION")}</label>
             <TrainerInfrastructureSearchableDropdown
               options={durationOptions}
               value={selectedDuration}
@@ -175,19 +177,19 @@ export default function TrainerSessionsScheduleModal({
              ariaInvalid={Boolean(errors.duration)}
              ariaDescribedBy={errors.duration ? "trainer-session-duration-error" : undefined}
              testId="trainer-sessions-schedule-modal-duration"/>
-            {errors.duration && <p id="trainer-session-duration-error" role="alert" className="text-xs text-danger mt-1 " data-testid={"trainer_sessions-schedule_modal-error_state_102_5"}>{t(errors.duration?.message || '')}</p>}
+            {errors.duration && <p id="trainer-session-duration-error" role="alert" className="text-xs text-danger-text mt-1" data-testid={"trainer_sessions-schedule_modal-error_state_102_5"}>{t(errors.duration?.message || '')}</p>}
           </div>
           <div className="sticky bottom-0 bg-overlay border-t border-border pt-3 flex flex-col-reverse sm:flex-row justify-end gap-2 shrink-0 z-10 mt-4">
             <button
               type="button"
               onClick={() => void guardNavigation(onClose)}
-              className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page px-4 py-2 text-sm font-semibold text-secondary hover:text-primary hover:bg-input rounded-lg motion-safe:transition-colors cursor-pointer" data-testid="trainer_sessions-trainersessionsschedulemodal-button_8">
+              className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring px-4 py-2 text-sm font-semibold text-text-secondary hover:text-primary-text hover:bg-input rounded-lg motion-safe:transition-colors cursor-pointer" data-testid="trainer_sessions-trainersessionsschedulemodal-button_8">
               {t("TEXT_CANCEL")}</button>
             <button
               type="submit"
               disabled={isSubmitting || (selectedType === TRAINER_SESSIONS_SESSION_TYPE.PT && (memberOptionsIsPending || memberOptionsIsError))}
-              className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-on-primary bg-primary rounded-lg hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-70 cursor-pointer" data-testid="trainer_sessions-schedule-modal_submit">
-              {isSubmitting && <Loader2 size={18} className="motion-safe:animate-spin"  strokeWidth={2}/>}
+              className="min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold text-on-primary bg-primary rounded-lg hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-70 cursor-pointer" data-testid="trainer_sessions-schedule-modal_submit">
+              {isSubmitting && <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" strokeWidth={2} aria-hidden="true" />}
               {t("TEXT_CONFIRM_ASSIGNMENT")}</button>
           </div>
         </form>

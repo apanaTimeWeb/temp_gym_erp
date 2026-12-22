@@ -117,7 +117,10 @@
     "TEXT_LR_SHOWING_SUFFIX": "अवकाश अनुरोध (कुल {total})",
     "TEXT_LR_PREV": "पिछला",
     "TEXT_LR_PAGE_OF": "पृष्ठ {page} / {total}",
-    "TEXT_LR_NEXT": "अगला"
+    "TEXT_LR_NEXT": "अगला",
+    "TEXT_LR_SECTION_ERROR_TITLE": "यह सेक्शन नहीं दिखाया जा सका",
+    "TEXT_LR_SECTION_ERROR_DESCRIPTION": "इस सेक्शन को लोड करते समय कोई तकनीकी समस्या आई। सुरक्षित रूप से पुनः लोड करने के लिए फिर प्रयास करें।",
+    "ERR_LR_REASON_TOO_LONG": "कारण 500 अक्षरों या उससे कम का होना चाहिए"
   },
   "TEXT_RETRYING": "पुनः प्रयास हो रहा है…",
   "TEXT_SICK_LEAVE": "बीमारी की छुट्टी",

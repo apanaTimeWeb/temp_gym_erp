@@ -12,6 +12,3 @@ export function TrainerInfrastructureErrorReporter(report: TrainerInfrastructure
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent('smart-gym:trainer-error', { detail: report }));
 }
-
-
-export type { TrainerInfrastructureErrorReport } from '@/app/frontend_trainer/trainer_coaching/coaching_sessions/types/TrainerCoachingCoachingSessionsAuxiliaryTypes';

@@ -35,17 +35,17 @@ export default function TrainerAttendanceSortableHeader({
     <th
       scope="col"
       aria-sort={active ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
-      className={`px-4 py-3 text-start text-xs font-semibold text-secondary uppercase tracking-wider whitespace-nowrap ${className}`}
+      className={`px-4 py-3 text-start text-xs font-semibold text-text-secondary uppercase tracking-wider whitespace-nowrap ${className}`}
     >
       <button
         type="button"
         onClick={() => onSort(field)}
         aria-label={`${sortLabel} (${active ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'not sorted'})`}
-        className="min-w-11 min-h-11 inline-flex items-center gap-1.5 rounded motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
+        className="min-w-11 min-h-11 inline-flex items-center gap-1.5 rounded motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95 cursor-pointer"
         data-testid={`trainer_attendance-sortable-header-${field}`}
       >
         <span>{label}</span>
-        <Icon size={16} strokeWidth={2.2} aria-hidden="true" className={active ? 'text-primary' : 'text-secondary/60'} />
+        <Icon size={16} strokeWidth={2} aria-hidden="true" className={active ? 'text-primary-text' : 'text-text-secondary'} />
       </button>
     </th>
   );

@@ -118,7 +118,7 @@ export default function TrainerNavigationSidebar({
             type="button"
             onClick={isMobileOpen ? () => setIsMobileOpen(false) : () => setIsCollapsed(!isCollapsed)}
             aria-label={isMobileOpen ? t('TEXT_CLOSE_NAVIGATION_SIDEBAR') : t('TEXT_TOGGLE_NAVIGATION_SIDEBAR')}
-            className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-secondary hover:text-text-primary hover:bg-surface-hover border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 motion-safe:transition-colors cursor-pointer"
+            className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shrink-0 motion-safe:transition-colors cursor-pointer"
             data-testid="trainer_navigation-sidebar-toggle"
           >
             {isMobileOpen ? (
@@ -168,7 +168,7 @@ export default function TrainerNavigationSidebar({
             <div className="relative">
               <Search
                 size={15}
-                className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
+                className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
                 aria-hidden="true"
                 strokeWidth={2.2}
               />
@@ -178,7 +178,7 @@ export default function TrainerNavigationSidebar({
                 placeholder={t('TEXT_SEARCH_MENU')}
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
-                className="block w-full min-h-11 ps-9 pe-11 py-1.5 border border-border hover:border-border-input rounded-xl bg-input text-sm text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base"
+                className="block w-full min-h-11 ps-9 pe-11 py-1.5 border border-border hover:border-border-input rounded-xl bg-input text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base"
                 data-testid="trainer_navigation-sidebar-search"
               />
               {searchQuery && (
@@ -186,7 +186,7 @@ export default function TrainerNavigationSidebar({
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label={t('TEXT_CLEAR_MENU_SEARCH')}
-                  className="absolute end-0 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-md text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                  className="absolute end-0 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 >
                   <X size={14} aria-hidden="true" />
                 </button>
@@ -200,7 +200,7 @@ export default function TrainerNavigationSidebar({
               onClick={() => setIsCollapsed(false)}
               aria-label={t('TEXT_SEARCH_MENU')}
               title={t('TEXT_SEARCH_MENU')}
-              className="min-w-11 min-h-11 w-11 h-11 inline-flex items-center justify-center rounded-xl text-secondary hover:text-text-primary bg-card border border-border hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="min-w-11 min-h-11 w-11 h-11 inline-flex items-center justify-center rounded-xl text-text-secondary hover:text-text-primary bg-card border border-border hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               data-testid="trainer_navigation-sidebar-expand_search"
             >
               <Search size={17} aria-hidden="true" strokeWidth={2} />
@@ -213,7 +213,7 @@ export default function TrainerNavigationSidebar({
           aria-label={t('TEXT_TRAINER_NAVIGATION')}
         >
           {filteredNavGroups.length === 0 ? (
-            <p className="text-center py-6 text-xs text-secondary">{t('TEXT_NO_MATCHES_FOUND')}</p>
+            <p className="text-center py-6 text-xs text-text-secondary">{t('TEXT_NO_MATCHES_FOUND')}</p>
           ) : (
             filteredNavGroups.map((group, groupIndex) => (
               <TrainerNavigationSidebarGroup
@@ -239,7 +239,7 @@ export default function TrainerNavigationSidebar({
 
         <div className="shrink-0 border-t border-border bg-card px-3 py-2.5 flex items-center justify-between gap-2">
           {showExpandedBrand ? (
-            <div className="flex items-center gap-2 min-w-0 text-xs text-secondary">
+            <div className="flex items-center gap-2 min-w-0 text-xs text-text-secondary">
               <span className="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true" />
               <span className="font-medium text-text-primary truncate">
                 {t('TEXT_TRAINER_WORKSPACE')}

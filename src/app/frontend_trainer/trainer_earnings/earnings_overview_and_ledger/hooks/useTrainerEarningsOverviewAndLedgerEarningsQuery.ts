@@ -12,6 +12,7 @@ import { TRAINER_EARNINGS_EARNINGS_ITEMS_PER_PAGE, TRAINER_EARNINGS_EARNINGS_SOR
 
 import { TRAINER_EARNINGS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsQueryKeys';
 
+import { getTrainerEarningsQueryScope } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerQueryScope';
 import { TrainerEarningsResolveTrainerEarningsDateRange } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsResolveTrainerEarningsDateRange';
 
 import type { TrainerEarningsDateRange } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsOverviewAndLedgerEarningsDateRangeTypes';
@@ -39,10 +40,7 @@ import type { TrainerEarningsEarningsSortDirection, TrainerEarningsEarningsSortF
  */
 export function useTrainerEarningsQuery() {
   const searchParams = useSearchParams();
-  const sessionUser = getUser();
-  const tenantId = sessionUser?.tenantId ?? sessionUser?.gymId ?? undefined;
-  const userId = sessionUser?.id ?? undefined;
-  const queryScope = tenantId || userId ? { tenantId, userId } : undefined;
+  const queryScope = getTrainerEarningsQueryScope(getUser());
   const search = searchParams.get('search') ?? '';
   const rangeParam = searchParams.get('range') ?? 'this_month';
   const range = TRAINER_EARNINGS_DATE_RANGE_OPTIONS.some((option) => option.value === rangeParam) ? rangeParam as TrainerEarningsDateRange : 'this_month';
@@ -52,8 +50,12 @@ export function useTrainerEarningsQuery() {
   const validDateWindow = range !== 'custom' || TrainerEarningsIsValidDateRange(startDate, endDate);
   const pageValue = Number(searchParams.get('page') ?? '1');
   const page = Number.isInteger(pageValue) && pageValue > 0 ? pageValue : 1;
-  const sortByValue = searchParams.get('sortBy') ?? TRAINER_EARNINGS_EARNINGS_SORT_OPTIONS[0].value;
-  const sortBy: TrainerEarningsEarningsSortField = TRAINER_EARNINGS_EARNINGS_SORT_OPTIONS.some((option) => option.value === sortByValue) ? sortByValue as TrainerEarningsEarningsSortField : TRAINER_EARNINGS_EARNINGS_SORT_OPTIONS[0].value;
+  const defaultSortField: TrainerEarningsEarningsSortField =
+    TRAINER_EARNINGS_EARNINGS_SORT_OPTIONS[0]?.value ?? 'date';
+  const sortByValue = searchParams.get('sortBy') ?? defaultSortField;
+  const sortBy: TrainerEarningsEarningsSortField = TRAINER_EARNINGS_EARNINGS_SORT_OPTIONS.some((option) => option.value === sortByValue)
+    ? (sortByValue as TrainerEarningsEarningsSortField)
+    : defaultSortField;
   const sortDirection: TrainerEarningsEarningsSortDirection = searchParams.get('sortDirection') === 'asc' ? 'asc' : 'desc';
   const statusFilter = searchParams.get('status') ?? 'ALL';
   const typeFilter = searchParams.get('type') ?? 'ALL';

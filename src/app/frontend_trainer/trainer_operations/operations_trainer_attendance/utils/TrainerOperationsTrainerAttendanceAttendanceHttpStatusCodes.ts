@@ -6,6 +6,7 @@ import { StatusCodes } from 'http-status-codes';
  * @edge-case Keeps mock error semantics explicit and discoverable without raw magic numbers in handlers.
  */
 export const TRAINER_ATTENDANCE_HTTP_STATUS_CODES = Object.freeze({
+  BAD_REQUEST: StatusCodes.BAD_REQUEST,
   UNPROCESSABLE_ENTITY: StatusCodes.UNPROCESSABLE_ENTITY,
   CONFLICT: StatusCodes.CONFLICT,
   NOT_FOUND: StatusCodes.NOT_FOUND,

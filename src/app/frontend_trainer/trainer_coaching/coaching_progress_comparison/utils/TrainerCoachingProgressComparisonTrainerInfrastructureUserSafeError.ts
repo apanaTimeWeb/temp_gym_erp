@@ -1,14 +1,16 @@
 // AUTONOMOUS COPY: Module-local, WET-isolated copy of original trainer-infrastructure primitive.
 // RESPONSIBILITY: Sanitizes unknown request failures before they reach Trainer user-facing feedback surfaces.
+import { TrainerProgressComparisonApiError } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/api/TrainerCoachingProgressComparisonProgressTrackingApi';
+
 const MAX_MESSAGE_LENGTH = 180;
 
 /**
- * @description Sanitizes unknown request failures before they reach Trainer user-facing feedback surfaces.
- * @dependencies Uses only the module-owned dependencies declared by this artifact.
- * @edge-case Preserves documented loading, empty, error, accessibility, and recovery behavior without introducing undocumented business fallbacks.
+ * @description Surfaces only verified domain API error messages; arbitrary JS/network/timeout errors fall back cleanly.
+ * @dependencies Uses only module-owned TrainerProgressComparisonApiError.
+ * @edge-case Prevents raw error.message, stacks, URLs, and internal error codes from reaching users.
  */
 export function TrainerInfrastructureUserSafeError(error: unknown, fallbackMessage: string): string {
-  if (!(error instanceof Error)) return fallbackMessage;
+  if (!(error instanceof TrainerProgressComparisonApiError)) return fallbackMessage;
   const message = error.message.trim();
   if (!message || message.length > MAX_MESSAGE_LENGTH) return fallbackMessage;
   if (/https?:\/\//i.test(message) || /[{}<>\\]/.test(message)) return fallbackMessage;

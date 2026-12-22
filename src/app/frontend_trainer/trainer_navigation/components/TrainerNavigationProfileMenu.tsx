@@ -84,7 +84,7 @@ export default function TrainerNavigationProfileMenu({
         </span>
         <ChevronDown
           size={14}
-          className={`hidden sm:block text-secondary motion-safe:transition-transform ${isOpen ? 'rotate-180' : ''}`}
+          className={`hidden sm:block text-text-secondary motion-safe:transition-transform ${isOpen ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -111,14 +111,14 @@ export default function TrainerNavigationProfileMenu({
                 <p className="text-sm font-bold text-text-primary truncate">{displayUserName}</p>
               </TrainerNavigationTooltip>
               <TrainerNavigationTooltip content={displayUserEmail}>
-                <p className="text-xs text-secondary truncate">{displayUserEmail || displayUserRole}</p>
+                <p className="text-xs text-text-secondary truncate">{displayUserEmail || displayUserRole}</p>
               </TrainerNavigationTooltip>
             </div>
           </div>
 
           <div className="px-2 py-1 space-y-1 text-xs border-b border-border pb-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-secondary">{t('TEXT_ROLE_LABEL')}</span>
+              <span className="text-text-secondary">{t('TEXT_ROLE_LABEL')}</span>
               <span
                 className="font-semibold text-primary-text"
                 data-testid="trainer_navigation-header-warning-state-113-1"
@@ -127,7 +127,7 @@ export default function TrainerNavigationProfileMenu({
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-secondary">{t('TEXT_STATUS_LABEL')}</span>
+              <span className="text-text-secondary">{t('TEXT_STATUS_LABEL')}</span>
               <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold border border-border bg-success-bg text-success-text">
                 <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
                 {t('TEXT_STATUS_ONLINE')}

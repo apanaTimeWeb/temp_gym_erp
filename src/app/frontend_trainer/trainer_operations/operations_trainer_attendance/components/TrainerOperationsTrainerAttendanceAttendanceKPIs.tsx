@@ -43,52 +43,37 @@ export default function TrainerAttendanceKPIs({ stats, isPending, isError, onRet
   };
 
   if (isPending) return <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-busy="true" aria-label={t('TEXT_TODAY_ATTENDANCE_KPIS')}>{[0, 1, 2].map((index) => <TrainerInfrastructureSkeletonBlock key={`attendance-kpi-skeleton-${index}`} className="h-24 rounded-xl border border-border" />)}</div>;
-  if (isError || !stats) return <div role="alert" className="rounded-xl border border-danger-bg bg-danger-bg p-4 text-sm text-danger" data-testid="trainer_attendance-kpis-error"><p>{t('TEXT_UNABLE_TO_LOAD_ATTENDANCE_RECORDS')}</p><button type="button" onClick={onRetry} className="mt-2 min-h-11 rounded-lg px-3 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{t('TEXT_REFRESH')}</button></div>;
+  if (isError || !stats) return <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text" data-testid="trainer_attendance-kpis-error"><p>{t('TEXT_UNABLE_TO_LOAD_ATTENDANCE_RECORDS')}</p><button type="button" onClick={onRetry} className="mt-2 min-h-11 rounded-lg px-3 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{t('TEXT_REFRESH')}</button></div>;
   const valuesByKey = { totalCheckIns: stats.totalCheckIns, memberCheckIns: stats.memberCheckIns, staffCheckIns: stats.staffCheckIns } as const;
 
-  const attendanceAccents: Record<string, { border: string; surface: string; topBar: string; glow: string; sparkColor: string; badge: string }> = {
-    totalCheckIns: {
-      border: 'border-warning/40 hover:border-warning/75',
-      surface: 'bg-card',
-      topBar: 'from-warning via-warning/60 to-transparent',
-      glow: 'bg-warning',
-      sparkColor: 'text-warning',
-      badge: 'border-warning/35',
-    },
+  const defaultAccent = {
+    border: 'border-border hover:border-warning border-l-4 border-l-warning',
+    topBar: 'bg-warning',
+  };
+  const attendanceAccents: Record<string, { border: string; topBar: string }> = {
+    totalCheckIns: defaultAccent,
     memberCheckIns: {
-      border: 'border-info/40 hover:border-info/75',
-      surface: 'bg-card',
-      topBar: 'from-info via-info/60 to-transparent',
-      glow: 'bg-info',
-      sparkColor: 'text-info',
-      badge: 'border-info/35',
+      border: 'border-border hover:border-info border-l-4 border-l-info',
+      topBar: 'bg-info',
     },
     staffCheckIns: {
-      border: 'border-success/40 hover:border-success/75',
-      surface: 'bg-card',
-      topBar: 'from-success via-success/60 to-transparent',
-      glow: 'bg-success',
-      sparkColor: 'text-success',
-      badge: 'border-success/35',
+      border: 'border-border hover:border-success border-l-4 border-l-success',
+      topBar: 'bg-success',
     },
   };
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label={t("TEXT_TODAY_ATTENDANCE_KPIS")}>
       {TRAINER_ATTENDANCE_KPI_PRESENTATION.map((config) => {
-        const accent = attendanceAccents[config.key] ?? attendanceAccents.totalCheckIns;
+        const accent = attendanceAccents[config.key] ?? defaultAccent;
         return (
-          <div key={t(config.labelKey)} className={`relative overflow-hidden ${accent.surface} rounded-2xl p-4 shadow-card border ${accent.border} flex items-center gap-3 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5`}>
-            <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${accent.topBar}`} />
-            <span aria-hidden="true" className={`pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full blur-2xl opacity-20 ${accent.glow}`} />
-            <svg aria-hidden="true" viewBox="0 0 150 45" className={`pointer-events-none absolute bottom-0 right-0 h-12 w-28 opacity-25 ${accent.sparkColor}`}>
-              <path d="M0 36 Q28 30 56 24 T106 16 T150 8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-            </svg>
-            <div className={`relative w-10 h-10 rounded-xl border ${accent.badge} ${config.bg} flex items-center justify-center shrink-0`}>
+          <div key={t(config.labelKey)} className={`relative overflow-hidden bg-card rounded-2xl p-4 shadow-card border ${accent.border} flex items-center gap-3 motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-0.5`}>
+            <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-0.5 ${accent.topBar}`} />
+            <div className={`relative w-10 h-10 rounded-xl border border-border ${config.bg} flex items-center justify-center shrink-0`}>
               <config.icon size={18} strokeWidth={2} className={config.color} aria-hidden="true" />
             </div>
             <div className="relative min-w-0">
-              <p className="text-xs text-secondary font-medium line-clamp-2">{getKpiTitle(config.key, config.labelKey)}</p>
+              <p className="text-xs text-text-secondary font-medium line-clamp-2">{getKpiTitle(config.key, config.labelKey)}</p>
               <p className="text-kpi font-extrabold text-text-primary tabular-nums">{valuesByKey[config.key]}</p>
             </div>
           </div>

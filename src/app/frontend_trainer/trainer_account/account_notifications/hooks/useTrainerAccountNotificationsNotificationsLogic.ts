@@ -17,10 +17,11 @@ import { useTrainerInfrastructureSocketEvent } from '@/app/frontend_trainer/trai
 import { useTrainerNotificationsMutations } from '@/app/frontend_trainer/trainer_account/account_notifications/hooks/useTrainerAccountNotificationsNotificationsMutations';
 import { TRAINER_NOTIFICATIONS_PAGE_LIMIT } from '@/app/frontend_trainer/trainer_account/account_notifications/utils/TrainerAccountNotificationsNotificationsConstants';
 import { TRAINER_NOTIFICATIONS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_account/account_notifications/utils/TrainerAccountNotificationsNotificationsQueryKeys';
-import type { TrainerNotificationsTrainerNotificationItem, TrainerNotificationsTrainerNotificationType } from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
-
-export type TrainerNotificationsReadFilter = 'all' | 'unread';
-export type TrainerNotificationsCategoryFilter = 'ALL' | TrainerNotificationsTrainerNotificationType;
+import type {
+  TrainerNotificationsCategoryFilter,
+  TrainerNotificationsReadFilter,
+  TrainerNotificationsTrainerNotificationItem,
+} from '@/app/frontend_trainer/trainer_account/account_notifications/types/TrainerAccountNotificationsNotificationsTypes';
 
 function resolveTypeFilter(raw: string | null): TrainerNotificationsCategoryFilter {
   if (raw === 'MEMBER' || raw === 'WORKOUT' || raw === 'ATTENDANCE' || raw === 'SYSTEM') return raw;
@@ -30,7 +31,7 @@ function resolveTypeFilter(raw: string | null): TrainerNotificationsCategoryFilt
 /**
  * @description Coordinates Trainer notifications fetching, realtime socket recovery, URL-backed filters, and idempotent read mutations.
  * @dependencies Uses notifications API, TanStack Query v5, URL search params, and WET socket/idempotency hooks.
- * @edge-case Preserves stable Idempotency-Key retries, offline recovery on reconnect/visibility, and zero setState inside useEffect bodies.
+ * @edge-case Uses authoritative meta.hasNextPage when available, preserves stable Idempotency-Key retries, and recovers missed socket alerts.
  */
 export const useTrainerNotificationsLogic = () => {
   const queryClient = useQueryClient();
@@ -45,13 +46,10 @@ export const useTrainerNotificationsLogic = () => {
   const { showSuccess, showError } = useTrainerInfrastructureFeedback();
   const [markAsReadPendingId, setMarkAsReadPendingId] = useState<string | null>(null);
 
-  const user = getUser();
-  const hasUser = Boolean(user);
-  const tenantId = user?.activeTenantId ?? user?.tenantId ?? null;
-  const userId = user?.id ?? null;
+  const user = getUser() as { id?: string; tenantId?: string | null; branchId?: string | null } | null;
   const scope = useMemo(
-    () => (hasUser ? { tenantId, userId } : undefined),
-    [hasUser, tenantId, userId],
+    () => (user ? { tenantId: user.tenantId ?? null, branchId: user.branchId ?? null, userId: user.id ?? null } : undefined),
+    [user],
   );
   const readFilter: TrainerNotificationsReadFilter = searchParams?.get('filter') === 'unread' ? 'unread' : 'all';
   const typeFilter = resolveTypeFilter(searchParams?.get('type') ?? null);
@@ -75,7 +73,10 @@ export const useTrainerNotificationsLogic = () => {
     queryKey: TRAINER_NOTIFICATIONS_QUERY_KEYS.lists(scope),
     initialPageParam: 1,
     queryFn: ({ pageParam }) => fetchTrainerNotifications(pageParam, TRAINER_NOTIFICATIONS_PAGE_LIMIT),
-    getNextPageParam: (lastPage, pages) => (lastPage.notifications.length >= TRAINER_NOTIFICATIONS_PAGE_LIMIT ? pages.length + 1 : undefined),
+    getNextPageParam: (lastPage, pages) => {
+      if (lastPage.meta) return lastPage.meta.hasNextPage ? lastPage.meta.page + 1 : undefined;
+      return lastPage.notifications.length >= TRAINER_NOTIFICATIONS_PAGE_LIMIT ? pages.length + 1 : undefined;
+    },
   });
 
   const notifications: TrainerNotificationsTrainerNotificationItem[] = listQuery.data?.pages.flatMap((page) => page.notifications) ?? [];

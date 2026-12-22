@@ -22,10 +22,10 @@ export default function TrainerScheduleEmptyState() {
   return (
     <div data-testid="trainer_schedule-empty-state" className="flex flex-col items-center justify-center p-10 bg-card border border-border rounded-xl">
       <div className="w-16 h-16 rounded-full bg-input flex items-center justify-center mb-4">
-        <CalendarX className="text-secondary" size={18}  strokeWidth={2}/>
+        <CalendarX className="text-text-secondary" size={18} strokeWidth={2} aria-hidden="true" />
       </div>
       <h3 className="text-lg font-bold text-text-primary mb-1">{t("TEXT_NO_ITEMS_FOUND")}</h3>
-      <p className="text-sm text-secondary text-center max-w-sm mb-6">
+      <p className="text-sm text-text-secondary text-center max-w-sm mb-6">
         {t("TEXT_THERE_ARE_NO_ITEMS_IN_THIS_VIEW_CHECK_BA_8CBF3D04")}</p>
     </div>
   );

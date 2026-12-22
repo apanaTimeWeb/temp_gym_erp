@@ -24,10 +24,10 @@ describe('useTrainerMembersStore', () => {
   it('opens and clears the message modal payload', () => {
     const { result } = renderHook(() => useTrainerMembersStore());
 
-    act(() => result.current.openMsg('Member 42', 'whatsapp', 'Hello'));
+    act(() => result.current.openMsg({ name: 'Member 42' }, 'whatsapp', 'Hello'));
     expect(result.current.msgModal).toMatchObject({
       open: true,
-      recipient: 'Member 42',
+      recipient: { name: 'Member 42' },
       type: 'whatsapp',
       message: 'Hello',
     });

@@ -1,57 +1,16 @@
 # Trainer operations_weekly_availability — Theme Contract
 
-Global `globals.css` remains the single design-token source. This submodule consumes semantic Tailwind v4 tokens including `bg-page`, `bg-card`, `text-primary`, `text-secondary`, `border-border`, `bg-primary`, `text-on-primary`, `bg-skeleton-base`, `text-danger`, `bg-danger-bg` and `focus-visible:ring-primary`. Dark palette is default gold/soft black; light mode must work through tokens. No hardcoded raw colors or business styles in global primitives. Keyboard navigation, labels, modal focus management, mobile card layouts, reduced motion and WCAG 2.2 AA must be tested in host browser.
+Global `globals.css` remains the single design-token source. This submodule consumes semantic Tailwind v4 tokens exposed by `@theme inline` (`bg-page`, `bg-card`, `bg-input`, `bg-overlay`, `bg-popover`, `bg-primary`, `bg-primary-subtle`, `bg-danger-bg`, `bg-warning-bg`, `bg-success-bg`, `bg-info-bg`, `text-text-primary`, `text-text-secondary`, `text-primary-text`, `text-danger-text`, `text-warning-text`, `text-success-text`, `text-info-text`, `text-on-primary`, `text-on-danger`, `text-on-info`, `border-border`, `border-border-input`, `border-primary`, and `focus-visible:ring-focus-ring`).
 
-## RBG 5 — verified consumed-token inventory
+## Elevation and Z-Index Hierarchy
 
-This inventory is derived from the leaf submodule `.ts`/`.tsx` source and the `@theme inline` declarations in `frontend_trainer/globals.css`. It records existing consumption only; RBG 5 does not add, rename, or change CSS variables, Tailwind mappings, or runtime styles.
+- Accent top bar in `TrainerOperationsWeeklyAvailabilityMain.tsx`: solid `h-0.5 bg-primary` (no gradients in authenticated ERP).
+- Confirm dialog overlay (`TrainerInfrastructureConfirmModal`): `z-30` with `bg-overlay-backdrop` and `shadow-dialog`.
+- Tooltip overlay (`TrainerInfrastructureTooltip`): `z-40` with `bg-popover` and `shadow-popover`.
+- Time inputs and unchecked controls use `border-border-input` for WCAG 2.2 AA 3:1 UI border contrast; no hardcoded `dark:[color-scheme:dark]` overrides.
+- All animations and transitions are gated with `motion-safe:`; loading spinners include `motion-reduce:hidden`.
 
-| Consumed Tailwind utility | `globals.css` mapping |
-|---|---|
-| `bg-card` | `--bg-card` |
-| `bg-danger` | `--danger` |
-| `bg-danger-bg` | `--danger-bg` |
-| `bg-floating` | `--bg-floating` |
-| `bg-header` | `--bg-header` |
-| `bg-info` | `--info` |
-| `bg-info-bg` | `--info-bg` |
-| `bg-input` | `--bg-input` |
-| `bg-overlay` | `--bg-overlay` |
-| `bg-overlay-backdrop` | `--overlay-backdrop` |
-| `bg-popover` | `--bg-popover` |
-| `bg-primary` | `--primary` |
-| `bg-primary-hover` | `--primary-hover` |
-| `bg-primary-subtle` | `--primary-subtle` |
-| `bg-skeleton-base` | `--skeleton-base` |
-| `bg-skeleton-highlight` | `--skeleton-highlight` |
-| `bg-success-bg` | `--success-bg` |
-| `bg-surface-highlight` | `--surface-highlight` |
-| `bg-surface-hover` | `--surface-hover` |
-| `bg-warning-bg` | `--warning-bg` |
-| `border-border` | `--border` |
-| `ring-primary` | `--primary` |
-| `shadow-card` | `--shadow-card` |
-| `shadow-dialog` | `--shadow-dialog` |
-| `shadow-popover` | `--shadow-popover` |
-| `text-danger` | `--danger` |
-| `text-info` | `--info` |
-| `text-on-danger` | `--text-on-danger` |
-| `text-on-info` | `--text-on-info` |
-| `text-on-primary` | `--text-on-primary` |
-| `text-primary` | `--primary` |
-| `text-section-title` | `--font-size-section-title` |
-| `text-success` | `--success` |
-| `text-warning` | `--warning` |
-
-**Utility mapping qualification:** the source also references `text-secondary`. `globals.css` declares the corresponding `--text-secondary` / `--text-disabled` variables and maps them as `--color-text-secondary` / `--color-text-disabled`; the supplied `@theme inline` therefore exposes `text-text-secondary` / `text-text-disabled`, not the shorter utility names found in source. No alias was invented or added in this documentation-only batch; host Tailwind resolution remains to be verified.
-
-The source also references `border-focus`. The supplied `@theme inline` maps `--color-border-focus` to `--border-focus`, which exposes `border-border-focus`; it does not declare a `--color-focus` alias for the shorter `border-focus` utility. No alias was invented or added in this documentation-only batch; host Tailwind resolution remains to be verified.
-
-The class `text-primary`, where present, maps to `--primary` (the primary accent); the separate foreground variable `--text-primary` is exposed by `@theme inline` as `text-text-primary`.
-
-## RBG 5 — verified consumed-token inventory
-
-This inventory is derived from the leaf submodule `.ts`/`.tsx` source and the `@theme inline` declarations in `frontend_trainer/globals.css`. It records existing consumption only; RBG 5 does not add, rename, or change CSS variables, Tailwind mappings, or runtime styles.
+## Verified Consumed-Token Inventory (Deduplicated — Unit 17 Audit)
 
 | Consumed Tailwind utility | `globals.css` mapping |
 |---|---|
@@ -76,66 +35,22 @@ This inventory is derived from the leaf submodule `.ts`/`.tsx` source and the `@
 | `bg-surface-hover` | `--surface-hover` |
 | `bg-warning-bg` | `--warning-bg` |
 | `border-border` | `--border` |
-| `ring-primary` | `--primary` |
+| `border-border-input` | `--border-input` |
+| `border-primary` | `--primary` |
+| `ring-focus-ring` | `--focus-ring` |
 | `shadow-card` | `--shadow-card` |
 | `shadow-dialog` | `--shadow-dialog` |
 | `shadow-popover` | `--shadow-popover` |
-| `text-danger` | `--danger` |
-| `text-info` | `--info` |
+| `text-danger-text` | `--danger-text` |
+| `text-info-text` | `--info-text` |
 | `text-on-danger` | `--text-on-danger` |
 | `text-on-info` | `--text-on-info` |
 | `text-on-primary` | `--text-on-primary` |
-| `text-primary` | `--primary` |
+| `text-primary-text` | `--primary-text` |
 | `text-section-title` | `--font-size-section-title` |
-| `text-success` | `--success` |
-| `text-warning` | `--warning` |
+| `text-success-text` | `--success-text` |
+| `text-text-primary` | `--text-primary` |
+| `text-text-secondary` | `--text-secondary` |
+| `text-warning-text` | `--warning-text` |
 
-**Utility mapping qualification:** the source also references `border-focus`. The supplied `@theme inline` maps `--color-border-focus` to `--border-focus`, which exposes `border-border-focus`; it does not declare a `--color-focus` alias for the shorter `border-focus` utility. No alias was invented or added in this documentation-only batch; host Tailwind resolution remains to be verified.
-
-The class `text-primary`, where present, maps to `--primary` (the primary accent); the separate foreground variable `--text-primary` is exposed by `@theme inline` as `text-text-primary`.
-
-## RBG 5 — verified consumed-token inventory
-
-This inventory is derived from the leaf submodule `.ts`/`.tsx` source and the `@theme inline` declarations in `frontend_trainer/globals.css`. It records existing consumption only; RBG 5 does not add, rename, or change CSS variables, Tailwind mappings, or runtime styles.
-
-| Consumed Tailwind utility | `globals.css` mapping |
-|---|---|
-| `bg-card` | `--bg-card` |
-| `bg-danger` | `--danger` |
-| `bg-danger-bg` | `--danger-bg` |
-| `bg-floating` | `--bg-floating` |
-| `bg-header` | `--bg-header` |
-| `bg-info` | `--info` |
-| `bg-info-bg` | `--info-bg` |
-| `bg-input` | `--bg-input` |
-| `bg-overlay` | `--bg-overlay` |
-| `bg-overlay-backdrop` | `--overlay-backdrop` |
-| `bg-popover` | `--bg-popover` |
-| `bg-primary` | `--primary` |
-| `bg-primary-hover` | `--primary-hover` |
-| `bg-primary-subtle` | `--primary-subtle` |
-| `bg-skeleton-base` | `--skeleton-base` |
-| `bg-skeleton-highlight` | `--skeleton-highlight` |
-| `bg-success-bg` | `--success-bg` |
-| `bg-surface-highlight` | `--surface-highlight` |
-| `bg-surface-hover` | `--surface-hover` |
-| `bg-warning-bg` | `--warning-bg` |
-| `border-border` | `--border` |
-| `ring-primary` | `--primary` |
-| `shadow-card` | `--shadow-card` |
-| `shadow-dialog` | `--shadow-dialog` |
-| `shadow-popover` | `--shadow-popover` |
-| `text-danger` | `--danger` |
-| `text-info` | `--info` |
-| `text-on-danger` | `--text-on-danger` |
-| `text-on-info` | `--text-on-info` |
-| `text-on-primary` | `--text-on-primary` |
-| `text-primary` | `--primary` |
-| `text-section-title` | `--font-size-section-title` |
-| `text-success` | `--success` |
-| `text-warning` | `--warning` |
-
-**Utility mapping qualification:** the source also references `text-secondary`, `border-focus`. `globals.css` declares the corresponding `--text-secondary` / `--text-disabled` variables and maps them as `--color-text-secondary` / `--color-text-disabled`; the supplied `@theme inline` therefore exposes `text-text-secondary` / `text-text-disabled`, not the shorter utility names found in source. The supplied `@theme inline` maps `--color-border-focus` to `--border-focus`, which exposes `border-border-focus`; it does not declare a `--color-focus` alias for the shorter `border-focus` utility. No alias was invented or added in this documentation-only batch; host Tailwind resolution remains to be verified.
-
-The class `text-primary`, where present, maps to `--primary` (the primary accent); the separate foreground variable `--text-primary` is exposed by `@theme inline` as `text-text-primary`.
-
+Dark palette is default gold/soft black; light mode works through semantic tokens. No raw hex/RGB colors, arbitrary z-index values, opacity modifiers on semantic backgrounds/borders, or gradients remain in this submodule source. Browser-level contrast, 7-width responsive, and `axe-core` checks remain `DEFERRED_TO_HOST_RUNTIME`.

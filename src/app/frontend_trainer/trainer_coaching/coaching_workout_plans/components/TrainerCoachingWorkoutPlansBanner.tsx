@@ -25,7 +25,7 @@ export default function TrainerWorkoutBanner() {
   }
   if (isWorkoutsError || isExercisesError || !wData || !eData) {
     return (
-      <div role="alert" className="rounded-xl border border-danger-bg bg-danger-bg p-5 text-danger">
+      <div role="alert" className="rounded-xl border border-border bg-danger-bg p-5 text-danger-text">
         <p>{t('TEXT_UNABLE_TO_LOAD_WORKOUT_DATABASE')}</p>
         <button
           type="button"
@@ -39,19 +39,18 @@ export default function TrainerWorkoutBanner() {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl p-5 sm:p-6 bg-card border border-primary/35 text-text-primary shadow-card">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-primary via-primary/60 to-transparent" />
-      <span aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-primary/15 blur-3xl" />
+    <div className="relative overflow-hidden rounded-2xl p-5 sm:p-6 bg-card border border-border text-text-primary shadow-card">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-primary" />
       <div className="relative flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-page-title font-extrabold text-text-primary">{t('TEXT_WORKOUT_PLANS')}</h1>
-          <p className="text-sm text-secondary mt-1">{t('TEXT_WP_BANNER_SUBTITLE')}</p>
-          <p className="text-secondary mt-1.5 text-xs font-medium">
+          <p className="text-sm text-text-secondary mt-1">{t('TEXT_WP_BANNER_SUBTITLE')}</p>
+          <p className="text-text-secondary mt-1.5 text-xs font-medium">
             {wData.total} {t('TEXT_WORKOUT_PROGRAMS')} {eData.total} {t('TEXT_EXERCISES')}
           </p>
         </div>
-        <span className="p-3 rounded-xl border border-primary/35 bg-primary-subtle text-primary shrink-0">
-          <Dumbbell size={18} className="motion-safe:transform motion-safe:-rotate-12" strokeWidth={2} aria-hidden="true" />
+        <span className="p-3 rounded-xl border border-border bg-primary-subtle text-primary-text shrink-0" aria-hidden="true">
+          <Dumbbell size={18} strokeWidth={2} aria-hidden="true" />
         </span>
       </div>
     </div>

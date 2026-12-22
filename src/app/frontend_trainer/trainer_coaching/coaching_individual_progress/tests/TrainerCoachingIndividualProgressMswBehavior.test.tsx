@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -151,8 +152,8 @@ describe('coaching_individual_progress MSW behavioral flows', () => {
         seenKeys.push(request.headers.get('Idempotency-Key') ?? '');
         if (attempt === 1) {
           return HttpResponse.json(
-            { success: false, requestId: 'err-1', errorCode: 'SERVER_ERROR', statusCode: 500, message: 'Temporary failure', data: null },
-            { status: 500 },
+            { success: false, requestId: 'err-1', error: 'Internal Server Error', errorCode: 'SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, message: 'Temporary failure', data: null },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         const body = await request.json() as { date: string; weightKg: number; heightCm: number };
@@ -174,7 +175,11 @@ describe('coaching_individual_progress MSW behavioral flows', () => {
     );
 
     expect(TRAINER_COACHING_INDIVIDUAL_PROGRESS_API.MEMBERS).toBe('/trainer/trainer_progress_tracking/members');
-    expect(TRAINER_PROGRESS_TRACKING_QUERY_KEYS.members()).toEqual(['trainer_progress_tracking', 'members']);
+    expect(TRAINER_PROGRESS_TRACKING_QUERY_KEYS.members()).toEqual([
+      'trainer_progress_tracking',
+      { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' },
+      'members',
+    ]);
 
     renderMain();
     await waitFor(() => {

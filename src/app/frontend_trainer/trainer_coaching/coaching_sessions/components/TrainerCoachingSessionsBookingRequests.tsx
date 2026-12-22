@@ -38,7 +38,7 @@ export function TrainerCoachingSessionsBookingRequests({
             {t('TEXT_CS_PENDING_COUNT', { count: bookingRequests.length })}
           </span>
         </div>
-        <p className="text-xs text-secondary hidden sm:block">
+        <p className="text-xs text-text-secondary hidden sm:block">
           {t('TEXT_CS_BOOKING_SUBTITLE')}
         </p>
       </div>
@@ -58,8 +58,8 @@ export function TrainerCoachingSessionsBookingRequests({
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-bold text-text-primary text-sm truncate">{req.clientName}</h3>
-                    <p className="text-xs text-secondary flex items-center gap-1.5 mt-0.5">
-                      <Clock size={18} strokeWidth={2} className="text-warning shrink-0" aria-hidden="true" />
+                    <p className="text-xs text-text-secondary flex items-center gap-1.5 mt-0.5">
+                      <Clock size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
                       <span className="truncate">{req.preferredDate} • {req.preferredTime}</span>
                     </p>
                   </div>
@@ -69,7 +69,7 @@ export function TrainerCoachingSessionsBookingRequests({
                 </span>
               </div>
               {req.notes && (
-                <p className="text-xs text-secondary mt-2.5 bg-input p-2 rounded-lg italic">
+                <p className="text-xs text-text-secondary mt-2.5 bg-input p-2 rounded-lg italic">
                   &ldquo;{req.notes}&rdquo;
                 </p>
               )}
@@ -79,7 +79,7 @@ export function TrainerCoachingSessionsBookingRequests({
               <button
                 type="button"
                 onClick={() => onAccept(req.id)}
-                className="min-h-11 flex-1 py-1.5 px-3 border border-border bg-success-bg text-success-text hover:opacity-90 rounded-lg text-xs font-bold motion-safe:transition-colors inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="min-h-11 flex-1 py-1.5 px-3 border border-border bg-success-bg text-success-text hover:bg-surface-hover rounded-lg text-xs font-bold motion-safe:transition-colors inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 data-testid={`accept-booking-${req.id}`}
               >
                 <CheckCircle size={18} strokeWidth={2} aria-hidden="true" /> {t('TEXT_CS_ACCEPT_SCHEDULE')}
@@ -87,7 +87,7 @@ export function TrainerCoachingSessionsBookingRequests({
               <button
                 type="button"
                 onClick={() => onDecline(req.id)}
-                className="min-h-11 py-1.5 px-3 border border-border bg-danger-bg text-danger-text hover:opacity-90 rounded-lg text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="min-h-11 py-1.5 px-3 border border-border bg-danger-bg text-danger-text hover:bg-surface-hover rounded-lg text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 data-testid={`decline-booking-${req.id}`}
               >
                 {t('TEXT_CS_DECLINE')}

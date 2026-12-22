@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { delay, http, HttpResponse } from 'msw';
 
 /** Canonical deterministic MSW scenarios for operations_weekly_availability. */
@@ -32,10 +33,12 @@ const failureEnvelope = (
   errorCode: string,
   statusCode: number,
   requestId: string,
+  error: string = errorCode,
 ): TrainerOperationsOperationsWeeklyAvailabilityFailureEnvelope => ({
   success: false,
   message,
   data: null,
+  error,
   errorCode,
   statusCode,
   requestId,
@@ -57,27 +60,51 @@ export function createTrainerOperationsOperationsWeeklyAvailabilityScenarioRegis
     ),
     SERVER_500_ERROR: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock server returned an internal error.', 'MOCK_SERVER_500', 500, 'trainer_operations_operations_weekly_availability-server-500'),
-        { status: 500 },
+        failureEnvelope(
+          'The mock server returned an internal error.',
+          'MOCK_SERVER_500',
+          StatusCodes.INTERNAL_SERVER_ERROR,
+          'trainer_operations_operations_weekly_availability-server-500',
+          'Internal Server Error',
+        ),
+        { status: StatusCodes.INTERNAL_SERVER_ERROR },
       ),
     ),
     NETWORK_TIMEOUT: http.get(endpoint, async () => {
       await delay(15000);
       return HttpResponse.json(
-        failureEnvelope('The mock request timed out.', 'MOCK_NETWORK_TIMEOUT', 504, 'trainer_operations_operations_weekly_availability-timeout'),
-        { status: 504 },
+        failureEnvelope(
+          'The mock request timed out.',
+          'MOCK_NETWORK_TIMEOUT',
+          StatusCodes.GATEWAY_TIMEOUT,
+          'trainer_operations_operations_weekly_availability-timeout',
+          'Gateway Timeout',
+        ),
+        { status: StatusCodes.GATEWAY_TIMEOUT },
       );
     }),
     UNAUTHORIZED_401: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock session has expired.', 'MOCK_UNAUTHORIZED', 401, 'trainer_operations_operations_weekly_availability-unauthorized'),
-        { status: 401 },
+        failureEnvelope(
+          'The mock session has expired.',
+          'MOCK_UNAUTHORIZED',
+          StatusCodes.UNAUTHORIZED,
+          'trainer_operations_operations_weekly_availability-unauthorized',
+          'Unauthorized',
+        ),
+        { status: StatusCodes.UNAUTHORIZED },
       ),
     ),
     FORBIDDEN_403: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock user does not have permission.', 'MOCK_FORBIDDEN', 403, 'trainer_operations_operations_weekly_availability-forbidden'),
-        { status: 403 },
+        failureEnvelope(
+          'The mock user does not have permission.',
+          'MOCK_FORBIDDEN',
+          StatusCodes.FORBIDDEN,
+          'trainer_operations_operations_weekly_availability-forbidden',
+          'Forbidden',
+        ),
+        { status: StatusCodes.FORBIDDEN },
       ),
     ),
   } as const;

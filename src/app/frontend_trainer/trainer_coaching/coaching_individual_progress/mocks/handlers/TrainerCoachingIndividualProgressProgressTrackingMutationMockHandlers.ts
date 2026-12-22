@@ -1,5 +1,6 @@
 import { replayTrainerMockMutation } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/mocks/utils/TrainerCoachingIndividualProgressIdempotentMockResponse';
 
+import { StatusCodes } from 'http-status-codes';
 import { delay, http, HttpResponse } from 'msw';
 
 import { TRAINER_PROGRESS_TRACKING_HTTP_STATUS_CODES } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingHttpStatusCodes';
@@ -15,12 +16,13 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   if (!body || typeof body !== 'object' || !('success' in body)) return HttpResponse.json(body as Parameters<typeof HttpResponse.json>[0], init);
   const response = body as Record<string, unknown>;
   const success = response.success === true;
-  const statusCode = init?.status ?? 400;
+  const statusCode = init?.status ?? StatusCodes.BAD_REQUEST;
   return HttpResponse.json({
     ...response,
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
     ...(!success ? {
       data: null,
+      error: typeof response.error === 'string' ? response.error : (typeof response.message === 'string' ? response.message : 'Mock error'),
       errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
       statusCode,
     } : {}),

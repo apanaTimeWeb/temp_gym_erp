@@ -22,6 +22,7 @@ export default function TrainerEarningsDateFilterDropdown() {
   const customEndDate = searchParams.get('endDate') ?? '';
   const customRangeInvalid = currentRange === 'custom' && !TrainerEarningsIsValidDateRange(customStartDate, customEndDate);
 
+  // Effect contract: normalize unsupported URL range query values back to the canonical preset.
   useEffect(() => {
     if (rangeParam === currentRange) return;
     const params = new URLSearchParams(searchParams.toString());
@@ -107,7 +108,7 @@ export default function TrainerEarningsDateFilterDropdown() {
             className="h-11 min-h-11 px-3 text-sm bg-input border border-border-input rounded-xl text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             data-testid="trainer_earnings-earnings-main_end_date"
           />
-          {customRangeInvalid && <p role="alert" className="text-danger text-sm">{t('TEXT_INVALID_DATE_RANGE')}</p>}
+          {customRangeInvalid && <p role="alert" className="text-danger-text text-sm">{t('TEXT_INVALID_DATE_RANGE')}</p>}
         </div>
       )}
     </div>

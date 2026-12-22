@@ -45,7 +45,9 @@ describe('useTrainerMembersMutations', () => {
     });
 
     expect(api.updateMember).toHaveBeenCalledWith('member-42', { name: 'Updated' }, 'idem-42');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_members', 'detail', 'member-42'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_members', 'detail', 'member-42', { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }],
+    });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_members', 'list'] });
   });
 
@@ -57,6 +59,8 @@ describe('useTrainerMembersMutations', () => {
     });
 
     expect(api.addMemberNote).toHaveBeenCalledWith('member-7', { text: 'Call member' }, 'note-7');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_members', 'detail', 'member-7'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_members', 'detail', 'member-7', { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }],
+    });
   });
 });

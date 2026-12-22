@@ -97,18 +97,18 @@ export default function TrainerAccountPersonalProfileDetailsMain() {
 
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-text-secondary">
                 <span className="inline-flex items-center gap-1.5 truncate">
-                  <Mail size={18} strokeWidth={2} className="text-info shrink-0" aria-hidden="true" />
+                  <Mail size={18} strokeWidth={2} className="text-info-text shrink-0" aria-hidden="true" />
                   <span>{displayValue(user.email)}</span>
                 </span>
                 {user.phone && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Phone size={18} strokeWidth={2} className="text-success shrink-0" aria-hidden="true" />
+                    <Phone size={18} strokeWidth={2} className="text-success-text shrink-0" aria-hidden="true" />
                     <span>{displayValue(user.phone)}</span>
                   </span>
                 )}
                 {user.joinedAt && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Calendar size={18} strokeWidth={2} className="text-warning shrink-0" aria-hidden="true" />
+                    <Calendar size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
                     <span>{t('TEXT_JOINED_DATE', { date: formattedJoinedDate })}</span>
                   </span>
                 )}

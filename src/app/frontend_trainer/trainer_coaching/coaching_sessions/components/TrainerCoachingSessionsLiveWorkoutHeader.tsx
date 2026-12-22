@@ -36,7 +36,7 @@ export function TrainerCoachingSessionsLiveWorkoutHeader({
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text motion-safe:animate-pulse">
               <span className="w-1.5 h-1.5 rounded-full bg-danger inline-block" /> {t('TEXT_CS_LIVE_TRACKER')}
             </span>
-            <span className="text-xs text-secondary">{session.member || t('TEXT_CS_CLIENT_PT_SESSION')}</span>
+            <span className="text-xs text-text-secondary">{session.member || t('TEXT_CS_CLIENT_PT_SESSION')}</span>
           </div>
           <h2 id="live-workout-modal-title" className="text-lg font-bold text-text-primary">
             {session.title}
@@ -47,12 +47,12 @@ export function TrainerCoachingSessionsLiveWorkoutHeader({
       <div className="flex items-center gap-3">
         {/* Stopwatch Badge */}
         <div className="flex items-center gap-2 bg-card border border-border px-3.5 py-1.5 rounded-xl font-mono text-base font-bold text-text-primary shadow-sm">
-          <span className="text-secondary text-xs font-sans uppercase">{t('TEXT_CS_ELAPSED')}</span>
+          <span className="text-text-secondary text-xs font-sans uppercase">{t('TEXT_CS_ELAPSED')}</span>
           <span>{formatTimer(secondsElapsed)}</span>
           <button
             type="button"
             onClick={onToggleTimer}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
             title={isTimerRunning ? t('TEXT_CS_PAUSE_TIMER') : t('TEXT_CS_RESUME_TIMER')}
             aria-label={isTimerRunning ? t('TEXT_CS_PAUSE_TIMER') : t('TEXT_CS_RESUME_TIMER')}
           >
@@ -61,7 +61,7 @@ export function TrainerCoachingSessionsLiveWorkoutHeader({
           <button
             type="button"
             onClick={onResetTimer}
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-secondary hover:text-primary hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-text-secondary hover:text-primary-text hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring cursor-pointer"
             title={t('TEXT_CS_RESET_TIMER')}
             aria-label={t('TEXT_CS_RESET_TIMER')}
           >
@@ -72,7 +72,7 @@ export function TrainerCoachingSessionsLiveWorkoutHeader({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 min-w-11 inline-flex items-center justify-center text-secondary hover:text-primary rounded-lg hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          className="min-h-11 min-w-11 inline-flex items-center justify-center text-text-secondary hover:text-primary-text rounded-lg hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           aria-label={t('TEXT_CS_CLOSE_MODAL')}
         >
           <X size={18} strokeWidth={2} aria-hidden="true" />

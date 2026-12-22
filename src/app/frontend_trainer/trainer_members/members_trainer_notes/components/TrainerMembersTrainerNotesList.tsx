@@ -100,7 +100,7 @@ export default function TrainerMembersTrainerNotesList({
           )}
           <Link
             href={`${TRAINER_MEMBERS_TRAINER_NOTES_ROUTES.DIRECTORY}?id=${encodeURIComponent(memberId)}&view=notes`}
-            className="min-h-11 px-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
+            className="min-h-11 px-2 inline-flex items-center gap-1 text-xs font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
           >
             <span>{t('TEXT_VIEW_PROFILE')}</span>
             <ExternalLink size={18} strokeWidth={2} aria-hidden="true" />
@@ -111,9 +111,10 @@ export default function TrainerMembersTrainerNotesList({
           {rawNotesCount > 0 && (
             <>
               <div className="relative">
-                <Search size={18} strokeWidth={2} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-info" aria-hidden="true" />
+                <Search size={18} strokeWidth={2} className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-info-text" aria-hidden="true" />
                 <input
                   type="search"
+                  maxLength={120}
                   value={noteSearch}
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder={t('PLACEHOLDER_SEARCH_NOTES')}
@@ -136,7 +137,7 @@ export default function TrainerMembersTrainerNotesList({
                 onClick={onToggleSort}
                 className="h-11 min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-border bg-input px-3.5 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
               >
-                <ArrowUpDown size={18} strokeWidth={2} className="text-primary" aria-hidden="true" />
+                <ArrowUpDown size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
                 <span>{noteSortOrder === 'desc' ? t('TEXT_SORT_NEWEST_FIRST') : t('TEXT_SORT_OLDEST_FIRST')}</span>
               </button>
               {filteredTotalCount > 0 && (
@@ -206,7 +207,7 @@ export default function TrainerMembersTrainerNotesList({
                         className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-border bg-success-bg text-xs font-semibold text-success-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
                       >
                         {updatePending ? (
-                          <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+                          <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
                         ) : (
                           <Check size={18} strokeWidth={2} aria-hidden="true" />
                         )}
@@ -249,6 +250,7 @@ export default function TrainerMembersTrainerNotesList({
               {editingNoteId === note.id ? (
                 <textarea
                   rows={3}
+                  maxLength={2000}
                   value={editingText}
                   aria-label={t('TEXT_EDIT')}
                   onChange={(e) => onEditingTextChange(e.target.value)}

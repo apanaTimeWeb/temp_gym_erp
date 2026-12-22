@@ -59,7 +59,7 @@ export default function TrainerInfrastructureStatCard({
           <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider truncate">{title}</p>
           <p className="text-kpi font-extrabold text-text-primary tabular-nums mt-2">{value}</p>
         </div>
-        <div className={`p-2.5 rounded-xl border flex items-center justify-center shrink-0 ${iconBg ?? ''} ${accent.badge}`}>
+        <div className={`p-2.5 rounded-xl border border-border flex items-center justify-center shrink-0 ${iconBg || accent.badge}`}>
           <Icon size={18} strokeWidth={2} className={iconColor} aria-hidden="true" />
         </div>
       </div>
@@ -69,7 +69,8 @@ export default function TrainerInfrastructureStatCard({
             changeType === 'up' ? 'text-success-text' : changeType === 'down' ? 'text-danger-text' : 'text-text-secondary'
           }`}
         >
-          {changeType === 'up' ? '↑' : changeType === 'down' ? '↓' : ''} {change}
+          {changeType !== 'neutral' && <span aria-hidden="true">{changeType === 'up' ? '↑ ' : '↓ '}</span>}
+          {change}
         </p>
       )}
     </div>

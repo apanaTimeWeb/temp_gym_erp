@@ -25,7 +25,7 @@ export default function TrainerDashboardEmptyState({ type = 'members' }: Trainer
   return (
     <div data-testid="trainer_dashboard-empty-state" className="flex flex-col items-center justify-center py-8 text-center px-4">
       <div className="w-11 h-11 rounded-xl border border-border bg-info-bg flex items-center justify-center mb-3">
-        <Users className="text-info" strokeWidth={2} size={18} aria-hidden="true" />
+        <Users className="text-info-text" strokeWidth={2} size={18} aria-hidden="true" />
       </div>
       <p className="text-sm text-text-secondary font-medium">
         {t('TEXT_NO_RECENT_RESOURCE', {

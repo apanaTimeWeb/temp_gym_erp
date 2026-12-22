@@ -95,7 +95,7 @@ export function TrainerMembersDirectoryAndProfileGoalMilestoneTracker({
             {targetWeightKg != null ? (
               <>
                 {' '}
-                → <span className="text-success">{TrainerMembersFormatNumber(targetWeightKg, locale)} {t('TEXT_KG')}</span>
+                → <span className="text-success-text">{TrainerMembersFormatNumber(targetWeightKg, locale)} {t('TEXT_KG')}</span>
               </>
             ) : null}
           </p>
@@ -131,9 +131,9 @@ export function TrainerMembersDirectoryAndProfileGoalMilestoneTracker({
               <div className="flex items-start gap-3">
                 <div className="mt-0.5">
                   {milestone.status === 'achieved' ? (
-                    <CheckCircle2 size={18} strokeWidth={2} className="text-success" aria-hidden="true" />
+                    <CheckCircle2 size={18} strokeWidth={2} className="text-success-text" aria-hidden="true" />
                   ) : milestone.status === 'in_progress' ? (
-                    <Trophy size={18} strokeWidth={2} className="text-warning" aria-hidden="true" />
+                    <Trophy size={18} strokeWidth={2} className="text-warning-text" aria-hidden="true" />
                   ) : (
                     <Flag size={18} strokeWidth={2} className="text-text-secondary" aria-hidden="true" />
                   )}

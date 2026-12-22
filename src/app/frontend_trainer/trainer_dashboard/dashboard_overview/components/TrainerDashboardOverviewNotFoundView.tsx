@@ -28,7 +28,7 @@ export function TrainerDashboardNotFoundView() {
   return (
     <div className="flex flex-col items-center justify-center min-h-96 p-8 text-center">
       <div className="border border-border bg-primary-subtle p-4 rounded-2xl mb-4">
-        <SearchX size={18} className="text-primary" strokeWidth={2} aria-hidden="true" />
+        <SearchX size={18} className="text-primary-text" strokeWidth={2} aria-hidden="true" />
       </div>
       <h2 className="text-section-title font-bold text-text-primary mb-2">{t('TEXT_PAGE_NOT_FOUND')}</h2>
       <p className="text-text-secondary max-w-md mb-6">{t('TEXT_PAGE_NOT_FOUND_DESCRIPTION')}</p>

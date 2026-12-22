@@ -63,7 +63,7 @@ export function TrainerCoachingSessionsListSection({
                   {t(session.type === TRAINER_SESSIONS_SESSION_TYPE.PT ? 'TEXT_PT' : 'TEXT_GROUP')}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-secondary">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-text-secondary">
                 <span className="inline-flex items-center gap-1.5"><Clock size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />{session.time} ({session.duration})</span>
                 <span aria-hidden="true">•</span>
                 {session.type === TRAINER_SESSIONS_SESSION_TYPE.PT
@@ -80,7 +80,7 @@ export function TrainerCoachingSessionsListSection({
                 )}
               </div>
               {session.trainerNotes && (
-                <p className="mt-1.5 text-xs text-secondary line-clamp-2">{session.trainerNotes}</p>
+                <p className="mt-1.5 text-xs text-text-secondary line-clamp-2">{session.trainerNotes}</p>
               )}
             </div>
           </div>
@@ -92,20 +92,20 @@ export function TrainerCoachingSessionsListSection({
                   <button
                     type="button"
                     onClick={() => onStartLiveWorkout(session)}
-                    className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-border bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                    className="min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-border bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                     data-testid={`trainer_sessions-live-workout-${session.id}`}
                   >
                     <Dumbbell size={18} strokeWidth={2} className="text-info-text" aria-hidden="true" /> {t('TEXT_CS_TRACK_LIVE')}
                   </button>
                 )}
-                <button type="button" onClick={() => onEditSession(session)} className="min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-warning-bg text-warning-text hover:opacity-90 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" aria-label={t('TEXT_EDIT_SESSION_ARIA', { title: session.title })} data-testid={`trainer_sessions-sessions-edit-${session.id}`}>
+                <button type="button" onClick={() => onEditSession(session)} className="min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-warning-bg text-warning-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" aria-label={t('TEXT_EDIT_SESSION_ARIA', { title: session.title })} data-testid={`trainer_sessions-sessions-edit-${session.id}`}>
                   <Pencil size={18} strokeWidth={2} aria-hidden="true" />{t('TEXT_EDIT')}
                 </button>
-                <button type="button" onClick={() => onNoShowSession(session.id)} disabled={markNoShowSessionPending} className="min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-danger-bg text-danger-text hover:opacity-90 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer" data-testid={`trainer_sessions-sessions-no-show-${session.id}`}>
-                  {markNoShowSessionPending ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />{t('TEXT_MARKING_NO_SHOW')}</> : t('TEXT_NO_SHOW')}
+                <button type="button" onClick={() => onNoShowSession(session.id)} disabled={markNoShowSessionPending} className="min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-danger-bg text-danger-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer" data-testid={`trainer_sessions-sessions-no-show-${session.id}`}>
+                  {markNoShowSessionPending ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />{t('TEXT_MARKING_NO_SHOW')}</> : t('TEXT_NO_SHOW')}
                 </button>
-                <button type="button" onClick={() => onCancelSession(session.id)} disabled={cancelSessionPending} className="min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-danger-bg text-danger-text hover:opacity-90 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer" data-testid={`trainer_sessions-sessions-cancel-${session.id}`}>
-                  <XCircle size={18} strokeWidth={2} aria-hidden="true" />{cancelSessionPending ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />{t('TEXT_CANCELLING')}</> : t('TEXT_CANCEL_SESSION')}
+                <button type="button" onClick={() => onCancelSession(session.id)} disabled={cancelSessionPending} className="min-w-11 min-h-11 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-danger-bg text-danger-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer" data-testid={`trainer_sessions-sessions-cancel-${session.id}`}>
+                  <XCircle size={18} strokeWidth={2} aria-hidden="true" />{cancelSessionPending ? <><Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />{t('TEXT_CANCELLING')}</> : t('TEXT_CANCEL_SESSION')}
                 </button>
                 <button type="button" onClick={() => onAttendanceSession(session)} className="min-h-11 text-xs font-semibold text-on-primary bg-primary px-4 py-2 rounded-xl hover:bg-primary-hover shadow-sm motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" data-testid={`trainer_sessions-sessions-attendance-${session.id}`}>
                   {t('TEXT_MARK_ATTENDANCE')}
@@ -124,7 +124,7 @@ export function TrainerCoachingSessionsListSection({
       {totalFilteredCount === 0 && <TrainerSessionsEmptyState onSchedule={onSchedule} />}
 
       {totalSessionsPages > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-xs text-text-secondary">
           <span>
             {t('TEXT_CS_SHOWING_RANGE', {
               start: (safeSessionsPage - 1) * sessionsPerPage + 1,
@@ -137,7 +137,7 @@ export function TrainerCoachingSessionsListSection({
               type="button"
               disabled={safeSessionsPage <= 1}
               onClick={() => onPageChange(Math.max(1, safeSessionsPage - 1))}
-              className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-3 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-3 py-1 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 cursor-pointer"
             >
               <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" /> {t('TEXT_CS_PREV')}
             </button>
@@ -146,7 +146,7 @@ export function TrainerCoachingSessionsListSection({
               type="button"
               disabled={safeSessionsPage >= totalSessionsPages}
               onClick={() => onPageChange(Math.min(totalSessionsPages, safeSessionsPage + 1))}
-              className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-3 py-1 text-xs font-semibold text-text-primary disabled:opacity-40 cursor-pointer"
+              className="min-h-11 inline-flex items-center gap-1 rounded-lg border border-border bg-input px-3 py-1 text-xs font-semibold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 cursor-pointer"
             >
               {t('TEXT_CS_NEXT')} <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
             </button>

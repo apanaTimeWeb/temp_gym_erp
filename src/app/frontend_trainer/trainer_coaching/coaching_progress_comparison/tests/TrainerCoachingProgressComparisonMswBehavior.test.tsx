@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -110,12 +111,13 @@ describe('coaching_progress_comparison MSW behavioral flows', () => {
             {
               success: false,
               requestId: 'comp-err-1',
+              error: 'Comparison history unavailable',
               errorCode: 'SERVER_ERROR',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
               message: 'Comparison history unavailable',
               data: null,
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({
@@ -128,9 +130,9 @@ describe('coaching_progress_comparison MSW behavioral flows', () => {
     );
 
     expect(TRAINER_COACHING_PROGRESS_COMPARISON_API.MEMBERS).toBe('/trainer/trainer_progress_tracking/members');
-    expect(TRAINER_PROGRESS_TRACKING_QUERY_KEYS.completeHistory('1', { tenantId: 'gym-1', userId: 'trainer-1' })).toEqual([
+    expect(TRAINER_PROGRESS_TRACKING_QUERY_KEYS.completeHistory('1', { tenantId: 'gym-1', branchId: 'all', userId: 'trainer-1' })).toEqual([
       'trainer_progress_tracking',
-      { tenantId: 'gym-1', userId: 'trainer-1' },
+      { tenantId: 'gym-1', branchId: 'all', userId: 'trainer-1' },
       'entries',
       '1',
       'complete-history',

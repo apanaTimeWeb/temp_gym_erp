@@ -44,7 +44,7 @@ export default function TrainerEarningsPending() {
       <div className="p-5">
         {pendingPayouts.length === 0 ? (
           <div className="py-4 flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-start">
-            <div className="w-10 h-10 rounded-xl bg-warning-bg border border-border flex items-center justify-center text-warning shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-warning-bg border border-border flex items-center justify-center text-warning-text shrink-0">
               <CalendarClock size={18} strokeWidth={2} aria-hidden="true" />
             </div>
             <div>
@@ -68,7 +68,7 @@ export default function TrainerEarningsPending() {
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-text-secondary pt-3 border-t border-border">
-                    <CalendarClock size={18} strokeWidth={2} className="text-warning shrink-0" aria-hidden="true" />
+                    <CalendarClock size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
                     <span>{t('TEXT_DUE_BY')} <strong className="text-text-primary font-semibold">{TrainerEarningsFormatDate(p.dueDate, locale)}</strong></span>
                   </div>
                 </div>

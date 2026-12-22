@@ -14,7 +14,7 @@ export default function TrainerDashboardMembershipDistribution() {
 
   const data = stats.membersByPlan ?? [];
   const total = data.reduce((sum, item) => sum + item.count, 0);
-  const barColors = ['text-primary', 'text-info', 'text-success', 'text-chart-secondary', 'text-warning'];
+  const barColors = ['text-primary-text', 'text-info-text', 'text-success-text', 'text-chart-secondary', 'text-warning-text'];
   const pillColors = [
     'border-border bg-primary-subtle text-primary-text',
     'border-border bg-info-bg text-info-text',
@@ -43,8 +43,8 @@ export default function TrainerDashboardMembershipDistribution() {
         <div className="relative space-y-4 my-auto">
           {data.map((item, idx) => {
             const percentage = Math.round((item.count / total) * 100);
-            const barClass = barColors[idx % barColors.length]!;
-            const pillClass = pillColors[idx % pillColors.length]!;
+            const barClass = barColors[idx % barColors.length] ?? 'text-primary-text';
+            const pillClass = pillColors[idx % pillColors.length] ?? 'border-border bg-primary-subtle text-primary-text';
             return (
               <div key={item.plan}>
                 <div className="flex justify-between items-center gap-2 text-sm mb-1.5">

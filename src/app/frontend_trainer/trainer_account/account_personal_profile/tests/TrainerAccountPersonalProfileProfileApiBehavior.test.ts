@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TrainerProfileApi } from '@/app/frontend_trainer/trainer_account/account_personal_profile/api/TrainerAccountPersonalProfileProfileApi';
@@ -18,7 +19,7 @@ describe('Trainer profile API behavior', () => {
   });
 
   it('preserves a structured unsuccessful profile response instead of treating it as success', async () => {
-    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'profile-read-failure-request', message: 'Profile unavailable', data: null, errorCode: 'PROFILE_UNAVAILABLE', statusCode: 503 });
+    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'profile-read-failure-request', message: 'Profile unavailable', data: null, error: 'Service Unavailable', errorCode: 'PROFILE_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE });
     const result = await TrainerProfileApi.fetchProfile();
     expect(result.success).toBe(false);
     expect(result.message).toBe('Profile unavailable');

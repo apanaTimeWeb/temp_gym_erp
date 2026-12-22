@@ -38,4 +38,4 @@ export const TRAINER_WORKOUT_EXERCISE_TABLE_HEADERS = [
   { value: 'Equipment', labelKey: 'TEXT_EQUIPMENT' }, { value: 'Difficulty', labelKey: 'TEXT_DIFFICULTY' },
   { value: 'Actions', labelKey: 'TEXT_ACTIONS' },
 ] as const;
-export const TRAINER_WORKOUT_DIFFICULTY_STYLES = { Beginner:'bg-success-bg text-success', Intermediate:'bg-warning-bg text-warning', Advanced:'bg-danger-bg text-danger' } as const;
+export const TRAINER_WORKOUT_DIFFICULTY_STYLES = { Beginner:'bg-success-bg text-success-text', Intermediate:'bg-warning-bg text-warning-text', Advanced:'bg-danger-bg text-danger-text' } as const;

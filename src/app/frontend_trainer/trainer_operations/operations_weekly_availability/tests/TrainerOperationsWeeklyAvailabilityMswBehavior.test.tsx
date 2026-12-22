@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
@@ -72,8 +73,16 @@ describe('OperationsWeeklyAvailability MSW end-to-end flows', () => {
         patchAttempts += 1;
         if (patchAttempts === 1) {
           return HttpResponse.json(
-            { success: false, message: 'Temporary save failure', data: null, errorCode: 'TMP_ERR', statusCode: 500, requestId: crypto.randomUUID() },
-            { status: 500 }
+            {
+              success: false,
+              message: 'Temporary save failure',
+              data: null,
+              error: 'Internal Server Error',
+              errorCode: 'TMP_ERR',
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+              requestId: crypto.randomUUID(),
+            },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR }
           );
         }
         const payload = await request.json();
@@ -149,8 +158,16 @@ describe('OperationsWeeklyAvailability MSW end-to-end flows', () => {
         if (shouldFail) {
           shouldFail = false;
           return HttpResponse.json(
-            { success: false, message: 'Schedule service down', data: null, errorCode: 'SVC_DOWN', statusCode: 500, requestId: crypto.randomUUID() },
-            { status: 500 }
+            {
+              success: false,
+              message: 'Schedule service down',
+              data: null,
+              error: 'Internal Server Error',
+              errorCode: 'SVC_DOWN',
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+              requestId: crypto.randomUUID(),
+            },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR }
           );
         }
         return HttpResponse.json({
@@ -177,10 +194,12 @@ describe('OperationsWeeklyAvailability MSW end-to-end flows', () => {
     expect(await screen.findByTestId('trainer_schedule-weekly-availability-toggle-monday')).toBeInTheDocument();
   });
 
-  it('scopes schedule query keys by tenant and user identity', () => {
+  it('scopes schedule query keys by tenant, branch, and user identity', () => {
     vi.mocked(getUser).mockReturnValueOnce({ id: 'trainer-a', tenantId: 'gym-1' });
     const first = TRAINER_SCHEDULE_QUERY_KEYS.schedule({ tenantId: 'gym-1', userId: 'trainer-a' });
     const second = TRAINER_SCHEDULE_QUERY_KEYS.schedule({ tenantId: 'gym-2', userId: 'trainer-b' });
+    expect(first).toEqual(['trainer_schedule', { tenantId: 'gym-1', branchId: 'all', userId: 'trainer-a' }, 'schedule']);
+    expect(second).toEqual(['trainer_schedule', { tenantId: 'gym-2', branchId: 'all', userId: 'trainer-b' }, 'schedule']);
     expect(first).not.toEqual(second);
   });
 });

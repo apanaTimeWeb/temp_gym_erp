@@ -43,12 +43,12 @@ export default function TrainerAccountSecuritySecurityView({
     newPassword.length === 0
       ? 'text-border'
       : metCount <= 2
-        ? 'text-danger'
+        ? 'text-danger-text'
         : metCount <= 3
-          ? 'text-warning'
+          ? 'text-warning-text'
           : metCount === 4
-            ? 'text-info'
-            : 'text-success';
+            ? 'text-info-text'
+            : 'text-success-text';
   const strengthPct = newPassword.length === 0 ? 0 : Math.max(20, Math.round((metCount / checks.length) * 100));
 
   const currentField = TRAINER_ACCOUNT_SECURITY_PASSWORD_FIELDS[0];
@@ -57,7 +57,12 @@ export default function TrainerAccountSecuritySecurityView({
 
   const handleInvalidSubmit = (formErrors: Record<string, unknown>) => {
     const firstInvalid = Object.keys(formErrors)[0] as keyof TrainerAccountSecurityTrainerPasswordFormValues | undefined;
-    if (firstInvalid) passwordForm.setFocus(firstInvalid);
+    if (!firstInvalid) return;
+    passwordForm.setFocus(firstInvalid);
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    if (active instanceof HTMLElement && typeof active.scrollIntoView === 'function') {
+      active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   };
 
   const renderPasswordInput = (field: (typeof TRAINER_ACCOUNT_SECURITY_PASSWORD_FIELDS)[number]) => {
@@ -72,6 +77,7 @@ export default function TrainerAccountSecuritySecurityView({
           <input
             id={`trainer-${field.name}`}
             type={visible ? 'text' : 'password'}
+            maxLength={128}
             autoComplete={field.key === 'current' ? 'current-password' : 'new-password'}
             {...passwordForm.register(field.name)}
             aria-invalid={Boolean(error)}
@@ -84,6 +90,8 @@ export default function TrainerAccountSecuritySecurityView({
           <button
             type="button"
             aria-label={visible ? t('TEXT_HIDE_PASSWORD') : t('TEXT_SHOW_PASSWORD')}
+            aria-pressed={visible}
+            aria-controls={`trainer-${field.name}`}
             onClick={() => setPasswordVisibility((current) => ({ ...current, [field.key]: !current[field.key] }))}
             className="min-w-11 min-h-11 h-11 w-11 absolute end-0 top-0 inline-flex items-center justify-center rounded-e-xl text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
             data-testid={`trainer_profile-profile-password-visibility-${field.key}`}
@@ -92,7 +100,7 @@ export default function TrainerAccountSecuritySecurityView({
           </button>
         </div>
         {error && (
-          <p className="text-xs text-danger mt-1.5" id={`trainer-profile-${field.key}-error`} data-testid={`trainer_profile-main-${field.key}-error`}>
+          <p className="text-xs text-danger-text mt-1.5" id={`trainer-profile-${field.key}-error`} data-testid={`trainer_profile-main-${field.key}-error`}>
             {t(error.message ?? 'TEXT_VALIDATION_ERROR')}
           </p>
         )}
@@ -137,7 +145,7 @@ export default function TrainerAccountSecuritySecurityView({
                   {check.label}
                 </span>
                 {check.met ? (
-                  <CheckCircle2 size={18} strokeWidth={2} className="text-success shrink-0" aria-hidden="true" />
+                  <CheckCircle2 size={18} strokeWidth={2} className="text-success-text shrink-0" aria-hidden="true" />
                 ) : (
                   <span className="h-2 w-2 rounded-full bg-border shrink-0" aria-hidden="true" />
                 )}
@@ -148,12 +156,12 @@ export default function TrainerAccountSecuritySecurityView({
 
         <section className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-3">
           <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
-            <ShieldCheck size={18} strokeWidth={2} className="text-success shrink-0" aria-hidden="true" />
+            <ShieldCheck size={18} strokeWidth={2} className="text-success-text shrink-0" aria-hidden="true" />
             <span>{t('TEXT_SECURITY_POSTURE')}</span>
           </h2>
           {userEmail && (
             <div className="rounded-xl border border-border bg-surface-highlight p-3 flex items-center gap-2.5">
-              <Mail size={18} strokeWidth={2} className="text-info shrink-0" aria-hidden="true" />
+              <Mail size={18} strokeWidth={2} className="text-info-text shrink-0" aria-hidden="true" />
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">{t('TEXT_SIGN_IN_EMAIL')}</p>
                 <p className="text-xs font-medium text-text-primary truncate">{userEmail}</p>
@@ -223,7 +231,7 @@ export default function TrainerAccountSecuritySecurityView({
             >
               {changePasswordPending ? (
                 <>
-                  <Loader2 size={18} className="motion-safe:animate-spin" strokeWidth={2} aria-hidden="true" />
+                  <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" strokeWidth={2} aria-hidden="true" />
                   <span>{t('TEXT_UPDATING')}</span>
                 </>
               ) : (

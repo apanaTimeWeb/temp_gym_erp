@@ -132,11 +132,11 @@ export default function TrainerMembersProfileAssessment() {
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-border ">
         <div className="flex items-center gap-3 ">
           <div className="w-10 h-10 rounded-xl bg-primary-subtle flex items-center justify-center ">
-            <Activity size={18} className="text-primary "  strokeWidth={2}/>
+            <Activity size={18} className="text-primary-text" strokeWidth={2} aria-hidden="true" />
           </div>
           <div>
             <h3 className="text-base font-semibold text-text-primary ">{t("TEXT_DAY_1_FITNESS_MEDICAL_ASSESSMENT")}</h3>
-            <p className="text-sm text-secondary ">{t("TEXT_INITIAL_FITNESS_TEST_SCORES_AND_BASELINE_METRICS")}</p>
+            <p className="text-sm text-text-secondary ">{t("TEXT_INITIAL_FITNESS_TEST_SCORES_AND_BASELINE_METRICS")}</p>
           </div>
         </div>
         <button 
@@ -144,7 +144,7 @@ export default function TrainerMembersProfileAssessment() {
           disabled={!isDirty || isSubmitting || updateAssessmentPending}
           className="min-h-11 flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-xl text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
          data-testid="trainer_members-trainermembersprofileassessment-button_2">
-          {isSubmitting ? <Loader2 size={18} className="motion-safe:animate-spin"  strokeWidth={2}/> : <Save size={18}  strokeWidth={2}/>}
+          {isSubmitting ? <Loader2 size={18} className="motion-safe:animate-spin" strokeWidth={2} aria-hidden="true" /> : <Save size={18} strokeWidth={2} aria-hidden="true" />}
           {t("TEXT_SAVE_ASSESSMENT")}</button>
       </div>
 
@@ -157,7 +157,7 @@ export default function TrainerMembersProfileAssessment() {
               placeholder={t("TEXT_ANY_KNOWN_MEDICAL_CONDITIONS")}
               className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:border-border-focus resize-none h-24  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
              data-testid="trainer_members-trainermembersprofileassessment-textarea_3"/>
-            {errors.medicalHistory && <p id="trainer-member-medical-history-error" role="alert" className="text-xs text-danger mt-1 " data-testid="trainer_members-medical-history-error">{t("TEXT_TRAINER_MEMBER_MEDICAL_HISTORY_ERROR")}</p>}
+            {errors.medicalHistory && <p id="trainer-member-medical-history-error" role="alert" className="text-xs text-danger-text mt-1 " data-testid="trainer_members-medical-history-error">{t("TEXT_TRAINER_MEMBER_MEDICAL_HISTORY_ERROR")}</p>}
           </div>
           <div>
             <label htmlFor="trainer-member-past-injuries" className="block text-sm font-bold text-text-primary mb-1 ">{t("TEXT_PAST_INJURIES")}</label>
@@ -166,7 +166,7 @@ export default function TrainerMembersProfileAssessment() {
               placeholder={t("TEXT_ANY_PAST_INJURIES")}
               className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:border-border-focus resize-none h-24  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
              data-testid="trainer_members-trainermembersprofileassessment-textarea_4"/>
-            {errors.pastInjuries && <p id="trainer-member-past-injuries-error" role="alert" className="text-xs text-danger mt-1 " data-testid="trainer_members-past-injuries-error">{t("TEXT_TRAINER_MEMBER_PAST_INJURIES_ERROR")}</p>}
+            {errors.pastInjuries && <p id="trainer-member-past-injuries-error" role="alert" className="text-xs text-danger-text mt-1 " data-testid="trainer_members-past-injuries-error">{t("TEXT_TRAINER_MEMBER_PAST_INJURIES_ERROR")}</p>}
           </div>
           <div>
             <label htmlFor="trainer-member-fitness-goals" className="block text-sm font-bold text-text-primary mb-1 ">{t("TEXT_FITNESS_GOALS")}</label>
@@ -175,13 +175,13 @@ export default function TrainerMembersProfileAssessment() {
               placeholder={t("TEXT_WHAT_DOES_THE_CLIENT_WANT_TO_ACHIEVE")}
               className="w-full bg-input border border-border rounded-xl px-4 py-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:border-border-focus resize-none h-24  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
              data-testid="trainer_members-trainermembersprofileassessment-textarea_5"/>
-            {errors.fitnessGoals && <p id="trainer-member-fitness-goals-error" role="alert" className="text-xs text-danger mt-1 " data-testid="trainer_members-fitness-goals-error">{t("TEXT_TRAINER_MEMBER_FITNESS_GOALS_ERROR")}</p>}
+            {errors.fitnessGoals && <p id="trainer-member-fitness-goals-error" role="alert" className="text-xs text-danger-text mt-1 " data-testid="trainer_members-fitness-goals-error">{t("TEXT_TRAINER_MEMBER_FITNESS_GOALS_ERROR")}</p>}
           </div>
         </div>
 
         <div className="space-y-4 ">
           <div className="bg-input rounded-xl p-4 border border-border ">
-            <label htmlFor="trainer-member-vo2" className="block text-sm font-bold text-secondary mb-1 ">{t("TEXT_VO2_MAX_ML_KG_MIN")}</label>
+            <label htmlFor="trainer-member-vo2" className="block text-sm font-bold text-text-secondary mb-1 ">{t("TEXT_VO2_MAX_ML_KG_MIN")}</label>
             <input id="trainer-member-vo2" min="0" aria-label={t("TEXT_VO2_MAX_ML_KG_MIN")} aria-invalid={Boolean(errors.vo2Max)} aria-describedby={errors.vo2Max ? "trainer-member-vo2-error" : undefined}
               type="number"
               step="0.1"
@@ -189,10 +189,10 @@ export default function TrainerMembersProfileAssessment() {
               placeholder={t("TEXT_E_G_45")}
               className="w-full bg-transparent text-xl font-bold text-text-primary focus-visible:outline-none  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
              data-testid="trainer_members-trainermembersprofileassessment-input_6"/>
-            {errors.vo2Max && <p id="trainer-member-vo2-error" role="alert" className="text-xs text-danger mt-1 " data-testid="trainer_members-trainermembersprofileassessment-vo2-error">{t("TEXT_TRAINER_MEMBER_VO2_ERROR")}</p>}
+            {errors.vo2Max && <p id="trainer-member-vo2-error" role="alert" className="text-xs text-danger-text mt-1 " data-testid="trainer_members-trainermembersprofileassessment-vo2-error">{t("TEXT_TRAINER_MEMBER_VO2_ERROR")}</p>}
           </div>
           <div className="bg-input rounded-xl p-4 border border-border ">
-            <label htmlFor="trainer-member-flexibility" className="block text-sm font-bold text-secondary mb-1 ">{t("TEXT_FLEXIBILITY_SIT_REACH_IN_CM")}</label>
+            <label htmlFor="trainer-member-flexibility" className="block text-sm font-bold text-text-secondary mb-1 ">{t("TEXT_FLEXIBILITY_SIT_REACH_IN_CM")}</label>
             <input id="trainer-member-flexibility" min="0" aria-label={t("TEXT_FLEXIBILITY_SIT_REACH_IN_CM")} aria-invalid={Boolean(errors.flexibility)} aria-describedby={errors.flexibility ? "trainer-member-flexibility-error" : undefined}
               type="number"
               step="0.1"
@@ -200,10 +200,10 @@ export default function TrainerMembersProfileAssessment() {
               placeholder={t("TEXT_E_G_15")}
               className="w-full bg-transparent text-xl font-bold text-text-primary focus-visible:outline-none  motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95"
              data-testid="trainer_members-trainermembersprofileassessment-input_7"/>
-            {errors.flexibility && <p id="trainer-member-flexibility-error" role="alert" className="text-xs text-danger mt-1 " data-testid="trainer_members-trainermembersprofileassessment-flexibility-error">{t("TEXT_TRAINER_MEMBER_FLEXIBILITY_ERROR")}</p>}
+            {errors.flexibility && <p id="trainer-member-flexibility-error" role="alert" className="text-xs text-danger-text mt-1 " data-testid="trainer_members-trainermembersprofileassessment-flexibility-error">{t("TEXT_TRAINER_MEMBER_FLEXIBILITY_ERROR")}</p>}
           </div>
           <div className="bg-input rounded-xl p-4 border border-border ">
-            <label htmlFor="trainer-member-core-strength" className="block text-sm font-bold text-secondary mb-1 ">{t("TEXT_CORE_STRENGTH")}</label>
+            <label htmlFor="trainer-member-core-strength" className="block text-sm font-bold text-text-secondary mb-1 ">{t("TEXT_CORE_STRENGTH")}</label>
             <input id="trainer-member-core-strength"
               type="text"
               aria-invalid={Boolean(errors.coreStrength)}
@@ -220,44 +220,44 @@ export default function TrainerMembersProfileAssessment() {
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg bg-primary-subtle text-primary-text flex items-center justify-center">
-              <HeartPulse size={18} strokeWidth={2} />
+              <HeartPulse size={18} strokeWidth={2} aria-hidden="true" />
             </div>
             <div>
-              <h4 className="text-base font-semibold text-text-primary">Physical Activity Readiness Questionnaire (PAR-Q)</h4>
-              <p className="text-xs text-secondary">Pre-exercise screening questionnaire to determine training safety.</p>
+              <h4 className="text-base font-semibold text-text-primary">{t('TEXT_PARQ_TITLE')}</h4>
+              <p className="text-xs text-text-secondary">{t('TEXT_PARQ_SUBTITLE')}</p>
             </div>
           </div>
           {hasAnyParqRisk ? (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger" role="alert" data-testid="trainer_members-parq-risk-badge">
-              <ShieldAlert size={14} strokeWidth={2} />
-              Medical Clearance Required
+              <ShieldAlert size={14} strokeWidth={2} aria-hidden="true" />
+              {t('TEXT_PARQ_MEDICAL_CLEARANCE_REQUIRED')}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success" data-testid="trainer_members-parq-cleared-badge">
-              <CheckCircle2 size={14} strokeWidth={2} />
-              PAR-Q Cleared (Ready for Training)
+              <CheckCircle2 size={14} strokeWidth={2} aria-hidden="true" />
+              {t('TEXT_PARQ_CLEARED_BADGE')}
             </span>
           )}
         </div>
 
         {hasAnyParqRisk && (
           <div className="p-3 bg-danger-bg border border-danger rounded-lg text-xs text-danger-text flex items-start gap-2" role="alert">
-            <AlertCircle size={16} className="shrink-0 mt-0.5" strokeWidth={2} />
+            <AlertCircle size={16} className="shrink-0 mt-0.5" strokeWidth={2} aria-hidden="true" />
             <p>
-              <strong>Notice:</strong> One or more health risk indicators checked &apos;Yes&apos;. The client must obtain physician medical clearance before participating in vigorous or high-intensity exercise routines.
+              <strong>{t('TEXT_PARQ_NOTICE_LABEL')}</strong> {t('TEXT_PARQ_NOTICE_BODY')}
             </p>
           </div>
         )}
 
         <div className="divide-y divide-border">
           {[
-            { key: 'parqHeartCondition' as const, label: '1. Has your doctor ever said that you have a heart condition and should only do medically supervised exercise?' },
-            { key: 'parqChestPainActivity' as const, label: '2. Do you feel pain or heaviness in your chest when engaging in physical activity?' },
-            { key: 'parqChestPainRest' as const, label: '3. In the past 30 days, have you experienced chest pain when you were not doing physical activity?' },
-            { key: 'parqDizzinessOrBalance' as const, label: '4. Do you frequently lose balance because of dizziness or have you ever lost consciousness?' },
-            { key: 'parqBoneOrJointIssue' as const, label: '5. Do you have a bone, joint, or spine problem (e.g., lower back, knee, hip) aggravated by exercise?' },
-            { key: 'parqMedicationPrescribed' as const, label: '6. Is your physician currently prescribing prescription medications for blood pressure or heart conditions?' },
-            { key: 'parqOtherReason' as const, label: '7. Do you know of any other reason or medical concern why you should not follow an exercise program?' },
+            { key: 'parqHeartCondition' as const, label: t('TEXT_PARQ_Q1') },
+            { key: 'parqChestPainActivity' as const, label: t('TEXT_PARQ_Q2') },
+            { key: 'parqChestPainRest' as const, label: t('TEXT_PARQ_Q3') },
+            { key: 'parqDizzinessOrBalance' as const, label: t('TEXT_PARQ_Q4') },
+            { key: 'parqBoneOrJointIssue' as const, label: t('TEXT_PARQ_Q5') },
+            { key: 'parqMedicationPrescribed' as const, label: t('TEXT_PARQ_Q6') },
+            { key: 'parqOtherReason' as const, label: t('TEXT_PARQ_Q7') },
           ].map((question) => (
             <label key={question.key} className="flex items-start justify-between gap-4 py-3 cursor-pointer hover:bg-input px-2 rounded-lg motion-safe:transition-colors">
               <span className="text-xs text-text-primary font-medium leading-relaxed">{question.label}</span>

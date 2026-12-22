@@ -22,6 +22,7 @@ export default function TrainerDashboardDateFilterDropdown() {
   const customStartDate = searchParams.get('startDate') ?? '';
   const customEndDate = searchParams.get('endDate') ?? '';
 
+  // Effect contract: normalize unsupported URL range query values back to the canonical preset.
   useEffect(() => {
     if (rangeParam === currentRange) return;
     const params = new URLSearchParams(searchParams.toString());
@@ -60,7 +61,7 @@ export default function TrainerDashboardDateFilterDropdown() {
   return (
     <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 items-stretch sm:items-center w-full sm:w-auto">
       <div className="relative w-full sm:w-auto sm:min-w-44">
-        <Calendar size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" aria-hidden="true" />
+        <Calendar size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" aria-hidden="true" />
         <label className="sr-only" htmlFor="trainer-dashboard-range">{t('TEXT_DASHBOARD_DATE_RANGE')}</label>
         <select
           id="trainer-dashboard-range"
@@ -99,7 +100,7 @@ export default function TrainerDashboardDateFilterDropdown() {
             className="min-w-32 flex-1 sm:w-40 sm:flex-none min-h-11 px-3 py-2 text-sm bg-input border border-border-input rounded-xl text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base"
             data-testid="trainer_dashboard-dashboard-main_end_date"
           />
-          {customRangeInvalid && <p role="alert" className="w-full sm:w-auto text-danger text-sm">{t('TEXT_INVALID_DATE_RANGE')}</p>}
+          {customRangeInvalid && <p role="alert" className="w-full sm:w-auto text-danger-text text-sm">{t('TEXT_INVALID_DATE_RANGE')}</p>}
         </div>
       )}
     </div>

@@ -44,7 +44,7 @@ describe('useTrainerAttendanceQuery', () => {
     }) as unknown as CapturedQueryOptions;
     expect(result.queryFn).toBeTypeOf('function');
     expect(result.queryKey[0]).toBe('trainer_attendance');
-    expect(result.queryKey[1]).toEqual({ tenantId: '', userId: 'trainer-1' });
+    expect(result.queryKey[1]).toEqual({ tenantId: 'no-tenant', branchId: 'all', userId: 'trainer-1' });
     expect(result.queryKey[2]).toBe('records');
     const key = JSON.stringify(result.queryKey);
     expect(key).toContain('Rahul');
@@ -56,15 +56,15 @@ describe('useTrainerAttendanceQuery', () => {
     const { useTrainerAttendanceStatsQuery, useTrainerAttendanceMembersQuery } = await import('@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/useTrainerOperationsMemberAttendanceAttendanceQuery');
     const statsResult = useTrainerAttendanceStatsQuery() as unknown as CapturedQueryOptions;
     const membersResult = useTrainerAttendanceMembersQuery() as unknown as CapturedQueryOptions;
-    expect(statsResult.queryKey).toEqual(['trainer_attendance', { tenantId: '', userId: 'trainer-1' }, 'stats']);
-    expect(membersResult.queryKey).toEqual(['trainer_attendance', { tenantId: '', userId: 'trainer-1' }, 'members']);
+    expect(statsResult.queryKey).toEqual(['trainer_attendance', { tenantId: 'no-tenant', branchId: 'all', userId: 'trainer-1' }, 'stats']);
+    expect(membersResult.queryKey).toEqual(['trainer_attendance', { tenantId: 'no-tenant', branchId: 'all', userId: 'trainer-1' }, 'members']);
   });
 
   it('keys complete My Attendance history by trainer identity', async () => {
     const { useTrainerAttendanceMyHistoryQuery } = await import('@/app/frontend_trainer/trainer_operations/operations_member_attendance/hooks/useTrainerOperationsMemberAttendanceAttendanceQuery');
     const result = useTrainerAttendanceMyHistoryQuery(true) as unknown as CapturedQueryOptions;
 
-    expect(result.queryKey).toEqual(['trainer_attendance', { tenantId: '', userId: 'trainer-1' }, 'my-history', 'trainer-1']);
+    expect(result.queryKey).toEqual(['trainer_attendance', { tenantId: 'no-tenant', branchId: 'all', userId: 'trainer-1' }, 'my-history', 'trainer-1']);
     expect(result.enabled).toBe(true);
     expect(result.queryFn).toBeTypeOf('function');
     expect(fetchAllTrainerAttendanceRecords).not.toHaveBeenCalled();

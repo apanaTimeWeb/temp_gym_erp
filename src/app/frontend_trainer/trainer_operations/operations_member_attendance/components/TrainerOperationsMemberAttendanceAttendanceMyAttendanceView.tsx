@@ -21,8 +21,8 @@ export default function TrainerAttendanceMyAttendanceView({ model }: { model: Re
     if (model.myAttendanceHistoryQuery.isError) {
       return (
         <div className="p-8 text-center border-t border-border" role="alert" data-testid="trainer_attendance-calendar-error">
-          <p className="text-sm font-semibold text-danger">{t('TEXT_UNABLE_TO_LOAD_ATTENDANCE_RECORDS')}</p>
-          <button type="button" onClick={() => void model.myAttendanceHistoryQuery.refetch()} className="min-h-11 mt-4 min-w-28 px-4 py-2 rounded-lg font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{t('TEXT_REFRESH')}</button>
+          <p className="text-sm font-semibold text-danger-text">{t('TEXT_UNABLE_TO_LOAD_ATTENDANCE_RECORDS')}</p>
+          <button type="button" onClick={() => void model.myAttendanceHistoryQuery.refetch()} className="min-h-11 mt-4 min-w-28 px-4 py-2 rounded-lg font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{t('TEXT_REFRESH')}</button>
         </div>
       );
     }
@@ -32,9 +32,9 @@ export default function TrainerAttendanceMyAttendanceView({ model }: { model: Re
   if (model.recordsQuery.isError) {
     return (
       <div className="p-8 text-center border-t border-border" role="alert" data-testid="trainer_attendance-attendance-main_unable_to_load_attendance_records">
-        <p className="text-sm font-semibold text-danger">{t('TEXT_UNABLE_TO_LOAD_ATTENDANCE_RECORDS')}</p>
-        <p className="text-sm text-secondary mt-1">{t('TEXT_USE_REFRESH_TO_RETRY_THIS_SECTION')}</p>
-        <button type="button" onClick={() => void model.handleRefresh()} disabled={model.isRefreshing} className="min-h-11 mt-4 min-w-28 px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95" data-testid="trainer_attendance-trainerattendancemain-button_2">
+        <p className="text-sm font-semibold text-danger-text">{t('TEXT_UNABLE_TO_LOAD_ATTENDANCE_RECORDS')}</p>
+        <p className="text-sm text-text-secondary mt-1">{t('TEXT_USE_REFRESH_TO_RETRY_THIS_SECTION')}</p>
+        <button type="button" onClick={() => void model.handleRefresh()} disabled={model.isRefreshing} className="min-h-11 mt-4 min-w-28 px-4 py-2 bg-primary text-on-primary rounded-lg font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95 cursor-pointer" data-testid="trainer_attendance-trainerattendancemain-button_2">
           {model.isRefreshing ? t('TEXT_REFRESHING') : t('TEXT_REFRESH')}
         </button>
       </div>

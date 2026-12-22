@@ -10,16 +10,12 @@ import { useTrainerEarningsOverviewAndLedgerDialogFocusTrap } from '@/app/fronte
 import { TrainerEarningsAdvanceFormSchema } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/schemas/TrainerEarningsOverviewAndLedgerEarningsDomainSchemas';
 import { useTrainerEarningsOverviewAndLedgerAdvanceMutation } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/hooks/useTrainerEarningsOverviewAndLedgerAdvanceMutation';
 import { TrainerEarningsFormatCurrency } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerEarningsFormatCurrency';
+import { getTrainerEarningsUserSafeError } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/utils/TrainerEarningsOverviewAndLedgerUserSafeError';
+import type { TrainerEarningsOverviewAndLedgerAdvanceModalProps } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsOverviewAndLedgerAdvanceModalProps';
 import type { TrainerEarningsAdvanceFormValues } from '@/app/frontend_trainer/trainer_earnings/earnings_overview_and_ledger/types/TrainerEarningsOverviewAndLedgerEarningsTypes';
 
 function getDefaultNeedByDate(): string {
   return format(addDays(new Date(), 2), 'yyyy-MM-dd');
-}
-
-export interface TrainerEarningsOverviewAndLedgerAdvanceModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess: () => void;
 }
 
 export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
@@ -90,7 +86,11 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
       form.reset();
       onSuccess();
     } catch (err: unknown) {
-      const errorText = err instanceof Error ? err.message : t('TEXT_ADVANCE_SUBMIT_FAILED');
+      const errorText = getTrainerEarningsUserSafeError(err, {
+        network: t('TEXT_EARNINGS_ERROR_NETWORK'),
+        timeout: t('TEXT_EARNINGS_ERROR_TIMEOUT'),
+        unexpected: t('TEXT_ADVANCE_SUBMIT_FAILED'),
+      });
       form.setError('root', { message: errorText });
       setStatusMessage({
         type: 'error',
@@ -163,7 +163,7 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
               data-testid="trainer_earnings-advance-amount-input"
             />
             {errors.amount ? (
-              <p id="advance-amount-error" className="text-xs text-danger mt-1">{t(errors.amount.message ?? 'ERR_ADVANCE_AMOUNT_RANGE')}</p>
+              <p id="advance-amount-error" className="text-xs text-danger-text mt-1">{t(errors.amount.message ?? 'ERR_ADVANCE_AMOUNT_RANGE')}</p>
             ) : (
               <p className="text-xs text-text-secondary mt-1">{t('TEXT_ADVANCE_LIMIT_HINT', { limit: formattedLimit })}</p>
             )}
@@ -176,6 +176,7 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
             <textarea
               id="advance-reason"
               rows={3}
+              maxLength={500}
               {...form.register('reason')}
               aria-invalid={Boolean(errors.reason)}
               aria-describedby={errors.reason ? 'advance-reason-error' : undefined}
@@ -186,7 +187,7 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
               data-testid="trainer_earnings-advance-reason-input"
             />
             {errors.reason && (
-              <p id="advance-reason-error" className="text-xs text-danger mt-1">{t(errors.reason.message ?? 'ERR_ADVANCE_REASON_REQUIRED')}</p>
+              <p id="advance-reason-error" className="text-xs text-danger-text mt-1">{t(errors.reason.message ?? 'ERR_ADVANCE_REASON_REQUIRED')}</p>
             )}
           </div>
 
@@ -206,7 +207,7 @@ export default function TrainerEarningsOverviewAndLedgerAdvanceModal({
               data-testid="trainer_earnings-advance-date-input"
             />
             {errors.needByDate && (
-              <p id="advance-need-by-error" className="text-xs text-danger mt-1">{t(errors.needByDate.message ?? 'ERR_ADVANCE_DATE_REQUIRED')}</p>
+              <p id="advance-need-by-error" className="text-xs text-danger-text mt-1">{t(errors.needByDate.message ?? 'ERR_ADVANCE_DATE_REQUIRED')}</p>
             )}
           </div>
 

@@ -29,11 +29,11 @@ export default function TrainerEarningsEmptyState({ message, description }: Trai
   return (
     <div data-testid="trainer_earnings-empty-state" className="p-12 flex flex-col items-center justify-center text-center h-full space-y-3">
       <div className="w-14 h-14 rounded-full bg-input flex items-center justify-center">
-        <FileText size={18} className="text-secondary" strokeWidth={2} />
+        <FileText size={18} className="text-text-secondary" strokeWidth={2} aria-hidden="true" />
       </div>
       <div>
         <p className="text-sm font-semibold text-text-primary">{resolvedMessage}</p>
-        <p className="text-xs text-secondary mt-1">{resolvedDescription}</p>
+        <p className="text-xs text-text-secondary mt-1">{resolvedDescription}</p>
       </div>
     </div>
   );

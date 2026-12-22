@@ -2,13 +2,7 @@
 // RESPONSIBILITY: Banking and UPI payout section for the Trainer Personal Profile form.
 import { Landmark } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { UseFormReturn } from 'react-hook-form';
-import type { TrainerProfileFormValues } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileProfileTypes';
-
-export interface TrainerProfilePayoutSectionProps {
-  profileForm: UseFormReturn<TrainerProfileFormValues>;
-  hasPayoutReady: boolean;
-}
+import type { TrainerProfilePayoutSectionProps } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileProfileTypes';
 
 export default function TrainerAccountPersonalProfilePayoutSection({
   profileForm,
@@ -47,6 +41,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
           </label>
           <input
             id="trainer-payout-holder"
+            maxLength={100}
             {...profileForm.register('accountHolderName')}
             aria-invalid={Boolean(errors.accountHolderName)}
             aria-describedby={errors.accountHolderName ? 'trainer-payout-holder-error' : undefined}
@@ -57,7 +52,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
             data-testid="trainer_profile-payout-holder"
           />
           {errors.accountHolderName && (
-            <p className="text-xs text-danger mt-1" id="trainer-payout-holder-error">
+            <p className="text-xs text-danger-text mt-1" id="trainer-payout-holder-error">
               {t(errors.accountHolderName.message ?? 'TEXT_VALIDATION_ERROR')}
             </p>
           )}
@@ -69,6 +64,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
           </label>
           <input
             id="trainer-payout-bank"
+            maxLength={100}
             {...profileForm.register('bankName')}
             aria-invalid={Boolean(errors.bankName)}
             aria-describedby={errors.bankName ? 'trainer-payout-bank-error' : undefined}
@@ -79,7 +75,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
             data-testid="trainer_profile-payout-bank"
           />
           {errors.bankName && (
-            <p className="text-xs text-danger mt-1" id="trainer-payout-bank-error">
+            <p className="text-xs text-danger-text mt-1" id="trainer-payout-bank-error">
               {t(errors.bankName.message ?? 'TEXT_VALIDATION_ERROR')}
             </p>
           )}
@@ -91,6 +87,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
           </label>
           <input
             id="trainer-payout-account"
+            maxLength={30}
             {...profileForm.register('accountNumber')}
             aria-invalid={Boolean(errors.accountNumber)}
             aria-describedby={errors.accountNumber ? 'trainer-payout-account-error' : undefined}
@@ -101,7 +98,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
             data-testid="trainer_profile-payout-account"
           />
           {errors.accountNumber && (
-            <p className="text-xs text-danger mt-1" id="trainer-payout-account-error">
+            <p className="text-xs text-danger-text mt-1" id="trainer-payout-account-error">
               {t(errors.accountNumber.message ?? 'TEXT_VALIDATION_ERROR')}
             </p>
           )}
@@ -113,6 +110,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
           </label>
           <input
             id="trainer-payout-ifsc"
+            maxLength={20}
             {...profileForm.register('ifscCode')}
             aria-invalid={Boolean(errors.ifscCode)}
             aria-describedby={errors.ifscCode ? 'trainer-payout-ifsc-error' : undefined}
@@ -123,7 +121,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
             data-testid="trainer_profile-payout-ifsc"
           />
           {errors.ifscCode && (
-            <p className="text-xs text-danger mt-1" id="trainer-payout-ifsc-error">
+            <p className="text-xs text-danger-text mt-1" id="trainer-payout-ifsc-error">
               {t(errors.ifscCode.message ?? 'TEXT_VALIDATION_ERROR')}
             </p>
           )}
@@ -135,6 +133,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
           </label>
           <input
             id="trainer-payout-upi"
+            maxLength={100}
             {...profileForm.register('upiId')}
             aria-invalid={Boolean(errors.upiId)}
             aria-describedby={errors.upiId ? 'trainer-payout-upi-error' : undefined}
@@ -145,7 +144,7 @@ export default function TrainerAccountPersonalProfilePayoutSection({
             data-testid="trainer_profile-payout-upi"
           />
           {errors.upiId && (
-            <p className="text-xs text-danger mt-1" id="trainer-payout-upi-error">
+            <p className="text-xs text-danger-text mt-1" id="trainer-payout-upi-error">
               {t(errors.upiId.message ?? 'TEXT_VALIDATION_ERROR')}
             </p>
           )}

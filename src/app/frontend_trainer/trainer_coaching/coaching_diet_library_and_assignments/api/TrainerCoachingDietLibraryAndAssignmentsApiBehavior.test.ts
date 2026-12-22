@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TrainerLibraryApi } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/api/TrainerCoachingDietLibraryAndAssignmentsApi';
@@ -30,10 +31,11 @@ describe('Trainer library API behavior', () => {
       requestId: 'diet-assign-failure-request',
       message: 'Assignment was rejected',
       data: null,
+      error: 'Conflict',
       errorCode: 'DIET_ASSIGNMENT_REJECTED',
-      statusCode: 409,
+      statusCode: StatusCodes.CONFLICT,
     });
     await expect(TrainerLibraryApi.assignDietPlan('member-1', 'diet-1', 'test-idempotency-key'))
-      .rejects.toMatchObject({ message: 'Assignment was rejected', errorCode: 'DIET_ASSIGNMENT_REJECTED', statusCode: 409 });
+      .rejects.toMatchObject({ message: 'Assignment was rejected', errorCode: 'DIET_ASSIGNMENT_REJECTED', statusCode: StatusCodes.CONFLICT });
   });
 });

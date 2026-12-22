@@ -4,18 +4,7 @@ import { Award, CheckCircle2, Globe, PhoneCall, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { displayValue } from '@/lib/display_value';
 import { TRAINER_PROFILE_SPECIALIZATIONS } from '@/app/frontend_trainer/trainer_account/account_personal_profile/utils/TrainerAccountPersonalProfileProfileConstants';
-import type { TrainerProfileData } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileProfileTypes';
-
-export interface TrainerProfileSidebarSnapshotProps {
-  user: Pick<TrainerProfileData, 'email'> & Partial<TrainerProfileData>;
-  watchedSpecs: string[];
-  hasBasicInfo: boolean;
-  hasSpecs: boolean;
-  hasBio: boolean;
-  hasPayoutReady: boolean;
-  completedSteps: number;
-  completionPct: number;
-}
+import type { TrainerProfileSidebarSnapshotProps } from '@/app/frontend_trainer/trainer_account/account_personal_profile/types/TrainerAccountPersonalProfileProfileTypes';
 
 export default function TrainerAccountPersonalProfileSidebarSnapshot({
   user,
@@ -68,7 +57,7 @@ export default function TrainerAccountPersonalProfileSidebarSnapshot({
           aria-valuemax={100}
         >
           <svg viewBox="0 0 100 1" preserveAspectRatio="none" className="h-full w-full" aria-hidden="true">
-            <rect width={completionPct} height="1" fill="currentColor" className="text-primary" />
+            <rect width={completionPct} height="1" fill="currentColor" className="text-primary-text" />
           </svg>
         </div>
 
@@ -82,7 +71,7 @@ export default function TrainerAccountPersonalProfileSidebarSnapshot({
                 {item.label}
               </span>
               {item.done ? (
-                <CheckCircle2 size={18} strokeWidth={2} className="text-success shrink-0" aria-hidden="true" />
+                <CheckCircle2 size={18} strokeWidth={2} className="text-success-text shrink-0" aria-hidden="true" />
               ) : (
                 <span className="h-2 w-2 rounded-full bg-border shrink-0" aria-hidden="true" />
               )}
@@ -94,7 +83,7 @@ export default function TrainerAccountPersonalProfileSidebarSnapshot({
       <section className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
-            <Sparkles size={18} strokeWidth={2} className="text-info shrink-0" aria-hidden="true" />
+            <Sparkles size={18} strokeWidth={2} className="text-info-text shrink-0" aria-hidden="true" />
             <span>{t('TEXT_ACTIVE_FOCUS_AREAS')}</span>
           </h2>
           <span className="text-xs font-semibold text-text-secondary tabular-nums">
@@ -127,7 +116,7 @@ export default function TrainerAccountPersonalProfileSidebarSnapshot({
           {user.certifications && user.certifications.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Award size={18} strokeWidth={2} className="text-warning shrink-0" aria-hidden="true" />
+                <Award size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
                 <span>{t('TEXT_CERTIFICATIONS')}</span>
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -143,7 +132,7 @@ export default function TrainerAccountPersonalProfileSidebarSnapshot({
           {user.languagesSpoken && user.languagesSpoken.length > 0 && (
             <div className="space-y-1.5">
               <p className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <Globe size={18} strokeWidth={2} className="text-info shrink-0" aria-hidden="true" />
+                <Globe size={18} strokeWidth={2} className="text-info-text shrink-0" aria-hidden="true" />
                 <span>{t('TEXT_LANGUAGES_SPOKEN')}</span>
               </p>
               <p className="text-xs text-text-primary">{user.languagesSpoken.join(', ')}</p>
@@ -153,7 +142,7 @@ export default function TrainerAccountPersonalProfileSidebarSnapshot({
           {user.emergencyContact && (
             <div className="space-y-1 rounded-xl border border-border bg-surface-highlight p-3">
               <p className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <PhoneCall size={18} strokeWidth={2} className="text-danger shrink-0" aria-hidden="true" />
+                <PhoneCall size={18} strokeWidth={2} className="text-danger-text shrink-0" aria-hidden="true" />
                 <span>{t('TEXT_EMERGENCY_CONTACT')}</span>
               </p>
               <p className="text-xs font-semibold text-text-primary">

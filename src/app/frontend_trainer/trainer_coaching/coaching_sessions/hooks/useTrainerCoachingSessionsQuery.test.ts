@@ -22,6 +22,11 @@ describe('useTrainerSessionsQuery', () => {
     useQueryMock.mockImplementation((options: { queryKey: readonly unknown[] }) => options);
     renderHook(() => useTrainerSessionsQuery('2026-10-01', 'PT'));
     const options = useQueryMock.mock.calls.at(-1)?.[0];
-    expect(options.queryKey).toEqual(['trainer_sessions', 'list', { date: '2026-10-01', filter: 'PT' }]);
+    expect(options.queryKey).toEqual([
+      'trainer_sessions',
+      { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' },
+      'list',
+      { date: '2026-10-01', filter: 'PT' },
+    ]);
   });
 });

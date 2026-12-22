@@ -26,16 +26,18 @@ import type { TrainerInfrastructureTableSkeletonProps } from '@/app/frontend_tra
  */
 export default function TrainerInfrastructureTableSkeleton({ rows = 6, columns = 5 }: TrainerInfrastructureTableSkeletonProps) {
   const t = useTranslations('TRAINER_SHELL');
+  const rowKeys = Array.from({ length: rows }, (_, position) => `row-${position + 1}`);
+  const colKeys = Array.from({ length: columns }, (_, position) => `col-${position + 1}`);
   return (
     <div className="w-full bg-card border border-border rounded-xl overflow-hidden mt-4" aria-busy="true" aria-label={t("TEXT_LOADING_TABLE")} data-testid="trainer_infrastructure-infrastructure-table_skeleton_loading_table">
       <div className="h-12 bg-surface-highlight border-b border-border" aria-hidden="true" />
       <div className="flex flex-col">
-        {Array.from({ length: rows }).map((_, rowIndex) => (
-          <div key={`skeleton-row-${rowIndex}`} className="flex items-center gap-4 px-6 min-h-12 border-b border-border">
-            {Array.from({ length: columns }).map((__, columnIndex) => (
+        {rowKeys.map((rowKey) => (
+          <div key={rowKey} className="flex items-center gap-4 px-6 min-h-12 border-b border-border">
+            {colKeys.map((colKey, position) => (
               <TrainerInfrastructureSkeletonBlock
-                key={`skeleton-cell-${rowIndex}-${columnIndex}`}
-                className={`h-4 rounded ${columnIndex === columns - 1 ? 'w-16 ms-auto' : 'flex-1 max-w-56'}`}
+                key={`${rowKey}-${colKey}`}
+                className={`h-4 rounded ${position === columns - 1 ? 'w-16 ms-auto' : 'flex-1 max-w-56'}`}
               />
             ))}
           </div>

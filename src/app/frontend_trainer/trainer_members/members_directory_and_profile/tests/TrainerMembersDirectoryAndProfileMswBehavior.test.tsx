@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +10,7 @@ import TrainerMembersMain from '@/app/frontend_trainer/trainer_members/members_d
 import {
   TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_API,
   TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_ROUTES,
-} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/trainer_members_directory_and_profile.url_config';
 import { TRAINER_MEMBERS_MOCK_MEMBERS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/handlers/TrainerMembersDirectoryAndProfileMockData';
 import { TrainerMembersMockHandlers } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/handlers/TrainerMembersDirectoryAndProfileMockHandlers';
 import { replaceTrainerMembersMockMembers } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/mocks/handlers/TrainerMembersDirectoryAndProfileMockState';
@@ -115,10 +116,11 @@ describe('Trainer members_directory_and_profile MSW behavior', () => {
               requestId: crypto.randomUUID(),
               message: 'Broadcast gateway temporarily unavailable.',
               data: null,
+              error: 'MOCK_HTTP_500',
               errorCode: 'MOCK_HTTP_500',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json(
@@ -128,7 +130,7 @@ describe('Trainer members_directory_and_profile MSW behavior', () => {
             message: 'Broadcast delivered to 10 trainees.',
             data: { recipientCount: 10 },
           },
-          { status: 200 },
+          { status: StatusCodes.OK },
         );
       }),
     );

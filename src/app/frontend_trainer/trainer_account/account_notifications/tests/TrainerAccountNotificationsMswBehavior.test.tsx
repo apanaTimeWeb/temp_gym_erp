@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
@@ -10,6 +11,7 @@ import TrainerAccountNotificationsLocalProviders from '@/app/frontend_trainer/tr
 import TrainerNotificationsMain from '@/app/frontend_trainer/trainer_account/account_notifications/components/TrainerAccountNotificationsNotificationsMain';
 import { TRAINER_ACCOUNT_NOTIFICATIONS_API } from '@/app/frontend_trainer/trainer_account/account_notifications/config/trainer_account_notifications.url_config';
 import enMessages from '@/app/frontend_trainer/trainer_account/account_notifications/locales/trainer_account_notifications_en.json';
+import hiMessages from '@/app/frontend_trainer/trainer_account/account_notifications/locales/trainer_account_notifications_hi.json';
 import {
   resetTrainerNotificationsMockState,
   TrainerNotificationsMockHandlers,
@@ -60,11 +62,11 @@ describe('account_notifications live MSW behavioral contract', () => {
               requestId: crypto.randomUUID(),
               error: 'INTERNAL_SERVER_ERROR',
               errorCode: 'NOTIFICATIONS_FETCH_FAILED',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
               message: 'Notifications unavailable',
               data: null,
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return undefined;
@@ -73,7 +75,7 @@ describe('account_notifications live MSW behavioral contract', () => {
 
     render(<TrainerNotificationsMain />, { wrapper: TestApp });
 
-    const retryBtn = await screen.findByTestId('trainer_notifications-trainernotificationscontent-button_2');
+    const retryBtn = await screen.findByTestId('trainer_notifications-retry-button');
     expect(screen.getByTestId('trainer_notifications-notifications-content_error')).toBeInTheDocument();
 
     shouldFail = false;
@@ -124,11 +126,11 @@ describe('account_notifications live MSW behavioral contract', () => {
               requestId: crypto.randomUUID(),
               error: 'SERVICE_UNAVAILABLE',
               errorCode: 'MARK_ALL_FAILED',
-              statusCode: 503,
+              statusCode: StatusCodes.SERVICE_UNAVAILABLE,
               message: 'Temporary error marking read',
               data: null,
             },
-            { status: 503 },
+            { status: StatusCodes.SERVICE_UNAVAILABLE },
           );
         }
         return undefined;
@@ -158,5 +160,33 @@ describe('account_notifications live MSW behavioral contract', () => {
       expect(readAllKeys).toHaveLength(2);
     });
     expect(readAllKeys[0]).toBe(readAllKeys[1]);
+  });
+
+  it('renders Hindi locale labels and notifications cleanly with EN/HI parity', async () => {
+    function HindiTestApp({ children }: { children: ReactNode }) {
+      const [client] = useState(
+        () =>
+          new QueryClient({
+            defaultOptions: {
+              queries: { retry: false, refetchOnWindowFocus: false },
+              mutations: { retry: false },
+            },
+          }),
+      );
+      return (
+        <QueryClientProvider client={client}>
+          <NextIntlClientProvider locale="hi" messages={hiMessages}>
+            <TrainerAccountNotificationsLocalProviders>{children}</TrainerAccountNotificationsLocalProviders>
+          </NextIntlClientProvider>
+        </QueryClientProvider>
+      );
+    }
+
+    render(<TrainerNotificationsMain />, { wrapper: HindiTestApp });
+    expect(await screen.findByText('हाल की गतिविधि')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getAllByText('You have a PT session at 2:00 PM.').length).toBeGreaterThan(0);
+    });
+    expect(screen.getByRole('button', { name: 'सभी को पढ़ा हुआ चिह्नित करें' })).toBeInTheDocument();
   });
 });

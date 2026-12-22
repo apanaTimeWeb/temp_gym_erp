@@ -1,34 +1,88 @@
 // RESPONSIBILITY: Composes account security settings and password controls; validation and persistence stay in hooks.
 "use client";
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Mail, ShieldAlert, ShieldCheck, UserCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { displayValue } from '@/lib/display_value';
 import { TRAINER_ACCOUNT_SECURITY_ROUTES } from '@/app/frontend_trainer/trainer_account/account_security/config/trainer_account_security.url_config';
 import { useTrainerAccountSecurityProfileLogic } from '@/app/frontend_trainer/trainer_account/account_security/hooks/useTrainerAccountSecurityProfileLogic';
+import TrainerAccountSecuritySectionErrorBoundary from '@/app/frontend_trainer/trainer_account/account_security/components/TrainerAccountSecuritySectionErrorBoundary';
 import TrainerAccountSecuritySecurityView from '@/app/frontend_trainer/trainer_account/account_security/components/TrainerAccountSecurityProfileSecurityView';
 import type { TrainerAccountSecurityPasswordVisibility } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountAccountSecurityAuxiliaryTypes';
 
 export default function TrainerAccountSecurityMain() {
   const t = useTranslations('TRAINER_ACCOUNT_SECURITY');
+  const tInfra = useTranslations('TRAINER_INFRASTRUCTURE');
+  const router = useRouter();
   const model = useTrainerAccountSecurityProfileLogic();
   const [visibility, setVisibility] = useState<TrainerAccountSecurityPasswordVisibility>({
     current: false,
     next: false,
     confirm: false,
   });
+  const [pendingLeavePath, setPendingLeavePath] = useState<string | null>(null);
+  const stayButtonRef = useRef<HTMLButtonElement | null>(null);
+  const leaveTriggerRef = useRef<HTMLElement | null>(null);
 
-  // Effect contract: warn before unloading if unsubmitted password form edits are present.
+  const handleCloseLeaveDialog = useCallback(() => {
+    setPendingLeavePath(null);
+    const trigger = leaveTriggerRef.current;
+    leaveTriggerRef.current = null;
+    if (trigger && typeof trigger.focus === 'function') {
+      requestAnimationFrame(() => trigger.focus());
+    }
+  }, []);
+
+  // Effect contract: protect dirty 3-field password drafts across browser unload AND in-app link clicks (Rule 79).
   useEffect(() => {
     if (!model.isDirty) return undefined;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       event.returnValue = '';
     };
+    const handleAnchorClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!(anchor instanceof HTMLAnchorElement) || anchor.download || (anchor.target && anchor.target !== '_self')) return;
+      if (anchor.origin !== window.location.origin || anchor.href === window.location.href) return;
+      event.preventDefault();
+      event.stopPropagation();
+      leaveTriggerRef.current = anchor;
+      const target = new URL(anchor.href);
+      setPendingLeavePath(`${target.pathname}${target.search}${target.hash}`);
+    };
     window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    document.addEventListener('click', handleAnchorClick, true);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      document.removeEventListener('click', handleAnchorClick, true);
+    };
   }, [model.isDirty]);
+
+  // Effect contract: focus Stay button and support Escape dismissal when unsaved-changes dialog opens.
+  useEffect(() => {
+    if (!pendingLeavePath) return undefined;
+    stayButtonRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        handleCloseLeaveDialog();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [handleCloseLeaveDialog, pendingLeavePath]);
+
+  const handleConfirmLeave = () => {
+    if (!pendingLeavePath) return;
+    const nextPath = pendingLeavePath;
+    setPendingLeavePath(null);
+    leaveTriggerRef.current = null;
+    model.passwordForm.reset();
+    router.push(nextPath);
+  };
 
   if (model.isPending) {
     return (
@@ -92,13 +146,13 @@ export default function TrainerAccountSecurityMain() {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-text-secondary">
                 {model.user.name && (
                   <span className="inline-flex items-center gap-1.5 font-medium text-text-primary">
-                    <UserCircle2 size={18} strokeWidth={2} className="text-success shrink-0" aria-hidden="true" />
+                    <UserCircle2 size={18} strokeWidth={2} className="text-success-text shrink-0" aria-hidden="true" />
                     <span>{displayValue(model.user.name)}</span>
                   </span>
                 )}
                 {model.user.email && (
                   <span className="inline-flex items-center gap-1.5 truncate">
-                    <Mail size={18} strokeWidth={2} className="text-info shrink-0" aria-hidden="true" />
+                    <Mail size={18} strokeWidth={2} className="text-info-text shrink-0" aria-hidden="true" />
                     <span>{displayValue(model.user.email)}</span>
                   </span>
                 )}
@@ -118,14 +172,59 @@ export default function TrainerAccountSecurityMain() {
         </div>
       </div>
 
-      <TrainerAccountSecuritySecurityView
-        passwordForm={model.passwordForm}
-        changePassword={model.changePassword}
-        changePasswordPending={model.changePasswordPending}
-        passwordVisibility={visibility}
-        setPasswordVisibility={setVisibility}
-        userEmail={model.user.email}
-      />
+      <TrainerAccountSecuritySectionErrorBoundary
+        sectionName="password"
+        route={TRAINER_ACCOUNT_SECURITY_ROUTES.LIST}
+      >
+        <TrainerAccountSecuritySecurityView
+          passwordForm={model.passwordForm}
+          changePassword={model.changePassword}
+          changePasswordPending={model.changePasswordPending}
+          passwordVisibility={visibility}
+          setPasswordVisibility={setVisibility}
+          userEmail={model.user.email}
+        />
+      </TrainerAccountSecuritySectionErrorBoundary>
+
+      {pendingLeavePath && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="security-unsaved-title"
+          aria-describedby="security-unsaved-description"
+          data-testid="trainer_account_security-unsaved-dialog"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) handleCloseLeaveDialog();
+          }}
+          className="fixed inset-0 z-30 flex items-center justify-center bg-overlay-backdrop p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog space-y-4">
+            <h2 id="security-unsaved-title" className="text-section-title font-bold text-text-primary">
+              {tInfra('TEXT_UNSAVED_CHANGES_TITLE')}
+            </h2>
+            <p id="security-unsaved-description" className="text-sm text-text-secondary">
+              {tInfra('TEXT_UNSAVED_CHANGES_MESSAGE')}
+            </p>
+            <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+              <button
+                ref={stayButtonRef}
+                type="button"
+                onClick={handleCloseLeaveDialog}
+                className="min-h-11 inline-flex items-center justify-center rounded-xl border border-border bg-input px-4 text-sm font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              >
+                {tInfra('TEXT_STAY')}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmLeave}
+                className="min-h-11 inline-flex items-center justify-center rounded-xl bg-danger px-4 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              >
+                {tInfra('TEXT_LEAVE')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

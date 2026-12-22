@@ -21,9 +21,9 @@ export default function TrainerAttendanceMyAttendanceSummaryView({ model }: { mo
   if (model.myAttendanceHistoryQuery.isError) {
     if (model.viewMode === 'calendar') return null;
     return (
-      <div role="alert" className="rounded-xl border border-danger-bg bg-danger-bg p-4 text-sm text-danger" data-testid="trainer_attendance-history-summary-error">
+      <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text" data-testid="trainer_attendance-history-summary-error">
         <p>{t('TEXT_UNABLE_TO_LOAD_ATTENDANCE_RECORDS')}</p>
-        <button type="button" onClick={() => void model.myAttendanceHistoryQuery.refetch()} className="mt-2 min-h-11 rounded-lg px-3 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">{t('TEXT_REFRESH')}</button>
+        <button type="button" onClick={() => void model.myAttendanceHistoryQuery.refetch()} className="mt-2 min-h-11 rounded-lg px-3 font-semibold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">{t('TEXT_REFRESH')}</button>
       </div>
     );
   }

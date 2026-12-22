@@ -32,7 +32,9 @@ describe('useTrainerWorkoutMutations', () => {
     const { result } = renderHook(() => useTrainerWorkoutMutations());
     await act(async () => { await result.current.deleteWorkout({ id: 'plan-1', idempotencyKey: 'delete-plan-1' }); });
     expect(api.deleteWorkout).toHaveBeenCalledWith('plan-1', 'delete-plan-1');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_workout', 'plans'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_workout', { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }, 'plans'],
+    });
   });
 
   it('does not invalidate plans when a delete rejects', async () => {
@@ -47,14 +49,20 @@ describe('useTrainerWorkoutMutations', () => {
     const dto = { name: 'Squat' } as never;
     await act(async () => { await result.current.createExercise({ dto, idempotencyKey: 'create-exercise-1' }); });
     expect(api.createExercise).toHaveBeenCalledWith(dto, 'create-exercise-1');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_workout', 'exercises'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_workout', { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }, 'exercises'],
+    });
   });
 
   it('assigns a workout plan with the supplied idempotency key and invalidates plans and assigned members', async () => {
     const { result } = renderHook(() => useTrainerWorkoutMutations());
     await act(async () => { await result.current.assignWorkout({ id: 'wk-1', memberIds: ['m-1', 'm-2'], idempotencyKey: 'assign-1' }); });
     expect(api.assignWorkout).toHaveBeenCalledWith('wk-1', ['m-1', 'm-2'], 'assign-1');
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_workout', 'plans'] });
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['trainer_workout', 'assigned-members'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_workout', { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }, 'plans'],
+    });
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ['trainer_workout', { tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }, 'assigned-members'],
+    });
   });
 });

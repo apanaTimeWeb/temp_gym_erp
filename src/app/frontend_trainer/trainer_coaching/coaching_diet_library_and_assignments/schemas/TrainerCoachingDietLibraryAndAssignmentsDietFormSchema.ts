@@ -1,21 +1,21 @@
 import { z } from 'zod';
 
 export const TrainerLibraryDietPlanMealItemSchema = z.object({
-  name: z.string().trim().min(1, 'Meal name is required'),
-  time: z.string().optional(),
-  items: z.string().optional(),
-  description: z.string().optional(),
+  name: z.string().trim().min(1, 'ERR_MEAL_NAME_REQUIRED').max(120, 'ERR_MEAL_NAME_MAX'),
+  time: z.string().trim().max(40, 'ERR_MEAL_TIME_MAX').optional(),
+  items: z.string().trim().max(500, 'ERR_MEAL_ITEMS_MAX').optional(),
+  description: z.string().trim().max(500, 'ERR_MEAL_NOTES_MAX').optional(),
 });
 
 export const TrainerLibraryDietPlanFormSchema = z.object({
-  name: z.string().trim().min(2, 'Plan name must be at least 2 characters'),
-  goal: z.string().trim().min(1, 'Goal is required'),
-  calories: z.number().min(100, 'Calories must be at least 100').max(15000, 'Calories cannot exceed 15,000'),
-  protein: z.number().min(0, 'Protein cannot be negative').max(1000, 'Protein value too high'),
-  carbs: z.number().min(0, 'Carbs cannot be negative').max(2000, 'Carbs value too high'),
-  fats: z.number().min(0, 'Fats cannot be negative').max(1000, 'Fats value too high'),
-  description: z.string().trim().optional(),
-  meals: z.array(TrainerLibraryDietPlanMealItemSchema).min(1, 'Add at least one meal to the diet plan'),
+  name: z.string().trim().min(2, 'ERR_PLAN_NAME_MIN').max(120, 'ERR_PLAN_NAME_MAX'),
+  goal: z.string().trim().min(1, 'ERR_GOAL_REQUIRED').max(80, 'ERR_GOAL_REQUIRED'),
+  calories: z.number().min(100, 'ERR_CALORIES_MIN').max(15000, 'ERR_CALORIES_MAX'),
+  protein: z.number().min(0, 'ERR_PROTEIN_MIN').max(1000, 'ERR_PROTEIN_MAX'),
+  carbs: z.number().min(0, 'ERR_CARBS_MIN').max(2000, 'ERR_CARBS_MAX'),
+  fats: z.number().min(0, 'ERR_FATS_MIN').max(1000, 'ERR_FATS_MAX'),
+  description: z.string().trim().max(1000, 'ERR_DESCRIPTION_MAX').optional(),
+  meals: z.array(TrainerLibraryDietPlanMealItemSchema).min(1, 'ERR_MEALS_MIN'),
 });
 
 export type TrainerLibraryDietPlanFormValues = z.infer<typeof TrainerLibraryDietPlanFormSchema>;

@@ -93,7 +93,7 @@ export default function TrainerOperationsTrainerAttendanceDateFilterDropdown() {
       <div className="relative min-w-40">
         <Calendar
           size={18}
-          className="absolute start-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none"
+          className="absolute start-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
           aria-hidden="true"
           strokeWidth={2}
         />
@@ -104,7 +104,7 @@ export default function TrainerOperationsTrainerAttendanceDateFilterDropdown() {
           id="trainer-attendance-range"
           value={currentRange}
           onChange={handleRangeChange}
-          className="h-11 min-h-11 w-full ps-9 pe-8 text-sm font-medium bg-input border border-border rounded-xl text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring appearance-none cursor-pointer"
+          className="h-11 min-h-11 w-full ps-9 pe-8 text-sm font-medium bg-input border border-border-input rounded-xl text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring appearance-none cursor-pointer"
           data-testid="trainer_attendance-date_range_select"
         >
           {TRAINER_ATTENDANCE_DATE_RANGE_OPTIONS.map((option) => (
@@ -125,9 +125,9 @@ export default function TrainerOperationsTrainerAttendanceDateFilterDropdown() {
             type="date"
             value={customStartDate}
             onChange={(e) => handleDateChange('startDate', e.target.value)}
-            className="h-11 min-h-11 px-3 text-sm bg-input border border-border rounded-xl text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="h-11 min-h-11 px-3 text-sm bg-input border border-border-input rounded-xl text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
-          <span className="text-secondary text-sm font-medium" aria-hidden="true">
+          <span className="text-text-secondary text-sm font-medium" aria-hidden="true">
             {t('TEXT_TO')}
           </span>
           <label className="sr-only" htmlFor="trainer-attendance-end-date">
@@ -138,7 +138,7 @@ export default function TrainerOperationsTrainerAttendanceDateFilterDropdown() {
             type="date"
             value={customEndDate}
             onChange={(e) => handleDateChange('endDate', e.target.value)}
-            className="h-11 min-h-11 px-3 text-sm bg-input border border-border rounded-xl text-text-primary dark:[color-scheme:dark] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="h-11 min-h-11 px-3 text-sm bg-input border border-border-input rounded-xl text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           />
         </div>
       )}

@@ -88,7 +88,7 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
             <Layers size={18} strokeWidth={2} className="text-text-primary" aria-hidden="true" />
             {t('TEXT_WORKOUT_EXERCISES')} ({t('TEXT_WP_DAY_WISE_SPLIT')})
           </label>
-          <p className="text-xs text-secondary mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             {t('TEXT_WP_DAY_SPLITS_HINT')}
           </p>
         </div>
@@ -96,7 +96,7 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
           <button
             type="button"
             onClick={handleAddDay}
-            className="min-h-11 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border text-secondary hover:text-primary hover:bg-input flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="min-h-11 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border text-text-secondary hover:text-primary-text hover:bg-input flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             data-testid="trainer_workout-add-day-split"
           >
             <Calendar size={16} strokeWidth={2} aria-hidden="true" />
@@ -125,8 +125,8 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
               onClick={() => setSelectedDay(day)}
               className={`min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg border shrink-0 motion-safe:transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-primary-subtle border-focus text-primary font-semibold'
-                  : 'bg-card border-transparent text-secondary hover:bg-input hover:text-primary'
+                  ? 'bg-primary-subtle border-border-focus text-primary-text font-semibold'
+                  : 'bg-card border-transparent text-text-secondary hover:bg-input hover:text-primary-text'
               } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring`}
             >
               <span>{day}</span>
@@ -150,11 +150,11 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
               <div className="flex items-center justify-between mb-1">
                 <label
                   htmlFor={`trainer-workout-exercise-${index}-name`}
-                  className="block text-xs uppercase font-bold text-secondary"
+                  className="block text-xs uppercase font-bold text-text-secondary"
                 >
                   {t('TEXT_EXERCISE_NAME_4622A0')}
                 </label>
-                <span className="text-xs text-secondary font-medium">{t('TEXT_WP_LIBRARY_INTEGRATED')}</span>
+                <span className="text-xs text-text-secondary font-medium">{t('TEXT_WP_LIBRARY_INTEGRATED')}</span>
               </div>
               <input
                 id={`trainer-workout-exercise-${index}-name`}
@@ -162,14 +162,14 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 list="trainer-workout-exercise-library-list"
                 placeholder={t('TEXT_WP_EXERCISE_PLACEHOLDER')}
                 {...register(`workoutExercises.${index}.name`)}
-                className="w-full min-h-11 px-2.5 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2.5 py-1.5 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-name-${field.id}`}
               />
             </div>
             <div className="col-span-1 sm:col-span-1">
               <label
                 htmlFor={`trainer-workout-exercise-${index}-sets`}
-                className="block text-xs uppercase font-bold text-secondary mb-1"
+                className="block text-xs uppercase font-bold text-text-secondary mb-1"
               >
                 {t('TEXT_SETS')}
               </label>
@@ -180,14 +180,14 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 max="20"
                 step="1"
                 {...register(`workoutExercises.${index}.sets`, { valueAsNumber: true })}
-                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-sets-${field.id}`}
               />
             </div>
             <div className="col-span-1 sm:col-span-2">
               <label
                 htmlFor={`trainer-workout-exercise-${index}-reps`}
-                className="block text-xs uppercase font-bold text-secondary mb-1"
+                className="block text-xs uppercase font-bold text-text-secondary mb-1"
               >
                 {t('TEXT_REPS')}
               </label>
@@ -196,14 +196,14 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 type="text"
                 placeholder={t('TEXT_WP_REPS_PLACEHOLDER')}
                 {...register(`workoutExercises.${index}.reps`)}
-                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-reps-${field.id}`}
               />
             </div>
             <div className="col-span-1 sm:col-span-2">
               <label
                 htmlFor={`trainer-workout-exercise-${index}-weight`}
-                className="block text-xs uppercase font-bold text-secondary mb-1"
+                className="block text-xs uppercase font-bold text-text-secondary mb-1"
               >
                 {t('TEXT_WEIGHT')}
               </label>
@@ -212,14 +212,14 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 type="text"
                 placeholder={t('TEXT_WP_WEIGHT_PLACEHOLDER')}
                 {...register(`workoutExercises.${index}.weight`)}
-                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-weight-${field.id}`}
               />
             </div>
             <div className="col-span-1 sm:col-span-1">
               <label
                 htmlFor={`trainer-workout-exercise-${index}-rest`}
-                className="block text-xs uppercase font-bold text-secondary mb-1"
+                className="block text-xs uppercase font-bold text-text-secondary mb-1"
               >
                 {t('TEXT_REST')}
               </label>
@@ -228,7 +228,7 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 type="text"
                 placeholder={t('TEXT_WP_REST_PLACEHOLDER')}
                 {...register(`workoutExercises.${index}.restTime`)}
-                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                className="w-full min-h-11 px-2 py-1.5 text-sm bg-input border border-border-input rounded-lg text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 data-testid={`trainer_workout-exercise-fields-rest-${field.id}`}
               />
             </div>
@@ -237,7 +237,7 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
                 type="button"
                 aria-label={t('TEXT_REMOVE_EXERCISE')}
                 onClick={() => void handleRemove(index)}
-                className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-danger hover:bg-danger-bg rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 text-danger-text hover:bg-danger-bg rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                 data-testid={`trainer_workout-exercise-fields-remove-${field.id}`}
               >
                 <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
@@ -247,7 +247,7 @@ export default function TrainerWorkoutExerciseFields({ control, register }: Trai
         ))}
 
         {activeDayExercises.length === 0 && (
-          <div className="text-center py-6 border border-dashed border-border rounded-xl text-secondary text-sm">
+          <div className="text-center py-6 border border-dashed border-border rounded-xl text-text-secondary text-sm">
             <Dumbbell size={18} className="mx-auto mb-2 opacity-50" strokeWidth={2} aria-hidden="true" />
             {t('TEXT_WP_NO_DAY_EXERCISES', { day: activeDay })}
           </div>

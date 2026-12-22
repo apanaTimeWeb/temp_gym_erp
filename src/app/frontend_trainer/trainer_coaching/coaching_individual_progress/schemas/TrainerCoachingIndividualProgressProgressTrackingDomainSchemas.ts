@@ -3,7 +3,11 @@ import { z } from 'zod';
 import { TRAINER_PROGRESS_TRACKING_GOAL_STATUS_VALUES } from '@/app/frontend_trainer/trainer_coaching/coaching_individual_progress/utils/TrainerCoachingIndividualProgressProgressTrackingConstants';
 
 export const TrainerProgressTrackingDateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'ERR_DATE_INVALID').refine((value) => {
-  const [year, month, day] = value.split('-').map(Number);
+  const parts = value.split('-').map(Number);
+  const year = parts[0];
+  const month = parts[1];
+  const day = parts[2];
+  if (year === undefined || month === undefined || day === undefined) return false;
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }, 'ERR_DATE_INVALID');
@@ -54,7 +58,7 @@ export const TrainerProgressTrackingCreateProgressEntrySchema = z.object({
   chestCm: z.union([z.number(), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
   waistCm: z.union([z.number(), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
   hipCm: z.union([z.number(), z.literal('')]).optional().transform(e => e === '' ? undefined : e),
-  notes: z.string().optional(),
+  notes: z.string().trim().max(1000, 'ERR_NOTES_MAX').optional(),
 });
 
 export const TrainerProgressTrackingProgressMemberBasicSchema = z.object({

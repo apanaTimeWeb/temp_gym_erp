@@ -1,5 +1,7 @@
+// RESPONSIBILITY: Owns Member Attendance HTTP transport via @/lib/api with Zod envelope validation and typed errors.
+import { StatusCodes } from 'http-status-codes';
 import { z } from 'zod';
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
 import { TRAINER_ATTENDANCE_HISTORY_PAGE_SIZE } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/utils/TrainerOperationsMemberAttendanceAttendanceConstants';
 import {
@@ -18,6 +20,30 @@ import type {
   TrainerAttendanceCreateDto,
 } from '@/app/frontend_trainer/trainer_operations/operations_member_attendance/types/TrainerOperationsMemberAttendanceAttendanceTypes';
 
+export class TrainerOperationsMemberAttendanceApiError extends Error {
+  constructor(
+    message: string,
+    readonly errorCode: string,
+    readonly statusCode: number,
+  ) {
+    super(message);
+    this.name = 'TrainerOperationsMemberAttendanceApiError';
+  }
+}
+
+function throwAttendanceApiFailure(response: unknown, fallbackCode: string): never {
+  const failure = response as {
+    message?: string;
+    errorCode?: string;
+    statusCode?: number;
+  };
+  throw new TrainerOperationsMemberAttendanceApiError(
+    failure.message ?? '',
+    failure.errorCode ?? fallbackCode,
+    failure.statusCode ?? StatusCodes.INTERNAL_SERVER_ERROR,
+  );
+}
+
 /** Fetches paginated member/staff attendance records. */
 export async function fetchTrainerAttendanceRecords(params: TrainerAttendanceFetchParams): Promise<TrainerAttendanceListResult> {
   const queryParams = new URLSearchParams();
@@ -25,11 +51,11 @@ export async function fetchTrainerAttendanceRecords(params: TrainerAttendanceFet
     if (value !== undefined) queryParams.set(key, String(value));
   });
   const q = queryParams.toString();
-  const raw = await apiFetch<ApiResponse<unknown>>(`${TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE}?${q}`);
+  const raw = await apiFetch<unknown>(`${TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE}?${q}`);
   const response = TrainerInfrastructureApiResponseSchema(
     z.object({ attendance: z.array(TrainerAttendanceRecordSchema), total: z.number(), page: z.number(), limit: z.number() }),
   ).parse(raw);
-  if (!response.success || !response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throwAttendanceApiFailure(response, 'ATTENDANCE_RECORDS_FETCH_FAILED');
   if (response.data.page !== params.page || response.data.limit !== params.limit) {
     throw new Error('Attendance returned unexpected pagination metadata. Refresh and retry.');
   }
@@ -79,48 +105,48 @@ export async function fetchTrainerAttendanceStats(date?: string): Promise<Traine
   const url = date && date !== 'ALL_TIME'
     ? `${TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.STATS}?date=${encodeURIComponent(date)}`
     : TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.STATS;
-  const raw = await apiFetch<ApiResponse<unknown>>(url);
+  const raw = await apiFetch<unknown>(url);
   const response = TrainerInfrastructureApiResponseSchema(TrainerAttendanceStatsSchema).parse(raw);
-  if (!response.success || !response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throwAttendanceApiFailure(response, 'ATTENDANCE_STATS_FETCH_FAILED');
   return response.data;
 }
 
 export async function fetchTrainerAttendanceMembersBasic(): Promise<TrainerAttendanceMemberBasic[]> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.MEMBERS_BASIC);
+  const raw = await apiFetch<unknown>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.MEMBERS_BASIC);
   const response = TrainerInfrastructureApiResponseSchema(z.array(TrainerAttendanceMemberBasicSchema)).parse(raw);
-  if (!response.success || !response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throwAttendanceApiFailure(response, 'ATTENDANCE_MEMBERS_FETCH_FAILED');
   return response.data;
 }
 
 export async function createTrainerAttendanceRecord(dto: TrainerAttendanceCreateDto, idempotencyKey: string): Promise<{ data: TrainerAttendanceRecord; message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE, {
+  const raw = await apiFetch<unknown>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE, {
     method: 'POST',
     body: JSON.stringify(dto),
     headers: { 'Idempotency-Key': idempotencyKey },
   });
   const response = TrainerInfrastructureApiResponseSchema(TrainerAttendanceRecordSchema).parse(raw);
-  if (!response.success || !response.data) throw new Error(response.message);
+  if (!response.success || !response.data) throwAttendanceApiFailure(response, 'ATTENDANCE_CREATE_FAILED');
   return { data: response.data, message: response.message };
 }
 
 export async function checkOutTrainerAttendance(targetId: string, checkOutTime: string, idempotencyKey: string): Promise<{ message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.CHECKOUT(targetId), {
+  const raw = await apiFetch<unknown>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.CHECKOUT(targetId), {
     method: 'POST',
     body: JSON.stringify({ checkOutTime }),
     headers: { 'Idempotency-Key': idempotencyKey },
   });
   const response = TrainerInfrastructureApiResponseSchema(z.unknown()).parse(raw);
-  if (!response.success) throw new Error(response.message);
+  if (!response.success) throwAttendanceApiFailure(response, 'ATTENDANCE_CHECKOUT_FAILED');
   return { message: response.message };
 }
 
 export async function selfCheckInTrainerAttendance(staffId: string, idempotencyKey: string): Promise<{ message: string }> {
-  const raw = await apiFetch<ApiResponse<unknown>>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE, {
+  const raw = await apiFetch<unknown>(TRAINER_OPERATIONS_MEMBER_ATTENDANCE_API.BASE, {
     method: 'POST',
     body: JSON.stringify({ staffId, isSelfCheckIn: true }),
     headers: { 'Idempotency-Key': idempotencyKey },
   });
   const response = TrainerInfrastructureApiResponseSchema(z.unknown()).parse(raw);
-  if (!response.success) throw new Error(response.message);
+  if (!response.success) throwAttendanceApiFailure(response, 'ATTENDANCE_SELF_CHECKIN_FAILED');
   return { message: response.message };
 }

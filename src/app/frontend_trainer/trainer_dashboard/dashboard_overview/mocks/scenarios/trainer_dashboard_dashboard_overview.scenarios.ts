@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { delay, http, HttpResponse } from 'msw';
 
 /** Canonical deterministic MSW scenarios for dashboard_overview. */
@@ -36,13 +37,14 @@ const failureEnvelope = (
   success: false,
   message,
   data: null,
+  error: errorCode,
   errorCode,
   statusCode,
   requestId,
 });
 
 /**
- * Creates module-scoped handlers for the five canonical mock states.
+ * Creates module-scoped handlers for the canonical mock states.
  * Pass the existing feature-owned GET endpoint and its schema-shaped fixture data;
  * no endpoint, DTO field, or backend behavior is invented by this registry.
  * Apply one returned handler with `server.use(registry.EMPTY_DATA)`, etc.
@@ -57,27 +59,47 @@ export function createTrainerDashboardDashboardOverviewScenarioRegistry<TData>(e
     ),
     SERVER_500_ERROR: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock server returned an internal error.', 'MOCK_SERVER_500', 500, crypto.randomUUID()),
-        { status: 500 },
+        failureEnvelope(
+          'The mock server returned an internal error.',
+          'MOCK_SERVER_500',
+          StatusCodes.INTERNAL_SERVER_ERROR,
+          crypto.randomUUID(),
+        ),
+        { status: StatusCodes.INTERNAL_SERVER_ERROR },
       ),
     ),
     NETWORK_TIMEOUT: http.get(endpoint, async () => {
       await delay(15000);
       return HttpResponse.json(
-        failureEnvelope('The mock request timed out.', 'MOCK_NETWORK_TIMEOUT', 504, crypto.randomUUID()),
-        { status: 504 },
+        failureEnvelope(
+          'The mock request timed out.',
+          'MOCK_NETWORK_TIMEOUT',
+          StatusCodes.GATEWAY_TIMEOUT,
+          crypto.randomUUID(),
+        ),
+        { status: StatusCodes.GATEWAY_TIMEOUT },
       );
     }),
     UNAUTHORIZED_401: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock session has expired.', 'MOCK_UNAUTHORIZED', 401, crypto.randomUUID()),
-        { status: 401 },
+        failureEnvelope(
+          'The mock session has expired.',
+          'MOCK_UNAUTHORIZED',
+          StatusCodes.UNAUTHORIZED,
+          crypto.randomUUID(),
+        ),
+        { status: StatusCodes.UNAUTHORIZED },
       ),
     ),
     FORBIDDEN_403: http.get(endpoint, () =>
       HttpResponse.json(
-        failureEnvelope('The mock user does not have permission.', 'MOCK_FORBIDDEN', 403, crypto.randomUUID()),
-        { status: 403 },
+        failureEnvelope(
+          'The mock user does not have permission.',
+          'MOCK_FORBIDDEN',
+          StatusCodes.FORBIDDEN,
+          crypto.randomUUID(),
+        ),
+        { status: StatusCodes.FORBIDDEN },
       ),
     ),
   } as const;

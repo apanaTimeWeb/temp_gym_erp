@@ -1,4 +1,5 @@
 import { env } from '@/config/env';
+import { StatusCodes } from 'http-status-codes';
 
 import { delay, http, HttpResponse } from 'msw';
 
@@ -17,12 +18,13 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
   if (!body || typeof body !== 'object' || !('success' in body)) return HttpResponse.json(body as Parameters<typeof HttpResponse.json>[0], init);
   const response = body as Record<string, unknown>;
   const success = response.success === true;
-  const statusCode = init?.status ?? 400;
+  const statusCode = init?.status ?? StatusCodes.BAD_REQUEST;
   return HttpResponse.json({
     ...response,
     requestId: typeof response.requestId === 'string' ? response.requestId : crypto.randomUUID(),
     ...(!success ? {
       data: null,
+      error: typeof response.error === 'string' ? response.error : (typeof response.message === 'string' ? response.message : 'Mock error'),
       errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
       statusCode,
     } : {}),
@@ -47,7 +49,7 @@ export const TrainerProgressTrackingBrowseMockHandlers = [
     const url = new URL(request.url);
     const page = Number(url.searchParams.get('page') ?? '1');
     const limit = Number(url.searchParams.get('limit') ?? String(PROGRESS_DEFAULT_LIMIT));
-    if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) return trainerMockJson({ success: false, message: 'Invalid pagination values.', data: null }, { status: 400 });
+    if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) return trainerMockJson({ success: false, message: 'Invalid pagination values.', data: null }, { status: StatusCodes.BAD_REQUEST });
     const sortBy = url.searchParams.get('sortBy') ?? 'date';
     const sortDirection = url.searchParams.get('sortDirection') === 'asc' ? 'asc' : 'desc';
     const filtered = getTrainerProgressTrackingMockProgress().filter((entry) => entry.memberId === params.memberId);

@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StatusCodes } from 'http-status-codes';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -135,10 +136,11 @@ describe('Trainer earnings_overview_and_ledger MSW behavior', () => {
               requestId: crypto.randomUUID(),
               message: 'Temporary payroll service unavailable.',
               data: null,
+              error: 'MOCK_HTTP_500',
               errorCode: 'MOCK_HTTP_500',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
             },
-            { status: 500 }
+            { status: StatusCodes.INTERNAL_SERVER_ERROR }
           );
         }
         return HttpResponse.json(
@@ -148,7 +150,7 @@ describe('Trainer earnings_overview_and_ledger MSW behavior', () => {
             message: 'Advance request received cleanly.',
             data: null,
           },
-          { status: 200 }
+          { status: StatusCodes.OK }
         );
       })
     );

@@ -1,13 +1,41 @@
-// RESPONSIBILITY: Resolves tenant and user scope for Leave Requests TanStack Query keys.
+// RESPONSIBILITY: Resolves deterministic tenant/branch/user scope for Leave Requests TanStack Query keys.
 import { getUser } from '@/lib/api';
-import type { TrainerScheduleQueryTenantScope } from '@/app/frontend_trainer/trainer_operations/operations_leave_requests/utils/TrainerOperationsLeaveRequestsScheduleQueryKeys';
 
-/** Returns `{ tenantId, userId }` scope when authenticated, or `undefined` cleanly. */
-export function resolveLeaveRequestsQueryScope(): TrainerScheduleQueryTenantScope | undefined {
-  const user = typeof getUser === 'function' ? getUser() : null;
-  if (!user) return undefined;
-  const tenantId = user.tenantId ?? user.gymId;
-  const userId = user.id;
-  if (!tenantId && !userId) return undefined;
-  return { ...(tenantId ? { tenantId } : {}), ...(userId ? { userId } : {}) };
+export interface TrainerScheduleQueryTenantScope {
+  tenantId: string;
+  branchId: string;
+  userId: string;
+}
+
+export const DEFAULT_TRAINER_LEAVE_REQUESTS_QUERY_SCOPE: TrainerScheduleQueryTenantScope = {
+  tenantId: 'no-tenant',
+  branchId: 'all',
+  userId: 'anon',
+};
+
+interface SessionIdentityLike {
+  id?: string | null;
+  tenantId?: string | null;
+  gymId?: string | null;
+  branchId?: string | null;
+}
+
+export function normalizeLeaveRequestsQueryScope(
+  sessionUser: SessionIdentityLike | null | undefined,
+): TrainerScheduleQueryTenantScope {
+  const tenantId =
+    sessionUser?.tenantId?.trim() ||
+    sessionUser?.gymId?.trim() ||
+    DEFAULT_TRAINER_LEAVE_REQUESTS_QUERY_SCOPE.tenantId;
+  const branchId =
+    sessionUser?.branchId?.trim() || DEFAULT_TRAINER_LEAVE_REQUESTS_QUERY_SCOPE.branchId;
+  const userId =
+    sessionUser?.id?.trim() || DEFAULT_TRAINER_LEAVE_REQUESTS_QUERY_SCOPE.userId;
+  return { tenantId, branchId, userId };
+}
+
+/** Returns deterministic `{ tenantId, branchId, userId }` scope from host identity accessor. */
+export function resolveLeaveRequestsQueryScope(): TrainerScheduleQueryTenantScope {
+  const user = typeof getUser === 'function' ? (getUser() as SessionIdentityLike | null) : null;
+  return normalizeLeaveRequestsQueryScope(user);
 }

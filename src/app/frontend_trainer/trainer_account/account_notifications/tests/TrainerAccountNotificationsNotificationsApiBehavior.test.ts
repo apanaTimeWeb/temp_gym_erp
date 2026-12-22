@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
 
 import { fetchTrainerNotifications, markTrainerNotificationsTrainerNotificationRead, markTrainerNotificationsAllTrainerNotificationsRead } from '@/app/frontend_trainer/trainer_account/account_notifications/api/TrainerAccountNotificationsNotificationsApi';
@@ -27,12 +28,12 @@ describe('Trainer notifications API behavior', () => {
   });
 
   it('rejects a valid failure envelope for marking one notification read', async () => {
-    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'notifications-read-failure-request', message: 'Could not mark as read', data: null, errorCode: 'NOTIFICATION_UPDATE_FAILED', statusCode: 409 });
+    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'notifications-read-failure-request', message: 'Could not mark as read', data: null, error: 'Conflict', errorCode: 'NOTIFICATION_UPDATE_FAILED', statusCode: StatusCodes.CONFLICT });
     await expect(markTrainerNotificationsTrainerNotificationRead('n1', 'notifications-read-failure-key')).rejects.toThrow('Could not mark as read');
   });
 
   it('rejects a valid failure envelope for mark-all-read', async () => {
-    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'notifications-all-failure-request', message: 'Could not mark all as read', data: null, errorCode: 'NOTIFICATION_UPDATE_FAILED', statusCode: 503 });
+    apiFetch.mockResolvedValueOnce({ success: false, requestId: 'notifications-all-failure-request', message: 'Could not mark all as read', data: null, error: 'Service Unavailable', errorCode: 'NOTIFICATION_UPDATE_FAILED', statusCode: StatusCodes.SERVICE_UNAVAILABLE });
     await expect(markTrainerNotificationsAllTrainerNotificationsRead('notifications-all-failure-key')).rejects.toThrow('Could not mark all as read');
   });
 
@@ -43,8 +44,9 @@ describe('Trainer notifications API behavior', () => {
       requestId: 'notifications-read-failure-request',
       message: 'Could not mark as read',
       data: null,
+      error: 'Conflict',
       errorCode: 'NOTIFICATION_UPDATE_FAILED',
-      statusCode: 409,
+      statusCode: StatusCodes.CONFLICT,
     };
 
     expect(TrainerNotificationsTrainerNotificationMutationResponseSchema.safeParse(failureEnvelope).success).toBe(true);

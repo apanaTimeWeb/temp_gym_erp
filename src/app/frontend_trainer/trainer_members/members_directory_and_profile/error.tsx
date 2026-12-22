@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Renders the owning Trainer route error state using the module design-system patterns.
 import TrainerInfrastructureRouteErrorFallback from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/components/TrainerMembersDirectoryAndProfileTrainerInfrastructureRouteErrorFallback';
 
-import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_ROUTES } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/members_directory_and_profile.url_config';
+import { TRAINER_MEMBERS_DIRECTORY_AND_PROFILE_ROUTES } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/trainer_members_directory_and_profile.url_config';
 
 /**
  * @description Provides the members route-level recovery boundary and exposes a safe retry path without leaking implementation diagnostics.

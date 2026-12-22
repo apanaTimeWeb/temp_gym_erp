@@ -6,7 +6,7 @@ export default function TrainerAccountSecurityError({ reset }: { error: Error; r
   const t = useTranslations('TRAINER_ACCOUNT_SECURITY');
   return (
     <div role="alert" className="p-4 sm:p-6">
-      <div className="rounded-2xl border border-danger bg-danger-bg p-6 text-danger space-y-3">
+      <div className="rounded-2xl border border-danger bg-danger-bg p-6 text-danger-text space-y-3">
         <p className="font-semibold">{t('TEXT_UNABLE_TO_LOAD_YOUR_PROFILE')}</p>
         <button
           type="button"

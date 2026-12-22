@@ -142,7 +142,12 @@
     "TEXT_CS_COL_ACTUAL_REPS": "Actual Reps",
     "TEXT_CS_COL_DONE": "Done",
     "TEXT_CS_REMAINING_LEFT": "{count} Left",
-    "TEXT_CS_EXHAUSTED_WARNING": "Warning: 1 or more selected members have exhausted their PT package (0 sessions left)."
+    "TEXT_CS_EXHAUSTED_WARNING": "Warning: 1 or more selected members have exhausted their PT package (0 sessions left).",
+    "TEXT_CS_SECTION_ERROR_TITLE": "Section unavailable",
+    "TEXT_CS_SECTION_ERROR_DESCRIPTION": "This section encountered an unexpected error. Other parts of coaching sessions remain available.",
+    "TEXT_CS_ERROR_NETWORK": "Network connection failed. Please check your connection and retry.",
+    "TEXT_CS_ERROR_TIMEOUT": "The request timed out. Please try again.",
+    "TEXT_CS_ERROR_UNEXPECTED": "Something went wrong while loading coaching sessions."
   },
   "TEXT_STATUS_NO_SHOW": "No Show",
   "TEXT_RETRYING": "Retrying…",

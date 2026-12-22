@@ -18,13 +18,13 @@ export function TrainerCoachingSessionsLiveWorkoutFooter({
 
   return (
     <div className="p-4 border-t border-border bg-floating flex flex-col sm:flex-row items-center justify-between gap-3">
-      <p className="text-xs text-secondary">{t('TEXT_CS_COMPLETE_HINT')}</p>
+      <p className="text-xs text-text-secondary">{t('TEXT_CS_COMPLETE_HINT')}</p>
       <div className="flex items-center gap-3 w-full sm:w-auto">
         <button
           type="button"
           onClick={onClose}
           disabled={isSaving}
-          className="min-h-11 flex-1 sm:flex-initial px-4 py-2 border border-border text-secondary hover:text-primary rounded-xl text-sm font-semibold hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
+          className="min-h-11 flex-1 sm:flex-initial px-4 py-2 border border-border text-text-secondary hover:text-primary-text rounded-xl text-sm font-semibold hover:bg-input motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50 cursor-pointer"
         >
           {t('TEXT_CANCEL')}
         </button>
@@ -37,7 +37,7 @@ export function TrainerCoachingSessionsLiveWorkoutFooter({
         >
           {isSaving ? (
             <>
-              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" /> {t('TEXT_CS_COMPLETING')}
+              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" /> {t('TEXT_CS_COMPLETING')}
             </>
           ) : (
             <>

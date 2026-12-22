@@ -1,13 +1,17 @@
-// RESPONSIBILITY: Canonical tenant/user-scoped TanStack Query key registry for Exercise Management.
-import type { TrainerWorkoutBrowseQueryParams } from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/types/TrainerCoachingExerciseManagementQueryTypes';
+// RESPONSIBILITY: Canonical tenant/branch/user-scoped TanStack Query key registry for Exercise Management.
+import type {
+  TrainerExerciseQueryTenantScope,
+  TrainerWorkoutBrowseQueryParams,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_exercise_management/types/TrainerCoachingExerciseManagementQueryTypes';
 
-export interface TrainerExerciseQueryTenantScope {
-  tenantId?: string;
-  userId?: string;
-}
+const DEFAULT_SCOPE: TrainerExerciseQueryTenantScope = {
+  tenantId: 'no-tenant',
+  branchId: 'all',
+  userId: 'anon',
+};
 
 const scopedPrefix = (scope?: TrainerExerciseQueryTenantScope) =>
-  scope ? (['trainer_workout', scope] as const) : (['trainer_workout'] as const);
+  ['trainer_workout', scope ?? DEFAULT_SCOPE] as const;
 
 export const TRAINER_WORKOUT_QUERY_KEYS = {
   all: ['trainer_workout'] as const,

@@ -21,13 +21,14 @@ import type { TrainerNotificationsMarkReadMutationVariables } from '@/app/fronte
  */
 export function useTrainerNotificationsMutations() {
   const queryClient = useQueryClient();
-  const user = getUser();
+  const user = getUser() as { id?: string; tenantId?: string | null; branchId?: string | null } | null;
   const hasUser = Boolean(user);
-  const tenantId = user?.activeTenantId ?? user?.tenantId ?? null;
+  const tenantId = user?.tenantId ?? null;
+  const branchId = user?.branchId ?? null;
   const userId = user?.id ?? null;
   const scope = useMemo(
-    () => (hasUser ? { tenantId, userId } : undefined),
-    [hasUser, tenantId, userId],
+    () => (hasUser ? { tenantId, branchId, userId } : undefined),
+    [branchId, hasUser, tenantId, userId],
   );
 
   const invalidateLists = useCallback(() => {

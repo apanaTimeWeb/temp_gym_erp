@@ -62,12 +62,23 @@ export const TrainerNotificationsMockHandlers = [
       );
     }
     const start = (page - 1) * limit;
-    const total = notificationsDB.length;
+    const filter = (url.searchParams.get('filter') ?? '').toLowerCase();
+    const typeFilter = (url.searchParams.get('type') ?? '').toUpperCase();
+    const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
+    let filtered = notificationsDB;
+    if (filter === 'unread') filtered = filtered.filter((n) => n.unread);
+    if (typeFilter && typeFilter !== 'ALL') filtered = filtered.filter((n) => (n.type ?? 'SYSTEM') === typeFilter);
+    if (search) {
+      filtered = filtered.filter(
+        (n) => n.text.toLowerCase().includes(search) || (n.type?.toLowerCase().includes(search) ?? false),
+      );
+    }
+    const total = filtered.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));
     return trainerMockJson({
       success: true,
       message: 'Notifications loaded.',
-      data: { notifications: notificationsDB.slice(start, start + limit), total },
+      data: { notifications: filtered.slice(start, start + limit), total },
       meta: {
         total,
         page,

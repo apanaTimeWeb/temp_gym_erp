@@ -17,7 +17,7 @@ export const TrainerAttendanceFormSchema = z.object({
   checkIn: z.string().min(1, 'ERR_TIME_REQUIRED'),
   checkOut: z.string().optional(),
   sessionType: z.enum(['General', 'PT', 'Class']).optional(),
-  notes: z.string().optional(),
+  notes: z.string().trim().max(500, 'ERR_MA_NOTES_TOO_LONG').optional(),
 }).superRefine((data, ctx) => {
   if (!data.memberId?.trim()) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'ERR_MEMBER_REQUIRED', path: ['memberId'] });

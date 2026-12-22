@@ -13,18 +13,18 @@ export const TrainerWorkoutWorkoutExerciseSchema = z.object({
 
 export const TrainerWorkoutWorkoutSchema = z.object({
   id: z.string(),
-  name: z.string().min(2, 'ERR_NAME_REQUIRED'),
+  name: z.string().trim().min(2, 'ERR_NAME_REQUIRED').max(120, 'ERR_WP_NAME_MAX'),
   level: z.string(),
   days: z.coerce.number().int().min(1, 'ERR_POSITIVE_NUMBER').max(7, 'ERR_MAX_DAYS_PER_WEEK'),
   exercises: z.coerce.number().min(0, 'ERR_POSITIVE_NUMBER'),
-  focus: z.string().min(2, 'ERR_FOCUS_REQUIRED'),
-  duration: z.string().min(2, 'ERR_DURATION_REQUIRED'),
+  focus: z.string().trim().min(2, 'ERR_FOCUS_REQUIRED').max(120),
+  duration: z.string().trim().min(2, 'ERR_DURATION_REQUIRED').max(60),
   tags: z.array(z.string()).or(z.string().transform(s => s.split(',').map(t => t.trim()).filter(Boolean))),
-  goal: z.string().optional(),
+  goal: z.string().trim().max(200).optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
-  instructions: z.string().optional(),
-  assignedMemberId: z.string().optional(),
+  instructions: z.string().trim().max(1000, 'ERR_INSTRUCTIONS_MAX').optional(),
+  assignedMemberId: z.string().trim().max(120).optional(),
   workoutExercises: z.array(TrainerWorkoutWorkoutExerciseSchema).optional(),
   isActive: z.boolean().optional(),
 });
@@ -37,9 +37,13 @@ const TrainerWorkoutOptionalHttpUrlSchema = z.string().trim().optional().refine(
 
 const isValidDateOnly = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split('-').map(Number);
-  const date = new Date(Date.UTC(year!, month! - 1, day!));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month! - 1 && date.getUTCDate() === day;
+  const parts = value.split('-').map(Number);
+  const year = parts[0];
+  const month = parts[1];
+  const day = parts[2];
+  if (year === undefined || month === undefined || day === undefined) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 };
 
 export const TrainerWorkoutExerciseSchema = z.object({

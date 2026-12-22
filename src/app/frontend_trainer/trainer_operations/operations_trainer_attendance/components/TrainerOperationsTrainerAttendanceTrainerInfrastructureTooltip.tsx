@@ -82,7 +82,7 @@ export default function TrainerInfrastructureTooltip({ content, children, testId
       data-testid={generatedTestId}
     >
       {children}
-      {open && <span id={tooltipId} role="tooltip" className="absolute start-0 top-full z-30 mt-2 max-w-60 rounded-md border border-border bg-popover px-3 py-2 text-xs text-text-primary shadow-popover motion-safe:transition-opacity motion-safe:duration-base ease-in-out">{content}</span>}
+      {open && <span id={tooltipId} role="tooltip" className="absolute start-0 top-full z-40 mt-2 max-w-60 rounded-md border border-border bg-popover px-3 py-2 text-xs text-text-primary shadow-popover motion-safe:transition-opacity motion-safe:duration-base ease-in-out">{content}</span>}
     </span>
   );
 }

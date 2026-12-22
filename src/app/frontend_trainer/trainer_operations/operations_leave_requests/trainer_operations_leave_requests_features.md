@@ -113,3 +113,29 @@ All UI navigation targets the canonical `/frontend_trainer/...` routes above. Th
 - The role-wide static source sweep completed with zero TypeScript/TSX syntax parse diagnostics. This leaf's semantic typecheck, Vitest execution, browser/Playwright, accessibility, responsive, backend authorization, and tenant-isolation checks remain `DEFERRED_TO_HOST_RUNTIME` because those host services/configurations are not part of this feature source archive.
 - Open external blockers remain ISSUE-005 (Members route documentation conflict) and ISSUE-033 (Earnings pagination response contract); they do not change this leaf's local route or API contracts.
 - This feature folder is a portable source module, not a standalone Next.js host application. See the role-root `INTEGRATION_GUIDE.md` for the precise host contracts and release qualifications.
+
+## Unit 14 Audit & Repair Addendum
+- **Gate 11 File Count Assessment:** `BIZ_NON_INFRA=33`, `INFRA_WET=19`, `TOTAL_FILES=72` (split candidate logged because business file count exceeds 25, though no unauthorized structural split was performed without product approval).
+- **Verified API Contract Gaps (`CONTRACT_MISSING`):**
+  - `config/trainer_operations_leave_requests.url_config.ts` mixes `/trainer/schedule` with `/trainer/trainer_schedule/availability`, `/trainer/trainer_schedule/leaves`, and `/trainer/trainer_schedule/leaves/:id`. Live backend prefix, RBAC enforcement, CSRF headers, and DTO parity require host backend confirmation.
+  - Legacy `updateAvailability` remains preserved on `TrainerScheduleApi` for zero feature eviction even though UI editing lives in `operations_weekly_availability`.
+  - Host `src/lib/toast.ts` is absent, `src/config/env.ts` lacks Zod runtime validation, `usePermissions().can()` fails closed, and `getUser()` returns `null` in the current stubbed host.
+- **Unit 14 Source Fixes Completed:**
+  - Removed `4×` double-wrapped `apiFetch<ApiResponse<unknown>>` in `TrainerOperationsLeaveRequestsScheduleApi.ts`; introduced typed `TrainerOperationsLeaveRequestsApiError` and `StatusCodes`.
+  - Gated `TrainerInfrastructureUserSafeError` strictly on `instanceof TrainerOperationsLeaveRequestsApiError` so raw `Error.message` cannot leak to UI.
+  - Deterministic query scope (`{ tenantId: 'no-tenant', branchId: 'all', userId: 'anon' }`) in `TrainerOperationsLeaveRequestsQueryScope.ts` and `TrainerOperationsLeaveRequestsScheduleQueryKeys.ts`.
+  - Aligned `contracts/host-stubs.d.ts` 1:1 with host `@/lib/api`, `@/lib/session_identity`, `@/lib/logger`, `@/lib/display_value`, `@/config/env`, `@/components/ui/*`, and `@/components/ui/CopyButton`.
+  - Added `TrainerOperationsLeaveRequestsSafetyUtils.ts`: CSV formula-injection neutralization (`sanitizeLeaveRequestCsvCell`) wired into `LeaveTable.tsx` and safe URL gating (`isSafeLeaveAttachmentUrl`) wired into `QuickViewModal.tsx` and `LeaveExpandedDetails.tsx`.
+  - Added `TrainerOperationsLeaveRequestsSectionErrorBoundary.tsx` wrapping KPI cards and the leave table independently in `ScheduleLeaveRequests.tsx`.
+  - Added `maxLength` guards (`120` search, `500` reason + Zod `.trim().max(500)`, `2048` attachment URL), `noUncheckedIndexedAccess` guard on `TrainerScheduleDateOnlySchema`, and safe `handleInvalid` focus + `scrollIntoView` guard in `ScheduleRequestLeaveModal.tsx`.
+  - Added `error: string` and `StatusCodes` across mock scenarios, handlers, and tests; added 3 matching EN/HI keys under `TRAINER_SCHEDULE`.
+  - Added `tests/TrainerOperationsLeaveRequestsSecurityAndSafety.test.tsx` covering CSV sanitization, URL validation, safe error gating, deterministic scope, section error boundary recovery, and Hindi MSW rendering.
+  - Normalized Tailwind v4 semantic tokens, elevation z-index (`z-10` sticky header, `z-30` modals/drawers, `z-40` tooltips), 44×44px touch targets, and deduplicated `trainer_operations_leave_requests_theme_contract.md`.
+- **Host Runtime Deferred:** Live backend DTOs/403/CSRF, 7-width responsive layout, dark/light contrast, `axe-core`, `next build` CWV, and Playwright E2E execution remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Gate 10 Reopen Fix Addendum — 2026-12-22
+
+- Replaced short `text-danger`/`text-warning`/`text-primary` with `text-danger-text`/`text-warning-text`/`text-primary-text` in `components/TrainerOperationsLeaveRequestsLeaveKpis.tsx` (line 24).
+- Replaced `text-primary` with `text-primary-text` on sort icons in `components/TrainerOperationsLeaveRequestsLeaveTableBody.tsx` (lines 51–52).
+- Added `aria-hidden="true"` on decorative `<AlertTriangle>` inside `components/TrainerOperationsLeaveRequestsTrainerInfrastructureConfirmModal.tsx` (line 99).
+- Verified `utils/TrainerOperationsLeaveRequestsQueryScope.ts` uses a safe local structural interface (`SessionIdentityLike`) and `contracts/host-stubs.d.ts` aligns 1:1 with host `src/lib/api.ts` / `src/lib/session_identity.ts`.

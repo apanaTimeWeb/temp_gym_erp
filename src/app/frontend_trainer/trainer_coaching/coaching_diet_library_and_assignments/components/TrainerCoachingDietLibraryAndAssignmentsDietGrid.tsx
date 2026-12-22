@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Renders server-filtered and server-paginated Diet Plan cards with read/view triggers.
 import { Apple, Eye, Flame } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { displayValue } from '@/lib/display_value';
 import { TRAINER_INFRASTRUCTURE_ITEMS_PER_PAGE } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/utils/TrainerCoachingDietLibraryAndAssignmentsTrainerInfrastructureConstants';
 import TrainerInfrastructurePagination from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsTrainerInfrastructurePagination';
 import TrainerInfrastructureSkeletonBlock from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/components/TrainerCoachingDietLibraryAndAssignmentsTrainerInfrastructureSkeletonBlock';
@@ -88,23 +89,23 @@ export default function TrainerLibraryDietGrid({
               </div>
             </div>
             <TrainerInfrastructureTooltip content={plan.name}>
-              <h4 className="font-bold text-text-primary truncate mb-1">{plan.name}</h4>
+              <h2 className="font-bold text-text-primary truncate mb-1">{plan.name}</h2>
             </TrainerInfrastructureTooltip>
             <TrainerInfrastructureTooltip content={plan.goal}>
-              <p className="text-xs text-secondary mb-3 truncate">{plan.goal}</p>
+              <p className="text-xs text-text-secondary mb-3 truncate">{plan.goal}</p>
             </TrainerInfrastructureTooltip>
             <div className="mt-auto pt-3 border-t border-border space-y-1.5 w-full">
               {plan.calories != null ? (
                 <div className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-warning-bg px-2.5 py-1 text-xs font-medium text-warning-text">
-                  <Flame size={18} className="text-warning" strokeWidth={2} aria-hidden="true" />
+                  <Flame size={18} className="text-warning-text" strokeWidth={2} aria-hidden="true" />
                   <span>{TrainerLibraryFormatNumber(plan.calories, locale)} {t('TEXT_KCAL_DAY')}</span>
                 </div>
               ) : null}
               {plan.protein != null ? (
-                <p className="text-xs text-secondary">
+                <p className="text-xs text-text-secondary">
                   {t('TEXT_PROTEIN')}{TrainerLibraryFormatNumber(plan.protein, locale)}
-                  {t('TEXT_G_CARBS')}{plan.carbs == null ? '—' : TrainerLibraryFormatNumber(plan.carbs, locale)}
-                  {t('TEXT_G_FATS')}{plan.fats == null ? '—' : TrainerLibraryFormatNumber(plan.fats, locale)}
+                  {t('TEXT_G_CARBS')}{plan.carbs == null ? displayValue(null) : TrainerLibraryFormatNumber(plan.carbs, locale)}
+                  {t('TEXT_G_FATS')}{plan.fats == null ? displayValue(null) : TrainerLibraryFormatNumber(plan.fats, locale)}
                   {t('TEXT_G')}
                 </p>
               ) : null}

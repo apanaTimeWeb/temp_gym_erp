@@ -25,9 +25,9 @@ import type { TrainerLibraryEmptyStateProps } from '@/app/frontend_trainer/train
 export default function TrainerLibraryEmptyState({ search }: TrainerLibraryEmptyStateProps) {
   const t = useTranslations('TRAINER_LIBRARY');
   return (
-    <div data-testid="trainer_library-empty-state" className="flex min-h-60 flex-col items-center justify-center text-center text-secondary">
-      <Apple size={18} className="mb-3 text-secondary" aria-hidden="true"  strokeWidth={2}/>
-      <p className="text-base font-semibold text-secondary">{t("TEXT_NO_DIET_PLANS_FOUND")}</p>
+    <div data-testid="trainer_library-empty-state" className="flex min-h-60 flex-col items-center justify-center text-center text-text-secondary">
+      <Apple size={18} className="mb-3 text-text-secondary" aria-hidden="true" strokeWidth={2}/>
+      <p className="text-base font-semibold text-text-secondary">{t("TEXT_NO_DIET_PLANS_FOUND")}</p>
       <p className="mt-1 text-sm">{search ? t("TEXT_TRY_A_DIFFERENT_SEARCH_TERM") : t("TEXT_DIET_PLANS_WILL_APPEAR_HERE_WHEN_YOUR_MA_7550756B")}</p>
     </div>
   );

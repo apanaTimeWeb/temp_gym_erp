@@ -73,7 +73,7 @@ export default function TrainerMembersProfileView({ activeView, onBackToList, on
 
   if (!selectedMember) return null;
 
-  const statusStyle = TRAINER_MEMBERS_MEMBERS_STATUS_COLORS[selectedMember.status] || { bg: 'bg-input', text: 'text-secondary' };
+  const statusStyle = TRAINER_MEMBERS_MEMBERS_STATUS_COLORS[selectedMember.status] || { bg: 'bg-input', text: 'text-text-secondary' };
 
   return (
     <div className="min-h-full">
@@ -94,7 +94,7 @@ export default function TrainerMembersProfileView({ activeView, onBackToList, on
               </div>
               <div>
                 <h2 className="text-section-title font-bold text-text-primary">{selectedMember.name}</h2>
-                <p className="text-secondary text-sm">{selectedMember.email} · {TrainerMembersMaskSensitiveData(selectedMember.phone)}</p>
+                <p className="text-text-secondary text-sm">{selectedMember.email} · {TrainerMembersMaskSensitiveData(selectedMember.phone)}</p>
                 <div className="flex gap-2 mt-2 flex-wrap">
                   <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusStyle.bg} ${statusStyle.text}`} data-testid={"trainer-trainermembersprofile-status-state-63"}>
                     {t(TRAINER_MEMBERS_MEMBER_STATUS_LABEL_KEYS[selectedMember.status] ?? 'TEXT_STATUS_UNKNOWN')}
@@ -115,12 +115,12 @@ export default function TrainerMembersProfileView({ activeView, onBackToList, on
                 onClick={() => openMsg({ name: selectedMember.name, email: selectedMember.email, phone: selectedMember.phone }, 'whatsapp', '')}
                 className="min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-success text-on-success rounded-xl hover:shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:ease-in-out"
                data-testid="trainer_members-trainermembersprofile-button_2">
-                <MessageCircle size={18}  strokeWidth={2}/> {t("TEXT_WHATSAPP")}</button>
+                <MessageCircle size={18} strokeWidth={2} aria-hidden="true" /> {t("TEXT_WHATSAPP")}</button>
               <button type="button"
                 onClick={() => openMsg({ name: selectedMember.name, email: selectedMember.email, phone: selectedMember.phone }, 'email', '')}
                 className="min-h-11 flex items-center gap-2 px-4 py-2.5 text-sm font-semibold bg-info text-on-info rounded-xl hover:shadow-card motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:ease-in-out"
                data-testid="trainer_members-trainermembersprofile-button_3">
-                <Mail size={18}  strokeWidth={2}/> {t("TEXT_EMAIL")}</button>
+                <Mail size={18} strokeWidth={2} aria-hidden="true" /> {t("TEXT_EMAIL")}</button>
             </div>
           </div>
 
@@ -137,7 +137,7 @@ export default function TrainerMembersProfileView({ activeView, onBackToList, on
               { label: t("TEXT_ADDRESS"), value: displayValue(selectedMember.address) },
             ].map((f) => (
               <div key={f.label} className="bg-input rounded-lg p-3">
-                <p className="text-xs text-secondary mb-0.5">{f.label}</p>
+                <p className="text-xs text-text-secondary mb-0.5">{f.label}</p>
                 <p className="text-sm font-semibold text-text-primary">{f.value}</p>
               </div>
             ))}
@@ -156,7 +156,7 @@ export default function TrainerMembersProfileView({ activeView, onBackToList, on
                 className={`min-h-11 whitespace-nowrap px-5 py-3 text-sm font-medium motion-safe:transition-all motion-safe:duration-base border-b-2 ${
                   activeView === id
                     ? 'text-primary-text bg-primary-subtle border-border-focus'
-                    : 'border-transparent text-secondary hover:text-primary'
+                    : 'border-transparent text-text-secondary hover:text-primary-text'
                 } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:ease-in-out motion-safe:active:scale-95`}
                data-testid={`trainer_members-members-profile-tab-${id}`}>
                 {t(labelKey)}

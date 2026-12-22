@@ -160,7 +160,7 @@ export default function TrainerMembersTrainerNotesConfirmDialogs({
               >
                 {deletePending ? (
                   <>
-                    <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+                    <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" />
                     <span>{t('TEXT_DELETING')}</span>
                   </>
                 ) : (

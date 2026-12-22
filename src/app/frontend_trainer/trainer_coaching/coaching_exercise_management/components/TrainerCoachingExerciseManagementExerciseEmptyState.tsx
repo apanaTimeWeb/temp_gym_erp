@@ -9,5 +9,5 @@ import { useTranslations } from 'next-intl';
  */
 export default function TrainerWorkoutExerciseEmptyState({ search }: { search: string }) {
   const t = useTranslations('TRAINER_WORKOUT');
-  return <p className="text-center py-8 text-secondary" data-testid="trainer_workout-exercise-empty-state">{t('TEXT_NO_EXERCISES_FOUND_MATCHING_QUOT', { search })}</p>;
+  return <p className="text-center py-8 text-text-secondary" data-testid="trainer_workout-exercise-empty-state">{t('TEXT_NO_EXERCISES_FOUND_MATCHING_QUOT', { search })}</p>;
 }

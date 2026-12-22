@@ -23,6 +23,7 @@ const trainerMockJson = (body: unknown, init?: Parameters<typeof HttpResponse.js
       ...(!success
         ? {
             data: null,
+            error: typeof response.error === 'string' ? response.error : (typeof response.message === 'string' ? response.message : 'Mock error'),
             errorCode: typeof response.errorCode === 'string' ? response.errorCode : `MOCK_HTTP_${statusCode}`,
             statusCode,
           }
@@ -62,10 +63,20 @@ export const TrainerLibraryMockHandlers = [
         if (sortBy === 'protein') return ((a.protein ?? 0) - (b.protein ?? 0)) * sortDirection;
         return a.name.localeCompare(b.name) * sortDirection;
       });
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / rawLimit));
     return trainerMockJson({
       success: true,
       message: 'Diet plans loaded.',
-      data: { dietPlans: filtered.slice((rawPage - 1) * rawLimit, rawPage * rawLimit), total: filtered.length },
+      data: { dietPlans: filtered.slice((rawPage - 1) * rawLimit, rawPage * rawLimit), total },
+      meta: {
+        total,
+        page: rawPage,
+        limit: rawLimit,
+        totalPages,
+        hasNextPage: rawPage < totalPages,
+        hasPrevPage: rawPage > 1,
+      },
     });
   }),
 

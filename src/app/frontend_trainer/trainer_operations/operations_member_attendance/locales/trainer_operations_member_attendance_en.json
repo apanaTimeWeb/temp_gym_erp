@@ -137,7 +137,10 @@
     "TEXT_MA_CHECKED_IN_AT": "Checked In at {time}",
     "TEXT_MA_NOT_CHECKED_IN_TODAY": "Not checked in today",
     "TEXT_MA_MARK_PRESENT": "Mark Present",
-    "TEXT_MA_CUSTOM_TIME": "Custom time"
+    "TEXT_MA_CUSTOM_TIME": "Custom time",
+    "TEXT_MA_SECTION_ERROR_TITLE": "Unable to display this section",
+    "TEXT_MA_SECTION_ERROR_DESCRIPTION": "A display issue occurred while loading this section. Refresh to reload it safely.",
+    "ERR_MA_NOTES_TOO_LONG": "Notes must be 500 characters or fewer"
   },
   "TEXT_TAB_MEMBERS": "Members",
   "TEXT_TAB_MY_ATTENDANCE": "My Attendance",

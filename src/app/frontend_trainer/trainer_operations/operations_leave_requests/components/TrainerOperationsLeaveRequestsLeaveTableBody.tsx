@@ -48,37 +48,37 @@ export function TrainerOperationsLeaveRequestsLeaveTableBody({
   const renderSortIcon = (field: 'startDate' | 'days' | 'status') => {
     if (sortField !== field) return <ArrowUpDown size={14} className="opacity-50" aria-hidden="true" />;
     return sortDir === 'asc'
-      ? <ArrowUp size={14} className="text-primary" aria-hidden="true" />
-      : <ArrowDown size={14} className="text-primary" aria-hidden="true" />;
+      ? <ArrowUp size={14} className="text-primary-text" aria-hidden="true" />
+      : <ArrowDown size={14} className="text-primary-text" aria-hidden="true" />;
   };
 
   return (
     <>
-      <div className="hidden md:block max-h-[640px] overflow-y-auto overflow-x-hidden">
+      <div className="hidden md:block max-h-160 overflow-y-auto overflow-x-hidden">
         <table className="w-full text-start border-collapse">
-          <thead className="sticky top-0 z-20 bg-header border-b border-border shadow-card">
+          <thead className="sticky top-0 z-10 bg-header border-b border-border shadow-card">
             <tr className="bg-header" data-testid="trainer_schedule-TrainerScheduleLeaveRequests-row-1">
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_ID')}</th>
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_LEAVE_TYPE_LABEL')}</th>
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
+              <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_ID')}</th>
+              <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_LEAVE_TYPE_LABEL')}</th>
+              <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
                 <button type="button" onClick={() => onToggleSort('startDate')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1">
                   <span>{t('TEXT_DATE_RANGE')}</span>
                   {renderSortIcon('startDate')}
                 </button>
               </th>
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
+              <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
                 <button type="button" onClick={() => onToggleSort('days')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1">
                   <span>{t('TEXT_DAYS')}</span>
                   {renderSortIcon('days')}
                 </button>
               </th>
-              <th scope="col" className="text-start text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
+              <th scope="col" className="text-start text-xs font-bold text-text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">
                 <button type="button" onClick={() => onToggleSort('status')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1">
                   <span>{t('TEXT_STATUS')}</span>
                   {renderSortIcon('status')}
                 </button>
               </th>
-              <th scope="col" className="text-center text-xs font-bold text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_ACTIONS')}</th>
+              <th scope="col" className="text-center text-xs font-bold text-text-secondary uppercase tracking-wider px-3 py-3 whitespace-nowrap">{t('TEXT_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -89,7 +89,7 @@ export function TrainerOperationsLeaveRequestsLeaveTableBody({
                     <TrainerScheduleEmptyState />
                   ) : (
                     <div className="p-8 text-center space-y-2">
-                      <p className="text-sm text-secondary">{t('TEXT_NO_MATCHING_LEAVES')}</p>
+                      <p className="text-sm text-text-secondary">{t('TEXT_NO_MATCHING_LEAVES')}</p>
                     </div>
                   )}
                 </td>
@@ -116,9 +116,9 @@ export function TrainerOperationsLeaveRequestsLeaveTableBody({
                       </span>
                     </td>
                     <td className="px-3 py-3.5 text-sm font-semibold text-text-primary whitespace-nowrap">
-                      {TrainerScheduleFormatDate(leave.startDate, locale)} <span className="text-secondary font-normal mx-1">{t('TEXT_TO')}</span> {TrainerScheduleFormatDate(leave.endDate, locale)}
+                      {TrainerScheduleFormatDate(leave.startDate, locale)} <span className="text-text-secondary font-normal mx-1">{t('TEXT_TO')}</span> {TrainerScheduleFormatDate(leave.endDate, locale)}
                     </td>
-                    <td className="px-3 py-3.5 text-sm text-secondary whitespace-nowrap tabular-nums">
+                    <td className="px-3 py-3.5 text-sm text-text-secondary whitespace-nowrap tabular-nums">
                       {daysCount} {daysCount === 1 ? t('TEXT_DAY') : t('TEXT_DAYS')}
                     </td>
                     <td className="px-3 py-3.5 whitespace-nowrap">
@@ -133,7 +133,7 @@ export function TrainerOperationsLeaveRequestsLeaveTableBody({
                           onClick={() => onQuickView(leave)}
                           aria-label={t('TEXT_LR_VIEW_REQUEST_ARIA', { id: leave.id })}
                           title={t('TEXT_LR_VIEW_DETAILS')}
-                          className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-xl border border-info/35 bg-info-bg text-info hover:bg-info hover:text-on-info motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                          className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-xl border border-border bg-info-bg text-info-text hover:bg-info hover:text-on-info motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                           data-testid={`trainer_schedule-leave-view-${leave.id}`}
                         >
                           <Eye size={18} strokeWidth={2} aria-hidden="true" />
@@ -145,7 +145,7 @@ export function TrainerOperationsLeaveRequestsLeaveTableBody({
                             onClick={() => void onWithdrawLeave(leave.id)}
                             aria-label={t('TEXT_LR_WITHDRAW_REQUEST_ARIA', { id: leave.id })}
                             title={t('TEXT_LR_WITHDRAW_PENDING_TITLE')}
-                            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-xl border border-danger/35 bg-danger-bg text-danger hover:bg-danger/20 disabled:opacity-50 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+                            className="min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-xl border border-border bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger disabled:opacity-50 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
                             data-testid={`trainer_schedule-leave-withdraw-${leave.id}`}
                           >
                             <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
@@ -164,7 +164,7 @@ export function TrainerOperationsLeaveRequestsLeaveTableBody({
       <div className="md:hidden space-y-3 p-3">
         {filteredCount === 0 ? (
           leaveRequestsCount === 0 ? <TrainerScheduleEmptyState /> : (
-            <div className="p-6 text-center text-secondary text-xs">{t('TEXT_NO_MATCHING_LEAVES')}</div>
+            <div className="p-6 text-center text-text-secondary text-xs">{t('TEXT_NO_MATCHING_LEAVES')}</div>
           )
         ) : (
           paginatedLeaves.map((leave) => {
@@ -185,7 +185,7 @@ export function TrainerOperationsLeaveRequestsLeaveTableBody({
                       type="button"
                       disabled={withdrawing}
                       onClick={() => void onWithdrawLeave(leave.id)}
-                      className="min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-danger/35 bg-danger-bg text-danger px-3 text-xs font-semibold disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                      className="min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-border bg-danger-bg text-danger-text px-3 text-xs font-semibold disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     >
                       <Trash2 size={16} strokeWidth={2} aria-hidden="true" /> {t('TEXT_LR_WITHDRAW')}
                     </button>
@@ -193,7 +193,7 @@ export function TrainerOperationsLeaveRequestsLeaveTableBody({
                   <button
                     type="button"
                     onClick={() => onQuickView(leave)}
-                    className="min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-info/35 bg-info-bg text-info px-3 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                    className="min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-border bg-info-bg text-info-text px-3 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <Eye size={16} strokeWidth={2} aria-hidden="true" /> {t('TEXT_LR_VIEW_FULL_DETAILS')}
                   </button>

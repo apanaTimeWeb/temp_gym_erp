@@ -31,11 +31,12 @@ export default function TrainerEarningsOverviewAndLedgerEarningsToolbar({
       <h2 className="text-section-title font-semibold text-text-primary">{t('TEXT_EARNINGS_LEDGER')}</h2>
       <div className="flex flex-col sm:flex-row gap-2.5 w-full xl:w-auto xl:items-center flex-wrap">
         <div className="relative w-full sm:w-64">
-          <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-info pointer-events-none" aria-hidden="true" />
+          <Search size={18} strokeWidth={2} className="absolute start-3 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
           <label htmlFor="trainer-earnings-search" className="sr-only">{t('TEXT_SEARCH_EARNINGS_DESCRIPTIONS')}</label>
           <input
             id="trainer-earnings-search"
             type="search"
+            maxLength={120}
             placeholder={t('TEXT_SEARCH_DESCRIPTIONS')}
             value={draftSearch}
             onChange={(event) => setDraftSearch(event.target.value)}

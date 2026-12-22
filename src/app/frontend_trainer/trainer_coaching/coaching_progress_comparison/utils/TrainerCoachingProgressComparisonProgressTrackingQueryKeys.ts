@@ -1,27 +1,37 @@
-// RESPONSIBILITY: Canonical tenant/user-scoped TanStack Query key registry for Progress Comparison server state.
-import type { TrainerProgressTrackingEntriesQueryParams } from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingProgressComparisonProgressTrackingQueryTypes';
+// RESPONSIBILITY: Canonical tenant/branch/user-scoped TanStack Query key registry for Progress Comparison server state.
+import type {
+  TrainerProgressQueryTenantScope,
+  TrainerProgressTrackingEntriesQueryParams,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_progress_comparison/types/TrainerCoachingProgressComparisonProgressTrackingQueryTypes';
 
-export interface TrainerProgressQueryTenantScope {
-  tenantId?: string;
-  userId?: string;
-}
+const DEFAULT_SCOPE: TrainerProgressQueryTenantScope = {
+  tenantId: 'no-tenant',
+  branchId: 'all',
+  userId: 'anon',
+};
 
-const scopedPrefix = (scope?: TrainerProgressQueryTenantScope) =>
-  scope ? (['trainer_progress_tracking', scope] as const) : (['trainer_progress_tracking'] as const);
+const normalizeScope = (scope?: Partial<TrainerProgressQueryTenantScope>): TrainerProgressQueryTenantScope => ({
+  tenantId: scope?.tenantId ?? DEFAULT_SCOPE.tenantId,
+  branchId: scope?.branchId ?? DEFAULT_SCOPE.branchId,
+  userId: scope?.userId ?? DEFAULT_SCOPE.userId,
+});
+
+const scopedPrefix = (scope?: Partial<TrainerProgressQueryTenantScope>) =>
+  ['trainer_progress_tracking', normalizeScope(scope)] as const;
 
 export const TRAINER_PROGRESS_TRACKING_QUERY_KEYS = {
   all: ['trainer_progress_tracking'] as const,
-  members: (scope?: TrainerProgressQueryTenantScope) =>
+  members: (scope?: Partial<TrainerProgressQueryTenantScope>) =>
     [...scopedPrefix(scope), 'members'] as const,
-  entriesAll: (scope?: TrainerProgressQueryTenantScope) =>
+  entriesAll: (scope?: Partial<TrainerProgressQueryTenantScope>) =>
     [...scopedPrefix(scope), 'entries'] as const,
   entries: (
     memberId: string,
     params: Omit<TrainerProgressTrackingEntriesQueryParams, 'memberId'>,
-    scope?: TrainerProgressQueryTenantScope,
+    scope?: Partial<TrainerProgressQueryTenantScope>,
   ) => [...TRAINER_PROGRESS_TRACKING_QUERY_KEYS.entriesAll(scope), memberId, params] as const,
-  completeHistory: (memberId: string, scope?: TrainerProgressQueryTenantScope) =>
+  completeHistory: (memberId: string, scope?: Partial<TrainerProgressQueryTenantScope>) =>
     [...TRAINER_PROGRESS_TRACKING_QUERY_KEYS.entriesAll(scope), memberId, 'complete-history'] as const,
-  summary: (memberId: string, scope?: TrainerProgressQueryTenantScope) =>
+  summary: (memberId: string, scope?: Partial<TrainerProgressQueryTenantScope>) =>
     [...scopedPrefix(scope), 'summary', memberId] as const,
 } as const;

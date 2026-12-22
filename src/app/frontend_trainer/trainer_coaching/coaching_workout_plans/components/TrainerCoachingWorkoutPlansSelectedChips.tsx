@@ -23,13 +23,13 @@ export function TrainerCoachingWorkoutPlansSelectedChips({
   return (
     <div className="py-2 border-b border-border">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
+        <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
           {t('TEXT_WP_SELECTED_COUNT', { count: selectedMemberIds.length })}
         </span>
         <button
           type="button"
           onClick={onClearAll}
-          className="text-xs text-danger hover:underline font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring rounded px-1"
+          className="min-h-11 text-xs text-danger-text hover:underline font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-2"
         >
           {t('TEXT_WP_CLEAR_ALL')}
         </button>
@@ -40,16 +40,16 @@ export function TrainerCoachingWorkoutPlansSelectedChips({
           return (
             <span
               key={id}
-              className="inline-flex items-center gap-1.5 bg-primary-subtle border border-border text-primary text-xs font-medium px-2.5 py-1 rounded-full"
+              className="min-h-11 inline-flex items-center gap-1 bg-primary-subtle border border-border text-primary-text text-xs font-medium ps-3 pe-1 rounded-full"
             >
               <span>{member?.name ?? id}</span>
               <button
                 type="button"
                 onClick={() => onRemoveMember(id)}
                 aria-label={t('TEXT_WP_REMOVE_MEMBER_ARIA', { name: member?.name ?? id })}
-                className="hover:text-danger rounded-full p-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
+                className="min-h-11 min-w-11 inline-flex items-center justify-center hover:text-danger-text rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                <X size={12} strokeWidth={2} aria-hidden="true" />
+                <X size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </span>
           );

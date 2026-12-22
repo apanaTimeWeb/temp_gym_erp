@@ -117,3 +117,20 @@ Both English and Hindi leaf resources include verbatim `TRAINER_INFRASTRUCTURE` 
 - The role-wide static source sweep completed with zero TypeScript/TSX syntax parse diagnostics. This leaf's semantic typecheck, Vitest execution, browser/Playwright, accessibility, responsive, backend authorization, and tenant-isolation checks remain `DEFERRED_TO_HOST_RUNTIME` because those host services/configurations are not part of this feature source archive.
 - Open external blockers remain ISSUE-005 (Members route documentation conflict) and ISSUE-033 (Earnings pagination response contract); they do not change this leaf's local route or API contracts.
 - This feature folder is a portable source module, not a standalone Next.js host application. See the role-root `INTEGRATION_GUIDE.md` for the precise host contracts and release qualifications.
+
+## Unit 10 Source Audit & Repair Addendum — 2026-12-22
+
+- **Gate 11 File Count & Split Decision:** Baseline `CODE_FILES_EX_TESTS_MOCKS_CONTRACTS=46`, `BIZ_NON_INFRA=29` (non-infra business files), `INFRA_WET=10`. Because all widgets compose a single read-only `/trainer/trainer_dashboard/stats` endpoint and single canonical route (`/frontend_trainer/trainer_dashboard/dashboard_overview`), there are **not** 3+ distinct operational workflows/entities to split; splitting is intentionally deferred to preserve cohesive overview ownership.
+- **Key Source Repairs Applied:**
+  - Typed `TrainerDashboardApiError` in `api/TrainerDashboardOverviewApi.ts` + safe error mapper `utils/TrainerDashboardOverviewUserSafeError.ts` (zero raw `error.message` leaks).
+  - Deterministic query scope helper `utils/TrainerDashboardOverviewQueryScope.ts` (`tenantId`, `branchId`, `userId`); removed stale `sessionUser?.gymId` reference that did not match host `UserProfile`.
+  - Section-level `TrainerDashboardOverviewSectionErrorBoundary` wrapping all 6 dashboard widgets so one widget failure keeps the rest usable.
+  - Aligned `contracts/host-stubs.d.ts` 1:1 with host `src/lib/api.ts`, `src/lib/session_identity.ts`, and `src/config/env.ts`.
+  - Fixed `noUncheckedIndexedAccess` guards in `TrainerDashboardOverviewDateRangeValidation.ts`, `MembershipDistribution.tsx`, `UpcomingSessions.tsx`, and `RecentProgress.tsx`.
+  - Replaced `text-danger` on `bg-danger-bg` with `text-danger-text`, fixed `text-secondary` → `text-text-secondary` in `RouteErrorFallback.tsx` & `Harness.tsx`, aligned `LoadingSkeleton.tsx` geometry, and switched MSW/scenario/test literals to `StatusCodes` with `error` envelope symmetry.
+  - Added 5 matching EN/HI keys in `TRAINER_DASHBOARD` and deduplicated `trainer_dashboard_overview_theme_contract.md`.
+- **External / Host Gaps Retained:** Backend DTO/controller/RBAC/403/CSRF verification (`CONTRACT_MISSING`), host `src/lib/toast.ts` absent, `src/config/env.ts` lacks Zod, `usePermissions().can()` fail-closed, `getUser()` returns `null`, `next build` CWV, browser 7-width/`axe-core`/contrast, and live Playwright E2E (`DEFERRED_TO_HOST_RUNTIME`).
+
+### Gate 10 Reopen Fix Addendum — 2026-12-22
+- Normalized remaining `text-info`/`text-success`/`text-warning`/`text-primary` icon/bar tokens to `text-*-text` across `EmptyState.tsx`, `KPIs.tsx`, `Main.tsx`, `MembershipDistribution.tsx`, and `UpcomingSessions.tsx` (`SHORT_SEMANTIC_TEXT: []`).
+- Verified `TrainerDashboardOverviewQueryScope.ts` uses a local `TrainerDashboardSessionIdentityInput` interface (not a wrong `UserProfile` cast); `host tsc` and standalone `tsc` are both green.

@@ -18,6 +18,7 @@ export interface TrainerDashboardDashboardOverviewFailureEnvelope {
   success: false;
   message: string;
   data: null;
+  error: string;
   errorCode: string;
   statusCode: number;
   requestId: string;

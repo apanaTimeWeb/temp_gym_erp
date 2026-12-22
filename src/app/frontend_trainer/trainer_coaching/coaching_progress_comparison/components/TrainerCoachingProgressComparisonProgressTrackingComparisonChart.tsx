@@ -43,7 +43,7 @@ const THEME_MEMBER_TOKENS = ['--chart-primary', '--chart-success', '--chart-info
  */
 export default function TrainerProgressTrackingComparisonChart({ snapshots, activeMetric, onMetricChange }: TrainerProgressTrackingComparisonChartProps) {
   const t = useTranslations('TRAINER_PROGRESS_TRACKING');
-  const metricConfig = TRAINER_PROGRESS_TRACKING_COMPARISON_METRICS.find(m => m.value === activeMetric)!;
+  const metricConfig = TRAINER_PROGRESS_TRACKING_COMPARISON_METRICS.find((m) => m.value === activeMetric) ?? TRAINER_PROGRESS_TRACKING_COMPARISON_METRICS[0];
   const [chartColors, setChartColors] = useState<string[]>([]);
   const [isDark, setIsDark] = useState(false);
 
@@ -60,6 +60,8 @@ export default function TrainerProgressTrackingComparisonChart({ snapshots, acti
     observer.observe(root, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
     return () => observer.disconnect();
   }, []);
+
+  if (!metricConfig) return null;
 
   const series = snapshots.map((s, i) => ({
     name: s.memberName,
@@ -117,7 +119,7 @@ export default function TrainerProgressTrackingComparisonChart({ snapshots, acti
 
   if (snapshots.length < 2) {
     return (
-      <div className="bg-card rounded-xl border border-border p-8 text-center text-sm text-secondary">
+      <div className="bg-card rounded-xl border border-border p-8 text-center text-sm text-text-secondary">
         {t("TEXT_SELECT_AT_LEAST_2_MEMBERS_TO_COMPARE")}</div>
     );
   }
@@ -129,11 +131,11 @@ export default function TrainerProgressTrackingComparisonChart({ snapshots, acti
           <button type="button"
             key={m.value}
             onClick={() => onMetricChange(m.value)}
-            className={`px-3 py-1 text-xs font-semibold rounded-full motion-safe:transition-colors ${
+            className={`min-h-11 px-4 py-2 text-xs font-semibold rounded-full motion-safe:transition-colors ${
               activeMetric === m.value
                 ? 'bg-primary text-on-primary'
-                : 'bg-input text-secondary hover:text-primary'
-            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:transition-all motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95`}
+                : 'bg-input text-text-secondary hover:text-primary-text'
+            } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:duration-base motion-safe:ease-in-out motion-safe:active:scale-95 cursor-pointer`}
            data-testid={`trainer_progress_tracking-progress-comparison-metric-${m.value}`}>
             {t(m.labelKey)}
           </button>

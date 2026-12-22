@@ -1,15 +1,16 @@
 // RESPONSIBILITY: Canonical TanStack Query key registry for Trainer Security server state.
-export interface TrainerSecurityQueryScope {
-  tenantId?: string;
-  userId?: string;
-}
+import type { TrainerSecurityQueryScope } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountAccountSecurityAuxiliaryTypes';
+
+const DEFAULT_TENANT_SCOPE = 'no-tenant';
+const DEFAULT_BRANCH_SCOPE = 'all';
+const DEFAULT_USER_SCOPE = 'anon';
 
 export const TRAINER_ACCOUNT_SECURITY_QUERY_KEYS = {
   all: ['trainer_profile'] as const,
   profile: (scope?: TrainerSecurityQueryScope) => {
-    const hasScope = Boolean(scope?.tenantId || scope?.userId);
-    return hasScope
-      ? ([...TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.all, 'profile', { tenantId: scope?.tenantId ?? null, userId: scope?.userId ?? null }] as const)
-      : ([...TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.all, 'profile'] as const);
+    const tenantId = scope?.tenantId?.trim() || DEFAULT_TENANT_SCOPE;
+    const branchId = scope?.branchId?.trim() || DEFAULT_BRANCH_SCOPE;
+    const userId = scope?.userId?.trim() || DEFAULT_USER_SCOPE;
+    return [...TRAINER_ACCOUNT_SECURITY_QUERY_KEYS.all, tenantId, branchId, userId, 'profile'] as const;
   },
 } as const;

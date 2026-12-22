@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import type { ReactNode } from 'react';
+import { StatusCodes } from 'http-status-codes';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
@@ -88,10 +89,25 @@ describe('coaching_diet_library_and_assignments MSW behavior', () => {
     renderDietLibrary();
     expect(await screen.findByText('Lean Protein Plan')).toBeInTheDocument();
 
-    // Create custom diet plan
+    // Create custom diet plan (create defaults are clean/empty per Rule 3B.1)
     fireEvent.click(screen.getByTestId('trainer_library-trainerlibrarytabs-button-create'));
     fireEvent.change(screen.getByLabelText('Plan Name *'), {
       target: { value: 'Competition Prep Cut' },
+    });
+    fireEvent.change(screen.getByLabelText('Calories (kcal) *'), {
+      target: { value: '2100' },
+    });
+    fireEvent.change(screen.getByLabelText('Protein (g) *'), {
+      target: { value: '180' },
+    });
+    fireEvent.change(screen.getByLabelText('Carbs (g) *'), {
+      target: { value: '200' },
+    });
+    fireEvent.change(screen.getByLabelText('Fats (g) *'), {
+      target: { value: '60' },
+    });
+    fireEvent.change(screen.getByLabelText('e.g., Afternoon Snack / Pre-Workout'), {
+      target: { value: 'Post-Workout Meal' },
     });
     const submitBtns = screen.getAllByRole('button', { name: 'Create Diet Plan' });
     fireEvent.click(submitBtns[submitBtns.length - 1]!);
@@ -136,10 +152,11 @@ describe('coaching_diet_library_and_assignments MSW behavior', () => {
               requestId: crypto.randomUUID(),
               message: 'Temporary assignment error.',
               data: null,
+              error: 'Internal Server Error',
               errorCode: 'MOCK_HTTP_500',
-              statusCode: 500,
+              statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
             },
-            { status: 500 },
+            { status: StatusCodes.INTERNAL_SERVER_ERROR },
           );
         }
         return HttpResponse.json({

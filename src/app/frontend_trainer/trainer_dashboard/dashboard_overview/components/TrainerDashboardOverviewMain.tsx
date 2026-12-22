@@ -5,7 +5,9 @@ import { Award, Clock, RefreshCw, Target, Users } from 'lucide-react';
 import { displayValue } from '@/lib/display_value';
 import { useTrainerDashboardQuery } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/hooks/useTrainerDashboardOverviewQuery';
 import { TrainerDashboardFormatNumber } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/utils/TrainerDashboardOverviewFormatNumber';
+import { getTrainerDashboardUserSafeError } from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/utils/TrainerDashboardOverviewUserSafeError';
 import TrainerInfrastructureSkeletonBlock from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/components/TrainerDashboardOverviewTrainerInfrastructureSkeletonBlock';
+import TrainerDashboardOverviewSectionErrorBoundary from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/components/TrainerDashboardOverviewSectionErrorBoundary';
 import TrainerDashboardDateFilterDropdown from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/components/TrainerDashboardOverviewDateFilterDropdown';
 import TrainerDashboardGoalTrendChart from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/components/TrainerDashboardOverviewGoalTrendChart';
 import TrainerDashboardKPIs from '@/app/frontend_trainer/trainer_dashboard/dashboard_overview/components/TrainerDashboardOverviewKPIs';
@@ -23,7 +25,7 @@ export default function TrainerDashboardMain() {
     return (
       <main className="min-h-full bg-page p-4 sm:p-6" aria-label={t('TEXT_DASHBOARD')}>
         <div className="mb-4"><TrainerDashboardDateFilterDropdown /></div>
-        <p role="status" className="max-w-xl rounded-xl border border-danger bg-danger-bg p-4 text-danger">
+        <p role="status" className="max-w-xl rounded-xl border border-danger bg-danger-bg p-4 text-danger-text">
           {t('TEXT_INVALID_DATE_RANGE')}
         </p>
       </main>
@@ -34,8 +36,8 @@ export default function TrainerDashboardMain() {
     return (
       <main className="min-h-full bg-page p-4 sm:p-6" aria-busy="true" aria-label={t('TEXT_LOADING_DASHBOARD')}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <TrainerInfrastructureSkeletonBlock key={`dashboard-kpi-skeleton-${index}`} className="h-28 rounded-xl border border-border" />
+          {['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'].map((slot) => (
+            <TrainerInfrastructureSkeletonBlock key={slot} className="h-28 rounded-xl border border-border" />
           ))}
         </div>
         <TrainerInfrastructureSkeletonBlock className="mt-5 h-72 rounded-xl border border-border" />
@@ -44,14 +46,20 @@ export default function TrainerDashboardMain() {
   }
 
   if (dashboardQuery.isError) {
+    const safeDetail = getTrainerDashboardUserSafeError(dashboardQuery.error, {
+      network: t('TEXT_DASHBOARD_ERROR_NETWORK'),
+      timeout: t('TEXT_DASHBOARD_ERROR_TIMEOUT'),
+      unexpected: t('TEXT_DASHBOARD_ERROR_UNEXPECTED'),
+    });
     return (
       <main className="min-h-full bg-page p-4 sm:p-6">
-        <div role="alert" className="max-w-xl rounded-2xl border border-danger bg-danger-bg p-6 text-danger">
+        <div role="alert" className="max-w-xl rounded-2xl border border-danger bg-danger-bg p-6 text-danger-text">
           <p className="font-semibold">{t('TEXT_UNABLE_TO_LOAD_DASHBOARD')}</p>
+          <p className="mt-1 text-sm text-text-secondary">{safeDetail}</p>
           <button
             type="button"
             onClick={() => void dashboardQuery.refetch()}
-            className="mt-3 h-11 min-h-11 inline-flex items-center justify-center rounded-xl bg-danger px-4 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+            className="mt-3 h-11 min-h-11 inline-flex items-center justify-center rounded-xl bg-danger px-4 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page cursor-pointer"
           >
             {t('TEXT_RETRY')}
           </button>
@@ -101,37 +109,59 @@ export default function TrainerDashboardMain() {
             <div className="relative pt-4 border-t border-border flex flex-wrap items-center gap-2.5 text-xs" data-testid="trainer_dashboard-quota-bar">
               {stats.trainerProfile?.name && (
                 <div className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-primary-subtle px-3 py-1.5 font-semibold text-primary-text">
-                  <Award size={18} strokeWidth={2} className="text-primary shrink-0" aria-hidden="true" />
+                  <Award size={18} strokeWidth={2} className="text-primary-text shrink-0" aria-hidden="true" />
                   <span>{t('TEXT_COACH_LABEL')}: <strong className="text-text-primary font-bold">{displayValue(stats.trainerProfile.name)}</strong></span>
                 </div>
               )}
               {shiftWindow && (
                 <div className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-warning-bg px-3 py-1.5 font-semibold text-warning-text">
-                  <Clock size={18} strokeWidth={2} className="text-warning shrink-0" aria-hidden="true" />
+                  <Clock size={18} strokeWidth={2} className="text-warning-text shrink-0" aria-hidden="true" />
                   <span>{t('TEXT_SHIFT_LABEL')}: <strong className="text-text-primary font-bold">{shiftWindow}</strong></span>
                 </div>
               )}
               <div className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-info-bg px-3 py-1.5 font-semibold text-info-text">
-                <Users size={18} strokeWidth={2} className="text-info shrink-0" aria-hidden="true" />
+                <Users size={18} strokeWidth={2} className="text-info-text shrink-0" aria-hidden="true" />
                 <span>{t('TEXT_ACTIVE_ROSTER_LABEL')}: <strong className="text-text-primary font-bold tabular-nums">{TrainerDashboardFormatNumber(stats.myMembersCount, locale)}</strong></span>
               </div>
               <div className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-success-bg px-3 py-1.5 font-semibold text-success-text">
-                <Target size={18} strokeWidth={2} className="text-success shrink-0" aria-hidden="true" />
+                <Target size={18} strokeWidth={2} className="text-success-text shrink-0" aria-hidden="true" />
                 <span>{t('TEXT_GOAL_RATE_LABEL')}: <strong className="text-success-text font-bold tabular-nums">{TrainerDashboardFormatNumber(stats.memberGoalCompletionRate, locale)}%</strong></span>
               </div>
             </div>
           )}
         </section>
 
-        <TrainerDashboardKPIs />
+        <TrainerDashboardOverviewSectionErrorBoundary sectionName={t('TEXT_DASHBOARD')}>
+          <TrainerDashboardKPIs />
+        </TrainerDashboardOverviewSectionErrorBoundary>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
-          <div className="md:col-span-2 xl:col-span-2 min-w-0"><TrainerDashboardGoalTrendChart /></div>
-          <div className="min-w-0"><TrainerDashboardMembershipDistribution /></div>
-          <div className="min-w-0"><TrainerDashboardQuickActions /></div>
+          <div className="md:col-span-2 xl:col-span-2 min-w-0">
+            <TrainerDashboardOverviewSectionErrorBoundary sectionName={t('TEXT_GOAL_COMPLETION')}>
+              <TrainerDashboardGoalTrendChart />
+            </TrainerDashboardOverviewSectionErrorBoundary>
+          </div>
+          <div className="min-w-0">
+            <TrainerDashboardOverviewSectionErrorBoundary sectionName={t('TEXT_MEMBERSHIP_DISTRIBUTION')}>
+              <TrainerDashboardMembershipDistribution />
+            </TrainerDashboardOverviewSectionErrorBoundary>
+          </div>
+          <div className="min-w-0">
+            <TrainerDashboardOverviewSectionErrorBoundary sectionName={t('TEXT_QUICK_ACTIONS')}>
+              <TrainerDashboardQuickActions />
+            </TrainerDashboardOverviewSectionErrorBoundary>
+          </div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-          <div className="min-w-0"><TrainerDashboardUpcomingSessions /></div>
-          <div className="min-w-0"><TrainerDashboardRecentProgress /></div>
+          <div className="min-w-0">
+            <TrainerDashboardOverviewSectionErrorBoundary sectionName={t('TEXT_UPCOMING_SESSIONS')}>
+              <TrainerDashboardUpcomingSessions />
+            </TrainerDashboardOverviewSectionErrorBoundary>
+          </div>
+          <div className="min-w-0">
+            <TrainerDashboardOverviewSectionErrorBoundary sectionName={t('TEXT_RECENT_PROGRESS')}>
+              <TrainerDashboardRecentProgress />
+            </TrainerDashboardOverviewSectionErrorBoundary>
+          </div>
         </div>
       </div>
     </main>

@@ -30,8 +30,6 @@ export const TRAINER_ACCOUNT_SECURITY_PASSWORD_FIELDS = [
   { name: 'confirmPassword' as const, labelKey: 'TEXT_CONFIRM_NEW_PASSWORD', key: 'confirm' as const },
 ] as const;
 
-export type { TrainerAccountSecurityProfileTabId } from '@/app/frontend_trainer/trainer_account/account_security/types/TrainerAccountAccountSecurityAuxiliaryTypes';
-
 const VALID_PASSWORD_FIELDS = new Set<keyof TrainerAccountSecurityTrainerPasswordFormValues>([
   'currentPassword',
   'newPassword',

@@ -4,20 +4,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { getUser } from '@/lib/api';
 import { TrainerMembersApi } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/api/TrainerMembersDirectoryAndProfileApi';
-import {
-  TRAINER_MEMBERS_QUERY_KEYS,
-  type TrainerMembersQueryScope,
-} from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
+import { TRAINER_MEMBERS_QUERY_KEYS } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/config/TrainerMembersDirectoryAndProfileQueryKeys';
+import { getTrainerMembersQueryScope } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/utils/TrainerMembersDirectoryAndProfileQueryScope';
 import { useTrainerMembersStore } from '@/app/frontend_trainer/trainer_members/members_directory_and_profile/state/useTrainerMembersDirectoryAndProfileStore';
-
-function resolveSelectedMemberScope(): TrainerMembersQueryScope | undefined {
-  const user = typeof getUser === 'function' ? getUser() : null;
-  if (!user) return undefined;
-  const tenantId = user.tenantId ?? user.gymId;
-  const userId = user.id;
-  if (!tenantId && !userId) return undefined;
-  return { ...(tenantId ? { tenantId } : {}), ...(userId ? { userId } : {}) };
-}
 
 /**
  * @description Reads the selected member entity from TanStack Query using the URL-synchronized selected member ID.
@@ -25,7 +14,7 @@ function resolveSelectedMemberScope(): TrainerMembersQueryScope | undefined {
  */
 export function useTrainerMembersSelectedMember() {
   const memberId = useTrainerMembersStore((state) => state.selectedMemberId);
-  const scope = resolveSelectedMemberScope();
+  const scope = getTrainerMembersQueryScope(typeof getUser === 'function' ? getUser() : null);
   const query = useQuery({
     queryKey: TRAINER_MEMBERS_QUERY_KEYS.detail(memberId ?? '', scope),
     queryFn: async () => {

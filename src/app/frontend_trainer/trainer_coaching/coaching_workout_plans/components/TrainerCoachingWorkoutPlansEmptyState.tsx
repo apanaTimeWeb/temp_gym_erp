@@ -24,12 +24,12 @@ export default function TrainerWorkoutEmptyState({ onAdd }: TrainerWorkoutEmptyS
   const t = useTranslations('TRAINER_WORKOUT');
   return (
     <div className="bg-card rounded-xl border border-dashed border-border p-12 flex flex-col items-center justify-center text-center space-y-4">
-      <div className="w-16 h-16 rounded-full bg-primary-subtle flex items-center justify-center">
-        <Dumbbell size={18} className="text-primary"  strokeWidth={2}/>
+      <div className="w-16 h-16 rounded-full bg-primary-subtle flex items-center justify-center" aria-hidden="true">
+        <Dumbbell size={18} className="text-primary-text" strokeWidth={2} aria-hidden="true" />
       </div>
       <div>
         <h3 className="text-lg font-bold text-text-primary">{t("TEXT_NO_WORKOUT_PLANS")}</h3>
-        <p className="text-sm text-secondary mt-1 max-w-xs mx-auto">
+        <p className="text-sm text-text-secondary mt-1 max-w-xs mx-auto">
           {t("TEXT_YOU_HAVEN_T_CREATED_ANY_WORKOUT_PLANS_YE_FF0DC302")}</p>
       </div>
       <button

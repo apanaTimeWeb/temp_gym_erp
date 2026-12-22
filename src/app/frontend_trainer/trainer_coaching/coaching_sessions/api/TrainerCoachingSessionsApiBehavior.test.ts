@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchTrainerSessions,
@@ -62,21 +63,21 @@ describe('Trainer sessions API behavior', () => {
   });
 
   it('preserves canonical failure envelopes for session and member reads', async () => {
-    const failure = { success: false, requestId: 'sessions-read-failure', message: 'Sessions unavailable', data: null, errorCode: 'SESSIONS_UNAVAILABLE', statusCode: 503 };
+    const failure = { success: false, requestId: 'sessions-read-failure', message: 'Sessions unavailable', data: null, error: 'Service Unavailable', errorCode: 'SESSIONS_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE };
     apiFetch.mockResolvedValueOnce(failure);
-    await expect(fetchTrainerSessions('2026-09-14')).rejects.toMatchObject({ message: 'Sessions unavailable', errorCode: 'SESSIONS_UNAVAILABLE', statusCode: 503 });
+    await expect(fetchTrainerSessions('2026-09-14')).rejects.toMatchObject({ message: 'Sessions unavailable', errorCode: 'SESSIONS_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'sessions-members-failure' });
-    await expect(fetchTrainerSessionsTrainerSessionMembers()).rejects.toMatchObject({ message: 'Sessions unavailable', errorCode: 'SESSIONS_UNAVAILABLE', statusCode: 503 });
+    await expect(fetchTrainerSessionsTrainerSessionMembers()).rejects.toMatchObject({ message: 'Sessions unavailable', errorCode: 'SESSIONS_UNAVAILABLE', statusCode: StatusCodes.SERVICE_UNAVAILABLE });
   });
 
   it('rejects valid failure envelopes for cancel, attendance and no-show mutations', async () => {
-    const failure = { success: false, requestId: 'sessions-mutation-failure', message: 'Session action rejected', data: null, errorCode: 'SESSION_ACTION_REJECTED', statusCode: 409 };
+    const failure = { success: false, requestId: 'sessions-mutation-failure', message: 'Session action rejected', data: null, error: 'Conflict', errorCode: 'SESSION_ACTION_REJECTED', statusCode: StatusCodes.CONFLICT };
     apiFetch.mockResolvedValueOnce(failure);
-    await expect(cancelTrainerSessionsTrainerSession('s1', 'cancel-key')).rejects.toMatchObject({ message: 'Session action rejected', errorCode: 'SESSION_ACTION_REJECTED', statusCode: 409 });
+    await expect(cancelTrainerSessionsTrainerSession('s1', 'cancel-key')).rejects.toMatchObject({ message: 'Session action rejected', errorCode: 'SESSION_ACTION_REJECTED', statusCode: StatusCodes.CONFLICT });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'sessions-attendance-failure' });
-    await expect(markTrainerSessionsTrainerSessionAttendance('s1', ['m1'], 'attendance-key')).rejects.toMatchObject({ message: 'Session action rejected', errorCode: 'SESSION_ACTION_REJECTED', statusCode: 409 });
+    await expect(markTrainerSessionsTrainerSessionAttendance('s1', ['m1'], 'attendance-key')).rejects.toMatchObject({ message: 'Session action rejected', errorCode: 'SESSION_ACTION_REJECTED', statusCode: StatusCodes.CONFLICT });
     apiFetch.mockResolvedValueOnce({ ...failure, requestId: 'sessions-noshow-failure' });
-    await expect(markTrainerSessionsTrainerSessionNoShow('s1', 'no-show-key')).rejects.toMatchObject({ message: 'Session action rejected', errorCode: 'SESSION_ACTION_REJECTED', statusCode: 409 });
+    await expect(markTrainerSessionsTrainerSessionNoShow('s1', 'no-show-key')).rejects.toMatchObject({ message: 'Session action rejected', errorCode: 'SESSION_ACTION_REJECTED', statusCode: StatusCodes.CONFLICT });
   });
 
   it('rejects malformed API response data and propagates transport errors', async () => {

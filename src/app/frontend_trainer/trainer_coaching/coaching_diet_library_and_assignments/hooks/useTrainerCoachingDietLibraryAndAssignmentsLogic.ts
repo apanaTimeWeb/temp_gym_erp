@@ -4,7 +4,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { TrainerLibraryApi } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/api/TrainerCoachingDietLibraryAndAssignmentsApi';
+import {
+  TrainerLibraryApi,
+  TrainerLibraryApiError,
+} from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/api/TrainerCoachingDietLibraryAndAssignmentsApi';
 import { TRAINER_LIBRARY_GOALS } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/config/TrainerCoachingDietLibraryAndAssignmentsConstants';
 import { TRAINER_LIBRARY_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/config/TrainerCoachingDietLibraryAndAssignmentsQueryKeys';
 import { useTrainerLibraryDiet } from '@/app/frontend_trainer/trainer_coaching/coaching_diet_library_and_assignments/hooks/useTrainerCoachingDietLibraryAndAssignmentsDiet';
@@ -110,7 +113,7 @@ export function useTrainerLibraryLogic(): TrainerLibraryLogicReturn {
       dietLogic.closeFormModal();
       await query.refetch();
     } catch (err) {
-      setSaveErrorMessage(err instanceof Error ? err.message : undefined);
+      setSaveErrorMessage(err instanceof TrainerLibraryApiError ? err.message : undefined);
       throw err;
     }
   }, [dietLogic, mutations, query]);
@@ -123,7 +126,7 @@ export function useTrainerLibraryLogic(): TrainerLibraryLogicReturn {
       dietLogic.closeDietModal();
       await query.refetch();
     } catch (err) {
-      setSaveErrorMessage(err instanceof Error ? err.message : undefined);
+      setSaveErrorMessage(err instanceof TrainerLibraryApiError ? err.message : undefined);
       throw err;
     }
   }, [dietLogic, mutations, query]);

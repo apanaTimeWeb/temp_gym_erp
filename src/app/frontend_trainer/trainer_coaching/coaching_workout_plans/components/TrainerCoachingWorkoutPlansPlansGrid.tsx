@@ -43,8 +43,8 @@ export default function TrainerWorkoutPlansGrid() {
   if (status === 'error') {
     return (
       <div className="text-center py-16 bg-card rounded-2xl border border-border" role="alert" data-testid="trainer_workout-workout-plans_grid_unable_to_load_workout_plans">
-        <p className="text-danger font-medium" data-testid="trainer_workout-plans-grid_error_state">{t('TEXT_UNABLE_TO_LOAD_WORKOUT_PLANS')}</p>
-        <p className="text-sm mt-1 text-secondary">{TrainerInfrastructureUserSafeError(error, t('TEXT_UNABLE_TO_LOAD_WORKOUT_PLANS'))}</p>
+        <p className="text-danger-text font-medium" data-testid="trainer_workout-plans-grid_error_state">{t('TEXT_UNABLE_TO_LOAD_WORKOUT_PLANS')}</p>
+        <p className="text-sm mt-1 text-text-secondary">{TrainerInfrastructureUserSafeError(error, t('TEXT_UNABLE_TO_LOAD_WORKOUT_PLANS'))}</p>
         <button
           type="button"
           onClick={() => void refetch()}
@@ -52,7 +52,7 @@ export default function TrainerWorkoutPlansGrid() {
           className="mt-3 min-h-11 min-w-28 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
           data-testid="trainer_workout-trainerworkoutplansgrid-button_1"
         >
-          {isFetching ? <Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" strokeWidth={2} /> : <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />}
+          {isFetching ? <Loader2 size={18} className="motion-safe:animate-spin motion-reduce:hidden" aria-hidden="true" strokeWidth={2} /> : <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />}
           {isFetching ? t('TEXT_RETRYING') : t('TEXT_RETRY')}
         </button>
       </div>
