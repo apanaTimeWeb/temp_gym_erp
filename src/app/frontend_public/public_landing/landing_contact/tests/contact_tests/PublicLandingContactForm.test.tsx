@@ -1,8 +1,10 @@
+import '@testing-library/jest-dom/vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, beforeAll, afterAll, afterEach } from 'vitest';
 import enMessages from '@/app/frontend_public/public_landing/landing_contact/locales/public_landing_en.json';
 import PublicLandingContact from '@/app/frontend_public/public_landing/landing_contact/components/contact/PublicLandingContact';
@@ -38,7 +40,7 @@ describe('PublicLandingContact', () => {
       attempts += 1;
       const key = request.headers.get('Idempotency-Key');
       if (key) seenKeys.push(key);
-      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Messaging service is temporarily unavailable. Please try again.', data: null, errorCode: 'CONTACT_SERVICE_UNAVAILABLE', requestId: crypto.randomUUID(), statusCode: 503 }, { status: 503 });
+      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Messaging service is temporarily unavailable. Please try again.', data: null, errorCode: 'CONTACT_SERVICE_UNAVAILABLE', requestId: crypto.randomUUID(), statusCode: StatusCodes.SERVICE_UNAVAILABLE }, { status: StatusCodes.SERVICE_UNAVAILABLE });
       return HttpResponse.json({ success: true, message: 'Message sent successfully. We will get back to you shortly.', data: null, requestId: crypto.randomUUID() });
     }));
     renderContact();

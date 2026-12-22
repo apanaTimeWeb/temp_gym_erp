@@ -45,7 +45,7 @@ export default function AuthLoginDemoActions({ isSubmitting, isOffline, isDemoLo
             >
               {isPending ? (
                 <>
-                  <Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin text-primary" />
+                  <Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin motion-reduce:hidden text-primary-text" />
                   <span className="truncate text-xs">{loadingLabel}</span>
                 </>
               ) : (

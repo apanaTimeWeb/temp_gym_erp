@@ -19,7 +19,7 @@ export default async function PublicLandingServices() {
                 <div aria-hidden="true" className="landing-accent-bar pointer-events-none absolute inset-x-0 top-0 h-0.5 opacity-80" />
                 <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-border ${service.iconToneClass}`}><Icon size={20} strokeWidth={2} aria-hidden="true" /></div>
                 <h3 className="mb-3 text-xl font-extrabold text-text-primary">{t(service.titleKey)}</h3>
-                <p className="text-sm leading-relaxed text-secondary">{t(service.descriptionKey)}</p>
+                <p className="text-sm leading-relaxed text-text-secondary">{t(service.descriptionKey)}</p>
               </article>
             );
           })}

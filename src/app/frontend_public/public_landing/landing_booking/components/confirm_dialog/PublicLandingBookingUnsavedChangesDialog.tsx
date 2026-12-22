@@ -32,7 +32,7 @@ export default function PublicLandingUnsavedChangesDialog({ open, onStay, onLeav
         }
       }}>
         <h2 id="landing-unsaved-title" className="text-lg font-semibold text-text-primary">{t('shared.unsavedTitle')}</h2>
-        <p id="landing-unsaved-description" className="mt-3 text-sm text-secondary">{t('shared.unsavedChanges')}</p>
+        <p id="landing-unsaved-description" className="mt-3 text-sm text-text-secondary">{t('shared.unsavedChanges')}</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button ref={stayRef} type="button" onClick={onStay} className="min-h-11 rounded-lg border border-border px-4 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" data-testid="public_landing-unsaved-stay">{t('shared.stayHere')}</button>
           <button ref={leaveRef} type="button" onClick={onLeave} className="min-h-11 rounded-lg bg-danger px-4 text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer" data-testid="public_landing-unsaved-leave">{t('shared.leavePage')}</button>

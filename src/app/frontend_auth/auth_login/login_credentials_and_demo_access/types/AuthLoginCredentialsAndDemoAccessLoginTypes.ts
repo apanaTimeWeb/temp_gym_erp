@@ -2,7 +2,7 @@ import { AuthLoginMutationMode } from '@/app/frontend_auth/auth_login/login_cred
 
 import type { AuthLoginCredentials, AuthUser } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessContracts';
 
-import type { UseFormReturn } from 'react-hook-form';
+import type { FieldErrors, UseFormReturn } from 'react-hook-form';
 
 // RESPONSIBILITY: Owns Login form, mutation, presentation-prop, and state return type contracts.
 
@@ -34,6 +34,7 @@ export interface UseAuthLoginFormReturn {
   showPassword: boolean;
   handleTogglePassword: () => void;
   handleLoginSubmit: (data: AuthLoginFormData) => Promise<void>;
+  handleInvalidSubmit: (fieldErrors: FieldErrors<AuthLoginFormData>) => void;
   handleDemoLogin: (role: AuthLoginDemoRole) => Promise<void>;
 }
 

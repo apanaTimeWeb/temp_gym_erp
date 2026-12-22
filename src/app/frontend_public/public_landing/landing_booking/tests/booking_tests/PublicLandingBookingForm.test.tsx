@@ -1,8 +1,10 @@
+import '@testing-library/jest-dom/vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
+import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, beforeAll, afterAll, afterEach } from 'vitest';
 import enMessages from '@/app/frontend_public/public_landing/landing_booking/locales/public_landing_en.json';
 import PublicLandingBooking from '@/app/frontend_public/public_landing/landing_booking/components/booking/PublicLandingBooking';
@@ -40,7 +42,7 @@ describe('PublicLandingBooking', () => {
       attempts += 1;
       const key = request.headers.get('Idempotency-Key');
       if (key) seenKeys.push(key);
-      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Booking service is temporarily unavailable. Please try again.', data: null, errorCode: 'BOOKING_SERVICE_UNAVAILABLE', requestId: crypto.randomUUID(), statusCode: 503 }, { status: 503 });
+      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Booking service is temporarily unavailable. Please try again.', data: null, errorCode: 'BOOKING_SERVICE_UNAVAILABLE', requestId: crypto.randomUUID(), statusCode: StatusCodes.SERVICE_UNAVAILABLE }, { status: StatusCodes.SERVICE_UNAVAILABLE });
       return HttpResponse.json({ success: true, message: 'Booking submitted successfully. Our team will contact you shortly.', data: null, requestId: crypto.randomUUID() });
     }));
     renderBooking();
@@ -66,7 +68,7 @@ describe('PublicLandingBooking', () => {
       seenKeys.push(request.headers.get('Idempotency-Key') ?? '');
       const body = await request.json() as { email: string };
       seenEmails.push(body.email);
-      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Booking service is temporarily unavailable. Please try again.', data: null, errorCode: 'BOOKING_SERVICE_UNAVAILABLE', requestId: crypto.randomUUID(), statusCode: 503 }, { status: 503 });
+      if (attempts === 1) return HttpResponse.json({ success: false, message: 'Booking service is temporarily unavailable. Please try again.', data: null, errorCode: 'BOOKING_SERVICE_UNAVAILABLE', requestId: crypto.randomUUID(), statusCode: StatusCodes.SERVICE_UNAVAILABLE }, { status: StatusCodes.SERVICE_UNAVAILABLE });
       return HttpResponse.json({ success: true, message: 'Booking submitted successfully. Our team will contact you shortly.', data: null, requestId: crypto.randomUUID() });
     }));
     renderBooking();
@@ -83,5 +85,12 @@ describe('PublicLandingBooking', () => {
     expect(attempts).toBe(2);
     expect(seenKeys[0]).not.toBe(seenKeys[1]);
     expect(seenEmails).toEqual(['first@example.org', 'edited@example.org']);
+  });
+
+  it('sanitizes non-digit characters in the phone field and preserves valid submit flow', async () => {
+    renderBooking();
+    const phoneInput = screen.getByLabelText(/Phone/i);
+    fireEvent.change(phoneInput, { target: { value: '98-76a54 321099' } });
+    expect(phoneInput).toHaveValue('9876543210');
   });
 });

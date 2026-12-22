@@ -3,34 +3,20 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-
 import { zodResolver } from '@hookform/resolvers/zod';
-
 import { useTranslations } from 'next-intl';
-
 import { useRouter } from 'next/navigation';
-
-import { useForm } from 'react-hook-form';
-
+import { useForm, type FieldErrors } from 'react-hook-form';
 import { AuthApiError } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/api/AuthLoginCredentialsAndDemoAccessApiError';
-
 import { AuthClientRuntimeConfig } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessClientRuntimeConfig';
-
 import { AuthIdempotencyFingerprintUtilities } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/utils/AuthLoginCredentialsAndDemoAccessIdempotencyFingerprintUtilities';
-
 import { AuthRoleRedirectUtilities } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/utils/AuthLoginCredentialsAndDemoAccessRoleRedirectUtilities';
-
 import { AuthLoginConstants, AuthLoginMutationMode } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/constants/AuthLoginCredentialsAndDemoAccessLoginConstants';
-
 import { useAuthLoginMutation } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/hooks/useAuthLoginCredentialsAndDemoAccessLoginMutation';
 import { useAuthLoginOfflineStatus } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/hooks/useAuthLoginCredentialsAndDemoAccessLoginOfflineStatus';
-
 import { useAuthLoginUnsavedChangesGuard } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/hooks/useAuthLoginCredentialsAndDemoAccessLoginUnsavedChangesGuard';
-
 import { AuthLoginFormSchema } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/schemas/AuthLoginCredentialsAndDemoAccessLoginFormSchema';
-
 import { AuthLoginErrorMessageUtilities } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/utils/AuthLoginCredentialsAndDemoAccessLoginErrorMessageUtilities';
-
 import type { AuthLoginDemoRole, AuthLoginFormData, AuthLoginMutationResult, UseAuthLoginFormReturn } from '@/app/frontend_auth/auth_login/login_credentials_and_demo_access/types/AuthLoginCredentialsAndDemoAccessLoginTypes';
 
 /**
@@ -125,6 +111,15 @@ export function useAuthLoginForm(): UseAuthLoginFormReturn {
     return () => window.removeEventListener('keydown', handleSubmitShortcut);
   }, [form, handleLoginSubmit, isOffline, isPending]);
 
+  const handleInvalidSubmit = useCallback((fieldErrors: FieldErrors<AuthLoginFormData>): void => {
+    const firstInvalid = (['email', 'password'] as const).find((field) => Boolean(fieldErrors[field]));
+    if (!firstInvalid) return;
+    form.setFocus(firstInvalid);
+    if (typeof document !== 'undefined') {
+      document.getElementById(`login-${firstInvalid}`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    }
+  }, [form]);
+
   const handleTogglePassword = useCallback(() => {
     setShowPassword((currentVisible) => !currentVisible);
   }, []);
@@ -140,6 +135,7 @@ export function useAuthLoginForm(): UseAuthLoginFormReturn {
     showPassword,
     handleTogglePassword,
     handleLoginSubmit,
+    handleInvalidSubmit,
     handleDemoLogin,
   };
 }

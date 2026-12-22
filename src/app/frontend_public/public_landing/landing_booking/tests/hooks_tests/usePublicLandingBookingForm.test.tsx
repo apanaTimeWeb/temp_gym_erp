@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { StatusCodes } from 'http-status-codes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import enMessages from '@/app/frontend_public/public_landing/landing_booking/locales/public_landing_en.json';
 import { usePublicLandingBookingForm } from '@/app/frontend_public/public_landing/landing_booking/hooks/usePublicLandingBookingForm';
@@ -57,7 +58,7 @@ describe('usePublicLandingBookingForm', () => {
   });
   it('maps HTTP 400 backend validation errors only onto verified booking fields', async () => {
     createBookingMock.mockRejectedValueOnce(new PublicLandingApiRequestError('Please check the form.', {
-      statusCode: 400, errorCode: 'VALIDATION_ERROR', isBackendMessage: true,
+      statusCode: StatusCodes.BAD_REQUEST, errorCode: 'VALIDATION_ERROR', isBackendMessage: true,
       validationErrors: [{ field: 'email', message: 'This address was already used.' },
         { field: 'adminRole', message: 'Must not set unknown fields.' }],
     }));

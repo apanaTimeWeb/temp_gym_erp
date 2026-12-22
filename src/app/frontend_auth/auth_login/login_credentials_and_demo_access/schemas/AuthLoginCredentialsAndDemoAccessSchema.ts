@@ -30,7 +30,7 @@ export const AuthUserSchema = z.object({
 });
 
 export const AuthLoginCredentialsSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().max(254),
   password: z.string().min(AuthSessionConstants.PASSWORD_MIN_LENGTH),
 });
 

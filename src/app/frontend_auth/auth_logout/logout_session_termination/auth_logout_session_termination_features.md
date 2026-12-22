@@ -97,3 +97,10 @@ Copy the immediate Tier-4 folder into a compatible host with Next.js App Router,
 
 Generated in the RBG03–RBG12 continuation. This document records source migration only and does not certify complete RBG closure or host execution.
 
+## Unit 2 Audit & Fix Addendum — 2026-12-22
+
+- Added 1:1 `declare module '@/config/env'` ambient declaration to `contracts/host-stubs.d.ts` (matching `src/config/env.ts`) for standalone `tsc --noEmit` parity.
+- Updated `auth_logout_session_termination_theme_contract.md` to accurately note this submodule is API-only (zero UI rendered) and replaced stale token names.
+- Verified security & isolation: zero cross-sibling imports, `httpOnly` + `sameSite: 'strict'` + `secure: isProduction()` unconditional 6-cookie clear, `Cache-Control: private, no-store`, `redirect: 'manual'`, UUIDv4 `Idempotency-Key` pass-through, safe `logger.error` (zero tokens/PII).
+- **Known Retained Notes:** No browser UI exists; `apiFetchRaw` / `src/lib/api.ts` raw-`Response` contract gap and live backend revocation remain `CONTRACT_MISSING` / `DEFERRED_TO_HOST_RUNTIME`.
+

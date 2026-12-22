@@ -11,7 +11,7 @@ export default async function PublicLandingGallery() {
         <div className="mb-14 text-center">
           <div className="mb-5 inline-block rounded-full border border-border bg-purple-bg px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-purple-text">{t('gallery.eyebrow')}</div>
           <h2 className="mb-4 text-3xl font-black text-text-primary sm:text-5xl">{t('gallery.title')} <span className="landing-brand-text font-black">{t('gallery.titleHighlight')}</span></h2>
-          <p className="mx-auto max-w-xl text-secondary">{t('gallery.description')}</p>
+          <p className="mx-auto max-w-xl text-text-secondary">{t('gallery.description')}</p>
         </div>
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {LANDING_GALLERY_ITEMS.map((item) => (

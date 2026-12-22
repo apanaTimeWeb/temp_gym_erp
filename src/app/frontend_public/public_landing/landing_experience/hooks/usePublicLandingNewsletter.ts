@@ -21,15 +21,25 @@ export function usePublicLandingNewsletter() {
     () => destination ? `${destination}?subject=${encodeURIComponent(t('footer.newsletter.subject'))}&body=${encodeURIComponent(t('footer.newsletter.mailtoBody', { email }))}` : null,
     [destination, email, t],
   );
-  const handleSubmit = form.handleSubmit((values) => {
-    if (!destination) {
-      form.setError('email', { type: 'manual', message: 'footer.newsletter.destinationUnavailable' });
-      return;
-    }
-    const href = `${destination}?subject=${encodeURIComponent(t('footer.newsletter.subject'))}&body=${encodeURIComponent(t('footer.newsletter.mailtoBody', { email: values.email }))}`;
-    const anchor = document.createElement('a');
-    anchor.href = href;
-    anchor.click();
-  });
-  return { form, email, errorMessage: form.formState.errors.email?.message ?? '', handleSubmit, mailtoHref };
+  const { errors } = form.formState;
+  const handleSubmit = form.handleSubmit(
+    (values) => {
+      if (!destination) {
+        form.setError('email', { type: 'manual', message: 'footer.newsletter.destinationUnavailable' });
+        return;
+      }
+      const href = `${destination}?subject=${encodeURIComponent(t('footer.newsletter.subject'))}&body=${encodeURIComponent(t('footer.newsletter.mailtoBody', { email: values.email }))}`;
+      const anchor = document.createElement('a');
+      anchor.href = href;
+      anchor.click();
+    },
+    (fieldErrors) => {
+      if (!fieldErrors.email) return;
+      form.setFocus('email');
+      if (typeof document !== 'undefined') {
+        document.getElementById('landing-newsletter-email')?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      }
+    },
+  );
+  return { form, email, errorMessage: errors.email?.message ?? '', handleSubmit, mailtoHref };
 }

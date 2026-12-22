@@ -34,14 +34,14 @@ export default function PublicLandingContact() {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
             <div>
               <h3 className="mb-6 text-2xl font-extrabold text-text-primary">{t('contact.introTitle')}</h3>
-              <p className="mb-8 text-secondary">{t('contact.description')}</p>
+              <p className="mb-8 text-text-secondary">{t('contact.description')}</p>
               <div className="mb-8 space-y-6">
                 {LANDING_CONTACT_DETAILS.map(({ icon: Icon, titleKey, text, href }) => (
                   <div key={titleKey} className="flex items-start gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-primary-subtle"><Icon className="text-primary-text" size={18} strokeWidth={2} aria-hidden="true" /></div>
                     <div className="min-w-0">
                       <h4 className="text-lg font-extrabold text-text-primary">{t(titleKey)}</h4>
-                      {href ? <a href={href} data-testid={`public_landing-contact-${titleKey.split('.').pop() ?? 'detail'}-link`} className="inline-flex min-h-11 items-center break-words rounded text-secondary motion-safe:transition-all motion-safe:duration-base hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{text}</a> : <p className="break-words text-secondary">{text ?? t('contact.details.unavailable')}</p>}
+                      {href ? <a href={href} data-testid={`public_landing-contact-${titleKey.split('.').pop() ?? 'detail'}-link`} className="inline-flex min-h-11 items-center break-words rounded text-text-secondary motion-safe:transition-all motion-safe:duration-base hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{text}</a> : <p className="break-words text-text-secondary">{text ?? t('contact.details.unavailable')}</p>}
                     </div>
                   </div>
                 ))}
@@ -55,31 +55,31 @@ export default function PublicLandingContact() {
                 <div className="flex flex-col items-center justify-center py-10 text-center motion-safe:transition-all motion-safe:duration-slow" data-testid="public_landing-contact-success-state">
                   <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-success-bg"><CheckCircle className="text-success-text" size={32} strokeWidth={2} aria-hidden="true" /></div>
                   <h3 className="mb-2 text-xl font-bold text-text-primary">{t('contact.confirmed')}</h3>
-                  <p className="text-secondary">{successMessage}</p>
+                  <p className="text-text-secondary">{successMessage}</p>
                   <button type="button" onClick={startNewMessage} data-testid="public_landing-contact-start-new" className="mt-6 min-h-11 cursor-pointer rounded-xl border border-border px-6 py-3 text-text-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('contact.sendAnother')}</button>
                 </div>
               ) : (
                 <form onSubmit={submit} className="space-y-5" noValidate data-testid="public_landing-contact-form">
                   <div>
-                    <label htmlFor="landing-contact-name" className="mb-2 block text-sm font-semibold text-secondary">{t('contact.name')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
+                    <label htmlFor="landing-contact-name" className="mb-2 block text-sm font-semibold text-text-secondary">{t('contact.name')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
                     <div className="relative">
-                      <input id="landing-contact-name" type="text" autoComplete="name" required disabled={isSubmitting} {...form.register('name')} data-testid="public_landing-contact-name-input" className="min-h-11 w-full rounded-md border border-border bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" aria-invalid={Boolean(form.formState.errors.name)} aria-describedby={form.formState.errors.name ? 'landing-contact-name-error' : undefined} />
+                      <input id="landing-contact-name" type="text" autoComplete="name" maxLength={120} required disabled={isSubmitting} {...form.register('name')} data-testid="public_landing-contact-name-input" className="min-h-11 w-full rounded-md border border-border-input bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-text-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" aria-invalid={Boolean(form.formState.errors.name)} aria-describedby={form.formState.errors.name ? 'landing-contact-name-error' : undefined} />
                       {watchedName && !form.formState.errors.name ? <CheckCircle size={18} strokeWidth={2} className="absolute end-3 top-1/2 -translate-y-1/2 text-success-text" aria-hidden="true" /> : null}
                     </div>
                     {form.formState.errors.name ? <p id="landing-contact-name-error" role="alert" data-testid="public_landing-contact-name-error" className="mt-2 text-xs text-danger-text">{form.formState.errors.name.type === 'server' ? form.formState.errors.name.message : t(form.formState.errors.name.message ?? '')}</p> : null}
                   </div>
                   <div>
-                    <label htmlFor="landing-contact-email" className="mb-2 block text-sm font-semibold text-secondary">{t('contact.email')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
+                    <label htmlFor="landing-contact-email" className="mb-2 block text-sm font-semibold text-text-secondary">{t('contact.email')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
                     <div className="relative">
-                      <input id="landing-contact-email" type="email" autoComplete="email" required disabled={isSubmitting} {...form.register('email')} data-testid="public_landing-contact-email-input" className="min-h-11 w-full rounded-md border border-border bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" aria-invalid={Boolean(form.formState.errors.email)} aria-describedby={form.formState.errors.email ? 'landing-contact-email-error' : undefined} />
+                      <input id="landing-contact-email" type="email" autoComplete="email" maxLength={254} required disabled={isSubmitting} {...form.register('email')} data-testid="public_landing-contact-email-input" className="min-h-11 w-full rounded-md border border-border-input bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-text-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" aria-invalid={Boolean(form.formState.errors.email)} aria-describedby={form.formState.errors.email ? 'landing-contact-email-error' : undefined} />
                       {watchedEmail && !form.formState.errors.email ? <CheckCircle size={18} strokeWidth={2} className="absolute end-3 top-1/2 -translate-y-1/2 text-success-text" aria-hidden="true" /> : null}
                     </div>
                     {form.formState.errors.email ? <p id="landing-contact-email-error" role="alert" data-testid="public_landing-contact-email-error" className="mt-2 text-xs text-danger-text">{form.formState.errors.email.type === 'server' ? form.formState.errors.email.message : t(form.formState.errors.email.message ?? '')}</p> : null}
                   </div>
                   <div>
-                    <label htmlFor="landing-contact-message" className="mb-2 block text-sm font-semibold text-secondary">{t('contact.message')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
+                    <label htmlFor="landing-contact-message" className="mb-2 block text-sm font-semibold text-text-secondary">{t('contact.message')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
                     <div className="relative">
-                      <textarea id="landing-contact-message" rows={4} required disabled={isSubmitting} {...form.register('message')} data-testid="public_landing-contact-message-input" className="w-full resize-none rounded-md border border-border bg-input px-4 py-3 text-text-primary placeholder:text-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" aria-invalid={Boolean(form.formState.errors.message)} aria-describedby={form.formState.errors.message ? 'landing-contact-message-error' : undefined} />
+                      <textarea id="landing-contact-message" rows={4} maxLength={2000} required disabled={isSubmitting} {...form.register('message')} data-testid="public_landing-contact-message-input" className="w-full resize-none rounded-md border border-border-input bg-input px-4 py-3 text-text-primary placeholder:text-text-secondary disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" aria-invalid={Boolean(form.formState.errors.message)} aria-describedby={form.formState.errors.message ? 'landing-contact-message-error' : undefined} />
                       {watchedMessage && !form.formState.errors.message ? <CheckCircle size={18} strokeWidth={2} className="absolute end-3 top-3 text-success-text" aria-hidden="true" /> : null}
                     </div>
                     {form.formState.errors.message ? <p id="landing-contact-message-error" role="alert" data-testid="public_landing-contact-message-error" className="mt-2 text-xs text-danger-text">{form.formState.errors.message.type === 'server' ? form.formState.errors.message.message : t(form.formState.errors.message.message ?? '')}</p> : null}

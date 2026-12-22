@@ -23,8 +23,8 @@ export default function AuthLoginErrorBoundaryFallback({ onRetry }: AuthLoginErr
       className="flex min-h-96 w-full flex-col items-center justify-center rounded-lg border border-border bg-card p-8 text-center shadow-card"
       role="alert"
     >
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-danger-bg text-danger" aria-hidden="true">
-        <CircleAlert size={18} strokeWidth={2} />
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-danger-bg text-danger-text" aria-hidden="true">
+        <CircleAlert size={18} strokeWidth={2} aria-hidden="true" />
       </div>
       <h2 className="mb-2 text-section-title font-semibold text-text-primary">{t('CLIENT_ERROR.TITLE')}</h2>
       <p className="mb-6 max-w-sm text-sm text-text-secondary">{t('CLIENT_ERROR.DESCRIPTION')}</p>

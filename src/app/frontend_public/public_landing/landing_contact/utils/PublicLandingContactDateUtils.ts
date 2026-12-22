@@ -16,6 +16,8 @@ export function getPublicLandingDateInputValueDaysFromToday(daysAhead: number): 
 export function isValidPublicLandingBookingDate(dateInput: string, today = getPublicLandingTodayDateInputValue()): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateInput)) return false;
   const [year, month, day] = dateInput.split('-').map(Number);
+  if (year === undefined || month === undefined || day === undefined) return false;
+  if (Number.isNaN(year) || Number.isNaN(month) || Number.isNaN(day)) return false;
   const candidate = new Date(Date.UTC(year, month - 1, day));
   const isRealDate = candidate.getUTCFullYear() === year
     && candidate.getUTCMonth() === month - 1

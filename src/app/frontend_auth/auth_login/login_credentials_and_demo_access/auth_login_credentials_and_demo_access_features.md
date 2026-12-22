@@ -97,3 +97,11 @@ Copy the immediate Tier-4 folder into a compatible host with Next.js App Router,
 
 Generated in the RBG03–RBG12 continuation. This document records source migration only and does not certify complete RBG closure or host execution.
 
+## Unit 1 Audit & Fix Addendum — 2026-12-22
+
+- Replaced bare semantic foreground classes (`text-success` ×2 in `AuthLoginCredentialsAndDemoAccessLoginCredentialFields.tsx`, `text-primary` in `AuthLoginCredentialsAndDemoAccessLoginDemoActions.tsx`, `text-danger` in `AuthLoginCredentialsAndDemoAccessLoginErrorBoundaryFallback.tsx`) with AA `text-*-text` tokens and added `aria-hidden="true"` directly on `CircleAlert`.
+- Added `motion-reduce:hidden` fallback on `Loader2` spinners in `AuthLoginSubmitButton.tsx` and `AuthLoginDemoActions.tsx`.
+- Added DTO email `maxLength={254}` + Zod `.max(254)` in `AuthLoginCredentialsAndDemoAccessLoginFormSchema.ts` and `AuthLoginCredentialsAndDemoAccessSchema.ts`, plus `handleInvalidSubmit` focus & `scrollIntoView({ block: 'center', behavior: 'smooth' })` in `useAuthLoginCredentialsAndDemoAccessLoginForm.ts` / `AuthLoginCredentialsAndDemoAccessLoginForm.tsx`.
+- Updated stale token names in `auth_login_credentials_and_demo_access_theme_contract.md`.
+- **Known Retained Notes (Non-Destructive):** Folder name contains `_and_` (Gate 11 candidate — not renamed without approval); `locales/{en,hi}.json` keep registered filenames; `RAW_FETCH` (×2) and `LOCAL_STORAGE` (×1) scan hits are test-only mocks/assertions; added `@/config/env` ambient stub in `contracts/host-stubs.d.ts`, while `AuthLoginCredentialsAndDemoAccessLoginMain.tsx` still imports host-coupled `@/components/gymsmart/{GymSmartLogin,auth}` and `AuthLoginCredentialsAndDemoAccessDemoButtons.test.tsx` imports `@/lib/mockApiHandler` + `@/app/frontend_auth/auth/demo_login/route` (flagged honestly for standalone portability); password reset backend contract and host `apiFetch` raw-`Response` guarantee remain absent (`CONTRACT_MISSING`); live backend, 7-width/`axe-core`/contrast, and Playwright E2E remain `DEFERRED_TO_HOST_RUNTIME`.
+

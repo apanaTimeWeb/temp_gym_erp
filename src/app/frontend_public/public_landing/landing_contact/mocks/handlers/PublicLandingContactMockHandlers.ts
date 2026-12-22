@@ -14,7 +14,7 @@ function mockRequestId(): string { return crypto.randomUUID(); }
 
 function mockFailure(statusCode: number, errorCode: string, message: string): Response {
   return HttpResponse.json({
-    success: false, message, data: null, errorCode, statusCode, requestId: mockRequestId(),
+    success: false, message, data: null, error: errorCode, errorCode, statusCode, requestId: mockRequestId(),
   }, { status: statusCode });
 }
 

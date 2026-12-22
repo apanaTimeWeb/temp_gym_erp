@@ -46,7 +46,7 @@ export default function AuthLoginForm({ showHeaderBackLink = true }: { showHeade
         showBackLink={showHeaderBackLink}
       />
 
-      <form data-testid="auth_login-form-root" aria-describedby={formError ? 'login-form-error' : undefined} onSubmit={form.handleSubmit(state.handleLoginSubmit)} className="mt-6 space-y-5" noValidate>
+      <form data-testid="auth_login-form-root" aria-describedby={formError ? 'login-form-error' : undefined} onSubmit={form.handleSubmit(state.handleLoginSubmit, state.handleInvalidSubmit)} className="mt-6 space-y-5" noValidate>
         {state.isOffline && <div data-testid="auth_login-form-offline" className="rounded-xl border border-warning bg-warning-bg p-3 text-sm text-warning-text" role="status" aria-live="polite">{t('OFFLINE')}</div>}
         <AuthLoginCredentialFields form={form} isSubmitting={state.isSubmitting} showPassword={state.showPassword} onTogglePassword={state.handleTogglePassword} />
         <AuthLoginFormError message={formError} />

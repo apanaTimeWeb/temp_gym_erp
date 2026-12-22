@@ -21,7 +21,7 @@ export default function AuthLoginSubmitButton({ isSubmitting, isDisabled, label,
       className="auth-primary-glow flex h-12 min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-base font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isSubmitting ? (
-        <><Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin" /><span>{submittingLabel}</span></>
+        <><Loader2 size={18} strokeWidth={2} aria-hidden="true" className="motion-safe:animate-spin motion-reduce:hidden" /><span>{submittingLabel}</span></>
       ) : (
         <span>{label}</span>
       )}

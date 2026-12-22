@@ -37,6 +37,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             data-testid="auth_login-form-email"
             type="email"
             autoComplete="email"
+            maxLength={254}
             {...register('email')}
             disabled={isSubmitting}
             readOnly={isReadOnly}
@@ -47,7 +48,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             placeholder={t('FORM_EMAIL_PLACEHOLDER')}
           />
           {emailIsValid && (
-            <CheckCircle2 size={17} strokeWidth={2} aria-hidden="true" data-testid="auth_login-form-email-success" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-success" />
+            <CheckCircle2 size={17} strokeWidth={2} aria-hidden="true" data-testid="auth_login-form-email-success" className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-success-text" />
           )}
         </div>
         {errors.email && <p id="login-email-error" data-testid="auth_login-form-email-error" className="text-xs text-danger-text" role="alert">{errors.email.message}</p>}
@@ -74,7 +75,7 @@ export default function AuthLoginCredentialFields({ form, isSubmitting, isReadOn
             placeholder={t('FORM_PASSWORD_PLACEHOLDER')}
           />
           {passwordIsValid && (
-            <CheckCircle2 size={17} strokeWidth={2} aria-hidden="true" data-testid="auth_login-form-password-success" className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-success" />
+            <CheckCircle2 size={17} strokeWidth={2} aria-hidden="true" data-testid="auth_login-form-password-success" className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-success-text" />
           )}
           <button
             type="button"

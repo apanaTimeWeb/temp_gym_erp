@@ -117,3 +117,13 @@ The module-local mock rejects reuse of a previously accepted UUIDv4 idempotency 
 ### v24 client mutation-header guard (RBG7 follow-up)
 
 The production public API client now validates caller-provided `Idempotency-Key` as UUIDv4 **before** calling the transport. Missing/malformed keys reject with the existing module-owned local request error code, without exposing a malformed network request. Valid UUIDv4 keys and verified routes/data shapes are unchanged. The mock handlers already enforce UUIDv4 independently. This is source-level enforcement, not a claim that the upstream server validates or deduplicates these headers. Associated API regression tests cover missing, malformed, wrong-version and wrong-variant values. Real Vitest and host integration remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 2 Audit & Fix Addendum — 2026-12-22
+
+- Replaced all bare `text-secondary` classes with `text-text-secondary` across `PublicLandingContact.tsx` and `PublicLandingContactUnsavedChangesDialog.tsx`; upgraded input/textarea borders to `border-border-input`.
+- Added DTO limits (`maxLength={120}` name, `maxLength={254}` email, `maxLength={2000}` message, matching Zod `.max()` in `PublicLandingContactSchema.ts`).
+- Fixed RHF v7 Proxy error-subscription bug in `usePublicLandingContactForm.ts`: moved server `validationErrors` mapping to `useMutation.onError`, destructured `{ isDirty, errors } = form.formState`, and added `handleSubmit` `onInvalid` focus + `scrollIntoView({ block: 'center', behavior: 'smooth' })`.
+- Replaced all magic HTTP status numbers with `StatusCodes` (`PublicLandingContactMockHttpStatusConstants.ts` + 3 test files), added `import '@testing-library/jest-dom/vitest'` in `PublicLandingContactForm.test.tsx`, and added `error: errorCode` envelope symmetry in `PublicLandingContactMockHandlers.ts`.
+- Updated `public_landing_contact_theme_contract.md` stale token names.
+- Added `noUncheckedIndexedAccess` and `Number.isNaN` guards in `PublicLandingContactDateUtils.ts`, added matching `@/config/env` ambient declaration in `contracts/host-stubs.d.ts` (1:1 parity with `src/config/env.ts` for standalone `tsc --noEmit`), and enabled backdrop click-to-stay dismissal on `PublicLandingContactUnsavedChangesDialog.tsx`.
+- **Known Host/Contract Gaps Retained:** Host `src/lib/api.ts` `ApiFetchOptions` lacks `auth?: boolean` (ambient `contracts/host-stubs.d.ts` carries it); backend `/landing/contact` contract not in repo. Live backend, browser 7-width/`axe-core`/contrast, and Playwright E2E remain `DEFERRED_TO_HOST_RUNTIME`.

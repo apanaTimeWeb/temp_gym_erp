@@ -34,7 +34,7 @@ export default function PublicLandingFooter() {
                 )}
               </span>
             </div>
-            <p className="mb-6 text-sm leading-relaxed text-secondary">{t('brand.footerDescription')}</p>
+            <p className="mb-6 text-sm leading-relaxed text-text-secondary">{t('brand.footerDescription')}</p>
             <nav className="flex flex-wrap gap-3" aria-label={t('footer.socialLinks')}>
               {LANDING_SOCIAL_LINKS.map(({ labelKey, href, icon: Icon, className }) => {
                 const label = t(labelKey);
@@ -49,24 +49,24 @@ export default function PublicLandingFooter() {
           </div>
           <div>
             <h4 className="mb-6 text-sm font-extrabold uppercase tracking-wider text-text-primary">{t('footer.quickLinksTitle')}</h4>
-            <ul className="space-y-3">{LANDING_FOOTER_QUICK_LINKS.map(({ labelKey, href }) => <li key={labelKey}><Link href={href} data-testid={`public_landing-footer-link-${labelKey.split('.').pop() ?? 'item'}`} className="inline-flex min-h-11 items-center rounded text-sm font-medium text-secondary motion-safe:transition-all motion-safe:duration-base hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t(labelKey)}</Link></li>)}</ul>
+            <ul className="space-y-3">{LANDING_FOOTER_QUICK_LINKS.map(({ labelKey, href }) => <li key={labelKey}><Link href={href} data-testid={`public_landing-footer-link-${labelKey.split('.').pop() ?? 'item'}`} className="inline-flex min-h-11 items-center rounded text-sm font-medium text-text-secondary motion-safe:transition-all motion-safe:duration-base hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t(labelKey)}</Link></li>)}</ul>
           </div>
           <div>
             <h4 className="mb-6 text-sm font-extrabold uppercase tracking-wider text-text-primary">{t('footer.programsTitle')}</h4>
-            <ul className="space-y-3">{LANDING_FOOTER_PROGRAM_LINKS.map(({ labelKey, href }) => <li key={labelKey}><Link href={href} data-testid={`public_landing-footer-program-${labelKey.split('.').pop() ?? 'item'}`} className="inline-flex min-h-11 items-center rounded text-sm text-secondary motion-safe:transition-all motion-safe:duration-base hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t(labelKey)}</Link></li>)}</ul>
+            <ul className="space-y-3">{LANDING_FOOTER_PROGRAM_LINKS.map(({ labelKey, href }) => <li key={labelKey}><Link href={href} data-testid={`public_landing-footer-program-${labelKey.split('.').pop() ?? 'item'}`} className="inline-flex min-h-11 items-center rounded text-sm text-text-secondary motion-safe:transition-all motion-safe:duration-base hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t(labelKey)}</Link></li>)}</ul>
           </div>
           <div>
             <h4 className="mb-6 text-sm font-extrabold uppercase tracking-wider text-text-primary">{t('footer.newsletterTitle')}</h4>
-            <p className="mb-4 text-sm text-secondary">{t('footer.newsletterDescription')}</p>
-            <form noValidate onSubmit={newsletter.handleSubmit} className="flex gap-1 rounded-xl border border-border bg-input p-1" data-testid="public_landing-footer-newsletter-form">
+            <p className="mb-4 text-sm text-text-secondary">{t('footer.newsletterDescription')}</p>
+            <form noValidate onSubmit={newsletter.handleSubmit} className="flex gap-1 rounded-xl border border-border-input bg-input p-1" data-testid="public_landing-footer-newsletter-form">
               <label htmlFor="landing-newsletter-email" className="sr-only">{t('footer.newsletterPlaceholder')}</label>
-              <input id="landing-newsletter-email" type="email" {...newsletter.form.register('email')} placeholder={t('footer.newsletterPlaceholder')} data-testid="public_landing-footer-newsletter-email" className="min-h-11 w-full min-w-0 rounded-lg bg-input px-3 text-sm text-text-primary placeholder:text-secondary motion-safe:transition-all motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50" aria-invalid={Boolean(newsletter.errorMessage)} aria-describedby={newsletter.errorMessage ? 'landing-newsletter-error' : undefined} required />
+              <input id="landing-newsletter-email" type="email" autoComplete="email" maxLength={254} {...newsletter.form.register('email')} placeholder={t('footer.newsletterPlaceholder')} data-testid="public_landing-footer-newsletter-email" className="min-h-11 w-full min-w-0 rounded-lg bg-input px-3 text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all motion-safe:duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page disabled:cursor-not-allowed disabled:opacity-50" aria-invalid={Boolean(newsletter.errorMessage)} aria-describedby={newsletter.errorMessage ? 'landing-newsletter-error' : undefined} required />
               <button type="submit" data-testid="public_landing-footer-newsletter-submit" className="landing-hero-primary-cta min-h-11 shrink-0 cursor-pointer rounded-lg px-4 py-2 text-sm font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('footer.newsletterRequest')}</button>
             </form>
             {newsletter.errorMessage && <p id="landing-newsletter-error" role="alert" data-testid="public_landing-footer-newsletter-error" className="mt-2 text-xs text-danger-text">{t(newsletter.errorMessage)}</p>}
           </div>
         </div>
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-sm text-secondary md:flex-row">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-sm text-text-secondary md:flex-row">
           <p>{t('brand.copyright', { year: currentYear })}</p>
           <div className="flex flex-wrap items-center justify-center gap-6">
             <Link href={PUBLIC_LANDING_EXPERIENCE_ROUTES.ANCHORS.CONTACT} data-testid="public_landing-footer-contact-link" className="inline-flex min-h-11 items-center rounded motion-safe:transition-all motion-safe:duration-base hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">{t('footer.contactUs')}</Link>

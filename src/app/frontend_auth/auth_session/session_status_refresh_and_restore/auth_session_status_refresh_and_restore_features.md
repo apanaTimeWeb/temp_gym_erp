@@ -97,3 +97,10 @@ Copy the immediate Tier-4 folder into a compatible host with Next.js App Router,
 
 Generated in the RBG03–RBG12 continuation. This document records source migration only and does not certify complete RBG closure or host execution.
 
+## Unit 4 Audit & Fix Addendum — 2026-12-22
+
+- Replaced magic HTTP `401` with `StatusCodes.UNAUTHORIZED` and compacted blank import lines in `AuthSessionStatusRefreshAndRestoreSessionServerUtilities.test.ts` (clears `MAGIC_STATUS` and `OVER_CEILING`).
+- Added 1:1 `declare module '@/config/env'` ambient declaration in `contracts/host-stubs.d.ts` (matching `src/config/env.ts`) for standalone `tsc --noEmit` parity.
+- Updated `auth_session_status_refresh_and_restore_theme_contract.md` to accurately describe this API-only submodule and updated semantic token names.
+- **Known Retained Notes (Non-Destructive):** Folder name contains `_and_` (Gate 11 candidate — not renamed without approval); host `src/lib/api.ts` lacks `auth?: boolean` / raw-`Response` guarantee; password reset backend contract absent (`CONTRACT_MISSING`); live backend, browser & Playwright E2E remain `DEFERRED_TO_HOST_RUNTIME`.
+

@@ -126,3 +126,12 @@ The module-local mock rejects reuse of a previously accepted UUIDv4 idempotency 
 ### v24 client mutation-header guard (RBG7 follow-up)
 
 The production public API client now validates caller-provided `Idempotency-Key` as UUIDv4 **before** calling the transport. Missing/malformed keys reject with the existing module-owned local request error code, without exposing a malformed network request. Valid UUIDv4 keys and verified routes/data shapes are unchanged. The mock handlers already enforce UUIDv4 independently. This is source-level enforcement, not a claim that the upstream server validates or deduplicates these headers. Associated API regression tests cover missing, malformed, wrong-version and wrong-variant values. Real Vitest and host integration remain `DEFERRED_TO_HOST_RUNTIME`.
+
+## Unit 1 Audit & Fix Addendum — 2026-12-22
+
+- Replaced all bare `text-secondary`, short `text-danger`/`text-warning`/`text-success`, and `text-primary` text/icon classes with `text-text-secondary`, `text-*-text`, and `text-primary-text` across `PublicLandingBooking.tsx` and `PublicLandingBookingUnsavedChangesDialog.tsx`; upgraded input borders to `border-border-input`.
+- Added DTO limits (`maxLength={120}` on `name`, `maxLength={254}` on `email`, matching Zod `.max()` in `PublicLandingBookingSchema.ts`), phone digit sanitization (`replace(/\D/g, '').slice(0, 10)`), and `onInvalid` focus + `scrollIntoView({ block: 'center' })` in `usePublicLandingBookingForm.ts`.
+- Added `noUncheckedIndexedAccess` + `Number.isNaN` guards in `PublicLandingBookingDateUtils.ts`.
+- Replaced all magic HTTP status numbers with `StatusCodes` (`PublicLandingBookingMockHttpStatusConstants.ts` + 3 test files) and added `error: errorCode` envelope symmetry in `PublicLandingBookingMockHandlers.ts`.
+- Updated `public_landing_booking_theme_contract.md` stale token names (`text-primary-text`, `text-text-secondary`, `text-danger-text`, `focus-visible:ring-focus-ring`).
+- **Known Host/Contract Gaps Retained:** Host `src/lib/api.ts` `ApiFetchOptions` does not declare `auth?: boolean` (ambient `contracts/host-stubs.d.ts` carries `auth?: boolean` and `Promise<Response>`/`Promise<T>` overloads — flagged for host transport alignment; backend `/landing/bookings` contract not in repo). Live backend, browser 7-width/`axe-core`/contrast, and Playwright E2E remain `DEFERRED_TO_HOST_RUNTIME`.

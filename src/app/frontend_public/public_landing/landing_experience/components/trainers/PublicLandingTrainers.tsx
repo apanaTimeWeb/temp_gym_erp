@@ -18,11 +18,11 @@ export default async function PublicLandingTrainers() {
               <div className={`mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-border text-2xl font-black ${trainer.avatarClass}`}>{trainer.initials}</div>
               <h3 className="mb-1 text-lg font-extrabold text-text-primary">{t(trainer.nameKey)}</h3>
               <p className="mb-3 text-xs font-bold uppercase tracking-wider text-primary-text">{t(trainer.roleKey)}</p>
-              <div className="mb-3 flex flex-wrap justify-center gap-2 text-xs text-secondary">
+              <div className="mb-3 flex flex-wrap justify-center gap-2 text-xs text-text-secondary">
                 <span className="rounded-full border border-border bg-page px-3 py-1">{t('trainers.experience', { value: trainer.experienceYears })}</span>
                 <span className="rounded-full border border-border bg-page px-3 py-1">{t(trainer.certificationKey)}</span>
               </div>
-              <p className="mt-2 text-xs text-secondary">{t('trainers.specialization', { value: t(trainer.specializationKey) })}</p>
+              <p className="mt-2 text-xs text-text-secondary">{t('trainers.specialization', { value: t(trainer.specializationKey) })}</p>
             </article>
           ))}
         </div>

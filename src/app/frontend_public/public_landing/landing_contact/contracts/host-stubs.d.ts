@@ -8,6 +8,25 @@ declare module '@/lib/api' {
   export function apiFetch(endpoint: string, options?: RequestInit): Promise<Response>;
   export function apiFetch<T>(endpoint: string, options?: RequestInit & {auth?:boolean}): Promise<T>;
 }
+declare module '@/config/env' {
+  export interface AppEnv {
+    NODE_ENV: string;
+    NEXT_PUBLIC_API_URL: string;
+    NEXT_PUBLIC_AUTH_DEMO_MODE: 'true' | 'false';
+    NEXT_PUBLIC_API_DEMO_MODE: 'true' | 'false';
+    NEXT_PUBLIC_LANDING_FACEBOOK_URL: string;
+    NEXT_PUBLIC_LANDING_INSTAGRAM_URL: string;
+    NEXT_PUBLIC_LANDING_X_URL: string;
+    NEXT_PUBLIC_LANDING_YOUTUBE_URL: string;
+    NEXT_PUBLIC_LANDING_EMAIL: string;
+    NEXT_PUBLIC_LANDING_PHONE: string;
+    NEXT_PUBLIC_LANDING_ADDRESS: string;
+    NEXT_PUBLIC_GYM_NAME: string;
+    NEXT_PUBLIC_GYM_PHONE: string;
+  }
+  export const env: Readonly<AppEnv>;
+  export default env;
+}
 declare module '@/lib/logger' {
   export const logger: {info(message:string,...args:unknown[]):void; warn(message:string,...args:unknown[]):void; error(message:string,...args:unknown[]):void;debug(message:string,...args:unknown[]):void};
 }

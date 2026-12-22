@@ -95,3 +95,8 @@ Copy this self-contained directory with /frontend_auth/auth/exit_ghost_login and
 
 RBG continuation: independently partitioned ghost-session restore and added source-level route regression tests. Dynamic host tests deferred.
 
+## Unit 3 Audit Verification Addendum — 2026-12-22
+
+- Verified `0` source bugs (`scan_unit.mjs` all `21/21` categories = `0`, `CROSS_SIBLING=[]`, `AUTH_U3_VITEST_EXIT=0` `2/2` suites `3/3` tests, `AUTH_U3_ESLINT_EXIT=0`, `AUTH_U3_STANDALONE_TSC_EXIT=0`, `AUTH_U3_HOST_TSC_EXIT=0`).
+- **Known Retained Notes:** Upstream impersonation initiation flow is not supplied (`CONTRACT_MISSING`); live browser/E2E & host runtime remain `DEFERRED_TO_HOST_RUNTIME`.
+

@@ -10,7 +10,7 @@ export default async function PublicLandingAbout() {
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary-text">{t('about.eyebrow')}</p>
           <h2 className="text-2xl font-bold leading-tight tracking-tight text-text-primary sm:text-3xl">{t('about.title')} <span className="landing-brand-text">{t('about.titleHighlight')}</span></h2>
         </div>
-        <p className="max-w-xl text-sm leading-relaxed text-secondary sm:text-base">{t('about.mission')}</p>
+        <p className="max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">{t('about.mission')}</p>
       </div>
     </section>
   );

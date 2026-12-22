@@ -23,23 +23,23 @@ export default function PublicLandingBmiCalc() {
           <div>
             <div className="mb-5 inline-block rounded-full border border-border bg-info-bg px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-info-text">{t('bmi.eyebrow')}</div>
             <h2 className="mb-4 text-3xl font-black text-text-primary sm:text-4xl">{t('bmi.title')} <span className="landing-brand-text font-black">{t('bmi.titleHighlight')}</span></h2>
-            <p className="mb-8 leading-relaxed text-secondary">{t('bmi.description')}</p>
+            <p className="mb-8 leading-relaxed text-text-secondary">{t('bmi.description')}</p>
             <form onSubmit={handleCalculate} className="space-y-4" noValidate data-testid="public_landing-bmi-form">
               <div>
                 <label htmlFor="landing-bmi-height" className="mb-2 block text-sm font-semibold text-text-primary">{t('bmi.heightLabel')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
                 <div className="relative">
-                  <input id="landing-bmi-height" type="number" value={height} onChange={handleHeightChange} placeholder={t('bmi.heightPlaceholder')} min="0.1" step="0.1" inputMode="decimal" required aria-invalid={hasInputError} aria-describedby={validationDescriptionId ? `landing-bmi-height-help ${validationDescriptionId}` : 'landing-bmi-height-help'} data-testid="public_landing-bmi-height-input" className="min-h-11 w-full rounded-xl border border-border bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+                  <input id="landing-bmi-height" type="number" value={height} onChange={handleHeightChange} placeholder={t('bmi.heightPlaceholder')} min="0.1" step="0.1" inputMode="decimal" required aria-invalid={hasInputError} aria-describedby={validationDescriptionId ? `landing-bmi-height-help ${validationDescriptionId}` : 'landing-bmi-height-help'} data-testid="public_landing-bmi-height-input" className="min-h-11 w-full rounded-xl border border-border-input bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
                   {height && !hasInputError ? <CheckCircle size={18} strokeWidth={2} className="absolute end-3 top-1/2 -translate-y-1/2 text-success-text" aria-hidden="true" /> : null}
                 </div>
-                <p id="landing-bmi-height-help" className="mt-2 text-xs text-secondary">{t('bmi.heightHelp')}</p>
+                <p id="landing-bmi-height-help" className="mt-2 text-xs text-text-secondary">{t('bmi.heightHelp')}</p>
               </div>
               <div>
                 <label htmlFor="landing-bmi-weight" className="mb-2 block text-sm font-semibold text-text-primary">{t('bmi.weightLabel')} <span className="text-danger-text" aria-hidden="true">{t('shared.required')}</span></label>
                 <div className="relative">
-                  <input id="landing-bmi-weight" type="number" value={weight} onChange={handleWeightChange} placeholder={t('bmi.weightPlaceholder')} min="0.1" step="0.1" inputMode="decimal" required aria-invalid={hasInputError} aria-describedby={validationDescriptionId ? `landing-bmi-weight-help ${validationDescriptionId}` : 'landing-bmi-weight-help'} data-testid="public_landing-bmi-weight-input" className="min-h-11 w-full rounded-xl border border-border bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
+                  <input id="landing-bmi-weight" type="number" value={weight} onChange={handleWeightChange} placeholder={t('bmi.weightPlaceholder')} min="0.1" step="0.1" inputMode="decimal" required aria-invalid={hasInputError} aria-describedby={validationDescriptionId ? `landing-bmi-weight-help ${validationDescriptionId}` : 'landing-bmi-weight-help'} data-testid="public_landing-bmi-weight-input" className="min-h-11 w-full rounded-xl border border-border-input bg-input px-4 py-3 pe-12 text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page" />
                   {weight && !hasInputError ? <CheckCircle size={18} strokeWidth={2} className="absolute end-3 top-1/2 -translate-y-1/2 text-success-text" aria-hidden="true" /> : null}
                 </div>
-                <p id="landing-bmi-weight-help" className="mt-2 text-xs text-secondary">{t('bmi.weightHelp')}</p>
+                <p id="landing-bmi-weight-help" className="mt-2 text-xs text-text-secondary">{t('bmi.weightHelp')}</p>
               </div>
               {hasInputError ? <p id="landing-bmi-error" role="alert" aria-live="polite" data-testid="public_landing-bmi-validation-error" className="text-xs text-danger-text">{t(inputErrorKey ?? 'bmi.positiveValues')}</p> : null}
               <button type="submit" data-testid="public_landing-bmi-calculate-submit" className="landing-hero-primary-cta mt-4 flex min-h-11 w-full cursor-pointer items-center justify-center rounded-xl py-3 font-bold text-on-primary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">
@@ -50,14 +50,14 @@ export default function PublicLandingBmiCalc() {
           <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-border bg-page p-8 text-center">
             {bmiResult ? (
               <div className="motion-safe:transition-all motion-safe:duration-slow">
-                <h3 className="mb-2 text-lg font-bold text-secondary">{t('bmi.resultTitle')}</h3>
+                <h3 className="mb-2 text-lg font-bold text-text-secondary">{t('bmi.resultTitle')}</h3>
                 <div className={`mb-4 text-6xl font-black ${bmiResult.colorClass}`} aria-live="polite" data-testid="public_landing-bmi-result-value">{bmiResult.value}</div>
                 <div className="mb-6 inline-block rounded-full border border-border bg-primary-subtle px-4 py-1.5 font-semibold text-primary-text" data-testid="public_landing-bmi-result-status">{t(`bmi.statuses.${bmiResult.status}`)}</div>
-                <p className="text-sm text-secondary">{t(`bmi.statusDescriptions.${bmiResult.status}`)}</p>
+                <p className="text-sm text-text-secondary">{t(`bmi.statusDescriptions.${bmiResult.status}`)}</p>
               </div>
             ) : (
-              <div className="text-secondary" data-testid="public_landing-bmi-empty-state">
-                <Heart size={40} strokeWidth={2} className="mx-auto mb-4 text-secondary" aria-hidden="true" />
+              <div className="text-text-secondary" data-testid="public_landing-bmi-empty-state">
+                <Heart size={40} strokeWidth={2} className="mx-auto mb-4 text-text-secondary" aria-hidden="true" />
                 <p>{t('bmi.empty')}</p>
               </div>
             )}

@@ -95,7 +95,7 @@ export default function PublicLandingNavbar() {
                   )}
                 </span>
               </div>
-              <button type="button" aria-label={t('navigation.closeMenu')} data-testid="public_landing-navbar-menu-close" onClick={handleCloseMenu} className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-secondary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-surface-hover hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">
+              <button type="button" aria-label={t('navigation.closeMenu')} data-testid="public_landing-navbar-menu-close" onClick={handleCloseMenu} className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg text-text-secondary motion-safe:transition-all motion-safe:duration-base motion-safe:active:scale-95 hover:bg-surface-hover hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page">
                 <X size={18} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>

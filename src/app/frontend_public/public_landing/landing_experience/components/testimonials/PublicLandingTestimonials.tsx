@@ -18,7 +18,7 @@ export default async function PublicLandingTestimonials() {
             <div role="img" className="mb-3 flex justify-center gap-1 text-warning-text" aria-label={t('testimonials.ratingLabel', { value: LANDING_MAX_RATING, max: LANDING_MAX_RATING })} data-testid="public_landing-testimonials-summary-rating">
               {PUBLIC_LANDING_RATING_STAR_KEYS.slice(0, LANDING_MAX_RATING).map((starKey) => <Star key={starKey} size={18} strokeWidth={2} fill="currentColor" aria-hidden="true" />)}
             </div>
-            <p className="text-secondary">{t('testimonials.reviewSummary')}</p>
+            <p className="text-text-secondary">{t('testimonials.reviewSummary')}</p>
           </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:col-span-2">
             {LANDING_TESTIMONIALS.map((testimonial) => (
@@ -28,9 +28,9 @@ export default async function PublicLandingTestimonials() {
                   <div role="img" className="mb-4 flex gap-1 text-warning-text" aria-label={t('testimonials.ratingLabel', { value: testimonial.rating, max: LANDING_MAX_RATING })}>
                     {PUBLIC_LANDING_RATING_STAR_KEYS.slice(0, testimonial.rating).map((starKey) => <Star key={starKey} size={18} strokeWidth={2} fill="currentColor" aria-hidden="true" />)}
                   </div>
-                  <p className="mb-6 leading-relaxed text-secondary italic">&quot;{t(testimonial.textKey)}&quot;</p>
+                  <p className="mb-6 leading-relaxed text-text-secondary italic">&quot;{t(testimonial.textKey)}&quot;</p>
                 </div>
-                <div className="flex items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-primary-subtle text-sm font-bold text-primary-text">{testimonial.initials}</div><div><p className="text-sm font-extrabold text-text-primary">{t(testimonial.nameKey)}</p><p className="text-xs text-secondary">{t(testimonial.memberKey)}</p></div></div>
+                <div className="flex items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-primary-subtle text-sm font-bold text-primary-text">{testimonial.initials}</div><div><p className="text-sm font-extrabold text-text-primary">{t(testimonial.nameKey)}</p><p className="text-xs text-text-secondary">{t(testimonial.memberKey)}</p></div></div>
               </article>
             ))}
           </div>

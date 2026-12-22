@@ -15,7 +15,9 @@ describe('PublicLanding booking API client', () => {
     const bookingDate = getPublicLandingDateInputValueDaysFromToday(7);
     await createPublicLandingBooking({ name: 'Member One', email: 'member@example.org', phone: '9876543210', date: bookingDate, type: 'trial' }, '00000000-0000-4000-8000-000000000001');
     expect(apiFetchMock).toHaveBeenCalledWith(PUBLIC_LANDING_BOOKING_API.BOOKING, expect.objectContaining({ method: 'POST', headers: { 'Idempotency-Key': '00000000-0000-4000-8000-000000000001' } }));
-    const [, options] = apiFetchMock.mock.calls[0];
+    const firstCall = apiFetchMock.mock.calls[0];
+    expect(firstCall).toBeDefined();
+    const options = firstCall?.[1] as { body: string };
     expect(JSON.parse(options.body).date).toBe(`${bookingDate}T00:00:00.000Z`);
   });
   it('normalizes invalid booking dates into a safe module error without issuing a request', async () => {

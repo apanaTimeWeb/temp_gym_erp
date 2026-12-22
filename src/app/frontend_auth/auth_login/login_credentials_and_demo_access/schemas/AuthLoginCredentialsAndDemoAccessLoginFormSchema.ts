@@ -14,7 +14,7 @@ import type { AuthLoginFormTranslator } from '@/app/frontend_auth/auth_login/log
  */
 export const AuthLoginFormSchema = (translate: AuthLoginFormTranslator) =>
   z.object({
-    email: z.string().email(translate(AuthLoginFormTranslationKeys.EMAIL_INVALID)),
+    email: z.string().email(translate(AuthLoginFormTranslationKeys.EMAIL_INVALID)).max(254, translate(AuthLoginFormTranslationKeys.EMAIL_INVALID)),
     password: z.string().min(
       AuthLoginConstants.PASSWORD_MIN_LENGTH,
       translate(AuthLoginFormTranslationKeys.PASSWORD_MIN_LENGTH),

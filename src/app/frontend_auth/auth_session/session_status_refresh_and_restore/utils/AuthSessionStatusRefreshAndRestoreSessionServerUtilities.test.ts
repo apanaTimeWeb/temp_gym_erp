@@ -1,18 +1,10 @@
 import { StatusCodes } from 'http-status-codes';
-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
 import { AuthBackendTransport } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/api/AuthSessionStatusRefreshAndRestoreBackendTransport';
-
 import { AuthSessionConstants } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/constants/AuthSessionStatusRefreshAndRestoreSessionConstants';
-
 import { AuthMockFixturesApi } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/mocks/fixtures/AuthSessionStatusRefreshAndRestoreMockFixturesApi';
-
 import { AUTH_SESSION_STATUS_REFRESH_AND_RESTORE_API } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/config/auth_session_status_refresh_and_restore.url_config';
-
 import { AuthSessionServerUtilities } from '@/app/frontend_auth/auth_session/session_status_refresh_and_restore/utils/AuthSessionStatusRefreshAndRestoreSessionServerUtilities';
-
-
 
 const authTestEnv = vi.hoisted(() => ({
   NODE_ENV: 'test' as 'development' | 'test' | 'production',
@@ -127,7 +119,7 @@ describe('AuthSessionServerUtilities', () => {
 
   it('rejects an upstream denied session', async () => {
     vi.mocked(AuthBackendTransport.get).mockResolvedValueOnce({
-      response: new Response(null, { status: 401 }),
+      response: new Response(null, { status: StatusCodes.UNAUTHORIZED }),
       payload: null,
     });
     expect(await AuthSessionServerUtilities.resolveUser('expired-test-token')).toBeNull();

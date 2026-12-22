@@ -10,7 +10,7 @@ export default async function PublicLandingSchedule() {
         <div className="mb-14 text-center">
           <div className="mb-5 inline-block rounded-full border border-border bg-info-bg px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-info-text">{t('schedule.eyebrow')}</div>
           <h2 className="mb-4 text-3xl font-black text-text-primary sm:text-5xl">{t('schedule.title')} <span className="landing-brand-text font-black">{t('schedule.titleHighlight')}</span></h2>
-          <p className="mx-auto max-w-xl text-secondary">{t('schedule.description')}</p>
+          <p className="mx-auto max-w-xl text-text-secondary">{t('schedule.description')}</p>
         </div>
 
         <div className="relative hidden overflow-x-auto rounded-2xl border border-border bg-card shadow-card md:block" tabIndex={0} role="region" aria-label={t('schedule.caption')}>
@@ -19,13 +19,13 @@ export default async function PublicLandingSchedule() {
             <caption className="sr-only">{t('schedule.caption')}</caption>
             <thead>
               <tr className="bg-surface-highlight text-text-primary">
-                <th scope="col" className="sticky start-0 z-10 w-32 bg-surface-highlight px-4 py-4 text-start text-xs font-semibold uppercase text-secondary">{t('schedule.time')}</th>
-                {LANDING_SCHEDULE_DAYS.map(({ key, labelKey }) => <th key={key} scope="col" className="min-w-32 px-4 py-4 text-start text-xs font-semibold uppercase text-secondary">{t(labelKey)}</th>)}
+                <th scope="col" className="sticky start-0 z-10 w-32 bg-surface-highlight px-4 py-4 text-start text-xs font-semibold uppercase text-text-secondary">{t('schedule.time')}</th>
+                {LANDING_SCHEDULE_DAYS.map(({ key, labelKey }) => <th key={key} scope="col" className="min-w-32 px-4 py-4 text-start text-xs font-semibold uppercase text-text-secondary">{t(labelKey)}</th>)}
               </tr>
             </thead>
             <tbody>
               {LANDING_SCHEDULE.map((row) => (
-                <tr key={row.time} className="text-sm text-secondary odd:bg-card even:bg-surface-zebra motion-safe:transition-all motion-safe:duration-base hover:bg-surface-hover">
+                <tr key={row.time} className="text-sm text-text-secondary odd:bg-card even:bg-surface-zebra motion-safe:transition-all motion-safe:duration-base hover:bg-surface-hover">
                   <th scope="row" className="sticky start-0 z-10 w-32 bg-card px-4 py-4 text-sm font-bold text-primary-text">{row.time}</th>
                   {LANDING_SCHEDULE_DAYS.map(({ key }) => <td key={key} className="min-w-32 px-4 py-4 text-text-primary">{t(`schedule.entries.${row[key]}`)}</td>)}
                 </tr>
@@ -42,7 +42,7 @@ export default async function PublicLandingSchedule() {
               <dl className="space-y-2.5">
                 {LANDING_SCHEDULE_DAYS.map(({ key, labelKey }) => (
                   <div key={key} className="flex items-start justify-between gap-4 rounded-xl border border-border bg-page px-3 py-2">
-                    <dt className="text-xs font-semibold uppercase text-secondary">{t(labelKey)}</dt>
+                    <dt className="text-xs font-semibold uppercase text-text-secondary">{t(labelKey)}</dt>
                     <dd className="text-end text-sm font-medium text-text-primary">{t(`schedule.entries.${row[key]}`)}</dd>
                   </div>
                 ))}

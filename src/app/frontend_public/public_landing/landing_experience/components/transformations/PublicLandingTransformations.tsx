@@ -29,9 +29,9 @@ export default async function PublicLandingTransformations() {
                   <div className="flex items-center justify-center rounded-xl border border-border bg-page p-3" aria-hidden="true"><ArrowRight size={18} strokeWidth={2} className="text-primary-text" /></div>
                   <div className="rounded-xl border border-border bg-success-bg p-3 text-center"><p className="mb-1 text-xs font-semibold uppercase text-success-text">{t('transformations.after')}</p><p className="text-lg font-black tabular-nums text-success-text">{t('transformations.weightValue', { value: transformation.afterKg })}</p></div>
                 </div>
-                <div className="mb-3 text-center text-xs text-secondary">{t('transformations.achievedIn', { value: transformation.durationMonths })}</div>
+                <div className="mb-3 text-center text-xs text-text-secondary">{t('transformations.achievedIn', { value: transformation.durationMonths })}</div>
               </div>
-              <div className="px-6 pb-6"><div className="rounded-xl border border-border bg-page p-4"><p className="text-sm italic leading-relaxed text-secondary">&quot;{t(transformation.reviewKey)}&quot;</p></div></div>
+              <div className="px-6 pb-6"><div className="rounded-xl border border-border bg-page p-4"><p className="text-sm italic leading-relaxed text-text-secondary">&quot;{t(transformation.reviewKey)}&quot;</p></div></div>
             </article>
           ))}
         </div>

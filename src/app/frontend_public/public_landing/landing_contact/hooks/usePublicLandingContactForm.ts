@@ -2,7 +2,7 @@
 // DATA FLOW: Form → RHF/Zod → API client → canonical backend response → user-visible success/error.
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useMutation } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
@@ -27,19 +27,41 @@ export function usePublicLandingContactForm() {
   const mutation = useMutation({
     mutationFn: ({ values, idempotencyKey }: { values: PublicLandingContactFormValues; idempotencyKey: string }) => createPublicLandingContactMessage(values, idempotencyKey),
     onSuccess: () => { setLastIntent(null); },
+    onError: (mutationError: unknown) => {
+      // Only trusted field identifiers map to RHF; do not translate arbitrary backend messages.
+      if (!(mutationError instanceof PublicLandingApiRequestError) || !mutationError.validationErrors?.length) return;
+      for (const issue of mutationError.validationErrors) {
+        if (['name', 'email', 'message'].includes(issue.field)) {
+          form.setError(issue.field as keyof PublicLandingContactFormValues, { type: 'server', message: issue.message });
+        }
+      }
+    },
   });
 
-  const navigationGuard = usePublicLandingUnsavedChangesGuard(form.formState.isDirty && !mutation.isPending && !mutation.isSuccess);
+  const { isDirty, errors } = form.formState;
+  const navigationGuard = usePublicLandingUnsavedChangesGuard(isDirty && !mutation.isPending && !mutation.isSuccess);
 
-  const submit = form.handleSubmit((values) => {
-    if (mutation.isPending) return;
-    const sameIntent = lastIntent !== null
-      && JSON.stringify(lastIntent.values) === JSON.stringify(values);
-    const idempotencyKey = sameIntent ? lastIntent.idempotencyKey : crypto.randomUUID();
-    const nextIntent = { values: { ...values }, idempotencyKey };
-    setLastIntent(nextIntent);
-    mutation.mutate(nextIntent);
-  });
+  const submit = form.handleSubmit(
+    (values) => {
+      if (mutation.isPending) return;
+      const sameIntent = lastIntent !== null
+        && JSON.stringify(lastIntent.values) === JSON.stringify(values);
+      const idempotencyKey = sameIntent ? lastIntent.idempotencyKey : crypto.randomUUID();
+      const nextIntent = { values: { ...values }, idempotencyKey };
+      setLastIntent(nextIntent);
+      mutation.mutate(nextIntent);
+    },
+    (fieldErrors) => {
+      const orderedFields: (keyof PublicLandingContactFormValues)[] = ['name', 'email', 'message'];
+      const firstInvalid = orderedFields.find((field) => Boolean(fieldErrors[field]));
+      if (!firstInvalid) return;
+      form.setFocus(firstInvalid);
+      if (typeof document !== 'undefined') {
+        const element = document.getElementById(`landing-contact-${firstInvalid}`);
+        element?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      }
+    },
+  );
 
   const retry = useCallback(() => {
     if (mutation.isPending || !lastIntent) return;
@@ -49,17 +71,6 @@ export function usePublicLandingContactForm() {
   const startNewMessage = useCallback(() => {
     mutation.reset(); setLastIntent(null); form.reset(EMPTY_LANDING_CONTACT_FORM);
   }, [form, mutation]);
-
-  // Only trusted field identifiers map to RHF; do not translate arbitrary backend messages.
-  useEffect(() => {
-    if (!mutation.isError || !(mutation.error instanceof PublicLandingApiRequestError) ||
-        !mutation.error.validationErrors?.length) return;
-    for (const issue of mutation.error.validationErrors ?? []) {
-      if (['name', 'email', 'message'].includes(issue.field)) {
-        form.setError(issue.field as keyof PublicLandingContactFormValues, { type: 'server', message: issue.message });
-      }
-    }
-  }, [mutation.isError, mutation.error, form]);
 
   const canRetry = mutation.isError
     && lastIntent !== null
@@ -73,5 +84,5 @@ export function usePublicLandingContactForm() {
         ? t('errors.contactRequestFailed')
         : '';
 
-  return { form, navigationGuard, submit, retry, canRetry, startNewMessage, isSubmitting: mutation.isPending, isSuccess: mutation.isSuccess, errorMessage, successMessage: mutation.data?.message ?? '' };
+  return { form, errors, navigationGuard, submit, retry, canRetry, startNewMessage, isSubmitting: mutation.isPending, isSuccess: mutation.isSuccess, errorMessage, successMessage: mutation.data?.message ?? '' };
 }
