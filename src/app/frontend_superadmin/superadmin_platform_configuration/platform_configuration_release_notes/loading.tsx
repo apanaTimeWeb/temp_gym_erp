@@ -1,6 +1,0 @@
-// RESPONSIBILITY: Route-segment loading boundary for platform_configuration_release_notes.
-import SuperadminPlatformConfigurationReleaseNotesPageSuspenseSkeleton from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_release_notes/components/SuperadminPlatformConfigurationReleaseNotesPageSuspenseSkeleton';
-
-export default function Loading() {
-  return <SuperadminPlatformConfigurationReleaseNotesPageSuspenseSkeleton />;
-}

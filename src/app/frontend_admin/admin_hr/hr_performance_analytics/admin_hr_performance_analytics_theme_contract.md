@@ -1,3 +1,0 @@
-# Staff Performance Theme Contract
-
-Uses global semantic tokens: `bg-page`, `bg-card`, `bg-input`, `bg-surface-highlight`, `bg-surface-hover`, `bg-skeleton-base`, `text-text-primary`, `text-secondary`, `text-disabled`, `text-primary`, `text-success-text`, `text-warning-text`, `text-danger-text`, `text-info-text`, `bg-success-bg`, `bg-warning-bg`, `bg-danger-bg`, `bg-info-bg`, `bg-danger`, `text-on-danger`, `bg-primary`, `text-on-primary`, `bg-primary-hover`, `bg-primary-subtle`, `border-border`, `border-border-focus`, `ring-focus-ring`, `shadow-card`, and the global chart theme adapter (`var(--chart-*)`). No raw color literals, Tailwind palette colors, or arbitrary CSS-variable classes in JSX.
