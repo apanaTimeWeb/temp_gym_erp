@@ -1,0 +1,127 @@
+"use client";
+// RESPONSIBILITY: Single-workflow coaching_workout_plans search, category filter and create action.
+import { useEffect, useState } from 'react';
+import { ArrowDown, ArrowUp, Plus, RefreshCw, Search, X } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+
+import TrainerSearchableDropdown from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/components/TrainerCoachingWorkoutPlansTrainerInfrastructureSearchableDropdown';
+import { TRAINER_WORKOUT_CATEGORY_OPTIONS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/TrainerCoachingWorkoutPlansConstants';
+import { TRAINER_WORKOUT_QUERY_KEYS } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/config/TrainerCoachingWorkoutPlansQueryKeys';
+import { resolveWorkoutPlansQueryScope } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/utils/TrainerCoachingWorkoutPlansQueryScope';
+import { useTrainerWorkoutFilters } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/hooks/useTrainerCoachingWorkoutPlansFilters';
+import { useTrainerWorkoutStore } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/state/useTrainerCoachingWorkoutPlansStore';
+import type { TrainerWorkoutSortField } from '@/app/frontend_trainer/trainer_coaching/coaching_workout_plans/types/TrainerCoachingWorkoutPlansSortTypes';
+
+export default function TrainerCoachingWorkoutPlansToolbar() {
+  const t = useTranslations('TRAINER_WORKOUT');
+  const queryClient = useQueryClient();
+  const { search, setSearch, category, setCategory, sortBy, sortDirection, setSort } = useTrainerWorkoutFilters({ canonicalizeUrl: true });
+  const { setEditWorkoutId, setShowWkModal } = useTrainerWorkoutStore();
+  const [draft, setDraft] = useState(search);
+  const [prevSearch, setPrevSearch] = useState(search);
+  if (prevSearch !== search) {
+    setPrevSearch(search);
+    setDraft(search);
+  }
+  useEffect(() => {
+    if (draft === search) return;
+    const timeout = setTimeout(() => setSearch(draft), 350);
+    return () => clearTimeout(timeout);
+  }, [draft, search, setSearch]);
+
+  const options = TRAINER_WORKOUT_CATEGORY_OPTIONS.WORKOUT;
+  const sortOptions: Array<{ value: TrainerWorkoutSortField; label: string }> = [
+    { value: 'name', label: t('TEXT_WP_SORT_NAME') },
+    { value: 'category', label: t('TEXT_WP_SORT_CATEGORY') },
+    { value: 'difficulty', label: t('TEXT_WP_SORT_LEVEL') },
+  ];
+  const handleAdd = () => {
+    setEditWorkoutId(null);
+    setShowWkModal(true);
+  };
+
+  return (
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-0 w-full lg:w-auto">
+        <div className="relative w-full sm:min-w-52 sm:max-w-xs flex-1">
+          <Search size={18} aria-hidden="true" strokeWidth={2} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-info-text" />
+          <label htmlFor="trainer-coaching_workout_plans-search" className="sr-only">{t('TEXT_SEARCH')}</label>
+          <input
+            id="trainer-coaching_workout_plans-search"
+            type="search"
+            maxLength={120}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder={t('TEXT_SEARCH')}
+            className="h-11 min-h-11 w-full rounded-xl border border-border-input bg-input py-2 ps-10 pe-11 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          />
+          {draft && (
+            <button
+              type="button"
+              onClick={() => { setDraft(''); setSearch(''); }}
+              aria-label={t('TEXT_WP_CLEAR_SEARCH')}
+              className="min-w-11 min-h-11 inline-flex items-center justify-center absolute end-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            >
+              <X size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+        <div className="w-full sm:w-48 shrink-0">
+          <TrainerSearchableDropdown
+            options={options.map((option) => ({ value: option.value, label: option.labelKey.startsWith('TEXT_') ? t(option.labelKey) : option.labelKey }))}
+            value={category}
+            onChange={(value: string | number) => setCategory(String(value))}
+            ariaLabel={t('TEXT_CATEGORY')}
+            placeholder={t('TEXT_ALL_CATEGORIES')}
+            className="w-full"
+            testId="trainer-coaching_workout_plans-categories"
+          />
+        </div>
+        <div className="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+          <div className="flex-1 sm:w-44">
+            <TrainerSearchableDropdown
+              options={sortOptions}
+              value={sortBy}
+              onChange={(value: string | number) => setSort(String(value) as TrainerWorkoutSortField)}
+              ariaLabel={t('TEXT_WP_SORT_ARIA')}
+              placeholder={t('TEXT_WP_SORT_PLACEHOLDER')}
+              className="w-full"
+              testId="trainer-coaching_workout_plans-sort"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setSort(sortBy)}
+            aria-label={sortDirection === 'asc' ? t('TEXT_ASCENDING') : t('TEXT_DESCENDING')}
+            title={sortDirection === 'asc' ? t('TEXT_WP_SORT_ASC_TITLE') : t('TEXT_WP_SORT_DESC_TITLE')}
+            className="h-11 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-border bg-input hover:bg-surface-hover text-primary-text cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            {sortDirection === 'asc' ? <ArrowUp size={18} strokeWidth={2} aria-hidden="true" /> : <ArrowDown size={18} strokeWidth={2} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end shrink-0">
+        <button
+          type="button"
+          onClick={() => void queryClient.invalidateQueries({ queryKey: TRAINER_WORKOUT_QUERY_KEYS.plansAll(resolveWorkoutPlansQueryScope()) })}
+          aria-label={t('TEXT_REFRESH')}
+          title={t('TEXT_REFRESH')}
+          className="h-11 min-w-11 min-h-11 inline-flex items-center justify-center rounded-xl border border-border bg-info-bg hover:bg-surface-hover text-info-text motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        >
+          <RefreshCw size={18} strokeWidth={2} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={handleAdd}
+          className="h-11 min-h-11 flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+          data-testid="trainer-coaching_workout_plans-add"
+        >
+          <Plus size={18} strokeWidth={2} aria-hidden="true" />
+          {t('TEXT_ADD')} {t('TEXT_PLAN')}
+        </button>
+      </div>
+    </div>
+  );
+}

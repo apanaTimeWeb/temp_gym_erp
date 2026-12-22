@@ -1,0 +1,3 @@
+# Plan Revenue Theme Contract
+
+Uses global semantic tokens: `bg-page`, `bg-card`, `bg-sidebar`, `bg-input`, `bg-surface-highlight`, `bg-surface-hover`, `bg-skeleton-base`, `text-text-primary`, `text-primary`, `text-secondary`, `text-disabled`, `text-success-text`, `text-warning-text`, `text-danger-text`, `text-info-text`, `bg-success-bg`, `bg-warning-bg`, `bg-danger-bg`, `bg-info-bg`, `bg-primary-subtle`, `border-border`, `border-warning`, `ring-focus-ring`, `bg-primary`, `text-on-primary`, `bg-primary-hover`, `shadow-card`, and the global chart theme adapter. Do not hardcode raw colors or arbitrary CSS variables in JSX.

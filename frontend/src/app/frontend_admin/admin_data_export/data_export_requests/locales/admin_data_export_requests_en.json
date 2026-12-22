@@ -1,0 +1,65 @@
+{
+  "data-export": {
+    "AdminDataExportPage": {
+      "text_title": "Data Export",
+      "text_description": "Export creation and export-job history are documented for this route.",
+      "text_blocked": "BLOCKED BY SUPPLIED SCOPE",
+      "text_no_invented": "No invented export controls are exposed.",
+      "text_scope_gap": "The supplied Admin feature map specifies export creation, export history, API integration, and MSW support, but it does not provide the export request/response contract, field definitions, status model, or mock transport.",
+      "text_no_fabrication": "Per the frontend audit specification, missing API/product contract details must remain explicitly blocked rather than being fabricated to make the route appear complete.",
+      "newExport": "New Export",
+      "newExportDesc": "Select data type, format, gyms, and date range",
+      "dataTypeLabel": "Data Type",
+      "exportFormatLabel": "Export Format",
+      "targetGymsLabel": "Target Gyms",
+      "fromDateLabel": "From Date",
+      "toDateLabel": "To Date",
+      "clear": "Clear",
+      "generateDownload": "Generate & Download {format}",
+      "generatingExport": "Generating Export...",
+      "quickPresets": "Quick Preset Datasets",
+      "instantExportCsv": "Instant Export to CSV",
+      "generating": "Generating...",
+      "presetMembersLabel": "Members Directory Dataset",
+      "presetMembersDesc": "Full member profiles, phone, email, join date, status, plan",
+      "presetPaymentsLabel": "Payments & Revenue Transactions",
+      "presetPaymentsDesc": "Financial transaction ledger, receipts, amount, payment mode",
+      "presetAttendanceLabel": "Attendance & Check-in Records",
+      "presetAttendanceDesc": "Member and staff check-in/check-out timestamps and branch tracking",
+      "presetExpensesLabel": "Branch Expense Ledger",
+      "presetExpensesDesc": "All logged operational and branch repair expenses",
+      "invalidDateRange": "Choose valid start and end dates; the start date cannot be after the end date.",
+      "exportQueuedNotice": "Export job {requestId} has been queued on the server.",
+      "exportSuccessNotice": "{dataType} ({format}) generated successfully for {gym}.",
+      "exportFailedFallback": "Unable to complete export request. Please verify backend connectivity and try again."
+    },
+    "AdminDataExportLoading": {
+      "text_loading": "Loading Data Export"
+    },
+    "metadata": {
+      "title": "Data Export — Admin | Smart Gym 360",
+      "description": "Data export settings."
+    }
+  },
+  "admin_data_export_requests": {
+    "notFound": {
+      "title": "Data export page not found",
+      "description": "The requested data export view could not be found or is unavailable.",
+      "returnToDashboard": "Return to Dashboard"
+    },
+    "errorFallback": {
+      "forbiddenTitle": "Access Denied",
+      "forbiddenDescription": "You do not have permission to access data exports.",
+      "forbiddenGuidance": "Contact an administrator if you require export access.",
+      "genericTitle": "Something went wrong",
+      "genericDescription": "Unable to display the data export screen. Please try again.",
+      "returnToDashboard": "Return to Dashboard",
+      "retry": "Try again"
+    },
+    "sectionError": {
+      "title": "This section failed to load",
+      "description": "The export form remains available. Please retry this section.",
+      "retry": "Retry section"
+    }
+  }
+}
