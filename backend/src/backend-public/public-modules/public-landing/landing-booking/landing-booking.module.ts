@@ -19,6 +19,5 @@ import { PublicLandingBookingOrchestratorService } from '@/backend-public/public
     PublicLandingBookingReadRepository,
     PublicLandingBookingWriteRepository,
   ],
-  exports: [PublicLandingBookingOrchestratorService],
 })
 export class LandingBookingModule {}

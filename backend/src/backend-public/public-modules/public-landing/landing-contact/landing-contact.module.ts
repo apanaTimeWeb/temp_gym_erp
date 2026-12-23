@@ -16,6 +16,5 @@ import { PublicLandingContactOrchestratorService } from '@/backend-public/public
     PublicLandingContactReadRepository,
     PublicLandingContactWriteRepository,
   ],
-  exports: [PublicLandingContactOrchestratorService],
 })
 export class LandingContactModule {}

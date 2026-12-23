@@ -8,6 +8,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+
 import {
   AUTH_LOGIN_ERROR_CODES,
   AUTH_LOGIN_I18N_KEYS,
@@ -18,7 +20,7 @@ export class AuthLoginInvalidCredentialsException extends UnauthorizedException 
   constructor() {
     super({
       message: 'Invalid email or password.',
-      error: 'UNAUTHORIZED',
+      error: ERROR_CATEGORIES.UNAUTHORIZED,
       errorCode: AUTH_LOGIN_ERROR_CODES.INVALID_CREDENTIALS,
       messageKey: AUTH_LOGIN_I18N_KEYS.INVALID_CREDENTIALS,
       statusCode: HttpStatus.UNAUTHORIZED,
@@ -32,7 +34,7 @@ export class AuthLoginAccountLockedException extends HttpException {
     super(
       {
         message: 'Too many failed login attempts. Account is temporarily locked.',
-        error: 'TOO_MANY_REQUESTS',
+        error: ERROR_CATEGORIES.TOO_MANY_REQUESTS,
         errorCode: AUTH_LOGIN_ERROR_CODES.ACCOUNT_LOCKED,
         messageKey: AUTH_LOGIN_I18N_KEYS.ACCOUNT_LOCKED,
         statusCode: HttpStatus.TOO_MANY_REQUESTS,
@@ -47,8 +49,9 @@ export class AuthLoginAccountInactiveException extends ForbiddenException {
   constructor() {
     super({
       message: 'This account is inactive or has no active workspace access.',
-      error: 'FORBIDDEN',
+      error: ERROR_CATEGORIES.FORBIDDEN,
       errorCode: AUTH_LOGIN_ERROR_CODES.ACCOUNT_INACTIVE,
+      messageKey: AUTH_LOGIN_I18N_KEYS.ACCOUNT_INACTIVE,
       statusCode: HttpStatus.FORBIDDEN,
     });
   }

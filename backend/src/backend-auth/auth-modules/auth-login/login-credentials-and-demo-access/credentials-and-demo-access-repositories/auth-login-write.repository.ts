@@ -103,4 +103,82 @@ export class AuthLoginWriteRepository {
     };
     await manager.getRepository(AuditLogEntity).insert(auditPayload);
   }
+
+  /**
+   * Inserts an additional hashed refresh token atomically only if the session is still active (no TOCTOU race).
+   */
+  async insertRefreshTokenForSession(
+    manager: EntityManager,
+    input: {
+      sessionId: string;
+      tokenFamilyId: string;
+      refreshTokenHash: string;
+      refreshExpiresAt: Date;
+    },
+  ): Promise<boolean> {
+    const rows = (await manager.query(
+      `INSERT INTO "auth_refresh_tokens" ("session_id", "token_family_id", "token_hash", "expires_at")
+       SELECT $1, $2, $3, $4
+       WHERE EXISTS (
+         SELECT 1 FROM "auth_device_sessions"
+         WHERE "id" = $1 AND "revoked_at" IS NULL AND "deleted_at" IS NULL
+       )
+       RETURNING "id"`,
+      [input.sessionId, input.tokenFamilyId, input.refreshTokenHash, input.refreshExpiresAt],
+    )) as Array<{ id: string }>;
+    return rows.length === 1;
+  }
+
+  /** Appends redacted AUTH.ACCOUNT.LOCKED outbox (UUID aggregateId) + audit entries when lockout triggers (Rules 30 & 54). */
+  async recordAccountLocked(
+    manager: EntityManager,
+    input: {
+      userId: string | null;
+      emailHash: string;
+      role: UserRole | null;
+      gymId: string | null;
+      correlationId: string;
+      ipAddress?: string;
+    },
+  ): Promise<void> {
+    const h = input.emailHash.toLowerCase();
+    // events_outbox.aggregate_id is PostgreSQL `uuid`; derive a deterministic RFC-4122-shaped UUID when userId is absent.
+    const aggregateId =
+      input.userId ??
+      `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+    const outboxPayload: QueryDeepPartialEntity<EventsOutboxEntity> = {
+      eventId: generateUuidV4(),
+      eventName: AUTH_LOGIN_EVENTS.ACCOUNT_LOCKED,
+      eventVersion: 1,
+      gymId: input.gymId,
+      branchId: null,
+      aggregateId,
+      correlationId: input.correlationId,
+      occurredAt: new Date(),
+      payload: {
+        userId: input.userId,
+        emailHash: input.emailHash,
+      } as QueryDeepPartialEntity<Record<string, unknown>>,
+      status: OutboxEventStatus.PENDING,
+      attempts: 0,
+      publishedAt: null,
+      lastError: null,
+    };
+    await manager.getRepository(EventsOutboxEntity).insert(outboxPayload);
+
+    const auditPayload: QueryDeepPartialEntity<AuditLogEntity> = {
+      gymId: input.gymId,
+      branchId: null,
+      actorId: input.userId ?? 'anonymous',
+      actorRole: input.role ?? 'UNKNOWN',
+      action: AUTH_LOGIN_EVENTS.ACCOUNT_LOCKED,
+      entityType: 'users',
+      entityId: input.userId ?? input.emailHash,
+      oldValue: null,
+      newValue: { emailHash: input.emailHash } as QueryDeepPartialEntity<Record<string, unknown>>,
+      correlationId: input.correlationId,
+      ipAddress: input.ipAddress ?? null,
+    };
+    await manager.getRepository(AuditLogEntity).insert(auditPayload);
+  }
 }

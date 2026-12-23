@@ -34,6 +34,7 @@ export const PUBLIC_LANDING_BOOKING_EVENTS = {
 export const PUBLIC_LANDING_BOOKING_ERROR_CODES = {
   NOT_FOUND: 'PUBLIC.BOOKING.NOT_FOUND',
   INVALID_DATE: 'PUBLIC.BOOKING.INVALID_DATE',
+  INVALID_NAME: 'PUBLIC.BOOKING.INVALID_NAME',
   IDEMPOTENCY_CONFLICT: 'IDEMPOTENCY.KEY.PAYLOAD_MISMATCH',
 } as const;
 
@@ -41,5 +42,6 @@ export const PUBLIC_LANDING_BOOKING_ERROR_CODES = {
 export const PUBLIC_LANDING_BOOKING_I18N_KEYS = {
   NOT_FOUND: 'errors.landing_booking.notFound',
   INVALID_DATE: 'errors.landing_booking.invalidDate',
+  INVALID_NAME: 'errors.landing_booking.invalidName',
   CREATED: 'messages.landing_booking.created',
 } as const;

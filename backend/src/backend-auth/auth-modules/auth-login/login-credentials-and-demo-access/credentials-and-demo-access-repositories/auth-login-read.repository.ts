@@ -50,4 +50,15 @@ export class AuthLoginReadRepository {
       })),
     };
   }
+
+  /** Checks whether an existing device session is still active via local parameterized SQL (zero sibling imports). */
+  async isSessionActive(sessionId: string): Promise<boolean> {
+    const dataSource = await this.masterDb.getDataSource();
+    const rows = (await dataSource.query(
+      `SELECT "revoked_at" FROM "auth_device_sessions"
+       WHERE "id" = $1 AND "deleted_at" IS NULL LIMIT 1`,
+      [sessionId],
+    )) as Array<{ revoked_at: Date | null }>;
+    return rows.length === 1 && rows[0]?.revoked_at === null;
+  }
 }

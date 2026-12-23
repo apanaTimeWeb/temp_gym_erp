@@ -10,6 +10,5 @@ import { LandingExperienceModule } from '@/backend-public/public-modules/public-
 /** Pure aggregator module for the public-landing domain container. */
 @Module({
   imports: [LandingBookingModule, LandingContactModule, LandingExperienceModule],
-  exports: [LandingBookingModule, LandingContactModule, LandingExperienceModule],
 })
 export class PublicLandingModule {}

@@ -9,6 +9,5 @@ import { SessionStatusRefreshAndRestoreModule } from '@/backend-auth/auth-module
 /** Pure aggregator module for the auth-session domain container. */
 @Module({
   imports: [SessionStatusRefreshAndRestoreModule, SessionGhostRestorationModule],
-  exports: [SessionStatusRefreshAndRestoreModule, SessionGhostRestorationModule],
 })
 export class AuthSessionModule {}

@@ -18,6 +18,12 @@ export interface AuthSessionRefreshPayload {
   readonly refreshToken: string;
 }
 
+/** Command outcome exposing whether refresh hit a stored Rule 103 Idempotency-Key. */
+export interface AuthSessionRefreshCommandResult {
+  readonly replayed: boolean;
+  readonly payload: AuthSessionRefreshPayload;
+}
+
 /** Internal refresh token lookup row (NEVER expose tokenHash). */
 export interface StoredRefreshTokenRow {
   readonly id: string;

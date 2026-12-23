@@ -9,6 +9,7 @@ import { AppConfigService } from '@/core/config/app-config.service';
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
+import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 import { AuthSessionCommandController } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-controllers/auth-session-command.controller';
 import { AuthSessionQueryController } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-controllers/auth-session-query.controller';
@@ -27,7 +28,15 @@ export const TEST_SESSION_CONFIG: Record<string, string | number> = {
 export async function createAuthSessionTestHarness(overrides: {
   readRepo: Partial<AuthSessionReadRepository>;
   writeRepo: Partial<AuthSessionWriteRepository>;
+  idempotency?: Partial<IdempotencyService>;
 }): Promise<TestingModule> {
+  const defaultIdempotency: Partial<IdempotencyService> = {
+    executeOnce: async (_input, action) => {
+      const res = await action();
+      return { replayed: false, statusCode: res.statusCode, body: res.body };
+    },
+  };
+
   return Test.createTestingModule({
     controllers: [AuthSessionQueryController, AuthSessionCommandController],
     providers: [
@@ -36,6 +45,7 @@ export async function createAuthSessionTestHarness(overrides: {
       { provide: AppConfigService, useValue: { get: (key: string) => TEST_SESSION_CONFIG[key] } },
       { provide: AuthSessionReadRepository, useValue: overrides.readRepo },
       { provide: AuthSessionWriteRepository, useValue: overrides.writeRepo },
+      { provide: IdempotencyService, useValue: overrides.idempotency ?? defaultIdempotency },
       { provide: MasterDataSourceProvider, useValue: { getDataSource: async () => ({}) } },
       {
         provide: UnitOfWorkService,

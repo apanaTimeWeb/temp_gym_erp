@@ -37,7 +37,7 @@ export class AuthLoginLockoutService {
     if (count === 1) {
       await client.expire(key, this.appConfig.get('AUTH_LOCKOUT_DURATION_SECONDS'));
     }
-    return count >= this.appConfig.get('AUTH_MAX_FAILED_LOGIN_ATTEMPTS');
+    return count === this.appConfig.get('AUTH_MAX_FAILED_LOGIN_ATTEMPTS');
   }
 
   /** Clears failed attempt counter after a successful authentication. */

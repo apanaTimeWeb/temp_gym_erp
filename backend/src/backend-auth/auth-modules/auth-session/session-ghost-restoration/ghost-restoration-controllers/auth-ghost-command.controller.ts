@@ -48,7 +48,7 @@ export class AuthGhostCommandController {
   })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
   exitGhostLogin(
-    @Body() dto: AuthGhostRestoreRequestDto,
+    @Body() dto: AuthGhostRestoreRequestDto | undefined,
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) idempotencyKey: string | undefined,
     @Headers(HTTP_HEADERS.X_IDEMPOTENCY_KEY) altIdempotencyKey: string | undefined,
     @Res({ passthrough: true }) res: Response,
@@ -57,7 +57,7 @@ export class AuthGhostCommandController {
     const result = this.orchestrator.acknowledgeGhostExit(
       actor?.userId ?? 'unknown',
       idempotencyKey ?? altIdempotencyKey,
-      dto.reason,
+      dto?.reason,
     );
     res.setHeader(HTTP_HEADERS.X_STUB_RESPONSE, 'true');
     return result.body;

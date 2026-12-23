@@ -19,6 +19,7 @@ export async function createAuthGhostTestHarness(): Promise<TestingModule> {
         useValue: {
           getRequestId: () => '550e8400-e29b-41d4-a716-446655440499',
           getActor: () => ({ userId: '550e8400-e29b-41d4-a716-446655440110' }),
+          getActorOrUndefined: () => ({ userId: '550e8400-e29b-41d4-a716-446655440110' }),
         },
       },
     ],

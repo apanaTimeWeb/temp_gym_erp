@@ -19,6 +19,12 @@ export interface AuthLoginResponsePayload {
   readonly user: AuthLoginPublicUser;
 }
 
+/** Command outcome exposing whether the login intent hit a stored Rule 103 Idempotency-Key. */
+export interface AuthLoginCommandResult {
+  readonly replayed: boolean;
+  readonly payload: AuthLoginResponsePayload;
+}
+
 /** Active tenant membership binding a global user to a gym/branch and role. */
 export interface AuthUserMembershipProjection {
   readonly membershipId: string;

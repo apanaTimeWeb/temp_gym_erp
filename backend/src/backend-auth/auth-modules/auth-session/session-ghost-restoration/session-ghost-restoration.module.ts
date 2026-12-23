@@ -10,6 +10,5 @@ import { AuthGhostOrchestratorService } from '@/backend-auth/auth-modules/auth-s
 @Module({
   controllers: [AuthGhostCommandController],
   providers: [AuthGhostOrchestratorService],
-  exports: [AuthGhostOrchestratorService],
 })
 export class SessionGhostRestorationModule {}

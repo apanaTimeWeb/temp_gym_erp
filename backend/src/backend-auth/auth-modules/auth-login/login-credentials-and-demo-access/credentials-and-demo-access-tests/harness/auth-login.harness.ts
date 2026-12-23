@@ -9,6 +9,7 @@ import { AppConfigService } from '@/core/config/app-config.service';
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
+import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 import { AuthLoginCommandController } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-controllers/auth-login-command.controller';
 import { AuthLoginReadRepository } from '@/backend-auth/auth-modules/auth-login/login-credentials-and-demo-access/credentials-and-demo-access-repositories/auth-login-read.repository';
@@ -31,7 +32,15 @@ export async function createAuthLoginTestHarness(overrides: {
   readRepo: Partial<AuthLoginReadRepository>;
   writeRepo: Partial<AuthLoginWriteRepository>;
   lockoutService: Partial<AuthLoginLockoutService>;
+  idempotency?: Partial<IdempotencyService>;
 }): Promise<TestingModule> {
+  const defaultIdempotency: Partial<IdempotencyService> = {
+    executeOnce: async (_input, action) => {
+      const res = await action();
+      return { replayed: false, statusCode: res.statusCode, body: res.body };
+    },
+  };
+
   return Test.createTestingModule({
     controllers: [AuthLoginCommandController],
     providers: [
@@ -45,6 +54,7 @@ export async function createAuthLoginTestHarness(overrides: {
       { provide: AuthLoginReadRepository, useValue: overrides.readRepo },
       { provide: AuthLoginWriteRepository, useValue: overrides.writeRepo },
       { provide: AuthLoginLockoutService, useValue: overrides.lockoutService },
+      { provide: IdempotencyService, useValue: overrides.idempotency ?? defaultIdempotency },
       { provide: MasterDataSourceProvider, useValue: { getDataSource: async () => ({}) } },
       {
         provide: UnitOfWorkService,

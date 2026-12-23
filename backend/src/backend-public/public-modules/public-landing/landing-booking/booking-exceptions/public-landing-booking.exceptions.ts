@@ -3,6 +3,8 @@
 
 import { BadRequestException, HttpStatus, NotFoundException } from '@nestjs/common';
 
+import { ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
+
 import {
   PUBLIC_LANDING_BOOKING_ERROR_CODES,
   PUBLIC_LANDING_BOOKING_I18N_KEYS,
@@ -13,7 +15,7 @@ export class PublicLandingBookingNotFoundException extends NotFoundException {
   constructor(bookingId: string) {
     super({
       message: `Booking "${bookingId}" was not found.`,
-      error: 'NOT_FOUND',
+      error: ERROR_CATEGORIES.NOT_FOUND,
       errorCode: PUBLIC_LANDING_BOOKING_ERROR_CODES.NOT_FOUND,
       messageKey: PUBLIC_LANDING_BOOKING_I18N_KEYS.NOT_FOUND,
       statusCode: HttpStatus.NOT_FOUND,
@@ -21,14 +23,29 @@ export class PublicLandingBookingNotFoundException extends NotFoundException {
   }
 }
 
-/** Thrown when a submitted booking date is malformed or outside acceptable range. */
+/** Thrown when a submitted booking date is malformed, non-existent, or in the past. */
 export class PublicLandingBookingInvalidDateException extends BadRequestException {
-  constructor() {
+  constructor(
+    message = 'Booking date must be a valid current or future ISO-8601 datetime string.',
+  ) {
     super({
-      message: 'Booking date must be a valid ISO-8601 datetime string.',
-      error: 'VALIDATION_ERROR',
+      message,
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
       errorCode: PUBLIC_LANDING_BOOKING_ERROR_CODES.INVALID_DATE,
       messageKey: PUBLIC_LANDING_BOOKING_I18N_KEYS.INVALID_DATE,
+      statusCode: HttpStatus.BAD_REQUEST,
+    });
+  }
+}
+
+/** Thrown when visitor name becomes empty after HTML/control-character sanitization. */
+export class PublicLandingBookingInvalidNameException extends BadRequestException {
+  constructor() {
+    super({
+      message: 'Visitor name must contain valid printable characters.',
+      error: ERROR_CATEGORIES.VALIDATION_ERROR,
+      errorCode: PUBLIC_LANDING_BOOKING_ERROR_CODES.INVALID_NAME,
+      messageKey: PUBLIC_LANDING_BOOKING_I18N_KEYS.INVALID_NAME,
       statusCode: HttpStatus.BAD_REQUEST,
     });
   }

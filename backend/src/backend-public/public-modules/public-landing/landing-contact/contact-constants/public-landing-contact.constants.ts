@@ -16,10 +16,12 @@ export const PUBLIC_LANDING_CONTACT_EVENTS = {
 /** Local error codes (Rule 64). */
 export const PUBLIC_LANDING_CONTACT_ERROR_CODES = {
   NOT_FOUND: 'PUBLIC.CONTACT.NOT_FOUND',
+  INVALID_CONTENT: 'PUBLIC.CONTACT.INVALID_CONTENT',
 } as const;
 
 /** Translation keys backed by contact-locales/{en,hi} (Rule 107). */
 export const PUBLIC_LANDING_CONTACT_I18N_KEYS = {
   NOT_FOUND: 'errors.landing_contact.notFound',
+  INVALID_CONTENT: 'errors.landing_contact.invalidContent',
   CREATED: 'messages.landing_contact.created',
 } as const;

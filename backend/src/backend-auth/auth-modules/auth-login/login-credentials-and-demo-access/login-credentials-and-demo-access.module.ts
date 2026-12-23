@@ -20,6 +20,5 @@ import { AuthLoginOrchestratorService } from '@/backend-auth/auth-modules/auth-l
     AuthLoginLockoutService,
     AuthLoginOrchestratorService,
   ],
-  exports: [AuthLoginOrchestratorService],
 })
 export class LoginCredentialsAndDemoAccessModule {}

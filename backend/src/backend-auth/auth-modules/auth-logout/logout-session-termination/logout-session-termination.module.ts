@@ -11,6 +11,5 @@ import { AuthLogoutOrchestratorService } from '@/backend-auth/auth-modules/auth-
 @Module({
   controllers: [AuthLogoutCommandController],
   providers: [AuthLogoutWriteRepository, AuthLogoutOrchestratorService],
-  exports: [AuthLogoutOrchestratorService],
 })
 export class LogoutSessionTerminationModule {}

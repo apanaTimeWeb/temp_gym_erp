@@ -24,7 +24,14 @@ function readCookieValue(cookieHeader: string | undefined, name: string): string
     const [key, ...rest] = part.split('=');
     if (key?.trim() === name) {
       const value = rest.join('=').trim();
-      return value.length > 0 ? decodeURIComponent(value) : undefined;
+      if (value.length === 0) {
+        return undefined;
+      }
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return undefined;
+      }
     }
   }
   return undefined;
@@ -55,7 +62,7 @@ export class AuthLogoutCommandController {
     description: 'Idempotency key reused with different payload.',
   })
   async logout(
-    @Body() dto: AuthLogoutRequestDto,
+    @Body() dto: AuthLogoutRequestDto | undefined,
     @Headers(HTTP_HEADERS.AUTHORIZATION) authorizationHeader: string | undefined,
     @Headers('cookie') cookieHeader: string | undefined,
     @Headers(HTTP_HEADERS.IDEMPOTENCY_KEY) idempotencyKey: string | undefined,
@@ -63,7 +70,7 @@ export class AuthLogoutCommandController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ success: true; message: string; data: null; requestId: string }> {
     const refreshToken =
-      dto.refreshToken ?? readCookieValue(cookieHeader, AUTH_SESSION_COOKIES.REFRESH_TOKEN);
+      dto?.refreshToken ?? readCookieValue(cookieHeader, AUTH_SESSION_COOKIES.REFRESH_TOKEN);
     const result = await this.orchestrator.logout({
       authorizationHeader,
       refreshToken,

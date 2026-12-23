@@ -8,7 +8,7 @@
     "AppConfigService",
     "TenantContext",
     "UnitOfWorkService",
-    "RedisClientService",
+    "RedisClientService/IdempotencyService",
     "JwtService",
     "RateLimitGuard"
   ],

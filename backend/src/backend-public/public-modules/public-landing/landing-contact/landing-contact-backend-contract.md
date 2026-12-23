@@ -1,7 +1,9 @@
 # landing-contact — API & Event Contract
 
 - **Endpoint:** `POST /api/v1/landing/contact` (`@Public()`, `@Idempotent()`, `PUBLIC_FORM`, `TIER_2_STANDARD_CRUD`)
-- **Request:** `{ name, email, message }`
-- **Success (`201`):** `{ success: true, message, data: null, requestId }`
+- **Headers:** `Idempotency-Key` (UUIDv4, accepts `X-Idempotency-Key` fallback); replays emit `X-Cache: IDEMPOTENCY_HIT`
+- **Request:** `{ name, email, message }` (strings trimmed; rejects empty-after-sanitize `name`/`message`; idempotency hashes normalized payload)
+- **Errors:** `400` validation / `PUBLIC.CONTACT.INVALID_CONTENT`, `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`
+- **Success (`201`):** `{ success: true, message, data: null, requestId }` (omits `statusCode` and `meta`)
 - **Event:** `PUBLIC.CONTACT.SUBMITTED` (`events_outbox`)
 - **Table:** `MASTER_DB.public_contacts`

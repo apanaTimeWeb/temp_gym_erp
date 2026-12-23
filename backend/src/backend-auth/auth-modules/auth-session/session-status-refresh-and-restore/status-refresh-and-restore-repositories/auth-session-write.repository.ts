@@ -44,6 +44,31 @@ export class AuthSessionWriteRepository {
     );
   }
 
+  /**
+   * Appends a successor hashed token atomically only if the session is still active (Rule 103, zero TOCTOU race).
+   */
+  async insertReplayRefreshToken(
+    manager: EntityManager,
+    input: {
+      sessionId: string;
+      tokenFamilyId: string;
+      newTokenHash: string;
+      newExpiresAt: Date;
+    },
+  ): Promise<boolean> {
+    const rows = (await manager.query(
+      `INSERT INTO "auth_refresh_tokens" ("session_id", "token_family_id", "token_hash", "expires_at")
+       SELECT $1, $2, $3, $4
+       WHERE EXISTS (
+         SELECT 1 FROM "auth_device_sessions"
+         WHERE "id" = $1 AND "revoked_at" IS NULL AND "deleted_at" IS NULL
+       )
+       RETURNING "id"`,
+      [input.sessionId, input.tokenFamilyId, input.newTokenHash, input.newExpiresAt],
+    )) as Array<{ id: string }>;
+    return rows.length === 1;
+  }
+
   /** Breach-containment: flags reused token, revokes device session, deactivates push devices, logs audit & outbox. */
   async revokeOnTokenReuse(
     manager: EntityManager,

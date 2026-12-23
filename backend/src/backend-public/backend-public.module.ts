@@ -9,6 +9,5 @@ import { PublicLandingModule } from '@/backend-public/public-modules/public-land
 /** Role module for backend-public. */
 @Module({
   imports: [PublicCoreModule, PublicLandingModule],
-  exports: [PublicLandingModule],
 })
 export class BackendPublicModule {}

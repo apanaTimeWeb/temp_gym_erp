@@ -21,5 +21,6 @@ export const AUTH_LOGIN_ERROR_CODES = {
 export const AUTH_LOGIN_I18N_KEYS = {
   INVALID_CREDENTIALS: 'errors.auth_login.invalidCredentials',
   ACCOUNT_LOCKED: 'errors.auth_login.accountLocked',
+  ACCOUNT_INACTIVE: 'errors.auth_login.accountInactive',
   SUCCESS: 'messages.auth_login.success',
 } as const;

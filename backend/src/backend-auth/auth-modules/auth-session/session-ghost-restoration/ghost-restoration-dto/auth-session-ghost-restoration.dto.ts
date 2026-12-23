@@ -3,13 +3,18 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsOptional, IsString, MaxLength } from 'class-validator';
+
+const trimString = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? value.trim() : value;
 
 /** Optional audit metadata body for ghost-session restoration endpoint. */
 export class AuthGhostRestoreRequestDto {
   @ApiPropertyOptional({
     description: 'Optional client-supplied exit reason for future Wave 2 audit trail.',
   })
+  @Transform(trimString)
   @IsOptional()
   @IsString()
   @MaxLength(200)

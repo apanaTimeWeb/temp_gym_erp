@@ -8,10 +8,15 @@
     "AppConfigService",
     "TenantContext",
     "UnitOfWorkService",
+    "IdempotencyService",
     "JwtService",
     "RateLimitGuard"
   ],
-  "emittedEvents": ["AUTH.SESSION.REFRESHED", "AUTH.REFRESH.REUSE_DETECTED", "AUTH.SESSION.REVOKED"],
+  "emittedEvents": [
+    "AUTH.SESSION.REFRESHED",
+    "AUTH.REFRESH.REUSE_DETECTED",
+    "AUTH.SESSION.REVOKED"
+  ],
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": true

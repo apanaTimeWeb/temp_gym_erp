@@ -1,7 +1,12 @@
 # login-credentials-and-demo-access — API & Event Contract
 
-- **Endpoint:** `POST /api/v1/auth/login` (`@Public()`, `PUBLIC_AUTH`, `TIER_2_STANDARD_CRUD`)
-- **Request:** `{ email, password }`
-- **Success (`200`):** `{ success: true, message, data: { accessToken, refreshToken, user }, requestId }`
-- **Events:** `AUTH.SESSION.CREATED` (`events_outbox`)
+- **Endpoint:** `POST /api/v1/auth/login` (`@Public()`, `@Idempotent()`, `PUBLIC_AUTH`, `TIER_2_STANDARD_CRUD`)
+- **Headers:** `Idempotency-Key` (required RFC-4122 UUIDv4; accepts `X-Idempotency-Key` fallback). Replays emit `X-Cache: IDEMPOTENCY_HIT`.
+- **Request:** `{ email, password }` (`email` trimmed/lowercased max 254; `password` never trimmed, min 6, max 128)
+- **Success (`200`):** `{ success: true, message, data: { accessToken, refreshToken, user }, requestId }` (omits `statusCode` and `meta` per `AuthBackendLoginResponseSchema`)
+- **Errors:** `400` validation / missing or invalid `Idempotency-Key`, `401 AUTH.LOGIN.BACKEND_REJECTED`, `403 AUTH.LOGIN.ACCOUNT_INACTIVE`, `409 IDEMPOTENCY.KEY.PAYLOAD_MISMATCH`, `429 AUTH.ACCOUNT.LOCKED`
+- **Secret Hygiene:** `idempotency_keys.request_hash` hashes `{ email, credentialDigest }` (SHA-256 of `email + '\0' + password` matching frontend `AuthIdempotencyFingerprintUtilities.forLogin`); `idempotency_keys.response_body` stores **only** `{ sessionId, user }` — zero raw `accessToken` or `refreshToken` persisted in PostgreSQL (Rule 52).
+- **Demo Login Boundary:** `POST /frontend_auth/auth/demo_login` is a development-only Next.js BFF mock gate (`404 AUTH.DEMO.DISABLED` when off). Backend intentionally exposes **zero** demo-login backdoor endpoint (Rule 0G-B).
+- **Frontend Gateway Note:** `AuthLoginCredentialsAndDemoAccessSessionRouteHandler.ts` currently maps non-`400/401/403` backend statuses (including `429` lockout and `409` idempotency conflict) to `502 UPSTREAM_UNAVAILABLE`. Backend retains strict Rule 54 / Rule 103 semantics.
+- **Events:** `AUTH.SESSION.CREATED`, `AUTH.ACCOUNT.LOCKED` (`events_outbox` + redacted `audit_logs`)
 - **Tables Owned:** `MASTER_DB.users`, `MASTER_DB.auth_user_tenant_memberships`

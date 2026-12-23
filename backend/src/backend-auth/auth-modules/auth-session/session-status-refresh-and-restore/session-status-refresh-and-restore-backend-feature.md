@@ -17,11 +17,11 @@ Owns `GET /api/v1/auth/me`, `POST /api/v1/auth/refresh` (with reuse breach conta
 
 ## 3. Controller & Endpoint Inventory
 - `AuthSessionQueryController`: `GET /api/v1/auth/me` (Bearer JWT, `AUTHENTICATED_READ`).
-- `AuthSessionCommandController`: `POST /api/v1/auth/refresh` (`@Public()`, `PUBLIC_AUTH_REFRESH`), `POST /api/v1/auth/set-cookie` + `set_cookie` (`410 Gone`).
+- `AuthSessionCommandController`: `POST /api/v1/auth/refresh` (`@Public()`, `@Idempotent()`, `PUBLIC_AUTH_REFRESH`), `POST /api/v1/auth/set-cookie` + `set_cookie` (`410 Gone`).
 
 ## 4. Frozen API Contract
 ### Request Shapes
-`/auth/refresh`: `{ refreshToken?: string }` (falls back to HttpOnly `gymsmart_refresh_token` cookie).
+`/auth/refresh`: `{ refreshToken?: string }` (priority: body -> `Authorization: Bearer <refreshToken>` -> HttpOnly `gymsmart_refresh_token` cookie; requires UUIDv4 `Idempotency-Key`).
 ### Response Shapes
 `/auth/me`: `{ success: true, message, data: { id, name, email, role, tenantId? }, requestId }`.
 `/auth/refresh`: `{ success: true, message, data: { accessToken, refreshToken }, requestId }`.
@@ -40,7 +40,7 @@ Owns `MASTER_DB.auth_device_sessions`, `MASTER_DB.auth_refresh_tokens`, `MASTER_
 
 ## 9. Repository Layer & Query Methods
 - `AuthSessionReadRepository`: `findActiveUserProfile()`, `findRefreshTokenByHash()`.
-- `AuthSessionWriteRepository`: `rotateRefreshToken()`, `revokeOnTokenReuse()`.
+- `AuthSessionWriteRepository`: `rotateRefreshToken()`, `insertReplayRefreshToken()` (atomic active-session guard), `revokeOnTokenReuse()`.
 
 ## 10. Caching Strategy & Redis Key Registry
 None (refresh rotation always queries authoritative PostgreSQL state).
@@ -52,7 +52,7 @@ Emits `AUTH.REFRESH.REUSE_DETECTED` on breach containment. Registers `AUTH.SESSI
 Outbox relay via host `OutboxRelayService`.
 
 ## 13. Concurrency, Locks & Idempotency Rules
-Atomic `UnitOfWork` rotation ensures only one successor token is active per rotated token hash (`UQ_auth_ref_tok_token_hash`).
+Requires UUIDv4 `Idempotency-Key` (`Rule 103`). Stores only `{ sessionId, userId }` in `idempotency_keys.response_body` and hashes `{ tokenHash }` only (zero raw tokens in PostgreSQL — `Rule 52`). Exact retries return `X-Cache: IDEMPOTENCY_HIT` without triggering reuse breach revocation; reuse with a new key revokes the entire device session immediately. Atomic `UnitOfWork` rotation ensures only one successor token is active per rotated token hash (`UQ_auth_ref_tok_token_hash`).
 
 ## 14. Error & Exception Registry
 - `401 AUTH.REFRESH.MISSING_TOKEN` / `AUTH.REFRESH.REJECTED` / `AUTH.TOKEN.INVALID`
@@ -62,7 +62,7 @@ Atomic `UnitOfWork` rotation ensures only one successor token is active per rota
 Only SHA-256 refresh hashes stored; reused tokens trigger immediate full-session revocation + audit trail (`Rule 52`).
 
 ## 16. Approved External & Infrastructure Dependencies
-`ApiResponse`, `AppConfigService`, `TenantContext`, `UnitOfWorkService`, `JwtService`, `RateLimitGuard` (`6 / 7`).
+`ApiResponse`, `AppConfigService`, `TenantContext`, `UnitOfWorkService`, `IdempotencyService`, `JwtService`, `RateLimitGuard` (`7 / 7`).
 
 ## 17. File Responsibility Map & Architecture Exceptions
 Every TS file carries `// RESPONSIBILITY:` + `// FLOW:` headers and obeys `Rule 75` ceilings.

@@ -9,7 +9,10 @@
       "name": "Login (Credentials)",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
         "url": "{{baseUrl}}/api/v1/auth/login",
         "body": {
           "mode": "raw",

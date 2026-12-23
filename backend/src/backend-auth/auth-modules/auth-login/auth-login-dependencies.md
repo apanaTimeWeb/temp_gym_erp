@@ -2,7 +2,7 @@
 
 ## Consumed Host Infrastructure
 - `CoreModule` (`AppConfigService`, `JwtModule`, `RATE_LIMIT_TIERS`)
-- `InfrastructureModule` (`MasterDataSourceProvider`, `UnitOfWorkService`, `RedisClientService`, `TenantContextService`)
+- `InfrastructureModule` (`MasterDataSourceProvider`, `UnitOfWorkService`, `RedisClientService`, `IdempotencyService`, `TenantContextService`)
 
 ## Same-DB Table Integration (Zero Code Coupling — Rule 39A)
 - Writes rows to `auth_device_sessions` and `auth_refresh_tokens` (DDL owned by `auth-session/session-status-refresh-and-restore`) using local parameterized SQL inside the shared `MASTER_DB` transaction.
@@ -10,4 +10,4 @@
 
 ## Durable Events Emitted (via `events_outbox`)
 - `AUTH.SESSION.CREATED`
-- `AUTH.ACCOUNT.LOCKED` (reserved emission key)
+- `AUTH.ACCOUNT.LOCKED` (emitted on exact lockout threshold crossing, UUID-safe `aggregateId`)

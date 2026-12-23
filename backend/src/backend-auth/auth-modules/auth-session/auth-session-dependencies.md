@@ -2,7 +2,7 @@
 
 ## Consumed Host Infrastructure
 - `CoreModule` (`AppConfigService`, `JwtModule`, `RATE_LIMIT_TIERS`, `JwtAuthGuard`)
-- `InfrastructureModule` (`MasterDataSourceProvider`, `UnitOfWorkService`, `TenantContextService`)
+- `InfrastructureModule` (`MasterDataSourceProvider`, `UnitOfWorkService`, `IdempotencyService`, `TenantContextService`)
 
 ## Same-DB Table Ownership (Rule 39A)
 - DDL Owner of `auth_device_sessions`, `auth_refresh_tokens`, `auth_push_devices`.

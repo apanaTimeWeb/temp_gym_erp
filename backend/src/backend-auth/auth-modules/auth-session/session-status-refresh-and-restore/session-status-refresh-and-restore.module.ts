@@ -17,6 +17,5 @@ import { AuthSessionOrchestratorService } from '@/backend-auth/auth-modules/auth
     AuthSessionWriteRepository,
     AuthSessionOrchestratorService,
   ],
-  exports: [AuthSessionOrchestratorService],
 })
 export class SessionStatusRefreshAndRestoreModule {}

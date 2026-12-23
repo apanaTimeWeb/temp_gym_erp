@@ -8,6 +8,5 @@ import { LogoutSessionTerminationModule } from '@/backend-auth/auth-modules/auth
 /** Pure aggregator module for the auth-logout domain container. */
 @Module({
   imports: [LogoutSessionTerminationModule],
-  exports: [LogoutSessionTerminationModule],
 })
 export class AuthLogoutModule {}

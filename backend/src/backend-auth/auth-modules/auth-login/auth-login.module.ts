@@ -8,6 +8,5 @@ import { LoginCredentialsAndDemoAccessModule } from '@/backend-auth/auth-modules
 /** Pure aggregator module for the auth-login domain container. */
 @Module({
   imports: [LoginCredentialsAndDemoAccessModule],
-  exports: [LoginCredentialsAndDemoAccessModule],
 })
 export class AuthLoginModule {}

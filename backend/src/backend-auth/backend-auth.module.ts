@@ -11,6 +11,5 @@ import { AuthSessionModule } from '@/backend-auth/auth-modules/auth-session/auth
 /** Role module for backend-auth (auth-password-reset remains reserved until frontend contract exists). */
 @Module({
   imports: [AuthCoreModule, AuthLoginModule, AuthSessionModule, AuthLogoutModule],
-  exports: [AuthLoginModule, AuthSessionModule, AuthLogoutModule],
 })
 export class BackendAuthModule {}

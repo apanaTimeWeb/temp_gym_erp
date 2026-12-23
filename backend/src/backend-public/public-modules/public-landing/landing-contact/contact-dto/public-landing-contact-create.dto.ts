@@ -3,13 +3,19 @@
 
 import { ApiProperty } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
+function trimString({ value }: { value: unknown }): unknown {
+  return typeof value === 'string' ? value.trim() : value;
+}
+
 /**
- * Request DTO mirroring frontend PublicLandingContactApiPayloadSchema 1:1.
+ * Request DTO mirroring frontend PublicLandingContactApiPayloadSchema 1:1 (trims strings before validation).
  */
 export class PublicLandingContactCreateDto {
   @ApiProperty({ description: 'Sender full name', maxLength: 120, example: 'Priya Singh' })
+  @Transform(trimString)
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)
@@ -20,6 +26,7 @@ export class PublicLandingContactCreateDto {
     maxLength: 254,
     example: 'priya@example.com',
   })
+  @Transform(trimString)
   @IsEmail()
   @MaxLength(254)
   email!: string;
@@ -29,6 +36,7 @@ export class PublicLandingContactCreateDto {
     maxLength: 2000,
     example: 'Interested in multi-branch Gym ERP pricing.',
   })
+  @Transform(trimString)
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)

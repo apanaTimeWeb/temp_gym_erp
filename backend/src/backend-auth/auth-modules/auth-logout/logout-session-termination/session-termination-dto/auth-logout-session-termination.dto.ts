@@ -3,7 +3,11 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
+import { Transform } from 'class-transformer';
 import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+
+const trimString = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? value.trim() : value;
 
 /** Optional payload permitting refresh-token-based session termination when cookies are absent. */
 export class AuthLogoutRequestDto {
@@ -12,6 +16,7 @@ export class AuthLogoutRequestDto {
       'Optional refresh token used to revoke the session when access token is absent or expired.',
     maxLength: 2048,
   })
+  @Transform(trimString)
   @IsOptional()
   @IsString()
   @MinLength(10)

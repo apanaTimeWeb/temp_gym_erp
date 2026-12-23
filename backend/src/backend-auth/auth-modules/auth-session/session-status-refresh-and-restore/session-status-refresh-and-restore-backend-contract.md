@@ -1,7 +1,11 @@
 # session-status-refresh-and-restore — API & Event Contract
 
-- `GET /api/v1/auth/me` -> `{ id, name, email, role, tenantId? }`
-- `POST /api/v1/auth/refresh` -> `{ accessToken, refreshToken }` (reuse revokes session)
-- `POST /api/v1/auth/set-cookie` & `set_cookie` -> `410 Gone`
+- `GET /api/v1/auth/me` -> `{ id, name, email, role, tenantId? }` (supports `?format=rag`)
+- `POST /api/v1/auth/refresh` (`@Public()`, `@Idempotent()`) -> accepts refresh token from body (`refreshToken`), `Authorization: Bearer <refreshToken>` (primary `frontend_auth` BFF wire contract), or `gymsmart_refresh_token` HttpOnly cookie -> `{ accessToken, refreshToken }`
+  - `Idempotency-Key` (UUIDv4, accepts `X-Idempotency-Key` fallback); replays emit `X-Cache: IDEMPOTENCY_HIT` and do **not** trigger false reuse revocation
+  - `idempotency_keys.request_hash` hashes `{ tokenHash }` only; `idempotency_keys.response_body` stores `{ sessionId, userId }` only (zero raw tokens in PostgreSQL — Rule 52)
+  - Reuse of an already-rotated token with a **new** `Idempotency-Key` revokes the entire `auth_device_sessions` row, deactivates `auth_push_devices`, and emits `AUTH.REFRESH.REUSE_DETECTED`
+- `POST /api/v1/auth/set-cookie` & `set_cookie` -> `410 Gone` (`AUTH.SESSION.SET_COOKIE_RETIRED`)
+- Frontend Gateway Note: `AuthSessionStatusRefreshAndRestoreRefreshRouteHandler.ts` maps non-`401` backend errors (including `409` idempotency conflict) to `502 REFRESH_UPSTREAM_UNAVAILABLE`; backend preserves Rule 103 semantics.
 - Event: `AUTH.REFRESH.REUSE_DETECTED`
 - Tables Owned: `auth_device_sessions`, `auth_refresh_tokens`, `auth_push_devices`
