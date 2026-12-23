@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Individual payment method enum required by Rule 118. */
 export enum PaymentMethod {
@@ -29,7 +29,7 @@ export enum PaymentStatus {
 
 /** Tenant payments ledger row (minor units only). */
 @Entity({ name: 'payments' })
-export class PaymentEntity extends BaseTenantEntity {
+export class PaymentEntity extends BaseBranchEntity {
   @Column({ name: 'member_id', type: 'uuid', nullable: true })
   memberId!: string | null;
 

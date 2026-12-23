@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Salary advance workflow status enum. */
 export enum SalaryAdvanceStatus {
@@ -16,7 +16,7 @@ export enum SalaryAdvanceStatus {
 
 /** Staff salary advance ledger (minor units only). */
 @Entity({ name: 'salary_advances' })
-export class SalaryAdvanceEntity extends BaseTenantEntity {
+export class SalaryAdvanceEntity extends BaseBranchEntity {
   @Column({ name: 'staff_id', type: 'uuid' })
   staffId!: string;
 

@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Payout disbursement status enum. */
 export enum PayoutStatus {
@@ -15,7 +15,7 @@ export enum PayoutStatus {
 
 /** Branch-scoped disbursement payout ledger. */
 @Entity({ name: 'payouts' })
-export class PayoutEntity extends BaseTenantEntity {
+export class PayoutEntity extends BaseBranchEntity {
   @Column({ name: 'recipient_name', type: 'varchar', length: 120 })
   recipientName!: string;
 

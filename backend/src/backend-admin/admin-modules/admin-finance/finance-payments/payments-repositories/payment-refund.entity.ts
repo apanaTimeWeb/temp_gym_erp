@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Refund settlement lifecycle statuses. */
 export enum PaymentRefundStatus {
@@ -15,7 +15,7 @@ export enum PaymentRefundStatus {
 
 /** Payment refund tracking table enforcing bidirectional ledger reversal traceability (Rule 119). */
 @Entity({ name: 'payment_refunds' })
-export class PaymentRefundEntity extends BaseTenantEntity {
+export class PaymentRefundEntity extends BaseBranchEntity {
   @Column({ name: 'payment_id', type: 'uuid' })
   paymentId!: string;
 

@@ -3,11 +3,11 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Many-to-many assignment binding a staff member to one or more gym branches. */
 @Entity({ name: 'branch_staff' })
-export class BranchStaffEntity extends BaseTenantEntity {
+export class BranchStaffEntity extends BaseBranchEntity {
   @Column({ name: 'staff_id', type: 'uuid' })
   staffId!: string;
 

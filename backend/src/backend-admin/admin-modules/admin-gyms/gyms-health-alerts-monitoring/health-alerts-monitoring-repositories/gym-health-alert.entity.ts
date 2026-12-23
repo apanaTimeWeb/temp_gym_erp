@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Severity level enum for tenant branch operational health alerts. */
 export enum GymHealthAlertSeverity {
@@ -21,7 +21,7 @@ export enum GymHealthAlertStatus {
 
 /** Branch-scoped operational anomaly alert table. */
 @Entity({ name: 'gym_health_alerts' })
-export class GymHealthAlertEntity extends BaseTenantEntity {
+export class GymHealthAlertEntity extends BaseBranchEntity {
   @Column({ name: 'title', type: 'varchar', length: 160 })
   title!: string;
 

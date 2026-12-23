@@ -3,6 +3,7 @@
 
 import { IsNull } from 'typeorm';
 
+import type { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 import type { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
 import type { TenantScopeType } from '@/core/types/tenant-context.types';
 import type { TenantContextService } from '@/infrastructure/context/tenant-context.service';
@@ -13,7 +14,7 @@ import type { FindOptionsWhere, Repository, SelectQueryBuilder } from 'typeorm';
  * Automatically injects gymId (+ branchId when BRANCH_SCOPED) and deletedAt IS NULL.
  * Keeps generic persistence save() protected so services MUST invoke named mutation methods (Rule 99).
  */
-export abstract class TenantAwareRepository<TEntity extends BaseTenantEntity> {
+export abstract class TenantAwareRepository<TEntity extends BaseTenantEntity | BaseBranchEntity> {
   /** Declared scope enforced on every query produced by this repository (Rule 0G). */
   protected abstract readonly scopeType: Extract<TenantScopeType, 'GYM_SCOPED' | 'BRANCH_SCOPED'>;
 

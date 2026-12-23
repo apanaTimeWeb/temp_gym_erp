@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Explicit host composition registry of ALL TENANT_DB TypeORM entities (zero core/infra -> feature coupling).
-// FLOW: AppModule constructor -> registers TENANT_DB entities with DatabaseConfig.
+// FLOW: AppModule constructor -> registers all 57 TENANT_DB entities with DatabaseConfig.
 
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsLogEntity } from '@/core/entities/events-log.entity';
@@ -35,8 +35,32 @@ import { MemberEntity } from '@/backend-admin/admin-modules/admin-members/member
 import { ReferralSourceEntity } from '@/backend-admin/admin-modules/admin-sales/sales-overview/overview-repositories/referral-source.entity';
 import { TenantRolePermissionOverrideEntity } from '@/backend-admin/admin-modules/admin-security/security-permissions-management/permissions-management-repositories/tenant-role-permission-override.entity';
 import { TenantSettingEntity } from '@/backend-admin/admin-modules/admin-settings/settings-management/management-repositories/tenant-setting.entity';
+import { CommunicationAutomationEntity } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-repositories/communication-automation.entity';
+import { GrievanceEntity } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-repositories/grievance.entity';
+import { SupportTicketEntity } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-repositories/support-ticket.entity';
+import { InquiryEntity } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-repositories/inquiry.entity';
+import { MaintenanceRequestEntity } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-repositories/maintenance-request.entity';
+import { MemberSubscriptionEntity } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-repositories/member-subscription.entity';
+import { MembershipChangeRequestEntity } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-repositories/membership-change-request.entity';
+import { ReferralEntity } from '@/backend-manager/manager-modules/manager-reports-referrals/referrals-rewards/referrals-rewards-repositories/referral.entity';
+import { StoreOrderItemEntity } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-repositories/store-order-item.entity';
+import { StoreOrderEntity } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-repositories/store-order.entity';
+import { StoreProductEntity } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-repositories/store-product.entity';
+import { PtAssignmentEntity } from '@/backend-manager/manager-modules/manager-schedule-personal-training/pt-assignments/pt-assignments-repositories/pt-assignment.entity';
+import { PtPackageEntity } from '@/backend-manager/manager-modules/manager-schedule-personal-training/pt-assignments/pt-assignments-repositories/pt-package.entity';
+import { TrainerShiftEntity } from '@/backend-manager/manager-modules/manager-schedule-personal-training/trainer-schedule/trainer-schedule-repositories/trainer-shift.entity';
+import { ExerciseEntity } from '@/backend-manager/manager-modules/manager-workout-diet-library/exercise-library/exercise-library-repositories/exercise.entity';
+import { AssignedDietPlanEntity } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-repositories/assigned-diet-plan.entity';
+import { DietPlanEntity } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-repositories/diet-plan.entity';
+import { AssignedWorkoutPlanEntity } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-repositories/assigned-workout-plan.entity';
+import { WorkoutPlanEntity } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-repositories/workout-plan.entity';
+import { MemberProgressLogEntity } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-repositories/member-progress-log.entity';
+import { CoachingSessionEntity } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-repositories/coaching-session.entity';
+import { TrainerNoteEntity } from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-repositories/trainer-note.entity';
+import { TrainerLeaveRequestEntity } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-repositories/trainer-leave-request.entity';
+import { TrainerAvailabilityEntity } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-repositories/trainer-availability.entity';
 
-/** Authoritative TENANT_DB entity list (4 core + 29 admin = 33 tables so far; manager & trainer append in E3-E4). */
+/** Authoritative TENANT_DB entity list (4 core + 29 admin + 19 manager + 5 trainer = 57 tables). */
 export const TENANT_HOST_ENTITIES = [
   EventsOutboxEntity,
   IdempotencyKeyEntity,
@@ -71,4 +95,28 @@ export const TENANT_HOST_ENTITIES = [
   CampaignRecipientEntity,
   DataExportRequestEntity,
   GymHealthAlertEntity,
+  MemberSubscriptionEntity,
+  MembershipChangeRequestEntity,
+  CommunicationAutomationEntity,
+  InquiryEntity,
+  GrievanceEntity,
+  MaintenanceRequestEntity,
+  ReferralEntity,
+  SupportTicketEntity,
+  StoreProductEntity,
+  StoreOrderEntity,
+  StoreOrderItemEntity,
+  PtPackageEntity,
+  PtAssignmentEntity,
+  TrainerShiftEntity,
+  ExerciseEntity,
+  WorkoutPlanEntity,
+  AssignedWorkoutPlanEntity,
+  DietPlanEntity,
+  AssignedDietPlanEntity,
+  CoachingSessionEntity,
+  MemberProgressLogEntity,
+  TrainerNoteEntity,
+  TrainerLeaveRequestEntity,
+  TrainerAvailabilityEntity,
 ] as const;

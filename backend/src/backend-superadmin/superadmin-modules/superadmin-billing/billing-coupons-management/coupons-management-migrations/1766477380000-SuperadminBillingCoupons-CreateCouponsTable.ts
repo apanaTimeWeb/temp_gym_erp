@@ -33,7 +33,8 @@ export class SuperadminBillingCouponsCreateCouponsTable1766477380000 implements 
         CONSTRAINT "PK_platform_saas_coupons" PRIMARY KEY ("id"),
         CONSTRAINT "CHK_plat_saas_cpn_uses" CHECK ("used_count" >= 0 AND ("max_uses" IS NULL OR "used_count" <= "max_uses")),
         CONSTRAINT "CHK_plat_saas_cpn_pct" CHECK ("discount_percent" >= 0 AND "discount_percent" <= 100),
-        CONSTRAINT "CHK_plat_saas_cpn_val_nn" CHECK ("discount_value_minor" >= 0)
+        CONSTRAINT "CHK_plat_saas_cpn_val_nn" CHECK ("discount_value_minor" >= 0),
+        CONSTRAINT "CHK_plat_saas_cpn_dates" CHECK ("valid_until" >= "valid_from")
       )
     `);
     await queryRunner.query(

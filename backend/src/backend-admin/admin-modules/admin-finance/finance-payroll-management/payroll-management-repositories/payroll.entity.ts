@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Payroll run settlement status enum. */
 export enum PayrollStatus {
@@ -14,7 +14,7 @@ export enum PayrollStatus {
 
 /** Monthly staff payroll ledger keyed by (staff_id, period_month YYYY-MM). */
 @Entity({ name: 'payrolls' })
-export class PayrollEntity extends BaseTenantEntity {
+export class PayrollEntity extends BaseBranchEntity {
   @Column({ name: 'staff_id', type: 'uuid' })
   staffId!: string;
 

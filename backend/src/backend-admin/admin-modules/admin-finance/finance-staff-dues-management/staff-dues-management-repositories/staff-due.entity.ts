@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Staff dues settlement status enum. */
 export enum StaffDueStatus {
@@ -14,7 +14,7 @@ export enum StaffDueStatus {
 
 /** Tracks pending balances payable to or recoverable from staff. */
 @Entity({ name: 'staff_dues' })
-export class StaffDueEntity extends BaseTenantEntity {
+export class StaffDueEntity extends BaseBranchEntity {
   @Column({ name: 'staff_id', type: 'uuid' })
   staffId!: string;
 

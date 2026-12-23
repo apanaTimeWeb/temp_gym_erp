@@ -69,6 +69,7 @@ export class AdminCommCampaignsCreateCampaignTables1766479500000 implements Migr
         "delivery_status" "camp_recip_delivery_status_enum" NOT NULL DEFAULT 'PENDING',
         "sent_at" timestamptz NULL,
         CONSTRAINT "PK_campaign_recipients" PRIMARY KEY ("id"),
+        CONSTRAINT "FK_camp_recip_branches_br_id" FOREIGN KEY ("branch_id") REFERENCES "branches"("id") ON DELETE RESTRICT,
         CONSTRAINT "FK_camp_recip_campaigns_camp_id" FOREIGN KEY ("campaign_id") REFERENCES "campaigns"("id") ON DELETE RESTRICT,
         CONSTRAINT "FK_camp_recip_members_mem_id" FOREIGN KEY ("member_id") REFERENCES "members"("id") ON DELETE RESTRICT
       )

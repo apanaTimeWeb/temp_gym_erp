@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Canonical expense approval enum (Rule 118 P&L uses APPROVED strictly). */
 export enum ExpenseStatus {
@@ -15,7 +15,7 @@ export enum ExpenseStatus {
 
 /** Tenant operational expense record (minor units only). */
 @Entity({ name: 'expenses' })
-export class ExpenseEntity extends BaseTenantEntity {
+export class ExpenseEntity extends BaseBranchEntity {
   @Column({ name: 'category', type: 'varchar', length: 64 })
   category!: string;
 

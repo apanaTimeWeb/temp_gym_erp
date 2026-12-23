@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Member directory lifecycle statuses. */
 export enum MemberStatus {
@@ -16,7 +16,7 @@ export enum MemberStatus {
 
 /** Authoritative tenant member entity (cached minor-unit balance snapshots only — truth is ledger_entries). */
 @Entity({ name: 'members' })
-export class MemberEntity extends BaseTenantEntity {
+export class MemberEntity extends BaseBranchEntity {
   @Column({ name: 'user_id', type: 'uuid', nullable: true })
   userId!: string | null;
 

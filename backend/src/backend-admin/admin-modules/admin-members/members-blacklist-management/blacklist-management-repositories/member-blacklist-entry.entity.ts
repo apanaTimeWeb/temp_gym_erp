@@ -3,11 +3,11 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Records members barred from branch access with explicit reason and lift timestamp. */
 @Entity({ name: 'member_blacklist_entries' })
-export class MemberBlacklistEntryEntity extends BaseTenantEntity {
+export class MemberBlacklistEntryEntity extends BaseBranchEntity {
   @Column({ name: 'member_id', type: 'uuid' })
   memberId!: string;
 

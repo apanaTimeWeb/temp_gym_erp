@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Explicit chronological ordered host registry for ALL TENANT_DB migrations (Rule 24A).
-// FLOW: Host composition layer (AppModule & scripts/run-migrations.ts) -> aggregates pure core + all TENANT_DB feature migrations.
+// FLOW: Host composition layer (AppModule & scripts/run-migrations.ts) -> aggregates pure core + all 42 TENANT_DB feature migrations.
 
 import { TENANT_RUNTIME_MIGRATIONS as CORE_TENANT_MIGRATIONS } from '@/core/database/tenant-runtime-migrations.registry';
 
@@ -26,10 +26,28 @@ import { AdminMembersDirCreateMembersTable1766478540000 } from '@/backend-admin/
 import { AdminSalesOverviewCreateReferralSourcesTable1766479320000 } from '@/backend-admin/admin-modules/admin-sales/sales-overview/overview-migrations/1766479320000-AdminSalesOverview-CreateReferralSourcesTable';
 import { AdminSecurityPermsCreatePermOverridesTable1766478420000 } from '@/backend-admin/admin-modules/admin-security/security-permissions-management/permissions-management-migrations/1766478420000-AdminSecurityPerms-CreatePermOverridesTable';
 import { AdminSettingsCreateTenantSettingsTable1766478360000 } from '@/backend-admin/admin-modules/admin-settings/settings-management/management-migrations/1766478360000-AdminSettings-CreateTenantSettingsTable';
+import { ManagerCommAutomationsCreateAutomationsTable1766479740000 } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-migrations/1766479740000-ManagerCommAutomations-CreateAutomationsTable';
+import { ManagerGrievancesCreateGrievancesTable1766479860000 } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-migrations/1766479860000-ManagerGrievances-CreateGrievancesTable';
+import { ManagerSupportCreateSupportTicketsTable1766480040000 } from '@/backend-manager/manager-modules/manager-help-support/support-tickets/support-tickets-migrations/1766480040000-ManagerSupport-CreateSupportTicketsTable';
+import { ManagerInquiriesCreateInquiriesTable1766479800000 } from '@/backend-manager/manager-modules/manager-inquiries-crm/inquiries-pipeline/inquiries-pipeline-migrations/1766479800000-ManagerInquiries-CreateInquiriesTable';
+import { ManagerMaintenanceCreateMaintenanceTable1766479920000 } from '@/backend-manager/manager-modules/manager-maintenance/maintenance-requests/maintenance-requests-migrations/1766479920000-ManagerMaintenance-CreateMaintenanceTable';
+import { ManagerMembershipLifecycleCreateSubTables1766479680000 } from '@/backend-manager/manager-modules/manager-membership-plans/membership-lifecycle/membership-lifecycle-migrations/1766479680000-ManagerMembershipLifecycle-CreateSubTables';
+import { ManagerReferralsCreateReferralsTable1766479980000 } from '@/backend-manager/manager-modules/manager-reports-referrals/referrals-rewards/referrals-rewards-migrations/1766479980000-ManagerReferrals-CreateReferralsTable';
+import { ManagerStoreOrdersCreateOrdersTables1766480160000 } from '@/backend-manager/manager-modules/manager-sales-billing/store-order-management/store-order-management-migrations/1766480160000-ManagerStoreOrders-CreateOrdersTables';
+import { ManagerStoreProductsCreateProductsTable1766480100000 } from '@/backend-manager/manager-modules/manager-sales-billing/store-products-catalog/store-products-catalog-migrations/1766480100000-ManagerStoreProducts-CreateProductsTable';
+import { ManagerPtAssignmentsCreatePtTables1766480220000 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/pt-assignments/pt-assignments-migrations/1766480220000-ManagerPtAssignments-CreatePtTables';
+import { ManagerTrainerScheduleCreateShiftsTable1766480280000 } from '@/backend-manager/manager-modules/manager-schedule-personal-training/trainer-schedule/trainer-schedule-migrations/1766480280000-ManagerTrainerSchedule-CreateShiftsTable';
+import { ManagerExerciseLibCreateExercisesTable1766480340000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/exercise-library/exercise-library-migrations/1766480340000-ManagerExerciseLib-CreateExercisesTable';
+import { ManagerDietPlansCreateDietTables1766480460000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/library-diet-plans/library-diet-plans-migrations/1766480460000-ManagerDietPlans-CreateDietTables';
+import { ManagerWorkoutPlansCreateWorkoutTables1766480400000 } from '@/backend-manager/manager-modules/manager-workout-diet-library/workout-plan-management/workout-plan-management-migrations/1766480400000-ManagerWorkoutPlans-CreateWorkoutTables';
+import { TrainerProgressCreateProgressLogsTable1766480580000 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-individual-progress/individual-progress-migrations/1766480580000-TrainerProgress-CreateProgressLogsTable';
+import { TrainerCoachingSessionsCreateSessionsTable1766480520000 } from '@/backend-trainer/trainer-modules/trainer-coaching/coaching-sessions/sessions-migrations/1766480520000-TrainerCoachingSessions-CreateSessionsTable';
+import { TrainerNotesCreateTrainerNotesTable1766480640000 } from '@/backend-trainer/trainer-modules/trainer-members/members-trainer-notes/trainer-notes-migrations/1766480640000-TrainerNotes-CreateTrainerNotesTable';
+import { TrainerLeavesCreateLeaveRequestsTable1766480700000 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-migrations/1766480700000-TrainerLeaves-CreateLeaveRequestsTable';
+import { TrainerAvailCreateAvailabilityTable1766480760000 } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-migrations/1766480760000-TrainerAvail-CreateAvailabilityTable';
 
 /**
- * Authoritative host-level ordered TENANT_DB migrations registry (24 migrations so far; ZERO globs — Rule 24A).
- * Manager (E3) and Trainer (E4) migrations append below in strict chronological order.
+ * Authoritative host-level ordered TENANT_DB migrations registry (43 migrations total; ZERO globs — Rule 24A).
  */
 export const TENANT_RUNTIME_MIGRATIONS = [
   ...CORE_TENANT_MIGRATIONS,
@@ -56,4 +74,23 @@ export const TENANT_RUNTIME_MIGRATIONS = [
   AdminCommCampaignsCreateCampaignTables1766479500000,
   AdminDataExportCreateExportRequestsTable1766479560000,
   AdminGymsHealthCreateHealthAlertsTable1766479620000,
+  ManagerMembershipLifecycleCreateSubTables1766479680000,
+  ManagerCommAutomationsCreateAutomationsTable1766479740000,
+  ManagerInquiriesCreateInquiriesTable1766479800000,
+  ManagerGrievancesCreateGrievancesTable1766479860000,
+  ManagerMaintenanceCreateMaintenanceTable1766479920000,
+  ManagerReferralsCreateReferralsTable1766479980000,
+  ManagerSupportCreateSupportTicketsTable1766480040000,
+  ManagerStoreProductsCreateProductsTable1766480100000,
+  ManagerStoreOrdersCreateOrdersTables1766480160000,
+  ManagerPtAssignmentsCreatePtTables1766480220000,
+  ManagerTrainerScheduleCreateShiftsTable1766480280000,
+  ManagerExerciseLibCreateExercisesTable1766480340000,
+  ManagerWorkoutPlansCreateWorkoutTables1766480400000,
+  ManagerDietPlansCreateDietTables1766480460000,
+  TrainerCoachingSessionsCreateSessionsTable1766480520000,
+  TrainerProgressCreateProgressLogsTable1766480580000,
+  TrainerNotesCreateTrainerNotesTable1766480640000,
+  TrainerLeavesCreateLeaveRequestsTable1766480700000,
+  TrainerAvailCreateAvailabilityTable1766480760000,
 ] as const;

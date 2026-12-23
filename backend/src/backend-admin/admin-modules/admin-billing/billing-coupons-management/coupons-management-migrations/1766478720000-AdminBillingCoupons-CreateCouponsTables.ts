@@ -35,7 +35,8 @@ export class AdminBillingCouponsCreateCouponsTables1766478720000 implements Migr
         CONSTRAINT "PK_coupons" PRIMARY KEY ("id"),
         CONSTRAINT "CHK_coupons_uses_bounds" CHECK ("used_count" >= 0 AND ("max_uses" IS NULL OR "used_count" <= "max_uses")),
         CONSTRAINT "CHK_coupons_pct_bounds" CHECK ("discount_percent" >= 0 AND "discount_percent" <= 100),
-        CONSTRAINT "CHK_coupons_val_nn" CHECK ("discount_value_minor" >= 0)
+        CONSTRAINT "CHK_coupons_val_nn" CHECK ("discount_value_minor" >= 0),
+        CONSTRAINT "CHK_coupons_valid_dates" CHECK ("valid_until_date" >= "valid_from_date")
       )
     `);
     await queryRunner.query(

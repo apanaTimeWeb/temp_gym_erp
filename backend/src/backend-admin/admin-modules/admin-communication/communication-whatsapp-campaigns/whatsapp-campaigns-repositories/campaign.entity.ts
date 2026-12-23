@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Outbound campaign channel enum. */
 export enum CampaignChannel {
@@ -23,7 +23,7 @@ export enum CampaignStatus {
 
 /** Branch-scoped outbound marketing/reminder campaign header. */
 @Entity({ name: 'campaigns' })
-export class CampaignEntity extends BaseTenantEntity {
+export class CampaignEntity extends BaseBranchEntity {
   @Column({ name: 'template_id', type: 'uuid', nullable: true })
   templateId!: string | null;
 

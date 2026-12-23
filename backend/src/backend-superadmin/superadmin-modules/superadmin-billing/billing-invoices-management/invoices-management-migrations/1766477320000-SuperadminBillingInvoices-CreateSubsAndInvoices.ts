@@ -32,6 +32,7 @@ export class SuperadminBillingInvoicesCreateSubsAndInvoices1766477320000 impleme
         "currency" varchar(3) NOT NULL DEFAULT 'INR',
         CONSTRAINT "PK_plat_saas_subscriptions" PRIMARY KEY ("id"),
         CONSTRAINT "CHK_plat_saas_sub_amt_nn" CHECK ("amount_minor" >= 0),
+        CONSTRAINT "CHK_plat_saas_sub_dates" CHECK ("expires_at" >= "starts_at"),
         CONSTRAINT "FK_plat_saas_sub_gyms_gym_id" FOREIGN KEY ("gym_id") REFERENCES "platform_gyms"("id") ON DELETE RESTRICT,
         CONSTRAINT "FK_plat_saas_sub_plans_plan_id" FOREIGN KEY ("plan_id") REFERENCES "platform_saas_plans"("id") ON DELETE RESTRICT
       )

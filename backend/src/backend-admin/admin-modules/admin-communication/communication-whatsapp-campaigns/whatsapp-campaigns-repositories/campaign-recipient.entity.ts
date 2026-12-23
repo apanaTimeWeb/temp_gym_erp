@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Per-recipient campaign delivery outcome status. */
 export enum CampaignDeliveryStatus {
@@ -15,7 +15,7 @@ export enum CampaignDeliveryStatus {
 
 /** Tracks per-member delivery outcome inside a branch campaign. */
 @Entity({ name: 'campaign_recipients' })
-export class CampaignRecipientEntity extends BaseTenantEntity {
+export class CampaignRecipientEntity extends BaseBranchEntity {
   @Column({ name: 'campaign_id', type: 'uuid' })
   campaignId!: string;
 

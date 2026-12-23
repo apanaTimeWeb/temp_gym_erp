@@ -3,7 +3,7 @@
 
 import { Column, Entity } from 'typeorm';
 
-import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
 /** Subject category discriminator for attendance check-ins. */
 export enum AttendanceSubjectType {
@@ -20,7 +20,7 @@ export enum AttendanceStatus {
 
 /** Authoritative tenant attendance entity anchored on tenant-TZ attendance_date YYYY-MM-DD (Rule 71). */
 @Entity({ name: 'attendance_records' })
-export class AttendanceRecordEntity extends BaseTenantEntity {
+export class AttendanceRecordEntity extends BaseBranchEntity {
   @Column({
     name: 'subject_type',
     type: 'enum',
