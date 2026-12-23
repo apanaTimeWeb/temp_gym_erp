@@ -84,6 +84,24 @@ export interface BroadcastDeliveryResultWireItem {
   deliveredAt: string | null;
 }
 
+/** Pure domain model separating persistence rows from wire DTOs (Rule 89). */
+export interface BroadcastDomainModel {
+  id: string;
+  title: string;
+  content: string;
+  channel: BroadcastChannel;
+  status: BroadcastWireStatus;
+  audience: BroadcastAudience;
+  targetGymIds: string[];
+  scheduledAt: Date | null;
+  sentAt: Date | null;
+  totalRecipients: number;
+  deliveredCount: number;
+  failedCount: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 /** Request-scoped audit attribution bundle passed to write repositories. */
 export interface BroadcastAuditMeta {
   actorId: string;

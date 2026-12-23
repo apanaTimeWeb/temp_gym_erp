@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "broadcasts_campaigns": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Broadcast not found.",
+      "targetGymNotFound": "Target gym not found.",
+      "recipientNotTargeted": "Recipient is not part of this broadcast audience.",
+      "invalidPayload": "Broadcast payload validation failed.",
+      "scheduledDateRequired": "A valid scheduledDate is required when status is SCHEDULED.",
+      "conflict": "A conflicting broadcast state change occurred."
+    }
+  }
+}

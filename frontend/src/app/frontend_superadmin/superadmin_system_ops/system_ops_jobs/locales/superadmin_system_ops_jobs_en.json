@@ -1,12 +1,12 @@
 {
   "superadmin_system_ops_jobs": {
     "module": {
-      "name": "Module Purpose",
+      "name": "Background Jobs",
       "namespace": "superadmin_system_ops_jobs"
     },
     "page": {
-      "title": "Module Purpose",
-      "description": "Module Purpose workspace."
+      "title": "Background Jobs",
+      "description": "Monitor async queues, inspect payloads, and manage tasks."
     },
     "actions": {
       "retry": "Retry",

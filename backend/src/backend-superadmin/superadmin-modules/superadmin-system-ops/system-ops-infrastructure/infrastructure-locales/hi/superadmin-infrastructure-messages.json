@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "system_ops_infrastructure": {
+      "nodesLoaded": "इंफ्रास्ट्रक्चर नोड लोड हुए।",
+      "uptimeLoaded": "अपटाइम इतिहास लोड हुआ।",
+      "apiHealthLoaded": "API स्वास्थ्य जानकारी लोड हुई।"
+    }
+  }
+}

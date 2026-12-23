@@ -115,7 +115,7 @@
       "mobile_size": "size",
       "mobile_database_name": "database name",
       "action_failed_retry": "Action failed. Please retry.",
-      "unsaved_backup_schedule_changes": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost?",
+      "unsaved_backup_schedule_changes": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost.",
       "filter_all_statuses": "All Statuses",
       "filter_success": "Success",
       "filter_failed": "Failed",

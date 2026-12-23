@@ -5,9 +5,8 @@ import { Module } from '@nestjs/common';
 
 import { TeamManagementModule } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/team-management.module';
 
-/** Pure aggregator module for superadmin-team domain. */
+/** Pure aggregator module for superadmin-team domain (strictly zero exports — Rule 0A.2). */
 @Module({
   imports: [TeamManagementModule],
-  exports: [TeamManagementModule],
 })
 export class SuperadminTeamModule {}

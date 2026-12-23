@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "system_ops_migrations": {
+      "historyLoaded": "Migration history loaded.",
+      "rolloutQueued": "Schema migration rollout queued."
+    }
+  }
+}

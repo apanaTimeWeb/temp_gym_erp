@@ -1,19 +1,26 @@
-// RESPONSIBILITY: Parameterized read queries for platform_gyms directory, stats, and lookup (Rules 7, 29, 94).
+// RESPONSIBILITY: Parameterized read queries for platform_gyms directory, plans dropdown, stats, and lookup (Rules 7, 29, 92, 94).
 // FLOW: Orchestrator -> SuperadminGymsReadRepository -> MASTER_DB.
 
 import { Injectable } from '@nestjs/common';
 
 import { buildPaginationMeta } from '@/core/utils/pagination.utils';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
 
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 
-import { GYM_SORT_COLUMN_MAP } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-constants/superadmin-gyms-directory.constants';
+import {
+  GYM_DIRECTORY_LIMITS,
+  GYM_SORT_COLUMN_MAP,
+} from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-constants/superadmin-gyms-directory.constants';
 import { SuperadminGymMapper } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-mappers/superadmin-gym.mapper';
 import { PlatformGymEntity } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-repositories/platform-gym.entity';
 
 import type { SuperadminGymDomain } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-domain/superadmin-gym.domain';
 import type { SuperadminGymsListQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gyms-list-query.dto';
-import type { SuperadminGymStatsPayload } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-types/superadmin-gyms-directory.types';
+import type {
+  SuperadminGymPlanOptionWire,
+  SuperadminGymStatsPayload,
+} from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-types/superadmin-gyms-directory.types';
 import type { PaginationMeta } from '@/core/types/pagination.types';
 
 interface RawStatsRow {
@@ -24,7 +31,18 @@ interface RawStatsRow {
   cancelled: string;
 }
 
-/** Read repository owning paginated listing, detail lookup, and stats aggregation on MASTER_DB.platform_gyms. */
+interface RawPlanOptionRow {
+  id: string;
+  name: string;
+  price_monthly_minor: string;
+  currency: string;
+}
+
+function escapeLikePattern(raw: string): string {
+  return raw.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+}
+
+/** Read repository owning paginated listing, plan options, detail lookup, and stats aggregation on MASTER_DB. */
 @Injectable()
 export class SuperadminGymsReadRepository {
   constructor(private readonly masterDb: MasterDataSourceProvider) {}
@@ -40,11 +58,15 @@ export class SuperadminGymsReadRepository {
       .where('g."deleted_at" IS NULL');
 
     if (query.search && query.search.trim().length > 0) {
-      const pattern = `%${query.search.trim()}%`;
+      const pattern = `%${escapeLikePattern(query.search.trim())}%`;
       qb.andWhere(
-        '(g."gym_name" ILIKE :pattern OR g."code" ILIKE :pattern OR g."slug" ILIKE :pattern OR g."owner_email" ILIKE :pattern)',
+        `(g."gym_name" ILIKE :pattern ESCAPE '\\' OR g."code" ILIKE :pattern ESCAPE '\\' OR g."slug" ILIKE :pattern ESCAPE '\\' OR g."owner_email" ILIKE :pattern ESCAPE '\\')`,
         { pattern },
       );
+    }
+
+    if (query.plan && query.plan.trim().length > 0 && query.plan !== 'All') {
+      qb.andWhere('LOWER(g."plan_label") = LOWER(:plan)', { plan: query.plan.trim() });
     }
 
     if (query.status && query.status !== 'All') {
@@ -85,30 +107,53 @@ export class SuperadminGymsReadRepository {
     return row ? SuperadminGymMapper.toDomain(row) : null;
   }
 
-  /** Checks active uniqueness across code, slug, or db_name before insert. */
+  /** Lists active SaaS plans matching FE SuperadminGymsPlanOptionSchema (ANNUAL normalized / 12). */
+  async listPlans(): Promise<SuperadminGymPlanOptionWire[]> {
+    const ds = await this.masterDb.getDataSource();
+    const raw: unknown = await ds.query(
+      `SELECT
+         "id",
+         "name",
+         (CASE WHEN "billing_cycle" = 'ANNUAL' THEN ROUND("price_minor"::numeric / 12) ELSE "price_minor" END)::bigint::text AS "price_monthly_minor",
+         "currency"
+       FROM "platform_saas_plans"
+       WHERE "deleted_at" IS NULL AND "is_active" = true
+       ORDER BY "price_minor" ASC, "name" ASC
+       LIMIT $1`,
+      [GYM_DIRECTORY_LIMITS.MAX_PLANS_LIST],
+    );
+    return extractReturningRows<RawPlanOptionRow>(raw).map((r) => ({
+      id: r.id,
+      name: r.name,
+      priceMonthly: Math.max(0, Number(r.price_monthly_minor)),
+      currency: r.currency.trim().toUpperCase(),
+    }));
+  }
+
+  /** Checks active uniqueness across slug or db_name before insert. */
   async existsByUniqueIdentifiers(slug: string, dbName: string): Promise<boolean> {
     const ds = await this.masterDb.getDataSource();
-    const rows = (await ds.query(
+    const raw: unknown = await ds.query(
       `SELECT 1 FROM "platform_gyms" WHERE ("slug" = $1 OR "db_name" = $2) AND "deleted_at" IS NULL LIMIT 1`,
       [slug, dbName],
-    )) as Array<Record<string, unknown>>;
-    return rows.length > 0;
+    );
+    return extractReturningRows<Record<string, unknown>>(raw).length > 0;
   }
 
   /** Computes aggregate counts matching GymStatsSchema 1:1. */
   async getStats(): Promise<SuperadminGymStatsPayload> {
     const ds = await this.masterDb.getDataSource();
-    const rows = (await ds.query(
+    const raw: unknown = await ds.query(
       `SELECT
          COUNT(*)::text AS total,
          COUNT(*) FILTER (WHERE "access_status" = 'ACTIVE' AND "subscription_state" = 'ACTIVE')::text AS active,
-         COUNT(*) FILTER (WHERE "subscription_state" = 'TRIAL')::text AS trial,
+         COUNT(*) FILTER (WHERE "access_status" = 'ACTIVE' AND "subscription_state" = 'TRIAL')::text AS trial,
          COUNT(*) FILTER (WHERE "access_status" = 'INACTIVE')::text AS suspended,
          COUNT(*) FILTER (WHERE "subscription_state" = 'CANCELLED')::text AS cancelled
        FROM "platform_gyms"
        WHERE "deleted_at" IS NULL`,
-    )) as RawStatsRow[];
-    const row = rows[0];
+    );
+    const row = extractReturningRows<RawStatsRow>(raw)[0];
     return {
       total: Number(row?.total ?? 0),
       active: Number(row?.active ?? 0),

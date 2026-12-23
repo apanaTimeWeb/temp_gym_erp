@@ -1,7 +1,7 @@
 {
   "superadmin_platform_configuration_release_notes": {
     "module": {
-      "name": "Module Purpose",
+      "name": "Release Notes",
       "namespace": "superadmin_platform_configuration_release_notes",
       "ui": {
         "a11y_toggle_feature": "Toggle {name}",
@@ -25,8 +25,8 @@
       }
     },
     "page": {
-      "title": "Module Purpose",
-      "description": "Module Purpose workspace."
+      "title": "Release Notes",
+      "description": "Publish and manage platform release notes."
     },
     "actions": {
       "retry": "Retry",

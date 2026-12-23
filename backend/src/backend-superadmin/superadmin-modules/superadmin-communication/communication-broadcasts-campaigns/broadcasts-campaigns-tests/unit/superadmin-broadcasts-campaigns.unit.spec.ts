@@ -13,11 +13,15 @@ import {
   resolveScheduledAtForWrite,
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-domain/superadmin-broadcasts-campaigns.domain';
 import { SuperadminBroadcastInvalidPayloadException } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-exceptions/superadmin-broadcasts-campaigns.exceptions';
-import { mapBroadcastsToRag } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-mappers/superadmin-broadcasts-campaigns-rag.mapper';
 import {
-  mapBroadcastRowToWire,
   mapBroadcastTenantToWire,
   mapDeliveryResultToWire,
+} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-mappers/superadmin-broadcasts-campaigns-delivery.mapper';
+import { mapBroadcastsToRag } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-mappers/superadmin-broadcasts-campaigns-rag.mapper';
+import {
+  mapBroadcastDomainToWire,
+  mapBroadcastRowToWire,
+  mapRawBroadcastToDomain,
 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-mappers/superadmin-broadcasts-campaigns.mapper';
 import { createBroadcastsTestHarness } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-tests/harness/superadmin-broadcasts-campaigns.harness';
 
@@ -59,8 +63,12 @@ describe('communication-broadcasts-campaigns domain & mappers', () => {
     );
   });
 
-  it('produces PII-free tenant picker items, truthful PENDING delivery results, and RAG markdown', () => {
-    const wire = mapBroadcastRowToWire(SAMPLE_ROW);
+  it('produces PII-free tenant picker items, domain separation, truthful PENDING delivery results, and RAG markdown', () => {
+    const domain = mapRawBroadcastToDomain(SAMPLE_ROW);
+    expect(domain.channel).toBe('IN_APP');
+    expect(domain.scheduledAt).toBeInstanceOf(Date);
+    const wire = mapBroadcastDomainToWire(domain);
+    expect(wire).toEqual(mapBroadcastRowToWire(SAMPLE_ROW));
     expect(wire.status).toBe('SCHEDULED');
     expect(wire.totalRecipients).toBe(6);
     expect(wire.deliveredCount).toBe(2);
@@ -96,7 +104,7 @@ describe('communication-broadcasts-campaigns domain & mappers', () => {
 
   it('returns data: {} on deleteBroadcast and honest queued message on queueRecipientDelivery', async () => {
     const h = createBroadcastsTestHarness();
-    h.writeRepo.softDelete.mockResolvedValueOnce(undefined);
+    h.lifecycleRepo.softDelete.mockResolvedValueOnce(undefined);
     const deleted = await h.orchestrator.deleteBroadcast(
       '44444444-4444-4444-8444-444444444501',
       SAMPLE_ROW.id,

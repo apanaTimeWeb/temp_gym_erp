@@ -17,6 +17,9 @@ const TEST_REQUEST_ID = '11111111-2222-4333-8444-555555555555';
 let params = new URLSearchParams();
 let mockUser: { id?: string; tenantId?: string } | null = { id: 'sa-1', tenantId: 'platform-1' };
 
+vi.mock('next-intl', () => ({
+    useTranslations: () => (key: string) => key,
+}));
 vi.mock('next/navigation', () => ({
     useSearchParams: vi.fn(() => params),
 }));

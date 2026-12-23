@@ -8,6 +8,7 @@ import { UserRole } from '@/core/constants/auth.roles.constants';
 import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
 import { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
+import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 import { SuperadminTeamController } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-controllers/superadmin-team.controller';
 import { SuperadminTeamReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-repositories/superadmin-team-read.repository';
@@ -26,6 +27,15 @@ export async function createTeamManagementTestHarness(overrides: {
       { provide: SuperadminTeamReadRepository, useValue: overrides.readRepo },
       { provide: SuperadminTeamWriteRepository, useValue: overrides.writeRepo },
       { provide: MasterDataSourceProvider, useValue: { getDataSource: async () => ({}) } },
+      {
+        provide: IdempotencyService,
+        useValue: {
+          executeOnce: async (_input: unknown, fn: () => Promise<unknown>) => ({
+            replayed: false,
+            ...((await fn()) as { statusCode: number; body: Record<string, unknown> }),
+          }),
+        },
+      },
       {
         provide: UnitOfWorkService,
         useValue: {

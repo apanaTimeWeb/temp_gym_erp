@@ -18,6 +18,7 @@ interface RawTeamUserRow {
   role: string;
   is_active: boolean;
   mfa_enabled: boolean;
+  last_login_at: Date | string | null;
 }
 
 interface RawRoleRow {
@@ -33,12 +34,18 @@ interface RawAlertRow {
   enabled: boolean;
 }
 
+function toNullableIso(value: Date | string | null | undefined): string | null {
+  if (!value) return null;
+  const dt = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(dt.getTime()) ? null : dt.toISOString();
+}
+
 /** Read repository querying team users (via WET SQL, zero sibling imports), roles, and alert preferences. */
 @Injectable()
 export class SuperadminTeamReadRepository {
   constructor(private readonly masterDb: MasterDataSourceProvider) {}
 
-  /** Loads active platform SUPERADMIN users, RBAC roles with permission counts, and alert rules. */
+  /** Loads active platform SUPERADMIN users (with real last session timestamp), RBAC roles, and alert rules. */
   async fetchTeamOverview(): Promise<{
     users: TeamUserWireItem[];
     roles: TeamRoleWireItem[];
@@ -47,7 +54,18 @@ export class SuperadminTeamReadRepository {
     const ds = await this.masterDb.getDataSource();
 
     const rawUsers = (await ds.query(
-      `SELECT u."id", u."full_name", u."email", m."role", u."is_active", u."mfa_enabled"
+      `SELECT
+         u."id",
+         u."full_name",
+         u."email",
+         m."role",
+         u."is_active",
+         u."mfa_enabled",
+         (
+           SELECT MAX(s."created_at")
+           FROM "auth_device_sessions" s
+           WHERE s."user_id" = u."id" AND s."deleted_at" IS NULL
+         ) AS "last_login_at"
        FROM "users" u
        INNER JOIN "auth_user_tenant_memberships" m
          ON m."user_id" = u."id" AND m."deleted_at" IS NULL AND m."role" = 'SUPERADMIN'
@@ -77,9 +95,9 @@ export class SuperadminTeamReadRepository {
         name: row.full_name,
         email: row.email,
         role: row.role,
-        status: row.is_active ? 'ACTIVE' : 'INACTIVE',
-        mfa: row.mfa_enabled ? 'ENABLED' : 'DISABLED',
-        lastLogin: null,
+        status: row.is_active ? 'ACTIVE' : 'DISABLED',
+        mfa: row.mfa_enabled ? 'Enabled' : null,
+        lastLogin: toNullableIso(row.last_login_at),
       })),
       roles: rawRoles.map((row) => ({
         name: row.name,

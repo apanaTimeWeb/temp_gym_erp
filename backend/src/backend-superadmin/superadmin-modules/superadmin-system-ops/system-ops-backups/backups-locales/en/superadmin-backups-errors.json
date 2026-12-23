@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "system_ops_backups": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Backup snapshot was not found.",
+      "artifactUnavailable": "Backup archive is not yet available in private storage.",
+      "restoreNotReady": "Only completed backup snapshots can be queued for restore.",
+      "invalidCron": "Enter a valid five-field numeric cron expression (e.g. 0 2 * * *)."
+    }
+  }
+}

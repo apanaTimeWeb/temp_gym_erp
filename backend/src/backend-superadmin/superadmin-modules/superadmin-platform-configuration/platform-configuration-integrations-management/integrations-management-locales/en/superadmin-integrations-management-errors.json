@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "integrations_management": {
+      "unauthenticated": "Authentication required.",
+      "invalidTenant": "Selected gym tenant does not exist or is inactive.",
+      "duplicateKey": "Generated API key collided with an existing record. Please retry."
+    }
+  }
+}

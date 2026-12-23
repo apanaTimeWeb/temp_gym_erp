@@ -13,6 +13,12 @@ import { useSuperadminPlatformConfigurationSettingsGeneralPage } from '@/app/fro
 
 import type { ReactNode } from 'react';
 
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) =>
+    key === 'ui.platform_settings_could_not_be_loaded_00f9abd2'
+      ? 'Platform settings could not be loaded.'
+      : key,
+}));
 vi.mock('@/lib/usePermissions', () => ({ usePermissions: vi.fn() }));
 vi.mock('@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/api/superadmin_platform_configuration_settings_general.api', () => ({ settingsApi: { fetchSettings: vi.fn() } }));
 vi.mock('@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_settings_general/hooks/useSuperadminPlatformConfigurationSettingsGeneralUpdateMutation', () => ({
@@ -95,6 +101,6 @@ describe('useSuperadminPlatformConfigurationSettingsGeneralPage', () => {
     const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
     const { result } = renderHook(() => useSuperadminPlatformConfigurationSettingsGeneralPage(), { wrapper });
     await waitFor(() => expect(result.current.query.isError).toBe(true));
-    expect(result.current.query.error?.message).toBe('Failed to load platform settings');
+    expect(result.current.query.error?.message).toBe('Platform settings could not be loaded.');
   });
 });

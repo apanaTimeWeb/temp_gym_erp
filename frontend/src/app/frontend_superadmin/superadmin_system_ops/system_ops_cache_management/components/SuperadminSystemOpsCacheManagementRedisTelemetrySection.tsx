@@ -44,5 +44,18 @@ export default function SuperadminSystemOpsCacheManagementRedisTelemetrySection(
       </section>
     );
   }
-  return <SuperadminSystemOpsCacheManagementRedisTelemetry telemetry={telemetry} />;
+  return (
+    <div className="space-y-4">
+      {telemetry.status === 'DISCONNECTED' ? (
+        <section
+          className="rounded-xl border border-warning bg-warning-bg p-4 text-sm font-medium text-warning-text"
+          role="status"
+          data-testid="superadmin_system_ops_cache_management-redis-disconnected-banner"
+        >
+          {t('ui.redis_telemetry_unavailable')}
+        </section>
+      ) : null}
+      <SuperadminSystemOpsCacheManagementRedisTelemetry telemetry={telemetry} />
+    </div>
+  );
 }

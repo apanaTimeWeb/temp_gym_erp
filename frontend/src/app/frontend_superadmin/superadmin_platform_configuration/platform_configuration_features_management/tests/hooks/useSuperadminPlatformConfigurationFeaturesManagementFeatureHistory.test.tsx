@@ -10,6 +10,7 @@ import { useSuperadminPlatformConfigurationFeaturesManagementFeatureHistory } fr
 
 import type { ReactNode } from 'react';
 
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/usePermissions', () => ({ usePermissions: vi.fn() }));
 vi.mock('@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/api/superadmin_platform_configuration_features_management.api', () => ({ featuresApi: { fetchFeatureFlagHistory: vi.fn() } }));
 

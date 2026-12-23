@@ -1,12 +1,12 @@
 {
   "superadmin_system_ops_cache_management": {
     "module": {
-      "name": "इंफ्रास्ट्रक्चर प्रबंधन",
+      "name": "कैश प्रबंधन",
       "namespace": "superadmin_system_ops_cache_management"
     },
     "page": {
-      "title": "इंफ्रास्ट्रक्चर प्रबंधन",
-      "description": "सर्वर, Redis, अपटाइम और टेनेंट कैश नियंत्रण प्रबंधित करें।"
+      "title": "कैश प्रबंधन",
+      "description": "Redis कैश टेलीमेट्री और स्कोप्ड फ़्लश नियंत्रण प्रबंधित करें।"
     },
     "actions": {
       "retry": "दोबारा कोशिश करें",

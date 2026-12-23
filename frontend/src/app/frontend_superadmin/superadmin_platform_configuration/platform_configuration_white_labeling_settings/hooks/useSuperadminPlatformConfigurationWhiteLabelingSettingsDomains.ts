@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
+import { useTranslations } from 'next-intl';
 
 import { usePermissions } from '@/lib/usePermissions';
 
@@ -28,6 +29,7 @@ export function useSuperadminPlatformConfigurationWhiteLabelingSettingsDomains(p
   search: string;
   status: SuperadminPlatformConfigurationWhiteLabelingStatusFilter;
 }) {
+  const t = useTranslations('superadmin_platform_configuration_white_labeling');
   const { user } = usePermissions();
   const scope = useMemo(
     () => ({
@@ -44,6 +46,7 @@ export function useSuperadminPlatformConfigurationWhiteLabelingSettingsDomains(p
     placeholderData: (previousData, previousQuery) =>
       previousQuery?.queryKey[1] === scopeKey ? previousData : undefined,
     queryFn: async () => {
+      const loadFallback = t('ui.custom_domains_could_not_be_loaded_99f44225');
       const response = await SuperadminPlatformConfigurationWhiteLabelingApi.getDomains(params);
       if (!response.success) {
         if (typeof response.statusCode === 'number' && response.statusCode < StatusCodes.INTERNAL_SERVER_ERROR) {
@@ -51,12 +54,12 @@ export function useSuperadminPlatformConfigurationWhiteLabelingSettingsDomains(p
             sanitizeSuperadminPlatformConfigurationWhiteLabelingMessage(
               response.message,
               response.statusCode,
-              'Failed to load white-label domains',
+              loadFallback,
             ),
             response.statusCode,
           );
         }
-        throw new Error('Failed to load white-label domains');
+        throw new Error(loadFallback);
       }
       return response;
     },

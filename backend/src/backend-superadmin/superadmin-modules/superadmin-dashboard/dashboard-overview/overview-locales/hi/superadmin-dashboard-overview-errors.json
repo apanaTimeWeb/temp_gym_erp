@@ -1,0 +1,8 @@
+{
+  "errors": {
+    "dashboard_overview": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "invalidDateRange": "डैशबोर्ड दिनांक सीमा अमान्य है।"
+    }
+  }
+}

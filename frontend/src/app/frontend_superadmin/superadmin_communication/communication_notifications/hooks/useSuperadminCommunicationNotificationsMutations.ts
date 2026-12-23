@@ -3,6 +3,7 @@
 import { useMemo, useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { superadminNotificationApi } from '@/app/frontend_superadmin/superadmin_communication/communication_notifications/api/superadmin_communication_notifications.api';
 import {
@@ -35,6 +36,7 @@ export function useSuperadminCommunicationNotificationsMutations(
   scope?: SuperadminCommunicationNotificationsScope | string | null,
 ) {
   const queryClient = useQueryClient();
+  const t = useTranslations('superadmin_communication_notifications');
   const queryKey = useMemo(
     () => SUPERADMIN_COMMUNICATION_NOTIFICATIONS_QUERY_KEYS.scoped(scope),
     [scope],
@@ -55,7 +57,7 @@ export function useSuperadminCommunicationNotificationsMutations(
       if (!response.success || !response.data) {
         throw createSuperadminCommunicationNotificationsFormApiError(
           response,
-          'Notification could not be marked read.',
+          t('ui.action_failed_retry'),
         );
       }
       return { response, id };
@@ -75,7 +77,7 @@ export function useSuperadminCommunicationNotificationsMutations(
       if (!response.success || !response.data) {
         throw createSuperadminCommunicationNotificationsFormApiError(
           response,
-          'Notifications could not be marked read.',
+          t('ui.action_failed_retry'),
         );
       }
       return response;

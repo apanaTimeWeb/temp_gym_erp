@@ -1,0 +1,18 @@
+{
+  "submodule": "dashboard-overview",
+  "role": "superadmin",
+  "domain": "superadmin-dashboard",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": ["ApiResponse", "TenantContext", "RolesGuard", "RateLimitGuard"],
+  "ownedTables": [],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_gyms (read-only counts, growth series, geography breakdown, recent onboards)",
+    "MASTER_DB.platform_saas_subscriptions (read-only normalized MRR, ARPU, tier & geo revenue)",
+    "MASTER_DB.platform_saas_plans (read-only plan name & billing_cycle normalization)",
+    "MASTER_DB.platform_saas_invoices (read-only overdue count & pending receivables)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -34,6 +34,19 @@ describe('useSuperadminCommunicationBroadcastsCampaignsBroadcastQueue', () => {
     expect(result.current.states['gym-2']).toBe('DELIVERED');
   });
 
+  it('maps truthful PENDING API responses to QUEUED state without claiming DELIVERED', async () => {
+    const deliverRecipient = vi.fn().mockResolvedValueOnce({
+      success: true,
+      message: 'Queued complete',
+      data: { broadcast: MOCK_SUPERADMIN_COMMUNICATION_BROADCASTS[0]!, recipientId: 'gym-1', deliveryStatus: 'PENDING' },
+    });
+    mockedUseDelivery.mockReturnValue({ deliverRecipient, isDelivering: false, deliveryError: null });
+    const onComplete = vi.fn();
+    const { result } = renderHook(() => useSuperadminCommunicationBroadcastsCampaignsBroadcastQueue({ isOpen: true, recipients: [recipients[0]!], broadcastId: 'broadcast-1', onComplete }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith('Queued complete'));
+    expect(result.current.states['gym-1']).toBe('QUEUED');
+  });
+
   it('stops on a failed recipient and resumes only after explicit retry', async () => {
     const deliverRecipient = vi.fn()
       .mockRejectedValueOnce(new Error('temporary failure'))

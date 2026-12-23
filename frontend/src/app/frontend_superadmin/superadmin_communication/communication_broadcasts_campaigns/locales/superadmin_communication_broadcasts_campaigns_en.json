@@ -32,6 +32,7 @@
       "app_0bdbb2c3": "APP",
       "delivering_eb32871c": "Delivering",
       "delivered_67edd3b9": "Delivered",
+      "queued_for_delivery": "Queued for delivery",
       "retry_6327b4e5": "Retry",
       "broadcasts_could_not_be_loaded_please_retry_5c1c1316": "Broadcasts could not be loaded. Please retry.",
       "sent_145d6301": "SENT",

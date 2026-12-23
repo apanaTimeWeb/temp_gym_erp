@@ -8,6 +8,7 @@ import { logger } from '@/lib/logger';
 
 import { SUPERADMIN_CACHE_MANAGEMENT_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_cache_management/api/superadmin_system_ops_cache_management.query_keys';
 import SuperadminSystemOpsCacheManagementRedisTelemetry from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_cache_management/components/SuperadminSystemOpsCacheManagementRedisTelemetry';
+import SuperadminSystemOpsCacheManagementRedisTelemetrySection from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_cache_management/components/SuperadminSystemOpsCacheManagementRedisTelemetrySection';
 import SuperadminSystemOpsCacheManagementError from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_cache_management/error';
 import hiMessages from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_cache_management/locales/superadmin_system_ops_cache_management_hi.json';
 import { sanitizeSuperadminCacheManagementMessage } from '@/app/frontend_superadmin/superadmin_system_ops/system_ops_cache_management/utils/SuperadminSystemOpsCacheManagementFeedback';
@@ -54,5 +55,25 @@ describe('B33 cache management safety, telemetry, and HI localization checks', (
     const keyA = SUPERADMIN_CACHE_MANAGEMENT_QUERY_KEYS.scopedRedis({ tenantId: 't1', userId: 'u1', role: 'superadmin' });
     const keyB = SUPERADMIN_CACHE_MANAGEMENT_QUERY_KEYS.scopedRedis({ tenantId: 't2', userId: 'u1', role: 'superadmin' });
     expect(keyA).not.toEqual(keyB);
+  });
+
+  it('displays localized disconnected status banner when Redis status is DISCONNECTED', () => {
+    renderHi(
+      <SuperadminSystemOpsCacheManagementRedisTelemetrySection
+        isPending={false}
+        isError={false}
+        telemetry={{
+          status: 'DISCONNECTED',
+          memoryUsagePercent: 0,
+          hitRatioPercent: 0,
+          totalKeysCached: 0,
+          uptimeHours: 0,
+        }}
+        onRetry={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByTestId('superadmin_system_ops_cache_management-redis-disconnected-banner'),
+    ).toHaveTextContent('Redis टेलीमेट्री अभी उपलब्ध नहीं है।');
   });
 });

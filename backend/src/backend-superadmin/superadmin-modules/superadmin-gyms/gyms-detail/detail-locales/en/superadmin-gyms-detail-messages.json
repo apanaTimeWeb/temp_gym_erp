@@ -1,9 +1,4 @@
 {
-  "errors": {
-    "gyms_detail": {
-      "notFound": "Gym detail overview was not found."
-    }
-  },
   "messages": {
     "gyms_detail": {
       "loaded": "Gym detail overview loaded."

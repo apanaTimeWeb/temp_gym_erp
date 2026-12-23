@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
+import { useTranslations } from 'next-intl';
 
 import { usePermissions } from '@/lib/usePermissions';
 
@@ -16,6 +17,7 @@ import {
 
 /** Persists setting updates with one idempotency key per immutable (setting ID, value) intent. */
 export function useSuperadminPlatformConfigurationSettingsGeneralUpdateMutation() {
+  const t = useTranslations('superadmin_platform_configuration_settings');
   const queryClient = useQueryClient();
   const { user } = usePermissions();
   const scope = {
@@ -34,7 +36,7 @@ export function useSuperadminPlatformConfigurationSettingsGeneralUpdateMutation(
             response.statusCode,
           );
         }
-        throw new Error('Failed to save setting');
+        throw new Error(t('ui.setting_save_failed'));
       }
       // Mutation cache must not retain server-returned secret material either.
       return isSensitivePlatformSettingKey(response.data.key)

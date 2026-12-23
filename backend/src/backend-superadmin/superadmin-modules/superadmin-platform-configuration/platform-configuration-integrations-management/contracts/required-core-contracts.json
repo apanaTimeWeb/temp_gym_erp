@@ -1,0 +1,19 @@
+{
+  "submodule": "platform-configuration-integrations-management",
+  "role": "superadmin",
+  "domain": "superadmin-platform-configuration",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "MasterDataSourceProvider",
+    "RateLimitGuard",
+    "RolesGuard"
+  ],
+  "emittedEvents": ["SUPERADMIN.INTEGRATION_KEY.CREATED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -1,0 +1,7 @@
+{
+  "errors": {
+    "system_ops_overview": {
+      "unauthenticated": "Authentication required."
+    }
+  }
+}

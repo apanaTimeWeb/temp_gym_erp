@@ -55,7 +55,7 @@ export default function SuperadminSystemOpsInfrastructureMain() {
 
   return (
     <div className="space-y-6" data-testid="superadmin_system_ops_infrastructure-superadmin-system-ops-infrastructure-main-page">
-      <SuperadminSystemOpsInfrastructureHeader statusFilter={vm.statusFilter} options={vm.statusOptions} isRefreshing={vm.isFetchingNodes || vm.isFetchingRedis} onStatusFilterChange={vm.setStatusFilter} onRefresh={() => { void vm.refetchNodes(); void vm.refetchRedis(); }} />
+      <SuperadminSystemOpsInfrastructureHeader statusFilter={vm.statusFilter} options={vm.statusOptions} isRefreshing={vm.isFetchingNodes} onStatusFilterChange={vm.setStatusFilter} onRefresh={() => { void vm.refetchNodes(); }} />
       <SuperadminSystemOpsInfrastructureResourceMetrics withCpuCount={vm.metrics.withCpuCount} withMemCount={vm.metrics.withMemCount} withDiskCount={vm.metrics.withDiskCount} avgCpu={vm.metrics.avgCpu} avgMem={vm.metrics.avgMem} avgDisk={vm.metrics.avgDisk} />
       <SuperadminSystemOpsInfrastructureErrorBoundary variant="inline"><SuperadminSystemOpsInfrastructureUptimeChart /></SuperadminSystemOpsInfrastructureErrorBoundary>
     </div>

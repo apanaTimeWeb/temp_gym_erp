@@ -1,0 +1,27 @@
+{
+  "module": "system-ops-backups",
+  "role": "superadmin",
+  "database": "MASTER_DB",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 7,
+  "slots": [
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "TenantContextService",
+    "S3StorageService",
+    "AuditLogEntity",
+    "EventsOutboxEntity"
+  ],
+  "events": [
+    "SUPERADMIN.BACKUP_SCHEDULE.UPDATED",
+    "SUPERADMIN.BACKUP.TRIGGERED",
+    "SUPERADMIN.BACKUP.RESTORE_REQUESTED"
+  ],
+  "tablesOwned": [
+    "platform_backup_schedules",
+    "platform_backups",
+    "platform_backup_restore_runs"
+  ],
+  "readOnlyForeignTables": ["platform_gyms", "users"]
+}

@@ -23,6 +23,7 @@ let mockUser: { id: string; name: string; email: string; role: string; tenantId?
   tenantId: 'platform',
 };
 
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ can: () => false, user: mockUser }),
 }));
@@ -172,7 +173,7 @@ describe('useSuperadminCommunicationMessagingCenter', () => {
     });
     await waitFor(() => expect(result.current.messagesIsError).toBe(true));
     expect(result.current.messages).toEqual([]);
-    expect((result.current.messagesError as Error)?.message).toBe('Failed to load messages');
+    expect((result.current.messagesError as Error)?.message).toBe('ui.messaging_could_not_be_loaded_6e1b20a');
   });
 
   it('updates search atomically with page reset instead of two competing URL writes', () => {

@@ -13,6 +13,7 @@ import { SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_MOCK_FIXTURE } from '@/a
 
 import type { ReactNode } from 'react';
 
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/usePermissions', () => ({ usePermissions: vi.fn() }));
 vi.mock('@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/api/superadmin_platform_configuration_integrations_management_api_crud.api', () => ({ fetchIntegrations: vi.fn() }));
 const mockedFetch = vi.mocked(fetchIntegrations);

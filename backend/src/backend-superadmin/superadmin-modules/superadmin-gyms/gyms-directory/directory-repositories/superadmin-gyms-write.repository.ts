@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
+import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { SuperadminGymMapper } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-mappers/superadmin-gym.mapper';
@@ -115,7 +116,7 @@ export class SuperadminGymsWriteRepository {
       oldValue: null,
       newValue: input.payload as QueryDeepPartialEntity<Record<string, unknown>>,
       correlationId: input.correlationId,
-      ipAddress: null,
+      ipAddress: getCurrentRequestContext()?.client.ipAddress ?? null,
     };
     await manager.getRepository(AuditLogEntity).insert(auditPayload);
   }

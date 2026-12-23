@@ -1,0 +1,32 @@
+{
+  "domain": "superadmin-system-ops",
+  "status": "COMPLETE_WAVE_2C_6_OF_6",
+  "endpoints": [
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/backups" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/backups/health" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/backups/schedule" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/backups/:id/download" },
+    { "method": "PATCH", "path": "/api/v1/superadmin/system-ops/backups/schedule" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/backups/trigger" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/backups/:id/restore" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/infrastructure" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/infrastructure/uptime-history" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/infrastructure/api-health" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/infrastructure/redis" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/infrastructure/tenants" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/infrastructure/redis/flush-global" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/infrastructure/redis/flush-tenant" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/jobs" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/jobs/queue-health" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/jobs/retry-all" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/jobs/clear-completed" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/jobs/bulk-retry" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/jobs/bulk-delete" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/jobs/:id/retry" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/jobs/:id/cancel" },
+    { "method": "DELETE", "path": "/api/v1/superadmin/system-ops/jobs/:id" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/migrations" },
+    { "method": "POST", "path": "/api/v1/superadmin/system-ops/migrations/trigger" },
+    { "method": "GET", "path": "/api/v1/superadmin/system-ops/summary" }
+  ]
+}

@@ -8,7 +8,7 @@ import { SuperadminTeamReadRepository } from '@/backend-superadmin/superadmin-mo
 import { SuperadminTeamWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-repositories/superadmin-team-write.repository';
 import { SuperadminTeamOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-services/superadmin-team-orchestrator.service';
 
-/** Autonomous sub-module owning platform RBAC catalog, alert preferences, and /superadmin/team endpoints. */
+/** Autonomous sub-module owning platform RBAC catalog, alert preferences, and /superadmin/team endpoints (zero exports). */
 @Module({
   controllers: [SuperadminTeamController],
   providers: [
@@ -16,6 +16,5 @@ import { SuperadminTeamOrchestratorService } from '@/backend-superadmin/superadm
     SuperadminTeamWriteRepository,
     SuperadminTeamOrchestratorService,
   ],
-  exports: [SuperadminTeamOrchestratorService],
 })
 export class TeamManagementModule {}

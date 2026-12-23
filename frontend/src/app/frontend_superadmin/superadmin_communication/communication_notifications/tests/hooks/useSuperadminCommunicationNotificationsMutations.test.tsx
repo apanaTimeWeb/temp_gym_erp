@@ -10,6 +10,10 @@ import { createSuperadminCommunicationNotificationsFormApiError } from '@/app/fr
 
 import type { ReactNode } from 'react';
 
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) => key,
+}));
+
 vi.mock(
   '@/app/frontend_superadmin/superadmin_communication/communication_notifications/api/superadmin_communication_notifications.api',
   () => ({

@@ -32,4 +32,11 @@ describe('useSuperadminSystemOpsBackupsMainViewModel', () => {
     expect(setParam).toHaveBeenNthCalledWith(3, 'statusFilter', 'FAILED');
     expect(setParam).toHaveBeenNthCalledWith(4, 'page', '1');
   });
+
+  it('sanitizes unsupported URL statusFilter values back to ALL', () => {
+    params = { statusFilter: 'INVALID_STATUS' };
+    const { result } = renderHook(() => useSuperadminSystemOpsBackupsMainViewModel());
+    expect(result.current.statusFilter).toBe('ALL');
+    expect(vi.mocked(useSuperadminSystemOpsBackupsData)).toHaveBeenCalledWith({ page: '1', limit: '10' });
+  });
 });

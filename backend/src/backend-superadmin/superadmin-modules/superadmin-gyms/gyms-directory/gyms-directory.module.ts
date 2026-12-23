@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for superadmin-gyms/gyms-directory (Rule 0A.2).
-// FLOW: SuperadminGymsModule imports GymsDirectoryModule.
+// FLOW: SuperadminGymsModule imports GymsDirectoryModule (zero exports).
 
 import { Module } from '@nestjs/common';
 
@@ -19,6 +19,5 @@ import { SuperadminGymsOrchestratorService } from '@/backend-superadmin/superadm
     SuperadminGymsLifecycleService,
     SuperadminGymsOrchestratorService,
   ],
-  exports: [SuperadminGymsOrchestratorService],
 })
 export class GymsDirectoryModule {}

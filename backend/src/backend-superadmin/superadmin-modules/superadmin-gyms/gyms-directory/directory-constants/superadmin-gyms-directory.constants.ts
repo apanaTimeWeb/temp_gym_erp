@@ -63,7 +63,13 @@ export const GYM_SORT_COLUMN_MAP: Readonly<Record<string, string>> = {
   accessStatus: 'g."access_status"',
   subscriptionState: 'g."subscription_state"',
   memberCount: 'g."member_count"',
+  monthlyRevenue: 'g."monthly_revenue_minor"',
 };
+
+/** Bounded lookup ceiling for dropdown plans endpoint. */
+export const GYM_DIRECTORY_LIMITS = Object.freeze({
+  MAX_PLANS_LIST: 100,
+} as const);
 
 /** Local durable event names aggregated into src/core/event-registry.constants.ts (Rule 50). */
 export const SUPERADMIN_GYMS_EVENTS = {
@@ -72,11 +78,13 @@ export const SUPERADMIN_GYMS_EVENTS = {
   STATUS_CHANGED: 'SUPERADMIN.GYM.STATUS_CHANGED',
   PROVISION_TRANSITIONED: 'SUPERADMIN.GYM.PROVISION_TRANSITIONED',
   DELETED: 'SUPERADMIN.GYM.DELETED',
+  OWNER_EMAIL_REQUESTED: 'SUPERADMIN.GYM.OWNER_EMAIL_REQUESTED',
   IMPERSONATION_REQUESTED: 'SUPERADMIN.GYM.IMPERSONATION_REQUESTED',
 } as const;
 
 /** Local error codes following 3-part DOMAIN.ENTITY.REASON convention (Rule 64). */
 export const SUPERADMIN_GYMS_ERROR_CODES = {
+  UNAUTHENTICATED: 'SUPERADMIN.GYM.UNAUTHENTICATED',
   NOT_FOUND: 'SUPERADMIN.GYM.NOT_FOUND',
   DUPLICATE_IDENTIFIER: 'SUPERADMIN.GYM.DUPLICATE_IDENTIFIER',
   INVALID_TRANSITION: 'SUPERADMIN.GYM.INVALID_PROVISION_TRANSITION',

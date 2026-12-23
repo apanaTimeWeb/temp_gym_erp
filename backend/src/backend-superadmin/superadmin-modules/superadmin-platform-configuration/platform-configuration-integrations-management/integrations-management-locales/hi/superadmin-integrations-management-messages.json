@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "integrations_management": {
+      "overviewLoaded": "इंटीग्रेशन सफलतापूर्वक लोड हो गए।",
+      "apiKeyCreated": "API कुंजी सफलतापूर्वक जनरेट हो गई।"
+    }
+  }
+}

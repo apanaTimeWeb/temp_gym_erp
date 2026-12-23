@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "settings_general": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Platform setting was not found.",
+      "invalidValue": "Enter a valid value for this setting type."
+    }
+  }
+}

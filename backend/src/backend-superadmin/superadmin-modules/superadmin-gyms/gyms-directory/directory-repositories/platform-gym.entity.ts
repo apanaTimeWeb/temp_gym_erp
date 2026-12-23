@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Authoritative TypeORM entity for MASTER_DB.platform_gyms (Rules 39, 39A, 53, 58, 60, 95, 100).
+// RESPONSIBILITY: Authoritative TypeORM entity for MASTER_DB.platform_gyms (Rules 39, 39A, 53, 58, 60, 95, 100, 115).
 // FLOW: gyms-directory repositories -> PlatformGymEntity -> MASTER_DB.platform_gyms.
 
 import { Column, Entity } from 'typeorm';
@@ -15,31 +15,31 @@ import {
 /** Central tenant registry table in MASTER_DB (3 explicit status axes + Rule 53 encrypted PII). */
 @Entity({ name: 'platform_gyms' })
 export class PlatformGymEntity extends BaseMasterEntity {
-  @Column({ name: 'code', type: 'varchar', length: 32 })
+  @Column({ name: 'code', type: 'varchar', length: 32, comment: 'Unique gym code' })
   code!: string;
 
-  @Column({ name: 'slug', type: 'varchar', length: 64 })
+  @Column({ name: 'slug', type: 'varchar', length: 64, comment: 'Active unique tenant slug' })
   slug!: string;
 
-  @Column({ name: 'gym_name', type: 'varchar', length: 120 })
+  @Column({ name: 'gym_name', type: 'varchar', length: 120, comment: 'Gym display name' })
   gymName!: string;
 
-  @Column({ name: 'db_name', type: 'varchar', length: 63 })
+  @Column({ name: 'db_name', type: 'varchar', length: 63, comment: 'Tenant PostgreSQL DB name' })
   dbName!: string;
 
   @Column({ name: 'schema_version', type: 'varchar', length: 32, default: 'v1.0.0' })
   schemaVersion!: string;
 
-  @Column({ name: 'owner_name', type: 'varchar', length: 120 })
+  @Column({ name: 'owner_name', type: 'varchar', length: 120, comment: 'Owner full name' })
   ownerName!: string;
 
-  @Column({ name: 'owner_email', type: 'varchar', length: 254 })
+  @Column({ name: 'owner_email', type: 'varchar', length: 254, comment: 'Normalized owner email' })
   ownerEmail!: string;
 
-  @Column({ name: 'phone', type: 'varchar', length: 20 })
+  @Column({ name: 'phone', type: 'varchar', length: 20, comment: 'Normalized owner phone' })
   phone!: string;
 
-  @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR' })
+  @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR', comment: 'ISO-4217' })
   currency!: string;
 
   @Column({ name: 'timezone', type: 'varchar', length: 64, default: 'Asia/Kolkata' })
@@ -84,30 +84,30 @@ export class PlatformGymEntity extends BaseMasterEntity {
   @Column({ name: 'plan_label', type: 'varchar', length: 60, default: 'TRIAL' })
   planLabel!: string;
 
-  @Column({ name: 'member_count', type: 'integer', default: 0 })
+  @Column({ name: 'member_count', type: 'integer', default: 0, comment: 'Cached member count' })
   memberCount!: number;
 
-  @Column({ name: 'monthly_revenue_minor', type: 'integer', default: 0 })
+  @Column({ name: 'monthly_revenue_minor', type: 'integer', default: 0, comment: 'Minor units' })
   monthlyRevenueMinor!: number;
 
-  @Column({ name: 'city', type: 'varchar', length: 120, nullable: true })
+  @Column({ name: 'city', type: 'varchar', length: 120, nullable: true, comment: 'Gym city' })
   city!: string | null;
 
-  @Column({ name: 'state', type: 'varchar', length: 120, nullable: true })
+  @Column({ name: 'state', type: 'varchar', length: 120, nullable: true, comment: 'Gym state' })
   state!: string | null;
 
-  @Column({ name: 'address', type: 'varchar', length: 300, nullable: true })
+  @Column({ name: 'address', type: 'varchar', length: 300, nullable: true, comment: 'Address' })
   address!: string | null;
 
-  @Column({ name: 'postal_code', type: 'varchar', length: 20, nullable: true })
+  @Column({ name: 'postal_code', type: 'varchar', length: 20, nullable: true, comment: 'ZIP' })
   postalCode!: string | null;
 
-  @Column({ name: 'gst_number', type: 'varchar', length: 32, nullable: true })
+  @Column({ name: 'gst_number', type: 'varchar', length: 32, nullable: true, comment: 'GSTIN' })
   gstNumber!: string | null;
 
-  @Column({ name: 'aadhaar_encrypted', type: 'text', nullable: true })
+  @Column({ name: 'aadhaar_encrypted', type: 'text', nullable: true, comment: 'AES-256-GCM PII' })
   aadhaarEncrypted!: string | null;
 
-  @Column({ name: 'trial_ends_at', type: 'timestamptz', nullable: true })
+  @Column({ name: 'trial_ends_at', type: 'timestamptz', nullable: true, comment: 'Trial end UTC' })
   trialEndsAt!: Date | null;
 }

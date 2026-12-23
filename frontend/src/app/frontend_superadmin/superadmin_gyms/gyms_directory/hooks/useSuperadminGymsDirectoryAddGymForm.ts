@@ -40,7 +40,7 @@ export function useSuperadminGymsDirectoryAddGymForm() {
         queryKey: SUPERADMIN_GYMS_QUERY_KEYS.subscriptionPlans,
         queryFn: async () => {
             const res = await gymsApi.fetchSubscriptionPlans();
-            if (!res.success) throw new Error(res.message || 'Failed to load subscription plans');
+            if (!res.success) throw new Error(res.message || t('ui.action_failed_retry'));
             return res.data;
         },
     });

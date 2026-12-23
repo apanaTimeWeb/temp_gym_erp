@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { usePermissions } from '@/lib/usePermissions';
 
@@ -17,6 +18,7 @@ import { sanitizeSuperadminSystemOpsOverviewMessage } from '@/app/frontend_super
  * @edge-case Masks 5xx/SQL/ORM error strings and isolates cached data per actor/tenant scope.
  */
 export function useSuperadminSystemOpsOverviewSummary() {
+  const t = useTranslations('superadmin_system_ops');
   const { user } = usePermissions();
   const scope = useMemo(
     () => ({
@@ -36,7 +38,7 @@ export function useSuperadminSystemOpsOverviewSummary() {
           sanitizeSuperadminSystemOpsOverviewMessage(
             response.message,
             response.statusCode,
-            'Failed to load system operations summary.',
+            t('ui.system_operations_data_could_not_be_loaded_e9f8223'),
           ),
         );
       }

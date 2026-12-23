@@ -97,8 +97,8 @@
       "confirm_publish_release_note_message": "क्या यह रिलीज़ नोट सभी टेनेंट मालिकों और एडमिन को प्रकाशित करना है?",
       "publish_action": "प्रकाशित करें",
       "cancel_action": "रद्द करें",
-      "enable_feature_flag_title": "फीचर फ्लैग सक्रिय करें",
-      "suspend_feature_flag_title": "फीचर फ्लैग निलंबित करें",
+      "enable_feature_flag_title": "फ़ीचर फ़्लैग सक्रिय करें",
+      "suspend_feature_flag_title": "फ़ीचर फ़्लैग निलंबित करें",
       "enable_feature_flag_message": "क्या {name} को वैश्विक रूप से सक्रिय करना है?",
       "suspend_feature_flag_message": "क्या {name} को वैश्विक रूप से निलंबित करना है?",
       "enable_action": "सक्रिय करें",
@@ -125,7 +125,7 @@
       "page_not_found_title_v3": "पेज नहीं मिला।",
       "page_not_found_message_v3": "इस Superadmin मॉड्यूल में अनुरोधित पेज नहीं मिला।",
       "back_to_module_v3": "मॉड्यूल पर वापस जाएँ",
-      "no_feature_flags_found": "कोई फीचर फ्लैग नहीं मिला।",
+      "no_feature_flags_found": "कोई फ़ीचर फ़्लैग नहीं मिला।",
       "no_release_notes_found": "कोई रिलीज़ नोट उपलब्ध नहीं है।",
       "edit_feature_metadata": "फ़ीचर विवरण संपादित करें",
       "edit_feature_metadata_for": "{name} का विवरण संपादित करें",
@@ -160,7 +160,7 @@
       "route_loading": "पृष्ठ लोड हो रहा है",
       "boundary_title": "अनुभाग लोड नहीं हो सका",
       "boundary_retry": "पुनः प्रयास करें",
-      "create_feature_flag": "सुविधा ध्वज बनाएँ"
+      "create_feature_flag": "फ़ीचर फ़्लैग बनाएँ"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

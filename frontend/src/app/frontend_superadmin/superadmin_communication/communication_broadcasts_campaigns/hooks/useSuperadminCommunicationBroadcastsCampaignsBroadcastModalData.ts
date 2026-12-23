@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { usePermissions } from '@/lib/usePermissions';
 
@@ -19,6 +20,7 @@ export function useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(
   enabled: boolean,
   shouldLoadRecipientCount: boolean,
 ) {
+  const t = useTranslations('superadmin_communication_broadcasts');
   const { user } = usePermissions();
   const scope = useMemo(
     () => ({
@@ -38,7 +40,7 @@ export function useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(
           sanitizeSuperadminCommunicationBroadcastsMessage(
             response.message,
             response.statusCode,
-            'Failed to load broadcast tenants',
+            t('ui.tenants_load_failed'),
           ),
         );
       }
@@ -56,7 +58,7 @@ export function useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData(
           sanitizeSuperadminCommunicationBroadcastsMessage(
             response.message,
             response.statusCode,
-            'Failed to load recipient count',
+            t('ui.recipient_count_failed'),
           ),
         );
       }

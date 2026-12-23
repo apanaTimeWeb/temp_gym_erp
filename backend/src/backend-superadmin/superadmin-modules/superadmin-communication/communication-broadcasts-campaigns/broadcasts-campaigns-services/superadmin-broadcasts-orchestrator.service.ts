@@ -11,11 +11,10 @@ import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.servic
 import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 
 import { SUPERADMIN_BROADCASTS_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-constants/superadmin-broadcasts-campaigns.constants';
-import {
-  mapBroadcastRowToWire,
-  mapDeliveryResultToWire,
-} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-mappers/superadmin-broadcasts-campaigns.mapper';
+import { mapDeliveryResultToWire } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-mappers/superadmin-broadcasts-campaigns-delivery.mapper';
+import { mapBroadcastRowToWire } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-mappers/superadmin-broadcasts-campaigns.mapper';
 import { SuperadminBroadcastsDeliveryRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-delivery.repository';
+import { SuperadminBroadcastsLifecycleRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-lifecycle.repository';
 import { SuperadminBroadcastsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-write.repository';
 
 import type { SuperadminBroadcastCreateDto } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-dto/superadmin-broadcasts-create.dto';
@@ -42,6 +41,7 @@ export class SuperadminBroadcastsOrchestratorService {
     private readonly unitOfWork: UnitOfWorkService,
     private readonly idempotency: IdempotencyService,
     private readonly writeRepo: SuperadminBroadcastsWriteRepository,
+    private readonly lifecycleRepo: SuperadminBroadcastsLifecycleRepository,
     private readonly deliveryRepo: SuperadminBroadcastsDeliveryRepository,
   ) {}
 
@@ -133,7 +133,7 @@ export class SuperadminBroadcastsOrchestratorService {
       },
       async () => {
         await this.unitOfWork.execute(ds, (s) =>
-          this.writeRepo.softDelete(s.manager, broadcastId, meta),
+          this.lifecycleRepo.softDelete(s.manager, broadcastId, meta),
         );
         return {
           statusCode: HttpStatus.OK,

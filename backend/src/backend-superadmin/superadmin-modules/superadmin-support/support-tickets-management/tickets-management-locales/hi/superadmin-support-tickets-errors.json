@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "support_tickets": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "notFound": "सपोर्ट टिकट नहीं मिला।",
+      "assigneeNotFound": "सक्रिय टीम उपयोगकर्ताओं में यह असाइनी नहीं मिला।"
+    }
+  }
+}

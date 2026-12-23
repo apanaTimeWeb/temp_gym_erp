@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "release_notes": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Release note not found.",
+      "duplicateVersion": "A release note with this version already exists."
+    }
+  }
+}

@@ -31,14 +31,23 @@ export interface SuperadminGymWireRecord {
   readonly plan: string;
   readonly memberCount: number;
   readonly monthlyRevenue: number;
-  readonly city: string | null;
-  readonly state: string | null;
-  readonly address: string | null;
-  readonly postalCode: string | null;
-  readonly gstNumber: string | null;
-  readonly trialEndsAt: string | null;
+  readonly city?: string;
+  readonly state?: string;
+  readonly address?: string;
+  readonly postalCode?: string;
+  readonly gstNumber?: string;
+  readonly gstin?: string;
+  readonly trialEndsAt?: string;
   readonly createdAt: string;
   readonly updatedAt: string;
+}
+
+/** Plan dropdown option matching FE SuperadminGymsPlanOptionSchema 1:1. */
+export interface SuperadminGymPlanOptionWire {
+  readonly id: string;
+  readonly name: string;
+  readonly priceMonthly: number;
+  readonly currency: string;
 }
 
 /** Aggregated stats payload matching GymStatsSchema 1:1. */

@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "system_ops_cache_management": {
+      "telemetryLoaded": "Redis टेलीमेट्री लोड हुई।",
+      "tenantsLoaded": "टेनेंट सफलतापूर्वक लोड हुए।",
+      "globalFlushed": "वैश्विक कैश सफलतापूर्वक साफ़ हो गया।",
+      "tenantFlushed": "चुने गए टेनेंट का कैश सफलतापूर्वक साफ़ हो गया।"
+    }
+  }
+}

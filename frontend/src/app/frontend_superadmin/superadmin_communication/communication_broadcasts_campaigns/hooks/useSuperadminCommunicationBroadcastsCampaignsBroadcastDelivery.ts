@@ -31,7 +31,10 @@ export function useSuperadminCommunicationBroadcastsCampaignsBroadcastDelivery()
     mutationFn: async ({ broadcastId, recipientId, idempotencyKey }: { broadcastId: string; recipientId: string; idempotencyKey: string }) => {
       const response = await deliverBroadcastToRecipient(broadcastId, recipientId, idempotencyKey);
       if (!response.success) throw createSuperadminCommunicationBroadcastsCampaignsFormApiError(response);
-      if (!response.data || response.data.deliveryStatus !== 'DELIVERED') {
+      if (
+        !response.data ||
+        (response.data.deliveryStatus !== 'PENDING' && response.data.deliveryStatus !== 'DELIVERED')
+      ) {
         throw new Error('Broadcast recipient delivery failed');
       }
       return response;

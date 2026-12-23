@@ -5,6 +5,7 @@
 import { useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { gymsApi } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/api/superadmin_gyms_detail.api';
 import { SUPERADMIN_GYMS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_gyms/gyms_detail/api/superadmin_gyms_detail.query_keys';
@@ -19,13 +20,14 @@ import { createSuperadminGymsDetailFormApiError } from '@/app/frontend_superadmi
  */
 export function useSuperadminGymsDetailExitGhostLogin() {
   const queryClient = useQueryClient();
+  const t = useTranslations('superadmin_gyms');
   const clearGhostLogin = useSuperadminGymsDetailGymGhostLoginStore((state) => state.clearGhostLogin);
   const keyRef = useRef<string | null>(null);
   const mutation = useMutation({
     mutationFn: async (idempotencyKey: string) => {
       const response = await gymsApi.exitGhostLogin(idempotencyKey);
       if (!response.success) {
-        throw createSuperadminGymsDetailFormApiError(response, 'Unable to exit ghost login session.');
+        throw createSuperadminGymsDetailFormApiError(response, t('ui.action_failed_retry'));
       }
       return response;
     },

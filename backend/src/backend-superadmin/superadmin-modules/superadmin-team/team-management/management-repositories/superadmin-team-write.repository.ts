@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
+import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import { SUPERADMIN_TEAM_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-constants/superadmin-team-management.constants';
@@ -27,10 +28,13 @@ export class SuperadminTeamWriteRepository {
     const now = new Date();
     for (const pref of preferences) {
       const updated = (await manager.query(
-        `UPDATE "platform_team_alert_preferences"
-         SET "enabled" = $1, "updated_at" = $2
-         WHERE "name" = $3 AND "deleted_at" IS NULL
-         RETURNING "id"`,
+        `WITH updated AS (
+           UPDATE "platform_team_alert_preferences"
+           SET "enabled" = $1, "updated_at" = $2
+           WHERE "name" = $3 AND "deleted_at" IS NULL
+           RETURNING "id"
+         )
+         SELECT "id" FROM updated`,
         [pref.enabled, now, pref.name.trim()],
       )) as Array<{ id: string }>;
 
@@ -72,7 +76,7 @@ export class SuperadminTeamWriteRepository {
         preferences: preferences.map((p) => ({ name: p.name.trim(), enabled: p.enabled })),
       } as QueryDeepPartialEntity<Record<string, unknown>>,
       correlationId,
-      ipAddress: null,
+      ipAddress: getCurrentRequestContext()?.client.ipAddress ?? null,
     };
     await manager.getRepository(AuditLogEntity).insert(auditPayload);
   }

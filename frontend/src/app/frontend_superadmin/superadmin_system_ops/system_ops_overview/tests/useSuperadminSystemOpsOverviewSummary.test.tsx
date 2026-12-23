@@ -16,6 +16,10 @@ const sessionState = vi.hoisted(() => ({
   user: { id: 'sa-1', name: 'Super Admin', email: 'sa@example.com', role: 'superadmin', tenantId: 'tenant-1' },
 }));
 
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) => key,
+}));
+
 vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ can: () => true, user: sessionState.user }),
 }));
@@ -61,6 +65,6 @@ describe('useSuperadminSystemOpsOverviewSummary', () => {
     const { result } = renderHook(() => useSuperadminSystemOpsOverviewSummary(), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.data).toBeUndefined();
-    expect(result.current.error?.message).toBe('Failed to load system operations summary.');
+    expect(result.current.error?.message).toBe('ui.system_operations_data_could_not_be_loaded_e9f8223');
   });
 });

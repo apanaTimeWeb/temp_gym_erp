@@ -3,6 +3,7 @@
 // DATA FLOW: URL search params → useSuperadminDashboardOverviewMain.ts → TanStack Query → SuperadminDashboardMain → Dashboard child components
 // RESPONSIBILITY: Custom hook managing the data fetching for the Dashboard view using TanStack Query.
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 
 import { usePermissions } from '@/lib/usePermissions';
@@ -33,6 +34,7 @@ import type { TimeRange } from '@/app/frontend_superadmin/superadmin_dashboard/d
  */
 export function useSuperadminDashboardOverviewMain() {
     const searchParams = useSearchParams();
+    const t = useTranslations('superadmin_dashboard');
     const { user } = usePermissions();
     const tenantScope = { tenantId: user?.tenantId, userId: user?.id };
     const requestedRange = searchParams.get('range') ?? 'this_month';
@@ -67,7 +69,7 @@ export function useSuperadminDashboardOverviewMain() {
                     params.endDate = endDate;
             }
             const response = await superadminDashboardApi.fetchDashboard(params);
-            if (!response.success) throw new Error(response.message || 'Failed to load dashboard');
+            if (!response.success) throw new Error(response.message || t('ui.failed_to_load_dashboard_ba720cf'));
             return response;
         },
     });

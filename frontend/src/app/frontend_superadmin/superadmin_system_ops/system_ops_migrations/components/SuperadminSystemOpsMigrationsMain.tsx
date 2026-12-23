@@ -184,7 +184,7 @@ export default function SuperadminSystemOpsMigrationsMain() {
                     <p className="text-sm text-text-primary">{displayValue(migration.description)}</p>
                     {migration.errorLog ? (
                       <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
-                        <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
+                        <AlertTriangle size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                         {vm.t('ui.migration_failed_safe_summary')}
                       </p>
                     ) : null}

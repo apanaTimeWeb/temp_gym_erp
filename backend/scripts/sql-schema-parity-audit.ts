@@ -66,8 +66,9 @@ function main(): void {
     readFileSync(join(SRC_DIR, 'core/database/master-runtime-migrations.registry.ts'), 'utf8') +
     '\n' +
     readFileSync(join(SRC_DIR, 'core/database/tenant-runtime-migrations.registry.ts'), 'utf8');
-  const migrationFiles = allFiles.filter((file) =>
-    /[\\/](?:[a-z0-9-]+-)?migrations[\\/][^\\/]+\.ts$/.test(file),
+  const migrationFiles = allFiles.filter(
+    (file) =>
+      /[\\/](?:[a-z0-9-]+-)?migrations[\\/][^\\/]+\.ts$/.test(file) && !file.endsWith('.module.ts'),
   );
   const tableColumnsFromMigrations = new Map<string, Set<string>>();
 

@@ -43,6 +43,21 @@ describe('useSuperadminCommunicationBroadcastsCampaignsBroadcastDelivery', () =>
     expect(output).toEqual(delivered);
   });
 
+  it('accepts truthful PENDING queued status without treating it as failed', async () => {
+    vi.stubGlobal('crypto', { randomUUID: vi.fn(() => 'queue-intent-1') });
+    const queued: ApiResponse<SuperadminBroadcastDeliveryResult> = {
+      success: true,
+      message: 'Queued',
+      requestId: 'req-3',
+      data: { broadcast: MOCK_SUPERADMIN_COMMUNICATION_BROADCASTS[0]!, recipientId: 'r-1', deliveryStatus: 'PENDING', deliveredAt: null },
+    };
+    vi.mocked(deliverBroadcastToRecipient).mockResolvedValue(queued);
+    const { result } = renderHook(() => useSuperadminCommunicationBroadcastsCampaignsBroadcastDelivery(), { wrapper });
+    let output: unknown;
+    await act(async () => { output = await result.current.deliverRecipient({ broadcastId: 'b-1', recipientId: 'r-1' }); });
+    expect(output).toEqual(queued);
+  });
+
   it('treats a FAILED delivery result inside a successful envelope as a failed mutation', async () => {
     vi.stubGlobal('crypto', { randomUUID: vi.fn(() => 'stable-intent') });
     vi.mocked(deliverBroadcastToRecipient).mockResolvedValueOnce(failed).mockResolvedValueOnce(delivered);

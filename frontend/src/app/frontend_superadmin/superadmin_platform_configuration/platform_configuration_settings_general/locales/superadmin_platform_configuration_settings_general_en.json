@@ -48,7 +48,8 @@
       "leave_settings_action": "Leave page",
       "stay_on_settings_action": "Stay on page",
       "show_secret_aria": "Show {key}",
-      "hide_secret_aria": "Hide {key}"
+      "hide_secret_aria": "Hide {key}",
+      "invalid_settings_response": "Invalid platform settings response."
     },
     "actions": {
       "retry": "Retry",

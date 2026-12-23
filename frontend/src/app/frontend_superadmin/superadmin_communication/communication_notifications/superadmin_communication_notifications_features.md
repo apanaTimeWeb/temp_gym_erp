@@ -150,3 +150,12 @@ The Next.js `loading.tsx` and `page.tsx` fallbacks now render a locally owned, l
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note (Unit 17)
+- Wired 1:1 to `backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/` (`SuperadminCommunicationModule`, 3/3 active):
+  - `GET /api/v1/superadmin/messaging/notifications` (strictly scoped to `actor.userId`, supports optional `type`, `unreadOnly`, pagination, and PII-free `?format=rag`).
+  - `PATCH /api/v1/superadmin/messaging/notifications/read-all` (static route declared before `:id/read`, UUIDv4 `Idempotency-Key`, returns refreshed actor list).
+  - `PATCH /api/v1/superadmin/messaging/notifications/:id/read` (UUIDv4 `Idempotency-Key`, cross-user/missing/deleted IDs return `404 Not Found`).
+- Forward additive migration `1766478760000` adds `plat_notif_type_enum` (`INFO|WARNING|CRITICAL`), `type`, and `IDX_plat_notif_user_created`.
+- Replaced hardcoded English mutation error fallbacks in `useSuperadminCommunicationNotificationsMutations.ts` with `useTranslations('superadmin_communication_notifications')` (`ui.action_failed_retry`), and converted active Roman Hinglish entries in `hi.json` to Devanagari Hindi.
+- Live WebSocket / Redis Pub/Sub push gateway (`useSuperadminCommunicationNotificationsSocketEvent`) remains deferred to host runtime when Redis is unavailable locally.
+

@@ -7,6 +7,7 @@ import { SuperadminBroadcastsOrchestratorService } from '@/backend-superadmin/su
 import { SuperadminBroadcastsQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-services/superadmin-broadcasts-query.service';
 
 import type { SuperadminBroadcastsDeliveryRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-delivery.repository';
+import type { SuperadminBroadcastsLifecycleRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-lifecycle.repository';
 import type { SuperadminBroadcastsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-read.repository';
 import type { SuperadminBroadcastsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-repositories/superadmin-broadcasts-write.repository';
 import type { MasterDataSourceProvider } from '@/infrastructure/database/master-datasource.provider';
@@ -25,6 +26,8 @@ export interface BroadcastsTestHarness {
   writeRepo: {
     create: jest.Mock;
     update: jest.Mock;
+  };
+  lifecycleRepo: {
     softDelete: jest.Mock;
   };
   deliveryRepo: {
@@ -46,7 +49,8 @@ export function createBroadcastsTestHarness(): BroadcastsTestHarness {
     listTenants: jest.fn(),
     countActiveRecipients: jest.fn(),
   };
-  const writeRepo = { create: jest.fn(), update: jest.fn(), softDelete: jest.fn() };
+  const writeRepo = { create: jest.fn(), update: jest.fn() };
+  const lifecycleRepo = { softDelete: jest.fn() };
   const deliveryRepo = { queueDelivery: jest.fn() };
   const fakeManager = { query: jest.fn() } as unknown as EntityManager;
   const unitOfWork = {
@@ -75,11 +79,13 @@ export function createBroadcastsTestHarness(): BroadcastsTestHarness {
     unitOfWork as unknown as UnitOfWorkService,
     idempotency as unknown as IdempotencyService,
     writeRepo as unknown as SuperadminBroadcastsWriteRepository,
+    lifecycleRepo as unknown as SuperadminBroadcastsLifecycleRepository,
     deliveryRepo as unknown as SuperadminBroadcastsDeliveryRepository,
   );
   return {
     readRepo,
     writeRepo,
+    lifecycleRepo,
     deliveryRepo,
     unitOfWork,
     idempotency,

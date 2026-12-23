@@ -1,10 +1,22 @@
-# AI_REPAIR_SCOPE — `communication-broadcasts-campaigns`
+# AI Repair Scope & Boundary Contract: communication-broadcasts-campaigns
 
-- **Role:** `superadmin`
-- **Domain:** `superadmin-communication`
-- **Submodule Path:** `backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns`
-- **FE Counterpart:** `frontend/src/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns`
-- **Owned Tables (`MASTER_DB`):** `platform_broadcasts`, `platform_broadcast_deliveries`
-- **Authorized Same-DB Reads:** `platform_gyms` (PII-free tenant picker, active recipient count, target validation)
-- **Core Dependency Slots (`6/7`):** `ApiResponse`, `TenantContext`, `RolesGuard`, `RateLimitGuard`, `IdempotencyService`, `UnitOfWorkService`
-- **Forbidden Edits:** Sibling submodules (`communication-messaging-center`, `communication-notifications`), applied migration `1766477620000`, `platform_gyms` DDL, `exports:` arrays, fake SMS/WhatsApp/email delivery claims.
+## 1. Allowed Writable Scope
+- This sub-module directory ONLY: `communication-broadcasts-campaigns/**`
+- Strictly prohibited from modifying sibling submodules (`communication-messaging-center`, `communication-notifications`), applied migration `1766477620000`, or `platform_gyms` DDL.
+
+## 2. Consumed Core Contracts (Budget `6/7`)
+- Declared in `contracts/required-core-contracts.json`:
+  1. `ApiResponse` (Canonical Envelope)
+  2. `TenantContext` (`PLATFORM_SCOPED` actor context)
+  3. `RolesGuard` (`UserRole.SUPERADMIN`)
+  4. `RateLimitGuard` (`RATE_LIMIT_TIERS`)
+  5. `IdempotencyService` (durable PostgreSQL mutation replay)
+  6. `UnitOfWorkService` (single-DB transaction boundary)
+
+## 3. Host Verification Commands
+- Unit & Contract tests: `npx jest --runInBand src/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/`
+- Type check: `npm run type-check`
+- SQL parity: `npm run test:sql-parity`
+- Encoding check: `npm run test:encoding`
+- 8-state catalog: `broadcasts-campaigns-tests/fixtures/superadmin-broadcasts-campaigns.mock-scenarios.ts`
+- Harness & Seed: `broadcasts-campaigns-tests/harness/`

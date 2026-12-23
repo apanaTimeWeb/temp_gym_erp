@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Transactional write repository for creating, updating, and soft-deleting platform broadcasts (Rules 30, 50, 70).
+// RESPONSIBILITY: Transactional write repository for creating, updating, and soft-deleting platform broadcasts (Rules 30, 50, 70, 75, 80).
 // FLOW: OrchestratorService -> UnitOfWork -> SuperadminBroadcastsWriteRepository -> outbox + audit_logs.
 
 import { Injectable } from '@nestjs/common';
@@ -48,7 +48,15 @@ interface LockedBroadcastRow {
 /** Write-side CQRS repository executing strictly inside an active TypeORM transaction. */
 @Injectable()
 export class SuperadminBroadcastsWriteRepository {
-  /** Inserts a new broadcast campaign, validates target gyms, and records outbox + audit events. */
+  /**
+   * Inserts a new broadcast campaign, validates target gyms, and records outbox + audit events.
+   * @param manager - Active transactional EntityManager.
+   * @param dto - Validated create payload.
+   * @param meta - Request-scoped audit attribution bundle.
+   * @returns Joined broadcast row including aggregated counts.
+   * @throws SuperadminBroadcastNotFoundException if any target gym UUID does not exist.
+   * @throws SuperadminBroadcastInvalidPayloadException if SCHEDULED lacks a valid scheduledDate.
+   */
   async create(
     manager: EntityManager,
     dto: SuperadminBroadcastCreateDto,
@@ -58,16 +66,13 @@ export class SuperadminBroadcastsWriteRepository {
     await assertTargetGymsExist(manager, targetGymIds);
     const scheduledAt = resolveScheduledAtForWrite(dto.status, dto.scheduledDate);
     const now = new Date();
-    const sentAt = dto.status === 'SENT' ? now : null;
     const channel = dto.channel ?? SUPERADMIN_BROADCASTS_LIMITS.DEFAULT_CHANNEL;
     const audience = dto.audience ?? SUPERADMIN_BROADCASTS_LIMITS.DEFAULT_AUDIENCE;
-
     const raw: unknown = await manager.query(
       `INSERT INTO "platform_broadcasts" (
          "title", "body", "channel", "status", "audience",
          "target_gym_ids", "scheduled_at", "sent_at", "created_at", "updated_at"
-       ) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $9)
-       RETURNING "id"`,
+       ) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $9) RETURNING "id"`,
       [
         dto.title,
         dto.content,
@@ -76,14 +81,13 @@ export class SuperadminBroadcastsWriteRepository {
         audience,
         JSON.stringify(targetGymIds),
         scheduledAt,
-        sentAt,
+        dto.status === 'SENT' ? now : null,
         now,
       ],
     );
     const createdId = extractReturningRows<{ id: string }>(raw)[0]?.id;
-    if (!createdId) {
+    if (!createdId)
       throw new SuperadminBroadcastConflictException('Failed to persist broadcast record.');
-    }
     await recordBroadcastEventAndAudit(manager, {
       eventName: SUPERADMIN_BROADCASTS_EVENTS.CREATED,
       broadcastId: createdId,
@@ -98,7 +102,15 @@ export class SuperadminBroadcastsWriteRepository {
     return fullRow;
   }
 
-  /** Locks and partially updates a broadcast campaign with schedule/target validation and audit trail. */
+  /**
+   * Locks and partially updates a broadcast campaign with schedule/target validation and audit trail.
+   * @param manager - Active transactional EntityManager.
+   * @param broadcastId - UUID of the broadcast to update.
+   * @param dto - Validated partial update payload.
+   * @param meta - Request-scoped audit attribution bundle.
+   * @returns Updated joined broadcast row.
+   * @throws SuperadminBroadcastNotFoundException if broadcast or any target gym UUID is missing.
+   */
   async update(
     manager: EntityManager,
     broadcastId: string,
@@ -108,9 +120,7 @@ export class SuperadminBroadcastsWriteRepository {
     const lockedRaw: unknown = await manager.query(
       `SELECT "id", "title", "body", "channel", "status", "audience",
               "target_gym_ids", "scheduled_at", "sent_at"
-       FROM "platform_broadcasts"
-       WHERE "id" = $1 AND "deleted_at" IS NULL
-       FOR UPDATE`,
+       FROM "platform_broadcasts" WHERE "id" = $1 AND "deleted_at" IS NULL FOR UPDATE`,
       [broadcastId],
     );
     const existing = extractReturningRows<LockedBroadcastRow>(lockedRaw)[0];
@@ -120,46 +130,37 @@ export class SuperadminBroadcastsWriteRepository {
       dto.targetGymIds !== undefined
         ? parseTargetGymIds(dto.targetGymIds)
         : parseTargetGymIds(existing.target_gym_ids);
-    if (dto.targetGymIds !== undefined) {
-      await assertTargetGymsExist(manager, targetGymIds);
-    }
+    if (dto.targetGymIds !== undefined) await assertTargetGymsExist(manager, targetGymIds);
 
-    const nextWireStatus = dto.status ?? mapDbBroadcastStatusToWire(existing.status);
-    const nextScheduledInput =
+    const nextWire = dto.status ?? mapDbBroadcastStatusToWire(existing.status);
+    const schedIn =
       dto.scheduledDate !== undefined
         ? dto.scheduledDate
         : existing.scheduled_at
           ? new Date(existing.scheduled_at).toISOString()
           : null;
-    const nextScheduledAt = resolveScheduledAtForWrite(nextWireStatus, nextScheduledInput);
     const now = new Date();
-    const nextSentAt =
-      nextWireStatus === 'SENT' && !existing.sent_at
+    const sentAt =
+      nextWire === 'SENT' && !existing.sent_at
         ? now
         : existing.sent_at
           ? new Date(existing.sent_at)
           : null;
-    const nextChannel = dto.channel ?? existing.channel;
-    const nextAudience = resolveBroadcastAudience(dto.audience ?? existing.audience);
-    const nextTitle = dto.title ?? existing.title;
-    const nextBody = dto.content ?? existing.body;
-
     await manager.query(
       `UPDATE "platform_broadcasts"
-       SET "title" = $2, "body" = $3, "channel" = $4, "status" = $5,
-           "audience" = $6, "target_gym_ids" = $7::jsonb, "scheduled_at" = $8,
-           "sent_at" = $9, "updated_at" = $10
+       SET "title" = $2, "body" = $3, "channel" = $4, "status" = $5, "audience" = $6,
+           "target_gym_ids" = $7::jsonb, "scheduled_at" = $8, "sent_at" = $9, "updated_at" = $10
        WHERE "id" = $1 AND "deleted_at" IS NULL`,
       [
         broadcastId,
-        nextTitle,
-        nextBody,
-        nextChannel,
+        dto.title ?? existing.title,
+        dto.content ?? existing.body,
+        dto.channel ?? existing.channel,
         dto.status ?? existing.status,
-        nextAudience,
+        resolveBroadcastAudience(dto.audience ?? existing.audience),
         JSON.stringify(targetGymIds),
-        nextScheduledAt,
-        nextSentAt,
+        resolveScheduledAtForWrite(nextWire, schedIn),
+        sentAt,
         now,
       ],
     );
@@ -175,33 +176,5 @@ export class SuperadminBroadcastsWriteRepository {
     const fullRow = await fetchBroadcastWithCounts(manager, broadcastId);
     if (!fullRow) throw new SuperadminBroadcastNotFoundException();
     return fullRow;
-  }
-
-  /** Soft-deletes a non-deleted broadcast campaign atomically with outbox + audit records. */
-  async softDelete(
-    manager: EntityManager,
-    broadcastId: string,
-    meta: BroadcastAuditMeta,
-  ): Promise<void> {
-    const now = new Date();
-    const raw: unknown = await manager.query(
-      `UPDATE "platform_broadcasts"
-       SET "deleted_at" = $2, "updated_at" = $2
-       WHERE "id" = $1 AND "deleted_at" IS NULL
-       RETURNING "id"`,
-      [broadcastId, now],
-    );
-    if (extractReturningRows<{ id: string }>(raw).length === 0) {
-      throw new SuperadminBroadcastNotFoundException();
-    }
-    await recordBroadcastEventAndAudit(manager, {
-      eventName: SUPERADMIN_BROADCASTS_EVENTS.DELETED,
-      broadcastId,
-      actorId: meta.actorId,
-      correlationId: meta.correlationId,
-      ipAddress: meta.ipAddress,
-      occurredAt: now,
-      payload: { deleted: true },
-    });
   }
 }

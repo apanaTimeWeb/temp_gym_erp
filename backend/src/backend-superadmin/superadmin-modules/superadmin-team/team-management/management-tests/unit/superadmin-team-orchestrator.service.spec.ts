@@ -25,7 +25,7 @@ describe('SuperadminTeamOrchestratorService', () => {
     expect(md).not.toContain('ops@example.com');
   });
 
-  it('rejects duplicate alert names before opening a transaction', async () => {
+  it('rejects duplicate trimmed alert names before opening a transaction', async () => {
     const updateAlertPreferences = jest.fn();
     const moduleRef = await createTeamManagementTestHarness({
       readRepo: {},
@@ -34,17 +34,20 @@ describe('SuperadminTeamOrchestratorService', () => {
     const service = moduleRef.get(SuperadminTeamOrchestratorService);
 
     await expect(
-      service.updateAlertPreferences({
-        preferences: [
-          { name: 'High API Error Rate', enabled: true },
-          { name: 'High API Error Rate', enabled: false },
-        ],
-      }),
+      service.updateAlertPreferences(
+        {
+          preferences: [
+            { name: 'High API Error Rate', enabled: true },
+            { name: ' High API Error Rate ', enabled: false },
+          ],
+        },
+        '550e8400-e29b-41d4-a716-446655443310',
+      ),
     ).rejects.toThrow(SuperadminTeamDuplicateAlertException);
     expect(updateAlertPreferences).not.toHaveBeenCalled();
   });
 
-  it('persists unique alert preference toggles atomically and returns null', async () => {
+  it('persists unique alert preference toggles atomically and returns null data envelope', async () => {
     const updateAlertPreferences = jest.fn().mockResolvedValue(undefined);
     const moduleRef = await createTeamManagementTestHarness({
       readRepo: {},
@@ -52,10 +55,12 @@ describe('SuperadminTeamOrchestratorService', () => {
     });
     const service = moduleRef.get(SuperadminTeamOrchestratorService);
 
-    const res = await service.updateAlertPreferences({
-      preferences: [{ name: 'High API Error Rate', enabled: false }],
-    });
-    expect(res).toBeNull();
+    const res = await service.updateAlertPreferences(
+      { preferences: [{ name: 'High API Error Rate', enabled: false }] },
+      '550e8400-e29b-41d4-a716-446655443311',
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.body.data).toBeNull();
     expect(updateAlertPreferences).toHaveBeenCalledTimes(1);
   });
 });

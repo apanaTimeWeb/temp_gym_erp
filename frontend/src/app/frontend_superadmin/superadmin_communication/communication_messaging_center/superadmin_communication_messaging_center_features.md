@@ -604,3 +604,10 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note (Unit 16 — 2026-12-23)
+
+- Paired backend owner: `backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/` (`3` active routes under `/api/v1/superadmin/messaging`, `UserRole.SUPERADMIN`, `MASTER_DB` only).
+- Forward additive migration `1766478700000-SuperadminMessages-AddChannelStatusAndSubjectColumns.ts` adds `IN_APP` channel enum value, `DRAFT`/`SCHEDULED` status enum values, `subject`, and `scheduled_at` (applied `1766477680000` untouched).
+- Truthful dispatch (`Rule 113`): `POST /superadmin/messaging/messages` persists `status = 'QUEUED'`, `sent_at = NULL`, derives `recipient` server-side from `platform_gyms`, emits `SUPERADMIN.MESSAGE.QUEUED` outbox event, and never exposes raw `recipient` PII.
+- FE localization fixes: replaced hardcoded English fallbacks in `useSuperadminCommunicationMessagingCenter.ts` with `useTranslations` keys and converted Roman Hinglish values (`unsaved_message_changes`, `range_*`) in `hi.json` to Devanagari Hindi. Legacy `WHATSAPP_*` constants remain unused metadata.
+

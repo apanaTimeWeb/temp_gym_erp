@@ -1,12 +1,12 @@
 {
   "superadmin_system_ops_infrastructure": {
     "module": {
-      "name": "Module Purpose",
+      "name": "Server Infrastructure",
       "namespace": "superadmin_system_ops_infrastructure"
     },
     "page": {
-      "title": "Module Purpose",
-      "description": "Module Purpose workspace."
+      "title": "Server Infrastructure",
+      "description": "Live server node health, uptime history, and API telemetry."
     },
     "actions": {
       "retry": "Retry",

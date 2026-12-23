@@ -164,3 +164,10 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note (Unit 19)
+- Wired 1:1 to `backend/src/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-detail/`:
+  - `GET /api/v1/superadmin/gym-detail/business-overview?gymId=<uuid>` now reads live `MASTER_DB` data across `platform_gyms`, `platform_gym_lifecycle_events`, `platform_saas_subscriptions`, `platform_saas_plans`, `platform_saas_invoices`, `platform_usage_meters`, and `platform_support_tickets` (zero fabricated Wave 2A zeros, zero `aadhaar_encrypted`, PII-free `?format=rag`).
+  - Ghost Login endpoints (`POST /superadmin/gyms/:gymId/impersonate`, `POST /auth/set-cookie`, `POST /auth/exit-ghost-login`) remain owned by their central owner modules (`gyms-directory` and `auth-session`).
+- Fixed FE mutation/query fallback strings (`useSuperadminGymsDetail.ts`, `useSuperadminGymsDetailExitGhostLogin.ts`) via `useTranslations('superadmin_gyms')`, localized `WhiteLabelSection` status badge, formatted `LifecycleSection` creation date + real status badge, and cleaned broken Hinglish strings rendered actively in `gyms_detail_hi.json`.
+- Honest zeroed gaps: `support.satisfaction = 0` (no rating column on `platform_support_tickets`) and `health.loginTrend = 0` / `health.memberTrend = 0` (no per-gym historical snapshot table yet).
+

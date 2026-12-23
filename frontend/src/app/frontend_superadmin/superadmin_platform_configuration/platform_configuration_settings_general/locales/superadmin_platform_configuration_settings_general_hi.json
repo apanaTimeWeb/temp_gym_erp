@@ -5,7 +5,7 @@
       "namespace": "superadmin_platform_configuration_settings"
     },
     "ui": {
-      "failed_to_load_view_f0191174": "लोड करने में विफल देखें",
+      "failed_to_load_view_f0191174": "व्यू लोड नहीं हो सका",
       "an_unexpected_error_occurred_while_rendering_1a97607b": "इस मॉड्यूल को दिखाते समय अप्रत्याशित त्रुटि हुई। कृपया दोबारा कोशिश करें या समस्या बनी रहने पर सहायता टीम से संपर्क करें।",
       "try_again_d876a9fe": "फिर से प्रयास करें",
       "loading_platform_settings_056ed69b": "प्लेटफ़ॉर्म सेटिंग लोड हो रही हैं",
@@ -48,7 +48,8 @@
       "leave_settings_action": "पेज छोड़ें",
       "stay_on_settings_action": "पेज पर रहें",
       "show_secret_aria": "{key} दिखाएँ",
-      "hide_secret_aria": "{key} छिपाएँ"
+      "hide_secret_aria": "{key} छिपाएँ",
+      "invalid_settings_response": "अमान्य प्लेटफ़ॉर्म सेटिंग प्रतिक्रिया।"
     },
     "actions": {
       "retry": "पुनः प्रयास करें",

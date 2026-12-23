@@ -1,0 +1,18 @@
+{
+  "module": "system-ops-migrations",
+  "role": "superadmin",
+  "database": "MASTER_DB",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 6,
+  "slots": [
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "TenantContextService",
+    "EventsOutboxEntity",
+    "AuditLogEntity"
+  ],
+  "events": ["SUPERADMIN.MIGRATION.TRIGGERED"],
+  "tablesOwned": ["platform_tenant_migration_runs"],
+  "readOnlyForeignTables": ["platform_gyms"]
+}

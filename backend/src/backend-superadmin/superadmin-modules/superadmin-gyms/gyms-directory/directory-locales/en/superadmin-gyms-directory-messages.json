@@ -1,15 +1,8 @@
 {
-  "errors": {
-    "gyms_directory": {
-      "notFound": "Gym tenant was not found.",
-      "duplicateIdentifier": "Gym slug or database name already exists.",
-      "invalidTransition": "Invalid provisioning status transition.",
-      "invalidDbName": "Invalid tenant database identifier."
-    }
-  },
   "messages": {
     "gyms_directory": {
-      "created": "Gym tenant created successfully."
+      "created": "Gym tenant created successfully.",
+      "ownerEmailQueued": "Owner email request queued for delivery."
     }
   }
 }

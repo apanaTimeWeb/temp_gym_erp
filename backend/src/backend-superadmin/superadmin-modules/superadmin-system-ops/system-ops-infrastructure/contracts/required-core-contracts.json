@@ -1,0 +1,16 @@
+{
+  "module": "system-ops-infrastructure",
+  "role": "superadmin",
+  "database": "MASTER_DB",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 4,
+  "slots": [
+    "MasterDataSourceProvider",
+    "RedisClientService",
+    "MetricsService",
+    "TenantContextService"
+  ],
+  "events": [],
+  "tablesOwned": [],
+  "readOnlyForeignTables": ["events_outbox"]
+}

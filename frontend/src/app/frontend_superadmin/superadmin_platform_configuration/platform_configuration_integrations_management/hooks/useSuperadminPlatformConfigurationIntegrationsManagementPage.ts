@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { usePermissions } from '@/lib/usePermissions';
 
@@ -12,6 +13,7 @@ import { SUPERADMIN_PLATFORM_CONFIGURATION_INTEGRATIONS_QUERY_KEYS } from '@/app
 import { createSuperadminPlatformConfigurationIntegrationsFormApiError } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_integrations_management/utils/SuperadminPlatformConfigurationIntegrationsManagementFormApiErrors';
 
 export function useSuperadminPlatformConfigurationIntegrationsManagementPage() {
+  const t = useTranslations('superadmin_platform_configuration_integrations');
   const { user } = usePermissions();
   const scope = useMemo(
     () => ({
@@ -26,7 +28,7 @@ export function useSuperadminPlatformConfigurationIntegrationsManagementPage() {
     queryFn: async () => {
       const response = await fetchIntegrations();
       if (!response.success) {
-        throw createSuperadminPlatformConfigurationIntegrationsFormApiError(response, 'Failed to load integrations');
+        throw createSuperadminPlatformConfigurationIntegrationsFormApiError(response, t('ui.integrations_data_could_not_be_loaded_4722b09'));
       }
       return response;
     },

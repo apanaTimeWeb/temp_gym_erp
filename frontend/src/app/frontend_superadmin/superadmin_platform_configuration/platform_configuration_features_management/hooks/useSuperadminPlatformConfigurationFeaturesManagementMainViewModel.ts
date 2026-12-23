@@ -60,7 +60,7 @@ export function useSuperadminPlatformConfigurationFeaturesManagementMainViewMode
         await dataState.refetch();
         metadataIntentRef.current = null;
         setEditingFlag(null);
-        toast.success(t('ui.feature_metadata_saved') || 'Feature flag created successfully', { id: 'feature-flag-created' });
+        toast.success(t('ui.feature_metadata_saved'), { id: 'feature-flag-created' });
         return;
       }
       const response = await dataState.updateFlag({ id, body: { name: name.trim(), description: description.trim() }, idempotencyKey });

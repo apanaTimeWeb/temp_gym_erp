@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Orchestrates gym directory queries, idempotent creation, updates, lifecycle transitions, and soft-delete (Rules 8A.1, 8B, 39, 75, 103).
+// RESPONSIBILITY: Orchestrates gym directory queries, plans lookup, idempotent creation/email, lifecycle transitions, and soft-delete (Rules 8A.1, 8B, 39, 75, 103).
 // FLOW: Controllers -> SuperadminGymsOrchestratorService -> LifecycleService / ReadRepo / IdempotencyService / UnitOfWork / WriteRepo.
 
 import { HttpStatus, Injectable } from '@nestjs/common';
@@ -19,6 +19,7 @@ import { SuperadminGymsWriteRepository } from '@/backend-superadmin/superadmin-m
 import { SuperadminGymsLifecycleService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-lifecycle.service';
 
 import type { SuperadminGymCreateDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-create.dto';
+import type { SuperadminGymEmailOwnerDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-email-owner.dto';
 import type {
   SuperadminGymProvisionDto,
   SuperadminGymStatusDto,
@@ -27,10 +28,17 @@ import type {
 import type { SuperadminGymsListQueryDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gyms-list-query.dto';
 import type {
   IdempotentGymCommandResult,
+  SuperadminGymPlanOptionWire,
   SuperadminGymStatsPayload,
   SuperadminGymWireRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-types/superadmin-gyms-directory.types';
 import type { PaginationMeta } from '@/core/types/pagination.types';
+
+function isPgUniqueViolation(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { code?: unknown; driverError?: { code?: unknown } };
+  return e.code === '23505' || e.driverError?.code === '23505';
+}
 
 /** Slim orchestrator delegating payload/state-machine builders to SuperadminGymsLifecycleService (Rule 75). */
 @Injectable()
@@ -56,6 +64,11 @@ export class SuperadminGymsOrchestratorService {
     };
   }
 
+  /** Returns active SaaS plans for onboarding & edit dropdowns matching SuperadminGymsPlanOptionSchema. */
+  async listPlans(): Promise<SuperadminGymPlanOptionWire[]> {
+    return this.readRepo.listPlans();
+  }
+
   /** Returns aggregate counts matching GymStatsSchema. */
   async getStats(): Promise<SuperadminGymStatsPayload> {
     return this.readRepo.getStats();
@@ -64,13 +77,11 @@ export class SuperadminGymsOrchestratorService {
   /** Fetches a single sanitized gym record or throws 404. */
   async getGymById(gymId: string): Promise<SuperadminGymWireRecord> {
     const gym = await this.readRepo.findActiveById(gymId);
-    if (!gym) {
-      throw new SuperadminGymNotFoundException(gymId);
-    }
+    if (!gym) throw new SuperadminGymNotFoundException(gymId);
     return SuperadminGymMapper.toWire(gym);
   }
 
-  /** Creates a gym tenant idempotently with encrypted Aadhaar, lifecycle event, outbox, and audit log. */
+  /** Creates a gym tenant idempotently (race-safe 23505 -> 409) with encrypted Aadhaar and audit trail. */
   async createGym(
     dto: SuperadminGymCreateDto,
     idempotencyKey: string | undefined,
@@ -96,38 +107,46 @@ export class SuperadminGymsOrchestratorService {
           );
         }
         const persistenceInput = this.lifecycle.buildCreateInput(dto, slug, dbName);
-        const created = await this.unitOfWork.execute(dataSource, async (session) => {
-          const gym = await this.writeRepo.createGym(session.manager, persistenceInput);
-          await this.writeRepo.appendLifecycleEvent(session.manager, {
-            gymId: gym.id,
-            eventType: 'PROVISIONED',
-            fromValue: null,
-            toValue: gym.provisioningStatus,
-            reason: 'Gym tenant registered',
-            note: null,
-            actorId: actor.userId,
-            actorName: actor.role,
+        try {
+          const created = await this.unitOfWork.execute(dataSource, async (session) => {
+            const gym = await this.writeRepo.createGym(session.manager, persistenceInput);
+            await this.writeRepo.appendLifecycleEvent(session.manager, {
+              gymId: gym.id,
+              eventType: 'PROVISIONED',
+              fromValue: null,
+              toValue: gym.provisioningStatus,
+              reason: 'Gym tenant registered',
+              note: null,
+              actorId: actor.userId,
+              actorName: actor.role,
+            });
+            await this.writeRepo.recordEventAndAudit(session.manager, {
+              eventName: SUPERADMIN_GYMS_EVENTS.CREATED,
+              gymId: gym.id,
+              actorId: actor.userId,
+              actorRole: actor.role,
+              correlationId: requestId,
+              payload: { gymId: gym.id, code: gym.code, slug: gym.slug, dbName: gym.dbName },
+            });
+            return gym;
           });
-          await this.writeRepo.recordEventAndAudit(session.manager, {
-            eventName: SUPERADMIN_GYMS_EVENTS.CREATED,
-            gymId: gym.id,
-            actorId: actor.userId,
-            actorRole: actor.role,
-            correlationId: requestId,
-            payload: { gymId: gym.id, code: gym.code, slug: gym.slug, dbName: gym.dbName },
-          });
-          return gym;
-        });
-
-        return {
-          statusCode: HttpStatus.CREATED,
-          body: {
-            success: true as const,
-            message: 'Gym tenant created successfully.',
-            data: SuperadminGymMapper.toWire(created),
-            requestId,
-          },
-        };
+          return {
+            statusCode: HttpStatus.CREATED,
+            body: {
+              success: true as const,
+              message: 'Gym tenant created successfully.',
+              data: SuperadminGymMapper.toWire(created),
+              requestId,
+            },
+          };
+        } catch (err) {
+          if (isPgUniqueViolation(err)) {
+            throw new SuperadminGymDuplicateException(
+              `Gym slug "${slug}" or database "${dbName}" already exists.`,
+            );
+          }
+          throw err;
+        }
       },
     );
   }
@@ -167,7 +186,7 @@ export class SuperadminGymsOrchestratorService {
     return SuperadminGymMapper.toWire(updated);
   }
 
-  /** Mutates explicit accessStatus and/or subscriptionState axes with lifecycle trail. */
+  /** Mutates explicit accessStatus / subscriptionState / combined status axes with lifecycle trail. */
   async updateStatus(gymId: string, dto: SuperadminGymStatusDto): Promise<SuperadminGymWireRecord> {
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
@@ -179,6 +198,43 @@ export class SuperadminGymsOrchestratorService {
       this.lifecycle.applyStatusChange(session.manager, existing, dto, actor, requestId),
     );
     return SuperadminGymMapper.toWire(updated);
+  }
+
+  /** Queues a gym owner email request idempotently via durable outbox (Rule 113 — never fakes SMTP send). */
+  async emailGymOwner(
+    gymId: string,
+    dto: SuperadminGymEmailOwnerDto,
+    idempotencyKey: string | undefined,
+  ): Promise<IdempotentGymCommandResult<Record<string, never>>> {
+    const actor = this.tenantContext.requireActor();
+    const requestId = this.tenantContext.getRequestId();
+    const dataSource = await this.masterDb.getDataSource();
+    return this.idempotency.executeOnce(
+      {
+        dataSource,
+        actorId: actor.userId,
+        tenantScope: 'PLATFORM_SCOPED',
+        endpoint: `POST /api/v1/superadmin/gyms/${gymId}/email`,
+        idempotencyKey,
+        payload: { gymId, subjectLength: dto.subject.length, messageLength: dto.message.length },
+      },
+      async () => {
+        const existing = await this.readRepo.findActiveById(gymId);
+        if (!existing) throw new SuperadminGymNotFoundException(gymId);
+        await this.unitOfWork.execute(dataSource, (session) =>
+          this.lifecycle.queueOwnerEmail(session.manager, existing, dto, actor, requestId),
+        );
+        return {
+          statusCode: HttpStatus.OK,
+          body: {
+            success: true as const,
+            message: 'Owner email request queued for delivery.',
+            data: {},
+            requestId,
+          },
+        };
+      },
+    );
   }
 
   /** Executes validated Rule 39 tenant database provisioning state transition. */
@@ -196,7 +252,7 @@ export class SuperadminGymsOrchestratorService {
   }
 
   /** Soft-deletes a gym tenant record and appends immutable DELETED lifecycle event. */
-  async deleteGym(gymId: string): Promise<null> {
+  async deleteGym(gymId: string): Promise<Record<string, never>> {
     const actor = this.tenantContext.requireActor();
     const requestId = this.tenantContext.getRequestId();
     const existing = await this.readRepo.findActiveById(gymId);
@@ -224,6 +280,6 @@ export class SuperadminGymsOrchestratorService {
         payload: { gymId, code: existing.code },
       });
     });
-    return null;
+    return {};
   }
 }

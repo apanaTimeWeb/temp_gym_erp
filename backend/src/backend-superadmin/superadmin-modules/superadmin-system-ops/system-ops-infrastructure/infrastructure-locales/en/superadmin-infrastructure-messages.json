@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "system_ops_infrastructure": {
+      "nodesLoaded": "Infrastructure nodes loaded.",
+      "uptimeLoaded": "Uptime history loaded.",
+      "apiHealthLoaded": "API health loaded."
+    }
+  }
+}

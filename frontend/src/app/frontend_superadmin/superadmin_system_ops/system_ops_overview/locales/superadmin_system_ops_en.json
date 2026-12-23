@@ -1,10 +1,10 @@
 {
   "superadmin_system_ops": {
     "module": {
-      "name": "Superadmin System Ops — Feature Map",
+      "name": "System Operations Overview",
       "namespace": "superadmin_system_ops",
       "ui": {
-        "saving": "Saving...",
+        "saving": "Saving…",
         "mon": "Mon",
         "wed": "Wed",
         "all": "All",

@@ -11,6 +11,9 @@ import { resetSuperadminGymsMockState } from '@/app/frontend_superadmin/superadm
 
 import type { ReactNode } from 'react';
 
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) => key,
+}));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_detail/api/superadmin_gyms_detail_business_overview.api', () => ({
   fetchGymDetailBusinessOverview: vi.fn(),
 }));
@@ -69,7 +72,7 @@ describe('useSuperadminGymsDetail', () => {
     });
     const { result } = renderHook(() => useSuperadminGymsDetail('t2'), { wrapper: TestQueryProvider });
     await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error?.message).toBe('Failed to load gym details');
+    expect(result.current.error?.message).toBe('ui.failed_to_load_gym_details_2969c6c4');
     expect(result.current.data).toBeUndefined();
     expect(queryClient.getQueryData(scopedKey)).toBeUndefined();
   });

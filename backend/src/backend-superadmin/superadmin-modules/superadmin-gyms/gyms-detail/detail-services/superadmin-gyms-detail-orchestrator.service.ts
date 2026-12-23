@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Orchestrates gym business-overview lookup matching SuperadminGymDetailDataSchema (Rule 8B).
+// RESPONSIBILITY: Orchestrates live gym business-overview lookup matching SuperadminGymDetailDataSchema (Rules 8B, 80).
 // FLOW: QueryController -> Orchestrator -> ReadRepository -> Mapper -> SuperadminGymDetailPayload.
 
 import { Injectable } from '@nestjs/common';
@@ -10,20 +10,23 @@ import { SuperadminGymsDetailReadRepository } from '@/backend-superadmin/superad
 
 import type { SuperadminGymDetailPayload } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-detail/detail-types/superadmin-gyms-detail.types';
 
-/** Orchestrator owning single-gym read aggregation without sibling imports. */
+/** Orchestrator owning single-gym read aggregation without sibling TS imports. */
 @Injectable()
 export class SuperadminGymsDetailOrchestratorService {
   constructor(private readonly readRepo: SuperadminGymsDetailReadRepository) {}
 
-  /** Loads gym overview and recent lifecycle trail or throws 404. */
+  /**
+   * Loads live gym overview and cross-domain MASTER_DB summaries or throws 404.
+   * @param gymId - Validated target platform_gyms UUID.
+   * @returns Mapped SuperadminGymDetailPayload.
+   * @throws SuperadminGymDetailNotFoundException when gym row is missing or soft-deleted.
+   */
   async getBusinessOverview(gymId: string): Promise<SuperadminGymDetailPayload> {
-    const { gym, activities } = await this.readRepo.fetchGymOverviewRows(gymId);
-    if (!gym) {
+    const bundle = await this.readRepo.fetchGymOverviewRows(gymId);
+    if (!bundle.gym) {
       throw new SuperadminGymDetailNotFoundException(gymId);
     }
-    const domain = new SuperadminGymDetailDomain(
-      SuperadminGymsDetailMapper.toPayload(gym, activities),
-    );
+    const domain = new SuperadminGymDetailDomain(SuperadminGymsDetailMapper.toPayload(bundle));
     return domain.overview;
   }
 }

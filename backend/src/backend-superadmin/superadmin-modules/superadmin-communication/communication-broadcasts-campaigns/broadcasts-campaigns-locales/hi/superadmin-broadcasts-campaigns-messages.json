@@ -1,0 +1,12 @@
+{
+  "messages": {
+    "broadcasts_campaigns": {
+      "broadcastsLoaded": "प्रसारण लोड किए गए।",
+      "broadcastCreated": "प्रसारण बनाया गया।",
+      "broadcastUpdated": "प्रसारण अपडेट किया गया।",
+      "broadcastDeleted": "प्रसारण हटाया गया।",
+      "deliveryQueued": "प्रसारण डिलीवरी प्रक्रिया के लिए कतार में जोड़ी गई।",
+      "deliveryAlreadyQueued": "इस प्राप्तकर्ता के लिए प्रसारण डिलीवरी पहले से कतार में है।"
+    }
+  }
+}

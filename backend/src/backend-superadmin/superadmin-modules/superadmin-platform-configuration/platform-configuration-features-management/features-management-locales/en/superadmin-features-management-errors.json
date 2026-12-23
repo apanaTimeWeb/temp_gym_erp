@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "features_management": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Feature flag not found.",
+      "duplicateKey": "A feature flag with this key already exists.",
+      "invalidTenants": "One or more selected gyms do not exist or are inactive.",
+      "invalidKey": "Feature flag key must contain lowercase letters, digits, or underscores."
+    }
+  }
+}

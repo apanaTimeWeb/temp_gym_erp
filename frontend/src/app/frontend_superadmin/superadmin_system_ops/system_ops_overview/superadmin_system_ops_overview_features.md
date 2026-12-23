@@ -195,3 +195,9 @@ Canonical schema/type/constant casing and imports, error-message privacy, explic
 - Moved legacy `cache_management` / `cache` redirect target into `SUPERADMIN_SYSTEM_OPS_OVERVIEW_ROUTES.CANONICAL_CACHE_MANAGEMENT` inside `config/superadmin_system_ops_overview.url_config.ts` and flattened spread wrappers.
 - Removed unused `_locale` parameters in `superadmin_system_ops_overview.constants.ts`, fixed the Arabic translation typo in `superadmin_system_ops_hi.json` (`loading_state`), removed hardcoded fallback string in `useSuperadminSystemOpsOverviewSummary.ts`, added `strokeWidth?: number` to `SuperadminSystemOpsDashboardIcon`, and promoted `<h1>` landmarks on `error.tsx` and `not-found.tsx`.
 
+### Backend Parity Note (2026-12-23, Unit 32)
+
+- **1:1 Backend Owner:** `backend/src/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-overview/` (`SystemOpsOverviewModule`, zero `exports:`, zero DDL, read-only, `3/7` core slots) completing `superadmin-system-ops` **`6/6`**.
+- **Wired Frozen Route:** `GET /api/v1/superadmin/system-ops/summary` (`?format=rag`) returning live `infrastructureStatus` (`SELECT 1` + `RedisClientService.checkHealth()`, honestly `DEGRADED` when Redis is offline), `pendingJobs` (`events_outbox` `PENDING` count), `lastBackupAt` / `backupStatus` (`platform_backups`, `48h` staleness / 24h failures), and `migrationStatus` (`DISTINCT ON ("gym_id")` latest run status).
+- **FE Fixes Applied:** Localized hardcoded fallback in `useSuperadminSystemOpsOverviewSummary.ts` (+ `next-intl` test mock), replaced leaked `"Superadmin System Ops — Feature Map"` / `"superadmin_system_ops"` `module.name` in `locales/superadmin_system_ops_{en,hi}.json`, and normalized `"Saving..."` → `"Saving…"` (`en.json`).
+

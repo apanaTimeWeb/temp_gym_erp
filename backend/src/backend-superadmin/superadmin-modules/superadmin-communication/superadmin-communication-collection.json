@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "Superadmin Communication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List Broadcasts",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/broadcasts" }
+    },
+    {
+      "name": "List Broadcast Tenants (PII-free)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/broadcasts/tenants" }
+    },
+    {
+      "name": "Get Broadcast Recipient Count",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/broadcasts/recipient-count" }
+    },
+    {
+      "name": "Create Broadcast",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/superadmin/broadcasts",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "Update Broadcast",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/superadmin/broadcasts/:id",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "Delete Broadcast",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/superadmin/broadcasts/:id",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "Queue Broadcast Delivery",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/superadmin/broadcasts/:id/deliveries/:recipientId",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "List Tenant Messages",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/messaging/messages" }
+    },
+    {
+      "name": "List Messaging Tenants (PII-free)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/messaging/tenants" }
+    },
+    {
+      "name": "Queue Direct Tenant Message",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/superadmin/messaging/messages",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "List User Notifications",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/messaging/notifications" }
+    },
+    {
+      "name": "Mark All Notifications Read",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/superadmin/messaging/notifications/read-all",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "Mark One Notification Read",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/superadmin/messaging/notifications/:id/read",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    }
+  ]
+}

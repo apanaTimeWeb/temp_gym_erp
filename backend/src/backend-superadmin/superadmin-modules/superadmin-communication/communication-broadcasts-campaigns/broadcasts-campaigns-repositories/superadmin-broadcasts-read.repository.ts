@@ -35,7 +35,9 @@ export class SuperadminBroadcastsReadRepository {
     if (query.search) {
       params.push(`%${escapeLikePattern(query.search)}%`);
       const idx = params.length;
-      conditions.push(`(b."title" ILIKE $${idx} ESCAPE '\\' OR b."body" ILIKE $${idx} ESCAPE '\\')`);
+      conditions.push(
+        `(b."title" ILIKE $${idx} ESCAPE '\\' OR b."body" ILIKE $${idx} ESCAPE '\\')`,
+      );
     }
     const status = query.status ?? 'ALL';
     if (status === 'FAILED') {

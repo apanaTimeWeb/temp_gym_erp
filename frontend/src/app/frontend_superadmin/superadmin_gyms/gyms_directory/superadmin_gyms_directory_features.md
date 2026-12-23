@@ -208,3 +208,17 @@ The Gyms Directory frontend features a strict service layer abstraction (`servic
 | `checkEmailExists(email)` | `GET` | `/api/v1/superadmin/gyms/check-email` | Query: `?email=...` | `{ exists: boolean }` | Checks for debounced email collision during onboarding. |
 | `getPlans()` | `GET` | `/api/v1/superadmin/plans` | None | `Plan[]` | Retrieves the canonical SaaS plans master list. |
 
+## 24. Backend Parity Note (Unit 20 Audit — 2026-12-23)
+
+- **Aligned LIVE endpoints (`gyms-directory`):**
+  - `GET /api/v1/superadmin/gyms/plans` added before `/:gymId`; returns `{ id, name, priceMonthly, currency }` with `ANNUAL` prices normalized `/ 12`.
+  - `POST /api/v1/superadmin/gyms/:gymId/email` added (`@Idempotent()`, returns `200 {}`); durably queues `SUPERADMIN.GYM.OWNER_EMAIL_REQUESTED` via outbox without storing raw email/body PII in audit logs (never fakes SMTP send).
+  - `PATCH /api/v1/superadmin/gyms/:gymId/status` accepts either combined FE `{ status }` OR explicit `{ accessStatus, subscriptionState }`.
+  - `SuperadminGymMapper.toWire()` omits `null` optional strings (`city`, `state`, `address`, `postalCode`, `gstNumber`, `trialEndsAt`) so FE `TenantSchema` validates cleanly, and emits `gstin` alongside `gstNumber`.
+  - `DELETE /api/v1/superadmin/gyms/:gymId` returns `{}` matching `SuperadminGymsEmptyResponseSchema`.
+- **Honest Deferred Gaps (`Rule 81` / Wave 2D):**
+  - `GET /api/v1/superadmin/gyms/export` returns `{ status: 'EXPORT_JOB_PENDING_WAVE_2D', queued: false }` with `X-Stub-Response: true` (NOT a fake CSV download URL).
+  - `POST /api/v1/superadmin/gyms/:gymId/impersonate` returns `{ gymId, status: 'IMPERSONATION_LEDGER_PENDING', stub: true }` with `X-Stub-Response: true` (NOT a fake JWT).
+  - `PATCH /:gymId`, `PATCH /:gymId/status`, `POST /provision`, and `DELETE /:gymId` accept `Idempotency-Key` headers but do not yet wire durable PG replay (only `POST /` and `POST /:gymId/email` enforce `IdempotencyService.executeOnce`).
+  - Legacy `TenantService` section-23 paths (`/access`, `/events`, `/check-email`, `/superadmin/plans`) remain unbacked by `gyms-directory`.
+

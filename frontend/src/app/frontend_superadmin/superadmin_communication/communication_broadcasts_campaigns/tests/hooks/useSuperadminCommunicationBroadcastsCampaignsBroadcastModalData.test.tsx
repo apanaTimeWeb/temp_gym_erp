@@ -9,6 +9,7 @@ import { useSuperadminCommunicationBroadcastsCampaignsBroadcastModalData } from 
 
 import type { ReactNode } from 'react';
 
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ can: () => false, user: { id: 'sa-1', name: 'Root', email: 'r@t.com', role: 'SUPERADMIN', tenantId: 'platform' } }),
 }));

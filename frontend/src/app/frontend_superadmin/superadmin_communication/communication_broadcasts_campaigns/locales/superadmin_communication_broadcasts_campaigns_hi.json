@@ -32,6 +32,7 @@
       "app_0bdbb2c3": "APP",
       "delivering_eb32871c": "डिलीवरी जारी है",
       "delivered_67edd3b9": "डिलीवर किया गया",
+      "queued_for_delivery": "डिलीवरी के लिए कतार में",
       "retry_6327b4e5": "फिर से प्रयास करें",
       "broadcasts_could_not_be_loaded_please_retry_5c1c1316": "प्रसारण लोड नहीं हो सके। कृपया फिर से प्रयास करें।",
       "sent_145d6301": "भेजा गया",

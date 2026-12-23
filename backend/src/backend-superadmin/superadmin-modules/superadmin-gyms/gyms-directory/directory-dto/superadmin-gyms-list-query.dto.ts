@@ -23,10 +23,32 @@ export class SuperadminGymsListQueryDto extends PaginationQueryDto {
   status?: string;
 
   @ApiPropertyOptional({
-    enum: ['createdAt', 'gymName', 'accessStatus', 'subscriptionState', 'memberCount'],
+    description: 'Filter by plan name/label (All disables filter)',
   })
   @IsOptional()
-  @IsIn(['createdAt', 'gymName', 'accessStatus', 'subscriptionState', 'memberCount'])
+  @IsString()
+  @MaxLength(60)
+  plan?: string;
+
+  @ApiPropertyOptional({
+    enum: [
+      'createdAt',
+      'gymName',
+      'accessStatus',
+      'subscriptionState',
+      'memberCount',
+      'monthlyRevenue',
+    ],
+  })
+  @IsOptional()
+  @IsIn([
+    'createdAt',
+    'gymName',
+    'accessStatus',
+    'subscriptionState',
+    'memberCount',
+    'monthlyRevenue',
+  ])
   sortBy?: string;
 
   @ApiPropertyOptional({ enum: ['asc', 'desc'], default: 'desc' })

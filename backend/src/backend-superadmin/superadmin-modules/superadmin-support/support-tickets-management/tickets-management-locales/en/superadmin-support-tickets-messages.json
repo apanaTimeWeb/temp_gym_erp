@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "support_tickets": {
+      "updated": "Ticket updated successfully.",
+      "replied": "Reply sent.",
+      "closed": "Ticket closed successfully.",
+      "assigned": "Ticket assigned successfully."
+    }
+  }
+}

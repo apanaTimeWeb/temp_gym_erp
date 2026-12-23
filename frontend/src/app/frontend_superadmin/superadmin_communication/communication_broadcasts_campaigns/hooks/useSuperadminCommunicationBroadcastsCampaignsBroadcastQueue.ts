@@ -63,6 +63,7 @@ export function useSuperadminCommunicationBroadcastsCampaignsBroadcastQueue({
     if (!recipient) return;
     const recipientState = states[recipient.id];
     if (
+      recipientState === SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.QUEUED ||
       recipientState === SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.DELIVERED ||
       recipientState === SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.FAILED
     ) {
@@ -95,12 +96,16 @@ export function useSuperadminCommunicationBroadcastsCampaignsBroadcastQueue({
           throw createSuperadminCommunicationBroadcastsCampaignsFormApiError(response);
         }
         const isLast = currentIndex + 1 >= recipients.length;
+        const nextState =
+          response.data.deliveryStatus === 'PENDING'
+            ? SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.QUEUED
+            : SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.DELIVERED;
         setSnapshot((previous) => {
           const base = previous && previous.sessionKey === sessionKey ? previous : effectiveSnapshot;
           return {
             ...base,
             currentIndex: isLast ? -1 : currentIndex + 1,
-            states: { ...base.states, [recipient.id]: SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.DELIVERED },
+            states: { ...base.states, [recipient.id]: nextState },
           };
         });
         if (isLast) {

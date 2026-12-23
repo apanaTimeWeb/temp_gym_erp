@@ -35,7 +35,9 @@ import { PlatformIntegrationEntity } from '@/backend-superadmin/superadmin-modul
 import { PlatformReleaseNoteEntity } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-release-notes/release-notes-repositories/platform-release-note.entity';
 import { PlatformSettingEntity } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/settings-general-repositories/platform-setting.entity';
 import { PlatformCustomDomainEntity } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-white-labeling-settings/white-labeling-settings-repositories/platform-custom-domain.entity';
+import { PlatformSupportTicketMessageEntity } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-repositories/platform-support-ticket-message.entity';
 import { PlatformSupportTicketEntity } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-repositories/platform-support-ticket.entity';
+import { PlatformBackupRestoreRunEntity } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-backups/backups-repositories/platform-backup-restore-run.entity';
 import { PlatformBackupScheduleEntity } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-backups/backups-repositories/platform-backup-schedule.entity';
 import { PlatformBackupEntity } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-backups/backups-repositories/platform-backup.entity';
 import { PlatformTenantMigrationRunEntity } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-migrations/migrations-repositories/platform-tenant-migration-run.entity';
@@ -44,7 +46,7 @@ import { PlatformRolePermissionEntity } from '@/backend-superadmin/superadmin-mo
 import { PlatformRoleEntity } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-repositories/platform-role.entity';
 import { PlatformTeamAlertPreferenceEntity } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-repositories/platform-team-alert-preference.entity';
 
-/** Authoritative MASTER_DB entity list (4 core + 37 domain = 41 total tables). */
+/** Authoritative MASTER_DB entity list (4 core + 39 domain = 43 total tables). */
 export const MASTER_HOST_ENTITIES = [
   EventsOutboxEntity,
   IdempotencyKeyEntity,
@@ -84,7 +86,9 @@ export const MASTER_HOST_ENTITIES = [
   PlatformSettingEntity,
   PlatformCustomDomainEntity,
   PlatformSupportTicketEntity,
+  PlatformSupportTicketMessageEntity,
   PlatformBackupScheduleEntity,
   PlatformBackupEntity,
+  PlatformBackupRestoreRunEntity,
   PlatformTenantMigrationRunEntity,
 ] as const;

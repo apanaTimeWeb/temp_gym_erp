@@ -1,0 +1,12 @@
+{
+  "messages": {
+    "broadcasts_campaigns": {
+      "broadcastsLoaded": "Broadcasts loaded.",
+      "broadcastCreated": "Broadcast created.",
+      "broadcastUpdated": "Broadcast updated.",
+      "broadcastDeleted": "Broadcast deleted.",
+      "deliveryQueued": "Broadcast delivery queued for processing.",
+      "deliveryAlreadyQueued": "Broadcast delivery already queued for this recipient."
+    }
+  }
+}

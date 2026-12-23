@@ -266,3 +266,10 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
   - Replaced all `as never` (`Api.test.ts`, `DeploymentMutation.test.tsx`, `Page.test.tsx`) and magic HTTP codes (`MockHandlers.ts`, `development.scenarios.ts`, `DevelopmentScenarios.test.ts`, `MockHandlers.test.ts`), fixed `DevelopmentHarness.tsx` (`text-text-primary`), added `locale?: 'en' | 'hi'` (`Harness.tsx`), mocked `@/lib/usePermissions`, added fail-closed confirm test (`Page.test.tsx`), and created `SuperadminSystemOpsMigrationsSafety.test.tsx`.
 - **Verification:** `npm run i18n:merge` exit `0` (`5/5` tests, `0` violations, `0` collisions across `143` sources); static scan clean (`badHits: []`, `rawSemanticTextHits: []`, `magicHttp: []`, `ceilIssues: []`, `asNever: []`, `asAny: []`, `consoleHits: []`, `crossImports: []`, `bomMoji: []`); `npx eslint` exit `0` (`0/0`); `npx vitest run` exit `0` (`14/14` files, `33/33` tests, `17.41s`); `npm run typecheck` exit `0` (`0` errors, `2m11s`).
 
+### Backend Parity Note (2026-12-23, Unit 31)
+
+- **1:1 Backend Owner:** `backend/src/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-migrations/` (`SystemOpsMigrationsModule`, zero `exports:`, zero new DDL, reuses `1766478220000`).
+- **Wired Frozen Routes (`/api/v1/superadmin/system-ops/migrations`):** `GET /` (`{ data, meta }` matching `SuperadminMigrationsListDataSchema`, escaped error-free `?format=rag`), `POST /trigger` (`202 Accepted`, `@Idempotent()`, `{ id, version, status: 'PENDING' }`, durable PG `Idempotency-Key`, `SUPERADMIN.MIGRATION.TRIGGERED` outbox event, PII-free `audit_logs`).
+- **Honest Semantics:** Queued rollouts persist `PENDING` honestly (live multi-tenant DDL worker deferred to Wave 2D); returns `409 MIGRATIONS.ROLLOUT.NO_ACTIVE_TENANTS` when 0 active gyms exist and `409 MIGRATIONS.ROLLOUT.ALREADY_QUEUED` when already queued/running; `?status=ROLLED_BACK`/`ROLLBACK` return `[]` honestly; `errorLog` sanitized to single line `<= 200` chars.
+- **FE Fix Applied:** Added `shrink-0` to `AlertTriangle` icon inside table error summary for narrow 320px viewports (`locales/{en,hi}.json` already clean at `75/75`).
+

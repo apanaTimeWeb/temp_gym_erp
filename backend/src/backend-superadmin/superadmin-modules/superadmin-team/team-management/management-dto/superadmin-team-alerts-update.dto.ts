@@ -3,8 +3,9 @@
 
 import { ApiProperty } from '@nestjs/swagger';
 
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsBoolean,
@@ -14,9 +15,12 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+import { SUPERADMIN_TEAM_LIMITS } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-constants/superadmin-team-management.constants';
+
 /** Single alert preference toggle item matching SuperadminTeamAlertPreferencesUpdateRequestSchema. */
 export class TeamAlertPreferenceItemDto {
   @ApiProperty({ example: 'High API Error Rate' })
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MinLength(1)
   @MaxLength(120)
@@ -32,6 +36,7 @@ export class SuperadminTeamAlertPreferencesUpdateDto {
   @ApiProperty({ type: [TeamAlertPreferenceItemDto] })
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(SUPERADMIN_TEAM_LIMITS.MAX_ALERT_PREFERENCES_BATCH)
   @ValidateNested({ each: true })
   @Type(() => TeamAlertPreferenceItemDto)
   preferences!: TeamAlertPreferenceItemDto[];

@@ -5,6 +5,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import {
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -87,8 +88,13 @@ export class SuperadminGymUpdateDto {
   gstNumber?: string;
 }
 
-/** Status mutation DTO separating accessStatus and subscriptionState explicitly. */
+/** Status mutation DTO accepting combined FE status OR explicit accessStatus/subscriptionState axes. */
 export class SuperadminGymStatusDto {
+  @ApiPropertyOptional({ enum: ['ACTIVE', 'SUSPENDED', 'TRIAL', 'EXPIRED', 'CANCELLED'] })
+  @IsOptional()
+  @IsIn(['ACTIVE', 'SUSPENDED', 'TRIAL', 'EXPIRED', 'CANCELLED'])
+  status?: 'ACTIVE' | 'SUSPENDED' | 'TRIAL' | 'EXPIRED' | 'CANCELLED';
+
   @ApiPropertyOptional({ enum: GymAccessStatus })
   @IsOptional()
   @IsEnum(GymAccessStatus)
@@ -115,7 +121,7 @@ export class SuperadminGymStatusDto {
 /** Explicit Rule 39 tenant database provisioning state transition DTO. */
 export class SuperadminGymProvisionDto {
   @ApiProperty({ format: 'uuid' })
-  @IsUUID('4')
+  @IsUUID()
   gymId!: string;
 
   @ApiProperty({ enum: TenantDbLifecycleStatus })

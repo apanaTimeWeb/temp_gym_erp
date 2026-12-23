@@ -622,3 +622,10 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note (Unit 15 — 2026-12-23)
+
+- Paired backend owner: `backend/src/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/` (`7` routes under `/api/v1/superadmin/broadcasts`, `UserRole.SUPERADMIN`, `MASTER_DB` only).
+- Forward additive migration `1766478640000-SuperadminBroadcasts-AddCampaignMetadataColumns.ts` adds `target_gym_ids`, `sent_at`, and `audience` (`plat_bcast_audience_enum`); applied migration `1766477620000` remains untouched.
+- Truthful delivery queueing (`Rule 113`): `POST /superadmin/broadcasts/:id/deliveries/:recipientId` persists `PENDING` + emits `SUPERADMIN.BROADCAST.DELIVERY_REQUESTED`; FE `SuperadminBroadcastDeliveryStatusSchema`, delivery hook, queue hook/modal, EN/HI locales (`queued_for_delivery`), and Vitest tests aligned to display `QUEUED` honestly without falsely claiming `DELIVERED`.
+- Privacy & contract alignment: `GET /tenants` omits optional `ownerName`/`phone` PII (selector falls back to non-PII `gym.plan`); `DELETE /:id` returns `data: {}`; `BroadcastModalData` uses localized fallback messages.
+

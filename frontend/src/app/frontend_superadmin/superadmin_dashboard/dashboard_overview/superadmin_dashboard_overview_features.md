@@ -513,3 +513,11 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note (Unit 18)
+- Wired 1:1 to `backend/src/backend-superadmin/superadmin-modules/superadmin-dashboard/dashboard-overview/` (`SuperadminDashboardModule`, 1/1 active):
+  - `GET /api/v1/superadmin/dashboard` (`range`, `startDate`, `endDate`, `?format=rag`) and static `GET /api/v1/superadmin/dashboard/metrics`.
+  - Pure read-only aggregation over `MASTER_DB` (`platform_gyms`, `platform_saas_subscriptions`, `platform_saas_plans`, `platform_saas_invoices`) returning ALL monetary values in **integer minor units** (`BIGINT` safe numbers).
+  - Returns `platformHealthScore: undefined` and `revenue: []`, `growth: []` on an empty platform (no fabricated KPIs or regions); `?format=rag` strips ALL owner PII.
+- Replaced hardcoded English fallback in `useSuperadminDashboardOverviewMain.ts` with `useTranslations('superadmin_dashboard')` (`ui.failed_to_load_dashboard_ba720cf`) and translated `ui.date_custom_range` in `hi.json` to `"कस्टम अवधि"`.
+- Multi-currency FX conversion table and live NestJS/Next.js HTTP + Redis + browser axe/Lighthouse runtime remain deferred.
+

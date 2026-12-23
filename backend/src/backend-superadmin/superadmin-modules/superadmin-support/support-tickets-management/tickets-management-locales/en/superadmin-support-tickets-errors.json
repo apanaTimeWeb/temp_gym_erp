@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "support_tickets": {
+      "unauthenticated": "Authentication required.",
+      "notFound": "Support ticket was not found.",
+      "assigneeNotFound": "Requested assignee was not found among active team users."
+    }
+  }
+}

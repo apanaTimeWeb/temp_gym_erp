@@ -25,6 +25,7 @@ import { SuperadminGymsWriteRepository } from '@/backend-superadmin/superadmin-m
 
 import type { SuperadminGymDomain } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-domain/superadmin-gym.domain';
 import type { SuperadminGymCreateDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-create.dto';
+import type { SuperadminGymEmailOwnerDto } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-dto/superadmin-gym-email-owner.dto';
 import type {
   SuperadminGymProvisionDto,
   SuperadminGymStatusDto,
@@ -109,7 +110,7 @@ export class SuperadminGymsLifecycleService {
     return patch;
   }
 
-  /** Persists explicit access/subscription status update plus lifecycle event, outbox, and audit. */
+  /** Persists explicit access/subscription or combined status update plus lifecycle event, outbox, and audit. */
   async applyStatusChange(
     manager: EntityManager,
     existing: SuperadminGymDomain,
@@ -118,13 +119,28 @@ export class SuperadminGymsLifecycleService {
     requestId: string,
   ): Promise<SuperadminGymDomain> {
     const patch: QueryDeepPartialEntity<PlatformGymEntity> = {};
+    if (dto.status === 'SUSPENDED') {
+      patch.accessStatus = GymAccessStatus.INACTIVE;
+    } else if (dto.status === 'ACTIVE') {
+      patch.accessStatus = GymAccessStatus.ACTIVE;
+      patch.subscriptionState = GymSubscriptionState.ACTIVE;
+    } else if (dto.status === 'TRIAL') {
+      patch.accessStatus = GymAccessStatus.ACTIVE;
+      patch.subscriptionState = GymSubscriptionState.TRIAL;
+    } else if (dto.status === 'EXPIRED') {
+      patch.accessStatus = GymAccessStatus.ACTIVE;
+      patch.subscriptionState = GymSubscriptionState.EXPIRED;
+    } else if (dto.status === 'CANCELLED') {
+      patch.accessStatus = GymAccessStatus.ACTIVE;
+      patch.subscriptionState = GymSubscriptionState.CANCELLED;
+    }
     if (dto.accessStatus) patch.accessStatus = dto.accessStatus;
     if (dto.subscriptionState) patch.subscriptionState = dto.subscriptionState;
     const row = await this.writeRepo.updateGymFields(manager, existing.id, patch);
     if (!row) throw new SuperadminGymNotFoundException(existing.id);
     await this.writeRepo.appendLifecycleEvent(manager, {
       gymId: existing.id,
-      eventType: dto.accessStatus ? 'ACCESS_CHANGE' : 'STATUS_CHANGE',
+      eventType: dto.accessStatus || dto.status === 'SUSPENDED' ? 'ACCESS_CHANGE' : 'STATUS_CHANGE',
       fromValue: `${existing.accessStatus}/${existing.subscriptionState}`,
       toValue: `${row.accessStatus}/${row.subscriptionState}`,
       reason: dto.reason ? sanitizePlainText(dto.reason) : null,
@@ -141,6 +157,41 @@ export class SuperadminGymsLifecycleService {
       payload: { accessStatus: row.accessStatus, subscriptionState: row.subscriptionState },
     });
     return row;
+  }
+
+  /** Queues an owner email request outbox event without logging raw email/body PII (Rules 30, 113). */
+  async queueOwnerEmail(
+    manager: EntityManager,
+    existing: SuperadminGymDomain,
+    dto: SuperadminGymEmailOwnerDto,
+    actor: { userId: string; role: string },
+    requestId: string,
+  ): Promise<void> {
+    const cleanSubject = sanitizePlainText(dto.subject);
+    const cleanMessage = sanitizePlainText(dto.message);
+    await this.writeRepo.appendLifecycleEvent(manager, {
+      gymId: existing.id,
+      eventType: 'OWNER_EMAIL_QUEUED',
+      fromValue: null,
+      toValue: 'QUEUED',
+      reason: null,
+      note: `subjectLen=${cleanSubject.length}`,
+      actorId: actor.userId,
+      actorName: actor.role,
+    });
+    await this.writeRepo.recordEventAndAudit(manager, {
+      eventName: SUPERADMIN_GYMS_EVENTS.OWNER_EMAIL_REQUESTED,
+      gymId: existing.id,
+      actorId: actor.userId,
+      actorRole: actor.role,
+      correlationId: requestId,
+      payload: {
+        gymId: existing.id,
+        status: 'QUEUED',
+        subjectLength: cleanSubject.length,
+        messageLength: cleanMessage.length,
+      },
+    });
   }
 
   /** Validates and applies Rule 39 tenant database provisioning transition. */

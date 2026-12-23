@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Pure Domain Aggregator Module for superadmin-gyms (Domain Quarantine — Rule 0A.2).
-// FLOW: BackendSuperadminModule imports SuperadminGymsModule -> aggregates directory + detail sub-modules.
+// FLOW: BackendSuperadminModule imports SuperadminGymsModule -> aggregates directory + detail sub-modules (2/2 complete, zero exports).
 
 import { Module } from '@nestjs/common';
 
@@ -9,6 +9,5 @@ import { GymsDirectoryModule } from '@/backend-superadmin/superadmin-modules/sup
 /** Pure aggregator module for superadmin-gyms domain. */
 @Module({
   imports: [GymsDirectoryModule, GymsDetailModule],
-  exports: [GymsDirectoryModule, GymsDetailModule],
 })
 export class SuperadminGymsModule {}

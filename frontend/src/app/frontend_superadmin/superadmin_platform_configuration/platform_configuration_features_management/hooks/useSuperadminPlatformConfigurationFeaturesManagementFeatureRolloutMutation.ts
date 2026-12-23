@@ -5,6 +5,8 @@ import { useRef } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { usePermissions } from '@/lib/usePermissions';
+
 import { SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/api/superadmin_platform_configuration_features_management.query_keys';
 
 import type { SuperadminPlatformConfigurationFeaturesFeatureRolloutModalProps } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/types/superadmin_platform_configuration_features_management_ui.types';
@@ -24,6 +26,8 @@ import type { MutableRefObject } from 'react';
  */
 export function useSuperadminPlatformConfigurationFeaturesManagementFeatureRolloutMutation(onSaveRollout: SuperadminPlatformConfigurationFeaturesFeatureRolloutModalProps['onSaveRollout'], selectedTenantIds: string[], idempotencyKeyRef: MutableRefObject<string | null>, onSuccess: () => void) {
   const queryClient = useQueryClient();
+  const { user } = usePermissions();
+  const scope = { tenantId: user?.tenantId ?? null, userId: user?.id ?? null, role: user?.role ?? null };
 
   const intentRef = useRef<{ fingerprint: string; key: string } | null>(null);
   return useMutation({
@@ -35,9 +39,9 @@ export function useSuperadminPlatformConfigurationFeaturesManagementFeatureRollo
       return onSaveRollout(normalizedIds, intentRef.current.key);
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS.all });
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS.tenants });
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS.rolloutInsights });
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS.scopedAll(scope) });
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS.scopedTenants(scope) });
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS.scopedRolloutInsights(scope) });
       intentRef.current = null;
       idempotencyKeyRef.current = null;
       onSuccess();

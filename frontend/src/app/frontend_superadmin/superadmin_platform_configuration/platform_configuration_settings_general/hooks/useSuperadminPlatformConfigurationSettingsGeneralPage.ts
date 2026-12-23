@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { StatusCodes } from 'http-status-codes';
+import { useTranslations } from 'next-intl';
 
 import { usePermissions } from '@/lib/usePermissions';
 
@@ -22,6 +23,7 @@ import {
  * @edge-case Keeps server state in TanStack Query, redacts secret values, and reuses one idempotency key per save intent.
  */
 export function useSuperadminPlatformConfigurationSettingsGeneralPage() {
+  const t = useTranslations('superadmin_platform_configuration_settings');
   const { user } = usePermissions();
   const scope = useMemo(
     () => ({
@@ -34,6 +36,7 @@ export function useSuperadminPlatformConfigurationSettingsGeneralPage() {
   const query = useQuery({
     queryKey: SUPERADMIN_PLATFORM_CONFIGURATION_SETTINGS_QUERY_KEYS.scopedAll(scope),
     queryFn: async () => {
+      const loadFallback = t('ui.platform_settings_could_not_be_loaded_00f9abd2');
       const response = await settingsApi.fetchSettings();
       if (!response.success) {
         if (typeof response.statusCode === 'number' && response.statusCode < StatusCodes.INTERNAL_SERVER_ERROR) {
@@ -41,14 +44,14 @@ export function useSuperadminPlatformConfigurationSettingsGeneralPage() {
             sanitizeSuperadminPlatformConfigurationSettingsMessage(
               response.message,
               response.statusCode,
-              'Failed to load platform settings',
+              loadFallback,
             ),
             response.statusCode,
           );
         }
-        throw new Error('Failed to load platform settings');
+        throw new Error(loadFallback);
       }
-      if (!Array.isArray(response.data)) throw new Error('Invalid platform settings response');
+      if (!Array.isArray(response.data)) throw new Error(t('ui.invalid_settings_response'));
       // Redact secret-bearing values before TanStack Query caches the response.
       return { ...response, data: redactSensitivePlatformSettingValues(response.data) };
     },

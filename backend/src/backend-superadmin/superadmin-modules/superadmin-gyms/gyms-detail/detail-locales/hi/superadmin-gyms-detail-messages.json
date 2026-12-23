@@ -1,9 +1,4 @@
 {
-  "errors": {
-    "gyms_detail": {
-      "notFound": "जिम विवरण अवलोकन नहीं मिला।"
-    }
-  },
   "messages": {
     "gyms_detail": {
       "loaded": "जिम विवरण अवलोकन लोड हो गया।"

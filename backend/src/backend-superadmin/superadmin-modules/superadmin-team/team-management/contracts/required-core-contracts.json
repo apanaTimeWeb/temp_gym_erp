@@ -2,16 +2,25 @@
   "submodule": "team-management",
   "role": "superadmin",
   "domain": "superadmin-team",
-  "externalDependencyBudget": 7,
-  "consumedHostContracts": [
-    "ApiResponse",
-    "TenantContext",
+  "maxCoreSlots": 7,
+  "usedCoreSlots": 6,
+  "slots": [
+    "MasterDataSourceProvider",
     "UnitOfWorkService",
-    "RateLimitGuard",
-    "RolesGuard"
+    "IdempotencyService",
+    "TenantContextService",
+    "EventsOutboxEntity",
+    "AuditLogEntity"
   ],
   "emittedEvents": ["SUPERADMIN.TEAM.ALERT_PREFERENCES_UPDATED"],
   "consumedEvents": [],
+  "tablesOwned": [
+    "platform_roles",
+    "platform_permissions",
+    "platform_role_permissions",
+    "platform_team_alert_preferences"
+  ],
+  "readOnlyForeignTables": ["users", "auth_user_tenant_memberships", "auth_device_sessions"],
   "mockCatalogImplemented": true,
   "offlineTestable": true
 }

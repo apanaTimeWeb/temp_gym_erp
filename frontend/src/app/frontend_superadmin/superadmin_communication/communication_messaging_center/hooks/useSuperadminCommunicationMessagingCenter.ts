@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { usePermissions } from '@/lib/usePermissions';
 
@@ -21,6 +22,7 @@ import type { MessageChannel, MessagingTab } from '@/app/frontend_superadmin/sup
 
 /** Owns actor/tenant-scoped message and tenant query contracts for Messaging Center. */
 export function useSuperadminCommunicationMessagingCenter() {
+  const t = useTranslations('superadmin_communication_messaging');
   const { user } = usePermissions();
   const { getParam, setParams } = useSuperadminCommunicationMessagingCenterUrlState();
   const scope = useMemo(
@@ -68,7 +70,7 @@ export function useSuperadminCommunicationMessagingCenter() {
           sanitizeSuperadminCommunicationMessagingMessage(
             response.message,
             response.statusCode,
-            'Failed to load messages',
+            t('ui.messaging_could_not_be_loaded_6e1b20a'),
           ),
         );
       }
@@ -84,7 +86,7 @@ export function useSuperadminCommunicationMessagingCenter() {
           sanitizeSuperadminCommunicationMessagingMessage(
             response.message,
             response.statusCode,
-            'Failed to load tenants',
+            t('ui.tenants_could_not_be_loaded'),
           ),
         );
       }

@@ -18,6 +18,12 @@ const sessionState = vi.hoisted(() => ({
   },
 }));
 
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) =>
+    key === 'ui.custom_domains_could_not_be_loaded_99f44225'
+      ? 'Custom domains could not be loaded.'
+      : key,
+}));
 vi.mock('@/lib/usePermissions', () => ({
   usePermissions: () => ({ user: sessionState.user }),
 }));
@@ -63,7 +69,7 @@ describe('useSuperadminPlatformConfigurationWhiteLabelingSettingsDomains', () =>
     const { result } = renderHook(() => useSuperadminPlatformConfigurationWhiteLabelingSettingsDomains({ search: '', status: 'all' }), { wrapper });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.data).toBeUndefined();
-    expect(result.current.error?.message).toBe('Failed to load white-label domains');
+    expect(result.current.error?.message).toBe('Custom domains could not be loaded.');
   });
 
   it('does not leak placeholderData across actor/tenant scope switches', async () => {

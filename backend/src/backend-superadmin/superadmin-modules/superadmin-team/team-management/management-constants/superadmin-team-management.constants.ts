@@ -8,8 +8,14 @@ export const SUPERADMIN_TEAM_EVENTS = {
 
 /** Local error codes following 3-part DOMAIN.ENTITY.REASON convention (Rule 64). */
 export const SUPERADMIN_TEAM_ERROR_CODES = {
+  UNAUTHENTICATED: 'TEAM.AUTH.REQUIRED',
   DUPLICATE_ALERT_NAME: 'SUPERADMIN.TEAM.DUPLICATE_ALERT_NAME',
   ALERT_NOT_FOUND: 'SUPERADMIN.TEAM.ALERT_NOT_FOUND',
+} as const;
+
+/** Bounded batch limit for alert preference updates. */
+export const SUPERADMIN_TEAM_LIMITS = {
+  MAX_ALERT_PREFERENCES_BATCH: 100,
 } as const;
 
 /** Canonical system RBAC roles seeded idempotently (Rule 0G-B #7 — zero fake users). */

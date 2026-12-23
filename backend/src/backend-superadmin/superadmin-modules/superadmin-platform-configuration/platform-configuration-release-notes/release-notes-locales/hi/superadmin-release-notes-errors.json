@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "release_notes": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "notFound": "रिलीज़ नोट नहीं मिला।",
+      "duplicateVersion": "इस संस्करण वाला रिलीज़ नोट पहले से मौजूद है।"
+    }
+  }
+}

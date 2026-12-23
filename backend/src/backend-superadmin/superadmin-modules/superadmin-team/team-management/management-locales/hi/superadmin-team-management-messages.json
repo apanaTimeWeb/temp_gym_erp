@@ -1,6 +1,7 @@
 {
   "errors": {
     "team_management": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
       "duplicateAlertName": "अलर्ट प्राथमिकता नाम अद्वितीय होने चाहिए।",
       "alertNotFound": "अलर्ट प्राथमिकता नहीं मिली।"
     }

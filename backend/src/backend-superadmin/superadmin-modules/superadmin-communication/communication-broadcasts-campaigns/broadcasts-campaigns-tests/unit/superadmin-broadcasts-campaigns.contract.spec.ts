@@ -66,9 +66,9 @@ describe('communication-broadcasts-campaigns contract & DTO verification', () =>
 
   it('rejects unauthenticated access and sets X-Cache header on idempotency replay', async () => {
     const h = createBroadcastsTestHarness();
-    await expect(h.queryController.listBroadcasts(undefined, { page: 1, limit: 10 })).rejects.toThrow(
-      SuperadminBroadcastUnauthenticatedException,
-    );
+    await expect(
+      h.queryController.listBroadcasts(undefined, { page: 1, limit: 10, format: 'json' }),
+    ).rejects.toThrow(SuperadminBroadcastUnauthenticatedException);
     await expect(h.queryController.listTenants(undefined)).rejects.toThrow(
       SuperadminBroadcastUnauthenticatedException,
     );

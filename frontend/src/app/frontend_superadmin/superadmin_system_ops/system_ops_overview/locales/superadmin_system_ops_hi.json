@@ -1,7 +1,7 @@
 {
   "superadmin_system_ops": {
     "module": {
-      "name": "superadmin_system_ops",
+      "name": "सिस्टम ऑपरेशंस अवलोकन",
       "namespace": "superadmin_system_ops",
       "ui": {
         "saving": "सहेजा जा रहा है…",

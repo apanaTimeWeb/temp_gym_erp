@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "notifications": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "notFound": "सूचना नहीं मिली।",
+      "invalidPayload": "सूचना क्वेरी सत्यापन विफल हुआ।",
+      "conflict": "सूचना सहेजने में टकराव हुआ।"
+    }
+  }
+}

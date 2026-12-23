@@ -1,12 +1,12 @@
 // RESPONSIBILITY: Maps PlatformGymEntity <-> SuperadminGymDomain <-> SuperadminGymWireRecord (Rules 78, 89).
-// FLOW: Repository -> toDomain() -> toWire() -> HTTP ApiSuccess (never exposes aadhaar_encrypted).
+// FLOW: Repository -> toDomain() -> toWire() -> HTTP ApiSuccess (never exposes aadhaar_encrypted or null optional strings).
 
 import { SuperadminGymDomain } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-domain/superadmin-gym.domain';
 
 import type { PlatformGymEntity } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-repositories/platform-gym.entity';
 import type { SuperadminGymWireRecord } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-types/superadmin-gyms-directory.types';
 
-/** Pure mapper scrubbing encrypted PII fields before returning API DTOs. */
+/** Pure mapper scrubbing encrypted PII and omitting null optional fields to match FE TenantSchema strictly. */
 export class SuperadminGymMapper {
   /** Converts ORM entity to pure domain model. */
   static toDomain(entity: PlatformGymEntity): SuperadminGymDomain {
@@ -40,7 +40,7 @@ export class SuperadminGymMapper {
     );
   }
 
-  /** Converts pure domain model to wire DTO matching TenantSchema & SuperadminGymsDirectoryTenantTypes. */
+  /** Converts pure domain model to wire DTO matching TenantSchema (zero null on optional strings). */
   static toWire(domain: SuperadminGymDomain): SuperadminGymWireRecord {
     return {
       id: domain.id,
@@ -64,12 +64,12 @@ export class SuperadminGymMapper {
       plan: domain.planLabel,
       memberCount: domain.memberCount,
       monthlyRevenue: domain.monthlyRevenueMinor,
-      city: domain.city,
-      state: domain.state,
-      address: domain.address,
-      postalCode: domain.postalCode,
-      gstNumber: domain.gstNumber,
-      trialEndsAt: domain.trialEndsAt ? domain.trialEndsAt.toISOString() : null,
+      ...(domain.city ? { city: domain.city } : {}),
+      ...(domain.state ? { state: domain.state } : {}),
+      ...(domain.address ? { address: domain.address } : {}),
+      ...(domain.postalCode ? { postalCode: domain.postalCode } : {}),
+      ...(domain.gstNumber ? { gstNumber: domain.gstNumber, gstin: domain.gstNumber } : {}),
+      ...(domain.trialEndsAt ? { trialEndsAt: domain.trialEndsAt.toISOString() } : {}),
       createdAt: domain.createdAt.toISOString(),
       updatedAt: domain.updatedAt.toISOString(),
     };

@@ -2,6 +2,7 @@
 // DATA FLOW: Inputs enter useSuperadminPlatformConfigurationFeaturesManagementFeatureHistory, flow through its feature-owned state/API dependencies, and return typed UI state/actions to the owning Superadmin feature.
 // RESPONSIBILITY: Owns server-state loading for feature-flag change history and exposes query state to the history view.
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { usePermissions } from '@/lib/usePermissions';
 
@@ -10,6 +11,7 @@ import { SUPERADMIN_PLATFORM_CONFIGURATION_FEATURES_QUERY_KEYS } from '@/app/fro
 import { createSuperadminPlatformConfigurationFeaturesManagementFormApiError } from '@/app/frontend_superadmin/superadmin_platform_configuration/platform_configuration_features_management/utils/SuperadminPlatformConfigurationFeaturesManagementFormApiErrors';
 
 export function useSuperadminPlatformConfigurationFeaturesManagementFeatureHistory(flagId: string | null) {
+  const t = useTranslations('superadmin_platform_configuration_features');
   const { user } = usePermissions();
   const scope = {
     tenantId: user?.tenantId ?? null,
@@ -21,7 +23,7 @@ export function useSuperadminPlatformConfigurationFeaturesManagementFeatureHisto
     queryFn: async () => {
       const response = await featuresApi.fetchFeatureFlagHistory(flagId as string);
       if (!response.success) {
-        throw createSuperadminPlatformConfigurationFeaturesManagementFormApiError(response, 'Failed to load feature history');
+        throw createSuperadminPlatformConfigurationFeaturesManagementFormApiError(response, t('ui.unable_to_load_feature_history_cd86345'));
       }
       return response;
     },

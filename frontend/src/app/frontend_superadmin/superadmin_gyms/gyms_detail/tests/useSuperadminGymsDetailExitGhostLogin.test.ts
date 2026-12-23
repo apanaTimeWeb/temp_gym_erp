@@ -11,6 +11,9 @@ import { useSuperadminGymsDetailExitGhostLogin } from '@/app/frontend_superadmin
 import type { ApiFailure } from '@/lib/api';
 import type { Mock } from 'vitest';
 
+vi.mock('next-intl', () => ({
+  useTranslations: () => (key: string) => key,
+}));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_detail/api/superadmin_gyms_detail.api', () => ({ gymsApi: { exitGhostLogin: vi.fn() } }));
 vi.mock('@/app/frontend_superadmin/superadmin_gyms/gyms_detail/state/useSuperadminGymsDetailGymGhostLoginStore', () => ({
   useSuperadminGymsDetailGymGhostLoginStore: (selector: (state: { clearGhostLogin: () => void }) => unknown) => selector({ clearGhostLogin: vi.fn() }),
@@ -30,8 +33,8 @@ describe('useSuperadminGymsDetailExitGhostLogin', () => {
     const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
     const wrapper = ({ children }: { children: React.ReactNode }) => createElement(QueryClientProvider, { client: queryClient }, children);
     const { result } = renderHook(() => useSuperadminGymsDetailExitGhostLogin(), { wrapper });
-    await act(async () => { await expect(result.current.exitGhostLogin()).rejects.toThrow('Unable to exit ghost login session.'); });
-    await act(async () => { await expect(result.current.exitGhostLogin()).rejects.toThrow('Unable to exit ghost login session.'); });
+    await act(async () => { await expect(result.current.exitGhostLogin()).rejects.toThrow('ui.action_failed_retry'); });
+    await act(async () => { await expect(result.current.exitGhostLogin()).rejects.toThrow('ui.action_failed_retry'); });
     expect(gymsApi.exitGhostLogin).toHaveBeenCalledTimes(2);
     const exitGhostLoginMock = gymsApi.exitGhostLogin as unknown as Mock;
     expect(exitGhostLoginMock.mock.calls[0]?.[0]).toBe(exitGhostLoginMock.mock.calls[1]?.[0]);

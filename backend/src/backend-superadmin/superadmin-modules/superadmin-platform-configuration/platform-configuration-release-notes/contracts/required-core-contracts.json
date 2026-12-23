@@ -1,0 +1,23 @@
+{
+  "submodule": "platform-configuration-release-notes",
+  "role": "superadmin",
+  "domain": "superadmin-platform-configuration",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "MasterDataSourceProvider",
+    "RateLimitGuard",
+    "RolesGuard"
+  ],
+  "emittedEvents": [
+    "SUPERADMIN.RELEASE_NOTE.CREATED",
+    "SUPERADMIN.RELEASE_NOTE.UPDATED",
+    "SUPERADMIN.RELEASE_NOTE.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

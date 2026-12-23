@@ -1,12 +1,12 @@
 {
   "superadmin_system_ops_cache_management": {
     "module": {
-      "name": "Module Purpose",
+      "name": "Cache Management",
       "namespace": "superadmin_system_ops_cache_management"
     },
     "page": {
-      "title": "Module Purpose",
-      "description": "Module Purpose workspace."
+      "title": "Cache Management",
+      "description": "Redis cache telemetry and scoped flush controls."
     },
     "actions": {
       "retry": "Retry",

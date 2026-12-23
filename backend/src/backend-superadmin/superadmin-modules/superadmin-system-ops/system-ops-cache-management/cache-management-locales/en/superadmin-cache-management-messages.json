@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "system_ops_cache_management": {
+      "telemetryLoaded": "Redis telemetry loaded.",
+      "tenantsLoaded": "Tenants loaded successfully.",
+      "globalFlushed": "Global cache cleared successfully.",
+      "tenantFlushed": "Selected tenant cache cleared successfully."
+    }
+  }
+}

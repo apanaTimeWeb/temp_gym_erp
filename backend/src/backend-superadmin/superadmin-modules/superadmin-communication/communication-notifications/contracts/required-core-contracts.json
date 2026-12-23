@@ -1,0 +1,24 @@
+{
+  "submodule": "communication-notifications",
+  "role": "superadmin",
+  "domain": "superadmin-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "RolesGuard",
+    "RateLimitGuard",
+    "IdempotencyService",
+    "UnitOfWorkService"
+  ],
+  "ownedTables": ["MASTER_DB.platform_notifications"],
+  "emittedEvents": ["SUPERADMIN.NOTIFICATION.READ", "SUPERADMIN.NOTIFICATION.READ_ALL"],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.users (FK reference only via FK_plat_notif_users_user_id)",
+    "MASTER_DB.events_outbox (durable transactional event insert)",
+    "MASTER_DB.audit_logs (immutable audit insert)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders/orchestrates SuperadminCommunicationBroadcastsBroadcastQueueModal within its owning Superadmin feature module; no direct backend implementation.
 'use client';
 
-import { Bell, CheckCircle, Loader2, Phone, RotateCcw, X } from 'lucide-react';
+import { Bell, CheckCircle, Clock, Loader2, Phone, RotateCcw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { maskBroadcastPhoneDisplay } from '@/app/frontend_superadmin/superadmin_communication/communication_broadcasts_campaigns/utils/SuperadminCommunicationBroadcastsCampaignsFeedback';
@@ -99,13 +99,14 @@ export default function SuperadminCommunicationBroadcastsCampaignsBroadcastQueue
           {recipients.map((recipient) => {
             const state = states[recipient.id] ?? SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.PENDING;
             const isProcessing = state === SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.PROCESSING;
+            const isQueued = state === SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.QUEUED;
             const isDone = state === SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.DELIVERED;
             const isFailed = state === SUPERADMIN_BROADCAST_QUEUE_STATE_CODES.FAILED;
             return (
               <div
                 key={recipient.id}
                 className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 motion-safe:transition-all motion-safe:duration-base ${resolveRecipientRowClass(
-                  isProcessing,
+                  isProcessing || isQueued,
                   isDone,
                   isFailed,
                 )}`}
@@ -153,6 +154,14 @@ export default function SuperadminCommunicationBroadcastsCampaignsBroadcastQueue
                         strokeWidth={2}
                         className="text-primary-text motion-safe:animate-spin"
                         aria-label={t('ui.delivering_eb32871c')}
+                      />
+                    ) : null}
+                    {isQueued ? (
+                      <Clock
+                        size={18}
+                        strokeWidth={2}
+                        className="text-primary-text"
+                        aria-label={t('ui.queued_for_delivery')}
                       />
                     ) : null}
                     {isDone ? (

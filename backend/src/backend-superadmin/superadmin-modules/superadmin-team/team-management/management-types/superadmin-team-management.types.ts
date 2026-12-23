@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Defines TypeScript contracts matching SuperadminTeamResponseSchema 1:1 (Rule 115).
 // FLOW: ReadRepo -> Orchestrator -> Controllers -> ApiSuccess.
 
+import type { HttpStatus } from '@nestjs/common';
+
 /** Wire shape for a platform team user row (zero password/MFA secrets). */
 export interface TeamUserWireItem {
   readonly id: string;
@@ -32,4 +34,16 @@ export interface SuperadminTeamResponsePayload {
   readonly users: readonly TeamUserWireItem[];
   readonly roles: readonly TeamRoleWireItem[];
   readonly alerts: readonly TeamAlertWireItem[];
+}
+
+/** Canonical envelope wrapper returned by idempotent alert preference updates. */
+export interface IdempotentTeamResult<T> {
+  readonly statusCode: HttpStatus;
+  readonly replayed: boolean;
+  readonly body: {
+    readonly success: true;
+    readonly message: string;
+    readonly data: T;
+    readonly requestId: string;
+  };
 }

@@ -4,8 +4,18 @@
   "domain": "superadmin-gyms",
   "externalDependencyBudget": 7,
   "consumedHostContracts": ["ApiResponse", "TenantContext", "RateLimitGuard", "RolesGuard"],
+  "ownedTables": [],
   "emittedEvents": [],
   "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_gyms (read-only profile, zero aadhaar_encrypted)",
+    "MASTER_DB.platform_gym_lifecycle_events (read-only latest 20 events)",
+    "MASTER_DB.platform_saas_subscriptions (read-only prioritized active/trial sub)",
+    "MASTER_DB.platform_saas_plans (read-only plan quotas & billing_cycle)",
+    "MASTER_DB.platform_saas_invoices (read-only failed/overdue count & discount flag)",
+    "MASTER_DB.platform_usage_meters (read-only latest DISTINCT ON metric readings)",
+    "MASTER_DB.platform_support_tickets (read-only open count & avg response hours)"
+  ],
   "mockCatalogImplemented": true,
   "offlineTestable": true
 }
