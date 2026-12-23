@@ -1,0 +1,11 @@
+{
+  "submodule": "gyms-detail",
+  "role": "superadmin",
+  "domain": "superadmin-gyms",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": ["ApiResponse", "TenantContext", "RateLimitGuard", "RolesGuard"],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -1,0 +1,17 @@
+{
+  "submodule": "team-management",
+  "role": "superadmin",
+  "domain": "superadmin-team",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "UnitOfWorkService",
+    "RateLimitGuard",
+    "RolesGuard"
+  ],
+  "emittedEvents": ["SUPERADMIN.TEAM.ALERT_PREFERENCES_UPDATED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

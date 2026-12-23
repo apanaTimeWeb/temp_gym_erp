@@ -1,0 +1,18 @@
+{
+  "info": {
+    "name": "Gym ERP — superadmin-gyms",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Wave 2A superadmin-gyms endpoints matching frontend_superadmin url_config.ts"
+  },
+  "item": [
+    { "name": "List Gyms", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/superadmin/gyms?page=1&limit=20" } },
+    { "name": "Gym Stats", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/superadmin/gyms/stats" } },
+    { "name": "Create Gym", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/v1/superadmin/gyms", "body": { "mode": "raw", "raw": "{\n  \"gymName\": \"Iron Temple\",\n  \"ownerName\": \"Aarav Mehta\",\n  \"adminEmail\": \"owner@irontemple.in\",\n  \"phone\": \"9876543210\"\n}" } } },
+    { "name": "Gym Detail Business Overview", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/superadmin/gym-detail/business-overview?gymId={{gymId}}" } }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accessToken", "value": "" },
+    { "key": "gymId", "value": "" }
+  ]
+}

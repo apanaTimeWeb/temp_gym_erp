@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "team_management": {
+      "duplicateAlertName": "अलर्ट प्राथमिकता नाम अद्वितीय होने चाहिए।",
+      "alertNotFound": "अलर्ट प्राथमिकता नहीं मिली।"
+    }
+  },
+  "messages": {
+    "team_management": {
+      "alertsUpdated": "अलर्ट प्राथमिकताएं सफलतापूर्वक अपडेट हो गईं।"
+    }
+  }
+}

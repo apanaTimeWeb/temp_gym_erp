@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "gyms_directory": {
+      "notFound": "जिम टेनेंट नहीं मिला।",
+      "duplicateIdentifier": "जिम स्लग या डेटाबेस नाम पहले से मौजूद है।",
+      "invalidTransition": "अमान्य प्रोविजनिंग स्थिति परिवर्तन।",
+      "invalidDbName": "अमान्य टेनेंट डेटाबेस पहचानकर्ता।"
+    }
+  },
+  "messages": {
+    "gyms_directory": {
+      "created": "जिम टेनेंट सफलतापूर्वक बन गया।"
+    }
+  }
+}

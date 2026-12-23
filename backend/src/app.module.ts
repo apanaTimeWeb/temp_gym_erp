@@ -21,6 +21,7 @@ import { TENANT_RUNTIME_MIGRATIONS } from '@/database/tenant-runtime-migrations.
 
 import { BackendAuthModule } from '@/backend-auth/backend-auth.module';
 import { BackendPublicModule } from '@/backend-public/backend-public.module';
+import { BackendSuperadminModule } from '@/backend-superadmin/backend-superadmin.module';
 
 /**
  * Modular-monolith host root module.
@@ -36,6 +37,7 @@ import { BackendPublicModule } from '@/backend-public/backend-public.module';
     InfrastructureModule,
     BackendPublicModule,
     BackendAuthModule,
+    BackendSuperadminModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: RedisRateLimitGuard },

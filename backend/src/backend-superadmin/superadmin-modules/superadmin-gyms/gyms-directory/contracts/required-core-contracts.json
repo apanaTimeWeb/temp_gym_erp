@@ -1,0 +1,25 @@
+{
+  "submodule": "gyms-directory",
+  "role": "superadmin",
+  "domain": "superadmin-gyms",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "AesEncryptionService",
+    "RateLimitGuard",
+    "RolesGuard"
+  ],
+  "emittedEvents": [
+    "SUPERADMIN.GYM.CREATED",
+    "SUPERADMIN.GYM.UPDATED",
+    "SUPERADMIN.GYM.STATUS_CHANGED",
+    "SUPERADMIN.GYM.PROVISION_TRANSITIONED",
+    "SUPERADMIN.GYM.DELETED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}
