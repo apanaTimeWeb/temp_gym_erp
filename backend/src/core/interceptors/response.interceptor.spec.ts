@@ -43,11 +43,12 @@ describe('ResponseInterceptor', () => {
       success: boolean;
       data: unknown;
       requestId: string;
-      statusCode: number;
+      statusCode?: number;
     };
     expect(body.success).toBe(true);
     expect(body.data).toEqual({ id: 'abc' });
-    expect(body.statusCode).toBe(HttpStatus.OK);
+    // AuthBackendLoginResponseSchema strictly requires omitting statusCode on 2xx success envelopes.
+    expect(body.statusCode).toBeUndefined();
     expect(isUuidV4(body.requestId)).toBe(true);
   });
 

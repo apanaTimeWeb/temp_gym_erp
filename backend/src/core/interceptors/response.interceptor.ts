@@ -1,13 +1,7 @@
 // RESPONSIBILITY: Wraps all successful HTTP controller returns in canonical ApiSuccess<T> or RAG markdown (Rules 28, 82, 94, 117).
 // FLOW: Controller returns payload (or { data, meta }) -> ResponseInterceptor -> ApiSuccess<T> or text/markdown.
 
-import {
-  CallHandler,
-  ExecutionContext,
-  HttpStatus,
-  Injectable,
-  NestInterceptor,
-} from '@nestjs/common';
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
 import { Observable, map } from 'rxjs';
@@ -101,7 +95,6 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiSuccess<T> 
         if (isAlreadyApiSuccess(payload)) {
           return payload as ApiSuccess<T>;
         }
-        const statusCode = (res.statusCode || HttpStatus.OK) as HttpStatus;
         if (isPaginatedResult<T>(payload)) {
           return {
             success: true,
@@ -109,7 +102,6 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiSuccess<T> 
             data: payload.data,
             ...(payload.meta ? { meta: payload.meta } : {}),
             requestId,
-            statusCode,
           };
         }
         return {
@@ -117,7 +109,6 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiSuccess<T> 
           message: 'Request completed successfully.',
           data: payload,
           requestId,
-          statusCode,
         };
       }),
     );
