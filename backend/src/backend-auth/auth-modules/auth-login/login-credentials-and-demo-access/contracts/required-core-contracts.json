@@ -1,0 +1,19 @@
+{
+  "submodule": "login-credentials-and-demo-access",
+  "role": "auth",
+  "domain": "auth-login",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "AppConfigService",
+    "TenantContext",
+    "UnitOfWorkService",
+    "RedisClientService",
+    "JwtService",
+    "RateLimitGuard"
+  ],
+  "emittedEvents": ["AUTH.SESSION.CREATED", "AUTH.ACCOUNT.LOCKED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

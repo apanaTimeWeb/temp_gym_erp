@@ -1,0 +1,11 @@
+{
+  "submodule": "landing-experience",
+  "role": "public",
+  "domain": "public-landing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": ["ApiResponse", "TenantContext", "PinoLogger"],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

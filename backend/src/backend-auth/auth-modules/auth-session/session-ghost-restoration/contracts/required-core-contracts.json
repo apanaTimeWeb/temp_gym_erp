@@ -1,0 +1,13 @@
+{
+  "submodule": "session-ghost-restoration",
+  "role": "auth",
+  "domain": "auth-session",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": ["ApiResponse", "TenantContext", "RateLimitGuard"],
+  "emittedEvents": [],
+  "reservedEvents": ["AUTH.GHOST_SESSION.RESTORED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true,
+  "status": "STUB_WAVE_2_PENDING"
+}

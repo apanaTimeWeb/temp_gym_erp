@@ -1,0 +1,19 @@
+{
+  "submodule": "logout-session-termination",
+  "role": "auth",
+  "domain": "auth-logout",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "AppConfigService",
+    "TenantContext",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "JwtService",
+    "RateLimitGuard"
+  ],
+  "emittedEvents": ["AUTH.SESSION.REVOKED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

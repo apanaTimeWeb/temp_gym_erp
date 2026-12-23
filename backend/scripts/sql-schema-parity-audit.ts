@@ -6,8 +6,8 @@ import { join, relative } from 'node:path';
 
 const ROOT_DIR = process.cwd();
 const SRC_DIR = join(ROOT_DIR, 'src');
-const MASTER_REGISTRY = join(SRC_DIR, 'core/database/master-runtime-migrations.registry.ts');
-const TENANT_REGISTRY = join(SRC_DIR, 'core/database/tenant-runtime-migrations.registry.ts');
+const MASTER_REGISTRY = join(SRC_DIR, 'database/master-runtime-migrations.registry.ts');
+const TENANT_REGISTRY = join(SRC_DIR, 'database/tenant-runtime-migrations.registry.ts');
 const TIMESTAMPED_MIGRATION_FILE = /^\d{13}-[A-Z][A-Za-z0-9]+-[A-Z][A-Za-z0-9]+\.ts$/;
 
 function walkFiles(dir: string): string[] {
@@ -59,7 +59,13 @@ function main(): void {
 
   // 1. Collect all timestamped migration files and ensure registry registration (Rule 24A / 24C).
   const registryText =
-    readFileSync(MASTER_REGISTRY, 'utf8') + '\n' + readFileSync(TENANT_REGISTRY, 'utf8');
+    readFileSync(MASTER_REGISTRY, 'utf8') +
+    '\n' +
+    readFileSync(TENANT_REGISTRY, 'utf8') +
+    '\n' +
+    readFileSync(join(SRC_DIR, 'core/database/master-runtime-migrations.registry.ts'), 'utf8') +
+    '\n' +
+    readFileSync(join(SRC_DIR, 'core/database/tenant-runtime-migrations.registry.ts'), 'utf8');
   const migrationFiles = allFiles.filter((file) =>
     /[\\/](?:[a-z0-9-]+-)?migrations[\\/][^\\/]+\.ts$/.test(file),
   );

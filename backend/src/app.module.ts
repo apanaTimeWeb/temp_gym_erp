@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Root NestJS AppModule composing Pino logging, CoreModule, InfrastructureModule, and global runtime guards.
-// FLOW: main.ts -> AppModule -> mounts global platform layers (feature role modules plug in here as implemented).
+// RESPONSIBILITY: Root NestJS AppModule composing Pino logging, CoreModule, InfrastructureModule, DB registries, and role modules.
+// FLOW: main.ts -> AppModule -> registers host DB schemas before onModuleInit -> mounts all active role modules.
 
 import { Module } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -9,10 +9,18 @@ import { LoggerModule } from 'nestjs-pino';
 import { AppConfigService } from '@/core/config/app-config.service';
 import { CoreModule } from '@/core/core.module';
 
+import { DatabaseConfig } from '@/infrastructure/config/database.config';
 import { InfrastructureModule } from '@/infrastructure/infrastructure.module';
 import { buildPinoLoggerConfig } from '@/infrastructure/logging/pino-logger.config';
 import { HttpMetricsInterceptor } from '@/infrastructure/metrics/http-metrics.interceptor';
 import { RedisRateLimitGuard } from '@/infrastructure/redis/redis-rate-limit.guard';
+
+import { MASTER_HOST_ENTITIES } from '@/database/master-entities.registry';
+import { MASTER_RUNTIME_MIGRATIONS } from '@/database/master-runtime-migrations.registry';
+import { TENANT_RUNTIME_MIGRATIONS } from '@/database/tenant-runtime-migrations.registry';
+
+import { BackendAuthModule } from '@/backend-auth/backend-auth.module';
+import { BackendPublicModule } from '@/backend-public/backend-public.module';
 
 /**
  * Modular-monolith host root module.
@@ -26,10 +34,19 @@ import { RedisRateLimitGuard } from '@/infrastructure/redis/redis-rate-limit.gua
       useFactory: (appConfig: AppConfigService) => buildPinoLoggerConfig(appConfig),
     }),
     InfrastructureModule,
+    BackendPublicModule,
+    BackendAuthModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: RedisRateLimitGuard },
     { provide: APP_INTERCEPTOR, useClass: HttpMetricsInterceptor },
   ],
 })
-export class AppModule {}
+export class AppModule {
+  constructor(databaseConfig: DatabaseConfig) {
+    databaseConfig.registerMasterSchema([...MASTER_HOST_ENTITIES], [...MASTER_RUNTIME_MIGRATIONS]);
+    databaseConfig.registerTenantSchema([...MASTER_HOST_ENTITIES].slice(0, 4), [
+      ...TENANT_RUNTIME_MIGRATIONS,
+    ]);
+  }
+}

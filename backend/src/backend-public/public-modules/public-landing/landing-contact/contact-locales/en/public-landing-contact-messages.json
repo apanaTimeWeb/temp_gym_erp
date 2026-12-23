@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "landing_contact": {
+      "notFound": "Contact inquiry not found."
+    }
+  },
+  "messages": {
+    "landing_contact": {
+      "created": "Contact inquiry submitted successfully."
+    }
+  }
+}

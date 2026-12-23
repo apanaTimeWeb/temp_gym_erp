@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "auth_logout": {
+      "idempotencyRequired": "Idempotency-Key header is required.",
+      "tokenInvalid": "Supplied authentication token is invalid."
+    }
+  },
+  "messages": {
+    "auth_logout": {
+      "success": "Logged out successfully."
+    }
+  }
+}

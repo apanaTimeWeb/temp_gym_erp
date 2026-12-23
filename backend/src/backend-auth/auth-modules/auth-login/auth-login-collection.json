@@ -1,0 +1,22 @@
+{
+  "info": {
+    "name": "Gym ERP — auth-login",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Verified Wave 1 backend-auth login endpoint matching frontend_auth url_config.ts"
+  },
+  "item": [
+    {
+      "name": "Login (Credentials)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"owner@demo.gym\",\n  \"password\": \"ChangeMe123!\"\n}"
+        }
+      }
+    }
+  ],
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:4000" }]
+}

@@ -1,0 +1,40 @@
+{
+  "info": {
+    "name": "Gym ERP — public-landing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Verified Wave 1 backend-public endpoints matching frontend_public url_config.ts"
+  },
+  "item": [
+    {
+      "name": "Submit Booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/landing/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Verma\",\n  \"email\": \"aarav@example.com\",\n  \"phone\": \"9876543210\",\n  \"date\": \"2026-12-28T10:30:00+05:30\",\n  \"type\": \"trial\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Submit Contact Inquiry",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/landing/contact",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Priya Singh\",\n  \"email\": \"priya@example.com\",\n  \"message\": \"Looking for a gym franchise demo.\"\n}"
+        }
+      }
+    }
+  ],
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:4000" }]
+}

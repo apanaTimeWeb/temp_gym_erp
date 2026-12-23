@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "landing_booking": {
+      "notFound": "Booking request not found.",
+      "invalidDate": "Booking date must be a valid ISO-8601 datetime string."
+    }
+  },
+  "messages": {
+    "landing_booking": {
+      "created": "Booking request submitted successfully."
+    }
+  }
+}

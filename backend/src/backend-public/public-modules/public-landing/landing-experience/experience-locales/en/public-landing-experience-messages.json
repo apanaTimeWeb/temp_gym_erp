@@ -1,0 +1,7 @@
+{
+  "messages": {
+    "landing_experience": {
+      "uiOnly": "Landing experience is frontend-presentation-only with no backend persistence endpoints."
+    }
+  }
+}

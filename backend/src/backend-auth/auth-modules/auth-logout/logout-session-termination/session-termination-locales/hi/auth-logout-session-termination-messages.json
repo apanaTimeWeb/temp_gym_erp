@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "auth_logout": {
+      "idempotencyRequired": "Idempotency-Key हेडर आवश्यक है।",
+      "tokenInvalid": "प्रदत्त प्रमाणीकरण टोकन अमान्य है।"
+    }
+  },
+  "messages": {
+    "auth_logout": {
+      "success": "सफलतापूर्वक लॉग आउट हो गया।"
+    }
+  }
+}

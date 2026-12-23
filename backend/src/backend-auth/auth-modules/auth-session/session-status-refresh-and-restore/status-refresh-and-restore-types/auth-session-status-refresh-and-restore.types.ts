@@ -1,0 +1,35 @@
+// RESPONSIBILITY: Declares local TypeScript interfaces for /auth/me and /auth/refresh payloads (Rule 4).
+// FLOW: ReadRepo/WriteRepo -> SessionService -> Query/Command controllers.
+
+import type { UserRole } from '@/core/constants/auth.roles.constants';
+
+/** Sanitized authenticated user returned by GET /api/v1/auth/me (matches AuthUserSchema 1:1). */
+export interface AuthSessionPublicUser {
+  readonly id: string;
+  readonly name: string;
+  readonly email: string;
+  readonly role: UserRole;
+  readonly tenantId?: string;
+}
+
+/** Rotated token pair returned by POST /api/v1/auth/refresh (matches AuthBackendRefreshDataSchema 1:1). */
+export interface AuthSessionRefreshPayload {
+  readonly accessToken: string;
+  readonly refreshToken: string;
+}
+
+/** Internal refresh token lookup row (NEVER expose tokenHash). */
+export interface StoredRefreshTokenRow {
+  readonly id: string;
+  readonly sessionId: string;
+  readonly tokenFamilyId: string;
+  readonly expiresAt: Date;
+  readonly rotatedAt: Date | null;
+  readonly reusedAt: Date | null;
+  readonly userId: string;
+  readonly role: UserRole;
+  readonly gymId: string | null;
+  readonly branchId: string | null;
+  readonly permVersion: number;
+  readonly sessionRevokedAt: Date | null;
+}

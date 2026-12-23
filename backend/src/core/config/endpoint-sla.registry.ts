@@ -104,6 +104,38 @@ export const ENDPOINT_SLA_REGISTRY: readonly EndpointSlaEntry[] = [
     budgetMs: 200,
     idempotencyRequired: true,
   },
+  {
+    method: 'POST',
+    path: '/api/v1/auth/set-cookie',
+    owner: 'auth-session/session-status-refresh-and-restore',
+    tier: EndpointSlaTier.TIER_1_REAL_TIME,
+    budgetMs: 50,
+    idempotencyRequired: false,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/auth/set_cookie',
+    owner: 'auth-session/session-status-refresh-and-restore',
+    tier: EndpointSlaTier.TIER_1_REAL_TIME,
+    budgetMs: 50,
+    idempotencyRequired: false,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/auth/exit-ghost-login',
+    owner: 'auth-session/session-ghost-restoration',
+    tier: EndpointSlaTier.TIER_1_REAL_TIME,
+    budgetMs: 50,
+    idempotencyRequired: true,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/auth/exit_ghost_login',
+    owner: 'auth-session/session-ghost-restoration',
+    tier: EndpointSlaTier.TIER_1_REAL_TIME,
+    budgetMs: 50,
+    idempotencyRequired: true,
+  },
 
   // Verified backend-public endpoints (matched to frontend_public url_config.ts)
   {

@@ -1,0 +1,18 @@
+{
+  "submodule": "session-status-refresh-and-restore",
+  "role": "auth",
+  "domain": "auth-session",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "AppConfigService",
+    "TenantContext",
+    "UnitOfWorkService",
+    "JwtService",
+    "RateLimitGuard"
+  ],
+  "emittedEvents": ["AUTH.SESSION.REFRESHED", "AUTH.REFRESH.REUSE_DETECTED", "AUTH.SESSION.REVOKED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

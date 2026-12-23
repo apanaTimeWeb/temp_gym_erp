@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "auth_session": {
+      "refreshMissing": "Refresh token is required.",
+      "refreshRejected": "Refresh token is invalid, expired, or revoked.",
+      "setCookieRetired": "Direct cookie write endpoint is permanently retired.",
+      "userNotFound": "Authenticated user account is no longer active."
+    }
+  },
+  "messages": {
+    "auth_session": {
+      "refreshed": "Session refreshed successfully."
+    }
+  }
+}

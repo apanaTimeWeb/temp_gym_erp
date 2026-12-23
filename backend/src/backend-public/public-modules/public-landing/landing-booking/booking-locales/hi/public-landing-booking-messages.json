@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "landing_booking": {
+      "notFound": "बुकिंग अनुरोध नहीं मिला।",
+      "invalidDate": "बुकिंग तिथि एक मान्य ISO-8601 दिनांक-समय होनी चाहिए।"
+    }
+  },
+  "messages": {
+    "landing_booking": {
+      "created": "बुकिंग अनुरोध सफलतापूर्वक जमा हो गया है।"
+    }
+  }
+}

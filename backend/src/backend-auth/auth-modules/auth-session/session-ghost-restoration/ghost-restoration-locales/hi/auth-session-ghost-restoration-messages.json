@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "auth_ghost": {
+      "idempotencyRequired": "घोस्ट लॉगिन से बाहर निकलने के लिए Idempotency-Key हेडर आवश्यक है।",
+      "idempotencyInvalid": "Idempotency-Key एक मान्य UUIDv4 मान होना चाहिए।",
+      "noOriginalSession": "पुनर्स्थापना के लिए कोई मूल सत्र उपलब्ध नहीं है।"
+    }
+  },
+  "messages": {
+    "auth_ghost": {
+      "restoredStub": "घोस्ट-सत्र पुनर्स्थापना स्वीकार की गई (Wave 2 ऑडिट लंबित स्टब)।"
+    }
+  }
+}
