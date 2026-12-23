@@ -3,16 +3,14 @@
 
 import { BadRequestException, ConflictException, HttpStatus, Injectable } from '@nestjs/common';
 
-import type { DataSource, Repository } from 'typeorm';
-
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
-import {
-  IdempotencyKeyEntity,
-  IdempotencyKeyStatus,
-} from '@/core/entities/idempotency-key.entity';
+import { IdempotencyKeyEntity, IdempotencyKeyStatus } from '@/core/entities/idempotency-key.entity';
 import { computePayloadHash, isUuidV4 } from '@/core/utils/uuid.utils';
 
 import { RedisDistributedLockService } from '@/infrastructure/redis/redis-distributed-lock.service';
+
+import type { DataSource, Repository } from 'typeorm';
+import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 const DEFAULT_LOCK_TTL_MS = 15_000;
 const DEFAULT_KEY_EXPIRY_HOURS = 24;
@@ -80,21 +78,29 @@ export class IdempotencyService {
         status: IdempotencyKeyStatus.IN_PROGRESS,
         expiresAt: new Date(Date.now() + DEFAULT_KEY_EXPIRY_HOURS * 3_600_000),
       });
-      await repo.insert(record);
+      const insertPayload: QueryDeepPartialEntity<IdempotencyKeyEntity> = {
+        actorId: record.actorId,
+        tenantScope: record.tenantScope,
+        endpoint: record.endpoint,
+        idempotencyKey: record.idempotencyKey,
+        requestHash: record.requestHash,
+        status: record.status,
+        expiresAt: record.expiresAt,
+      };
+      const inserted = await repo.insert(insertPayload);
+      const insertedId = String(inserted.identifiers[0]?.id ?? record.id);
 
       try {
         const result = await action();
-        await repo.update(
-          { id: record.id },
-          {
-            status: IdempotencyKeyStatus.COMPLETED,
-            responseStatusCode: result.statusCode,
-            responseBody: result.body as Record<string, unknown>,
-          },
-        );
+        const updatePayload: QueryDeepPartialEntity<IdempotencyKeyEntity> = {
+          status: IdempotencyKeyStatus.COMPLETED,
+          responseStatusCode: result.statusCode,
+          responseBody: result.body as QueryDeepPartialEntity<Record<string, unknown>>,
+        };
+        await repo.update({ id: insertedId }, updatePayload);
         return { replayed: false, statusCode: result.statusCode, body: result.body };
       } catch (error) {
-        await repo.delete({ id: record.id, status: IdempotencyKeyStatus.IN_PROGRESS });
+        await repo.delete({ id: insertedId, status: IdempotencyKeyStatus.IN_PROGRESS });
         throw error;
       }
     } finally {

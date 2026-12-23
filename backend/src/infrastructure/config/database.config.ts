@@ -3,8 +3,6 @@
 
 import { Injectable } from '@nestjs/common';
 
-import type { DataSourceOptions } from 'typeorm';
-
 import { AppConfigService } from '@/core/config/app-config.service';
 import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
 import { MASTER_RUNTIME_MIGRATIONS } from '@/core/database/master-runtime-migrations.registry';
@@ -13,6 +11,8 @@ import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsLogEntity } from '@/core/entities/events-log.entity';
 import { EventsOutboxEntity } from '@/core/entities/events-outbox.entity';
 import { IdempotencyKeyEntity } from '@/core/entities/idempotency-key.entity';
+
+import type { DataSourceOptions } from 'typeorm';
 
 /** Safe identifier regex preventing SQL/DB-name injection when routing tenant databases (Rule 92). */
 const TENANT_DB_NAME_PATTERN = /^[a-z][a-z0-9_]{2,62}$/;

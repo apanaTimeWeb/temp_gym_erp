@@ -14,7 +14,9 @@ export interface DomainEventTenantScope {
  *
  * @typeParam TPayload - Versioned JSON payload shape specific to the event.
  */
-export interface DomainEventEnvelope<TPayload extends Record<string, unknown> = Record<string, unknown>> {
+export interface DomainEventEnvelope<
+  TPayload extends Record<string, unknown> = Record<string, unknown>,
+> {
   /** Unique UUIDv4 event identifier for consumer-side idempotent deduplication. */
   eventId: string;
   /** Standardized 3-part SCREAMING_SNAKE_CASE event name (DOMAIN.ENTITY.ACTION, Rule 50). */

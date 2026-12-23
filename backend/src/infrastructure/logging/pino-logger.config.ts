@@ -1,10 +1,10 @@
 // RESPONSIBILITY: Configures structured nestjs-pino logging with correlation context and strict PII/secret redaction (Rules 14 & 35).
 // FLOW: AppConfigService -> buildPinoLoggerConfig() -> LoggerModule.forRoot() -> JSON structured logs.
 
-import type { Params } from 'nestjs-pino';
+import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 
 import type { AppConfigService } from '@/core/config/app-config.service';
-import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
+import type { Params } from 'nestjs-pino';
 
 /**
  * Redacted field paths guaranteed NEVER to appear in structured log output (Rules 14 & 35).

@@ -117,7 +117,9 @@ export function validateEnv(raw: Record<string, unknown>): AppEnv {
       throw new Error('Fatal configuration violation: REDIS_ENABLED must be true in production.');
     }
     if (!env.REDIS_URL.startsWith('rediss://')) {
-      throw new Error('Fatal security violation: REDIS_URL must use TLS (rediss://) in production.');
+      throw new Error(
+        'Fatal security violation: REDIS_URL must use TLS (rediss://) in production.',
+      );
     }
   }
 

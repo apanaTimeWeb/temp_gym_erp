@@ -10,14 +10,13 @@ import {
   Logger,
 } from '@nestjs/common';
 
-import type { Response } from 'express';
-
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import type { ApiFailure, ValidationErrorItem } from '@/core/types/api-response.types';
+import type { Response } from 'express';
 
 /** Internal structured payload emitted by GlobalValidationPipe and typed domain exceptions. */
 interface StructuredExceptionBody {
@@ -26,6 +25,9 @@ interface StructuredExceptionBody {
   errorCode?: string;
   validationErrors?: ValidationErrorItem[];
 }
+
+/** RFC 7231 / Rule 120 status omitted from NestJS v10 HttpStatus enum. */
+const UPGRADE_REQUIRED_STATUS = 426 as HttpStatus;
 
 function defaultCategoryForStatus(status: HttpStatus): string {
   switch (status) {
@@ -41,7 +43,7 @@ function defaultCategoryForStatus(status: HttpStatus): string {
       return ERROR_CATEGORIES.CONFLICT;
     case HttpStatus.TOO_MANY_REQUESTS:
       return ERROR_CATEGORIES.TOO_MANY_REQUESTS;
-    case HttpStatus.UPGRADE_REQUIRED:
+    case UPGRADE_REQUIRED_STATUS:
       return ERROR_CATEGORIES.UPGRADE_REQUIRED;
     case HttpStatus.GONE:
       return ERROR_CATEGORIES.ENDPOINT_RETIRED;

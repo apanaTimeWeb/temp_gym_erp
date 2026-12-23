@@ -17,19 +17,43 @@ export enum IdempotencyKeyStatus {
  */
 @Entity({ name: 'idempotency_keys' })
 export class IdempotencyKeyEntity extends BaseImmutableEntity {
-  @Column({ name: 'actor_id', type: 'varchar', length: 128, comment: 'Authenticated actor UUID or "anonymous" for public routes.' })
+  @Column({
+    name: 'actor_id',
+    type: 'varchar',
+    length: 128,
+    comment: 'Authenticated actor UUID or "anonymous" for public routes.',
+  })
   actorId!: string;
 
-  @Column({ name: 'tenant_scope', type: 'varchar', length: 160, comment: 'Canonical gym/branch scope key or "MASTER_GLOBAL".' })
+  @Column({
+    name: 'tenant_scope',
+    type: 'varchar',
+    length: 160,
+    comment: 'Canonical gym/branch scope key or "MASTER_GLOBAL".',
+  })
   tenantScope!: string;
 
-  @Column({ name: 'endpoint', type: 'varchar', length: 200, comment: 'HTTP method + route template (e.g. POST /api/v1/auth/login).' })
+  @Column({
+    name: 'endpoint',
+    type: 'varchar',
+    length: 200,
+    comment: 'HTTP method + route template (e.g. POST /api/v1/auth/login).',
+  })
   endpoint!: string;
 
-  @Column({ name: 'idempotency_key', type: 'uuid', comment: 'Caller-supplied UUIDv4 Idempotency-Key header value.' })
+  @Column({
+    name: 'idempotency_key',
+    type: 'uuid',
+    comment: 'Caller-supplied UUIDv4 Idempotency-Key header value.',
+  })
   idempotencyKey!: string;
 
-  @Column({ name: 'request_hash', type: 'varchar', length: 64, comment: 'SHA-256 canonical JSON hash preventing payload reuse.' })
+  @Column({
+    name: 'request_hash',
+    type: 'varchar',
+    length: 64,
+    comment: 'SHA-256 canonical JSON hash preventing payload reuse.',
+  })
   requestHash!: string;
 
   @Column({
@@ -42,12 +66,26 @@ export class IdempotencyKeyEntity extends BaseImmutableEntity {
   })
   status!: IdempotencyKeyStatus;
 
-  @Column({ name: 'response_status_code', type: 'integer', nullable: true, comment: 'HTTP wire status code of completed response.' })
+  @Column({
+    name: 'response_status_code',
+    type: 'integer',
+    nullable: true,
+    comment: 'HTTP wire status code of completed response.',
+  })
   responseStatusCode!: number | null;
 
-  @Column({ name: 'response_body', type: 'jsonb', nullable: true, comment: 'Complete serialized canonical ApiResponse snapshot.' })
+  @Column({
+    name: 'response_body',
+    type: 'jsonb',
+    nullable: true,
+    comment: 'Complete serialized canonical ApiResponse snapshot.',
+  })
   responseBody!: Record<string, unknown> | null;
 
-  @Column({ name: 'expires_at', type: 'timestamptz', comment: 'UTC expiry timestamp after which stale keys may be purged.' })
+  @Column({
+    name: 'expires_at',
+    type: 'timestamptz',
+    comment: 'UTC expiry timestamp after which stale keys may be purged.',
+  })
   expiresAt!: Date;
 }

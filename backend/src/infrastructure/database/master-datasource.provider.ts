@@ -2,6 +2,7 @@
 // FLOW: DatabaseConfig -> MasterDataSourceProvider -> repositories querying MASTER_GLOBAL / PLATFORM_SCOPED tables.
 
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+
 import { DataSource } from 'typeorm';
 
 import { DatabaseConfig } from '@/infrastructure/config/database.config';

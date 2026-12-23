@@ -28,9 +28,11 @@ export const SCHEDULED_JOBS_REGISTRY: readonly ScheduledJobRegistryEntry[] = [
     module: 'infrastructure-workflows',
     file: 'src/infrastructure/workflows/outbox-relay.service.ts',
     schedule: '*/1 * * * *',
-    description: 'Polls pending rows in events_outbox and relays committed domain events to Redis Streams.',
+    description:
+      'Polls pending rows in events_outbox and relays committed domain events to Redis Streams.',
     touchesEntities: ['events_outbox'],
-    failureBehavior: 'Rows stay PENDING with incremented attempts until acknowledged by Redis Streams.',
+    failureBehavior:
+      'Rows stay PENDING with incremented attempts until acknowledged by Redis Streams.',
     idempotent: true,
     lastReviewedBy: 'platform-architecture',
   },

@@ -11,8 +11,6 @@ import {
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 
-import type { Request } from 'express';
-
 import { AppConfigService } from '@/core/config/app-config.service';
 import { AUTH_SESSION_COOKIES, UserRole } from '@/core/constants/auth.roles.constants';
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
@@ -21,6 +19,7 @@ import { IS_PUBLIC_METADATA_KEY } from '@/core/decorators/roles.decorator';
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 
 import type { CompactJwtPayload } from '@/core/types/tenant-context.types';
+import type { Request } from 'express';
 
 const VALID_ROLES = new Set<string>(Object.values(UserRole));
 
@@ -83,7 +82,10 @@ export class JwtAuthGuard implements CanActivate {
     const req = context.switchToHttp().getRequest<Request>();
     const token = extractAccessToken(req);
     if (!token) {
-      this.throwUnauthorized(CORE_ERROR_CODES.AUTH_TOKEN_MISSING, 'Authentication token is required.');
+      this.throwUnauthorized(
+        CORE_ERROR_CODES.AUTH_TOKEN_MISSING,
+        'Authentication token is required.',
+      );
     }
 
     const payload = await this.verifyCompactToken(token);
@@ -104,12 +106,17 @@ export class JwtAuthGuard implements CanActivate {
       const isExpired = error instanceof Error && error.name === 'TokenExpiredError';
       this.throwUnauthorized(
         isExpired ? CORE_ERROR_CODES.AUTH_TOKEN_EXPIRED : CORE_ERROR_CODES.AUTH_TOKEN_INVALID,
-        isExpired ? 'Your session has expired. Please sign in again.' : 'Invalid authentication token.',
+        isExpired
+          ? 'Your session has expired. Please sign in again.'
+          : 'Invalid authentication token.',
       );
     }
 
     if (!payload.sub || !VALID_ROLES.has(payload.role) || !payload.deviceSessionId) {
-      this.throwUnauthorized(CORE_ERROR_CODES.AUTH_TOKEN_INVALID, 'Invalid authentication token claims.');
+      this.throwUnauthorized(
+        CORE_ERROR_CODES.AUTH_TOKEN_INVALID,
+        'Invalid authentication token claims.',
+      );
     }
     return payload;
   }

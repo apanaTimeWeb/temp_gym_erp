@@ -3,15 +3,22 @@
 
 import { readFileSync } from 'node:fs';
 
-import { HttpStatus, Injectable, Logger, OnModuleDestroy, ServiceUnavailableException } from '@nestjs/common';
-import { Queue } from 'bullmq';
+import {
+  HttpStatus,
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 
-import type { ConnectionOptions, JobsOptions } from 'bullmq';
+import { Queue } from 'bullmq';
 
 import { AppConfigService } from '@/core/config/app-config.service';
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 
 import { RedisConfig } from '@/infrastructure/config/redis.config';
+
+import type { ConnectionOptions, JobsOptions } from 'bullmq';
 
 const DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BACKOFF_MS = 2_000;
@@ -99,7 +106,12 @@ export class BullmqQueueService implements OnModuleDestroy {
   /**
    * Moves an exhausted failed job payload into the queue's dedicated DLQ (Rule 61).
    */
-  async moveToDlq(queueName: string, jobName: string, data: unknown, reason: string): Promise<void> {
+  async moveToDlq(
+    queueName: string,
+    jobName: string,
+    data: unknown,
+    reason: string,
+  ): Promise<void> {
     const dlq = this.getQueue(`${queueName}-dlq`);
     await dlq.add(jobName, {
       originalQueue: queueName,
@@ -113,7 +125,12 @@ export class BullmqQueueService implements OnModuleDestroy {
   /**
    * Enqueues an idempotent background job keyed by explicit jobId.
    */
-  async enqueue(queueName: string, jobName: string, data: unknown, options: JobsOptions = {}): Promise<string> {
+  async enqueue(
+    queueName: string,
+    jobName: string,
+    data: unknown,
+    options: JobsOptions = {},
+  ): Promise<string> {
     const queue = this.getQueue(queueName);
     const job = await queue.add(jobName, data, options);
     return job.id ?? '';

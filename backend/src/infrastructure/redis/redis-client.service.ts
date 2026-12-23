@@ -2,6 +2,7 @@
 // FLOW: RedisConfig -> RedisClientService -> Cache, Lock, Streams, Pub/Sub, Rate Limiter, Idempotency.
 
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+
 import Redis from 'ioredis';
 
 import { AppConfigService } from '@/core/config/app-config.service';
@@ -64,7 +65,10 @@ export class RedisClientService implements OnModuleDestroy {
     try {
       const redis = await this.getClient();
       const pong = redis ? await redis.ping() : '';
-      return { healthy: pong === 'PONG', detail: pong === 'PONG' ? 'Redis reachable' : 'Redis ping failed' };
+      return {
+        healthy: pong === 'PONG',
+        detail: pong === 'PONG' ? 'Redis reachable' : 'Redis ping failed',
+      };
     } catch {
       return { healthy: false, detail: 'Redis unreachable' };
     }

@@ -5,9 +5,9 @@ import { Injectable } from '@nestjs/common';
 
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
-import type { ApiSuccess } from '@/core/types/api-response.types';
-
 import { RedisClientService } from '@/infrastructure/redis/redis-client.service';
+
+import type { ApiSuccess } from '@/core/types/api-response.types';
 
 /**
  * Ephemeral horizontal WebSocket fan-out publisher backed by Redis Pub/Sub (Rule 0G-C & Rule 104).

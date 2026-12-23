@@ -12,6 +12,7 @@ import { MasterDataSourceProvider } from '@/infrastructure/database/master-datas
 import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
 import { AesEncryptionService } from '@/infrastructure/encryption/aes-encryption.service';
+import { HttpMetricsInterceptor } from '@/infrastructure/metrics/http-metrics.interceptor';
 import { MetricsController } from '@/infrastructure/metrics/metrics.controller';
 import { MetricsService } from '@/infrastructure/metrics/metrics.service';
 import { BullmqQueueService } from '@/infrastructure/queues/bullmq-queue.service';
@@ -20,6 +21,7 @@ import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
 import { RedisCacheService } from '@/infrastructure/redis/redis-cache.service';
 import { RedisClientService } from '@/infrastructure/redis/redis-client.service';
 import { RedisDistributedLockService } from '@/infrastructure/redis/redis-distributed-lock.service';
+import { RedisRateLimitGuard } from '@/infrastructure/redis/redis-rate-limit.guard';
 import { RedisStreamPublisherService } from '@/infrastructure/redis/redis-stream-publisher.service';
 import { S3StorageService } from '@/infrastructure/storage/s3-storage.service';
 import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.service';
@@ -41,6 +43,7 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
     RedisClientService,
     RedisDistributedLockService,
     RedisCacheService,
+    RedisRateLimitGuard,
     RedisStreamPublisherService,
     IdempotencyService,
     BullmqQueueService,
@@ -48,6 +51,7 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
     S3StorageService,
     RedisPubSubGatewayService,
     MetricsService,
+    HttpMetricsInterceptor,
     OutboxRelayService,
   ],
   exports: [
@@ -60,6 +64,7 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
     RedisClientService,
     RedisDistributedLockService,
     RedisCacheService,
+    RedisRateLimitGuard,
     RedisStreamPublisherService,
     IdempotencyService,
     BullmqQueueService,
@@ -67,6 +72,7 @@ import { OutboxRelayService } from '@/infrastructure/workflows/outbox-relay.serv
     S3StorageService,
     RedisPubSubGatewayService,
     MetricsService,
+    HttpMetricsInterceptor,
     OutboxRelayService,
   ],
 })

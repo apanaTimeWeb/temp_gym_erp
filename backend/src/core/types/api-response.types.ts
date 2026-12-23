@@ -1,9 +1,8 @@
 // RESPONSIBILITY: Defines the single canonical discriminated union API response envelope (Rule 28 & Rule 82).
 // FLOW: Controllers/Filters/Interceptors -> ApiResponse<T> -> JSON HTTP wire payload matching frontend src/lib/api.ts.
 
-import type { HttpStatus } from '@nestjs/common';
-
 import type { PaginationMeta } from '@/core/types/pagination.types';
+import type { HttpStatus } from '@nestjs/common';
 
 /**
  * Field-level validation failure descriptor returned inside ApiFailure.validationErrors (Rule 98).

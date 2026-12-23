@@ -3,14 +3,13 @@
 
 import { Injectable, NestMiddleware } from '@nestjs/common';
 
-import type { NextFunction, Request, Response } from 'express';
-
 import { DEFAULT_LANGUAGE } from '@/core/constants/auth.roles.constants';
 import { HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 import { requestContextStorage } from '@/core/middleware/request-context-storage';
 import { generateUuidV4, isUuidV4 } from '@/core/utils/uuid.utils';
 
 import type { ClientMetadata, RequestExecutionContext } from '@/core/types/tenant-context.types';
+import type { NextFunction, Request, Response } from 'express';
 
 /**
  * Extracts a single header value safely without trusting arbitrary array inputs.

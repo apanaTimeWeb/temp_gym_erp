@@ -2,6 +2,7 @@
 // FLOW: External Adapter -> CircuitBreakerService.execute() -> open/half-open/closed protection -> typed ServiceUnavailableException.
 
 import { HttpStatus, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+
 import CircuitBreaker from 'opossum';
 
 import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';

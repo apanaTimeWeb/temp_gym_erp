@@ -38,18 +38,88 @@ export interface EndpointSlaEntry {
  * Extend this array in the same commit as every new controller endpoint (Rule 59).
  */
 export const ENDPOINT_SLA_REGISTRY: readonly EndpointSlaEntry[] = [
-  { method: 'GET', path: '/health/live', owner: 'core-health', tier: EndpointSlaTier.TIER_1_REAL_TIME, budgetMs: 50, idempotencyRequired: false },
-  { method: 'GET', path: '/health/ready', owner: 'core-health', tier: EndpointSlaTier.TIER_1_REAL_TIME, budgetMs: 50, idempotencyRequired: false },
-  { method: 'GET', path: '/health/deep', owner: 'core-health', tier: EndpointSlaTier.TIER_3_COMPLEX_SYNC, budgetMs: 500, idempotencyRequired: false },
-  { method: 'GET', path: '/metrics', owner: 'infrastructure-metrics', tier: EndpointSlaTier.TIER_2_STANDARD_CRUD, budgetMs: 200, idempotencyRequired: false },
+  {
+    method: 'GET',
+    path: '/health/live',
+    owner: 'core-health',
+    tier: EndpointSlaTier.TIER_1_REAL_TIME,
+    budgetMs: 50,
+    idempotencyRequired: false,
+  },
+  {
+    method: 'GET',
+    path: '/health/ready',
+    owner: 'core-health',
+    tier: EndpointSlaTier.TIER_1_REAL_TIME,
+    budgetMs: 50,
+    idempotencyRequired: false,
+  },
+  {
+    method: 'GET',
+    path: '/health/deep',
+    owner: 'core-health',
+    tier: EndpointSlaTier.TIER_3_COMPLEX_SYNC,
+    budgetMs: 500,
+    idempotencyRequired: false,
+  },
+  {
+    method: 'GET',
+    path: '/metrics',
+    owner: 'infrastructure-metrics',
+    tier: EndpointSlaTier.TIER_2_STANDARD_CRUD,
+    budgetMs: 200,
+    idempotencyRequired: false,
+  },
 
   // Verified backend-auth endpoints (matched to frontend_auth url_config.ts)
-  { method: 'POST', path: '/api/v1/auth/login', owner: 'auth-login/login-credentials-and-demo-access', tier: EndpointSlaTier.TIER_2_STANDARD_CRUD, budgetMs: 200, idempotencyRequired: true },
-  { method: 'GET', path: '/api/v1/auth/me', owner: 'auth-session/session-status-refresh-and-restore', tier: EndpointSlaTier.TIER_1_REAL_TIME, budgetMs: 50, idempotencyRequired: false },
-  { method: 'POST', path: '/api/v1/auth/refresh', owner: 'auth-session/session-status-refresh-and-restore', tier: EndpointSlaTier.TIER_2_STANDARD_CRUD, budgetMs: 200, idempotencyRequired: true },
-  { method: 'POST', path: '/api/v1/auth/logout', owner: 'auth-logout/logout-session-termination', tier: EndpointSlaTier.TIER_2_STANDARD_CRUD, budgetMs: 200, idempotencyRequired: true },
+  {
+    method: 'POST',
+    path: '/api/v1/auth/login',
+    owner: 'auth-login/login-credentials-and-demo-access',
+    tier: EndpointSlaTier.TIER_2_STANDARD_CRUD,
+    budgetMs: 200,
+    idempotencyRequired: true,
+  },
+  {
+    method: 'GET',
+    path: '/api/v1/auth/me',
+    owner: 'auth-session/session-status-refresh-and-restore',
+    tier: EndpointSlaTier.TIER_1_REAL_TIME,
+    budgetMs: 50,
+    idempotencyRequired: false,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/auth/refresh',
+    owner: 'auth-session/session-status-refresh-and-restore',
+    tier: EndpointSlaTier.TIER_2_STANDARD_CRUD,
+    budgetMs: 200,
+    idempotencyRequired: true,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/auth/logout',
+    owner: 'auth-logout/logout-session-termination',
+    tier: EndpointSlaTier.TIER_2_STANDARD_CRUD,
+    budgetMs: 200,
+    idempotencyRequired: true,
+  },
 
   // Verified backend-public endpoints (matched to frontend_public url_config.ts)
-  { method: 'POST', path: '/api/v1/landing/bookings', owner: 'public-landing/landing-booking', tier: EndpointSlaTier.TIER_2_STANDARD_CRUD, budgetMs: 200, idempotencyRequired: true },
-  { method: 'POST', path: '/api/v1/landing/contact', owner: 'public-landing/landing-contact', tier: EndpointSlaTier.TIER_2_STANDARD_CRUD, budgetMs: 200, idempotencyRequired: true },
+  {
+    method: 'POST',
+    path: '/api/v1/landing/bookings',
+    owner: 'public-landing/landing-booking',
+    tier: EndpointSlaTier.TIER_2_STANDARD_CRUD,
+    budgetMs: 200,
+    idempotencyRequired: true,
+  },
+  {
+    method: 'POST',
+    path: '/api/v1/landing/contact',
+    owner: 'public-landing/landing-contact',
+    tier: EndpointSlaTier.TIER_2_STANDARD_CRUD,
+    budgetMs: 200,
+    idempotencyRequired: true,
+  },
 ] as const;

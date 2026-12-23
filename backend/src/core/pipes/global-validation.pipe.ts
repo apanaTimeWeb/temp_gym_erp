@@ -3,11 +3,10 @@
 
 import { BadRequestException, HttpStatus, ValidationPipe } from '@nestjs/common';
 
-import type { ValidationError } from 'class-validator';
-
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 
 import type { ValidationErrorItem } from '@/core/types/api-response.types';
+import type { ValidationError } from 'class-validator';
 
 /**
  * Flattens nested class-validator ValidationError trees into dot-notation field error entries (Rule 98).

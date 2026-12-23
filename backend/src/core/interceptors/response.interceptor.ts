@@ -9,9 +9,8 @@ import {
   NestInterceptor,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Observable, map } from 'rxjs';
 
-import type { Request, Response } from 'express';
+import { Observable, map } from 'rxjs';
 
 import { HTTP_HEADERS } from '@/core/constants/http-headers.constants';
 import {
@@ -23,6 +22,7 @@ import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import type { ApiSuccess } from '@/core/types/api-response.types';
 import type { PaginationMeta } from '@/core/types/pagination.types';
+import type { Request, Response } from 'express';
 
 /**
  * Shape controllers may return when providing pre-calculated PaginationMeta alongside items.
@@ -38,8 +38,10 @@ function isPaginatedResult<T>(value: unknown): value is PaginatedControllerResul
     return false;
   }
   const record = value as Record<string, unknown>;
-  return Object.prototype.hasOwnProperty.call(record, 'data') &&
-    Object.prototype.hasOwnProperty.call(record, 'meta');
+  return (
+    Object.prototype.hasOwnProperty.call(record, 'data') &&
+    Object.prototype.hasOwnProperty.call(record, 'meta')
+  );
 }
 
 function isAlreadyApiSuccess(value: unknown): value is ApiSuccess<unknown> {
@@ -47,8 +49,11 @@ function isAlreadyApiSuccess(value: unknown): value is ApiSuccess<unknown> {
     return false;
   }
   const record = value as Record<string, unknown>;
-  return record.success === true && typeof record.requestId === 'string' &&
-    Object.prototype.hasOwnProperty.call(record, 'data');
+  return (
+    record.success === true &&
+    typeof record.requestId === 'string' &&
+    Object.prototype.hasOwnProperty.call(record, 'data')
+  );
 }
 
 /**
@@ -65,10 +70,7 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiSuccess<T> 
    * @param context - NestJS execution context.
    * @param next - Next handler observable stream.
    */
-  intercept(
-    context: ExecutionContext,
-    next: CallHandler<T>,
-  ): Observable<ApiSuccess<T> | string> {
+  intercept(context: ExecutionContext, next: CallHandler<T>): Observable<ApiSuccess<T> | string> {
     const http = context.switchToHttp();
     const req = http.getRequest<Request>();
     const res = http.getResponse<Response>();
@@ -83,7 +85,8 @@ export class ResponseInterceptor<T> implements NestInterceptor<T, ApiSuccess<T> 
       RAG_RESPONSE_METADATA_KEY,
       context.getHandler(),
     );
-    const wantsRag = req.method === 'GET' && req.query.format === 'rag' && typeof ragMapper === 'function';
+    const wantsRag =
+      req.method === 'GET' && req.query.format === 'rag' && typeof ragMapper === 'function';
 
     return next.handle().pipe(
       map((payload: T): ApiSuccess<T> | string => {

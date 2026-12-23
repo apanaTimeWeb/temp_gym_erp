@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+# RESPONSIBILITY: Blocking local pre-commit checks enforcing Rule 91 (type-check, lint, format, secrets, SQL parity, encoding).
+
+set -e
+cd backend 2>/dev/null || true
+
+npm run type-check
+npx lint-staged
+npm run test:sql-parity
+npm run test:encoding
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks detect --no-git --source .
+else
+  echo "WARNING: gitleaks not installed locally; secrets gate will run in CI (Rule 90 Gate 3)."
+fi

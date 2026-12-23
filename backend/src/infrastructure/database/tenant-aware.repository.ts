@@ -3,12 +3,10 @@
 
 import { IsNull } from 'typeorm';
 
-import type { FindOptionsWhere, Repository, SelectQueryBuilder } from 'typeorm';
-
 import type { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
 import type { TenantScopeType } from '@/core/types/tenant-context.types';
-
 import type { TenantContextService } from '@/infrastructure/context/tenant-context.service';
+import type { FindOptionsWhere, Repository, SelectQueryBuilder } from 'typeorm';
 
 /**
  * Dual-layer tenant-safe abstract repository (Layer 2 alongside DB-per-tenant Layer 1 — Rule 0G & Rule 39).

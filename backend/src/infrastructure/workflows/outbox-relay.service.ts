@@ -3,14 +3,11 @@
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import type { DataSource } from 'typeorm';
-
-import {
-  EventsOutboxEntity,
-  OutboxEventStatus,
-} from '@/core/entities/events-outbox.entity';
+import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
 
 import { RedisStreamPublisherService } from '@/infrastructure/redis/redis-stream-publisher.service';
+
+import type { DataSource } from 'typeorm';
 
 const DEFAULT_BATCH_SIZE = 50;
 const MAX_RELAY_ATTEMPTS = 10;

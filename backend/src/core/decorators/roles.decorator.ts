@@ -3,12 +3,11 @@
 
 import { SetMetadata, createParamDecorator } from '@nestjs/common';
 
-import type { ExecutionContext } from '@nestjs/common';
-
 import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
 
 import type { UserRole } from '@/core/constants/auth.roles.constants';
 import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { ExecutionContext } from '@nestjs/common';
 
 /** Metadata key for controller-level RBAC role arrays. */
 export const ROLES_METADATA_KEY = 'gym_erp:roles';

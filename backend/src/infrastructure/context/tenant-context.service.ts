@@ -4,7 +4,10 @@
 import { ForbiddenException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
-import { getCurrentRequestContext, requestContextStorage } from '@/core/middleware/request-context-storage';
+import {
+  getCurrentRequestContext,
+  requestContextStorage,
+} from '@/core/middleware/request-context-storage';
 import { generateUuidV4 } from '@/core/utils/uuid.utils';
 
 import type {

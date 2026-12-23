@@ -3,9 +3,9 @@
 
 import { Injectable, Logger } from '@nestjs/common';
 
-import type { DataSource, EntityManager } from 'typeorm';
-
 import { TIMEOUT_CONFIG } from '@/core/config/timeout.config';
+
+import type { DataSource, EntityManager } from 'typeorm';
 
 /** Post-commit callback (e.g. Redis cache invalidation — Rule 106). Never runs on rollback. */
 export type AfterCommitHook = () => Promise<void> | void;

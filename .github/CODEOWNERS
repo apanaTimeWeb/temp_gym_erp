@@ -1,0 +1,29 @@
+# RESPONSIBILITY: Mandatory human review gate for security-critical backend paths (Rule 93).
+# Replace @gym-erp/security-owners with your GitHub team/username handles before enabling branch protection.
+
+# 1. Authentication & Token Logic
+/backend/src/backend-auth/ @gym-erp/security-owners
+/backend/src/core/guards/jwt-auth.guard.ts @gym-erp/security-owners
+
+# 2. Authorization & RBAC Guards
+/backend/src/core/guards/roles.guard.ts @gym-erp/security-owners
+/backend/src/core/decorators/roles.decorator.ts @gym-erp/security-owners
+/backend/src/core/constants/auth.roles.constants.ts @gym-erp/security-owners
+
+# 3. Payment, Billing, Ledger & Webhook Paths
+/backend/src/backend-superadmin/superadmin-modules/superadmin-billing/ @gym-erp/security-owners
+/backend/src/backend-admin/admin-modules/admin-billing/ @gym-erp/security-owners
+/backend/src/backend-admin/admin-modules/admin-finance/ @gym-erp/security-owners
+/backend/src/backend-manager/manager-modules/manager-finance-expenses/ @gym-erp/security-owners
+/backend/src/backend-manager/manager-modules/manager-sales-billing/ @gym-erp/security-owners
+/backend/src/backend-trainer/trainer-modules/trainer-earnings/ @gym-erp/security-owners
+
+# 4. Tenant Provisioning, Connection Routing & Encryption
+/backend/src/infrastructure/database/tenant-datasource-manager.service.ts @gym-erp/security-owners
+/backend/src/infrastructure/database/tenant-aware.repository.ts @gym-erp/security-owners
+/backend/src/infrastructure/context/tenant-context.service.ts @gym-erp/security-owners
+/backend/src/infrastructure/encryption/ @gym-erp/security-owners
+
+# 5. Database Migrations
+/backend/src/core/database/migrations/ @gym-erp/security-owners
+/backend/src/backend-*/**/*-migrations/ @gym-erp/security-owners

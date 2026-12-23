@@ -1,9 +1,10 @@
 // RESPONSIBILITY: Wraps private S3 object storage with UUID keys and short-lived pre-signed URLs (Rules 65, 110, 122).
 // FLOW: File upload/export service -> S3StorageService -> private S3 bucket (never local disk or original filename).
 
+import { HttpStatus, Injectable, InternalServerErrorException } from '@nestjs/common';
+
 import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { HttpStatus, Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import { AppConfigService } from '@/core/config/app-config.service';
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
@@ -34,9 +35,7 @@ export class S3StorageService {
     this.client = new S3Client({
       region: this.appConfig.get('S3_REGION'),
       ...(endpoint ? { endpoint, forcePathStyle: true } : {}),
-      ...(accessKeyId && secretAccessKey
-        ? { credentials: { accessKeyId, secretAccessKey } }
-        : {}),
+      ...(accessKeyId && secretAccessKey ? { credentials: { accessKeyId, secretAccessKey } } : {}),
     });
   }
 

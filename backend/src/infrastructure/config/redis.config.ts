@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 
 import { Injectable } from '@nestjs/common';
 
-import type { RedisOptions } from 'ioredis';
-
 import { AppConfigService } from '@/core/config/app-config.service';
+
+import type { RedisOptions } from 'ioredis';
 
 /**
  * Centralized Redis configuration builder shared across cache, locks, BullMQ, Streams, and Pub/Sub.

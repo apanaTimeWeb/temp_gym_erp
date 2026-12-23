@@ -6,9 +6,9 @@ import { HttpStatus, Injectable, ServiceUnavailableException } from '@nestjs/com
 import { CORE_ERROR_CODES, ERROR_CATEGORIES } from '@/core/constants/error-codes.constants';
 import { isValidEventName } from '@/core/event-registry.constants';
 
-import type { DomainEventEnvelope } from '@/core/types/domain-event.types';
-
 import { RedisClientService } from '@/infrastructure/redis/redis-client.service';
+
+import type { DomainEventEnvelope } from '@/core/types/domain-event.types';
 
 /**
  * Durable domain-event transport backed strictly by Redis Streams (NEVER Pub/Sub — Rule 0G-C).

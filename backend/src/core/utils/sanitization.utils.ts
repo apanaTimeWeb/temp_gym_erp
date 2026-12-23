@@ -2,7 +2,26 @@
 // FLOW: DTO/Service inputs -> sanitize/normalize before persistence; logs -> maskEmail/maskPhone before emission.
 
 const HTML_TAG_PATTERN = /<[^>]*>/g;
-const CONTROL_CHAR_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+/**
+ * Removes ASCII control characters (0x00-0x08, 0x0B, 0x0C, 0x0E-0x1F, 0x7F) without control-regex warnings.
+ */
+function stripControlChars(input: string): string {
+  let output = '';
+  for (const ch of input) {
+    const code = ch.charCodeAt(0);
+    const isBlocked =
+      (code >= 0x00 && code <= 0x08) ||
+      code === 0x0b ||
+      code === 0x0c ||
+      (code >= 0x0e && code <= 0x1f) ||
+      code === 0x7f;
+    if (!isBlocked) {
+      output += ch;
+    }
+  }
+  return output;
+}
 
 /**
  * Strips executable HTML/script markup, control characters, and outer whitespace from free-text inputs (Rule 46).
@@ -11,7 +30,7 @@ const CONTROL_CHAR_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
  * @returns Sanitized plain-text string safe for persistence.
  */
 export function sanitizePlainText(value: string): string {
-  return value.replace(HTML_TAG_PATTERN, '').replace(CONTROL_CHAR_PATTERN, '').trim();
+  return stripControlChars(value.replace(HTML_TAG_PATTERN, '')).trim();
 }
 
 /**

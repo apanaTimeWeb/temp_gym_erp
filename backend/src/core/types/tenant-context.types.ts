@@ -7,11 +7,7 @@ import type { UserRole } from '@/core/constants/auth.roles.constants';
  * Tenant isolation classification declared by every entity and repository method (Rule 0G).
  */
 export type TenantScopeType =
-  | 'MASTER_GLOBAL'
-  | 'GYM_SCOPED'
-  | 'BRANCH_SCOPED'
-  | 'PLATFORM_SCOPED'
-  | 'IMMUTABLE_AUDIT';
+  'MASTER_GLOBAL' | 'GYM_SCOPED' | 'BRANCH_SCOPED' | 'PLATFORM_SCOPED' | 'IMMUTABLE_AUDIT';
 
 /**
  * Verified tenant routing and query-filter scope derived strictly from JWT + server authorization.

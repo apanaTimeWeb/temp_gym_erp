@@ -1,7 +1,13 @@
 // RESPONSIBILITY: Exposes root Kubernetes/Docker liveness, readiness, and internal deep health probes (Rules 25, 26, 68).
 // FLOW: Probe request -> HealthController -> registered dependency checks -> canonical HTTP status & snapshot.
 
-import { Controller, Get, HttpStatus, ServiceUnavailableException, VERSION_NEUTRAL } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpStatus,
+  ServiceUnavailableException,
+  VERSION_NEUTRAL,
+} from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { UserRole } from '@/core/constants/auth.roles.constants';
@@ -58,7 +64,10 @@ export class HealthController {
   @Get('ready')
   @ApiOperation({ summary: 'Traffic readiness probe checking core dependencies' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Application is ready for traffic.' })
-  @ApiResponse({ status: HttpStatus.SERVICE_UNAVAILABLE, description: 'One or more dependencies unhealthy.' })
+  @ApiResponse({
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    description: 'One or more dependencies unhealthy.',
+  })
   async getReadiness(): Promise<HealthProbeResponse> {
     const { allHealthy } = await this.runChecks();
     if (!allHealthy) {

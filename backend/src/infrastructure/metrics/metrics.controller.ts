@@ -7,6 +7,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@/core/constants/auth.roles.constants';
 import { Roles } from '@/core/decorators/roles.decorator';
 
+import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
 import { MetricsService } from '@/infrastructure/metrics/metrics.service';
 
 /**
@@ -16,7 +17,10 @@ import { MetricsService } from '@/infrastructure/metrics/metrics.service';
 @ApiTags('Metrics')
 @Controller({ path: 'metrics', version: VERSION_NEUTRAL })
 export class MetricsController {
-  constructor(private readonly metricsService: MetricsService) {}
+  constructor(
+    private readonly metricsService: MetricsService,
+    private readonly tenantPools: TenantDataSourceManagerService,
+  ) {}
 
   /**
    * Returns current Prometheus metrics snapshot in text exposition format.
@@ -26,6 +30,7 @@ export class MetricsController {
   @Header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8')
   @ApiOperation({ summary: 'Prometheus metrics exposition endpoint (internal/SUPERADMIN)' })
   async getMetrics(): Promise<string> {
+    this.metricsService.setActiveTenantPools(this.tenantPools.getActivePoolCount());
     return this.metricsService.getMetricsSnapshot();
   }
 }
