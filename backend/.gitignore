@@ -1,0 +1,24 @@
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets & local env (Rule 33 — NEVER commit .env)
+.env
+.env.*
+!.env.example
+
+# Logs & temporary artifacts
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Python E2E / Selenium caches & reports
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+selenium-test-report/

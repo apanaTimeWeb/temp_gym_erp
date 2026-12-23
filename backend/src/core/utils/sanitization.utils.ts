@@ -1,0 +1,68 @@
+// RESPONSIBILITY: Provides deterministic input sanitization and PII log masking helpers (Rules 35 & 46).
+// FLOW: DTO/Service inputs -> sanitize/normalize before persistence; logs -> maskEmail/maskPhone before emission.
+
+const HTML_TAG_PATTERN = /<[^>]*>/g;
+const CONTROL_CHAR_PATTERN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+
+/**
+ * Strips executable HTML/script markup, control characters, and outer whitespace from free-text inputs (Rule 46).
+ *
+ * @param value - Raw user-supplied string.
+ * @returns Sanitized plain-text string safe for persistence.
+ */
+export function sanitizePlainText(value: string): string {
+  return value.replace(HTML_TAG_PATTERN, '').replace(CONTROL_CHAR_PATTERN, '').trim();
+}
+
+/**
+ * Normalizes an email address to lowercase trimmed form preventing duplicate accounts (Rule 46).
+ *
+ * @param email - Raw email string.
+ * @returns Canonical lowercase trimmed email.
+ */
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/**
+ * Normalizes a phone number by keeping digits and an optional leading '+' prefix (Rule 46).
+ *
+ * @param phone - Raw phone number string.
+ * @returns Canonical digit string (optionally E.164 '+' prefixed).
+ */
+export function normalizePhone(phone: string): string {
+  const trimmed = phone.trim();
+  const hasPlus = trimmed.startsWith('+');
+  const digits = trimmed.replace(/\D/g, '');
+  return hasPlus ? `+${digits}` : digits;
+}
+
+/**
+ * Masks an email address for safe structured log emission (Rule 35).
+ * Example: "rahul.sharma@gmail.com" -> "r***@gmail.com".
+ *
+ * @param email - Email address to mask.
+ * @returns Partially masked email safe for logs.
+ */
+export function maskEmail(email: string): string {
+  const normalized = normalizeEmail(email);
+  const atIndex = normalized.indexOf('@');
+  if (atIndex <= 0) {
+    return '***';
+  }
+  return `${normalized[0]}***${normalized.slice(atIndex)}`;
+}
+
+/**
+ * Masks a phone number keeping only the last 2 digits visible for logs (Rule 35).
+ *
+ * @param phone - Phone number to mask.
+ * @returns Masked phone string.
+ */
+export function maskPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length <= 2) {
+    return '***';
+  }
+  return `***${digits.slice(-2)}`;
+}
