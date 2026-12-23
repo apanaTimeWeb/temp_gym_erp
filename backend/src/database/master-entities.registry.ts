@@ -13,8 +13,10 @@ import { AuthPushDeviceEntity } from '@/backend-auth/auth-modules/auth-session/s
 import { AuthRefreshTokenEntity } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-repositories/auth-refresh-token.entity';
 import { PublicLandingBookingEntity } from '@/backend-public/public-modules/public-landing/landing-booking/booking-repositories/public-landing-booking.entity';
 import { PublicLandingContactEntity } from '@/backend-public/public-modules/public-landing/landing-contact/contact-repositories/public-landing-contact.entity';
+import { PlatformSuperadminProfileEntity } from '@/backend-superadmin/superadmin-modules/superadmin-account/account-profile-overview/profile-overview-repositories/platform-superadmin-profile.entity';
 import { PlatformAffiliateEntity } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-management/management-repositories/platform-affiliate.entity';
 import { PlatformAffiliatePayoutEntity } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-payout-history/payout-history-repositories/platform-affiliate-payout.entity';
+import { PlatformSaasCouponRedemptionEntity } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-coupons-management/coupons-management-repositories/platform-saas-coupon-redemption.entity';
 import { PlatformSaasCouponEntity } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-coupons-management/coupons-management-repositories/platform-saas-coupon.entity';
 import { PlatformSaasInvoiceEntity } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-repositories/platform-saas-invoice.entity';
 import { PlatformSaasSubscriptionEntity } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-repositories/platform-saas-subscription.entity';
@@ -42,7 +44,7 @@ import { PlatformRolePermissionEntity } from '@/backend-superadmin/superadmin-mo
 import { PlatformRoleEntity } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-repositories/platform-role.entity';
 import { PlatformTeamAlertPreferenceEntity } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-repositories/platform-team-alert-preference.entity';
 
-/** Authoritative MASTER_DB entity list (4 core + 35 domain = 39 total tables). */
+/** Authoritative MASTER_DB entity list (4 core + 37 domain = 41 total tables). */
 export const MASTER_HOST_ENTITIES = [
   EventsOutboxEntity,
   IdempotencyKeyEntity,
@@ -55,6 +57,7 @@ export const MASTER_HOST_ENTITIES = [
   AuthDeviceSessionEntity,
   AuthRefreshTokenEntity,
   AuthPushDeviceEntity,
+  PlatformSuperadminProfileEntity,
   PlatformGymEntity,
   PlatformGymLifecycleEventEntity,
   PlatformRoleEntity,
@@ -66,6 +69,7 @@ export const MASTER_HOST_ENTITIES = [
   PlatformSaasSubscriptionEntity,
   PlatformSaasInvoiceEntity,
   PlatformSaasCouponEntity,
+  PlatformSaasCouponRedemptionEntity,
   PlatformUsageMeterEntity,
   PlatformAffiliateEntity,
   PlatformAffiliatePayoutEntity,

@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "affiliates_payout_history": {
+      "unauthenticated": "Authentication required.",
+      "invalidQuery": "Invalid payout history query parameters."
+    }
+  },
+  "messages": {
+    "affiliates_payout_history": {
+      "loaded": "Affiliate payout history loaded"
+    }
+  }
+}

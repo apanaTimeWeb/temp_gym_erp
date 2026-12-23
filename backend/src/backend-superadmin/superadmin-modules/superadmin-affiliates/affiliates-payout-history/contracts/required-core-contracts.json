@@ -1,0 +1,14 @@
+{
+  "submodule": "affiliates-payout-history",
+  "role": "superadmin",
+  "domain": "superadmin-affiliates",
+  "externalDependencyBudget": 4,
+  "consumedHostContracts": ["ApiResponse", "TenantContext", "RolesGuard", "RateLimitGuard"],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_affiliates (read-only LEFT JOIN for partner name; includes soft-deleted affiliates for immutable audit display)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

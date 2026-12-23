@@ -128,4 +128,12 @@ describe('useSuperadminAffiliatesPayoutHistoryPage', () => {
     expect(SuperadminAffiliatesFormatCurrency(Number.NaN, 'INR', 'en-IN')).toBe('—');
     expect(SuperadminAffiliatesFormatCurrency(1250, ' inr ', 'en-IN')).toContain('12.50');
   });
+
+  it('clamps oversized URL limit query parameter to backend ceiling of 100', async () => {
+    params = { page: '1', limit: '500' };
+    const { result } = renderHook(() => useSuperadminAffiliatesPayoutHistoryPage(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+    expect(affiliatesPayoutHistoryApi.fetchPayoutHistory).toHaveBeenCalledWith({ page: '1', limit: '100' });
+    expect(result.current.pageSize).toBe(100);
+  });
 });

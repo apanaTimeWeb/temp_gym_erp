@@ -35,8 +35,18 @@ export function useSuperadminBillingPlansManagementList() {
   const { getParam, setParam } = useUrlState();
   const committedSearch = getParam('search', '');
   const { search, setSearch } = useSuperadminBillingPlansManagementSearchDebounce(committedSearch, setParam);
-  const status = getParam('status', SUPERADMIN_BILLING_PLANS_STATUS_CODES.ALL);
-  const sortBy = getParam('sortBy', 'name');
+  const rawStatus = getParam('status', SUPERADMIN_BILLING_PLANS_STATUS_CODES.ALL);
+  const status =
+    rawStatus === SUPERADMIN_BILLING_PLANS_STATUS_CODES.ACTIVE ||
+    rawStatus === SUPERADMIN_BILLING_PLANS_STATUS_CODES.ARCHIVED ||
+    rawStatus === SUPERADMIN_BILLING_PLANS_STATUS_CODES.ALL
+      ? rawStatus
+      : SUPERADMIN_BILLING_PLANS_STATUS_CODES.ALL;
+  const rawSortBy = getParam('sortBy', 'name');
+  const sortBy =
+    rawSortBy === 'name' || rawSortBy === 'priceMonthly' || rawSortBy === 'maxMembers'
+      ? rawSortBy
+      : 'name';
   const order = getParam('order', 'asc') === 'desc' ? 'desc' : 'asc';
   const queryParams = useMemo(() => ({ search: committedSearch, status, sortBy, order }), [committedSearch, status, sortBy, order]);
   const scopedRootKey = useMemo(() => SUPERADMIN_BILLING_PLANS_QUERY_KEYS.scoped(scope), [scope]);

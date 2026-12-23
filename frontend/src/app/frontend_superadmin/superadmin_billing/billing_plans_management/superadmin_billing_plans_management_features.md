@@ -539,3 +539,11 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note — Unit 13 (2026-12-23)
+
+- **Owning Backend:** `backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management` (`/api/v1/superadmin/saas-billing/plans`, 7 routes matching `url_config.ts` 1:1).
+- **Schema & Units:** Forward additive migration `1766478580000` widens `price_minor` to `BIGINT` and adds `price_annual_minor`, `setup_fee_minor`, `max_staff`, `db_limit_gb`, `binary_limit_gb`, `is_public`, `trial_days`, `version_number`. All money fields use integer minor units; null storage limits are omitted.
+- **Lifecycle Guards:** `PATCH /:id/archive` sets `is_active = false` keeping active subscriptions safe; `DELETE /:id` enforces `409 PLAN.DELETE.HAS_ACTIVE_TENANTS` when active/trial/past-due subscriptions reference the plan; duplicate active plan name returns `409 PLAN.NAME.DUPLICATE`.
+- **Business Controls Honesty:** `addons` returns `[]` (no addons table yet); `migration` aggregates real `PENDING` upgrade requests currency-safely (`None` / `0` when empty).
+- **FE Fix Applied:** `useSuperadminBillingPlansManagementList.ts` sanitizes unsupported URL `status` and `sortBy` params back to `'ALL'`/`'name'` (+ Vitest regression test). Live Redis/Playwright checks remain `DEFERRED_TO_HOST_RUNTIME`.
+

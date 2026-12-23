@@ -1,0 +1,32 @@
+{
+  "submodule": "communication-broadcasts-campaigns",
+  "role": "superadmin",
+  "domain": "superadmin-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "RolesGuard",
+    "RateLimitGuard",
+    "IdempotencyService",
+    "UnitOfWorkService"
+  ],
+  "ownedTables": [
+    "MASTER_DB.platform_broadcasts",
+    "MASTER_DB.platform_broadcast_deliveries"
+  ],
+  "emittedEvents": [
+    "SUPERADMIN.BROADCAST.CREATED",
+    "SUPERADMIN.BROADCAST.UPDATED",
+    "SUPERADMIN.BROADCAST.DELETED",
+    "SUPERADMIN.BROADCAST.DELIVERY_REQUESTED"
+  ],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_gyms (read-only PII-free tenant picker, active recipient count, target validation)",
+    "MASTER_DB.events_outbox (durable transactional event insert)",
+    "MASTER_DB.audit_logs (immutable audit insert)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

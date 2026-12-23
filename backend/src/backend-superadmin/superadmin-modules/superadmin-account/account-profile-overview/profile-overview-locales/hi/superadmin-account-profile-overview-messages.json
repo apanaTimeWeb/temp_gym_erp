@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "account_profile_overview": {
+      "notFound": "सुपरएडमिन प्रोफ़ाइल नहीं मिली।",
+      "invalidName": "नाम में कम से कम 2 मान्य अक्षर होने चाहिए।",
+      "invalidPhone": "10 से 15 अंकों वाला फ़ोन नंबर दर्ज करें।"
+    }
+  },
+  "messages": {
+    "account_profile_overview": {
+      "profileUpdated": "प्रोफ़ाइल अपडेट की गई",
+      "exportStarted": "एक्सपोर्ट शुरू हो गया है। कुछ ही मिनटों में सुरक्षित डाउनलोड लिंक वाला ईमेल प्राप्त होगा।"
+    }
+  }
+}

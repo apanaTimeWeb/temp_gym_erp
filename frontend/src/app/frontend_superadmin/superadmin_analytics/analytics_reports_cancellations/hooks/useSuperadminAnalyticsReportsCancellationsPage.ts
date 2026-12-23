@@ -17,7 +17,14 @@ import {
   buildSuperadminAnalyticsReportsCancellationsScopeKey,
   SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_QUERY_KEYS,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/api/superadmin_analytics_reports_cancellations.query_keys';
-import { SUPERADMIN_REPORT_FILTER_ALL } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/constants/superadmin_analytics_reports_cancellations.constants';
+import {
+  SUPERADMIN_ANALYTICS_REPORTS_DATE_PRESET_OPTIONS,
+  SUPERADMIN_REPORT_FILTER_ALL,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/constants/superadmin_analytics_reports_cancellations.constants';
+
+const ALLOWED_PRESETS: ReadonlySet<string> = new Set(
+  SUPERADMIN_ANALYTICS_REPORTS_DATE_PRESET_OPTIONS.map((option) => option.value),
+);
 import { sanitizeSuperadminAnalyticsReportsCancellationsMessage } from '@/app/frontend_superadmin/superadmin_analytics/analytics_reports_cancellations/utils/SuperadminAnalyticsReportsCancellationsFeedback';
 
 function createCancellationsApiError(message: string): Error {
@@ -37,7 +44,8 @@ export function useSuperadminAnalyticsReportsCancellationsPage() {
   const { getParam, setParam } = useUrlState();
   const searchQuery = getParam('search', '');
   const planFilter = getParam('planFilter', SUPERADMIN_REPORT_FILTER_ALL);
-  const preset = getParam('preset', 'THIS_MONTH');
+  const rawPreset = getParam('preset', 'THIS_MONTH').trim().toUpperCase();
+  const preset = ALLOWED_PRESETS.has(rawPreset) ? rawPreset : 'THIS_MONTH';
   const startDate = getParam('startDate', '');
   const endDate = getParam('endDate', '');
   const debouncedSearch = useDebouncedValue(searchQuery.trim().slice(0, 200), 300);

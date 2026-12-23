@@ -1,11 +1,11 @@
-// RESPONSIBILITY: Owns authoritative TypeORM entity for MASTER_DB.platform_affiliate_payouts (Rules 39A, 58, 72, 95).
+// RESPONSIBILITY: Owns authoritative TypeORM entity for MASTER_DB.platform_affiliate_payouts (Rules 39A, 58, 72, 95, 122).
 // FLOW: affiliates-payout-history -> PlatformAffiliatePayoutEntity -> MASTER_DB.platform_affiliate_payouts.
 
 import { Column, Entity } from 'typeorm';
 
 import { BaseMasterEntity } from '@/core/entities/base-master.entity';
 
-/** Lifecycle statuses for platform affiliate commission payouts. */
+/** Lifecycle statuses for platform affiliate commission payouts (DB enum). */
 export enum PlatformAffiliatePayoutStatus {
   PENDING = 'PENDING',
   PROCESSING = 'PROCESSING',
@@ -13,17 +13,32 @@ export enum PlatformAffiliatePayoutStatus {
   FAILED = 'FAILED',
 }
 
-/** Affiliate payout disbursement ledger (positive minor units only). */
+/** Supported payout rail methods matching frontend AffiliatePayoutMethodSchema 1:1. */
+export enum PlatformAffiliatePayoutMethod {
+  BANK_TRANSFER = 'BANK_TRANSFER',
+  PAYPAL = 'PAYPAL',
+}
+
+/** Affiliate payout disbursement ledger storing positive BIGINT minor units and ISO-4217 currency. */
 @Entity({ name: 'platform_affiliate_payouts' })
 export class PlatformAffiliatePayoutEntity extends BaseMasterEntity {
   @Column({ name: 'affiliate_id', type: 'uuid' })
   affiliateId!: string;
 
-  @Column({ name: 'amount_minor', type: 'integer' })
-  amountMinor!: number;
+  @Column({ name: 'amount_minor', type: 'bigint' })
+  amountMinor!: string;
 
   @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR' })
   currency!: string;
+
+  @Column({
+    name: 'method',
+    type: 'enum',
+    enum: PlatformAffiliatePayoutMethod,
+    enumName: 'plat_aff_pay_method_enum',
+    default: PlatformAffiliatePayoutMethod.BANK_TRANSFER,
+  })
+  method!: PlatformAffiliatePayoutMethod;
 
   @Column({
     name: 'status',

@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Owns authoritative TypeORM entity for MASTER_DB.platform_saas_plans (Rules 39A, 58, 60, 72, 95).
+// RESPONSIBILITY: Owns authoritative TypeORM entity for MASTER_DB.platform_saas_plans (Rules 39A, 58, 60, 72, 95, 122).
 // FLOW: billing-plans-management -> PlatformSaasPlanEntity -> MASTER_DB.platform_saas_plans.
 
 import { Column, Entity } from 'typeorm';
@@ -11,7 +11,7 @@ export enum SaasBillingCycle {
   ANNUAL = 'ANNUAL',
 }
 
-/** Platform SaaS pricing plan catalog in MASTER_DB (minor units only — Rule 72). */
+/** Platform SaaS pricing plan catalog in MASTER_DB (BIGINT minor units only — Rules 72, 122). */
 @Entity({ name: 'platform_saas_plans' })
 export class PlatformSaasPlanEntity extends BaseMasterEntity {
   @Column({ name: 'code', type: 'varchar', length: 40 })
@@ -23,8 +23,14 @@ export class PlatformSaasPlanEntity extends BaseMasterEntity {
   @Column({ name: 'description', type: 'varchar', length: 300, nullable: true })
   description!: string | null;
 
-  @Column({ name: 'price_minor', type: 'integer', default: 0 })
-  priceMinor!: number;
+  @Column({ name: 'price_minor', type: 'bigint', default: 0 })
+  priceMinor!: string;
+
+  @Column({ name: 'price_annual_minor', type: 'bigint', default: 0 })
+  priceAnnualMinor!: string;
+
+  @Column({ name: 'setup_fee_minor', type: 'bigint', default: 0 })
+  setupFeeMinor!: string;
 
   @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR' })
   currency!: string;
@@ -41,11 +47,29 @@ export class PlatformSaasPlanEntity extends BaseMasterEntity {
   @Column({ name: 'member_limit', type: 'integer', default: 100 })
   memberLimit!: number;
 
+  @Column({ name: 'max_staff', type: 'integer', default: 5 })
+  maxStaff!: number;
+
   @Column({ name: 'branch_limit', type: 'integer', default: 1 })
   branchLimit!: number;
 
+  @Column({ name: 'db_limit_gb', type: 'numeric', precision: 10, scale: 2, nullable: true })
+  dbLimitGb!: string | null;
+
+  @Column({ name: 'binary_limit_gb', type: 'numeric', precision: 10, scale: 2, nullable: true })
+  binaryLimitGb!: string | null;
+
   @Column({ name: 'features_json', type: 'jsonb', default: () => "'[]'::jsonb" })
   featuresJson!: string[];
+
+  @Column({ name: 'is_public', type: 'boolean', default: true })
+  isPublic!: boolean;
+
+  @Column({ name: 'trial_days', type: 'integer', default: 14 })
+  trialDays!: number;
+
+  @Column({ name: 'version_number', type: 'integer', default: 1 })
+  versionNumber!: number;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;

@@ -96,4 +96,5 @@ Exports strictly `SUPERADMIN_AFFILIATES_PAYOUT_HISTORY_ROUTES` and `SUPERADMIN_A
 - Strict `@/` imports, zero barrels, zero relative imports.
 
 ## 22. Known Constraints & Audit Sign-Off
+- **Backend Parity Note (2026-12-23):** Live endpoint `GET /api/v1/superadmin/affiliates/payout-history` backed by `MASTER_DB.platform_affiliate_payouts` (`amount_minor BIGINT`, `method` enum `'BANK_TRANSFER' | 'PAYPAL'`). `normalizePayoutHistoryUrlState()` clamps `limit` to `100` matching backend DTO validation. DB `'PAID'` maps to `'COMPLETED'`; `'PROCESSING'`/`'FAILED'` currently project to `'PENDING'` pending future UI badge decision.
 - Requires live backend `GET /superadmin/affiliates/payout-history` returning `ApiResponse<AffiliatePayoutRecord[]>`.

@@ -1,0 +1,8 @@
+# superadmin-analytics — Domain Dependencies
+
+| Submodule                         | Owned Tables | Authorized Read-Only Same-DB Tables (`MASTER_DB`)                                                                                                                                             | Events           |
+| --------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `analytics-dashboard`             | None         | `platform_saas_subscriptions`, `platform_saas_plans` (`LATERAL` fan-out-free aggregates; zero TS imports)                                                                                     | None (read-only) |
+| `analytics-reports-cancellations` | None         | `platform_saas_subscriptions`, `platform_gyms`, `platform_saas_plans`, `platform_gym_lifecycle_events` (`LATERAL` latest reason; zero TS imports)                                             | None (read-only) |
+| `analytics-reports-center`        | None         | `platform_saas_subscriptions`, `platform_saas_plans` (3 `LATERAL` monthly aggregates; zero TS imports)                                                                                        | None (read-only) |
+| `analytics-reports-health`        | None         | `platform_gyms`, `platform_saas_subscriptions`, `platform_saas_plans`, `platform_saas_invoices`, `auth_user_tenant_memberships`, `auth_device_sessions`, `platform_support_tickets`, `platform_usage_meters` (5 `LATERAL` subqueries; zero TS imports) | None (read-only) |

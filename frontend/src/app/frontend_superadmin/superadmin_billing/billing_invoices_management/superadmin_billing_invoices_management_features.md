@@ -543,3 +543,11 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note — Unit 12 (2026-12-23)
+
+- **Owning Backend:** `backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management` (`/api/v1/superadmin/saas-billing/invoices`, 7 routes matching `url_config.ts` 1:1).
+- **Wire Currency Unit Resolved:** `POST /manual-payment` accepts **major currency units** (`amount` > 0) matching `CreateManualPaymentDtoSchema`; server converts losslessly via exact `BigInt` decimal parsing (`getCurrencyMinorExponent(currency)`) into `MASTER_DB.platform_saas_invoices.*_minor` (`BIGINT`), and all responses return integer minor units (`SaaSInvoiceSchema.amount`).
+- **Status & Nullability Parity:** `DRAFT`/`ISSUED` project to `PENDING`; `FAILED` added via forward additive migration `1766478520000`; `VOID` excluded from default invoice list and surfaced inside `recovery-center.reconciliation`; `paidAt`/`paymentMethod`/`taxId` omitted when null/blank.
+- **Storage & Email Honesty:** `GET /export` writes formula-safe CSV to private S3 (`exports/invoices/{uuid}.csv`) and returns a short-lived signed URL (no fake `/mock-invoices.csv`); `GET /:invoiceId/download` returns signed URL when `pdf_object_key` exists or honest `404 INVOICE.PDF.NOT_AVAILABLE`; `POST /:invoiceId/resend` queues durable outbox event `SUPERADMIN.INVOICE.RESEND_REQUESTED` with `data: null`.
+- **FE Fix Applied:** `useSuperadminBillingInvoicesManagementPage.ts` sanitizes unsupported URL `range` presets back to `this_month` (+ Vitest regression test). Live Redis/S3/SMTP/Playwright checks remain `DEFERRED_TO_HOST_RUNTIME`.
+

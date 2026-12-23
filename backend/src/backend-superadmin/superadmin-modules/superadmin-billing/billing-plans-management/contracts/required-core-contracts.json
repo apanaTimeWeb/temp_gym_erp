@@ -1,0 +1,32 @@
+{
+  "submodule": "billing-plans-management",
+  "role": "superadmin",
+  "domain": "superadmin-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "RolesGuard",
+    "RateLimitGuard",
+    "IdempotencyService",
+    "UnitOfWorkService"
+  ],
+  "ownedTables": [
+    "MASTER_DB.platform_saas_plans",
+    "MASTER_DB.platform_saas_plan_upgrade_requests"
+  ],
+  "emittedEvents": [
+    "SUPERADMIN.PLAN.CREATED",
+    "SUPERADMIN.PLAN.UPDATED",
+    "SUPERADMIN.PLAN.ARCHIVED",
+    "SUPERADMIN.PLAN.DELETED"
+  ],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_saas_subscriptions (read-only activeTenants count & delete guard)",
+    "MASTER_DB.events_outbox (durable transactional event insert)",
+    "MASTER_DB.audit_logs (immutable audit insert)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

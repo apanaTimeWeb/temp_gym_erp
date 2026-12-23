@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "Superadmin Billing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List Coupons",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/coupons" }
+    },
+    {
+      "name": "Create Coupon",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/coupons",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "List Coupon Redemptions",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/coupons/:id/redemptions"
+      }
+    },
+    {
+      "name": "List Invoices",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/invoices" }
+    },
+    {
+      "name": "List Invoice Tenants",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/invoices/tenants"
+      }
+    },
+    {
+      "name": "Export Invoices CSV",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/invoices/export"
+      }
+    },
+    {
+      "name": "Get Invoice Recovery Center",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/invoices/recovery-center"
+      }
+    },
+    {
+      "name": "Download Invoice PDF URL",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/invoices/:invoiceId/download"
+      }
+    },
+    {
+      "name": "Record Manual Invoice Payment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/invoices/manual-payment",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "Resend Invoice Email",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/invoices/:invoiceId/resend",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "List Plans",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/plans" }
+    },
+    {
+      "name": "Get Plans Business Controls",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/plans/business-controls"
+      }
+    },
+    {
+      "name": "Get Plan By ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/plans/:id" }
+    },
+    {
+      "name": "Create Plan",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/plans",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "Update Plan",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/plans/:id",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "Archive Plan",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/plans/:id/archive",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "Delete Plan",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/superadmin/saas-billing/plans/:id",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuid}}" }]
+      }
+    },
+    {
+      "name": "List Usage Meters",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/superadmin/usage-meters" }
+    }
+  ]
+}

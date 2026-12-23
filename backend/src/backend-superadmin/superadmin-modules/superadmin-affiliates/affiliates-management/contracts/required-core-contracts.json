@@ -1,0 +1,28 @@
+{
+  "submodule": "affiliates-management",
+  "role": "superadmin",
+  "domain": "superadmin-affiliates",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "AesEncryptionService",
+    "EventPublisher",
+    "RolesGuard"
+  ],
+  "emittedEvents": [
+    "SUPERADMIN.AFFILIATE.CREATED",
+    "SUPERADMIN.AFFILIATE.UPDATED",
+    "SUPERADMIN.AFFILIATE.STATUS_CHANGED",
+    "SUPERADMIN.AFFILIATE.DELETED",
+    "SUPERADMIN.AFFILIATE.COMMISSION_PAID"
+  ],
+  "consumedEvents": [],
+  "sameDbWriteContracts": [
+    "MASTER_DB.platform_affiliate_payouts (atomic INSERT on POST /superadmin/affiliates/:id/pay; DDL owned by affiliates-payout-history)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

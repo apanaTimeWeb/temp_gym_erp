@@ -7,11 +7,17 @@ import { AuthLoginCreateUsersAndMemberships1766477020000 } from '@/backend-auth/
 import { AuthSessionCreateSessionTables1766477080000 } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-migrations/1766477080000-AuthSession-CreateSessionTables';
 import { PublicLandingBookingCreateTable1766476900000 } from '@/backend-public/public-modules/public-landing/landing-booking/booking-migrations/1766476900000-PublicLandingBooking-CreateTable';
 import { PublicLandingContactCreateTable1766476960000 } from '@/backend-public/public-modules/public-landing/landing-contact/contact-migrations/1766476960000-PublicLandingContact-CreateTable';
+import { SuperadminAccountProfileCreateProfileTable1766478280000 } from '@/backend-superadmin/superadmin-modules/superadmin-account/account-profile-overview/profile-overview-migrations/1766478280000-SuperadminAccountProfile-CreateProfileTable';
 import { SuperadminAffiliatesCreateAffiliatesTable1766477500000 } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-management/management-migrations/1766477500000-SuperadminAffiliates-CreateAffiliatesTable';
+import { SuperadminAffiliatesAddMissingFieldsAndInactiveStatus1766478340000 } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-management/management-migrations/1766478340000-SuperadminAffiliates-AddMissingFieldsAndInactiveStatus';
 import { SuperadminAffiliatePayoutsCreatePayoutsTable1766477560000 } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-payout-history/payout-history-migrations/1766477560000-SuperadminAffiliatePayouts-CreatePayoutsTable';
+import { SuperadminAffiliatePayoutsUpgradeBigintAndAddMethodColumn1766478400000 } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-payout-history/payout-history-migrations/1766478400000-SuperadminAffiliatePayouts-UpgradeBigintAndAddMethodColumn';
 import { SuperadminBillingCouponsCreateCouponsTable1766477380000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-coupons-management/coupons-management-migrations/1766477380000-SuperadminBillingCoupons-CreateCouponsTable';
+import { SuperadminBillingCouponsCreateCouponRedemptionsTable1766478460000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-coupons-management/coupons-management-migrations/1766478460000-SuperadminBillingCoupons-CreateCouponRedemptionsTable';
 import { SuperadminBillingInvoicesCreateSubsAndInvoices1766477320000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-migrations/1766477320000-SuperadminBillingInvoices-CreateSubsAndInvoices';
+import { SuperadminBillingInvoicesAddPaymentAndRecoveryColumns1766478520000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-migrations/1766478520000-SuperadminBillingInvoices-AddPaymentAndRecoveryColumns';
 import { SuperadminBillingPlansCreatePlansAndUpgrades1766477260000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-migrations/1766477260000-SuperadminBillingPlans-CreatePlansAndUpgrades';
+import { SuperadminBillingPlansAddCatalogColumns1766478580000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-migrations/1766478580000-SuperadminBillingPlans-AddCatalogColumns';
 import { SuperadminBillingUsageCreateUsageMetersTable1766477440000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/usage-meters-dashboard-migrations/1766477440000-SuperadminBillingUsage-CreateUsageMetersTable';
 import { SuperadminBroadcastsCreateBroadcastTables1766477620000 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-migrations/1766477620000-SuperadminBroadcasts-CreateBroadcastTables';
 import { SuperadminMessagesCreateMessagesTable1766477680000 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-migrations/1766477680000-SuperadminMessages-CreateMessagesTable';
@@ -28,7 +34,7 @@ import { SuperadminOpsMigrationsCreateMigrationRunsTable1766478220000 } from '@/
 import { SuperadminTeamCreateRbacAndAlertTables1766477200000 } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-migrations/1766477200000-SuperadminTeam-CreateRbacAndAlertTables';
 
 /**
- * Authoritative host-level ordered MASTER_DB migrations registry (24 migrations total; ZERO globs — Rule 24A).
+ * Authoritative host-level ordered MASTER_DB migrations registry (30 migrations total; ZERO globs — Rule 24A).
  */
 export const MASTER_RUNTIME_MIGRATIONS = [
   ...CORE_MASTER_MIGRATIONS,
@@ -55,4 +61,10 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   SuperadminSupportCreateSupportTicketsTable1766478100000,
   SuperadminBackupsCreateBackupTables1766478160000,
   SuperadminOpsMigrationsCreateMigrationRunsTable1766478220000,
+  SuperadminAccountProfileCreateProfileTable1766478280000,
+  SuperadminAffiliatesAddMissingFieldsAndInactiveStatus1766478340000,
+  SuperadminAffiliatePayoutsUpgradeBigintAndAddMethodColumn1766478400000,
+  SuperadminBillingCouponsCreateCouponRedemptionsTable1766478460000,
+  SuperadminBillingInvoicesAddPaymentAndRecoveryColumns1766478520000,
+  SuperadminBillingPlansAddCatalogColumns1766478580000,
 ] as const;

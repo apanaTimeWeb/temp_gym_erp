@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "billing_coupons_management": {
+      "notFound": "Coupon not found.",
+      "duplicateCode": "A coupon with this code already exists."
+    }
+  },
+  "messages": {
+    "billing_coupons_management": {
+      "listLoaded": "Coupons loaded",
+      "redemptionsLoaded": "Coupon redemptions loaded",
+      "created": "Coupon created",
+      "updated": "Coupon updated",
+      "statusUpdated": "Coupon status updated",
+      "deleted": "Coupon deleted",
+      "restored": "Coupon restored"
+    }
+  }
+}

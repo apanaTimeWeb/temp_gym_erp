@@ -91,4 +91,5 @@ Exports strictly `SUPERADMIN_ANALYTICS_REPORTS_CANCELLATIONS_ROUTES` and `SUPERA
 ## 22. Known Constraints & Audit Sign-Off
 - Requires live `GET /superadmin/reports/cancellations` returning `ApiResponse<CancellationsRecord[]>`. Zero mock fallback in production.
 - Backend repo / OpenAPI specs are absent from this workspace; live API ownership and runtime browser verification remain open (`X = 0/35`).
+- **Backend Parity Note (2026-12-23):** Live endpoint `GET /api/v1/superadmin/reports/cancellations` joins `MASTER_DB.platform_saas_subscriptions` (`CANCELLED`), `platform_gyms` (including soft-deleted), `platform_saas_plans` (`ANNUAL/12` MRR), and `LATERAL` latest `platform_gym_lifecycle_events.reason` (`'Not specified'` fallback), capped at `500` rows. `useSuperadminAnalyticsReportsCancellationsPage` now sanitizes unknown URL `preset` values back to `'THIS_MONTH'`.
 - Shared `superadmin_analytics_reports` locale namespace with B17 (`analytics_reports_center`) and B19 (`analytics_reports_health`).

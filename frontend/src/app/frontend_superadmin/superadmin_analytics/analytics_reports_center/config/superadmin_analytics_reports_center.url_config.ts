@@ -14,5 +14,5 @@ export const SUPERADMIN_ANALYTICS_REPORTS_CENTER_API = {
   REVENUE: '/superadmin/reports/revenue',
   CANCELLATIONS_SUMMARY: '/superadmin/reports/cancellations',
   HEALTH_SUMMARY: '/superadmin/reports/health',
-  EXPORT: '/export-data',
+  EXPORT: '/superadmin/export-data',
 } as const;

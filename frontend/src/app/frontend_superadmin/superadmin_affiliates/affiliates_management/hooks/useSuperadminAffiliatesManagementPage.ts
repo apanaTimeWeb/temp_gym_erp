@@ -82,7 +82,8 @@ export const useSuperadminAffiliatesManagementPage = () => {
       email: affiliate.email,
       referralCode: affiliate.referralCode,
       commissionRate: affiliate.commissionRate ?? 10,
-      payoutDetails: affiliate.bankDetails ?? '',
+      // Keep blank on edit so masked server values (****XXXX) never overwrite encrypted bank details.
+      payoutDetails: '',
     });
     setIsModalOpen(true);
   }, [form]);

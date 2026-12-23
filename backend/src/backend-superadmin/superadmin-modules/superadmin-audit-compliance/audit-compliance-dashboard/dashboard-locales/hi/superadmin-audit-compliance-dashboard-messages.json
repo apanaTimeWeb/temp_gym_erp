@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "audit_compliance_dashboard": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।"
+    }
+  },
+  "messages": {
+    "audit_compliance_dashboard": {
+      "loaded": "अनुपालन अवलोकन लोड हो गया"
+    }
+  }
+}

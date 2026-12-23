@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "audit_compliance_global_audit_overview": {
+      "unauthenticated": "Authentication required."
+    }
+  },
+  "messages": {
+    "audit_compliance_global_audit_overview": {
+      "loaded": "Global audit logs loaded"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "submodule": "billing-invoices-management",
+  "role": "superadmin",
+  "domain": "superadmin-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "RolesGuard",
+    "RateLimitGuard",
+    "IdempotencyService",
+    "UnitOfWorkService",
+    "S3StorageService"
+  ],
+  "ownedTables": [
+    "MASTER_DB.platform_saas_subscriptions",
+    "MASTER_DB.platform_saas_invoices"
+  ],
+  "emittedEvents": [
+    "SUPERADMIN.INVOICE.MANUAL_PAYMENT_RECORDED",
+    "SUPERADMIN.INVOICE.RESEND_REQUESTED"
+  ],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_gyms (read-only JOIN for tenantName, gstNumber, planLabel & tenant picker)",
+    "MASTER_DB.platform_saas_subscriptions (owned read-only LEFT JOIN)",
+    "MASTER_DB.platform_saas_plans (read-only LEFT JOIN for subscription planName)",
+    "MASTER_DB.platform_settings (read-only lookup for invoice_recovery_policy JSON)",
+    "MASTER_DB.events_outbox (durable transactional event insert)",
+    "MASTER_DB.audit_logs (immutable audit insert)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

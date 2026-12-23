@@ -94,4 +94,5 @@ Exports strictly `SUPERADMIN_ANALYTICS_DASHBOARD_ROUTES` and `SUPERADMIN_ANALYTI
 - Strict `@/` imports, zero barrels (`index.ts`), zero relative paths, host contracts typed in `contracts/host-stubs.d.ts`.
 
 ## 22. Known Constraints & Audit Sign-Off
+- **Backend Parity Note (2026-12-23):** Live endpoint `GET /api/v1/superadmin/analytics` aggregates `MASTER_DB.platform_saas_subscriptions` & `platform_saas_plans` (dominant active currency, `ANNUAL/12` MRR normalization, `LATERAL` fan-out-free series capped at `60` months). `cac` returns `0` honestly (no marketing-spend table yet). `arrDeltaPercent` currently equals equal-period delta (UI label `from_last_year` logged for future alignment).
 - Requires live backend `GET /superadmin/analytics` returning `ApiResponse<AnalyticsApiData>`. Zero production mock fallbacks.

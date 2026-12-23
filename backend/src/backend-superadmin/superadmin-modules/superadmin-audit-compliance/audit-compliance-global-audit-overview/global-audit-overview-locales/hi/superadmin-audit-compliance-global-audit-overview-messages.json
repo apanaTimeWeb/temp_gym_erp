@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "audit_compliance_global_audit_overview": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।"
+    }
+  },
+  "messages": {
+    "audit_compliance_global_audit_overview": {
+      "loaded": "वैश्विक ऑडिट लॉग लोड हो गए"
+    }
+  }
+}

@@ -124,7 +124,7 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 | `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.REVENUE` | `"/superadmin/reports/revenue"` |
 | `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.CANCELLATIONS_SUMMARY` | `"/superadmin/reports/cancellations"` |
 | `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.HEALTH_SUMMARY` | `"/superadmin/reports/health"` |
-| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT` | `"/export-data"` |
+| `SUPERADMIN_ANALYTICS_REPORTS_CENTER_API.EXPORT` | `"/superadmin/export-data"` |
 
 ### Route config and contract boundaries
 
@@ -527,4 +527,11 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 ### v18 source repair record
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
+
+### Backend Parity Note (Unit 07 — 2026-12-23)
+
+- `REVENUE` (`GET /superadmin/reports/revenue`): Live in `backend-superadmin/superadmin-modules/superadmin-analytics/analytics-reports-center` (`Unit 07`, `MASTER_DB` read-only, 3 `LATERAL` subqueries, max `60` months, empty window returns `[]`, dominant active currency default `INR`).
+- `CANCELLATIONS_SUMMARY` (`GET /superadmin/reports/cancellations`): Live in sibling owner `analytics-reports-cancellations` (`Unit 06`).
+- `HEALTH_SUMMARY` (`GET /superadmin/reports/health`): Pending sibling owner `analytics-reports-health` (`Unit 08`).
+- `EXPORT` (`POST /superadmin/export-data`): Aligned from `'/export-data'` to `'/superadmin/export-data'` to match live owner `account-profile-overview` (`Unit 01`, `202 Accepted`, `data: null`, `@Idempotent()`).
 

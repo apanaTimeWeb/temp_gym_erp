@@ -52,7 +52,7 @@ export function normalizePayoutHistoryUrlState(input: PayoutHistoryRawUrlState):
   return {
     statusFilter,
     currentPage: parsePositiveInteger(input.page, 1),
-    pageLimit: parsePositiveInteger(input.limit, 10),
+    pageLimit: Math.min(parsePositiveInteger(input.limit, 10), 100),
   };
 }
 

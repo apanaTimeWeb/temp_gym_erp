@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "billing_coupons_management": {
+      "notFound": "कूपन नहीं मिला।",
+      "duplicateCode": "इस कोड वाला कूपन पहले से मौजूद है।"
+    }
+  },
+  "messages": {
+    "billing_coupons_management": {
+      "listLoaded": "कूपन लोड हो गए",
+      "redemptionsLoaded": "कूपन रिडेम्प्शन इतिहास लोड हो गया",
+      "created": "कूपन बन गया",
+      "updated": "कूपन अपडेट हो गया",
+      "statusUpdated": "कूपन स्थिति अपडेट हो गई",
+      "deleted": "कूपन हटा दिया गया",
+      "restored": "कूपन पुनर्स्थापित हो गया"
+    }
+  }
+}

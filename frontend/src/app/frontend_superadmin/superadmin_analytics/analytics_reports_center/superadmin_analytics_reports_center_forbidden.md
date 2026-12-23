@@ -14,5 +14,5 @@
 10. **No unchecked array access** — Respect `noUncheckedIndexedAccess` when accessing `.at(-1)` or array indices.
 11. **No raw `new Date(...)` or IIFEs in JSX** — Use `formatSuperadminAnalyticsReportsRangeLabel` and early returns / explicit conditional variables.
 12. **No raw 5xx/infrastructure error leaks** — Surface verified 4xx `SuperadminAnalyticsReportsCenterDomainError` messages cleanly while mapping 5xx/infra faults to localized `errors.unexpected`.
-13. **No mutation without single-intent UUIDv4 idempotency** — Async CSV export (`POST /export-data`) must reuse the `useRef` UUIDv4 key across retries and clear it only on authoritative `response.success`.
+13. **No mutation without single-intent UUIDv4 idempotency** — Async CSV export (`POST /superadmin/export-data`, owned by `account-profile-overview` Unit 01) must reuse the `useRef` UUIDv4 key across retries and clear it only on authoritative `response.success`.
 14. **No cross-feature business imports or barrels** — Zero sibling imports and zero `index.ts` barrel files.

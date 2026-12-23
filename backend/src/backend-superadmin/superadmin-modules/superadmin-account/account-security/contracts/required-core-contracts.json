@@ -1,0 +1,19 @@
+{
+  "submodule": "account-security",
+  "role": "superadmin",
+  "domain": "superadmin-account",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "EventPublisher",
+    "RateLimitGuard",
+    "RolesGuard"
+  ],
+  "emittedEvents": ["SUPERADMIN.ACCOUNT_PASSWORD.UPDATED", "SUPERADMIN.ACCOUNT_TWO_FACTOR.UPDATED"],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

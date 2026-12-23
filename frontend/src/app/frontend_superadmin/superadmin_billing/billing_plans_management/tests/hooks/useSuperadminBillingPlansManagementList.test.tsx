@@ -3,6 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
 import { describe, expect, it, vi } from 'vitest';
 
+import { useUrlState } from '@/hooks/useUrlState';
 import { plansApi } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management.api';
 import { useSuperadminBillingPlansManagementList } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/hooks/useSuperadminBillingPlansManagementList';
 import { useSuperadminBillingPlansManagementStore } from '@/app/frontend_superadmin/superadmin_billing/billing_plans_management/state/useSuperadminBillingPlansManagementStore';
@@ -15,6 +16,12 @@ const TEST_REQUEST_ID = '00000000-0000-4000-8000-000000000001';
 
 vi.mock('@/app/frontend_superadmin/superadmin_billing/billing_plans_management/api/superadmin_billing_plans_management.api', () => ({
   plansApi: { fetchPlans: vi.fn(), deletePlan: vi.fn(), archivePlan: vi.fn() },
+}));
+vi.mock('@/hooks/useUrlState', () => ({
+  useUrlState: vi.fn(() => ({
+    getParam: (_key: string, fallback: string) => fallback,
+    setParam: vi.fn(),
+  })),
 }));
 vi.mock('@/components/ui/Feedback/ConfirmProvider', () => ({ useConfirm: () => ({ confirm: vi.fn().mockResolvedValue(true) }) }));
 vi.mock('@/lib/usePermissions', () => ({
@@ -88,5 +95,19 @@ describe('useSuperadminBillingPlansManagementList', () => {
     result.current.openCreateModal();
     expect(useSuperadminBillingPlansManagementStore.getState().isCreateModalOpen).toBe(true);
     useSuperadminBillingPlansManagementStore.getState().closeCreateModal();
+  });
+
+  it('sanitizes unsupported URL status and sortBy values back to safe defaults', async () => {
+    vi.mocked(useUrlState).mockReturnValueOnce({
+      getParam: (key: string, fallback: string) =>
+        key === 'status' ? 'BOGUS' : key === 'sortBy' ? 'drop_table' : fallback,
+      setParam: vi.fn(),
+    } as unknown as ReturnType<typeof useUrlState>);
+    vi.mocked(plansApi.fetchPlans).mockResolvedValue(okPlansResponse);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    const { result } = renderHook(() => useSuperadminBillingPlansManagementList(), { wrapper });
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+    expect(plansApi.fetchPlans).toHaveBeenCalledWith({ search: '', status: 'ALL', sortBy: 'name', order: 'asc' });
   });
 });

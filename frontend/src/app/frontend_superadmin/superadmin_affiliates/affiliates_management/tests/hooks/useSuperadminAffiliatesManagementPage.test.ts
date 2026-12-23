@@ -142,4 +142,26 @@ describe('useSuperadminAffiliatesManagementPage', () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.affiliates).toEqual([]);
   });
+
+  it('keeps payoutDetails blank when opening edit modal for masked bankDetails', async () => {
+    const { result } = renderHook(() => useSuperadminAffiliatesManagementPage(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.status).toBe('success'));
+    act(() => {
+      result.current.openEditModal({
+        id: 'AFF-001',
+        name: 'Fitness Partner Co',
+        status: SUPERADMIN_AFFILIATE_STATUS_CODES.ACTIVE,
+        commissionEarned: 1000,
+        email: 'a@example.com',
+        referralCode: 'FIT100',
+        totalReferred: 4,
+        currency: 'INR',
+        commissionRate: 12.5,
+        bankDetails: '****7890',
+        joinedAt: '2026-01-01T00:00:00.000Z',
+      });
+    });
+    expect(result.current.isModalOpen).toBe(true);
+    expect(result.current.form.getValues('payoutDetails')).toBe('');
+  });
 });

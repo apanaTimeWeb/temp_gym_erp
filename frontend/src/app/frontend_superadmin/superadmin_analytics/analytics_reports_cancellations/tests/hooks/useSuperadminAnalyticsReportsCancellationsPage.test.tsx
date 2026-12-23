@@ -185,4 +185,15 @@ describe('useSuperadminAnalyticsReportsCancellationsPage', () => {
     await waitFor(() => expect(hook3.result.current.isError).toBe(true));
     expect(hook3.result.current.errorMessage).toBe('errors.unexpected');
   });
+
+  it('sanitizes unsupported URL preset values back to THIS_MONTH before calling the API', async () => {
+    params = { preset: 'BOGUS_PRESET' };
+    const { result } = renderHook(() => useSuperadminAnalyticsReportsCancellationsPage(), {
+      wrapper: createWrapper(),
+    });
+    await waitFor(() => expect(result.current.isPending).toBe(false));
+    expect(superadminReportsCancellationsApi.fetchCancellationsData).toHaveBeenCalledWith({
+      preset: 'THIS_MONTH',
+    });
+  });
 });

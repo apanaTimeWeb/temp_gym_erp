@@ -516,3 +516,10 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note (Unit 11 — 2026-12-23)
+
+- All `7` endpoints live in `backend-superadmin/superadmin-modules/superadmin-billing/billing-coupons-management` (`/api/v1/superadmin/saas-billing/coupons`).
+- Forward additive migration `1766478460000` adds immutable `platform_saas_coupon_redemptions` (`BIGINT` minor units, named FKs).
+- Enum mapping handles `FLAT↔EXACT`, `PERCENT↔PERCENTAGE`, `DISABLED↔INACTIVE`, and derived `EXPIRED`/`DEPLETED` without rewriting applied migration `1766477380000`.
+- All `5` mutations enforce `Idempotency-Key` + `UnitOfWork` + `events_outbox` + `audit_logs` + `extractReturningRows<T>()`.
+

@@ -3,6 +3,6 @@ export const SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_ROUTES = { MAIN: 
 
 export const SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API = {
   BASE: "/superadmin/audit-logs",
-  EXPORT: '/export-data',
+  EXPORT: '/superadmin/export-data',
 } as const;
 

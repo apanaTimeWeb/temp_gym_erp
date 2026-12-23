@@ -5,6 +5,7 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { StatusCodes } from 'http-status-codes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useUrlState } from '@/hooks/useUrlState';
 import { invoicesApi } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.api';
 import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.query_keys';
 import { SUPERADMIN_INVOICE_STATUS_CODES } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/constants/superadmin_billing_invoices_management.constants';
@@ -152,5 +153,18 @@ describe('useSuperadminBillingInvoicesManagementPage', () => {
         expect(result.current.invoices).toEqual([]);
         expect(result.current.filteredInvoices).toEqual([]);
         expect(result.current.total).toBe(0);
+    });
+
+    it('falls back to default date range when URL carries an unsupported range preset', async () => {
+        vi.mocked(useUrlState).mockReturnValueOnce({
+            getParam: (key: string, fallback: string) => (key === 'range' ? 'invalid_range' : fallback),
+            setParam: vi.fn(),
+        } as unknown as ReturnType<typeof useUrlState>);
+
+        const { result } = renderHook(() => useSuperadminBillingInvoicesManagementPage(), { wrapper: createWrapper() });
+
+        await waitFor(() => expect(result.current.isPending).toBe(false));
+
+        expect(invoicesApi.fetchInvoices).toHaveBeenCalledWith({ range: 'this_month', page: '1', limit: '10' });
     });
 });

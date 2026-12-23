@@ -1,0 +1,20 @@
+{
+  "submodule": "analytics-reports-center",
+  "role": "superadmin",
+  "domain": "superadmin-analytics",
+  "externalDependencyBudget": 4,
+  "consumedHostContracts": ["ApiResponse", "TenantContext", "RolesGuard", "RateLimitGuard"],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_saas_subscriptions (read-only)",
+    "MASTER_DB.platform_saas_plans (read-only LEFT JOIN)"
+  ],
+  "approvedOwnerHttpDependencies": [
+    "GET /api/v1/superadmin/reports/cancellations (owner: superadmin-analytics/analytics-reports-cancellations — live Unit 06)",
+    "GET /api/v1/superadmin/reports/health (owner: superadmin-analytics/analytics-reports-health — pending Unit 08)",
+    "POST /api/v1/superadmin/export-data (owner: superadmin-account/account-profile-overview — live Unit 01)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "analytics_dashboard": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "invalidDateRange": "अमान्य या उलटी कस्टम एनालिटिक्स तिथि सीमा।"
+    }
+  },
+  "messages": {
+    "analytics_dashboard": {
+      "loaded": "एनालिटिक्स मेट्रिक्स लोड हो गए"
+    }
+  }
+}

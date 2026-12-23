@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "audit_compliance_dashboard": {
+      "unauthenticated": "Authentication required."
+    }
+  },
+  "messages": {
+    "audit_compliance_dashboard": {
+      "loaded": "Compliance overview loaded"
+    }
+  }
+}

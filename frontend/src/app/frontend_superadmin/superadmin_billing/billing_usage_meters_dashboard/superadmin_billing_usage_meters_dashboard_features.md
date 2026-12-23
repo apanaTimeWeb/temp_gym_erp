@@ -445,3 +445,9 @@ Feature-local route suspense skeletons, error UI boundaries and Next.js error pr
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note — Unit 14 (2026-12-23)
+
+- **Owning Backend:** `backend/src/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard` (`GET /api/v1/superadmin/usage-meters`, matching `url_config.ts` 1:1).
+- **Zero FE Bugs Found:** `Main.tsx` already sanitizes `range`, `from`, `to`, and inverted custom windows (`FE_EN=52`/`FE_HI=52`, `vitest 13/13`, `36/36`, `eslint` exit `0`).
+- **Aggregation Semantics:** Counters (`sms_sent`, `whatsapp_sent`, `emails_sent`, `api_calls`) use `SUM()` across `[from, to]`; gauges (`*_limit`, `db_mb`, `media_mb`, `active_members`, `total_members`, `staff_count`) use latest `period_date DESC` snapshot via `DISTINCT ON`. Missing `api_calls_limit` is omitted; empty windows return `[]`. Live Redis/ingestion workers/Playwright checks remain `DEFERRED_TO_HOST_RUNTIME`.
+

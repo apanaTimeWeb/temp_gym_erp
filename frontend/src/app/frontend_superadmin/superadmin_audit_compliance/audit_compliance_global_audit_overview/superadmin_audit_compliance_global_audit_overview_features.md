@@ -119,7 +119,7 @@ The table below records `apiFetch` callsites from this leaf’s `api/` directory
 | Config symbol / property | Declared value |
 | --- | --- |
 | `SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API[BASE]` | `"/superadmin/audit-logs"` |
-| `SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API[EXPORT]` | `"/export-data"` |
+| `SUPERADMIN_AUDIT_COMPLIANCE_GLOBAL_AUDIT_OVERVIEW_API[EXPORT]` | `"/superadmin/export-data"` |
 
 ### Route config and contract boundaries
 
@@ -511,4 +511,9 @@ The domain-level master documents remain authoritative for long-form user flows,
 ### v18 source repair record
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
+
+### Backend Parity Note (Unit 10 — 2026-12-23)
+
+- `BASE` (`GET /superadmin/audit-logs`): Live in `backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-global-audit-overview` (`MASTER_DB.audit_logs` immutable, zero `deleted_at`, `u.id::text = a.actor_id` safe join, secret-free `details`, `totalPages >= 1` matching FE Zod, IP/email-free `?format=rag`).
+- `EXPORT` (`POST /superadmin/export-data`): Aligned from `'/export-data'` to `'/superadmin/export-data'` pointing to live owner `account-profile-overview` (`Unit 01`, `202 Accepted`, `data: null`, `@Idempotent()`).
 

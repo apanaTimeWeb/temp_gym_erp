@@ -22,6 +22,13 @@ export enum PlatformBroadcastStatus {
   FAILED = 'FAILED',
 }
 
+/** Audience presets for platform broadcasts. */
+export enum PlatformBroadcastAudience {
+  ALL_TENANTS = 'ALL_TENANTS',
+  PRO_ONLY = 'PRO_ONLY',
+  SUSPENDED_ONLY = 'SUSPENDED_ONLY',
+}
+
 /** Platform broadcast campaign header table. */
 @Entity({ name: 'platform_broadcasts' })
 export class PlatformBroadcastEntity extends BaseMasterEntity {
@@ -48,6 +55,21 @@ export class PlatformBroadcastEntity extends BaseMasterEntity {
   })
   status!: PlatformBroadcastStatus;
 
+  @Column({
+    name: 'audience',
+    type: 'enum',
+    enum: PlatformBroadcastAudience,
+    enumName: 'plat_bcast_audience_enum',
+    default: PlatformBroadcastAudience.ALL_TENANTS,
+  })
+  audience!: PlatformBroadcastAudience;
+
+  @Column({ name: 'target_gym_ids', type: 'jsonb', default: () => `'[]'::jsonb` })
+  targetGymIds!: string[];
+
   @Column({ name: 'scheduled_at', type: 'timestamptz', nullable: true })
   scheduledAt!: Date | null;
+
+  @Column({ name: 'sent_at', type: 'timestamptz', nullable: true })
+  sentAt!: Date | null;
 }

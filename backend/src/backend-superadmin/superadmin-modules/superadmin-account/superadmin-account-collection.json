@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "Gym ERP — superadmin-account",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Verified backend-superadmin account-profile-overview endpoints matching frontend_superadmin url_config.ts"
+  },
+  "item": [
+    {
+      "name": "Get Profile Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/api/v1/superadmin/profile"
+      }
+    },
+    {
+      "name": "Update Profile Overview",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/profile",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Rao\",\n  \"phone\": \"+91 9876543210\",\n  \"timezone\": \"Asia/Kolkata\",\n  \"language\": \"en\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Request Full Data Export (202)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/export-data"
+      }
+    },
+    {
+      "name": "Update Password",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/profile/password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"currentPassword\": \"CurrentPass#1\",\n  \"newPassword\": \"NewStrongPass#2\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Toggle Two-Factor Authentication",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/api/v1/superadmin/profile/2fa",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"enabled\": true,\n  \"password\": \"CurrentPass#1\"\n}"
+        }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accessToken", "value": "" }
+  ]
+}

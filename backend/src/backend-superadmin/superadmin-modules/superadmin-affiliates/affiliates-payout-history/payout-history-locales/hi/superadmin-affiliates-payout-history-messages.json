@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "affiliates_payout_history": {
+      "unauthenticated": "प्रमाणीकरण आवश्यक है।",
+      "invalidQuery": "अमान्य भुगतान इतिहास क्वेरी पैरामीटर।"
+    }
+  },
+  "messages": {
+    "affiliates_payout_history": {
+      "loaded": "एफ़िलिएट भुगतान इतिहास लोड हो गया"
+    }
+  }
+}

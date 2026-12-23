@@ -1,0 +1,11 @@
+{
+  "broadcasts_loaded": "प्रसारण लोड किए गए।",
+  "broadcast_created": "प्रसारण बनाया गया।",
+  "broadcast_updated": "प्रसारण अपडेट किया गया।",
+  "broadcast_deleted": "प्रसारण हटाया गया।",
+  "delivery_queued": "प्रसारण डिलीवरी प्रक्रिया के लिए कतार में जोड़ी गई।",
+  "delivery_already_queued": "इस प्राप्तकर्ता के लिए प्रसारण डिलीवरी पहले से कतार में है।",
+  "not_found": "प्रसारण नहीं मिला।",
+  "recipient_not_targeted": "प्राप्तकर्ता इस प्रसारण के लक्षित समूह में नहीं है।",
+  "scheduled_date_required": "SCHEDULED स्थिति के लिए मान्य scheduledDate आवश्यक है।"
+}

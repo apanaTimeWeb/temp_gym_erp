@@ -1,0 +1,24 @@
+{
+  "submodule": "billing-usage-meters-dashboard",
+  "role": "superadmin",
+  "domain": "superadmin-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "ApiResponse",
+    "TenantContext",
+    "RolesGuard",
+    "RateLimitGuard"
+  ],
+  "ownedTables": [
+    "MASTER_DB.platform_usage_meters"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "sameDbReadContracts": [
+    "MASTER_DB.platform_gyms (read-only INNER JOIN for gym_name & member_count fallback)",
+    "MASTER_DB.platform_saas_subscriptions (read-only LATERAL latest active/trial/past-due)",
+    "MASTER_DB.platform_saas_plans (read-only plan quotas: member_limit, max_staff, storage)"
+  ],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -108,4 +108,5 @@ Exports strictly `SUPERADMIN_AFFILIATES_MANAGEMENT_ROUTES` and `SUPERADMIN_AFFIL
 - Strict `@/` imports, zero barrels (`index.ts`), zero relative paths, self-contained formatters and error mappers.
 
 ## 22. Known Constraints & Audit Sign-Off
+- **Edit Payout Contract Note (2026-12-23):** Backend returns masked `bankDetails` (`****XXXX`); `openEditModal` leaves `payoutDetails` blank so saving Edit without changing payout destination never overwrites encrypted ciphertext. Backend also ignores `""` and `****`-prefixed `payoutDetails` on `PATCH /:id`.
 - Requires live backend `/superadmin/affiliates*` returning canonical `ApiResponse<T>` envelopes. Zero production mock fallbacks.

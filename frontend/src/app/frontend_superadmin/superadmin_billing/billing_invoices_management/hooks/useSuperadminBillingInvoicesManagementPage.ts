@@ -10,7 +10,7 @@ import { usePermissions } from '@/lib/usePermissions';
 
 import { invoicesApi } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.api';
 import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/api/superadmin_billing_invoices_management.query_keys';
-import { SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE, SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/constants/superadmin_billing_invoices_management.constants';
+import { SUPERADMIN_BILLING_INVOICES_DATE_FILTER_OPTIONS, SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE, SUPERADMIN_INVOICES_DEFAULT_PAGE_SIZE } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/constants/superadmin_billing_invoices_management.constants';
 import { useSuperadminBillingInvoicesManagementManualPayment } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/hooks/useSuperadminBillingInvoicesManagementManualPayment';
 import { useSuperadminBillingInvoicesManagementSearchDebounce } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/hooks/useSuperadminBillingInvoicesManagementSearchDebounce';
 import { createSuperadminBillingInvoicesManagementFormApiError, sanitizeSuperadminBillingInvoicesMessage } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices_management/utils/SuperadminBillingInvoicesManagementFormApiErrors';
@@ -25,7 +25,10 @@ export function useSuperadminBillingInvoicesManagementPage() {
   const { getParam, setParam } = useUrlState();
   const startDate = getParam('startDate', '');
   const endDate = getParam('endDate', '');
-  const range = getParam('range', SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE);
+  const rawRange = getParam('range', SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE);
+  const range = SUPERADMIN_BILLING_INVOICES_DATE_FILTER_OPTIONS.some((opt) => opt.value === rawRange)
+    ? rawRange
+    : SUPERADMIN_INVOICE_DEFAULT_DATE_RANGE;
   const committedSearch = getParam('search', '');
   const { search, setSearch } = useSuperadminBillingInvoicesManagementSearchDebounce(committedSearch, setParam);
   const statusFilter = getParam('statusFilter', '');

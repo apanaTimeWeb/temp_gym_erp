@@ -456,3 +456,8 @@ The domain-level master documents remain authoritative for long-form user flows,
 
 Canonical schema/type/constant casing and imports, error-message privacy, explicit cache reconciliation, early-return rendering and standalone host contracts were repaired where applicable. Root evidence records executed checks and outstanding release verification; no 8/8 runtime score is claimed.
 
+### Backend Parity Note (Unit 09 — 2026-12-23)
+
+- `GET /api/v1/superadmin/compliance` is now live in `backend-superadmin/superadmin-modules/superadmin-audit-compliance/audit-compliance-dashboard` (`MASTER_DB` read-only over `platform_gyms`, `platform_saas_subscriptions`, `platform_custom_domains`, `platform_settings`).
+- Disjoint regional counts (`registered` = has GST, `missing` = missing GST), regex-guarded `default_tax_rate` setting (`0` when unconfigured), `30`-day expiring contracts sorted before valid GST registrations, and zero raw GST/PII returned.
+

@@ -4,12 +4,26 @@
 import { Module } from '@nestjs/common';
 
 import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module';
+import { SuperadminAccountModule } from '@/backend-superadmin/superadmin-modules/superadmin-account/superadmin-account.module';
+import { SuperadminAffiliatesModule } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/superadmin-affiliates.module';
+import { SuperadminAnalyticsModule } from '@/backend-superadmin/superadmin-modules/superadmin-analytics/superadmin-analytics.module';
+import { SuperadminAuditComplianceModule } from '@/backend-superadmin/superadmin-modules/superadmin-audit-compliance/superadmin-audit-compliance.module';
+import { SuperadminBillingModule } from '@/backend-superadmin/superadmin-modules/superadmin-billing/superadmin-billing.module';
 import { SuperadminGymsModule } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/superadmin-gyms.module';
 import { SuperadminTeamModule } from '@/backend-superadmin/superadmin-modules/superadmin-team/superadmin-team.module';
 
-/** Role module for backend-superadmin (Wave 2A: gyms + team mounted). */
+/** Role module for backend-superadmin (Wave 2A: gyms + team; Wave 2B: account + affiliates + analytics + audit-compliance + billing). */
 @Module({
-  imports: [SuperadminCoreModule, SuperadminGymsModule, SuperadminTeamModule],
+  imports: [
+    SuperadminCoreModule,
+    SuperadminAccountModule,
+    SuperadminAffiliatesModule,
+    SuperadminAnalyticsModule,
+    SuperadminAuditComplianceModule,
+    SuperadminBillingModule,
+    SuperadminGymsModule,
+    SuperadminTeamModule,
+  ],
   exports: [SuperadminGymsModule, SuperadminTeamModule],
 })
 export class BackendSuperadminModule {}

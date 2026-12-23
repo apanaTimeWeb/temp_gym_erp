@@ -109,6 +109,22 @@ function main(): void {
       }
       tableColumnsFromMigrations.set(tableName, cols);
     }
+
+    // Parse forward additive ALTER TABLE ... ADD COLUMN [IF NOT EXISTS] columns from up() body.
+    for (const alt of upBody.matchAll(
+      /ALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?"([^"]+)"([\s\S]*?)`/gi,
+    )) {
+      const tableName = alt[1] ?? '';
+      const body = alt[2] ?? '';
+      const cols = tableColumnsFromMigrations.get(tableName) ?? new Set<string>();
+      for (const addMatch of body.matchAll(
+        /ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?"([a-z0-9_]+)"/gi,
+      )) {
+        const colName = addMatch[1] ?? '';
+        if (colName) cols.add(colName);
+      }
+      if (cols.size > 0) tableColumnsFromMigrations.set(tableName, cols);
+    }
   }
 
   // 2. Verify concrete @Entity() column definitions match parsed migrations (balanced parens — Rule 90 Gate 5).

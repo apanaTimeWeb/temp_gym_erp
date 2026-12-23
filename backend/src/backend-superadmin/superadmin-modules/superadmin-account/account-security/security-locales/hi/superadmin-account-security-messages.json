@@ -1,0 +1,16 @@
+{
+  "errors": {
+    "account_security": {
+      "invalidPassword": "वर्तमान पासवर्ड गलत है।",
+      "passwordUnchanged": "नया पासवर्ड वर्तमान पासवर्ड से अलग होना चाहिए।",
+      "profileNotFound": "इस खाते की सुरक्षा सेटिंग्स नहीं मिलीं।"
+    }
+  },
+  "messages": {
+    "account_security": {
+      "passwordUpdated": "पासवर्ड सफलतापूर्वक अपडेट हो गया",
+      "twoFactorEnabled": "टू-फैक्टर प्रमाणीकरण सक्षम किया गया",
+      "twoFactorDisabled": "टू-फैक्टर प्रमाणीकरण अक्षम किया गया"
+    }
+  }
+}

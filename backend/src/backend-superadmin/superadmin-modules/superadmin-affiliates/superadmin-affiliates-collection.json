@@ -1,0 +1,61 @@
+{
+  "info": {
+    "name": "Superadmin Affiliates — affiliates-management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List Payout History",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/affiliates/payout-history?page=1&limit=10"
+      }
+    },
+    {
+      "name": "List Affiliates",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/affiliates?page=1&limit=10"
+      }
+    },
+    {
+      "name": "Get Affiliate",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/superadmin/affiliates/{{affiliateId}}"
+      }
+    },
+    {
+      "name": "Create Affiliate",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/superadmin/affiliates" }
+    },
+    {
+      "name": "Update Affiliate",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/superadmin/affiliates/{{affiliateId}}"
+      }
+    },
+    {
+      "name": "Update Status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/v1/superadmin/affiliates/{{affiliateId}}/status"
+      }
+    },
+    {
+      "name": "Delete Affiliate",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/superadmin/affiliates/{{affiliateId}}"
+      }
+    },
+    {
+      "name": "Pay Commission",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/superadmin/affiliates/{{affiliateId}}/pay"
+      }
+    }
+  ]
+}
