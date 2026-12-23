@@ -17,6 +17,7 @@ import { RedisRateLimitGuard } from '@/infrastructure/redis/redis-rate-limit.gua
 
 import { MASTER_HOST_ENTITIES } from '@/database/master-entities.registry';
 import { MASTER_RUNTIME_MIGRATIONS } from '@/database/master-runtime-migrations.registry';
+import { TENANT_HOST_ENTITIES } from '@/database/tenant-entities.registry';
 import { TENANT_RUNTIME_MIGRATIONS } from '@/database/tenant-runtime-migrations.registry';
 
 import { BackendAuthModule } from '@/backend-auth/backend-auth.module';
@@ -47,8 +48,6 @@ import { BackendSuperadminModule } from '@/backend-superadmin/backend-superadmin
 export class AppModule {
   constructor(databaseConfig: DatabaseConfig) {
     databaseConfig.registerMasterSchema([...MASTER_HOST_ENTITIES], [...MASTER_RUNTIME_MIGRATIONS]);
-    databaseConfig.registerTenantSchema([...MASTER_HOST_ENTITIES].slice(0, 4), [
-      ...TENANT_RUNTIME_MIGRATIONS,
-    ]);
+    databaseConfig.registerTenantSchema([...TENANT_HOST_ENTITIES], [...TENANT_RUNTIME_MIGRATIONS]);
   }
 }

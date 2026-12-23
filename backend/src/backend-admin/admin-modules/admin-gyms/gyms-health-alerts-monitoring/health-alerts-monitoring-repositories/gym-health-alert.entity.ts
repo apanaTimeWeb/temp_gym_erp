@@ -1,0 +1,51 @@
+// RESPONSIBILITY: Owns authoritative TypeORM entity for TENANT_DB.gym_health_alerts (Rules 0G, 39A, 58, 95).
+// FLOW: admin-gyms/gyms-health-alerts-monitoring -> GymHealthAlertEntity.
+
+import { Column, Entity } from 'typeorm';
+
+import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
+
+/** Severity level enum for tenant branch operational health alerts. */
+export enum GymHealthAlertSeverity {
+  INFO = 'INFO',
+  WARNING = 'WARNING',
+  CRITICAL = 'CRITICAL',
+}
+
+/** Resolution status enum for branch health alerts. */
+export enum GymHealthAlertStatus {
+  OPEN = 'OPEN',
+  ACKNOWLEDGED = 'ACKNOWLEDGED',
+  RESOLVED = 'RESOLVED',
+}
+
+/** Branch-scoped operational anomaly alert table. */
+@Entity({ name: 'gym_health_alerts' })
+export class GymHealthAlertEntity extends BaseTenantEntity {
+  @Column({ name: 'title', type: 'varchar', length: 160 })
+  title!: string;
+
+  @Column({ name: 'message', type: 'varchar', length: 500 })
+  message!: string;
+
+  @Column({
+    name: 'severity',
+    type: 'enum',
+    enum: GymHealthAlertSeverity,
+    enumName: 'gym_health_alert_sev_enum',
+    default: GymHealthAlertSeverity.WARNING,
+  })
+  severity!: GymHealthAlertSeverity;
+
+  @Column({
+    name: 'status',
+    type: 'enum',
+    enum: GymHealthAlertStatus,
+    enumName: 'gym_health_alert_status_enum',
+    default: GymHealthAlertStatus.OPEN,
+  })
+  status!: GymHealthAlertStatus;
+
+  @Column({ name: 'resolved_at', type: 'timestamptz', nullable: true })
+  resolvedAt!: Date | null;
+}

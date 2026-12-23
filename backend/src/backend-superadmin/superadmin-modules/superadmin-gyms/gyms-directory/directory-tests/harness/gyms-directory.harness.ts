@@ -15,6 +15,7 @@ import { SuperadminGymsCommandController } from '@/backend-superadmin/superadmin
 import { SuperadminGymsQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-controllers/superadmin-gyms-query.controller';
 import { SuperadminGymsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-repositories/superadmin-gyms-read.repository';
 import { SuperadminGymsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-repositories/superadmin-gyms-write.repository';
+import { SuperadminGymsLifecycleService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-lifecycle.service';
 import { SuperadminGymsOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-services/superadmin-gyms-orchestrator.service';
 
 /** Compiles gyms-directory TestingModule with deterministic stubs. */
@@ -26,6 +27,7 @@ export async function createGymsDirectoryTestHarness(overrides: {
   return Test.createTestingModule({
     controllers: [SuperadminGymsQueryController, SuperadminGymsCommandController],
     providers: [
+      SuperadminGymsLifecycleService,
       SuperadminGymsOrchestratorService,
       { provide: SuperadminGymsReadRepository, useValue: overrides.readRepo },
       { provide: SuperadminGymsWriteRepository, useValue: overrides.writeRepo },

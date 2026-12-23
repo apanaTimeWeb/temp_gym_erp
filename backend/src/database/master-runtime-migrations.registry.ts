@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Explicit chronological ordered host registry for ALL MASTER_DB migrations (Rule 24A).
-// FLOW: Host composition layer (AppModule & scripts/run-migrations.ts) -> aggregates pure core + feature MASTER_DB migrations.
+// FLOW: Host composition layer (AppModule & scripts/run-migrations.ts) -> aggregates pure core + all MASTER_DB feature migrations.
 
 import { MASTER_RUNTIME_MIGRATIONS as CORE_MASTER_MIGRATIONS } from '@/core/database/master-runtime-migrations.registry';
 
@@ -7,12 +7,28 @@ import { AuthLoginCreateUsersAndMemberships1766477020000 } from '@/backend-auth/
 import { AuthSessionCreateSessionTables1766477080000 } from '@/backend-auth/auth-modules/auth-session/session-status-refresh-and-restore/status-refresh-and-restore-migrations/1766477080000-AuthSession-CreateSessionTables';
 import { PublicLandingBookingCreateTable1766476900000 } from '@/backend-public/public-modules/public-landing/landing-booking/booking-migrations/1766476900000-PublicLandingBooking-CreateTable';
 import { PublicLandingContactCreateTable1766476960000 } from '@/backend-public/public-modules/public-landing/landing-contact/contact-migrations/1766476960000-PublicLandingContact-CreateTable';
+import { SuperadminAffiliatesCreateAffiliatesTable1766477500000 } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-management/management-migrations/1766477500000-SuperadminAffiliates-CreateAffiliatesTable';
+import { SuperadminAffiliatePayoutsCreatePayoutsTable1766477560000 } from '@/backend-superadmin/superadmin-modules/superadmin-affiliates/affiliates-payout-history/payout-history-migrations/1766477560000-SuperadminAffiliatePayouts-CreatePayoutsTable';
+import { SuperadminBillingCouponsCreateCouponsTable1766477380000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-coupons-management/coupons-management-migrations/1766477380000-SuperadminBillingCoupons-CreateCouponsTable';
+import { SuperadminBillingInvoicesCreateSubsAndInvoices1766477320000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices-management/invoices-management-migrations/1766477320000-SuperadminBillingInvoices-CreateSubsAndInvoices';
+import { SuperadminBillingPlansCreatePlansAndUpgrades1766477260000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-plans-management/plans-management-migrations/1766477260000-SuperadminBillingPlans-CreatePlansAndUpgrades';
+import { SuperadminBillingUsageCreateUsageMetersTable1766477440000 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-usage-meters-dashboard/usage-meters-dashboard-migrations/1766477440000-SuperadminBillingUsage-CreateUsageMetersTable';
+import { SuperadminBroadcastsCreateBroadcastTables1766477620000 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-broadcasts-campaigns/broadcasts-campaigns-migrations/1766477620000-SuperadminBroadcasts-CreateBroadcastTables';
+import { SuperadminMessagesCreateMessagesTable1766477680000 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-messaging-center/messaging-center-migrations/1766477680000-SuperadminMessages-CreateMessagesTable';
+import { SuperadminNotificationsCreateNotificationsTable1766477740000 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notifications/notifications-migrations/1766477740000-SuperadminNotifications-CreateNotificationsTable';
 import { SuperadminGymsDirectoryCreatePlatformGymsTables1766477140000 } from '@/backend-superadmin/superadmin-modules/superadmin-gyms/gyms-directory/directory-migrations/1766477140000-SuperadminGymsDirectory-CreatePlatformGymsTables';
+import { SuperadminFeaturesCreateFeatureFlagsTable1766477800000 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-features-management/features-management-migrations/1766477800000-SuperadminFeatures-CreateFeatureFlagsTable';
+import { SuperadminIntegrationsCreateIntegrationTables1766477860000 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-integrations-management/integrations-management-migrations/1766477860000-SuperadminIntegrations-CreateIntegrationTables';
+import { SuperadminReleaseNotesCreateReleaseNotesTable1766477920000 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-release-notes/release-notes-migrations/1766477920000-SuperadminReleaseNotes-CreateReleaseNotesTable';
+import { SuperadminSettingsCreatePlatformSettingsTable1766477980000 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-settings-general/settings-general-migrations/1766477980000-SuperadminSettings-CreatePlatformSettingsTable';
+import { SuperadminWhiteLabelCreateCustomDomainsTable1766478040000 } from '@/backend-superadmin/superadmin-modules/superadmin-platform-configuration/platform-configuration-white-labeling-settings/white-labeling-settings-migrations/1766478040000-SuperadminWhiteLabel-CreateCustomDomainsTable';
+import { SuperadminSupportCreateSupportTicketsTable1766478100000 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets-management/tickets-management-migrations/1766478100000-SuperadminSupport-CreateSupportTicketsTable';
+import { SuperadminBackupsCreateBackupTables1766478160000 } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-backups/backups-migrations/1766478160000-SuperadminBackups-CreateBackupTables';
+import { SuperadminOpsMigrationsCreateMigrationRunsTable1766478220000 } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/system-ops-migrations/migrations-migrations/1766478220000-SuperadminOpsMigrations-CreateMigrationRunsTable';
 import { SuperadminTeamCreateRbacAndAlertTables1766477200000 } from '@/backend-superadmin/superadmin-modules/superadmin-team/team-management/management-migrations/1766477200000-SuperadminTeam-CreateRbacAndAlertTables';
 
 /**
- * Authoritative host-level ordered MASTER_DB migrations registry (ZERO wildcard globs — Rule 24A).
- * Lives at src/database/ composition root so src/core/ and src/infrastructure/ never import feature modules.
+ * Authoritative host-level ordered MASTER_DB migrations registry (24 migrations total; ZERO globs — Rule 24A).
  */
 export const MASTER_RUNTIME_MIGRATIONS = [
   ...CORE_MASTER_MIGRATIONS,
@@ -22,4 +38,21 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   AuthSessionCreateSessionTables1766477080000,
   SuperadminGymsDirectoryCreatePlatformGymsTables1766477140000,
   SuperadminTeamCreateRbacAndAlertTables1766477200000,
+  SuperadminBillingPlansCreatePlansAndUpgrades1766477260000,
+  SuperadminBillingInvoicesCreateSubsAndInvoices1766477320000,
+  SuperadminBillingCouponsCreateCouponsTable1766477380000,
+  SuperadminBillingUsageCreateUsageMetersTable1766477440000,
+  SuperadminAffiliatesCreateAffiliatesTable1766477500000,
+  SuperadminAffiliatePayoutsCreatePayoutsTable1766477560000,
+  SuperadminBroadcastsCreateBroadcastTables1766477620000,
+  SuperadminMessagesCreateMessagesTable1766477680000,
+  SuperadminNotificationsCreateNotificationsTable1766477740000,
+  SuperadminFeaturesCreateFeatureFlagsTable1766477800000,
+  SuperadminIntegrationsCreateIntegrationTables1766477860000,
+  SuperadminReleaseNotesCreateReleaseNotesTable1766477920000,
+  SuperadminSettingsCreatePlatformSettingsTable1766477980000,
+  SuperadminWhiteLabelCreateCustomDomainsTable1766478040000,
+  SuperadminSupportCreateSupportTicketsTable1766478100000,
+  SuperadminBackupsCreateBackupTables1766478160000,
+  SuperadminOpsMigrationsCreateMigrationRunsTable1766478220000,
 ] as const;
