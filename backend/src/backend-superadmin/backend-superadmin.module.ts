@@ -17,7 +17,7 @@ import { SuperadminSupportModule } from '@/backend-superadmin/superadmin-modules
 import { SuperadminSystemOpsModule } from '@/backend-superadmin/superadmin-modules/superadmin-system-ops/superadmin-system-ops.module';
 import { SuperadminTeamModule } from '@/backend-superadmin/superadmin-modules/superadmin-team/superadmin-team.module';
 
-/** Role module for backend-superadmin (Wave 2A: gyms + team; Wave 2B: account + affiliates + analytics + audit-compliance + billing + communication). */
+/** Role module for backend-superadmin (12/12 domains, 33/33 autonomous submodules — strictly zero exports). */
 @Module({
   imports: [
     SuperadminCoreModule,
@@ -34,6 +34,5 @@ import { SuperadminTeamModule } from '@/backend-superadmin/superadmin-modules/su
     SuperadminSystemOpsModule,
     SuperadminTeamModule,
   ],
-  exports: [SuperadminGymsModule, SuperadminTeamModule],
 })
 export class BackendSuperadminModule {}
