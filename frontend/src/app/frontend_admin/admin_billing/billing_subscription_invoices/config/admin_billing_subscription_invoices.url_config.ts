@@ -8,13 +8,5 @@ export const ADMIN_SUBSCRIPTIONS_ROUTES = {
 } as const;
 
 export const ADMIN_SUBSCRIPTIONS_API = {
-  subscription: '/api/v1/admin/subscriptions/fetchSubscription' as const,
-  plans: '/api/v1/admin/subscriptions/fetchPlans' as const,
   invoices: '/api/v1/admin/subscriptions/fetchInvoices' as const,
-  paymentMethods: '/api/v1/admin/subscriptions/fetchPaymentMethods' as const,
-  kpis: '/api/v1/admin/subscriptions/fetchKPIs' as const,
-  upgradePlan: '/api/v1/admin/subscriptions/upgradePlan' as const,
-  toggleAutoRenew: '/api/v1/admin/subscriptions/toggleAutoRenew' as const,
-  setDefaultPaymentMethod: '/api/v1/admin/subscriptions/setDefaultPaymentMethod' as const,
-  removePaymentMethod: '/api/v1/admin/subscriptions/removePaymentMethod' as const,
 } as const;

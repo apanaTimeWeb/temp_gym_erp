@@ -1,38 +1,38 @@
-// RESPONSIBILITY: Defines regression tests for useAdminSubscriptionsManagementLogic.test; it verifies the owning module's behavior and does not implement production runtime behavior.
-// DATA FLOW: test setup and controlled fixtures → owning module under test → assertions and cleanup (admin_subscriptions/subscriptions_plans/tests/hooks/useAdminSubscriptionsManagementLogic.test.ts)
+// RESPONSIBILITY: Strict 1:1 logic hook tests for billing_subscription_plans (FCR-104 — confirm, cancel cleanup, idempotency).
+// DATA FLOW: mocked queries/mutations/confirm -> useAdminSubscriptionsLogic -> upgrade flow assertions.
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useAdminSubscriptionsLogic } from '@/app/frontend_admin/admin_billing/billing_subscription_plans/hooks/useAdminBillingSubscriptionPlansLogic';
 
 const confirm = vi.fn();
-const upgradeMutation = { mutateAsync: vi.fn().mockResolvedValue({ message:'ok' }), isPending: false };
-const autoRenewMutation = { mutateAsync: vi.fn().mockResolvedValue({ message:'ok' }), isPending: false };
-const setDefaultPMMutation = { mutateAsync: vi.fn().mockResolvedValue({ message:'ok' }), isPending: false };
-const removePMMutation = { mutateAsync: vi.fn().mockResolvedValue({ message:'ok' }), isPending: false };
+const upgradeMutation = { mutateAsync: vi.fn().mockResolvedValue({ message: 'ok' }), isPending: false };
 const clearIntentKey = vi.fn();
 const getIntentKey = vi.fn((id: string) => `idem:${id}`);
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/hooks/useAdminBillingSubscriptionPlansConfirm', () => ({ useAdminNavigationLayoutConfirm: () => ({ confirm }) }));
-vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/state/useAdminBillingSubscriptionPlansStore', () => ({ useAdminSubscriptionsStore: () => ({ showUpgradeConfirm: false, setShowUpgradeConfirm: vi.fn(), currentInvoicePage: 1, setCurrentInvoicePage: vi.fn() }) }));
+vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/state/useAdminBillingSubscriptionPlansStore', () => ({ useAdminSubscriptionsStore: () => ({ showUpgradeConfirm: false, setShowUpgradeConfirm: vi.fn() }) }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/hooks/useAdminBillingSubscriptionPlansQueries', () => ({
-  useAdminSubscriptionsQueries: () => ({ subscription: { autoRenew: true }, plans: [{id:'plan-pro',name:'Pro',tier:'pro',isCurrent:false}], invoices: [], invoiceTotal: 0, invoiceTotalPages: 0, paymentMethods: [{id:'pm-1',isDefault:false}], kpis: {}, status: 'success', isPending: false }),
+  useAdminSubscriptionsQueries: () => ({
+    plans: [{ id: 'plan-pro', name: 'Pro', tier: 'pro', isCurrent: false }, { id: 'plan-current', name: 'Current', tier: 'starter', isCurrent: true }],
+    plansStatus: 'success',
+    plansError: null,
+    retryPlans: vi.fn(),
+    status: 'success',
+    isPending: false,
+  }),
 }));
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/hooks/useAdminBillingSubscriptionPlansMutations', () => ({
-  useAdminSubscriptionsMutations: () => ({ upgradeMutation, autoRenewMutation, setDefaultPMMutation, removePMMutation, getIntentKey, clearIntentKey }),
+  useAdminSubscriptionsMutations: () => ({ upgradeMutation, getIntentKey, clearIntentKey }),
 }));
 
-describe('useAdminSubscriptionsLogic', () => {
+describe('useAdminSubscriptionsLogic — plans leaf', () => {
   beforeEach(() => {
-    confirm.mockReset();
-    upgradeMutation.mutateAsync.mockReset();
-    autoRenewMutation.mutateAsync.mockReset();
-    setDefaultPMMutation.mutateAsync.mockReset();
-    removePMMutation.mutateAsync.mockReset();
+    confirm.mockReset().mockResolvedValue(true);
+    upgradeMutation.mutateAsync.mockReset().mockResolvedValue({ message: 'ok' });
     clearIntentKey.mockReset();
-    confirm.mockResolvedValue(true);
-    [upgradeMutation, autoRenewMutation, setDefaultPMMutation, removePMMutation].forEach((mutation) => mutation.mutateAsync.mockResolvedValue({message:'ok'}));
+    getIntentKey.mockClear();
   });
 
   it('requires confirmation and submits the upgrade mutation with the stable intent key', async () => {
@@ -42,21 +42,18 @@ describe('useAdminSubscriptionsLogic', () => {
     expect(upgradeMutation.mutateAsync).toHaveBeenCalledWith({ planId: 'plan-pro', idempotencyKey: 'idem:upgrade-plan:plan-pro' });
   });
 
-  it('requires typed confirmation and does not mutate when declined', async () => {
+  it('clears the intent key and skips mutation when upgrade confirmation is declined', async () => {
     confirm.mockResolvedValue(false);
     const { result } = renderHook(() => useAdminSubscriptionsLogic());
-    await result.current.handleRemovePaymentMethod('pm-1');
-    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ type: 'danger', requireTyping: true, confirmationPhrase: 'REMOVE' }));
-    expect(removePMMutation.mutateAsync).not.toHaveBeenCalled();
-    expect(clearIntentKey).toHaveBeenCalledWith('remove-payment-method:pm-1');
+    await result.current.handleUpgrade('plan-pro', 'Pro');
+    expect(clearIntentKey).toHaveBeenCalledWith('upgrade-plan:plan-pro');
+    expect(upgradeMutation.mutateAsync).not.toHaveBeenCalled();
   });
 
-  it('uses an off-specific idempotency intent when disabling auto-renew', async () => {
+  it('blocks upgrading to the already-current plan', async () => {
     const { result } = renderHook(() => useAdminSubscriptionsLogic());
-    await result.current.toggleAutoRenew();
-    expect(autoRenewMutation.mutateAsync).toHaveBeenCalledWith({
-      intentId: 'toggle-auto-renew:off',
-      idempotencyKey: 'idem:toggle-auto-renew:off',
-    });
+    await result.current.handleUpgrade('plan-current', 'Current');
+    expect(confirm).not.toHaveBeenCalled();
+    expect(upgradeMutation.mutateAsync).not.toHaveBeenCalled();
   });
 });

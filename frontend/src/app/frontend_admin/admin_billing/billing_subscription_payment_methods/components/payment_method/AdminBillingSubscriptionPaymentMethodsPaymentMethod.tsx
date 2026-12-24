@@ -20,7 +20,7 @@ import { extractSafePaymentMethodErrorMessage } from '@/app/frontend_admin/admin
 export default function AdminSubscriptionsManagementPaymentMethod() {
   const t = useTranslations();
 
-  const { paymentMethods, setDefaultPaymentMethod, handleRemovePaymentMethod, paymentMethodsStatus, paymentMethodsError, retryPaymentMethods, settingDefaultPaymentMethod, removingPaymentMethod, upgrading, togglingAutoRenew } = useAdminSubscriptionsLogic();
+  const { paymentMethods, setDefaultPaymentMethod, handleRemovePaymentMethod, paymentMethodsStatus, paymentMethodsError, retryPaymentMethods, settingDefaultPaymentMethod, removingPaymentMethod } = useAdminSubscriptionsLogic();
 
   return (
     <div className="bg-card border border-border rounded-xl overflow-hidden">
@@ -63,14 +63,14 @@ export default function AdminSubscriptionsManagementPaymentMethod() {
               {!pm.isDefault && (
                 <button type="button"
                   onClick={() => void setDefaultPaymentMethod(pm.id)}
-                  disabled={settingDefaultPaymentMethod || removingPaymentMethod || upgrading || togglingAutoRenew}
+                  disabled={settingDefaultPaymentMethod || removingPaymentMethod}
                   className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-secondary border border-border rounded-lg hover:text-primary-text hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                  data-testid={`admin_subscriptions-admin_subscriptions-payment-method-click-map34-${__testIdIndex34}-1`}>
                   <Star size={18} aria-hidden="true" strokeWidth={2} /> {t('subscriptions.admin_subscriptions_payment_method.text_6eaa24bb52')}</button>
               )}
               <button type="button"
                 onClick={() => void handleRemovePaymentMethod(pm.id)}
-                disabled={pm.isDefault || settingDefaultPaymentMethod || removingPaymentMethod || upgrading || togglingAutoRenew}
+                disabled={pm.isDefault || settingDefaultPaymentMethod || removingPaymentMethod}
                 title={pm.isDefault ? t('subscriptions.AdminSubscriptionsError.defaultMethodCannotRemove') : t('subscriptions.admin_subscriptions_payment_method.text_02c31ab7b6')}
                 className="min-h-11 min-w-11 p-2 inline-flex items-center justify-center rounded-lg text-secondary hover:text-danger-text hover:bg-danger-bg motion-safe:transition-all motion-safe:duration-base ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page motion-safe:active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label={pm.isDefault ? t('subscriptions.AdminSubscriptionsError.defaultMethodCannotRemove') : t('subscriptions.admin_subscriptions_payment_method.text_02c31ab7b6')}

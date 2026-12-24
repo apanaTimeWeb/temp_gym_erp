@@ -1,8 +1,7 @@
-// RESPONSIBILITY: Defines regression tests for useAdminSubscriptionsManagementMutations.test; it verifies the owning module's behavior and does not implement production runtime behavior.
-// DATA FLOW: test setup and controlled fixtures → owning module under test → assertions and cleanup (admin_finance/finance_subscription_payment_methods/tests/hooks/useAdminSubscriptionsManagementMutations.test.tsx)
+// RESPONSIBILITY: Strict 1:1 mutation hook tests for billing_subscription_payment_methods (FCR-036 — setDefault & remove only).
+// DATA FLOW: mocked API -> useAdminSubscriptionsMutations -> idempotency key & safe error redaction assertions.
 
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-// Hook now uses localized error fallback; keep host-independent tests deterministic.
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
 import React from 'react';
@@ -15,10 +14,8 @@ import { AdminSubscriptionsManagementApiResponseError } from '@/app/frontend_adm
 
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_payment_methods/api/admin_billing_subscription_payment_methods_api', () => ({
   AdminSubscriptionsApi: {
-    upgradePlan: vi.fn().mockResolvedValue({ message: 'ok' }),
-    toggleAutoRenew: vi.fn().mockResolvedValue({ message: 'ok' }),
     setDefaultPaymentMethod: vi.fn().mockResolvedValue({ message: 'ok' }),
-    removePaymentMethod: vi.fn().mockResolvedValue({ message: 'ok' })
+    removePaymentMethod: vi.fn().mockResolvedValue({ message: 'ok' }),
   },
 }));
 
@@ -27,23 +24,23 @@ const wrapper = ({ children }: { children: React.ReactNode }) => {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 };
 
-describe('useAdminSubscriptionsMutations', () => {
+describe('useAdminSubscriptionsMutations — payment methods leaf', () => {
   beforeEach(() => { vi.clearAllMocks(); });
 
-  it('executes the mutation through the module API boundary', async () => {
-    const { result } = renderHook(() => useAdminSubscriptionsMutations(), { wrapper });
-    await act(async () => { await result.current.upgradeMutation.mutateAsync({ id: 'id-1', staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', planId: 'plan-1', permission: 'view', enabled: true, payload: {}, data: {}, planName: 'Pro', intentId: 'intent-1', idempotencyKey: 'idem-1' } as never); });
-    await waitFor(() => expect(AdminSubscriptionsApi.upgradePlan).toHaveBeenCalled());
-  });
-
-  it('passes the recorded direction-specific idempotency key to the existing API toggle', async () => {
+  it('passes id and idempotency key to setDefaultPaymentMethod', async () => {
     const { result } = renderHook(() => useAdminSubscriptionsMutations(), { wrapper });
     await act(async () => {
-      await result.current.autoRenewMutation.mutateAsync({
-        intentId: 'toggle-auto-renew:off', idempotencyKey: 'idem-off',
-      });
+      await result.current.setDefaultPMMutation.mutateAsync({ id: 'pm-2', idempotencyKey: 'idem-default' });
     });
-    await waitFor(() => expect(AdminSubscriptionsApi.toggleAutoRenew).toHaveBeenCalledWith('idem-off'));
+    await waitFor(() => expect(AdminSubscriptionsApi.setDefaultPaymentMethod).toHaveBeenCalledWith('pm-2', 'idem-default'));
+  });
+
+  it('passes id and idempotency key to removePaymentMethod', async () => {
+    const { result } = renderHook(() => useAdminSubscriptionsMutations(), { wrapper });
+    await act(async () => {
+      await result.current.removePMMutation.mutateAsync({ id: 'pm-2', idempotencyKey: 'idem-remove' });
+    });
+    await waitFor(() => expect(AdminSubscriptionsApi.removePaymentMethod).toHaveBeenCalledWith('pm-2', 'idem-remove'));
   });
 
   it('surfaces safe 4xx domain messages while hiding unsafe 5xx internals', async () => {

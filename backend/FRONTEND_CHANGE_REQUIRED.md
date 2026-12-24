@@ -9,10 +9,15 @@
 > - **Honest Remaining Non-Blocking Cleanup (deferred, not fabricated):**
 >   - **RESOLVED in `CP-049` (Enterprise Cleanup):**
 >     - **Bucket 1 (Mock UUIDv4s):** ALL `56/56` `MockFixtures*.ts` files migrated to deterministic RFC 4122 UUIDv4s (`197` tokens, `179` files updated, `FIXTURES_WITH_NON_UUID=0`). `store_orders` fixture + filter/handler now carry canonical `orderNumber: 'ORD-1001..1006'`. All `89` regression Vitest files brought back to green (`89/89` passed: `45 + 37 + 7`, zero regressions).
->     - **Bucket 2 (`finance_summary`):** Removed dead unused `paymentsBase` & `pendingDues` keys and aligned `expenses` to `/api/v1/admin/finance/expenses/fetchExpenses`. *(The 4 `billing_subscription_*` leaves still share live internal pre-split hooks/tests across ~30 files — intentionally NOT deleted blindly so zero tests/UI break.)*
+>     - **Bucket 2 (`finance_summary`):** Removed dead unused `paymentsBase` & `pendingDues` keys and aligned `expenses` to `/api/v1/admin/finance/expenses/fetchExpenses`.
 >     - **Bucket 3 & 4 (Query params, masking, & docs):** Added canonical `branchId?: string` (deprecated `gymId` alias kept for compat) on `FCR-023` & `FCR-075`, pagination & `branchId` on `FCR-079`, masked phone/email in `sales_pending_payments` (`FCR-165`) and `communication_whatsapp_campaigns` (`FCR-083`), nullable/redacted JSDoc on `FCR-174`, and contract JSDocs on `FCR-126, 146, 148, 151, 154, 158`.
->   - **Still honestly deferred (architecture/provider decision or runtime):**
->     - Refactoring the 4 `billing_subscription_*` split leaves to remove live-referenced sibling hooks/tests (`FCR-036, 100, 104, 108`).
+>   - **RESOLVED in `CP-050` (4 `billing_subscription_*` leaves strict 1:1 refactor — `FCR-036, 100, 104, 108`):**
+>     - `billing_subscription_invoices` (`FCR-100`): strictly **1** owned endpoint (`fetchInvoices`); deleted unused mutations hook & dead `*KPIs.tsx`.
+>     - `billing_subscription_payment_methods` (`FCR-036`): strictly **3** owned endpoints (`fetchPaymentMethods`, `setDefaultPaymentMethod`, `removePaymentMethod`); deleted dead `*KPIs.tsx`.
+>     - `billing_subscription_plans` (`FCR-104`): strictly **2** owned endpoints (`fetchPlans`, `upgradePlan`); deleted dead `*KPIs.tsx`, fixed `admin_billing_subscription_plans.requestFailed` fallback key, restored missing/current plan upgrade guard, and removed duplicate loading/error banner in `AdminBillingSubscriptionPlansMain.tsx`.
+>     - `billing_subscriptions_overview` (`FCR-108`): strictly **3** owned endpoints (`fetchSubscription`, `fetchKPIs`, `toggleAutoRenew`).
+>     - Deleted **6** obsolete sibling-only test files, rewrote **16** test files for strict ownership, verified **`0` leftover sibling refs** across all 4 leaves, **`frontend npm run typecheck` = `0`**, and **`64/64` Vitest files (`153/153` tests) PASSED**.
+>   - **Still honestly deferred (provider decision or runtime):**
 >     - Outbound server-side WhatsApp Business API provider job (`FCR-083, 165` — requires real provider credentials; raw browser phone links already guarded/masked).
 >     - Runtime verification (Redis `6379`, live JWT roundtrip, Selenium/E2E) excluded per user rule.
 

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Defines regression tests for AdminSubscriptionsManagementApi.test; it verifies the owning module's behavior and does not implement production runtime behavior.
-// DATA FLOW: test setup and controlled fixtures → owning module under test → assertions and cleanup (admin_finance/finance_subscription_invoices/tests/api/AdminSubscriptionsManagementApi.test.ts)
+// RESPONSIBILITY: Strict 1:1 API contract tests for billing_subscription_invoices (FCR-100 — fetchInvoices only).
+// DATA FLOW: AdminSubscriptionsApi.fetchInvoices -> mocked apiFetch -> endpoint/method/query assertions.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminSubscriptionsApi } from '@/app/frontend_admin/admin_billing/billing_subscription_invoices/api/admin_billing_subscription_invoices_api';
@@ -9,35 +9,24 @@ vi.mock('@/lib/api', () => ({
   apiFetch: vi.fn(),
 }));
 
-describe('AdminSubscriptionsApi mutation request contracts', () => {
+describe('AdminSubscriptionsApi — invoices leaf request contract', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(apiFetch).mockResolvedValue({ success: true, requestId: 'admin-api-test-request', message: 'ok', data: null });
+    vi.mocked(apiFetch).mockResolvedValue({ success: true, requestId: 'admin-api-test-request', message: 'ok', data: [] });
   });
 
-  it('sends set-default-payment-method as the documented object payload with the intent key', async () => {
-    await AdminSubscriptionsApi.setDefaultPaymentMethod('pm-002', 'intent-123');
+  it('fetches paginated invoices via the owned GET endpoint', async () => {
+    await AdminSubscriptionsApi.fetchInvoices({ page: 2, limit: 10 });
 
     expect(apiFetch).toHaveBeenCalledWith(
-      '/api/v1/admin/subscriptions/setDefaultPaymentMethod',
+      '/api/v1/admin/subscriptions/fetchInvoices?page=2&limit=10',
       expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ id: 'pm-002' }),
-        headers: { 'Idempotency-Key': 'intent-123' },
+        method: 'GET',
       }),
     );
   });
 
-  it('sends upgrade-plan with the documented planId payload and intent key', async () => {
-    await AdminSubscriptionsApi.upgradePlan('plan-pro', 'intent-456');
-
-    expect(apiFetch).toHaveBeenCalledWith(
-      '/api/v1/admin/subscriptions/upgradePlan',
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ planId: 'plan-pro' }),
-        headers: { 'Idempotency-Key': 'intent-456' },
-      }),
-    );
+  it('exposes only fetchInvoices on the invoices leaf API client', () => {
+    expect(Object.keys(AdminSubscriptionsApi)).toEqual(['fetchInvoices']);
   });
 });

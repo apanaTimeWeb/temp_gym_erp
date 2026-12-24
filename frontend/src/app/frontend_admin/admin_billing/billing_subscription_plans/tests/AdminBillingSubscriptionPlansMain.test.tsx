@@ -19,7 +19,6 @@ vi.mock('@/lib/usePermissions', () => ({
 
 vi.mock('@/app/frontend_admin/admin_billing/billing_subscription_plans/api/admin_billing_subscription_plans_api', () => ({
   AdminSubscriptionsApi: {
-    fetchSubscription: vi.fn(),
     fetchPlans: vi.fn(),
   },
 }));
@@ -46,12 +45,6 @@ describe('AdminBillingSubscriptionPlansMain standalone EN/HI, redaction & toast 
   });
 
   it('redacts raw Error messages on plans fetch failure and renders toast viewport', async () => {
-    vi.mocked(AdminSubscriptionsApi.fetchSubscription).mockResolvedValueOnce({
-      success: true,
-      message: 'ok',
-      data: { planId: '33333333-3333-4333-8333-333333333301', autoRenew: true },
-      requestId: '11111111-1111-4111-8111-111111111111',
-    } as never);
     vi.mocked(AdminSubscriptionsApi.fetchPlans).mockRejectedValueOnce(new Error('SQL secret stack leak'));
     renderMain('en');
 
@@ -65,12 +58,6 @@ describe('AdminBillingSubscriptionPlansMain standalone EN/HI, redaction & toast 
   });
 
   it('renders Hindi standalone messages without raw translation key leaks', async () => {
-    vi.mocked(AdminSubscriptionsApi.fetchSubscription).mockResolvedValueOnce({
-      success: true,
-      message: 'ok',
-      data: { planId: '33333333-3333-4333-8333-333333333301', autoRenew: true },
-      requestId: '11111111-1111-4111-8111-111111111111',
-    } as never);
     vi.mocked(AdminSubscriptionsApi.fetchPlans).mockResolvedValueOnce({
       success: true,
       message: 'ok',
