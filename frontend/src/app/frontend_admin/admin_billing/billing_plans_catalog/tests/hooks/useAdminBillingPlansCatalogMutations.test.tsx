@@ -59,7 +59,7 @@ describe('useAdminPlansMutations', () => {
     }));
     const { result } = renderHook(() => useAdminPlansMutations(), { wrapper });
     await act(async () => {
-      await expect(result.current.updateMutation.mutateAsync({ id: 'p1', payload: { name: 'Dup' }, idempotencyKey: 'k1' })).rejects.toThrow('Plan name already exists');
+      await expect(result.current.updateMutation.mutateAsync({ id: '33333333-3333-4333-8333-333333333301', payload: { name: 'Dup' }, idempotencyKey: 'k1' })).rejects.toThrow('Plan name already exists');
     });
     await waitFor(() => expect(toast).toHaveBeenCalledWith('Plan name already exists', 'error', 'plans-update-error'));
 
@@ -72,7 +72,7 @@ describe('useAdminPlansMutations', () => {
       requestId: '22222222-2222-4222-8222-222222222222',
     }));
     await act(async () => {
-      await expect(result.current.deleteMutation.mutateAsync({ id: 'p1', idempotencyKey: 'k2' })).rejects.toThrow();
+      await expect(result.current.deleteMutation.mutateAsync({ id: '33333333-3333-4333-8333-333333333301', idempotencyKey: 'k2' })).rejects.toThrow();
     });
     await waitFor(() => expect(toast).toHaveBeenCalledWith('plans.AdminRepair.requestFailed', 'error', 'plans-delete-error'));
   });

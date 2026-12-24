@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "sales_membership_growth_report": {
+      "unauthenticated": "Authentication required to access membership growth report.",
+      "invalidRange": "Valid from and to dates (YYYY-MM-DD, max 366 days, from <= to) are required.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load membership growth report at this time."
+    }
+  }
+}

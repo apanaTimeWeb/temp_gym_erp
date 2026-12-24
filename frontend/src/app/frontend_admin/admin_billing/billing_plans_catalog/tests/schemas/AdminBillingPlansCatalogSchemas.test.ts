@@ -6,7 +6,7 @@ import { planFormSchema, planSchema } from '@/app/frontend_admin/admin_billing/b
 
 const validForm = { name: 'Gold Plan', tier: 'Gold', price1Month: '100', price3Month: '270', price6Month: '500', price12Month: '900', priceCustom: '20', features: 'Member access' };
 
-const validPlan = { id: 'p1', name: 'Gold Plan', tier: 'Gold', price1Month: 100, price3Month: 270, price6Month: 500, price12Month: 900, features: ['Member access'], isActive: true };
+const validPlan = { id: '33333333-3333-4333-8333-333333333301', name: 'Gold Plan', tier: 'Gold', price1Month: 100, price3Month: 270, price6Month: 500, price12Month: 900, features: ['Member access'], isActive: true };
 
 describe('Admin Plans schemas', () => {
   it('accepts configured plan tiers', () => {

@@ -15,7 +15,7 @@ describe('AdminNavigationLayoutHeaderProfile menu accessibility', () => {
   beforeEach(() => { authMocks.getUser.mockReturnValue({ name: 'Admin User', email: 'admin@example.test', role: 'admin' }); authMocks.logout.mockReset(); });
 
   it('supports ArrowDown, ArrowUp, Home, and End within the profile menu', () => {
-    render(<AdminNavigationLayoutHeaderProfile profileHref="/admin/profile" settingsHref="/admin/settings" />);
+    render(<AdminNavigationLayoutHeaderProfile profileHref="/admin/profile" settingsHref="/api/v1/admin/settings" />);
     const trigger = screen.getByRole('button', { name: 'admin_navigation.AdminNavigationLayoutHeaderProfile.text_45a612f7ef' });
     fireEvent.keyDown(trigger, { key: 'ArrowDown' });
     const profileItem = screen.getByRole('menuitem', { name: /text_9ba8d391c5/ });
@@ -38,7 +38,7 @@ describe('AdminNavigationLayoutHeaderProfile menu accessibility', () => {
   });
 
   it('exposes menu state and restores focus when Escape closes it', () => {
-    render(<AdminNavigationLayoutHeaderProfile profileHref="/admin/profile" settingsHref="/admin/settings" />);
+    render(<AdminNavigationLayoutHeaderProfile profileHref="/admin/profile" settingsHref="/api/v1/admin/settings" />);
     const trigger = screen.getByRole('button', { name: 'admin_navigation.AdminNavigationLayoutHeaderProfile.text_45a612f7ef' });
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     trigger.focus();

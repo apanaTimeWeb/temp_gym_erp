@@ -1,0 +1,20 @@
+{
+  "info": {
+    "name": "Admin — Communication Domain",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "GET Announcements List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/announcements?page=1&limit=10" } },
+    { "name": "GET Announcements KPIs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/announcements/kpis" } },
+    { "name": "POST Create Announcement", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/announcements" } },
+    { "name": "PATCH Update Announcement", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/announcements/{{announcementId}}" } },
+    { "name": "DELETE Announcement", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/announcements/{{announcementId}}" } },
+    { "name": "PATCH Toggle Announcement Pin", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/announcements/{{announcementId}}/pin" } },
+    { "name": "GET Notifications Inbox", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/notifications?read=false&page=1&limit=50" } },
+    { "name": "PATCH Mark All Notifications Read", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/notifications/read-all" } },
+    { "name": "PATCH Mark Notification Read", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/notifications/{{notificationId}}/read" } },
+    { "name": "GET Campaign Audiences", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/campaigns/audiences" } },
+    { "name": "GET Campaign Templates", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/campaigns/templates" } },
+    { "name": "GET Campaign Recipients", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/campaigns/recipients?audienceId=PENDING_FEES&page=1&limit=50" } }
+  ]
+}

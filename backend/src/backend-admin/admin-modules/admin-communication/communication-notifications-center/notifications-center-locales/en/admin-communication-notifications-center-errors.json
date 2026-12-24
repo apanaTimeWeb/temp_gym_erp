@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "communication_notifications_center": {
+      "unauthenticated": "Authentication required to access notifications.",
+      "invalidId": "Notification or branch identifier must be a valid UUID.",
+      "notFound": "Notification was not found for this user and gym.",
+      "queryFailed": "Unable to load notifications at this time.",
+      "mutationFailed": "Unable to update notification read status at this time."
+    }
+  }
+}

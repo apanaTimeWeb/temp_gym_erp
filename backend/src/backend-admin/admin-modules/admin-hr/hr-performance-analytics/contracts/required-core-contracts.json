@@ -1,0 +1,15 @@
+{
+  "submodule": "hr-performance-analytics",
+  "role": "admin",
+  "domain": "admin-hr",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

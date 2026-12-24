@@ -13,20 +13,20 @@ import { AdminBlacklistApi } from '@/app/frontend_admin/admin_members/members_bl
 vi.mock('@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementConfirm', () => ({ useAdminNavigationLayoutConfirm: vi.fn() }));
 vi.mock('@/app/frontend_admin/admin_members/members_blacklist_management/api/admin_members_blacklist_management_api', () => ({
   AdminBlacklistApi: {
-    fetchBlacklist: vi.fn().mockResolvedValue({ data: [{ id: 'm1', memberId: 'M1', memberName: 'Test Member', memberPhone: '9000000000', memberEmail: 'test@example.com', reason: 'Test', blacklistedBy: 'Admin', blacklistedAt: '2026-09-18', scope: 'global', assignedGyms: ['all'], assignedGymNames: ['All Gyms'], isActive: true }] }),
+    fetchBlacklist: vi.fn().mockResolvedValue({ data: [{ id: '660bf9a5-cb2b-4245-b4d5-958abcdd3e8d', memberId: 'M1', memberName: 'Test Member', memberPhone: '9000000000', memberEmail: 'test@example.com', reason: 'Test', blacklistedBy: 'Admin', blacklistedAt: '2026-09-18', scope: 'global', assignedGyms: ['all'], assignedGymNames: ['All Gyms'], isActive: true }] }),
     fetchKPIs: vi.fn().mockResolvedValue({ data: { totalBlacklisted: 0, globalBans: 0, gymSpecificBans: 0, addedThisMonth: 0 } }),
     addToBlacklist: vi.fn().mockResolvedValue({ data: { id: 'new-1' }, message: 'Added' }),
-    toggleBlacklist: vi.fn().mockResolvedValue({ data: { id: 'm1', status: BLACKLIST_MEMBER_STATUS_VALUES.INACTIVE }, message: 'Updated' }),
+    toggleBlacklist: vi.fn().mockResolvedValue({ data: { id: '660bf9a5-cb2b-4245-b4d5-958abcdd3e8d', status: BLACKLIST_MEMBER_STATUS_VALUES.INACTIVE }, message: 'Updated' }),
     removeFromBlacklist: vi.fn(),
     propagateToAllBranches: vi.fn(),
   },
 }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => '/admin/blacklist',
+  usePathname: () => '/api/v1/admin/blacklist',
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 't1', role: 'ADMIN' } }) }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: '99999999-9999-4999-8999-999999999901', role: 'ADMIN' } }) }));
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -47,10 +47,10 @@ describe('useAdminBlacklistLogic confirmation contract', () => {
     const { result } = renderHook(() => useAdminBlacklistLogic(), { wrapper });
     await waitFor(() => expect(result.current.status).toBe('success'));
     await act(async () => {
-      await result.current.toggleBlacklist('m1');
+      await result.current.toggleBlacklist('660bf9a5-cb2b-4245-b4d5-958abcdd3e8d');
     });
     expect(confirm).toHaveBeenCalledOnce();
-    expect(AdminBlacklistApi.toggleBlacklist).toHaveBeenCalledWith('m1', expect.any(String));
+    expect(AdminBlacklistApi.toggleBlacklist).toHaveBeenCalledWith('660bf9a5-cb2b-4245-b4d5-958abcdd3e8d', expect.any(String));
   });
 
   it('requires explicit confirmation before creating a blacklist entry', async () => {
@@ -95,7 +95,7 @@ describe('useAdminBlacklistLogic confirmation contract', () => {
     const { result } = renderHook(() => useAdminBlacklistLogic(), { wrapper });
     await waitFor(() => expect(result.current.status).toBe('success'));
     await act(async () => {
-      await result.current.toggleBlacklist('m1');
+      await result.current.toggleBlacklist('660bf9a5-cb2b-4245-b4d5-958abcdd3e8d');
     });
     expect(AdminBlacklistApi.toggleBlacklist).not.toHaveBeenCalled();
   });

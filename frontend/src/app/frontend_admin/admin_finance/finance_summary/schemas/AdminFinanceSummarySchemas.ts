@@ -37,21 +37,35 @@ export const paymentSchema = z.object({
 });
 
 export const financeSummarySchema = z.object({
+    currency: z.string().length(3).optional(),
     totalRevenue: z.number().int().nonnegative(),
+    totalRevenueMinor: z.string().optional(),
     monthlyRevenue: z.number().int().nonnegative(),
+    monthlyRevenueMinor: z.string().optional(),
     pendingAmount: z.number().int().nonnegative(),
+    pendingAmountMinor: z.string().optional(),
     totalPayments: z.number().int().nonnegative(),
     totalExpenses: z.number().int().nonnegative(),
+    totalExpensesMinor: z.string().optional(),
+    approvedExpensesMinor: z.string().optional(),
+    totalPayrollMinor: z.string().optional(),
     netProfit: z.number().int(),
+    netProfitMinor: z.string().optional(),
+    periodRevenueMinor: z.string().optional(),
+    periodExpensesMinor: z.string().optional(),
+    periodNetProfitMinor: z.string().optional(),
+    otherMethodsMinor: z.string().optional(),
     revenueByMethod: z.object({
         UPI: z.number().int().nonnegative(),
         Cash: z.number().int().nonnegative(),
         Card: z.number().int().nonnegative(),
         NetBanking: z.number().int().nonnegative()
     }),
+    revenueByMethodBreakdown: z.record(z.string(), z.string()).optional(),
     monthlyData: z.array(z.object({
         month: z.string(),
-        revenue: z.number().int().nonnegative()
+        revenue: z.number().int().nonnegative(),
+        revenueMinor: z.string().optional()
     }))
 });
 

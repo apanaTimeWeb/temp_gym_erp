@@ -1,0 +1,15 @@
+{
+  "submodule": "security-audit-logs-explorer",
+  "role": "admin",
+  "domain": "admin-security",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "MasterDataSourceProvider",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

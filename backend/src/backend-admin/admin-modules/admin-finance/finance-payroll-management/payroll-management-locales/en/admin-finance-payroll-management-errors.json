@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "finance_payroll_management": {
+      "unauthenticated": "Authentication required to manage payrolls.",
+      "invalidId": "Identifier must be a valid UUID.",
+      "invalidMonth": "Month must follow YYYY-MM format.",
+      "invalidCurrency": "Currency must be an uppercase 3-letter ISO-4217 code.",
+      "invalidAmount": "Paid amount cannot exceed total payroll amount.",
+      "staffMismatch": "Staff member on an existing payroll cannot be changed.",
+      "reversalRequired": "Paid amount cannot be decreased directly; post a compensating reversal.",
+      "staffNotFound": "Active staff member was not found for this gym.",
+      "branchNotFound": "Branch was not found for this gym.",
+      "recordNotFound": "Payroll record was not found for this gym.",
+      "duplicateRun": "A payroll run already exists for this staff member and month.",
+      "queryFailed": "Unable to load payrolls at this time.",
+      "mutationFailed": "Unable to save payroll at this time."
+    }
+  }
+}

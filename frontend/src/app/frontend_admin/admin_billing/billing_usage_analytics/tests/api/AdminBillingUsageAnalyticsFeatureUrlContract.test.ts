@@ -8,9 +8,9 @@ describe('billing_usage_analytics route and API contract', () => {
     expect(ADMIN_USAGE_ROUTES.dashboard).toBe('/frontend_admin/admin_dashboard/dashboard_overview');
   });
 
-  it('scopes all API endpoints strictly under the /admin/usage prefix', () => {
+  it('scopes all API endpoints strictly under the /api/v1/admin/usage prefix', () => {
     for (const endpoint of Object.values(ADMIN_USAGE_API)) {
-      expect(endpoint.startsWith('/admin/usage')).toBe(true);
+      expect(endpoint.startsWith('/api/v1/admin/usage')).toBe(true);
     }
   });
 });

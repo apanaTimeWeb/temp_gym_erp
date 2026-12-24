@@ -9,9 +9,22 @@ import { format, isValid, parseISO } from 'date-fns';
 
 export const statusSchema = z.union([z.literal("idle"), z.literal("loading"), z.literal("success"), z.literal("error")]);
 
-export const couponTypeSchema = z.union([z.literal("percentage"), z.literal("flat")]);
+export const couponTypeSchema = z.preprocess((v) => {
+  if (typeof v !== 'string') return v;
+  const u = v.toUpperCase();
+  if (u === 'PERCENT' || u === 'PERCENTAGE') return 'percentage';
+  if (u === 'FLAT') return 'flat';
+  return v;
+}, z.union([z.literal("percentage"), z.literal("flat")]));
 
-export const couponStatusSchema = z.union([z.literal("active"), z.literal("inactive"), z.literal("expired")]);
+export const couponStatusSchema = z.preprocess((v) => {
+  if (typeof v !== 'string') return v;
+  const u = v.toUpperCase();
+  if (u === 'ACTIVE') return 'active';
+  if (u === 'DISABLED' || u === 'INACTIVE') return 'inactive';
+  if (u === 'EXPIRED') return 'expired';
+  return v;
+}, z.union([z.literal("active"), z.literal("inactive"), z.literal("expired")]));
 
 /** Date-only values must be compared in local calendar space, never via UTC midnight. */
 export const couponCalendarDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
@@ -29,9 +42,14 @@ export const couponSchema = z.object({
     description: z.string(),
     type: couponTypeSchema,
     value: z.number().finite().nonnegative(),
+    currency: z.string().length(3).optional(),
+    discountValueMinor: z.string().optional(),
+    discountPercent: z.number().finite().nonnegative().optional(),
     minOrderAmount: z.number().int().nonnegative(),
+    minOrderAmountMinor: z.string().optional(),
     maxDiscount: z.number().int().nonnegative(),
-    usageLimit: z.number().int().positive(),
+    maxDiscountMinor: z.string().optional(),
+    usageLimit: z.number().int().positive().nullable().transform((v) => v ?? 0),
     usedCount: z.number().int().nonnegative(),
     assignedGyms: z.array(z.string()),
     assignedGymNames: z.array(z.string()),
@@ -63,7 +81,10 @@ export const couponsKpiDataSchema = z.object({
     totalCoupons: z.number().int().nonnegative(),
     activeCoupons: z.number().int().nonnegative(),
     totalRedeemed: z.number().int().nonnegative(),
-    revenueLost: z.number().int().nonnegative()
+    revenueLost: z.number().int().nonnegative(),
+    revenueLostMinor: z.string().optional(),
+    currency: z.string().length(3).optional(),
+    hasMixedCurrencies: z.boolean().optional()
 });
 
 export const couponFormSchema = z.object({

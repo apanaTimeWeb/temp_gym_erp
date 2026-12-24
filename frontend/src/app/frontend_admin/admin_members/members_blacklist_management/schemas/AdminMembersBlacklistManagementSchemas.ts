@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 export const statusSchema = z.union([z.literal("idle"), z.literal("loading"), z.literal("success"), z.literal("error")]);
 
-export const blacklistScopeSchema = z.union([z.literal("global"), z.literal("specific")]);
+export const blacklistScopeSchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.union([z.literal("global"), z.literal("specific")]));
 
 export const blacklistedMemberSchema = z.object({
     id: z.string(),

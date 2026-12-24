@@ -13,7 +13,7 @@ function mockQueries() {
     const key = JSON.stringify(options.queryKey);
     if (key.includes('templates')) return { data: { data: [{ id: 'tpl1', body: 'Hi {name}' }] }, status: 'success' } as never;
     if (key.includes('audiences')) return { data: { data: [{ id: 'aud1' }] }, status: 'success' } as never;
-    return { data: { data: { recipients: [{ id: 'r1', name: 'Riya', phone: '919876543210' }] } }, status: 'success' } as never;
+    return { data: { data: { recipients: [{ id: 'a92c3f4c-70f2-4622-a948-d3ac0074a804', name: 'Riya', phone: '919876543210' }] } }, status: 'success' } as never;
   });
 }
 

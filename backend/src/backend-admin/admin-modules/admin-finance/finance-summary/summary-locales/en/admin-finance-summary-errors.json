@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "finance_summary": {
+      "unauthenticated": "Authentication required to access finance summary.",
+      "invalidRange": "Valid date range (startDate <= endDate, max 366 days for custom range) is required.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load finance summary at this time."
+    }
+  }
+}

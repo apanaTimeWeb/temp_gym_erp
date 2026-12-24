@@ -12,11 +12,11 @@ describe('logErrorToMonitoring', () => {
     configureAdminMonitoringAdapter({ captureException });
     const error = Object.assign(new Error('sensitive message must not be forwarded'), { digest: 'digest-1', stack: 'sensitive stack' });
 
-    logErrorToMonitoring(error, { module: 'admin_members', route: '/admin/members' });
+    logErrorToMonitoring(error, { module: 'admin_members', route: '/api/v1/admin/members' });
 
     expect(captureException).toHaveBeenCalledOnce();
     const payload = captureException.mock.calls[0][0];
-    expect(payload).toEqual(expect.objectContaining({ errorName: 'Error', digest: 'digest-1', module: 'admin_members', route: '/admin/members' }));
+    expect(payload).toEqual(expect.objectContaining({ errorName: 'Error', digest: 'digest-1', module: 'admin_members', route: '/api/v1/admin/members' }));
     expect(JSON.stringify(payload)).not.toContain('sensitive');
     expect(JSON.stringify(payload)).not.toContain('stack');
   });

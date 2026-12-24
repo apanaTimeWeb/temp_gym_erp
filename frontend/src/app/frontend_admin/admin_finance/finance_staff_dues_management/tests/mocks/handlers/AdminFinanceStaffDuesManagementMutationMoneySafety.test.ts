@@ -8,7 +8,7 @@ const server = setupServer(...adminFinanceStaffDuesManagementMockHandlers);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
 beforeEach(async () => {
-  const response = await fetch(`${origin}/admin/hr/__mock-reset`, { method: 'HEAD' });
+  const response = await fetch(`${origin}/api/v1/admin/hr/__mock-reset`, { method: 'HEAD' });
   expect(response.status).toBe(204);
 });
 const send = (path: string, payload: unknown, method = 'POST') => fetch(`${origin}${path}`, {
@@ -22,14 +22,14 @@ describe('Staff Dues MSW mutation money safety', () => {
     expect(isAdminFinanceStaffDuesMockAmountValid(250)).toBe(true);
   });
   it('rejects coercion and overpayment without altering due balance', async () => {
-    const list = async () => (await (await fetch(`${origin}/admin/hr/staff?limit=100`)).json()).data.staff;
-    const initial = (await list()).find((s: { id: string }) => s.id === 's2').currentDue;
+    const list = async () => (await (await fetch(`${origin}/api/v1/admin/hr/staff?limit=100`)).json()).data.staff;
+    const initial = (await list()).find((s: { id: string }) => s.id === '22222222-2222-4222-8222-222222222202').currentDue;
     expect(initial).toBeGreaterThan(0);
     for (const amount of ['200', true, null, -1, initial + 1]) {
-      expect((await send('/admin/hr/dues/pay', { staffId: 's2', amount })).status).toBe(400);
+      expect((await send('/api/v1/admin/hr/dues/pay', { staffId: '22222222-2222-4222-8222-222222222202', amount })).status).toBe(400);
     }
-    expect((await list()).find((s: { id: string }) => s.id === 's2').currentDue).toBe(initial);
-    expect((await send('/admin/hr/dues/pay', { staffId: 's2', amount: 200 })).status).toBe(200);
-    expect((await list()).find((s: { id: string }) => s.id === 's2').currentDue).toBe(initial - 200);
+    expect((await list()).find((s: { id: string }) => s.id === '22222222-2222-4222-8222-222222222202').currentDue).toBe(initial);
+    expect((await send('/api/v1/admin/hr/dues/pay', { staffId: '22222222-2222-4222-8222-222222222202', amount: 200 })).status).toBe(200);
+    expect((await list()).find((s: { id: string }) => s.id === '22222222-2222-4222-8222-222222222202').currentDue).toBe(initial - 200);
   });
 });

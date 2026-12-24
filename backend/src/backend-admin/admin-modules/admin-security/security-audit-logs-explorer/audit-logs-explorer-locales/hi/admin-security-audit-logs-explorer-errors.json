@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "security_audit_logs_explorer": {
+      "unauthenticated": "ऑडिट लॉग देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidRange": "मान्य तिथि सीमा (YYYY-MM-DD, from <= to, अधिकतम 366 दिन) आवश्यक है।",
+      "invalidId": "मान्य UUIDv4 ऑडिट लॉग पहचानकर्ता आवश्यक है।",
+      "notFound": "इस जिम के लिए ऑडिट लॉग रिकॉर्ड नहीं मिला।",
+      "queryFailed": "इस समय ऑडिट लॉग लोड करने में असमर्थ हैं।"
+    }
+  }
+}

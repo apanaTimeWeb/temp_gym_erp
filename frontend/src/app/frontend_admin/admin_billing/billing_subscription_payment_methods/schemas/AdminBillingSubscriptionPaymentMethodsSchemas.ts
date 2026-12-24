@@ -10,7 +10,7 @@ import type { InvoiceStatus, PaymentMethodType, BillingCycle, SubscriptionStatus
 const isoDateSchema = z.string().refine((value) => isValid(parseISO(value)), 'Invalid ISO date');
 const planTier = z.enum(ADMIN_SUBSCRIPTIONS_PLAN_TIER_VALUES);
 const invoiceStatus = z.enum(Object.values(ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES) as [InvoiceStatus, ...InvoiceStatus[]]);
-const paymentMethodType = z.enum(Object.values(ADMIN_SUBSCRIPTIONS_PAYMENT_METHOD_TYPE_VALUES) as [PaymentMethodType, ...PaymentMethodType[]]);
+const paymentMethodType = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.enum(Object.values(ADMIN_SUBSCRIPTIONS_PAYMENT_METHOD_TYPE_VALUES) as [PaymentMethodType, ...PaymentMethodType[]]));
 const billingCycle = z.enum(Object.values(ADMIN_SUBSCRIPTIONS_BILLING_CYCLE_VALUES) as [BillingCycle, ...BillingCycle[]]);
 const subscriptionStatus = z.enum(Object.values(ADMIN_SUBSCRIPTIONS_STATUS_VALUES) as [SubscriptionStatus, ...SubscriptionStatus[]]);
 

@@ -2,8 +2,8 @@
 // DATA FLOW: seed fixtures → module-owned in-memory mock state → MSW handlers/tests → feature query result (admin_members/members_directory/mocks/fixtures/AdminMembersDirectoryBranchReferenceMockFixtures.ts)
 
 export const MOCK_MEMBERS_BRANCH_REFERENCES = [
-  { id: 'b1', name: 'Downtown Main' },
-  { id: 'b2', name: 'Westside Gym' },
-  { id: 'b3', name: 'Northside Arena' },
-  { id: 'b4', name: 'Eastside Fitness' },
+  { id: '11111111-1111-4111-8111-111111111101', name: 'Downtown Main' },
+  { id: '11111111-1111-4111-8111-111111111102', name: 'Westside Gym' },
+  { id: '11111111-1111-4111-8111-111111111103', name: 'Northside Arena' },
+  { id: '11111111-1111-4111-8111-111111111104', name: 'Eastside Fitness' },
 ] as const;

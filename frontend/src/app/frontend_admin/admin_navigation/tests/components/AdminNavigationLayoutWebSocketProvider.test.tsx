@@ -57,8 +57,8 @@ describe('AdminNavigationLayoutWebSocketProvider subscriber isolation', () => {
   it('continues to later subscribers when an earlier subscriber throws', () => {
     render(<AdminNavigationLayoutWebSocketProvider url="ws://localhost/admin"><SubscriberFixture /></AdminNavigationLayoutWebSocketProvider>);
     expect(mocks.dispatch).toBeTypeOf('function');
-    act(() => mocks.dispatch?.('permission.updated', { staffId: 'staff-1001' }));
-    expect(survivor).toHaveBeenCalledWith({ staffId: 'staff-1001' });
+    act(() => mocks.dispatch?.('permission.updated', { staffId: 'f79bfe73-9a58-498c-8d70-8e0fda92a17f' }));
+    expect(survivor).toHaveBeenCalledWith({ staffId: 'f79bfe73-9a58-498c-8d70-8e0fda92a17f' });
     expect(mocks.logErrorToMonitoring).toHaveBeenCalledWith(expect.any(Error), { module: 'admin_navigation' });
     expect(mocks.logErrorToMonitoring.mock.calls[0]?.[0].message).toBe('Admin WebSocket subscriber callback failed');
   });

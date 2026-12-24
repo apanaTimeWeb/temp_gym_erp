@@ -18,5 +18,5 @@ export const ADMIN_REPORTS_CROSS_DOMAIN_OVERVIEW_ROUTES = {
 } as const;
 
 export const ADMIN_REPORTS_CROSS_DOMAIN_OVERVIEW_API = {
-  overview: '/admin/reports/cross-domain/overview' as const,
+  overview: '/api/v1/admin/reports/cross-domain/overview' as const,
 } as const;

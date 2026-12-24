@@ -1,0 +1,110 @@
+// RESPONSIBILITY: Unit specs verifying status filter, BIGINT minor units, private pdf_object_key withholding, caching, RAG, and safe errors.
+// FLOW: Jest -> domain helpers & createSubInvoicesHarness() -> zero network/DB.
+
+import { UserRole } from '@/core/constants/auth.roles.constants';
+
+import {
+  parseInvoiceStatusFilter,
+  toMinorString,
+  toSafeMinorNumber,
+} from '@/backend-admin/admin-modules/admin-billing/billing-subscription-invoices/subscription-invoices-domain/admin-billing-subscription-invoices.domain';
+import {
+  SubInvoicesInvalidStatusException,
+  SubInvoicesQueryFailedException,
+  SubInvoicesUnauthenticatedException,
+} from '@/backend-admin/admin-modules/admin-billing/billing-subscription-invoices/subscription-invoices-exceptions/admin-billing-subscription-invoices.exceptions';
+import { createSubInvoicesHarness } from '@/backend-admin/admin-modules/admin-billing/billing-subscription-invoices/subscription-invoices-tests/harness/billing-subscription-invoices.harness';
+
+import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { Response } from 'express';
+
+const GYM_A = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const INV_1 = '33333333-0000-4000-8000-000000000001';
+const REQ_ID = '88888888-8888-4888-8888-888888888881';
+
+const ACTOR: AuthenticatedActor = {
+  userId: '99999999-9999-4999-8999-999999999991',
+  role: UserRole.ADMIN,
+  deviceSessionId: '66666666-6666-4666-8666-666666666666',
+  permVersion: 1,
+};
+
+function mockResponse(): { res: Response; setHeader: jest.Mock } {
+  const setHeader = jest.fn();
+  return { res: { setHeader } as unknown as Response, setHeader };
+}
+
+describe('admin-billing/billing-subscription-invoices Service & Domain', () => {
+  it('validates canonical status filters and exact integer minor-unit conversions', () => {
+    expect(parseInvoiceStatusFilter('ALL')).toBeNull();
+    expect(parseInvoiceStatusFilter('paid')).toBe('PAID');
+    expect(() => parseInvoiceStatusFilter('CANCELLED')).toThrow(SubInvoicesInvalidStatusException);
+    expect(toMinorString('499900')).toBe('499900');
+    expect(toMinorString(null)).toBe('0');
+    expect(toSafeMinorNumber('499900')).toBe(499900);
+  });
+
+  it('maps MASTER_DB invoice rows with minor units, withheld private PDF key, caching, and ?format=rag', async () => {
+    const harness = createSubInvoicesHarness(GYM_A, REQ_ID);
+    harness.readRepo.findInvoices.mockResolvedValueOnce({
+      total: 1,
+      rows: [{
+        id: INV_1,
+        invoice_number: 'INV-2026-001',
+        issued_at: '2026-12-01T00:00:00.000Z',
+        due_at: '2026-12-07T00:00:00.000Z',
+        paid_at: '2026-12-02T10:00:00.000Z',
+        created_at: '2026-12-01T00:00:00.000Z',
+        subtotal_minor: '423644',
+        discount_minor: '0',
+        tax_minor: '76256',
+        total_minor: '499900',
+        currency: 'INR',
+        status: 'PAID',
+        invoice_type: 'RECURRING',
+        plan_name: 'Growth',
+        billing_cycle: 'MONTHLY',
+        has_pdf: true,
+        notes: null,
+      }],
+    });
+
+    const r1 = mockResponse();
+    const res = await harness.controller.fetchInvoices(ACTOR, { page: 1, limit: 10 }, r1.res);
+    expect(typeof res).toBe('object');
+    if (typeof res !== 'string') {
+      expect(res.data[0]).toMatchObject({
+        invoiceNo: 'INV-2026-001',
+        amount: 499900,
+        amountMinor: '499900',
+        taxAmount: 76256,
+        currency: 'INR',
+        status: 'PAID',
+        billingCycle: 'MONTHLY',
+        pdfUrl: null,
+        hasPdf: true,
+      });
+      expect(res.meta.total).toBe(1);
+    }
+
+    const r2 = mockResponse();
+    const rag = await harness.controller.fetchInvoices(ACTOR, { page: 1, limit: 10, format: 'rag' }, r2.res);
+    expect(r2.setHeader).toHaveBeenCalledWith('Content-Type', 'text/markdown; charset=utf-8');
+    expect(String(rag)).toContain('INV-2026-001');
+    expect(harness.readRepo.findInvoices).toHaveBeenCalledTimes(1);
+  });
+
+  it('denies unauthenticated (401) and maps MASTER_DB failures to safe 500', async () => {
+    const harness = createSubInvoicesHarness(GYM_A, REQ_ID);
+    const { res } = mockResponse();
+
+    await expect(harness.controller.fetchInvoices(undefined, { page: 1, limit: 10 }, res)).rejects.toThrow(
+      SubInvoicesUnauthenticatedException,
+    );
+
+    harness.readRepo.findInvoices.mockRejectedValueOnce(new Error('secret db failure'));
+    await expect(harness.service.listInvoices({ page: 1, limit: 10 })).rejects.toThrow(
+      SubInvoicesQueryFailedException,
+    );
+  });
+});

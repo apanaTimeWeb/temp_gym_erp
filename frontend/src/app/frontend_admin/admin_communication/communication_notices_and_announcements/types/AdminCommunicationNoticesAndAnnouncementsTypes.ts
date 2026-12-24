@@ -52,5 +52,8 @@ export interface AdminAnnouncementsQueryParams {
   search?: string;
   status?: AnnouncementStatus;
   priority?: AnnouncementPriority;
+  /** Canonical branch UUIDv4 filter (preferred over deprecated gymId alias — FCR-075). */
+  branchId?: string;
+  /** @deprecated Use branchId (UUIDv4). Retained only for backward compatibility. */
   gymId?: string;
 }

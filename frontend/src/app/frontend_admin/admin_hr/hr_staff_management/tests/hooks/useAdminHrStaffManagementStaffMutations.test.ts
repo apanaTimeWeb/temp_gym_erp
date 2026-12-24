@@ -20,7 +20,7 @@ vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/app/frontend_admin/admin_hr/hr_staff_management/hooks/useAdminHrStaffManagementConfirm', () => ({ useAdminNavigationLayoutConfirm: () => ({ confirm }) }));
 
 const staff: Staff = {
-  id: 's1', name: 'Riya', email: 'riya@example.com', phone: '9876543210', role: 'Trainer', salary: 25000,
+  id: '22222222-2222-4222-8222-222222222201', name: 'Riya', email: 'riya@example.com', phone: '9876543210', role: 'Trainer', salary: 25000,
   branch: 'b1', gender: 'FEMALE', joinDate: '2026-01-01', isActive: true,
 };
 

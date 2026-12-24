@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "communication_notifications_center": {
+      "listFetched": "Notifications fetched successfully.",
+      "markedRead": "Notification marked as read.",
+      "allMarkedRead": "All notifications marked as read."
+    }
+  }
+}

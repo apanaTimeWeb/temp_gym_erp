@@ -28,11 +28,11 @@ describe('hr_performance_analytics safe error and tenant scope helpers', () => {
   });
 
   it('checks tenantScope strictly at queryKey[1..4] including userId', () => {
-    const scope = { tenantId: 't1', branchId: 'b1', role: 'admin', userId: 'u1' };
+    const scope = { tenantId: '99999999-9999-4999-8999-999999999901', branchId: '11111111-1111-4111-8111-111111111101', role: 'admin', userId: 'u1' };
     const key = ADMIN_HR_PERFORMANCE_QUERY_KEYS.scopedKey(scope, 'performance');
     expect(isSameHrPerformanceTenantScope(key, scope)).toBe(true);
     expect(isSameHrPerformanceTenantScope(key, { ...scope, userId: 'u2' })).toBe(false);
-    expect(isSameHrPerformanceTenantScope(key, { ...scope, branchId: 'b2' })).toBe(false);
+    expect(isSameHrPerformanceTenantScope(key, { ...scope, branchId: '11111111-1111-4111-8111-111111111102' })).toBe(false);
     expect(isSameHrPerformanceTenantScope(['admin_hr_performance', 't1'], scope)).toBe(false);
   });
 });

@@ -1,0 +1,21 @@
+{
+  "submodule": "finance-payroll-management",
+  "role": "admin",
+  "domain": "admin-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "PAYROLL.RECORD.CREATED",
+    "PAYROLL.RECORD.UPDATED",
+    "PAYROLL.RECORD.PAID"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -22,7 +22,7 @@ vi.mock('@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/compo
 }));
 
 describe('Finance Profit and Loss Report URL date controls', () => {
-  beforeEach(() => { route.query = new URLSearchParams('range=custom&branchId=g1&page=5'); route.replace.mockReset(); });
+  beforeEach(() => { route.query = new URLSearchParams('range=custom&branchId=11111111-1111-4111-8111-111111111101&page=5'); route.replace.mockReset(); });
   it('retains unrelated filters and clears pagination for rapid selected date changes', () => {
     render(<AdminFinanceProfitAndLossReportDateFilterDropdown />);
     fireEvent.click(screen.getByTestId('pnl-start'));
@@ -30,7 +30,7 @@ describe('Finance Profit and Loss Report URL date controls', () => {
     const finalUrl = new URL(String(route.replace.mock.lastCall?.[0]), 'https://example.test');
     expect(finalUrl.searchParams.get('startDate')).toBe('2026-10-10');
     expect(finalUrl.searchParams.get('endDate')).toBe('2026-10-20');
-    expect(finalUrl.searchParams.get('branchId')).toBe('g1');
+    expect(finalUrl.searchParams.get('branchId')).toBe('11111111-1111-4111-8111-111111111101');
     expect(finalUrl.searchParams.has('page')).toBe(false);
     expect(route.replace).toHaveBeenCalledTimes(2);
   });

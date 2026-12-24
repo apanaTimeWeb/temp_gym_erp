@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "attendance_reports": {
+      "reportOk": "Attendance report fetched successfully.",
+      "branchRefsOk": "Attendance report branch references fetched successfully."
+    }
+  }
+}

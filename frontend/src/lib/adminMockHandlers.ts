@@ -57,11 +57,17 @@ let currentAdminProfile = structuredClone(MOCK_ADMIN_PROFILE);
 let currentAdminSettings = structuredClone(MOCK_ADMIN_SETTINGS);
 
 export function handleAdminMockApiRequest(
-  urlPath: string,
+  rawUrlPath: string,
   method: string,
   searchParams: URLSearchParams,
   options?: RequestInit
 ): ApiResponse<unknown> | null {
+  // Normalize canonical /api/v1/admin/* prefix to /admin/* for mock routing parity.
+  const urlPath = rawUrlPath.startsWith('/api/v1/admin/')
+    ? `/admin/${rawUrlPath.slice('/api/v1/admin/'.length)}`
+    : rawUrlPath === '/api/v1/admin'
+      ? '/admin'
+      : rawUrlPath;
   // 1. Dashboard
   if (
     urlPath === '/admin/dashboard' ||
@@ -444,6 +450,32 @@ export function handleAdminMockApiRequest(
   }
 
   // 6. Reports Endpoints (Members, PnL, Revenue, Payroll, Export, Branches)
+  if (
+    urlPath === '/admin/reports/members/branch-references' ||
+    urlPath === '/admin/reports/payroll/branch-references' ||
+    urlPath === '/admin/reports/pnl/branch-references' ||
+    urlPath === '/admin/reports/revenue/branch-references' ||
+    urlPath === '/admin/reports/attendance/branch-references'
+  ) {
+    return buildMockSuccess({ items: MOCK_REPORTS_BRANCH_REFERENCES });
+  }
+  if (urlPath === '/admin/data-export/requests') {
+    let body: Record<string, unknown> = {};
+    try { body = typeof options?.body === 'string' ? JSON.parse(options.body) : {}; } catch {}
+    return buildMockSuccess(
+      {
+        requestId: `exp_${Date.now()}`,
+        status: 'QUEUED',
+        dataType: String(body.dataType ?? 'FULL_REPORT').toUpperCase(),
+        format: String(body.format ?? 'CSV').toUpperCase(),
+        fromDate: String(body.fromDate ?? '2026-01-01'),
+        toDate: String(body.toDate ?? '2026-12-31'),
+        branchId: (body.branchId as string | undefined) ?? null,
+        expiresAt: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
+      },
+      'Export request queued',
+    );
+  }
   if (urlPath === '/admin/reports/members') {
     const branchId = searchParams.get('branchId') || searchParams.get('gymId') || 'all';
     return buildMockSuccess(getAdminSalesMembershipGrowthReportFixture({ gymId: branchId }));
@@ -481,7 +513,10 @@ export function handleAdminMockApiRequest(
   }
 
   // 7. Finance PnL, Plan Revenue, Payouts, Summary
-  if (urlPath === '/frontend_admin/admin_finance_performance/admin_finance/admin_finance_pnl') {
+  if (
+    urlPath === '/admin/finance/branch-pnl' ||
+    urlPath === '/frontend_admin/admin_finance_performance/admin_finance/admin_finance_pnl'
+  ) {
     const period = (searchParams.get('period') || 'THIS_MONTH') as Parameters<typeof getAdminFinancePnlFixtureByPeriod>[0];
     const sortKey = searchParams.get('sortKey') || 'netProfit';
     const sortDir = searchParams.get('sortDir') || 'desc';
@@ -644,7 +679,10 @@ export function handleAdminMockApiRequest(
   if (urlPath === '/admin/hr/dues/pay') {
     return buildMockSuccess(null, 'Staff due payment recorded');
   }
-  if (urlPath === '/frontend_admin/admin_staff_franchise/admin_hr/admin_hr_performance') {
+  if (
+    urlPath === '/admin/hr/performance' ||
+    urlPath === '/frontend_admin/admin_staff_franchise/admin_hr/admin_hr_performance'
+  ) {
     const search = (searchParams.get('search') || '').toLowerCase();
     const filtered = MOCK_ADMIN_STAFF_PERFORMANCE.filter(s =>
       !search || `${s.name} ${s.role} ${s.branchName}`.toLowerCase().includes(search)

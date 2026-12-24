@@ -13,8 +13,8 @@ export const ADMIN_FINANCE_PAYMENTS_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_PAYMENTS_API = {
-  paymentsBase: '/admin/finance/payments',
-  payments: '/admin/finance/payments/fetchPayments',
-  summary: '/admin/finance/summary',
-  paymentsByMember: (memberId: string) => `/admin/finance/payments/member/${encodeFinancePaymentsPathSegment(memberId)}`,
+  paymentsBase: '/api/v1/admin/finance/payments',
+  payments: '/api/v1/admin/finance/payments/fetchPayments',
+  summary: '/api/v1/admin/finance/summary',
+  paymentsByMember: (memberId: string) => `/api/v1/admin/finance/payments/member/${encodeFinancePaymentsPathSegment(memberId)}`,
 } as const;

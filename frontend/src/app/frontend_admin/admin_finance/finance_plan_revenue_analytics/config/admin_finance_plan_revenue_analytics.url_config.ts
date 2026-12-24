@@ -9,5 +9,5 @@ export const ADMIN_FINANCE_PLAN_REVENUE_ANALYTICS_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_PLAN_REVENUE_ANALYTICS_API = {
-  planRevenue: '/admin/plans/fetchPlanRevenue',
+  planRevenue: '/api/v1/admin/plans/fetchPlanRevenue',
 } as const;

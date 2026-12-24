@@ -14,8 +14,8 @@ export const ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_ROUTES = {
 } as const;
 
 export const ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API = {
-  permissions: '/admin/permissions',
-  overrides: '/admin/permissions/overrides',
-  staff: (staffId: string) => `/admin/permissions/${encodeSecurityPermissionsManagementPathSegment(staffId)}`,
-  reset: (staffId: string) => `/admin/permissions/${encodeSecurityPermissionsManagementPathSegment(staffId)}/reset`,
+  permissions: '/api/v1/admin/permissions',
+  overrides: '/api/v1/admin/permissions/overrides',
+  staff: (staffId: string) => `/api/v1/admin/permissions/${encodeSecurityPermissionsManagementPathSegment(staffId)}`,
+  reset: (staffId: string) => `/api/v1/admin/permissions/${encodeSecurityPermissionsManagementPathSegment(staffId)}/reset`,
 } as const;

@@ -8,6 +8,7 @@ export const branchExpenseItemSchema = z.object({
     id: z.string(),
     label: z.string(),
     amount: z.number().int(),
+    currency: z.string().length(3).optional(),
     category: z.string(),
     date: z.string()
 });
@@ -16,6 +17,7 @@ export const branchRevenueItemSchema = z.object({
     id: z.string(),
     label: z.string(),
     amount: z.number().int(),
+    currency: z.string().length(3).optional(),
     method: z.string(),
     date: z.string()
 });
@@ -25,14 +27,14 @@ export const branchStaffMemberSchema = z.object({
     name: z.string(),
     role: z.string(),
     shift: z.string(),
-    status: z.union([z.literal("active"), z.literal("on-leave")])
+    status: z.preprocess((v) => typeof v === 'string' ? (v.toUpperCase() === 'ON_LEAVE' ? 'on-leave' : v.toUpperCase() === 'INACTIVE' ? 'on-leave' : v.toLowerCase()) : v, z.union([z.literal("active"), z.literal("on-leave")]))
 });
 
 export const branchStudentSchema = z.object({
     id: z.string(),
     name: z.string(),
     plan: z.string(),
-    status: z.union([z.literal("active"), z.literal("expired")]),
+    status: z.preprocess((v) => typeof v === 'string' ? (v.toUpperCase() === 'ACTIVE' ? 'active' : 'expired') : v, z.union([z.literal("active"), z.literal("expired")])),
     joinDate: z.string()
 });
 
@@ -50,7 +52,8 @@ export const branchSchema = z.object({
     maxCapacity: z.number().int().nonnegative().optional(),
     currentOccupancy: z.number().int().nonnegative().optional(),
     equipmentCount: z.number().int().nonnegative().optional(),
-    status: z.union([z.literal("active"), z.literal("inactive")]),
+    status: z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.union([z.literal("active"), z.literal("inactive")])),
+    currency: z.string().length(3).optional(),
     revenue: z.number().int(),
     expenses: z.number().int(),
     studentsCount: z.number().int().nonnegative(),

@@ -3,9 +3,9 @@ import type { ReportDateRange, PayrollReportData } from '@/app/frontend_admin/ad
 
 export const MOCK_ADMIN_FINANCE_PAYROLL_REPORT: PayrollReportData = {
   payrollSummary: [
-    { gymId: 'g1', gymName: 'Downtown Main', totalStaff: 45, totalPayroll: 850000, paid: 850000, pending: 0, advances: 50000 },
-    { gymId: 'g2', gymName: 'Westside Gym', totalStaff: 30, totalPayroll: 620000, paid: 600000, pending: 20000, advances: 15000 },
-    { gymId: 'g3', gymName: 'Northside Arena', totalStaff: 22, totalPayroll: 410000, paid: 390000, pending: 20000, advances: 8000 },
+    { gymId: '11111111-1111-4111-8111-111111111101', gymName: 'Downtown Main', totalStaff: 45, totalPayroll: 850000, paid: 850000, pending: 0, advances: 50000 },
+    { gymId: '11111111-1111-4111-8111-111111111102', gymName: 'Westside Gym', totalStaff: 30, totalPayroll: 620000, paid: 600000, pending: 20000, advances: 15000 },
+    { gymId: '11111111-1111-4111-8111-111111111103', gymName: 'Northside Arena', totalStaff: 22, totalPayroll: 410000, paid: 390000, pending: 20000, advances: 8000 },
   ],
 };
 

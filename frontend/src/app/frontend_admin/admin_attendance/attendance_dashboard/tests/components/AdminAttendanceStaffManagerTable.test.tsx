@@ -96,7 +96,7 @@ describe('AdminAttendanceStaffManagerTable live MSW & RHF integration', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     // Pick staff member from API-loaded roster + enter check-in time & date
-    fireEvent.change(screen.getByLabelText(/Select from Roster/i), { target: { value: 'staff-4' } });
+    fireEvent.change(screen.getByLabelText(/Select from Roster/i), { target: { value: 'ecd7dbc4-3458-449d-a8d6-b93e6c404063' } });
     fireEvent.change(screen.getByLabelText(/Check-In Time/i), { target: { value: '09:05 AM' } });
     fireEvent.change(screen.getByLabelText(/Reason \/ Audit Justification/i), { target: { value: 'Manual biometric fallback' } });
 
@@ -132,7 +132,7 @@ describe('AdminAttendanceStaffManagerTable live MSW & RHF integration', () => {
 
   it('renders error alert and retries on 500 server failure', async () => {
     adminFeatureMockServer.use(
-      createAdminAttendanceDashboardScenarioHandler('SERVER_500', '*/admin/attendance/staff-records'),
+      createAdminAttendanceDashboardScenarioHandler('SERVER_500', '*/api/v1/admin/attendance/staff-records'),
     );
     expect(ADMIN_ATTENDANCE_DASHBOARD_SCENARIOS.SERVER_500.statusCode).toBe(500);
 

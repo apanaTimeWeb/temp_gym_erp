@@ -33,11 +33,11 @@ describe('members_blacklist_management safe error, scope guard, and fail-closed 
   });
 
   it('matches tenantScope object strictly at queryKey[1] including userId', () => {
-    const scope = { tenantId: 't1', branchId: 'b1', role: 'admin', userId: 'u1' };
+    const scope = { tenantId: '99999999-9999-4999-8999-999999999901', branchId: '11111111-1111-4111-8111-111111111101', role: 'admin', userId: 'u1' };
     const key = ADMIN_BLACKLIST_QUERY_KEYS.scopedKey(scope, 'list');
     expect(isSameBlacklistTenantScope(key, scope)).toBe(true);
     expect(isSameBlacklistTenantScope(key, { ...scope, userId: 'u2' })).toBe(false);
-    expect(isSameBlacklistTenantScope(key, { ...scope, branchId: 'b2' })).toBe(false);
+    expect(isSameBlacklistTenantScope(key, { ...scope, branchId: '11111111-1111-4111-8111-111111111102' })).toBe(false);
     expect(isSameBlacklistTenantScope(['admin_blacklist', 'invalid'], scope)).toBe(false);
   });
 

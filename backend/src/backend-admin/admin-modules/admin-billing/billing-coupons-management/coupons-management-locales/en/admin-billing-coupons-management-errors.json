@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "billing_coupons_management": {
+      "unauthenticated": "Authentication required to manage coupons.",
+      "invalidId": "Coupon identifier must be a valid UUID.",
+      "invalidDateRange": "Validity dates must be valid calendar dates with validFrom <= validUntil.",
+      "invalidDiscountValue": "FLAT coupons require positive minor units; PERCENT coupons require integer 1..100.",
+      "invalidBranchScope": "assignedGyms must be [\"all\"] or 1..50 unique branch UUIDs without \"all\".",
+      "invalidUsageLimit": "usageLimit must be greater than or equal to current usedCount.",
+      "invalidCurrency": "Currency must be a valid 3-letter uppercase ISO-4217 code.",
+      "notFound": "Coupon was not found for this gym.",
+      "branchNotFound": "One or more assigned branches were not found for this gym.",
+      "duplicateCode": "An active coupon with this code already exists in this gym.",
+      "couponExpired": "Expired coupons cannot be edited or toggled.",
+      "queryFailed": "Unable to load coupons at this time.",
+      "mutationFailed": "Unable to save coupon changes at this time."
+    }
+  }
+}

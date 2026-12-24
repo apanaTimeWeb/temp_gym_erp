@@ -35,7 +35,7 @@ const setForm = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(useQuery).mockReturnValue({
-    data: { data: [{ id: 'p1', name: 'Gold', tier: 'PREMIUM', price1Month: 100, price3Month: 270, price6Month: 500, price12Month: 900, features: ['A'], isActive: true }], meta: { total: 1, totalPages: 1 } },
+    data: { data: [{ id: '33333333-3333-4333-8333-333333333301', name: 'Gold', tier: 'PREMIUM', price1Month: 100, price3Month: 270, price6Month: 500, price12Month: 900, features: ['A'], isActive: true }], meta: { total: 1, totalPages: 1 } },
     status: 'success',
     refetch: vi.fn(),
   } as never);
@@ -77,7 +77,7 @@ describe('useAdminPlansLogic', () => {
   it('populates advanced plan fields on openEdit and maps them on save', async () => {
     const { result } = renderHook(() => useAdminPlansLogic());
     act(() => result.current.openEdit({
-      id: 'p2',
+      id: '33333333-3333-4333-8333-333333333302',
       name: 'Platinum',
       tier: 'Gold',
       price1Month: 200,
@@ -93,7 +93,7 @@ describe('useAdminPlansLogic', () => {
       taxRate: 18,
     }));
 
-    expect(setEditId).toHaveBeenCalledWith('p2');
+    expect(setEditId).toHaveBeenCalledWith('33333333-3333-4333-8333-333333333302');
     expect(setForm).toHaveBeenCalledWith({
       name: 'Platinum',
       tier: 'Gold',

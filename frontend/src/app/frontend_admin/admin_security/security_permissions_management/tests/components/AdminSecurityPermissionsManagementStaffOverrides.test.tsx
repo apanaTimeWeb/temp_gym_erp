@@ -14,7 +14,7 @@ const toggleStaffPermission = vi.fn();
 const resetToDefaults = vi.fn();
 const clearFilters = vi.fn();
 const baseLogic = {
-  overrides: [{ staffId: 's1', staffName: 'Riya Singh', role: 'manager', overrides: { 'members.view': true, 'future.unknown': true } }],
+  overrides: [{ staffId: '22222222-2222-4222-8222-222222222201', staffName: 'Riya Singh', role: 'manager', overrides: { 'members.view': true, 'future.unknown': true } }],
   allOverridesCount: 1,
   hasActiveFilters: false,
   clearFilters,
@@ -31,9 +31,9 @@ describe('AdminPermissionsStaffOverrides', () => {
     expect(screen.getByText('future.unknown')).toBeTruthy();
     expect(screen.getByTestId('admin_permissions-unknown-permission-0-1').querySelector('button')).toBeNull();
     fireEvent.click(screen.getByTestId('admin_permissions-admin_permissions-staff-overrides-toggle-0-0'));
-    expect(toggleStaffPermission).toHaveBeenCalledWith('s1', 'Riya Singh', 'members.view', false);
+    expect(toggleStaffPermission).toHaveBeenCalledWith('22222222-2222-4222-8222-222222222201', 'Riya Singh', 'members.view', false);
     fireEvent.click(screen.getByRole('button', { name: /permissions\.admin_permissions_staff_overrides\.text_299ef4aaf3/i }));
-    expect(resetToDefaults).toHaveBeenCalledWith('s1', 'Riya Singh', 'manager');
+    expect(resetToDefaults).toHaveBeenCalledWith('22222222-2222-4222-8222-222222222201', 'Riya Singh', 'manager');
   });
   it('distinguishes a filtered-empty result and lets the user clear filters', () => {
     vi.mocked(useAdminPermissionsLogic).mockReturnValue({ ...baseLogic, overrides: [], allOverridesCount: 2, hasActiveFilters: true } as never);

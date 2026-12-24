@@ -9,7 +9,7 @@ export const ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API = {
-  branchReference: '/admin/branches/fetchBranches',
-  pnl: '/admin/reports/pnl',
-  export: '/admin/reports/export',
+  branchReference: '/api/v1/admin/reports/pnl/branch-references',
+  pnl: '/api/v1/admin/reports/pnl',
+  export: '/api/v1/admin/data-export/requests',
 } as const;

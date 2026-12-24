@@ -16,7 +16,7 @@ describe('Reports cross-domain catalog & route contract', () => {
     expect(ADMIN_REPORTS_CROSS_DOMAIN_OVERVIEW_ROUTES.financeProfitLoss).toBe('/frontend_admin/admin_finance/finance_profit_and_loss_report');
     expect(ADMIN_REPORTS_CROSS_DOMAIN_OVERVIEW_ROUTES.financeRevenue).toBe('/frontend_admin/admin_finance/finance_revenue_report');
     expect(ADMIN_REPORTS_CROSS_DOMAIN_OVERVIEW_ROUTES.financePayroll).toBe('/frontend_admin/admin_finance/finance_payroll_report');
-    expect(ADMIN_REPORTS_CROSS_DOMAIN_OVERVIEW_API.overview).toBe('/admin/reports/cross-domain/overview');
+    expect(ADMIN_REPORTS_CROSS_DOMAIN_OVERVIEW_API.overview).toBe('/api/v1/admin/reports/cross-domain/overview');
     expect(ADMIN_REPORTS_CATALOG_LINKS).toHaveLength(6);
     expect(new Set(ADMIN_REPORTS_CATALOG_LINKS.map((item) => item.id)).size).toBe(6);
     expect(ADMIN_REPORTS_CATALOG_LINKS.every((item) => item.href.startsWith('/frontend_admin/'))).toBe(true);

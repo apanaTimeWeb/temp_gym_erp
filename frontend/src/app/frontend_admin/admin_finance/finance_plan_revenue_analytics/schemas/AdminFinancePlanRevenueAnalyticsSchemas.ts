@@ -11,6 +11,8 @@ export const planRevenueRecordSchema = z.object({
     planName: z.string(),
     tier: z.string(),
     totalRevenue: z.number(),
+    totalRevenueMinor: z.string().optional(),
+    currency: z.string().length(3).optional(),
     activeSubscriptions: z.number(),
     newSignups: z.number(),
     renewalRate: z.number()
@@ -21,6 +23,8 @@ export const revenueSortDirectionSchema = z.union([z.literal("asc"), z.literal("
 
 export const revenueAggregatesSchema = z.object({
     totalRevenue: z.number(),
+    totalRevenueMinor: z.string().optional(),
+    currency: z.string().length(3).optional(),
     totalSubscriptions: z.number(),
     avgRenewalRate: z.number(),
     topPerformingPlanName: z.string()

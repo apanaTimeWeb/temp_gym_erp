@@ -5,6 +5,6 @@ export const ADMIN_SALES_STORE_SALES_ROUTES = {
 } as const;
 
 export const ADMIN_SALES_STORE_SALES_API = {
-  storeOrders: '/admin/sales/store-orders',
-  storeSummary: '/admin/sales/store-summary',
+  storeOrders: '/api/v1/admin/sales/store-orders',
+  storeSummary: '/api/v1/admin/sales/store-summary',
 } as const;

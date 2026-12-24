@@ -12,9 +12,9 @@ describe('sales_membership_growth_report route and API ownership contract', () =
     expect(ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_ROUTES.root).toBe('/frontend_admin/admin_sales/sales_membership_growth_report');
   });
   it('exposes only its own report read, branch-reference, and export routes', () => {
-    expect(ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_API.membership).toBe('/admin/reports/members');
-    expect(ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_API.branchReference).toBe('/admin/reports/members/branch-references');
-    expect(ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_API.export).toBe('/admin/reports/export');
+    expect(ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_API.membership).toBe('/api/v1/admin/reports/members');
+    expect(ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_API.branchReference).toBe('/api/v1/admin/reports/members/branch-references');
+    expect(ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_API.export).toBe('/api/v1/admin/data-export/requests');
     expect(Object.keys(ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_API).filter((key) => ['revenue', 'attendance', 'membership', 'payroll', 'pnl'].includes(key))).toEqual(['membership']);
   });
 });

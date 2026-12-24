@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "finance_payroll_report": {
+      "reportOk": "Payroll report fetched successfully.",
+      "branchesOk": "Payroll report branch references fetched successfully."
+    }
+  }
+}

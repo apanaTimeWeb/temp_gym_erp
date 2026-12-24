@@ -1,0 +1,22 @@
+{
+  "submodule": "communication-notices-and-announcements",
+  "role": "admin",
+  "domain": "admin-communication",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "COMM.ANNOUNCEMENT.CREATED",
+    "COMM.ANNOUNCEMENT.UPDATED",
+    "COMM.ANNOUNCEMENT.DELETED",
+    "COMM.ANNOUNCEMENT.PIN_TOGGLED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

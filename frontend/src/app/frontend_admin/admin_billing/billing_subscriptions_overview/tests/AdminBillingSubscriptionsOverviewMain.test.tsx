@@ -66,7 +66,7 @@ describe('AdminBillingSubscriptionsOverviewMain standalone EN/HI, redaction & to
       success: true,
       message: 'ok',
       data: {
-        planId: 'p1',
+        planId: '33333333-3333-4333-8333-333333333301',
         planName: 'Growth',
         tier: 'growth',
         monthlyPrice: 0,

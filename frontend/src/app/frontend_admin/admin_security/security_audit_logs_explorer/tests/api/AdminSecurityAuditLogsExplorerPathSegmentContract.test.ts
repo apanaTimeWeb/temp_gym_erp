@@ -15,11 +15,11 @@ describe('AdminSecurityAuditLogsExplorer URL path segment & Rule 11 contract', (
   });
 
   it('preserves the existing endpoint for an ordinary identifier', () => {
-    expect(ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API.detail('valid-1')).toBe('/admin/audit-logs/valid-1');
+    expect(ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API.detail('valid-1')).toBe('/api/v1/admin/audit-logs/valid-1');
   });
 
   it('encodes separators, query and fragment delimiters in identifiers', () => {
-    expect(ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API.detail('a/b?x#y')).toBe('/admin/audit-logs/a%2Fb%3Fx%23y');
+    expect(ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API.detail('a/b?x#y')).toBe('/api/v1/admin/audit-logs/a%2Fb%3Fx%23y');
   });
 
   it.each(['', ' ', '.', '..'])('rejects empty or reserved identifier %s', (id) => {

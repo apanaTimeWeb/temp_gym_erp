@@ -12,7 +12,7 @@ let searchParams = new URLSearchParams();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push, replace }),
-  usePathname: () => '/admin/settings',
+  usePathname: () => '/api/v1/admin/settings',
   useSearchParams: () => searchParams,
 }));
 vi.mock('next-intl', () => ({
@@ -24,7 +24,7 @@ vi.mock('@/app/frontend_admin/admin_navigation/hooks/useAdminNavigationLayoutCon
 
 describe('useAdminNavigationLayoutUnsavedChangesGuard', () => {
   beforeEach(() => {
-    window.history.replaceState({}, '', '/admin/settings');
+    window.history.replaceState({}, '', '/api/v1/admin/settings');
     searchParams = new URLSearchParams();
     push.mockReset();
     replace.mockReset();
@@ -50,7 +50,7 @@ describe('useAdminNavigationLayoutUnsavedChangesGuard', () => {
     confirm.mockResolvedValue(false);
     const { result } = renderHook(() => useAdminNavigationLayoutUnsavedChangesGuard(true));
     await act(async () => {
-      await expect(result.current.guardedPush('/admin/members')).resolves.toBe(false);
+      await expect(result.current.guardedPush('/api/v1/admin/members')).resolves.toBe(false);
     });
     expect(push).not.toHaveBeenCalled();
   });
@@ -68,10 +68,10 @@ describe('useAdminNavigationLayoutUnsavedChangesGuard', () => {
     confirm.mockResolvedValue(false);
     const { unmount } = renderHook(() => useAdminNavigationLayoutUnsavedChangesGuard(true));
     await act(async () => { await Promise.resolve(); });
-    window.history.pushState({}, '', '/admin/members');
+    window.history.pushState({}, '', '/api/v1/admin/members');
     act(() => window.dispatchEvent(new PopStateEvent('popstate', { state: {} })));
     await waitFor(() => expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ type: 'warning' })));
-    expect(window.location.pathname).toBe('/admin/settings');
+    expect(window.location.pathname).toBe('/api/v1/admin/settings');
     expect(push).not.toHaveBeenCalled();
     unmount();
   });

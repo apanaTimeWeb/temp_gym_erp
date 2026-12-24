@@ -23,7 +23,7 @@ describe('finance salary advance idempotency intent identity', () => {
   it('reuses a key for the same payload retry, but never for changed payment details', async () => {
     action.requests = []; action.failNext = true;
     const { result } = renderHook(() => useAdminFinanceSalaryAdvanceManagementAdvanceMutation(vi.fn()));
-    const base = { staffId: 's1', amount: 10, paymentMode: 'UPI', notes: 'first' };
+    const base = { staffId: '22222222-2222-4222-8222-222222222201', amount: 10, paymentMode: 'UPI', notes: 'first' };
     await act(async () => { await expect(result.current.giveAdvance(base)).rejects.toThrow(); });
     await act(async () => { expect(await result.current.giveAdvance(base)).toBe(true); });
     await act(async () => { expect(await result.current.giveAdvance({ ...base, paymentMode: 'Cash' })).toBe(true); });

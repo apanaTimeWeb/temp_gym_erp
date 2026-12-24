@@ -23,13 +23,13 @@ describe('useAdminPayoutsLogic', () => {
       const key = JSON.stringify(options?.queryKey ?? []);
       if (key.includes('pnl')) return { data: [{ id: 'pnl1' }], isPending: false } as never;
       if (key.includes('kpis')) return { data: { revenue: 500 } } as never;
-      return { data: { data: [{ id: 'p1' }], meta: { total: 12, totalPages: 2 } }, status: 'success' } as never;
+      return { data: { data: [{ id: '33333333-3333-4333-8333-333333333301' }], meta: { total: 12, totalPages: 2 } }, status: 'success' } as never;
     });
   });
 
   it('maps payout/P&L/KPI server data with tenant-scoped query keys and resets pagination when payout sorting changes', () => {
     const { result } = renderHook(() => useAdminPayoutsLogic());
-    expect(result.current.payouts).toEqual([{ id: 'p1' }]);
+    expect(result.current.payouts).toEqual([{ id: '33333333-3333-4333-8333-333333333301' }]);
     expect(result.current.pnlData).toEqual([{ id: 'pnl1' }]);
     expect(result.current.kpis).toEqual({ revenue: 500 });
     expect(vi.mocked(useQuery).mock.calls[0][0].queryKey).toContainEqual({ tenantId: 'tenant-1', userId: 'admin-1' });

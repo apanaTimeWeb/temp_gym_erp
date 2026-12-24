@@ -10,19 +10,19 @@ export const ANNOUNCEMENTS_ITEMS_PER_PAGE = 10;
 // Used in the filter toolbar — lets admin filter the list across their branches.
 export const ANNOUNCEMENT_GYM_OPTIONS = [
   { value: 'all', labelKey: 'announcements.AdminAnnouncementsFilters.allMyBranches' },
-  { value: 'g1', labelKey: 'announcements.AdminAnnouncementsFilters.gymAndheriEast' },
-  { value: 'g2', labelKey: 'announcements.AdminAnnouncementsFilters.gymBandraWest' },
-  { value: 'g3', labelKey: 'announcements.AdminAnnouncementsFilters.gymPowai' },
-  { value: 'g4', labelKey: 'announcements.AdminAnnouncementsFilters.gymThane' },
+  { value: '11111111-1111-4111-8111-111111111101', labelKey: 'announcements.AdminAnnouncementsFilters.gymAndheriEast' },
+  { value: '11111111-1111-4111-8111-111111111102', labelKey: 'announcements.AdminAnnouncementsFilters.gymBandraWest' },
+  { value: '11111111-1111-4111-8111-111111111103', labelKey: 'announcements.AdminAnnouncementsFilters.gymPowai' },
+  { value: '11111111-1111-4111-8111-111111111104', labelKey: 'announcements.AdminAnnouncementsFilters.gymThane' },
 ];
 
 // Used in the compose modal — admin can only target their own branches.
 // "All Gyms" is superadmin-only and must never appear here.
 export const ANNOUNCEMENT_COMPOSE_GYM_OPTIONS = [
-  { value: 'g1', labelKey: 'announcements.AdminAnnouncementsFilters.gymAndheriEast' },
-  { value: 'g2', labelKey: 'announcements.AdminAnnouncementsFilters.gymBandraWest' },
-  { value: 'g3', labelKey: 'announcements.AdminAnnouncementsFilters.gymPowai' },
-  { value: 'g4', labelKey: 'announcements.AdminAnnouncementsFilters.gymThane' },
+  { value: '11111111-1111-4111-8111-111111111101', labelKey: 'announcements.AdminAnnouncementsFilters.gymAndheriEast' },
+  { value: '11111111-1111-4111-8111-111111111102', labelKey: 'announcements.AdminAnnouncementsFilters.gymBandraWest' },
+  { value: '11111111-1111-4111-8111-111111111103', labelKey: 'announcements.AdminAnnouncementsFilters.gymPowai' },
+  { value: '11111111-1111-4111-8111-111111111104', labelKey: 'announcements.AdminAnnouncementsFilters.gymThane' },
 ];
 
 // Admin audience: no cross-gym "Managers" — admins broadcast to their own gym's people only.
@@ -57,7 +57,7 @@ export const EMPTY_ANNOUNCEMENT_FORM = {
   body:        '',
   priority:    'medium' as const,
   audience:    ['all'] as ('all' | 'members' | 'managers' | 'trainers' | 'staff')[],
-  gymIds:      ['g1'],
+  gymIds:      ['11111111-1111-4111-8111-111111111101'],
   publishedAt: format(new Date(), "yyyy-MM-dd'T'HH:mm"),
   expiresAt:   format(addDays(new Date(), 7), "yyyy-MM-dd'T'HH:mm"),
   isPinned:    false,

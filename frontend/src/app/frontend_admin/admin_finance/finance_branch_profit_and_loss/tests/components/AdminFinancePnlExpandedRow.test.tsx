@@ -8,7 +8,7 @@ describe('RBG115 expandable finance P&L table', () => {
   it('connects expanded disclosure to an existing details row', () => {
     const { container } = render(<AdminFinanceBranchProfitAndLossTable
       data={[MOCK_ADMIN_BRANCH_PNL[0]]} sortKey="netProfit" sortDir="desc"
-      onSort={() => {}} expandedBranchId="b1" onToggleExpand={() => {}}
+      onSort={() => {}} expandedBranchId="11111111-1111-4111-8111-111111111101" onToggleExpand={() => {}}
       statusFilter="ALL" onResetFilter={() => {}} />);
     const button = screen.getByRole('button', { expanded: true });
     const target = button.getAttribute('aria-controls');

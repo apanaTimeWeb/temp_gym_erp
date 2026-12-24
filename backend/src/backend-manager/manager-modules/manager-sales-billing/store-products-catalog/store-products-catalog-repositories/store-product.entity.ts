@@ -14,6 +14,9 @@ export class StoreProductEntity extends BaseBranchEntity {
   @Column({ name: 'name', type: 'varchar', length: 140 })
   name!: string;
 
+  @Column({ name: 'category', type: 'varchar', length: 64, default: 'GENERAL' })
+  category!: string;
+
   @Column({ name: 'price_minor', type: 'integer' })
   priceMinor!: number;
 

@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "finance_salary_advance_management": {
+      "unauthenticated": "Salary advance darj karne ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Staff identifier ek manya UUID hona chahiye.",
+      "invalidAmount": "Advance rashi supported minor-unit seema ke bheetar ek sakaratmak poornank honi chahiye.",
+      "invalidCurrency": "Currency 3 akshar ka uppercase ISO-4217 code hona chahiye.",
+      "invalidDate": "Disbursement date ek manya ISO tithi string honi chahiye.",
+      "staffNotFound": "Is gym ke liye sakriya staff sadasya nahi mila.",
+      "mutationFailed": "Is samay salary advance darj karne mein asamarth."
+    }
+  }
+}

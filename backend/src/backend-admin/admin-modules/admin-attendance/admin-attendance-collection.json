@@ -1,0 +1,18 @@
+{
+  "info": {
+    "name": "Admin — Attendance Domain",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "GET Member Attendance Records", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/attendance/records?page=1&limit=10" } },
+    { "name": "GET Attendance Summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/attendance/summary" } },
+    { "name": "GET Attendance Trend", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/attendance/trend" } },
+    { "name": "GET Branch References", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/attendance/branch-references" } },
+    { "name": "GET Staff Attendance Records", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/attendance/staff-records?page=1&limit=10" } },
+    { "name": "GET Staff Options", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/attendance/staff-options" } },
+    { "name": "POST Create Staff Attendance", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/attendance/staff-records" } },
+    { "name": "PATCH Update Staff Attendance", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/attendance/staff-records/{{recordId}}" } },
+    { "name": "GET Attendance Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/attendance?from=2026-10-01&to=2026-10-31" } },
+    { "name": "GET Attendance Report Branch References", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/attendance/branch-references" } }
+  ]
+}

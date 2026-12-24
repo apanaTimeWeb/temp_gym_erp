@@ -5,7 +5,7 @@ import type { PlanRevenueRecord } from '@/app/frontend_admin/admin_finance/finan
 
 export const MOCK_ADMIN_PLAN_REVENUE: PlanRevenueRecord[] = [
   {
-    id: 'pr1',
+    id: '29719d12-7228-47d1-96ea-05bc20045c3f',
     planName: 'Annual Pro',
     tier: 'Gold',
     totalRevenue: 2160000,
@@ -14,7 +14,7 @@ export const MOCK_ADMIN_PLAN_REVENUE: PlanRevenueRecord[] = [
     renewalRate: 92.5
   },
   {
-    id: 'pr2',
+    id: 'ee46fcd8-a98a-4869-82a6-101cff898d70',
     planName: 'Quarterly Classic',
     tier: 'Silver',
     totalRevenue: 800000,
@@ -23,7 +23,7 @@ export const MOCK_ADMIN_PLAN_REVENUE: PlanRevenueRecord[] = [
     renewalRate: 75.0
   },
   {
-    id: 'pr3',
+    id: 'e5b01ec5-af1f-4b49-8bbb-cb7d4399856d',
     planName: 'Monthly Basic',
     tier: 'Bronze',
     totalRevenue: 350000,

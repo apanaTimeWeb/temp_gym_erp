@@ -55,12 +55,12 @@ export default function AdminGymsBranchesDirectoryCard() {
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button type="button" onClick={() => openDetail(branch, 'revenue')} className="group rounded-xl border border-transparent bg-input p-3 text-start hover:border-border hover:bg-success-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95" data-testid={`admin_branches-admin_branches-card-control-2-map42-${__testIdIndex42}-1`}>
               <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-secondary"><TrendingUp size={18} className="text-success-text" aria-hidden="true" strokeWidth={2}/> {t('branches.admin_branches_card.text_35cf82f9d2')}</span>
-              <div className="font-bold tabular-nums text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-success-text">{AdminBranchesFormatCurrency(branch.revenue, DEFAULT_BRANCH_CURRENCY_CODE, locale)}</div>
+              <div className="font-bold tabular-nums text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-success-text">{AdminBranchesFormatCurrency(branch.revenue, branch.currency ?? DEFAULT_BRANCH_CURRENCY_CODE, locale)}</div>
               <span className="mt-1 flex items-center gap-0.5 text-xs text-success-text"><span>{t('branches.admin_branches_card.text_badd385121')}</span><ChevronRight size={18} aria-hidden="true" strokeWidth={2}/></span>
             </button>
             <button type="button" onClick={() => openDetail(branch, 'expenses')} className="group rounded-xl border border-transparent bg-input p-3 text-start hover:border-border hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95" data-testid={`admin_branches-admin_branches-card-control-3-map42-${__testIdIndex42}-2`}>
               <span className="mb-1 flex items-center gap-1.5 text-xs font-medium text-secondary"><TrendingDown size={18} className="text-danger-text" aria-hidden="true" strokeWidth={2}/> {t('branches.admin_branches_card.text_8d437dbf95')}</span>
-              <div className="font-bold tabular-nums text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-danger-text">{AdminBranchesFormatCurrency(branch.expenses, DEFAULT_BRANCH_CURRENCY_CODE, locale)}</div>
+              <div className="font-bold tabular-nums text-text-primary motion-safe:transition-colors motion-safe:duration-base group-hover:text-danger-text">{AdminBranchesFormatCurrency(branch.expenses, branch.currency ?? DEFAULT_BRANCH_CURRENCY_CODE, locale)}</div>
               <span className="mt-1 flex items-center gap-0.5 text-xs text-danger-text"><span>{t('branches.admin_branches_card.text_badd385121')}</span><ChevronRight size={18} aria-hidden="true" strokeWidth={2}/></span>
             </button>
             <button type="button" onClick={() => openDetail(branch, 'students')} className="group rounded-xl border border-transparent bg-input p-3 text-start hover:border-border hover:bg-warning-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors motion-safe:duration-base focus-visible:ring-offset-2 focus-visible:ring-offset-page min-h-11 min-w-11 motion-safe:active:scale-95" data-testid={`admin_branches-admin_branches-card-control-4-map42-${__testIdIndex42}-3`}>
@@ -82,6 +82,7 @@ export default function AdminGymsBranchesDirectoryCard() {
             <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-border">
               <Link
                 href={`${ADMIN_GYMS_BRANCHES_DIRECTORY_ROUTES.healthAlerts}?search=${encodeURIComponent(branch.name)}`}
+                data-testid={`admin_gyms_branches_directory-card-health-alerts-${branch.id}`}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-input hover:bg-surface-hover border border-border text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                 title={t('branches.admin_branches_card.health_alerts_title')}
               >
@@ -89,6 +90,7 @@ export default function AdminGymsBranchesDirectoryCard() {
               </Link>
               <Link
                 href={ADMIN_GYMS_BRANCHES_DIRECTORY_ROUTES.comparison}
+                data-testid={`admin_gyms_branches_directory-card-compare-${branch.id}`}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-input hover:bg-surface-hover border border-border text-secondary hover:text-primary motion-safe:transition-colors motion-safe:duration-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page"
                 title={t('branches.admin_branches_card.compare_title')}
               >

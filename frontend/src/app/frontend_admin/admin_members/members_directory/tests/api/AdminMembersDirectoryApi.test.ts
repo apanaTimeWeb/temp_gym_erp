@@ -23,7 +23,7 @@ const validMember = {
   name: 'Riya Sharma',
   email: 'riya@example.com',
   phone: '9876543210',
-  branchId: 'b1',
+  branchId: '11111111-1111-4111-8111-111111111101',
   branchName: 'Downtown Main',
   planName: 'Annual Pro',
   status: 'active' as const,
@@ -39,10 +39,10 @@ describe('AdminMembersApi.fetchSummary', () => {
   it('carries branch identity into the summary request', async () => {
     vi.mocked(apiFetch).mockResolvedValue({ success: true, requestId: 'admin-api-test-request', message: 'ok', data: validSummary });
 
-    await AdminMembersApi.fetchSummary('b2');
+    await AdminMembersApi.fetchSummary('11111111-1111-4111-8111-111111111102');
 
     expect(apiFetch).toHaveBeenCalledWith(
-      expect.stringContaining('/summary?branchId=b2'),
+      expect.stringContaining('/summary?branchId=11111111-1111-4111-8111-111111111102'),
       expect.objectContaining({ method: 'GET' }),
     );
   });
@@ -60,10 +60,10 @@ describe('AdminMembersApi.fetchSummary', () => {
 
   it('carries typed list filters into the list endpoint', async () => {
     vi.mocked(apiFetch).mockResolvedValue({ success: true, requestId: 'admin-api-test-request', message: 'ok', data: [], meta: { total: 0, page: 1, limit: 10, totalPages: 1, hasNextPage: false, hasPrevPage: false } });
-    await AdminMembersApi.fetchMembers({ search: 'Riya', status: 'active', branchId: 'b2', gender: 'Female', plan: 'pro', page: 2, limit: 10 });
-    expect(apiFetch).toHaveBeenCalledWith(expect.stringContaining('/admin/members/list?'), expect.objectContaining({ method: 'GET' }));
+    await AdminMembersApi.fetchMembers({ search: 'Riya', status: 'active', branchId: '11111111-1111-4111-8111-111111111102', gender: 'Female', plan: 'pro', page: 2, limit: 10 });
+    expect(apiFetch).toHaveBeenCalledWith(expect.stringContaining('/api/v1/admin/members/list?'), expect.objectContaining({ method: 'GET' }));
     expect(apiFetch).toHaveBeenCalledWith(expect.stringContaining('search=Riya'), expect.objectContaining({ method: 'GET' }));
-    expect(String(vi.mocked(apiFetch).mock.calls[0]?.[0])).toContain('branchId=b2');
+    expect(String(vi.mocked(apiFetch).mock.calls[0]?.[0])).toContain('branchId=11111111-1111-4111-8111-111111111102');
     expect(String(vi.mocked(apiFetch).mock.calls[0]?.[0])).toContain('gender=Female');
   });
 
@@ -81,7 +81,7 @@ describe('AdminMembersApi.fetchSummary', () => {
 
   it('encodes filtered CSV export parameters and validates the string response', async () => {
     vi.mocked(apiFetch).mockResolvedValue({ success: true, requestId: 'admin-api-test-request', message: 'ok', data: 'ID,Name' });
-    await AdminMembersApi.exportMembers({ search: 'Riya Sharma', status: 'active', branchId: 'b2' });
+    await AdminMembersApi.exportMembers({ search: 'Riya Sharma', status: 'active', branchId: '11111111-1111-4111-8111-111111111102' });
     expect(apiFetch).toHaveBeenCalledWith(expect.stringContaining('search=Riya+Sharma'), expect.objectContaining({ method: 'GET' }));
   });
 });

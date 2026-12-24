@@ -17,7 +17,7 @@ export const adminProfileDataSchema = z.object({
 
 export const updateAdminProfilePayloadSchema = z.object({
     name: z.string().trim().min(2, 'profile.validation.nameRequired').max(100, 'profile.validation.nameTooLong'),
-    phone: z.string().trim().min(7, 'profile.validation.phoneInvalid').max(20, 'profile.validation.phoneInvalid').regex(/^[+0-9()\s.-]+$/, 'profile.validation.phoneInvalid')
+    phone: z.string().trim().min(7, 'profile.validation.phoneInvalid').max(20, 'profile.validation.phoneInvalid').regex(/^[+0-9()\s.-]+$/, 'profile.validation.phoneInvalid').refine((v) => { const d = v.replace(/\D/g, '').length; return d >= 7 && d <= 15; }, 'profile.validation.phoneInvalid')
 });
 
 export const updateAdminPasswordPayloadSchema = z.object({
@@ -27,6 +27,9 @@ export const updateAdminPasswordPayloadSchema = z.object({
 }).refine((value) => value.newPassword === value.confirmPassword, {
     path: ['confirmPassword'],
     message: 'profile.validation.passwordMismatch',
+}).refine((value) => value.newPassword !== value.currentPassword, {
+    path: ['newPassword'],
+    message: 'profile.validation.passwordUnchanged',
 });
 
 

@@ -8,7 +8,7 @@ import { useAdminNavigationLayoutUrlQuerySync } from '@/app/frontend_admin/admin
 
 const router = { replace: vi.fn() };
 let searchParams = new URLSearchParams('page=3&status=active');
-vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/admin/members', useSearchParams: () => searchParams }));
+vi.mock('next/navigation', () => ({ useRouter: () => router, usePathname: () => '/api/v1/admin/members', useSearchParams: () => searchParams }));
 
 describe('useAdminNavigationLayoutUrlQuerySync', () => {
   beforeEach(() => { router.replace.mockReset(); searchParams = new URLSearchParams('page=3&status=active'); });
@@ -25,7 +25,7 @@ describe('useAdminNavigationLayoutUrlQuerySync', () => {
     await waitFor(() => expect(result.current).toMatchObject({ page: '3', status: 'active' }));
     expect(router.replace).not.toHaveBeenCalled();
     act(() => { result.current.setPage(1); result.current.setStatus('all'); });
-    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/admin/members', { scroll: false }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/api/v1/admin/members', { scroll: false }));
   });
   it('uses the latest setter callback when only the callback identity changes', async () => {
     searchParams = new URLSearchParams('page=1&status=active');

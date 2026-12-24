@@ -26,13 +26,13 @@ export const adminGymHealthAlertsMockHandlers = [
     const alerts = healthAlertsState.filter((item) => (!severity || severity === 'all' || item.severity === severity) && (!search || `${item.title} ${item.description} ${item.gymName}`.toLowerCase().includes(search)));
     return ok(alerts);
   }),
-  http.get('*/admin/gym-health-alerts/summary', () => { if (adminGymHealthAlertScenario === 'summary-error') return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Unable to load summary.' }, { status: StatusCodes.INTERNAL_SERVER_ERROR }); return ok({
+  http.get('*/api/v1/admin/gym-health-alerts/summary', () => { if (adminGymHealthAlertScenario === 'summary-error') return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Unable to load summary.' }, { status: StatusCodes.INTERNAL_SERVER_ERROR }); return ok({
     totalAlerts: healthAlertsState.length,
     criticalAlerts: healthAlertsState.filter((item) => item.severity === 'critical').length,
     warningAlerts: healthAlertsState.filter((item) => item.severity === 'warning').length,
     infoAlerts: healthAlertsState.filter((item) => item.severity === 'info').length,
   }); }),
-  http.post('*/admin/gym-health-alerts/:id/dismiss', ({ params }) => {
+  http.post('*/api/v1/admin/gym-health-alerts/:id/dismiss', ({ params }) => {
     const id = String(params.id ?? '');
     const exists = healthAlertsState.some((item) => item.id === id);
     if (!exists) return HttpResponse.json({ errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Alert not found', data: null }, { status: StatusCodes.NOT_FOUND });

@@ -14,11 +14,11 @@ describe('AdminFinancePayoutsManagement URL path segment and Rule 11 contract', 
   });
 
   it('preserves the existing endpoint for an ordinary identifier', () => {
-    expect(ADMIN_PAYOUTS_API.detail('valid-1')).toBe('/admin/payouts/valid-1');
+    expect(ADMIN_PAYOUTS_API.detail('valid-1')).toBe('/api/v1/admin/payouts/valid-1');
   });
 
   it('encodes separators, query and fragment delimiters in identifiers', () => {
-    expect(ADMIN_PAYOUTS_API.detail('a/b?x#y')).toBe('/admin/payouts/a%2Fb%3Fx%23y');
+    expect(ADMIN_PAYOUTS_API.detail('a/b?x#y')).toBe('/api/v1/admin/payouts/a%2Fb%3Fx%23y');
   });
 
   it.each(['', ' ', '.', '..'])('rejects empty or reserved identifier %s', (id) => {

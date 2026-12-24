@@ -32,7 +32,7 @@ describe('useAdminCouponsLogic', () => {
     vi.clearAllMocks();
     store.showModal = false;
     store.editId = null;
-    vi.mocked(useQuery).mockReturnValue({ data: { data: [{ id: 'c1', code: 'SAVE10', description: 'Save', type: 'percentage', value: 10, minOrderAmount: 0, maxDiscount: 100, usageLimit: 10, usedCount: 0, assignedGyms: ['all'], assignedGymNames: ['All Gyms'], createdAt: '2026-01-01T10:00:00Z', validFrom: '2026-01-01', validUntil: '2026-12-31', status: COUPON_STATUS.ACTIVE }], meta: { total: 1 } }, status: 'success' } as never);
+    vi.mocked(useQuery).mockReturnValue({ data: { data: [{ id: '0e630a4d-4415-4d9a-a30e-27ae3c4757d2', code: 'SAVE10', description: 'Save', type: 'percentage', value: 10, minOrderAmount: 0, maxDiscount: 100, usageLimit: 10, usedCount: 0, assignedGyms: ['all'], assignedGymNames: ['All Gyms'], createdAt: '2026-01-01T10:00:00Z', validFrom: '2026-01-01', validUntil: '2026-12-31', status: COUPON_STATUS.ACTIVE }], meta: { total: 1 } }, status: 'success' } as never);
   });
 
   afterEach(() => vi.useRealTimers());

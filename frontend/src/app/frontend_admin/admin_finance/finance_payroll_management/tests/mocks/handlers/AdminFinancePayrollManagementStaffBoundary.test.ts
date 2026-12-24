@@ -6,8 +6,8 @@ const server = setupServer(...adminFinancePayrollManagementMockHandlers);
 const origin = 'https://mock-payroll-rbg124.test';
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
-beforeEach(async () => { expect((await fetch(`${origin}/admin/hr/__mock-reset`, { method: 'HEAD' })).status).toBe(204); });
-const read = async (query: string) => (await fetch(`${origin}/admin/hr/staff?${query}`)).json();
+beforeEach(async () => { expect((await fetch(`${origin}/api/v1/admin/hr/__mock-reset`, { method: 'HEAD' })).status).toBe(204); });
+const read = async (query: string) => (await fetch(`${origin}/api/v1/admin/hr/staff?${query}`)).json();
 describe('Finance payroll staff mock RBG124', () => {
   it('rejects overlarge and non-decimal pagination input', async () => {
     for (const raw of ['101', '999999', '2.5', 'Infinity', '-1']) expect(readAdminFinanceMockPageParam(raw, 10)).toBe(10);

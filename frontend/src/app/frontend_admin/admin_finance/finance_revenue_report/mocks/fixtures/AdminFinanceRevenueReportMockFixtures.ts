@@ -3,9 +3,9 @@ import type { ReportDateRange, RevenueReportData } from '@/app/frontend_admin/ad
 
 export const MOCK_ADMIN_FINANCE_REVENUE_REPORT: RevenueReportData = {
   revenueByGym: [
-    { gymId: 'g1', gymName: 'Downtown Main', revenue: 1500000, expenses: 800000, profit: 700000, trend: 'up', trendPercent: 5 },
-    { gymId: 'g2', gymName: 'Westside Gym', revenue: 800000, expenses: 600000, profit: 200000, trend: 'up', trendPercent: 2 },
-    { gymId: 'g3', gymName: 'Northside Arena', revenue: 400000, expenses: 350000, profit: 50000, trend: 'down', trendPercent: -3 },
+    { gymId: '11111111-1111-4111-8111-111111111101', gymName: 'Downtown Main', revenue: 1500000, expenses: 800000, profit: 700000, trend: 'up', trendPercent: 5 },
+    { gymId: '11111111-1111-4111-8111-111111111102', gymName: 'Westside Gym', revenue: 800000, expenses: 600000, profit: 200000, trend: 'up', trendPercent: 2 },
+    { gymId: '11111111-1111-4111-8111-111111111103', gymName: 'Northside Arena', revenue: 400000, expenses: 350000, profit: 50000, trend: 'down', trendPercent: -3 },
   ],
   revenueByMethod: [
     { method: 'UPI', amount: 1200000, count: 450 },

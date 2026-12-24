@@ -31,8 +31,8 @@ export const MOCK_ADMIN_FINANCE_SUMMARY: FinanceSummary = {
 
 export const MOCK_ADMIN_PAYMENTS: Payment[] = [
   {
-    id: 'p1',
-    memberId: 'm1',
+    id: '33333333-3333-4333-8333-333333333301',
+    memberId: '660bf9a5-cb2b-4245-b4d5-958abcdd3e8d',
     amount: 15000,
     method: 'UPI',
     paymentMode: 'UPI',
@@ -42,8 +42,8 @@ export const MOCK_ADMIN_PAYMENTS: Payment[] = [
     member: { name: 'Rahul Sharma', email: 'rahul@example.com', phone: '9876543210', plan: { name: 'Annual Pro' } }
   },
   {
-    id: 'p2',
-    memberId: 'm2',
+    id: '33333333-3333-4333-8333-333333333302',
+    memberId: '6cc780ba-3248-4071-b98a-9e15abd4d129',
     amount: 5000,
     method: 'Cash',
     paymentMode: 'CASH',
@@ -73,6 +73,6 @@ export const MOCK_ADMIN_PAYMENTS_EXPANDED: Payment[] = [
 ] as Payment[];
 
 export const MOCK_ADMIN_EXPENSES: Expense[] = [
-  { id: 'e1', category: 'Rent', amount: 85000, branchId: 'b1', date: '2026-09-01', notes: 'Monthly branch rent', recordedBy: 'Admin' },
-  { id: 'e2', category: 'Utilities', amount: 21000, branchId: 'b2', date: '2026-09-05', notes: 'Utility bills', recordedBy: 'Admin' },
+  { id: 'fab1f0ae-ac2f-4431-811a-4cbf3b784d91', category: 'Rent', amount: 85000, branchId: '11111111-1111-4111-8111-111111111101', date: '2026-09-01', notes: 'Monthly branch rent', recordedBy: 'Admin' },
+  { id: '9a40d5fa-db16-466d-a322-d27a19b03326', category: 'Utilities', amount: 21000, branchId: '11111111-1111-4111-8111-111111111102', date: '2026-09-05', notes: 'Utility bills', recordedBy: 'Admin' },
 ];

@@ -1,0 +1,96 @@
+// RESPONSIBILITY: Unit tests for cross-domain overview mapping, Rule 118 math, caching, RAG, auth, branch 404, and safe errors.
+// FLOW: Jest -> CrossDomainHarness -> QueryController & QueryService.
+
+import {
+  InternalServerErrorException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+
+import { UserRole } from '@/core/constants/auth.roles.constants';
+
+import { formatPeakWindowLabel } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-domain/admin-reports-cross-domain-overview.domain';
+import { buildCrossDomainHarness } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-tests/harness/reports-cross-domain-overview.harness';
+
+import type { CrossDomainHarness } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-tests/harness/reports-cross-domain-overview.harness';
+import type { CrossDomainOverviewResult } from '@/backend-admin/admin-modules/admin-reports/reports-cross-domain-overview/cross-domain-overview-types/admin-reports-cross-domain-overview.types';
+import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { Response } from 'express';
+
+const ACTOR: AuthenticatedActor = {
+  userId: '99999999-9999-4999-8999-999999999991',
+  role: UserRole.ADMIN,
+  deviceSessionId: '55555555-5555-4555-8555-555555555551',
+  permVersion: 1,
+};
+
+describe('AdminReportsCrossDomainOverviewQueryService & Controller', () => {
+  let harness: CrossDomainHarness;
+
+  beforeEach(async () => {
+    harness = await buildCrossDomainHarness();
+    harness.readRepo.fetchExecutiveSnapshot.mockResolvedValue({
+      currencyCode: 'INR',
+      currentGrossMinor: '120000',
+      currentRefundsMinor: '20000',
+      prevGrossMinor: '80000',
+      prevRefundsMinor: '0',
+      activeMemberCount: 1,
+      newMembersCurrent: 1,
+      cancelledSubsCurrent: 0,
+      avgCheckInPercent: 50,
+      peakHour: 18,
+      totalFacilities: 2,
+      operatingFacilities: 1,
+    });
+    harness.readRepo.fetchMonthlyTrends.mockResolvedValue([
+      { month: '2026-12', grossMinor: '120000', refundsMinor: '20000', approvedExpensesMinor: '30000', paidPayrollMinor: '20000', checkIns: 1, newMembers: 1, cancelledSubs: 0 },
+    ]);
+    harness.readRepo.fetchBranchBenchmarks.mockResolvedValue([
+      { id: '11111111-1111-4111-8111-111111111111', name: 'Main Hub', grossMinor: '120000', refundsMinor: '20000', approvedExpensesMinor: '30000', paidPayrollMinor: '20000', activeMembers: 1, newMembers: 1, cancelledSubs: 0, openCheckIns: 1, maxCapacity: 100 },
+    ]);
+  });
+
+  it('maps executive summary, Rule 118 profit, peak window, and caches hit', async () => {
+    const res = { setHeader: jest.fn() } as unknown as Response;
+    const result = (await harness.controller.fetchOverview(ACTOR, { branchId: 'all', months: 6 }, res)) as CrossDomainOverviewResult;
+
+    expect(result.success).toBe(true);
+    expect(result.data.summary.totalMonthlyCollectionsMinor).toBe(100000);
+    expect(result.data.summary.collectionChangePercent).toBe(25);
+    expect(result.data.summary.peakWindowLabel).toBe('18:00-19:00');
+    expect(result.data.summary.networkHealthPercent).toBe(50);
+    expect(result.data.monthlyTrends[0]).toMatchObject({ revenueMinor: 100000, expensesMinor: 50000, profitMinor: 50000 });
+    expect(result.data.branchBenchmarks[0]).toMatchObject({ occupancyPercent: 1, profitMarginPercent: 50 });
+    expect(harness.readRepo.existsBranch).not.toHaveBeenCalled();
+
+    harness.redisCache.get.mockResolvedValueOnce({ status: 'HIT', value: result });
+    await harness.service.fetchOverview({ branchId: 'all', months: 6 });
+    expect(harness.readRepo.fetchExecutiveSnapshot).toHaveBeenCalledTimes(1);
+  });
+
+  it('handles null peak hour honestly as N/A', () => {
+    expect(formatPeakWindowLabel(null)).toBe('N/A');
+    expect(formatPeakWindowLabel(23)).toBe('23:00-00:00');
+  });
+
+  it('supports ?format=rag Markdown projection with text/markdown content type', async () => {
+    const res = { setHeader: jest.fn() } as unknown as Response;
+    const md = (await harness.controller.fetchOverview(ACTOR, { format: 'rag' }, res)) as string;
+    expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/markdown; charset=utf-8');
+    expect(md).toContain('# Cross-Domain Executive Overview (INR)');
+    expect(md).toContain('Peak 18:00-19:00');
+  });
+
+  it('rejects unauthenticated caller with 401 and foreign/missing branch with 404', async () => {
+    const res = { setHeader: jest.fn() } as unknown as Response;
+    await expect(harness.controller.fetchOverview(undefined, {}, res)).rejects.toBeInstanceOf(UnauthorizedException);
+    harness.readRepo.existsBranch.mockResolvedValueOnce(false);
+    await expect(harness.service.fetchOverview({ branchId: '33333333-3333-4333-8333-333333333333' })).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('maps unexpected DB errors to safe 500 without leaking SQL details', async () => {
+    harness.readRepo.fetchExecutiveSnapshot.mockRejectedValueOnce(new Error('secret SQL leak'));
+    await expect(harness.service.fetchOverview({})).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+});

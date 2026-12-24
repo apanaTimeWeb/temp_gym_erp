@@ -8,23 +8,38 @@ export const statusSchema = z.union([z.literal("idle"), z.literal("loading"), z.
 
 export const paymentSchema = z.object({
     id: z.string(),
-    memberId: z.string(),
+    memberId: z.string().nullable().transform((v) => v ?? ''),
+    branchId: z.string().optional(),
+    subscriptionId: z.string().nullable().optional().transform((v) => v ?? undefined),
+    currency: z.string().length(3).optional(),
     amount: z.number().int().nonnegative(),
+    amountMinor: z.string().optional(),
+    feeMinor: z.string().optional(),
     method: z.string(),
-    paymentMode: z.union([z.literal("CASH"), z.literal("UPI"), z.literal("CARD"), z.literal("ONLINE")]).optional(),
+    paymentMode: z.preprocess((v) => {
+      if (typeof v !== 'string') return v;
+      const u = v.toUpperCase();
+      if (u === 'CASH' || u === 'UPI' || u === 'CARD' || u === 'ONLINE') return u;
+      if (u === 'BANK_TRANSFER' || u === 'CHEQUE' || u === 'ONLINE_GATEWAY') return 'ONLINE';
+      return v;
+    }, z.union([z.literal("CASH"), z.literal("UPI"), z.literal("CARD"), z.literal("ONLINE")])).optional(),
     gstAmount: z.number().int().nonnegative().optional(),
+    gstAmountMinor: z.string().optional(),
     taxRate: z.number().optional(),
+    taxRateBps: z.number().int().nonnegative().optional(),
     invoiceNumber: z.string().optional(),
     hsn_code: z.string().optional(),
-    planId: z.string().optional(),
+    hsnCode: z.string().nullable().optional().transform((v) => v ?? undefined),
+    planId: z.string().nullable().optional().transform((v) => v ?? undefined),
+    reversalJournalId: z.string().nullable().optional().transform((v) => v ?? undefined),
     type: z.union([z.literal("PAYMENT"), z.literal("REFUND"), z.literal("ADJUSTMENT")]).optional(),
     status: z.string(),
     notes: z.string().optional(),
     invoiceNo: z.string(),
-    paidAt: z.string(),
+    paidAt: z.string().nullable().transform((v) => v ?? ''),
     member: z.object({
         name: z.string(),
-        email: z.string(),
+        email: z.string().nullable().transform((v) => v ?? ''),
         phone: z.string(),
         plan: z.object({
             name: z.string()
@@ -33,6 +48,7 @@ export const paymentSchema = z.object({
     refundReason: z.string().optional(),
     receiptNumber: z.string().optional(),
     discountApplied: z.number().int().nonnegative().optional(),
+    discountMinor: z.string().optional(),
     couponCode: z.string().optional()
 });
 

@@ -8,14 +8,21 @@ export interface ComparisonBranch {
   location: string;
   status: 'active' | 'inactive' | string;
   revenue: number;
+  revenueMinor?: string;
   expenses: number;
+  expensesMinor?: string;
+  approvedExpensesMinor?: string;
+  paidPayrollMinor?: string;
+  netProfit?: number;
+  netProfitMinor?: string;
   studentsCount: number;
   staffCount: number;
   equipmentCount: number;
+  equipmentCountAvailable?: boolean;
   currentOccupancy: number;
   maxCapacity: number;
-  openingTime?: string;
-  closingTime?: string;
+  openingTime?: string | null;
+  closingTime?: string | null;
   currencyCode?: string;
 }
 

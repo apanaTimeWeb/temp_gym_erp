@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "sales_membership_growth_report": {
+      "unauthenticated": "सदस्यता वृद्धि रिपोर्ट देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidRange": "मान्य from और to तिथियाँ (YYYY-MM-DD, अधिकतम 366 दिन, from <= to) आवश्यक हैं।",
+      "branchNotFound": "चुनी गई ब्रांच इस जिम के लिए नहीं मिली।",
+      "queryFailed": "इस समय सदस्यता वृद्धि रिपोर्ट लोड करने में असमर्थ हैं।"
+    }
+  }
+}

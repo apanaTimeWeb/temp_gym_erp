@@ -16,6 +16,7 @@ function buildQuery(params: Record<string, string | undefined>): string {
 }
 
 export const AdminSalesApi = {
+  /** Queries membership plan report. Non-'all' branchId must be RFC UUIDv4; backend also supports ?format=rag Markdown (FCR-158). */
   fetchMembershipReport: async (
     branchId?: string,
     range?: string,

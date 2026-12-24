@@ -64,7 +64,7 @@ const response = <T>(data: T, message = 'Success') =>
   HttpResponse.json({ success: true, message, data  , requestId: globalThis.crypto.randomUUID()});
 
 export const adminMembersMockHandlers = [
-  http.get('*/admin/members', ({ request }) => {
+  http.get('*/api/v1/admin/members', ({ request }) => {
     const url = new URL(request.url);
     const page = normalizeAdminMembersDirectoryMockPagination(url.searchParams.get('page'), 1);
     const limit = normalizeAdminMembersDirectoryMockPagination(url.searchParams.get('limit'), 10, 100);
@@ -85,7 +85,7 @@ export const adminMembersMockHandlers = [
     const csv = AdminMembersCreateExportCsv(filterMembersForRequest(new URL(request.url)));
     return HttpResponse.json({ success: true, message: 'Member export ready', data: csv , requestId: globalThis.crypto.randomUUID() });
   }),
-  http.get('*/admin/members/:id', ({ params }) => {
+  http.get('*/api/v1/admin/members/:id', ({ params }) => {
     const member = membersState.find((item) => item.id === String(params.id));
     return member
       ? response(member)

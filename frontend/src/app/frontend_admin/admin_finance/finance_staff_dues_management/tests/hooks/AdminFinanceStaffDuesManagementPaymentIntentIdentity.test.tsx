@@ -10,7 +10,7 @@ describe('due-payment mutation retry identity',()=>{
  it('reuses an ambiguous retry key for exactly the same details but not a changed payment',async()=>{
   requests.values=[];requests.failNext=true;
   const {result}=renderHook(()=>useAdminFinanceStaffDuesManagementDuePaymentMutation(vi.fn()));
-  const base={staffId:'s1',amount:10,notes:'first',paymentMode:'UPI'};
+  const base={staffId:'22222222-2222-4222-8222-222222222201',amount:10,notes:'first',paymentMode:'UPI'};
   await act(async()=>{await expect(result.current.payDue(base)).rejects.toThrow();});
   await act(async()=>{expect(await result.current.payDue(base)).toBe(true);});
   await act(async()=>{expect(await result.current.payDue({...base,paymentMode:'Cash'})).toBe(true);});

@@ -18,7 +18,7 @@ const queryResults = [
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
-  usePathname: () => '/admin/finance',
+  usePathname: () => '/api/v1/admin/finance',
   useSearchParams: () => new URLSearchParams('branchId=branch-1&page=2&search=upi'),
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));

@@ -1,0 +1,19 @@
+{
+  "submodule": "gyms-health-alerts-monitoring",
+  "role": "admin",
+  "domain": "admin-gyms",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "GYMS.HEALTH_ALERT.DISMISSED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

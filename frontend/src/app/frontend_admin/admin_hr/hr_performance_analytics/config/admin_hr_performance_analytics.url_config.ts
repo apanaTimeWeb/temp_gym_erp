@@ -13,5 +13,5 @@ export const ADMIN_HR_PERFORMANCE_ANALYTICS_ROUTES = {
 
 // The existing API client used the legacy page-shaped path; preserve it pending host API contract confirmation.
 export const ADMIN_HR_PERFORMANCE_ANALYTICS_API = {
-  list: '/frontend_admin/admin_staff_franchise/admin_hr/admin_hr_performance' as const,
+  list: '/api/v1/admin/hr/performance' as const,
 } as const;

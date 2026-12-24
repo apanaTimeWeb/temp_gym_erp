@@ -24,9 +24,19 @@ export const adminUsageHistoryPointSchema = z.object({
 export const adminUsageDataSchema = z.object({
     tenantId: z.string(),
     planName: z.string(),
-    planTier: z.union([z.literal("Starter"), z.literal("Growth"), z.literal("Pro"), z.literal("Enterprise")]),
+    planTier: z.preprocess((v) => {
+      if (typeof v !== 'string') return v;
+      const u = v.toUpperCase();
+      if (u === 'STARTER') return 'Starter';
+      if (u === 'GROWTH') return 'Growth';
+      if (u === 'PRO') return 'Pro';
+      if (u === 'ENTERPRISE') return 'Enterprise';
+      return v;
+    }, z.union([z.literal("Starter"), z.literal("Growth"), z.literal("Pro"), z.literal("Enterprise")])),
     billingCycleEnd: adminUsageBillingCycleEndSchema,
     monthlyPrice: z.number().int().nonnegative(),
+    monthlyPriceMinor: z.string().optional(),
+    currency: z.string().length(3).optional(),
     smsSent: z.number().int().nonnegative(),
     smsLimit: z.number().int().nonnegative(),
     databaseGb: z.number().nonnegative(),

@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "finance_payments": {
+      "unauthenticated": "Authentication required to view payments.",
+      "invalidId": "Identifier must be a valid UUID.",
+      "memberNotFound": "Member was not found for this gym.",
+      "branchNotFound": "Branch was not found for this gym.",
+      "queryFailed": "Unable to load payments at this time."
+    }
+  }
+}

@@ -7,6 +7,6 @@ export const ADMIN_SALES_OVERVIEW_ROUTES = {
 } as const;
 
 export const ADMIN_SALES_OVERVIEW_API = {
-  overview: '/admin/sales/overview' as const,
-  referralSources: '/admin/sales/referral-sources' as const,
+  overview: '/api/v1/admin/sales/overview' as const,
+  referralSources: '/api/v1/admin/sales/referral-sources' as const,
 } as const;

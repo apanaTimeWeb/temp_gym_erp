@@ -32,7 +32,7 @@ describe('useAdminCouponsMutations', () => {
 
   it('executes the mutation through the module API boundary', async () => {
     const { result } = renderHook(() => useAdminCouponsMutations(), { wrapper });
-    await act(async () => { await result.current.createMutation.mutateAsync({ id: 'id-1', staffId: 'staff-1', planId: 'plan-1', permission: 'view', enabled: true, payload: {}, data: {}, planName: 'Pro', intentId: 'intent-1', idempotencyKey: 'idem-1' } as never); });
+    await act(async () => { await result.current.createMutation.mutateAsync({ id: 'id-1', staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', planId: 'plan-1', permission: 'view', enabled: true, payload: {}, data: {}, planName: 'Pro', intentId: 'intent-1', idempotencyKey: 'idem-1' } as never); });
     await waitFor(() => expect(AdminCouponsApi.createCoupon).toHaveBeenCalled());
     // QueryClient is local to the wrapper; the production hook explicitly invalidates both list and KPI query families.
     expect(result.current.createMutation.isSuccess).toBe(true);
@@ -58,7 +58,7 @@ describe('useAdminCouponsMutations', () => {
     }));
     const { result } = renderHook(() => useAdminCouponsMutations(), { wrapper });
     await act(async () => {
-      await expect(result.current.updateMutation.mutateAsync({ id: 'c1', payload: {}, idempotencyKey: 'k1', intentId: 'i1' })).rejects.toThrow('Expired coupons cannot be edited');
+      await expect(result.current.updateMutation.mutateAsync({ id: '0e630a4d-4415-4d9a-a30e-27ae3c4757d2', payload: {}, idempotencyKey: 'k1', intentId: 'i1' })).rejects.toThrow('Expired coupons cannot be edited');
     });
     await waitFor(() => expect(adminToast.error).toHaveBeenCalledWith('Expired coupons cannot be edited', 'admin-error-1bf98dcfe1'));
 
@@ -71,7 +71,7 @@ describe('useAdminCouponsMutations', () => {
       requestId: '22222222-2222-4222-8222-222222222222',
     }));
     await act(async () => {
-      await expect(result.current.deleteMutation.mutateAsync({ id: 'c1', idempotencyKey: 'k2' })).rejects.toThrow();
+      await expect(result.current.deleteMutation.mutateAsync({ id: '0e630a4d-4415-4d9a-a30e-27ae3c4757d2', idempotencyKey: 'k2' })).rejects.toThrow();
     });
     await waitFor(() => expect(adminToast.error).toHaveBeenCalledWith('coupons.AdminRepair.requestFailed', 'admin-error-aedbe2342a'));
   });

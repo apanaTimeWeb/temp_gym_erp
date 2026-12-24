@@ -18,7 +18,7 @@ vi.mock('@/app/frontend_admin/admin_sales/sales_memberships/components/searchabl
 
 describe('Sales Memberships date selector', () => {
   beforeEach(() => {
-    nav.query = new URLSearchParams('range=custom&branchId=b1&page=4');
+    nav.query = new URLSearchParams('range=custom&branchId=11111111-1111-4111-8111-111111111101&page=4');
     nav.replace.mockReset();
   });
 
@@ -29,7 +29,7 @@ describe('Sales Memberships date selector', () => {
     const finalUrl = new URL(String(nav.replace.mock.lastCall?.[0]), 'https://example.test');
     expect(finalUrl.searchParams.get('startDate')).toBe('2026-01-10');
     expect(finalUrl.searchParams.get('endDate')).toBe('2026-01-20');
-    expect(finalUrl.searchParams.get('branchId')).toBe('b1');
+    expect(finalUrl.searchParams.get('branchId')).toBe('11111111-1111-4111-8111-111111111101');
     expect(finalUrl.searchParams.has('page')).toBe(false);
   });
 

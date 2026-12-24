@@ -59,6 +59,8 @@ export const financeStaffLedgerSummarySchema = z.object({
     totalSalaryPaid: z.number().int().nonnegative(),
     totalSalaryDue: z.number().int().nonnegative(),
     totalAdvanceGiven: z.number().int().nonnegative(),
+    currency: z.string().length(3).optional(),
+    hasMixedCurrencies: z.boolean().optional(),
     pendingPaymentsCount: z.number().int().nonnegative(),
     totalStaff: z.number().int().nonnegative(),
     activeStaff: z.number().int().nonnegative(),
@@ -71,14 +73,29 @@ export const ledgerEntrySchema = z.object({
     id: z.string(),
     staffId: z.string(),
     date: z.string(),
-    type: z.union([z.literal("Salary Generated"), z.literal("Salary Paid"), z.literal("Advance Given"), z.literal("Due Paid")]),
+    type: z.preprocess((v) => {
+      if (typeof v !== 'string') return v;
+      const u = v.toUpperCase();
+      if (u === 'SALARY_GENERATED') return 'Salary Generated';
+      if (u === 'SALARY_PAID') return 'Salary Paid';
+      if (u === 'ADVANCE_GIVEN') return 'Advance Given';
+      if (u === 'DUE_PAID') return 'Due Paid';
+      return v;
+    }, z.union([z.literal("Salary Generated"), z.literal("Salary Paid"), z.literal("Advance Given"), z.literal("Due Paid")])),
     credit: z.number().int().nonnegative(),
+    creditMinor: z.string().optional(),
     debit: z.number().int().nonnegative(),
-    balance: z.number().int().nonnegative(),
+    debitMinor: z.string().optional(),
+    balance: z.number().int(),
+    balanceMinor: z.string().optional(),
+    currency: z.string().length(3).optional(),
+    direction: z.string().optional(),
+    journalId: z.string().optional(),
     notes: z.string().optional(),
     referenceNo: z.string().optional(),
     paymentMode: z.string().optional(),
-    openingBalance: z.number().int().nonnegative().optional()
+    openingBalance: z.number().int().optional(),
+    openingBalanceMinor: z.string().optional()
 });
 
 export const hrInitialDataSchema = z.object({

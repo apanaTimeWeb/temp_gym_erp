@@ -5,7 +5,7 @@ import { adminAnnouncementsMockHandlers } from '@/app/frontend_admin/admin_commu
 import { resetAdminAnnouncementsMockState } from '@/app/frontend_admin/admin_communication/communication_notices_and_announcements/mocks/fixtures/AdminCommunicationNoticesAndAnnouncementsMockState';
 
 const server = setupServer(...adminAnnouncementsMockHandlers);
-const base = 'https://mock.example/admin/announcements';
+const base = 'https://mock.example/api/v1/admin/announcements';
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => { server.resetHandlers(); resetAdminAnnouncementsMockState(); });
 afterAll(() => server.close());
@@ -17,7 +17,7 @@ describe('announcements mock contract boundaries', () => {
     expect(body.data.length).toBeLessThanOrEqual(10);
   });
   it('generates distinct IDs for successive valid creates', async () => {
-    const payload = { title: 'Mock title', body: 'Mock body', priority: 'medium', audience: ['members'], gymIds: ['g1'], publishedAt: '2026-11-01T09:00:00Z', expiresAt: '2026-11-02T09:00:00Z', isPinned: false };
+    const payload = { title: 'Mock title', body: 'Mock body', priority: 'medium', audience: ['members'], gymIds: ['11111111-1111-4111-8111-111111111101'], publishedAt: '2026-11-01T09:00:00Z', expiresAt: '2026-11-02T09:00:00Z', isPinned: false };
     const ids = [];
     for (let i = 0; i < 2; i += 1) {
       const response = await fetch(base, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });

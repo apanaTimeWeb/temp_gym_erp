@@ -31,7 +31,7 @@ describe('members_directory safe error and tenant scope helpers', () => {
   });
 
   it('matches tenantScope object strictly at queryKey[1] including userId', () => {
-    const scope = { tenantId: 't1', branchId: 'b1', role: 'admin', userId: 'u1' };
+    const scope = { tenantId: '99999999-9999-4999-8999-999999999901', branchId: '11111111-1111-4111-8111-111111111101', role: 'admin', userId: 'u1' };
     const key = ADMIN_MEMBERS_QUERY_KEYS.scopedKey(scope, 'list');
     expect(isSameMembersTenantScope(key, scope)).toBe(true);
     expect(isSameMembersTenantScope(key, { ...scope, userId: 'u2' })).toBe(false);

@@ -15,11 +15,11 @@ export const ADMIN_ATTENDANCE_DASHBOARD_ROUTES = {
 } as const;
 
 export const ADMIN_ATTENDANCE_DASHBOARD_API = {
-  RECORDS: '/admin/attendance/records',
-  SUMMARY: '/admin/attendance/summary',
-  TREND: '/admin/attendance/trend',
-  BRANCH_REFERENCES: '/admin/attendance/branch-references',
-  STAFF_RECORDS: '/admin/attendance/staff-records',
-  STAFF_RECORD_BY_ID: (id: string) => `/admin/attendance/staff-records/${encodeURIComponent(id)}`,
-  STAFF_OPTIONS: '/admin/attendance/staff-options',
+  RECORDS: '/api/v1/admin/attendance/records',
+  SUMMARY: '/api/v1/admin/attendance/summary',
+  TREND: '/api/v1/admin/attendance/trend',
+  BRANCH_REFERENCES: '/api/v1/admin/attendance/branch-references',
+  STAFF_RECORDS: '/api/v1/admin/attendance/staff-records',
+  STAFF_RECORD_BY_ID: (id: string) => `/api/v1/admin/attendance/staff-records/${encodeURIComponent(id)}`,
+  STAFF_OPTIONS: '/api/v1/admin/attendance/staff-options',
 } as const;

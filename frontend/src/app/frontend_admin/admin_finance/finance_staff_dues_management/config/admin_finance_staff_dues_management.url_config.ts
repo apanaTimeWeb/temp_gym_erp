@@ -6,7 +6,7 @@ export const ADMIN_FINANCE_STAFF_DUES_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_STAFF_DUES_API = {
-  staffBase: '/admin/hr/staff',
-  summary: '/admin/hr/summary',
-  duesPay: '/admin/hr/dues/pay',
+  staffBase: '/api/v1/admin/hr/staff',
+  summary: '/api/v1/admin/hr/summary',
+  duesPay: '/api/v1/admin/hr/dues/pay',
 } as const;

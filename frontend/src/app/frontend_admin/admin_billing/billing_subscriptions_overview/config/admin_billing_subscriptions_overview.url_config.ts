@@ -7,13 +7,13 @@ export const ADMIN_SUBSCRIPTIONS_ROUTES = {
 } as const;
 
 export const ADMIN_SUBSCRIPTIONS_API = {
-  subscription: '/admin/subscriptions/fetchSubscription' as const,
-  plans: '/admin/subscriptions/fetchPlans' as const,
-  invoices: '/admin/subscriptions/fetchInvoices' as const,
-  paymentMethods: '/admin/subscriptions/fetchPaymentMethods' as const,
-  kpis: '/admin/subscriptions/fetchKPIs' as const,
-  upgradePlan: '/admin/subscriptions/upgradePlan' as const,
-  toggleAutoRenew: '/admin/subscriptions/toggleAutoRenew' as const,
-  setDefaultPaymentMethod: '/admin/subscriptions/setDefaultPaymentMethod' as const,
-  removePaymentMethod: '/admin/subscriptions/removePaymentMethod' as const,
+  subscription: '/api/v1/admin/subscriptions/fetchSubscription' as const,
+  plans: '/api/v1/admin/subscriptions/fetchPlans' as const,
+  invoices: '/api/v1/admin/subscriptions/fetchInvoices' as const,
+  paymentMethods: '/api/v1/admin/subscriptions/fetchPaymentMethods' as const,
+  kpis: '/api/v1/admin/subscriptions/fetchKPIs' as const,
+  upgradePlan: '/api/v1/admin/subscriptions/upgradePlan' as const,
+  toggleAutoRenew: '/api/v1/admin/subscriptions/toggleAutoRenew' as const,
+  setDefaultPaymentMethod: '/api/v1/admin/subscriptions/setDefaultPaymentMethod' as const,
+  removePaymentMethod: '/api/v1/admin/subscriptions/removePaymentMethod' as const,
 } as const;

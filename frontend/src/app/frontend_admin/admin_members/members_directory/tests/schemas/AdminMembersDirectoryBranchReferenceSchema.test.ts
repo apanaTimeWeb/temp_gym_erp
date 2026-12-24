@@ -6,7 +6,7 @@ import { adminMembersBranchReferenceSchema } from '@/app/frontend_admin/admin_me
 
 describe('adminMembersBranchReferenceSchema', () => {
   it('accepts a typed branch reference envelope', () => {
-    expect(adminMembersBranchReferenceSchema.safeParse({ items: [{ id: 'b1', name: 'Main Branch' }] }).success).toBe(true);
+    expect(adminMembersBranchReferenceSchema.safeParse({ items: [{ id: '11111111-1111-4111-8111-111111111101', name: 'Main Branch' }] }).success).toBe(true);
   });
 
   it('rejects missing branch identity fields', () => {

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAdminFinancePnlCsv, getAdminFinancePnlExportDateKey } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/utils/AdminFinanceBranchProfitAndLossCsvExport';
 import type { BranchPnlRecord } from '@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/types/AdminFinanceBranchProfitAndLossTypes';
 
-const record: BranchPnlRecord = { branchId: 'b1', branchName: '=HYPERLINK("x")', location: 'North, "Hall"', revenue: 100.25, expenses: 40.5, netProfit: 59.75, marginPct: 59.6, status: 'PROFITABLE', momDelta: 2, revenueBreakdown: { memberships: 0, ptSessions: 0, products: 0, other: 0 }, expenseBreakdown: { rent: 0, salaries: 0, utilities: 0, maintenance: 0, marketing: 0 } };
+const record: BranchPnlRecord = { branchId: '11111111-1111-4111-8111-111111111101', branchName: '=HYPERLINK("x")', location: 'North, "Hall"', revenue: 100.25, expenses: 40.5, netProfit: 59.75, marginPct: 59.6, status: 'PROFITABLE', momDelta: 2, revenueBreakdown: { memberships: 0, ptSessions: 0, products: 0, other: 0 }, expenseBreakdown: { rent: 0, salaries: 0, utilities: 0, maintenance: 0, marketing: 0 } };
 
 describe('createAdminFinancePnlCsv', () => {
   it('quotes CSV cells, preserves numeric precision, and neutralizes formula-like labels', () => {

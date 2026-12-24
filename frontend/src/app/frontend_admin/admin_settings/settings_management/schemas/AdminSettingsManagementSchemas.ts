@@ -7,6 +7,23 @@ import { BACKUP_FREQUENCY_OPTIONS, GST_STATE_CODES, LANGUAGE_OPTIONS, TAX_RATE_O
 
 const isAllowed = (value: string, allowed: readonly { value: string }[]) => allowed.some((option) => option.value === value);
 
+/** Client-side SSRF mirror of backend HTTPS-only public webhook validation (FCR-007). */
+const isPublicHttpsWebhookUrl = (raw: string): boolean => {
+  if (!raw) return true;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return false;
+    const host = parsed.hostname.toLowerCase();
+    if (!host || host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) return false;
+    if (/^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host)) return false;
+    if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(host)) return false;
+    if (host === '::1' || host.startsWith('[fc') || host.startsWith('[fd') || host.startsWith('[fe80')) return false;
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const GymProfileSchema = z.object({
   gymName: z.string().min(2, '__i18n:settings.validation.gymNameMin'),
   ownerName: z.string().min(2, '__i18n:settings.validation.ownerNameMin'),
@@ -50,7 +67,7 @@ export const AppIntegrationSettingsSchema = z.object({
   appStoreLink: z.string().refine(isSafeAdminSettingsAppStoreUrl, '__i18n:settings.validation.urlInvalid').optional().or(z.literal('')),
   playStoreLink: z.string().refine(isSafeAdminSettingsAppStoreUrl, '__i18n:settings.validation.urlInvalid').optional().or(z.literal('')),
   apiKey: z.string().optional(),
-  webhookUrl: z.string().url({ message: '__i18n:settings.validation.urlInvalid' }).optional().or(z.literal('')),
+  webhookUrl: z.string().refine(isPublicHttpsWebhookUrl, { message: '__i18n:settings.validation.urlInvalid' }).optional().or(z.literal('')),
 });
 
 export const GstTaxSettingsSchema = z.object({
@@ -119,8 +136,10 @@ export const AdminSettingsResponseSchema = z.object({
   }),
 });
 
+const normalizedSettingsRoleSchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.enum(['manager', 'trainer', 'receptionist']));
+
 export const AdminSettingsRolePermissionSchema = z.object({
-  role: z.enum(['manager', 'trainer', 'receptionist']),
+  role: normalizedSettingsRoleSchema,
   permissions: z.record(z.string(), z.boolean()),
 });
 
@@ -129,7 +148,7 @@ export const AdminSettingsRolePermissionReferenceSchema = z.object({
   gymOverrides: z.array(z.object({
     gymId: z.string(),
     gymName: z.string(),
-    role: z.enum(['manager', 'trainer', 'receptionist']),
+    role: normalizedSettingsRoleSchema,
     overrides: z.record(z.string(), z.boolean()),
   })),
 });

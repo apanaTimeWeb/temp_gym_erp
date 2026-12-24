@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "billing_plans_catalog": {
+      "unauthenticated": "Membership plans prabandhan ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Plan identifier ek manya UUID hona chahiye.",
+      "invalidCurrency": "Currency ek manya 3-akshar uppercase ISO-4217 code hona chahiye.",
+      "invalidTaxRate": "Tax rate 0 se 100 pratishat (adhiktam 2 dashamlav sthaan) ke beech hona chahiye.",
+      "notFound": "Is gym ke liye membership plan nahi mila.",
+      "duplicateCode": "Is code ka active membership plan pehle se is gym mein maujood hai.",
+      "planInUse": "Active ya pending subscriptions hone ke kaaran plan hataya nahi ja sakta.",
+      "queryFailed": "Is samay membership plans load karne mein asamarth.",
+      "mutationFailed": "Is samay membership plan badlaav save karne mein asamarth."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "attendance_dashboard": {
+      "unauthenticated": "Authentication required to access attendance dashboard.",
+      "invalidId": "Identifier must be a valid UUID.",
+      "invalidDateRange": "Dates must be valid calendar dates with startDate <= endDate.",
+      "invalidTimeFormat": "Check-in/out time must be HH:mm, hh:mm AM/PM, or ISO timestamp.",
+      "invalidTimeOrder": "Check-out time cannot be earlier than check-in time.",
+      "notFound": "Attendance record was not found for this gym.",
+      "branchNotFound": "Branch was not found for this gym.",
+      "staffNotFound": "Staff member was not found for this gym.",
+      "duplicateRecord": "An attendance record already exists for this staff member on that date.",
+      "queryFailed": "Unable to load attendance data at this time.",
+      "mutationFailed": "Unable to save attendance changes at this time."
+    }
+  }
+}

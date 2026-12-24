@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "billing_subscription_payment_methods": {
+      "listLoaded": "Payment methods safaltapoorvak load ho gaye.",
+      "defaultUpdated": "Default payment method update ho gaya.",
+      "removed": "Payment method safaltapoorvak hataya gaya."
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "billing_subscriptions_overview": {
+      "subscriptionOk": "Current subscription fetched successfully.",
+      "kpisOk": "Subscription KPIs fetched successfully.",
+      "autoRenewUpdated": "Subscription auto-renewal updated successfully."
+    }
+  }
+}

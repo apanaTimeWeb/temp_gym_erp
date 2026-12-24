@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "finance_staff_ledger_management": {
+      "unauthenticated": "Authentication required to view staff financial ledger.",
+      "invalidId": "Identifier must be a valid UUID.",
+      "staffNotFound": "Staff member was not found for this gym.",
+      "branchNotFound": "Branch was not found for this gym.",
+      "queryFailed": "Unable to load staff financial ledger at this time."
+    }
+  }
+}

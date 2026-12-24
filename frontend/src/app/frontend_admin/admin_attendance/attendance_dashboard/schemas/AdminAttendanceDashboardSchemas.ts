@@ -15,11 +15,11 @@ export const statusSchema = z.union([
   z.literal('error'),
 ]);
 
-export const attendanceStatusSchema = z.union([
+export const attendanceStatusSchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.union([
   z.literal('present'),
   z.literal('absent'),
   z.literal('late'),
-]);
+]));
 
 export const dateRangeFilterSchema = z.union([
   z.literal('today'),
@@ -42,15 +42,29 @@ export const adminAttendanceRecordSchema = z.object({
   memberPhone: z.string(),
   branchId: z.string(),
   branchName: z.string(),
-  checkInTime: attendanceTimeSchema,
+  checkInTime: attendanceTimeSchema.nullable(),
   checkOutTime: attendanceTimeSchema.nullable(),
   date: z.string(),
   status: attendanceStatusSchema,
   planName: z.string(),
   trainerId: z.string().optional(),
   trainerName: z.string().optional(),
-  sessionType: z.union([z.literal('General'), z.literal('PT'), z.literal('Class')]).optional(),
-  checkInMethod: z.union([z.literal('QR'), z.literal('Manual'), z.literal('Biometric')]).optional(),
+  sessionType: z.preprocess((v) => {
+    if (typeof v !== 'string') return v;
+    const u = v.toUpperCase();
+    if (u === 'GENERAL') return 'General';
+    if (u === 'PT') return 'PT';
+    if (u === 'CLASS') return 'Class';
+    return v;
+  }, z.union([z.literal('General'), z.literal('PT'), z.literal('Class')])).optional(),
+  checkInMethod: z.preprocess((v) => {
+    if (typeof v !== 'string') return v;
+    const u = v.toUpperCase();
+    if (u === 'QR') return 'QR';
+    if (u === 'MANUAL') return 'Manual';
+    if (u === 'BIOMETRIC') return 'Biometric';
+    return v;
+  }, z.union([z.literal('QR'), z.literal('Manual'), z.literal('Biometric')])).optional(),
 });
 
 export const adminAttendanceSummarySchema = z.object({
@@ -82,7 +96,8 @@ export const staffAttendanceShiftSchema = z.enum([
   'General (09:00 - 18:00)',
 ]);
 
-export const staffAttendanceStatusSchema = z.enum(['present', 'late', 'on-leave']);
+export const staffAttendanceFormStatusSchema = z.enum(['present', 'late', 'on-leave']);
+export const staffAttendanceStatusSchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase().replace(/_/g, '-') : v, staffAttendanceFormStatusSchema);
 
 export const staffAttendanceRecordSchema = z.object({
   id: z.string(),
@@ -133,7 +148,7 @@ export const staffAttendanceFormSchema = z
       .max(STAFF_NAME_MAX_LENGTH, 'VALIDATION_BRANCH_REQUIRED'),
     shift: staffAttendanceShiftSchema,
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'VALIDATION_DATE_REQUIRED'),
-    status: staffAttendanceStatusSchema,
+    status: staffAttendanceFormStatusSchema,
     checkInTime: z.string().trim().max(20, 'VALIDATION_TIME_INVALID'),
     checkOutTime: z.string().trim().max(20, 'VALIDATION_TIME_INVALID').optional().or(z.literal('')),
     adminNotes: z.string().trim().max(ADMIN_NOTES_MAX_LENGTH, 'VALIDATION_NOTES_TOO_LONG').optional(),

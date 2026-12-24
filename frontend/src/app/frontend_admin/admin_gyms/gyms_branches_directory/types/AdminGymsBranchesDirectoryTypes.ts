@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Defines feature-local TypeScript contracts for branches_directory; it does not invent fields beyond the verified source/schema contract.
 // DATA FLOW: URL/API schema and module state → typed contracts → feature API/hooks/components/tests (admin_branches/branches_directory/types/AdminGymsBranchesDirectoryTypes.ts)
 
-export interface BranchExpenseItem { id: string; label: string; amount: number; category: string; date: string; }
-export interface BranchRevenueItem { id: string; label: string; amount: number; method: string; date: string; }
+export interface BranchExpenseItem { id: string; label: string; amount: number; currency?: string; category: string; date: string; }
+export interface BranchRevenueItem { id: string; label: string; amount: number; currency?: string; method: string; date: string; }
 export type AdminBranchStaffStatus = 'active' | 'on-leave';
 export type AdminBranchStudentStatus = 'active' | 'expired';
 export type AdminBranchStatus = 'active' | 'inactive';
@@ -25,6 +25,7 @@ export interface Branch {
   currentOccupancy?: number;
   equipmentCount?: number;
   status: AdminBranchStatus;
+  currency?: string;
   revenue: number;
   expenses: number;
   studentsCount: number;

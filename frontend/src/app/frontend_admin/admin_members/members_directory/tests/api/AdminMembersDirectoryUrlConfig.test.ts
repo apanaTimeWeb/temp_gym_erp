@@ -7,6 +7,6 @@ import { ADMIN_MEMBERS_DIRECTORY_ROUTES, ADMIN_MEMBERS_DIRECTORY_API } from '@/a
 describe('Admin members URL configuration', () => {
   it('preserves the selected member identity in the detail route', () => {
     expect(ADMIN_MEMBERS_DIRECTORY_ROUTES.detail('member/42')).toBe('/frontend_admin/admin_members/members_directory?memberId=member%2F42');
-    expect(ADMIN_MEMBERS_DIRECTORY_API.detail('member/42')).toBe('/admin/members/member%2F42');
+    expect(ADMIN_MEMBERS_DIRECTORY_API.detail('member/42')).toBe('/api/v1/admin/members/member%2F42');
   });
 });

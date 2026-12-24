@@ -1,0 +1,11 @@
+{
+  "info": {
+    "name": "admin-profile",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "GET admin profile", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/adminProfile/fetchProfile" } },
+    { "name": "POST update profile", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{uuidV4}}" }], "url": "{{baseUrl}}/api/v1/admin/adminProfile/updateProfile" } },
+    { "name": "POST update password", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{uuidV4}}" }], "url": "{{baseUrl}}/api/v1/admin/adminProfile/updatePassword" } }
+  ]
+}

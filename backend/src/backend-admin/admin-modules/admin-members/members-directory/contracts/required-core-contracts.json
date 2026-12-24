@@ -1,0 +1,20 @@
+{
+  "submodule": "members-directory",
+  "role": "admin",
+  "domain": "admin-members",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "AesEncryptionService",
+    "RedisCacheService"
+  ],
+  "consumedReferenceEndpoints": [
+    "GET /api/v1/admin/branches/fetchBranches?consumer=members (owned by admin-gyms/gyms-branches-directory)"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

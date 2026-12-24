@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "communication_whatsapp_campaigns": {
+      "audiencesFetched": "Campaign audiences fetched successfully.",
+      "templatesFetched": "Campaign templates fetched successfully.",
+      "recipientsFetched": "Campaign recipients fetched successfully."
+    }
+  }
+}

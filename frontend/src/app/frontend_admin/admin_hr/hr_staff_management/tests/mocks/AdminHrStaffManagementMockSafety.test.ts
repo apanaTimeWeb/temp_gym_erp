@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { adminFeatureMockServer, resetAdminFeatureMockServer } from '@/app/frontend_admin/admin_hr/hr_staff_management/tests/harness/bootstrap';
-const base = 'https://admin-hr-mock.test/admin/hr/staff';
+const base = 'https://admin-hr-mock.test/api/v1/admin/hr/staff';
 describe('RBG128 HR staff mock safety', () => {
  beforeAll(() => adminFeatureMockServer.listen({onUnhandledRequest: 'error'}));
  afterEach(() => resetAdminFeatureMockServer());

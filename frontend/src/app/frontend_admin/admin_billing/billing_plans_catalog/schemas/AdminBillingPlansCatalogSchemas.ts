@@ -11,18 +11,32 @@ export const statusSchema = z.union([z.literal("idle"), z.literal("loading"), z.
 export const planSchema = z.object({
     id: z.string(),
     name: z.string(),
-    tier: z.enum(TIERS),
+    tier: z.preprocess((v) => {
+      if (typeof v !== 'string') return v;
+      const u = v.toUpperCase();
+      if (u === 'BRONZE') return 'Bronze';
+      if (u === 'SILVER') return 'Silver';
+      if (u === 'GOLD') return 'Gold';
+      return v;
+    }, z.enum(TIERS)),
+    currency: z.string().length(3).optional(),
     price1Month: z.number().int().nonnegative(),
+    price1MonthMinor: z.string().optional(),
     price3Month: z.number().int().nonnegative(),
+    price3MonthMinor: z.string().optional(),
     price6Month: z.number().int().nonnegative(),
+    price6MonthMinor: z.string().optional(),
     price12Month: z.number().int().nonnegative(),
+    price12MonthMinor: z.string().optional(),
     priceCustom: z.number().int().nonnegative().optional(),
     features: z.array(z.string()),
     isActive: z.boolean(),
     freezeAllowed: z.boolean().optional(),
     joiningFee: z.number().int().nonnegative().optional(),
+    joiningFeeMinor: z.string().optional(),
     ptSessionsIncluded: z.number().optional(),
-    taxRate: z.number().optional()
+    taxRate: z.number().optional(),
+    taxRateBps: z.number().int().nonnegative().optional()
 });
 
 

@@ -2,8 +2,8 @@ import { afterAll,beforeAll,beforeEach,describe,expect,it } from 'vitest';
 import { setupServer } from 'msw/node';
 import { adminFinanceStaffDuesManagementMockHandlers,readAdminFinanceMockPageParam } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/mocks/handlers/AdminFinanceStaffDuesManagementMockHandlers';
 const origin='https://staff-dues-mock.test';const server=setupServer(...adminFinanceStaffDuesManagementMockHandlers);
-beforeAll(()=>server.listen({onUnhandledRequest:'error'}));afterAll(()=>server.close());beforeEach(async()=>{expect((await fetch(`${origin}/admin/hr/__mock-reset`,{method:'HEAD'})).status).toBe(204);});
-const getStaff=async(query:string)=>(await(await fetch(`${origin}/admin/hr/staff?${query}`)).json());
+beforeAll(()=>server.listen({onUnhandledRequest:'error'}));afterAll(()=>server.close());beforeEach(async()=>{expect((await fetch(`${origin}/api/v1/admin/hr/__mock-reset`,{method:'HEAD'})).status).toBe(204);});
+const getStaff=async(query:string)=>(await(await fetch(`${origin}/api/v1/admin/hr/staff?${query}`)).json());
 describe('staff dues mock query contract',()=>{
  it('rejects noncanonical, oversize, and negative pagination',()=>{
   for(const raw of ['', '0','101','1000','2.5','2e2',' 2 ','Infinity','9007199254740991'])expect(readAdminFinanceMockPageParam(raw,10)).toBe(10);

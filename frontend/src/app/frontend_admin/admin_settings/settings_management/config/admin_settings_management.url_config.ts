@@ -8,7 +8,7 @@ export const ADMIN_SETTINGS_MANAGEMENT_ROUTES = {
 } as const;
 
 export const ADMIN_SETTINGS_MANAGEMENT_API = {
-  fetchSettings: '/admin/settings/fetchSettings',
-  updateSettings: '/admin/settings/updateSettings',
-  rolePermissions: '/admin/settings/roles-permissions',
+  fetchSettings: '/api/v1/admin/settings/fetchSettings',
+  updateSettings: '/api/v1/admin/settings/updateSettings',
+  rolePermissions: '/api/v1/admin/settings/roles-permissions',
 } as const;

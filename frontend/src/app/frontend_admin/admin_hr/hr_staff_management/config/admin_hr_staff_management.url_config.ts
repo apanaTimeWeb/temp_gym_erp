@@ -19,10 +19,10 @@ export const ADMIN_HR_STAFF_MANAGEMENT_ROUTES = {
 } as const;
 
 export const ADMIN_HR_STAFF_MANAGEMENT_API = {
-  branchReference: '/admin/branches/fetchBranches',
-  staffBase: '/admin/hr/staff',
-  staffGetOne: (id: string) => `/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
-  staffUpdate: (id: string) => `/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
-  staffDelete: (id: string) => `/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
-  bulkDeactivate: '/admin/hr/staff/bulk-deactivate',
+  branchReference: '/api/v1/admin/branches/fetchBranches',
+  staffBase: '/api/v1/admin/hr/staff',
+  staffGetOne: (id: string) => `/api/v1/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
+  staffUpdate: (id: string) => `/api/v1/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
+  staffDelete: (id: string) => `/api/v1/admin/hr/staff/${encodeAdminHrStaffManagementPathSegment(id)}`,
+  bulkDeactivate: '/api/v1/admin/hr/staff/bulk-deactivate',
 } as const;

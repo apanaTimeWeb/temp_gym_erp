@@ -15,7 +15,7 @@ describe('AdminAttendanceDashboard mock HTTP bounds', () => {
   });
 
   it('registers bounded records handler cleanly', () => {
-    const handler = adminAttendanceMockHandlers.find((item) => String(item.info.path).endsWith('/admin/attendance/records'));
+    const handler = adminAttendanceMockHandlers.find((item) => String(item.info.path).endsWith('/api/v1/admin/attendance/records'));
     expect(handler).toBeDefined();
     expect(normalizeAdminAttendanceDashboardMockPagination('999999', 1, 100_000)).toBe(100_000);
   });

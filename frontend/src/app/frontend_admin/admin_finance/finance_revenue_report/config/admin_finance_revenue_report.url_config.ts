@@ -9,7 +9,7 @@ export const ADMIN_FINANCE_REVENUE_REPORT_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_REVENUE_REPORT_API = {
-  branchReference: '/admin/branches/fetchBranches',
-  revenue: '/admin/reports/revenue',
-  export: '/admin/reports/export',
+  branchReference: '/api/v1/admin/reports/revenue/branch-references',
+  revenue: '/api/v1/admin/reports/revenue',
+  export: '/api/v1/admin/data-export/requests',
 } as const;

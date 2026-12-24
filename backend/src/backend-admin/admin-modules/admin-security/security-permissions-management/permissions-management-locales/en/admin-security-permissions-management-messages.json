@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "security_permissions_management": {
+      "roleDefaultsLoaded": "Role default permissions loaded successfully.",
+      "overridesLoaded": "Staff permission overrides loaded successfully.",
+      "overrideUpdated": "Permission updated successfully.",
+      "overridesReset": "Permissions reset to role defaults."
+    }
+  }
+}

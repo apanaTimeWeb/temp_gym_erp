@@ -54,7 +54,7 @@ describe('AdminAttendanceReportsMain standalone Hindi & recovery', () => {
 
   it('surfaces branch reference load failures with Retry recovery', async () => {
     adminFeatureMockServer.use(
-      createAdminAttendanceReportsAnalyticsScenarioHandler('SERVER_500', '*/admin/reports/attendance/branch-references'),
+      createAdminAttendanceReportsAnalyticsScenarioHandler('SERVER_500', '*/api/v1/admin/reports/attendance/branch-references'),
     );
     renderMainHindi();
     expect(await screen.findByText('शाखा विकल्प लोड नहीं हो सके।')).toBeInTheDocument();

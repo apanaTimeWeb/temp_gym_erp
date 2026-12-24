@@ -16,8 +16,8 @@ describe('Admin dashboard mock fixture scope', () => {
     expect(branchA.totalRevenue).not.toBe(branchB.totalRevenue);
     expect(branchA.branchLeaderboard).toHaveLength(1);
     expect(branchB.branchLeaderboard).toHaveLength(1);
-    expect(branchA.branchLeaderboard[0]?.id).toBe('b1');
-    expect(branchB.branchLeaderboard[0]?.id).toBe('b2');
+    expect(branchA.branchLeaderboard[0]?.id).toBe('11111111-1111-4111-8111-111111111101');
+    expect(branchB.branchLeaderboard[0]?.id).toBe('11111111-1111-4111-8111-111111111102');
   });
 
   it('keeps aggregate data when no branch is selected', () => {

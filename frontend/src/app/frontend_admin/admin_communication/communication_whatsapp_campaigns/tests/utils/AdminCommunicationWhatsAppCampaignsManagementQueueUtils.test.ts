@@ -6,8 +6,8 @@ import { buildAdminCampaignQueue, updateAdminCampaignQueueStatus } from '@/app/f
 import type { AdminCampaignsRecipient } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/types/AdminCommunicationWhatsAppCampaignsManagementTypes';
 
 const recipients: AdminCampaignsRecipient[] = [
-  { id: 'r1', name: 'Asha Sharma', phone: '+91 98765 43210', branchName: 'Branch A' },
-  { id: 'r2', name: 'Ravi Kumar', phone: '+91 98765 43211', branchName: 'Branch B' },
+  { id: 'a92c3f4c-70f2-4622-a948-d3ac0074a804', name: 'Asha Sharma', phone: '+91 98765 43210', branchName: 'Branch A' },
+  { id: '5d509aab-04e3-4070-a4bf-f02714175dec', name: 'Ravi Kumar', phone: '+91 98765 43211', branchName: 'Branch B' },
 ];
 
 describe('Admin Campaigns queue utilities', () => {

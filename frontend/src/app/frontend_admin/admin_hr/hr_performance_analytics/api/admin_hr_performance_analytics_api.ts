@@ -7,7 +7,8 @@ import { ADMIN_HR_PERFORMANCE_ANALYTICS_API } from '@/app/frontend_admin/admin_h
 import { staffPerformanceRecordSchema } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/schemas/AdminHrPerformanceAnalyticsSchemas';
 import type { StaffPerformanceRecord, PerformancePeriod, PerformanceSortKey, PerformanceSortDirection } from '@/app/frontend_admin/admin_hr/hr_performance_analytics/types/AdminHrPerformanceAnalyticsTypes';
 export const AdminHrPerformanceApi = {
-  fetchStaffPerformance: async (period: PerformancePeriod, params?: { search?: string; sortKey?: PerformanceSortKey; sortDir?: PerformanceSortDirection }) => {
+  /** Queries staff performance; status (EXCELLENT|AVERAGE|POOR) derives from attendancePct. Supports optional branchId UUIDv4|'all' & ?format=rag (FCR-146). */
+  fetchStaffPerformance: async (period: PerformancePeriod, params?: { branchId?: string; search?: string; sortKey?: PerformanceSortKey; sortDir?: PerformanceSortDirection }) => {
     const query = new URLSearchParams({ period });
     Object.entries(params ?? {}).forEach(([key, value]) => { if (value) query.set(key, String(value)); });
     return apiFetch<StaffPerformanceRecord[]>(`${ADMIN_HR_PERFORMANCE_ANALYTICS_API.list}?${query.toString()}`, { method: 'GET', dataSchema: z.array(staffPerformanceRecordSchema) });

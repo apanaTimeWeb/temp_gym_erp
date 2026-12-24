@@ -169,16 +169,16 @@ export default function AdminSalesAnalyticsMembershipReport() {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm tabular-nums text-secondary whitespace-nowrap">
-                    <span>{AdminSalesFormatCurrency(row.receivable ?? 0, undefined, locale)}</span>
+                    <span>{AdminSalesFormatCurrency(row.receivable ?? 0, row.currencyCode, locale)}</span>
                   </td>
                   <td className="px-4 py-3 text-sm tabular-nums font-medium text-success-text whitespace-nowrap">
-                    <span>{AdminSalesFormatCurrency(row.received ?? 0, undefined, locale)}</span>
+                    <span>{AdminSalesFormatCurrency(row.received ?? 0, row.currencyCode, locale)}</span>
                   </td>
                   <td className="px-4 py-3 text-sm tabular-nums font-medium text-warning-text whitespace-nowrap">
-                    <span>{AdminSalesFormatCurrency(row.remaining ?? 0, undefined, locale)}</span>
+                    <span>{AdminSalesFormatCurrency(row.remaining ?? 0, row.currencyCode, locale)}</span>
                   </td>
                   <td className="px-4 py-3 text-sm tabular-nums text-danger-text whitespace-nowrap">
-                    <span>{AdminSalesFormatCurrency(row.refund ?? 0, undefined, locale)}</span>
+                    <span>{row.refundAttributed === false ? 'N/A' : AdminSalesFormatCurrency(row.refund ?? 0, row.currencyCode, locale)}</span>
                   </td>
                 </tr>
               );
@@ -190,22 +190,22 @@ export default function AdminSalesAnalyticsMembershipReport() {
               <td className="px-4 py-3 text-sm tabular-nums text-text-primary whitespace-nowrap">
                 {membershipTotals.totalReceivable == null
                   ? displayValue(membershipTotals.totalReceivable)
-                  : AdminSalesFormatCurrency(membershipTotals.totalReceivable, undefined, locale)}
+                  : AdminSalesFormatCurrency(membershipTotals.totalReceivable, membershipTotals.currencyCode, locale)}
               </td>
               <td className="px-4 py-3 text-sm tabular-nums text-success-text whitespace-nowrap">
                 {membershipTotals.totalReceived == null
                   ? displayValue(membershipTotals.totalReceived)
-                  : AdminSalesFormatCurrency(membershipTotals.totalReceived, undefined, locale)}
+                  : AdminSalesFormatCurrency(membershipTotals.totalReceived, membershipTotals.currencyCode, locale)}
               </td>
               <td className="px-4 py-3 text-sm tabular-nums text-warning-text whitespace-nowrap">
                 {membershipTotals.remaining == null
                   ? displayValue(membershipTotals.remaining)
-                  : AdminSalesFormatCurrency(membershipTotals.remaining, undefined, locale)}
+                  : AdminSalesFormatCurrency(membershipTotals.remaining, membershipTotals.currencyCode, locale)}
               </td>
               <td className="px-4 py-3 text-sm tabular-nums text-danger-text whitespace-nowrap">
                 {membershipTotals.refunds == null
                   ? displayValue(membershipTotals.refunds)
-                  : AdminSalesFormatCurrency(membershipTotals.refunds, undefined, locale)}
+                  : AdminSalesFormatCurrency(membershipTotals.refunds, membershipTotals.currencyCode, locale)}
               </td>
             </tr>
           </tbody>

@@ -5,6 +5,13 @@ import { Column, Entity } from 'typeorm';
 
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
 
+/** Canonical notification severity enum (Rule 95). */
+export enum NotificationSeverity {
+  INFO = 'INFO',
+  WARNING = 'WARNING',
+  CRITICAL = 'CRITICAL',
+}
+
 /** Per-recipient tenant notification inbox table (logical recipient_user_id -> MASTER_DB.users.id). */
 @Entity({ name: 'notifications' })
 export class NotificationEntity extends BaseTenantEntity {
@@ -16,6 +23,9 @@ export class NotificationEntity extends BaseTenantEntity {
 
   @Column({ name: 'body', type: 'varchar', length: 1000 })
   body!: string;
+
+  @Column({ name: 'severity', type: 'varchar', length: 16, default: NotificationSeverity.INFO })
+  severity!: NotificationSeverity;
 
   @Column({ name: 'read_at', type: 'timestamptz', nullable: true })
   readAt!: Date | null;

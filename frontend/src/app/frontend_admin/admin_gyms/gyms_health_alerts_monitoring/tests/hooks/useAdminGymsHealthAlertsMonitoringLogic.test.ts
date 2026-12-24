@@ -18,7 +18,7 @@ vi.mock('@/app/frontend_admin/admin_gyms/gyms_health_alerts_monitoring/hooks/use
 
 describe('useAdminGymHealthAlertsLogic', () => {
   beforeEach(() => {
-    vi.mocked(useQuery).mockReset().mockReturnValueOnce({ data: { data: [{ id: 'a1' }] }, status: 'success' } as never).mockReturnValueOnce({ data: { data: { high: 1 } }, status: 'success' } as never);
+    vi.mocked(useQuery).mockReset().mockReturnValueOnce({ data: { data: [{ id: 'd67245cf-68c9-42ec-a557-2fd38e7ebdcc' }] }, status: 'success' } as never).mockReturnValueOnce({ data: { data: { high: 1 } }, status: 'success' } as never);
     confirm.mockReset().mockResolvedValue(true);
     dismissMutation.mutate.mockReset();
     clearIntentKey.mockReset();
@@ -26,10 +26,10 @@ describe('useAdminGymHealthAlertsLogic', () => {
 
   it('maps alert/summary state and confirms dismiss actions before mutation', async () => {
     const { result } = renderHook(() => useAdminGymHealthAlertsLogic());
-    expect(result.current.alerts).toEqual([{ id: 'a1' }]);
+    expect(result.current.alerts).toEqual([{ id: 'd67245cf-68c9-42ec-a557-2fd38e7ebdcc' }]);
     expect(result.current.kpis).toEqual({ high: 1 });
-    await result.current.dismissAlert('a1', 'Expired member');
+    await result.current.dismissAlert('d67245cf-68c9-42ec-a557-2fd38e7ebdcc', 'Expired member');
     expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ type: 'warning' }));
-    expect(dismissMutation.mutate).toHaveBeenCalledWith({ id: 'a1', idempotencyKey: 'idem:dismiss:a1' });
+    expect(dismissMutation.mutate).toHaveBeenCalledWith({ id: 'd67245cf-68c9-42ec-a557-2fd38e7ebdcc', idempotencyKey: 'idem:dismiss:d67245cf-68c9-42ec-a557-2fd38e7ebdcc' });
   });
 });

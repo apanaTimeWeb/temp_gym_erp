@@ -14,9 +14,9 @@ describe('settings_management route and Rule 11 API contract', () => {
     ]);
   });
 
-  it('exposes only /admin/settings/* backend endpoints owned strictly 1-to-1 by this leaf', () => {
+  it('exposes only /api/v1/admin/settings/* backend endpoints owned strictly 1-to-1 by this leaf', () => {
     Object.values(ADMIN_SETTINGS_MANAGEMENT_API).forEach((endpoint) => {
-      expect(endpoint.startsWith('/admin/settings/')).toBe(true);
+      expect(endpoint.startsWith('/api/v1/admin/settings/')).toBe(true);
     });
     expect(Object.keys(ADMIN_SETTINGS_MANAGEMENT_API).sort()).toEqual([
       'fetchSettings',

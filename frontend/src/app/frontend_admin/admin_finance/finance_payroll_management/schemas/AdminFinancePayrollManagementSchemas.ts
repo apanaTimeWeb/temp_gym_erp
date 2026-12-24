@@ -41,13 +41,20 @@ export const staffSchema = z.object({
 export const payrollSchema = z.object({
     id: z.string(),
     staffId: z.string(),
+    branchId: z.string().optional(),
+    currency: z.string().length(3).optional(),
     month: z.string(),
     amount: z.number().int().nonnegative(),
+    totalMinor: z.string().optional(),
     paidAmount: z.number().int().nonnegative(),
+    paidMinor: z.string().optional(),
     pendingAmount: z.number().int().nonnegative(),
+    pendingMinor: z.string().optional(),
     status: z.enum([PAYROLL_STATUS.PAID, PAYROLL_STATUS.PARTIAL, PAYROLL_STATUS.PENDING]),
-    paidAt: z.string().optional(),
-    notes: z.string().optional(),
+    paidAt: z.string().nullable().optional().transform((v) => v ?? undefined),
+    paymentMode: z.string().nullable().optional().transform((v) => v ?? undefined),
+    referenceCode: z.string().nullable().optional().transform((v) => v ?? undefined),
+    notes: z.string().nullable().optional().transform((v) => v ?? undefined),
     staff: z.object({
         name: z.string(),
         role: z.string()

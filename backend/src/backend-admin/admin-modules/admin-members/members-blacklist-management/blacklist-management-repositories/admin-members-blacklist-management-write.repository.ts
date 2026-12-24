@@ -1,0 +1,141 @@
+// RESPONSIBILITY: Transactional TENANT_DB writes for member_blacklist_entries, audit_logs, and events_outbox (Rules 8A.1, 30, 50, 99).
+// FLOW: Orchestrator -> UnitOfWork -> WriteRepo -> TENANT_DB (never writes directly to sibling members table).
+
+import { Injectable } from '@nestjs/common';
+
+import { AuditLogEntity } from '@/core/entities/audit-log.entity';
+import { EventsOutboxEntity, OutboxEventStatus } from '@/core/entities/events-outbox.entity';
+import { getCurrentRequestContext } from '@/core/middleware/request-context-storage';
+import { extractReturningRows } from '@/core/utils/sql-returning.utils';
+import { generateUuidV4 } from '@/core/utils/uuid.utils';
+
+import { BLACKLIST_AUDIT_ENTITY } from '@/backend-admin/admin-modules/admin-members/members-blacklist-management/blacklist-management-constants/admin-members-blacklist-management.constants';
+import {
+  MemberBlacklistEntryEntity,
+  type BlacklistHistoryRecord,
+  type BlacklistScope,
+} from '@/backend-admin/admin-modules/admin-members/members-blacklist-management/blacklist-management-repositories/member-blacklist-entry.entity';
+
+import type { BlacklistAuditEventInput } from '@/backend-admin/admin-modules/admin-members/members-blacklist-management/blacklist-management-types/admin-members-blacklist-management.types';
+import type { EntityManager } from 'typeorm';
+import type { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+
+/** Write repository executing strictly inside caller-owned UnitOfWork transaction. */
+@Injectable()
+export class AdminMembersBlacklistManagementWriteRepository {
+  /** Acquires a row-level pessimistic write lock strictly scoped to `(gymId, entryId)`. */
+  async lockActiveById(
+    manager: EntityManager,
+    gymId: string,
+    entryId: string,
+  ): Promise<MemberBlacklistEntryEntity | null> {
+    return manager.getRepository(MemberBlacklistEntryEntity).findOne({
+      where: { id: entryId, gymId },
+      lock: { mode: 'pessimistic_write' },
+    });
+  }
+
+  /** Inserts one new blacklist entry inside the active transaction and returns its UUID. */
+  async insertEntry(
+    manager: EntityManager,
+    values: QueryDeepPartialEntity<MemberBlacklistEntryEntity>,
+  ): Promise<string> {
+    const res = await manager.getRepository(MemberBlacklistEntryEntity).insert(values);
+    return String(res.identifiers[0]?.id ?? '');
+  }
+
+  /** Updates active/lifted status and appends immutable history atomically. */
+  async updateActiveStatus(
+    manager: EntityManager,
+    gymId: string,
+    entryId: string,
+    isActive: boolean,
+    liftedAt: Date | null,
+    history: BlacklistHistoryRecord[],
+  ): Promise<number> {
+    const raw: unknown = await manager.query(
+      `UPDATE "member_blacklist_entries"
+       SET "is_active" = $3::boolean, "lifted_at" = $4::timestamptz, "history" = $5::jsonb, "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL
+       RETURNING "id"`,
+      [gymId, entryId, isActive, liftedAt, JSON.stringify(history)],
+    );
+    return extractReturningRows<{ id: string }>(raw).length;
+  }
+
+  /** Promotes entry scope to GLOBAL with ["all"] and appends immutable history. */
+  async propagateScope(
+    manager: EntityManager,
+    gymId: string,
+    entryId: string,
+    scope: BlacklistScope,
+    assignedBranchIds: readonly string[],
+    history: BlacklistHistoryRecord[],
+  ): Promise<number> {
+    const raw: unknown = await manager.query(
+      `UPDATE "member_blacklist_entries"
+       SET "scope" = $3::"mem_blacklist_scope_enum", "assigned_branch_ids" = $4::jsonb,
+           "history" = $5::jsonb, "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL
+       RETURNING "id"`,
+      [gymId, entryId, scope, JSON.stringify(assignedBranchIds), JSON.stringify(history)],
+    );
+    return extractReturningRows<{ id: string }>(raw).length;
+  }
+
+  /** Soft-deletes entry while preserving active/lifted CHECK parity and audit history. */
+  async softDeleteEntry(
+    manager: EntityManager,
+    gymId: string,
+    entryId: string,
+    history: BlacklistHistoryRecord[],
+  ): Promise<number> {
+    const raw: unknown = await manager.query(
+      `UPDATE "member_blacklist_entries"
+       SET "is_active" = false, "lifted_at" = COALESCE("lifted_at", now()),
+           "deleted_at" = now(), "history" = $3::jsonb, "updated_at" = now()
+       WHERE "gym_id" = $1::uuid AND "id" = $2::uuid AND "deleted_at" IS NULL
+       RETURNING "id"`,
+      [gymId, entryId, JSON.stringify(history)],
+    );
+    return extractReturningRows<{ id: string }>(raw).length;
+  }
+
+  /** Appends immutable outbox event + redacted audit log record inside the transaction. */
+  async recordEventAndAudit(
+    manager: EntityManager,
+    input: BlacklistAuditEventInput,
+  ): Promise<void> {
+    const outbox: QueryDeepPartialEntity<EventsOutboxEntity> = {
+      eventId: generateUuidV4(),
+      eventName: input.eventName,
+      eventVersion: 1,
+      gymId: input.gymId,
+      branchId: input.branchId,
+      aggregateId: input.aggregateId,
+      correlationId: input.correlationId,
+      occurredAt: new Date(),
+      payload: input.eventPayload as QueryDeepPartialEntity<Record<string, unknown>>,
+      status: OutboxEventStatus.PENDING,
+      attempts: 0,
+      publishedAt: null,
+      lastError: null,
+    };
+    await manager.getRepository(EventsOutboxEntity).insert(outbox);
+
+    const audit: QueryDeepPartialEntity<AuditLogEntity> = {
+      gymId: input.gymId,
+      branchId: input.branchId,
+      actorId: input.actorId,
+      actorRole: input.actorRole,
+      action: input.eventName,
+      entityType: BLACKLIST_AUDIT_ENTITY,
+      entityId: input.aggregateId,
+      oldValue: input.oldValue as QueryDeepPartialEntity<Record<string, unknown>> | null,
+      newValue: input.newValue as QueryDeepPartialEntity<Record<string, unknown>> | null,
+      correlationId: input.correlationId,
+      ipAddress: getCurrentRequestContext()?.client.ipAddress ?? null,
+    };
+    await manager.getRepository(AuditLogEntity).insert(audit);
+  }
+}

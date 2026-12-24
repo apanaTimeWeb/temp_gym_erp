@@ -12,7 +12,7 @@ export const ADMIN_FINANCE_STAFF_LEDGER_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_STAFF_LEDGER_API = {
-  staffBase: '/admin/hr/staff',
-  summary: '/admin/hr/summary',
-  ledger: (id: string) => `/admin/hr/staff/${encodeAdminFinanceStaffLedgerManagementPathSegment(id)}/ledger`,
+  staffBase: '/api/v1/admin/hr/staff',
+  summary: '/api/v1/admin/hr/summary',
+  ledger: (id: string) => `/api/v1/admin/hr/staff/${encodeAdminFinanceStaffLedgerManagementPathSegment(id)}/ledger`,
 } as const;

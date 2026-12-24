@@ -19,32 +19,32 @@ import type { AdminAttendanceRecord, AdminAttendanceTrendPoint } from '@/app/fro
 
 export const MOCK_ADMIN_ATTENDANCE_RECORDS = [
   {
-    id: 'a1', memberId: 'm1', memberName: 'Rahul Sharma', memberPhone: '9876543210',
-    branchId: 'b1', branchName: 'Andheri East', checkInTime: '2026-10-06T06:30:00Z',
+    id: 'd67245cf-68c9-42ec-a557-2fd38e7ebdcc', memberId: '660bf9a5-cb2b-4245-b4d5-958abcdd3e8d', memberName: 'Rahul Sharma', memberPhone: '9876543210',
+    branchId: '11111111-1111-4111-8111-111111111101', branchName: 'Andheri East', checkInTime: '2026-10-06T06:30:00Z',
     checkOutTime: '2026-10-06T08:00:00Z', date: '2026-10-06', status: ATTENDANCE_STATUS_VALUES.PRESENT, planName: 'Annual Pro',
     sessionType: 'General'
   },
   {
-    id: 'a2', memberId: 'm2', memberName: 'Priya Singh', memberPhone: '9876543211',
-    branchId: 'b1', branchName: 'Andheri East', checkInTime: '2026-10-06T07:15:00Z',
+    id: '4c126573-f649-47f7-8d00-80c92caacbab', memberId: '6cc780ba-3248-4071-b98a-9e15abd4d129', memberName: 'Priya Singh', memberPhone: '9876543211',
+    branchId: '11111111-1111-4111-8111-111111111101', branchName: 'Andheri East', checkInTime: '2026-10-06T07:15:00Z',
     checkOutTime: '2026-10-06T08:45:00Z', date: '2026-10-06', status: ATTENDANCE_STATUS_VALUES.PRESENT, planName: 'Gold Plan',
     sessionType: 'PT', trainerId: 't1', trainerName: 'Vikram'
   },
   {
-    id: 'a3', memberId: 'm3', memberName: 'Amit Patel', memberPhone: '9876543212',
-    branchId: 'b2', branchName: 'Bandra West', checkInTime: '2026-10-06T18:00:00Z',
+    id: 'd82f6011-a103-4d2f-99d1-f8a0acd9b32a', memberId: 'a1a4b09e-ac20-4c46-8cd5-88235afc93a8', memberName: 'Amit Patel', memberPhone: '9876543212',
+    branchId: '11111111-1111-4111-8111-111111111102', branchName: 'Bandra West', checkInTime: '2026-10-06T18:00:00Z',
     checkOutTime: null, date: '2026-10-06', status: ATTENDANCE_STATUS_VALUES.PRESENT, planName: 'Monthly Flex',
     sessionType: 'General'
   },
   {
-    id: 'a4', memberId: 'm4', memberName: 'Sneha Joshi', memberPhone: '9876543213',
-    branchId: 'b1', branchName: 'Andheri East', checkInTime: '2026-10-05T09:30:00Z',
+    id: '5488f5e2-1691-4466-8f0d-da2d1649f92b', memberId: 'ee28286e-5ebc-4506-87d2-361c75ef2d91', memberName: 'Sneha Joshi', memberPhone: '9876543213',
+    branchId: '11111111-1111-4111-8111-111111111101', branchName: 'Andheri East', checkInTime: '2026-10-05T09:30:00Z',
     checkOutTime: '2026-10-05T10:30:00Z', date: '2026-10-05', status: ATTENDANCE_STATUS_VALUES.LATE, planName: 'Silver Plan',
     sessionType: 'Class'
   },
   {
-    id: 'a5', memberId: 'm5', memberName: 'Kiran Kumar', memberPhone: '9876543214',
-    branchId: 'b3', branchName: 'Powai', checkInTime: '2026-10-04T05:45:00Z',
+    id: '3694aec4-3f5a-465d-930f-4bb2a881a6de', memberId: '1c3a9323-d638-4ece-928b-f312ad01873b', memberName: 'Kiran Kumar', memberPhone: '9876543214',
+    branchId: '11111111-1111-4111-8111-111111111103', branchName: 'Powai', checkInTime: '2026-10-04T05:45:00Z',
     checkOutTime: '2026-10-04T07:00:00Z', date: '2026-10-04', status: ATTENDANCE_STATUS_VALUES.PRESENT, planName: 'Annual Pro',
     sessionType: 'General'
   }

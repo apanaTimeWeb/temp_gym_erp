@@ -1,0 +1,8 @@
+{
+  "errors": {
+    "finance_plan_revenue_analytics": {
+      "unauthenticated": "प्लान राजस्व विश्लेषण देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "queryFailed": "इस समय प्लान राजस्व विश्लेषण लोड नहीं किया जा सका।"
+    }
+  }
+}

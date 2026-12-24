@@ -13,12 +13,12 @@ export const ADMIN_PLANS_ROUTES = {
 } as const;
 
 export const ADMIN_PLANS_API = {
-  getAll: '/admin/plans/fetchAllPlans' as const,
-  getOneContract: '/admin/plans/fetchPlanById' as const,
-  create: '/admin/plans/createPlan' as const,
-  updateContract: '/admin/plans/updatePlan' as const,
-  deleteContract: '/admin/plans/deletePlan' as const,
-  getOne: (id: string) => `/admin/plans/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
-  update: (id: string) => `/admin/plans/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
-  delete: (id: string) => `/admin/plans/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
+  getAll: '/api/v1/admin/plans/fetchAllPlans' as const,
+  getOneContract: '/api/v1/admin/plans/fetchPlanById' as const,
+  create: '/api/v1/admin/plans/createPlan' as const,
+  updateContract: '/api/v1/admin/plans/updatePlan' as const,
+  deleteContract: '/api/v1/admin/plans/deletePlan' as const,
+  getOne: (id: string) => `/api/v1/admin/plans/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
+  update: (id: string) => `/api/v1/admin/plans/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
+  delete: (id: string) => `/api/v1/admin/plans/${encodeAdminBillingPlansCatalogPathSegment(id)}` as const,
 } as const;

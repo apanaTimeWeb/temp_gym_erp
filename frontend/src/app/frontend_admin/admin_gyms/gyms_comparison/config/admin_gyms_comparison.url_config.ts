@@ -10,5 +10,5 @@ export const ADMIN_GYMS_COMPARISON_ROUTES = {
 } as const;
 
 export const ADMIN_GYMS_COMPARISON_API = {
-  base: '/admin/gyms/comparison' as const,
+  base: '/api/v1/admin/gyms/comparison' as const,
 } as const;

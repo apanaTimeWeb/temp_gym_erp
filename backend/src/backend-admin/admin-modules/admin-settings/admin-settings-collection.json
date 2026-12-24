@@ -1,0 +1,25 @@
+{
+  "info": {
+    "name": "admin-settings",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET fetchSettings",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/settings/fetchSettings" }
+    },
+    {
+      "name": "POST updateSettings",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuidV4}}" }],
+        "url": "{{baseUrl}}/api/v1/admin/settings/updateSettings",
+        "body": { "mode": "raw", "raw": "{\"general\":{\"language\":\"en\"}}" }
+      }
+    },
+    {
+      "name": "GET roles-permissions",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/settings/roles-permissions" }
+    }
+  ]
+}

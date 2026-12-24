@@ -11,7 +11,7 @@ describe('RBG119 payouts mock input constraints',()=>{
    expect(normalizeAdminFinancePayoutsManagementMockPagination('100',10)).toBe(100);
  });
  it('ignores untrusted sort keys and directions without changing response structure',async()=>{
-   const url='https://example.test/admin/payouts';
+   const url='https://example.test/api/v1/admin/payouts';
    const unsafe=await (await fetch(`${url}?limit=999999&sortKey=prototype&sortDir=unsafe`)).json();
    const normal=await (await fetch(`${url}?limit=10`)).json();
    expect(unsafe.meta.limit).toBe(10);

@@ -15,8 +15,8 @@ vi.mock('@/lib/usePermissions', () => ({
 vi.mock('@/app/frontend_admin/admin_finance/finance_branch_profit_and_loss/hooks/useAdminFinanceBranchProfitAndLossUrlQuerySync', () => ({ useAdminFinancePnlUrlQuerySync: () => ({ getValue: () => null, setValue: vi.fn() }) }));
 
 const rows: BranchPnlRecord[] = [
-  { branchId: 'b1', branchName: 'Alpha', location: 'North', revenue: 200, expenses: 50, netProfit: 150, marginPct: 75, status: 'PROFITABLE', momDelta: 4, revenueBreakdown: { memberships: 200, ptSessions: 0, products: 0, other: 0 }, expenseBreakdown: { rent: 25, salaries: 25, utilities: 0, maintenance: 0, marketing: 0 } },
-  { branchId: 'b2', branchName: 'Beta', location: 'South', revenue: 100, expenses: 70, netProfit: 30, marginPct: 30, status: 'LOSS', momDelta: -2, revenueBreakdown: { memberships: 100, ptSessions: 0, products: 0, other: 0 }, expenseBreakdown: { rent: 35, salaries: 35, utilities: 0, maintenance: 0, marketing: 0 } },
+  { branchId: '11111111-1111-4111-8111-111111111101', branchName: 'Alpha', location: 'North', revenue: 200, expenses: 50, netProfit: 150, marginPct: 75, status: 'PROFITABLE', momDelta: 4, revenueBreakdown: { memberships: 200, ptSessions: 0, products: 0, other: 0 }, expenseBreakdown: { rent: 25, salaries: 25, utilities: 0, maintenance: 0, marketing: 0 } },
+  { branchId: '11111111-1111-4111-8111-111111111102', branchName: 'Beta', location: 'South', revenue: 100, expenses: 70, netProfit: 30, marginPct: 30, status: 'LOSS', momDelta: -2, revenueBreakdown: { memberships: 100, ptSessions: 0, products: 0, other: 0 }, expenseBreakdown: { rent: 35, salaries: 35, utilities: 0, maintenance: 0, marketing: 0 } },
 ];
 
 beforeEach(() => {
@@ -40,9 +40,9 @@ describe('useAdminFinancePnlLogic', () => {
 
   it('toggles row expansion and sort direction from user interactions', () => {
     const { result } = renderHook(() => useAdminFinancePnlLogic());
-    act(() => result.current.toggleExpand('b1'));
-    expect(result.current.expandedBranchId).toBe('b1');
-    act(() => result.current.toggleExpand('b1'));
+    act(() => result.current.toggleExpand('11111111-1111-4111-8111-111111111101'));
+    expect(result.current.expandedBranchId).toBe('11111111-1111-4111-8111-111111111101');
+    act(() => result.current.toggleExpand('11111111-1111-4111-8111-111111111101'));
     expect(result.current.expandedBranchId).toBeNull();
     act(() => result.current.handleSort('netProfit'));
     expect(result.current.sortDir).toBe('asc');

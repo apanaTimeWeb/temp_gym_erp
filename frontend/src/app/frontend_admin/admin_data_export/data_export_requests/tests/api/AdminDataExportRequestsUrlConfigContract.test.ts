@@ -8,9 +8,9 @@ import {
 } from '@/app/frontend_admin/admin_data_export/data_export_requests/config/admin_data_export_requests.url_config';
 
 describe('AdminDataExportRequests Rule 11 URL contract', () => {
-  it('exports strict ROUTES and /admin/data-export API prefix', () => {
+  it('exports strict ROUTES and /api/v1/admin/data-export API prefix', () => {
     expect(ADMIN_DATA_EXPORT_ROUTES.root).toBe('/frontend_admin/admin_data_export/data_export_requests');
     expect(ADMIN_DATA_EXPORT_ROUTES.dashboard).toBe('/frontend_admin/admin_dashboard/dashboard_overview');
-    expect(ADMIN_DATA_EXPORT_API.requests).toBe('/admin/data-export/requests');
+    expect(ADMIN_DATA_EXPORT_API.requests).toBe('/api/v1/admin/data-export/requests');
   });
 });

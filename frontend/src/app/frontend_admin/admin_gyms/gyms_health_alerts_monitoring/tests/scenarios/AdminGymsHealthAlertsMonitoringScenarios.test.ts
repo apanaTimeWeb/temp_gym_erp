@@ -22,7 +22,7 @@ describe('admin_gym_health_alerts/gym_health_alerts_monitoring canonical MSW sce
     expect(initial.data.length).toBe(MOCK_ADMIN_GYM_HEALTH_ALERTS.length);
     const firstId = initial.data[0]?.id;
     expect(firstId).toBeTruthy();
-    await fetch(`https://admin-scenario.test/admin/gym-health-alerts/${encodeURIComponent(firstId!)}/dismiss`, { method: 'POST' });
+    await fetch(`https://admin-scenario.test/api/v1/admin/gym-health-alerts/${encodeURIComponent(firstId!)}/dismiss`, { method: 'POST' });
     const changed = await fetch(endpoint).then((response) => response.json()) as { data: typeof MOCK_ADMIN_GYM_HEALTH_ALERTS };
     expect(changed.data.length).toBe(initial.data.length - 1);
     resetAdminGymHealthAlertMockState();

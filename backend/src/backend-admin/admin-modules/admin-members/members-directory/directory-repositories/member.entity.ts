@@ -1,11 +1,11 @@
-// RESPONSIBILITY: Owns authoritative TypeORM entity for TENANT_DB.members (Rules 0G, 39A, 58, 72, 95).
+// RESPONSIBILITY: Owns authoritative TypeORM entity for TENANT_DB.members (Rules 0G, 39A, 53, 58, 72, 95).
 // FLOW: admin-members/members-directory -> MemberEntity (single owner for admin/manager/trainer).
 
 import { Column, Entity } from 'typeorm';
 
 import { BaseBranchEntity } from '@/core/entities/base-branch.entity';
 
-/** Member directory lifecycle statuses. */
+/** Member directory lifecycle statuses (Rule 95 canonical SCREAMING_SNAKE_CASE). */
 export enum MemberStatus {
   ACTIVE = 'ACTIVE',
   FROZEN = 'FROZEN',
@@ -58,4 +58,31 @@ export class MemberEntity extends BaseBranchEntity {
 
   @Column({ name: 'joined_date', type: 'date', nullable: true })
   joinedDate!: string | null;
+
+  @Column({ name: 'address', type: 'varchar', length: 500, nullable: true })
+  address!: string | null;
+
+  @Column({ name: 'blood_group', type: 'varchar', length: 8, nullable: true })
+  bloodGroup!: string | null;
+
+  @Column({ name: 'aadhaar_encrypted', type: 'text', nullable: true })
+  aadhaarEncrypted!: string | null;
+
+  @Column({ name: 'medical_history', type: 'varchar', length: 1000, nullable: true })
+  medicalHistory!: string | null;
+
+  @Column({ name: 'emergency_contact_name', type: 'varchar', length: 120, nullable: true })
+  emergencyContactName!: string | null;
+
+  @Column({ name: 'emergency_contact_phone', type: 'varchar', length: 20, nullable: true })
+  emergencyContactPhone!: string | null;
+
+  @Column({ name: 'photo_url', type: 'varchar', length: 500, nullable: true })
+  photoUrl!: string | null;
+
+  @Column({ name: 'referral_source', type: 'varchar', length: 80, nullable: true })
+  referralSource!: string | null;
+
+  @Column({ name: 'added_by', type: 'uuid', nullable: true })
+  addedBy!: string | null;
 }

@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { PERMISSION_FEATURES } from '@/app/frontend_admin/admin_security/security_permissions_management/constants/AdminSecurityPermissionsManagementConstants';
 
-export const roleTypeSchema = z.enum(['manager', 'trainer', 'receptionist']);
+export const roleTypeSchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.enum(['manager', 'trainer', 'receptionist']));
 export const rolePermissionsSchema = z.object({ role: roleTypeSchema, permissions: z.record(z.string(), z.boolean()) });
 export const staffOverrideSchema = z.object({ staffId: z.string(), staffName: z.string(), role: roleTypeSchema, overrides: z.record(z.string(), z.boolean()) });
 export const permissionsListSchema = z.array(rolePermissionsSchema);

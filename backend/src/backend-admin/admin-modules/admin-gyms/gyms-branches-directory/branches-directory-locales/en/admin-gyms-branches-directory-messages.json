@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "gyms_branches_directory": {
+      "listLoaded": "Branches loaded successfully.",
+      "detailLoaded": "Branch details loaded successfully."
+    }
+  }
+}

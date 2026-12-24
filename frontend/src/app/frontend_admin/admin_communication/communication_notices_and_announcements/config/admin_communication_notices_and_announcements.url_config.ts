@@ -17,8 +17,8 @@ export const ADMIN_ANNOUNCEMENTS_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_ANNOUNCEMENTS_API = {
-  base: '/admin/announcements',
-  kpis: '/admin/announcements/kpis',
-  detail: (id: string) => `/admin/announcements/${encodeAdminCommunicationNoticesAndAnnouncementsPathSegment(id)}`,
-  pin: (id: string) => `/admin/announcements/${encodeAdminCommunicationNoticesAndAnnouncementsPathSegment(id)}/pin`,
+  base: '/api/v1/admin/announcements',
+  kpis: '/api/v1/admin/announcements/kpis',
+  detail: (id: string) => `/api/v1/admin/announcements/${encodeAdminCommunicationNoticesAndAnnouncementsPathSegment(id)}`,
+  pin: (id: string) => `/api/v1/admin/announcements/${encodeAdminCommunicationNoticesAndAnnouncementsPathSegment(id)}/pin`,
 } as const;

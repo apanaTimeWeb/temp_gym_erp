@@ -20,6 +20,7 @@ import { MASTER_RUNTIME_MIGRATIONS } from '@/database/master-runtime-migrations.
 import { TENANT_HOST_ENTITIES } from '@/database/tenant-entities.registry';
 import { TENANT_RUNTIME_MIGRATIONS } from '@/database/tenant-runtime-migrations.registry';
 
+import { BackendAdminModule } from '@/backend-admin/backend-admin.module';
 import { BackendAuthModule } from '@/backend-auth/backend-auth.module';
 import { BackendPublicModule } from '@/backend-public/backend-public.module';
 import { BackendSuperadminModule } from '@/backend-superadmin/backend-superadmin.module';
@@ -39,6 +40,7 @@ import { BackendSuperadminModule } from '@/backend-superadmin/backend-superadmin
     BackendPublicModule,
     BackendAuthModule,
     BackendSuperadminModule,
+    BackendAdminModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: RedisRateLimitGuard },

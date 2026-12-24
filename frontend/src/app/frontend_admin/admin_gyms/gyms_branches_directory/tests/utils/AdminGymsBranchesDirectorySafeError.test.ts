@@ -28,11 +28,11 @@ describe('branches directory safe error and tenant scope helpers', () => {
   });
 
   it('checks tenantScope strictly at queryKey[1..4] including userId', () => {
-    const scope = { tenantId: 't1', branchId: 'b1', role: 'admin', userId: 'u1' };
+    const scope = { tenantId: '99999999-9999-4999-8999-999999999901', branchId: '11111111-1111-4111-8111-111111111101', role: 'admin', userId: 'u1' };
     const key = ADMIN_BRANCHES_QUERY_KEYS.scopedKey(scope, 'detail', 'b1');
     expect(isSameBranchesTenantScope(key, scope)).toBe(true);
     expect(isSameBranchesTenantScope(key, { ...scope, tenantId: 't2' })).toBe(false);
-    expect(isSameBranchesTenantScope(key, { ...scope, branchId: 'b2' })).toBe(false);
+    expect(isSameBranchesTenantScope(key, { ...scope, branchId: '11111111-1111-4111-8111-111111111102' })).toBe(false);
     expect(isSameBranchesTenantScope(key, { ...scope, role: 'manager' })).toBe(false);
     expect(isSameBranchesTenantScope(key, { ...scope, userId: 'u2' })).toBe(false);
     expect(isSameBranchesTenantScope(undefined, scope)).toBe(false);

@@ -1,0 +1,19 @@
+{
+  "submodule": "finance-staff-dues-management",
+  "role": "admin",
+  "domain": "admin-finance",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "FINANCE.STAFF_DUE.PAID"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

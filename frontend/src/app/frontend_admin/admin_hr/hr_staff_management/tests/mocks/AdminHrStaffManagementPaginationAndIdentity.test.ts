@@ -12,7 +12,7 @@ describe('HR Staff mock pagination', () => {
   });
 });
 
-const staffUrl = 'https://admin-hr-mock.test/admin/hr/staff';
+const staffUrl = 'https://admin-hr-mock.test/api/v1/admin/hr/staff';
 const validStaff = { name: 'Test User', email: 'test@example.test', phone: '1234567890', role: 'Trainer', salary: 100, branch: 'Downtown Main', gender: 'MALE', joinDate: '2026-11-01', isActive: true };
 
 describe('HR Staff MSW list/create behavior', () => {

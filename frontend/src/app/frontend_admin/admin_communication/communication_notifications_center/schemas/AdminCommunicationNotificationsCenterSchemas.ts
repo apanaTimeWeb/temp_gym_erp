@@ -13,6 +13,7 @@ export const adminNotificationSchema = z.object({
     body: z.string(),
     severity: notificationSeveritySchema,
     read: z.boolean(),
+    readAt: z.string().nullable().optional(),
     createdAt: z.string(),
     branchId: z.string().optional(),
     branchName: z.string().optional()

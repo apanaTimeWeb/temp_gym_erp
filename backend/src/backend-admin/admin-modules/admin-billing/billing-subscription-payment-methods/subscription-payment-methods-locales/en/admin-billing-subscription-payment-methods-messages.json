@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "billing_subscription_payment_methods": {
+      "listLoaded": "Payment methods loaded successfully.",
+      "defaultUpdated": "Default payment method updated.",
+      "removed": "Payment method removed successfully."
+    }
+  }
+}

@@ -15,7 +15,7 @@ describe('sales_pending_payments route and API contract', () => {
   });
 
   it('exposes only the backend endpoint(s) owned by this leaf', () => {
-    expect(ADMIN_SALES_PENDING_PAYMENTS_API.pendingPayments).toBe('/admin/sales/pending-payments');
+    expect(ADMIN_SALES_PENDING_PAYMENTS_API.pendingPayments).toBe('/api/v1/admin/sales/pending-payments');
     expect(Object.keys(ADMIN_SALES_PENDING_PAYMENTS_API).sort()).toEqual(['pendingPayments']);
   });
 });

@@ -15,9 +15,9 @@ describe('useAdminPermissionsStore', () => {
   });
 
   it('tracks the staff record being edited without storing permissions data', () => {
-    useAdminPermissionsStore.getState().setEditingStaffId('staff-5');
+    useAdminPermissionsStore.getState().setEditingStaffId('2a61c86c-b482-4198-abf9-37b0a70bbed9');
     const state = useAdminPermissionsStore.getState();
-    expect(state.editingStaffId).toBe('staff-5');
+    expect(state.editingStaffId).toBe('2a61c86c-b482-4198-abf9-37b0a70bbed9');
     expect('permissions' in state).toBe(false);
   });
 });

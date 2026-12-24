@@ -13,8 +13,8 @@ import {
 } from '@/app/frontend_admin/admin_security/security_permissions_management/mocks/handlers/AdminSecurityPermissionsManagementMockHandlers';
 
 const server = setupServer(...adminPermissionsMockHandlers);
-const overridesUrl = 'http://localhost/admin/permissions/overrides';
-const staffPermissionUrl = 'http://localhost/admin/permissions/staff-1001';
+const overridesUrl = 'http://localhost/api/v1/admin/permissions/overrides';
+const staffPermissionUrl = 'http://localhost/api/v1/admin/permissions/f79bfe73-9a58-498c-8d70-8e0fda92a17f';
 
 describe('Admin Permissions mutable MSW fixtures', () => {
   beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -58,11 +58,11 @@ describe('Admin Permissions mutable MSW fixtures', () => {
 
     const persistedResponse = await fetch(overridesUrl);
     const persistedPayload = await persistedResponse.json() as { data: Array<{ staffId: string; overrides: Record<string, boolean> }> };
-    expect(persistedPayload.data.find((item) => item.staffId === 'staff-1001')?.overrides['members.view']).toBe(false);
+    expect(persistedPayload.data.find((item) => item.staffId === 'f79bfe73-9a58-498c-8d70-8e0fda92a17f')?.overrides['members.view']).toBe(false);
 
     resetAdminPermissionsMockState();
     const resetResponse = await fetch(overridesUrl);
     const resetPayload = await resetResponse.json() as { data: Array<{ staffId: string; overrides: Record<string, boolean> }> };
-    expect(resetPayload.data.find((item) => item.staffId === 'staff-1001')?.overrides['members.view']).toBeUndefined();
+    expect(resetPayload.data.find((item) => item.staffId === 'f79bfe73-9a58-498c-8d70-8e0fda92a17f')?.overrides['members.view']).toBeUndefined();
   });
 });

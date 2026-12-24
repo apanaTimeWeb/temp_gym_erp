@@ -8,7 +8,7 @@ import { AdminFinanceStaffDuesManagementToMinorUnits } from '@/app/frontend_admi
 import type { Staff } from '@/app/frontend_admin/admin_finance/finance_staff_dues_management/types/AdminFinanceStaffDuesManagementTypes';
 
 const staff: Staff = {
-  id: 's1', name: 'Riya', email: 'r@example.com', phone: '9876543210', role: 'Trainer', salary: 25000,
+  id: '22222222-2222-4222-8222-222222222201', name: 'Riya', email: 'r@example.com', phone: '9876543210', role: 'Trainer', salary: 25000,
   branch: 'b1', gender: 'FEMALE', joinDate: '2026-01-01', isActive: true, currentDue: 1800,
 };
 

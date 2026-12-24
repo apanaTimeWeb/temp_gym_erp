@@ -19,7 +19,7 @@ describe('AdminSubscriptionsApi mutation request contracts', () => {
     await AdminSubscriptionsApi.setDefaultPaymentMethod('pm-002', 'intent-123');
 
     expect(apiFetch).toHaveBeenCalledWith(
-      '/admin/subscriptions/setDefaultPaymentMethod',
+      '/api/v1/admin/subscriptions/setDefaultPaymentMethod',
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({ id: 'pm-002' }),
@@ -32,7 +32,7 @@ describe('AdminSubscriptionsApi mutation request contracts', () => {
     await AdminSubscriptionsApi.upgradePlan('plan-pro', 'intent-456');
 
     expect(apiFetch).toHaveBeenCalledWith(
-      '/admin/subscriptions/upgradePlan',
+      '/api/v1/admin/subscriptions/upgradePlan',
       expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({ planId: 'plan-pro' }),

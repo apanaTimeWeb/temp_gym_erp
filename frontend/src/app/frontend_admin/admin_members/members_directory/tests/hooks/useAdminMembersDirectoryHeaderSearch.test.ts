@@ -7,7 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAdminMembersHeaderSearch } from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryHeaderSearch';
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
-vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 't1', role: 'ADMIN' } }) }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: '99999999-9999-4999-8999-999999999901', role: 'ADMIN' } }) }));
 vi.mock('@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryDebounce', () => ({ useAdminMembersDebounce: (value: string) => value.trim() }));
 vi.mock('@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api', () => ({ AdminMembersApi: { fetchMembers: vi.fn().mockResolvedValue({ data: [] }) } }));
 

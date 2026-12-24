@@ -9,5 +9,5 @@ export const ADMIN_SALES_MEMBERSHIP_REPORT_ROUTES = {
 } as const;
 
 export const ADMIN_SALES_MEMBERSHIP_REPORT_API = {
-  membershipReport: '/admin/sales/membership-report' as const,
+  membershipReport: '/api/v1/admin/sales/membership-report' as const,
 } as const;

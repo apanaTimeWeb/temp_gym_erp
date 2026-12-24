@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "communication_whatsapp_campaigns": {
+      "audiencesFetched": "कैंपेन ऑडियंस सफलतापूर्वक लोड हुईं।",
+      "templatesFetched": "कैंपेन टेम्पलेट सफलतापूर्वक लोड हुए।",
+      "recipientsFetched": "कैंपेन प्राप्तकर्ता सफलतापूर्वक लोड हुए।"
+    }
+  }
+}

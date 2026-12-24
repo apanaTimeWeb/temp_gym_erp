@@ -31,7 +31,7 @@ describe('useAdminBlacklistMutations', () => {
 
   it('executes the mutation through the module API boundary', async () => {
     const { result } = renderHook(() => useAdminBlacklistMutations(), { wrapper });
-    await act(async () => { await result.current.addMutation.mutateAsync({ id: 'id-1', staffId: 'staff-1', planId: 'plan-1', permission: 'view', enabled: true, payload: {}, data: {}, planName: 'Pro', intentId: 'intent-1', idempotencyKey: 'idem-1' } as never); });
+    await act(async () => { await result.current.addMutation.mutateAsync({ id: 'id-1', staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', planId: 'plan-1', permission: 'view', enabled: true, payload: {}, data: {}, planName: 'Pro', intentId: 'intent-1', idempotencyKey: 'idem-1' } as never); });
     await waitFor(() => expect(AdminBlacklistApi.addToBlacklist).toHaveBeenCalled());
   });
 

@@ -13,8 +13,8 @@ const searchParams = new URLSearchParams('branchId=b2');
 const showToast = vi.fn();
 const payrollMutations = { isPending: false, savePayroll: vi.fn(), markPayrollPaid: vi.fn() };
 const queries = [
-  { data: { data: { staff: [{ id: 's1' }], total: 1 } }, status: 'success', error: null, refetch: vi.fn() },
-  { data: { data: { payrolls: [{ id: 'p1' }], total: 1 } }, status: 'success', error: null, refetch: vi.fn() },
+  { data: { data: { staff: [{ id: '22222222-2222-4222-8222-222222222201' }], total: 1 } }, status: 'success', error: null, refetch: vi.fn() },
+  { data: { data: { payrolls: [{ id: '33333333-3333-4333-8333-333333333301' }], total: 1 } }, status: 'success', error: null, refetch: vi.fn() },
   { data: { data: { totalStaff: 1 } }, status: 'success', error: null, refetch: vi.fn() },
 ];
 
@@ -37,8 +37,8 @@ describe('useAdminFinancePayrollManagementLogic', () => {
   it('keeps branch scope in the read query and exposes Finance payroll actions only', () => {
     const uiInputs = { editId: null, setShowModal: vi.fn(), setShowPayrollModal: vi.fn() } as never;
     const { result } = renderHook(() => useAdminFinancePayrollManagementLogic(uiInputs));
-    expect(result.current.staff).toEqual([{ id: 's1' }]);
-    expect(result.current.payrolls).toEqual([{ id: 'p1' }]);
+    expect(result.current.staff).toEqual([{ id: '22222222-2222-4222-8222-222222222201' }]);
+    expect(result.current.payrolls).toEqual([{ id: '33333333-3333-4333-8333-333333333301' }]);
     const staffOptions = vi.mocked(useQuery).mock.calls[0]?.[0] as { queryKey: unknown[] };
     expect(JSON.stringify(staffOptions.queryKey)).toContain('b2');
     expect(staffOptions.queryKey).toContainEqual({ tenantId: 'tenant-1', userId: 'admin-1' });

@@ -12,7 +12,7 @@ vi.mock('next-intl', () => ({
 
 const setShowPayrollModal = vi.fn();
 const savePayroll = vi.fn();
-vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementViewModel', () => ({ useAdminFinancePayrollManagementViewModel: () => ({ showPayrollModal: true, setShowPayrollModal, savePayroll, saving: false, staff: [{ id: 's1', name: 'Riya', role: 'Trainer', salary: 25000 }] }) }));
+vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementViewModel', () => ({ useAdminFinancePayrollManagementViewModel: () => ({ showPayrollModal: true, setShowPayrollModal, savePayroll, saving: false, staff: [{ id: '22222222-2222-4222-8222-222222222201', name: 'Riya', role: 'Trainer', salary: 25000 }] }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementUnsavedChangesGuard', () => ({ useAdminFinancePayrollManagementUnsavedChangesGuard: () => ({ confirmDiscardIfDirty: vi.fn().mockResolvedValue(true) }) }));
 
 describe('useAdminFinancePayrollManagementPayrollModalForm', () => {
@@ -20,14 +20,14 @@ describe('useAdminFinancePayrollManagementPayrollModalForm', () => {
     savePayroll.mockReset().mockResolvedValue(undefined);
     const { result } = renderHook(() => useAdminFinancePayrollManagementPayrollModalForm());
     await act(async () => {
-      await result.current.savePayroll({ staffId: 's1', month: '2026-11', amount: 250 } as never);
+      await result.current.savePayroll({ staffId: '22222222-2222-4222-8222-222222222201', month: '2026-11', amount: 250 } as never);
     });
-    expect(savePayroll).toHaveBeenCalledWith(expect.objectContaining({ staffId: 's1', month: '2026-11', amount: 250 }));
+    expect(savePayroll).toHaveBeenCalledWith(expect.objectContaining({ staffId: '22222222-2222-4222-8222-222222222201', month: '2026-11', amount: 250 }));
   });
 
   it('exposes the selected staff source and closes the modal after discard confirmation', async () => {
     const { result } = renderHook(() => useAdminFinancePayrollManagementPayrollModalForm());
-    expect(result.current.staff).toEqual([{ id: 's1', name: 'Riya', role: 'Trainer', salary: 25000 }]);
+    expect(result.current.staff).toEqual([{ id: '22222222-2222-4222-8222-222222222201', name: 'Riya', role: 'Trainer', salary: 25000 }]);
     await act(async () => result.current.handleClose());
     expect(setShowPayrollModal).toHaveBeenCalledWith(false);
   });

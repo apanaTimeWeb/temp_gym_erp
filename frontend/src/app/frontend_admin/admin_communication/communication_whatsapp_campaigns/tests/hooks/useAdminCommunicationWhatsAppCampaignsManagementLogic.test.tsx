@@ -8,7 +8,7 @@ import { useAdminCampaignsLogic } from '@/app/frontend_admin/admin_communication
 
 const audienceResult = { data: { data: [{ id: 'aud1', name: 'Active', description: 'Members with an active plan' }] }, status: 'success', error: null, refetch: vi.fn() };
 const templateResult = { data: { data: [{ id: 'tpl1', title: 'Fee reminder', body: 'Hello {name}', type: 'FEE_REMINDER' }] }, status: 'success', error: null, refetch: vi.fn() };
-const recipientsResult = { data: { data: { recipients: [{ id: 'r1', name: 'Riya', phone: '9876543210', branchName: 'North' }] } }, status: 'success', error: null, refetch: vi.fn() };
+const recipientsResult = { data: { data: { recipients: [{ id: 'a92c3f4c-70f2-4622-a948-d3ac0074a804', name: 'Riya', phone: '9876543210', branchName: 'North' }] } }, status: 'success', error: null, refetch: vi.fn() };
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
 vi.mock('@/lib/usePermissions', () => ({
@@ -20,7 +20,7 @@ function configureQueries(recipientPhone = '9876543210') {
     const key = JSON.stringify(options.queryKey);
     if (key.includes('audiences')) return audienceResult as never;
     if (key.includes('templates')) return templateResult as never;
-    return { ...recipientsResult, data: { data: { recipients: [{ id: 'r1', name: 'Riya', phone: recipientPhone, branchName: 'North' }] } } } as never;
+    return { ...recipientsResult, data: { data: { recipients: [{ id: 'a92c3f4c-70f2-4622-a948-d3ac0074a804', name: 'Riya', phone: recipientPhone, branchName: 'North' }] } } } as never;
   });
 }
 

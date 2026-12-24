@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "finance_profit_and_loss_report": {
+      "unauthenticated": "Authentication required to access profit and loss report.",
+      "invalidRange": "Valid from and to dates (YYYY-MM-DD, max 366 days, from <= to) are required.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load profit and loss report at this time."
+    }
+  }
+}

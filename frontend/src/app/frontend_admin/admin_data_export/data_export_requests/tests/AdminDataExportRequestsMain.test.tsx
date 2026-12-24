@@ -76,7 +76,7 @@ describe('AdminDataExportMain', () => {
 
     await waitFor(() => expect(apiFetch).toHaveBeenCalledTimes(1));
     const [endpoint, init] = vi.mocked(apiFetch).mock.calls[0] ?? [];
-    expect(endpoint).toBe('/admin/data-export/requests');
+    expect(endpoint).toBe('/api/v1/admin/data-export/requests');
     expect((init?.headers as Record<string, string>)['Idempotency-Key']).toBeTruthy();
     expect(await screen.findByRole('status')).toHaveTextContent('exp-123');
   });

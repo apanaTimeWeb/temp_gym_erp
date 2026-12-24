@@ -6,8 +6,8 @@ describe('finance_profit_and_loss_report route and API ownership contract', () =
     expect(ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_ROUTES.root).toBe('/frontend_admin/admin_finance/finance_profit_and_loss_report');
   });
   it('exposes only its own report read endpoint and shared blocked export route', () => {
-    expect(ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API.pnl).toBe('/admin/reports/pnl');
-    expect(ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API.export).toBe('/admin/reports/export');
+    expect(ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API.pnl).toBe('/api/v1/admin/reports/pnl');
+    expect(ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API.export).toBe('/api/v1/admin/data-export/requests');
     expect(Object.keys(ADMIN_FINANCE_PROFIT_AND_LOSS_REPORT_API).filter((key) => ['revenue','attendance','members','payroll','pnl'].includes(key))).toEqual(['pnl']);
   });
 });

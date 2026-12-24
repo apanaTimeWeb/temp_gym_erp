@@ -7,7 +7,7 @@ import type { SubscriptionKPIData } from '@/app/frontend_admin/admin_billing/bil
 // RESPONSIBILITY: Owns module-specific MSW fixture data for the Admin subscriptions feature.
 
 export const MOCK_CURRENT_SUBSCRIPTION: CurrentSubscription = {
-  planId: 'plan_growth',
+  planId: '33333333-3333-4333-8333-333333333402',
   planName: 'Growth',
   tier: 'growth',
   monthlyPrice: 4999,
@@ -30,7 +30,7 @@ export const MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL = 'data:application/pdf;bas
 
 export const MOCK_SAAS_PLANS: SaaSPlan[] = [
   {
-    id: 'plan_starter',
+    id: '33333333-3333-4333-8333-333333333401',
     name: 'Starter',
     tier: 'starter',
     monthlyPrice: 1999,
@@ -44,7 +44,7 @@ export const MOCK_SAAS_PLANS: SaaSPlan[] = [
     isCurrent: false,
   },
   {
-    id: 'plan_growth',
+    id: '33333333-3333-4333-8333-333333333402',
     name: 'Growth',
     tier: 'growth',
     monthlyPrice: 4999,
@@ -58,7 +58,7 @@ export const MOCK_SAAS_PLANS: SaaSPlan[] = [
     isCurrent: true,
   },
   {
-    id: 'plan_pro',
+    id: '33333333-3333-4333-8333-333333333403',
     name: 'Pro',
     tier: 'pro',
     monthlyPrice: 9999,
@@ -72,7 +72,7 @@ export const MOCK_SAAS_PLANS: SaaSPlan[] = [
     isCurrent: false,
   },
   {
-    id: 'plan_enterprise',
+    id: '33333333-3333-4333-8333-333333333404',
     name: 'Enterprise',
     tier: 'enterprise',
     monthlyPrice: 0,
@@ -88,20 +88,20 @@ export const MOCK_SAAS_PLANS: SaaSPlan[] = [
 ];
 
 export const MOCK_INVOICES: Invoice[] = [
-  { id: 'inv1', invoiceNo: 'INV-2025-006', date: '2026-06-01', dueDate: '2026-06-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
-  { id: 'inv2', invoiceNo: 'INV-2025-005', date: '2026-05-01', dueDate: '2026-05-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
-  { id: 'inv3', invoiceNo: 'INV-2025-004', date: '2026-04-01', dueDate: '2026-04-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
-  { id: 'inv4', invoiceNo: 'INV-2025-003', date: '2026-03-01', dueDate: '2026-03-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
-  { id: 'inv5', invoiceNo: 'INV-2025-002', date: '2026-02-01', dueDate: '2026-02-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
-  { id: 'inv6', invoiceNo: 'INV-2025-001', date: '2026-01-01', dueDate: '2026-01-07', amount: 3999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Starter', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
-  { id: 'inv7', invoiceNo: 'INV-2024-012', date: '2026-12-01', dueDate: '2026-12-07', amount: 3999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.FAILED,  planName: 'Starter', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
-  { id: 'inv8', invoiceNo: 'INV-2024-011', date: '2026-11-01', dueDate: '2026-11-07', amount: 3999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Starter', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
+  { id: '29a14c05-ef8c-4898-b51f-908fb915f304', invoiceNo: 'INV-2025-006', date: '2026-06-01', dueDate: '2026-06-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
+  { id: '0c4ab5b7-4eae-4475-917f-c398bd5b9d10', invoiceNo: 'INV-2025-005', date: '2026-05-01', dueDate: '2026-05-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
+  { id: '4cde7c3c-6e58-422d-9b79-5bae5284d970', invoiceNo: 'INV-2025-004', date: '2026-04-01', dueDate: '2026-04-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
+  { id: 'add9a34f-1ac7-45b3-b512-64df4624fe31', invoiceNo: 'INV-2025-003', date: '2026-03-01', dueDate: '2026-03-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
+  { id: '3accc648-fab9-4351-a8a2-57b08d3e5574', invoiceNo: 'INV-2025-002', date: '2026-02-01', dueDate: '2026-02-07', amount: 4999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Growth', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
+  { id: '81f3be4e-3f02-4d3c-9d76-cdae4bd68315', invoiceNo: 'INV-2025-001', date: '2026-01-01', dueDate: '2026-01-07', amount: 3999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Starter', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
+  { id: '6d2416f6-043a-4a81-be75-18b4cce50c48', invoiceNo: 'INV-2024-012', date: '2026-12-01', dueDate: '2026-12-07', amount: 3999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.FAILED,  planName: 'Starter', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
+  { id: '650f714d-b48e-4d26-bbb7-737280817743', invoiceNo: 'INV-2024-011', date: '2026-11-01', dueDate: '2026-11-07', amount: 3999, status: ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES.PAID,    planName: 'Starter', billingCycle: 'monthly', pdfUrl: MOCK_ADMIN_SUBSCRIPTION_INVOICE_PDF_URL },
 ];
 
 export const MOCK_PAYMENT_METHODS: PaymentMethod[] = [
-  { id: 'pm1', type: 'card', last4: '4242', brand: 'Visa',       expiryMonth: 12, expiryYear: 2027, isDefault: true  },
-  { id: 'pm2', type: 'upi',  upiId: 'gymsmart@okaxis',                                              isDefault: false },
-  { id: 'pm3', type: 'card', last4: '5555', brand: 'Mastercard', expiryMonth: 8,  expiryYear: 2026, isDefault: false },
+  { id: '43885930-a171-4af2-8c9b-821cfefd73d7', type: 'card', last4: '4242', brand: 'Visa',       expiryMonth: 12, expiryYear: 2027, isDefault: true  },
+  { id: '093468ee-c6e3-432b-87a1-993fc77cd9e3', type: 'upi',  upiId: 'gymsmart@okaxis',                                              isDefault: false },
+  { id: '66351436-cf29-41f3-801e-fb0a7614c2e4', type: 'card', last4: '5555', brand: 'Mastercard', expiryMonth: 8,  expiryYear: 2026, isDefault: false },
 ];
 
 

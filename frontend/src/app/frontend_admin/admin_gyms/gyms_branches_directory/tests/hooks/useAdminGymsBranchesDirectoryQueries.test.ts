@@ -11,7 +11,7 @@ vi.mock('@/app/frontend_admin/admin_gyms/gyms_branches_directory/api/admin_gyms_
 
 describe('useAdminBranchesQueries', () => {
   it('builds the branch-list query from the supplied time window', () => {
-    const queryResult = { data: { data: [{ id: 'b1' }] }, isPending: false, isError: false, refetch: vi.fn() };
+    const queryResult = { data: { data: [{ id: '11111111-1111-4111-8111-111111111101' }] }, isPending: false, isError: false, refetch: vi.fn() };
     vi.mocked(useQuery).mockReturnValue(queryResult as never);
 
     const params = { timeRange: 'THIS_MONTH' as never, startDate: '2026-10-01', endDate: '2026-10-05' };

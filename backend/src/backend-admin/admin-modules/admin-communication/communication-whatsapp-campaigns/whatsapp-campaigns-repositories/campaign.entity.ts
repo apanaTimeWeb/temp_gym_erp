@@ -30,6 +30,9 @@ export class CampaignEntity extends BaseBranchEntity {
   @Column({ name: 'name', type: 'varchar', length: 140 })
   name!: string;
 
+  @Column({ name: 'audience_code', type: 'varchar', length: 32, nullable: true })
+  audienceCode!: string | null;
+
   @Column({
     name: 'channel',
     type: 'enum',

@@ -19,7 +19,7 @@ vi.mock('@/app/frontend_admin/admin_attendance/attendance_reports/api/admin_atte
   AdminAttendanceReportsApi: { fetchAttendanceReport: vi.fn(), exportReport: vi.fn() },
 }));
 vi.mock('@/app/frontend_admin/admin_attendance/attendance_reports/state/useAdminAttendanceReportsStore', () => ({
-  useAdminAttendanceReportsStore: () => ({ selectedGymId: 'b1' }),
+  useAdminAttendanceReportsStore: () => ({ selectedGymId: '11111111-1111-4111-8111-111111111101' }),
 }));
 vi.mock('@/app/frontend_admin/admin_attendance/attendance_reports/hooks/useAdminAttendanceReportsMutations', () => ({
   useAdminAttendanceReportsMutations: () => ({ exportMutation: { status: 'idle' }, exportReport }),
@@ -44,7 +44,7 @@ describe('AdminAttendanceReportsLogic', () => {
       enabled?: boolean;
     };
     expect(JSON.stringify(options.queryKey)).toContain('attendance');
-    expect(JSON.stringify(options.queryKey)).toContain('b1');
+    expect(JSON.stringify(options.queryKey)).toContain('11111111-1111-4111-8111-111111111101');
     expect(options.enabled).toBe(true);
     vi.mocked(AdminAttendanceReportsApi.fetchAttendanceReport).mockResolvedValue({
       success: true,
@@ -56,7 +56,7 @@ describe('AdminAttendanceReportsLogic', () => {
     expect(AdminAttendanceReportsApi.fetchAttendanceReport).toHaveBeenCalledWith({
       from: expect.any(String),
       to: expect.any(String),
-      branchId: 'b1',
+      branchId: '11111111-1111-4111-8111-111111111101',
     });
     await result.current.handleExport('csv');
     expect(exportReport).toHaveBeenCalledWith({
@@ -64,7 +64,7 @@ describe('AdminAttendanceReportsLogic', () => {
       format: 'csv',
       from: expect.any(String),
       to: expect.any(String),
-      branchId: 'b1',
+      branchId: '11111111-1111-4111-8111-111111111101',
     });
   });
 

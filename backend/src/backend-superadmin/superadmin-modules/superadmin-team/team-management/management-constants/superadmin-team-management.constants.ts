@@ -24,12 +24,32 @@ export const PLATFORM_ROLE_CATALOG = [
   { code: 'ADMIN', name: 'Gym Admin', scope: 'TENANT_SCOPED' },
   { code: 'MANAGER', name: 'Branch Manager', scope: 'BRANCH_SCOPED' },
   { code: 'TRAINER', name: 'Floor Trainer', scope: 'SELF_SCOPED' },
+  { code: 'RECEPTIONIST', name: 'Front Desk Receptionist', scope: 'BRANCH_SCOPED' },
 ] as const;
 
-/** Canonical baseline permission catalog keys synchronized idempotently (Rule 0G-B #7). */
+/** Canonical baseline permission catalog keys synchronized idempotently (Rule 0G-B #7, FCR-012). */
 export const PLATFORM_PERMISSION_CATALOG = [
   { key: 'gyms.read', description: 'Read platform gyms directory and detail overviews' },
   { key: 'gyms.write', description: 'Create, update, suspend, and transition gym tenants' },
   { key: 'team.read', description: 'View platform team members, roles, and alert preferences' },
   { key: 'team.alerts.write', description: 'Toggle platform operational alert preferences' },
+  { key: 'members.view', description: 'View tenant members directory and profiles' },
+  { key: 'members.create', description: 'Create tenant member records' },
+  { key: 'members.edit', description: 'Edit tenant member profiles and memberships' },
+  { key: 'members.delete', description: 'Deactivate or remove tenant member records' },
+  { key: 'finance.view', description: 'View tenant finance dashboards, payments, and summaries' },
+  { key: 'finance.collect', description: 'Collect member fee payments and receipts' },
+  { key: 'finance.expenses', description: 'Manage and record tenant operational expenses' },
+  { key: 'finance.refunds', description: 'Process payment refunds and reversals' },
+  { key: 'hr.view', description: 'View tenant staff directory and HR summaries' },
+  { key: 'hr.manage', description: 'Manage tenant staff profiles and assignments' },
+  { key: 'hr.payroll', description: 'Manage tenant staff payroll, advances, and dues' },
+  { key: 'attendance.view', description: 'View member and staff attendance records' },
+  { key: 'attendance.mark', description: 'Mark or update member and staff attendance' },
+  { key: 'reports.view', description: 'View tenant operational and financial reports' },
+  { key: 'reports.export', description: 'Request asynchronous report data exports' },
+  { key: 'settings.view', description: 'View tenant gym settings and integrations' },
+  { key: 'settings.edit', description: 'Update tenant gym settings and integrations' },
+  { key: 'store.view', description: 'View branch retail store catalog and orders' },
+  { key: 'store.manage', description: 'Manage branch retail store products and orders' },
 ] as const;

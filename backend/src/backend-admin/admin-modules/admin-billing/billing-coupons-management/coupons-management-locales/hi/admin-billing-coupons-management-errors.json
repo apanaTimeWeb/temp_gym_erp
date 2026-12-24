@@ -1,0 +1,19 @@
+{
+  "errors": {
+    "billing_coupons_management": {
+      "unauthenticated": "Coupons prabandhan ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Coupon identifier ek manya UUID hona chahiye.",
+      "invalidDateRange": "Validity dates valid calendar dates honi chahiye aur validFrom <= validUntil hona chahiye.",
+      "invalidDiscountValue": "FLAT coupon mein positive minor units aur PERCENT coupon mein integer 1..100 chahiye.",
+      "invalidBranchScope": "assignedGyms [\"all\"] ya bina \"all\" ke 1..50 unique branch UUIDs hone chahiye.",
+      "invalidUsageLimit": "usageLimit maujooda usedCount ke barabar ya usse zyada hona chahiye.",
+      "invalidCurrency": "Currency ek manya 3-akshar uppercase ISO-4217 code hona chahiye.",
+      "notFound": "Is gym ke liye coupon nahi mila.",
+      "branchNotFound": "Chuni gayi ek ya zyada branches is gym mein nahi mili.",
+      "duplicateCode": "Is code ka active coupon pehle se is gym mein maujood hai.",
+      "couponExpired": "Expired coupons edit ya toggle nahi kiye ja sakte.",
+      "queryFailed": "Is samay coupons load karne mein asamarth.",
+      "mutationFailed": "Is samay coupon badlaav save karne mein asamarth."
+    }
+  }
+}

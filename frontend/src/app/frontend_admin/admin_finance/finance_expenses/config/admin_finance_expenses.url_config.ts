@@ -8,6 +8,6 @@ export const ADMIN_FINANCE_EXPENSES_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_EXPENSES_API = {
-  expenses: '/admin/finance/payments/fetchExpenses',
-  summary: '/admin/finance/summary',
+  expenses: '/api/v1/admin/finance/expenses/fetchExpenses',
+  summary: '/api/v1/admin/finance/summary',
 } as const;

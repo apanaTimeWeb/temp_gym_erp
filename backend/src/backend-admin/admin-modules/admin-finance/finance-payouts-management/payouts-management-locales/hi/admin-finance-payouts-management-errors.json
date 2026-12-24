@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "finance_payouts_management": {
+      "unauthenticated": "Payouts dekhne ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Identifier ek manya UUID hona chahiye.",
+      "invalidMonth": "Month YYYY-MM praroop mein hona chahiye.",
+      "branchNotFound": "Is gym ke liye branch nahi mili.",
+      "recordNotFound": "Is gym ke liye payout record nahi mila.",
+      "queryFailed": "Is samay payout data load karne mein asamarth."
+    }
+  }
+}

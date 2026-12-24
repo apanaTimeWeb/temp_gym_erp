@@ -6,12 +6,12 @@ import { adminFinanceSalaryAdvanceManagementAdvanceFormSchema } from '@/app/fron
 
 describe('AdminFinanceSalaryAdvanceManagementAdvanceFormSchema', () => {
   it('accepts a valid salary advance payload', () => {
-    const result = adminFinanceSalaryAdvanceManagementAdvanceFormSchema.safeParse({ staffId: 'staff-1', amount: 5000, notes: 'Travel advance', paymentMode: 'UPI' });
+    const result = adminFinanceSalaryAdvanceManagementAdvanceFormSchema.safeParse({ staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', amount: 5000, notes: 'Travel advance', paymentMode: 'UPI' });
     expect(result.success).toBe(true);
   });
 
   it('accepts paise-safe major values, not sub-paise amounts', () => {
-    const base = { staffId: 'staff-1', notes: '', paymentMode: 'Cash' };
+    const base = { staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', notes: '', paymentMode: 'Cash' };
     for (const amount of [0.01, 1.15, 2.55, 100]) expect(adminFinanceSalaryAdvanceManagementAdvanceFormSchema.safeParse({ ...base, amount }).success).toBe(true);
     expect(adminFinanceSalaryAdvanceManagementAdvanceFormSchema.safeParse({ ...base, amount: 1.234 }).success).toBe(false);
   });
@@ -22,7 +22,7 @@ describe('AdminFinanceSalaryAdvanceManagementAdvanceFormSchema', () => {
   });
 
   it('rejects a payment mode outside the shared option contract', () => {
-    const result = adminFinanceSalaryAdvanceManagementAdvanceFormSchema.safeParse({ staffId: 'staff-1', amount: 500, notes: '', paymentMode: 'Crypto' });
+    const result = adminFinanceSalaryAdvanceManagementAdvanceFormSchema.safeParse({ staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', amount: 500, notes: '', paymentMode: 'Crypto' });
     expect(result.success).toBe(false);
   });
 });

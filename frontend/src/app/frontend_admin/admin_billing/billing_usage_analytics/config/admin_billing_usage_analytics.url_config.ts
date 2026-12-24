@@ -10,6 +10,6 @@ export const ADMIN_USAGE_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_USAGE_API = {
-  myUsage: '/admin/usage',
-  upgradeRequest: '/admin/usage/upgrade-request',
+  myUsage: '/api/v1/admin/usage',
+  upgradeRequest: '/api/v1/admin/usage/upgrade-request',
 } as const;

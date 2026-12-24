@@ -9,7 +9,7 @@ export const ADMIN_FINANCE_PAYROLL_REPORT_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_PAYROLL_REPORT_API = {
-  branchReference: '/admin/branches/fetchBranches',
-  payroll: '/admin/reports/payroll',
-  export: '/admin/reports/export',
+  branchReference: '/api/v1/admin/reports/payroll/branch-references',
+  payroll: '/api/v1/admin/reports/payroll',
+  export: '/api/v1/admin/data-export/requests',
 } as const;

@@ -12,7 +12,7 @@ vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/state/useAdmi
   useAdminFinanceRevenueReportStore: () => ({ selectedGymId: 'all', setSelectedGymId: vi.fn() }),
 }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/hooks/useAdminFinanceRevenueReportBranchReference', () => ({
-  useAdminFinanceRevenueReportBranchReference: () => ({ data: [{ id: 'b1', name: 'Main Branch' }], isPending: false, isError: false, refetch: retryBranches }),
+  useAdminFinanceRevenueReportBranchReference: () => ({ data: [{ id: '11111111-1111-4111-8111-111111111101', name: 'Main Branch' }], isPending: false, isError: false, refetch: retryBranches }),
 }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/hooks/useAdminFinanceRevenueReportLogic', () => ({
   useAdminFinanceRevenueReportLogic: () => ({ exportStatus: 'idle', handleExport, isDateRangeValid: true, retryReport }),

@@ -6,7 +6,7 @@ export const ADMIN_FINANCE_SALARY_ADVANCE_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_SALARY_ADVANCE_API = {
-  staffBase: '/admin/hr/staff',
-  summary: '/admin/hr/summary',
-  advances: '/admin/hr/advances',
+  staffBase: '/api/v1/admin/hr/staff',
+  summary: '/api/v1/admin/hr/summary',
+  advances: '/api/v1/admin/hr/advances',
 } as const;

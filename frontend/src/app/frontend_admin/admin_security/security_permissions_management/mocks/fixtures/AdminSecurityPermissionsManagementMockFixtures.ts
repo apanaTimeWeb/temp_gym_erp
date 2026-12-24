@@ -10,6 +10,6 @@ export const MOCK_ADMIN_PERMISSIONS: RolePermissions[] = [
 ];
 
 export const MOCK_ADMIN_PERMISSION_OVERRIDES: StaffOverride[] = [
-  { staffId: 'staff-1001', staffName: 'Rahul Sharma', role: 'manager', overrides: { 'reports.export': false, 'finance.expenses': true } },
-  { staffId: 'staff-1002', staffName: 'Priya Singh', role: 'trainer', overrides: { 'members.edit': true } },
+  { staffId: 'f79bfe73-9a58-498c-8d70-8e0fda92a17f', staffName: 'Rahul Sharma', role: 'manager', overrides: { 'reports.export': false, 'finance.expenses': true } },
+  { staffId: '1324b755-5e99-4b71-b05b-ebe25e3345dc', staffName: 'Priya Singh', role: 'trainer', overrides: { 'members.edit': true } },
 ];

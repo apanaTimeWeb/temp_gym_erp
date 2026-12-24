@@ -1,0 +1,14 @@
+{
+  "errors": {
+    "security_permissions_management": {
+      "unauthenticated": "Authentication required to manage permissions.",
+      "invalidStaffId": "Staff identifier must be a valid UUID.",
+      "staffNotFound": "Staff member was not found for this gym.",
+      "selfModificationForbidden": "Administrators cannot modify or reset their own permissions.",
+      "protectedRoleForbidden": "Permissions for protected administrative roles cannot be overridden here.",
+      "unsupportedPermission": "Permission is not part of the supported catalog.",
+      "queryFailed": "Unable to load permissions data at this time.",
+      "updateFailed": "Unable to update staff permissions at this time."
+    }
+  }
+}

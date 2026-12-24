@@ -1,0 +1,118 @@
+// RESPONSIBILITY: Unit tests for finance-payouts-management service, BigInt P&L/KPI math, tenant-alias safety, and error handling.
+// FLOW: Jest -> createFinancePayoutsHarness() -> controller/service/domain assertions (zero Selenium/E2E/HTTP API testing).
+
+import { UserRole } from '@/core/constants/auth.roles.constants';
+import { CACHE_HEADER_VALUES } from '@/core/constants/http-headers.constants';
+
+import { PayoutStatusFilter } from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-constants/admin-finance-payouts-management.constants';
+import {
+  buildPnlEntry,
+  computePayoutsKpis,
+  sortPnlEntries,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-domain/admin-finance-payouts-management.domain';
+import {
+  PayoutsBranchNotFoundException,
+  PayoutsInvalidIdException,
+  PayoutsInvalidMonthException,
+  PayoutsQueryFailedException,
+  PayoutsRecordNotFoundException,
+  PayoutsUnauthenticatedException,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-exceptions/admin-finance-payouts-management.exceptions';
+import {
+  mapPayoutDetailToRag,
+  mapPayoutKpisToRag,
+  mapPayoutsListToRag,
+  mapPnlToRag,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-mappers/admin-finance-payouts-management-rag.mapper';
+import {
+  FIXTURE_ADMIN_USER_ID,
+  FIXTURE_BRANCH_ID,
+  FIXTURE_PAYOUT_ID,
+  MOCK_KPI_WIRE,
+  MOCK_PAYOUT_WIRE,
+  MOCK_PNL_WIRE,
+  MOCK_RAW_PAYOUT_ROW,
+} from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-tests/fixtures/admin-finance-payouts-management-mock-scenarios';
+import { createFinancePayoutsHarness } from '@/backend-admin/admin-modules/admin-finance/finance-payouts-management/payouts-management-tests/harness/finance-payouts-management.harness';
+
+import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+
+const ACTOR: AuthenticatedActor = {
+  userId: FIXTURE_ADMIN_USER_ID,
+  role: UserRole.ADMIN,
+  deviceSessionId: 'sess-payouts-test',
+  permVersion: 1,
+};
+
+describe('AdminFinancePayoutsManagementQueryService & Controller', () => {
+  it('computes exact BigInt P&L (including negative loss), sorts deterministically, and guards mixed-currency KPIs', () => {
+    const lossEntry = buildPnlEntry({
+      branch_id: FIXTURE_BRANCH_ID, branch_name: 'Loss Branch', month: '2026-12', currency: 'INR',
+      revenue_minor: '100000', tax_minor: '18000', staff_cost_minor: '80000',
+      rent_utilities_minor: '50000', marketing_minor: '10000', misc_expenses_minor: '5000',
+    });
+    expect(lossEntry.cogs).toBe(0);
+    expect(lossEntry.grossProfitMinor).toBe('100000');
+    expect(lossEntry.ebitdaMinor).toBe('-45000');
+    expect(lossEntry.netProfitMinor).toBe('-63000');
+
+    const sorted = sortPnlEntries([lossEntry, MOCK_PNL_WIRE], 'netProfit', 'desc');
+    expect(sorted[0]?.netProfitMinor).toBe('160000');
+
+    const kpis = computePayoutsKpis([
+      { currency: 'USD', gross_revenue_minor: '5000', staff_payroll_minor: '1000', operational_expenses_minor: '0', platform_fee_minor: '0', net_profit_minor: '4000', pending_count: 1 },
+      { currency: 'INR', gross_revenue_minor: '900000', staff_payroll_minor: '200000', operational_expenses_minor: '100000', platform_fee_minor: '25000', net_profit_minor: '575000', pending_count: 2 },
+    ]);
+    expect(kpis.currency).toBe('INR');
+    expect(kpis.hasMixedCurrencies).toBe(true);
+    expect(kpis.totalExpensesMinor).toBe('325000');
+    expect(kpis.pendingPayouts).toBe(3);
+  });
+
+  it('rejects unauthenticated requests with 401 on all 4 routes', async () => {
+    const h = await createFinancePayoutsHarness();
+    await expect(h.controller.fetchPayouts(undefined, {})).rejects.toThrow(PayoutsUnauthenticatedException);
+    await expect(h.controller.fetchPnL(undefined, {})).rejects.toThrow(PayoutsUnauthenticatedException);
+    await expect(h.controller.fetchKpis(undefined, {})).rejects.toThrow(PayoutsUnauthenticatedException);
+    await expect(h.controller.fetchPayoutById(undefined, FIXTURE_PAYOUT_ID)).rejects.toThrow(PayoutsUnauthenticatedException);
+  });
+
+  it('maps payout rows, treats query.gymId strictly as branch alias inside JWT gymId, and hits cache', async () => {
+    const h = await createFinancePayoutsHarness();
+    h.readRepo.findPaginated.mockResolvedValue({ rows: [MOCK_RAW_PAYOUT_ROW], total: 1 });
+    const res = await h.controller.fetchPayouts(ACTOR, {
+      gymId: FIXTURE_BRANCH_ID, month: '2026-12', status: PayoutStatusFilter.PAID, page: 1, limit: 10,
+    });
+    expect(res.data[0]?.netProfitMinor).toBe('30150000');
+    expect(h.readRepo.findPaginated).toHaveBeenCalledWith(expect.objectContaining({ branchId: FIXTURE_BRANCH_ID, month: '2026-12' }));
+    expect(h.redisCache.set).toHaveBeenCalledTimes(1);
+
+    h.redisCache.get.mockResolvedValueOnce({ status: CACHE_HEADER_VALUES.HIT, value: res });
+    const cached = await h.controller.fetchPayouts(ACTOR, { gymId: FIXTURE_BRANCH_ID, month: '2026-12', status: PayoutStatusFilter.PAID, page: 1, limit: 10 });
+    expect(cached).toBe(res);
+  });
+
+  it('validates UUID/month, returns 404 on missing branch/payout, and hides raw DB errors behind safe 500', async () => {
+    const h = await createFinancePayoutsHarness();
+    await expect(h.controller.fetchPayouts(ACTOR, { gymId: 'g1' })).rejects.toThrow(PayoutsInvalidIdException);
+    await expect(h.controller.fetchPnL(ACTOR, { month: '0000-13' })).rejects.toThrow(PayoutsInvalidMonthException);
+    await expect(h.controller.fetchPayoutById(ACTOR, 'bad-id')).rejects.toThrow(PayoutsInvalidIdException);
+
+    h.readRepo.existsActiveBranch.mockResolvedValueOnce(false);
+    await expect(h.controller.fetchKpis(ACTOR, { branchId: FIXTURE_BRANCH_ID })).rejects.toThrow(PayoutsBranchNotFoundException);
+
+    h.readRepo.findById.mockResolvedValueOnce(null);
+    await expect(h.controller.fetchPayoutById(ACTOR, FIXTURE_PAYOUT_ID)).rejects.toThrow(PayoutsRecordNotFoundException);
+
+    h.pnlRepo.fetchBranchMonthlyPnl.mockRejectedValueOnce(new Error('PG internal secret'));
+    await expect(h.controller.fetchPnL(ACTOR, {})).rejects.toThrow(PayoutsQueryFailedException);
+  });
+
+  it('formats RAG markdown projections for list, detail, P&L, and KPI endpoints', () => {
+    expect(mapPayoutsListToRag([MOCK_PAYOUT_WIRE])).toContain('30150000 INR minor');
+    expect(mapPayoutsListToRag([])).toContain('No matching payouts found.');
+    expect(mapPayoutDetailToRag(MOCK_PAYOUT_WIRE)).toContain(FIXTURE_PAYOUT_ID);
+    expect(mapPnlToRag([MOCK_PNL_WIRE])).toContain('EBITDA: 250000');
+    expect(mapPayoutKpisToRag(MOCK_KPI_WIRE)).toContain('Pending Payouts: 1');
+  });
+});

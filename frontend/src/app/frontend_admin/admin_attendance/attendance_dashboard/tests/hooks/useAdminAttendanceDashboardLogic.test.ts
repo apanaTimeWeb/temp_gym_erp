@@ -23,7 +23,7 @@ const store = {
   }),
 };
 const queries = [
-  { data: { data: [{ id: 'a1' }], meta: { total: 21 } }, status: 'success', error: null, refetch: vi.fn() },
+  { data: { data: [{ id: 'd67245cf-68c9-42ec-a557-2fd38e7ebdcc' }], meta: { total: 21 } }, status: 'success', error: null, refetch: vi.fn() },
   { data: { data: { present: 20 } }, status: 'success', error: null, refetch: vi.fn() },
   { data: { data: [{ date: '2026-10-05', count: 20 }] }, status: 'success', error: null, refetch: vi.fn() },
 ];
@@ -76,7 +76,7 @@ describe('useAdminAttendanceLogic', () => {
 
   it('maps attendance API state to the view and calculates server-side pagination', () => {
     const { result } = renderHook(() => useAdminAttendanceLogic());
-    expect(result.current.records).toEqual([{ id: 'a1' }]);
+    expect(result.current.records).toEqual([{ id: 'd67245cf-68c9-42ec-a557-2fd38e7ebdcc' }]);
     expect(result.current.allFilteredCount).toBe(21);
     expect(result.current.totalPages).toBeGreaterThan(1);
     expect(result.current.summary).toEqual({ present: 20 });

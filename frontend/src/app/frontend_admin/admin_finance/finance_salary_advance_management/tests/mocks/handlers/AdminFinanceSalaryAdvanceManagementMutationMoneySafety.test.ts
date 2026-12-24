@@ -8,7 +8,7 @@ const server = setupServer(...adminFinanceSalaryAdvanceManagementMockHandlers);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
 beforeEach(async () => {
-  const response = await fetch(`${origin}/admin/hr/__mock-reset`, { method: 'HEAD' });
+  const response = await fetch(`${origin}/api/v1/admin/hr/__mock-reset`, { method: 'HEAD' });
   expect(response.status).toBe(204);
 });
 const send = (path: string, payload: unknown, method = 'POST') => fetch(`${origin}${path}`, {
@@ -22,17 +22,17 @@ describe('Salary Advance MSW mutation money safety', () => {
     expect(isAdminFinanceSalaryAdvanceMockAmountValid(250)).toBe(true);
   });
   it('does not change staff advance or ledger on invalid requests', async () => {
-    const staffBefore = (await (await fetch(`${origin}/admin/hr/staff?limit=100`)).json()).data.staff;
-    const beforeAdvance = staffBefore.find((s: { id: string }) => s.id === 's1').advanceSalary ?? 0;
-    const beforeTotal = (await (await fetch(`${origin}/admin/hr/summary`)).json()).data.totalAdvanceGiven;
+    const staffBefore = (await (await fetch(`${origin}/api/v1/admin/hr/staff?limit=100`)).json()).data.staff;
+    const beforeAdvance = staffBefore.find((s: { id: string }) => s.id === '22222222-2222-4222-8222-222222222201').advanceSalary ?? 0;
+    const beforeTotal = (await (await fetch(`${origin}/api/v1/admin/hr/summary`)).json()).data.totalAdvanceGiven;
     for (const amount of ['500', true, null, -1, 0]) {
-      expect((await send('/admin/hr/advances', { staffId: 's1', amount })).status).toBe(400);
+      expect((await send('/api/v1/admin/hr/advances', { staffId: '22222222-2222-4222-8222-222222222201', amount })).status).toBe(400);
     }
-    const staffAfter = (await (await fetch(`${origin}/admin/hr/staff?limit=100`)).json()).data.staff;
-    expect(staffAfter.find((s: { id: string }) => s.id === 's1').advanceSalary ?? 0).toBe(beforeAdvance);
-    expect((await (await fetch(`${origin}/admin/hr/summary`)).json()).data.totalAdvanceGiven).toBe(beforeTotal);
-    expect((await send('/admin/hr/advances', { staffId: 's1', amount: 150 })).status).toBe(200);
-    const staffValid = (await (await fetch(`${origin}/admin/hr/staff?limit=100`)).json()).data.staff;
-    expect(staffValid.find((s: { id: string }) => s.id === 's1').advanceSalary).toBe(beforeAdvance + 150);
+    const staffAfter = (await (await fetch(`${origin}/api/v1/admin/hr/staff?limit=100`)).json()).data.staff;
+    expect(staffAfter.find((s: { id: string }) => s.id === '22222222-2222-4222-8222-222222222201').advanceSalary ?? 0).toBe(beforeAdvance);
+    expect((await (await fetch(`${origin}/api/v1/admin/hr/summary`)).json()).data.totalAdvanceGiven).toBe(beforeTotal);
+    expect((await send('/api/v1/admin/hr/advances', { staffId: '22222222-2222-4222-8222-222222222201', amount: 150 })).status).toBe(200);
+    const staffValid = (await (await fetch(`${origin}/api/v1/admin/hr/staff?limit=100`)).json()).data.staff;
+    expect(staffValid.find((s: { id: string }) => s.id === '22222222-2222-4222-8222-222222222201').advanceSalary).toBe(beforeAdvance + 150);
   });
 });

@@ -12,7 +12,7 @@ import { adminHrStaffMockPositiveInteger } from '@/app/frontend_admin/admin_hr/h
 
 const clone = <T>(value: T): T => structuredClone(value);
 let staffState: Staff[] = clone(MOCK_ADMIN_STAFF_EXPANDED);
-const BRANCH_NAME_BY_ID: Record<string, string> = { b1: 'Downtown Main', b2: 'Westside Gym', b3: 'Northside Arena', b4: 'Eastside Fitness' };
+const BRANCH_NAME_BY_ID: Record<string, string> = { '11111111-1111-4111-8111-111111111101': 'Downtown Main', '11111111-1111-4111-8111-111111111102': 'Westside Gym', '11111111-1111-4111-8111-111111111103': 'Northside Arena', '11111111-1111-4111-8111-111111111104': 'Eastside Fitness' };
 async function parseBody(request: Request): Promise<AdminHrJsonObject> {
   try { const value: unknown = await request.clone().json(); return value && typeof value === 'object' && !Array.isArray(value) ? value as AdminHrJsonObject : {}; } catch { return {}; }
 }
@@ -89,5 +89,5 @@ export const adminHrMockHandlers = [
   }),
   http.delete(`*${ADMIN_HR_STAFF_MANAGEMENT_API.staffBase}/:id`, ({ params }) => { const index = staffState.findIndex((item) => item.id === String(params.id)); if (index < 0) return notFound('Staff member not found'); staffState.splice(index, 1); return ok(null, 'Staff member removed'); }),
   http.post(`*${ADMIN_HR_STAFF_MANAGEMENT_API.bulkDeactivate}`, async ({ request }) => { const body = await parseBody(request); const ids = Array.isArray(body.ids) ? body.ids.map(String) : []; staffState = staffState.map((staff) => ids.includes(staff.id) ? { ...staff, isActive: false } : staff); return ok(null, 'Staff deactivated'); }),
-  http.head('*/admin/hr/__mock-reset', () => { resetAdminHrStaffMockState(); return new HttpResponse(null, { status: StatusCodes.NO_CONTENT }); }),
+  http.head('*/api/v1/admin/hr/__mock-reset', () => { resetAdminHrStaffMockState(); return new HttpResponse(null, { status: StatusCodes.NO_CONTENT }); }),
 ];

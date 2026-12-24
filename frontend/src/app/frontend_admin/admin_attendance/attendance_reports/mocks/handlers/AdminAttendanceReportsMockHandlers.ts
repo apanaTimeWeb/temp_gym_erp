@@ -5,7 +5,7 @@ import { getAdminAttendanceReportsFixture } from '@/app/frontend_admin/admin_att
 const ok = <T,>(data: T) => HttpResponse.json({ success: true, message: 'Success', data, requestId: globalThis.crypto.randomUUID() });
 
 export const adminAttendanceReportsMockHandlers = [
-  http.get('*/admin/reports/attendance', ({ request }) => {
+  http.get('*/api/v1/admin/reports/attendance', ({ request }) => {
     const url = new URL(request.url);
     const fixture = getAdminAttendanceReportsFixture({ gymId: url.searchParams.get('branchId') ?? 'all', from: url.searchParams.get('from') ?? '', to: url.searchParams.get('to') ?? '' });
     return ok(fixture);

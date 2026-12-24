@@ -14,17 +14,51 @@ export enum DataExportStatus {
   FAILED = 'FAILED',
 }
 
-/** Tracks async CSV/ZIP export jobs storing private object storage keys only (Rule 32 & Rule 110). */
+/** Canonical export dataset types (Rule 95). */
+export enum DataExportType {
+  MEMBERS = 'MEMBERS',
+  PAYMENTS = 'PAYMENTS',
+  ATTENDANCE = 'ATTENDANCE',
+  STAFF = 'STAFF',
+  FULL_REPORT = 'FULL_REPORT',
+}
+
+/** Canonical export file formats (Rule 95). */
+export enum DataExportFormat {
+  CSV = 'CSV',
+  XLSX = 'XLSX',
+  PDF = 'PDF',
+}
+
+/** Tracks async CSV/XLSX/PDF export jobs storing private object storage keys only (Rule 32 & Rule 110). */
 @Entity({ name: 'data_export_requests' })
 export class DataExportRequestEntity extends BaseTenantEntity {
   @Column({ name: 'requested_by_user_id', type: 'uuid' })
   requestedByUserId!: string;
 
   @Column({ name: 'export_type', type: 'varchar', length: 64 })
-  exportType!: string;
+  exportType!: DataExportType;
+
+  @Column({ name: 'export_format', type: 'varchar', length: 16, default: DataExportFormat.CSV })
+  exportFormat!: DataExportFormat;
+
+  @Column({ name: 'from_date', type: 'date', nullable: true })
+  fromDate!: string | null;
+
+  @Column({ name: 'to_date', type: 'date', nullable: true })
+  toDate!: string | null;
+
+  @Column({ name: 'preset_id', type: 'varchar', length: 40, nullable: true })
+  presetId!: string | null;
 
   @Column({ name: 'object_key', type: 'varchar', length: 255, nullable: true })
   objectKey!: string | null;
+
+  @Column({ name: 'failure_code', type: 'varchar', length: 64, nullable: true })
+  failureCode!: string | null;
+
+  @Column({ name: 'completed_at', type: 'timestamptz', nullable: true })
+  completedAt!: Date | null;
 
   @Column({
     name: 'status',

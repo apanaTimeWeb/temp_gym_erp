@@ -16,9 +16,9 @@ export const ADMIN_FINANCE_PAYROLL_ROUTES = {
 } as const;
 
 export const ADMIN_FINANCE_PAYROLL_API = {
-  staffBase: '/admin/hr/staff',
-  staffUpdate: (id: string) => `/admin/hr/staff/${encodeFinancePayrollManagementPathSegment(id)}`,
-  payrollsBase: '/admin/hr/payrolls',
-  payrollUpdate: (id: string) => `/admin/hr/payrolls/${encodeFinancePayrollManagementPathSegment(id)}`,
-  summary: '/admin/hr/summary',
+  staffBase: '/api/v1/admin/hr/staff',
+  staffUpdate: (id: string) => `/api/v1/admin/hr/staff/${encodeFinancePayrollManagementPathSegment(id)}`,
+  payrollsBase: '/api/v1/admin/hr/payrolls',
+  payrollUpdate: (id: string) => `/api/v1/admin/hr/payrolls/${encodeFinancePayrollManagementPathSegment(id)}`,
+  summary: '/api/v1/admin/hr/summary',
 } as const;

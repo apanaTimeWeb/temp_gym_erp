@@ -19,14 +19,26 @@ export enum GymHealthAlertStatus {
   RESOLVED = 'RESOLVED',
 }
 
-/** Branch-scoped operational anomaly alert table. */
+/** Branch-scoped operational anomaly alert table (zero cross-DB FKs; dismissed_by_user_id is logical UUID). */
 @Entity({ name: 'gym_health_alerts' })
 export class GymHealthAlertEntity extends BaseBranchEntity {
+  @Column({ name: 'alert_type', type: 'varchar', length: 48, default: 'OPERATIONAL' })
+  alertType!: string;
+
   @Column({ name: 'title', type: 'varchar', length: 160 })
   title!: string;
 
   @Column({ name: 'message', type: 'varchar', length: 500 })
   message!: string;
+
+  @Column({ name: 'metric_label', type: 'varchar', length: 120, default: '' })
+  metricLabel!: string;
+
+  @Column({ name: 'threshold_label', type: 'varchar', length: 120, default: '' })
+  thresholdLabel!: string;
+
+  @Column({ name: 'action_key', type: 'varchar', length: 64, default: 'view_details' })
+  actionKey!: string;
 
   @Column({
     name: 'severity',
@@ -46,6 +58,12 @@ export class GymHealthAlertEntity extends BaseBranchEntity {
   })
   status!: GymHealthAlertStatus;
 
+  @Column({ name: 'detected_at', type: 'timestamptz', default: () => 'now()' })
+  detectedAt!: Date;
+
   @Column({ name: 'resolved_at', type: 'timestamptz', nullable: true })
   resolvedAt!: Date | null;
+
+  @Column({ name: 'dismissed_by_user_id', type: 'uuid', nullable: true })
+  dismissedByUserId!: string | null;
 }

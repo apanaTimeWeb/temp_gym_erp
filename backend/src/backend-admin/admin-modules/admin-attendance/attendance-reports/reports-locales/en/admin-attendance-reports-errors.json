@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "attendance_reports": {
+      "unauthenticated": "Authentication required to view attendance reports.",
+      "invalidId": "Branch identifier must be a valid UUID.",
+      "invalidDates": "Report from/to must be valid calendar dates with span <= 366 days.",
+      "branchNotFound": "Requested branch was not found for this gym.",
+      "queryFailed": "Unable to load attendance report at this time."
+    }
+  }
+}

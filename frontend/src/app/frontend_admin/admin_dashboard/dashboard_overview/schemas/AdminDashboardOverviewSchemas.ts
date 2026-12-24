@@ -44,13 +44,13 @@ export const branchPerformanceSchema = z.object({
     name: z.string(),
     revenue: z.number(),
     activeMembers: z.number(),
-    trend: z.union([z.literal("up"), z.literal("down"), z.literal("flat")])
+    trend: z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.union([z.literal("up"), z.literal("down"), z.literal("flat")]))
 });
 
 export const systemAlertSchema = z.object({
     id: z.string(),
     message: z.string(),
-    severity: z.union([z.literal("high"), z.literal("medium"), z.literal("low")]),
+    severity: z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.union([z.literal("high"), z.literal("medium"), z.literal("low")])),
     date: z.string()
 });
 
@@ -59,10 +59,15 @@ export const dashboardStatsSchema = z.object({
     activeMembers: z.number(),
     newMembersThisMonth: z.number(),
     totalRevenue: z.number(),
+    totalRevenueMinor: z.string().optional(),
     monthlyRevenue: z.number(),
+    monthlyRevenueMinor: z.string().optional(),
     netProfit: z.number(),
+    netProfitMinor: z.string().optional(),
     totalExpenses: z.number(),
+    totalExpensesMinor: z.string().optional(),
     pendingPayments: z.number(),
+    pendingPaymentsMinor: z.string().optional(),
     totalStaff: z.number(),
     activeStaff: z.number(),
     totalProducts: z.number(),
@@ -72,6 +77,7 @@ export const dashboardStatsSchema = z.object({
     cancellationRate: z.number(),
     retentionRate: z.number(),
     arpm: z.number(),
+    arpmMinor: z.string().optional(),
     memberGrowth: z.array(z.object({
         month: z.string(),
         count: z.number()
@@ -79,7 +85,9 @@ export const dashboardStatsSchema = z.object({
     revenueTrend: z.array(z.object({
         month: z.string(),
         revenue: z.number(),
-        profit: z.number()
+        revenueMinor: z.string().optional(),
+        profit: z.number(),
+        profitMinor: z.string().optional()
     })),
     membersByPlan: z.array(z.object({
         plan: z.string(),

@@ -13,8 +13,8 @@ export const ADMIN_PAYOUTS_ROUTES = {
 } as const;
 
 export const ADMIN_PAYOUTS_API = {
-  base: '/admin/payouts',
-  pnl: '/admin/payouts/pnl',
-  kpis: '/admin/payouts/kpis',
-  detail: (id: string) => `/admin/payouts/${encodeAdminFinancePayoutsManagementPathSegment(id)}`,
+  base: '/api/v1/admin/payouts',
+  pnl: '/api/v1/admin/payouts/pnl',
+  kpis: '/api/v1/admin/payouts/kpis',
+  detail: (id: string) => `/api/v1/admin/payouts/${encodeAdminFinancePayoutsManagementPathSegment(id)}`,
 } as const;

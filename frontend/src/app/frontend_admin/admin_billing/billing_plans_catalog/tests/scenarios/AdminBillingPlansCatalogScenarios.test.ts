@@ -48,7 +48,7 @@ describe('admin_plans/plans_catalog canonical MSW scenarios', () => {
     expect(body.requestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   });
   it('preserves optional priceCustom minor units through plan create and update mock responses', async () => {
-    const base = 'https://admin-scenario.test/admin/plans';
+    const base = 'https://admin-scenario.test/api/v1/admin/plans';
     const createResponse = await fetch(`${base}/createPlan`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: 'Custom Plan', tier: 'Gold', price1Month: 115, price3Month: 255,

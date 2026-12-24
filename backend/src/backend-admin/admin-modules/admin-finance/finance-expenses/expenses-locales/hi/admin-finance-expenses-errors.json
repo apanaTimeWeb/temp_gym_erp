@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "finance_expenses": {
+      "unauthenticated": "Expenses dekhne ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Identifier ek manya UUID hona chahiye.",
+      "branchNotFound": "Is gym ke liye branch nahi mili.",
+      "queryFailed": "Is samay expenses load karne mein asamarth."
+    }
+  }
+}

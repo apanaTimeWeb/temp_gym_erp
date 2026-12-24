@@ -14,9 +14,9 @@ export const ADMIN_COUPONS_ROUTES = {
 } as const;
 
 export const ADMIN_COUPONS_API = {
-  base: '/admin/coupons' as const,
-  kpis: '/admin/coupons/kpis' as const,
-  branchReferences: '/admin/coupons/branch-references' as const,
-  detail: (id: string) => `/admin/coupons/${encodeAdminBillingCouponsManagementPathSegment(id)}` as const,
-  toggle: (id: string) => `/admin/coupons/${encodeAdminBillingCouponsManagementPathSegment(id)}/toggle` as const,
+  base: '/api/v1/admin/coupons' as const,
+  kpis: '/api/v1/admin/coupons/kpis' as const,
+  branchReferences: '/api/v1/admin/coupons/branch-references' as const,
+  detail: (id: string) => `/api/v1/admin/coupons/${encodeAdminBillingCouponsManagementPathSegment(id)}` as const,
+  toggle: (id: string) => `/api/v1/admin/coupons/${encodeAdminBillingCouponsManagementPathSegment(id)}/toggle` as const,
 } as const;

@@ -9,9 +9,9 @@ describe('subscriptions_plans route and API contract', () => {
     expect(ADMIN_SUBSCRIPTIONS_ROUTES.salesEmail).toBe('mailto:sales@gymsmart.in');
   });
 
-  it('scopes all API endpoints strictly under the /admin/subscriptions/ prefix', () => {
+  it('scopes all API endpoints strictly under the /api/v1/admin/subscriptions/ prefix', () => {
     for (const endpoint of Object.values(ADMIN_SUBSCRIPTIONS_API)) {
-      expect(endpoint.startsWith('/admin/subscriptions/')).toBe(true);
+      expect(endpoint.startsWith('/api/v1/admin/subscriptions/')).toBe(true);
     }
   });
 });

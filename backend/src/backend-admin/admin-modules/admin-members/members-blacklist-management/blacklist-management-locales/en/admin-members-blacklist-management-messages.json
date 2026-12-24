@@ -1,0 +1,12 @@
+{
+  "messages": {
+    "members_blacklist_management": {
+      "listLoaded": "Blacklist entries loaded successfully.",
+      "kpisLoaded": "Blacklist KPIs loaded successfully.",
+      "added": "Member added to blacklist.",
+      "removed": "Member removed from blacklist.",
+      "toggled": "Blacklist status updated.",
+      "propagated": "Blacklist propagated to all branches."
+    }
+  }
+}

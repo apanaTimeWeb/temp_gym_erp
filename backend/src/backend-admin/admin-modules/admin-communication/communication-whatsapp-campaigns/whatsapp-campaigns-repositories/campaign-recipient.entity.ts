@@ -31,6 +31,12 @@ export class CampaignRecipientEntity extends BaseBranchEntity {
   })
   deliveryStatus!: CampaignDeliveryStatus;
 
+  @Column({ name: 'provider_message_id', type: 'varchar', length: 120, nullable: true })
+  providerMessageId!: string | null;
+
+  @Column({ name: 'error_code', type: 'varchar', length: 64, nullable: true })
+  errorCode!: string | null;
+
   @Column({ name: 'sent_at', type: 'timestamptz', nullable: true })
   sentAt!: Date | null;
 }

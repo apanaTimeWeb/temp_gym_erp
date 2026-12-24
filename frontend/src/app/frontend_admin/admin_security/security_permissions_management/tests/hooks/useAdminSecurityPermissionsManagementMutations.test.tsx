@@ -29,15 +29,15 @@ describe('useAdminPermissionsMutations', () => {
 
   it('executes the mutation through the module API boundary', async () => {
     const { result } = renderHook(() => useAdminPermissionsMutations(), { wrapper });
-    await act(async () => { await result.current.updateStaffMutation.mutateAsync({ staffId: 'staff-1', permission: 'members.view', enabled: true, idempotencyKey: 'idem-1' }); });
-    await waitFor(() => expect(AdminPermissionsApi.updateStaffPermission).toHaveBeenCalledWith('staff-1', { permission: 'members.view', enabled: true }, 'idem-1'));
+    await act(async () => { await result.current.updateStaffMutation.mutateAsync({ staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', permission: 'members.view', enabled: true, idempotencyKey: 'idem-1' }); });
+    await waitFor(() => expect(AdminPermissionsApi.updateStaffPermission).toHaveBeenCalledWith('e15f94aa-9e60-4630-89a0-e14512e5cedd', { permission: 'members.view', enabled: true }, 'idem-1'));
   });
 
   it('shows a localized fallback toast when a reset mutation fails without a safe backend message', async () => {
     vi.mocked(AdminPermissionsApi.resetToDefaults).mockRejectedValueOnce(new Error('opaque transport failure'));
     const { result } = renderHook(() => useAdminPermissionsMutations(), { wrapper });
     await act(async () => {
-      await expect(result.current.resetMutation.mutateAsync({ staffId: 'staff-1', idempotencyKey: 'idem-reset-1' })).rejects.toThrow('opaque transport failure');
+      await expect(result.current.resetMutation.mutateAsync({ staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', idempotencyKey: 'idem-reset-1' })).rejects.toThrow('opaque transport failure');
     });
     await waitFor(() => expect(adminToast.error).toHaveBeenCalledWith('permissions.AdminPermissionsError.mutationFailed', 'admin_permissions-reset-error'));
   });
@@ -47,7 +47,7 @@ describe('useAdminPermissionsMutations', () => {
     vi.mocked(AdminPermissionsApi.updateStaffPermission).mockRejectedValueOnce(new Error(sensitiveMessage));
     const { result } = renderHook(() => useAdminPermissionsMutations(), { wrapper });
     await act(async () => {
-      await expect(result.current.updateStaffMutation.mutateAsync({ staffId: 'staff-1', permission: 'members.view', enabled: true, idempotencyKey: 'idem-private' })).rejects.toThrow(sensitiveMessage);
+      await expect(result.current.updateStaffMutation.mutateAsync({ staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', permission: 'members.view', enabled: true, idempotencyKey: 'idem-private' })).rejects.toThrow(sensitiveMessage);
     });
     await waitFor(() => expect(adminToast.error).toHaveBeenCalledWith('permissions.AdminPermissionsError.mutationFailed', 'admin_permissions-update-error'));
     expect(JSON.stringify(vi.mocked(adminToast.error).mock.calls)).not.toContain('internal token');

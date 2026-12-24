@@ -29,7 +29,7 @@ vi.mock('@/app/frontend_admin/admin_communication/communication_notices_and_anno
 
 describe('useAdminAnnouncementsLogic', () => {
   beforeEach(() => {
-    vi.mocked(useQuery).mockReset().mockReturnValueOnce({ data: { data: [{ id: 'a1', title: 'Notice', body: 'Body', priority: 'HIGH', audience: 'ALL', gymIds: ['all'], publishedAt: '2026-10-05T09:00:00Z', expiresAt: '2026-10-10T09:00:00Z', isPinned: false, status: 'published' }], meta: { total: 1, totalPages: 1 } }, status: 'success' } as never).mockReturnValueOnce({ data: { data: { total: 1 } }, status: 'success' } as never);
+    vi.mocked(useQuery).mockReset().mockReturnValueOnce({ data: { data: [{ id: 'd67245cf-68c9-42ec-a557-2fd38e7ebdcc', title: 'Notice', body: 'Body', priority: 'HIGH', audience: 'ALL', gymIds: ['all'], publishedAt: '2026-10-05T09:00:00Z', expiresAt: '2026-10-10T09:00:00Z', isPinned: false, status: 'published' }], meta: { total: 1, totalPages: 1 } }, status: 'success' } as never).mockReturnValueOnce({ data: { data: { total: 1 } }, status: 'success' } as never);
     store.setEditingAnnouncementId.mockReset(); store.setForm.mockReset(); store.setShowModal.mockReset();
     deleteMutation.mutate.mockReset();
     confirm.mockReset().mockResolvedValue(true);
@@ -41,11 +41,11 @@ describe('useAdminAnnouncementsLogic', () => {
     expect(store.setEditingAnnouncementId).toHaveBeenCalledWith(null);
     expect(store.setShowModal).toHaveBeenCalledWith(true);
     act(() => result.current.openEdit((vi.mocked(useQuery).mock.results[0]?.value?.data?.data?.[0] ?? {}) as never));
-    expect(store.setEditingAnnouncementId).toHaveBeenCalledWith('a1');
+    expect(store.setEditingAnnouncementId).toHaveBeenCalledWith('d67245cf-68c9-42ec-a557-2fd38e7ebdcc');
     result.current.saveAnnouncement({ title: 'New', body: 'Body', priority: 'HIGH', audience: 'ALL', gymIds: ['all'], publishedAt: '2026-10-05T09:00', expiresAt: '2026-10-10T09:00', isPinned: false } as never);
     expect(createMutation.mutate).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ title: 'New' }), idempotencyKey: 'idem:create-announcement' }), expect.anything());
-    await result.current.deleteAnnouncement('a1');
+    await result.current.deleteAnnouncement('d67245cf-68c9-42ec-a557-2fd38e7ebdcc');
     expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ requireTyping: true, confirmationPhrase: 'DELETE' }));
-    expect(deleteMutation.mutate).toHaveBeenCalledWith({ id: 'a1', idempotencyKey: 'idem:delete-announcement:a1' });
+    expect(deleteMutation.mutate).toHaveBeenCalledWith({ id: 'd67245cf-68c9-42ec-a557-2fd38e7ebdcc', idempotencyKey: 'idem:delete-announcement:d67245cf-68c9-42ec-a557-2fd38e7ebdcc' });
   });
 });

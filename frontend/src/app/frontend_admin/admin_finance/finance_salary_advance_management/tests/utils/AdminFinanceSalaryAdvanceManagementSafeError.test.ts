@@ -32,10 +32,10 @@ describe('salary advance safe error and tenant scope helpers', () => {
   });
 
   it('checks tenantScope strictly at queryKey[1]', () => {
-    const key = ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_QUERY_KEYS.scopedKey({ tenantId: 't1', userId: 'u1' }, 'staff', {});
-    expect(isSameSalaryAdvanceTenantScope(key, { tenantId: 't1', userId: 'u1' })).toBe(true);
+    const key = ADMIN_FINANCE_SALARY_ADVANCE_MANAGEMENT_QUERY_KEYS.scopedKey({ tenantId: '99999999-9999-4999-8999-999999999901', userId: 'u1' }, 'staff', {});
+    expect(isSameSalaryAdvanceTenantScope(key, { tenantId: '99999999-9999-4999-8999-999999999901', userId: 'u1' })).toBe(true);
     expect(isSameSalaryAdvanceTenantScope(key, { tenantId: 't2', userId: 'u1' })).toBe(false);
-    expect(isSameSalaryAdvanceTenantScope(key, { tenantId: 't1', userId: 'u2' })).toBe(false);
-    expect(isSameSalaryAdvanceTenantScope(undefined, { tenantId: 't1', userId: 'u1' })).toBe(false);
+    expect(isSameSalaryAdvanceTenantScope(key, { tenantId: '99999999-9999-4999-8999-999999999901', userId: 'u2' })).toBe(false);
+    expect(isSameSalaryAdvanceTenantScope(undefined, { tenantId: '99999999-9999-4999-8999-999999999901', userId: 'u1' })).toBe(false);
   });
 });

@@ -32,6 +32,6 @@ describe('RBG115 allowlisted P&L MSW queries', () => {
   it('exports strict Rule 11 ROUTES and API contract', () => {
     expect(ADMIN_FINANCE_PNL_ROUTES.root).toBe('/frontend_admin/admin_finance/finance_branch_profit_and_loss');
     expect(ADMIN_FINANCE_PNL_ROUTES.dashboardFallback).toBe('/frontend_admin/admin_dashboard/dashboard_overview');
-    expect(ADMIN_FINANCE_PNL_API.list).toBe('/frontend_admin/admin_finance_performance/admin_finance/admin_finance_pnl');
+    expect(ADMIN_FINANCE_PNL_API.list).toBe('/api/v1/admin/finance/branch-pnl');
   });
 });

@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "sales_pending_payments": {
+      "unauthenticated": "लंबित भुगतान देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidRange": "मान्य तिथि सीमा (YYYY-MM-DD, startDate <= endDate, अधिकतम 366 दिन) आवश्यक है।",
+      "branchNotFound": "चुनी गई ब्रांच इस जिम के लिए नहीं मिली।",
+      "queryFailed": "इस समय लंबित भुगतान लोड करने में असमर्थ हैं।"
+    }
+  }
+}

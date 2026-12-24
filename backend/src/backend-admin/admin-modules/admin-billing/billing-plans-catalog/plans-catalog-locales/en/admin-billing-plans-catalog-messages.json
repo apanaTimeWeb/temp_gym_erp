@@ -1,0 +1,11 @@
+{
+  "messages": {
+    "billing_plans_catalog": {
+      "listLoaded": "Membership plans loaded successfully.",
+      "detailLoaded": "Membership plan loaded successfully.",
+      "created": "Membership plan created successfully.",
+      "updated": "Membership plan updated successfully.",
+      "deleted": "Membership plan deleted successfully."
+    }
+  }
+}

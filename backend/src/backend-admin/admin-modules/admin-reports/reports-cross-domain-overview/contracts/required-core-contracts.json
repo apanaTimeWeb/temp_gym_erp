@@ -1,0 +1,15 @@
+{
+  "submodule": "reports-cross-domain-overview",
+  "role": "admin",
+  "domain": "admin-reports",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

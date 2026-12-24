@@ -1,0 +1,10 @@
+{
+  "messages": {
+    "finance_payouts_management": {
+      "listLoaded": "Payouts loaded successfully.",
+      "detailLoaded": "Payout details loaded successfully.",
+      "pnlLoaded": "Profit and loss statement loaded successfully.",
+      "kpisLoaded": "Payout KPIs loaded successfully."
+    }
+  }
+}

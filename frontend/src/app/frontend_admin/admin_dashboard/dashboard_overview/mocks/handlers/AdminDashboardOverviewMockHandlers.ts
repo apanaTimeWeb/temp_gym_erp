@@ -7,7 +7,7 @@ import { getAdminDashboardFixture } from '@/app/frontend_admin/admin_dashboard/d
 import type { AdminDashboardRange } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/types/AdminDashboardOverviewRangeTypes';
 
 export const adminDashboardMockHandlers = [
-  http.get('*/admin/dashboard/fetchDashboardStats', ({ request }) => {
+  http.get('*/api/v1/admin/dashboard/fetchDashboardStats', ({ request }) => {
     const url = new URL(request.url);
     if (url.searchParams.get('scenario') === 'error') {
       return HttpResponse.json({ errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Dashboard data is temporarily unavailable.', data: null }, { status: StatusCodes.INTERNAL_SERVER_ERROR });

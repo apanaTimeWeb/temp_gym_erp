@@ -4,7 +4,7 @@ import { useAdminSalesLogic } from '@/app/frontend_admin/admin_sales/sales_store
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
-  searchParams: new URLSearchParams('branchId=b1&range=this_month&search=riya&page=2'),
+  searchParams: new URLSearchParams('branchId=11111111-1111-4111-8111-111111111101&range=this_month&search=riya&page=2'),
   orders: { data: { data: { orders: [{ id: 'o1', total: 120, method: 'UPI', status: 'paid', createdAt: '2026-10-01T10:00:00Z', items: [] }], total: 1 } }, status: 'success', error: null, refetch: vi.fn() },
   summary: { data: { data: { summary: { totalProducts: 4, totalOrders: 1, totalRevenue: 120, lowStockProducts: [] } } }, status: 'success', error: null, refetch: vi.fn() },
   queriesHook: vi.fn(),
@@ -22,13 +22,13 @@ vi.mock('@/app/frontend_admin/admin_sales/sales_store_sales/hooks/useAdminSalesS
 vi.mock('@/app/frontend_admin/admin_sales/sales_store_sales/components/feedback/AdminSalesStoreSalesBackendMessage', () => ({ getAdminBackendMessage: () => undefined }));
 
 describe('useAdminSalesLogic — store sales ownership', () => {
-  beforeEach(() => { mocks.push.mockReset(); mocks.queriesHook.mockClear(); mocks.searchParams = new URLSearchParams('branchId=b1&range=this_month&search=riya&page=2'); });
+  beforeEach(() => { mocks.push.mockReset(); mocks.queriesHook.mockClear(); mocks.searchParams = new URLSearchParams('branchId=11111111-1111-4111-8111-111111111101&range=this_month&search=riya&page=2'); });
   it('returns store orders and store summary only', () => {
     const { result } = renderHook(() => useAdminSalesLogic());
     expect(result.current.storeOrders.map((order) => order.id)).toEqual(['o1']);
     expect(result.current.storeSummary?.totalRevenue).toBe(120);
     expect(Object.keys(result.current)).not.toContain('pendingPayments');
-    expect(mocks.queriesHook).toHaveBeenCalledWith(expect.objectContaining({ enabled: true, queryParams: expect.objectContaining({ branchId: 'b1', page: '2' }), summaryParams: expect.objectContaining({ branchId: 'b1' }) }));
+    expect(mocks.queriesHook).toHaveBeenCalledWith(expect.objectContaining({ enabled: true, queryParams: expect.objectContaining({ branchId: '11111111-1111-4111-8111-111111111101', page: '2' }), summaryParams: expect.objectContaining({ branchId: '11111111-1111-4111-8111-111111111101' }) }));
   });
   it('writes search updates into the current URL', () => {
     const { result } = renderHook(() => useAdminSalesLogic());

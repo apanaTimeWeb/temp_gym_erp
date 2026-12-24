@@ -1,0 +1,19 @@
+{
+  "submodule": "billing-subscription-plans",
+  "role": "admin",
+  "domain": "admin-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "MasterDataSourceProvider",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "BILLING.SUBSCRIPTION.UPGRADE_REQUESTED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

@@ -38,7 +38,7 @@ function filteredOrders(url: URL) {
   return MOCK_ADMIN_STORE_ORDERS.filter(
     (order) =>
       (branchId === 'all' || order.branchId === branchId) &&
-      (!search || [order.id, order.method, order.status, ...(order.items ?? []).map((item) => item.product.name)].some((value) => String(value ?? '').toLowerCase().includes(search))) &&
+      (!search || [order.id, order.orderNumber, order.method, order.status, ...(order.items ?? []).map((item) => item.product.name)].some((value) => String(value ?? '').toLowerCase().includes(search))) &&
       (!window || (order.createdAt.slice(0, 10) >= window.startDate && order.createdAt.slice(0, 10) <= window.endDate)),
   );
 }

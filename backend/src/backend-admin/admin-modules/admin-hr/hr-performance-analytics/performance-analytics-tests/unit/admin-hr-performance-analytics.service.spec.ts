@@ -1,0 +1,131 @@
+// RESPONSIBILITY: Unit tests for hr-performance-analytics mapping, honest unavailable flags, caching, RAG, auth, branch 404, and safe errors.
+// FLOW: Jest -> HrPerfHarness -> QueryController & QueryService.
+
+import {
+  InternalServerErrorException,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+
+import { UserRole } from '@/core/constants/auth.roles.constants';
+
+import { buildHrPerfWindow } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-domain/admin-hr-performance-analytics.domain';
+import { buildHrPerfHarness } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-tests/harness/hr-performance-analytics.harness';
+
+import type { HrPerfHarness } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-tests/harness/hr-performance-analytics.harness';
+import type { HrPerfResult } from '@/backend-admin/admin-modules/admin-hr/hr-performance-analytics/performance-analytics-types/admin-hr-performance-analytics.types';
+import type { AuthenticatedActor } from '@/core/types/tenant-context.types';
+import type { Response } from 'express';
+
+const ACTOR: AuthenticatedActor = {
+  userId: '99999999-9999-4999-8999-999999999991',
+  role: UserRole.ADMIN,
+  deviceSessionId: '55555555-5555-4555-8555-555555555551',
+  permVersion: 1,
+};
+
+describe('AdminHrPerformanceAnalyticsQueryService & Controller', () => {
+  let harness: HrPerfHarness;
+
+  beforeEach(async () => {
+    harness = await buildHrPerfHarness();
+    harness.readRepo.fetchStaffPerformance.mockResolvedValue([
+      {
+        id: '44444444-4444-4444-8444-444444444441',
+        name: 'Coach Star',
+        role: 'TRAINER',
+        branchName: 'Main Studio',
+        sessionsTaken: 2,
+        ptAssignmentsCount: 1,
+        membersAdded: 3,
+        attendanceLogsCount: 1,
+        attendancePct: 100,
+        ratingCount: 2,
+        avgRating: 4.5,
+      },
+      {
+        id: '44444444-4444-4444-8444-444444444442',
+        name: 'Coach Junior',
+        role: 'TRAINER',
+        branchName: 'Main Studio',
+        sessionsTaken: 0,
+        ptAssignmentsCount: 0,
+        membersAdded: 0,
+        attendanceLogsCount: 1,
+        attendancePct: 0,
+        ratingCount: 0,
+        avgRating: 0,
+      },
+      {
+        id: '44444444-4444-4444-8444-444444444443',
+        name: 'Coach New',
+        role: 'TRAINER',
+        branchName: 'Main Studio',
+        sessionsTaken: 0,
+        ptAssignmentsCount: 0,
+        membersAdded: 1,
+        attendanceLogsCount: 0,
+        attendancePct: 0,
+        ratingCount: 0,
+        avgRating: 0,
+      },
+    ]);
+  });
+
+  it('computes honest performance metrics without fake rating/membersAdded and caches hit', async () => {
+    const res = { setHeader: jest.fn() } as unknown as Response;
+    const result = (await harness.controller.fetchStaffPerformance(
+      ACTOR,
+      { branchId: 'all', period: 'THIS_MONTH' },
+      res,
+    )) as HrPerfResult;
+
+    expect(result.success).toBe(true);
+    expect(result.data).toHaveLength(3);
+    expect(result.data[0]?.status).toBe('EXCELLENT');
+    expect(result.data[0]?.rating).toBe(4.5);
+    expect(result.data[0]?.ratingCount).toBe(2);
+    expect(result.data[0]?.ratingAvailable).toBe(true);
+    expect(result.data[0]?.membersAdded).toBe(3);
+    expect(result.data[0]?.membersAddedAvailable).toBe(true);
+    expect(result.data[1]?.rating).toBe(0);
+    expect(result.data[1]?.ratingAvailable).toBe(false);
+    expect(result.data[1]?.status).toBe('POOR');
+    expect(result.data[2]?.status).toBe('AVERAGE');
+    expect(harness.readRepo.existsBranch).not.toHaveBeenCalled();
+
+    harness.redisCache.get.mockResolvedValueOnce({ status: 'HIT', value: result });
+    await harness.service.fetchStaffPerformance({ branchId: 'all', period: 'THIS_MONTH' });
+    expect(harness.readRepo.fetchStaffPerformance).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves THIS_MONTH, LAST_MONTH, and THIS_QUARTER deterministically', () => {
+    const now = new Date('2026-12-15T10:00:00Z');
+    expect(buildHrPerfWindow('THIS_MONTH', 'Asia/Kolkata', now)).toMatchObject({ startDate: '2026-12-01', endDate: '2026-12-31' });
+    expect(buildHrPerfWindow('LAST_MONTH', 'Asia/Kolkata', now)).toMatchObject({ startDate: '2026-11-01', endDate: '2026-11-30' });
+    expect(buildHrPerfWindow('THIS_QUARTER', 'Asia/Kolkata', now)).toMatchObject({ startDate: '2026-10-01', endDate: '2026-12-31' });
+  });
+
+  it('supports ?format=rag Markdown projection with text/markdown content type', async () => {
+    const res = { setHeader: jest.fn() } as unknown as Response;
+    const md = (await harness.controller.fetchStaffPerformance(ACTOR, { format: 'rag' }, res)) as string;
+    expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'text/markdown; charset=utf-8');
+    expect(md).toContain('# Staff Performance Analytics (3 staff)');
+    expect(md).toContain('rating=4.5/5(n=2) membersAdded=3');
+    expect(md).toContain('rating=N/A membersAdded=0');
+  });
+
+  it('rejects unauthenticated caller with 401 and foreign/missing branch with 404', async () => {
+    const res = { setHeader: jest.fn() } as unknown as Response;
+    await expect(harness.controller.fetchStaffPerformance(undefined, {}, res)).rejects.toBeInstanceOf(UnauthorizedException);
+    harness.readRepo.existsBranch.mockResolvedValueOnce(false);
+    await expect(
+      harness.service.fetchStaffPerformance({ branchId: '33333333-3333-4333-8333-333333333333' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('maps unexpected DB errors to safe 500 without leaking SQL details', async () => {
+    harness.readRepo.fetchStaffPerformance.mockRejectedValueOnce(new Error('secret SQL leak'));
+    await expect(harness.service.fetchStaffPerformance({})).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+});

@@ -6,12 +6,12 @@ import { useAdminBlacklistLogic } from '@/app/frontend_admin/admin_members/membe
 import { AdminBlacklistApi } from '@/app/frontend_admin/admin_members/members_blacklist_management/api/admin_members_blacklist_management_api';
 import { useAdminNavigationLayoutConfirm } from '@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementConfirm';
 
-vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: 't1', role: 'ADMIN' } }) }));
+vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ user: { tenantId: '99999999-9999-4999-8999-999999999901', role: 'ADMIN' } }) }));
 vi.mock('@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementConfirm',()=>({useAdminNavigationLayoutConfirm:vi.fn()}));
 vi.mock('@/app/frontend_admin/admin_members/members_blacklist_management/hooks/useAdminMembersBlacklistManagementUrlQuerySync',()=>({useAdminNavigationLayoutUrlQuerySync:vi.fn()}));
 vi.mock('@/app/frontend_admin/admin_members/members_blacklist_management/api/admin_members_blacklist_management_api',()=>({AdminBlacklistApi:{fetchBlacklist:vi.fn(),fetchKPIs:vi.fn(),addToBlacklist:vi.fn(),removeFromBlacklist:vi.fn(),toggleBlacklist:vi.fn(),propagateToAllBranches:vi.fn()}}));
-const member={id:'bl-1',memberId:'M-1',memberName:'Test',memberPhone:'1234567890',memberEmail:'test@example.com',reason:'Policy',scope:'specific' as const,assignedGyms:['g1'],assignedGymNames:['One'],isActive:true,blacklistedBy:'Admin',blacklistedAt:'2026-11-02'};
-const payload={memberId:'M-2',memberName:'Example',memberPhone:'1234567890',memberEmail:'two@example.com',reason:'Policy',scope:'specific' as const,assignedGyms:['g1']};
+const member={id:'bl-1',memberId:'M-1',memberName:'Test',memberPhone:'1234567890',memberEmail:'test@example.com',reason:'Policy',scope:'specific' as const,assignedGyms:['11111111-1111-4111-8111-111111111101'],assignedGymNames:['One'],isActive:true,blacklistedBy:'Admin',blacklistedAt:'2026-11-02'};
+const payload={memberId:'M-2',memberName:'Example',memberPhone:'1234567890',memberEmail:'two@example.com',reason:'Policy',scope:'specific' as const,assignedGyms:['11111111-1111-4111-8111-111111111101']};
 let client:QueryClient;
 function wrapper({children}:{children:React.ReactNode}){return <QueryClientProvider client={client}>{children}</QueryClientProvider>}
 const confirm=vi.fn();

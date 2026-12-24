@@ -1,0 +1,12 @@
+{
+  "messages": {
+    "communication_notices_and_announcements": {
+      "listFetched": "Announcements fetched successfully.",
+      "kpisFetched": "Announcement KPIs fetched successfully.",
+      "created": "Announcement created successfully.",
+      "updated": "Announcement updated successfully.",
+      "deleted": "Announcement deleted successfully.",
+      "pinToggled": "Announcement pin status updated successfully."
+    }
+  }
+}

@@ -17,9 +17,14 @@ export const staffPerformanceRecordSchema = z.object({
     role: z.string(),
     branchName: z.string(),
     sessionsTaken: z.number().int().nonnegative(),
+    ptAssignmentsCount: z.number().int().nonnegative().optional(),
     membersAdded: z.number().int().nonnegative(),
+    membersAddedAvailable: z.boolean().optional(),
+    attendanceLogsCount: z.number().int().nonnegative().optional(),
     attendancePct: z.number().min(0).max(100),
     rating: z.number().min(0).max(5),
+    ratingCount: z.number().int().nonnegative().optional(),
+    ratingAvailable: z.boolean().optional(),
     status: z.enum([PERFORMANCE_STATUS_VALUES.EXCELLENT, PERFORMANCE_STATUS_VALUES.AVERAGE, PERFORMANCE_STATUS_VALUES.POOR])
 });
 

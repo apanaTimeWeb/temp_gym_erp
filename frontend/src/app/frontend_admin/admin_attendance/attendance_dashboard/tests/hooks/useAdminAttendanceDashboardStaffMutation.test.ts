@@ -19,7 +19,7 @@ vi.mock('@/app/frontend_admin/admin_attendance/attendance_dashboard/api/admin_at
 }));
 
 const sampleDto: CreateStaffAttendanceDto = {
-  staffId: 'staff-1',
+  staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd',
   name: 'Rohit Mehta',
   role: 'Manager',
   branchName: 'Andheri East',
@@ -59,7 +59,7 @@ describe('useAdminAttendanceDashboardStaffMutation idempotency lifecycle', () =>
     const { result } = renderHook(
       () =>
         useAdminAttendanceDashboardStaffMutation({
-          tenantScope: { tenantId: 't1', userId: 'u1' },
+          tenantScope: { tenantId: '99999999-9999-4999-8999-999999999901', userId: 'u1' },
           onSuccessBanner: vi.fn(),
           onCloseAfterSuccess: vi.fn(),
           onServerError: vi.fn(),
@@ -95,7 +95,7 @@ describe('useAdminAttendanceDashboardStaffMutation idempotency lifecycle', () =>
     const { result } = renderHook(
       () =>
         useAdminAttendanceDashboardStaffMutation({
-          tenantScope: { tenantId: 't1', userId: 'u1' },
+          tenantScope: { tenantId: '99999999-9999-4999-8999-999999999901', userId: 'u1' },
           onSuccessBanner: vi.fn(),
           onCloseAfterSuccess: vi.fn(),
           onServerError: vi.fn(),

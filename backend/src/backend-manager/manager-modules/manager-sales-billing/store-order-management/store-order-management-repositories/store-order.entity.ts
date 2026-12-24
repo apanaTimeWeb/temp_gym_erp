@@ -28,6 +28,9 @@ export class StoreOrderEntity extends BaseBranchEntity {
   @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR' })
   currency!: string;
 
+  @Column({ name: 'method', type: 'varchar', length: 32, nullable: true })
+  method!: string | null;
+
   @Column({
     name: 'status',
     type: 'enum',

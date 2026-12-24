@@ -7,11 +7,14 @@ import { z } from "zod";
 
 export const statusSchema = z.union([z.literal("idle"), z.literal("loading"), z.literal("success"), z.literal("error")]);
 
-export const announcementStatusSchema = z.union([z.literal("active"), z.literal("scheduled"), z.literal("expired"), z.literal("draft")]);
+export const announcementPriorityFormSchema = z.union([z.literal("high"), z.literal("medium"), z.literal("low")]);
+export const announcementAudienceFormSchema = z.union([z.literal("all"), z.literal("members"), z.literal("managers"), z.literal("trainers"), z.literal("staff")]);
 
-export const announcementPrioritySchema = z.union([z.literal("high"), z.literal("medium"), z.literal("low")]);
+export const announcementStatusSchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.union([z.literal("active"), z.literal("scheduled"), z.literal("expired"), z.literal("draft")]));
 
-export const announcementAudienceSchema = z.union([z.literal("all"), z.literal("members"), z.literal("managers"), z.literal("trainers"), z.literal("staff")]);
+export const announcementPrioritySchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, announcementPriorityFormSchema);
+
+export const announcementAudienceSchema = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, announcementAudienceFormSchema);
 
 export const announcementSchema = z.object({
     id: z.string(),
@@ -22,8 +25,8 @@ export const announcementSchema = z.object({
     audience: z.array(announcementAudienceSchema),
     gymIds: z.array(z.string()),
     gymNames: z.array(z.string()),
-    publishedAt: z.string().refine((value) => isValid(parseISO(value)), 'announcements.validation.invalidPublishedAt'),
-    expiresAt: z.string().refine((value) => isValid(parseISO(value)), 'announcements.validation.invalidExpiresAt'),
+    publishedAt: z.string().nullable().refine((value) => value === null || isValid(parseISO(value)), 'announcements.validation.invalidPublishedAt').transform((v) => v ?? ''),
+    expiresAt: z.string().nullable().refine((value) => value === null || isValid(parseISO(value)), 'announcements.validation.invalidExpiresAt').transform((v) => v ?? ''),
     createdBy: z.string(),
     createdAt: z.string(),
     viewCount: z.number(),
@@ -40,8 +43,8 @@ export const announcementSchema = z.object({
 export const announcementFormValuesSchema = z.object({
     title: z.string().trim().min(1, 'announcements.validation.titleRequired').max(160, 'announcements.validation.titleTooLong'),
     body: z.string().trim().min(1, 'announcements.validation.bodyRequired').max(5000, 'announcements.validation.bodyTooLong'),
-    priority: announcementPrioritySchema,
-    audience: z.array(announcementAudienceSchema),
+    priority: announcementPriorityFormSchema,
+    audience: z.array(announcementAudienceFormSchema),
     gymIds: z.array(z.string()),
     publishedAt: z.string().refine((value) => isValid(parseISO(value)), 'announcements.validation.invalidPublishedAt'),
     expiresAt: z.string().refine((value) => isValid(parseISO(value)), 'announcements.validation.invalidExpiresAt'),
@@ -58,6 +61,7 @@ export const announcementKpiDataSchema = z.object({
     active: z.number(),
     scheduled: z.number(),
     expired: z.number(),
+    draft: z.number().optional(),
     totalViews: z.number(),
     pinned: z.number()
 });

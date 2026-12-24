@@ -89,7 +89,6 @@ export default function AdminMembersDirectoryToolbar() {
         >
           <ShieldAlert size={18} aria-hidden="true" strokeWidth={2} />
           <span>{t('admin_members_directory_ui.blacklistLabel')}</span>
-          <span className="px-1.5 py-0.5 rounded-full text-xs font-bold bg-danger text-on-danger">12</span>
         </Link>
       </div>
       <div className="w-full sm:w-44">

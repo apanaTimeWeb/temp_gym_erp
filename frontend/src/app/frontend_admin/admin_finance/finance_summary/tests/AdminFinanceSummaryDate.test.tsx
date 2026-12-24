@@ -7,7 +7,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: state.replace }
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_summary/components/searchable_dropdown/AdminFinanceSummarySearchableDropdown', () => ({ AdminNavigationLayoutSearchableDropdown: () => null }));
 describe('Finance Summary custom date filtering', () => {
- beforeEach(() => { state.query = new URLSearchParams('range=custom&branchId=b2&page=8'); state.replace.mockReset(); });
+ beforeEach(() => { state.query = new URLSearchParams('range=custom&branchId=11111111-1111-4111-8111-111111111102&page=8'); state.replace.mockReset(); });
  it('preserves two rapid edits, retains branch and removes page', () => {
   render(<AdminFinanceOverviewDateFilterDropdown />);
   fireEvent.change(screen.getByTestId('finance-overview-finance-overview-date-filter-dropdown-admin-finance-custom-start-date'), {target:{value:'2026-11-01'}});
@@ -15,7 +15,7 @@ describe('Finance Summary custom date filtering', () => {
   const uri = new URL(String(state.replace.mock.lastCall?.[0]), 'https://example.test');
   expect(uri.searchParams.get('startDate')).toBe('2026-11-01');
   expect(uri.searchParams.get('endDate')).toBe('2026-11-30');
-  expect(uri.searchParams.get('branchId')).toBe('b2');
+  expect(uri.searchParams.get('branchId')).toBe('11111111-1111-4111-8111-111111111102');
   expect(uri.searchParams.has('page')).toBe(false);
  });
  it('marks impossible civil dates as invalid and never constrains native date input with them', () => {

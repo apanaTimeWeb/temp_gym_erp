@@ -18,8 +18,8 @@ describe('attendance report mock fixture date scope', () => {
     expect(ADMIN_ATTENDANCE_REPORTS_QUERY_KEYS.key('branch-reference')).toEqual(['admin_attendance', 'attendance_reports', 'branch-reference']);
   });
   it('derives inclusive check-in totals from the selected date range', () => {
-    const oneDay = getAdminAttendanceReportsFixture({ from: '2026-10-01', to: '2026-10-01', gymId: 'g1' });
-    const threeDays = getAdminAttendanceReportsFixture({ from: '2026-10-01', to: '2026-10-03', gymId: 'g1' });
+    const oneDay = getAdminAttendanceReportsFixture({ from: '2026-10-01', to: '2026-10-01', gymId: '11111111-1111-4111-8111-111111111101' });
+    const threeDays = getAdminAttendanceReportsFixture({ from: '2026-10-01', to: '2026-10-03', gymId: '11111111-1111-4111-8111-111111111101' });
 
     expect(oneDay.attendanceSummary[0]?.totalCheckIns).toBe(850);
     expect(threeDays.attendanceSummary[0]?.totalCheckIns).toBe(2550);

@@ -5,7 +5,7 @@ import type { AdminUsageData } from '@/app/frontend_admin/admin_billing/billing_
 // RESPONSIBILITY: Owns module-specific MSW fixture data for the Admin usage feature.
 
 export const MOCK_ADMIN_USAGE_DATA: AdminUsageData = {
-  tenantId: 't1',
+  tenantId: '99999999-9999-4999-8999-999999999901',
   planName: 'Growth',
   planTier: 'Growth',
   billingCycleEnd: '2026-11-15T00:00:00Z',

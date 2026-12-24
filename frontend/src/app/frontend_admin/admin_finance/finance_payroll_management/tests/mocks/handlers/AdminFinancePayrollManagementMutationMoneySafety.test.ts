@@ -8,7 +8,7 @@ const server = setupServer(...adminFinancePayrollManagementMockHandlers);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
 beforeEach(async () => {
-  const response = await fetch(`${origin}/admin/hr/__mock-reset`, { method: 'HEAD' });
+  const response = await fetch(`${origin}/api/v1/admin/hr/__mock-reset`, { method: 'HEAD' });
   expect(response.status).toBe(204);
 });
 const send = (path: string, payload: unknown, method = 'POST') => fetch(`${origin}${path}`, {
@@ -25,28 +25,28 @@ describe('Payroll MSW mutation money safety', () => {
     expect(isAdminFinancePayrollMockAmountValid(1000, 1000)).toBe(true);
   });
   it('rejects invalid create and unknown staff without adding records', async () => {
-    const initial = await (await fetch(`${origin}/admin/hr/payrolls?limit=100`)).json();
+    const initial = await (await fetch(`${origin}/api/v1/admin/hr/payrolls?limit=100`)).json();
     for (const body of [
-      { staffId: 's1', amount: 1000, paidAmount: 1001 },
-      { staffId: 's1', amount: 1000, paidAmount: null },
-      { staffId: 's1', amount: '1000', paidAmount: 0 },
+      { staffId: '22222222-2222-4222-8222-222222222201', amount: 1000, paidAmount: 1001 },
+      { staffId: '22222222-2222-4222-8222-222222222201', amount: 1000, paidAmount: null },
+      { staffId: '22222222-2222-4222-8222-222222222201', amount: '1000', paidAmount: 0 },
       { staffId: 'unknown', amount: 1000, paidAmount: 0 },
-      { staffId: 's1', amount: -10, paidAmount: 0 },
-    ]) expect((await send('/admin/hr/payrolls', body)).status).toBe(400);
-    const after = await (await fetch(`${origin}/admin/hr/payrolls?limit=100`)).json();
+      { staffId: '22222222-2222-4222-8222-222222222201', amount: -10, paidAmount: 0 },
+    ]) expect((await send('/api/v1/admin/hr/payrolls', body)).status).toBe(400);
+    const after = await (await fetch(`${origin}/api/v1/admin/hr/payrolls?limit=100`)).json();
     expect(after.data.total).toBe(initial.data.total);
   });
   it('does not mutate payroll on invalid PATCH, but accepts an in-range payment', async () => {
-    const createdResponse = await send('/admin/hr/payrolls', { staffId: 's1', amount: 1000, paidAmount: 0, month: '2026-11' });
+    const createdResponse = await send('/api/v1/admin/hr/payrolls', { staffId: '22222222-2222-4222-8222-222222222201', amount: 1000, paidAmount: 0, month: '2026-11' });
     expect(createdResponse.status).toBe(200);
     const created = (await createdResponse.json()).data;
-    expect((await send(`/admin/hr/payrolls/${created.id}`, { paidAmount: 1001 }, 'PATCH')).status).toBe(400);
-    expect((await send(`/admin/hr/payrolls/${created.id}`, { staffId: 's2' }, 'PATCH')).status).toBe(400);
-    let record = (await (await fetch(`${origin}/admin/hr/payrolls?limit=100`)).json()).data.payrolls.find((item: { id: string }) => item.id === created.id);
+    expect((await send(`/api/v1/admin/hr/payrolls/${created.id}`, { paidAmount: 1001 }, 'PATCH')).status).toBe(400);
+    expect((await send(`/api/v1/admin/hr/payrolls/${created.id}`, { staffId: '22222222-2222-4222-8222-222222222202' }, 'PATCH')).status).toBe(400);
+    let record = (await (await fetch(`${origin}/api/v1/admin/hr/payrolls?limit=100`)).json()).data.payrolls.find((item: { id: string }) => item.id === created.id);
     expect(record.paidAmount).toBe(0);
-    expect(record.staffId).toBe('s1');
-    expect((await send(`/admin/hr/payrolls/${created.id}`, { paidAmount: 250 }, 'PATCH')).status).toBe(200);
-    record = (await (await fetch(`${origin}/admin/hr/payrolls?limit=100`)).json()).data.payrolls.find((item: { id: string }) => item.id === created.id);
+    expect(record.staffId).toBe('22222222-2222-4222-8222-222222222201');
+    expect((await send(`/api/v1/admin/hr/payrolls/${created.id}`, { paidAmount: 250 }, 'PATCH')).status).toBe(200);
+    record = (await (await fetch(`${origin}/api/v1/admin/hr/payrolls?limit=100`)).json()).data.payrolls.find((item: { id: string }) => item.id === created.id);
     expect(record.pendingAmount).toBe(750);
     expect(record.paidAmount).toBe(250);
   });

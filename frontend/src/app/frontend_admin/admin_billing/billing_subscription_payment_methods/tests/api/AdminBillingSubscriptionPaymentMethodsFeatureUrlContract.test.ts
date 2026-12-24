@@ -8,9 +8,9 @@ describe('finance_subscription_payment_methods route and API contract', () => {
     expect(ADMIN_SUBSCRIPTIONS_ROUTES.dashboard).toBe('/frontend_admin/admin_dashboard/dashboard_overview');
   });
 
-  it('scopes all API endpoints strictly under the /admin/subscriptions/ prefix', () => {
+  it('scopes all API endpoints strictly under the /api/v1/admin/subscriptions/ prefix', () => {
     for (const endpoint of Object.values(ADMIN_SUBSCRIPTIONS_API)) {
-      expect(endpoint.startsWith('/admin/subscriptions/')).toBe(true);
+      expect(endpoint.startsWith('/api/v1/admin/subscriptions/')).toBe(true);
     }
   });
 });

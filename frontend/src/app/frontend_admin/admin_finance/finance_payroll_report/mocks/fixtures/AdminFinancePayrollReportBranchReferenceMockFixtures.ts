@@ -2,7 +2,7 @@
 // DATA FLOW: seed fixtures → module-owned in-memory mock state → MSW handlers/tests → feature query result (admin_finance/finance_payroll_report/mocks/fixtures/AdminFinancePayrollReportBranchReferenceMockFixtures.ts)
 
 export const MOCK_REPORTS_BRANCH_REFERENCES = [
-  { id: 'g1', name: 'Downtown Main' },
-  { id: 'g2', name: 'Westside Gym' },
-  { id: 'g3', name: 'Northside Arena' },
+  { id: '11111111-1111-4111-8111-111111111101', name: 'Downtown Main' },
+  { id: '11111111-1111-4111-8111-111111111102', name: 'Westside Gym' },
+  { id: '11111111-1111-4111-8111-111111111103', name: 'Northside Arena' },
 ] as const;

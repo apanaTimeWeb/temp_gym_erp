@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "communication_whatsapp_campaigns": {
+      "unauthenticated": "Authentication required to access WhatsApp campaigns.",
+      "invalidId": "Branch identifier must be a valid UUID.",
+      "invalidAudience": "Audience identifier must be PENDING_FEES, EXPIRING_SOON, or ALL_ACTIVE.",
+      "branchNotFound": "Requested branch was not found for this gym.",
+      "queryFailed": "Unable to load campaign data at this time."
+    }
+  }
+}

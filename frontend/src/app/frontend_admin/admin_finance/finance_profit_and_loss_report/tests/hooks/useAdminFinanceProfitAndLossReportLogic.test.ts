@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(t
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
 vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1' } }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/api/admin_finance_profit_and_loss_report_api', () => ({ AdminFinanceProfitAndLossReportApi: { fetchPnLReport: vi.fn(), exportReport: vi.fn() } }));
-vi.mock('@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/state/useAdminFinanceProfitAndLossReportStore', () => ({ useAdminFinanceProfitAndLossReportStore: () => ({ selectedGymId: 'b1' }) }));
+vi.mock('@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/state/useAdminFinanceProfitAndLossReportStore', () => ({ useAdminFinanceProfitAndLossReportStore: () => ({ selectedGymId: '11111111-1111-4111-8111-111111111101' }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_profit_and_loss_report/hooks/useAdminFinanceProfitAndLossReportMutations', () => ({ useAdminFinanceProfitAndLossReportMutations: () => ({ exportMutation: { status: 'idle' }, exportReport }) }));
 
 describe('AdminFinanceProfitAndLossReportLogic', () => {
@@ -30,13 +30,13 @@ describe('AdminFinanceProfitAndLossReportLogic', () => {
     expect(vi.mocked(useQuery).mock.calls).toHaveLength(1);
     const options = vi.mocked(useQuery).mock.calls[0]?.[0] as { queryKey: unknown[]; queryFn: () => Promise<unknown>; enabled?: boolean };
     expect(JSON.stringify(options.queryKey)).toContain('pnl');
-    expect(JSON.stringify(options.queryKey)).toContain('b1');
+    expect(JSON.stringify(options.queryKey)).toContain('11111111-1111-4111-8111-111111111101');
     expect(options.enabled).toBe(true);
     vi.mocked(AdminFinanceProfitAndLossReportApi.fetchPnLReport).mockResolvedValue({ success: true, message: 'ok', data: fixture, requestId: 'report-test' } as never);
     await options.queryFn();
-    expect(AdminFinanceProfitAndLossReportApi.fetchPnLReport).toHaveBeenCalledWith({ from: expect.any(String), to: expect.any(String), branchId: 'b1' });
+    expect(AdminFinanceProfitAndLossReportApi.fetchPnLReport).toHaveBeenCalledWith({ from: expect.any(String), to: expect.any(String), branchId: '11111111-1111-4111-8111-111111111101' });
     await result.current.handleExport('csv');
-    expect(exportReport).toHaveBeenCalledWith({ type: 'pnl', format: 'csv', from: expect.any(String), to: expect.any(String), branchId: 'b1' });
+    expect(exportReport).toHaveBeenCalledWith({ type: 'pnl', format: 'csv', from: expect.any(String), to: expect.any(String), branchId: '11111111-1111-4111-8111-111111111101' });
   });
   it('does not query or export with an incomplete custom date range', async () => {
     testState.search = 'range=custom&startDate=2026-10-01';

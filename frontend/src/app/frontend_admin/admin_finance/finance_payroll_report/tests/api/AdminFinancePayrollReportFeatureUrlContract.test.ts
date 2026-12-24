@@ -6,8 +6,8 @@ describe('finance_payroll_report route and API ownership contract', () => {
     expect(ADMIN_FINANCE_PAYROLL_REPORT_ROUTES.root).toBe('/frontend_admin/admin_finance/finance_payroll_report');
   });
   it('exposes only its own report read endpoint and shared blocked export route', () => {
-    expect(ADMIN_FINANCE_PAYROLL_REPORT_API.payroll).toBe('/admin/reports/payroll');
-    expect(ADMIN_FINANCE_PAYROLL_REPORT_API.export).toBe('/admin/reports/export');
+    expect(ADMIN_FINANCE_PAYROLL_REPORT_API.payroll).toBe('/api/v1/admin/reports/payroll');
+    expect(ADMIN_FINANCE_PAYROLL_REPORT_API.export).toBe('/api/v1/admin/data-export/requests');
     expect(Object.keys(ADMIN_FINANCE_PAYROLL_REPORT_API).filter((key) => ['revenue','attendance','members','payroll','pnl'].includes(key))).toEqual(['payroll']);
   });
 });

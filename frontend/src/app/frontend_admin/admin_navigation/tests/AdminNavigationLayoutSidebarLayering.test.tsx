@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import AdminNavigationLayoutSidebar from '@/app/frontend_admin/admin_navigation/components/AdminNavigationLayoutSidebar';
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/admin/members' }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/api/v1/admin/members' }));
 vi.mock('@/lib/api', () => ({ getUser: () => ({ name: 'Admin User', role: 'admin' }) }));
 vi.mock('@/app/frontend_admin/admin_navigation/components/sidebar_brand/AdminNavigationLayoutSidebarBrand', () => ({ default: () => null }));
 vi.mock('@/app/frontend_admin/admin_navigation/components/sidebar_navigation/AdminNavigationLayoutSidebarNavigation', () => ({ default: () => null }));

@@ -12,7 +12,7 @@ const clone = <T>(value: T): T => structuredClone(value);
 let staffState: Staff[] = clone(MOCK_ADMIN_STAFF_EXPANDED);
 let payrollState: Payroll[] = clone(MOCK_ADMIN_PAYROLLS_EXPANDED);
 let ledgerState: LedgerEntry[] = clone(MOCK_ADMIN_LEDGER);
-const BRANCH_NAME_BY_ID: Record<string, string> = { b1: 'Downtown Main', b2: 'Westside Gym', b3: 'Northside Arena', b4: 'Eastside Fitness' };
+const BRANCH_NAME_BY_ID: Record<string, string> = { '11111111-1111-4111-8111-111111111101': 'Downtown Main', '11111111-1111-4111-8111-111111111102': 'Westside Gym', '11111111-1111-4111-8111-111111111103': 'Northside Arena', '11111111-1111-4111-8111-111111111104': 'Eastside Fitness' };
 
 const ok = <T>(data: T, message = 'Success') => HttpResponse.json({ success: true, message, data, requestId: globalThis.crypto.randomUUID() });
 
@@ -50,9 +50,9 @@ function readStaffPage(request: Request) {
 
 
 export const adminFinanceStaffLedgerManagementMockHandlers = [
-  http.get('*/admin/hr/staff/:id/ledger', ({ params }) => ok(clone(ledgerState).filter((entry) => entry.staffId === String(params.id)))),
+  http.get('*/api/v1/admin/hr/staff/:id/ledger', ({ params }) => ok(clone(ledgerState).filter((entry) => entry.staffId === String(params.id)))),
 
-  http.get('*/admin/hr/staff', ({ request }) => readStaffPage(request)),
-  http.get('*/admin/hr/summary', ({ request }) => ok(computeSummary(new URL(request.url).searchParams.get('branchId') ?? undefined))),
-  http.head('*/admin/hr/__mock-reset', () => { staffState = clone(MOCK_ADMIN_STAFF_EXPANDED); payrollState = clone(MOCK_ADMIN_PAYROLLS_EXPANDED); ledgerState = clone(MOCK_ADMIN_LEDGER); return new HttpResponse(null, { status: StatusCodes.NO_CONTENT }); }),
+  http.get('*/api/v1/admin/hr/staff', ({ request }) => readStaffPage(request)),
+  http.get('*/api/v1/admin/hr/summary', ({ request }) => ok(computeSummary(new URL(request.url).searchParams.get('branchId') ?? undefined))),
+  http.head('*/api/v1/admin/hr/__mock-reset', () => { staffState = clone(MOCK_ADMIN_STAFF_EXPANDED); payrollState = clone(MOCK_ADMIN_PAYROLLS_EXPANDED); ledgerState = clone(MOCK_ADMIN_LEDGER); return new HttpResponse(null, { status: StatusCodes.NO_CONTENT }); }),
 ];

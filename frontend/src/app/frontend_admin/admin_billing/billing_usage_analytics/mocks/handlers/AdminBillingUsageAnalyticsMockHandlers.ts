@@ -20,12 +20,12 @@ export function resetAdminUsageMockState(): void {
 }
 
 export const adminUsageMockHandlers = [
-  http.get('*/admin/usage', () => { if (usageMockScenario === 'error') return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Usage data unavailable.' }, { status: StatusCodes.INTERNAL_SERVER_ERROR }); return HttpResponse.json({
+  http.get('*/api/v1/admin/usage', () => { if (usageMockScenario === 'error') return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Usage data unavailable.' }, { status: StatusCodes.INTERNAL_SERVER_ERROR }); return HttpResponse.json({
     success: true,
     message: 'Usage data loaded',
     data: MOCK_ADMIN_USAGE_DATA,
    requestId: globalThis.crypto.randomUUID() }); }),
-  http.post('*/admin/usage/upgrade-request', async ({ request }) => {
+  http.post('*/api/v1/admin/usage/upgrade-request', async ({ request }) => {
     const idempotencyKey = request.headers.get('Idempotency-Key');
     if (!idempotencyKey) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Idempotency key required.' }, { status: StatusCodes.BAD_REQUEST });
     const existing = upgradeRequestsByIdempotencyKey.get(idempotencyKey);

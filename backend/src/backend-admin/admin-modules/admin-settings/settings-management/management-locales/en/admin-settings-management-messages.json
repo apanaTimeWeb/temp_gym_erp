@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "settings_management": {
+      "settingsLoaded": "Settings loaded successfully.",
+      "rolesLoaded": "Role permission reference loaded successfully.",
+      "settingsUpdated": "Settings updated successfully."
+    }
+  }
+}

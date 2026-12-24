@@ -14,9 +14,9 @@ describe('finance_payments route and API contract', () => {
   });
 
   it('encodes member ID as a single API path segment', () => {
-    expect(ADMIN_FINANCE_PAYMENTS_API.paymentsByMember('m/1?x#y')).toBe('/admin/finance/payments/member/m%2F1%3Fx%23y');
-    expect(ADMIN_FINANCE_PAYMENTS_API.paymentsByMember('50%')).toBe('/admin/finance/payments/member/50%25');
-    expect(ADMIN_FINANCE_PAYMENTS_API.paymentsByMember('member-1')).toBe('/admin/finance/payments/member/member-1');
+    expect(ADMIN_FINANCE_PAYMENTS_API.paymentsByMember('m/1?x#y')).toBe('/api/v1/admin/finance/payments/member/m%2F1%3Fx%23y');
+    expect(ADMIN_FINANCE_PAYMENTS_API.paymentsByMember('50%')).toBe('/api/v1/admin/finance/payments/member/50%25');
+    expect(ADMIN_FINANCE_PAYMENTS_API.paymentsByMember('member-1')).toBe('/api/v1/admin/finance/payments/member/member-1');
   });
 
   it('rejects reserved dot-only ID path segments before browser normalization', () => {

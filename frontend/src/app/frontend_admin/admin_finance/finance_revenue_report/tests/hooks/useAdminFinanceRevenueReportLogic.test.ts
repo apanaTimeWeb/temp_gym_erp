@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(t
 vi.mock('@tanstack/react-query', () => ({ useQuery: vi.fn() }));
 vi.mock('@/lib/usePermissions', () => ({ usePermissions: () => ({ can: () => true, user: { id: 'user-1', tenantId: 'tenant-1' } }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/api/admin_finance_revenue_report_api', () => ({ AdminFinanceRevenueReportApi: { fetchRevenueReport: vi.fn(), exportReport: vi.fn() } }));
-vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/state/useAdminFinanceRevenueReportStore', () => ({ useAdminFinanceRevenueReportStore: () => ({ selectedGymId: 'b1' }) }));
+vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/state/useAdminFinanceRevenueReportStore', () => ({ useAdminFinanceRevenueReportStore: () => ({ selectedGymId: '11111111-1111-4111-8111-111111111101' }) }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_revenue_report/hooks/useAdminFinanceRevenueReportMutations', () => ({ useAdminFinanceRevenueReportMutations: () => ({ exportMutation: { status: 'idle' }, exportReport }) }));
 
 describe('AdminFinanceRevenueReportLogic', () => {
@@ -30,13 +30,13 @@ describe('AdminFinanceRevenueReportLogic', () => {
     expect(vi.mocked(useQuery).mock.calls).toHaveLength(1);
     const options = vi.mocked(useQuery).mock.calls[0]?.[0] as { queryKey: unknown[]; queryFn: () => Promise<unknown>; enabled?: boolean };
     expect(JSON.stringify(options.queryKey)).toContain('revenue');
-    expect(JSON.stringify(options.queryKey)).toContain('b1');
+    expect(JSON.stringify(options.queryKey)).toContain('11111111-1111-4111-8111-111111111101');
     expect(options.enabled).toBe(true);
     vi.mocked(AdminFinanceRevenueReportApi.fetchRevenueReport).mockResolvedValue({ success: true, message: 'ok', data: fixture, requestId: 'report-test' } as never);
     await options.queryFn();
-    expect(AdminFinanceRevenueReportApi.fetchRevenueReport).toHaveBeenCalledWith({ from: expect.any(String), to: expect.any(String), branchId: 'b1' });
+    expect(AdminFinanceRevenueReportApi.fetchRevenueReport).toHaveBeenCalledWith({ from: expect.any(String), to: expect.any(String), branchId: '11111111-1111-4111-8111-111111111101' });
     await result.current.handleExport('csv');
-    expect(exportReport).toHaveBeenCalledWith({ type: 'revenue', format: 'csv', from: expect.any(String), to: expect.any(String), branchId: 'b1' });
+    expect(exportReport).toHaveBeenCalledWith({ type: 'revenue', format: 'csv', from: expect.any(String), to: expect.any(String), branchId: '11111111-1111-4111-8111-111111111101' });
   });
   it('does not query or export with an incomplete custom date range', async () => {
     testState.search = 'range=custom&startDate=2026-10-01';

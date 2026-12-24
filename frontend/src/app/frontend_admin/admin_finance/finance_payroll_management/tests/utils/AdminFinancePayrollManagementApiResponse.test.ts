@@ -116,7 +116,7 @@ describe('AdminFinancePayrollManagement API envelope contract', () => {
     } as never);
 
     await expect(
-      adminFinancePayrollManagementApiFetch('/admin/hr/payrolls', {
+      adminFinancePayrollManagementApiFetch('/api/v1/admin/hr/payrolls', {
         method: 'GET',
         dataSchema: z.object({ payrolls: z.array(z.string()) }),
       }),

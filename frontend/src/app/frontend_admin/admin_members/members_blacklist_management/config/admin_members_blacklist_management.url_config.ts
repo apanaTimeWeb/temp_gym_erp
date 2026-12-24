@@ -21,9 +21,9 @@ export const ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_MEMBERS_BLACKLIST_MANAGEMENT_API = {
-  base: '/admin/blacklist',
-  kpis: '/admin/blacklist/kpis',
-  detail: (id: string) => `/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}`,
-  remove: (id: string) => `/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}/remove`,
-  propagate: (id: string) => `/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}/propagate`,
+  base: '/api/v1/admin/blacklist',
+  kpis: '/api/v1/admin/blacklist/kpis',
+  detail: (id: string) => `/api/v1/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}`,
+  remove: (id: string) => `/api/v1/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}/remove`,
+  propagate: (id: string) => `/api/v1/admin/blacklist/${encodeAdminMembersBlacklistManagementPathSegment(id)}/propagate`,
 } as const;

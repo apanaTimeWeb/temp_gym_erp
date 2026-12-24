@@ -1,0 +1,11 @@
+{
+  "errors": {
+    "gyms_branches_directory": {
+      "unauthenticated": "Authentication required to access gym branches.",
+      "notFound": "Branch was not found.",
+      "invalidId": "Branch identifier must be a valid UUID.",
+      "invalidDateRange": "A valid startDate and endDate (YYYY-MM-DD, startDate <= endDate) are required for custom range.",
+      "queryFailed": "Failed to load branch directory data."
+    }
+  }
+}

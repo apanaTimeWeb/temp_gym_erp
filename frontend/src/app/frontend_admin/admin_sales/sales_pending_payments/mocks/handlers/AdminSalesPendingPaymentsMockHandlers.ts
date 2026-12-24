@@ -29,10 +29,10 @@ const dateWindow = (range: string, start: string, end: string) =>
     : getAdminSalesPendingPaymentsPresetDateRange(range as Parameters<typeof getAdminSalesPendingPaymentsPresetDateRange>[0]);
 
 const BRANCH_ID_TO_NAME: Record<string, string> = {
-  b1: 'Andheri East',
-  b2: 'Bandra West',
-  b3: 'Powai',
-  b4: 'Thane',
+  '11111111-1111-4111-8111-111111111101': 'Andheri East',
+  '11111111-1111-4111-8111-111111111102': 'Bandra West',
+  '11111111-1111-4111-8111-111111111103': 'Powai',
+  '11111111-1111-4111-8111-111111111104': 'Thane',
 };
 
 export const adminSalesMockHandlers = [

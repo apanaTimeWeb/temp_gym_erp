@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildAdminWhatsAppLink, replaceAdminCampaignVariables } from '@/app/frontend_admin/admin_communication/communication_whatsapp_campaigns/utils/AdminCommunicationWhatsAppCampaignsManagementWhatsAppUtils';
 
-const recipient = { id: 'r1', name: 'Asha Sharma', phone: '+91 98765 43210', branchName: 'Branch A' };
+const recipient = { id: 'a92c3f4c-70f2-4622-a948-d3ac0074a804', name: 'Asha Sharma', phone: '+91 98765 43210', branchName: 'Branch A' };
 
 describe('Admin Campaigns WhatsApp utilities', () => {
   it('replaces every supported name variable', () => {

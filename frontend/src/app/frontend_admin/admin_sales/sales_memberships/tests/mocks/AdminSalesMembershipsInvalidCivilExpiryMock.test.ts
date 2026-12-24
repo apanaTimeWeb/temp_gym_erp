@@ -7,7 +7,7 @@ import { MOCK_ADMIN_ALL_MEMBERSHIPS } from '@/app/frontend_admin/admin_sales/sal
 
 const server = setupServer(...adminSalesMockHandlers);
 const fixtureSnapshot = [...MOCK_ADMIN_ALL_MEMBERSHIPS];
-const url = 'https://mock.example/admin/sales/all-memberships?range=monthly&limit=100';
+const url = 'https://mock.example/api/v1/admin/sales/all-memberships?range=monthly&limit=100';
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
@@ -43,7 +43,7 @@ describe('Sales Memberships mock invalid civil expiry', () => {
     });
     const expired = await (await fetch(`${url}&membershipFilter=expired`)).json();
     expect(expired.data.members.find((member: { id: string }) => member.id === 'rbg106-valid-past')?.status).toBe('expired');
-    const page = await (await fetch('https://mock.example/admin/sales/all-memberships?range=monthly&page=1&limit=1')).json();
+    const page = await (await fetch('https://mock.example/api/v1/admin/sales/all-memberships?range=monthly&page=1&limit=1')).json();
     expect(page.success).toBe(true);
     expect(page.data.members).toHaveLength(1);
     expect(page.data.total).toBe(fixtureSnapshot.length + 1);

@@ -9,7 +9,7 @@ export const ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_ROUTES = {
 } as const;
 
 export const ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_API = {
-  branchReference: '/admin/reports/members/branch-references' as const,
-  membership: '/admin/reports/members' as const,
-  export: '/admin/reports/export' as const,
+  branchReference: '/api/v1/admin/reports/members/branch-references' as const,
+  membership: '/api/v1/admin/reports/members' as const,
+  export: '/api/v1/admin/data-export/requests' as const,
 } as const;

@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "billing_subscription_plans": {
+      "listOk": "सब्सक्रिप्शन प्लान सफलतापूर्वक प्राप्त किए गए।",
+      "upgradeRequested": "प्लान अपग्रेड अनुरोध सफलतापूर्वक भेजा गया।"
+    }
+  }
+}

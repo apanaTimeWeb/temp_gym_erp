@@ -1,0 +1,12 @@
+{
+  "messages": {
+    "communication_notices_and_announcements": {
+      "listFetched": "घोषणाएँ सफलतापूर्वक लोड हुईं।",
+      "kpisFetched": "घोषणा KPI सफलतापूर्वक लोड हुए।",
+      "created": "घोषणा सफलतापूर्वक बनाई गई।",
+      "updated": "घोषणा सफलतापूर्वक अपडेट की गई।",
+      "deleted": "घोषणा सफलतापूर्वक हटाई गई।",
+      "pinToggled": "घोषणा पिन स्थिति सफलतापूर्वक अपडेट हुई।"
+    }
+  }
+}

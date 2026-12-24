@@ -6,5 +6,5 @@ export const ADMIN_SALES_PENDING_PAYMENTS_ROUTES = {
 } as const;
 
 export const ADMIN_SALES_PENDING_PAYMENTS_API = {
-  pendingPayments: '/admin/sales/pending-payments',
+  pendingPayments: '/api/v1/admin/sales/pending-payments',
 } as const;

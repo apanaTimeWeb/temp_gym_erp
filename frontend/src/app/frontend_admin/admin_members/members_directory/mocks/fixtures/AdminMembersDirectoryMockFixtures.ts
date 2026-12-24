@@ -20,11 +20,11 @@ import type { AdminMember } from '@/app/frontend_admin/admin_members/members_dir
 
 export const MOCK_ADMIN_MEMBERS = [
   {
-    id: 'm1',
+    id: '660bf9a5-cb2b-4245-b4d5-958abcdd3e8d',
     name: 'Rahul Sharma',
     email: 'rahul.s@example.com',
     phone: '9876543210',
-    branchId: 'b1',
+    branchId: '11111111-1111-4111-8111-111111111101',
     branchName: 'Downtown Main',
     planName: 'Annual Pro',
     status: MEMBER_STATUS_VALUES.ACTIVE,
@@ -35,11 +35,11 @@ export const MOCK_ADMIN_MEMBERS = [
     totalVisits: 145,
   },
   {
-    id: 'm2',
+    id: '6cc780ba-3248-4071-b98a-9e15abd4d129',
     name: 'Priya Singh',
     email: 'priya.s@example.com',
     phone: '9876543211',
-    branchId: 'b2',
+    branchId: '11111111-1111-4111-8111-111111111102',
     branchName: 'Westside Gym',
     planName: 'Quarterly Classic',
     status: MEMBER_STATUS_VALUES.ACTIVE,
@@ -50,11 +50,11 @@ export const MOCK_ADMIN_MEMBERS = [
     totalVisits: 45,
   },
   {
-    id: 'm3',
+    id: 'a1a4b09e-ac20-4c46-8cd5-88235afc93a8',
     name: 'Amit Kumar',
     email: 'amit.k@example.com',
     phone: '9876543212',
-    branchId: 'b1',
+    branchId: '11111111-1111-4111-8111-111111111101',
     branchName: 'Downtown Main',
     planName: 'Monthly Basic',
     status: MEMBER_STATUS_VALUES.EXPIRED,

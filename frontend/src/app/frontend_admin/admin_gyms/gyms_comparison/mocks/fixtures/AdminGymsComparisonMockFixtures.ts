@@ -5,7 +5,7 @@ import type { ComparisonBranch } from '@/app/frontend_admin/admin_gyms/gyms_comp
 
 export const MOCK_COMPARISON_BRANCHES: ComparisonBranch[] = [
   {
-    id: 'b1',
+    id: '11111111-1111-4111-8111-111111111101',
     name: 'Andheri East',
     branchCode: 'AE01',
     location: 'Mumbai',
@@ -21,7 +21,7 @@ export const MOCK_COMPARISON_BRANCHES: ComparisonBranch[] = [
     closingTime: '22:00',
   },
   {
-    id: 'b2',
+    id: '11111111-1111-4111-8111-111111111102',
     name: 'Bandra West',
     branchCode: 'BW02',
     location: 'Mumbai',
@@ -37,7 +37,7 @@ export const MOCK_COMPARISON_BRANCHES: ComparisonBranch[] = [
     closingTime: '22:30',
   },
   {
-    id: 'b3',
+    id: '11111111-1111-4111-8111-111111111103',
     name: 'Powai',
     branchCode: 'PW03',
     location: 'Mumbai',
@@ -53,7 +53,7 @@ export const MOCK_COMPARISON_BRANCHES: ComparisonBranch[] = [
     closingTime: '22:00',
   },
   {
-    id: 'b4',
+    id: '11111111-1111-4111-8111-111111111104',
     name: 'Thane',
     branchCode: 'TH04',
     location: 'Thane',

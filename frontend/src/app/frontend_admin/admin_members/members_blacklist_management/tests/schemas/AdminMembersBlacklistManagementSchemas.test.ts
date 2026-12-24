@@ -30,14 +30,14 @@ describe('blacklistFormSchema', () => {
   });
 
   it('accepts a specific scope with one or more explicit gym IDs', () => {
-    expect(blacklistFormSchema.safeParse({ ...validForm, scope: 'specific', assignedGyms: ['g1', 'g2'] }).success).toBe(true);
+    expect(blacklistFormSchema.safeParse({ ...validForm, scope: 'specific', assignedGyms: ['11111111-1111-4111-8111-111111111101', '11111111-1111-4111-8111-111111111102'] }).success).toBe(true);
   });
 });
 
 
 describe('blacklistedMemberSchema response contract', () => {
   const baseRecord = {
-    id: 'bl1', memberId: 'MEM-123', memberName: 'Test Member', memberPhone: '***-***-3210',
+    id: '4c1643fc-ff25-457a-953f-c854337ecbeb', memberId: 'MEM-123', memberName: 'Test Member', memberPhone: '***-***-3210',
     memberEmail: 'masked@example.com', reason: 'Repeated policy violations', blacklistedBy: 'Admin',
     blacklistedAt: '2026-05-12T10:00:00.000Z', scope: 'global' as const,
     assignedGyms: ['all'], assignedGymNames: ['All Gyms'], isActive: true,
@@ -52,7 +52,7 @@ describe('blacklistedMemberSchema response contract', () => {
   });
 
   it('accepts valid specific gym assignments', () => {
-    expect(blacklistedMemberSchema.safeParse({ ...baseRecord, scope: 'specific', assignedGyms: ['g1'], assignedGymNames: ['Gym One'] }).success).toBe(true);
+    expect(blacklistedMemberSchema.safeParse({ ...baseRecord, scope: 'specific', assignedGyms: ['11111111-1111-4111-8111-111111111101'], assignedGymNames: ['Gym One'] }).success).toBe(true);
   });
 
   it('rejects a specific-scope response containing the all-gyms sentinel', () => {
@@ -60,6 +60,6 @@ describe('blacklistedMemberSchema response contract', () => {
   });
 
   it('rejects global scope unless the all-gyms sentinel is the only assignment', () => {
-    expect(blacklistedMemberSchema.safeParse({ ...baseRecord, assignedGyms: ['all', 'g1'] }).success).toBe(false);
+    expect(blacklistedMemberSchema.safeParse({ ...baseRecord, assignedGyms: ['all', '11111111-1111-4111-8111-111111111101'] }).success).toBe(false);
   });
 });

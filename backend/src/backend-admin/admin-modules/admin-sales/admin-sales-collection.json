@@ -1,0 +1,17 @@
+{
+  "info": {
+    "name": "Admin — Sales Domain",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "GET Sales Overview Series", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/sales/overview?range=THIS_MONTH" } },
+    { "name": "GET Sales Referral Sources Revenue", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/sales/referral-sources?range=THIS_MONTH" } },
+    { "name": "GET Membership Growth Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/members?from=2026-12-01&to=2026-12-31&branchId=all" } },
+    { "name": "GET Membership Growth Branch References", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/members/branch-references?consumer=reports" } },
+    { "name": "GET Sales Membership Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/sales/membership-report?range=this_month&branchId=all" } },
+    { "name": "GET Sales All Memberships", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/sales/all-memberships?page=1&limit=10&range=this_month&membershipFilter=all" } },
+    { "name": "GET Sales Pending Payments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/sales/pending-payments?page=1&limit=10&range=this_month" } },
+    { "name": "GET Sales Store Orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/sales/store-orders?page=1&limit=10&range=this_month" } },
+    { "name": "GET Sales Store Summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/sales/store-summary?range=this_month" } }
+  ]
+}

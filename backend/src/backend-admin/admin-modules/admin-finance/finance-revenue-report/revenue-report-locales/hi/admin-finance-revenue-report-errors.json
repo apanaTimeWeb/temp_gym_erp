@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "finance_revenue_report": {
+      "unauthenticated": "राजस्व रिपोर्ट देखने के लिए प्रमाणीकरण आवश्यक है।",
+      "invalidRange": "मान्य from और to तिथियाँ (YYYY-MM-DD, अधिकतम 366 दिन, from <= to) आवश्यक हैं।",
+      "branchNotFound": "चयनित ब्रांच इस जिम के लिए नहीं मिली।",
+      "queryFailed": "इस समय राजस्व रिपोर्ट लोड नहीं की जा सकी।"
+    }
+  }
+}

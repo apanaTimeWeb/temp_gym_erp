@@ -26,7 +26,7 @@ export const ADMIN_GYMS_HEALTH_ALERTS_MONITORING_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_GYMS_HEALTH_ALERTS_MONITORING_API = {
-  alerts: '/frontend_admin/admin_gyms/gyms_health_alerts_monitoring' as const,
-  summary: '/admin/gym-health-alerts/summary' as const,
-  dismiss: (id: string) => `/admin/gym-health-alerts/${encodeAdminGymsHealthAlertsMonitoringPathSegment(id)}/dismiss` as const,
+  alerts: '/api/v1/admin/gym-health-alerts' as const,
+  summary: '/api/v1/admin/gym-health-alerts/summary' as const,
+  dismiss: (id: string) => `/api/v1/admin/gym-health-alerts/${encodeAdminGymsHealthAlertsMonitoringPathSegment(id)}/dismiss` as const,
 } as const;

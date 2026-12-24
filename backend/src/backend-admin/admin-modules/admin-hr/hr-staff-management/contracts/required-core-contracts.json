@@ -1,0 +1,23 @@
+{
+  "submodule": "hr-staff-management",
+  "role": "admin",
+  "domain": "admin-hr",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "UnitOfWorkService",
+    "IdempotencyService",
+    "AesEncryptionService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [
+    "HR.STAFF.CREATED",
+    "HR.STAFF.UPDATED",
+    "HR.STAFF.DELETED",
+    "HR.STAFF.BULK_DEACTIVATED"
+  ],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

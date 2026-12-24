@@ -10,7 +10,7 @@ export const ADMIN_ATTENDANCE_REPORTS_ROUTES = {
 } as const;
 
 export const ADMIN_ATTENDANCE_REPORTS_API = {
-  ATTENDANCE: '/admin/reports/attendance',
-  BRANCH_REFERENCES: '/admin/reports/attendance/branch-references',
-  EXPORT: '/admin/reports/attendance/export',
+  ATTENDANCE: '/api/v1/admin/reports/attendance',
+  BRANCH_REFERENCES: '/api/v1/admin/reports/attendance/branch-references',
+  EXPORT: '/api/v1/admin/data-export/requests',
 } as const;

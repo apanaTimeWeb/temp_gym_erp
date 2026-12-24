@@ -5,4 +5,9 @@
 
 export interface AdminNotificationsQueryParams {
   read?: boolean;
+  /** Optional RFC UUIDv4 branch filter (FCR-079). */
+  branchId?: string;
+  /** Optional server-side pagination params (max limit 100 — Rule 94, FCR-078). */
+  page?: number;
+  limit?: number;
 }

@@ -16,10 +16,11 @@ export const auditLogSchema = z.object({
   severity: severitySchema,
 });
 
+/** Detail schema: userAgent is absent in MASTER_DB.audit_logs; before/after snapshots are recursively redacted as '[REDACTED]' (Rules 17, 35 — FCR-174). */
 export const auditLogDetailSchema = auditLogSchema.extend({
   metadata: z.record(z.string(), z.unknown()).optional(),
-  ipAddress: z.string().optional(),
-  userAgent: z.string().optional(),
+  ipAddress: z.string().nullable().optional().transform((v) => v ?? undefined),
+  userAgent: z.string().nullable().optional().transform((v) => v ?? undefined),
   before: z.record(z.string(), z.unknown()).optional(),
   after: z.record(z.string(), z.unknown()).optional(),
 });

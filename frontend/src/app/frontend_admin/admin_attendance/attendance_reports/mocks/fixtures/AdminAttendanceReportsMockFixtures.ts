@@ -3,9 +3,9 @@ import type { AttendanceReportData } from '@/app/frontend_admin/admin_attendance
 
 export const MOCK_ADMIN_ATTENDANCE_REPORTS: AttendanceReportData = {
   attendanceSummary: [
-    { gymId: 'g1', gymName: 'Downtown Main', avgDailyAttendance: 850, peakDay: 'Monday', attendanceRate: 75.5, totalCheckIns: 25500 },
-    { gymId: 'g2', gymName: 'Westside Gym', avgDailyAttendance: 620, peakDay: 'Tuesday', attendanceRate: 68.2, totalCheckIns: 18600 },
-    { gymId: 'g3', gymName: 'Northside Arena', avgDailyAttendance: 410, peakDay: 'Wednesday', attendanceRate: 61.4, totalCheckIns: 12300 },
+    { gymId: '11111111-1111-4111-8111-111111111101', gymName: 'Downtown Main', avgDailyAttendance: 850, peakDay: 'Monday', attendanceRate: 75.5, totalCheckIns: 25500 },
+    { gymId: '11111111-1111-4111-8111-111111111102', gymName: 'Westside Gym', avgDailyAttendance: 620, peakDay: 'Tuesday', attendanceRate: 68.2, totalCheckIns: 18600 },
+    { gymId: '11111111-1111-4111-8111-111111111103', gymName: 'Northside Arena', avgDailyAttendance: 410, peakDay: 'Wednesday', attendanceRate: 61.4, totalCheckIns: 12300 },
   ],
   attendanceHeatmap: [
     ...[

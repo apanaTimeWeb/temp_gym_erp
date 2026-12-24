@@ -26,6 +26,7 @@ export class AdminSalesMembershipGrowthReportBinaryExportContractError extends E
 }
 
 export const AdminSalesMembershipGrowthReportApi = {
+  /** Queries membership growth report. Non-'all' branchId must be RFC UUIDv4; backend also supports ?format=rag Markdown (FCR-154). */
   fetchMembershipReport: async (params: AdminSalesMembershipGrowthReportQueryParams) =>
     apiFetch<MembershipReportData>(
       `${ADMIN_SALES_MEMBERSHIP_GROWTH_REPORT_API.membership}${buildQuery(params)}`,

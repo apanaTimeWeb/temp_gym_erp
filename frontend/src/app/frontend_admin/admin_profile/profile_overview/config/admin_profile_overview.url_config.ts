@@ -14,7 +14,7 @@ export const ADMIN_PROFILE_OVERVIEW_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_PROFILE_OVERVIEW_API = {
-  fetchProfile: '/admin/adminProfile/fetchProfile' as const,
-  updateProfile: '/admin/adminProfile/updateProfile' as const,
-  updatePassword: '/admin/adminProfile/updatePassword' as const,
+  fetchProfile: '/api/v1/admin/adminProfile/fetchProfile' as const,
+  updateProfile: '/api/v1/admin/adminProfile/updateProfile' as const,
+  updatePassword: '/api/v1/admin/adminProfile/updatePassword' as const,
 } as const;

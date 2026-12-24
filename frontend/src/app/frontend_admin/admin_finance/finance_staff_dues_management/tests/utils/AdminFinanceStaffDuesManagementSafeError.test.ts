@@ -32,11 +32,11 @@ describe('staff dues safe error and tenant scope helpers', () => {
   });
 
   it('checks tenantScope strictly at queryKey[1..4] including userId', () => {
-    const scope = { tenantId: 't1', branchId: 'b1', role: 'admin', userId: 'u1' };
+    const scope = { tenantId: '99999999-9999-4999-8999-999999999901', branchId: '11111111-1111-4111-8111-111111111101', role: 'admin', userId: 'u1' };
     const key = ADMIN_FINANCE_STAFF_DUES_MANAGEMENT_QUERY_KEYS.scopedKey(scope, 'staff', {});
     expect(isSameStaffDuesTenantScope(key, scope)).toBe(true);
     expect(isSameStaffDuesTenantScope(key, { ...scope, tenantId: 't2' })).toBe(false);
-    expect(isSameStaffDuesTenantScope(key, { ...scope, branchId: 'b2' })).toBe(false);
+    expect(isSameStaffDuesTenantScope(key, { ...scope, branchId: '11111111-1111-4111-8111-111111111102' })).toBe(false);
     expect(isSameStaffDuesTenantScope(key, { ...scope, role: 'manager' })).toBe(false);
     expect(isSameStaffDuesTenantScope(key, { ...scope, userId: 'u2' })).toBe(false);
     expect(isSameStaffDuesTenantScope(undefined, scope)).toBe(false);

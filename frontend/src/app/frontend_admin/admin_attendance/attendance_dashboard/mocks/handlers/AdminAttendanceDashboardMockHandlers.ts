@@ -100,7 +100,7 @@ function rangeStartAndEnd(range: string, today = new Date()) {
 }
 
 export const adminAttendanceMockHandlers = [
-  http.get('*/admin/attendance/records', ({ request }) => {
+  http.get('*/api/v1/admin/attendance/records', ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
     const status = (url.searchParams.get('status') ?? '').toLowerCase();
@@ -122,7 +122,7 @@ export const adminAttendanceMockHandlers = [
     return paged(filtered, page, limit);
   }),
 
-  http.get('*/admin/attendance/summary', ({ request }) => {
+  http.get('*/api/v1/admin/attendance/summary', ({ request }) => {
     const url = new URL(request.url);
     const branchId = url.searchParams.get('branchId');
     const range = url.searchParams.get('dateRange') ?? 'today';
@@ -162,7 +162,7 @@ export const adminAttendanceMockHandlers = [
     });
   }),
 
-  http.get('*/admin/attendance/trend', ({ request }) => {
+  http.get('*/api/v1/admin/attendance/trend', ({ request }) => {
     const url = new URL(request.url);
     const branchId = url.searchParams.get('branchId');
     const range = url.searchParams.get('dateRange') ?? 'this_week';
@@ -178,11 +178,11 @@ export const adminAttendanceMockHandlers = [
     return ok([...counts.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, count]) => ({ date, count })));
   }),
 
-  http.get('*/admin/attendance/staff-options', () => {
+  http.get('*/api/v1/admin/attendance/staff-options', () => {
     return ok(MOCK_STAFF_REFERENCE_OPTIONS);
   }),
 
-  http.get('*/admin/attendance/staff-records', ({ request }) => {
+  http.get('*/api/v1/admin/attendance/staff-records', ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
     const role = url.searchParams.get('role') ?? 'all';
@@ -230,7 +230,7 @@ export const adminAttendanceMockHandlers = [
     });
   }),
 
-  http.post('*/admin/attendance/staff-records', async ({ request }) => {
+  http.post('*/api/v1/admin/attendance/staff-records', async ({ request }) => {
     const key = request.headers.get('Idempotency-Key')?.trim();
     if (!key) {
       return HttpResponse.json(
@@ -282,7 +282,7 @@ export const adminAttendanceMockHandlers = [
     );
   }),
 
-  http.patch('*/admin/attendance/staff-records/:id', async ({ params, request }) => {
+  http.patch('*/api/v1/admin/attendance/staff-records/:id', async ({ params, request }) => {
     const key = request.headers.get('Idempotency-Key')?.trim();
     if (!key) {
       return HttpResponse.json(

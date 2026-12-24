@@ -13,8 +13,8 @@ const store = {
   setSearch: vi.fn(), setStatusFilter: vi.fn(), setTimeRange: vi.fn(), setStartDate: vi.fn(), setEndDate: vi.fn(), setSelectedBranchId: vi.fn(), setDetailView: vi.fn(),
 };
 const sampleBranches: Branch[] = [
-  { id: 'b1', name: 'Alpha Gym', location: 'Noida', branchCode: 'A1', status: BRANCH_STATUS.ACTIVE, revenue: 1000, expenses: 400, studentsCount: 50, staffCount: 5 },
-  { id: 'b2', name: 'Beta Gym', location: 'Delhi', branchCode: 'B1', status: BRANCH_STATUS.INACTIVE, revenue: 500, expenses: 300, studentsCount: 20, staffCount: 3 },
+  { id: '11111111-1111-4111-8111-111111111101', name: 'Alpha Gym', location: 'Noida', branchCode: 'A1', status: BRANCH_STATUS.ACTIVE, revenue: 1000, expenses: 400, studentsCount: 50, staffCount: 5 },
+  { id: '11111111-1111-4111-8111-111111111102', name: 'Beta Gym', location: 'Delhi', branchCode: 'B1', status: BRANCH_STATUS.INACTIVE, revenue: 500, expenses: 300, studentsCount: 20, staffCount: 3 },
 ];
 const listQuery = { data: { data: sampleBranches }, isPending: false, isError: false, refetch: vi.fn(), status: 'success' };
 const detailQuery = { data: undefined, isPending: false, isError: false, refetch: vi.fn(), status: 'idle', error: null };
@@ -31,9 +31,9 @@ describe('useAdminBranchesLogic', () => {
 
   it('filters branch rows from the module store and opens/closes the selected detail', () => {
     const { result } = renderHook(() => useAdminBranchesLogic());
-    expect(result.current.branches.map((branch) => branch.id)).toEqual(['b1']);
+    expect(result.current.branches.map((branch) => branch.id)).toEqual(['11111111-1111-4111-8111-111111111101']);
     act(() => result.current.openDetail(sampleBranches[0], 'revenue'));
-    expect(store.setSelectedBranchId).toHaveBeenCalledWith('b1');
+    expect(store.setSelectedBranchId).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111101');
     expect(store.setDetailView).toHaveBeenCalledWith('revenue');
     act(() => result.current.closeDetail());
     expect(store.setSelectedBranchId).toHaveBeenCalledWith(null);

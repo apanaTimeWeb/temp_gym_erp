@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "billing_subscription_payment_methods": {
+      "unauthenticated": "Payment methods prabandhan ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Payment method identifier ek manya UUID hona chahiye.",
+      "notFound": "Is gym ke liye payment method nahi mila.",
+      "cannotRemoveDefault": "Isse hatane se pehle doosra default payment method chunein.",
+      "defaultConflict": "Default payment method badlaav mein conflict hua; kripya dobara koshish karein.",
+      "queryFailed": "Is samay payment methods load karne mein asamarth.",
+      "mutationFailed": "Is samay payment method update karne mein asamarth."
+    }
+  }
+}

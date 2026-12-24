@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { setupServer } from 'msw/node';
 import { adminPlansRevenueMockHandlers } from '@/app/frontend_admin/admin_finance/finance_plan_revenue_analytics/mocks/handlers/AdminFinancePlanRevenueAnalyticsMockHandlers';
 const server = setupServer(...adminPlansRevenueMockHandlers);
-const url = 'https://rbg114.example/admin/plans/fetchPlanRevenue';
+const url = 'https://rbg114.example/api/v1/admin/plans/fetchPlanRevenue';
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());

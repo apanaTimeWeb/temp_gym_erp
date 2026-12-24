@@ -12,17 +12,17 @@ describe('finance_payroll_management route and API contract', () => {
   });
 
   it('preserves source-backed HR payroll endpoints', () => {
-    expect(ADMIN_FINANCE_PAYROLL_API.staffBase).toBe('/admin/hr/staff');
-    expect(ADMIN_FINANCE_PAYROLL_API.staffUpdate('staff-1')).toBe('/admin/hr/staff/staff-1');
-    expect(ADMIN_FINANCE_PAYROLL_API.payrollsBase).toBe('/admin/hr/payrolls');
-    expect(ADMIN_FINANCE_PAYROLL_API.payrollUpdate('payroll-1')).toBe('/admin/hr/payrolls/payroll-1');
-    expect(ADMIN_FINANCE_PAYROLL_API.summary).toBe('/admin/hr/summary');
+    expect(ADMIN_FINANCE_PAYROLL_API.staffBase).toBe('/api/v1/admin/hr/staff');
+    expect(ADMIN_FINANCE_PAYROLL_API.staffUpdate('staff-1')).toBe('/api/v1/admin/hr/staff/staff-1');
+    expect(ADMIN_FINANCE_PAYROLL_API.payrollsBase).toBe('/api/v1/admin/hr/payrolls');
+    expect(ADMIN_FINANCE_PAYROLL_API.payrollUpdate('payroll-1')).toBe('/api/v1/admin/hr/payrolls/payroll-1');
+    expect(ADMIN_FINANCE_PAYROLL_API.summary).toBe('/api/v1/admin/hr/summary');
   });
 
   it('encodes staff and payroll IDs as a single API path segment', () => {
-    expect(ADMIN_FINANCE_PAYROLL_API.staffUpdate('s/1?x#y')).toBe('/admin/hr/staff/s%2F1%3Fx%23y');
-    expect(ADMIN_FINANCE_PAYROLL_API.payrollUpdate('p/1?x#y')).toBe('/admin/hr/payrolls/p%2F1%3Fx%23y');
-    expect(ADMIN_FINANCE_PAYROLL_API.staffUpdate('50%')).toBe('/admin/hr/staff/50%25');
+    expect(ADMIN_FINANCE_PAYROLL_API.staffUpdate('s/1?x#y')).toBe('/api/v1/admin/hr/staff/s%2F1%3Fx%23y');
+    expect(ADMIN_FINANCE_PAYROLL_API.payrollUpdate('p/1?x#y')).toBe('/api/v1/admin/hr/payrolls/p%2F1%3Fx%23y');
+    expect(ADMIN_FINANCE_PAYROLL_API.staffUpdate('50%')).toBe('/api/v1/admin/hr/staff/50%25');
   });
 
   it('rejects reserved dot-only ID path segments before browser normalization', () => {

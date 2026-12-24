@@ -7,14 +7,14 @@ import type { BranchPerformance } from '@/app/frontend_admin/admin_dashboard/das
 
 describe('sortAdminBranchPerformanceRows', () => {
   const rows: BranchPerformance[] = [
-    { id: 'b2', name: 'Beta', revenue: 200, activeMembers: 20, trend: 'up' },
-    { id: 'b1', name: 'Alpha', revenue: 100, activeMembers: 40, trend: 'down' },
+    { id: '11111111-1111-4111-8111-111111111102', name: 'Beta', revenue: 200, activeMembers: 20, trend: 'up' },
+    { id: '11111111-1111-4111-8111-111111111101', name: 'Alpha', revenue: 100, activeMembers: 40, trend: 'down' },
   ];
 
   it('sorts numeric fields in the requested direction without mutating the input', () => {
     const sorted = sortAdminBranchPerformanceRows(rows, 'revenue', 'asc');
-    expect(sorted.map((row) => row.id)).toEqual(['b1', 'b2']);
-    expect(rows.map((row) => row.id)).toEqual(['b2', 'b1']);
+    expect(sorted.map((row) => row.id)).toEqual(['11111111-1111-4111-8111-111111111101', '11111111-1111-4111-8111-111111111102']);
+    expect(rows.map((row) => row.id)).toEqual(['11111111-1111-4111-8111-111111111102', '11111111-1111-4111-8111-111111111101']);
   });
 
   it('sorts text fields in descending order', () => {

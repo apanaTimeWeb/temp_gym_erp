@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { adminFeatureMockServer, resetAdminFeatureMockServer } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/tests/harness/bootstrap';
 import { getAdminUsageMockUpgradeRequest, resetAdminUsageMockState } from '@/app/frontend_admin/admin_billing/billing_usage_analytics/mocks/handlers/AdminBillingUsageAnalyticsMockHandlers';
 
-const url = 'https://admin-usage.test/admin/usage/upgrade-request';
+const url = 'https://admin-usage.test/api/v1/admin/usage/upgrade-request';
 const post = (key: string, planName: string) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': key }, body: JSON.stringify({ planName }) });
 
 describe('Usage mock upgrade identity', () => {

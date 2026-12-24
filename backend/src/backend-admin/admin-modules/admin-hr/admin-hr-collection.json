@@ -1,0 +1,12 @@
+{
+  "info": { "name": "admin-hr", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "item": [
+    { "name": "GET staff list", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/hr/staff?page=1&limit=10" } },
+    { "name": "GET staff by id", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/hr/staff/{{staffId}}" } },
+    { "name": "POST create staff", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{uuidV4}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/staff" } },
+    { "name": "PATCH update staff", "request": { "method": "PATCH", "header": [{ "key": "Idempotency-Key", "value": "{{uuidV4}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/staff/{{staffId}}" } },
+    { "name": "DELETE staff", "request": { "method": "DELETE", "header": [{ "key": "Idempotency-Key", "value": "{{uuidV4}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/staff/{{staffId}}" } },
+    { "name": "POST bulk deactivate", "request": { "method": "POST", "header": [{ "key": "Idempotency-Key", "value": "{{uuidV4}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/staff/bulk-deactivate" } },
+    { "name": "GET staff performance analytics", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/hr/performance?period=THIS_MONTH&branchId=all" } }
+  ]
+}

@@ -13,9 +13,9 @@ describe('attendance_reports route and API ownership contract', () => {
     expect(ADMIN_ATTENDANCE_REPORTS_ROUTES.ROOT).toBe('/frontend_admin/admin_attendance/attendance_reports');
   });
 
-  it('exposes strictly 1:1 owned attendance report endpoints under /admin/reports/attendance', () => {
-    expect(ADMIN_ATTENDANCE_REPORTS_API.ATTENDANCE).toBe('/admin/reports/attendance');
-    expect(ADMIN_ATTENDANCE_REPORTS_API.BRANCH_REFERENCES).toBe('/admin/reports/attendance/branch-references');
-    expect(ADMIN_ATTENDANCE_REPORTS_API.EXPORT).toBe('/admin/reports/attendance/export');
+  it('exposes strictly 1:1 owned attendance report endpoints under /api/v1/admin/reports/attendance', () => {
+    expect(ADMIN_ATTENDANCE_REPORTS_API.ATTENDANCE).toBe('/api/v1/admin/reports/attendance');
+    expect(ADMIN_ATTENDANCE_REPORTS_API.BRANCH_REFERENCES).toBe('/api/v1/admin/reports/attendance/branch-references');
+    expect(ADMIN_ATTENDANCE_REPORTS_API.EXPORT).toBe('/api/v1/admin/data-export/requests');
   });
 });

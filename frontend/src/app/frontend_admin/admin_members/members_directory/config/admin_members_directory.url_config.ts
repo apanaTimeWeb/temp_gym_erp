@@ -33,9 +33,9 @@ export const ADMIN_MEMBERS_DIRECTORY_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_MEMBERS_DIRECTORY_API = {
-  branchReference: '/admin/branches/fetchBranches',
-  summary: '/admin/members/summary',
-  list: '/admin/members/list',
-  detail: (memberId: string) => `/admin/members/${encodeAdminMembersDirectoryPathSegment(memberId)}`,
-  export: '/admin/members/export',
+  branchReference: '/api/v1/admin/branches/fetchBranches',
+  summary: '/api/v1/admin/members/summary',
+  list: '/api/v1/admin/members/list',
+  detail: (memberId: string) => `/api/v1/admin/members/${encodeAdminMembersDirectoryPathSegment(memberId)}`,
+  export: '/api/v1/admin/members/export',
 } as const;

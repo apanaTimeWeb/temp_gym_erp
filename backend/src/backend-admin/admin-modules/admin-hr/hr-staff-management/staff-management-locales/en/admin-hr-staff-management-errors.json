@@ -1,0 +1,16 @@
+{
+  "errors": {
+    "hr_staff_management": {
+      "unauthenticated": "Authentication required to manage staff records.",
+      "invalidId": "Staff identifier must be a valid UUID.",
+      "notFound": "Staff member was not found for this gym.",
+      "branchNotFound": "One or more assigned branches were not found for this gym.",
+      "duplicateEmail": "An active staff member with this email already exists in this gym.",
+      "duplicateEmployeeCode": "An active staff member with this employee code already exists.",
+      "invalidJoinDate": "Join or termination date must be a valid ISO calendar date.",
+      "financeFieldForbidden": "Finance-owned balances cannot be modified from HR staff endpoints.",
+      "queryFailed": "Unable to load staff directory at this time.",
+      "mutationFailed": "Unable to save staff changes at this time."
+    }
+  }
+}

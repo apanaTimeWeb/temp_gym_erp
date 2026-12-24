@@ -1,0 +1,15 @@
+{
+  "errors": {
+    "billing_plans_catalog": {
+      "unauthenticated": "Authentication required to manage membership plans.",
+      "invalidId": "Plan identifier must be a valid UUID.",
+      "invalidCurrency": "Currency must be a valid 3-letter uppercase ISO-4217 code.",
+      "invalidTaxRate": "Tax rate must be between 0 and 100 percent (up to 2 decimal places).",
+      "notFound": "Membership plan was not found for this gym.",
+      "duplicateCode": "An active membership plan with this code already exists in this gym.",
+      "planInUse": "Cannot delete plan while active or pending member subscriptions reference it.",
+      "queryFailed": "Unable to load membership plans at this time.",
+      "mutationFailed": "Unable to save membership plan changes at this time."
+    }
+  }
+}

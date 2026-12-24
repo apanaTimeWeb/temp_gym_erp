@@ -31,7 +31,7 @@ vi.mock('@/app/frontend_admin/admin_billing/billing_usage_analytics/state/useAdm
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
 const usageData: AdminUsageData = {
-  tenantId: 't1',
+  tenantId: '99999999-9999-4999-8999-999999999901',
   planName: 'Growth',
   planTier: 'Growth',
   billingCycleEnd: '2026-11-15T00:00:00Z',

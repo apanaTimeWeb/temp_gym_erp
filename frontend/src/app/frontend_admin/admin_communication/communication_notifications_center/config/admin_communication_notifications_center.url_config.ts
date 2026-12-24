@@ -15,8 +15,8 @@ export const ADMIN_NOTIFICATIONS_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_NOTIFICATIONS_API = {
-  base: '/admin/notifications',
+  base: '/api/v1/admin/notifications',
   markRead: (id: string) =>
-    `/admin/notifications/${encodeAdminCommunicationNotificationsCenterPathSegment(id)}/read`,
-  markAllRead: '/admin/notifications/read-all',
+    `/api/v1/admin/notifications/${encodeAdminCommunicationNotificationsCenterPathSegment(id)}/read`,
+  markAllRead: '/api/v1/admin/notifications/read-all',
 } as const;

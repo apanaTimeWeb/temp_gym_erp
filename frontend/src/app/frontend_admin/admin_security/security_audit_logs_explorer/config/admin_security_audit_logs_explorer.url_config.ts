@@ -15,9 +15,9 @@ export const ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_ROUTES = {
 } as const;
 
 export const ADMIN_SECURITY_AUDIT_LOGS_EXPLORER_API = {
-  base: '/admin/audit-logs',
-  detail: (id: string) => `/admin/audit-logs/${encodeAdminSecurityAuditLogsExplorerPathSegment(id)}`,
-  kpis: '/admin/audit-logs/kpis',
-  actors: '/admin/audit-logs/actors',
-  export: '/admin/audit-logs/export',
+  base: '/api/v1/admin/audit-logs',
+  detail: (id: string) => `/api/v1/admin/audit-logs/${encodeAdminSecurityAuditLogsExplorerPathSegment(id)}`,
+  kpis: '/api/v1/admin/audit-logs/kpis',
+  actors: '/api/v1/admin/audit-logs/actors',
+  export: '/api/v1/admin/data-export/requests',
 } as const;

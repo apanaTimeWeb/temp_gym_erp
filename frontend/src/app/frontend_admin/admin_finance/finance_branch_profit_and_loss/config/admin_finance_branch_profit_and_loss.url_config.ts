@@ -11,5 +11,5 @@ export const ADMIN_FINANCE_PNL_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_FINANCE_PNL_API = {
-  list: '/frontend_admin/admin_finance_performance/admin_finance/admin_finance_pnl',
+  list: '/api/v1/admin/finance/branch-pnl',
 } as const;

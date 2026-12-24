@@ -6,8 +6,8 @@ describe('staff ID path-segment escaping', () => {
   it('encodes slashes, fragments, queries and whitespace without changing the route template', () => {
     const identifier = 'branch/12?test# name';
     const encoded = 'branch%2F12%3Ftest%23%20name';
-    expect(ADMIN_HR_STAFF_MANAGEMENT_API.staffGetOne(identifier)).toBe(`/admin/hr/staff/${encoded}`);
-    expect(ADMIN_HR_STAFF_MANAGEMENT_API.staffUpdate(identifier)).toBe(`/admin/hr/staff/${encoded}`);
-    expect(ADMIN_HR_STAFF_MANAGEMENT_API.staffDelete(identifier)).toBe(`/admin/hr/staff/${encoded}`);
+    expect(ADMIN_HR_STAFF_MANAGEMENT_API.staffGetOne(identifier)).toBe(`/api/v1/admin/hr/staff/${encoded}`);
+    expect(ADMIN_HR_STAFF_MANAGEMENT_API.staffUpdate(identifier)).toBe(`/api/v1/admin/hr/staff/${encoded}`);
+    expect(ADMIN_HR_STAFF_MANAGEMENT_API.staffDelete(identifier)).toBe(`/api/v1/admin/hr/staff/${encoded}`);
   });
 });

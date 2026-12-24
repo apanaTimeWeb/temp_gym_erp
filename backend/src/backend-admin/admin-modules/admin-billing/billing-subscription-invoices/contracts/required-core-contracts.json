@@ -1,0 +1,15 @@
+{
+  "submodule": "billing-subscription-invoices",
+  "role": "admin",
+  "domain": "admin-billing",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "MasterDataSourceProvider",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

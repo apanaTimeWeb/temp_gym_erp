@@ -32,6 +32,12 @@ export type AdminDataExportRequestPayload = z.infer<typeof adminDataExportReques
 export const adminDataExportResponseSchema = z.object({
   requestId: z.string().min(1),
   status: z.enum(['QUEUED', 'PROCESSING', 'COMPLETED']),
+  dataType: z.string().optional(),
+  format: z.string().optional(),
+  fromDate: z.string().optional(),
+  toDate: z.string().optional(),
+  branchId: z.string().nullable().optional(),
+  expiresAt: z.string().optional(),
   downloadUrl: z.string().url().optional(),
   fileContent: z.string().optional(),
   filename: z.string().min(1).optional(),

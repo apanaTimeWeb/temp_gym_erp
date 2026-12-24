@@ -22,6 +22,12 @@ export class CampaignTemplateEntity extends BaseTenantEntity {
   @Column({ name: 'body', type: 'text' })
   body!: string;
 
+  @Column({ name: 'is_active', type: 'boolean', default: true })
+  isActive!: boolean;
+
+  @Column({ name: 'sort_order', type: 'integer', default: 0 })
+  sortOrder!: number;
+
   @Column({
     name: 'template_type',
     type: 'enum',

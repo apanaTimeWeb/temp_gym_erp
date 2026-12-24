@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "attendance_dashboard": {
+      "unauthenticated": "Attendance dashboard access ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Identifier ek manya UUID hona chahiye.",
+      "invalidDateRange": "Dates valid calendar dates honi chahiye aur startDate <= endDate hona chahiye.",
+      "invalidTimeFormat": "Check-in/out time HH:mm, hh:mm AM/PM, ya ISO timestamp hona chahiye.",
+      "invalidTimeOrder": "Check-out time check-in time se pehle nahi ho sakta.",
+      "notFound": "Is gym ke liye attendance record nahi mila.",
+      "branchNotFound": "Is gym ke liye branch nahi mili.",
+      "staffNotFound": "Is gym ke liye staff sadasya nahi mila.",
+      "duplicateRecord": "Is tareekh par is staff sadasya ki attendance pehle se darj hai.",
+      "queryFailed": "Is samay attendance data load karne mein asamarth.",
+      "mutationFailed": "Is samay attendance badlaav save karne mein asamarth."
+    }
+  }
+}

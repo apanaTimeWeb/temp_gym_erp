@@ -1,0 +1,271 @@
+// RESPONSIBILITY: Orchestrates idempotent, PII-encrypted, audited staff CRUD & bulk deactivate inside UnitOfWork (Rules 8A.1, 8B, 53, 103, 106).
+// FLOW: CommandController -> Orchestrator -> IdempotencyService -> UnitOfWork -> WriteRepo -> afterCommit cache invalidation.
+
+import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
+
+import { sanitizePlainText } from '@/core/utils/sanitization.utils';
+
+import { TenantContextService } from '@/infrastructure/context/tenant-context.service';
+import { TenantDataSourceManagerService } from '@/infrastructure/database/tenant-datasource-manager.service';
+import { UnitOfWorkService } from '@/infrastructure/database/unit-of-work.service';
+import { AesEncryptionService } from '@/infrastructure/encryption/aes-encryption.service';
+import { IdempotencyService } from '@/infrastructure/redis/idempotency.service';
+import { RedisCacheService } from '@/infrastructure/redis/redis-cache.service';
+
+import {
+  HR_STAFF_CACHE_CONFIG,
+  HR_STAFF_EVENTS,
+  HR_STAFF_PATTERNS,
+} from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-constants/admin-hr-staff-management.constants';
+import {
+  generateEmployeeCode,
+  resolveNextStaffStatus,
+} from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-domain/admin-hr-staff-management.domain';
+import {
+  HrStaffBranchNotFoundException,
+  HrStaffDuplicateCodeException,
+  HrStaffDuplicateEmailException,
+  HrStaffInvalidIdException,
+  HrStaffMutationFailedException,
+  HrStaffNotFoundException,
+} from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-exceptions/admin-hr-staff-management.exceptions';
+import {
+  buildStaffInsertValues,
+  buildStaffUpdatePatch,
+} from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-mappers/admin-hr-staff-management-write.mapper';
+import { mapStaffRowToWire } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-mappers/admin-hr-staff-management.mapper';
+import { AdminHrStaffManagementReadRepository } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/admin-hr-staff-management-read.repository';
+import { AdminHrStaffManagementWriteRepository } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/admin-hr-staff-management-write.repository';
+import { StaffStatus } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/staff.entity';
+import {
+  hashSensitiveForIdempotency,
+  parseCivilIsoDate,
+  redactStaffAuditPayload,
+} from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-services/admin-hr-staff-management-pii.utils';
+
+import type {
+  CreateStaffDto,
+  UpdateStaffDto,
+} from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-dto/admin-hr-staff-management-write.dto';
+import type {
+  IdempotentStaffResult,
+  StaffWire,
+} from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-types/admin-hr-staff-management.types';
+import type { EntityManager } from 'typeorm';
+
+const SENSITIVE_IDEM_FIELDS = new Set(['temporaryPassword', 'aadhaar', 'upiId', 'bankAccountNumber', 'panNumber']);
+
+/** Transactional orchestrator enforcing idempotency, branch ownership, AES encryption, and redacted auditing. */
+@Injectable()
+export class AdminHrStaffManagementOrchestratorService {
+  private readonly logger = new Logger(AdminHrStaffManagementOrchestratorService.name);
+
+  constructor(
+    private readonly tenantContext: TenantContextService,
+    private readonly tenantDbManager: TenantDataSourceManagerService,
+    private readonly unitOfWork: UnitOfWorkService,
+    private readonly idempotency: IdempotencyService,
+    private readonly encryption: AesEncryptionService,
+    private readonly redisCache: RedisCacheService,
+    private readonly readRepo: AdminHrStaffManagementReadRepository,
+    private readonly writeRepo: AdminHrStaffManagementWriteRepository,
+  ) {}
+
+  /** Creates a new staff record and multi-branch assignments atomically with idempotency. */
+  async createStaff(dto: CreateStaffDto, idempotencyKey: string | undefined): Promise<IdempotentStaffResult<StaffWire>> {
+    const actor = this.tenantContext.requireActor();
+    const gymId = this.tenantContext.getGymId();
+    const requestId = this.tenantContext.getRequestId();
+    const joinDate = dto.joinDate ? parseCivilIsoDate(dto.joinDate) : new Date().toISOString().slice(0, 10);
+    const dataSource = await this.tenantDbManager.getCurrentTenantDataSource();
+
+    return this.executeSafe('create', gymId, requestId, () =>
+      this.idempotency.executeOnce(
+        {
+          dataSource, actorId: actor.userId, tenantScope: `GYM:${gymId}`,
+          endpoint: 'POST /api/v1/admin/hr/staff', idempotencyKey,
+          payload: this.fingerprintPayload(dto as unknown as Record<string, unknown>),
+        },
+        async () => {
+          const created = await this.unitOfWork.execute(dataSource, async (session) => {
+            const resolved = await this.resolveBranches(session.manager, gymId, dto.primaryBranchId ?? dto.branch, dto.assignedBranches);
+            const employeeCode = dto.employeeId ? sanitizePlainText(dto.employeeId).toUpperCase() : generateEmployeeCode();
+            const values = buildStaffInsertValues(
+              dto, { gymId, primaryBranchId: resolved.primaryBranchId, employeeCode, currency: resolved.currency, joinDate },
+              (p) => this.encryption.encrypt(p),
+            );
+            const staffId = await this.writeRepo.insertStaff(session.manager, values);
+            await this.writeRepo.syncBranchAssignments(session.manager, gymId, staffId, resolved.primaryBranchId, resolved.assignedBranchIds);
+            await this.writeRepo.recordEventAndAudit(session.manager, {
+              eventName: HR_STAFF_EVENTS.CREATED, gymId, branchId: resolved.primaryBranchId, aggregateId: staffId,
+              actorId: actor.userId, actorRole: actor.role, correlationId: requestId, oldValue: null,
+              newValue: redactStaffAuditPayload({ ...(dto as unknown as Record<string, unknown>), employeeCode }),
+              eventPayload: { gymId, staffId, employeeCode, primaryBranchId: resolved.primaryBranchId, accountInviteRequested: Boolean(dto.temporaryPassword) },
+            });
+            session.onAfterCommit(() => this.redisCache.delMany([this.detailKey(gymId, staffId)]));
+            const row = await this.readRepo.findById(gymId, staffId, session.manager);
+            if (!row) throw new HrStaffNotFoundException();
+            return mapStaffRowToWire(row, (c) => this.encryption.decrypt(c));
+          });
+          return { statusCode: HttpStatus.CREATED, body: { success: true as const, message: 'Staff member created successfully.', data: created, requestId } };
+        },
+      ),
+    );
+  }
+
+  /** Partially updates one staff record preserving masked PII placeholders and rejecting Finance fields. */
+  async updateStaff(staffId: string, dto: UpdateStaffDto, idempotencyKey: string | undefined): Promise<IdempotentStaffResult<StaffWire>> {
+    const actor = this.tenantContext.requireActor();
+    const gymId = this.tenantContext.getGymId();
+    const requestId = this.tenantContext.getRequestId();
+    this.assertUuid(staffId);
+    const joinDate = dto.joinDate !== undefined ? parseCivilIsoDate(dto.joinDate) : undefined;
+    const terminationDate = dto.terminationDate !== undefined ? parseCivilIsoDate(dto.terminationDate) : undefined;
+    const dataSource = await this.tenantDbManager.getCurrentTenantDataSource();
+
+    return this.executeSafe('update', gymId, requestId, () =>
+      this.idempotency.executeOnce(
+        {
+          dataSource, actorId: actor.userId, tenantScope: `GYM:${gymId}`,
+          endpoint: `PATCH /api/v1/admin/hr/staff/${staffId}`, idempotencyKey,
+          payload: this.fingerprintPayload(dto as unknown as Record<string, unknown>),
+        },
+        async () => {
+          const updated = await this.unitOfWork.execute(dataSource, async (session) => {
+            const existing = await this.writeRepo.lockActiveById(session.manager, gymId, staffId);
+            if (!existing) throw new HrStaffNotFoundException();
+
+            let primaryBranchId = existing.primaryBranchId;
+            let assignedBranchIds: string[] | undefined;
+            if (dto.primaryBranchId !== undefined || dto.branch !== undefined || dto.assignedBranches !== undefined) {
+              const resolved = await this.resolveBranches(session.manager, gymId, dto.primaryBranchId ?? dto.branch ?? existing.primaryBranchId, dto.assignedBranches);
+              primaryBranchId = resolved.primaryBranchId;
+              assignedBranchIds = resolved.assignedBranchIds;
+            }
+            const patch = buildStaffUpdatePatch(dto, existing, { primaryBranchId, joinDate, terminationDate }, (p) => this.encryption.encrypt(p));
+            await this.writeRepo.updateStaff(session.manager, gymId, staffId, patch);
+            if (assignedBranchIds !== undefined) {
+              await this.writeRepo.syncBranchAssignments(session.manager, gymId, staffId, primaryBranchId, assignedBranchIds);
+            }
+            const nextStatus = resolveNextStaffStatus(existing.status, dto.isActive);
+            await this.writeRepo.recordEventAndAudit(session.manager, {
+              eventName: HR_STAFF_EVENTS.UPDATED, gymId, branchId: primaryBranchId, aggregateId: staffId,
+              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+              oldValue: { status: existing.status, salaryMinor: existing.salaryMinor },
+              newValue: redactStaffAuditPayload({ ...(dto as unknown as Record<string, unknown>), status: nextStatus }),
+              eventPayload: { gymId, staffId, status: nextStatus },
+            });
+            session.onAfterCommit(() => this.redisCache.delMany([this.detailKey(gymId, staffId)]));
+            const row = await this.readRepo.findById(gymId, staffId, session.manager);
+            if (!row) throw new HrStaffNotFoundException();
+            return mapStaffRowToWire(row, (c) => this.encryption.decrypt(c));
+          });
+          return { statusCode: HttpStatus.OK, body: { success: true as const, message: 'Staff member updated successfully.', data: updated, requestId } };
+        },
+      ),
+    );
+  }
+
+  /** Soft-deletes a staff member and deactivates their branch assignments atomically. */
+  async deleteStaff(staffId: string, idempotencyKey: string | undefined): Promise<IdempotentStaffResult<null>> {
+    const actor = this.tenantContext.requireActor();
+    const gymId = this.tenantContext.getGymId();
+    const requestId = this.tenantContext.getRequestId();
+    this.assertUuid(staffId);
+    const dataSource = await this.tenantDbManager.getCurrentTenantDataSource();
+
+    return this.executeSafe('delete', gymId, requestId, () =>
+      this.idempotency.executeOnce(
+        { dataSource, actorId: actor.userId, tenantScope: `GYM:${gymId}`, endpoint: `DELETE /api/v1/admin/hr/staff/${staffId}`, idempotencyKey, payload: { id: staffId } },
+        async () => {
+          await this.unitOfWork.execute(dataSource, async (session) => {
+            const affected = await this.writeRepo.softDeleteStaff(session.manager, gymId, staffId);
+            if (affected === 0) throw new HrStaffNotFoundException();
+            await this.writeRepo.recordEventAndAudit(session.manager, {
+              eventName: HR_STAFF_EVENTS.DELETED, gymId, branchId: null, aggregateId: staffId,
+              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+              oldValue: { deleted: false }, newValue: { deleted: true, status: StaffStatus.TERMINATED },
+              eventPayload: { gymId, staffId },
+            });
+            session.onAfterCommit(() => this.redisCache.delMany([this.detailKey(gymId, staffId)]));
+          });
+          return { statusCode: HttpStatus.OK, body: { success: true as const, message: 'Staff member removed successfully.', data: null, requestId } };
+        },
+      ),
+    );
+  }
+
+  /** Bulk-deactivates matching active staff scoped strictly to gymId with audit + outbox. */
+  async bulkDeactivateStaff(ids: readonly string[], idempotencyKey: string | undefined): Promise<IdempotentStaffResult<null>> {
+    const actor = this.tenantContext.requireActor();
+    const gymId = this.tenantContext.getGymId();
+    const requestId = this.tenantContext.getRequestId();
+    const dataSource = await this.tenantDbManager.getCurrentTenantDataSource();
+
+    return this.executeSafe('bulk-deactivate', gymId, requestId, () =>
+      this.idempotency.executeOnce(
+        { dataSource, actorId: actor.userId, tenantScope: `GYM:${gymId}`, endpoint: 'POST /api/v1/admin/hr/staff/bulk-deactivate', idempotencyKey, payload: { ids: [...ids].sort() } },
+        async () => {
+          await this.unitOfWork.execute(dataSource, async (session) => {
+            const updatedIds = await this.writeRepo.bulkDeactivate(session.manager, gymId, ids);
+            await this.writeRepo.recordEventAndAudit(session.manager, {
+              eventName: HR_STAFF_EVENTS.BULK_DEACTIVATED, gymId, branchId: null, aggregateId: gymId,
+              actorId: actor.userId, actorRole: actor.role, correlationId: requestId,
+              oldValue: null, newValue: { requestedCount: ids.length, deactivatedCount: updatedIds.length },
+              eventPayload: { gymId, deactivatedIds: updatedIds },
+            });
+            session.onAfterCommit(() => this.redisCache.delMany(updatedIds.map((id) => this.detailKey(gymId, id))));
+          });
+          return { statusCode: HttpStatus.OK, body: { success: true as const, message: 'Staff deactivated successfully.', data: null, requestId } };
+        },
+      ),
+    );
+  }
+
+  private async resolveBranches(manager: EntityManager, gymId: string, primaryHint: string | undefined, assigned?: readonly string[]): Promise<{ primaryBranchId: string; assignedBranchIds: string[]; currency: string }> {
+    const allHints = Array.from(new Set([...(primaryHint ? [primaryHint.trim()] : []), ...(assigned ?? []).map((v) => v.trim())])).filter(Boolean);
+    if (allHints.length === 0) throw new HrStaffBranchNotFoundException();
+    const found = await this.readRepo.findActiveBranches(manager, gymId, allHints);
+    if (found.length === 0) throw new HrStaffBranchNotFoundException();
+    const byId = new Map(found.map((b) => [b.id, b]));
+    const byName = new Map(found.map((b) => [b.name.toLowerCase(), b]));
+    const resolveOne = (hint: string): (typeof found)[number] => {
+      const hit = byId.get(hint) ?? byName.get(hint.toLowerCase());
+      if (!hit) throw new HrStaffBranchNotFoundException();
+      return hit;
+    };
+    const primary = resolveOne(primaryHint ? primaryHint.trim() : allHints[0]!);
+    return { primaryBranchId: primary.id, assignedBranchIds: (assigned ?? []).map((v) => resolveOne(v.trim()).id), currency: primary.currency || 'INR' };
+  }
+
+  private fingerprintPayload(raw: Record<string, unknown>): Record<string, unknown> {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(raw)) {
+      out[k] = SENSITIVE_IDEM_FIELDS.has(k) && typeof v === 'string' ? hashSensitiveForIdempotency(v) : v;
+    }
+    return out;
+  }
+
+  private assertUuid(id: string): void {
+    if (!HR_STAFF_PATTERNS.UUID.test(id)) throw new HrStaffInvalidIdException();
+  }
+
+  private detailKey(gymId: string, staffId: string): string {
+    return this.redisCache.buildKey(HR_STAFF_CACHE_CONFIG.NAMESPACE, gymId, `${HR_STAFF_CACHE_CONFIG.KEY_DETAIL_PREFIX}:${staffId}`);
+  }
+
+  private async executeSafe<T>(op: string, gymId: string, requestId: string, fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      const errObj = error as { code?: string; constraint?: string };
+      if (errObj.code === '23505') {
+        if (errObj.constraint === 'UQ_staff_email_active') throw new HrStaffDuplicateEmailException();
+        if (errObj.constraint === 'UQ_staff_emp_code_active') throw new HrStaffDuplicateCodeException();
+      }
+      this.logger.error(`Staff ${op} failed requestId=${requestId} gymId=${gymId} err=${error instanceof Error ? error.name : 'unknown'}`);
+      throw new HrStaffMutationFailedException();
+    }
+  }
+}

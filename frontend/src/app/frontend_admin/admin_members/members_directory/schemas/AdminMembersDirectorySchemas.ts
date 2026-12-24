@@ -7,8 +7,21 @@ export const memberSearchSchema = z.object({
   search: z.string().optional(),
 });
 
-export const memberStatusSchema = z.enum(['active', 'expired', 'pending', 'frozen']);
-export const adminMemberGenderSchema = z.enum(['Male', 'Female', 'Other']);
+export const memberStatusSchema = z.preprocess((v) => {
+  if (typeof v !== 'string') return v;
+  const u = v.toUpperCase();
+  if (u === 'ACTIVE' || u === 'EXPIRED' || u === 'PENDING' || u === 'FROZEN') return u.toLowerCase();
+  if (u === 'INACTIVE' || u === 'BLACKLISTED') return 'expired';
+  return v;
+}, z.enum(['active', 'expired', 'pending', 'frozen']));
+export const adminMemberGenderSchema = z.preprocess((v) => {
+  if (typeof v !== 'string') return v;
+  const u = v.toUpperCase();
+  if (u === 'MALE') return 'Male';
+  if (u === 'FEMALE') return 'Female';
+  if (u === 'OTHER') return 'Other';
+  return v;
+}, z.enum(['Male', 'Female', 'Other']));
 
 export const adminMemberEmergencyContactSchema = z.object({
   name: z.string(),
@@ -27,6 +40,9 @@ export const adminMemberSchema = z.object({
   joinDate: z.string(),
   expiryDate: z.string(),
   pendingAmount: z.number(),
+  pendingAmountMinor: z.string().optional(),
+  currency: z.string().length(3).optional(),
+  isBlacklisted: z.boolean().optional(),
   gender: adminMemberGenderSchema,
   referralSource: z.string().optional(),
   photo: z.string().optional(),
@@ -54,5 +70,8 @@ export const adminMembersSummarySchema = z.object({
   expiringThisWeek: z.number(),
   expiringThisMonth: z.number(),
   totalOutstanding: z.number(),
+  totalOutstandingMinor: z.string().optional(),
+  currency: z.string().length(3).optional(),
+  hasMixedCurrencies: z.boolean().optional(),
   newThisMonth: z.number(),
 });

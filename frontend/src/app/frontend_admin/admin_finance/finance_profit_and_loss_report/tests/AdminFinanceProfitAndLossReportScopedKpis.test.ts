@@ -4,7 +4,7 @@ import { getAdminFinanceProfitAndLossReportFixture } from '@/app/frontend_admin/
 
 describe('P&L branch-scoped financial totals', () => {
   it('returns the selected branch row and derives its financial totals', () => {
-    const result = getAdminFinanceProfitAndLossReportFixture({ gymId: 'g2' });
+    const result = getAdminFinanceProfitAndLossReportFixture({ gymId: '11111111-1111-4111-8111-111111111102' });
     expect(result.pnlSummary).toHaveLength(1);
     expect(result.kpis.totalRevenue).toBe(result.pnlSummary[0].revenue);
     expect(result.kpis.totalExpenses).toBe(result.pnlSummary[0].totalExpenses);

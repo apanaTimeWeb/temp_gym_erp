@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "members_blacklist_management": {
+      "unauthenticated": "Sadasya blacklist prabandhan ke liye pramaanikaran avashyak hai.",
+      "invalidId": "Blacklist entry identifier ek manya UUID hona chahiye.",
+      "invalidMemberId": "Sadasya identifier ek manya UUID hona chahiye.",
+      "invalidBranchId": "Shaakha identifier ek manya UUID hona chahiye.",
+      "invalidScopeBranches": "GLOBAL scope ke liye [\"all\"] zaroori hai; SPECIFIC scope ke liye bina \"all\" ke shaakha UUIDs zaroori hain.",
+      "notFound": "Is gym ke liye blacklist entry nahi mili.",
+      "memberNotFound": "Is gym ke liye sadasya nahi mila.",
+      "branchNotFound": "Di gayi shaakhaon mein se kuch is gym mein nahi mili.",
+      "alreadyBlacklisted": "Is sadasya ki is gym mein pehle se active blacklist entry hai.",
+      "queryFailed": "Is samay blacklist records load karne mein asamarth.",
+      "mutationFailed": "Is samay blacklist entry update karne mein asamarth."
+    }
+  }
+}

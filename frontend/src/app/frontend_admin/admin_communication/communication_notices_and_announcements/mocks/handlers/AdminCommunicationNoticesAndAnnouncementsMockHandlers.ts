@@ -84,7 +84,7 @@ function applyAnnouncementUpdate(record: AnnouncementRecord, input: Record<strin
 }
 
 export const adminAnnouncementsMockHandlers = [
-  http.get('*/admin/announcements', ({ request }) => {
+  http.get('*/api/v1/admin/announcements', ({ request }) => {
     const url = new URL(request.url);
     if (url.searchParams.get('scenario') === 'error') return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Unable to load announcements.' }, { status: StatusCodes.INTERNAL_SERVER_ERROR });
     const page = normalizeAdminAnnouncementsPage(url.searchParams.get('page'));
@@ -102,7 +102,7 @@ export const adminAnnouncementsMockHandlers = [
     });
     return paged(filtered, page, limit);
   }),
-  http.get('*/admin/announcements/kpis', ({ request }) => { if (new URL(request.url).searchParams.get('scenario') === 'error') return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Unable to load announcement summary.' }, { status: StatusCodes.INTERNAL_SERVER_ERROR }); return ok({
+  http.get('*/api/v1/admin/announcements/kpis', ({ request }) => { if (new URL(request.url).searchParams.get('scenario') === 'error') return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_INTERNAL_SERVER_ERROR', statusCode: StatusCodes.INTERNAL_SERVER_ERROR, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Unable to load announcement summary.' }, { status: StatusCodes.INTERNAL_SERVER_ERROR }); return ok({
     total: getAdminAnnouncementsMockState().length,
     active: getAdminAnnouncementsMockState().filter((item) => item.status === ANNOUNCEMENT_STATUS_VALUES.ACTIVE).length,
     scheduled: getAdminAnnouncementsMockState().filter((item) => item.status === ANNOUNCEMENT_STATUS_VALUES.SCHEDULED).length,
@@ -110,14 +110,14 @@ export const adminAnnouncementsMockHandlers = [
     totalViews: getAdminAnnouncementsMockState().reduce((sum, item) => sum + item.viewCount, 0),
     pinned: getAdminAnnouncementsMockState().filter((item) => item.isPinned).length,
   }); }),
-  http.post('*/admin/announcements', async ({ request }) => {
+  http.post('*/api/v1/admin/announcements', async ({ request }) => {
     const parsed = announcementFormValuesSchema.safeParse(await parseRequestBody(request));
     if (!parsed.success) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Invalid announcement payload.', validationErrors: parsed.error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message })) }, { status: StatusCodes.BAD_REQUEST });
     const record = buildAnnouncementRecord(parsed.data as unknown as Record<string, unknown>);
     setAdminAnnouncementsMockState([record, ...getAdminAnnouncementsMockState()]);
     return ok(record, 'Announcement created');
   }),
-  http.patch('*/admin/announcements/:id', async ({ request }) => {
+  http.patch('*/api/v1/admin/announcements/:id', async ({ request }) => {
     const parsed = announcementFormValuesSchema.safeParse(await parseRequestBody(request));
     if (!parsed.success) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Invalid announcement payload.', validationErrors: parsed.error.issues.map((issue) => ({ field: issue.path.join('.'), message: issue.message })) }, { status: StatusCodes.BAD_REQUEST });
     const body = parsed.data as unknown as Record<string, unknown>;
@@ -128,14 +128,14 @@ export const adminAnnouncementsMockHandlers = [
     setAdminAnnouncementsMockState(getAdminAnnouncementsMockState().map((item, itemIndex) => itemIndex === index ? updated : item));
     return ok(updated, 'Announcement updated');
   }),
-  http.delete('*/admin/announcements/:id', async ({ request }) => {
+  http.delete('*/api/v1/admin/announcements/:id', async ({ request }) => {
     const id = new URL(request.url).pathname.split('/').pop() ?? '';
     const index = getAdminAnnouncementsMockState().findIndex((item) => item.id === id);
     if (index === -1) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Announcement not found' }, { status: StatusCodes.NOT_FOUND });
     setAdminAnnouncementsMockState(getAdminAnnouncementsMockState().filter((_, itemIndex) => itemIndex !== index));
     return ok(null, 'Announcement deleted');
   }),
-  http.patch('*/admin/announcements/:id/pin', async ({ request }) => {
+  http.patch('*/api/v1/admin/announcements/:id/pin', async ({ request }) => {
     const id = new URL(request.url).pathname.split('/').slice(-2)[0] ?? '';
     const record = getAdminAnnouncementsMockState().find((item) => item.id === id);
     if (!record) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Announcement not found' }, { status: StatusCodes.NOT_FOUND });

@@ -44,18 +44,18 @@ describe('useAdminNotificationsPage', () => {
   it('passes a stable key to mark-as-read and reuses it after failure', async () => {
     vi.mocked(AdminNotificationsApi.markNotificationAsRead)
       .mockRejectedValueOnce(new Error('temporary failure'))
-      .mockResolvedValueOnce({ success: true, message: 'Notification marked as read', data: { id: 'n1', title: 'Payment received', body: 'Read', severity: NOTIFICATION_SEVERITY.INFO, read: true, createdAt: '2026-09-16T12:00:00Z' }, requestId: 'test-read-success'});
+      .mockResolvedValueOnce({ success: true, message: 'Notification marked as read', data: { id: 'da7f0dae-cb59-4f18-bf75-82ad62da87a4', title: 'Payment received', body: 'Read', severity: NOTIFICATION_SEVERITY.INFO, read: true, createdAt: '2026-09-16T12:00:00Z' }, requestId: 'test-read-success'});
 
     const { result } = renderHook(() => useAdminNotificationsPage(), { wrapper: createWrapper() });
 
-    await act(async () => { result.current.markAsRead('n1'); });
+    await act(async () => { result.current.markAsRead('da7f0dae-cb59-4f18-bf75-82ad62da87a4'); });
     await waitFor(() => expect(AdminNotificationsApi.markNotificationAsRead).toHaveBeenCalledTimes(1));
-    await act(async () => { result.current.markAsRead('n1'); });
+    await act(async () => { result.current.markAsRead('da7f0dae-cb59-4f18-bf75-82ad62da87a4'); });
     await waitFor(() => expect(AdminNotificationsApi.markNotificationAsRead).toHaveBeenCalledTimes(2));
 
     const calls = vi.mocked(AdminNotificationsApi.markNotificationAsRead).mock.calls;
-    expect(calls[0]?.[0]).toBe('n1');
-    expect(calls[1]?.[0]).toBe('n1');
+    expect(calls[0]?.[0]).toBe('da7f0dae-cb59-4f18-bf75-82ad62da87a4');
+    expect(calls[1]?.[0]).toBe('da7f0dae-cb59-4f18-bf75-82ad62da87a4');
     expect(calls[0]?.[1]).toBe(calls[1]?.[1]);
   });
 

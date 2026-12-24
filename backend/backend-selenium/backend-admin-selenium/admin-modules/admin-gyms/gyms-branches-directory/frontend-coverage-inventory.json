@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "owner": "admin/admin-gyms/gyms-branches-directory",
+  "route": "/frontend_admin/admin_gyms/gyms_branches_directory",
+  "sourceRevision": "workspace-local",
+  "inventory": [
+    {
+      "id": "INV-GBD-001",
+      "frontendPath": "frontend/src/app/frontend_admin/admin_gyms/gyms_branches_directory/components/toolbar/AdminGymsBranchesDirectoryToolbar.tsx",
+      "element": "Search input",
+      "dataTestId": "admin_branches-admin_branches-toolbar-search"
+    },
+    {
+      "id": "INV-GBD-002",
+      "frontendPath": "frontend/src/app/frontend_admin/admin_gyms/gyms_branches_directory/components/toolbar/AdminGymsBranchesDirectoryToolbar.tsx",
+      "element": "Status filter dropdown",
+      "dataTestId": "admin_branches-admin_branches-toolbar-control"
+    },
+    {
+      "id": "INV-GBD-003",
+      "frontendPath": "frontend/src/app/frontend_admin/admin_gyms/gyms_branches_directory/components/toolbar/AdminGymsBranchesDirectoryToolbar.tsx",
+      "element": "Time range dropdown",
+      "dataTestId": "admin_branches-admin_branches-toolbar-control-2"
+    },
+    {
+      "id": "INV-GBD-004",
+      "frontendPath": "frontend/src/app/frontend_admin/admin_gyms/gyms_branches_directory/components/card/AdminGymsBranchesDirectoryCard.tsx",
+      "element": "Branch revenue metric button",
+      "dataTestId": "admin_branches-admin_branches-card-control-2-map42-0-1"
+    },
+    {
+      "id": "INV-GBD-005",
+      "frontendPath": "frontend/src/app/frontend_admin/admin_gyms/gyms_branches_directory/components/detail_drawer/AdminGymsBranchesDirectoryDetailDrawer.tsx",
+      "element": "Detail drawer container",
+      "dataTestId": "admin_branches-admin_branches-detail-drawer-control-2"
+    },
+    {
+      "id": "INV-GBD-006",
+      "frontendPath": "frontend/src/app/frontend_admin/admin_gyms/gyms_branches_directory/components/detail_drawer/AdminGymsBranchesDirectoryDetailDrawer.tsx",
+      "element": "Detail drawer close button",
+      "dataTestId": "admin_branches-admin_branches-detail-drawer-control-3"
+    },
+    {
+      "id": "INV-GBD-007",
+      "frontendPath": "frontend/src/app/frontend_admin/admin_gyms/gyms_branches_directory/components/card/AdminGymsBranchesDirectoryCard.tsx",
+      "element": "Health Alerts & Compare navigation links",
+      "dataTestId": null,
+      "gap": "MISSING_DATA_TESTID — tracked under FCR-004"
+    }
+  ]
+}

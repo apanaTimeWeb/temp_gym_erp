@@ -24,10 +24,8 @@ export const ADMIN_FINANCE_SUMMARY_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_FINANCE_SUMMARY_API = {
-  paymentsBase: '/admin/finance/payments' as const,
-  payments: '/admin/finance/payments/fetchPayments' as const,
-  expenses: '/admin/finance/payments/fetchExpenses' as const,
-  summary: '/admin/finance/summary' as const,
-  pendingDues: '/admin/finance/pending-dues' as const,
-  paymentsByMember: (memberId: string) => `/admin/finance/payments/member/${encodeFinanceSummaryPathSegment(memberId)}` as const,
+  payments: '/api/v1/admin/finance/payments/fetchPayments' as const,
+  expenses: '/api/v1/admin/finance/expenses/fetchExpenses' as const,
+  summary: '/api/v1/admin/finance/summary' as const,
+  paymentsByMember: (memberId: string) => `/api/v1/admin/finance/payments/member/${encodeFinanceSummaryPathSegment(memberId)}` as const,
 } as const;

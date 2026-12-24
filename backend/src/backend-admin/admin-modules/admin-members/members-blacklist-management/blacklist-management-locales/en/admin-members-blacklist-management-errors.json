@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "members_blacklist_management": {
+      "unauthenticated": "Authentication required to manage member blacklist.",
+      "invalidId": "Blacklist entry identifier must be a valid UUID.",
+      "invalidMemberId": "Member identifier must be a valid UUID.",
+      "invalidBranchId": "Branch identifier must be a valid UUID.",
+      "invalidScopeBranches": "GLOBAL scope requires [\"all\"]; SPECIFIC scope requires one or more branch UUIDs without \"all\".",
+      "notFound": "Blacklist entry was not found for this gym.",
+      "memberNotFound": "Member was not found for this gym.",
+      "branchNotFound": "One or more assigned branches were not found for this gym.",
+      "alreadyBlacklisted": "Member already has an active blacklist entry in this gym.",
+      "queryFailed": "Unable to load blacklist records at this time.",
+      "mutationFailed": "Unable to update blacklist entry at this time."
+    }
+  }
+}

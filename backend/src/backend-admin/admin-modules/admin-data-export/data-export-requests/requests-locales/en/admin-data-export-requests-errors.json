@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "data_export_requests": {
+      "unauthenticated": "Authentication required to request a data export.",
+      "invalidId": "Branch identifier must be a valid UUID.",
+      "invalidDates": "Export fromDate/toDate must be valid calendar dates with span <= 366 days.",
+      "invalidType": "Export dataType must be MEMBERS, PAYMENTS, ATTENDANCE, STAFF, or FULL_REPORT.",
+      "invalidFormat": "Export format must be CSV, XLSX, or PDF.",
+      "branchNotFound": "Requested branch was not found for this gym.",
+      "mutationFailed": "Unable to queue data export request at this time."
+    }
+  }
+}

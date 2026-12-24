@@ -5,7 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { MOCK_ATTENDANCE_BRANCH_REFERENCES } from '@/app/frontend_admin/admin_attendance/attendance_dashboard/mocks/fixtures/AdminAttendanceDashboardBranchReferenceMockFixtures';
 
 export const adminAttendanceBranchReferenceMockHandlers = [
-  http.get('*/admin/attendance/branch-references', () => {
+  http.get('*/api/v1/admin/attendance/branch-references', () => {
     return HttpResponse.json({
       success: true,
       message: 'Success',

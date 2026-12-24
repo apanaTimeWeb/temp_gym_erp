@@ -6,8 +6,8 @@ const server = setupServer(...adminFinancePayrollManagementMockHandlers);
 const origin = 'https://mock-payroll-rbg124.test';
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => server.close());
-beforeEach(async () => { expect((await fetch(`${origin}/admin/hr/__mock-reset`, { method: 'HEAD' })).status).toBe(204); });
-const read = async (query: string) => (await fetch(`${origin}/admin/hr/payrolls?${query}`)).json();
+beforeEach(async () => { expect((await fetch(`${origin}/api/v1/admin/hr/__mock-reset`, { method: 'HEAD' })).status).toBe(204); });
+const read = async (query: string) => (await fetch(`${origin}/api/v1/admin/hr/payrolls?${query}`)).json();
 describe('Finance payroll collection RBG124', () => {
   it('preserves default sort when query attempts an arbitrary field', async () => {
     const normal = await read('sortKey=month&sortDir=desc');

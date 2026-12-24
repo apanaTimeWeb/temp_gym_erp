@@ -14,7 +14,7 @@ vi.mock('@/app/frontend_admin/admin_sales/sales_store_sales/components/searchabl
 }));
 
 describe('Sales Store Sales date selector', () => {
-  beforeEach(() => { nav.query = new URLSearchParams('range=custom&branchId=b1&page=4'); nav.replace.mockReset(); });
+  beforeEach(() => { nav.query = new URLSearchParams('range=custom&branchId=11111111-1111-4111-8111-111111111101&page=4'); nav.replace.mockReset(); });
   it('merges two edits before the asynchronous URL render catches up', () => {
     render(<AdminSalesAnalyticsDateFilterDropdown />);
     fireEvent.change(screen.getByTestId('admin_sales-custom-start-date'), { target: { value: '2026-01-10' } });
@@ -22,7 +22,7 @@ describe('Sales Store Sales date selector', () => {
     const finalUrl = new URL(String(nav.replace.mock.lastCall?.[0]), 'https://example.test');
     expect(finalUrl.searchParams.get('startDate')).toBe('2026-01-10');
     expect(finalUrl.searchParams.get('endDate')).toBe('2026-01-20');
-    expect(finalUrl.searchParams.get('branchId')).toBe('b1');
+    expect(finalUrl.searchParams.get('branchId')).toBe('11111111-1111-4111-8111-111111111101');
     expect(finalUrl.searchParams.has('page')).toBe(false);
   });
   it('does not set an impossible URL date as the native minimum and exposes an associated error', () => {

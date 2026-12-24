@@ -9,6 +9,7 @@ import {
 } from '@/app/frontend_admin/admin_reports/reports_cross_domain_overview/utils/AdminReportsCrossDomainOverviewApiResponse';
 import type { AdminReportsCrossDomainOverviewData } from '@/app/frontend_admin/admin_reports/reports_cross_domain_overview/types/AdminReportsCrossDomainOverviewTypes';
 
+/** Fetches cross-domain overview; supports optional months (1..12) and branchId (UUIDv4|'all'). Empty check-ins emit peakWindowLabel='N/A' (FCR-151). */
 export async function fetchCrossDomainOverview(): Promise<AdminReportsOverviewApiSuccess<AdminReportsCrossDomainOverviewData>> {
   return adminReportsCrossDomainOverviewApiFetch<AdminReportsCrossDomainOverviewData>(
     ADMIN_REPORTS_CROSS_DOMAIN_OVERVIEW_API.overview,

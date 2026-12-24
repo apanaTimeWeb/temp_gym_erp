@@ -15,8 +15,8 @@ describe('sales_store_sales route and API contract', () => {
   });
 
   it('exposes only the backend endpoint(s) owned by this leaf', () => {
-    expect(ADMIN_SALES_STORE_SALES_API.storeOrders).toBe('/admin/sales/store-orders');
-    expect(ADMIN_SALES_STORE_SALES_API.storeSummary).toBe('/admin/sales/store-summary');
+    expect(ADMIN_SALES_STORE_SALES_API.storeOrders).toBe('/api/v1/admin/sales/store-orders');
+    expect(ADMIN_SALES_STORE_SALES_API.storeSummary).toBe('/api/v1/admin/sales/store-summary');
     expect(Object.keys(ADMIN_SALES_STORE_SALES_API).sort()).toEqual(['storeOrders', 'storeSummary']);
   });
 });

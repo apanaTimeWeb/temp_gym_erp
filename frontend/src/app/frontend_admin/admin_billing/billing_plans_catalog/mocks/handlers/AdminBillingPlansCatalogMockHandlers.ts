@@ -94,7 +94,7 @@ function applyPlanUpdate(record: PlanRecord, input: Record<string, unknown>): Pl
 }
 
 export const adminPlansMockHandlers = [
-  http.get('*/admin/plans/fetchAllPlans', ({ request }) => {
+  http.get('*/api/v1/admin/plans/fetchAllPlans', ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
     const tier = url.searchParams.get('tier');
@@ -106,18 +106,18 @@ export const adminPlansMockHandlers = [
     );
     return paged(filtered, page, limit);
   }),
-  http.get('*/admin/plans/fetchPlanById', async ({ request }) => {
+  http.get('*/api/v1/admin/plans/fetchPlanById', async ({ request }) => {
     const body = asRecord(await parseRequestBody(request));
     const record = plansState.find((p) => p.id === String(body.id));
     if (!record) return HttpResponse.json({ errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Plan not found', data: null }, { status: StatusCodes.NOT_FOUND });
     return ok(record);
   }),
-  http.post('*/admin/plans/createPlan', async ({ request }) => {
+  http.post('*/api/v1/admin/plans/createPlan', async ({ request }) => {
     const record = buildPlanRecord(asRecord(await parseRequestBody(request)));
     plansState.push(record);
     return ok(record, 'Plan created');
   }),
-  http.post('*/admin/plans/updatePlan', async ({ request }) => {
+  http.post('*/api/v1/admin/plans/updatePlan', async ({ request }) => {
     const body = asRecord(await parseRequestBody(request));
     const index = plansState.findIndex((p) => p.id === String(body.id));
     if (index === -1) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Plan not found' }, { status: StatusCodes.NOT_FOUND });
@@ -125,12 +125,12 @@ export const adminPlansMockHandlers = [
     plansState[index] = updated;
     return ok(updated, 'Plan updated');
   }),
-  http.delete('*/admin/plans/deletePlan', async ({ request }) => {
+  http.delete('*/api/v1/admin/plans/deletePlan', async ({ request }) => {
     const body = asRecord(await parseRequestBody(request));
     const index = plansState.findIndex((p) => p.id === String(body.id));
     if (index === -1) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Plan not found' }, { status: StatusCodes.NOT_FOUND });
     plansState.splice(index, 1);
     return ok(null, 'Plan deleted');
   }),
-  http.head('*/admin/plans/__mock-reset', () => { resetAdminPlansMockState(); return new HttpResponse(null, { status: StatusCodes.NO_CONTENT }); })
+  http.head('*/api/v1/admin/plans/__mock-reset', () => { resetAdminPlansMockState(); return new HttpResponse(null, { status: StatusCodes.NO_CONTENT }); })
 ];

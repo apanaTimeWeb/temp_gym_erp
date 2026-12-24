@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "sales_overview": {
+      "overviewFetched": "Sales overview fetched successfully.",
+      "referralsFetched": "Sales referral sources fetched successfully."
+    }
+  }
+}

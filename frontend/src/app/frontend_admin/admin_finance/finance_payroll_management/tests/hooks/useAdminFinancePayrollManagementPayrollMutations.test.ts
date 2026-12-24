@@ -19,10 +19,10 @@ vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_management/hooks/useAdminFinancePayrollManagementConfirm', () => ({ useAdminNavigationLayoutConfirm: () => ({ confirm }) }));
 
 const staff: Staff[] = [{
-  id: 's1', name: 'Riya', email: 'r@example.com', phone: '9876543210', role: 'Trainer', salary: 25000,
-  branch: 'b1', gender: 'FEMALE', joinDate: '2026-01-01', isActive: true,
+  id: '22222222-2222-4222-8222-222222222201', name: 'Riya', email: 'r@example.com', phone: '9876543210', role: 'Trainer', salary: 25000,
+  branch: '11111111-1111-4111-8111-111111111101', gender: 'FEMALE', joinDate: '2026-01-01', isActive: true,
 }];
-const payrolls: Payroll[] = [{ id: 'p1', staffId: 's1', month: '2026-10', amount: 25000, paidAmount: 5000, pendingAmount: 20000, status: PAYROLL_STATUS.PARTIAL, staff: { name: 'Riya', role: 'Trainer' } }];
+const payrolls: Payroll[] = [{ id: '33333333-3333-4333-8333-333333333301', staffId: '22222222-2222-4222-8222-222222222201', month: '2026-10', amount: 25000, paidAmount: 5000, pendingAmount: 20000, status: PAYROLL_STATUS.PARTIAL, staff: { name: 'Riya', role: 'Trainer' } }];
 
 describe('useAdminFinancePayrollManagementPayrollMutations', () => {
   beforeEach(() => {
@@ -38,7 +38,7 @@ describe('useAdminFinancePayrollManagementPayrollMutations', () => {
   it('calculates pending payroll amount and routes the payload through the mutation layer', async () => {
     const { result } = renderHook(() => useAdminFinancePayrollManagementPayrollMutations(staff, payrolls, setShowPayrollModal, showToast));
     await act(async () => {
-      await result.current.savePayroll({ staffId: 's1', month: '2026-11', amount: 25000, paidAmount: 10000 });
+      await result.current.savePayroll({ staffId: '22222222-2222-4222-8222-222222222201', month: '2026-11', amount: 25000, paidAmount: 10000 });
     });
     expect(mutationMocks[0].mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ payload: expect.objectContaining({ amount: 2500000, paidAmount: 1000000, pendingAmount: 1500000, status: PAYROLL_STATUS.PARTIAL }) }));
     expect(showToast).toHaveBeenCalledWith('ok', 'success', 'hr-payroll-create-success');
@@ -48,9 +48,9 @@ describe('useAdminFinancePayrollManagementPayrollMutations', () => {
   it('fails closed before confirmation when a payment exceeds the pending paise balance', async () => {
     const { result } = renderHook(() => useAdminFinancePayrollManagementPayrollMutations(staff, payrolls, setShowPayrollModal, showToast));
     await act(async () => {
-      expect(await result.current.markPayrollPaid('p1', 201)).toBe(false);
-      expect(await result.current.markPayrollPaid('p1', 0)).toBe(false);
-      expect(await result.current.markPayrollPaid('p1', 0.001)).toBe(false);
+      expect(await result.current.markPayrollPaid('33333333-3333-4333-8333-333333333301', 201)).toBe(false);
+      expect(await result.current.markPayrollPaid('33333333-3333-4333-8333-333333333301', 0)).toBe(false);
+      expect(await result.current.markPayrollPaid('33333333-3333-4333-8333-333333333301', 0.001)).toBe(false);
     });
     expect(confirm).not.toHaveBeenCalled();
     expect(mutationMocks[1].mutateAsync).not.toHaveBeenCalled();
@@ -59,10 +59,10 @@ describe('useAdminFinancePayrollManagementPayrollMutations', () => {
   it('calculates the remaining balance before marking an existing payroll paid', async () => {
     const { result } = renderHook(() => useAdminFinancePayrollManagementPayrollMutations(staff, payrolls, setShowPayrollModal, showToast));
     await act(async () => {
-      await result.current.markPayrollPaid('p1', 50);
+      await result.current.markPayrollPaid('33333333-3333-4333-8333-333333333301', 50);
     });
     expect(mutationMocks[1].mutateAsync).toHaveBeenCalledWith(expect.objectContaining({
-      id: 'p1',
+      id: '33333333-3333-4333-8333-333333333301',
       payload: expect.objectContaining({ paidAmount: 10000, pendingAmount: 15000, status: PAYROLL_STATUS.PARTIAL }),
     }));
   });

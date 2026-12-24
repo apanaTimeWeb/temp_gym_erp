@@ -14,8 +14,8 @@ vi.mock('@/app/frontend_admin/admin_hr/hr_performance_analytics/hooks/useAdminHr
 describe('useAdminHrPerformanceLogic', () => {
   beforeEach(() => vi.mocked(useQuery).mockReturnValue({
     data: { data: [
-      { id: 's1', name: 'Aman', role: 'Trainer', branchName: 'A', sessionsTaken: 10, membersAdded: 4, attendancePct: 80, rating: 4.5, status: PERFORMANCE_STATUS_VALUES.EXCELLENT },
-      { id: 's2', name: 'Riya', role: 'Trainer', branchName: 'B', sessionsTaken: 5, membersAdded: 2, attendancePct: 60, rating: 3.5, status: PERFORMANCE_STATUS_VALUES.POOR },
+      { id: '22222222-2222-4222-8222-222222222201', name: 'Aman', role: 'Trainer', branchName: 'A', sessionsTaken: 10, membersAdded: 4, attendancePct: 80, rating: 4.5, status: PERFORMANCE_STATUS_VALUES.EXCELLENT },
+      { id: '22222222-2222-4222-8222-222222222202', name: 'Riya', role: 'Trainer', branchName: 'B', sessionsTaken: 5, membersAdded: 2, attendancePct: 60, rating: 3.5, status: PERFORMANCE_STATUS_VALUES.POOR },
     ] }, isPending: false, isError: false,
   } as never));
 

@@ -1,5 +1,5 @@
 // RESPONSIBILITY: Explicit host composition registry of ALL TENANT_DB TypeORM entities (zero core/infra -> feature coupling).
-// FLOW: AppModule constructor -> registers all 57 TENANT_DB entities with DatabaseConfig.
+// FLOW: AppModule constructor -> registers all 60 TENANT_DB entities with DatabaseConfig.
 
 import { AuditLogEntity } from '@/core/entities/audit-log.entity';
 import { EventsLogEntity } from '@/core/entities/events-log.entity';
@@ -27,13 +27,16 @@ import { StaffDueEntity } from '@/backend-admin/admin-modules/admin-finance/fina
 import { LedgerAccountEntity } from '@/backend-admin/admin-modules/admin-finance/finance-staff-ledger-management/staff-ledger-management-repositories/ledger-account.entity';
 import { LedgerEntryEntity } from '@/backend-admin/admin-modules/admin-finance/finance-staff-ledger-management/staff-ledger-management-repositories/ledger-entry.entity';
 import { BranchEntity } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-repositories/branch.entity';
+import { EquipmentEntity } from '@/backend-admin/admin-modules/admin-gyms/gyms-branches-directory/branches-directory-repositories/equipment.entity';
 import { GymHealthAlertEntity } from '@/backend-admin/admin-modules/admin-gyms/gyms-health-alerts-monitoring/health-alerts-monitoring-repositories/gym-health-alert.entity';
 import { BranchStaffEntity } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/branch-staff.entity';
+import { StaffRatingEntity } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/staff-rating.entity';
 import { StaffEntity } from '@/backend-admin/admin-modules/admin-hr/hr-staff-management/staff-management-repositories/staff.entity';
 import { MemberBlacklistEntryEntity } from '@/backend-admin/admin-modules/admin-members/members-blacklist-management/blacklist-management-repositories/member-blacklist-entry.entity';
 import { MemberEntity } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/member.entity';
 import { ReferralSourceEntity } from '@/backend-admin/admin-modules/admin-sales/sales-overview/overview-repositories/referral-source.entity';
 import { TenantRolePermissionOverrideEntity } from '@/backend-admin/admin-modules/admin-security/security-permissions-management/permissions-management-repositories/tenant-role-permission-override.entity';
+import { TenantStaffPermissionOverrideEntity } from '@/backend-admin/admin-modules/admin-security/security-permissions-management/permissions-management-repositories/tenant-staff-permission-override.entity';
 import { TenantSettingEntity } from '@/backend-admin/admin-modules/admin-settings/settings-management/management-repositories/tenant-setting.entity';
 import { CommunicationAutomationEntity } from '@/backend-manager/manager-modules/manager-communications/communications-automations/automations-repositories/communication-automation.entity';
 import { GrievanceEntity } from '@/backend-manager/manager-modules/manager-grievances/grievance-resolution/grievance-resolution-repositories/grievance.entity';
@@ -60,17 +63,20 @@ import { TrainerNoteEntity } from '@/backend-trainer/trainer-modules/trainer-mem
 import { TrainerLeaveRequestEntity } from '@/backend-trainer/trainer-modules/trainer-operations/operations-leave-requests/leave-requests-repositories/trainer-leave-request.entity';
 import { TrainerAvailabilityEntity } from '@/backend-trainer/trainer-modules/trainer-operations/operations-weekly-availability/weekly-availability-repositories/trainer-availability.entity';
 
-/** Authoritative TENANT_DB entity list (4 core + 29 admin + 19 manager + 5 trainer = 57 tables). */
+/** Authoritative TENANT_DB entity list (4 core + 32 admin + 19 manager + 5 trainer = 60 tables). */
 export const TENANT_HOST_ENTITIES = [
   EventsOutboxEntity,
   IdempotencyKeyEntity,
   AuditLogEntity,
   EventsLogEntity,
   BranchEntity,
+  EquipmentEntity,
   TenantSettingEntity,
   TenantRolePermissionOverrideEntity,
+  TenantStaffPermissionOverrideEntity,
   StaffEntity,
   BranchStaffEntity,
+  StaffRatingEntity,
   MemberEntity,
   MemberBlacklistEntryEntity,
   MembershipPlanEntity,

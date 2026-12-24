@@ -1,0 +1,13 @@
+{
+  "messages": {
+    "billing_coupons_management": {
+      "listLoaded": "Coupons safaltapoorvak load ho gaye.",
+      "kpisLoaded": "Coupon KPIs safaltapoorvak load ho gaye.",
+      "branchRefsLoaded": "Branch references safaltapoorvak load ho gaye.",
+      "created": "Coupon safaltapoorvak banaya gaya.",
+      "updated": "Coupon safaltapoorvak update hua.",
+      "toggled": "Coupon status update ho gaya.",
+      "deleted": "Coupon safaltapoorvak hataya gaya."
+    }
+  }
+}

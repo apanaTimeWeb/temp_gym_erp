@@ -25,7 +25,7 @@ export const ADMIN_GYMS_BRANCHES_DIRECTORY_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_GYMS_BRANCHES_DIRECTORY_API = {
-  base: '/admin/branches/fetchBranches' as const,
-  detail: (branchId: string) => `/admin/branches/${encodeAdminGymsBranchesDirectoryPathSegment(branchId)}` as const,
-  detailPattern: '/admin/branches/:branchId' as const,
+  base: '/api/v1/admin/branches/fetchBranches' as const,
+  detail: (branchId: string) => `/api/v1/admin/branches/${encodeAdminGymsBranchesDirectoryPathSegment(branchId)}` as const,
+  detailPattern: '/api/v1/admin/branches/:branchId' as const,
 } as const;

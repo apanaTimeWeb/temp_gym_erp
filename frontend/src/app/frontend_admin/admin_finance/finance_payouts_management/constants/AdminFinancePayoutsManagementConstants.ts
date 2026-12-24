@@ -13,10 +13,10 @@ export const PAYOUT_MONTH_OPTIONS = [
 
 export const PAYOUT_GYM_OPTIONS = [
   { value: 'all', labelKey: 'payouts.AdminPayoutsFilters.allGyms' },
-  { value: 'g1', labelKey: 'payouts.AdminPayoutsFilters.gymAndheriEast' },
-  { value: 'g2', labelKey: 'payouts.AdminPayoutsFilters.gymBandraWest' },
-  { value: 'g3', labelKey: 'payouts.AdminPayoutsFilters.gymPowai' },
-  { value: 'g4', labelKey: 'payouts.AdminPayoutsFilters.gymThane' },
+  { value: '11111111-1111-4111-8111-111111111101', labelKey: 'payouts.AdminPayoutsFilters.gymAndheriEast' },
+  { value: '11111111-1111-4111-8111-111111111102', labelKey: 'payouts.AdminPayoutsFilters.gymBandraWest' },
+  { value: '11111111-1111-4111-8111-111111111103', labelKey: 'payouts.AdminPayoutsFilters.gymPowai' },
+  { value: '11111111-1111-4111-8111-111111111104', labelKey: 'payouts.AdminPayoutsFilters.gymThane' },
 ] as const;
 
 export const PAYOUT_STATUS_VALUES = { PAID: 'paid', PENDING: 'pending', PROCESSING: 'processing', FAILED: 'failed' } as const;

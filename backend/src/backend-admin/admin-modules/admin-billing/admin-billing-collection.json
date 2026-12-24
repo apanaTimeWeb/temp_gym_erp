@@ -1,0 +1,31 @@
+{
+  "info": {
+    "name": "Admin — Billing Domain",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "GET All Plans", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/plans/fetchAllPlans?page=1&limit=10" } },
+    { "name": "GET Plan By ID", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/plans/{{planId}}" } },
+    { "name": "POST Create Plan", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/plans/createPlan" } },
+    { "name": "POST Update Plan", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/plans/updatePlan" } },
+    { "name": "DELETE Delete Plan", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/plans/deletePlan" } },
+    { "name": "GET Coupons KPIs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/coupons/kpis" } },
+    { "name": "GET Coupon Branch References", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/coupons/branch-references" } },
+    { "name": "GET Coupons List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/coupons?page=1&limit=10" } },
+    { "name": "POST Create Coupon", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/coupons" } },
+    { "name": "PATCH Toggle Coupon", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/coupons/{{couponId}}/toggle" } },
+    { "name": "PATCH Update Coupon", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/coupons/{{couponId}}" } },
+    { "name": "DELETE Delete Coupon", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/coupons/{{couponId}}" } },
+    { "name": "GET Payment Methods", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/subscriptions/fetchPaymentMethods" } },
+    { "name": "POST Set Default Payment Method", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/subscriptions/setDefaultPaymentMethod" } },
+    { "name": "DELETE Remove Payment Method", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/subscriptions/removePaymentMethod" } },
+    { "name": "GET Subscription Invoices", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/subscriptions/fetchInvoices?page=1&limit=10" } },
+    { "name": "GET Subscription Plans", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/subscriptions/fetchPlans" } },
+    { "name": "POST Upgrade Subscription Plan", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/subscriptions/upgradePlan" } },
+    { "name": "GET Current Subscription", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/subscriptions/fetchSubscription" } },
+    { "name": "GET Subscription KPIs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/subscriptions/fetchKPIs" } },
+    { "name": "POST Toggle Auto Renew", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/subscriptions/toggleAutoRenew" } },
+    { "name": "GET Usage Analytics", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/usage" } },
+    { "name": "POST Usage Upgrade Request", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{$guid}}" }], "url": "{{baseUrl}}/api/v1/admin/usage/upgrade-request" } }
+  ]
+}

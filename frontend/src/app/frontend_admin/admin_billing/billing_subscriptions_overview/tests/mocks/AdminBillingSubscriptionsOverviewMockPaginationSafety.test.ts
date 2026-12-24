@@ -9,7 +9,7 @@ afterAll(() => server.close());
 
 describe('BillingSubscriptionsOverview isolated mock pagination', () => {
   it('falls back for malformed pages and limits without changing response shape', async () => {
-    const url = new URL('https://app.example.test/admin/subscriptions/fetchInvoices');
+    const url = new URL('https://app.example.test/api/v1/admin/subscriptions/fetchInvoices');
     url.searchParams.set('page', 'Infinity');
     url.searchParams.set('limit', '1e5');
     const response = await fetch(url);
@@ -20,7 +20,7 @@ describe('BillingSubscriptionsOverview isolated mock pagination', () => {
     expect(body.success).toBe(true);
   });
   it('accepts finite integer pagination requests', async () => {
-    const url = new URL('https://app.example.test/admin/subscriptions/fetchInvoices');
+    const url = new URL('https://app.example.test/api/v1/admin/subscriptions/fetchInvoices');
     url.searchParams.set('page', '3');
     url.searchParams.set('limit', '4');
     const body = await (await fetch(url)).json();

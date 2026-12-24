@@ -5,8 +5,8 @@ const origin = 'https://salary-advance-mock.test';
 const server = setupServer(...adminFinanceSalaryAdvanceManagementMockHandlers);
 beforeAll(() => server.listen({onUnhandledRequest:'error'}));
 afterAll(() => server.close());
-beforeEach(async () => { expect((await fetch(`${origin}/admin/hr/__mock-reset`, { method: 'HEAD' })).status).toBe(204); });
-const getStaff = async (query: string) => (await (await fetch(`${origin}/admin/hr/staff?${query}`)).json()).data;
+beforeEach(async () => { expect((await fetch(`${origin}/api/v1/admin/hr/__mock-reset`, { method: 'HEAD' })).status).toBe(204); });
+const getStaff = async (query: string) => (await (await fetch(`${origin}/api/v1/admin/hr/staff?${query}`)).json()).data;
 
 describe('salary advance mock staff query safety', () => {
   it('bounds URL input including huge, fraction and whitespace forms', () => {
@@ -22,7 +22,7 @@ describe('salary advance mock staff query safety', () => {
     const all = await getStaff('limit=100');
     const padded = await getStaff('search=%20%20%20&limit=100');
     expect(padded.total).toBe(all.total);
-    const obsolete = await (await fetch(`${origin}/admin/hr/staff?limit=10&page=99`)).json();
+    const obsolete = await (await fetch(`${origin}/api/v1/admin/hr/staff?limit=10&page=99`)).json();
     expect(obsolete.data.staff.length).toBeGreaterThan(0);
     expect(obsolete.meta.page).toBeLessThanOrEqual(obsolete.meta.totalPages);
   });

@@ -5,7 +5,7 @@ import type { AdminProfileData } from '@/app/frontend_admin/admin_profile/profil
 // RESPONSIBILITY: Owns module-specific MSW fixture data for the Admin profile feature.
 
 export const MOCK_ADMIN_PROFILE: AdminProfileData = {
-  id: 'admin1',
+  id: '88888888-8888-4888-8888-888888888801',
   name: 'Admin User',
   email: 'admin@smartgym.com',
   phone: '9876543210',

@@ -99,8 +99,8 @@ function applyCouponUpdate(record: CouponRecord, input: Record<string, unknown>)
 }
 
 export const adminCouponsMockHandlers = [
-  http.get('*/admin/coupons/branch-references', () => ok(MOCK_COUPON_BRANCH_REFERENCES)),
-  http.get('*/admin/coupons/kpis', () => {
+  http.get('*/api/v1/admin/coupons/branch-references', () => ok(MOCK_COUPON_BRANCH_REFERENCES)),
+  http.get('*/api/v1/admin/coupons/kpis', () => {
     const records = getAdminCouponsMockState();
     const totalCoupons = records.length;
     const activeCoupons = records.filter((record) => record.status === COUPON_STATUS.ACTIVE && record.validUntil >= new Date().toISOString().slice(0, 10)).length;
@@ -111,7 +111,7 @@ export const adminCouponsMockHandlers = [
     }, 0);
     return ok({ totalCoupons, activeCoupons, totalRedeemed, revenueLost });
   }),
-  http.get('*/admin/coupons', ({ request }) => {
+  http.get('*/api/v1/admin/coupons', ({ request }) => {
     const url = new URL(request.url);
     const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
     const status = url.searchParams.get('status');
@@ -143,7 +143,7 @@ export const adminCouponsMockHandlers = [
     const limit = adminBillingCouponsManagementSafeMockPage(url.searchParams.get('limit'), 10);
     return paged(filtered, page, limit);
   }),
-  http.post('*/admin/coupons', async ({ request }) => {
+  http.post('*/api/v1/admin/coupons', async ({ request }) => {
     const raw = await parseRequestBody(request);
     const parsed = couponFormSchema.safeParse(raw);
     if (!parsed.success) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Invalid coupon payload' }, { status: StatusCodes.BAD_REQUEST });
@@ -151,7 +151,7 @@ export const adminCouponsMockHandlers = [
     getAdminCouponsMockState().unshift(record);
     return ok(record, 'Coupon created');
   }),
-  http.patch('*/admin/coupons/:id', async ({ request }) => {
+  http.patch('*/api/v1/admin/coupons/:id', async ({ request }) => {
     const raw = await parseRequestBody(request);
     const parsed = couponUpdatePayloadSchema.safeParse(raw);
     if (!parsed.success) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_BAD_REQUEST', statusCode: StatusCodes.BAD_REQUEST, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Invalid coupon payload' }, { status: StatusCodes.BAD_REQUEST });
@@ -166,14 +166,14 @@ export const adminCouponsMockHandlers = [
     getAdminCouponsMockState()[index] = updated;
     return ok(updated, 'Coupon updated');
   }),
-  http.delete('*/admin/coupons/:id', ({ request }) => {
+  http.delete('*/api/v1/admin/coupons/:id', ({ request }) => {
     const id = decodeURIComponent(new URL(request.url).pathname.split('/').filter(Boolean).at(-1) ?? '');
     const index = getAdminCouponsMockState().findIndex((coupon) => coupon.id === id);
     if (index === -1) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Coupon not found' }, { status: StatusCodes.NOT_FOUND });
     getAdminCouponsMockState().splice(index, 1);
     return ok(null, 'Coupon deleted');
   }),
-  http.patch('*/admin/coupons/:id/toggle', ({ request }) => {
+  http.patch('*/api/v1/admin/coupons/:id/toggle', ({ request }) => {
     const id = decodeURIComponent(new URL(request.url).pathname.split('/').filter(Boolean).at(-2) ?? '');
     const record = getAdminCouponsMockState().find((coupon) => coupon.id === id);
     if (!record) return HttpResponse.json({ data: null, errorCode: 'ADMIN_API_NOT_FOUND', statusCode: StatusCodes.NOT_FOUND, requestId: globalThis.crypto.randomUUID(), success: false, message: 'Coupon not found' }, { status: StatusCodes.NOT_FOUND });

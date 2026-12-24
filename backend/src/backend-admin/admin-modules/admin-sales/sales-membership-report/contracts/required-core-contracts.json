@@ -1,0 +1,15 @@
+{
+  "submodule": "sales-membership-report",
+  "role": "admin",
+  "domain": "admin-sales",
+  "externalDependencyBudget": 7,
+  "consumedHostContracts": [
+    "TenantContextService",
+    "TenantDataSourceManagerService",
+    "RedisCacheService"
+  ],
+  "emittedEvents": [],
+  "consumedEvents": [],
+  "mockCatalogImplemented": true,
+  "offlineTestable": true
+}

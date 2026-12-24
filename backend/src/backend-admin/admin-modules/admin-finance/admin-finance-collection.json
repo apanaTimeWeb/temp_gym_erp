@@ -1,0 +1,33 @@
+{
+  "info": {
+    "name": "Admin — Finance Domain",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "GET Staff Financial Summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/summary" } },
+    { "name": "GET Staff Double-Entry Ledger", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/staff/{{staffId}}/ledger" } },
+    { "name": "GET Payments List (fetchPayments)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/finance/payments/fetchPayments?page=1&limit=10" } },
+    { "name": "GET Member Payments History", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/finance/payments/member/{{memberId}}?page=1&limit=10" } },
+    { "name": "GET Payments List (root alias)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/finance/payments?page=1&limit=10" } },
+    { "name": "GET Expenses List (fetchExpenses)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/finance/expenses/fetchExpenses?page=1&limit=8" } },
+    { "name": "GET Expenses List (root alias)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/finance/expenses?page=1&limit=8" } },
+    { "name": "GET Payouts List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/payouts?page=1&limit=10" } },
+    { "name": "GET Payouts P&L Statement", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/payouts/pnl" } },
+    { "name": "GET Payouts KPIs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/payouts/kpis" } },
+    { "name": "GET Payout Detail", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/payouts/{{payoutId}}" } },
+    { "name": "GET Payrolls List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/payrolls?page=1&limit=10" } },
+    { "name": "POST Create Payroll Run", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/payrolls" } },
+    { "name": "PATCH Update Payroll Run", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/payrolls/{{payrollId}}" } },
+    { "name": "POST Record Salary Advance", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/advances" } },
+    { "name": "POST Pay Staff Due (FIFO)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }, { "key": "Idempotency-Key", "value": "{{uuidv4}}" }], "url": "{{baseUrl}}/api/v1/admin/hr/dues/pay" } },
+    { "name": "GET Branch Profit & Loss", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/finance/branch-pnl?period=THIS_MONTH" } },
+    { "name": "GET Payroll Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/payroll?from=2026-12-01&to=2026-12-31" } },
+    { "name": "GET Payroll Report Branch References", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/payroll/branch-references" } },
+    { "name": "GET Plan Revenue Analytics", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/plans/fetchPlanRevenue?period=THIS_MONTH" } },
+    { "name": "GET Profit & Loss Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/pnl?from=2026-12-01&to=2026-12-31" } },
+    { "name": "GET P&L Report Branch References", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/pnl/branch-references" } },
+    { "name": "GET Revenue Report", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/revenue?from=2026-12-01&to=2026-12-31" } },
+    { "name": "GET Revenue Report Branch References", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/reports/revenue/branch-references" } },
+    { "name": "GET Finance Summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }], "url": "{{baseUrl}}/api/v1/admin/finance/summary?branchId=all&range=this_month" } }
+  ]
+}

@@ -10,7 +10,7 @@ import type { ComparisonBranch } from '@/app/frontend_admin/admin_gyms/gyms_comp
 
 const mockBranches: ComparisonBranch[] = [
   {
-    id: 'b1',
+    id: '11111111-1111-4111-8111-111111111101',
     name: 'Andheri East Gym',
     branchCode: 'AND-01',
     location: 'Mumbai Suburbs',
@@ -26,7 +26,7 @@ const mockBranches: ComparisonBranch[] = [
     closingTime: '22:00',
   },
   {
-    id: 'b2',
+    id: '11111111-1111-4111-8111-111111111102',
     name: 'Bandra West Gym',
     branchCode: 'BAN-02',
     location: 'South Mumbai',

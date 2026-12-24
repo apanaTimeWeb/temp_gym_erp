@@ -1,28 +1,31 @@
-// RESPONSIBILITY: Owns authoritative TypeORM entity for TENANT_DB.coupons (Rules 0G, 39A, 58, 71, 72, 95).
+// RESPONSIBILITY: Owns authoritative TypeORM entity for TENANT_DB.coupons (Rules 0G, 39A, 58, 71, 72, 95, 109).
 // FLOW: admin-billing/billing-coupons-management -> CouponEntity.
 
 import { Column, Entity } from 'typeorm';
 
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity';
 
-/** Discount type enum for tenant promo coupons. */
+/** Discount type enum for tenant promo coupons (Rule 95 SCREAMING_SNAKE_CASE). */
 export enum CouponDiscountType {
   FLAT = 'FLAT',
   PERCENT = 'PERCENT',
 }
 
-/** Operational lifecycle status for tenant coupons. */
+/** Operational lifecycle status for tenant coupons (Rule 95 SCREAMING_SNAKE_CASE). */
 export enum CouponStatus {
   ACTIVE = 'ACTIVE',
   EXPIRED = 'EXPIRED',
   DISABLED = 'DISABLED',
 }
 
-/** Gym-level promotional coupon entity using calendar YYYY-MM-DD validity dates (Rule 71). */
+/** Gym-level promotional coupon entity using calendar YYYY-MM-DD dates & integer minor units (Rules 71, 109). */
 @Entity({ name: 'coupons' })
 export class CouponEntity extends BaseTenantEntity {
   @Column({ name: 'code', type: 'varchar', length: 40 })
   code!: string;
+
+  @Column({ name: 'description', type: 'varchar', length: 300, default: '' })
+  description!: string;
 
   @Column({
     name: 'discount_type',
@@ -38,8 +41,17 @@ export class CouponEntity extends BaseTenantEntity {
   @Column({ name: 'discount_percent', type: 'integer', default: 0 })
   discountPercent!: number;
 
+  @Column({ name: 'min_order_amount_minor', type: 'integer', default: 0 })
+  minOrderAmountMinor!: number;
+
+  @Column({ name: 'max_discount_minor', type: 'integer', default: 0 })
+  maxDiscountMinor!: number;
+
   @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR' })
   currency!: string;
+
+  @Column({ name: 'assigned_branch_ids', type: 'jsonb', default: () => `'["all"]'::jsonb` })
+  assignedBranchIds!: string[];
 
   @Column({ name: 'valid_from_date', type: 'date' })
   validFromDate!: string;

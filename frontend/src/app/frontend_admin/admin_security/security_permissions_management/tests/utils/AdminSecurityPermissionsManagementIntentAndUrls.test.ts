@@ -9,7 +9,7 @@ import { adminPermissionsChangeIntentId, adminPermissionsResetIntentId } from '@
 describe('Permissions URL and idempotency boundaries', () => {
   it('strictly owns two canonical url_config exports and points permissions to backend endpoint', () => {
     expect(ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_ROUTES.root).toBe('/frontend_admin/admin_security/security_permissions_management');
-    expect(ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API.permissions).toBe('/admin/permissions');
+    expect(ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API.permissions).toBe('/api/v1/admin/permissions');
     expect(Object.keys(urlConfigModule).sort()).toEqual([
       'ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API',
       'ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_ROUTES',
@@ -17,9 +17,9 @@ describe('Permissions URL and idempotency boundaries', () => {
   });
 
   it('keeps arbitrary staff IDs inside one encoded path segment', () => {
-    expect(ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API.staff('s/1?x#y')).toBe('/admin/permissions/s%2F1%3Fx%23y');
-    expect(ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API.reset('s/1?x#y')).toBe('/admin/permissions/s%2F1%3Fx%23y/reset');
-    expect(ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API.staff('50%')).toBe('/admin/permissions/50%25');
+    expect(ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API.staff('s/1?x#y')).toBe('/api/v1/admin/permissions/s%2F1%3Fx%23y');
+    expect(ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API.reset('s/1?x#y')).toBe('/api/v1/admin/permissions/s%2F1%3Fx%23y/reset');
+    expect(ADMIN_SECURITY_PERMISSIONS_MANAGEMENT_API.staff('50%')).toBe('/api/v1/admin/permissions/50%25');
   });
 
   it('distinguishes enabled state and tuple boundaries without changing retry identity', () => {

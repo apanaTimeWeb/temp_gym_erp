@@ -1,0 +1,13 @@
+{
+  "messages": {
+    "billing_coupons_management": {
+      "listLoaded": "Coupons loaded successfully.",
+      "kpisLoaded": "Coupon KPIs loaded successfully.",
+      "branchRefsLoaded": "Branch references loaded successfully.",
+      "created": "Coupon created successfully.",
+      "updated": "Coupon updated successfully.",
+      "toggled": "Coupon status updated.",
+      "deleted": "Coupon deleted successfully."
+    }
+  }
+}

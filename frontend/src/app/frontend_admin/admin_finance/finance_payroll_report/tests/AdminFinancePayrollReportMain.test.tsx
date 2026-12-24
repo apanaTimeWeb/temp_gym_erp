@@ -12,7 +12,7 @@ vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_report/state/useAdmi
   useAdminFinancePayrollReportStore: () => ({ selectedGymId: 'all', setSelectedGymId: vi.fn() }),
 }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_report/hooks/useAdminFinancePayrollReportBranchReference', () => ({
-  useAdminFinancePayrollReportBranchReference: () => ({ data: [{ id: 'b1', name: 'Main Branch' }], isPending: false, isError: false, refetch: retryBranches }),
+  useAdminFinancePayrollReportBranchReference: () => ({ data: [{ id: '11111111-1111-4111-8111-111111111101', name: 'Main Branch' }], isPending: false, isError: false, refetch: retryBranches }),
 }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_payroll_report/hooks/useAdminFinancePayrollReportLogic', () => ({
   useAdminFinancePayrollReportLogic: () => ({ exportStatus: 'idle', handleExport, isDateRangeValid: true, retryReport }),

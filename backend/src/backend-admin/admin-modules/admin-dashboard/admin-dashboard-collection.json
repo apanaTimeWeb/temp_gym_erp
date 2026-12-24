@@ -1,0 +1,16 @@
+{
+  "info": {
+    "name": "Admin — Dashboard Domain",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET Dashboard Stats",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}" }],
+        "url": "{{baseUrl}}/api/v1/admin/dashboard/fetchDashboardStats?range=this_month"
+      }
+    }
+  ]
+}

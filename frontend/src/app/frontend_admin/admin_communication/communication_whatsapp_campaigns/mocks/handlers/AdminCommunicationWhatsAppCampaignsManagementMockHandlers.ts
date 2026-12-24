@@ -17,11 +17,11 @@ export const adminCampaignsMockHandlers = [
     HttpResponse.json({ success: true, message: 'Success', data: ADMIN_CAMPAIGNS_TEMPLATES , requestId: globalThis.crypto.randomUUID() })),
   http.get(`*${ADMIN_CAMPAIGNS_API.recipients}`, ({ request }) => {
     const audienceId = new URL(request.url).searchParams.get('audienceId') ?? '';
-    const recipients = audienceId === 'aud_pending'
+    const recipients = audienceId === 'a2773a7c-c2e3-4511-b48d-fc9c6bc8b9cc'
       ? ADMIN_CAMPAIGNS_RECIPIENTS_PENDING
-      : audienceId === 'aud_expiring'
+      : audienceId === 'a7aa543a-a411-4f63-b8ef-66588fca765e'
         ? ADMIN_CAMPAIGNS_RECIPIENTS_EXPIRING
-        : audienceId === 'aud_all'
+        : audienceId === 'aa600a04-4137-4c26-aaff-1a574c653968'
           ? [...ADMIN_CAMPAIGNS_RECIPIENTS_PENDING, ...ADMIN_CAMPAIGNS_RECIPIENTS_EXPIRING]
           : [];
     return HttpResponse.json({ success: true, message: 'Success', data: { recipients } , requestId: globalThis.crypto.randomUUID() });

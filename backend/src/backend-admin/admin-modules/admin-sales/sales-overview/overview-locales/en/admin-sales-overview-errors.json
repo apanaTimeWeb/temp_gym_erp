@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "sales_overview": {
+      "unauthenticated": "Authentication required to access sales overview.",
+      "invalidId": "Branch identifier must be a valid UUID.",
+      "invalidRange": "Date range preset or custom start/end dates are invalid or exceed 366 days.",
+      "invalidCurrency": "Currency must be an uppercase 3-letter ISO-4217 code.",
+      "branchNotFound": "Requested branch was not found for this gym.",
+      "queryFailed": "Unable to fetch sales overview analytics at this time."
+    }
+  }
+}

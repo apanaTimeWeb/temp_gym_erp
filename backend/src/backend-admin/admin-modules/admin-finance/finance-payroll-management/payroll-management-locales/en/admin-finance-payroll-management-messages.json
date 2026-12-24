@@ -1,0 +1,9 @@
+{
+  "messages": {
+    "finance_payroll_management": {
+      "listLoaded": "Payrolls loaded successfully.",
+      "created": "Payroll created successfully.",
+      "updated": "Payroll updated successfully."
+    }
+  }
+}

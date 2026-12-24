@@ -1,0 +1,31 @@
+{
+  "info": {
+    "name": "admin-security",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "GET role permissions", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/permissions" } },
+    { "name": "GET staff overrides", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/permissions/overrides" } },
+    {
+      "name": "PATCH staff permission",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuidV4}}" }],
+        "url": "{{baseUrl}}/api/v1/admin/permissions/{{staffId}}",
+        "body": { "mode": "raw", "raw": "{\"permission\":\"reports.export\",\"enabled\":false}" }
+      }
+    },
+    {
+      "name": "POST reset staff permissions",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Idempotency-Key", "value": "{{uuidV4}}" }],
+        "url": "{{baseUrl}}/api/v1/admin/permissions/{{staffId}}/reset"
+      }
+    },
+    { "name": "GET audit logs", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/audit-logs?page=1&limit=20" } },
+    { "name": "GET audit log KPIs", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/audit-logs/kpis" } },
+    { "name": "GET audit log actors", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/audit-logs/actors" } },
+    { "name": "GET audit log detail", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/admin/audit-logs/{{auditLogId}}" } }
+  ]
+}

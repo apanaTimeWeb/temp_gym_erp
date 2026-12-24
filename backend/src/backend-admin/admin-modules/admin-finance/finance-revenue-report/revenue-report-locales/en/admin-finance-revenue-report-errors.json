@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "finance_revenue_report": {
+      "unauthenticated": "Authentication required to access revenue report.",
+      "invalidRange": "Valid from and to dates (YYYY-MM-DD, max 366 days, from <= to) are required.",
+      "branchNotFound": "Selected branch was not found for this gym.",
+      "queryFailed": "Unable to load revenue report at this time."
+    }
+  }
+}

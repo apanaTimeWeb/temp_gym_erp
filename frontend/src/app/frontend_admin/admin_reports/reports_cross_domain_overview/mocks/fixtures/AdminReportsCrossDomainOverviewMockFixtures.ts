@@ -22,10 +22,10 @@ export const ADMIN_REPORTS_OVERVIEW_ACTIVE_DATA_FIXTURE: AdminReportsCrossDomain
     { month: 'Nov', revenueMinor: 48500000, expensesMinor: 22400000, profitMinor: 26100000, checkIns: 10920, newMembers: 118, netGrowth: 107 },
   ],
   branchBenchmarks: [
-    { id: 'branch-andheri', name: 'Andheri East', revenueMinor: 18500000, activeMembers: 420, netGrowth: 48, occupancyPercent: 78, profitMarginPercent: 54 },
-    { id: 'branch-bandra', name: 'Bandra West', revenueMinor: 14200000, activeMembers: 340, netGrowth: 36, occupancyPercent: 72, profitMarginPercent: 51 },
-    { id: 'branch-powai', name: 'Powai', revenueMinor: 9800000, activeMembers: 220, netGrowth: 22, occupancyPercent: 68, profitMarginPercent: 48 },
-    { id: 'branch-thane', name: 'Thane', revenueMinor: 6000000, activeMembers: 180, netGrowth: 12, occupancyPercent: 54, profitMarginPercent: 45 },
+    { id: '11111111-1111-4111-8111-111111111101', name: 'Andheri East', revenueMinor: 18500000, activeMembers: 420, netGrowth: 48, occupancyPercent: 78, profitMarginPercent: 54 },
+    { id: '11111111-1111-4111-8111-111111111102', name: 'Bandra West', revenueMinor: 14200000, activeMembers: 340, netGrowth: 36, occupancyPercent: 72, profitMarginPercent: 51 },
+    { id: '11111111-1111-4111-8111-111111111103', name: 'Powai', revenueMinor: 9800000, activeMembers: 220, netGrowth: 22, occupancyPercent: 68, profitMarginPercent: 48 },
+    { id: '11111111-1111-4111-8111-111111111104', name: 'Thane', revenueMinor: 6000000, activeMembers: 180, netGrowth: 12, occupancyPercent: 54, profitMarginPercent: 45 },
   ],
 };
 

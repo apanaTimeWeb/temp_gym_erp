@@ -8,7 +8,7 @@ import { useAdminFinanceStaffDuesManagementDueForm } from '@/app/frontend_admin/
 const payDue = vi.fn();
 
 vi.mock('@/app/frontend_admin/admin_finance/finance_staff_dues_management/hooks/useAdminFinanceStaffDuesManagementViewModel', () => ({
-  useAdminFinanceStaffDuesManagementViewModel: () => ({ staff: [{ id: 'staff-1', name: 'Asha', currentDue: 8000 }], payDue, saving: false }),
+  useAdminFinanceStaffDuesManagementViewModel: () => ({ staff: [{ id: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', name: 'Asha', currentDue: 8000 }], payDue, saving: false }),
 }));
 vi.mock('@/app/frontend_admin/admin_finance/finance_staff_dues_management/hooks/useAdminFinanceStaffDuesManagementUnsavedChangesGuard', () => ({
   useAdminFinanceStaffDuesManagementUnsavedChangesGuard: () => ({ confirmDiscardIfDirty: vi.fn().mockResolvedValue(true) }),
@@ -19,12 +19,12 @@ describe('useAdminFinanceStaffDuesManagementDueForm', () => {
     payDue.mockResolvedValueOnce(true);
     const { result } = renderHook(() => useAdminFinanceStaffDuesManagementDueForm());
     act(() => {
-      result.current.form.setValue('staffId', 'staff-1', { shouldDirty: true });
+      result.current.form.setValue('staffId', 'e15f94aa-9e60-4630-89a0-e14512e5cedd', { shouldDirty: true });
       result.current.form.setValue('amount', 3000, { shouldDirty: true });
       result.current.form.setValue('paymentMode', 'Bank Transfer', { shouldDirty: true });
     });
     await act(async () => { await result.current.submit(); });
-    expect(payDue).toHaveBeenCalledWith({ staffId: 'staff-1', amount: 3000, notes: '', paymentMode: 'Bank Transfer' });
+    expect(payDue).toHaveBeenCalledWith({ staffId: 'e15f94aa-9e60-4630-89a0-e14512e5cedd', amount: 3000, notes: '', paymentMode: 'Bank Transfer' });
     expect(result.current.form.getValues('amount')).toBe(0);
   });
 
@@ -32,7 +32,7 @@ describe('useAdminFinanceStaffDuesManagementDueForm', () => {
     payDue.mockRejectedValueOnce(new Error('failed'));
     const { result } = renderHook(() => useAdminFinanceStaffDuesManagementDueForm());
     act(() => {
-      result.current.form.setValue('staffId', 'staff-1', { shouldDirty: true });
+      result.current.form.setValue('staffId', 'e15f94aa-9e60-4630-89a0-e14512e5cedd', { shouldDirty: true });
       result.current.form.setValue('amount', 3000, { shouldDirty: true });
     });
     await act(async () => { await result.current.submit(); });

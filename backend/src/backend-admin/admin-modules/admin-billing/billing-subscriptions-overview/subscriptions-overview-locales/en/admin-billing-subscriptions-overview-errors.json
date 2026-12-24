@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "billing_subscriptions_overview": {
+      "unauthenticated": "Authentication required to access subscription overview.",
+      "notFound": "No active subscription was found for this gym.",
+      "queryFailed": "Unable to load subscription overview at this time.",
+      "mutationFailed": "Unable to update subscription auto-renewal at this time."
+    }
+  }
+}

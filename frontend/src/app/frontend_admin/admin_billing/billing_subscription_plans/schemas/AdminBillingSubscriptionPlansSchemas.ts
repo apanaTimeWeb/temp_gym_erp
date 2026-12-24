@@ -8,10 +8,10 @@ import { ADMIN_SUBSCRIPTIONS_PLAN_TIER_VALUES, ADMIN_SUBSCRIPTIONS_INVOICE_STATU
 import type { InvoiceStatus, PaymentMethodType, BillingCycle, SubscriptionStatus } from '@/app/frontend_admin/admin_billing/billing_subscription_plans/types/AdminBillingSubscriptionPlansTypes';
 
 const isoDateSchema = z.string().refine((value) => isValid(parseISO(value)), 'Invalid ISO date');
-const planTier = z.enum(ADMIN_SUBSCRIPTIONS_PLAN_TIER_VALUES);
-const invoiceStatus = z.enum(Object.values(ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES) as [InvoiceStatus, ...InvoiceStatus[]]);
-const paymentMethodType = z.enum(Object.values(ADMIN_SUBSCRIPTIONS_PAYMENT_METHOD_TYPE_VALUES) as [PaymentMethodType, ...PaymentMethodType[]]);
-const billingCycle = z.enum(Object.values(ADMIN_SUBSCRIPTIONS_BILLING_CYCLE_VALUES) as [BillingCycle, ...BillingCycle[]]);
+const planTier = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.enum(ADMIN_SUBSCRIPTIONS_PLAN_TIER_VALUES));
+const invoiceStatus = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.enum(Object.values(ADMIN_SUBSCRIPTIONS_INVOICE_STATUS_VALUES) as [InvoiceStatus, ...InvoiceStatus[]]));
+const paymentMethodType = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.enum(Object.values(ADMIN_SUBSCRIPTIONS_PAYMENT_METHOD_TYPE_VALUES) as [PaymentMethodType, ...PaymentMethodType[]]));
+const billingCycle = z.preprocess((v) => typeof v === 'string' ? v.toLowerCase() : v, z.enum(Object.values(ADMIN_SUBSCRIPTIONS_BILLING_CYCLE_VALUES) as [BillingCycle, ...BillingCycle[]]));
 const subscriptionStatus = z.enum(Object.values(ADMIN_SUBSCRIPTIONS_STATUS_VALUES) as [SubscriptionStatus, ...SubscriptionStatus[]]);
 
 export const statusSchema = z.union([z.literal("idle"), z.literal("loading"), z.literal("success"), z.literal("error")]);
@@ -26,8 +26,11 @@ export const currentSubscriptionSchema = z.object({
     planId: z.string(),
     planName: z.string(),
     tier: planTierSchema,
+    currency: z.string().length(3).optional(),
     monthlyPrice: z.number(),
+    monthlyPriceMinor: z.string().optional(),
     annualPrice: z.number(),
+    annualPriceMinor: z.string().optional(),
     billingCycle,
     status: subscriptionStatus,
     currentPeriodStart: isoDateSchema,
@@ -44,8 +47,11 @@ export const saaSPlanSchema = z.object({
     id: z.string(),
     name: z.string(),
     tier: planTierSchema,
+    currency: z.string().length(3).optional(),
     monthlyPrice: z.number(),
+    monthlyPriceMinor: z.string().optional(),
     annualPrice: z.number(),
+    annualPriceMinor: z.string().optional(),
     gymLimit: z.number(),
     memberLimit: z.number(),
     staffLimit: z.number(),

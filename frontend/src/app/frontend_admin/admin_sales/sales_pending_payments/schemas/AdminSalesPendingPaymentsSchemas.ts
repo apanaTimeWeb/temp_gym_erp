@@ -1,3 +1,26 @@
 // RESPONSIBILITY: Runtime validation for Sales pending-payment rows only.
 import { z } from 'zod';
-export const pendingPaymentMemberSchema = z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string(), gender: z.string(), address: z.string().optional(), branch: z.string(), planId: z.string(), plan: z.string().optional(), billingCycle: z.string(), status: z.string(), joinDate: z.string(), expiryDate: z.string(), paidAmount: z.number().int().nonnegative(), pendingAmount: z.number().int().nonnegative().optional(), photo: z.string().optional(), createdAt: z.string(), daysOverdue: z.number().int().nonnegative().optional() });
+export const pendingPaymentMemberSchema = z.object({
+  id: z.string(),
+  memberId: z.string().optional(),
+  name: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  gender: z.string(),
+  address: z.string().optional(),
+  branch: z.string(),
+  planId: z.string(),
+  plan: z.string().optional(),
+  billingCycle: z.string(),
+  status: z.string(),
+  joinDate: z.string(),
+  expiryDate: z.string(),
+  currencyCode: z.string().length(3).optional(),
+  paidAmount: z.number().int().nonnegative(),
+  paidAmountMinor: z.string().optional(),
+  pendingAmount: z.number().int().nonnegative().optional(),
+  pendingAmountMinor: z.string().optional(),
+  photo: z.string().optional(),
+  createdAt: z.string(),
+  daysOverdue: z.number().int().nonnegative().optional(),
+});

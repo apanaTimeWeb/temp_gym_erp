@@ -18,5 +18,5 @@ export const ADMIN_DASHBOARD_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_DASHBOARD_API = {
-  stats: '/admin/dashboard/fetchDashboardStats',
+  stats: '/api/v1/admin/dashboard/fetchDashboardStats',
 } as const;

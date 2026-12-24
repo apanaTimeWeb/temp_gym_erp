@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "billing_subscription_invoices": {
+      "unauthenticated": "Authentication required to view subscription invoices.",
+      "invalidStatus": "Invoice status filter must be ALL, DRAFT, ISSUED, PAID, OVERDUE, FAILED, or VOID.",
+      "queryFailed": "Unable to load subscription invoices at this time."
+    }
+  }
+}

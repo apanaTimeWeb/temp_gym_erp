@@ -11,5 +11,5 @@ export const ADMIN_SALES_MEMBERSHIPS_ROUTES = {
 } as const;
 
 export const ADMIN_SALES_MEMBERSHIPS_API = {
-  allMemberships: '/admin/sales/all-memberships' as const,
+  allMemberships: '/api/v1/admin/sales/all-memberships' as const,
 } as const;

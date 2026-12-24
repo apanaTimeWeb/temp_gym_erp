@@ -41,5 +41,8 @@ export interface AdminBlacklistQueryParams {
   limit: number;
   search?: string;
   scope?: BlacklistScope;
+  /** Canonical branch UUIDv4 filter (preferred over deprecated gymId alias — FCR-023). */
+  branchId?: string;
+  /** @deprecated Use branchId (UUIDv4). Retained only for backward compatibility. */
   gymId?: string;
 }

@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "finance_salary_advance_management": {
+      "unauthenticated": "Authentication required to record salary advances.",
+      "invalidId": "Staff identifier must be a valid UUID.",
+      "invalidAmount": "Advance amount must be a positive integer within supported minor-unit bounds.",
+      "invalidCurrency": "Currency must be an uppercase 3-letter ISO-4217 code.",
+      "invalidDate": "Disbursement date must be a valid ISO date string.",
+      "staffNotFound": "Active staff member was not found for this gym.",
+      "mutationFailed": "Unable to record salary advance at this time."
+    }
+  }
+}

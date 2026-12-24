@@ -6,7 +6,7 @@ import type { Plan } from '@/app/frontend_admin/admin_billing/billing_plans_cata
 
 export const MOCK_ADMIN_PLANS: Plan[] = [
   {
-    id: 'p1',
+    id: '33333333-3333-4333-8333-333333333301',
     name: 'Annual Pro',
     tier: 'Gold',
     price1Month: 2000,
@@ -21,7 +21,7 @@ export const MOCK_ADMIN_PLANS: Plan[] = [
     taxRate: 18
   },
   {
-    id: 'p2',
+    id: '33333333-3333-4333-8333-333333333302',
     name: 'Quarterly Classic',
     tier: 'Silver',
     price1Month: 1500,
@@ -36,7 +36,7 @@ export const MOCK_ADMIN_PLANS: Plan[] = [
     taxRate: 18
   },
   {
-    id: 'p3',
+    id: '33333333-3333-4333-8333-333333333303',
     name: 'Monthly Basic',
     tier: 'Bronze',
     price1Month: 1000,

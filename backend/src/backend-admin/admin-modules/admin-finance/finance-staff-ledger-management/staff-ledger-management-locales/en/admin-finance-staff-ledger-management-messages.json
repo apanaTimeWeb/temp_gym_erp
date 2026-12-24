@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "finance_staff_ledger_management": {
+      "summaryLoaded": "Staff financial ledger summary loaded successfully.",
+      "ledgerLoaded": "Staff ledger entries loaded successfully."
+    }
+  }
+}

@@ -6,7 +6,7 @@ import type { BranchPnlRecord } from '@/app/frontend_admin/admin_finance/finance
 
 export const MOCK_ADMIN_BRANCH_PNL: BranchPnlRecord[] = [
   {
-    branchId: 'b1',
+    branchId: '11111111-1111-4111-8111-111111111101',
     branchName: 'Downtown Main',
     location: 'City Center',
     revenue: 1200000,
@@ -19,7 +19,7 @@ export const MOCK_ADMIN_BRANCH_PNL: BranchPnlRecord[] = [
     expenseBreakdown: { rent: 300000, salaries: 250000, utilities: 50000, maintenance: 30000, marketing: 70000 }
   },
   {
-    branchId: 'b2',
+    branchId: '11111111-1111-4111-8111-111111111102',
     branchName: 'Westside Gym',
     location: 'Westside Mall',
     revenue: 800000,

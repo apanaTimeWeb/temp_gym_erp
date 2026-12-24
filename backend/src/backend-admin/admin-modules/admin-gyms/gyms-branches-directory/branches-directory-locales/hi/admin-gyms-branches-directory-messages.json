@@ -1,0 +1,8 @@
+{
+  "messages": {
+    "gyms_branches_directory": {
+      "listLoaded": "शाखाएँ सफलतापूर्वक लोड हुईं।",
+      "detailLoaded": "शाखा का विवरण सफलतापूर्वक लोड हुआ।"
+    }
+  }
+}

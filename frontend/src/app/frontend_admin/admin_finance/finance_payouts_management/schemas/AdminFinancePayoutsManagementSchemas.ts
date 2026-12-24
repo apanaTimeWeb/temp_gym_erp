@@ -10,14 +10,25 @@ export const payoutTabSchema = z.union([z.literal("summary"), z.literal("pnl")])
 
 export const gymPayoutSchema = z.object({
     gymId: z.string(),
+    branchId: z.string().optional(),
     gymName: z.string(),
-    month: z.string(),
+    month: z.string().nullable().transform((v) => v ?? ''),
+    currency: z.string().length(3).optional(),
     grossRevenue: z.number().int().nonnegative(),
+    grossRevenueMinor: z.string().optional(),
     staffPayroll: z.number().int().nonnegative(),
+    staffPayrollMinor: z.string().optional(),
     operationalExpenses: z.number().int().nonnegative(),
+    operationalExpensesMinor: z.string().optional(),
     platformFee: z.number().int().nonnegative(),
+    platformFeeMinor: z.string().optional(),
     netProfit: z.number().int(),
-    payoutStatus: z.union([z.literal("paid"), z.literal("pending"), z.literal("processing")]),
+    netProfitMinor: z.string().optional(),
+    payoutStatus: z.preprocess((v) => {
+      if (typeof v !== 'string') return v;
+      const l = v.toLowerCase();
+      return l === 'failed' ? 'pending' : l;
+    }, z.union([z.literal("paid"), z.literal("pending"), z.literal("processing")])),
     paidOn: z.string().optional(),
     approvedBy: z.string().optional(),
     approvedAt: z.string().optional(),
@@ -41,8 +52,13 @@ export const pnLEntrySchema = z.object({
 });
 
 export const payoutsKpiDataSchema = z.object({
-    totalNetProfit: z.number().int().nonnegative(),
+    currency: z.string().length(3).optional(),
+    hasMixedCurrencies: z.boolean().optional(),
+    totalNetProfit: z.number().int(),
+    totalNetProfitMinor: z.string().optional(),
     totalGrossRevenue: z.number().int().nonnegative(),
+    totalGrossRevenueMinor: z.string().optional(),
     totalExpenses: z.number().int().nonnegative(),
+    totalExpensesMinor: z.string().optional(),
     pendingPayouts: z.number().int().nonnegative()
 });

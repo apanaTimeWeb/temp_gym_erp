@@ -1,0 +1,13 @@
+{
+  "errors": {
+    "gyms_health_alerts_monitoring": {
+      "unauthenticated": "Authentication required to access gym health alerts.",
+      "invalidId": "Alert or branch identifier must be a valid UUID.",
+      "invalidSeverity": "Severity filter must be ALL, CRITICAL, WARNING, or INFO.",
+      "notFound": "Gym health alert was not found.",
+      "alreadyDismissed": "Gym health alert has already been dismissed.",
+      "queryFailed": "Unable to load gym health alerts at this time.",
+      "mutationFailed": "Unable to dismiss gym health alert at this time."
+    }
+  }
+}

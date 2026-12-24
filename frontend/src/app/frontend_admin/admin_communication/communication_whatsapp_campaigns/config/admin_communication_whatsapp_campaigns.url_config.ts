@@ -10,7 +10,7 @@ export const ADMIN_CAMPAIGNS_ROUTES = {
 
 // ─── Backend API Endpoints ─────────────────────────────────────────────────
 export const ADMIN_CAMPAIGNS_API = {
-  audiences: '/admin/campaigns/audiences',
-  templates: '/admin/campaigns/templates',
-  recipients: '/admin/campaigns/recipients',
+  audiences: '/api/v1/admin/campaigns/audiences',
+  templates: '/api/v1/admin/campaigns/templates',
+  recipients: '/api/v1/admin/campaigns/recipients',
 } as const;

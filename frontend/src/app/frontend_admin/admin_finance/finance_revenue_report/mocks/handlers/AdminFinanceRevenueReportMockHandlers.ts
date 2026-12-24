@@ -5,7 +5,7 @@ import { getAdminFinanceRevenueReportFixture } from '@/app/frontend_admin/admin_
 const ok = <T,>(data: T) => HttpResponse.json({ success: true, message: 'Success', data, requestId: globalThis.crypto.randomUUID() });
 
 export const adminFinanceRevenueReportMockHandlers = [
-  http.get('*/admin/reports/revenue', ({ request }) => {
+  http.get('*/api/v1/admin/reports/revenue', ({ request }) => {
     const url = new URL(request.url);
     const fixture = getAdminFinanceRevenueReportFixture({ gymId: url.searchParams.get('branchId') ?? 'all' });
     return ok(fixture);

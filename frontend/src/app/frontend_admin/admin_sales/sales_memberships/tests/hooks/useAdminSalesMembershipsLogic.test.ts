@@ -5,7 +5,7 @@ import { useAdminSalesLogic } from '@/app/frontend_admin/admin_sales/sales_membe
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   searchParams: new URLSearchParams('branchId=b1&range=this_month&search=riya&page=2'),
-  listQuery: { data: { data: { members: [{ id: 'm1', name: 'Ravi' }], total: 7 } }, status: 'success', error: null, refetch: vi.fn() },
+  listQuery: { data: { data: { members: [{ id: '660bf9a5-cb2b-4245-b4d5-958abcdd3e8d', name: 'Ravi' }], total: 7 } }, status: 'success', error: null, refetch: vi.fn() },
   listHook: vi.fn(),
   counts: { counts: { active: 4, expiringSoon: 2, expired: 1 }, isPending: false, isError: false, retry: vi.fn() },
   countsHook: vi.fn(),
@@ -30,7 +30,7 @@ describe('useAdminSalesLogic — membership directory ownership', () => {
   });
   it('returns membership rows and membership-only KPI counts', () => {
     const { result } = renderHook(() => useAdminSalesLogic());
-    expect(result.current.allMemberships).toEqual([{ id: 'm1', name: 'Ravi' }]);
+    expect(result.current.allMemberships).toEqual([{ id: '660bf9a5-cb2b-4245-b4d5-958abcdd3e8d', name: 'Ravi' }]);
     expect(result.current.allMembershipsTotal).toBe(7);
     expect(result.current.membershipKpiCounts).toEqual({ active: 4, expiringSoon: 2, expired: 1 });
     expect(Object.keys(result.current)).not.toContain('pendingPayments');

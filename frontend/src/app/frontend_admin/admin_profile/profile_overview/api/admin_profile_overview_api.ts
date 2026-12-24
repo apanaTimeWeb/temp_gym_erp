@@ -16,6 +16,7 @@ export const AdminProfileApi = {
                 headers: { 'Idempotency-Key': idempotencyKey }
             });
         },
+  /** Updates admin password with UUIDv4 Idempotency-Key; backend revokes all other active device sessions (FCR-148). */
   updatePassword: async (body: UpdateAdminPasswordPayload, idempotencyKey: string) => {
           return apiFetch<null>(`${ADMIN_PROFILE_OVERVIEW_API.updatePassword}`, { method: 'POST', body: JSON.stringify(body), dataSchema: adminProfilePasswordUpdateResponseSchema,
               headers: { 'Idempotency-Key': idempotencyKey }
